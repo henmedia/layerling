@@ -44,6 +44,7 @@ import { currentLengthUnitLabel, formatLengthMm, lengthDisplayUnit, parseLengthM
 import { applySegmentDimension, SEGMENT_DIMENSION_CENTER } from "@/lib/sketchDimensions";
 import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } from "@/lib/sketchAngles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
+import { BEND_PICK_PX, BEND_POINT_PRIORITY_PX, bendPointOnSegment, bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
@@ -187,6 +188,8 @@ type SketchWorkspaceProps = {
   onStraightenSegment?: (id: string) => void;
   /** Lays a curved side's bow on the other side of the line between its ends (Discussion #2566). */
   onFlipSegment?: (id: string) => void;
+  /** Alt + drag on a line bends it directly into a curve or reshapes an existing curve (Discussion #2885). */
+  onBendSegment?: (id: string, target: { x: number; z: number }, amount: number) => void;
   /** Makes a line a construction line (#229), or a normal line again. */
   onSetSegmentConstruction?: (ids: string | string[], construction: boolean) => void;
   onApplyFillet?: (ids: string[], radius: number) => void;
@@ -232,6 +235,7 @@ type PointerAction =
   | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null }
   | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
   | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; split?: boolean }
+  | { kind: "bend-segment"; pointerId: number; segmentId: string; amount: number; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
   | { kind: "pan"; pointerId: number; clientX: number; clientY: number }
   | { kind: "marquee"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; clientX: number; clientY: number }
   | { kind: "move-image"; pointerId: number; imageId: string; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage }
@@ -942,6 +946,7 @@ export function SketchWorkspace({
   onRelateLine,
   onStraightenSegment,
   onFlipSegment,
+  onBendSegment,
   onStraightenSegments,
   onSetSegmentConstruction,
   onApplyFillet,
@@ -1058,6 +1063,8 @@ export function SketchWorkspace({
   /** The last press on a line with Select; a second one on the same spot is a double click (#593). */
   const linePressRef = useRef<{ id: string; x: number; y: number; at: number } | null>(null);
   const [refinePreview, setRefinePreview] = useState<{ segmentId: string; placement: SketchSegmentPlacement } | null>(null);
+  const [altHeld, setAltHeld] = useState(false);
+  const [bendHover, setBendHover] = useState<{ segmentId: string; point: { x: number; z: number }; amount: number } | null>(null);
   const [pointerAction, setPointerAction] = useState<PointerAction | null>(null);
   const [axisLock, setAxisLock] = useState<AxisLock | null>(null);
   const pointerActionRef = useRef<PointerAction | null>(null);
@@ -1279,6 +1286,10 @@ export function SketchWorkspace({
           return next;
         }),
       };
+    }
+    if (pointerAction?.kind === "bend-segment") {
+      if (!pointerAction.dragging) return profile;
+      return bendSketchSegment(profile, pointerAction.segmentId, pointerAction.current, pointerAction.amount) ?? profile;
     }
     return profile;
   }, [keyNudge, pointerAction, profile]);
@@ -1911,6 +1922,59 @@ export function SketchWorkspace({
     if (tool !== "refine") setRefinePreview(null);
   }, [tool]);
 
+  const canHoverBend = tool === "select" && Boolean(onBendSegment) && !pointerAction && !mirrorPicking && !relatePicking && !noteMode && !cruisePrimitive && !tracing && !cropMode && !calibration;
+  useEffect(() => {
+    if (!canHoverBend || !altHeld) setBendHover(null);
+  }, [altHeld, canHoverBend]);
+  const setBendHoverIfChanged = useCallback((next: { segmentId: string; point: { x: number; z: number }; amount: number } | null) => {
+    setBendHover((current) => {
+      if (!current && !next) return current;
+      if (current && next && current.segmentId === next.segmentId && current.point.x === next.point.x && current.point.z === next.point.z && current.amount === next.amount) return current;
+      return next;
+    });
+  }, []);
+  const updateBendHover = (pointer: { clientX: number; clientY: number; altKey?: boolean } | null, target?: EventTarget | null) => {
+    if (!canHoverBend || !pointer?.altKey) {
+      setBendHoverIfChanged(null);
+      return;
+    }
+    const el = target instanceof Element
+      ? target
+      : (typeof document.elementFromPoint === "function" ? document.elementFromPoint(pointer.clientX, pointer.clientY) : null);
+    if (el?.closest('[data-sketch-entity="point"], [data-sketch-entity="handle"], [data-sketch-entity="selection-handle"], [data-sketch-entity="selection-rotate-handle"], [data-sketch-entity="image-handle"]')) {
+      setBendHoverIfChanged(null);
+      return;
+    }
+    const raw = unsnappedPointFromEvent(pointer);
+    if (!raw) {
+      setBendHoverIfChanged(null);
+      return;
+    }
+    const pointReach = BEND_POINT_PRIORITY_PX * screenUnit;
+    if (displayProfile.points.some((entry) => Math.hypot(entry.x - raw.x, entry.z - raw.z) <= pointReach)) {
+      setBendHoverIfChanged(null);
+      return;
+    }
+    const segEl = el?.closest('[data-sketch-entity="segment"]');
+    const segId = segEl?.getAttribute("data-segment-id");
+    if (segId) {
+      const seg = displayProfile.segments.find((entry) => entry.id === segId);
+      const start = seg && pointById.get(seg.startId);
+      const end = seg && pointById.get(seg.endId);
+      if (seg && start && end && canBendSketchSegment(displayProfile, segId)) {
+        const hit = bendPointOnSegment(seg, start, end, raw);
+        setBendHoverIfChanged({ segmentId: segId, point: hit.point, amount: hit.t });
+        return;
+      }
+      setBendHoverIfChanged(null);
+      return;
+    }
+    const picked = pickBendSegment(displayProfile, raw, BEND_PICK_PX * screenUnit, pointReach);
+    setBendHoverIfChanged(picked ? { segmentId: picked.segmentId, point: picked.point, amount: picked.t } : null);
+  };
+  const updateBendHoverRef = useRef(updateBendHover);
+  updateBendHoverRef.current = updateBendHover;
+
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -2181,6 +2245,25 @@ export function SketchWorkspace({
       const startPoint = withDrawingNudge(activePoint ? drawTowards(activePoint, event, point, event.shiftKey) : point);
       startPointerAction(event, { kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
     } else if (tool === "select" || (tool === "erase" && onEraseMany)) {
+      if (canHoverBend && event.altKey && !event.shiftKey) {
+        const raw = unsnappedPointFromEvent(event);
+        const hit = raw ? pickBendSegment(profile, raw, BEND_PICK_PX * screenUnit, BEND_POINT_PRIORITY_PX * screenUnit) : null;
+        if (hit) {
+          linePressRef.current = null;
+          onSelectSegment(hit.segmentId);
+          setBendHover(null);
+          beginEntityDrag(event, {
+            kind: "bend-segment",
+            pointerId: event.pointerId,
+            segmentId: hit.segmentId,
+            amount: hit.t,
+            current: point,
+            press: { x: event.clientX, y: event.clientY },
+            dragging: false,
+          });
+          return;
+        }
+      }
       capturePointer(event.currentTarget, event.pointerId);
       if (tool === "select") emptyPressRef.current = { x: event.clientX, y: event.clientY };
       startPointerAction(event, { kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
@@ -2202,6 +2285,9 @@ export function SketchWorkspace({
     const prevPointer = lastPointerRef.current;
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
+    if (altHeld !== event.altKey) setAltHeld(event.altKey);
+    if (!pointerAction) updateBendHover(event, event.target);
+    else if (bendHover) setBendHover(null);
     if (pointerMoved) keyboardCursorRef.current = false;
     // A mouse or pen moving with the started button no longer held cannot still be dragging (when pointerdown reported the button, #2838):
     // the release was lost (let go outside the window) or came as a chorded move, so the drag ends as that release would have ended it,
@@ -2252,7 +2338,7 @@ export function SketchWorkspace({
     }
     // A click on a point is never quite still: the point stays where it is until the pointer has clearly moved (#1801).
     // A curve handle the same: clicked to select it, it is not moved onto the pointer's grid point (and no step is written).
-    const startsPointDrag = (pointerAction?.kind === "move-point" || pointerAction?.kind === "move-handle") && !pointerAction.dragging;
+    const startsPointDrag = (pointerAction?.kind === "move-point" || pointerAction?.kind === "move-handle" || pointerAction?.kind === "bend-segment") && !pointerAction.dragging;
     if (startsPointDrag && !pointDragStarted(pointerAction.press, { x: event.clientX, y: event.clientY })) return;
     if (point && pointerAction) {
       // Shift held while a point, a line or a selection is being dragged keeps the
@@ -2391,6 +2477,8 @@ export function SketchWorkspace({
       } else onMovePoint(action.pointId, action.current);
     } else if (action.kind === "move-handle") {
       if (action.dragging) onMoveHandle(action.pointId, action.handle, action.current, undefined, action.split);
+    } else if (action.kind === "bend-segment") {
+      if (action.dragging) onBendSegment?.(action.segmentId, action.current, action.amount);
     } else if (action.kind === "move-image") {
       onUpdateImage(action.imageId, {
         x: action.start.x + action.current.x - action.origin.x,
@@ -2703,11 +2791,17 @@ export function SketchWorkspace({
     };
     const onBlur = () => {
       arrowKeysDownRef.current.clear();
+      setAltHeld(false);
+      setBendHover(null);
       handOverNow();
       cancelPointerDrags();
     };
     const onVisibility = () => {
-      if (document.visibilityState !== "visible") cancelPointerDrags();
+      if (document.visibilityState !== "visible") {
+        setAltHeld(false);
+        setBendHover(null);
+        cancelPointerDrags();
+      }
     };
     const onEscapeDrag = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
@@ -2795,17 +2889,22 @@ export function SketchWorkspace({
       }
     };
     const syncAltModifier = (altKey: boolean, shiftKey: boolean) => {
+      setAltHeld(altKey);
       if (pointerAction?.kind === "resize-selection") {
         setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, fromCenter: altKey } : prev);
       }
       if (lastPointerRef.current) {
         const nextPointer = { clientX: lastPointerRef.current.clientX, clientY: lastPointerRef.current.clientY, altKey };
         lastPointerRef.current = nextPointer;
+        if (altKey) updateBendHoverRef.current(nextPointer);
+        else setBendHover(null);
         if (cruisePrimitive) {
           setCruiseSpot(dropPointFromEvent(nextPointer));
         } else if (!pointerAction || pointerAction.kind === "move-point" || pointerAction.kind === "bezier") {
           syncShiftConstrain(shiftKey);
         }
+      } else if (!altKey) {
+        setBendHover(null);
       }
     };
 
@@ -3362,6 +3461,30 @@ export function SketchWorkspace({
           onInsertPoint(segment.id, placement.point, placement.amount);
         }
       }
+      else if (event.button === 0 && tool === "select" && event.altKey && !event.shiftKey && onBendSegment) {
+        linePressRef.current = null;
+        const start = pointById.get(segment.startId);
+        const end = pointById.get(segment.endId);
+        const raw = unsnappedPointFromEvent(event);
+        if (start && end && raw) {
+          if (canBendSketchSegment(profile, segment.id)) {
+            const hit = bendPointOnSegment(segment, start, end, raw);
+            onSelectSegment(segment.id);
+            setBendHover(null);
+            beginEntityDrag(event, {
+              kind: "bend-segment",
+              pointerId: event.pointerId,
+              segmentId: segment.id,
+              amount: hit.t,
+              current: point ?? raw,
+              press: { x: event.clientX, y: event.clientY },
+              dragging: false,
+            });
+          } else {
+            onSelectSegment(segment.id);
+          }
+        }
+      }
       else if (event.button === 0 && tool === "select" && point && !event.shiftKey && linePressRef.current?.id === segment.id
         && event.timeStamp - linePressRef.current.at < SKETCH_DOUBLE_CLICK_MS
         && Math.hypot(event.clientX - linePressRef.current.x, event.clientY - linePressRef.current.y) <= SKETCH_DOUBLE_CLICK_PIXELS) {
@@ -3554,7 +3677,7 @@ export function SketchWorkspace({
       <section ref={wrapRef} className="sketch-plate-wrap" aria-label={t("aria.sketchPlate")}>
         <svg
           ref={svgRef}
-          className={`sketch-plate tool-${tool} ${pointerAction?.kind === "pan" ? "panning" : ""} ${noteMode ? "note-mode" : ""}`}
+          className={`sketch-plate tool-${tool} ${pointerAction?.kind === "pan" ? "panning" : ""} ${noteMode ? "note-mode" : ""} ${canHoverBend && altHeld && bendHover ? "bend-ready" : ""} ${pointerAction?.kind === "bend-segment" ? "bending" : ""}`}
           viewBox={`${pan.x - width / 2} ${pan.z - depth / 2} ${width} ${depth}`}
           preserveAspectRatio="xMidYMid meet"
           onPointerDownCapture={handlePanPointerDownCapture}
@@ -3581,6 +3704,7 @@ export function SketchWorkspace({
             lastPointerRef.current = null;
             if (!pointerAction && !keyboardCursorRef.current) setHover(null);
             setRefinePreview(null);
+            setBendHover(null);
             setCruiseSpot(null);
           }}
           onWheel={handleWheel}
@@ -3846,7 +3970,13 @@ export function SketchWorkspace({
               <SketchSegmentPath
                 key={segment.id}
                 segment={segment}
-                className={[isSegmentSelected(segment.id) ? "selected" : "", segment.construction ? "construction" : "", pointById.get(segment.startId)?.locked && pointById.get(segment.endId)?.locked ? "locked" : ""].filter(Boolean).join(" ")}
+                className={[
+                  isSegmentSelected(segment.id) ? "selected" : "",
+                  segment.construction ? "construction" : "",
+                  pointById.get(segment.startId)?.locked && pointById.get(segment.endId)?.locked ? "locked" : "",
+                  canHoverBend && altHeld && bendHover?.segmentId === segment.id ? "bendable" : "",
+                  pointerAction?.kind === "bend-segment" && pointerAction.segmentId === segment.id ? "bending" : "",
+                ].filter(Boolean).join(" ")}
                 d={segmentData(segment, pointById)}
                 events={entityEvents}
               />
@@ -3862,6 +3992,25 @@ export function SketchWorkspace({
               pointerEvents="none"
             />
           ) : null}
+          {canHoverBend && altHeld && bendHover ? (() => {
+            const label = t("sketch.bendHint");
+            const pill = dimensionPillSize(label, screenUnit, 18);
+            const spot = pointCoordinateLabelSpot(bendHover.point, pill, 8 * screenUnit);
+            return (
+              <g pointerEvents="none">
+                <circle
+                  className="sketch-bend-point"
+                  cx={bendHover.point.x}
+                  cy={bendHover.point.z}
+                  r={controlPointRadius}
+                />
+                <g className="sketch-segment-dimensions preview sketch-bend-hint" transform={`translate(${spot.x} ${spot.z})`}>
+                  <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
+                  <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                </g>
+              </g>
+            );
+          })() : null}
           <g className="sketch-segment-dimensions" pointerEvents="none">
             {dimensionLayouts.map(({ segment, label, pill, offset, labelPosition, samples, curved }) => {
               const shift = ({ point, normal }: (typeof samples)[number], distance: number) => ({ x: point.x + normal.x * distance, z: point.z + normal.z * distance });

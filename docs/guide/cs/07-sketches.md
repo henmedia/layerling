@@ -234,6 +234,8 @@ Bod ukazuje svůj druh tvarem: **kruh** je hladký bod, **čtverec** je bod, jeh
 
 S nástrojem {{ui:sketch.select}} změní [[Alt]] a kliknutí na bod roh na hladký bod a hladký nebo rozdělený bod zase na roh. Podržte [[Alt]] při uchopení ovládacího bodu: oba body se oddělí a pohne se jen tato strana. [[8]] oddělí ovládací body vybraných hladkých bodů.
 
+S nástrojem {{ui:sketch.select}} podržte [[Alt]] a táhněte kdekoli podél čáry, čímž rovnou stranu ohnete do křivky nebo rovnou přetvarujete stávající křivku s živým náhledem; koncové body zůstanou na místě a ovládací body se přizpůsobí automaticky (u hladkých bodů zůstávají v jedné přímce). Tah se uloží jako jeden krok zpět, [[Esc]] jej zruší a běžné tažení čáru dál posouvá.
+
 Hodnoty lze i zadat. Vybraný bod ukazuje na liště {{ui:sketch.selectionX}} a {{ui:sketch.selectionY}}: kde leží, v mm od počátku náčrtu, Y se počítá nahoru. Klikněte na úchyt a lišta místo toho ukáže {{ui:sketch.handleX}} a {{ui:sketch.handleY}}: kde úchyt leží vůči svému bodu. U hladkého bodu se protější úchyt otočí s ním. Dejte odpovídajícímu úchytu na druhé straně stejné Y a X s opačným znaménkem a křivka vyjde přesně zrcadlově; {{ui:sketch.mirror}} zrcadlí celou polovinu najednou.
 
 Chceš-li dvě přímé čáry vyrovnat, vyber tu, která se má otočit, klikni v liště na {{ui:sketch.makeParallel}} nebo {{ui:sketch.makePerpendicular}} a pak na druhou čáru. Vybraná čára se otočí kolem jednoho svého konce, až bude s druhou rovnoběžná nebo na ni kolmá, v jakémkoli úhlu, a zachová si délku; druhá čára zůstane na místě. U přímé strany uzavřeného obrysu se otočí celý tvar kolem tohoto konce, takže si zachová podobu. Pokud se obě čáry stýkají v rohu, otočí se kolem tohoto rohu. Je to jednorázový krok: nic nezůstane propojené, takže s oběma čarami lze potom volně pohybovat.
@@ -387,7 +389,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
 | kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
-| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body |
+| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
 | [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |

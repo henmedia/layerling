@@ -234,6 +234,8 @@ Um ponto mostra seu tipo pela forma: um **círculo** é um ponto suave, um **qua
 
 Com {{ui:sketch.select}}, [[Alt]] e um clique em um ponto transformam um canto em ponto suave, e um ponto suave ou separado de volta em canto. Segure [[Alt]] ao pegar uma alça: as duas alças se separam e só esse lado se move. [[8]] separa as alças dos pontos suaves selecionados.
 
+Com {{ui:sketch.select}}, segure [[Alt]] e arraste em qualquer ponto de uma linha para curvar diretamente um lado reto ou remodelar uma curva com prévia ao vivo; as extremidades ficam no lugar e as alças se ajustam automaticamente (pontos suaves mantêm as alças opostas alinhadas). Soltar grava em um único passo de desfazer, [[Esc]] cancela e o arraste normal continua movendo a linha.
+
 Os valores também podem ser digitados. Um ponto selecionado mostra {{ui:sketch.selectionX}} e {{ui:sketch.selectionY}} na barra: onde ele está, em mm a partir da origem do esboço, com Y contando para cima. Clique em uma alça e a barra mostra {{ui:sketch.handleX}} e {{ui:sketch.handleY}}: onde a alça está em relação ao próprio ponto. Em um ponto suave, a alça oposta gira junto. Dê à alça correspondente do outro lado o mesmo Y e o X com o sinal oposto, e a curva sai exatamente espelhada; {{ui:sketch.mirror}} espelha uma metade inteira de uma vez.
 
 Para alinhar duas linhas retas, selecione a que deve girar e clique em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra; depois clique na outra linha. A linha selecionada gira em torno de uma de suas pontas até ficar paralela ou em ângulo reto com a outra, qualquer que seja o ângulo, e mantém o próprio comprimento; a outra linha fica onde está. Em um lado reto de um contorno fechado, toda a forma gira em torno dessa ponta, mantendo seu formato intacto. Onde as duas linhas se encontram em um canto, ela gira em torno desse canto. É um passo único: nada fica vinculado, então qualquer uma das linhas pode ser movida depois.
@@ -387,7 +389,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo cheio de detalhes �
 | [[Shift]] | ao desenhar: travar a linha em passos de 15°; ao arrastar: manter o movimento em um eixo |
 | [[X]], [[Y]] | ao desenhar ou arrastar: manter a linha ou o movimento nesse eixo; a mesma tecla de novo solta |
 | roda do mouse | ao desenhar ou arrastar: um pouco mais longo ou mais curto; com [[Z]] pressionada: zoom |
-| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças |
+| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças, arrastar uma linha curva-a |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: digitar e definir o comprimento e o ângulo da próxima linha |
 | [[1]] a [[5]] | quando não estiver desenhando: escolher {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] deixam reto/canto, curva ou suave |
 | [[6]], [[7]], [[8]] | quando não estiver desenhando: alternar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa as alças dos pontos suaves selecionados |

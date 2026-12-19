@@ -7970,6 +7970,36 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   stroke-width: 3;
 }
 
+/* Alt + hover / drag on a line bends it directly (Discussion #2885). */
+.sketch-plate.tool-select.bend-ready:not(.panning),
+.sketch-segments path.bendable {
+  cursor: grab;
+}
+
+.sketch-plate.tool-select.bending:not(.panning),
+.sketch-segments path.bending {
+  cursor: grabbing;
+}
+
+.sketch-segments path.bendable,
+.sketch-segments path.bending {
+  stroke: #079bc6;
+  stroke-width: 4.5;
+}
+
+.sketch-segments path.construction.bendable,
+.sketch-segments path.construction.bending {
+  stroke: #ff8a00;
+  stroke-width: 3.5;
+}
+
+.sketch-bend-point {
+  fill: #ffffff;
+  stroke: #079bc6;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
 /* Freehand (#1280): the line under the pen while it is drawn, before it becomes points. */
 .sketch-freehand-preview {
   fill: none;

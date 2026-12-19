@@ -121,6 +121,7 @@ import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
 import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, removeSketchSegments, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
+import { bendSketchSegment } from "@/lib/sketchSegmentBend";
 import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
@@ -8312,6 +8313,20 @@ export function LayerlingEditor({
   const flipSketchSegmentCurveAction = useCallback((id: string) => {
     const next = flipSketchSegmentCurve(sketchProfile, id);
     if (next) commitSketchProfile(next, t("status.sketchCurveFlipped"));
+  }, [commitSketchProfile, sketchProfile]);
+
+  /** Alt + drag on a line: bends it straight into a curve or reshapes an existing curve, one undo step (Discussion #2885). */
+  const bendSketchSegmentAction = useCallback((id: string, target: { x: number; z: number }, amount: number) => {
+    const segment = sketchProfile.segments.find((entry) => entry.id === id);
+    const start = segment && sketchProfile.points.find((point) => point.id === segment.startId);
+    const end = segment && sketchProfile.points.find((point) => point.id === segment.endId);
+    if (start?.locked || end?.locked) {
+      setNotice(t("status.sketchOutlineLocked"));
+      return;
+    }
+    const next = bendSketchSegment(sketchProfile, id, target, amount);
+    if (next) commitSketchProfile(next, t("status.sketchLineCurved"));
+    else setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   const straightenSketchSegmentAction = useCallback((id: string) => {
@@ -29730,6 +29745,7 @@ export function LayerlingEditor({
             onStraightenSegments={straightenSketchSegmentsAction}
             onStraightenSegment={straightenSketchSegmentAction}
             onFlipSegment={flipSketchSegmentCurveAction}
+            onBendSegment={bendSketchSegmentAction}
             onSetSegmentConstruction={setSketchSegmentConstruction}
             onApplyFillet={applySketchFilletHandler}
             onApplyChamfer={applySketchChamferHandler}

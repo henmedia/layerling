@@ -102,5 +102,22 @@
       "da": "Redigering og måling",
       "de": "Bearbeiten und Messen"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: bend lines directly with Alt + drag",
+      "de": "Skizze: Linien direkt mit Alt + Ziehen biegen"
+    },
+    "body": {
+      "en": "With Select, hold Alt (Option on a Mac) and drag anywhere along a line to bend a straight side into a curve or reshape an existing curve with a live preview. Hovering highlights the line with a bend hint; endpoints stay put, smooth points keep their opposite handles in line, Escape cancels, and releasing saves one undo step. A plain drag still moves the line.",
+      "de": "Mit Auswählen: Halte Alt (am Mac Option) und ziehe irgendwo entlang einer Linie, um eine gerade Seite direkt zu einer Kurve zu biegen oder eine bestehende Kurve mit Live-Vorschau umzuformen. Beim Überfahren wird die Linie mit einem Biegehinweis hervorgehoben; die Endpunkte bleiben stehen, glatte Punkte halten den gegenüberliegenden Griff auf einer Linie, Esc bricht ab, und beim Loslassen entsteht ein einziger Rückgängig-Schritt. Ein normales Ziehen verschiebt die Linie weiterhin."
+    },
+    "topic": {
+      "en": "Sketches",
+      "de": "Skizzen"
+    },
+    "guide": {
+      "section": "sketchCurve"
+    }
   }
 ]

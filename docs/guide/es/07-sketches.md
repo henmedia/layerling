@@ -234,6 +234,8 @@ Un punto muestra su tipo con su forma: un **círculo** es un punto suave, un **c
 
 Con {{ui:sketch.select}}, [[Alt]] y un clic en un punto convierten una esquina en un punto suave, y un punto suave o separado de nuevo en esquina. Si mantienes [[Alt]] al coger un tirador, los dos tiradores se separan y solo se mueve ese lado. [[8]] separa los tiradores de los puntos suaves seleccionados.
 
+Con {{ui:sketch.select}}, mantén [[Alt]] y arrastra en cualquier punto de una línea para curvar directamente un lado recto o remodelar una curva con vista previa en vivo; los extremos no se mueven y los tiradores se ajustan automáticamente (los puntos suaves mantienen sus tiradores opuestos alineados). Al soltar se guarda en un solo paso de deshacer, [[Esc]] cancela y arrastrar sin Alt sigue moviendo la línea.
+
 Los valores también se pueden escribir. Un punto seleccionado muestra {{ui:sketch.selectionX}} y {{ui:sketch.selectionY}} en la barra: dónde está, en mm desde el origen del boceto, con Y contando hacia arriba. Haz clic en un tirador y la barra muestra en su lugar {{ui:sketch.handleX}} y {{ui:sketch.handleY}}: dónde está el tirador respecto a su propio punto. En un punto suave, el tirador opuesto gira con él. Da al tirador correspondiente del otro lado la misma Y y la X con el signo contrario, y la curva sale exactamente simétrica; {{ui:sketch.mirror}} refleja toda una mitad de una vez.
 
 Para alinear dos líneas rectas, selecciona la que debe girar y haz clic en {{ui:sketch.makeParallel}} o {{ui:sketch.makePerpendicular}} en la barra, y luego en la otra línea. La línea seleccionada gira sobre uno de sus extremos hasta quedar paralela o perpendicular a la otra, con cualquier ángulo, y conserva su longitud; la otra línea se queda donde está. En un lado recto de un contorno cerrado, gira toda la forma sobre ese extremo para mantener intacta su figura. Si las dos líneas se unen en una esquina, gira sobre esa esquina. Es un paso único: no queda nada vinculado, así que después se puede mover cualquiera de las dos.
@@ -387,7 +389,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
 | [[X]], [[Y]] | al dibujar o arrastrar: mantener la línea o el movimiento en ese eje; la misma tecla otra vez lo libera |
 | rueda del ratón | al dibujar o arrastrar: un poco más largo o más corto; con [[Z]] pulsada: zoom |
-| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores |
+| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
 | [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; [[8]] separa los tiradores de los puntos suaves seleccionados |
