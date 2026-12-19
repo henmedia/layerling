@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 7 (STEP round trip):** A latch made as its pins alone in an older version floated 2.2 mm above the plate in STEP files and in the edge tool; it now sits on the plate there as it does on screen.
+
 - **Whole-project check, fifteenth pass, part 1 (newly exact shapes):** A mitred picture frame with the ogee or astragal profile and no edge break now gets its exact body too, so it goes into STEP files; and a fillet stored on a group that is not opened for the edge tool keeps its edge numbers.
 
 - **Whole-project check, fifteenth pass, part 6 (sketch and patterns):** A text along a curve of its own no longer turns its curve round when its sketch is opened and finished without a change, so that leaves no empty step in the undo history.
