@@ -62,6 +62,7 @@ type Pending = {
    * left on it kept each finished task's arguments - the meshes it worked on - until the editor closed.
    */
   stopListening?: () => void;
+  signal?: AbortSignal;
 };
 
 let worker: Worker | null = null;
@@ -97,6 +98,17 @@ function settle(requestId: number) {
   return entry;
 }
 
+/** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
+function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (signal?.aborted) return new Promise<T>(() => {});
+  return new Promise<T>((resolve, reject) => {
+    Promise.resolve().then(fallback).then(
+      (value) => { if (!signal?.aborted) resolve(value); },
+      (error) => { if (!signal?.aborted) reject(error); },
+    );
+  });
+}
+
 /** The worker is gone: what it still had to do runs on the page. */
 function dropWorker(crashed: boolean) {
   worker?.terminate();
@@ -111,7 +123,7 @@ function dropWorker(crashed: boolean) {
   const orphans = Array.from(pending.keys());
   orphans.forEach((requestId) => {
     const entry = settle(requestId);
-    entry?.fallback().then(entry.resolve, entry.reject);
+    if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
   });
 }
 
@@ -202,17 +214,17 @@ function startWorker(): Promise<Worker | null> {
  */
 async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
-  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return fallback();
+  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
   let ready = await startWorker();
   if (signal?.aborted) return new Promise<T>(() => {});
   // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
   // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
   while (ready && ready !== worker) {
-    if (disabled) return fallback();
+    if (disabled) return runFallback(fallback, signal);
     ready = await startWorker();
     if (signal?.aborted) return new Promise<T>(() => {});
   }
-  if (!ready) return fallback();
+  if (!ready) return runFallback(fallback, signal);
   const requestId = ++requestCounter;
   const packed = packValue(args);
   const request: GeometryWorkerRequest = {
@@ -241,7 +253,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
     };
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
     notifyBusy();
     signal?.addEventListener("abort", onAbort, { once: true });
     try {
@@ -249,7 +261,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     } catch {
       // The arguments cannot cross (should not happen with editor shapes): the page does it.
       const entry = settle(requestId);
-      entry?.fallback().then(entry.resolve, entry.reject);
+      if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
     }
   });
 }
