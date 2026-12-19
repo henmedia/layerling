@@ -7559,6 +7559,7 @@ export function LayerlingEditor({
     }
     const nextIndex = currentIndex - 1;
     sketchHistoryIndexRef.current = nextIndex;
+    sketchKeyRunRef.current = null;
     setSketchHistoryIndex(nextIndex);
     setSketchProfile(cloneSketchProfile(currentHistory[nextIndex] ?? emptySketchProfile()));
     setSketchActivePointId(null);
@@ -7575,6 +7576,7 @@ export function LayerlingEditor({
     }
     const nextIndex = currentIndex + 1;
     sketchHistoryIndexRef.current = nextIndex;
+    sketchKeyRunRef.current = null;
     setSketchHistoryIndex(nextIndex);
     setSketchProfile(cloneSketchProfile(currentHistory[nextIndex] ?? emptySketchProfile()));
     setSketchActivePointId(null);
