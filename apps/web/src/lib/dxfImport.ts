@@ -121,8 +121,12 @@ function readPairs(text: string): Pair[] {
 }
 
 const num = (value: string | undefined, fallback = 0) => {
-  const parsed = value === undefined ? Number.NaN : Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
+  if (value === undefined) return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number.parseFloat(trimmed);
+  if (!Number.isFinite(parsed)) throw new DxfImportError("unreadable", "The DXF file could not be read");
+  return parsed;
 };
 const first = (entity: Entity, code: number) => entity.pairs.find(([c]) => c === code)?.[1];
 const all = (entity: Entity, code: number) => entity.pairs.filter(([c]) => c === code).map(([, value]) => value);
@@ -415,14 +419,22 @@ function transformPiece(matrix: Matrix, piece: Piece): Piece {
   };
 }
 
-function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, out: Collected, depth: number) {
+function collect(
+  drawing: Drawing,
+  entities: readonly Entity[],
+  matrix: Matrix,
+  out: Collected,
+  depth: number,
+  activeBlocks: ReadonlySet<string> = new Set(),
+) {
   const skip = (type: string) => {
     out.skipped[type] = (out.skipped[type] ?? 0) + 1;
   };
   for (const entity of entities) {
     if ((out.visits += 1) > MAX_DXF_ENTITY_VISITS) throw tooComplex();
-    // Paper space (a sheet with its frame) and layers that are off or frozen are not the part.
+    // Paper space (a sheet with its frame), invisible entities (60 = 1), and layers that are off or frozen are not the part.
     if (num(first(entity, 67)) === 1) continue;
+    if (Math.round(num(first(entity, 60))) === 1) continue;
     if (drawing.layersOff.has((first(entity, 8) ?? "0").toUpperCase())) continue;
     if (!OUTLINE_TYPES.has(entity.type)) {
       skip(entity.type);
@@ -510,8 +522,9 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         break;
       }
       case "INSERT": {
-        const block = drawing.blocks.get((first(entity, 2) ?? "").toUpperCase());
-        if (!block || depth > 16 || block.entities.length === 0) break;
+        const blockName = (first(entity, 2) ?? "").toUpperCase();
+        const block = drawing.blocks.get(blockName);
+        if (!block || depth > 16 || block.entities.length === 0 || activeBlocks.has(blockName)) break;
         const at = point(10, 20);
         const sx = num(first(entity, 41), 1);
         const sy = num(first(entity, 42), 1);
@@ -524,13 +537,14 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         if (rows * columns > MAX_DXF_ENTITY_VISITS) throw tooComplex();
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
+        const nextActive = new Set(activeBlocks).add(blockName);
         for (let row = 0; row < rows; row += 1) {
           for (let column = 0; column < columns; column += 1) {
             // Array spacing runs along the turned axes; the block's base point lands on the insertion point.
             const offset = { x: column * columnSpacing, y: row * rowSpacing };
             const local: Matrix = [cos * sx, sin * sx, -sin * sy, cos * sy, at.x + cos * offset.x - sin * offset.y, at.y + sin * offset.x + cos * offset.y];
             const toBase: Matrix = [1, 0, 0, 1, -block.base.x, -block.base.y];
-            collect(drawing, block.entities, multiply(place, multiply(local, toBase)), out, depth + 1);
+            collect(drawing, block.entities, multiply(place, multiply(local, toBase)), out, depth + 1, nextActive);
           }
         }
         break;
