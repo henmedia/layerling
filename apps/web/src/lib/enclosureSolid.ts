@@ -680,7 +680,10 @@ function latchSolid(cad: OcctKernel, fields: LatchFields): ShapeHandle {
     const pinCyl = cylinderAlongX(cad, -inside - overlap, inside + overlap, pin, measures.reach + zShift, measures.pin);
     return oneSolid(cad, cad.unifySameDomain(cad.fuseAll([left, right, pinCyl])), "latch pin mount");
   };
-  const solids = [pinMount(plan.bodyPin, -1), pinMount(plan.lidPin, 1)];
+  // Legacy pins without latchPinsFitBox leave room for the omitted clip tab below the lower cheek;
+  // both putGeometryOnBase (viewport) and bufferGeometryToMeshData (STL/booleans) shift minY to 0.
+  const yShift = part === "pins" ? Math.max(0, plan.bodyPin - plan.cheekRun) : 0;
+  const solids = [pinMount(plan.bodyPin - yShift, -1), pinMount(plan.lidPin - yShift, 1)];
   if (part === "both") {
     const clipFace = latchClipFace(cad, measures, (v, n) => ({
       x: -measures.width / 2,
