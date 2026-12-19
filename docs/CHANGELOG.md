@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eighteenth pass, part 1 (building bricks):** Building bricks: the exact body of a brick frees its intermediate kernel shapes as it goes (up to 1,561 per brick, about 20 % faster to build, the body itself unchanged); a mini brick with axle holes, an even size, studs in the centre and a large play no longer has a loose stud floating inside its middle hole.
+
 - **Command search: "Lego" finds the building bricks (forum):** Typing lego, duplo, Baustein or Klemmbaustein into Ctrl+K (or the shapes search) now lists the building bricks and all their types.
 
 ## 1.208.0
