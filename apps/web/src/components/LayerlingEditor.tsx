@@ -24641,7 +24641,7 @@ export function LayerlingEditor({
                 : connectors.kind === "snaps"
                   ? (() => {
                     const fins = snapFinMeasures(connectors);
-                    return { depth: connectors.snapDepth, thickness: connectors.snapThickness, hold: connectors.snapHold, finsAcross: Math.round(fins.width * 1000) / 1000, slotWidth: Math.round(fins.slotWidth * 1000) / 1000, strainPercent: Math.round(fins.strain * 1000) / 10 };
+                    return { depth: connectors.snapDepth, thickness: connectors.snapThickness, hold: connectors.snapHold, finsAcross: Math.round(fins.width * 1000) / 1000, slotWidth: Math.round(fins.slotWidth * 1000) / 1000, faceLength: Math.round(fins.faceLength * 1000) / 1000, preload: Math.round(fins.preload * 1000) / 1000, strainPercent: Math.round(fins.strain * 1000) / 10 };
                   })()
                 : connectors.kind === "magnets"
                   ? (() => {
@@ -24654,7 +24654,8 @@ export function LayerlingEditor({
                       ? { depth: connectors.depth, lipWidth: connectors.lipWidth }
                       : { diameter: connectors.diameter, depth: connectors.depth }),
               ...(connectors.kind === "dowels" ? { dowelBase: connectors.dowelBase && !connectors.dowelFilament, dowelFilament: connectors.dowelFilament } : {}),
-              clearance: connectors.clearance,
+              // Snap fins keep a least clearance (MIN_SNAP_CLEARANCE): the answer names the one they were made with.
+              clearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
               ...(() => {
                 // The spots' counts the cuts kept apart become one: how many got no connector (Discussion #2695).
                 const { spotsOnFace: _onFace, spotsWithoutRoom: _withoutRoom, ...counts } = tally ?? { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 };

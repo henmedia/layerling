@@ -1619,8 +1619,8 @@ const MAX_AUTO_SNAPS = 4;
  * slopes lie in the plane the face leans in, so the lean comes straight off them; past this the panel says so.
  */
 const SNAP_STANDING_LEAN = 0.17;
-/** How many more snaps than asked are tried when the number asked does not come out whole (placeSnapsOnPiece). */
-const SNAP_EXTRA_TRIES = 6;
+/** The most rows and columns of snap rooms tried on a piece (snapGrids). */
+const SNAP_GRID_MOST = 32;
 
 type SnapMeasureOptions = Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold" | "clearance">;
 
@@ -1773,8 +1773,8 @@ export type SnapPlacement = Pick<SplitConnectorOptions, "count"> & SnapMeasureOp
  * empty list when the piece has no room for one. The piece is pressed together along the fins until a snap's room is as
  * long as it is wide, and the snaps are spread on that as round connectors are (placeConnectorsOnPiece). That spreads
  * them well but answers for a round room, not the snap's long one, so each spot is then checked as the rectangle it is.
- * Where the number asked does not come out whole, other numbers are spread and rows and columns of rooms are tried
- * (snapGrid); of the try that fits the most, the snaps furthest apart are kept, up to the number asked. So a face with
+ * Where the number asked does not come out whole, rows and columns of rooms are tried (snapGrids) and a few other
+ * numbers are spread; of the try that fits the most, the snaps furthest apart are kept, up to the number asked. So a face with
  * room for one gets one, and asking for more never gives fewer.
  */
 export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPlacement, angle: number): Vec2[] {
@@ -1804,13 +1804,20 @@ export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPl
     edgeMargin: margins.across,
     ...(squeezedAvoid?.length ? { avoid: squeezedAvoid, avoidRadius: 2 * margins.across } : {}),
   }).map(([x, y]) => fromTongues(angle, x / squeeze, y)));
+  // No room for one snap's rectangle in the piece's own box along and across the fins: nothing to spread.
+  const grids = snapGrids(usable, angle, margins);
+  if (!grids.length) return [];
   let best = spread(asked);
   if (best.length < asked) {
-    const grid = fitting(snapGrid(usable, angle, margins));
-    if (grid.length > best.length) best = grid;
-    // More than asked first - a spread of four may fit where one of three did not - then fewer, while that could still gain.
-    for (let count = asked + SNAP_EXTRA_TRIES; count > best.length && best.length < asked; count -= 1) {
-      if (count === asked) continue;
+    for (const grid of grids) {
+      const kept = fitting(grid);
+      if (kept.length > best.length) best = kept;
+    }
+    // A few more than asked - a spread of four may fit where one of three did not - then fewer, while that could still
+    // gain. Where nothing fitted at all, in rows and columns either, no more is tried: the face has no room for one.
+    const counts = best.length ? [asked + 1, asked + 2, asked + 3, ...Array.from({ length: asked - 1 }, (_, index) => asked - 1 - index)] : [];
+    for (const count of counts) {
+      if (best.length >= asked || (count < asked && count <= best.length)) break;
       const kept = spread(count);
       if (kept.length > best.length) best = kept;
     }
@@ -1819,10 +1826,11 @@ export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPl
 }
 
 /**
- * Rows and columns of snap rooms over the piece, as many as its box along and across the fins takes, spread evenly over
- * it: what fits a face with straight sides exactly, where spreading by shares leaves a room out.
+ * Rows and columns of snap rooms over the piece, as many as its box along and across the fins takes, laid out two ways:
+ * spread evenly over the box, which fills a face with straight sides, and packed room against room about the box's
+ * middle, which fits a round face where the spread ones reach over its rim. No list when the box takes no room at all.
  */
-function snapGrid(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[] {
+function snapGrids(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[][] {
   let minS = Number.POSITIVE_INFINITY;
   let maxS = Number.NEGATIVE_INFINITY;
   let minT = Number.POSITIVE_INFINITY;
@@ -1834,13 +1842,23 @@ function snapGrid(rings: readonly SectionRing[], angle: number, margins: ReturnT
     minT = Math.min(minT, t);
     maxT = Math.max(maxT, t);
   }
-  const rows = Math.min(32, Math.floor((maxS - minS + 1e-6) / (2 * margins.along)));
-  const columns = Math.min(32, Math.floor((maxT - minT + 1e-6) / (2 * margins.across)));
-  const middles: Vec2[] = [];
-  for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
-    middles.push(fromTongues(angle, minS + ((row + 0.5) * (maxS - minS)) / rows, minT + ((column + 0.5) * (maxT - minT)) / columns));
+  const rows = Math.min(SNAP_GRID_MOST, Math.floor((maxS - minS + 2 * SNAP_ROOM_SLACK) / (2 * margins.along)));
+  const columns = Math.min(SNAP_GRID_MOST, Math.floor((maxT - minT + 2 * SNAP_ROOM_SLACK) / (2 * margins.across)));
+  if (rows < 1 || columns < 1) return [];
+  const laid = (inRows: number, inColumns: number, pitchS: number, pitchT: number) => {
+    const middles: Vec2[] = [];
+    for (let row = 0; row < inRows; row += 1) for (let column = 0; column < inColumns; column += 1) {
+      middles.push(fromTongues(angle, (minS + maxS) / 2 + (row - (inRows - 1) / 2) * pitchS, (minT + maxT) / 2 + (column - (inColumns - 1) / 2) * pitchT));
+    }
+    return middles;
+  };
+  const grids = [laid(rows, columns, (maxS - minS) / rows, (maxT - minT) / columns)];
+  // Packed, with all the rows and columns the box takes and with one fewer of each: a round face is narrower than its
+  // box where the outermost would lie.
+  for (const inRows of new Set([rows, Math.max(1, rows - 1)])) for (const inColumns of new Set([columns, Math.max(1, columns - 1)])) {
+    grids.push(laid(inRows, inColumns, 2 * margins.along, 2 * margins.across));
   }
-  return middles;
+  return grids;
 }
 
 /** `count` of these points, chosen to lie as far from each other as can be: the first, then each time the one furthest from those taken. */

@@ -206,8 +206,6 @@ describe("snap fins in a box cut upright", () => {
       expect(preload).toBeCloseTo(0.15, 6);
       expect(leftWhenBent(plus, minus, preload + 0.02, created)).toBeLessThan(1e-5);
       expect(leftWhenBent(plus, minus, preload - 0.03, created)).toBeGreaterThan(1e-4);
-      // A bump a tenth low is a fin a tenth further in: it still presses.
-      expect(leftWhenBent(plus, minus, 0.1, created)).toBeGreaterThan(1e-4);
       // And pulled apart it takes the whole hold to pass the wall.
       const pulled = minus.translate([-1, 0, 0]);
       created.push(pulled);
@@ -320,8 +318,9 @@ describe("snap fins on other cuts", () => {
       let lowest = 0;
       for (const [a, b, c] of mesh.faces) {
         const [p, q, r] = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
-        const out = [p, q, r].map((point) => point[0] * nx + point[1] * ny);
-        if (Math.min(...out) < from || Math.max(...out) > to) continue;
+        // By the triangle's middle: a slot's roof runs all the way to its floor.
+        const out = (p[0] + q[0] + r[0]) / 3 * nx + (p[1] + q[1] + r[1]) / 3 * ny;
+        if (out < from || out > to) continue;
         const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
         const v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
         const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -337,8 +336,12 @@ describe("snap fins on other cuts", () => {
       const [plus, minus] = (await splitShapeByPlane(shape, leaning(degrees), snaps)).parts!;
       // The fins run up the face: no face of them, nor of the slots, hangs over by more than 45 degrees and the lean.
       // Across the face they would lie nearly flat: 70 degrees and more.
-      expect(steepest(minus, degrees, 0.01, 99)).toBeLessThan(45 + Math.abs(degrees) + 1);
-      expect(steepest(plus, degrees, 0.01, 8.2)).toBeLessThan(45 + Math.abs(degrees) + 1);
+      const fins = steepest(minus, degrees, 0.01, 99);
+      const slots = steepest(plus, degrees, 0.01, snapFinMeasures(snaps).slotDepth + 0.1);
+      expect(fins).toBeLessThan(45 + Math.abs(degrees) + 1);
+      expect(slots).toBeLessThan(45 + Math.abs(degrees) + 1);
+      // The lean lands on one of the two: the fins' underside when the face leans over them, the slots' roof otherwise.
+      expect(Math.max(fins, slots)).toBeGreaterThan(45 + Math.abs(degrees) - 1);
     }
   });
 

@@ -172,7 +172,8 @@ describe("the measures of a snap", () => {
       if (snapHold > MIN_SNAP_HOLD) expect(each.preload).toBeGreaterThan(0.1 + 0.02);
       // The dimple stays in the slot: not past its floor, and no wider than the slot is long at that depth.
       expect(each.bumpAt + each.seat + each.dimpleEdge).toBeLessThanOrEqual(each.slotDepth + 1e-9);
-      expect(each.dimpleEdge + each.seat).toBeLessThan(each.slotLength / 2 - each.bumpAt);
+      // Round, against the slot's 45 degree ends: its rim keeps off them, which takes root two times its half width.
+      expect(Math.SQRT2 * each.dimpleEdge).toBeLessThanOrEqual(each.slotLength / 2 - (each.bumpAt + each.seat));
       expect(each.dimpleReach).toBeCloseTo(snapHold + SNAP_DIMPLE_PLAY, 9);
       expect(each.dimpleSphere).toBeCloseTo(each.bumpSphere + SNAP_DIMPLE_PLAY, 9);
     }
@@ -352,6 +353,48 @@ describe("where the snaps go on a piece", () => {
         for (const point of points) expect(snapFitsPiece([rectangle(width, height)], angle, point, measures)).toBe(true);
       }
     }
+  });
+
+  it("packs the rooms on a round face, where spread over its box they would reach past the rim", () => {
+    // A disc 40 mm across takes four side by side about its middle, where five spread over its box would not fit.
+    const four = placeSnapsOnPiece([circle(20)], { ...snaps, count: 4 }, 90);
+    expect(four).toHaveLength(4);
+    expectApart(four, 90);
+    for (const point of four) expect(snapFitsPiece([circle(20)], 90, point, measures)).toBe(true);
+    // Never fewer for asking more, on round faces and an L too.
+    const ell: SectionRing = [[0, 0], [60, 0], [60, 22], [22, 22], [22, 60], [0, 60]];
+    for (const rings of [[circle(20)], [circle(30)], [ell]]) {
+      let before = 0;
+      for (let count = 1; count <= 10; count += 1) {
+        const points = placeSnapsOnPiece(rings, { ...snaps, count }, 90);
+        expect(points.length).toBeGreaterThanOrEqual(before);
+        expect(points.length).toBeLessThanOrEqual(count);
+        before = points.length;
+        expectApart(points, 90);
+        for (const point of points) expect(snapFitsPiece(rings, 90, point, measures)).toBe(true);
+      }
+      expect(before).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("answers at once for a face with no room, and soon for one where the number asked does not fit", () => {
+    const timed = (rings: SectionRing[], count: number) => {
+      const start = performance.now();
+      const points = placeSnapsOnPiece(rings, { ...snaps, count }, 90);
+      return { points, took: performance.now() - start };
+    };
+    // Too low for the fins: no spreading is tried.
+    const low = timed([rectangle(300, 17)], 8);
+    expect(low.points).toEqual([]);
+    expect(low.took).toBeLessThan(20);
+    // A thin ring 300 mm across: its box has room, the ring itself has none.
+    const ring = timed([circle(150, 200), circle(146, 200, true)], 4);
+    expect(ring.points).toEqual([]);
+    expect(ring.took).toBeLessThan(1000);
+    // Sixteen asked of a face that takes two.
+    const small = timed([rectangle(16, 22)], 16);
+    expect(small.points).toHaveLength(2);
+    expect(small.took).toBeLessThan(1000);
   });
 
   it("keeps away from spots where the other half had no room, by a whole room", () => {
