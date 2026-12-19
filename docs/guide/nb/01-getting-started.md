@@ -95,7 +95,7 @@ Linjen viser også navnet på designet; klikk på det for å gi designet nytt na
 
 ### Forhåndsvisning og presentasjon
 
-For å se på modellen uten editoren rundt slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: båndet, tittellinjen, bunnteksten, objektlisten, egenskapene og kameralinjen forsvinner, og arbeidsplanet med rutenettet og visningskuben blir. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bare modellen er igjen, uten arbeidsplan og markering, og nettleseren fyller skjermen, for å vise frem et design eller for et rent skjermbilde. Samme tast, [[Esc]] eller knappen øverst til høyre gir alt tilbake slik det var; begge finnes også i kommandosøket. De virker i 3D-editoren, ikke i en skisse.
+For å se på modellen uten editoren rundt slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: båndet, tittellinjen, bunnteksten, objektlisten, egenskapene og kameralinjen forsvinner, og arbeidsplanet med rutenettet og visningskuben blir. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bare modellen er igjen, uten arbeidsplan og markering, og nettleseren fyller skjermen, for å vise frem et design eller for et rent skjermbilde. Samme tast, [[Esc]] eller knappen øverst til høyre gir alt tilbake slik det var; begge finnes også i kommandosøket. De virker i 3D-editoren, ikke i en skisse. I presentasjonen dreier [[T]] eller knappen {{ui:viewMode.turntable}} visningen sakte rundt modellen, for å vise den frem eller til en kort skjermvideo; å dra med musen holder den.
 
 ## Din første del
 

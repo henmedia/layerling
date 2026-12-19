@@ -1,14 +1,31 @@
 [
   {
     "title": {
+      "en": "Please save and reload all open layerling tabs",
+      "da": "Gem og genindlæs alle åbne layerling-faner",
+      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
+    },
+    "body": {
+      "en": "This version changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older cannot cope with the change and may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs from version 1.206.0 on cope with the change.",
+      "da": "Denne version ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan ikke håndtere ændringen og kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner fra og med version 1.206.0 kan håndtere ændringen.",
+      "de": "Diese Version ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kommt mit der Umstellung nicht zurecht und kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs ab Version 1.206.0 kommen mit der Umstellung zurecht."
+    },
+    "topic": {
+      "en": "Saving",
+      "da": "Gemning",
+      "de": "Speichern"
+    }
+  },
+  {
+    "title": {
       "en": "Preview and presentation: the screen for your model",
       "da": "Eksempel og præsentation: skærmen til din model",
       "de": "Vorschau und Präsentation: der Bildschirm für dein Modell"
     },
     "body": {
-      "en": "Ctrl+Alt+P switches on the preview: the bars and panels go away, the workplane with its grid and the view cube stay.\n\nCtrl+Alt+F switches on the presentation: only the model is left, in full screen, for showing a design or for a clean screenshot.\n\nThe same key, Esc or the button at the top right brings everything back as it was. Both are in the command search as well.",
-      "da": "Ctrl+Alt+P tænder for eksemplet: bjælker og paneler forsvinder, arbejdsplanet med gitteret og visningsterningen bliver.\n\nCtrl+Alt+F tænder for præsentationen: kun modellen er tilbage, i fuld skærm, til at vise et design frem eller til et rent skærmbillede.\n\nSamme tast, Esc eller knappen øverst til højre bringer alt tilbage, som det var. Begge findes også i kommandosøgningen.",
-      "de": "Strg+Alt+P schaltet die Vorschau ein: Leisten und Fenster verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben.\n\nStrg+Alt+F schaltet die Präsentation ein: Nur das Modell bleibt, im Vollbild, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto.\n\nDieselbe Taste, Esc oder der Knopf oben rechts stellt alles wieder her, wie es war. Beide stehen auch in der Befehlssuche."
+      "en": "Ctrl+Alt+P switches on the preview: the bars and panels go away, the workplane with its grid and the view cube stay.\n\nCtrl+Alt+F switches on the presentation: only the model is left, in full screen, for showing a design or for a clean screenshot.\n\nThe same key, Esc or the button at the top right brings everything back as it was. Both are in the command search as well.\n\nIn the presentation, T or the Turntable button turns the view slowly round the model.",
+      "da": "Ctrl+Alt+P tænder for eksemplet: bjælker og paneler forsvinder, arbejdsplanet med gitteret og visningsterningen bliver.\n\nCtrl+Alt+F tænder for præsentationen: kun modellen er tilbage, i fuld skærm, til at vise et design frem eller til et rent skærmbillede.\n\nSamme tast, Esc eller knappen øverst til højre bringer alt tilbage, som det var. Begge findes også i kommandosøgningen.\n\nI præsentationen drejer T eller knappen Drejeskive visningen langsomt om modellen.",
+      "de": "Strg+Alt+P schaltet die Vorschau ein: Leisten und Fenster verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben.\n\nStrg+Alt+F schaltet die Präsentation ein: Nur das Modell bleibt, im Vollbild, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto.\n\nDieselbe Taste, Esc oder der Knopf oben rechts stellt alles wieder her, wie es war. Beide stehen auch in der Befehlssuche.\n\nIn der Präsentation dreht T oder der Knopf Drehteller die Ansicht langsam um das Modell."
     },
     "topic": {
       "en": "View",

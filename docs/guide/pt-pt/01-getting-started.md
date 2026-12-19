@@ -95,7 +95,7 @@ A barra também mostra o nome do design; clique nele para lhe mudar o nome sem s
 
 ### Pré-visualização e apresentação
 
-Para olhar para o modelo sem o editor à volta, [[Ctrl]]+[[Alt]]+[[P]] liga a {{ui:viewMode.preview}}: o friso, a linha do título, o rodapé, a lista de objetos, as propriedades e a barra da câmara desaparecem, e o plano de trabalho com a sua grelha e o cubo de vista ficam. [[Ctrl]]+[[Alt]]+[[F]] liga a {{ui:viewMode.presentation}}: fica só o modelo, sem plano de trabalho nem seleção, e o navegador ocupa o ecrã, para mostrar um projeto ou para uma captura de ecrã limpa. A mesma tecla, [[Esc]] ou o botão no canto superior direito repõe tudo como estava; ambas estão também na pesquisa de comandos. Funcionam no editor 3D, não num esboço.
+Para olhar para o modelo sem o editor à volta, [[Ctrl]]+[[Alt]]+[[P]] liga a {{ui:viewMode.preview}}: o friso, a linha do título, o rodapé, a lista de objetos, as propriedades e a barra da câmara desaparecem, e o plano de trabalho com a sua grelha e o cubo de vista ficam. [[Ctrl]]+[[Alt]]+[[F]] liga a {{ui:viewMode.presentation}}: fica só o modelo, sem plano de trabalho nem seleção, e o navegador ocupa o ecrã, para mostrar um projeto ou para uma captura de ecrã limpa. A mesma tecla, [[Esc]] ou o botão no canto superior direito repõe tudo como estava; ambas estão também na pesquisa de comandos. Funcionam no editor 3D, não num esboço. Na apresentação, [[T]] ou o botão {{ui:viewMode.turntable}} roda a vista devagar à volta do modelo, para o mostrar ou para um vídeo curto do ecrã; arrastar com o rato segura-a.
 
 ## A tua primeira peça
 

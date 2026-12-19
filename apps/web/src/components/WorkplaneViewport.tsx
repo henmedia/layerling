@@ -181,6 +181,8 @@ const CORNER_RULER_DEFAULT_ARM_Z = 80;
 // A height is no longer held to the 220 mm of the old plate: the plate sets how far the sliders reach, the guard is for a typo (#425).
 /** A finger held this long (ms) without moving more than this (px) opens the context menu (#337). */
 const LONG_PRESS_MS = 550;
+/** The pace of the presentation's turntable: one turn in 24 seconds (Discussion #2858). */
+const TURNTABLE_DEGREES_PER_SECOND = 15;
 /** How far outside the drawn selection frame a right-click still opens the menu of the selection (#1282). */
 const SELECTION_FRAME_MENU_MARGIN_PX = 8;
 const LONG_PRESS_SLOP_PX = 8;
@@ -716,6 +718,8 @@ declare global {
     layerlingSectionView?: (patch: Partial<SectionPlaneSettings> & { center?: boolean; cutFace?: SectionCutFace }) => { settings: SectionPlaneSettings; bounds: { min: number; max: number; center: number }; cutFace: SectionCutFace };
     /** "Hide workplane" in the camera bar for MCP: sets it when given, returns whether the plate is shown. */
     layerlingWorkplaneDisplay?: (visible?: boolean) => { visible: boolean };
+    /** The turntable of the presentation (Discussion #2858): the view turns slowly round the middle of the model. Returns whether it turns. */
+    layerlingTurntable?: (on?: boolean) => { on: boolean };
     /** The measurements of the tape measure for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The protractor for MCP (#1228): shows an angle from three world points (the corner first) or two faces, or puts the protractor away. */
@@ -2590,6 +2594,8 @@ export function WorkplaneViewport({
   // Messen auf der Schnittebene: zwei Punkte, an den Umriss des Schnitts gerastet.
   const [sectionMeasureMode, setSectionMeasureMode] = useState(false);
   const sectionMeasureModeRef = useRef(false);
+  /** The turntable: when it turned last, or null when it stands. */
+  const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -4672,6 +4678,23 @@ export function WorkplaneViewport({
       await new Promise((resolve) => window.setTimeout(resolve, 80));
       return (await takeDesignPicture(onlyIds).catch(() => "")) ?? "";
     };
+    // A hand on the view holds the turntable; it goes on from where the hand left the view.
+    const holdTurntable = () => { if (turntableRef.current) turntableRef.current.held = true; };
+    const releaseTurntable = () => { if (turntableRef.current) turntableRef.current.held = false; };
+    state.controls.addEventListener("start", holdTurntable);
+    state.controls.addEventListener("end", releaseTurntable);
+    window.layerlingTurntable = (on) => {
+      if (on === true && !turntableRef.current) {
+        turntableRef.current = { at: performance.now(), held: false };
+        // It turns round the middle of what is drawn: the view slides there first, then the turn begins.
+        const bounds = pictureBounds(state);
+        if (bounds) panCameraTo(state, bounds.getCenter(new THREE.Vector3()));
+        state.needsRender = true;
+      } else if (on === false) {
+        turntableRef.current = null;
+      }
+      return { on: Boolean(turntableRef.current) };
+    };
     window.layerlingOrbitView = (azimuthDegrees, polarDegrees) => { state.cameraTurn = null; orbitViewBy(state, azimuthDegrees, polarDegrees); state.needsRender = true; };
     window.layerlingPanView = (rightFraction, upFraction) => { state.cameraTurn = null; panViewBy(state, rightFraction, upFraction); state.needsRender = true; };
     window.layerlingCaptureView = (face = "current") => {
@@ -4790,6 +4813,17 @@ export function WorkplaneViewport({
       }
       const now = performance.now();
       const turning = stepCameraTurn(state, now);
+      // The turntable goes by the time since the last frame, so it keeps its pace on a slow screen; it waits while the
+      // view still slides to the middle, and while a hand turns the view itself.
+      const turntable = turntableRef.current;
+      if (turntable) {
+        const elapsed = Math.min(now - turntable.at, 100);
+        turntable.at = now;
+        if (!turning && !state.cameraTurn && !turntable.held) {
+          orbitViewBy(state, -TURNTABLE_DEGREES_PER_SECOND * elapsed / 1000, 0);
+          state.needsRender = true;
+        }
+      }
       state.controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
       const controlsChanged = state.controls.update();
@@ -4944,6 +4978,10 @@ export function WorkplaneViewport({
         delete window.layerlingCaptureView;
       }
       delete window.layerlingOrbitView;
+      delete window.layerlingTurntable;
+      state.controls.removeEventListener("start", holdTurntable);
+      state.controls.removeEventListener("end", releaseTurntable);
+      turntableRef.current = null;
       delete window.layerlingPanView;
       threeRef.current = null;
     };

@@ -95,7 +95,7 @@ De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder 
 
 ### Voorbeeld en presentatie
 
-Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken in de 3D-editor, niet in een schets.
+Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken in de 3D-editor, niet in een schets. In de presentatie draait [[T]] of de knop {{ui:viewMode.turntable}} de weergave langzaam rond het model, om het te laten zien of voor een korte schermvideo; slepen met de muis houdt hem vast.
 
 ## Je eerste onderdeel
 

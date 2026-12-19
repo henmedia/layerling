@@ -95,7 +95,7 @@ La barre affiche aussi le nom du motif ; un clic dessus permet de le renommer sa
 
 ### Aperçu et présentation
 
-Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent dans l'éditeur 3D, pas dans une esquisse.
+Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent dans l'éditeur 3D, pas dans une esquisse. Dans la présentation, [[T]] ou le bouton {{ui:viewMode.turntable}} fait tourner la vue lentement autour du modèle, pour le montrer ou pour une courte vidéo d'écran ; glisser avec la souris l'arrête.
 
 ## Votre première pièce
 
