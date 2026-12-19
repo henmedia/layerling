@@ -388,7 +388,7 @@ import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckFiniteNumbers, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -11213,6 +11213,14 @@ export function LayerlingEditor({
     lay?: (modified: WorkplaneShape) => void,
   ) => {
     invalidateCadModifierSession();
+    mcpCheckEnum(params.kind, ["fillet", "chamfer", "chamfillet"], "kind");
+    mcpCheckEnum(params.quality, ["draft", "standard", "fine"], "quality");
+    mcpCheckFiniteNumbers(params, ["sharpAngle", "chamferAngle", "maxAmount", "endAmount"]);
+    if (params.amount !== undefined && params.amount !== null && params.amount !== "largest") {
+      if (typeof params.amount !== "number" || !Number.isFinite(params.amount) || params.amount === 0) {
+        throw new Error('amount must be a non-zero finite number or "largest"');
+      }
+    }
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const kind: CadModifierKind = params.kind === "fillet" ? "fillet" : params.kind === "chamfillet" ? "chamfillet" : "chamfer";
@@ -14197,6 +14205,7 @@ export function LayerlingEditor({
   const changeEdgeTreatmentForMcp = useCallback(async (target: WorkplaneShape, params: Record<string, unknown>) => {
     const history = target.edgeTreatmentHistory ?? [];
     if (!history.length) throw new Error("The object has no stored edge treatment to change");
+    mcpCheckFiniteNumbers(params, ["index", "chamferAngle", "maxAmount", "endAmount"]);
     const index = params.index === undefined ? history.length - 1 : Math.round(mcpNumber(params.index, -1));
     const entry = history[index];
     if (!entry) throw new Error(`index runs from 0, the oldest, to ${history.length - 1}, the newest of the object's stored edge treatments`);
@@ -24785,6 +24794,18 @@ export function LayerlingEditor({
         if (bodyLocked(target)) throw new Error("Unlock the object before hollowing it");
         if (target.hidden) throw new Error("Show the object before hollowing it");
         if (isNonSolidShape(target)) throw new Error("hollow_object needs a solid body");
+        mcpCheckFiniteNumbers(params, ["stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
+        mcpCheckPositiveNumbers(params, ["thickness", "floor"]);
+        mcpCheckPositiveNumbers(params, ["stack", "shelf"], { allowZero: true });
+        mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
+        if (params.openings !== undefined && params.openings !== null) {
+          const validOpenings = Array.isArray(params.openings)
+            ? params.openings.every((side) => typeof side === "string" && SHELL_SIDES.includes(side as ShellSide))
+            : params.openings === "none" || params.openings === "top" || params.openings === "bottom" || params.openings === "top-bottom";
+          if (!validOpenings) {
+            throw new Error(`openings must be "none", "top", "bottom", "top-bottom", or a list of sides (${SHELL_SIDES.join(", ")})`);
+          }
+        }
         const thickness = Math.min(params.outward === true ? MAX_SHELL_OUTWARD_WALL : Number.POSITIVE_INFINITY, Math.max(0.2, mcpNumber(params.thickness, 2)));
         // A list of sides, or one of the names the tool had before it took every side.
         const openings: ShellOpenings = Array.isArray(params.openings)
@@ -24864,6 +24885,8 @@ export function LayerlingEditor({
         // As the Offset tool refuses them (Antigravity round 38).
         if (bodyLocked(target)) throw new Error("Unlock the object before offsetting it");
         if (target.hidden) throw new Error("Show the object before offsetting it");
+        mcpCheckPositiveNumbers(params, ["distance"]);
+        mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
         const distance = Math.min(10, Math.max(0.01, mcpNumber(params.distance, 0.2)));
         const shrink = params.shrink === true;
         // A misspelt copyAs fell back to offsetting the body in place (round 35).

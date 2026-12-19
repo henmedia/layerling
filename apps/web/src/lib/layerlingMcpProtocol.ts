@@ -390,6 +390,44 @@ export function mcpCheckFiniteNumbers(params: Record<string, unknown>, keys: rea
 }
 
 /**
+ * Refuses non-finite, non-numeric, or out-of-range (<= 0, or < 0 when `allowZero` is true) values for numeric MCP
+ * fields so bad input fails cleanly instead of silently clamping to a minimum or falling back to a default.
+ */
+export function mcpCheckPositiveNumbers(
+  params: Record<string, unknown>,
+  keys: readonly string[],
+  options?: { allowZero?: boolean },
+) {
+  mcpCheckFiniteNumbers(params, keys);
+  const allowZero = options?.allowZero === true;
+  for (const key of keys) {
+    const value = params[key];
+    if (typeof value === "number" && (allowZero ? value < 0 : value <= 0)) {
+      throw new Error(allowZero ? `${key} must be 0 or greater` : `${key} must be greater than 0`);
+    }
+  }
+}
+
+/**
+ * Refuses unknown enum values for optional string MCP fields instead of silently falling back to defaults.
+ * Undefined and null count as omitted.
+ */
+export function mcpCheckEnum(
+  value: unknown,
+  allowed: readonly string[],
+  name: string,
+  options?: { caseInsensitive?: boolean },
+) {
+  if (value === undefined || value === null) return;
+  const ok = typeof value === "string" && (options?.caseInsensitive
+    ? allowed.some((entry) => entry.toLowerCase() === value.trim().toLowerCase())
+    : allowed.includes(value));
+  if (!ok) {
+    throw new Error(`${name} must be ${allowed.length === 2 ? `${allowed[0]} or ${allowed[1]}` : `one of ${allowed.join(", ")}`}`);
+  }
+}
+
+/**
  * Resolves a single MCP target object: when id is omitted (undefined or null), falls back to the single selected
  * object; when id is given, requires it to be a non-empty string matching an object in `pool` instead of falling back.
  */
