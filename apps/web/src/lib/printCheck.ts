@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
-import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
@@ -713,16 +713,12 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       }
       return built;
     };
-    const identity = new THREE.Matrix4();
     for (let i = 0; i < pieces.length; i += 1) {
       for (let j = i + 1; j < pieces.length; j += 1) {
         if ((pieces[i].onPlate && pieces[j].onPlate) || find(i) === find(j)) continue;
         if (!clearanceBoxesNear(pieces[i].box, pieces[j].box, PRINT_CHECK_TOUCH_MM)) continue;
-        const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-        const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-        const bvh = geometryOfPiece(i).boundsTree as MeshBVH;
-        const hit = bvh.closestPointToGeometry(geometryOfPiece(j), identity, hitA, hitB, PRINT_CHECK_TOUCH_MM, PRINT_CHECK_TOUCH_MM);
-        if (hit && hitA.distance <= PRINT_CHECK_TOUCH_MM) root[find(i)] = find(j);
+        const hit = closestPointsBetweenGeometries(geometryOfPiece(i), geometryOfPiece(j), PRINT_CHECK_TOUCH_MM, PRINT_CHECK_TOUCH_MM);
+        if (hit && hit.distance <= PRINT_CHECK_TOUCH_MM) root[find(i)] = find(j);
       }
     }
     const standing = new Set(pieces.flatMap((piece, index) => (piece.onPlate ? [find(index)] : [])));
