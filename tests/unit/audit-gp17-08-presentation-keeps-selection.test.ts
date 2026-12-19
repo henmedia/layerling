@@ -35,16 +35,16 @@ describe("the presentation keeps the selection and holds the editing keys (audit
       { id: "delete", enabled: true, run: () => { ran = "delete"; } },
       { id: "view-presentation", enabled: true, run: () => { ran = "view"; } },
     ];
-    writeCustomShortcuts({ delete: { combo: "X", label: "Delete" }, "view-presentation": { combo: "Y", label: "Presentation" } });
+    writeCustomShortcuts({ delete: { combo: "G", label: "Delete" }, "view-presentation": { combo: "K", label: "Presentation" } });
     document.documentElement.setAttribute("data-view-mode", "presentation");
     const press = (key: string) => {
       const event = new KeyboardEvent("keydown", { key, code: `Key${key}`, cancelable: true });
       Object.defineProperty(event, "target", { value: document.body });
       return runCustomShortcutKey(event, commands, { allowed: (id) => id === "view-preview" || id === "view-presentation" || !editorEditKeysHeld() });
     };
-    expect(press("x")).toBe(false);
+    expect(press("g")).toBe(false);
     expect(ran).toBe("");
-    expect(press("y")).toBe(true);
+    expect(press("k")).toBe(true);
     expect(ran).toBe("view");
   });
 
