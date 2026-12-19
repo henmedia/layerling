@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import {
   brickArchOpening,
   brickAxleHoleSpots,
@@ -64,35 +65,35 @@ export function brickPieceCount(fields: BrickFields): number {
 }
 
 /** A closed outline in the kernel's plan (x, y) raised from z0 to z1. Null for an outline with no area. */
-function prism(cad: OcctKernel, points: Point[], z0: number, z1: number): ShapeHandle | null {
+function prism(cad: OcctKernel, own: OwnShape, points: Point[], z0: number, z1: number): ShapeHandle | null {
   const kept = points.filter((point, index) => {
     const before = points[(index + points.length - 1) % points.length];
     return Math.hypot(point[0] - before[0], point[1] - before[1]) > TINY;
   });
   if (kept.length < 3 || z1 - z0 <= TINY || Math.abs(area(kept)) <= TINY) return null;
   const at = (point: Point): Vec3 => ({ x: point[0], y: point[1], z: z0 });
-  const face = cad.makeFace(cad.makeWire(kept.map((point, index) => cad.makeLineEdge(at(point), at(kept[(index + 1) % kept.length])))));
-  return cad.extrude(face, 0, 0, z1 - z0);
+  const face = own(cad.makeFace(own(cad.makeWire(kept.map((point, index) => own(cad.makeLineEdge(at(point), at(kept[(index + 1) % kept.length]))))))));
+  return own(cad.extrude(face, 0, 0, z1 - z0));
 }
 
 /** An upright cylinder at (x, y) of the kernel's plan, from z0 to z1. */
-function upright(cad: OcctKernel, x: number, y: number, radius: number, z0: number, z1: number): ShapeHandle {
-  return cad.translate(cad.makeCylinder(radius, z1 - z0), x, y, z0);
+function upright(cad: OcctKernel, own: OwnShape, x: number, y: number, radius: number, z0: number, z1: number): ShapeHandle {
+  return own(cad.translate(own(cad.makeCylinder(radius, z1 - z0)), x, y, z0));
 }
 
 /** A tube from z0 to z1: one face with the bore left out, pushed up. */
-function ring(cad: OcctKernel, x: number, y: number, outer: number, inner: number, z0: number, z1: number): ShapeHandle {
+function ring(cad: OcctKernel, own: OwnShape, x: number, y: number, outer: number, inner: number, z0: number, z1: number): ShapeHandle {
   const centre = { x, y, z: z0 };
   const up = { x: 0, y: 0, z: 1 };
-  const face = cad.makeFace(cad.makeWire([cad.makeCircleEdge(centre, up, outer)]));
-  const holed = cad.addHolesInFace(face, [cad.makeWire([cad.makeCircleEdge(centre, up, inner)])]);
-  return cad.extrude(holed, 0, 0, z1 - z0);
+  const face = own(cad.makeFace(own(cad.makeWire([own(cad.makeCircleEdge(centre, up, outer))]))));
+  const holed = own(cad.addHolesInFace(face, [own(cad.makeWire([own(cad.makeCircleEdge(centre, up, inner))]))]));
+  return own(cad.extrude(holed, 0, 0, z1 - z0));
 }
 
 /** A cylinder across the part (along the kernel's y), centred on y0, at x and height z. */
-function across(cad: OcctKernel, x: number, y0: number, z: number, radius: number, length: number): ShapeHandle {
+function across(cad: OcctKernel, own: OwnShape, x: number, y0: number, z: number, radius: number, length: number): ShapeHandle {
   // The cylinder's own axis (z) turned onto y: (x, y, z) -> (x, z, -y), then moved.
-  return cad.transform(cad.makeCylinder(radius, length), [1, 0, 0, x, 0, 0, 1, y0 - length / 2, 0, -1, 0, z]);
+  return own(cad.transform(own(cad.makeCylinder(radius, length)), [1, 0, 0, x, 0, 0, 1, y0 - length / 2, 0, -1, 0, z]));
 }
 
 function area(points: Point[]) {
@@ -156,26 +157,26 @@ function cellOutline(settings: BrickSettings, m: BrickMeasures, cells: [number, 
 }
 
 /** What grips the studs of the part below, for a set of cells: tubes and pins from the bottom up to `top`. */
-function grips(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): ShapeHandle[] {
+function grips(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): ShapeHandle[] {
   const out: ShapeHandle[] = [];
   for (const [gx, gz] of brickTubeSpots(settings, cells)) {
     const x = brickGridX(settings, m, gx);
     const y = -brickGridZ(settings, m, gz);
     // A brick with axle holes has solid tubes: the cross hole goes through them (cellBody).
-    out.push(settings.brickType === "axleHole" ? upright(cad, x, y, m.tubeOuter / 2, 0, top) : ring(cad, x, y, m.tubeOuter / 2, m.tubeInner / 2, 0, top));
+    out.push(settings.brickType === "axleHole" ? upright(cad, own, x, y, m.tubeOuter / 2, 0, top) : ring(cad, own, x, y, m.tubeOuter / 2, m.tubeInner / 2, 0, top));
   }
-  for (const [gx, gz] of brickPinSpots(cells)) out.push(upright(cad, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.pin / 2, 0, top));
+  for (const [gx, gz] of brickPinSpots(cells)) out.push(upright(cad, own, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.pin / 2, 0, top));
   return out;
 }
 
-const fuse = (cad: OcctKernel, body: ShapeHandle, pieces: ShapeHandle[]) => (pieces.length ? cad.fuseAll([body, ...pieces]) : body);
-const cut = (cad: OcctKernel, body: ShapeHandle, tools: ShapeHandle[]) => (tools.length ? cad.cutAll(body, tools) : body);
+const fuse = (cad: OcctKernel, own: OwnShape, body: ShapeHandle, pieces: ShapeHandle[]) => (pieces.length ? own(cad.fuseAll([body, ...pieces])) : body);
+const cut = (cad: OcctKernel, own: OwnShape, body: ShapeHandle, tools: ShapeHandle[]) => (tools.length ? own(cad.cutAll(body, tools)) : body);
 
 /** A block, plate, tile, baseplate, corner, pin-hole brick or arch. */
-function cellBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+function cellBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const height = brickBodyHeight(settings);
   const cells = brickCells(settings);
-  const outer = prism(cad, cellOutline(settings, m, cells, m.gap), 0, height);
+  const outer = prism(cad, own, cellOutline(settings, m, cells, m.gap), 0, height);
   if (!outer) throw new Error("The brick has no outline");
   let body = outer;
   const top = height - m.top;
@@ -183,96 +184,96 @@ function cellBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): S
     // An arch and a door are hollow in their posts, a window also in its sill, as their meshes.
     for (const { cells: group, top: groupTop } of brickHollowGroups(settings, m, cells, height)) {
       if (groupTop <= TINY || !group.length) continue;
-      const inner = prism(cad, cellOutline(settings, m, group, m.gap + m.wall), -1, groupTop);
-      if (inner) body = cad.cut(body, inner);
-      body = fuse(cad, body, grips(cad, settings, m, group, groupTop));
+      const inner = prism(cad, own, cellOutline(settings, m, group, m.gap + m.wall), -1, groupTop);
+      if (inner) body = own(cad.cut(body, inner));
+      body = fuse(cad, own, body, grips(cad, own, settings, m, group, groupTop));
     }
   }
   const half = (settings.brickWidth * m.pitch) / 2;
   const { centre, xs } = brickPinHoles(settings, m);
   if (xs.length) {
     if (settings.brickHollow) {
-      const pieces = xs.map((x) => across(cad, x, 0, centre, m.hole / 2 + m.wall, 2 * half - 2 * m.gap));
+      const pieces = xs.map((x) => across(cad, own, x, 0, centre, m.hole / 2 + m.wall, 2 * half - 2 * m.gap));
       // One stud long, the sleeve fills the hollow from wall to wall and would close in the room above it: that is filled.
       if (settings.brickLength === 1 && top > centre) {
-        const fill = prism(cad, cellOutline(settings, m, cells, m.gap + m.wall), centre, top + 1e-3);
+        const fill = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.wall), centre, top + 1e-3);
         if (fill) pieces.push(fill);
       }
-      body = cad.common(fuse(cad, body, pieces), outer);
+      body = own(cad.common(fuse(cad, own, body, pieces), outer));
     }
     const holes: ShapeHandle[] = [];
     for (const x of xs) {
-      holes.push(across(cad, x, 0, centre, m.hole / 2, 2 * half + 2));
+      holes.push(across(cad, own, x, 0, centre, m.hole / 2, 2 * half + 2));
       // The seat at each face, a little wider, for the pin's collar.
-      for (const y of [half - m.gap, -(half - m.gap)]) holes.push(across(cad, x, y, centre, m.holeSeat / 2, 2 * m.holeSeatDepth));
+      for (const y of [half - m.gap, -(half - m.gap)]) holes.push(across(cad, own, x, y, centre, m.holeSeat / 2, 2 * m.holeSeatDepth));
     }
-    body = cut(cad, body, holes);
+    body = cut(cad, own, body, holes);
   }
   const opening = brickArchOpening(settings, m);
-  if (opening) body = cad.cut(body, archCutter(cad, opening, half));
+  if (opening) body = own(cad.cut(body, archCutter(cad, own, opening, half)));
   const frame = brickFrameOpening(settings, m);
-  if (frame) body = cad.cut(body, box(cad, frame.x0, -half - 1, frame.y0, frame.x1, half + 1, frame.y1));
+  if (frame) body = own(cad.cut(body, box(cad, own, frame.x0, -half - 1, frame.y0, frame.x1, half + 1, frame.y1)));
   // A brick with axle holes: the cross holes straight down through the top and the solid tubes, as the mesh.
   const cross = brickCrossOutline(m.crossSpan, m.crossArm);
   const axleHoles = brickAxleHoleSpots(settings).map(([gx, gz]) => {
     const x = brickGridX(settings, m, gx);
     const y = -brickGridZ(settings, m, gz);
-    return prism(cad, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + 1)!;
+    return prism(cad, own, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + 1)!;
   });
-  body = cut(cad, body, axleHoles);
+  body = cut(cad, own, body, axleHoles);
   const groove = brickGutterGroove(settings, m);
   if (groove) {
     // The gutter's channel along the length, its axis at the top.
     const length = settings.brickLength * m.pitch + 2;
-    body = cad.cut(body, cad.transform(cad.makeCylinder(groove.radius, length), [0, 0, 1, -length / 2, 0, 1, 0, 0, -1, 0, 0, groove.top]));
+    body = own(cad.cut(body, own(cad.transform(own(cad.makeCylinder(groove.radius, length)), [0, 0, 1, -length / 2, 0, 1, 0, 0, -1, 0, 0, groove.top]))));
   }
   const steps = brickStepHeights(settings, m);
   if (steps) {
     // Each row in front of the back one cut down to its step; the front row's cut reaches out past the front.
     const reach = settings.brickLength * m.pitch;
-    const cuts = steps.flatMap((stepTop, j) => (stepTop >= height - TINY ? [] : [box(cad, -reach, -(j === steps.length - 1 ? half + 1 : brickGridZ(settings, m, j + 1)), stepTop, reach, -brickGridZ(settings, m, j), height + 1)]));
-    body = cut(cad, body, cuts);
+    const cuts = steps.flatMap((stepTop, j) => (stepTop >= height - TINY ? [] : [box(cad, own, -reach, -(j === steps.length - 1 ? half + 1 : brickGridZ(settings, m, j + 1)), stepTop, reach, -brickGridZ(settings, m, j), height + 1)]));
+    body = cut(cad, own, body, cuts);
   }
   return body;
 }
 
-function box(cad: OcctKernel, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): ShapeHandle {
-  return cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 });
+function box(cad: OcctKernel, own: OwnShape, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): ShapeHandle {
+  return own(cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }));
 }
 
 /** A fence: a plate as its foot, a panel of pickets under a rail on it, as its mesh. */
-function fenceBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+function fenceBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const plan = brickFencePlan(settings, m);
-  if (!plan) return cellBody(cad, { ...settings, brickType: "block" }, m);
-  const foot = cellBody(cad, { ...settings, brickType: "block", brickPlates: 1 }, m);
+  if (!plan) return cellBody(cad, own, { ...settings, brickType: "block" }, m);
+  const foot = cellBody(cad, own, { ...settings, brickType: "block", brickPlates: 1 }, m);
   const height = brickBodyHeight(settings);
   const t = plan.thickness / 2;
-  const panel = cut(cad, box(cad, -plan.length / 2, -t, plan.bottom, plan.length / 2, t, height), plan.gaps.map(([a, b]) => box(cad, a, -t - 1, plan.bottom, b, t + 1, plan.top)));
-  return cad.fuse(foot, panel);
+  const panel = cut(cad, own, box(cad, own, -plan.length / 2, -t, plan.bottom, plan.length / 2, t, height), plan.gaps.map(([a, b]) => box(cad, own, a, -t - 1, plan.bottom, b, t + 1, plan.top)));
+  return own(cad.fuse(foot, panel));
 }
 
 /** The cross hole of a gear or wheel, through a part this high. */
-function crossHole(cad: OcctKernel, m: BrickMeasures, height: number): ShapeHandle {
-  return prism(cad, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
+function crossHole(cad: OcctKernel, own: OwnShape, m: BrickMeasures, height: number): ShapeHandle {
+  return prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
 }
 
 /** An axle, a pin, a gear or a wheel, as its mesh. */
-function motionBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const height = brickBodyHeight(settings);
   if (settings.brickType === "axle") {
     const length = settings.brickLength * m.pitch - 2 * m.gap;
     const cross = brickCrossOutline(m.axleSpan, m.axleArm);
     const at = ([u, v]: Point): Vec3 => ({ x: -length / 2, y: u, z: v + m.axleSpan / 2 });
-    const face = cad.makeFace(cad.makeWire(cross.map((point, index) => cad.makeLineEdge(at(point), at(cross[(index + 1) % cross.length])))));
-    return cad.extrude(face, length, 0, 0);
+    const face = own(cad.makeFace(own(cad.makeWire(cross.map((point, index) => own(cad.makeLineEdge(at(point), at(cross[(index + 1) % cross.length]))))))));
+    return own(cad.extrude(face, length, 0, 0));
   }
   if (settings.brickType === "pin") {
-    return cad.fuse(upright(cad, 0, 0, m.pinShaft / 2, 0, height), upright(cad, 0, 0, m.collar / 2, height / 2 - m.collarHeight / 2, height / 2 + m.collarHeight / 2));
+    return own(cad.fuse(upright(cad, own, 0, 0, m.pinShaft / 2, 0, height), upright(cad, own, 0, 0, m.collar / 2, height / 2 - m.collarHeight / 2, height / 2 + m.collarHeight / 2)));
   }
   if (settings.brickType === "gear") {
-    const gear = prism(cad, brickGearOutline(settings, m), 0, height);
+    const gear = prism(cad, own, brickGearOutline(settings, m), 0, height);
     if (!gear) throw new Error("The gear has no outline");
-    return cad.cut(gear, crossHole(cad, m, height));
+    return own(cad.cut(gear, crossHole(cad, own, m, height)));
   }
   const bar = brickBarPlan(settings, m);
   if (bar) {
@@ -282,56 +283,56 @@ function motionBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures):
     const p = (x: number, y: number): Vec3 => ({ x, y, z: 0 });
     // One stud long, it is a round disc.
     const edges = reach <= TINY ? [] : [
-      cad.makeLineEdge(p(-reach, -r), p(reach, -r)),
-      cad.makeArcEdge(p(reach, -r), p(reach + r, 0), p(reach, r)),
-      cad.makeLineEdge(p(reach, r), p(-reach, r)),
-      cad.makeArcEdge(p(-reach, r), p(-reach - r, 0), p(-reach, -r)),
+      own(cad.makeLineEdge(p(-reach, -r), p(reach, -r))),
+      own(cad.makeArcEdge(p(reach, -r), p(reach + r, 0), p(reach, r))),
+      own(cad.makeLineEdge(p(reach, r), p(-reach, r))),
+      own(cad.makeArcEdge(p(-reach, r), p(-reach - r, 0), p(-reach, -r))),
     ];
-    const arm = reach <= TINY ? cad.makeCylinder(r, height) : cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, 0, height);
+    const arm = reach <= TINY ? own(cad.makeCylinder(r, height)) : own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, height));
     if (settings.brickType === "beam") {
       // A pin hole at every stud, with a seat at each face for a pin's collar.
       const holes = bar.centres.flatMap((x) => [
-        upright(cad, x, 0, m.hole / 2, -1, height + 1),
-        upright(cad, x, 0, m.holeSeat / 2, -1, m.holeSeatDepth),
-        upright(cad, x, 0, m.holeSeat / 2, height - m.holeSeatDepth, height + 1),
+        upright(cad, own, x, 0, m.hole / 2, -1, height + 1),
+        upright(cad, own, x, 0, m.holeSeat / 2, -1, m.holeSeatDepth),
+        upright(cad, own, x, 0, m.holeSeat / 2, height - m.holeSeatDepth, height + 1),
       ]);
-      return cut(cad, arm, holes);
+      return cut(cad, own, arm, holes);
     }
     // A crank: the axle's cross hole at the first stud, a handle standing on the last one.
     const first = bar.centres[0];
     const last = bar.centres[bar.centres.length - 1];
-    const holed = cad.cut(arm, prism(cad, brickCrossOutline(m.crossSpan, m.crossArm).map(([u, v]) => [u + first, v] as Point), -1, height + 1)!);
-    return cad.fuse(holed, upright(cad, last, 0, m.pinShaft / 2, height, height + m.handle));
+    const holed = own(cad.cut(arm, prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm).map(([u, v]) => [u + first, v] as Point), -1, height + 1)!));
+    return own(cad.fuse(holed, upright(cad, own, last, 0, m.pinShaft / 2, height, height + m.handle)));
   }
   const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
-  let wheel = cad.cut(cad.makeCylinder(radius, height), crossHole(cad, m, height));
+  let wheel = own(cad.cut(own(cad.makeCylinder(radius, height)), crossHole(cad, own, m, height)));
   const groove = brickWheelGroove(settings, m, height);
-  if (groove) wheel = cad.cut(wheel, ring(cad, 0, 0, radius + 1, radius - m.groove, groove.z0, groove.z0 + groove.width));
+  if (groove) wheel = own(cad.cut(wheel, ring(cad, own, 0, 0, radius + 1, radius - m.groove, groove.z0, groove.z0 + groove.width)));
   return wheel;
 }
 
 /** The arch's opening: straight sides `rise` high under half an ellipse, drawn in x and up and pushed through the width. */
-function archCutter(cad: OcctKernel, { a, b, rise }: { a: number; b: number; rise: number }, half: number): ShapeHandle {
+function archCutter(cad: OcctKernel, own: OwnShape, { a, b, rise }: { a: number; b: number; rise: number }, half: number): ShapeHandle {
   const y = -half - 1;
   const p = (x: number, z: number): Vec3 => ({ x, y, z });
   // From the right side over the top to the left one: a circle where both half-axes are equal.
   const arc = Math.abs(a - b) <= TINY
-    ? cad.makeArcEdge(p(a, rise), p(0, rise + b), p(-a, rise))
-    : cad.makeEllipseArc(p(0, rise), { x: 0, y: -1, z: 0 }, a, b, 0, Math.PI, { x: 1, y: 0, z: 0 });
-  const edges = [cad.makeLineEdge(p(-a, -1), p(a, -1)), cad.makeLineEdge(p(a, -1), p(a, rise)), arc, cad.makeLineEdge(p(-a, rise), p(-a, -1))];
-  const face = cad.makeFace(cad.makeWire(edges));
-  return cad.extrude(face, 0, 2 * half + 2, 0);
+    ? own(cad.makeArcEdge(p(a, rise), p(0, rise + b), p(-a, rise)))
+    : own(cad.makeEllipseArc(p(0, rise), { x: 0, y: -1, z: 0 }, a, b, 0, Math.PI, { x: 1, y: 0, z: 0 }));
+  const edges = [own(cad.makeLineEdge(p(-a, -1), p(a, -1))), own(cad.makeLineEdge(p(a, -1), p(a, rise))), arc, own(cad.makeLineEdge(p(-a, rise), p(-a, -1)))];
+  const face = own(cad.makeFace(own(cad.makeWire(edges))));
+  return own(cad.extrude(face, 0, 2 * half + 2, 0));
 }
 
 /** A slope, inverted slope or ridge: its profile drawn along the length, hollowed parallel to its faces, grips inside. */
-function slopeBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+function slopeBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const length = settings.brickLength * m.pitch - 2 * m.gap;
   const height = brickBodyHeight(settings);
   // The profile in (y, z) at the part's left end, pushed along x.
   const along = (points: Point[], len: number) => {
     const at = (point: Point): Vec3 => ({ x: -len / 2, y: point[0], z: point[1] });
-    const face = cad.makeFace(cad.makeWire(points.map((point, index) => cad.makeLineEdge(at(point), at(points[(index + 1) % points.length])))));
-    return cad.extrude(face, len, 0, 0);
+    const face = own(cad.makeFace(own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(at(point), at(points[(index + 1) % points.length]))))))));
+    return own(cad.extrude(face, len, 0, 0));
   };
   const profile = brickSlopeProfile(settings, m);
   const outer = along(profile, length);
@@ -345,36 +346,36 @@ function slopeBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): 
   const y0 = Math.min(...ys);
   const y1 = Math.max(...ys);
   const len = length - 2 * m.wall;
-  let body = cad.cut(outer, cad.fuse(along(inner, len), along([[y0, -1], [y1, -1], [y1, m.wall + 1e-3], [y0, m.wall + 1e-3]], len)));
+  let body = own(cad.cut(outer, own(cad.fuse(along(inner, len), along([[y0, -1], [y1, -1], [y1, m.wall + 1e-3], [y0, m.wall + 1e-3]], len)))));
   const cells = brickCells(settings);
-  const pieces = grips(cad, settings, m, cells, height - m.top);
-  if (pieces.length) body = cad.fuse(body, cad.common(cad.fuseAll(pieces), outer));
+  const pieces = grips(cad, own, settings, m, cells, height - m.top);
+  if (pieces.length) body = own(cad.fuse(body, own(cad.common(own(cad.fuseAll(pieces)), outer))));
   // Under an inverted slope the tubes' bores go on through the sloped wall, as the mesh's.
   if (settings.brickType === "invertedSlope") {
-    const bores = brickTubeSpots(settings, cells).map(([gx, gz]) => upright(cad, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.tubeInner / 2, -1, height - m.top));
-    body = cut(cad, body, bores);
+    const bores = brickTubeSpots(settings, cells).map(([gx, gz]) => upright(cad, own, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.tubeInner / 2, -1, height - m.top));
+    body = cut(cad, own, body, bores);
   }
   return body;
 }
 
 /** A round brick or plate, or a cone: turned, hollow underneath, with a tube between the studs of larger ones. */
-function roundBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+function roundBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const height = brickBodyHeight(settings);
   const { radius, foot, topRadius } = brickRoundPlan(settings, m);
-  let outer = cad.makeCylinder(radius, settings.brickType === "cone" ? foot : height);
+  let outer = own(cad.makeCylinder(radius, settings.brickType === "cone" ? foot : height));
   if (settings.brickType === "cone" && height - foot > TINY) {
-    const taper = Math.abs(radius - topRadius) > TINY ? cad.makeCone(radius, topRadius, height - foot) : cad.makeCylinder(radius, height - foot);
-    outer = cad.fuse(outer, cad.translate(taper, 0, 0, foot));
+    const taper = Math.abs(radius - topRadius) > TINY ? own(cad.makeCone(radius, topRadius, height - foot)) : own(cad.makeCylinder(radius, height - foot));
+    outer = own(cad.fuse(outer, own(cad.translate(taper, 0, 0, foot))));
   }
   const top = height - m.top;
   if (!settings.brickHollow || top <= TINY) return outer;
   // One stud wide: a socket just as wide as a stud. Wider: hollow to the wall, tubes inside.
   const r0 = settings.brickLength === 1 ? m.tubeInner / 2 : radius - m.wall;
   const r1 = settings.brickLength === 1 ? m.tubeInner / 2 : Math.max(m.wall, topRadius - m.wall);
-  const cavity = cad.translate(Math.abs(r0 - r1) > TINY ? cad.makeCone(r0, r1, top + 1) : cad.makeCylinder(r0, top + 1), 0, 0, -1);
-  let body = cad.cut(outer, cavity);
-  const pieces = grips(cad, settings, m, brickCells(settings), top);
-  if (pieces.length) body = cad.fuse(body, cad.common(cad.fuseAll(pieces), outer));
+  const cavity = own(cad.translate(Math.abs(r0 - r1) > TINY ? own(cad.makeCone(r0, r1, top + 1)) : own(cad.makeCylinder(r0, top + 1)), 0, 0, -1));
+  let body = own(cad.cut(outer, cavity));
+  const pieces = grips(cad, own, settings, m, brickCells(settings), top);
+  if (pieces.length) body = own(cad.fuse(body, own(cad.common(own(cad.fuseAll(pieces)), outer))));
   return body;
 }
 
@@ -382,11 +383,11 @@ function roundBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): 
  * A hollow closed in on all sides cannot be printed; the mesh drops its inner shell, which fills it (brickManifold).
  * The body does the same: of each solid, only its outer shell is kept.
  */
-function withoutClosedHollows(cad: OcctKernel, shape: ShapeHandle): ShapeHandle {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+function withoutClosedHollows(cad: OcctKernel, own: OwnShape, shape: ShapeHandle): ShapeHandle {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   let changed = false;
   const kept = solids.map((solid) => {
-    const shells = cad.getSubShapes(solid, "shell");
+    const shells = cad.getSubShapes(solid, "shell").map(own);
     if (shells.length < 2) return solid;
     changed = true;
     const size = (shell: ShapeHandle) => {
@@ -394,50 +395,54 @@ function withoutClosedHollows(cad: OcctKernel, shape: ShapeHandle): ShapeHandle 
       return (box.xmax - box.xmin) * (box.ymax - box.ymin) * (box.zmax - box.zmin);
     };
     const outer = shells.reduce((best, shell) => (size(shell) > size(best) ? shell : best));
-    return cad.makeSolid(outer);
+    return own(cad.makeSolid(outer));
   });
   if (!changed) return shape;
-  return kept.length === 1 ? kept[0] : cad.makeCompound(kept);
+  return kept.length === 1 ? kept[0] : own(cad.makeCompound(kept));
 }
 
-/** The brick's exact body in the shape's own frame (y up), at the size its settings give. Throws when the kernel cannot build it. */
-export function brickSolid(cad: OcctKernel, fields: BrickFields): ShapeHandle {
+function buildBrickSolid(cad: OcctKernel, own: OwnShape, fields: BrickFields): ShapeHandle {
   const settings = brickSettings(fields);
   const m = brickMeasures(settings);
   const type = settings.brickType;
   let body = brickIsMotionPart(type)
-    ? motionBody(cad, settings, m)
+    ? motionBody(cad, own, settings, m)
     : type === "fence"
-      ? fenceBody(cad, settings, m)
+      ? fenceBody(cad, own, settings, m)
       : type === "slope" || type === "invertedSlope" || type === "ridge"
-    ? slopeBody(cad, settings, m)
+    ? slopeBody(cad, own, settings, m)
     : type === "round" || type === "cone"
-      ? roundBody(cad, settings, m)
-      : cellBody(cad, settings, m);
+      ? roundBody(cad, own, settings, m)
+      : cellBody(cad, own, settings, m);
   const height = brickBodyHeight(settings);
-  const studs = brickStudCentres(settings).map(({ x, z }) => upright(cad, x, -z, m.stud / 2, height, height + m.studHeight));
+  const studs = brickStudCentres(settings).map(({ x, z }) => upright(cad, own, x, -z, m.stud / 2, height, height + m.studHeight));
   if (studs.length && type === "round") {
     // On a round brick the outer studs end flush with the rim, as the mesh's.
-    const rim = cad.makeCylinder(brickRoundPlan(settings, m).radius, height + m.studHeight + 1);
-    body = cad.fuse(body, cad.common(cad.fuseAll(studs), rim));
+    const rim = own(cad.makeCylinder(brickRoundPlan(settings, m).radius, height + m.studHeight + 1));
+    body = own(cad.fuse(body, own(cad.common(own(cad.fuseAll(studs)), rim))));
   } else {
-    body = fuse(cad, body, studs);
+    body = fuse(cad, own, body, studs);
   }
   const hinge = brickHingePlan(settings, m);
   if (hinge) {
     // A hinge's knuckles in front on webs, the pin's hole through them, moved back to keep its box centred, as the mesh.
     const along = (radius: number, x0: number, x1: number) =>
-      cad.transform(cad.makeCylinder(radius, x1 - x0), [0, 0, 1, x0, 0, 1, 0, -hinge.axisZ, -1, 0, 0, hinge.radius]);
+      own(cad.transform(own(cad.makeCylinder(radius, x1 - x0)), [0, 0, 1, x0, 0, 1, 0, -hinge.axisZ, -1, 0, 0, hinge.radius]));
     const pieces = hinge.knuckles.flatMap(([x0, x1]) => [
       along(hinge.radius, x0, x1),
-      box(cad, x0, -hinge.axisZ, 0, x1, -hinge.front, Math.min(2 * hinge.radius, height)),
+      box(cad, own, x0, -hinge.axisZ, 0, x1, -hinge.front, Math.min(2 * hinge.radius, height)),
     ]);
     const length = settings.brickLength * m.pitch;
-    body = cad.translate(cad.cut(fuse(cad, body, pieces), along(hinge.hole / 2, -length, length)), 0, hinge.shift, 0);
+    body = own(cad.translate(own(cad.cut(fuse(cad, own, body, pieces), along(hinge.hole / 2, -length, length))), 0, hinge.shift, 0));
   }
-  if (settings.brickHollow) body = withoutClosedHollows(cad, body);
-  const unified = cad.unifySameDomain(body);
-  const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid");
+  if (settings.brickHollow) body = withoutClosedHollows(cad, own, body);
+  const unified = own(cad.unifySameDomain(body));
+  const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid").map(own);
   if (!solids.length) throw new Error("The brick came out as no solid");
-  return cad.transform(solids.length === 1 ? solids[0] : cad.makeCompound(solids), Z_TO_Y_UP);
+  return own(cad.transform(solids.length === 1 ? solids[0] : own(cad.makeCompound(solids)), Z_TO_Y_UP));
+}
+
+/** The brick's exact body in the shape's own frame (y up), at the size its settings give. Throws when the kernel cannot build it. */
+export function brickSolid(cad: OcctKernel, fields: BrickFields): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildBrickSolid(cad, own, fields));
 }
