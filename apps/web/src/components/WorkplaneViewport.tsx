@@ -152,7 +152,7 @@ import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasAc
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, transformOverlayForDetail, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
@@ -3186,7 +3186,7 @@ export function WorkplaneViewport({
       // AltGr, which writes [ and ] on German and many other keyboards, comes to the page as Ctrl+Alt on Windows: only a
       // Ctrl without Alt is the browser's (Antigravity, round 20).
       if ((event.key !== "[" && event.key !== "]") || (event.ctrlKey && !event.altKey) || event.metaKey || !sized() || isTypingTarget(event.target)) return;
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       event.preventDefault();
       onPaintResizeRef.current?.(event.key === "]" ? 1.15 : 1 / 1.15);
     };
@@ -11484,6 +11484,9 @@ export function WorkplaneViewport({
       }
 
       const key = pressedKey(event);
+      // The presentation keeps the camera's keys but none that change the work: the workplane and the snap step stay
+      // as they are (audit gp17-08).
+      const editsHeld = editorEditKeysHeld();
       let nextSnap: GridSize | null;
       if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
@@ -11499,16 +11502,16 @@ export function WorkplaneViewport({
         event.preventDefault();
         if (savedView.save) saveView(savedView.slot);
         else showSavedView(savedView.slot);
-      } else if ((nextSnap = snapGridForShortcut(event, snapGridOptions(workspaceRef.current.units, workspaceRef.current.customSnapGrids), snapRef.current))) {
+      } else if (!editsHeld && (nextSnap = snapGridForShortcut(event, snapGridOptions(workspaceRef.current.units, workspaceRef.current.customSnapGrids), snapRef.current))) {
         // Alt+digit and comma/period pick the snap step without the menu (#748).
         event.preventDefault();
         chooseSnapGrid(nextSnap);
         onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids) ?? measurementOptionLabel(nextSnap)}`);
-      } else if (event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, "w")) {
+      } else if (!editsHeld && event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, "w")) {
         // Ctrl+W would close the tab. Option+W types a sign on the Mac, so the key's position counts too.
         event.preventDefault();
         resetPlacementWorkplane();
-      } else if (key === "w" && !event.ctrlKey && !event.metaKey) {
+      } else if (!editsHeld && key === "w" && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         if (!event.shiftKey || !setPlacementWorkplaneAtSelection()) togglePlacementWorkplane();
       } else if (key === "f" && (event.ctrlKey || event.metaKey || event.altKey)) {

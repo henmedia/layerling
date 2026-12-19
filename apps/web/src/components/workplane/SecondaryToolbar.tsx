@@ -10,7 +10,7 @@ import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
-import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorEditKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
@@ -1033,8 +1033,9 @@ export function SecondaryToolbar({
     const openOnShortcut = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
-      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
-      if (editorKeysHeld()) return;
+      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20), nor in the presentation,
+      // which keeps a hidden selection that a command could change unseen (audit gp17-08).
+      if (editorEditKeysHeld()) return;
       // Nor while a body is split or a drag changes the design, as the keys of your own below (Antigravity, round 32).
       if (splitActiveRef.current || interactionActiveRefRef.current?.current) return;
       event.preventDefault();
@@ -1064,6 +1065,8 @@ export function SecondaryToolbar({
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
         blocked: splitActiveRef.current || interactiveHelpActiveRef.current || Boolean(interactionActiveRefRef.current?.current),
         unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
+        // In the presentation only the views' own keys: everything else would work on a selection nobody sees (audit gp17-08).
+        allowed: (id) => id === "view-preview" || id === "view-presentation" || !editorEditKeysHeld(),
       });
     };
     window.addEventListener("keydown", runOwnKey, true);

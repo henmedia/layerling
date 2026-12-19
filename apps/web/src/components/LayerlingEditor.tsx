@@ -422,7 +422,7 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
-import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
+import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
@@ -4425,11 +4425,15 @@ export function LayerlingEditor({
   // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
   // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
   const setViewMode = viewMode.set;
+  /** The presentation hides what the editor keeps for afterwards: the selection, an open tool's picks and previews. */
+  const presentationOn = viewMode.mode === "presentation";
   useEffect(() => {
     if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
   }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
+  // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
+  // are held meanwhile (editorEditKeysHeld), so the hidden selection is neither deleted nor moved (audit gp17-08).
   useEffect(() => {
     if (viewMode.mode !== "presentation") setTurntable(false);
   }, [viewMode.mode]);
@@ -4445,7 +4449,6 @@ export function LayerlingEditor({
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
-    setSelectedIds([]);
     return () => {
       if (shown) window.layerlingWorkplaneDisplay?.(true);
     };
@@ -10716,7 +10719,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!splitSession) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       if (event.key === "Escape") {
         // An Escape a field, a menu or another tool already used (or one ending an input method's word) is not
         // this one's (Antigravity round 32).
@@ -14433,7 +14436,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!edgeModifier) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       if (event.key === "Escape") {
         // As for the split above (Antigravity round 32).
         if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
@@ -28247,7 +28250,7 @@ export function LayerlingEditor({
 
       // An open dialog holds every other key: the design behind it is not worked on (saving above still goes). Nor is
       // the design behind the start page, where the editor waits mounted (Antigravity, round 20).
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
 
       // A slider in a tool window keeps no Escape of its own: the cascade below closes the window (Antigravity, round 20).
       // Nor does a checkbox or an option button there (round 21); a button was never held here.
@@ -29691,8 +29694,8 @@ export function LayerlingEditor({
           onThreadInsertDragPick={threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
           projectName={projectName}
           projectId={editorOpen ? projectId ?? null : null}
-          shapes={historyView.shapes ?? viewportShapes}
-          selectedIds={historyViewState ? [] : selectedIds}
+          shapes={historyView.shapes ?? (presentationOn ? shapes : viewportShapes)}
+          selectedIds={historyViewState || presentationOn ? [] : selectedIds}
           pickOnly={viewPickOnly(viewMode.mode, historyView.pickOnly)}
           alignMode={alignMode}
           multiSelect={multiSelect}
@@ -29934,12 +29937,12 @@ export function LayerlingEditor({
           ) : null}
           onWorkplaneModeChange={closeViewportWorkplaneMode}
           onNotice={setNotice}
-          modifierActive={Boolean(edgeModifier)}
-          modifierPreviewActive={Boolean(edgeModifier?.preview)}
-          modifierEdges={modifierDisplayEdges}
+          modifierActive={Boolean(edgeModifier) && !presentationOn}
+          modifierPreviewActive={Boolean(edgeModifier?.preview) && !presentationOn}
+          modifierEdges={presentationOn ? NO_MODIFIER_EDGES : modifierDisplayEdges}
           modifierHighlightedEdgeIds={modifierAvailableEdgeIds}
-          selectedModifierEdgeIds={edgeModifier?.selectedEdgeIds ?? NO_EDGE_IDS}
-          failedModifierEdgeIds={edgeModifier?.error ? edgeModifier.failedEdgeIds ?? NO_EDGE_IDS : NO_EDGE_IDS}
+          selectedModifierEdgeIds={presentationOn ? NO_EDGE_IDS : edgeModifier?.selectedEdgeIds ?? NO_EDGE_IDS}
+          failedModifierEdgeIds={edgeModifier?.error && !presentationOn ? edgeModifier.failedEdgeIds ?? NO_EDGE_IDS : NO_EDGE_IDS}
           modifierOnlyVisibleEdges={edgeModifier?.onlyVisibleEdges ?? false}
           onModifierEdgeToggle={toggleModifierEdge}
           themePreference={themePreference}
