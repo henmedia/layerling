@@ -41,7 +41,9 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
 
   useEffect(() => {
     if (!open) return undefined;
-    searchRef.current?.focus();
+    // Skip focusing the search input on a coarse pointer so the phone keyboard does not cover the grid.
+    const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (!touch) searchRef.current?.focus();
     // Opened low in the panel, the grid scrolls into view.
     popoverRef.current?.scrollIntoView?.({ block: "nearest" });
     const away = (event: PointerEvent) => {

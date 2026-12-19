@@ -87,6 +87,68 @@ describe("Audit gp15-14: small-screen layout and touch reachability", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("skips auto-focusing the SurfacePatternPicker search input on coarse pointers and focuses it on fine pointers", () => {
+    setLanguage("en");
+    const originalMatchMedia = window.matchMedia;
+    const mockMatchMedia = (coarse: boolean) => {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: vi.fn((query: string) => ({
+          matches: query === "(pointer: coarse)" ? coarse : false,
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      });
+    };
+
+    try {
+      // Coarse pointer (touch/phone): opening the picker must not focus the search field.
+      mockMatchMedia(true);
+      host = document.createElement("div");
+      document.body.appendChild(host);
+      root = createRoot(host);
+      act(() => {
+        root!.render(createElement(SurfacePatternPicker, { value: "bricks", onChange: vi.fn() }));
+      });
+      const coarseTrigger = host.querySelector<HTMLButtonElement>(".pattern-picker-trigger")!;
+      coarseTrigger.focus();
+      act(() => coarseTrigger.click());
+      const coarseSearch = host.querySelector<HTMLInputElement>(".pattern-picker-search input")!;
+      expect(coarseSearch).not.toBeNull();
+      expect(document.activeElement).not.toBe(coarseSearch);
+
+      act(() => root!.unmount());
+      host.remove();
+
+      // Fine pointer (mouse/desktop): opening the picker focuses the search field.
+      mockMatchMedia(false);
+      host = document.createElement("div");
+      document.body.appendChild(host);
+      root = createRoot(host);
+      act(() => {
+        root!.render(createElement(SurfacePatternPicker, { value: "bricks", onChange: vi.fn() }));
+      });
+      const fineTrigger = host.querySelector<HTMLButtonElement>(".pattern-picker-trigger")!;
+      fineTrigger.focus();
+      act(() => fineTrigger.click());
+      const fineSearch = host.querySelector<HTMLInputElement>(".pattern-picker-search input")!;
+      expect(fineSearch).not.toBeNull();
+      expect(document.activeElement).toBe(fineSearch);
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
   it("reaches PlateBar rename, select, arrange, and export via single taps without double-click or Shift", () => {
     setLanguage("en");
     const onSelect = vi.fn();
