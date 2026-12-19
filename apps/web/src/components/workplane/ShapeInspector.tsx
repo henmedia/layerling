@@ -1814,7 +1814,8 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       max,
       step,
       hint,
-      onChange: (next: number) => set({ [key]: Math.min(max, Math.max(min, step >= 1 ? Math.round(next) : next)) }),
+      // Length fields can carry fractional millimetres when entered in inches/cm/m (e.g. 7 in = 177.8 mm).
+      onChange: (next: number) => set({ [key]: Math.min(max, Math.max(min, next)) }),
     };
   };
   const select = <T extends string>(key: "outline" | "profile" | "edge" | "glass" | "hangers", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
