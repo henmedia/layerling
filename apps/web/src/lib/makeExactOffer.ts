@@ -58,7 +58,7 @@ export function exactOfferFitsOffThread(positions: ArrayLike<number>): Promise<b
         if (buildsDiffer(BUILD_ID, message.build)) finish(false);
         return;
       }
-      finish((message as ExactOfferResponse).fits === true);
+      finish(Boolean(message && typeof message === "object" && (message as ExactOfferResponse).fits === true));
     };
     worker.onerror = () => finish(false);
     worker.onmessageerror = () => finish(false);

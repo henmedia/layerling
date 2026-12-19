@@ -33,6 +33,7 @@ Ce que propose la bibliothèque :
 - **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées, {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons, et le {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}} :** la {{ui:shape.ruler}}, qui n'est qu'un outil de mesure et n'apparaît jamais dans une exportation.
 - **{{ui:library.section.architecture}} :** {{ui:shape.archPart}} (en neuf styles pour fenêtres, portes, toits et enseignes), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} et {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}} :** briques à emboîter au pas de tenons habituel, dans toutes les tailles : {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pentes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} ainsi que grandes briques et mini-briques.
 
 Vous obtenez un triangle de deux manières : le {{ui:shape.polygon}} à trois côtés est un triangle isocèle, le "Toit" de Tinkercad, et le {{ui:shape.wedge}} est un triangle rectangle. Les deux sont de véritables prismes triangulaires. Pour un trou triangulaire, copiez la forme, réduisez la taille de la copie, marquez-la comme un trou et alignez-la avec {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centre un {{ui:shape.polygon}} à trois côtés sur son propre centre géométrique plutôt que sur son cadre de délimitation, tandis que {{ui:editor.tool.centerOnWorkplane}} et {{ui:shape.wedge}} utilisent le cadre de délimitation, le plus petit cadre qui entoure la forme, de sorte qu'un carré divisé en deux compte toujours comme un carré entier. La recherche par commande ([[Ctrl]]+[[K]]) trouve également les deux formes sous « triangle », et le polygone sous « toit ». Les propriétés du coin affichent aussi {{ui:prop.wedgeAngle}}, l'angle de sa pente par rapport à la plaque. Saisissez un angle et la hauteur s'adapte pour la même largeur, pratique pour incliner un plan de travail posé sur une face.
 
@@ -337,7 +338,7 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
-Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+Une plaque à motif est un corps exact : elle accepte congés, chanfreins et perçages et passe dans l'export STEP. Les motifs très grands restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Un cadre photo
 
@@ -354,13 +355,14 @@ Une plaque à motif est un maillage, comme un modèle importé : elle se groupe,
 
 La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
 
-Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo est un maillage, comme un modèle importé : il se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP le laisse de côté.
+Un cadre plus grand que le plateau d'impression : {{ui:pictureFrame.split}}, sous les réglages du cadre, ouvre {{ui:editor.tool.split}} en mode {{ui:split.modeFit}}, qui le coupe en pièces qui tiennent sur le plateau et s'assemblent par des connecteurs. La ligne au-dessus du bouton dit si le cadre tient entier ou en combien de pièces il est coupé. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Éléments pour maisons miniatures
 
 Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 62 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :
 
 - {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
+- {{ui:archPart.scale}} fixe l'échelle de modélisme ferroviaire dans laquelle l'élément est construit : O, H0, TT, N, ou {{ui:archPart.scaleOwn}} pour toute autre, par exemple 1:100. Le catalogue est dessiné à l'échelle O (1:45) ; à une autre échelle, {{ui:archPart.width}}, {{ui:archPart.height}} et {{ui:archPart.relief}} diminuent ou augmentent ensemble, et le prochain élément pris dans la bibliothèque commence à la même échelle. Avec {{ui:inspector.keepProportions}} activé, une nouvelle valeur de {{ui:archPart.width}} entraîne {{ui:archPart.height}} et {{ui:archPart.relief}}, et inversement ; [[Maj]]+[[Enter]] dans le champ fait de même pour une seule modification.
 - Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
 - {{ui:archPart.bevel}} : les appuis et corniches sont inclinés en dessous, l'élément s'imprime donc sans supports.
 - {{ui:archPart.barWidth}} (fenêtres et portes à petits-bois) : la largeur des petits-bois. Sans valeur propre, ils suivent la taille et deviennent fins sur une petite fenêtre. Pour une buse de 0,4 mm, mets 0,8 à 1 mm : ils s'impriment même sur une fenêtre de 12 × 8 mm. Réduis la fenêtre avec {{ui:archPart.width}} et {{ui:archPart.height}} : tirer sur le cadre étire aussi les petits-bois.
@@ -452,3 +454,21 @@ La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à ac
 Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'elle pointe vers le haut de la pièce une fois accrochée. Le plafond plat de la chambre est un petit pont, qui s'imprime sans supports.
 
 ![Une encoche en trou de serrure en perçage, avec trou de tête, longueur de fente, fente de tige et lèvre dans les propriétés.](shot:keyhole)
+
+## Briques de construction
+
+Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Chaque entrée est un point de départ ; les propriétés en font n'importe quelle taille. Les pièces sont construites aux mesures que le système utilise depuis des décennies : 8 mm d'un tenon à l'autre, une plaque haute de 3,2 mm et une brique haute de trois plaques. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} L'axe, la goupille, l'engrenage et la roue s'emboîtent dans les trous et dans les trous en croix des autres pièces ; un engrenage a 8 dents par tenon de sa taille, de sorte que des engrenages sur des trous espacés d'un nombre entier de tenons s'engrènent. Imprimez engrenages et roues à plat, la goupille debout et l'axe sur le côté.
+
+{{ui:brick.type.beam}} et {{ui:brick.type.crank}} prennent aussi goupilles et axes : une poutre a un trou à chaque tenon et elle est aussi haute que large, si bien qu'une goupille de 2 tenons tient deux poutres ; une manivelle a un trou en croix à un bout et une poignée à l'autre. {{ui:brick.type.axleHole}} : un axe traverse la plaque à la verticale là où quatre tenons se rejoignent. {{ui:brick.type.gutter}} a une rigole dans sa longueur au lieu de tenons, {{ui:brick.type.steps}} montent vers l'arrière rangée par rangée.
+S'adapte aux tenons des briques LEGO® que vous avez déjà. LEGO est une marque du groupe LEGO, qui ne sponsorise, n'autorise ni ne soutient layerling.
+
+- {{ui:brick.type}} change le genre de pièce. Une plaque, une brique, une plaque lisse et une plaque de base sont toutes {{ui:brick.type.block}} : elles ne diffèrent que par la hauteur, les tenons et le dessous.
+- {{ui:brick.commonSize}} choisit aussitôt une taille courante. {{ui:brick.length}} et {{ui:brick.width}} comptent les tenons, {{ui:brick.plates}} compte les plaques : 1 est une plaque, 3 une brique. La ligne en dessous donne la taille en mm et, pour une pente, son angle.
+- {{ui:brick.studs}} : {{ui:brick.studs.none}} donne une plaque lisse, {{ui:brick.studs.center}} une plaque décalée. {{ui:brick.hollow}} donne les tubes qui saisissent les tenons du dessous ; désactivé, le dessous est plein comme sur une plaque de base.
+- {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux.
+- {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez.
+
+Le cadre suit les réglages. Tirer sur le cadre ne fait qu'étirer la pièce, qui ne s'adapte alors plus aux autres briques. Imprimez les briques tenons vers le haut, sans supports.

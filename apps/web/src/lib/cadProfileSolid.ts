@@ -1,3 +1,4 @@
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
@@ -298,58 +299,60 @@ function pieceEnds(piece: NonNullable<CadModifierProfilePart["path"]>[number]) {
  * display mesh).
  */
 function sweptSolid(cad: OcctKernel, face: ShapeHandle, profile: CadModifierProfilePart, extent: number) {
-  const path = profile.path ?? [];
-  const tolerance = Math.max(1e-7, extent * 1e-7);
-  // How far the section reaches from the centre line. A 180 degree bend ends in
-  // the plane it starts in, on the other side of the bend: a section face has
-  // to lie in the plane and near the plane's point on the centre line.
-  const [minX, minZ, maxX, maxZ] = profileLoopBounds(profile.loops[0]);
-  const reach = Math.hypot(Math.max(Math.abs(minX), Math.abs(maxX)), Math.max(Math.abs(minZ), Math.abs(maxZ))) * (1 + 1e-6) + tolerance;
-  const kept: ShapeHandle[] = [];
-  path.forEach((piece, index) => {
-    const placed = cad.transform(face, piece.frame);
-    const solid = piece.kind === "straight"
-      // The running direction is the frame's local +Y (its second column).
-      ? cad.extrude(placed, piece.frame[1] * piece.length, piece.frame[5] * piece.length, piece.frame[9] * piece.length)
-      : cad.revolve(placed, {
-        point: { x: piece.center[0], y: piece.center[1], z: piece.center[2] },
-        direction: { x: piece.axis[0], y: piece.axis[1], z: piece.axis[2] },
-      }, piece.angle);
-    const ends = pieceEnds(piece);
-    // A section face lies in its plane along every edge - sampled at both ends and the middle, so a
-    // side face of a 180 degree bend (corners in the same plane, arcs not) is not taken for one.
-    const inPlane = (candidate: ShapeHandle, plane: { point: V3; normal: V3 }) => cad.surfaceType(candidate) === "plane"
-      && cad.getSubShapes(candidate, "edge").every((edge) => {
-        const range = cad.curveParameters(edge) as { first: number; last: number };
-        return [range.first, (range.first + range.last) / 2, range.last].every((parameter) => {
-          const point = cad.curvePointAtParam(edge, parameter);
-          const offset = [point.x - plane.point[0], point.y - plane.point[1], point.z - plane.point[2]];
-          return Math.abs(offset[0] * plane.normal[0] + offset[1] * plane.normal[1] + offset[2] * plane.normal[2]) <= tolerance * 10
-            && Math.hypot(offset[0], offset[1], offset[2]) <= reach;
+  return withSolidHandles(cad, (own) => {
+    const path = profile.path ?? [];
+    const tolerance = Math.max(1e-7, extent * 1e-7);
+    // How far the section reaches from the centre line. A 180 degree bend ends in
+    // the plane it starts in, on the other side of the bend: a section face has
+    // to lie in the plane and near the plane's point on the centre line.
+    const [minX, minZ, maxX, maxZ] = profileLoopBounds(profile.loops[0]);
+    const reach = Math.hypot(Math.max(Math.abs(minX), Math.abs(maxX)), Math.max(Math.abs(minZ), Math.abs(maxZ))) * (1 + 1e-6) + tolerance;
+    const kept: ShapeHandle[] = [];
+    path.forEach((piece, index) => {
+      const placed = own(cad.transform(face, piece.frame));
+      const solid = own(piece.kind === "straight"
+        // The running direction is the frame's local +Y (its second column).
+        ? cad.extrude(placed, piece.frame[1] * piece.length, piece.frame[5] * piece.length, piece.frame[9] * piece.length)
+        : cad.revolve(placed, {
+          point: { x: piece.center[0], y: piece.center[1], z: piece.center[2] },
+          direction: { x: piece.axis[0], y: piece.axis[1], z: piece.axis[2] },
+        }, piece.angle));
+      const ends = pieceEnds(piece);
+      // A section face lies in its plane along every edge - sampled at both ends and the middle, so a
+      // side face of a 180 degree bend (corners in the same plane, arcs not) is not taken for one.
+      const inPlane = (candidate: ShapeHandle, plane: { point: V3; normal: V3 }) => cad.surfaceType(candidate) === "plane"
+        && cad.getSubShapes(candidate, "edge").map(own).every((edge) => {
+          const range = cad.curveParameters(edge) as { first: number; last: number };
+          return [range.first, (range.first + range.last) / 2, range.last].every((parameter) => {
+            const point = cad.curvePointAtParam(edge, parameter);
+            const offset = [point.x - plane.point[0], point.y - plane.point[1], point.z - plane.point[2]];
+            return Math.abs(offset[0] * plane.normal[0] + offset[1] * plane.normal[1] + offset[2] * plane.normal[2]) <= tolerance * 10
+              && Math.hypot(offset[0], offset[1], offset[2]) <= reach;
+          });
         });
+      cad.getSubShapes(solid, "face").map(own).forEach((candidate) => {
+        const inner = (index > 0 && inPlane(candidate, ends.start)) || (index < path.length - 1 && inPlane(candidate, ends.end));
+        if (!inner) kept.push(candidate);
       });
-    cad.getSubShapes(solid, "face").forEach((candidate) => {
-      const inner = (index > 0 && inPlane(candidate, ends.start)) || (index < path.length - 1 && inPlane(candidate, ends.end));
-      if (!inner) kept.push(candidate);
     });
+    const sewn = own(cad.sew(kept, tolerance * 100));
+    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+    if (shells.length !== 1) throw new Error(`The swept pieces did not close into one shell (${shells.length})`);
+    const solid = own(cad.makeSolid(shells[0]));
+    // Merging faces that continue each other (a square tube's flat sides along
+    // a bend in their plane) is a nicety: where the kernel refuses the merge or
+    // it comes out invalid, the solid stays as sewn. A memory fault goes on to
+    // the worker (occt-wasm 5.4.0 trapped here on a hexagon tube with bends at
+    // 1.01 times the minimum radius; 5.18.4 merges it).
+    try {
+      const merged = own(cad.unifySameDomain(solid));
+      if (cad.isValid(merged)) return merged;
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+      // Keep the sewn solid.
+    }
+    return solid;
   });
-  const sewn = cad.sew(kept, tolerance * 100);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
-  if (shells.length !== 1) throw new Error(`The swept pieces did not close into one shell (${shells.length})`);
-  const solid = cad.makeSolid(shells[0]);
-  // Merging faces that continue each other (a square tube's flat sides along
-  // a bend in their plane) is a nicety: where the kernel refuses the merge or
-  // it comes out invalid, the solid stays as sewn. A memory fault goes on to
-  // the worker (occt-wasm 5.4.0 trapped here on a hexagon tube with bends at
-  // 1.01 times the minimum radius; 5.18.4 merges it).
-  try {
-    const merged = cad.unifySameDomain(solid);
-    if (cad.isValid(merged)) return merged;
-  } catch (error) {
-    if (isKernelMemoryFault(error)) throw error;
-    // Keep the sewn solid.
-  }
-  return solid;
 }
 
 function vec(point: Point) {
@@ -414,13 +417,15 @@ function segmentEdge(cad: OcctKernel, from: Point, segment: CadModifierProfileSe
 }
 
 function loopWire(cad: OcctKernel, loop: CadModifierProfileLoop, tolerance: number) {
-  const edges: ShapeHandle[] = [];
-  let current: Point = loop;
-  loop.segments.forEach((segment) => {
-    edges.push(segmentEdge(cad, current, segment, tolerance));
-    current = segment;
+  return withSolidHandles(cad, (own) => {
+    const edges: ShapeHandle[] = [];
+    let current: Point = loop;
+    loop.segments.forEach((segment) => {
+      edges.push(own(segmentEdge(cad, current, segment, tolerance)));
+      current = segment;
+    });
+    return own(cad.makeWire(edges));
   });
-  return cad.makeWire(edges);
 }
 
 /**
@@ -460,33 +465,35 @@ function sidesAreFlat(profile: CadModifierProfilePart, tolerance: number) {
  * (a pyramid) has no top: each side is the triangle from a bottom edge to the point.
  */
 function flatLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
-  const top = profile.topLoops ?? [];
-  const ring = (points: P3[]) => cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length])));
-  const faces: ShapeHandle[] = [];
-  const cap = (loops: CadModifierProfileLoop[], y: number) => {
-    let face = cad.makeFace(ring(loopCorners(loops[0], y)));
-    if (loops.length > 1) face = cad.addHolesInFace(face, loops.slice(1).map((loop) => ring(loopCorners(loop, y))));
-    faces.push(face);
-  };
-  cap(profile.loops, 0);
-  const apex = profile.apex ? { x: profile.apex.x, y: profile.height, z: profile.apex.z } : null;
-  if (!apex) cap(top, profile.height);
-  profile.loops.forEach((loop, index) => {
-    const lower = loopCorners(loop, 0);
-    const upper = apex ? [] : loopCorners(top[index], profile.height);
-    lower.forEach((a, corner) => {
-      const next = (corner + 1) % lower.length;
-      faces.push(cad.makeFace(ring(apex ? [a, lower[next], apex] : [a, lower[next], upper[next], upper[corner]])));
+  return withSolidHandles(cad, (own) => {
+    const top = profile.topLoops ?? [];
+    const ring = (points: P3[]) => own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
+    const faces: ShapeHandle[] = [];
+    const cap = (loops: CadModifierProfileLoop[], y: number) => {
+      let face = own(cad.makeFace(ring(loopCorners(loops[0], y))));
+      if (loops.length > 1) face = own(cad.addHolesInFace(face, loops.slice(1).map((loop) => ring(loopCorners(loop, y)))));
+      faces.push(face);
+    };
+    cap(profile.loops, 0);
+    const apex = profile.apex ? { x: profile.apex.x, y: profile.height, z: profile.apex.z } : null;
+    if (!apex) cap(top, profile.height);
+    profile.loops.forEach((loop, index) => {
+      const lower = loopCorners(loop, 0);
+      const upper = apex ? [] : loopCorners(top[index], profile.height);
+      lower.forEach((a, corner) => {
+        const next = (corner + 1) % lower.length;
+        faces.push(own(cad.makeFace(ring(apex ? [a, lower[next], apex] : [a, lower[next], upper[next], upper[corner]]))));
+      });
     });
+    const sewn = own(cad.sew(faces, tolerance * 100));
+    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+    if (shells.length !== 1) throw new Error(`The tapered sides did not close into one shell (${shells.length})`);
+    // An outline running the other way round sews into a shell facing inwards; made a solid the other way, it faces out.
+    const solid = [shells[0], own(cad.reverseShape(shells[0]))].map((shell) => own(cad.makeSolid(shell)))
+      .find((candidate) => cad.isValid(candidate) && cad.getVolume(candidate) > 0);
+    if (!solid) throw new Error("The tapered sides did not make a valid solid");
+    return solid;
   });
-  const sewn = cad.sew(faces, tolerance * 100);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
-  if (shells.length !== 1) throw new Error(`The tapered sides did not close into one shell (${shells.length})`);
-  // An outline running the other way round sews into a shell facing inwards; made a solid the other way, it faces out.
-  const solid = [shells[0], cad.reverseShape(shells[0])].map((shell) => cad.makeSolid(shell))
-    .find((candidate) => cad.isValid(candidate) && cad.getVolume(candidate) > 0);
-  if (!solid) throw new Error("The tapered sides did not make a valid solid");
-  return solid;
 }
 
 /**
@@ -733,48 +740,50 @@ function piecewiseLoftPossible(profile: CadModifierProfilePart, tolerance: numbe
  * for the flat sides too, and a chamfer or fillet along such a side then comes out curved (#612).
  */
 function piecewiseLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
-  const top = profile.topLoops ?? [];
-  const lift = [1, 0, 0, 0, 0, 1, 0, profile.height, 0, 0, 1, 0];
-  const faces: ShapeHandle[] = [];
-  const cap = (loops: CadModifierProfileLoop[], raised: boolean) => {
-    const wires = loops.map((loop) => {
-      const wire = loopWire(cad, loop, tolerance);
-      return raised ? cad.transform(wire, lift) : wire;
+  return withSolidHandles(cad, (own) => {
+    const top = profile.topLoops ?? [];
+    const lift = [1, 0, 0, 0, 0, 1, 0, profile.height, 0, 0, 1, 0];
+    const faces: ShapeHandle[] = [];
+    const cap = (loops: CadModifierProfileLoop[], raised: boolean) => {
+      const wires = loops.map((loop) => {
+        const wire = own(loopWire(cad, loop, tolerance));
+        return raised ? own(cad.transform(wire, lift)) : wire;
+      });
+      let face = own(cad.makeFace(wires[0]));
+      if (wires.length > 1) face = own(cad.addHolesInFace(face, wires.slice(1)));
+      faces.push(face);
+    };
+    cap(profile.loops, false);
+    cap(top, true);
+    profile.loops.forEach((loop, index) => {
+      const upper = top[index];
+      let from: Point = loop;
+      let fromTop: Point = upper;
+      loop.segments.forEach((segment, piece) => {
+        const partner = upper.segments[piece];
+        if (segment.kind === "line") {
+          const a = { x: from.x, y: 0, z: from.z };
+          const b = { x: segment.x, y: 0, z: segment.z };
+          const c = { x: partner.x, y: profile.height, z: partner.z };
+          const d = { x: fromTop.x, y: profile.height, z: fromTop.z };
+          faces.push(own(cad.makeFace(own(cad.makeWire([own(cad.makeLineEdge(a, b)), own(cad.makeLineEdge(b, c)), own(cad.makeLineEdge(c, d)), own(cad.makeLineEdge(d, a))])))));
+        } else {
+          const lower = own(cad.makeWire([own(segmentEdge(cad, from, segment, tolerance))]));
+          const raised = own(cad.transform(own(cad.makeWire([own(segmentEdge(cad, fromTop, partner, tolerance))])), lift));
+          faces.push(own(cad.loft([lower, raised], false, true)));
+        }
+        from = segment;
+        fromTop = partner;
+      });
     });
-    let face = cad.makeFace(wires[0]);
-    if (wires.length > 1) face = cad.addHolesInFace(face, wires.slice(1));
-    faces.push(face);
-  };
-  cap(profile.loops, false);
-  cap(top, true);
-  profile.loops.forEach((loop, index) => {
-    const upper = top[index];
-    let from: Point = loop;
-    let fromTop: Point = upper;
-    loop.segments.forEach((segment, piece) => {
-      const partner = upper.segments[piece];
-      if (segment.kind === "line") {
-        const a = { x: from.x, y: 0, z: from.z };
-        const b = { x: segment.x, y: 0, z: segment.z };
-        const c = { x: partner.x, y: profile.height, z: partner.z };
-        const d = { x: fromTop.x, y: profile.height, z: fromTop.z };
-        faces.push(cad.makeFace(cad.makeWire([cad.makeLineEdge(a, b), cad.makeLineEdge(b, c), cad.makeLineEdge(c, d), cad.makeLineEdge(d, a)])));
-      } else {
-        const lower = cad.makeWire([segmentEdge(cad, from, segment, tolerance)]);
-        const raised = cad.transform(cad.makeWire([segmentEdge(cad, fromTop, partner, tolerance)]), lift);
-        faces.push(cad.loft([lower, raised], false, true));
-      }
-      from = segment;
-      fromTop = partner;
-    });
+    const sewn = own(cad.sew(faces, tolerance * 100));
+    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+    if (shells.length !== 1) throw new Error(`The tapered pieces did not close into one shell (${shells.length})`);
+    const solid = [shells[0], own(cad.reverseShape(shells[0]))].map((shell) => own(cad.makeSolid(shell)))
+      .find((candidate) => cad.isValid(candidate) && cad.getVolume(candidate) > 0);
+    if (!solid) throw new Error("The tapered pieces did not make a valid solid");
+    return solid;
   });
-  const sewn = cad.sew(faces, tolerance * 100);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
-  if (shells.length !== 1) throw new Error(`The tapered pieces did not close into one shell (${shells.length})`);
-  const solid = [shells[0], cad.reverseShape(shells[0])].map((shell) => cad.makeSolid(shell))
-    .find((candidate) => cad.isValid(candidate) && cad.getVolume(candidate) > 0);
-  if (!solid) throw new Error("The tapered pieces did not make a valid solid");
-  return solid;
 }
 
 /** A loop scaled by `sx` across (x) and `sz` in height (z) about the origin. */
@@ -796,31 +805,33 @@ function loopScaled(loop: CadModifierProfileLoop, sx: number, sz: number): CadMo
  * the runs fused into one body.
  */
 function sectionedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
-  const sections = profile.sections ?? [];
-  const runs: Array<typeof sections> = [];
-  let run: typeof sections = [];
-  sections.forEach((section, index) => {
-    run.push(section);
-    if (index > 0 && (section.corner || index === sections.length - 1)) {
-      runs.push(run);
-      run = [section];
-    }
+  return withSolidHandles(cad, (own) => {
+    const sections = profile.sections ?? [];
+    const runs: Array<typeof sections> = [];
+    let run: typeof sections = [];
+    sections.forEach((section, index) => {
+      run.push(section);
+      if (index > 0 && (section.corner || index === sections.length - 1)) {
+        runs.push(run);
+        run = [section];
+      }
+    });
+    // `loops` is the first section already: the others are scaled relative to it.
+    const first = sections[0];
+    const runSolid = (index: number, part: typeof sections) => {
+      const wires = part.map((section) => own(cad.transform(own(loopWire(cad, loopScaled(profile.loops[index], section.sx / first.sx, section.sz / first.sz), tolerance)), [1, 0, 0, 0, 0, 1, 0, profile.height * section.t, 0, 0, 1, 0])));
+      const lofted = own(cad.loft(wires, true, part.length === 2));
+      const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(own);
+      if (solids.length !== 1) throw new Error("A sectioned loft did not become one solid");
+      return cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+    };
+    const solidOf = (index: number) => runs.slice(1).reduce((body, part) => own(cad.fuse(body, runSolid(index, part))), runSolid(index, runs[0]));
+    let solid = solidOf(0);
+    for (let index = 1; index < profile.loops.length; index += 1) solid = own(cad.cut(solid, solidOf(index)));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The sectioned loft did not become one solid");
+    return solids[0];
   });
-  // `loops` is the first section already: the others are scaled relative to it.
-  const first = sections[0];
-  const runSolid = (index: number, part: typeof sections) => {
-    const wires = part.map((section) => cad.transform(loopWire(cad, loopScaled(profile.loops[index], section.sx / first.sx, section.sz / first.sz), tolerance), [1, 0, 0, 0, 0, 1, 0, profile.height * section.t, 0, 0, 1, 0]));
-    const lofted = cad.loft(wires, true, part.length === 2);
-    const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
-    if (solids.length !== 1) throw new Error("A sectioned loft did not become one solid");
-    return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
-  };
-  const solidOf = (index: number) => runs.slice(1).reduce((body, part) => cad.fuse(body, runSolid(index, part)), runSolid(index, runs[0]));
-  let solid = solidOf(0);
-  for (let index = 1; index < profile.loops.length; index += 1) solid = cad.cut(solid, solidOf(index));
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The sectioned loft did not become one solid");
-  return solids[0];
 }
 
 /**
@@ -828,19 +839,21 @@ function sectionedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, to
  * between neighbours, or smoothly through all of them; the opening lofted the same way and taken away.
  */
 function throughLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
-  const sections = profile.through ?? [];
-  const solidOf = (index: number) => {
-    const wires = sections.map((section) => cad.transform(loopWire(cad, section.loops[index], tolerance), [1, 0, 0, 0, 0, 1, 0, section.y, 0, 0, 1, 0]));
-    const lofted = cad.loft(wires, true, profile.throughRuled === true);
-    const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
-    if (solids.length !== 1) throw new Error("A loft through its sections did not become one solid");
-    return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
-  };
-  let solid = solidOf(0);
-  for (let index = 1; index < profile.loops.length; index += 1) solid = cad.cut(solid, solidOf(index));
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The loft through its sections with its opening did not become one solid");
-  return solids[0];
+  return withSolidHandles(cad, (own) => {
+    const sections = profile.through ?? [];
+    const solidOf = (index: number) => {
+      const wires = sections.map((section) => own(cad.transform(own(loopWire(cad, section.loops[index], tolerance)), [1, 0, 0, 0, 0, 1, 0, section.y, 0, 0, 1, 0])));
+      const lofted = own(cad.loft(wires, true, profile.throughRuled === true));
+      const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(own);
+      if (solids.length !== 1) throw new Error("A loft through its sections did not become one solid");
+      return cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+    };
+    let solid = solidOf(0);
+    for (let index = 1; index < profile.loops.length; index += 1) solid = own(cad.cut(solid, solidOf(index)));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The loft through its sections with its opening did not become one solid");
+    return solids[0];
+  });
 }
 
 /**
@@ -1026,31 +1039,33 @@ function loftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: 
     const arc = loop.segments[0] as ProfileArc;
     return sameRadius(arc.rx, arc.rz) ? "circle" : arc.rz > arc.rx ? "along z" : "along x";
   };
-  const solidOf = (index: number) => {
-    const [lower, upper] = [profile.loops[index], top[index]];
-    // A straight-sided loop whose sides stay flat is built face by face even
-    // beside a round one (a bevel gear round its bore): planes, not B-splines.
-    const single: CadModifierProfilePart = { ...profile, loops: [lower], topLoops: [upper] };
-    if ([lower, upper].every((loop) => loop.segments.every((segment) => segment.kind === "line")) && sidesAreFlat(single, tolerance)) {
-      return flatLoftSolid(cad, single, tolerance);
+  return withSolidHandles(cad, (own) => {
+    const solidOf = (index: number) => {
+      const [lower, upper] = [profile.loops[index], top[index]];
+      // A straight-sided loop whose sides stay flat is built face by face even
+      // beside a round one (a bevel gear round its bore): planes, not B-splines.
+      const single: CadModifierProfilePart = { ...profile, loops: [lower], topLoops: [upper] };
+      if ([lower, upper].every((loop) => loop.segments.every((segment) => segment.kind === "line")) && sidesAreFlat(single, tolerance)) {
+        return own(flatLoftSolid(cad, single, tolerance));
+      }
+      const split = lower.segments.length === 1 && isWholeEllipse(lower.segments[0]) && build(lower) !== build(upper);
+      const bottomWire = own(loopWire(cad, split ? halves(lower) : lower, tolerance));
+      const raw = own(loopWire(cad, split ? halves(upper) : upper, tolerance));
+      const topWire = own(cad.transform(raw, lift));
+      const lofted = own(cad.loft([bottomWire, topWire], true, true));
+      const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(own);
+      if (solids.length !== 1) throw new Error("A loft did not become one solid");
+      // A loop running clockwise lofts inside out; turned the right way it is the same body.
+      return cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+    };
+    let solid = solidOf(0);
+    for (let index = 1; index < profile.loops.length; index += 1) {
+      solid = own(cad.cut(solid, solidOf(index)));
     }
-    const split = lower.segments.length === 1 && isWholeEllipse(lower.segments[0]) && build(lower) !== build(upper);
-    const bottomWire = loopWire(cad, split ? halves(lower) : lower, tolerance);
-    const raw = loopWire(cad, split ? halves(upper) : upper, tolerance);
-    const topWire = cad.transform(raw, lift);
-    const lofted = cad.loft([bottomWire, topWire], true, true);
-    const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
-    if (solids.length !== 1) throw new Error("A loft did not become one solid");
-    // A loop running clockwise lofts inside out; turned the right way it is the same body.
-    return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
-  };
-  let solid = solidOf(0);
-  for (let index = 1; index < profile.loops.length; index += 1) {
-    solid = cad.cut(solid, solidOf(index));
-  }
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The loft with its openings did not become one solid");
-  return solids[0];
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The loft with its openings did not become one solid");
+    return solids[0];
+  });
 }
 
 /** Round corners. */
@@ -1061,9 +1076,11 @@ const JOIN_ARC = JoinType.Arc;
  * looking down makes an inside-out prism going up, which is pushed down and lifted back instead.
  */
 function faceSolid(cad: OcctKernel, face: ShapeHandle, height: number) {
-  const up = cad.extrude(face, 0, height, 0);
-  if (cad.isValid(up) && cad.getVolume(up) > 0) return up;
-  return cad.translate(cad.extrude(face, 0, -height, 0), 0, height, 0);
+  return withSolidHandles(cad, (own) => {
+    const up = own(cad.extrude(face, 0, height, 0));
+    if (cad.isValid(up) && cad.getVolume(up) > 0) return up;
+    return own(cad.translate(own(cad.extrude(face, 0, -height, 0)), 0, height, 0));
+  });
 }
 
 /**
@@ -1071,15 +1088,15 @@ function faceSolid(cad: OcctKernel, face: ShapeHandle, height: number) {
  * come out with tiny overlaps that the kernel's own repair closes, which is kept only where it did
  * not change the area. Throws when it is not one face, or stays invalid.
  */
-function validFace(cad: OcctKernel, shape: ShapeHandle) {
+function validFace(cad: OcctKernel, shape: ShapeHandle, own: OwnShape) {
   const single = (candidate: ShapeHandle) => {
-    const faces = cad.isFace(candidate) ? [candidate] : cad.getSubShapes(candidate, "face");
+    const faces = cad.isFace(candidate) ? [candidate] : cad.getSubShapes(candidate, "face").map(own);
     return faces.length === 1 ? faces[0] : null;
   };
   const face = single(shape);
   if (face && cad.isValid(face)) return face;
   const area = cad.getSurfaceArea(shape);
-  const repaired = single(cad.fixShape(shape));
+  const repaired = single(own(cad.fixShape(shape)));
   if (!repaired || !cad.isValid(repaired) || !(Math.abs(cad.getSurfaceArea(repaired) - area) <= 0.01 * area)) throw new Error("The moved outlines are not a valid face");
   return repaired;
 }
@@ -1090,17 +1107,17 @@ function validFace(cad: OcctKernel, shape: ShapeHandle) {
  * at the mouth of an "e"; moved in, `faces` has a face for each piece the outline falls into. Null
  * when it comes back no wider (narrower) than the outline - an inward offset that has closed up, say.
  */
-function offsetFaces(cad: OcctKernel, wire: ShapeHandle, delta: number, wider: boolean): { faces: ShapeHandle[]; pockets: ShapeHandle[] } | null {
-  const base = cad.makeFace(wire);
+function offsetFaces(cad: OcctKernel, wire: ShapeHandle, delta: number, wider: boolean, own: OwnShape): { faces: ShapeHandle[]; pockets: ShapeHandle[] } | null {
+  const base = own(cad.makeFace(wire));
   const baseArea = cad.getSurfaceArea(base);
   const baseBox = cad.getBoundingBox(base);
   for (const signed of [delta, -delta]) {
     let pieces: Array<{ face: ShapeHandle; area: number }>;
     try {
-      const moved = cad.offsetWire2D(wire, signed, JOIN_ARC);
-      const wires = cad.isWire(moved) ? [moved] : cad.getSubShapes(moved, "wire");
+      const moved = own(cad.offsetWire2D(wire, signed, JOIN_ARC));
+      const wires = cad.isWire(moved) ? [moved] : cad.getSubShapes(moved, "wire").map(own);
       pieces = wires.map((piece) => {
-        const face = validFace(cad, cad.makeFace(piece));
+        const face = validFace(cad, own(cad.makeFace(piece)), own);
         return { face, area: cad.getSurfaceArea(face) };
       }).sort((a, b) => b.area - a.area);
     } catch (error) {
@@ -1202,21 +1219,23 @@ const SLIVER_WIDTH = 0.05;
  * features. The solid as it is when that does not work out.
  */
 function withoutSlivers(cad: OcctKernel, solid: ShapeHandle, height: number) {
-  const slivers = cad.getSubShapes(solid, "face").filter((face) => {
-    const box = cad.getBoundingBox(face);
-    // A side face: not one of the flat ends.
-    return !(Math.abs(box.ymax - box.ymin) < 1e-9) && cad.getSurfaceArea(face) < height * SLIVER_WIDTH;
+  return withSolidHandles(cad, (own) => {
+    const slivers = cad.getSubShapes(solid, "face").map(own).filter((face) => {
+      const box = cad.getBoundingBox(face);
+      // A side face: not one of the flat ends.
+      return !(Math.abs(box.ymax - box.ymin) < 1e-9) && cad.getSurfaceArea(face) < height * SLIVER_WIDTH;
+    });
+    if (!slivers.length) return solid;
+    try {
+      const volume = cad.getVolume(solid);
+      const cleaned = own(cad.defeature(solid, slivers, 0));
+      const solids = cad.isSolid(cleaned) ? [cleaned] : cad.getSubShapes(cleaned, "solid").map(own);
+      if (solids.length === 1 && cad.isValid(solids[0]) && Math.abs(cad.getVolume(solids[0]) - volume) <= 1e-3 * volume) return solids[0];
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+    return solid;
   });
-  if (!slivers.length) return solid;
-  try {
-    const volume = cad.getVolume(solid);
-    const cleaned = cad.defeature(solid, slivers, 0);
-    const solids = cad.isSolid(cleaned) ? [cleaned] : cad.getSubShapes(cleaned, "solid");
-    if (solids.length === 1 && cad.isValid(solids[0]) && Math.abs(cad.getVolume(solids[0]) - volume) <= 1e-3 * volume) return solids[0];
-  } catch (error) {
-    if (isKernelMemoryFault(error)) throw error;
-  }
-  return solid;
 }
 
 /**
@@ -1233,14 +1252,16 @@ export type ProfileSolidOptions = { forStep?: boolean };
  * a spline that strays from the curve between its points is longer. Throws when it does not get there.
  */
 function splineOfEdge(cad: OcctKernel, edge: ShapeHandle) {
-  const { first, last } = cad.curveParameters(edge);
-  const length = cad.curveLength(edge);
-  for (let spans = 8; spans <= 128; spans *= 2) {
-    const points = Array.from({ length: spans + 1 }, (_, index) => cad.curvePointAtParam(edge, first + ((last - first) * index) / spans));
-    const spline = cad.interpolatePointsWithTangents(points, cad.curveTangent(edge, first), cad.curveTangent(edge, last));
-    if (Math.abs(cad.curveLength(spline) - length) <= 1e-6 * length + 1e-9) return spline;
-  }
-  throw new Error("A moved curve of the widened text has no spline close enough");
+  return withSolidHandles(cad, (own) => {
+    const { first, last } = cad.curveParameters(edge);
+    const length = cad.curveLength(edge);
+    for (let spans = 8; spans <= 128; spans *= 2) {
+      const points = Array.from({ length: spans + 1 }, (_, index) => cad.curvePointAtParam(edge, first + ((last - first) * index) / spans));
+      const spline = own(cad.interpolatePointsWithTangents(points, cad.curveTangent(edge, first), cad.curveTangent(edge, last)));
+      if (Math.abs(cad.curveLength(spline) - length) <= 1e-6 * length + 1e-9) return spline;
+    }
+    throw new Error("A moved curve of the widened text has no spline close enough");
+  });
 }
 
 /**
@@ -1251,22 +1272,24 @@ function splineOfEdge(cad: OcctKernel, edge: ShapeHandle) {
  * Throws when the face does not come back the same - the caller then builds the outline of straight pieces.
  */
 function withoutOffsetCurves(cad: OcctKernel, face: ShapeHandle) {
-  let replaced = 0;
-  const rebuilt = (wire: ShapeHandle) => cad.makeWire(cad.getSubShapes(wire, "edge").map((edge) => {
-    if (cad.curveType(edge) !== "offset") return edge;
-    replaced += 1;
-    return splineOfEdge(cad, edge);
-  }));
-  const outer = cad.outerWire(face);
-  const outerWire = rebuilt(outer);
-  const holes = cad.getSubShapes(face, "wire").filter((wire) => !cad.isSame(wire, outer)).map(rebuilt);
-  if (replaced === 0) return face;
-  let plain = cad.makeFace(outerWire);
-  if (holes.length > 0) plain = cad.addHolesInFace(plain, holes);
-  plain = validFace(cad, plain);
-  const area = cad.getSurfaceArea(face);
-  if (!(Math.abs(cad.getSurfaceArea(plain) - area) <= 1e-4 * area)) throw new Error("The widened text's curves did not keep its outline");
-  return plain;
+  return withSolidHandles(cad, (own) => {
+    let replaced = 0;
+    const rebuilt = (wire: ShapeHandle) => own(cad.makeWire(cad.getSubShapes(wire, "edge").map(own).map((edge) => {
+      if (cad.curveType(edge) !== "offset") return edge;
+      replaced += 1;
+      return own(splineOfEdge(cad, edge));
+    })));
+    const outer = own(cad.outerWire(face));
+    const outerWire = rebuilt(outer);
+    const holes = cad.getSubShapes(face, "wire").map(own).filter((wire) => !cad.isSame(wire, outer)).map(rebuilt);
+    if (replaced === 0) return face;
+    let plain = own(cad.makeFace(outerWire));
+    if (holes.length > 0) plain = own(cad.addHolesInFace(plain, holes));
+    plain = validFace(cad, plain, own);
+    const area = cad.getSurfaceArea(face);
+    if (!(Math.abs(cad.getSurfaceArea(plain) - area) <= 1e-4 * area)) throw new Error("The widened text's curves did not keep its outline");
+    return plain;
+  });
 }
 
 /**
@@ -1277,44 +1300,46 @@ function withoutOffsetCurves(cad: OcctKernel, face: ShapeHandle) {
  * polygon outline of the same body.
  */
 export function grownProfileSolid(cad: OcctKernel, profile: CadModifierProfilePart, options: ProfileSolidOptions = {}) {
-  const grow = profile.grow!;
-  const tolerance = profileExtent(profile) * 1e-6;
-  const height = profile.height;
-  let joined: ShapeHandle | null = null;
-  for (const region of grow.regions) {
-    const outerWire = loopWire(cad, smoothedLoop(region.outer), tolerance);
-    let face: ShapeHandle;
-    const cutAway = (hole: ShapeHandle) => {
-      face = validFace(cad, cad.cut(face, hole));
-    };
-    if (grow.width > 0) {
-      const wider = offsetFaces(cad, outerWire, grow.width, true);
-      if (!wider) throw new Error("A letter could not be widened by the kernel");
-      face = wider.faces[0];
-      // The voids that close up inside it are holes in the letters, except in a silhouette.
-      if (!grow.silhouette) wider.pockets.forEach(cutAway);
-    } else {
-      face = validFace(cad, cad.makeFace(outerWire));
+  return withSolidHandles(cad, (own) => {
+    const grow = profile.grow!;
+    const tolerance = profileExtent(profile) * 1e-6;
+    const height = profile.height;
+    let joined: ShapeHandle | null = null;
+    for (const region of grow.regions) {
+      const outerWire = own(loopWire(cad, smoothedLoop(region.outer), tolerance));
+      let face: ShapeHandle;
+      const cutAway = (hole: ShapeHandle) => {
+        face = validFace(cad, own(cad.cut(face, hole)), own);
+      };
+      if (grow.width > 0) {
+        const wider = offsetFaces(cad, outerWire, grow.width, true, own);
+        if (!wider) throw new Error("A letter could not be widened by the kernel");
+        face = wider.faces[0];
+        // The voids that close up inside it are holes in the letters, except in a silhouette.
+        if (!grow.silhouette) wider.pockets.forEach(cutAway);
+      } else {
+        face = validFace(cad, own(cad.makeFace(outerWire)), own);
+      }
+      for (const hole of grow.silhouette ? [] : region.holes) {
+        const wire = own(loopWire(cad, smoothedLoop(hole), tolerance));
+        // A counter that the widening has closed leaves nothing to cut.
+        const smaller = grow.width > 0 ? offsetFaces(cad, wire, -grow.width, false, own)?.faces : [validFace(cad, own(cad.makeFace(wire)), own)];
+        (smaller ?? []).forEach(cutAway);
+      }
+      joined = joined ? own(cad.fuse(joined, face)) : face;
     }
-    for (const hole of grow.silhouette ? [] : region.holes) {
-      const wire = loopWire(cad, smoothedLoop(hole), tolerance);
-      // A counter that the widening has closed leaves nothing to cut.
-      const smaller = grow.width > 0 ? offsetFaces(cad, wire, -grow.width, false)?.faces : [validFace(cad, cad.makeFace(wire))];
-      (smaller ?? []).forEach(cutAway);
-    }
-    joined = joined ? cad.fuse(joined, face) : face;
-  }
-  if (!joined) throw new Error("The widened text has no letters");
-  let face = validFace(cad, cad.unifySameDomain(joined));
-  // Letters that run together once wider can close a pocket between them; a silhouette has none.
-  if (grow.silhouette && cad.getSubShapes(face, "wire").length > 1) face = validFace(cad, cad.makeFace(cad.outerWire(face)));
-  if (options.forStep) face = withoutOffsetCurves(cad, face);
-  let solid = withoutSlivers(cad, faceSolid(cad, face, height), height);
-  if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The widened text is not a valid solid");
-  const volume = cad.getVolume(solid);
-  const expected = grow.area * height;
-  if (!(Math.abs(volume - expected) <= 0.05 * expected)) throw new Error("The widened text does not keep the outline's volume");
-  return solid;
+    if (!joined) throw new Error("The widened text has no letters");
+    let face = validFace(cad, own(cad.unifySameDomain(joined)), own);
+    // Letters that run together once wider can close a pocket between them; a silhouette has none.
+    if (grow.silhouette && cad.getSubShapes(face, "wire").map(own).length > 1) face = validFace(cad, own(cad.makeFace(own(cad.outerWire(face)))), own);
+    if (options.forStep) face = own(withoutOffsetCurves(cad, face));
+    let solid = own(withoutSlivers(cad, own(faceSolid(cad, face, height)), height));
+    if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The widened text is not a valid solid");
+    const volume = cad.getVolume(solid);
+    const expected = grow.area * height;
+    if (!(Math.abs(volume - expected) <= 0.05 * expected)) throw new Error("The widened text does not keep the outline's volume");
+    return solid;
+  });
 }
 
 /**
@@ -1325,26 +1350,28 @@ export function grownProfileSolid(cad: OcctKernel, profile: CadModifierProfilePa
  * `alongX`; the profile's transform then stands it in the shape.
  */
 function slottedRevolutionSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
-  const slot = profile.slot;
-  const loop = profile.loops[0];
-  if (!slot || profile.loops.length !== 1 || loop.segments.some((segment) => segment.kind !== "line")) throw new Error("A slotted hole needs one section of straight lines");
-  const points = [{ x: loop.x, z: loop.z }, ...loop.segments.map((segment) => ({ x: segment.x, z: segment.z }))];
-  // The section's corners off the axis, bottom to top; the mirror image runs back down on the other side.
-  const side = points.filter((point) => point.x > tolerance);
-  if (side.length < 2) throw new Error("A slotted hole's section has no width");
-  const whole = [...side, ...side.slice().reverse().map((point) => ({ x: -point.x, z: point.z }))];
-  const wholeLoop: CadModifierProfileLoop = { x: whole[0].x, z: whole[0].z, segments: [...whole.slice(1), whole[0]].map((point) => ({ kind: "line" as const, x: point.x, z: point.z })) };
-  const turned = cad.revolve(cad.makeFace(loopWire(cad, loop, tolerance)), { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI);
-  const half = slot.length / 2;
-  const middle = cad.translate(faceSolid(cad, cad.makeFace(loopWire(cad, wholeLoop, tolerance)), slot.length), 0, -half, 0);
-  const fused = cad.fuse(cad.fuse(cad.translate(turned, 0, half, 0), middle), cad.translate(turned, 0, -half, 0));
-  let solid = cad.unifySameDomain(fused);
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The slotted hole did not become one solid");
-  // Along x: a quarter turn about the axis takes the slot from y to x.
-  solid = slot.alongX ? cad.transform(solids[0], [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]) : solids[0];
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The slotted hole is not a valid solid");
-  return solid;
+  return withSolidHandles(cad, (own) => {
+    const slot = profile.slot;
+    const loop = profile.loops[0];
+    if (!slot || profile.loops.length !== 1 || loop.segments.some((segment) => segment.kind !== "line")) throw new Error("A slotted hole needs one section of straight lines");
+    const points = [{ x: loop.x, z: loop.z }, ...loop.segments.map((segment) => ({ x: segment.x, z: segment.z }))];
+    // The section's corners off the axis, bottom to top; the mirror image runs back down on the other side.
+    const side = points.filter((point) => point.x > tolerance);
+    if (side.length < 2) throw new Error("A slotted hole's section has no width");
+    const whole = [...side, ...side.slice().reverse().map((point) => ({ x: -point.x, z: point.z }))];
+    const wholeLoop: CadModifierProfileLoop = { x: whole[0].x, z: whole[0].z, segments: [...whole.slice(1), whole[0]].map((point) => ({ kind: "line" as const, x: point.x, z: point.z })) };
+    const turned = own(cad.revolve(own(cad.makeFace(own(loopWire(cad, loop, tolerance)))), { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI));
+    const half = slot.length / 2;
+    const middle = own(cad.translate(own(faceSolid(cad, own(cad.makeFace(own(loopWire(cad, wholeLoop, tolerance)))), slot.length)), 0, -half, 0));
+    const fused = own(cad.fuse(own(cad.fuse(own(cad.translate(turned, 0, half, 0)), middle)), own(cad.translate(turned, 0, -half, 0))));
+    let solid = own(cad.unifySameDomain(fused));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The slotted hole did not become one solid");
+    // Along x: a quarter turn about the axis takes the slot from y to x.
+    solid = slot.alongX ? own(cad.transform(solids[0], [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0])) : solids[0];
+    if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The slotted hole is not a valid solid");
+    return solid;
+  });
 }
 
 /**
@@ -1353,31 +1380,33 @@ function slottedRevolutionSolid(cad: OcctKernel, profile: CadModifierProfilePart
  */
 function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bottom: number): ShapeHandle {
   if (!(top > 1e-4) && !(bottom > 1e-4)) return solid;
-  const atBottom = (edge: ShapeHandle) => {
-    const box = cad.getBoundingBox(edge);
-    return Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6;
-  };
-  const round = (body: ShapeHandle, edges: ShapeHandle[], radius: number) => {
-    if (edges.length === 0) throw new Error("The sloped profile solid has no edges to round");
-    const rounded = cad.fillet(body, edges, radius);
-    if (!cad.isSolid(rounded) || !cad.isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the sloped profile solid are not valid");
-    return rounded;
-  };
-  const edges = cad.getSubShapes(solid, "edge");
-  const bottomEdges: ShapeHandle[] = [];
-  const topEdges: ShapeHandle[] = [];
-  for (const edge of edges) {
-    const box = cad.getBoundingBox(edge);
-    if (Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6) {
-      bottomEdges.push(edge);
-    } else if (!(Math.abs(box.xmax - box.xmin) < 1e-6 && Math.abs(box.zmax - box.zmin) < 1e-6)) {
-      topEdges.push(edge);
+  return withSolidHandles(cad, (own) => {
+    const atBottom = (edge: ShapeHandle) => {
+      const box = cad.getBoundingBox(edge);
+      return Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6;
+    };
+    const round = (body: ShapeHandle, edges: ShapeHandle[], radius: number) => {
+      if (edges.length === 0) throw new Error("The sloped profile solid has no edges to round");
+      const rounded = own(cad.fillet(body, edges, radius));
+      if (!cad.isSolid(rounded) || !cad.isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the sloped profile solid are not valid");
+      return rounded;
+    };
+    const edges = cad.getSubShapes(solid, "edge").map(own);
+    const bottomEdges: ShapeHandle[] = [];
+    const topEdges: ShapeHandle[] = [];
+    for (const edge of edges) {
+      const box = cad.getBoundingBox(edge);
+      if (Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6) {
+        bottomEdges.push(edge);
+      } else if (!(Math.abs(box.xmax - box.xmin) < 1e-6 && Math.abs(box.zmax - box.zmin) < 1e-6)) {
+        topEdges.push(edge);
+      }
     }
-  }
-  if (Math.abs(top - bottom) < 1e-9) return round(solid, [...topEdges, ...bottomEdges], top);
-  let rounded = top > 1e-4 ? round(solid, topEdges, top) : solid;
-  if (bottom > 1e-4) rounded = round(rounded, cad.getSubShapes(rounded, "edge").filter(atBottom), bottom);
-  return rounded;
+    if (Math.abs(top - bottom) < 1e-9) return round(solid, [...topEdges, ...bottomEdges], top);
+    let rounded = top > 1e-4 ? round(solid, topEdges, top) : solid;
+    if (bottom > 1e-4) rounded = round(rounded, cad.getSubShapes(rounded, "edge").map(own).filter(atBottom), bottom);
+    return rounded;
+  });
 }
 
 /**
@@ -1385,32 +1414,38 @@ function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bo
  * so every face is an exact plane and sewn into one outward-facing valid solid.
  */
 function polyhedronSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
+  return withSolidHandles(cad, (own) => buildPolyhedronSolid(cad, own, profile, tolerance));
+}
+
+function buildPolyhedronSolid(cad: OcctKernel, own: OwnShape, profile: CadModifierProfilePart, tolerance: number) {
   const polygons = profile.faces ?? [];
   const faces = polygons.map((points) => {
-    const edges = points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]));
-    return cad.makeFace(cad.makeWire(edges));
+    const edges = points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])));
+    return own(cad.makeFace(own(cad.makeWire(edges))));
   });
-  const sewn = cad.sew(faces, tolerance * 100);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+  const sewn = own(cad.sew(faces, tolerance * 100));
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
   if (shells.length !== 1) throw new Error(`The polyhedron faces did not close into one shell (${shells.length})`);
-  let solid = cad.makeSolid(shells[0]);
-  if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
+  let solid = own(cad.makeSolid(shells[0]));
+  if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The polyhedron faces did not make a valid solid");
   return solid;
 }
 
 export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfilePart, options: ProfileSolidOptions = {}): ShapeHandle {
   if (profile.trim && profile.kind === "extrusion") {
-    // Slope along: the plain body, and what of it lies inside the side outline pushed across.
-    // A rounded box's rounded ends are rounded after the cut, so the top's round follows the slope (Discussion #1544).
-    const base = profileExtrusionSolid(cad, { ...profile, trim: undefined, capFillet: undefined, capFilletBottom: undefined });
-    const trim = profile.trim;
-    const face = cad.makeFace(loopWire(cad, trim.loops[0], profileExtent(profile) * 1e-6));
-    const prism = cad.transform(cad.extrude(face, 0, trim.height, 0), trim.frame);
-    const kept = cad.common(base, prism);
-    const solids = cad.isSolid(kept) ? [kept] : cad.getSubShapes(kept, "solid");
-    if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The trimmed profile solid is not valid");
-    return roundedTrimmedEnds(cad, solids[0], profile.capFillet ?? 0, profile.capFilletBottom ?? profile.capFillet ?? 0);
+    return withSolidHandles(cad, (own) => {
+      // Slope along: the plain body, and what of it lies inside the side outline pushed across.
+      // A rounded box's rounded ends are rounded after the cut, so the top's round follows the slope (Discussion #1544).
+      const base = own(profileExtrusionSolid(cad, { ...profile, trim: undefined, capFillet: undefined, capFilletBottom: undefined }));
+      const trim = profile.trim!;
+      const face = own(cad.makeFace(own(loopWire(cad, trim.loops[0], profileExtent(profile) * 1e-6))));
+      const prism = own(cad.transform(own(cad.extrude(face, 0, trim.height, 0)), trim.frame));
+      const kept = own(cad.common(base, prism));
+      const solids = cad.isSolid(kept) ? [kept] : cad.getSubShapes(kept, "solid").map(own);
+      if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The trimmed profile solid is not valid");
+      return own(roundedTrimmedEnds(cad, solids[0], profile.capFillet ?? 0, profile.capFilletBottom ?? profile.capFillet ?? 0));
+    });
   }
   validateCadProfile(profile);
   if (profile.kind === "extrusion" && profile.pulley) return pulleySolid(cad, profile, profile.pulley);
@@ -1426,145 +1461,149 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
   const tolerance = profileExtent(profile) * 1e-6;
   if (profile.kind === "polyhedron") return polyhedronSolid(cad, profile, tolerance);
   if (profile.kind === "loft") {
-    const solid = loftSolid(cad, profile, tolerance);
-    if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The lofted profile solid is not valid");
-    if (!(cad.getVolume(solid) > 0)) throw new Error("The lofted profile solid is inside out");
-    return profile.capChamfer && profile.capChamfer.size > 1e-4 ? chamferedLoft(cad, solid, profile) : solid;
+    return withSolidHandles(cad, (own) => {
+      const solid = own(loftSolid(cad, profile, tolerance));
+      if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The lofted profile solid is not valid");
+      if (!(cad.getVolume(solid) > 0)) throw new Error("The lofted profile solid is inside out");
+      return profile.capChamfer && profile.capChamfer.size > 1e-4 ? own(chamferedLoft(cad, solid, profile)) : solid;
+    });
   }
   if (profile.kind === "revolution" && profile.slot && profile.slot.length > 0) return slottedRevolutionSolid(cad, profile, tolerance);
-  const [outer, ...holes] = profile.loops;
-  let face = cad.makeFace(loopWire(cad, outer, tolerance));
-  if (holes.length > 0) face = cad.addHolesInFace(face, holes.map((hole) => loopWire(cad, hole, tolerance)));
-  // A revolution turns its half-section once around the Z axis; the result stands along Z.
-  let solid = profile.kind === "revolution"
-    ? cad.revolve(face, { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI)
-    : profile.kind === "sweep"
-      ? sweptSolid(cad, face, profile, profileExtent(profile))
-      : cad.extrude(face, 0, profile.height, 0);
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The profile did not become one solid");
-  solid = solids[0];
-  const isValid = (candidate: ShapeHandle) => {
-    try {
-      return Boolean(cad.isValid(candidate));
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      return false;
-    }
-  };
-  if (!isValid(solid) && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
-  if (!isValid(solid)) {
-    // Some font outlines (the "1" of the Rounded face, for one) come out of
-    // the face builder flagged invalid, and the kernel's own repair fixes
-    // them. It is only kept when it did not change the body: its volume has to
-    // match the outline's area times the height - elsewhere the repair can
-    // throw away most of a glyph and still call the rest valid.
-    const repaired = cad.fixShape(solid);
-    const repairedSolids = cad.isSolid(repaired) ? [repaired] : cad.getSubShapes(repaired, "solid");
-    if (repairedSolids.length !== 1 || !isValid(repairedSolids[0])) throw new Error("The profile solid is not valid");
-    const expectedVolume = profileArea(profile) * profile.height;
-    if (!(Math.abs(cad.getVolume(repairedSolids[0]) - expectedVolume) <= 0.005 * expectedVolume)) {
-      throw new Error("The repaired profile solid does not keep the outline's volume");
-    }
-    solid = repairedSolids[0];
-  }
-  if (!(cad.getVolume(solid) > 0)) throw new Error("The profile solid is inside out");
-  // A flare at the foot or top (shapeFlare.ts) runs out from the walls of the plain extrusion.
-  if (profile.flare && profile.kind === "extrusion") return flaredSolid(cad, solid, profile.height, profile.flare);
-  const topFillet = profile.capFillet ?? 0;
-  const bottomFillet = profile.capFilletBottom ?? topFillet;
-  if ((topFillet > 1e-4 || bottomFillet > 1e-4) && profile.kind === "extrusion") {
-    // The flat ends of the extrusion: every edge lying in the plane y = 0 (the bottom) or y = height (the top).
-    const endEdges = (body: typeof solid, atTop: boolean) => cad.getSubShapes(body, "edge").filter((edge) => {
-      const box = cad.getBoundingBox(edge);
-      return Math.abs(box.ymax - box.ymin) < 1e-6 && Math.abs(box.ymin - (atTop ? profile.height : 0)) < 1e-6;
-    });
-    const roundEnd = (body: typeof solid, atTop: boolean, radius: number) => {
-      const rounded = cad.fillet(body, endEdges(body, atTop), radius);
-      if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
-      return rounded;
+  return withSolidHandles(cad, (own) => {
+    const [outer, ...holes] = profile.loops;
+    let face = own(cad.makeFace(own(loopWire(cad, outer, tolerance))));
+    if (holes.length > 0) face = own(cad.addHolesInFace(face, holes.map((hole) => own(loopWire(cad, hole, tolerance)))));
+    // A revolution turns its half-section once around the Z axis; the result stands along Z.
+    let solid = own(profile.kind === "revolution"
+      ? cad.revolve(face, { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI)
+      : profile.kind === "sweep"
+        ? sweptSolid(cad, face, profile, profileExtent(profile))
+        : cad.extrude(face, 0, profile.height, 0));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The profile did not become one solid");
+    solid = solids[0];
+    const isValid = (candidate: ShapeHandle) => {
+      try {
+        return Boolean(cad.isValid(candidate));
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        return false;
+      }
     };
-    const roundBoth = (topRadius: number, bottomRadius: number) => {
-      // One radius at both ends is one fillet; two radii are two, each end on its own and the other end left as it was.
-      if (Math.abs(topRadius - bottomRadius) < 1e-9) {
-        const topEnd: ShapeHandle[] = [];
-        const bottomEnd: ShapeHandle[] = [];
-        for (const edge of cad.getSubShapes(solid, "edge")) {
-          const box = cad.getBoundingBox(edge);
-          if (Math.abs(box.ymax - box.ymin) >= 1e-6) continue;
-          if (Math.abs(box.ymin - profile.height) < 1e-6) topEnd.push(edge);
-          if (Math.abs(box.ymin) < 1e-6) bottomEnd.push(edge);
-        }
-        const rounded = cad.fillet(solid, [...topEnd, ...bottomEnd], topRadius);
+    if (!isValid(solid) && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
+    if (!isValid(solid)) {
+      // Some font outlines (the "1" of the Rounded face, for one) come out of
+      // the face builder flagged invalid, and the kernel's own repair fixes
+      // them. It is only kept when it did not change the body: its volume has to
+      // match the outline's area times the height - elsewhere the repair can
+      // throw away most of a glyph and still call the rest valid.
+      const repaired = own(cad.fixShape(solid));
+      const repairedSolids = cad.isSolid(repaired) ? [repaired] : cad.getSubShapes(repaired, "solid").map(own);
+      if (repairedSolids.length !== 1 || !isValid(repairedSolids[0])) throw new Error("The profile solid is not valid");
+      const expectedVolume = profileArea(profile) * profile.height;
+      if (!(Math.abs(cad.getVolume(repairedSolids[0]) - expectedVolume) <= 0.005 * expectedVolume)) {
+        throw new Error("The repaired profile solid does not keep the outline's volume");
+      }
+      solid = repairedSolids[0];
+    }
+    if (!(cad.getVolume(solid) > 0)) throw new Error("The profile solid is inside out");
+    // A flare at the foot or top (shapeFlare.ts) runs out from the walls of the plain extrusion.
+    if (profile.flare && profile.kind === "extrusion") return own(flaredSolid(cad, solid, profile.height, profile.flare));
+    const topFillet = profile.capFillet ?? 0;
+    const bottomFillet = profile.capFilletBottom ?? topFillet;
+    if ((topFillet > 1e-4 || bottomFillet > 1e-4) && profile.kind === "extrusion") {
+      // The flat ends of the extrusion: every edge lying in the plane y = 0 (the bottom) or y = height (the top).
+      const endEdges = (body: typeof solid, atTop: boolean) => cad.getSubShapes(body, "edge").map(own).filter((edge) => {
+        const box = cad.getBoundingBox(edge);
+        return Math.abs(box.ymax - box.ymin) < 1e-6 && Math.abs(box.ymin - (atTop ? profile.height : 0)) < 1e-6;
+      });
+      const roundEnd = (body: typeof solid, atTop: boolean, radius: number) => {
+        const rounded = own(cad.fillet(body, endEdges(body, atTop), radius));
         if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
         return rounded;
+      };
+      const roundBoth = (topRadius: number, bottomRadius: number) => {
+        // One radius at both ends is one fillet; two radii are two, each end on its own and the other end left as it was.
+        if (Math.abs(topRadius - bottomRadius) < 1e-9) {
+          const topEnd: ShapeHandle[] = [];
+          const bottomEnd: ShapeHandle[] = [];
+          for (const edge of cad.getSubShapes(solid, "edge").map(own)) {
+            const box = cad.getBoundingBox(edge);
+            if (Math.abs(box.ymax - box.ymin) >= 1e-6) continue;
+            if (Math.abs(box.ymin - profile.height) < 1e-6) topEnd.push(edge);
+            if (Math.abs(box.ymin) < 1e-6) bottomEnd.push(edge);
+          }
+          const rounded = own(cad.fillet(solid, [...topEnd, ...bottomEnd], topRadius));
+          if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
+          return rounded;
+        }
+        let rounded = solid;
+        if (topRadius > 1e-4) rounded = roundEnd(rounded, true, topRadius);
+        if (bottomRadius > 1e-4) rounded = roundEnd(rounded, false, bottomRadius);
+        return rounded;
+      };
+      try {
+        return roundBoth(topFillet, bottomFillet);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        // The two ends rounded so far that they meet in the middle (the slider at its end: 20 × 20 × 10 with 5 mm, or
+        // 3 and 7 mm) leave no side wall, and the kernel refuses. 0.01 mm less on each end is the first step it takes,
+        // so the radii are trimmed together to 0.02 mm short of the height, far below what a printer shows.
+        // An end rounded to exactly half the narrower side leaves no flat cap either: 0.01 mm less is the first radius
+        // the kernel takes (Antigravity, PR #2443).
+        const solidBox = cad.getBoundingBox(solid);
+        const cap = Math.min(solidBox.xmax - solidBox.xmin, solidBox.zmax - solidBox.zmin) / 2 - 0.01;
+        let [topRadius, bottomRadius] = [topFillet, bottomFillet];
+        let trimmed = false;
+        if (cap > 0.02 && (topRadius > cap || bottomRadius > cap)) {
+          topRadius = Math.min(topRadius, cap);
+          bottomRadius = Math.min(bottomRadius, cap);
+          trimmed = true;
+        }
+        const sum = topRadius + bottomRadius;
+        const limit = profile.height - 0.02;
+        if (sum > limit && limit > 0.02) {
+          const scale = limit / sum;
+          topRadius *= scale;
+          bottomRadius *= scale;
+          trimmed = true;
+        }
+        if (trimmed) return roundBoth(topRadius, bottomRadius);
+        throw error;
       }
-      let rounded = solid;
-      if (topRadius > 1e-4) rounded = roundEnd(rounded, true, topRadius);
-      if (bottomRadius > 1e-4) rounded = roundEnd(rounded, false, bottomRadius);
-      return rounded;
-    };
-    try {
-      return roundBoth(topFillet, bottomFillet);
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      // The two ends rounded so far that they meet in the middle (the slider at its end: 20 × 20 × 10 with 5 mm, or
-      // 3 and 7 mm) leave no side wall, and the kernel refuses. 0.01 mm less on each end is the first step it takes,
-      // so the radii are trimmed together to 0.02 mm short of the height, far below what a printer shows.
-      // An end rounded to exactly half the narrower side leaves no flat cap either: 0.01 mm less is the first radius
-      // the kernel takes (Antigravity, PR #2443).
-      const solidBox = cad.getBoundingBox(solid);
-      const cap = Math.min(solidBox.xmax - solidBox.xmin, solidBox.zmax - solidBox.zmin) / 2 - 0.01;
-      let [topRadius, bottomRadius] = [topFillet, bottomFillet];
-      let trimmed = false;
-      if (cap > 0.02 && (topRadius > cap || bottomRadius > cap)) {
-        topRadius = Math.min(topRadius, cap);
-        bottomRadius = Math.min(bottomRadius, cap);
-        trimmed = true;
-      }
-      const sum = topRadius + bottomRadius;
-      const limit = profile.height - 0.02;
-      if (sum > limit && limit > 0.02) {
-        const scale = limit / sum;
-        topRadius *= scale;
-        bottomRadius *= scale;
-        trimmed = true;
-      }
-      if (trimmed) return roundBoth(topRadius, bottomRadius);
-      throw error;
     }
-  }
-  if (profile.capChamfer && profile.capChamfer.size > 1e-4 && profile.kind === "extrusion") {
-    // A turned bound: the axis on y, a cone at 45 degrees at each end and
-    // room to spare in between; what the extrusion has in common with it.
-    const { radius, size } = profile.capChamfer;
-    const h = profile.height;
-    // The cones run on past the full radius, but stop short of the middle: on
-    // a short grip a millimetre more would bring the two together or across.
-    const gap = h / 2 - size;
-    if (!(gap > 1e-4)) throw new Error("The chamfered ends of the profile solid are not valid");
-    const spare = radius + Math.min(1, gap / 2);
-    const section = [
-      { x: 0, y: 0 }, { x: radius - size, y: 0 }, { x: spare, y: spare - radius + size },
-      { x: spare, y: h - (spare - radius + size) }, { x: radius - size, y: h }, { x: 0, y: h },
-    ].map((point) => ({ x: point.x, y: point.y, z: 0 }));
-    const wire = cad.makeWire(section.map((point, index) => cad.makeLineEdge(point, section[(index + 1) % section.length])));
-    const bound = cad.revolve(cad.makeFace(wire), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI * 2);
-    const common = cad.common(solid, bound);
-    const solids = cad.isSolid(common) ? [common] : cad.getSubShapes(common, "solid");
-    if (solids.length !== 1 || !isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The chamfered ends of the profile solid are not valid");
-    return solids[0];
-  }
-  if (profile.kind === "revolution" && profile.pulleyBore) {
-    solid = cad.transform(solid, Z_TO_Y_UP);
-    solid = cad.cut(solid, shaftBoreCutter(cad, profile.pulleyBore.radius, profile.pulleyBore.flat, profile.height));
-    const cutSolids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-    if (cutSolids.length !== 1 || !isValid(cutSolids[0]) || !(cad.getVolume(cutSolids[0]) > 0)) {
-      throw new Error("The pulley body with its shaft bore is not a valid solid");
+    if (profile.capChamfer && profile.capChamfer.size > 1e-4 && profile.kind === "extrusion") {
+      // A turned bound: the axis on y, a cone at 45 degrees at each end and
+      // room to spare in between; what the extrusion has in common with it.
+      const { radius, size } = profile.capChamfer;
+      const h = profile.height;
+      // The cones run on past the full radius, but stop short of the middle: on
+      // a short grip a millimetre more would bring the two together or across.
+      const gap = h / 2 - size;
+      if (!(gap > 1e-4)) throw new Error("The chamfered ends of the profile solid are not valid");
+      const spare = radius + Math.min(1, gap / 2);
+      const section = [
+        { x: 0, y: 0 }, { x: radius - size, y: 0 }, { x: spare, y: spare - radius + size },
+        { x: spare, y: h - (spare - radius + size) }, { x: radius - size, y: h }, { x: 0, y: h },
+      ].map((point) => ({ x: point.x, y: point.y, z: 0 }));
+      const wire = own(cad.makeWire(section.map((point, index) => own(cad.makeLineEdge(point, section[(index + 1) % section.length])))));
+      const bound = own(cad.revolve(own(cad.makeFace(wire)), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI * 2));
+      const common = own(cad.common(solid, bound));
+      const solids = cad.isSolid(common) ? [common] : cad.getSubShapes(common, "solid").map(own);
+      if (solids.length !== 1 || !isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The chamfered ends of the profile solid are not valid");
+      return solids[0];
     }
-    return cutSolids[0];
-  }
-  return solid;
+    if (profile.kind === "revolution" && profile.pulleyBore) {
+      solid = own(cad.transform(solid, Z_TO_Y_UP));
+      solid = own(cad.cut(solid, own(shaftBoreCutter(cad, profile.pulleyBore.radius, profile.pulleyBore.flat, profile.height))));
+      const cutSolids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+      if (cutSolids.length !== 1 || !isValid(cutSolids[0]) || !(cad.getVolume(cutSolids[0]) > 0)) {
+        throw new Error("The pulley body with its shaft bore is not a valid solid");
+      }
+      return cutSolids[0];
+    }
+    return solid;
+  });
 }
 
 /** z up to y up: (x, y, z) -> (x, z, -y). */
@@ -1644,32 +1683,34 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
   if (!(teethTop > teethBottom && teethBottom >= 0 && boreRadius >= 0 && discs.every((disc) => disc.top > disc.bottom && disc.radius > 0))) {
     throw new Error("The pulley's measures are out of range");
   }
-  const one = (shape: ShapeHandle, what: string) => {
-    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
-    if (solids.length !== 1) throw new Error(`The pulley ${what} came out as ${solids.length} solids`);
-    return solids[0];
-  };
-  const cylinder = (radius: number, bottom: number, top: number) => cad.translate(cad.transform(cad.makeCylinder(radius, top - bottom), Z_TO_Y_UP), 0, bottom, 0);
-  const face = cad.makeFace(loopWire(cad, profile.loops[0], profileExtent(profile) * 1e-6));
-  let solid = one(cad.translate(cad.extrude(face, 0, teethTop - teethBottom, 0), 0, teethBottom, 0), "teeth");
-  for (const disc of discs) solid = one(cad.fuse(solid, cylinder(disc.radius, disc.bottom, disc.top)), "with its flanges and hub");
-  if (bearing) {
-    if (bearing.bothEnds) {
-      solid = one(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1)), "with its bearing through-hole");
-      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth)), "with its bottom bearing seat");
-      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, profile.height - bearing.depth, profile.height + 1)), "with its top bearing seat");
-    } else if (bearing.hasShoulder) {
-      solid = one(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1)), "with its bearing through-hole");
-      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth)), "with its bearing seat");
-    } else {
-      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, profile.height + 1)), "with its bearing seat");
+  return withSolidHandles(cad, (own) => {
+    const one = (shape: ShapeHandle, what: string) => {
+      const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+      if (solids.length !== 1) throw new Error(`The pulley ${what} came out as ${solids.length} solids`);
+      return solids[0];
+    };
+    const cylinder = (radius: number, bottom: number, top: number) => own(cad.translate(own(cad.transform(own(cad.makeCylinder(radius, top - bottom)), Z_TO_Y_UP)), 0, bottom, 0));
+    const face = own(cad.makeFace(own(loopWire(cad, profile.loops[0], profileExtent(profile) * 1e-6))));
+    let solid = one(own(cad.translate(own(cad.extrude(face, 0, teethTop - teethBottom, 0)), 0, teethBottom, 0)), "teeth");
+    for (const disc of discs) solid = one(own(cad.fuse(solid, cylinder(disc.radius, disc.bottom, disc.top))), "with its flanges and hub");
+    if (bearing) {
+      if (bearing.bothEnds) {
+        solid = one(own(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1))), "with its bearing through-hole");
+        solid = one(own(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth))), "with its bottom bearing seat");
+        solid = one(own(cad.cut(solid, cylinder(bearing.seatRadius, profile.height - bearing.depth, profile.height + 1))), "with its top bearing seat");
+      } else if (bearing.hasShoulder) {
+        solid = one(own(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1))), "with its bearing through-hole");
+        solid = one(own(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth))), "with its bearing seat");
+      } else {
+        solid = one(own(cad.cut(solid, cylinder(bearing.seatRadius, -1, profile.height + 1))), "with its bearing seat");
+      }
+    } else if (boreRadius > 0) {
+      // Round, or with the flats of a motor shaft (Discussion #2436).
+      solid = one(own(cad.cut(solid, own(shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)))), "with its bore");
     }
-  } else if (boreRadius > 0) {
-    // Round, or with the flats of a motor shaft (Discussion #2436).
-    solid = one(cad.cut(solid, shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)), "with its bore");
-  }
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The pulley body is not a valid solid");
-  return solid;
+    if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The pulley body is not a valid solid");
+    return solid;
+  });
 }
 
 /**
@@ -1679,29 +1720,31 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
  * followed through three heights per end, so the narrowing does not bend it.
  */
 function chamferedLoft(cad: OcctKernel, solid: ShapeHandle, profile: CadModifierProfilePart) {
-  const { radius, size, bottomScale = 1, topScale = 1, lean } = profile.capChamfer as NonNullable<CadModifierProfilePart["capChamfer"]>;
-  const h = profile.height;
-  const scaleAt = (y: number) => bottomScale + (topScale - bottomScale) * (y / h);
-  const cone = (y: number) => (radius - size + Math.min(y, h - y)) * scaleAt(y);
-  const wide = (radius + 2 * size) * Math.max(bottomScale, topScale);
-  if (!(h / 2 - size > 1e-4)) throw new Error("The chamfered ends of the lofted profile solid are not valid");
-  // Past the chamfer, but short of the middle: with a chamfer of a quarter of
-  // the height or more the two ends of the bound would meet there.
-  const reach = Math.min(2 * size, (size + h / 2) / 2);
-  const section = [
-    { x: 0, y: 0 }, { x: cone(0), y: 0 }, { x: cone(size), y: size }, { x: cone(reach), y: reach },
-    { x: wide, y: reach }, { x: wide, y: h - reach },
-    { x: cone(h - reach), y: h - reach }, { x: cone(h - size), y: h - size }, { x: cone(h), y: h }, { x: 0, y: h },
-  ].map((point) => ({ x: point.x, y: point.y, z: 0 }));
-  const wire = cad.makeWire(section.map((point, index) => cad.makeLineEdge(point, section[(index + 1) % section.length])));
-  let bound = cad.revolve(cad.makeFace(wire), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI * 2);
-  if (lean && (Math.abs(lean.x) > 1e-9 || Math.abs(lean.z) > 1e-9)) {
-    bound = cad.generalTransform(bound, [1, lean.x / h, 0, 0, 0, 1, 0, 0, 0, lean.z / h, 1, 0]);
-  }
-  const common = cad.common(solid, bound);
-  const solids = cad.isSolid(common) ? [common] : cad.getSubShapes(common, "solid");
-  if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The chamfered ends of the lofted profile solid are not valid");
-  return solids[0];
+  return withSolidHandles(cad, (own) => {
+    const { radius, size, bottomScale = 1, topScale = 1, lean } = profile.capChamfer as NonNullable<CadModifierProfilePart["capChamfer"]>;
+    const h = profile.height;
+    const scaleAt = (y: number) => bottomScale + (topScale - bottomScale) * (y / h);
+    const cone = (y: number) => (radius - size + Math.min(y, h - y)) * scaleAt(y);
+    const wide = (radius + 2 * size) * Math.max(bottomScale, topScale);
+    if (!(h / 2 - size > 1e-4)) throw new Error("The chamfered ends of the lofted profile solid are not valid");
+    // Past the chamfer, but short of the middle: with a chamfer of a quarter of
+    // the height or more the two ends of the bound would meet there.
+    const reach = Math.min(2 * size, (size + h / 2) / 2);
+    const section = [
+      { x: 0, y: 0 }, { x: cone(0), y: 0 }, { x: cone(size), y: size }, { x: cone(reach), y: reach },
+      { x: wide, y: reach }, { x: wide, y: h - reach },
+      { x: cone(h - reach), y: h - reach }, { x: cone(h - size), y: h - size }, { x: cone(h), y: h }, { x: 0, y: h },
+    ].map((point) => ({ x: point.x, y: point.y, z: 0 }));
+    const wire = own(cad.makeWire(section.map((point, index) => own(cad.makeLineEdge(point, section[(index + 1) % section.length])))));
+    let bound = own(cad.revolve(own(cad.makeFace(wire)), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI * 2));
+    if (lean && (Math.abs(lean.x) > 1e-9 || Math.abs(lean.z) > 1e-9)) {
+      bound = own(cad.generalTransform(bound, [1, lean.x / h, 0, 0, 0, 1, 0, 0, 0, lean.z / h, 1, 0]));
+    }
+    const common = own(cad.common(solid, bound));
+    const solids = cad.isSolid(common) ? [common] : cad.getSubShapes(common, "solid").map(own);
+    if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The chamfered ends of the lofted profile solid are not valid");
+    return solids[0];
+  });
 }
 
 function meshedBounds(cad: OcctKernel, solid: ShapeHandle, deflection: number) {

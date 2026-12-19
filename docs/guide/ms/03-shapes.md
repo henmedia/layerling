@@ -33,6 +33,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, yang hanya merupakan alat pengukur dan tidak pernah muncul dalam eksport.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** blok sambung dengan jarak tonjolan lazim dalam setiap saiz: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, cerun, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} serta blok besar dan mini.
 
 Anda boleh mendapatkan segi tiga melalui dua cara: {{ui:shape.polygon}} dengan tiga sisi ialah segi tiga sama kaki, iaitu "Roof" dalam Tinkercad, manakala {{ui:shape.wedge}} ialah segi tiga bersudut tegak. Kedua-duanya ialah prisma segi tiga sebenar. Untuk lubang segi tiga, salin bentuk tersebut, kecilkan salinannya, tandakannya sebagai lubang dan jajarkannya dengan {{ui:editor.tool.centerOnWorkplane}} atau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometrinya sendiri dan bukan kotak sempadannya, manakala {{ui:editor.tool.centerOnWorkplane}} dan {{ui:shape.wedge}} menggunakan kotak sempadan, iaitu kotak terkecil yang merangkumi bentuk itu, maka segi empat sama yang dibelah dua masih dikira sebagai segi empat sama penuh. Carian arahan ([[Ctrl]]+[[K]]) juga menemui kedua-dua bentuk ini di bawah "triangle", dan poligon di bawah "roof". Sifat baji turut memaparkan {{ui:prop.wedgeAngle}}, iaitu sudut kecondongannya terhadap plat. Taip suatu sudut dan ketinggiannya berubah mengikut kelebaran yang sama, yang sangat berguna untuk menetapkan satah kerja permukaan pada sudut tertentu.
 
@@ -337,7 +338,7 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
-Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Corak yang sangat besar kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bingkai gambar
 
@@ -354,13 +355,14 @@ Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipoto
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Bingkai yang lebih besar daripada katil cetak: {{ui:pictureFrame.split}}, di bawah tetapan bingkai, membuka {{ui:editor.tool.split}} dalam {{ui:split.modeFit}}, yang memotongnya kepada kepingan yang muat di atas katil dan disambung dengan penyambung. Baris di atas butang memberitahu sama ada bingkai muat secara utuh atau kepada berapa kepingan ia dipotong. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 
 Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda untuk rumah model atau susun atur kereta api model: pustaka menyimpannya di bawah {{ui:library.section.architecture}}, satu jubin bagi setiap gaya. Jubin memasukkan satu bahagian dalam gayanya; dalam kad bahagian itu anda boleh memilih mana-mana daripada 62 bahagian di bawah {{ui:archPart.model}}, disaring dengan {{ui:archPart.style}} atau dengan satu perkataan dalam {{ui:archPart.search}}. Bahagian dibina daripada tetapannya, jadi semuanya boleh diubah pada bila-bila masa:
 
 - {{ui:archPart.width}} dan {{ui:archPart.height}} membina semula bahagian pada saiz itu, jadi gerbang dan bata mengekalkan bentuknya. Menarik pemegang hanya meregangkannya.
+- {{ui:archPart.scale}} menetapkan skala model kereta api untuk membina bahagian itu: O, H0, TT, N, atau {{ui:archPart.scaleOwn}} untuk skala lain seperti 1:100. Katalog dilukis pada skala O (1:45); pada skala lain {{ui:archPart.width}}, {{ui:archPart.height}} dan {{ui:archPart.relief}} menjadi lebih kecil atau lebih besar bersama-sama, dan bahagian seterusnya yang anda ambil dari pustaka bermula pada skala yang sama. Apabila {{ui:inspector.keepProportions}} dihidupkan, nilai {{ui:archPart.width}} yang baharu turut mengubah {{ui:archPart.height}} dan {{ui:archPart.relief}}, dan begitu juga sebaliknya; [[Shift]]+[[Enter]] dalam medan melakukan perkara yang sama untuk satu perubahan.
 - Baris di bawahnya menunjukkan apa yang ada pada bahagian ini: {{ui:archPart.relief}}, pembahagiannya (jeriji, panel, papan), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} untuk tingkap loteng, {{ui:archPart.text}} untuk papan tanda, {{ui:archPart.hollow}} dengan {{ui:archPart.smokeDia}} untuk penjana asap, dan {{ui:archPart.openPanes}} untuk memasang filem lut sinar dari belakang.
 - {{ui:archPart.bevel}}: ambang tingkap dan bendul condong di sebelah bawah, jadi bahagian itu dicetak tanpa penyokong.
 - {{ui:archPart.barWidth}} (tingkap dan pintu berjejari): selebar mana jejarinya. Tanpa nilai sendiri ia mengikut saiz dan menjadi nipis pada tingkap kecil. Untuk muncung 0.4 mm tetapkan 0.8 hingga 1 mm, dan ia boleh dicetak walaupun pada tingkap 12 × 8 mm. Kecilkan tingkap dengan {{ui:archPart.width}} dan {{ui:archPart.height}}: menarik kotak juga meregangkan jejari.
@@ -452,3 +454,21 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
 
 ![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)
+
+## Blok binaan
+
+Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Setiap entri ialah titik permulaan; dalam sifat anda boleh menjadikannya apa-apa saiz. Bahagian dibina mengikut ukuran yang telah digunakan sistem ini sejak beberapa dekad: 8 mm dari tonjolan ke tonjolan, plat setinggi 3.2 mm dan blok setinggi tiga plat. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gandar, pin, gear dan roda muat dalam lubang pin dan lubang silang bahagian lain; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada lubang yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar, pin secara tegak, gandar pada sisinya.
+
+{{ui:brick.type.beam}} dan {{ui:brick.type.crank}} juga menerima pin dan gandar: rasuk mempunyai lubang pin pada setiap tonjolan dan setinggi lebarnya, jadi pin sepanjang 2 tonjolan memegang dua rasuk; engkol mempunyai lubang silang di satu hujung dan pemegang di hujung lain. {{ui:brick.type.axleHole}}: gandar menembusi plat secara menegak di tempat empat tonjolan bertemu. {{ui:brick.type.gutter}} mempunyai alur memanjang dan bukan tonjolan, {{ui:brick.type.steps}} naik ke belakang sebaris demi sebaris.
+Muat pada bonjolan blok LEGO® yang anda sudah ada. LEGO ialah tanda dagangan Kumpulan LEGO, yang tidak menaja, membenarkan atau menyokong layerling.
+
+- {{ui:brick.type}} menukar jenis bahagian. Plat, blok, jubin dan plat asas semuanya {{ui:brick.type.block}}: hanya berbeza pada ketinggian, tonjolan dan bahagian bawah.
+- {{ui:brick.commonSize}} terus memilih saiz lazim. {{ui:brick.length}} dan {{ui:brick.width}} mengira tonjolan, {{ui:brick.plates}} mengira plat: 1 ialah plat, 3 ialah blok. Baris di bawahnya memberi saiz dalam mm dan, untuk cerun, sudutnya.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} menghasilkan jubin, {{ui:brick.studs.center}} plat berimbang. {{ui:brick.hollow}} memberi tiub yang memegang tonjolan di bawah; apabila dimatikan, bahagian bawah padat seperti pada plat asas.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
+- {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
+
+Kotak mengikut tetapan. Menyeret kotak hanya meregangkan bahagian itu, dan ia tidak lagi muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.

@@ -33,6 +33,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} para pegas antiderrapantes, {{ui:shape.patties}}, uma placa com um padrão para moldes e carimbos, e a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece numa exportação.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e tabuletas), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** blocos de encaixe com o passo de pinos habitual em todos os tamanhos: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} e blocos grandes e mini.
 
 Obténs um triângulo de duas formas: {{ui:shape.polygon}} com três lados é um triângulo isósceles, o «Roof» do Tinkercad, e {{ui:shape.wedge}} é um triângulo retângulo. Ambos são verdadeiros prismas triangulares. Para fazer um furo triangular, copia a forma, torna a cópia mais pequena, marca-a como furo e alinha-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra um {{ui:shape.polygon}} de três lados no seu próprio centro geométrico em vez da caixa delimitadora, enquanto {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usam a caixa delimitadora, a caixa mais pequena que envolve a forma, pelo que um quadrado dividido ao meio ainda conta como um quadrado inteiro. A pesquisa de comandos ([[Ctrl]]+[[K]]) também encontra ambas as formas por «triângulo», e o polígono por «telhado». As propriedades da cunha também mostram {{ui:prop.wedgeAngle}}, o ângulo da sua inclinação em relação à placa. Escreve um ângulo e a altura ajusta-se mantendo a mesma largura, o que é útil para definir um plano de trabalho inclinado numa face.
 
@@ -337,7 +338,7 @@ Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíve
 
 {{ui:inspector.pattiesSvg}}, abaixo das definições, guarda a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou uma plotter de corte.
 
-Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Uma placa de padrões é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Padrões muito grandes mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Uma moldura
 
@@ -354,13 +355,14 @@ Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrup
 
 A linha por baixo das definições indica o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem se vê e a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é construído mais alto ou mais largo, e a linha também o indica.
 
-Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Uma moldura maior do que a base de impressão: {{ui:pictureFrame.split}}, nas definições da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na base e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 
 Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma casa em miniatura ou uma maquete ferroviária: a biblioteca tem-nas em {{ui:library.section.architecture}}, um mosaico para cada estilo. Um mosaico insere uma peça do seu estilo; no cartão da peça escolhes depois qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas definições, por isso tudo pode ser alterado a qualquer momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, por isso os arcos e os tijolos mantêm a forma. Puxar as pegas apenas a estica.
+- {{ui:archPart.scale}} define a escala de modelismo ferroviário em que a peça é construída: O, H0, TT, N ou {{ui:archPart.scaleOwn}} para qualquer outra, como 1:100. O catálogo está desenhado em O (1:45); noutra escala, {{ui:archPart.width}}, {{ui:archPart.height}} e {{ui:archPart.relief}} ficam mais pequenos ou maiores em conjunto, e a próxima peça que tirar da biblioteca começa na mesma escala. Com {{ui:inspector.keepProportions}} ligado, um novo valor de {{ui:archPart.width}} leva consigo {{ui:archPart.height}} e {{ui:archPart.relief}}, e vice-versa; [[Shift]]+[[Enter]] no campo faz o mesmo para uma única alteração.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, as suas divisões (pinázios, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma trapeira, {{ui:archPart.text}} para uma tabuleta, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumo, e {{ui:archPart.openPanes}} para colocar película transparente por trás.
 - {{ui:archPart.bevel}}: os peitoris e as cornijas são inclinados por baixo, por isso a peça imprime sem suportes.
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, define 0,8 a 1 mm, e imprimem mesmo numa janela de 12 × 8 mm. Diminui a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
@@ -452,3 +454,21 @@ A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a por
 Visto de cima, a ranhura aponta para longe de si: rode a forma para que aponte para o topo da peça tal como fica pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
 
 ![Um suporte buraco de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)
+
+## Blocos de construção
+
+Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que já tem: placas, blocos, placas lisas, placas de base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Cada entrada é um ponto de partida; nas propriedades faz-se dela qualquer tamanho. As peças são feitas nas medidas que o sistema usa há décadas: 8 mm de pino a pino, uma placa com 3,2 mm de altura e um bloco com a altura de três placas. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} O eixo, o pino, a engrenagem e a roda encaixam nos furos e nos furos em cruz das outras peças; uma engrenagem tem 8 dentes por pino do seu tamanho, pelo que engrenagens em furos afastados por pinos inteiros engrenam. Imprima engrenagens e rodas deitadas, o pino em pé e o eixo de lado.
+
+{{ui:brick.type.beam}} e {{ui:brick.type.crank}} também recebem pinos e eixos: uma viga tem um furo em cada pino e é tão alta como larga, por isso um pino de 2 pinos de comprimento segura duas vigas; uma manivela tem um furo em cruz numa ponta e uma pega na outra. {{ui:brick.type.axleHole}}: um eixo atravessa a placa na vertical onde quatro pinos se encontram. {{ui:brick.type.gutter}} tem um canal ao comprido em vez de pinos, {{ui:brick.type.steps}} sobem para trás uma fila de cada vez.
+Encaixa nos pinos das peças LEGO® que já tens. LEGO é uma marca do Grupo LEGO, que não patrocina, autoriza nem apoia o layerling.
+
+- {{ui:brick.type}} muda o tipo de peça. Uma placa, um bloco, uma placa lisa e uma placa de base são todos {{ui:brick.type.block}}: só diferem na altura, nos pinos e na parte de baixo.
+- {{ui:brick.commonSize}} escolhe logo um tamanho habitual. {{ui:brick.length}} e {{ui:brick.width}} contam pinos, {{ui:brick.plates}} conta placas: 1 é uma placa, 3 um bloco. A linha por baixo indica o tamanho em mm e, no caso de um inclinado, o ângulo.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa desfasada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa de base.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade.
+- {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua.
+
+A caixa segue as definições. Arrastar a caixa só estica a peça, e então ela já não encaixa noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.

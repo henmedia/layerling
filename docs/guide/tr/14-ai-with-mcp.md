@@ -164,6 +164,9 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_add_reference_points` | nesnelerin merkezine, köşelerine, kenar ortalarına veya tam konumlara şekillerin yapışacağı referans noktaları işaretler |
 | `layerling_list_reference_points` | referans noktalarını kimlikleri ve konumlarıyla listeler |
 | `layerling_remove_reference_points` | referans noktalarını kimliğe göre veya tümünü siler |
+| `layerling_add_guide_lines` | üst yüz kenarlarına paralel (mm uzaklıkla) veya tam koordinatlar arasında kesikli kılavuz çizgiler ekler |
+| `layerling_list_guide_lines` | kılavuz çizgileri kimlikleri ve uç noktalarıyla listeler |
+| `layerling_remove_guide_lines` | kılavuz çizgileri kimliğe göre veya tümünü birden siler |
 | `layerling_list_notes` | kullanıcının notlarını metinleriyle, her birinin sabitlendiği gövdeyle ve yapay zekâya yönelik bir istek olup olmadığıyla birlikte okur |
 | `layerling_wait_for_notes` | bir notta {{ui:note.forAi}} kutusunu işaretleyene kadar bekler ve isteği hemen iletir |
 | `layerling_add_note` | modele, bir nesneye sabitlenmiş veya tabla üzerinde serbest bir not ekler |
@@ -182,6 +185,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |
 | `layerling_show_workplane` | örneğin alt tarafın görüntüsünü almak için ızgarasıyla birlikte tablayı gizler ve gösterir (yalnızca görünüm) |
 | `layerling_focus_mode` | odak modunu açar ve kapatır: daha fazla alan için başlık satırını ve alt bilgiyi gizler (yalnızca düzenleyicinin çerçevesi) |
+| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır |
 | `layerling_detail_level` | düzenleyicinin veya taslağın ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |

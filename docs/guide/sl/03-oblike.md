@@ -33,6 +33,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** gradniki z običajnimi čepki v vseh velikostih: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, strešniki, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} ter veliki in mini gradniki.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrira tristrani {{ui:shape.polygon}} na njegovo lastno geometrijsko središče namesto na obdajajočo škatlo, medtem ko {{ui:editor.tool.centerOnWorkplane}} in {{ui:shape.wedge}} uporabljata obdajajočo škatlo, torej najmanjši kvader, ki obdaja obliko; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik«, mnogokotnik pa pod »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpišite kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
 
@@ -337,7 +338,7 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
-Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Zelo veliki vzorci ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Okvir za sliko
 
@@ -354,13 +355,14 @@ Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati 
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
-Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko je mreža kot uvožen model: mogoče ga je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP ga izpusti.
+Okvir, ki je večji od tiskalne podlage: {{ui:pictureFrame.split}} v nastavitvah okvirja odpre {{ui:editor.tool.split}} v načinu {{ui:split.modeFit}}, ki ga razreže na kose, ki gredo na podlago in se spojijo s spojkami. Vrstica nad gumbom pove, ali okvir gre na podlago v celoti ali na koliko kosov bo razrezan. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Gradbeni deli za modelne hiše
 
 Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 62 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:
 
 - {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
+- {{ui:archPart.scale}} določa merilo modelne železnice, v katerem je del zgrajen: O, H0, TT, N ali {{ui:archPart.scaleOwn}} za katero koli drugo, na primer 1:100. Katalog je narisan v merilu O (1:45); v drugem merilu se {{ui:archPart.width}}, {{ui:archPart.height}} in {{ui:archPart.relief}} skupaj zmanjšajo ali povečajo, naslednji del iz knjižnice pa se začne v istem merilu. Ko je vklopljeno {{ui:inspector.keepProportions}}, nova vrednost {{ui:archPart.width}} potegne s seboj {{ui:archPart.height}} in {{ui:archPart.relief}} ter obratno; [[Shift]]+[[Enter]] v polju naredi enako za eno spremembo.
 - Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
 - {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
 - {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
@@ -452,3 +454,21 @@ Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupit
 Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti vrhu dela, kot bo visel. Raven strop komore je kratek most, ki se natisne brez podpor.
 
 ![Obešalo ključavnica kot luknja, z luknjo za glavo, dolžino reže, režo za steblo in robom v lastnostih.](shot:keyhole)
+
+## Gradniki
+
+V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. Vsak vnos je izhodišče; v lastnostih iz njega narediš katerokoli velikost. Deli so zgrajeni po merah, ki jih sistem uporablja že desetletja: 8 mm od čepka do čepka, ploščica visoka 3,2 mm in gradnik visok tri ploščice. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Os, zatič, zobnik in kolo se prilegajo luknjam za zatiče in križnim luknjam drugih delov; zobnik ima 8 zob na čepek svoje velikosti, zato se zobniki na luknjah, ki so cele čepke narazen, ujemajo. Zobnike in kolesa tiskajte leže, zatič pokonci, os na boku.
+
+{{ui:brick.type.beam}} in {{ui:brick.type.crank}} prav tako sprejmeta zatiče in osi: nosilec ima pri vsakem čepku luknjo za zatič in je enako visok kot širok, zato zatič dolžine 2 čepkov drži dva nosilca; ročica ima na enem koncu križno luknjo, na drugem ročaj. {{ui:brick.type.axleHole}}: os gre navpično skozi ploščico tam, kjer se srečajo štirje čepki. {{ui:brick.type.gutter}} ima namesto čepkov vzdolžni žleb, {{ui:brick.type.steps}} se proti zadnji strani dvigajo vrsto za vrsto.
+Ustreza zatičem kock LEGO®, ki jih že imaš. LEGO je blagovna znamka skupine LEGO, ki layerlinga ne sponzorira, ne odobrava in ne podpira.
+
+- {{ui:brick.type}} spremeni vrsto dela. Ploščica, gradnik, gladka ploščica in osnovna plošča so vse {{ui:brick.type.block}}: razlikujejo se le po višini, čepkih in spodnji strani.
+- {{ui:brick.commonSize}} takoj izbere običajno velikost. {{ui:brick.length}} in {{ui:brick.width}} štejeta čepke, {{ui:brick.plates}} šteje ploščice: 1 je ploščica, 3 gradnik. Vrstica pod tem navaja velikost v mm in pri strešniku njegov naklon.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} naredi gladko ploščico, {{ui:brick.studs.center}} zamaknjeno ploščico. {{ui:brick.hollow}} da cevke, ki primejo čepke spodaj; ko je izklopljeno, je spodnja stran polna kot pri osnovni plošči.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi.
+- {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj.
+
+Okvir sledi nastavitvam. Vlečenje okvirja del le raztegne in potem ne ustreza več drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.

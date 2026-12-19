@@ -33,6 +33,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, care este doar o unealtă de măsurare și nu apare niciodată într-un export.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** cărămizi de îmbinat cu pasul obișnuit al nopilor, în orice mărime: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pante, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} și cărămizi mari și mini.
 
 Un triunghi se obține în două feluri: {{ui:shape.polygon}} cu trei laturi este un triunghi isoscel, „Roof” din Tinkercad, iar {{ui:shape.wedge}} este un triunghi dreptunghic. Ambele sunt prisme triunghiulare adevărate. Pentru o gaură triunghiulară, copiază forma, fă copia mai mică, marchează-o ca gaură și aliniază-o cu {{ui:editor.tool.centerOnWorkplane}} sau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrează un {{ui:shape.polygon}} cu trei laturi pe propriul centru geometric, nu pe caseta de încadrare, în timp ce {{ui:editor.tool.centerOnWorkplane}} și {{ui:shape.wedge}} folosesc caseta de încadrare, cea mai mică casetă care cuprinde forma, așa că un pătrat înjumătățit contează tot ca pătrat întreg. Căutarea de comenzi ([[Ctrl]]+[[K]]) găsește ambele forme și sub „triangle”, iar poligonul sub „roof”. Proprietățile penei arată și {{ui:prop.wedgeAngle}}, unghiul pantei ei față de platformă. Scrie un unghi și înălțimea se schimbă potrivit, la aceeași lățime, ceea ce este util pentru a așeza un plan de lucru pe o față, în unghi.
 
@@ -337,7 +338,7 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
-O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+O placă cu model este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Modelele foarte mari rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## O ramă foto
 
@@ -354,13 +355,14 @@ O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată,
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
-Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+O ramă mai mare decât patul de imprimare: {{ui:pictureFrame.split}}, sub setările ramei, deschide {{ui:editor.tool.split}} în {{ui:split.modeFit}}, care o taie în bucăți ce încap pe pat și se unesc cu conectori. Rândul de deasupra butonului spune dacă rama încape întreagă sau în câte bucăți este tăiată. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## Elemente de construcție pentru case în miniatură
 
 Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 62 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:
 
 - {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
+- {{ui:archPart.scale}} stabilește scara de modelism feroviar în care este construită piesa: O, H0, TT, N sau {{ui:archPart.scaleOwn}} pentru oricare alta, de exemplu 1:100. Catalogul este desenat la scara O (1:45); la altă scară, {{ui:archPart.width}}, {{ui:archPart.height}} și {{ui:archPart.relief}} se micșorează sau se măresc împreună, iar următoarea piesă luată din bibliotecă începe la aceeași scară. Cu {{ui:inspector.keepProportions}} activat, o valoare nouă pentru {{ui:archPart.width}} ia cu ea {{ui:archPart.height}} și {{ui:archPart.relief}}, și invers; [[Shift]]+[[Enter]] în câmp face același lucru pentru o singură modificare.
 - Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
 - {{ui:archPart.bevel}}: glafurile și cornișele sunt înclinate dedesubt, așa că elementul se printează fără suporturi.
 - {{ui:archPart.barWidth}} (ferestre și uși cu șprosuri): cât de late sunt șprosurile. Fără o valoare proprie urmează mărimea și devin subțiri la o fereastră mică. Pentru o duză de 0,4 mm pune 0,8 până la 1 mm, și se imprimă chiar și la o fereastră de 12 × 8 mm. Micșorează fereastra cu {{ui:archPart.width}} și {{ui:archPart.height}}: tragerea de cadru întinde și șprosurile.
@@ -452,3 +454,21 @@ Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuli
 Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel încât să arate spre partea de sus a piesei, așa cum atârnă. Tavanul plat al camerei este o punte scurtă, care se imprimă fără suporturi.
 
 ![O agățătoare gaură de cheie ca gol, cu gaura pentru cap, lungimea fantei, fanta tijei și buza în proprietăți.](shot:keyhole)
+
+## Cărămizi de construcție
+
+În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. Fiecare intrare este un punct de plecare; din proprietăți faci din ea orice mărime. Piesele se construiesc după măsurile pe care sistemul le folosește de zeci de ani: 8 mm de la nop la nop, o placă înaltă de 3,2 mm și o cărămidă înaltă cât trei plăci. Se fac doar piese simple, fără litere pe nopi și fără nume de producător.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axul, știftul, roata dințată și roata se potrivesc în găurile pentru știfturi și în găurile în cruce ale celorlalte piese; o roată dințată are 8 dinți pe buton din mărimea ei, astfel încât roțile pe găuri aflate la un număr întreg de butoni se angrenează. Tipărește roțile dințate și roțile culcate, știftul în picioare și axul pe o parte.
+
+{{ui:brick.type.beam}} și {{ui:brick.type.crank}} primesc și ele știfturi și axe: o grindă are o gaură la fiecare nop și e la fel de înaltă cât de lată, deci un știft de 2 nopi ține două grinzi; o manivelă are o gaură în cruce la un capăt și un mâner la celălalt. {{ui:brick.type.axleHole}}: un ax trece vertical prin placă acolo unde se întâlnesc patru nopi. {{ui:brick.type.gutter}} are un canal pe lungime în loc de nopi, {{ui:brick.type.steps}} urcă spre spate rând cu rând.
+Se potrivește pe butonii pieselor LEGO® pe care le ai deja. LEGO este o marcă a Grupului LEGO, care nu sponsorizează, nu autorizează și nu susține layerling.
+
+- {{ui:brick.type}} schimbă felul piesei. O placă, o cărămidă, o placă netedă și o placă de bază sunt toate {{ui:brick.type.block}}: diferă doar prin înălțime, nopi și partea de dedesubt.
+- {{ui:brick.commonSize}} alege pe loc o mărime obișnuită. {{ui:brick.length}} și {{ui:brick.width}} numără nopii, {{ui:brick.plates}} numără plăcile: 1 este o placă, 3 o cărămidă. Rândul de dedesubt dă mărimea în mm și, la o pantă, unghiul ei.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} face o placă netedă, {{ui:brick.studs.center}} o placă decalată. {{ui:brick.hollow}} dă tuburile care prind nopii de dedesubt; oprit, partea de jos este plină ca la o placă de bază.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește.
+- {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează.
+
+Cadrul urmează setările. Tragerea cadrului doar întinde piesa și apoi ea nu se mai potrivește pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.

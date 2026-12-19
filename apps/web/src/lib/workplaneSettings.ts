@@ -87,6 +87,7 @@ import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesSettings";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
+import { BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, type BrickNumberKey } from "@/lib/brick";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
 import { normalizeTextEdge } from "@/lib/textEdge";
 import { isPipeClampScrewSize, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
@@ -100,6 +101,10 @@ export const KEYBOARD_NUDGE_FALLBACK_STEP = 0.01;
 // Shift has always moved five times as far as a plain arrow press.
 export const KEYBOARD_NUDGE_COARSE_FACTOR = 5;
 export const KEYBOARD_NUDGE_FINE_DIVISOR = 5;
+export const MIN_WORKSPACE_SIZE = 60;
+export const MAX_WORKSPACE_SIZE = 5000;
+export const MIN_GRID_BLOCK_SIZE = 1;
+export const MAX_GRID_BLOCK_SIZE = 200;
 export const MIN_CUSTOM_SHAPE_DIMENSION = 0.01;
 export const MAX_CUSTOM_SHAPE_DIMENSION = 2000;
 export const MAX_HIGH_RESOLUTION_SIDES = 512;
@@ -182,6 +187,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   doubleClickOpensGroup: true,
   doubleClickCentersView: true,
   objectSnap: true,
+  snapHighlight: false,
   stlAsDownload: false,
   lylAsDownload: false,
   confirmTabClose: false,
@@ -212,7 +218,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   shapeCustomizations: {},
 };
 
-const ZOOM_SPEED_SLIDER_MIN = 1;
+export const ZOOM_SPEED_SLIDER_MIN = 1;
 /** The slider's top. Up to 10 it is the range it always had; the steps above go on at the same rate (#331). */
 export const ZOOM_SPEED_SLIDER_MAX = 14;
 const ZOOM_SPEED_STEPS_TO_FAST = 9;
@@ -245,7 +251,7 @@ export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): Mou
   return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
 }
 
-const PAN_SPEED_SLIDER_MIN = 1;
+export const PAN_SPEED_SLIDER_MIN = 1;
 export const PAN_SPEED_SLIDER_MAX = 9;
 /** Each pan slider step changes the rate by this factor: the left end is half the middle, the right end twice. */
 const PAN_SPEED_STEP = 2 ** (1 / 4);
@@ -447,7 +453,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -671,6 +677,19 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         } else {
           const name = key as GratingPlatformNumberKey;
           entry[name] = optionalShapeNumber(source[name], fallbackEntry?.[name], GRATING_PLATFORM_LIMITS[name].min, GRATING_PLATFORM_LIMITS[name].max);
+        }
+      }
+    }
+    if (kind === "brick") {
+      // A building brick (lib/brick): each number within its limits (whole where it counts studs or plates), a type, studs and scale it knows.
+      for (const key of BRICK_KEYS) {
+        if (key === "brickType") entry.brickType = BRICK_TYPES.includes(source.brickType as never) ? source.brickType : fallbackEntry?.brickType;
+        else if (key === "brickStuds") entry.brickStuds = BRICK_STUDS.includes(source.brickStuds as never) ? source.brickStuds : fallbackEntry?.brickStuds;
+        else if (key === "brickScale") entry.brickScale = BRICK_SCALES.includes(source.brickScale as never) ? source.brickScale : fallbackEntry?.brickScale;
+        else if (key === "brickHollow") entry.brickHollow = typeof source.brickHollow === "boolean" ? source.brickHollow : fallbackEntry?.brickHollow;
+        else {
+          const name = key as BrickNumberKey;
+          entry[name] = optionalShapeNumber(source[name], fallbackEntry?.[name], BRICK_LIMITS[name].min, BRICK_LIMITS[name].max, BRICK_LIMITS[name].whole);
         }
       }
     }
@@ -946,7 +965,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const screwHoles = source.skadisScrewHoles ?? fallbackEntry?.skadisScrewHoles;
       entry.skadisScrewHoles = typeof screwHoles === "boolean" ? screwHoles : undefined;
       // The bin's label holder and the bin's and cup's grip notches: off and their defaults unless set.
-      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert"] as const) {
+      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow"] as const) {
         const value = source[key] ?? fallbackEntry?.[key];
         entry[key] = typeof value === "boolean" ? value : undefined;
       }
@@ -1343,8 +1362,8 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
   const candidate = value && typeof value === "object" ? (value as Partial<WorkplaneWorkspaceSettings>) : {};
   const units = stringOrDefault(candidate.units, fallback.units);
   return {
-    width: numberOrDefault(candidate.width, fallback.width),
-    depth: numberOrDefault(candidate.depth, fallback.depth),
+    width: Math.min(MAX_WORKSPACE_SIZE, Math.max(MIN_WORKSPACE_SIZE, numberOrDefault(candidate.width, fallback.width))),
+    depth: Math.min(MAX_WORKSPACE_SIZE, Math.max(MIN_WORKSPACE_SIZE, numberOrDefault(candidate.depth, fallback.depth))),
     sizePreset: stringOrDefault(candidate.sizePreset, fallback.sizePreset),
     // Older settings have no printer; that is "none", not the fallback's choice.
     printer: typeof candidate.printer === "string" ? candidate.printer : candidate.sizePreset === undefined ? fallback.printer : "",
@@ -1356,13 +1375,13 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     ...gridBlockForUnits(
       units,
       stringOrDefault(candidate.gridBlockPreset, fallback.gridBlockPreset),
-      numberOrDefault(candidate.gridBlockSize, fallback.gridBlockSize),
+      Math.min(MAX_GRID_BLOCK_SIZE, Math.max(MIN_GRID_BLOCK_SIZE, numberOrDefault(candidate.gridBlockSize, fallback.gridBlockSize))),
     ),
     gridBlockOtherUnits: typeof candidate.gridBlockOtherUnits === "string" && candidate.gridBlockOtherUnits.trim() ? candidate.gridBlockOtherUnits : fallback.gridBlockOtherUnits,
     gridColor: migratedLegacyColor(colorOrDefault(candidate.gridColor, fallback.gridColor), LEGACY_GRID_COLOR, fallback.gridColor),
     gridMajorInterval: candidate.gridMajorInterval === 10 ? 10 : candidate.gridMajorInterval === 5 ? 5 : fallback.gridMajorInterval,
     gridMajorColor: candidate.gridMajorColor === "" ? "" : colorOrDefault(candidate.gridMajorColor, fallback.gridMajorColor),
-    background: migratedLegacyColor(stringOrDefault(candidate.background, fallback.background), LEGACY_BACKGROUND, fallback.background),
+    background: migratedLegacyColor(colorOrDefault(candidate.background, fallback.background), LEGACY_BACKGROUND, fallback.background),
     surfaceColor: colorOrDefault(candidate.surfaceColor, fallback.surfaceColor),
     showAxes: booleanOrDefault(candidate.showAxes, fallback.showAxes),
     showPlateLabels: booleanOrDefault(candidate.showPlateLabels, fallback.showPlateLabels),
@@ -1402,6 +1421,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     doubleClickOpensGroup: booleanOrDefault(candidate.doubleClickOpensGroup, fallback.doubleClickOpensGroup),
     doubleClickCentersView: booleanOrDefault(candidate.doubleClickCentersView, fallback.doubleClickCentersView),
     objectSnap: booleanOrDefault(candidate.objectSnap, fallback.objectSnap),
+    snapHighlight: booleanOrDefault(candidate.snapHighlight, fallback.snapHighlight),
     stlAsDownload: booleanOrDefault(candidate.stlAsDownload, fallback.stlAsDownload),
     lylAsDownload: booleanOrDefault(candidate.lylAsDownload, fallback.lylAsDownload),
     confirmTabClose: booleanOrDefault(candidate.confirmTabClose, fallback.confirmTabClose),
@@ -1416,11 +1436,11 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     viewBarOpensOnHover: booleanOrDefault(candidate.viewBarOpensOnHover, fallback.viewBarOpensOnHover),
     showStepNotices: booleanOrDefault(candidate.showStepNotices, fallback.showStepNotices),
     viewCubeKeepsTurn: booleanOrDefault(candidate.viewCubeKeepsTurn, fallback.viewCubeKeepsTurn),
-    zoomSpeed: numberOrDefault(candidate.zoomSpeed, fallback.zoomSpeed),
+    zoomSpeed: Math.min(ZOOM_SPEED_SLIDER_MAX, Math.max(ZOOM_SPEED_SLIDER_MIN, numberOrDefault(candidate.zoomSpeed, fallback.zoomSpeed))),
     wheelFieldStep: normalizeWheelStep(candidate.wheelFieldStep, fallback.wheelFieldStep, true),
     wheelDragStep: normalizeWheelStep(candidate.wheelDragStep, fallback.wheelDragStep),
     wheelTurnStep: normalizeWheelStep(candidate.wheelTurnStep, fallback.wheelTurnStep),
-    panSpeed: numberOrDefault(candidate.panSpeed, fallback.panSpeed),
+    panSpeed: Math.min(PAN_SPEED_SLIDER_MAX, Math.max(PAN_SPEED_SLIDER_MIN, numberOrDefault(candidate.panSpeed, fallback.panSpeed))),
     mouseScheme: normalizeMouseScheme(candidate.mouseScheme, fallback.mouseScheme),
     units,
     inchFormat: candidate.inchFormat === "decimal" || candidate.inchFormat === "fraction" ? candidate.inchFormat : fallback.inchFormat,
@@ -1534,7 +1554,7 @@ export function readWorkspaceDefault(storage: Storage | null = browserStorage())
       workspace?: unknown;
       snap?: unknown;
     } | null;
-    if (!parsed || typeof parsed !== "object") {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return null;
     }
     return {

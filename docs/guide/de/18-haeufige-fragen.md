@@ -136,6 +136,12 @@ Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellu
 
 Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
 
+### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
+
+Nein. Weil layerling im Browser statt als reine Desktop-Anwendung läuft, erlauben Browser es nicht, Bedienfelder aus dem Browserfenster auf einen anderen Bildschirm zu ziehen, und blockieren oder begrenzen Pop-ups und neue Fenster, da diese oft missbraucht werden – zudem verhält sich jeder Browser dabei anders. Interaktive Menüs in eigene Browserfenster auszulagern, würde außerdem das Ziehen von Formen auf die Arbeitsebene stören, den Tastaturfokus von den Kurzbefehlen abziehen und viele browserspezifische Fehler erzeugen. Für zwei Monitore gibt es stattdessen {{ui:camera.secondView}} in der Ansichtsleiste, das eine zweite 3D-Ansicht des Entwurfs in einem eigenen Fenster öffnet; im Hauptfenster lassen sich die Werkzeugfenster frei verschieben oder einklappen, damit die Arbeitsebene frei bleibt.
+
+Mehr dazu: [Eine zweite Ansicht im eigenen Fenster](chapter:ansicht-und-arbeitsebene#eine-zweite-ansicht-im-eigenen-fenster)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?

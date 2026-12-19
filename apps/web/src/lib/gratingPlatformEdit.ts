@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { gratingPlatformNaturalSize, type GratingPlatformFields } from "@/lib/gratingPlatform";
+import { GRATING_PLATFORM_KEYS, gratingPlatformNaturalSize, type GratingPlatformFields } from "@/lib/gratingPlatform";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -34,4 +34,16 @@ export function gratingPlatformSettingsPatch(shape: WorkplaneShape, change: Grat
     z: shape.z + was[2] - now[2],
     elevation: (shape.elevation ?? 0) + was[1] - now[1],
   };
+}
+
+/**
+ * update_object's change to the grating platform (Discussion #2637): with a setting alone, the box and the place follow
+ * the settings as in the panel; with a size asked as well (size, width, depth or height), the settings are taken and the
+ * box and the place stay as asked: a fitted width, depth or size put over the one asked for would undo it.
+ */
+export function gratingPlatformUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
+  if (sizeAsked) return { ...patch };
+  const change = Object.fromEntries(GRATING_PLATFORM_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as GratingPlatformFields;
+  return { ...gratingPlatformSettingsPatch(shape, change), ...patch };
 }

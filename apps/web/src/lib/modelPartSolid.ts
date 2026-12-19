@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout, type GratingPlatformRailRun, type GratingPlatformSettings } from "@/lib/gratingPlatform";
 import { gratingPlatformStretch } from "@/lib/gratingPlatformGeometry";
 import { entryStairsLayout, type EntryStairsFields } from "@/lib/entryStairs";
@@ -30,22 +31,22 @@ export type CagedLadderSolidFields = CagedLadderFields & Sized;
 const TINY = 1e-9;
 
 /** A closed outline of points as a face; a point on top of the one before it is left out. */
-function polygonFace(cad: OcctKernel, points: Vec3[]) {
+function polygonFace(cad: OcctKernel, own: OwnShape, points: Vec3[]) {
   const kept = points.filter((point, index) => {
     const before = points[(index + points.length - 1) % points.length];
     return Math.hypot(point.x - before.x, point.y - before.y, point.z - before.z) > TINY;
   });
   if (kept.length < 3) return null;
-  return cad.makeFace(cad.makeWire(kept.map((point, index) => cad.makeLineEdge(point, kept[(index + 1) % kept.length]))));
+  return own(cad.makeFace(own(cad.makeWire(kept.map((point, index) => own(cad.makeLineEdge(point, kept[(index + 1) % kept.length])))))));
 }
 
 /** The pieces joined into one body (several when some stand apart, as the mesh then has them). Throws when nothing is left. */
-function joined(cad: OcctKernel, pieces: ShapeHandle[], what: string): ShapeHandle {
+function joined(cad: OcctKernel, own: OwnShape, pieces: ShapeHandle[], what: string): ShapeHandle {
   if (!pieces.length) throw new Error(`The ${what} has no pieces`);
-  const fused = cad.unifySameDomain(pieces.length === 1 ? pieces[0] : cad.fuseAll(pieces));
-  const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid");
+  const fused = own(cad.unifySameDomain(pieces.length === 1 ? pieces[0] : own(cad.fuseAll(pieces))));
+  const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid").map(own);
   if (!solids.length) throw new Error(`The ${what} came out as no solid`);
-  return solids.length === 1 ? solids[0] : cad.makeCompound(solids);
+  return solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
 }
 
 /** The stretches of [from, to] that none of the spans covers, longer than nothing. */
@@ -99,6 +100,7 @@ export function gratingPlatformCellCount(fields: GratingPlatformSolidFields): nu
  */
 function railingRunSolid(
   cad: OcctKernel,
+  own: OwnShape,
   run: GratingPlatformRailRun,
   s: GratingPlatformSettings,
   onSolidFrame: boolean,
@@ -133,7 +135,7 @@ function railingRunSolid(
   const point = (a: number, y: number): Vec3 =>
     alongX ? { x: a * sx, y: y * sy, z: t0 * sz } : { x: t0 * sx, y: y * sy, z: a * sz };
   const wire = (points: Vec3[]) =>
-    cad.makeWire(points.map((p, index) => cad.makeLineEdge(p, points[(index + 1) % points.length])));
+    own(cad.makeWire(points.map((p, index) => own(cad.makeLineEdge(p, points[(index + 1) % points.length])))));
   const rect = (u0: number, u1: number, v0: number, v1: number) =>
     wire([point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)]);
 
@@ -150,24 +152,28 @@ function railingRunSolid(
     innerY = openY;
   }
 
-  let face = cad.makeFace(wire(outer));
+  let face = own(cad.makeFace(wire(outer)));
   const holes: ShapeHandle[] = [];
   for (const [y0, y1] of innerY) {
     for (const [g0, g1] of openA) holes.push(rect(g0, g1, y0, y1));
   }
-  if (holes.length) face = cad.addHolesInFace(face, holes);
-  return alongX
+  if (holes.length) face = own(cad.addHolesInFace(face, holes));
+  return own(alongX
     ? cad.extrude(face, 0, 0, (t1 - t0) * sz)
-    : cad.extrude(face, (t1 - t0) * sx, 0, 0);
+    : cad.extrude(face, (t1 - t0) * sx, 0, 0));
 }
 
 export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSolidFields): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildGratingPlatformSolid(cad, own, fields));
+}
+
+function buildGratingPlatformSolid(cad: OcctKernel, own: OwnShape, fields: GratingPlatformSolidFields): ShapeHandle {
   const layout = gratingPlatformLayout(fields);
   const { sx, sy, sz } = gratingPlatformStretch(layout, fields);
   const s = layout.settings;
   const box = (plan: GratingPlatformBox, y0: number, y1: number) => {
     if (plan.x1 - plan.x0 <= TINY || plan.z1 - plan.z0 <= TINY || y1 - y0 <= TINY) return null;
-    return cad.makeBoxFromCorners({ x: plan.x0 * sx, y: y0 * sy, z: plan.z0 * sz }, { x: plan.x1 * sx, y: y1 * sy, z: plan.z1 * sz });
+    return own(cad.makeBoxFromCorners({ x: plan.x0 * sx, y: y0 * sy, z: plan.z0 * sz }, { x: plan.x1 * sx, y: y1 * sy, z: plan.z1 * sz }));
   };
   const top = s.platformThickness;
   const deckPlan = { x0: -s.platformLength / 2, x1: s.platformLength / 2, z0: -s.platformWidth / 2, z1: s.platformWidth / 2 };
@@ -175,12 +181,12 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   const floor = layout.backing > 0 ? layout.backing : 0;
   const ring = (plan: GratingPlatformBox) => {
     const corners = [[plan.x0, plan.z0], [plan.x1, plan.z0], [plan.x1, plan.z1], [plan.x0, plan.z1]].map(([x, z]) => ({ x: x * sx, y: floor * sy, z: z * sz }));
-    return cad.makeWire(corners.map((corner, index) => cad.makeLineEdge(corner, corners[(index + 1) % corners.length])));
+    return own(cad.makeWire(corners.map((corner, index) => own(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])))));
   };
-  let face = cad.makeFace(ring(deckPlan));
+  let face = own(cad.makeFace(ring(deckPlan)));
   const cells = gratingCells(layout).filter((cell) => cell.x1 - cell.x0 > TINY && cell.z1 - cell.z0 > TINY);
-  if (cells.length) face = cad.addHolesInFace(face, cells.map(ring));
-  const deck = cad.extrude(face, 0, (top - floor) * sy, 0);
+  if (cells.length) face = own(cad.addHolesInFace(face, cells.map(ring)));
+  const deck = own(cad.extrude(face, 0, (top - floor) * sy, 0));
   // The backing and the railing are joined first and the deck with its many holes once onto them: joined in one go,
   // the kernel compared every hole with every piece.
   const pieces: (ShapeHandle | null)[] = [];
@@ -190,7 +196,7 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   const onSolidFrame = !layout.inner || rail <= s.platformFrame + TINY;
   for (const run of layout.runs) {
     if (run.posts.length > 8) {
-      const fastRun = railingRunSolid(cad, run, s, onSolidFrame, sx, sy, sz);
+      const fastRun = railingRunSolid(cad, own, run, s, onSolidFrame, sx, sy, sz);
       if (fastRun) {
         pieces.push(fastRun);
         continue;
@@ -205,9 +211,9 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
     if (s.platformToePlate) pieces.push(box(run.box, 0, Math.min(crown, top + s.platformToeHeight)));
   }
   const rest = pieces.filter((piece): piece is ShapeHandle => piece !== null);
-  if (!rest.length) return joined(cad, [deck], "grating platform");
-  const others = rest.length === 1 ? rest[0] : cad.fuseAll(rest);
-  return joined(cad, [deck, others], "grating platform");
+  if (!rest.length) return joined(cad, own, [deck], "grating platform");
+  const others = rest.length === 1 ? rest[0] : own(cad.fuseAll(rest));
+  return joined(cad, own, [deck, others], "grating platform");
 }
 
 /** A side view that is a rectangle from the wall (z = 0) and the ground (y = 0) out: its far corner, or null. */
@@ -237,6 +243,10 @@ function steppedProfile(corners: { z: number; y: number }[]) {
 }
 
 export function entryStairsSolid(cad: OcctKernel, fields: EntryStairsSolidFields): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildEntryStairsSolid(cad, own, fields));
+}
+
+function buildEntryStairsSolid(cad: OcctKernel, own: OwnShape, fields: EntryStairsSolidFields): ShapeHandle {
   const layout = entryStairsLayout(fields);
   const { sx, sy, sz, middle, shift } = entryStairsPlacement(layout, fields);
   const pieces: ShapeHandle[] = [];
@@ -257,17 +267,17 @@ export function entryStairsSolid(cad: OcctKernel, fields: EntryStairsSolidFields
   for (const prism of prisms) {
     const length = (prism.x1 - prism.x0) * sx;
     if (length <= TINY) continue;
-    const face = polygonFace(cad, prism.profile.map(({ z, y }) => ({ x: (prism.x0 - middle) * sx, y: y * sy, z: (z - shift) * sz })));
-    if (face) pieces.push(cad.extrude(face, length, 0, 0));
+    const face = polygonFace(cad, own, prism.profile.map(({ z, y }) => ({ x: (prism.x0 - middle) * sx, y: y * sy, z: (z - shift) * sz })));
+    if (face) pieces.push(own(cad.extrude(face, length, 0, 0)));
   }
-  return joined(cad, pieces, "entry stairs");
+  return joined(cad, own, pieces, "entry stairs");
 }
 
 /**
  * A hoop's band at height y as a face: its legs from the rails out to the wall side, and its round front a half ellipse
  * outside and one inside, as hoopOutline draws it in chords.
  */
-function hoopFace(cad: OcctKernel, cage: NonNullable<CagedLadderLayout["cage"]>, thickness: number, y: number, sx: number, sz: number, shift: number) {
+function hoopFace(cad: OcctKernel, own: OwnShape, cage: NonNullable<CagedLadderLayout["cage"]>, thickness: number, y: number, sx: number, sz: number, shift: number) {
   const half = thickness / 2;
   const legZ = (Math.max(0, cage.legStart - half) - shift) * sz;
   const cz = (cage.arcStart - shift) * sz;
@@ -276,12 +286,12 @@ function hoopFace(cad: OcctKernel, cage: NonNullable<CagedLadderLayout["cage"]>,
   const inner = radii(-half);
   const point = (x: number, z: number): Vec3 => ({ x, y, z });
   /** The front half of the ellipse of these radii about (0, cz), from -rx to rx. */
-  const front = ({ rx, rz }: { rx: number; rz: number }) => rx >= rz
+  const front = ({ rx, rz }: { rx: number; rz: number }) => own(rx >= rz
     ? cad.makeEllipseArc(point(0, cz), { x: 0, y: -1, z: 0 }, rx, rz, 0, Math.PI, { x: 1, y: 0, z: 0 })
-    : cad.makeEllipseArc(point(0, cz), { x: 0, y: 1, z: 0 }, rz, rx, -Math.PI / 2, Math.PI / 2, { x: 0, y: 0, z: 1 });
+    : cad.makeEllipseArc(point(0, cz), { x: 0, y: 1, z: 0 }, rz, rx, -Math.PI / 2, Math.PI / 2, { x: 0, y: 0, z: 1 }));
   const edges: ShapeHandle[] = [];
   const line = (a: Vec3, b: Vec3) => {
-    if (Math.hypot(a.x - b.x, a.z - b.z) > TINY) edges.push(cad.makeLineEdge(a, b));
+    if (Math.hypot(a.x - b.x, a.z - b.z) > TINY) edges.push(own(cad.makeLineEdge(a, b)));
   };
   line(point(-outer.rx, legZ), point(-outer.rx, cz));
   edges.push(front(outer));
@@ -291,7 +301,7 @@ function hoopFace(cad: OcctKernel, cage: NonNullable<CagedLadderLayout["cage"]>,
   edges.push(front(inner));
   line(point(-inner.rx, cz), point(-inner.rx, legZ));
   line(point(-inner.rx, legZ), point(-outer.rx, legZ));
-  return cad.makeFace(cad.makeWire(edges));
+  return own(cad.makeFace(own(cad.makeWire(edges))));
 }
 
 /**
@@ -307,6 +317,10 @@ export function cagedLadderPieceCount(fields: CagedLadderSolidFields): number {
 }
 
 export function cagedLadderSolid(cad: OcctKernel, fields: CagedLadderSolidFields): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildCagedLadderSolid(cad, own, fields));
+}
+
+function buildCagedLadderSolid(cad: OcctKernel, own: OwnShape, fields: CagedLadderSolidFields): ShapeHandle {
   const layout = cagedLadderLayout(fields.height, fields);
   const { sx, sz, shift } = cagedLadderPlacement(layout, fields);
   const pieces: ShapeHandle[] = [];
@@ -314,9 +328,9 @@ export function cagedLadderSolid(cad: OcctKernel, fields: CagedLadderSolidFields
     const rise = piece.y1 - piece.y0;
     if (rise <= TINY) continue;
     const face = "outline" in piece
-      ? polygonFace(cad, piece.outline.map(({ x, z }) => ({ x: x * sx, y: piece.y0, z: (z - shift) * sz })))
-      : hoopFace(cad, piece.hoop, piece.thickness, piece.y0, sx, sz, shift);
-    if (face) pieces.push(cad.extrude(face, 0, rise, 0));
+      ? polygonFace(cad, own, piece.outline.map(({ x, z }) => ({ x: x * sx, y: piece.y0, z: (z - shift) * sz })))
+      : hoopFace(cad, own, piece.hoop, piece.thickness, piece.y0, sx, sz, shift);
+    if (face) pieces.push(own(cad.extrude(face, 0, rise, 0)));
   }
-  return joined(cad, pieces, "caged ladder");
+  return joined(cad, own, pieces, "caged ladder");
 }

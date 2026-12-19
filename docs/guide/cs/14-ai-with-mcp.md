@@ -164,6 +164,9 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_add_reference_points` | vytvoří referenční body na středech, rozích, středech hran nebo zadaných souřadnicích |
 | `layerling_list_reference_points` | vypíše referenční body s identifikátory a polohami |
 | `layerling_remove_reference_points` | odstraní vybrané nebo všechny referenční body |
+| `layerling_add_guide_lines` | přidá přerušované vodicí čáry rovnoběžné s hranami horní plochy (s odsazením v mm) nebo mezi přesnými souřadnicemi |
+| `layerling_list_guide_lines` | vypíše vodicí čáry s jejich id a koncovými body |
+| `layerling_remove_guide_lines` | smaže vodicí čáry podle id nebo všechny najednou |
 | `layerling_list_notes` | čte poznámky uživatele s textem, tělesem, ke kterému je každá připnutá, a zda jde o zadání pro AI |
 | `layerling_wait_for_notes` | čeká, až u poznámky zaškrtnete {{ui:note.forAi}}, a požadavek hned předá |
 | `layerling_add_note` | dá na model poznámku, připnutou k objektu nebo volnou na desce |
@@ -182,6 +185,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_delete_custom_shape` | odstraní uložený vlastní tvar; vložená tělesa zůstanou |
 | `layerling_show_workplane` | skryje nebo zobrazí podložku s mřížkou, pouze změna pohledu |
 | `layerling_focus_mode` | zapne a vypne režim soustředění: skryje titulní řádek a zápatí pro více místa (jen rámec editoru) |
+| `layerling_view_mode` | zapíná a vypíná náhled (lišty a panely pryč, pracovní rovina zůstane) nebo prezentaci (jen model, na celou obrazovku) |
 | `layerling_detail_level` | přečte nebo nastaví úroveň detailů editoru či náčrtu: kolik pomůcek se kolem modelu kreslí (jen zobrazení) |
 | `layerling_set_section_view` | zapne pohled v řezu, aniž by skutečně rozdělil tělesa |
 | `layerling_measurements` | zobrazí nebo skryje měření měřicího nástroje a vypíše je s jejich délkami, a skryje nebo zobrazí rozměry kolem výběru jako [[Q]], a zadá délku pro jedno z nich, což posune těleso na jeho konci jako kliknutí na číslo |

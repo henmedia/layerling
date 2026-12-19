@@ -78,7 +78,7 @@ function listenForNumberFields(win: Window): () => void {
       input.value,
       turn < 0 ? 1 : -1,
       step,
-      { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey },
+      { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey },
       numeric && input.min !== "" ? Number(input.min) : undefined,
       numeric && input.max !== "" ? Number(input.max) : undefined,
     );

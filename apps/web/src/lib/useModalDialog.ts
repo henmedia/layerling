@@ -23,6 +23,8 @@ const FOCUSABLE = [
 /** The elements Tab stops at inside a dialog, in order; hidden ones are left out where the browser can tell. */
 export function dialogFocusables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((element) => {
+    const rawTabIndex = element.getAttribute("tabindex");
+    if (rawTabIndex !== null && Number(rawTabIndex) < 0) return false;
     if (element.closest("[hidden], [inert]")) return false;
     const check = (element as HTMLElement & { checkVisibility?: (options?: object) => boolean }).checkVisibility;
     return typeof check === "function" ? check.call(element, { visibilityProperty: true }) : true;

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { disposeOrbitControls } from "@/components/workplane/viewportScene";
-import { cameraButtonsFor, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
@@ -257,7 +257,12 @@ export function MeshSimplifyPanel({
       controls.mouseButtons.LEFT = leftButtonCameraAction(event) ?? (slicerLeftTurn(scheme, event) ? THREE.MOUSE.ROTATE : null);
       Object.assign(controls.mouseButtons, cameraButtonsFor(scheme, event));
     };
+    const resetButtons = () => {
+      controls.mouseButtons.LEFT = null;
+      Object.assign(controls.mouseButtons, cameraButtonsFor(mouseSchemeRef.current));
+    };
     canvas.addEventListener("pointerdown", onPointerDown, { capture: true });
+    const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetButtons });
     const state: CompareState = { renderer, scene, camera, controls, sides: [side(), side()], solid, wire, needsRender: true };
     stateRef.current = state;
     controls.addEventListener("change", () => { state.needsRender = true; });
@@ -299,6 +304,7 @@ export function MeshSimplifyPanel({
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      cameraDragGuard.dispose();
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       disposeOrbitControls(controls);
       state.sides.forEach((group) => setSideGeometry(group, null).dispose());

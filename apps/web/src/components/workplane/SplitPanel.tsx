@@ -24,6 +24,7 @@ import {
   MAX_DOVETAIL_WIDTH,
   MAX_LIP_WIDTH,
   MAX_TEETH_DEPTH,
+  MAX_TEETH_EDGE,
   MIN_CONNECTOR_DEPTH,
   MIN_CONNECTOR_DIAMETER,
   MIN_DOVETAIL_ANGLE,
@@ -935,6 +936,17 @@ export function SplitPanel({
             workspace={workspace}
             disabled={busy}
             onChange={(value) => onConnectorsChange({ teethTurn: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.teethEdge")}
+            value={connectors.teethEdge}
+            min={0}
+            max={MAX_TEETH_EDGE}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ teethEdge: value })}
           />
         </>) : connectors.kind === "magnets" ? (<>
           <label className="edge-modifier-field">

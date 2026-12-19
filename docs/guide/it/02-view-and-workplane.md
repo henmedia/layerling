@@ -154,10 +154,10 @@ Quando un progetto contiene più di quanto un piatto possa stampare, per esempio
 ![Due piatti di stampa affiancati, con un corpo su ciascuno.](shot:build-plates)
 
 - Ogni piatto è grande quanto il piano di lavoro, e i piatti stanno uno accanto all'altro a destra del primo, a 20 mm di distanza. Un corpo appartiene al piatto su cui si trova il centro della sua base, quindi trascinandolo dall'altra parte passa sull'altro piatto. Un progetto ha fino a 12 piatti.
-- Un clic su un piatto nella barra lo mostra, e le nuove forme, i file importati e le parti incollate finiscono poi su di esso. {{ui:plates.showAll}} li mostra tutti. Un doppio clic su un piatto, o {{ui:plates.rename}}, gli dà un nome come «Coperchio», scritto sul piatto.
+- Un clic su un piatto nella barra lo mostra, e le nuove forme, i file importati e le parti incollate finiscono poi su di esso. {{ui:plates.showAll}} li mostra tutti. Un doppio clic su un piatto, o {{ui:plates.rename}}, gli dà un nome come «Coperchio», scritto sul piatto. Un doppio clic su un altro piatto nella vista 3D, o {{ui:contextMenu.centreView}}, lo rende il piatto attivo.
 - {{ui:plates.selectBodies}}, il pulsante dopo {{ui:plates.remove}}, seleziona tutti i corpi visibili sul piatto attivo. Così un piatto intero passa in un altro progetto: selezionalo, premi [[Ctrl]]+[[C]] per copiarlo o [[Ctrl]]+[[X]] per toglierlo, apri l'altro progetto, fai clic sul piatto dove deve andare e premi [[Ctrl]]+[[V]]. I pezzi arrivano su quel piatto disposti come prima. [[Delete]] invece svuota il piatto.
 - Anche un nuovo schizzo sul piatto inizia sul piatto attivo: l'area dello schizzo mostra quel piatto con i suoi corpi, e il corpo finito si trova lì.
-- {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} cambiano l'ordine, e i corpi seguono il loro piatto. {{ui:plates.remove}} toglie il piatto attivo; i suoi corpi passano sul primo piatto nello stesso punto.
+- {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} cambiano l'ordine, e i corpi seguono il loro piatto. {{ui:plates.remove}} toglie il piatto attivo; i suoi corpi passano sul primo piatto nello stesso punto. Il piatto successivo diventa attivo e la vista si gira verso di esso.
 - {{ui:plates.arrange}} dispone i corpi selezionati, o tutti, fila per fila sui piatti, i più grandi per primi, a 5 mm di distanza, e aggiunge piatti finché servono. Un corpo più grande di un piatto resta dov'è.
   Una selezione parte dal piatto su cui si trova, o dal piatto attivo se occupa più piatti, e continua sui piatti successivi, mai tornando su quelli precedenti; ciò che non trova spazio resta dov'è.
 - {{ui:plates.perRow}}, l'elenco accanto, stabilisce quanti piatti stanno in una fila: otto piatti possono stare in due file da quattro. La fila successiva sta davanti e i corpi si spostano con il loro piatto; Annulla ripristina insieme le file e i corpi.
@@ -253,6 +253,7 @@ Con {{ui:workspace.frameByDirection}}, trascinando un riquadro verso destra sele
 {{ui:workspace.doubleClickOpensSketch}} decide se un doppio clic su uno schizzo estruso lo riapre per modificarlo, come in Tinkercad; {{ui:workspace.doubleClickOpensGroup}} decide se un doppio clic su un gruppo o un insieme lo apre per la modifica. {{ui:workspace.doubleClickCentersView}} decide se un doppio clic su un punto vuoto del piano di lavoro sposta lì la vista.
 
 {{ui:workspace.objectSnap}} permette agli spigoli e al centro di una forma di agganciarsi ad altre forme durante il trascinamento; lo stesso interruttore si trova nel menu della griglia in basso a destra. {{ui:workspace.cruise}} fa sì che una nuova forma segua il puntatore e si appoggi alla faccia sottostante, come la funzione Cruise di Tinkercad; se è disattivato, la nuova forma compare al centro della piastra. Altre informazioni in [Selezionare e disporre](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (nel menu della griglia: {{ui:inspector.snapHighlight}}) fa alzare un sottile pannello trasparente su ogni linea a cui una forma si aggancia mentre la trascini o ne cambi la dimensione, più marcato dove si allinea un'intera faccia. Resta disattivato finché non lo attivi.
 
 ### Comandi: mouse e telecamera
 

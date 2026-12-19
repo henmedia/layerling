@@ -21,6 +21,10 @@ export type ShapeLibrarySectionId =
   | "decorative"
   | "helpers"
   | "architecture"
+  | "bricks"
+  | "bricksBuild"
+  | "bricksMotion"
+  | "bricksHinge"
   | "other";
 
 /** Extra top-of-library sections that can be hidden or folded alongside the library sections (Discussion #2809). */
@@ -53,6 +57,13 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
   { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
+  // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
+  { id: "bricks", shapes: ["brick-plate", "brick-tile", "brick-jumper", "brick-corner", "brick-baseplate", "brick", "brick-slope", "brick-slopeFlat", "brick-slopeSteep", "brick-slopeInverted", "brick-ridge", "brick-round", "brick-roundPlate", "brick-cone", "brick-arch", "brick-steps", "brick-gutter", "brick-pinHole", "brick-large", "brick-mini"] },
+  // The parts that go with them: windows, doors and fences, and what turns and joins on the pin-hole bricks (beams and
+  // cranks, and the plate with an axle hole straight down, among them).
+  { id: "bricksBuild", shapes: ["brick-window", "brick-windowWide", "brick-door", "brick-fence"] },
+  { id: "bricksMotion", shapes: ["brick-axle", "brick-axleLong", "brick-pin", "brick-gear", "brick-gearMedium", "brick-gearLarge", "brick-wheel", "brick-beam", "brick-beamLong", "brick-crank", "brick-axleHole"] },
+  { id: "bricksHinge", shapes: ["brick-hinge", "brick-hingeWide"] },
 ];
 
 export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, MessageKey> = {
@@ -68,6 +79,10 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   decorative: "library.section.decorative",
   helpers: "library.section.helpers",
   architecture: "library.section.architecture",
+  bricks: "library.section.bricks",
+  bricksBuild: "library.section.bricksBuild",
+  bricksMotion: "library.section.bricksMotion",
+  bricksHinge: "library.section.bricksHinge",
   other: "library.section.other",
 };
 

@@ -93,6 +93,10 @@ Az ablak alján: a {{ui:dashboard.sponsor}} arra az oldalra vezet, ahol támogat
 Kis képernyőn a {{ui:focusMode.enter}} átadja a címsort és a láblécet a munkának: a jobb felső sarokban a két kifelé mutató nyíllal jelölt gomb, a [[Ctrl]]+[[Shift]]+[[F]] vagy a parancskereső kapcsolja be. A szalag feljebb kerül, a nézet pedig az ablak széléig ér. A szalag alatti kis sáv megtartja a házat a kezdőlaphoz, a {{ui:editor.modeGeometry}} és {{ui:editor.modeSketch}} fület, a nagyítót, a beállításokat és a két befelé mutató nyíllal jelölt gombot, amely kilép a módból; a sávot a fogantyújánál fogva máshová húzhatod, a fogantyúra kettőt kattintva visszakerül. A layerling ebben a böngészőben megjegyzi a választást, és amíg a böngésző kitölti az egész képernyőt (F11), magától fókusz módba vált.
 A sáv a terv nevét is mutatja; rákattintva átnevezheted a tervet anélkül, hogy kilépnél a fókusz módból.
 
+### Előnézet és bemutató
+
+Ha a modellt a szerkesztő nélkül szeretnéd nézni, a [[Ctrl]]+[[Alt]]+[[P]] bekapcsolja az {{ui:viewMode.preview}} nézetet: eltűnik a szalag, a címsor, a lábléc, az objektumlista, a tulajdonságok és a kamerasáv, a munkasík a rácsával és a nézetkocka marad. A [[Ctrl]]+[[Alt]]+[[F]] bekapcsolja a {{ui:viewMode.presentation}} nézetet: csak a modell marad, munkasík és kijelölés nélkül, a böngésző pedig kitölti a képernyőt, egy terv bemutatásához vagy tiszta képernyőképhez. Ugyanaz a billentyű, az [[Esc]] vagy a jobb felső gomb mindent visszaállít; mindkettő megtalálható a parancskeresőben is. A 3D-szerkesztőben működnek, vázlatban nem. A bemutatóban a [[T]] vagy a {{ui:viewMode.turntable}} gomb lassan körbeforgatja a nézetet a modell körül, bemutatáshoz vagy rövid képernyővideóhoz; egérrel húzva megáll.
+
 ## Az első alkatrészed
 
 Példaként egy lyukas kockát építünk.

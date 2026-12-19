@@ -142,7 +142,16 @@ export function getSimpleMode() {
 
 export function subscribeToSimpleMode(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== SIMPLE_MODE_STORAGE_KEY && event.key !== null) return;
+    storedFallback = null;
+    simple = resolveSimpleMode(readStoredChoice(), serverSetting);
+    applySimpleMode(getSimpleMode());
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }

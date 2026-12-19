@@ -5,7 +5,7 @@ import { revolveAxisOffset } from "@/lib/revolveAxis";
 import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { sketchBodyAnchor, type SketchAnchor } from "@/lib/sketchPlacement";
 import { normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
-import { isReferencePoint } from "@/lib/workplaneNotes";
+import { isConstructionNote } from "@/lib/workplaneNotes";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { SketchNote, SketchOperation, SketchProfile, SketchRevolveSettings, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -119,7 +119,7 @@ export function sketchNoteSpot(normalized: readonly [number, number, number], fr
 /** The notes pinned to the sketch body, as the open sketch shows them. */
 export function sketchNotesFromBody(notes: readonly WorkplaneNote[], body: WorkplaneShape, frame: SketchNoteFrame): SketchNote[] {
   return notes.flatMap((note) => {
-    if (isReferencePoint(note) || note.anchor?.shapeId !== body.id) return [];
+    if (isConstructionNote(note) || note.anchor?.shapeId !== body.id) return [];
     const sketchNote: SketchNote = { id: note.id, text: note.text, ...sketchNoteSpot(note.anchor.normalized, frame) };
     if (note.collapsed) sketchNote.collapsed = true;
     return [sketchNote];
@@ -146,7 +146,7 @@ export function notesWithSketchNotes(
   const byId = new Map(sketchNotes.map((note) => [note.id, note]));
   const placed = new Set<string>();
   const kept = notes.flatMap((note) => {
-    if (!editedId || isReferencePoint(note) || note.anchor?.shapeId !== editedId) return [note];
+    if (!editedId || isConstructionNote(note) || note.anchor?.shapeId !== editedId) return [note];
     const sketchNote = byId.get(note.id);
     if (!sketchNote) return [];
     placed.add(note.id);
@@ -165,7 +165,7 @@ export function sketchNoteNumbers(notes: readonly WorkplaneNote[], editedId: str
   const numbers = new Map<string, number>();
   let count = 0;
   for (const note of notes) {
-    if (isReferencePoint(note)) continue;
+    if (isConstructionNote(note)) continue;
     // Taken away in the sketch, the note no longer counts.
     if (editedId && note.anchor?.shapeId === editedId && !inSketch.has(note.id)) continue;
     count += 1;

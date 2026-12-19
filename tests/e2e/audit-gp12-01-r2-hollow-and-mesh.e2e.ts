@@ -136,13 +136,24 @@ describe("Audit gp12-01 round 2: no hang or trap when hollowing or rounding", ()
     console.log(`[after] pulley(solid) hollow: ${hollowSolid.reply.type} (${hollowSolid.ms}ms)`);
   }, 120_000);
 
+  it("opens the picture frame along its moulding without a 3D offset", async () => {
+    await import("@/workers/cadModifier.worker");
+    const shape = makeShape("pictureFrame");
+    const prep = await ask({ type: "prepare", parts: partsForShape(shape), sharpAngle: 25 });
+    expect(prep.reply.type).toBe("ready");
+    const res = await ask({ type: "preview", kind: "shell", edgeIds: [], amount: 1.5, quality: "draft", chamferAngle: 45, shellOpenings: "top" });
+    expect(res.reply.type).toBe("preview");
+    expect(res.ms).toBeLessThan(2000);
+    console.log(`[after] frame: ${res.reply.type} (${res.ms}ms, prep=${prep.ms}ms)`);
+  });
+
   it("refuses complex mesh-rebuilt bodies quickly without hanging or WASM-trapping on hollow", async () => {
     vi.stubGlobal("WebAssembly", WebAssembly);
     await import("@/workers/cadModifier.worker");
     const { cadModifierUserErrorMessage } = await import("@/lib/cadModifierRuntime");
 
     for (const kind of ["pictureFrame", "archPart", "gratingPlatform", "cagedLadder", "icosahedron", "patties"] as ShapeKind[]) {
-      const shape = makeShape(kind);
+      const shape = kind === "pictureFrame" ? makeShape(kind, { pictureFrame: { hangers: "two" } }) : makeShape(kind);
       const prep = await ask({ type: "prepare", parts: partsForShape(shape), sharpAngle: 25 });
       expect(prep.reply.type).toBe("ready");
       const res = await ask({ type: "preview", kind: "shell", edgeIds: [], amount: 1.5, quality: "draft", chamferAngle: 45, shellOpenings: "top" });

@@ -672,8 +672,8 @@ function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: 
     if (offLine(dense, start, end) <= tolerance) return [cad.makeLineEdge(vec(start), vec(end))];
     const circle = fitCircle3D(dense);
     if (circle && circle.error <= tolerance) {
-      const mid = dense[Math.floor(dense.length / 2)];
-      return [cad.makeArcEdge(vec(start), vec(onCircle(circle, mid)), vec(end))];
+      const mid = arcMidpoint(circle, dense, onCircle(circle, dense[Math.floor(dense.length / 2)]));
+      return [cad.makeArcEdge(vec(start), vec(mid), vec(end))];
     }
     if (debugChains) debugChains(`chain ${id} spline: line off ${offLine(dense, start, end).toExponential(2)}, circle error ${circle?.error.toExponential(2)}, points ${dense.map((p) => p.map((v) => v.toFixed(4)).join(" ")).join(" | ")}`);
     return [splineEdge(cad, dense)];
@@ -728,7 +728,28 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     return cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t1, t1 + (TWO_PI - span), vec(e.xDir));
   };
   try {
-    if (!closed) return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
+    if (!closed) {
+      let total = 0;
+      let prev = param(pts[0]);
+      for (let i = 1; i < pts.length; i += 1) {
+        const cur = param(pts[i]);
+        let step = cur - prev;
+        if (step > Math.PI) step -= TWO_PI;
+        else if (step < -Math.PI) step += TWO_PI;
+        total += step;
+        prev = cur;
+      }
+      if (Math.abs(total) > 1e-9 && Math.abs(total) < TWO_PI - 1e-6) {
+        const t0 = param(pts[0]), t1 = param(pts[pts.length - 1]);
+        const span = (((t1 - t0) % TWO_PI) + TWO_PI) % TWO_PI;
+        return [
+          total > 0
+            ? cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t0, t0 + span, vec(e.xDir))
+            : cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t1, t1 + (TWO_PI - span), vec(e.xDir)),
+        ];
+      }
+      return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
+    }
     const half = Math.floor((pts.length - 1) / 2);
     return [arc(pts[0], pts[Math.floor(half / 2)], pts[half]), arc(pts[half], pts[Math.floor((half + pts.length - 1) / 2)], pts[0])];
   } catch (error) {
@@ -772,7 +793,44 @@ function cutEdge(cad: OcctKernel, s: AnalyticSurface, cut: AnalyticSurface, pts:
   if (Math.abs(norm(sub(start, center)) - radius) > 1e-3 || Math.abs(norm(sub(end, center)) - radius) > 1e-3) return null;
   const mid = pts.length <= 2 ? toCircle(scale(add(start, end), 0.5)) : toCircle(middle);
   if (!mid) return null;
-  return cad.makeArcEdge(vec(start), vec(mid), vec(end));
+  const safeMid = pts.length > 2 ? arcMidpoint({ center, normal: cut.normal, radius }, pts, mid) : mid;
+  return cad.makeArcEdge(vec(start), vec(safeMid), vec(end));
+}
+
+/**
+ * A point on `circle` lying on the arc that `pts` actually walks from `pts[0]` to `pts[pts.length - 1]`.
+ * Keeps `fallbackMid` when it already lies on that side (no change to existing arcs), and replaces it with the arc's
+ * angular midpoint when a solved corner overshot the chain's middle point (which otherwise wraps the complementary arc).
+ */
+function arcMidpoint(circle: { center: V3; normal: V3; radius: number }, pts: V3[], fallbackMid: V3): V3 {
+  const TWO_PI = 2 * Math.PI;
+  const [u, v] = perpendicularFrame(circle.normal);
+  const angle = (p: V3) => {
+    const d = sub(p, circle.center);
+    return Math.atan2(dot(d, v), dot(d, u));
+  };
+  let total = 0;
+  let prev = angle(pts[0]);
+  for (let i = 1; i < pts.length; i += 1) {
+    const cur = angle(pts[i]);
+    let step = cur - prev;
+    if (step > Math.PI) step -= TWO_PI;
+    else if (step < -Math.PI) step += TWO_PI;
+    total += step;
+    prev = cur;
+  }
+  if (!(Math.abs(total) > 1e-9 && Math.abs(total) < TWO_PI - 1e-6)) return fallbackMid;
+  const a0 = angle(pts[0]);
+  const a1 = angle(pts[pts.length - 1]);
+  const am = angle(fallbackMid);
+  const span = (((a1 - a0) % TWO_PI) + TWO_PI) % TWO_PI;
+  const mid = (((am - a0) % TWO_PI) + TWO_PI) % TWO_PI;
+  const wantCcw = total > 0;
+  const midIsCcw = mid > 1e-9 && mid < span - 1e-9;
+  const midIsCw = mid > span + 1e-9 && mid < TWO_PI - 1e-9;
+  if ((wantCcw && midIsCcw) || (!wantCcw && midIsCw)) return fallbackMid;
+  const target = wantCcw ? a0 + span / 2 : a0 - (TWO_PI - span) / 2;
+  return add(circle.center, add(scale(u, circle.radius * Math.cos(target)), scale(v, circle.radius * Math.sin(target))));
 }
 
 function offLine(points: V3[], a: V3, b: V3) {

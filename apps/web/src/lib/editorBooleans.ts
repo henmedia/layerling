@@ -2292,7 +2292,7 @@ function stlEdgeFaults(mesh: MeshData): number {
   return faults;
 }
 
-async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
+async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options?: { painted?: boolean }) {
   // The meshes whose loose pieces are parts someone drew. A body a loose hole was cut from is none any more. A mesh
   // layerling worked out itself, such as a group cut with its holes, may hold the splinters of that cut, so it is
   // marked: there only a piece of more than a handful of triangles is a drawn one. Every group the editor keeps is
@@ -2337,6 +2337,11 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
         vereinigt = manifoldMeshToMeshData(union.getMesh(), meshes[gruppe[0]].name);
+        // Rebuilding a Multicolor group from its parts drops the paint cuts made in exportBodiesWithLooseHoles:
+        // cut the painted parts' strokes into the unioned mesh so circles, brushes and height bands survive.
+        if (options?.painted && gruppe.length === 1 && !cut?.[gruppe[0]]) {
+          vereinigt = paintCutGroupMesh(shapes[gruppe[0]], vereinigt) ?? vereinigt;
+        }
       }
     } catch {
       vereinigt = null;
@@ -2937,7 +2942,7 @@ function hasPaintedVisibleSolidChild(shape: WorkplaneShape): boolean {
   return false;
 }
 
-function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
+function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | null {
   if (!showsOwnPartColors(shape) || !hasPaintedVisibleSolidChild(shape)) return null;
   const runtime = loadedManifoldRuntime();
   if (!runtime) return null;
@@ -2951,7 +2956,7 @@ function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
     if (corners.length !== 4) continue;
     const [origin, x, y, z] = corners.map((corner) => new THREE.Vector3(...corner));
     const placement = new THREE.Matrix4().makeBasis(x.sub(origin), y.sub(origin), z.sub(origin)).setPosition(origin);
-    mesh = cutMeshAlongPaint(runtime, mesh ?? meshForShape(shape), part, placement) ?? mesh;
+    mesh = cutMeshAlongPaint(runtime, mesh ?? base ?? meshForShape(shape), part, placement) ?? mesh;
   }
   return mesh;
 }
@@ -3122,18 +3127,18 @@ function exportCutSnapper(body: MeshData, cutters: readonly MeshData[]) {
   });
 }
 
-async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
+async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options: { painted?: boolean } = {}) {
   // A body with colours on its faces is never joined with another one of its base colour: the joined body took the
   // other body's single colour and the paint or the Multicolor parts were gone from the 3MF. It goes as a colour of its own.
   const farben = exportColorGroups(shapes.map((shape, index) => (hasOwnFaceColors(shape) ? `own:${index}` : resolvedExportColor(shape))));
   if (farben.length <= 1) {
-    return unionOverlappingExportMeshesRaw(shapes, meshes, cut);
+    return unionOverlappingExportMeshesRaw(shapes, meshes, cut, { painted: options.painted });
   }
   const koerper: { mesh: MeshData; quelle: number; farbe: number; gestutzt: boolean; gezeichnet: DrawnMesh[] }[] = [];
   let verschmolzen = 0;
   let gescheitert = 0;
   for (const [farbe, gruppe] of farben.entries()) {
-    const teil = await unionOverlappingExportMeshesRaw(gruppe.map((index) => shapes[index]), gruppe.map((index) => meshes[index]), cut && gruppe.map((index) => cut[index]));
+    const teil = await unionOverlappingExportMeshesRaw(gruppe.map((index) => shapes[index]), gruppe.map((index) => meshes[index]), cut && gruppe.map((index) => cut[index]), { painted: options.painted });
     teil.meshes.forEach((mesh, index) => koerper.push({ mesh, quelle: gruppe[teil.quellen[index]], farbe, gestutzt: teil.gestutzt[index], gezeichnet: teil.gezeichnet[index] }));
     verschmolzen += teil.verschmolzen;
     gescheitert += teil.gescheitert;
@@ -3313,8 +3318,9 @@ export async function faceReadPositions(shape: WorkplaneShape): Promise<Float64A
   return positions;
 }
 
-export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
-  return withoutSplinters(await colorSeparatedExportMeshesRaw(shapes, meshes, cut));
+/** painted: only for a file that keeps the paint (3MF, OBJ) and whose bodies came painted from exportBodiesWithLooseHoles; footprints, drawings and the section view take the bodies as drawn. */
+export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options: { painted?: boolean } = {}) {
+  return withoutSplinters(await colorSeparatedExportMeshesRaw(shapes, meshes, cut, options));
 }
 
 export function disposeManifold(value: unknown) {

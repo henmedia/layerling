@@ -154,10 +154,10 @@ När en design innehåller mer än en enda byggplatta rymmer – till exempel en
 ![Två byggplattor bredvid varandra, med en kropp på varje.](shot:build-plates)
 
 - Varje platta är lika stor som arbetsytan, och plattorna ligger bredvid varandra till höger om den första med 20 mm mellanrum. En kropp hör till den platta där mitten av dess fotavtryck står, så att dra över den flyttar den till den andra plattan. En design rymmer upp till 12 plattor.
-- Ett klick på en platta i listen centrerar vyn på den, och nya former, importerade filer och inklistrade delar landar då på den. {{ui:plates.showAll}} visar alla på en gång. Ett dubbelklick på en platta, eller {{ui:plates.rename}}, ger den ett namn som ”Lock”, vilket skrivs ut på plattan.
+- Ett klick på en platta i listen centrerar vyn på den, och nya former, importerade filer och inklistrade delar landar då på den. {{ui:plates.showAll}} visar alla på en gång. Ett dubbelklick på en platta, eller {{ui:plates.rename}}, ger den ett namn som ”Lock”, vilket skrivs ut på plattan. Ett dubbelklick på en annan platta i 3D-vyn, eller {{ui:contextMenu.centreView}}, gör den till aktiv platta.
 - {{ui:plates.selectBodies}}, knappen efter {{ui:plates.remove}}, markerar alla synliga kroppar på den aktiva plattan. Så flyttas en hel platta till en annan design: markera den, tryck [[Ctrl]]+[[C]] för att kopiera eller [[Ctrl]]+[[X]] för att ta ut den, öppna den andra designen, klicka på plattan den ska till och tryck [[Ctrl]]+[[V]]. Delarna hamnar på den plattan ordnade som förut. [[Delete]] tömmer plattan i stället.
 - En ny skiss på plattan börjar också på den aktiva plattan: skissytan visar den plattan med kropparna på den, och den färdiga kroppen hamnar där.
-- {{ui:plates.moveLeft}} och {{ui:plates.moveRight}} ändrar ordningen så att kropparna följer med sin platta. {{ui:plates.remove}} tar bort den aktiva plattan; dess kroppar flyttas till första plattan på motsvarande ställe.
+- {{ui:plates.moveLeft}} och {{ui:plates.moveRight}} ändrar ordningen så att kropparna följer med sin platta. {{ui:plates.remove}} tar bort den aktiva plattan; dess kroppar flyttas till första plattan på motsvarande ställe. Nästa platta blir aktiv och vyn vrider sig mot den.
 - {{ui:plates.arrange}} lägger ut de markerade kropparna, eller alla kroppar, rad för rad på plattorna med de största först och 5 mm mellanrum, och skapar fler plattor vid behov. En kropp som är större än en platta står kvar där den är.
   En markering börjar på plattan den står på, eller på den aktiva plattan när den ligger på flera, och fortsätter på följande plattor, aldrig tillbaka till tidigare; det som inte får plats där står kvar där det är.
 - {{ui:plates.perRow}}, listan bredvid, bestämmer hur många plattor som står i en rad: åtta plattor kan stå i två rader om fyra. Nästa rad ligger framför, och kropparna flyttas med sin platta; Ångra återställer raderna och kropparna tillsammans.
@@ -253,6 +253,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 {{ui:workspace.doubleClickOpensSketch}} styr om ett dubbelklick på en extruderad skiss öppnar skissen igen som i Tinkercad, och {{ui:workspace.doubleClickOpensGroup}} styr om ett dubbelklick på en grupp eller bunt öppnar den för redigering. {{ui:workspace.doubleClickCentersView}} bestämmer om ett dubbelklick på tom arbetsyta flyttar vyn dit.
 
 {{ui:workspace.objectSnap}} låter kanter och centrum på en form fästa mot andra former medan du drar den; rutnätsmenyn nere till höger har samma brytare. {{ui:workspace.cruise}} gör att en ny form följer muspekaren och landar på den yta den pekar på, som Cruise i Tinkercad; avslaget hamnar en ny form mitt på plattan. Mer i [Markera och ordna](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (i rutnätsmenyn: {{ui:inspector.snapHighlight}}) låter en tunn, genomskinlig skiva stå på varje linje som en form fastnar mot medan du drar eller ändrar storlek, kraftigare där en hel yta ligger i linje. Det är avstängt tills du slår på det.
 
 ### Styrning: mus och kamera
 

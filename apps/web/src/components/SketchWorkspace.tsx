@@ -10,6 +10,7 @@ import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEn
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -1052,9 +1053,16 @@ export function SketchWorkspace({
   const linePressRef = useRef<{ id: string; x: number; y: number; at: number } | null>(null);
   const [refinePreview, setRefinePreview] = useState<{ segmentId: string; placement: SketchSegmentPlacement } | null>(null);
   const [pointerAction, setPointerAction] = useState<PointerAction | null>(null);
+  const pointerActionRef = useRef<PointerAction | null>(null);
+  pointerActionRef.current = pointerAction;
+  const pointerActionButtonBitRef = useRef<number>(0);
+  const startPointerAction = (event: { button?: number; buttons?: number }, action: PointerAction) => {
+    pointerActionButtonBitRef.current = dragButtonBit(event);
+    setPointerAction(action);
+  };
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
-  const freehandRef = useRef<{ pointerId: number; samples: Array<{ x: number; z: number }> } | null>(null);
+  const freehandRef = useRef<{ pointerId: number; buttonBit: number; samples: Array<{ x: number; z: number }> } | null>(null);
   // The pointers down now: a drag whose pointer went up where its end never arrived does not hold the plate (round 28).
   const pointersHeldRef = useRef<Set<number>>(new Set());
   useHeldPointers(pointersHeldRef);
@@ -1115,6 +1123,9 @@ export function SketchWorkspace({
   const notesShown = Boolean(notesVisible) && detail.notes;
   const [svgSize, setSvgSize] = useState({ width: 0, height: 0 });
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  useEffect(() => {
+    if (editingNoteId && !(notes ?? []).some((note) => note.id === editingNoteId)) setEditingNoteId(null);
+  }, [editingNoteId, notes]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const wrapRef = useRef<HTMLElement | null>(null);
   // A middle drag moves the plate; a short middle click opens the snap menu where it happened (Discussion #1439).
@@ -1849,7 +1860,7 @@ export function SketchWorkspace({
     event.preventDefault();
     event.stopPropagation();
     capturePointer(svgRef.current, event.pointerId);
-    setPointerAction({ kind: "pan", pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY });
+    startPointerAction(event, { kind: "pan", pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY });
   };
 
   // A finger lands beside the small point or the thin line it means. A press on the plate or on a line
@@ -1956,7 +1967,7 @@ export function SketchWorkspace({
     event.preventDefault();
     event.stopPropagation();
     capturePointer(svgRef.current, event.pointerId);
-    freehandRef.current = { pointerId: event.pointerId, samples: [at] };
+    freehandRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event), samples: [at] };
     freehandLineRef.current?.setAttribute("points", `${at.x},${at.z}`);
   };
 
@@ -2059,7 +2070,7 @@ export function SketchWorkspace({
     if (!action && !drawingFrom) return false;
     const turn = wheelTurn(event);
     if (turn === 0) return true;
-    const keys = { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey };
+    const keys = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
     const { dragStep, turnStep: turnStepSetting } = currentWheelSettings();
     if (action?.kind === "rotate-selection" || action?.kind === "rotate-image") {
       // The angle goes on after the pointer's own snapping, which would swallow so fine a step.
@@ -2100,11 +2111,11 @@ export function SketchWorkspace({
     if (tool === "bezier") {
       capturePointer(event.currentTarget, event.pointerId);
       const startPoint = withDrawingNudge(event.shiftKey && activePoint ? constrainDrawing(activePoint, event, point) : point);
-      setPointerAction({ kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
+      startPointerAction(event, { kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
     } else if (tool === "select" || (tool === "erase" && onEraseMany)) {
       capturePointer(event.currentTarget, event.pointerId);
       if (tool === "select") emptyPressRef.current = { x: event.clientX, y: event.clientY };
-      setPointerAction({ kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
+      startPointerAction(event, { kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
     } else if (tool === "arc") {
       pickArcPoint(point);
     } else if (tool === "line" || tool === "smooth" || tool === "measure") {
@@ -2124,6 +2135,17 @@ export function SketchWorkspace({
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
     if (pointerMoved) keyboardCursorRef.current = false;
+    // A mouse or pen moving with the started button no longer held cannot still be dragging (when pointerdown reported the button, #2838):
+    // the release was lost (let go outside the window) or came as a chorded move, so the drag ends as that release would have ended it,
+    // keeping the stroke or the move, as the 3D view does. Only blur, pagehide and Escape drop it.
+    if (freehandRef.current?.pointerId === event.pointerId && dragButtonReleased(event, freehandRef.current.buttonBit)) {
+      endFreehand(event, true);
+      return;
+    }
+    if (pointerAction?.pointerId === event.pointerId && dragButtonReleased(event, pointerActionButtonBitRef.current)) {
+      finishPointerAction(event);
+      return;
+    }
     if (extendFreehand(event)) return;
     // Only the pointer that began a drag moves it: a second finger made it jump between the two (Antigravity, round 28).
     if (pointerAction && pointerAction.pointerId !== event.pointerId) return;
@@ -2549,19 +2571,51 @@ export function SketchWorkspace({
       stopTimer();
       keyNudgeTimerRef.current = window.setTimeout(handOverNow, KEY_NUDGE_HANDOVER_MS);
     };
+    const cancelPointerDrags = () => {
+      const svg = svgRef.current;
+      const stroke = freehandRef.current;
+      if (stroke) {
+        freehandRef.current = null;
+        if (svg?.hasPointerCapture?.(stroke.pointerId)) svg.releasePointerCapture(stroke.pointerId);
+        freehandLineRef.current?.setAttribute("points", "");
+      }
+      setPointerAction((current) => {
+        if (current && svg?.hasPointerCapture?.(current.pointerId)) svg.releasePointerCapture(current.pointerId);
+        return null;
+      });
+    };
     const onBlur = () => {
       arrowKeysDownRef.current.clear();
       handOverNow();
+      cancelPointerDrags();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") cancelPointerDrags();
+    };
+    const onEscapeDrag = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (document.body.classList.contains("help-mode")) return;
+      if (event.key !== "Escape" || editorKeysHeld()) return;
+      if (!freehandRef.current && !pointerActionRef.current) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      cancelPointerDrags();
     };
     window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keydown", onEscapeDrag, true);
     window.addEventListener("keyup", onKeyUp, true);
     window.addEventListener("pointerdown", handOverNow, true);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("pagehide", cancelPointerDrags);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keydown", onEscapeDrag, true);
       window.removeEventListener("keyup", onKeyUp, true);
       window.removeEventListener("pointerdown", handOverNow, true);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pagehide", cancelPointerDrags);
+      document.removeEventListener("visibilitychange", onVisibility);
       stopTimer();
       // Leaving the sketch with a run still drawn here keeps it.
       handOverKeyNudgeRef.current();
@@ -2785,7 +2839,7 @@ export function SketchWorkspace({
     event.preventDefault();
     event.stopPropagation();
     capturePointer(svgRef.current, event.pointerId);
-    setPointerAction(action);
+    startPointerAction(event, action);
   };
 
   const pressHandle = (event: ReactPointerEvent<SVGElement>, pointId: string, handle: "in" | "out", current: { x: number; z: number }) => {
@@ -3792,7 +3846,7 @@ export function SketchWorkspace({
                       const point = pointFromEvent(event);
                       if (!point || !svgRef.current) return;
                       capturePointer(svgRef.current, event.pointerId);
-                      setPointerAction({ kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
+                      startPointerAction(event, { kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
                       return;
                     }
                     if (event.button !== 0 || selected?.kind !== "multiple") return;
