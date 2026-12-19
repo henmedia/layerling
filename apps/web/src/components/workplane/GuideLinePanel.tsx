@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { GUIDE_LINE_EDGES, type GuideLineEdge } from "@/lib/guideLines";
 import { t } from "@/lib/i18n";
-import { currentLengthUnitLabel, displayToMillimeters, formatMeasurementNumber, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
+import { displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -38,11 +38,26 @@ export function GuideLinePanel({
 }) {
   useLanguage();
   const title = t("guideLine.title");
-  const unitLabel = currentLengthUnitLabel();
-  const [draft, setDraft] = useState(() => formatMeasurementNumber(millimetersToDisplay(settings.offset, workspace), workspace.accuracy));
+  const unitLabel = lengthDisplayUnit(workspace).label;
+  const formattedOffset = formatMeasurementNumber(millimetersToDisplay(settings.offset, workspace), workspace.accuracy);
+  const [draft, setDraft] = useState(() => formattedOffset);
+  const baselineRef = useRef({ text: formattedOffset, mm: settings.offset });
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.accuracy}`;
+  const prevUnitKeyRef = useRef(unitKey);
+  useEffect(() => {
+    if (prevUnitKeyRef.current === unitKey) return;
+    prevUnitKeyRef.current = unitKey;
+    setDraft(formattedOffset);
+    baselineRef.current = { text: formattedOffset, mm: settings.offset };
+  }, [formattedOffset, settings.offset, unitKey]);
 
-  const parsedDisplay = parseLengthInput(draft);
-  const offsetMm = parsedDisplay !== null && Number.isFinite(parsedDisplay) ? displayToMillimeters(parsedDisplay, workspace) : null;
+  const unchanged = draft.trim() === baselineRef.current.text.trim();
+  const parsedDisplay = unchanged ? null : parseLengthInput(draft, workspace);
+  const offsetMm = unchanged
+    ? baselineRef.current.mm
+    : parsedDisplay !== null && Number.isFinite(parsedDisplay)
+      ? displayToMillimeters(parsedDisplay, workspace)
+      : null;
   const canApply = settings.edges.length > 0 && offsetMm !== null;
 
   const toggleEdge = (edge: GuideLineEdge) => {
@@ -101,8 +116,13 @@ export function GuideLinePanel({
               value={draft}
               autoFocus
               onChange={(event) => {
-                setDraft(event.target.value);
-                const parsed = parseLengthInput(event.target.value);
+                const nextText = event.target.value;
+                setDraft(nextText);
+                if (nextText.trim() === baselineRef.current.text.trim()) {
+                  onChange({ offset: baselineRef.current.mm });
+                  return;
+                }
+                const parsed = parseLengthInput(nextText, workspace);
                 if (parsed !== null && Number.isFinite(parsed)) {
                   onChange({ offset: displayToMillimeters(parsed, workspace) });
                 }
