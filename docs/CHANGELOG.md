@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eighteenth pass, part 11 (building bricks, the rest):** Building bricks, for bricks placed from now on: a hollow brick with pin holes builds its exact body many times faster (20 x 2 studs 65 s -> 0.8 s, 5 x 6 studs 12.6 s -> 2.3 s), a hollow cone almost twice as fast (10.3 s -> 5.6 s), and on a brick with axle holes and studs in the centre the cross hole now goes through the centre stud, so an axle fits. Bricks already in a design keep their body unchanged.
+
 - **Whole-project check, eighteenth pass, part 8 (surface patterns and AI bridge):** Surface patterns: spreading the cells of a pattern over a dense surface is 1.1 to 1.6 times faster (sphere 239 ms -> 147 ms, vase 2.2 s -> 2.1 s), with the same result; renaming an attachment through the AI bridge to the name it already has no longer saves the design again.
 
 - **Whole-project check, eighteenth pass, part 7 (edge steps and sketch handles):** Edge steps: changing an earlier rounding or chamfer finds its edges again after a later step has baked a turn or mirror into the body (before, matching by place could pick no edge or the wrong one); revolving and sweeping a sketch frees its intermediate kernel shapes as it goes (79 and 185 down to 8, the bodies unchanged).
