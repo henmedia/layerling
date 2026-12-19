@@ -122,12 +122,13 @@ function nearestIn(grid: Grid, points: Float64Array, normals: Float64Array, x: n
   const fi = (x - origin[0]) / size, fj = (y - origin[1]) / size, fk = (z - origin[2]) / size;
   const ci = Math.floor(fi), cj = Math.floor(fj), ck = Math.floor(fk);
   const within2 = within * within;
-  let best = -1, bestD = bestDInit !== undefined && bestDInit < within2 ? bestDInit : within2;
-  const rings = Math.ceil(within / size);
   // When the place lies inside the grid, a point in ring `ring` lies at least (ring - 1) cells plus the way to the
   // nearest wall of this cell away (the cells on the grid's rim hold the points beyond it, but those lie further out).
   // A hair less, as a point's cell is worked out by rounding too.
   const inside = ci >= 0 && ci < d0 && cj >= 0 && cj < d1 && ck >= 0 && ck < d2;
+  // The hint only narrows the search where those bounds hold: outside the grid the rim cells could hide a nearer point.
+  let best = -1, bestD = inside && bestDInit !== undefined && bestDInit < within2 ? bestDInit : within2;
+  const rings = Math.ceil(within / size);
   const minWall = inside ? Math.max(0, Math.min(fi - ci, ci + 1 - fi, fj - cj, cj + 1 - fj, fk - ck, ck + 1 - fk) - GAP_SLACK) : 0;
   // bestD in cells squared, for the gaps.
   const size2 = size * size;
