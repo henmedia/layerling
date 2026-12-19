@@ -1,3 +1,4 @@
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import {
   PATTIES_MIN_HEIGHT,
@@ -73,6 +74,10 @@ function arcEnd(loop: PattiesLoop, start: number) {
 
 /** Straight holes go into one planar face. A relief has one common face and only its floors and walls differ. */
 export function pattiesSolid(cad: OcctKernel, fields: PattiesSolidFields) {
+  return withSolidHandles(cad, (own) => buildPattiesSolid(cad, own, fields));
+}
+
+function buildPattiesSolid(cad: OcctKernel, own: OwnShape, fields: PattiesSolidFields) {
   const settings = pattiesSettingsOfShape(fields);
   const height = Math.max(PATTIES_MIN_HEIGHT, fields.height);
   const plan = pattiesPlanOfShape(fields, fields.width, fields.depth, height);
@@ -89,24 +94,27 @@ export function pattiesSolid(cad: OcctKernel, fields: PattiesSolidFields) {
       if (end - i === loop.length) {
         const a = p(0);
         const mid = loop.reduce((m, q) => ({ x: m.x + q.x / loop.length, z: m.z - q.y / loop.length }), { x: 0, z: dz });
-        edges.push(cad.makeCircleEdge({ ...mid, y }, { x: 0, y: 1, z: 0 }, Math.hypot(mid.x - a.x, mid.z - a.z)));
-      } else if (end > i + 1) edges.push(cad.makeArcEdge(p(i), p((i + end) >> 1), p(end)));
-      else edges.push(cad.makeLineEdge(p(i), p(end)));
+        edges.push(own(cad.makeCircleEdge({ ...mid, y }, { x: 0, y: 1, z: 0 }, Math.hypot(mid.x - a.x, mid.z - a.z))));
+      } else if (end > i + 1) edges.push(own(cad.makeArcEdge(p(i), p((i + end) >> 1), p(end))));
+      else edges.push(own(cad.makeLineEdge(p(i), p(end))));
       i = end;
     }
-    return cad.makeWire(edges);
+    return own(cad.makeWire(edges));
   };
   if (mode === "pieces") {
-    const pieces = figures.map((loop) => cad.extrude(cad.makeFace(ring(loop, 0, shift / 2)), 0, height, -shift));
-    return pieces.length === 1 ? pieces[0] : cad.makeCompound(pieces);
+    const pieces = figures.map((loop) => own(cad.extrude(own(cad.makeFace(ring(loop, 0, shift / 2))), 0, height, -shift)));
+    return pieces.length === 1 ? pieces[0] : own(cad.makeCompound(pieces));
   }
-  const holes = (wire: ShapeHandle, loops: ShapeHandle[]) => (loops.length ? cad.addHolesInFace(cad.makeFace(wire), loops) : cad.makeFace(wire));
+  const holes = (wire: ShapeHandle, loops: ShapeHandle[]) => {
+    const face = own(cad.makeFace(wire));
+    return loops.length ? own(cad.addHolesInFace(face, loops)) : face;
+  };
   if (mode === "stencil" && !shift) {
     const pierced = holes(
       ring(plan.outline, 0),
       figures.map((loop) => ring(loop, 0)),
     );
-    return cad.extrude(pierced, 0, height, 0);
+    return own(cad.extrude(pierced, 0, height, 0));
   }
   const bottom = ring(plan.outline, 0);
   const level = mode === "raised" ? step : height;
@@ -114,16 +122,16 @@ export function pattiesSolid(cad: OcctKernel, fields: PattiesSolidFields) {
   const other = mode === "stencil" ? 0 : mode === "raised" ? height : step;
   const caps = figures.map((loop) => ring(loop, other, shift / 2));
   const faces = [
-    cad.extrude(bottom, 0, level, 0),
+    own(cad.extrude(bottom, 0, level, 0)),
     holes(ring(plan.outline, level), around),
-    ...around.map((loop) => cad.extrude(loop, 0, other - level, shift)),
-    ...(mode === "stencil" ? [holes(bottom, caps)] : [cad.makeFace(bottom), ...caps.map((w) => cad.makeFace(w))]),
+    ...around.map((loop) => own(cad.extrude(loop, 0, other - level, shift))),
+    ...(mode === "stencil" ? [holes(bottom, caps)] : [own(cad.makeFace(bottom)), ...caps.map((w) => own(cad.makeFace(w)))]),
   ];
-  const sewn = cad.sew(faces, 1e-6);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+  const sewn = own(cad.sew(faces, 1e-6));
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
   if (shells.length !== 1) throw new Error("The pattern plate is not a valid solid");
-  const body = cad.makeSolid(shells[0]);
-  return cad.getVolume(body) < 0 ? cad.reverseShape(body) : body;
+  const body = own(cad.makeSolid(shells[0]));
+  return cad.getVolume(body) < 0 ? own(cad.reverseShape(body)) : body;
 }
 
 /** Many small pockets cost the offset kernel seconds even to refuse. Keep the low-complexity plates. */
