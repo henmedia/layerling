@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { fitCameraDepthRange, syncViewCube, toggleCameraProjection, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, fitCameraDepthRange, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { isDesignViewSuppressed } from "@/lib/designStorageCleanup";
 import { readDesignView, readSavedViews, SAVED_VIEW_KEYS, writeDesignView, writeSavedViews, type DesignView } from "@/lib/designView";
@@ -39,6 +39,15 @@ function applyCameraView(state: CameraRig, view: DesignView) {
   state.camera.up.fromArray(view.up);
   state.camera.position.fromArray(view.position);
   state.controls.target.fromArray(view.target);
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const distance = state.camera.position.distanceTo(state.controls.target);
+    const halfHeight = Math.max(0.001, distance * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)));
+    const canvas = state.renderer.domElement;
+    updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), halfHeight);
+    const range = orthographicZoomRange(state.camera);
+    state.controls.minZoom = range.min;
+    state.controls.maxZoom = range.max;
+  }
   state.camera.zoom = view.zoom;
   state.camera.lookAt(state.controls.target);
   state.camera.updateProjectionMatrix();

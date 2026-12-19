@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { setCameraToViewFace, stepCameraTurn, toggleCameraProjection, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, orthographicZoomRange, setCameraToViewFace, stepCameraTurn, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { DesignView } from "@/lib/designView";
 import type { ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, pivotSlide, prefersReducedMotion } from "@/lib/viewCubeTransition";
@@ -62,6 +62,15 @@ export function goBackFromHeldView(state: CameraRig, held: HeldView) {
   if ((state.camera instanceof THREE.OrthographicCamera) !== before.orthographic) toggleCameraProjection(state);
   const target = new THREE.Vector3().fromArray(before.target);
   const position = new THREE.Vector3().fromArray(before.position);
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const distance = position.distanceTo(target);
+    const halfHeight = Math.max(0.001, distance * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)));
+    const canvas = state.renderer.domElement;
+    updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), halfHeight);
+    const range = orthographicZoomRange(state.camera);
+    state.controls.minZoom = range.min;
+    state.controls.maxZoom = range.max;
+  }
   state.camera.zoom = before.zoom;
   state.camera.updateProjectionMatrix();
   if (!prefersReducedMotion() && before.up[1] > 0.999) {
