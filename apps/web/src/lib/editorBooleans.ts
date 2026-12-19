@@ -3127,18 +3127,18 @@ function exportCutSnapper(body: MeshData, cutters: readonly MeshData[]) {
   });
 }
 
-async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
+async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options: { painted?: boolean } = {}) {
   // A body with colours on its faces is never joined with another one of its base colour: the joined body took the
   // other body's single colour and the paint or the Multicolor parts were gone from the 3MF. It goes as a colour of its own.
   const farben = exportColorGroups(shapes.map((shape, index) => (hasOwnFaceColors(shape) ? `own:${index}` : resolvedExportColor(shape))));
   if (farben.length <= 1) {
-    return unionOverlappingExportMeshesRaw(shapes, meshes, cut, { painted: true });
+    return unionOverlappingExportMeshesRaw(shapes, meshes, cut, { painted: options.painted });
   }
   const koerper: { mesh: MeshData; quelle: number; farbe: number; gestutzt: boolean; gezeichnet: DrawnMesh[] }[] = [];
   let verschmolzen = 0;
   let gescheitert = 0;
   for (const [farbe, gruppe] of farben.entries()) {
-    const teil = await unionOverlappingExportMeshesRaw(gruppe.map((index) => shapes[index]), gruppe.map((index) => meshes[index]), cut && gruppe.map((index) => cut[index]), { painted: true });
+    const teil = await unionOverlappingExportMeshesRaw(gruppe.map((index) => shapes[index]), gruppe.map((index) => meshes[index]), cut && gruppe.map((index) => cut[index]), { painted: options.painted });
     teil.meshes.forEach((mesh, index) => koerper.push({ mesh, quelle: gruppe[teil.quellen[index]], farbe, gestutzt: teil.gestutzt[index], gezeichnet: teil.gezeichnet[index] }));
     verschmolzen += teil.verschmolzen;
     gescheitert += teil.gescheitert;
@@ -3318,8 +3318,9 @@ export async function faceReadPositions(shape: WorkplaneShape): Promise<Float64A
   return positions;
 }
 
-export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
-  return withoutSplinters(await colorSeparatedExportMeshesRaw(shapes, meshes, cut));
+/** painted: only for a file that keeps the paint (3MF, OBJ) and whose bodies came painted from exportBodiesWithLooseHoles; footprints, drawings and the section view take the bodies as drawn. */
+export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options: { painted?: boolean } = {}) {
+  return withoutSplinters(await colorSeparatedExportMeshesRaw(shapes, meshes, cut, options));
 }
 
 export function disposeManifold(value: unknown) {
