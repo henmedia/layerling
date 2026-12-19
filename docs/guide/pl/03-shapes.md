@@ -458,3 +458,5 @@ W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na w
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Oś, kołek, koło zębate i koło pasują do otworów na kołki i do krzyżowych otworów innych części; koło zębate ma 8 zębów na wypustkę swojego rozmiaru, więc koła na otworach oddalonych o całe wypustki zazębiają się. Koła zębate i koła drukuj na leżąco, kołek na stojąco, oś na boku.
+
+{{ui:brick.type.beam}} i {{ui:brick.type.crank}} też przyjmują kołki i osie: belka ma otwór przy każdej wypustce i jest tak wysoka, jak szeroka, więc kołek o długości 2 wypustek trzyma dwie belki; korba ma na jednym końcu otwór krzyżowy, a na drugim uchwyt. {{ui:brick.type.axleHole}}: oś przechodzi pionowo przez płytkę tam, gdzie spotykają się cztery wypustki. {{ui:brick.type.gutter}} zamiast wypustek ma wzdłużny kanał, {{ui:brick.type.steps}} wznoszą się do tyłu rząd po rzędzie.

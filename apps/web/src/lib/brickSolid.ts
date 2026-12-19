@@ -1,6 +1,10 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import {
   brickArchOpening,
+  brickAxleHoleSpots,
+  brickBarPlan,
+  brickGutterGroove,
+  brickStepHeights,
   brickCrossOutline,
   brickFencePlan,
   brickFrameOpening,
@@ -49,13 +53,14 @@ const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
  */
 export const BRICK_EXACT_MAX_PIECES = 1200;
 
-/** How many round pieces the exact body joins: studs, tubes, pins and pin holes. */
+/** How many round pieces the exact body joins: studs, tubes, pins, pin holes and axle holes. */
 export function brickPieceCount(fields: BrickFields): number {
   const settings = brickSettings(fields);
   const m = brickMeasures(settings);
   const cells = brickCells(settings);
   const grips = settings.brickHollow ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
-  return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length;
+  const beamHoles = settings.brickType === "beam" ? 3 * settings.brickLength : 0;
+  return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length + beamHoles;
 }
 
 /** A closed outline in the kernel's plan (x, y) raised from z0 to z1. Null for an outline with no area. */
@@ -153,7 +158,12 @@ function cellOutline(settings: BrickSettings, m: BrickMeasures, cells: [number, 
 /** What grips the studs of the part below, for a set of cells: tubes and pins from the bottom up to `top`. */
 function grips(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): ShapeHandle[] {
   const out: ShapeHandle[] = [];
-  for (const [gx, gz] of brickTubeSpots(settings, cells)) out.push(ring(cad, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.tubeOuter / 2, m.tubeInner / 2, 0, top));
+  for (const [gx, gz] of brickTubeSpots(settings, cells)) {
+    const x = brickGridX(settings, m, gx);
+    const y = -brickGridZ(settings, m, gz);
+    // A brick with axle holes has solid tubes: the cross hole goes through them (cellBody).
+    out.push(settings.brickType === "axleHole" ? upright(cad, x, y, m.tubeOuter / 2, 0, top) : ring(cad, x, y, m.tubeOuter / 2, m.tubeInner / 2, 0, top));
+  }
   for (const [gx, gz] of brickPinSpots(cells)) out.push(upright(cad, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.pin / 2, 0, top));
   return out;
 }
@@ -202,6 +212,27 @@ function cellBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): S
   if (opening) body = cad.cut(body, archCutter(cad, opening, half));
   const frame = brickFrameOpening(settings, m);
   if (frame) body = cad.cut(body, box(cad, frame.x0, -half - 1, frame.y0, frame.x1, half + 1, frame.y1));
+  // A brick with axle holes: the cross holes straight down through the top and the solid tubes, as the mesh.
+  const cross = brickCrossOutline(m.crossSpan, m.crossArm);
+  const axleHoles = brickAxleHoleSpots(settings).map(([gx, gz]) => {
+    const x = brickGridX(settings, m, gx);
+    const y = -brickGridZ(settings, m, gz);
+    return prism(cad, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + 1)!;
+  });
+  body = cut(cad, body, axleHoles);
+  const groove = brickGutterGroove(settings, m);
+  if (groove) {
+    // The gutter's channel along the length, its axis at the top.
+    const length = settings.brickLength * m.pitch + 2;
+    body = cad.cut(body, cad.transform(cad.makeCylinder(groove.radius, length), [0, 0, 1, -length / 2, 0, 1, 0, 0, -1, 0, 0, groove.top]));
+  }
+  const steps = brickStepHeights(settings, m);
+  if (steps) {
+    // Each row in front of the back one cut down to its step; the front row's cut reaches out past the front.
+    const reach = settings.brickLength * m.pitch;
+    const cuts = steps.flatMap((stepTop, j) => (stepTop >= height - TINY ? [] : [box(cad, -reach, -(j === steps.length - 1 ? half + 1 : brickGridZ(settings, m, j + 1)), stepTop, reach, -brickGridZ(settings, m, j), height + 1)]));
+    body = cut(cad, body, cuts);
+  }
   return body;
 }
 
@@ -242,6 +273,35 @@ function motionBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures):
     const gear = prism(cad, brickGearOutline(settings, m), 0, height);
     if (!gear) throw new Error("The gear has no outline");
     return cad.cut(gear, crossHole(cad, m, height));
+  }
+  const bar = brickBarPlan(settings, m);
+  if (bar) {
+    // A beam or a crank: one stud wide, round at both ends, as the mesh.
+    const reach = bar.length / 2 - bar.radius;
+    const r = bar.radius;
+    const p = (x: number, y: number): Vec3 => ({ x, y, z: 0 });
+    // One stud long, it is a round disc.
+    const edges = reach <= TINY ? [] : [
+      cad.makeLineEdge(p(-reach, -r), p(reach, -r)),
+      cad.makeArcEdge(p(reach, -r), p(reach + r, 0), p(reach, r)),
+      cad.makeLineEdge(p(reach, r), p(-reach, r)),
+      cad.makeArcEdge(p(-reach, r), p(-reach - r, 0), p(-reach, -r)),
+    ];
+    const arm = reach <= TINY ? cad.makeCylinder(r, height) : cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, 0, height);
+    if (settings.brickType === "beam") {
+      // A pin hole at every stud, with a seat at each face for a pin's collar.
+      const holes = bar.centres.flatMap((x) => [
+        upright(cad, x, 0, m.hole / 2, -1, height + 1),
+        upright(cad, x, 0, m.holeSeat / 2, -1, m.holeSeatDepth),
+        upright(cad, x, 0, m.holeSeat / 2, height - m.holeSeatDepth, height + 1),
+      ]);
+      return cut(cad, arm, holes);
+    }
+    // A crank: the axle's cross hole at the first stud, a handle standing on the last one.
+    const first = bar.centres[0];
+    const last = bar.centres[bar.centres.length - 1];
+    const holed = cad.cut(arm, prism(cad, brickCrossOutline(m.crossSpan, m.crossArm).map(([u, v]) => [u + first, v] as Point), -1, height + 1)!);
+    return cad.fuse(holed, upright(cad, last, 0, m.pinShaft / 2, height, height + m.handle));
   }
   const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
   let wheel = cad.cut(cad.makeCylinder(radius, height), crossHole(cad, m, height));

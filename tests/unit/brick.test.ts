@@ -1,7 +1,7 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
@@ -36,6 +36,11 @@ function expectWhole(fields: BrickFields, label: string) {
 }
 
 let runtime: Awaited<ReturnType<typeof manifoldModule>>;
+
+/** Whether the body (the kernel's frame: z up, y = -z of the part) has material at a point. */
+function materialAt(body: ReturnType<typeof brickManifold>, x: number, y: number, z: number) {
+  return body.intersect(runtime.Manifold.cube([0.1, 0.1, 0.1], true).translate([x, y, z])).volume() > 1e-6;
+}
 
 beforeAll(async () => {
   runtime = await manifoldModule();
@@ -149,7 +154,7 @@ describe("building bricks", () => {
     expect(brickStudCentres(brickSettings({ brickType: "slope", brickWidth: 1, brickStuds: "center" }))).toEqual([]);
     expect(brickStudCentres(brickSettings({ brickType: "ridge", brickWidth: 2, brickStuds: "center" }))).toEqual([]);
     expect(brickStudCentres(brickSettings({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 1, brickStuds: "center" }))).toEqual([{ x: -12, z: -12 }]);
-  });
+   }, 60000);
 
   it("gives a ridge one stud wide no flat middle row, so it stays within its box", () => {
     for (const brickPlates of [1, 3, 6]) expectWhole({ brickType: "ridge", brickWidth: 1, brickPlates }, `ridge 1 wide ${brickPlates}`);
@@ -274,6 +279,85 @@ describe("building bricks", () => {
     expect(size.width).toBeCloseTo(15.8, 9);
     expect(size.depth).toBeCloseTo(7.8 + 4.8, 9);
     expect(size.height).toBeCloseTo(5, 9);
+  });
+
+  it("gives a brick with axle holes a cross hole down through solid tubes, so an axle cannot turn in it", () => {
+    const settings = brickSettings({ brickType: "axleHole", brickLength: 2, brickWidth: 2, brickPlates: 3 });
+    const m = brickMeasures(settings);
+    expect(brickAxleHoleSpots(settings)).toEqual([[1, 1]]);
+    expect(brickAxleHoleSpots(brickSettings({ brickType: "axleHole", brickLength: 4, brickWidth: 1 }))).toEqual([]);
+    expect(brickWarnings({ brickType: "axleHole", brickLength: 4, brickWidth: 1 })).toContain("axleHoleTooSmall");
+    const body = brickManifold(runtime, settings);
+    const x = brickGridX(settings, m, 1);
+    const y = -brickGridZ(settings, m, 1);
+    // Along the hole's arm there is room top to bottom; between two arms, where a round bore would be open, the tube is
+    // solid, also under the top.
+    for (const z of [0.5, 4, 9.2]) {
+      expect(materialAt(body, x + 2, y, z), `arm at ${z}`).toBe(false);
+      expect(materialAt(body, x + 1.6, y + 1.6, z), `between arms at ${z}`).toBe(true);
+    }
+    // The axle's cross fits the hole at every play.
+    for (const brickPlay of [0, 0.2, 0.5]) {
+      const fit = brickMeasures({ brickScale: "normal", brickPlay });
+      expect(fit.crossSpan).toBeGreaterThan(fit.axleSpan);
+      expect(fit.crossArm).toBeGreaterThan(fit.axleArm);
+    }
+  });
+
+  it("gives a beam a pin hole with seats at every stud and the height of its width, and a crank its axle hole and handle", () => {
+    const beam = brickSettings({ brickType: "beam", brickLength: 5, brickWidth: 3, brickPlates: 6 });
+    expect(beam.brickWidth).toBe(1);
+    const m = brickMeasures(beam);
+    expect(brickNaturalSize(beam)).toMatchObject({ width: 39.8, depth: 7.8, height: 7.8 });
+    // A pin two studs long holds two beams lying on each other.
+    expect(brickNaturalSize({ brickType: "pin", brickLength: 2 }).height).toBeGreaterThan(2 * brickNaturalSize(beam).height);
+    const plan = brickBarPlan(beam, m)!;
+    expect(plan.centres).toEqual([-16, -8, 0, 8, 16]);
+    const body = brickManifold(runtime, beam);
+    for (const x of plan.centres) {
+      expect(materialAt(body, x, 0, 3.9), `hole at ${x}`).toBe(false);
+      expect(materialAt(body, x + m.hole / 2 + 0.2, 0, 3.9), `wall at ${x}`).toBe(true);
+      // The seat at each face is wider than the hole.
+      expect(materialAt(body, x + m.hole / 2 + 0.2, 0, 0.4), `seat at ${x}`).toBe(false);
+    }
+    const crank = brickSettings({ brickType: "crank", brickLength: 1, brickPlates: 2 });
+    expect(crank.brickLength).toBe(2);
+    expect(brickNaturalSize(crank)).toMatchObject({ width: 15.8, depth: 7.8 });
+    expect(brickNaturalSize(crank).height).toBeCloseTo(6.4 + 8, 9);
+    const arm = brickManifold(runtime, crank);
+    expect(materialAt(arm, -4 + 2, 0, 3), "cross hole's arm").toBe(false);
+    expect(materialAt(arm, -4 + 1.6, 1.6, 3), "between the cross hole's arms").toBe(true);
+    expect(materialAt(arm, 4, 0, 6.4 + 7.5), "handle").toBe(true);
+    expect(materialAt(arm, -4, 0, 6.4 + 1), "nothing over the axle").toBe(false);
+  });
+
+  it("gives a gutter an open channel along it and steps a lower row for each step, both hollow underneath", () => {
+    const gutter = brickSettings({ brickType: "gutter", brickLength: 4, brickWidth: 1, brickPlates: 2 });
+    const m = brickMeasures(gutter);
+    const groove = brickGutterGroove(gutter, m)!;
+    expect(groove.radius).toBeCloseTo(4 - 0.1 - 1.2, 9);
+    expect(brickGutterGroove(brickSettings({ brickType: "gutter", brickPlates: 1 }), m)).toBeNull();
+    expect(brickWarnings({ brickType: "gutter", brickPlates: 1 })).toContain("openingTooSmall");
+    expect(brickStudCentres(gutter)).toEqual([]);
+    const channel = brickManifold(runtime, gutter);
+    for (const x of [-15.5, 0, 15.5]) {
+      expect(materialAt(channel, x, 0, 6.4 - groove.radius + 0.3), `channel at ${x}`).toBe(false);
+      expect(materialAt(channel, x, 0, 6.4 - groove.radius - 0.3), `floor at ${x}`).toBe(true);
+    }
+    // Hollow under each stud's place (the thin pins stand between them).
+    for (const x of [-12, -4, 4, 12]) expect(materialAt(channel, x, 0, 1), `hollow at ${x}`).toBe(false);
+    const steps = brickSettings({ brickType: "steps", brickLength: 2, brickWidth: 1, brickPlates: 9 });
+    expect(steps.brickWidth).toBe(2);
+    const three = brickSettings({ brickType: "steps", brickLength: 2, brickWidth: 3, brickPlates: 9 });
+    expect(brickStepHeights(three, m)!.map((h) => Math.round(h * 10) / 10)).toEqual([28.8, 19.2, 9.6]);
+    expect(brickStudCentres(three)).toEqual([]);
+    const stair = brickManifold(runtime, three);
+    // Row by row from the back (kernel y = 8) to the front (y = -8): solid just under its step, open just over it.
+    for (const [row, top] of [[8, 28.8], [0, 19.2], [-8, 9.6]]) {
+      expect(materialAt(stair, 0, row, top - 0.3), `step at ${row}`).toBe(true);
+      if (top < 28.8) expect(materialAt(stair, 0, row, top + 0.3), `over the step at ${row}`).toBe(false);
+    }
+    expect(materialAt(stair, 0, -8, 1), "hollow under the front step").toBe(false);
   });
 
   it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {

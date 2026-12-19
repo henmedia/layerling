@@ -458,3 +458,5 @@ Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka s
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Akseli, tappi, hammaspyörä ja pyörä sopivat tappireikiin ja toistensa ristireikiin; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevissa rei'issä hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen, tappi pystyyn ja akseli kyljelleen.
+
+{{ui:brick.type.beam}} ja {{ui:brick.type.crank}} ottavat myös tappeja ja akseleita: reikäpalkissa on tappireikä jokaisen nupin kohdalla ja se on yhtä korkea kuin leveä, joten 2 nupin tappi pitää kaksi palkkia; kammessa on toisessa päässä ristireikä ja toisessa kahva. {{ui:brick.type.axleHole}}: akseli kulkee suoraan levyn läpi siinä, missä neljä nuppia kohtaavat. {{ui:brick.type.gutter}} on nuppien sijaan pitkittäinen kouru, {{ui:brick.type.steps}} nousevat taaksepäin rivi kerrallaan.

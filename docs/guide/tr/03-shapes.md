@@ -458,3 +458,5 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aks, pim, dişli ve tekerlek pim deliklerine ve diğer parçaların artı deliklerine oturur; bir dişlinin boyutunun her çıkıntısı için 8 dişi vardır, böylece tam sayıda çıkıntı aralıklı deliklerdeki dişliler birbirine geçer. Dişlileri ve tekerlekleri yatık, pimi dik, aksı yan yatırarak bas.
+
+{{ui:brick.type.beam}} ve {{ui:brick.type.crank}} da pim ve aks alır: kirişin her çıkıntıda bir pim deliği vardır ve genişliği kadar yüksektir, böylece 2 çıkıntı uzunluğundaki bir pim iki kirişi tutar; krankın bir ucunda artı delik, diğer ucunda tutamak vardır. {{ui:brick.type.axleHole}}: aks, dört çıkıntının buluştuğu yerde plakadan dikey geçer. {{ui:brick.type.gutter}} çıkıntılar yerine boylamasına bir kanala sahiptir, {{ui:brick.type.steps}} geriye doğru sıra sıra yükselir.

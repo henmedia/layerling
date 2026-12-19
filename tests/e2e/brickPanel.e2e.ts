@@ -72,7 +72,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(17);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(22);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -105,6 +105,25 @@ describe("the building brick in the settings panel", () => {
     const fence = mount("brick-fence").panel;
     expect(selectNamed(fence, "Studs on top")).toBeUndefined();
     expect(rowNamed(fence, "Width (studs)")).toBeTruthy();
+  });
+
+  it("shows a beam its length alone, a crank its length and height, gutter and steps no studs, and warns a plate too narrow for axle holes", () => {
+    const beam = mount("brick-beam").panel;
+    expect(rows(beam).map((row) => row.querySelector(".range-property-name")?.textContent)).toEqual(["Length (studs)", "Fit (mm)"]);
+    expect(selectNamed(beam, "Studs on top")).toBeUndefined();
+    act(() => root?.unmount());
+    const crank = mount("brick-crank").panel;
+    expect(rows(crank).map((row) => row.querySelector(".range-property-name")?.textContent)).toEqual(["Length (studs)", "Height (plates)", "Fit (mm)"]);
+    act(() => root?.unmount());
+    for (const id of ["brick-gutter", "brick-steps"]) {
+      const panel = mount(id).panel;
+      expect(selectNamed(panel, "Studs on top"), id).toBeUndefined();
+      expect(rowNamed(panel, "Width (studs)"), id).toBeTruthy();
+      act(() => root?.unmount());
+    }
+    expect(hint(mount("brick-axleHole").panel, "Height (plates)")).not.toContain("Axle holes go where");
+    act(() => root?.unmount());
+    expect(hint(mount("brick-axleHole", { brickWidth: 1 }).panel, "Height (plates)")).toContain("Axle holes go where four studs meet");
   });
 
   it("warns about a window or door too small for its opening", () => {

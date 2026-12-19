@@ -459,6 +459,8 @@ V oddílu {{ui:library.section.bricks}} má knihovna kostky, které pasují na v
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Osa, kolík, ozubené kolo a kolo pasují do otvorů pro kolíky a do křížových otvorů ostatních dílů; ozubené kolo má 8 zubů na výstupek své velikosti, takže kola na otvorech vzdálených o celé výstupky do sebe zapadají. Ozubená kola a kola tiskněte naležato, kolík nastojato, osu na boku.
 
+{{ui:brick.type.beam}} a {{ui:brick.type.crank}} také berou kolíky a osy: nosník má u každého výstupku otvor pro kolík a je stejně vysoký jako široký, takže kolík dlouhý 2 výstupky drží dva nosníky; klika má na jednom konci křížový otvor a na druhém držadlo. {{ui:brick.type.axleHole}}: osa prochází destičkou svisle tam, kde se setkávají čtyři výstupky. {{ui:brick.type.gutter}} má místo výstupků podélný žlábek, {{ui:brick.type.steps}} stoupají dozadu po řadách.
+
 - {{ui:brick.type}} mění druh dílu. Destička, kostka, hladká destička i základní deska jsou {{ui:brick.type.block}}: liší se jen výškou, výstupky a spodkem.
 - {{ui:brick.commonSize}} hned vybere běžnou velikost. {{ui:brick.length}} a {{ui:brick.width}} počítají výstupky, {{ui:brick.plates}} počítá destičky: 1 je destička, 3 kostka. Řádek pod tím uvádí velikost v mm a u střechy její sklon.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dá hladkou destičku, {{ui:brick.studs.center}} posunovací destičku. {{ui:brick.hollow}} přidá trubičky, které drží výstupky pod kostkou; když je vypneš, spodek je plný jako u základní desky.

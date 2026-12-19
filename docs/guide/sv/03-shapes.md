@@ -458,3 +458,5 @@ Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på k
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.
+
+{{ui:brick.type.beam}} och {{ui:brick.type.crank}} tar också stift och axlar: en balk har ett pinnhål vid varje knopp och är lika hög som bred, så ett stift på 2 knoppar håller två balkar; en vev har ett krysshål i ena änden och ett handtag i den andra. {{ui:brick.type.axleHole}}: en axel går lodrätt genom plattan där fyra knoppar möts. {{ui:brick.type.gutter}} har en ränna på längden i stället för knoppar, {{ui:brick.type.steps}} stiger bakåt en rad i taget.

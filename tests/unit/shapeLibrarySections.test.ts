@@ -80,6 +80,10 @@ describe("searching the shape library (#1170)", () => {
     expect(found("ressort")).toEqual(["spring"]);
     // The building bricks' gears are found by their English name too.
     expect(found("gear")).toEqual(["gear", "wormGearSet", "brick-gear", "brick-gearMedium", "brick-gearLarge"]);
+    // The building bricks' beams, crank and gutter by their English names as well.
+    expect(found("beam")).toEqual(["brick-beam", "brick-beamLong"]);
+    expect(found("crank")).toEqual(["brick-crank"]);
+    expect(found("gutter")).toEqual(["brick-gutter"]);
     expect([...found("Gewinde")].sort()).toEqual(["thread", "threadInsert"]); // the thread insert is found by "Gewinde" too, through its keywords
     await setLanguage("en", false);
     expect(found("charniere")).toEqual([]);

@@ -458,3 +458,5 @@ Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem n
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} O eixo, o pino, a engrenagem e a roda encaixam nos furos e nos furos em cruz das outras peças; uma engrenagem tem 8 dentes por pino do seu tamanho, então engrenagens em furos separados por pinos inteiros se encaixam. Imprima engrenagens e rodas deitadas, o pino em pé e o eixo de lado.
+
+{{ui:brick.type.beam}} e {{ui:brick.type.crank}} também recebem pinos e eixos: uma viga tem um furo em cada pino e é tão alta quanto larga, então um pino de 2 pinos de comprimento segura duas vigas; uma manivela tem um furo em cruz numa ponta e um cabo na outra. {{ui:brick.type.axleHole}}: um eixo atravessa a placa na vertical onde quatro pinos se encontram. {{ui:brick.type.gutter}} tem um canal ao comprido em vez de pinos, {{ui:brick.type.steps}} sobem para trás uma fileira de cada vez.

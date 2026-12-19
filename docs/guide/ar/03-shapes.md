@@ -458,3 +458,5 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} تدخل المحاور والمسامير والتروس والعجلات في ثقوب المسامير وفي الثقوب المتقاطعة للقطع الأخرى؛ للترس 8 أسنان لكل نتوء من حجمه، فتتعشق التروس المركّبة على ثقوب تفصلها نتوءات كاملة. اطبع التروس والعجلات مستلقية، والمسمار واقفًا، والمحور على جانبه.
+
+تأخذ {{ui:brick.type.beam}} و{{ui:brick.type.crank}} المسامير والمحاور أيضًا: للعارضة ثقب مسمار عند كل نتوء، وارتفاعها يساوي عرضها، فيمسك مسمار بطول نتوءين عارضتين؛ ولذراع التدوير ثقب متقاطع في طرف ومقبض في الطرف الآخر. {{ui:brick.type.axleHole}}: يمرّ المحور عموديًا عبر اللوح حيث تلتقي أربعة نتوءات. لـ{{ui:brick.type.gutter}} قناة بطوله بدل النتوءات، و{{ui:brick.type.steps}} ترتفع نحو الخلف صفًا بعد صف.

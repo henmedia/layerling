@@ -348,6 +348,12 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-wheel": "brick.entry.wheel",
   "brick-hinge": "brick.entry.hinge",
   "brick-hingeWide": "brick.entry.hingeWide",
+  "brick-axleHole": "brick.entry.axleHole",
+  "brick-beam": "brick.entry.beam",
+  "brick-beamLong": "brick.entry.beamLong",
+  "brick-crank": "brick.entry.crank",
+  "brick-gutter": "brick.entry.gutter",
+  "brick-steps": "brick.entry.steps",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -858,6 +864,8 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-axle": "Cross axle", "brick-axleLong": "Long cross axle", "brick-pin": "Connector pin",
   "brick-gear": "Gear, 16 teeth", "brick-gearMedium": "Gear, 24 teeth", "brick-gearLarge": "Gear, 40 teeth", "brick-wheel": "Wheel",
   "brick-hinge": "Hinge plate", "brick-hingeWide": "Wide hinge plate",
+  "brick-axleHole": "Plate with axle hole", "brick-beam": "Beam with pin holes", "brick-beamLong": "Long beam with pin holes", "brick-crank": "Crank",
+  "brick-gutter": "Gutter", "brick-steps": "Steps",
 };
 
 /** The building bricks (brick.ts) in the library: an entry per type in a common size; the panel makes any size of it. */

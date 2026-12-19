@@ -18,19 +18,35 @@
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
 
-export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge";
+export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
 
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge"];
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"];
 
 /**
- * The parts that turn and join, for the pin-hole bricks: a cross axle, a pin, a gear and a wheel. They have no studs and
- * no hollow; a gear and a wheel are as wide as they are long, an axle and a pin one stud.
+ * The parts that turn and join, for the pin-hole bricks: a cross axle, a pin, a gear, a wheel, a beam with pin holes and
+ * a crank. They have no studs and no hollow; a gear and a wheel are as wide as they are long, an axle, a pin, a beam and
+ * a crank one stud.
  */
-export type BrickMotionType = "axle" | "pin" | "gear" | "wheel";
+export type BrickMotionType = "axle" | "pin" | "gear" | "wheel" | "beam" | "crank";
 export function brickIsMotionPart(type: BrickType): type is BrickMotionType {
-  return type === "axle" || type === "pin" || type === "gear" || type === "wheel";
+  return type === "axle" || type === "pin" || type === "gear" || type === "wheel" || type === "beam" || type === "crank";
+}
+
+/** The parts that never carry studs: those that turn and join, a fence (its rail is too thin), a gutter and steps. */
+export function brickHasNoStuds(type: BrickType): boolean {
+  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps";
+}
+
+/** The parts one stud wide whatever the width says: an axle, a pin, a beam and a crank. */
+export function brickIsOneWide(type: BrickType): boolean {
+  return type === "axle" || type === "pin" || type === "beam" || type === "crank";
+}
+
+/** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs) and a beam. */
+export function brickHasFixedHeight(type: BrickType): boolean {
+  return type === "axle" || type === "pin" || type === "beam";
 }
 export const BRICK_STUDS: readonly BrickStuds[] = ["all", "none", "center"];
 export const BRICK_SCALES: readonly BrickScale[] = ["normal", "large", "mini"];
@@ -137,12 +153,23 @@ export const BRICK_PIN_MAX_LENGTH = 4;
 export function brickSettings(fields: BrickFields): BrickSettings {
   const type = normalizeBrickType(fields.brickType);
   const length = normalizeBrickNumber("brickLength", fields.brickLength);
-  const lengthOfType = type === "gear" ? Math.min(Math.max(length, BRICK_GEAR_MIN_SIZE), BRICK_GEAR_MAX_SIZE) : type === "pin" ? Math.min(length, BRICK_PIN_MAX_LENGTH) : length;
+  // A crank needs a stud for its axle and one for its handle.
+  const lengthOfType = type === "gear"
+    ? Math.min(Math.max(length, BRICK_GEAR_MIN_SIZE), BRICK_GEAR_MAX_SIZE)
+    : type === "pin"
+      ? Math.min(length, BRICK_PIN_MAX_LENGTH)
+      : type === "crank"
+        ? Math.max(2, length)
+        : length;
+  const ownWidth = normalizeBrickNumber("brickWidth", fields.brickWidth);
+  // Steps need two rows at least, one to step from and one to step onto.
   const width = type === "round" || type === "cone" || type === "gear" || type === "wheel"
     ? lengthOfType
-    : type === "axle" || type === "pin"
+    : brickIsOneWide(type)
       ? 1
-      : normalizeBrickNumber("brickWidth", fields.brickWidth);
+      : type === "steps"
+        ? Math.max(2, ownWidth)
+        : ownWidth;
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
@@ -189,6 +216,7 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     knuckle: BRICK_KNUCKLE * s,
     knuckleHole: BRICK_KNUCKLE_HOLE * s + play,
     knuckleGap: BRICK_KNUCKLE_GAP * s,
+    handle: BRICK_PITCH * s,
   };
 }
 
@@ -404,7 +432,52 @@ export function brickHollowGroups(settings: BrickSettings, m: BrickMeasures, cel
   const frame = brickFrameOpening(settings, m);
   if ((settings.brickType === "arch" && settings.brickLength >= 3) || (frame && settings.brickType === "door")) return legs;
   if (frame) return [...legs, { cells: cells.filter(([i]) => i > 0 && i < settings.brickLength - 1), top: m.plate - m.top }];
+  // A gutter is hollow as a plate under its channel; steps under their lowest step.
+  if (settings.brickType === "gutter" && brickGutterGroove(settings, m)) return [{ cells, top: m.plate - m.top }];
+  const steps = brickStepHeights(settings, m);
+  if (steps) return [{ cells, top: Math.min(...steps) - m.top }];
   return [{ cells, top }];
+}
+
+/**
+ * A gutter's channel: half a round along its length, open at the top and at both ends, as wide as the part leaves with a
+ * wall on each side and at most as deep as the part is over its first plate. Null for a gutter under 2 plates.
+ */
+export function brickGutterGroove(settings: BrickSettings, m: BrickMeasures): { radius: number; top: number } | null {
+  if (settings.brickType !== "gutter" || settings.brickPlates < 2) return null;
+  const height = brickBodyHeight(settings);
+  const radius = Math.min((settings.brickWidth * m.pitch) / 2 - m.gap - m.wall, height - m.plate);
+  return radius > 0.4 * m.scale ? { radius, top: height } : null;
+}
+
+/**
+ * The heights of steps, row by row from the back (j = 0) to the front: the back row the whole height, each row in front
+ * of it lower, in whole plates, the front row at least one plate. Null for any other part.
+ */
+export function brickStepHeights(settings: BrickSettings, m: BrickMeasures): number[] | null {
+  if (settings.brickType !== "steps") return null;
+  const rows = settings.brickWidth;
+  return Array.from({ length: rows }, (_, j) => Math.max(1, Math.round((settings.brickPlates * (rows - j)) / rows)) * m.plate);
+}
+
+/**
+ * A beam's or a crank's outline, seen from above: one stud wide, round at both ends, and the middles of its studs (where
+ * a beam has its pin holes, a crank its axle at the first and its handle at the last).
+ */
+export function brickBarPlan(settings: BrickSettings, m: BrickMeasures): { length: number; radius: number; centres: number[] } | null {
+  if (settings.brickType !== "beam" && settings.brickType !== "crank") return null;
+  const length = settings.brickLength * m.pitch - 2 * m.gap;
+  const centres = Array.from({ length: settings.brickLength }, (_, i) => -(settings.brickLength * m.pitch) / 2 + (i + 0.5) * m.pitch);
+  return { length, radius: m.pitch / 2 - m.gap, centres };
+}
+
+/**
+ * The axle holes of a brick with axle holes: a cross hole straight down where four studs meet (where a tube stands),
+ * through the top and through the tube, which is solid around it. None on a part one stud wide or long.
+ */
+export function brickAxleHoleSpots(settings: BrickSettings): [number, number][] {
+  if (settings.brickType !== "axleHole") return [];
+  return brickTubeSpots(settings, brickCells(settings));
 }
 
 /** A wheel's groove round its middle, a third of its thickness, where it is at least 4 mm thick (scaled). */
@@ -452,6 +525,8 @@ export function brickBodyHeight(settings: BrickSettings) {
   // An axle lies on its side, as high as it is wide; a pin stands, as long as its studs.
   if (settings.brickType === "axle") return m.axleSpan;
   if (settings.brickType === "pin") return settings.brickLength * m.pitch - 2 * m.gap;
+  // A beam is as high as it is wide, so a pin two studs long holds two beams.
+  if (settings.brickType === "beam") return m.pitch - 2 * m.gap;
   return settings.brickPlates * m.plate;
 }
 
@@ -464,8 +539,8 @@ export function brickStudCentres(settings: BrickSettings): { x: number; z: numbe
   const m = brickMeasures(settings);
   if (settings.brickStuds === "none") return [];
   const type = settings.brickType;
-  // The parts that turn and join have no studs; a fence's rail is too thin for them.
-  if (brickIsMotionPart(type) || type === "fence") return [];
+  // The parts that turn and join have no studs, nor a fence, a gutter or steps.
+  if (brickHasNoStuds(type)) return [];
   if (type === "cone") return [{ x: 0, z: 0 }];
   const halfL = (settings.brickLength * m.pitch) / 2;
   const halfW = (settings.brickWidth * m.pitch) / 2;
@@ -524,6 +599,8 @@ export function brickNaturalSize(fields: BrickFields) {
     const studs = brickStudCentres(s).length ? m.studHeight : 0;
     return { width: s.brickLength * m.pitch - 2 * m.gap, depth: s.brickWidth * m.pitch - 2 * m.gap + 2 * plan.radius, height: Math.max(brickBodyHeight(s) + studs, 2 * plan.radius) };
   }
+  // A crank's handle stands a stud high on its arm.
+  if (s.brickType === "crank") return { width: s.brickLength * m.pitch - 2 * m.gap, depth: m.pitch - 2 * m.gap, height: brickBodyHeight(s) + m.handle };
   if (s.brickType === "gear") {
     // The teeth's tips, not the tip circle: they reach it only in their middle.
     const outline = brickGearOutline(s, m);
@@ -540,7 +617,7 @@ export function brickNaturalSize(fields: BrickFields) {
  * What the panel says about a part: an arch needs three studs along, a pin-hole brick shows its holes only from three
  * plates up, the mini scale has walls thinner than most nozzles print well, and a part larger than a common printer.
  */
-export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "miniThin" | "large";
+export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "axleHoleTooSmall" | "miniThin" | "large";
 
 export function brickWarnings(fields: BrickFields): BrickWarning[] {
   const s = brickSettings(fields);
@@ -549,6 +626,8 @@ export function brickWarnings(fields: BrickFields): BrickWarning[] {
   if (s.brickType === "pinHole" && s.brickPlates < 3) warnings.push("pinHoleTooLow");
   if ((s.brickType === "window" || s.brickType === "door") && !brickFrameOpening(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "fence" && !brickFencePlan(s, brickMeasures(s))) warnings.push("openingTooSmall");
+  if (s.brickType === "gutter" && !brickGutterGroove(s, brickMeasures(s))) warnings.push("openingTooSmall");
+  if (s.brickType === "axleHole" && !brickAxleHoleSpots(s).length) warnings.push("axleHoleTooSmall");
   if (s.brickScale === "mini") warnings.push("miniThin");
   const size = brickNaturalSize(s);
   if (Math.max(size.width, size.depth) > 250) warnings.push("large");
@@ -583,6 +662,8 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-windowWide", preset: { brickType: "window", brickLength: 6, brickWidth: 1, brickPlates: 6 }, color: "#e8e4da" },
   { id: "brick-door", preset: { brickType: "door", brickLength: 4, brickWidth: 1, brickPlates: 18 }, color: "#8f4f3f" },
   { id: "brick-fence", preset: { brickType: "fence", brickLength: 4, brickWidth: 1, brickPlates: 3 }, color: "#7a5a3a" },
+  { id: "brick-gutter", preset: { brickType: "gutter", brickLength: 4, brickWidth: 1, brickPlates: 2 }, color: "#7a7f85" },
+  { id: "brick-steps", preset: { brickType: "steps", brickLength: 2, brickWidth: 3, brickPlates: 9 }, color: "#c9b48a" },
   // Axles, pins, gears and wheels, for the pin-hole bricks.
   { id: "brick-axle", preset: { brickType: "axle", brickLength: 4 }, color: "#3a3d42" },
   { id: "brick-axleLong", preset: { brickType: "axle", brickLength: 8 }, color: "#3a3d42" },
@@ -591,6 +672,10 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-gearMedium", preset: { brickType: "gear", brickLength: 3, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-gearLarge", preset: { brickType: "gear", brickLength: 5, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-wheel", preset: { brickType: "wheel", brickLength: 3, brickPlates: 3 }, color: "#3a3d42" },
+  { id: "brick-beam", preset: { brickType: "beam", brickLength: 5 }, color: "#3a3d42" },
+  { id: "brick-beamLong", preset: { brickType: "beam", brickLength: 9 }, color: "#3a3d42" },
+  { id: "brick-crank", preset: { brickType: "crank", brickLength: 3, brickPlates: 2 }, color: "#7a7f85" },
+  { id: "brick-axleHole", preset: { brickType: "axleHole", brickLength: 2, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
   // Hinges: two of the same plate, one turned round, on a piece of filament.
   { id: "brick-hinge", preset: { brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-hingeWide", preset: { brickType: "hinge", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
