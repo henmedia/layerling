@@ -716,9 +716,10 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   ];
   const pieces: SlipPieceReport[] = plaster.map((part, index) => {
     const entry = stuck[index];
+    const stuckMm2 = entry?.mm2 ?? 0;
     const drag = entry?.drag ?? 0;
     return {
-      name: part.name, number: part.number, stuckMm2: entry?.mm2 ?? 0, from: entry?.from ?? 0, to: entry?.to ?? 0,
+      name: part.name, number: part.number, stuckMm2, from: stuckMm2 > 0 ? entry.from : 0, to: stuckMm2 > 0 ? entry.to : 0,
       dryKg: (part.solid.volume() / 1e6) * SLIP_PLASTER_DRY_DENSITY,
       dragMm2: drag, dragFrom: drag > 0 ? entry.dragFrom : 0, dragTo: drag > 0 ? entry.dragTo : 0,
       drags: drag >= DRAG_MM2 && drag >= DRAG_SHARE * (entry?.area ?? 0),

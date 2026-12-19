@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { slipMold, type SlipOptions } from "@/lib/slipMold";
+import { slipMold, slipReportForMcp, type SlipOptions } from "@/lib/slipMold";
 
 describe("audit gp18-04: slipMold regressions", () => {
   it("keeps split and shallow base rings non-empty when vertical tongue room is <= 0", async () => {
@@ -76,5 +76,30 @@ describe("audit gp18-04: slipMold regressions", () => {
     expect(applied.report.flags.some((f) => f.kind === "locks")).toBe(false);
     created.forEach((c) => c.delete?.());
     vessel.delete();
+  });
+
+  it("reports finite 0 for piece.from and piece.to when stuckMm2 is 0 (including MCP JSON)", async () => {
+    const k = await Module();
+    k.setup();
+    const cup = new k.CrossSection([[[0, 0], [25, 0], [35, 60], [0, 60]]] as any).revolve(48);
+    const created: { delete?: () => void }[] = [];
+    const res = slipMold(k, created, cup, {
+      sides: 2, base: false, baseSeam: 0, turn: 0, clayShrinkage: 10, plasterExpansion: 0.21,
+      plaster: 20, spare: 20, keys: false, keySize: 10, keyFit: 0.3, make: "plaster",
+      straps: false, spout: false,
+    });
+    expect(res.report.ok).toBe(true);
+    const mcp = JSON.parse(JSON.stringify(slipReportForMcp(res.report)));
+    for (const piece of res.report.pieces) {
+      expect(piece.stuckMm2).toBe(0);
+      expect(piece.from).toBe(0);
+      expect(piece.to).toBe(0);
+    }
+    for (const piece of mcp.pieces) {
+      expect(piece.from).toBe(0);
+      expect(piece.to).toBe(0);
+    }
+    created.forEach((c) => c.delete?.());
+    cup.delete();
   });
 });
