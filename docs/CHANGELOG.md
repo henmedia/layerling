@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.208.0
+
 > [!IMPORTANT]
 > **Please save and reload all open layerling tabs.** This version changes how designs are stored in your browser, so
 > that large designs save faster. It does so only when no older tab is open, but a tab that still runs version 1.205.0
