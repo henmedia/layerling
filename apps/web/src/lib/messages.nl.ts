@@ -3906,6 +3906,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.plates": "Hoogte (platen)",
   "brick.summary": "{width} × {depth} mm, {height} mm hoog met de noppen. Een plaat is een derde steen.",
   "brick.angle": "De helling is ongeveer {angle}°.",
+  "brick.compatHint": "Past op de noppen van de LEGO®-stenen die je al hebt. LEGO is een merk van de LEGO Groep, die layerling niet sponsort, goedkeurt of ondersteunt.",
   "brick.warning.archTooShort": "Een boog heeft minstens 3 noppen lengte nodig; dit is een gewone steen.",
   "brick.warning.pinHoleTooLow": "Onder 3 platen passen de pengaten niet goed in de steen.",
   "brick.warning.miniThin": "In mini zijn de wanden maar 0,6 mm dik: print met een fijne spuitmond.",

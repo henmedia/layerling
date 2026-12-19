@@ -458,3 +458,5 @@ Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af
 ## Byggeklodser
 
 Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.
+
+Passer på knopperne på de LEGO®-klodser, du allerede har. LEGO er et varemærke tilhørende LEGO Gruppen, som hverken sponsorerer, godkender eller støtter layerling.

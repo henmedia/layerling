@@ -456,3 +456,5 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 積木
 
 {{ui:library.section.bricks}} 裡有能扣在你已有積木凸點上的積木：薄板、磚、平滑板、底板、斜坡、圓磚、圓錐、轉角板、拱和帶孔磚。在屬性中用 {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}} 和 {{ui:brick.plates}} 可做出任意尺寸，{{ui:brick.play}} 讓配合適應你的印表機。只產生簡單的零件，凸點上沒有文字，也沒有廠商名稱。列印時凸點朝上，無需支撐。
+
+適用於你已有的 LEGO® 積木的凸點。LEGO 是 LEGO 集團的商標，該集團並未贊助、授權或認可 layerling。

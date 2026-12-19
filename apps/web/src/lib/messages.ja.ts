@@ -3897,6 +3897,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.plates": "高さ（プレート）",
   "brick.summary": "{width} × {depth} mm、ポッチを含めて高さ {height} mm。プレートはブロックの3分の1です。",
   "brick.angle": "傾きは約 {angle}° です。",
+  "brick.compatHint": "お持ちのLEGO®ブロックのスタッドに合います。LEGOはLEGOグループの商標であり、同グループはlayerlingを後援・承認・支持していません。",
   "brick.warning.archTooShort": "アーチには長さ3ポッチ以上が必要です。これは普通のブロックになります。",
   "brick.warning.pinHoleTooLow": "3プレート未満ではピン穴がうまく収まりません。",
   "brick.warning.miniThin": "ミニでは壁の厚さが0.6 mmしかありません。細いノズルで印刷してください。",

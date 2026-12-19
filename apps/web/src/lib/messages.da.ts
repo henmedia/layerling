@@ -4416,6 +4416,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Højde (plader)",
   "brick.summary": "{width} × {depth} mm, {height} mm høj med knopperne. En plade er en tredjedel klods.",
   "brick.angle": "Hældningen er omkring {angle}°.",
+  "brick.compatHint": "Passer på knopperne på de LEGO®-klodser, du allerede har. LEGO er et varemærke tilhørende LEGO Gruppen, som hverken sponsorerer, godkender eller støtter layerling.",
   "brick.warning.archTooShort": "En bue skal være mindst 3 knopper lang; denne er en almindelig klods.",
   "brick.warning.pinHoleTooLow": "Under 3 plader passer pindehullerne ikke godt i klodsen.",
   "brick.warning.miniThin": "I mini er væggene kun 0,6 mm tykke: print med en fin dyse.",

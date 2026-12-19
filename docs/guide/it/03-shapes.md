@@ -456,3 +456,5 @@ Vista dall'alto, la fessura punta lontano da te: ruota la forma in modo che punt
 ## Mattoncini
 
 In {{ui:library.section.bricks}} la libreria offre mattoncini a incastro che si montano sui bottoncini dei mattoncini che hai già: piastre, mattoncini, piastrelle, piastre di base, spioventi, mattoncini tondi, coni, piastre ad angolo, archi e mattoncini con fori. Nelle proprietà, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} danno qualsiasi misura e {{ui:brick.play}} regola l'incastro sulla tua stampante. Si creano solo pezzi semplici, senza scritte sui bottoncini né nomi di produttori. Stampa i mattoncini con i bottoncini in alto, senza supporti.
+
+Si incastra sui bottoncini dei mattoncini LEGO® che hai già. LEGO è un marchio del gruppo LEGO, che non sponsorizza, non autorizza e non sostiene layerling.

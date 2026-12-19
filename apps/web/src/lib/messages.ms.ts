@@ -3889,6 +3889,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Tinggi (plat)",
   "brick.summary": "{width} × {depth} mm, tinggi {height} mm dengan tonjolan. Satu plat ialah satu pertiga blok.",
   "brick.angle": "Cerunnya kira-kira {angle}°.",
+  "brick.compatHint": "Muat pada bonjolan blok LEGO® yang anda sudah ada. LEGO ialah tanda dagangan Kumpulan LEGO, yang tidak menaja, membenarkan atau menyokong layerling.",
   "brick.warning.archTooShort": "Gerbang perlu sekurang-kurangnya 3 tonjolan panjang; ini blok biasa.",
   "brick.warning.pinHoleTooLow": "Di bawah 3 plat lubang pin tidak muat dengan baik dalam blok.",
   "brick.warning.miniThin": "Pada saiz mini dinding hanya 0.6 mm tebal: cetak dengan muncung halus.",

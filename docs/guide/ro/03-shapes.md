@@ -456,3 +456,5 @@ Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel î
 ## Cărămizi de construcție
 
 În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. În proprietăți, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} și {{ui:brick.plates}} dau orice mărime, iar {{ui:brick.play}} potrivește ajustajul la imprimanta ta. Se fac doar piese simple, fără litere pe nopi și fără nume de producător. Tipărește cărămizile cu nopii în sus, fără suporturi.
+
+Se potrivește pe butonii pieselor LEGO® pe care le ai deja. LEGO este o marcă a Grupului LEGO, care nu sponsorizează, nu autorizează și nu susține layerling.

@@ -3971,6 +3971,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Altezza (piastre)",
   "brick.summary": "{width} × {depth} mm, alto {height} mm con i bottoncini. Una piastra è un terzo di mattoncino.",
   "brick.angle": "La pendenza è di circa {angle}°.",
+  "brick.compatHint": "Si incastra sui bottoncini dei mattoncini LEGO® che hai già. LEGO è un marchio del gruppo LEGO, che non sponsorizza, non autorizza e non sostiene layerling.",
   "brick.warning.archTooShort": "Un arco richiede almeno 3 bottoncini di lunghezza; questo è un mattoncino semplice.",
   "brick.warning.pinHoleTooLow": "Sotto le 3 piastre i fori non stanno bene nel mattoncino.",
   "brick.warning.miniThin": "In formato mini le pareti sono spesse solo 0,6 mm: stampa con un ugello fine.",

@@ -3978,6 +3978,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Höjd (plattor)",
   "brick.summary": "{width} × {depth} mm, {height} mm hög med knopparna. En platta är en tredjedels kloss.",
   "brick.angle": "Lutningen är ungefär {angle}°.",
+  "brick.compatHint": "Passar på knopparna på de LEGO®-klossar du redan har. LEGO är ett varumärke som tillhör LEGO-koncernen, som varken sponsrar, godkänner eller stöder layerling.",
   "brick.warning.archTooShort": "Ett valv behöver minst 3 knoppar i längd; den här är en vanlig kloss.",
   "brick.warning.pinHoleTooLow": "Under 3 plattor får pinnhålen inte plats ordentligt i klossen.",
   "brick.warning.miniThin": "I mini är väggarna bara 0,6 mm tjocka: skriv ut med ett fint munstycke.",

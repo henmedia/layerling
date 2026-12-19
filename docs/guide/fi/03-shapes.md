@@ -456,3 +456,5 @@ Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, et
 ## Rakennuspalikat
 
 Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka sopivat jo omistamiesi palikoiden nuppeihin: levyjä, palikoita, sileitä levyjä, pohjalevyjä, kattopalikoita, pyöreitä palikoita, kartioita, kulmalevyjä, kaaria ja reiällisiä palikoita. Ominaisuuksissa {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ja {{ui:brick.plates}} antavat minkä tahansa koon, ja {{ui:brick.play}} sovittaa sovitteen tulostimellesi. Syntyy vain yksinkertaisia osia ilman tekstejä nupeissa ja ilman valmistajan nimeä. Tulosta palikat nupit ylöspäin ilman tukia.
+
+Sopii jo omistamiesi LEGO®-palikoiden nappeihin. LEGO on LEGO-konsernin tavaramerkki, joka ei sponsoroi, hyväksy tai tue layerlingiä.

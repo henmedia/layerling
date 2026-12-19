@@ -458,6 +458,8 @@ Seen from above, the slot points away from you: turn the shape so it points to t
 
 Under {{ui:library.section.bricks}} the library has clamping bricks that fit the studs of the bricks you already have: plates, bricks, tiles, baseplates, slopes, round bricks, cones, corner plates, arches and bricks with pin holes. Each entry is a starting point; the properties make any size of it. They are built to the measures the system has used for decades: 8 mm from stud to stud, a plate 3.2 mm high and a brick three plates high. Only plain parts are made, without lettering on the studs, figures or a maker's name.
 
+Fits the studs of LEGO® bricks you already have. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse layerling.
+
 - {{ui:brick.type}} changes the kind of part. A plate, a brick, a tile and a baseplate are all {{ui:brick.type.block}}: they differ only in height, studs and underside.
 - {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} makes a tile, {{ui:brick.studs.center}} a jumper plate. {{ui:brick.hollow}} gives the tubes that grip the studs below; switched off, the underside is solid as on a baseplate.

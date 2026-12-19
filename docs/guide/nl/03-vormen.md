@@ -458,6 +458,8 @@ Van boven gezien wijst de sleuf van je af: draai de vorm zo dat hij naar de bove
 
 Onder {{ui:library.section.bricks}} heeft de bibliotheek klembouwstenen die op de noppen passen van de stenen die je al hebt: platen, stenen, tegels, grondplaten, dakpannen, ronde stenen, kegels, hoekplaten, bogen en stenen met pengaten. Elk item is een begin; in de eigenschappen maak je er elke maat van. Ze worden gebouwd naar de maten die het systeem al tientallen jaren heeft: 8 mm van nop tot nop, een plaat 3,2 mm hoog en een steen drie platen hoog. Er ontstaan alleen eenvoudige onderdelen, zonder letters op de noppen, zonder poppetjes en zonder merknaam.
 
+Past op de noppen van de LEGO®-stenen die je al hebt. LEGO is een merk van de LEGO Groep, die layerling niet sponsort, goedkeurt of ondersteunt.
+
 - {{ui:brick.type}} wisselt de soort onderdeel. Plaat, steen, tegel en grondplaat zijn allemaal {{ui:brick.type.block}}: ze verschillen alleen in hoogte, noppen en onderkant.
 - {{ui:brick.commonSize}} kiest meteen een gangbare maat. {{ui:brick.length}} en {{ui:brick.width}} tellen noppen, {{ui:brick.plates}} telt platen: 1 is een plaat, 3 een steen. De regel eronder geeft de maat in mm en bij een dakpan de helling.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.

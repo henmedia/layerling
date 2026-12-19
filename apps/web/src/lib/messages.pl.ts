@@ -4140,6 +4140,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "Wysokość (płytki)",
   "brick.summary": "{width} × {depth} mm, z wypustkami {height} mm wysokości. Płytka to jedna trzecia klocka.",
   "brick.angle": "Nachylenie wynosi około {angle}°.",
+  "brick.compatHint": "Pasuje na wypustki klocków LEGO®, które już masz. LEGO jest znakiem towarowym Grupy LEGO, która nie sponsoruje, nie autoryzuje ani nie popiera layerlinga.",
   "brick.warning.archTooShort": "Łuk wymaga co najmniej 3 wypustek długości; ten jest zwykłym klockiem.",
   "brick.warning.pinHoleTooLow": "Poniżej 3 płytek otwory nie mieszczą się dobrze w klocku.",
   "brick.warning.miniThin": "W rozmiarze mini ścianki mają tylko 0,6 mm: drukuj cienką dyszą.",

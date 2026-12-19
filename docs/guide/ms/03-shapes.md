@@ -456,3 +456,5 @@ Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia mengh
 ## Blok binaan
 
 Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Dalam sifat, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} dan {{ui:brick.plates}} memberi apa-apa saiz, dan {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+Muat pada bonjolan blok LEGO® yang anda sudah ada. LEGO ialah tanda dagangan Kumpulan LEGO, yang tidak menaja, membenarkan atau menyokong layerling.

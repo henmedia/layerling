@@ -456,3 +456,5 @@ Visto desde arriba, la ranura apunta lejos de ti: gira la forma para que apunte 
 ## Bloques de construcción
 
 En {{ui:library.section.bricks}} la biblioteca ofrece bloques que encajan en las espigas de los bloques que ya tienes: placas, bloques, placas lisas, placas base, inclinados, bloques redondos, conos, placas de esquina, arcos y bloques con agujeros. En las propiedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} y {{ui:brick.plates}} dan cualquier tamaño, y {{ui:brick.play}} ajusta el encaje a tu impresora. Solo se crean piezas sencillas, sin letras en las espigas ni nombre de fabricante. Imprime los bloques con las espigas hacia arriba, sin soportes.
+
+Encaja en los tetones de las piezas LEGO® que ya tienes. LEGO es una marca registrada del Grupo LEGO, que no patrocina, autoriza ni respalda layerling.

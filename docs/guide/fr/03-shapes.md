@@ -456,3 +456,5 @@ Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'e
 ## Briques de construction
 
 Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Dans les propriétés, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} et {{ui:brick.plates}} en font n'importe quelle taille, et {{ui:brick.play}} règle l'ajustement à votre imprimante. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant. Imprimez les briques tenons vers le haut, sans supports.
+
+S'adapte aux tenons des briques LEGO® que vous avez déjà. LEGO est une marque du groupe LEGO, qui ne sponsorise, n'autorise ni ne soutient layerling.

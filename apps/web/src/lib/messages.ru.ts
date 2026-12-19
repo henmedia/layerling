@@ -4304,6 +4304,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "Высота (пластины)",
   "brick.summary": "{width} × {depth} мм, высота с шипами {height} мм. Пластина — треть кирпичика.",
   "brick.angle": "Наклон около {angle}°.",
+  "brick.compatHint": "Подходит к шипам деталей LEGO®, которые у вас уже есть. LEGO — товарный знак группы LEGO, которая не спонсирует, не одобряет и не поддерживает layerling.",
   "brick.warning.archTooShort": "Арке нужно не меньше 3 шипов в длину; эта деталь — простой кирпичик.",
   "brick.warning.pinHoleTooLow": "Ниже 3 пластин отверстия плохо помещаются в кирпичик.",
   "brick.warning.miniThin": "В мини-размере стенки всего 0,6 мм: печатайте тонким соплом.",

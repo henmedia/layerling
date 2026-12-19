@@ -456,3 +456,5 @@ Visto de cima, a ranhura aponta para longe de si: rode a forma para que aponte p
 ## Blocos de construção
 
 Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que já tem: placas, blocos, placas lisas, placas de base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Nas propriedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} criam qualquer tamanho, e {{ui:brick.play}} ajusta o encaixe à sua impressora. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante. Imprima os blocos com os pinos para cima, sem suportes.
+
+Encaixa nos pinos das peças LEGO® que já tens. LEGO é uma marca do Grupo LEGO, que não patrocina, autoriza nem apoia o layerling.

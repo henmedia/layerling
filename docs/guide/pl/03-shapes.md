@@ -456,3 +456,5 @@ Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazyw
 ## Klocki
 
 W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na wypustki klocków, które już masz: płytki, klocki, gładkie płytki, płyty konstrukcyjne, skosy, klocki okrągłe, stożki, płytki narożne, łuki i klocki z otworami. We właściwościach {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} i {{ui:brick.plates}} dają dowolny rozmiar, a {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki. Powstają tylko proste części, bez napisów na wypustkach i bez nazwy producenta. Drukuj klocki wypustkami do góry, bez podpór.
+
+Pasuje na wypustki klocków LEGO®, które już masz. LEGO jest znakiem towarowym Grupy LEGO, która nie sponsoruje, nie autoryzuje ani nie popiera layerlinga.

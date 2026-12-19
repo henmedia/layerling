@@ -458,6 +458,8 @@ Von oben gesehen zeigt der Schlitz von dir weg: Dreh die Form so, dass er zur Ob
 
 Unter {{ui:library.section.bricks}} hat die Bibliothek Klemmbausteine, die auf die Noppen der Steine passen, die du schon hast: Platten, Steine, Fliesen, Grundplatten, Dachsteine, Rundsteine, Kegel, Eckplatten, Bögen und Steine mit Steckloch. Jeder Eintrag ist ein Anfang; in den Eigenschaften machst du jede Größe daraus. Gebaut wird nach den Maßen, die das System seit Jahrzehnten hat: 8 mm von Noppe zu Noppe, eine Platte 3,2 mm hoch, ein Stein drei Platten hoch. Es entstehen nur schlichte Teile, ohne Schrift auf den Noppen, ohne Figuren und ohne Herstellernamen.
 
+Passt auf die Noppen deiner vorhandenen LEGO®-Steine. LEGO ist eine Marke der LEGO Gruppe, die layerling weder sponsert noch genehmigt noch unterstützt.
+
 - {{ui:brick.type}} wechselt die Art des Teils. Platte, Stein, Fliese und Grundplatte sind alle {{ui:brick.type.block}}: sie unterscheiden sich nur in Höhe, Noppen und Unterseite.
 - {{ui:brick.commonSize}} wählt sofort eine gängige Größe. {{ui:brick.length}} und {{ui:brick.width}} zählen Noppen, {{ui:brick.plates}} zählt Platten: 1 ist eine Platte, 3 ein Stein. Die Zeile darunter nennt die Größe in mm und bei einem Dachstein die Neigung.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.

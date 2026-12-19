@@ -456,3 +456,5 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 ## Yapı blokları
 
 {{ui:library.section.bricks}} bölümünde kütüphane, elinizdeki blokların çıkıntılarına oturan geçmeli bloklar sunar: plakalar, bloklar, düz plakalar, taban plakaları, eğimli bloklar, yuvarlak bloklar, koniler, köşe plakaları, kemerler ve delikli bloklar. Özelliklerde {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ve {{ui:brick.plates}} istenen her boyutu verir; {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar. Yalnızca basit parçalar yapılır; çıkıntılarda yazı ve üretici adı yoktur. Blokları çıkıntılar yukarıda, desteksiz yazdırın.
+
+Zaten sahip olduğun LEGO® parçalarının çıkıntılarına uyar. LEGO, LEGO Grubu'nun ticari markasıdır; grup layerling'e sponsor olmaz, onay vermez ve desteklemez.
