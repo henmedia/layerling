@@ -358,13 +358,22 @@ function sewnSolid(cad: OcctKernel, faces: readonly ShapeHandle[], pitch: number
   const count = new Map<string, number>();
   keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
   const outer = faces.filter((_, index) => count.get(keys[index]) === 1);
-  const sewn = cad.sew(outer, Math.max(1e-5, pitch * 1e-4));
-  const shells = cad.getSubShapes(sewn, "shell");
-  if (shells.length !== 1) throw new Error(`The thread's turns sewed into ${shells.length} shells`);
-  let solid = cad.makeSolid(shells[0]);
-  if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The thread's turns did not close into a valid solid");
-  return solid;
+  // Small pitches (< 0.5 mm, e.g. M1.4-M2.5) have pitch * 1e-4 tighter than sweepAdvanced's seam accuracy;
+  // keep the original tolerance first so already-valid threads stay bit-identical, and fall back to 1e-4 only on failure.
+  const primary = Math.max(1e-5, pitch * 1e-4);
+  const fallback = Math.max(1e-4, pitch * 5e-4);
+  let lastShellCount = 0;
+  for (const tolerance of fallback > primary ? [primary, fallback] : [primary]) {
+    const sewn = cad.sew(outer, tolerance);
+    const shells = cad.getSubShapes(sewn, "shell");
+    lastShellCount = shells.length;
+    if (shells.length !== 1) continue;
+    let solid = cad.makeSolid(shells[0]);
+    if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
+    if (cad.isValid(solid) && cad.getVolume(solid) > 0) return solid;
+  }
+  if (lastShellCount !== 1) throw new Error(`The thread's turns sewed into ${lastShellCount} shells`);
+  throw new Error("The thread's turns did not close into a valid solid");
 }
 
 /**
