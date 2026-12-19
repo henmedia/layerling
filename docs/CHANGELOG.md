@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eighteenth pass, part 7 (edge steps and sketch handles):** Edge steps: changing an earlier rounding or chamfer finds its edges again after a later step has baked a turn or mirror into the body (before, matching by place could pick no edge or the wrong one); revolving and sweeping a sketch frees its intermediate kernel shapes as it goes (79 and 185 down to 8, the bodies unchanged).
+
 - **Whole-project check, eighteenth pass, part 6 (back to a sketch):** Sketches: tracing a picture onto a surface no longer leaves empty rings from single grey specks; pasting into a sketch no longer also selects a crossing point of lines that were already there; pasting a large curved sketch next to other outlines is 5.6 times faster (334 ms -> 59 ms for 1,000 curves).
 
 - **Whole-project check, eighteenth pass, part 4 (slip-cast moulds):** Slip-cast moulds: a flat or shallow vessel no longer gets empty pieces in its foot ring when the ring is split; "optimal" no longer picks a split that the mould then cannot release on a short vessel with a foot and no spare height or with a spout; the report to the AI bridge gives 0 instead of an empty value for a piece that sticks nowhere.
