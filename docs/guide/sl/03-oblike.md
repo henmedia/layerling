@@ -452,3 +452,7 @@ Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupit
 Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti vrhu dela, kot bo visel. Raven strop komore je kratek most, ki se natisne brez podpor.
 
 ![Obešalo ključavnica kot luknja, z luknjo za glavo, dolžino reže, režo za steblo in robom v lastnostih.](shot:keyhole)
+
+## Gradniki
+
+V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. V lastnostih {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} in {{ui:brick.plates}} dajo katerokoli velikost, {{ui:brick.play}} pa prilagodi ujem tvojemu tiskalniku. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca. Gradnike tiskaj s čepki navzgor, brez podpor.

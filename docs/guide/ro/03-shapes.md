@@ -452,3 +452,7 @@ Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuli
 Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel încât să arate spre partea de sus a piesei, așa cum atârnă. Tavanul plat al camerei este o punte scurtă, care se imprimă fără suporturi.
 
 ![O agățătoare gaură de cheie ca gol, cu gaura pentru cap, lungimea fantei, fanta tijei și buza în proprietăți.](shot:keyhole)
+
+## Cărămizi de construcție
+
+În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. În proprietăți, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} și {{ui:brick.plates}} dau orice mărime, iar {{ui:brick.play}} potrivește ajustajul la imprimanta ta. Se fac doar piese simple, fără litere pe nopi și fără nume de producător. Tipărește cărămizile cu nopii în sus, fără suporturi.

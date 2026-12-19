@@ -452,3 +452,7 @@ A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és any
 Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az alkatrész teteje felé mutasson, ahogy lógni fog. A kamra lapos mennyezete rövid híd, amely támasz nélkül nyomtatható.
 
 ![Kulcslyuk-akasztó kivágásként, a fejfurattal, rés-hosszal, szár-réssel és peremmel a tulajdonságokban.](shot:keyhole)
+
+## Építőkockák
+
+A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. A tulajdonságokban a {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} és {{ui:brick.plates}} bármilyen méretet ad, a {{ui:brick.play}} pedig a nyomtatódhoz igazítja az illesztést. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül. A kockákat bütykökkel felfelé, támasz nélkül nyomtasd.

@@ -452,3 +452,7 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
 
 ![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)
+
+## Blok binaan
+
+Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Dalam sifat, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} dan {{ui:brick.plates}} memberi apa-apa saiz, dan {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
