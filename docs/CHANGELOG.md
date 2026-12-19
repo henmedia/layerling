@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 21 (split connectors under random settings):** Splitting a thin part along a tilted cut with deep teeth could cut a whole chunk off one half and drop it; the teeth now stop where both halves still meet, and a part too thin for them says so.
+
 - **Whole-project check, fifteenth pass, part 20 (touch and keyboard follow-ups):** With several build plates on a touch screen, the reminder to save, the align switches and the floating hints no longer sit on top of the plate bar or the selection button, and the surface pattern picker opened from the keyboard on a tablet goes into its search field again.
 
 - **Whole-project check, fifteenth pass, part 17 (new texts in every language):** Several error messages still came in English whatever the language: when a drawing view or a backup could not be loaded, when a thread insert, magnet pocket or Make exact failed, and for an empty top view, a polyhedron that cannot be built, hollowing outward and failed scoops. They now come in the chosen language.
