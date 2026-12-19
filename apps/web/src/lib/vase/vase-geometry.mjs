@@ -2434,7 +2434,10 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       const both = (align * b) / gcd(align, b)
       align = both <= MAX_SEGMENTS ? both : Math.max(align, b)
     }
-    if (align > 1) segments = Math.ceil(segments / align) * align
+    if (align > 1) {
+      const up = Math.ceil(segments / align) * align
+      segments = up <= MAX_SEGMENTS ? up : Math.floor(MAX_SEGMENTS / align) * align
+    }
   }
   // Rows: height in mm steps; stripes with a spiral and Voronoi need more.
   let rows
