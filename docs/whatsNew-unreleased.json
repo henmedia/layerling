@@ -39,6 +39,26 @@
   },
   {
     "title": {
+      "en": "Snap highlight: see what a shape lines up with",
+      "da": "Fanghighlight: se, hvad en form flugter med",
+      "de": "Fang hervorheben: sieh, woran eine Form ausgerichtet ist"
+    },
+    "body": {
+      "en": "While you move or resize a shape and it snaps to others, a thin see-through pane can now stand on every aligned line, stronger where a whole face lines up, a side with a side or a wall.\n\nSwitch it on with Highlight aligned faces in the grid menu under Snap to shapes, or in the settings. It is off to begin with and needs Snap to shapes.",
+      "da": "Mens du flytter eller ændrer størrelsen på en form, og den fanger til andre, kan en tynd, gennemsigtig rude nu stå på hver linje, der flugter, kraftigere hvor en hel flade flugter, en side med en side eller en væg.\n\nTænd den med Fremhæv flugtende flader i gittermenuen under Fang til former, eller i indstillingerne. Den er slået fra til at begynde med og kræver Fang til former.",
+      "de": "Während du eine Form verschiebst oder ihre Größe änderst und sie an anderen einrastet, kann jetzt auf jeder ausgerichteten Linie eine dünne, durchsichtige Scheibe stehen, kräftiger dort, wo eine ganze Fläche fluchtet, eine Seite mit einer Seite oder einer Wand.\n\nSchalte sie mit Ausgerichtete Flächen hervorheben im Rastermenü unter An Formen fangen ein, oder in den Einstellungen. Sie ist zunächst aus und braucht An Formen fangen."
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    },
+    "topic": {
+      "en": "Transforming",
+      "da": "Transformering",
+      "de": "Transformieren"
+    }
+  },
+  {
+    "title": {
       "en": "Guide lines along edges: construction geometry that shapes snap to",
       "da": "Hjælpelinjer langs kanter: konstruktionslinjer som former fanger på",
       "de": "Hilfslinien an Kanten: Konstruktionslinien zum Einrasten"
@@ -208,6 +228,46 @@
     },
     "guide": {
       "section": "modelHouses"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Split teeth: straight ends, no thin teeth at the rim",
+      "da": "Delingstænder: lige ender, ingen tynde tænder ved kanten",
+      "de": "Zähne beim Teilen: gerade Enden, keine dünnen Zähne am Rand"
+    },
+    "body": {
+      "en": "Where a round part is split through its axis, the teeth now stop short of the rim by themselves, where the halves are too low for a tooth, so no thin tooth is left there.\n\nThe new Straight ends slider under Teeth leaves a toothless stretch at each end of the row (0 means only at the rim).",
+      "da": "Hvor en rund del deles gennem sin akse, stopper tænderne nu selv før kanten, hvor halvdelene er for lave til en tand, så der ikke bliver en tynd tand tilbage.\n\nDen nye skyder Lige ender under Tænder lader et tandløst stykke stå i hver ende af rækken (0 betyder kun ved kanten).",
+      "de": "Wird ein rundes Teil durch seine Achse geteilt, hören die Zähne jetzt von selbst vor dem Rand auf, wo die Hälften für einen Zahn zu niedrig sind, sodass dort kein dünner Zahn übrig bleibt.\n\nDer neue Regler Gerade Enden unter Zähne lässt an jedem Ende der Reihe ein zahnloses Stück (0 heißt nur am Rand)."
+    },
+    "guide": {
+      "section": "splitting"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box and Cup: a hook in every row",
+      "da": "Nordic Box og Cup: en krog i hver række",
+      "de": "Nordic Box und Becher: ein Haken in jeder Reihe"
+    },
+    "body": {
+      "en": "A big but light Nordic Box hung on its top row of hooks alone can tip away from the wall, because the plain pegs below can lift out of the board. The new Hooks in every row setting gives every row on the back a hook with its lip behind the board.\n\nIt is off to begin with, so existing boxes and cups stay as they were, and it works for the box and the cup.",
+      "da": "En stor, men let Nordic Box, der kun hænger på sin øverste række kroge, kan vippe væk fra væggen, fordi de almindelige tapper nedenunder kan løfte sig ud af pladen. Den nye indstilling Kroge i hver række giver hver række på bagsiden en krog med læben bag pladen.\n\nDen er slået fra til at begynde med, så eksisterende bokse og kopper forbliver, som de var, og den virker for både boksen og koppen.",
+      "de": "Eine große, aber leichte Nordic Box, die nur an ihrer obersten Hakenreihe hängt, kann von der Wand wegkippen, weil die glatten Zapfen darunter aus dem Board rutschen können. Die neue Einstellung Haken in jeder Reihe gibt jeder Reihe auf der Rückseite einen Haken mit der Lippe hinter dem Board.\n\nSie ist zunächst aus, bestehende Boxen und Becher bleiben also, wie sie waren, und sie gilt für die Box und den Becher."
+    },
+    "guide": {
+      "section": "skadis"
     },
     "topic": {
       "en": "Shapes",
