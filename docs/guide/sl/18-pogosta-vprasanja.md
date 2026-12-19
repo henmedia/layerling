@@ -120,7 +120,7 @@ Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
 ### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
 
-V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja.
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja. V Firefoxu in Safariju ali s 3DxWare, gonilnikom podjetja 3Dconnexion, namesto tega obkljukaj {{ui:workspace.spaceMouse3dx}}: 3DxWare tedaj premika pogled v vsakem brskalniku, gumbi miške pa lahko izvajajo ukaze layerlinga, nastavljene v nastavitvah 3DxWare.
 
 Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
 

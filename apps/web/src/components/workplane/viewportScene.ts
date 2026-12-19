@@ -348,6 +348,13 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     stopCameraTurn(state);
   };
   controls.addEventListener("start", cancelCameraTurn);
+  // The 3D mouse through 3DxWare may turn the view over the top, upside down (navlibCamera.ts); a turn with the mouse or
+  // a finger sets it upright again first, as their own turn cannot go over the top.
+  const uprightForMouseTurn = () => {
+    const turning = (controls as unknown as { state: number }).state;
+    if (state.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) state.camera.up.set(0, 1, 0);
+  };
+  controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
@@ -368,6 +375,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
+    controls.removeEventListener("start", uprightForMouseTurn);
     cameraDragGuard.dispose();
     ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });

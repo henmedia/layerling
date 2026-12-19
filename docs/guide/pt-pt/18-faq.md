@@ -120,7 +120,7 @@ Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 
 ### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
 
-No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados. No Firefox e no Safari, ou com o 3DxWare, o controlador da 3Dconnexion, assinala antes {{ui:workspace.spaceMouse3dx}}: o 3DxWare passa a mover a vista em qualquer navegador, e os botões do rato podem executar comandos do layerling, configurados nas definições do 3DxWare.
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 

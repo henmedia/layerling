@@ -1,0 +1,259 @@
+import { useSyncExternalStore } from "react";
+import { NAVLIB_INFO_URL, navlibCommandTree, NavlibSession, navlibSocketUrl, parseNavlibInfo, type NavlibActionSet, type NavlibModel } from "@/lib/navlib";
+import type { NavlibMotion } from "@/lib/navlibCamera";
+import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, spaceMouseSpeedFactor } from "@/lib/spaceMouse";
+
+/*
+ * The 3D mouse through 3DxWare, 3Dconnexion's driver (the third way of `SpaceMouseWay`): finds the driver's local
+ * server, keeps one connection open while the page is up, and tells 3DxWare whether layerling is the window in front.
+ * 3DxWare then moves the view itself, in every browser. A view that can be moved registers its navigation model; the
+ * last one registered is moved (a sketch opened over the 3D view). Without 3DxWare the page asks again only when its
+ * window comes to the front, at most every half minute, so nothing piles up.
+ */
+
+/** The name 3DxWare lists the page under in its own settings, where its buttons are set. */
+const APP_NAME = "Layerling";
+const RETRY_GAP_MS = 30_000;
+
+export type SpaceMouseDriverState = "off" | "searching" | "connected" | "notFound";
+
+export type SpaceMouseDriverStatus = {
+  state: SpaceMouseDriverState;
+  /** The 3DxWare server's version, once it answered. */
+  serverVersion: string | null;
+  error: string | null;
+};
+
+/** The page of 3DxWare's server; opened once, it lets the browser accept the server's certificate. */
+export const SPACE_MOUSE_DRIVER_PAGE = NAVLIB_INFO_URL;
+
+const SERVER_STATUS: SpaceMouseDriverStatus = { state: "off", serverVersion: null, error: null };
+
+let status: SpaceMouseDriverStatus = SERVER_STATUS;
+const statusListeners = new Set<() => void>();
+let started = false;
+let socket: WebSocket | null = null;
+let session: NavlibSession | null = null;
+let lastAttempt = -Infinity;
+let connecting = false;
+const models: NavlibModel[] = [];
+const commandListeners = new Set<(id: string) => void>();
+const commandSets = new Map<string, NavlibActionSet>();
+let activeSet: string | null = null;
+let sentCommands = "";
+
+function setStatus(patch: Partial<SpaceMouseDriverStatus>) {
+  status = { ...status, ...patch };
+  statusListeners.forEach((listener) => listener());
+}
+
+/**
+ * Whether 3DxWare drives the view now: its server answered and the session is up. The 3D mouse's other two ways then
+ * leave the view alone, or the view would move twice for one push of the cap.
+ */
+export function spaceMouseDriverActive(): boolean {
+  return status.state === "connected";
+}
+
+/** Calls the listener whenever the connection to 3DxWare changes; returns the way to stop. */
+export function onSpaceMouseDriverChange(listener: () => void): () => void {
+  statusListeners.add(listener);
+  return () => { statusListeners.delete(listener); };
+}
+
+let motion: NavlibMotion | null = null;
+
+/** The 3D mouse's speed and the directions reversed for this way, for the views 3DxWare moves. */
+export function spaceMouseDriverMotion(): NavlibMotion {
+  if (!motion) motion = { speed: spaceMouseSpeedFactor(readSpaceMouseSpeed()), invert: readSpaceMouseInvert("3dx") };
+  return motion;
+}
+
+function sendFocus() {
+  if (session?.ready) session.update({ focus: document.hasFocus() && !document.hidden }).catch(() => undefined);
+}
+
+/** Sends the button panel's commands when they changed since the last time this connection sent them. */
+function sendCommands() {
+  if (!session?.ready || !commandSets.size) return;
+  const sets = [...commandSets.values()];
+  const signature = JSON.stringify([sets, activeSet]);
+  if (signature === sentCommands) return;
+  sentCommands = signature;
+  session.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => { sentCommands = ""; });
+}
+
+function closeConnection() {
+  session?.close();
+  session = null;
+  sentCommands = "";
+  if (socket) {
+    socket.onclose = null;
+    socket.close();
+  }
+  socket = null;
+}
+
+async function connect() {
+  if (connecting || !currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  connecting = true;
+  try {
+    await openConnection();
+  } finally {
+    connecting = false;
+  }
+}
+
+async function openConnection() {
+  lastAttempt = performance.now();
+  setStatus({ state: "searching", error: null });
+  let info: ReturnType<typeof parseNavlibInfo> = null;
+  try {
+    const response = await fetch(NAVLIB_INFO_URL, { cache: "no-store", headers: { Accept: "application/json" } });
+    info = response.ok ? parseNavlibInfo(await response.text()) : null;
+  } catch {
+    info = null;
+  }
+  if (!info || !currentSpaceMouseDriverSettings().enabled || socket) {
+    if (!socket) setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+    return;
+  }
+  setStatus({ serverVersion: info.version });
+  const opened = new WebSocket(navlibSocketUrl(info.port), ["wamp"]);
+  socket = opened;
+  session = new NavlibSession(APP_NAME, window.location.href, {
+    send: (message) => { if (opened.readyState === WebSocket.OPEN) opened.send(JSON.stringify(message)); },
+    model: () => models[models.length - 1] ?? null,
+    ready: () => {
+      setStatus({ state: "connected", error: null });
+      sendFocus();
+      sendCommands();
+    },
+    command: (id) => commandListeners.forEach((listener) => listener(id)),
+    failed: (reason) => {
+      setStatus({ error: reason });
+      closeConnection();
+      setStatus({ state: "notFound" });
+    },
+  });
+  const current = session;
+  opened.onmessage = (event) => current.handle(String(event.data));
+  opened.onclose = () => {
+    if (socket !== opened) return;
+    closeConnection();
+    setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+  };
+}
+
+function retrySoon() {
+  if (!socket && currentSpaceMouseDriverSettings().enabled && performance.now() - lastAttempt >= RETRY_GAP_MS) void connect();
+}
+
+/** Looks for 3DxWare once, and again whenever the window comes to the front. Safe to call often. */
+export function startSpaceMouseDriver() {
+  if (started || typeof window === "undefined") return;
+  started = true;
+  window.addEventListener("focus", () => {
+    sendFocus();
+    retrySoon();
+  });
+  window.addEventListener("blur", sendFocus);
+  document.addEventListener("visibilitychange", sendFocus);
+  // The speed and the reversed directions may change in the settings while the view moves.
+  window.addEventListener(SPACE_MOUSE_INVERT_EVENT, () => { motion = null; });
+  void connect();
+}
+
+/** Looks again now, from the settings' button. */
+export function retrySpaceMouseDriver() {
+  closeConnection();
+  void connect();
+}
+
+/** Makes a view the one 3DxWare moves, until the returned function takes it back. */
+export function registerSpaceMouseDriverView(model: NavlibModel): () => void {
+  models.push(model);
+  return () => {
+    const index = models.lastIndexOf(model);
+    if (index >= 0) models.splice(index, 1);
+  };
+}
+
+/** Calls the listener with the id of each command a button set to one of layerling's in 3DxWare runs. */
+export function onSpaceMouseDriverCommand(listener: (id: string) => void): () => void {
+  commandListeners.add(listener);
+  return () => { commandListeners.delete(listener); };
+}
+
+/**
+ * Offers a bank of commands to 3DxWare's button panel and makes it the active one. Banks offered before stay in
+ * the panel, so the buttons set for the 3D editor are still there after a sketch.
+ */
+export function offerSpaceMouseDriverCommands(set: NavlibActionSet) {
+  commandSets.set(set.id, set);
+  activeSet = set.id;
+  sendCommands();
+}
+
+export function useSpaceMouseDriverStatus(): SpaceMouseDriverStatus {
+  return useSyncExternalStore(onSpaceMouseDriverChange, () => status, () => SERVER_STATUS);
+}
+
+export type SpaceMouseDriverSettings = {
+  /** Off, the page does not look for 3DxWare at all. */
+  enabled: boolean;
+};
+
+export const SPACE_MOUSE_DRIVER_STORAGE_KEY = "layerling.spaceMouse3dx";
+
+/**
+ * The stored choice, else the default: on where the browser has no WebHID (Firefox, Safari), as 3DxWare is the only
+ * way a 3D mouse works there; off where it has (Chrome, Edge), which read the mouse themselves and may ask the person
+ * before a page reaches a server on their own computer.
+ */
+export function parseSpaceMouseDriverSettings(raw: unknown, browserHasWebHid: boolean): SpaceMouseDriverSettings {
+  const candidate = raw && typeof raw === "object" ? raw as Partial<Record<keyof SpaceMouseDriverSettings, unknown>> : {};
+  return { enabled: typeof candidate.enabled === "boolean" ? candidate.enabled : !browserHasWebHid };
+}
+
+const OFF_SETTINGS: SpaceMouseDriverSettings = { enabled: false };
+let settings: SpaceMouseDriverSettings | null = null;
+const settingsListeners = new Set<() => void>();
+
+const browserHasWebHid = () => typeof navigator !== "undefined" && "hid" in navigator;
+
+export function currentSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
+  if (settings) return settings;
+  if (typeof window === "undefined") return OFF_SETTINGS;
+  try {
+    settings = parseSpaceMouseDriverSettings(JSON.parse(window.localStorage.getItem(SPACE_MOUSE_DRIVER_STORAGE_KEY) ?? "null"), browserHasWebHid());
+  } catch {
+    settings = parseSpaceMouseDriverSettings(null, browserHasWebHid());
+  }
+  return settings;
+}
+
+export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSettings>) {
+  settings = parseSpaceMouseDriverSettings({ ...currentSpaceMouseDriverSettings(), ...patch }, browserHasWebHid());
+  try {
+    window.localStorage.setItem(SPACE_MOUSE_DRIVER_STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Blocked storage: the setting holds until the page is closed.
+  }
+  settingsListeners.forEach((listener) => listener());
+  if (settings.enabled) {
+    startSpaceMouseDriver();
+    void connect();
+  } else {
+    closeConnection();
+    setStatus({ state: "off", error: null });
+  }
+}
+
+export function useSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
+  return useSyncExternalStore(
+    (listener) => { settingsListeners.add(listener); return () => { settingsListeners.delete(listener); }; },
+    currentSpaceMouseDriverSettings,
+    () => OFF_SETTINGS,
+  );
+}

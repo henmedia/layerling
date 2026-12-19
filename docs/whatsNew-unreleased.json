@@ -1,6 +1,23 @@
 [
   {
     "title": {
+      "en": "3D mouse through 3DxWare, in every browser",
+      "da": "3D-mus via 3DxWare, i alle browsere",
+      "de": "3D-Maus über 3DxWare, in jedem Browser"
+    },
+    "body": {
+      "en": "With 3DxWare, 3Dconnexion's driver, the 3D mouse now also works in Firefox and Safari, through the driver's own local server. Tick Through 3DxWare under 3D mouse in the settings; in Firefox and Safari it is on from the start. While 3DxWare is connected, it moves the view, and the mouse is not read over WebHID or as a game controller as well, so the view never moves twice. The 3D mouse speed and the reversed directions work on top of 3DxWare's own settings. The mouse's buttons can run layerling's commands: 3DxWare's settings list layerling's toolbar and the views under Layerling. The view can also be turned on over the top, and in a sketch and in Simplify mesh the cap moves the view there.",
+      "da": "Med 3DxWare, driveren fra 3Dconnexion, virker 3D-musen nu også i Firefox og Safari via driverens egen lokale server. Sæt hak i Via 3DxWare under 3D-mus i indstillingerne; i Firefox og Safari er det slået til fra starten. Mens 3DxWare er forbundet, flytter det visningen, og musen læses ikke også via WebHID eller som spillecontroller, så visningen aldrig flytter sig dobbelt. 3D-musens hastighed og de vendte retninger virker oven på 3DxWares egne indstillinger. Musens knapper kan køre layerlings kommandoer: 3DxWares indstillinger viser layerlings værktøjslinje og visningerne under Layerling. Visningen kan også drejes videre over toppen, og i en skitse og i Forenkl mesh flytter kappen visningen dér.",
+      "de": "Mit 3DxWare, dem Treiber von 3Dconnexion, arbeitet die 3D-Maus jetzt auch in Firefox und Safari, über den eigenen lokalen Server des Treibers. Hake in den Einstellungen unter 3D-Maus Über 3DxWare an; in Firefox und Safari ist es von Anfang an an. Solange 3DxWare verbunden ist, bewegt es die Ansicht, und die Maus wird nicht zusätzlich über WebHID oder als Spielcontroller gelesen, so bewegt sich die Ansicht nie doppelt. Die Geschwindigkeit der 3D-Maus und die umgekehrten Richtungen wirken zusätzlich zu den Einstellungen von 3DxWare. Die Tasten der Maus können Befehle von layerling ausführen: Die Einstellungen von 3DxWare zeigen unter Layerling die Werkzeugleiste von layerling und die Ansichten. Die Ansicht lässt sich auch über den Scheitel hinaus drehen, und in einer Skizze und in Netz vereinfachen bewegt die Kappe dort die Ansicht."
+    },
+    "topic": {
+      "en": "Interface",
+      "da": "Brugerflade",
+      "de": "Oberfläche"
+    }
+  },
+  {
+    "title": {
       "en": "The mouse wheel for fine steps",
       "da": "Musehjulet til fine trin",
       "de": "Das Mausrad für feine Schritte"
