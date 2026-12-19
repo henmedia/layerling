@@ -46,6 +46,11 @@ export function noteAnchorFromWorld(shape: WorkplaneShape, point: Point): [numbe
   return [share(local.x, width), share(local.y, height), share(local.z, depth)];
 }
 
+/** Where a note stands in world coordinates: resolved from its pinned body when present, else its own coordinates. */
+export function noteWorldPosition(note: Pick<WorkplaneNote, "x" | "y" | "z" | "anchor">, pinned: WorkplaneShape | null | undefined): Point {
+  return pinned && note.anchor ? noteAnchorWorld(pinned, note.anchor.normalized) : { x: note.x, y: note.y, z: note.z };
+}
+
 /** How far `point` is from the surface of `shape`, or Infinity when it is not even near its box. */
 function distanceToSurface(shape: WorkplaneShape, point: THREE.Vector3) {
   const mesh = meshForShape(shape);

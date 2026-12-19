@@ -323,7 +323,7 @@ import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUN
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
 import { DEFAULT_GUIDE_LINE_SETTINGS, GuideLinePanel, type GuideLineSettings } from "@/components/workplane/GuideLinePanel";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
-import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
+import { noteAnchorFromWorld, noteWorldPosition, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
@@ -3468,15 +3468,16 @@ function mcpGuideLineInfo(note: WorkplaneNote) {
 function mcpNoteInfo(note: WorkplaneNote, shapes: readonly WorkplaneShape[]) {
   const round = (value: number) => Number(value.toFixed(4));
   const pinned = note.anchor ? findShapeInHistoryState(shapes, note.anchor.shapeId) : null;
+  const spot = noteWorldPosition(note, pinned);
   return {
     id: note.id,
     text: note.text,
     forAi: Boolean(note.forAi),
     reply: note.reply ?? "",
     object: note.anchor ? { id: note.anchor.shapeId, name: pinned?.name ?? null } : null,
-    x: round(note.x),
-    z: round(note.z),
-    elevation: round(note.y),
+    x: round(spot.x),
+    z: round(spot.z),
+    elevation: round(spot.y),
     open: !note.collapsed,
   };
 }
