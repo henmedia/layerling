@@ -1119,12 +1119,12 @@ export function SketchWorkspace({
     setSnapMenuAt({ x, y });
   });
   // Width or height of the selected shape, while its value is typed (#168).
-  const [editingBoxSize, setEditingBoxSize] = useState<{ axis: "x" | "z"; value: string; original: string; sketchPos: { x: number; z: number } } | null>(null);
+  const [editingBoxSize, setEditingBoxSize] = useState<{ axis: "x" | "z"; value: string; sketchPos: { x: number; z: number } } | null>(null);
   const boxSizeEditDoneRef = useRef(false);
+  const boxSizeEditedRef = useRef(false);
   const [editingDimension, setEditingDimension] = useState<{
     segmentId: string;
     value: string;
-    original: string;
     sketchPos: { x: number; z: number };
   } | null>(null);
   // The angle at the selected corner, while its value is typed: which line turns is shown and can be switched.
@@ -1530,13 +1530,16 @@ export function SketchWorkspace({
   // Ein Enter, dem das Verschwinden des Felds noch ein blur hinterherschickt,
   // darf die Laenge nicht zweimal setzen - und Escape gar nicht.
   const dimensionEditDoneRef = useRef(false);
+  const dimensionEditedRef = useRef(false);
   const startDimensionEdit = useCallback((segmentId: string, value: string, sketchPos: { x: number; z: number }) => {
     dimensionEditDoneRef.current = false;
-    setEditingDimension({ segmentId, value, original: value, sketchPos });
+    dimensionEditedRef.current = false;
+    setEditingDimension({ segmentId, value, sketchPos });
   }, []);
 
   const cancelDimensionEdit = useCallback(() => {
     dimensionEditDoneRef.current = true;
+    dimensionEditedRef.current = false;
     setEditingDimension(null);
   }, []);
 
@@ -1549,7 +1552,9 @@ export function SketchWorkspace({
   const commitDimensionEdit = useCallback((symmetric = false) => {
     if (!editingDimension || dimensionEditDoneRef.current) return;
     dimensionEditDoneRef.current = true;
-    if (editingDimension.value.trim() === editingDimension.original.trim()) {
+    const edited = dimensionEditedRef.current;
+    dimensionEditedRef.current = false;
+    if (!edited) {
       setEditingDimension(null);
       return;
     }
@@ -1572,7 +1577,9 @@ export function SketchWorkspace({
   const commitBoxSizeEdit = useCallback(() => {
     if (!editingBoxSize || boxSizeEditDoneRef.current) return;
     boxSizeEditDoneRef.current = true;
-    if (editingBoxSize.value.trim() === editingBoxSize.original.trim()) {
+    const edited = boxSizeEditedRef.current;
+    boxSizeEditedRef.current = false;
+    if (!edited) {
       setEditingBoxSize(null);
       return;
     }
@@ -3774,7 +3781,8 @@ export function SketchWorkspace({
                       onClick={editable ? (event) => {
                         event.stopPropagation();
                         boxSizeEditDoneRef.current = false;
-                        setEditingBoxSize({ axis, value: label, original: label, sketchPos: at });
+                        boxSizeEditedRef.current = false;
+                        setEditingBoxSize({ axis, value: label, sketchPos: at });
                       } : undefined}
                       transform={`translate(${at.x} ${at.z})`}
                     >
@@ -4300,7 +4308,11 @@ export function SketchWorkspace({
               aria-label={t(editingBoxSize.axis === "x" ? "sketch.boxWidth" : "sketch.boxDepth")}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setEditingBoxSize((prev) => prev ? { ...prev, value: event.target.value } : null)}
+              onInput={() => { boxSizeEditedRef.current = true; }}
+              onChange={(event) => {
+                boxSizeEditedRef.current = true;
+                setEditingBoxSize((prev) => prev ? { ...prev, value: event.target.value } : null);
+              }}
               onBlur={() => commitBoxSizeEdit()}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -4310,6 +4322,7 @@ export function SketchWorkspace({
                 if (event.key === "Escape") {
                   event.preventDefault();
                   boxSizeEditDoneRef.current = true;
+                  boxSizeEditedRef.current = false;
                   setEditingBoxSize(null);
                 }
               }}
@@ -4331,7 +4344,11 @@ export function SketchWorkspace({
               inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setEditingDimension((prev) => prev ? { ...prev, value: event.target.value } : null)}
+              onInput={() => { dimensionEditedRef.current = true; }}
+              onChange={(event) => {
+                dimensionEditedRef.current = true;
+                setEditingDimension((prev) => prev ? { ...prev, value: event.target.value } : null);
+              }}
               onBlur={() => commitDimensionEdit()}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -5199,19 +5216,18 @@ export function SketchImageRange({
   useEffect(() => setDraft(formatted), [formatted]);
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
-  const openedWithRef = useRef<string | null>(null);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
-      openedWithRef.current = null;
+      editedRef.current = false;
       return;
     }
-    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
-      openedWithRef.current = null;
+    if (!editedRef.current) {
       setDraft(formatted);
       return;
     }
-    openedWithRef.current = null;
+    editedRef.current = false;
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
     const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
     const next = whole ? Math.round(value) : value;
@@ -5230,12 +5246,17 @@ export function SketchImageRange({
           type="text"
           inputMode={min < 0 ? "text" : "decimal"}
           onFocus={(event) => {
-            openedWithRef.current = formatted;
+            cancelledRef.current = false;
+            editedRef.current = false;
             selectWholeValue(event.currentTarget);
           }}
           value={draft}
           disabled={disabled}
-          onChange={(event) => setDraft(event.currentTarget.value)}
+          onInput={() => { editedRef.current = true; }}
+          onChange={(event) => {
+            editedRef.current = true;
+            setDraft(event.currentTarget.value);
+          }}
           onBlur={commit}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -5245,7 +5266,7 @@ export function SketchImageRange({
               event.stopPropagation();
               markEscapeHandled(event.nativeEvent);
               cancelledRef.current = true;
-              openedWithRef.current = null;
+              editedRef.current = false;
               setDraft(formatted);
               event.currentTarget.blur();
             }
@@ -5280,19 +5301,18 @@ function SketchImagePositionField({
   useEffect(() => setDraft(formatted), [formatted]);
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
-  const openedWithRef = useRef<string | null>(null);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
-      openedWithRef.current = null;
+      editedRef.current = false;
       return;
     }
-    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
-      openedWithRef.current = null;
+    if (!editedRef.current) {
       setDraft(formatted);
       return;
     }
-    openedWithRef.current = null;
+    editedRef.current = false;
     const parsed = parseLengthMm(draft);
     const next = Number.isFinite(parsed) ? parsed : value;
     onChange(next);
@@ -5306,12 +5326,17 @@ function SketchImagePositionField({
         type="text"
         inputMode="text"
         onFocus={(event) => {
-          openedWithRef.current = formatted;
+          cancelledRef.current = false;
+          editedRef.current = false;
           selectWholeValue(event.currentTarget);
         }}
         value={draft}
         disabled={disabled}
-        onChange={(event) => setDraft(event.currentTarget.value)}
+        onInput={() => { editedRef.current = true; }}
+        onChange={(event) => {
+          editedRef.current = true;
+          setDraft(event.currentTarget.value);
+        }}
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -5321,7 +5346,7 @@ function SketchImagePositionField({
             event.stopPropagation();
             markEscapeHandled(event.nativeEvent);
             cancelledRef.current = true;
-            openedWithRef.current = null;
+            editedRef.current = false;
             setDraft(formatted);
             event.currentTarget.blur();
           }

@@ -106,7 +106,7 @@ describe("Audit gp19-03: GuideLinePanel unit label, parsing, sync, and unchanged
     expect(host.querySelector(".guide-line-offset-input span")?.textContent).toBe("in");
   });
 
-  it("keeps exact settings.offset when clicking Apply or re-typing the rounded shown value", () => {
+  it("keeps exact settings.offset on untouched Apply/Enter, and commits typed value when re-typing the rounded shown text", () => {
     const inches = ws("Imperial", "1:1 (inches)");
     const onApply = vi.fn();
     const onChange = vi.fn();
@@ -123,13 +123,38 @@ describe("Audit gp19-03: GuideLinePanel unit label, parsing, sync, and unchanged
     act(() => apply.click());
     expect(onApply).toHaveBeenLastCalledWith(10);
 
-    setNativeValue(input, "1");
-    expect(onChange).toHaveBeenLastCalledWith({ offset: 25.4 });
-    setNativeValue(input, "0.39");
-    expect(onChange).toHaveBeenLastCalledWith({ offset: 10 });
     act(() => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     });
     expect(onApply).toHaveBeenLastCalledWith(10);
+
+    setNativeValue(input, "1");
+    expect(onChange).toHaveBeenLastCalledWith({ offset: 25.4 });
+    setNativeValue(input, "0.39");
+    expect(onChange.mock.calls.at(-1)?.[0].offset).toBeCloseTo(9.906, 6);
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onApply.mock.calls.at(-1)?.[0]).toBeCloseTo(9.906, 6);
+    act(() => apply.click());
+    expect(onApply.mock.calls.at(-1)?.[0]).toBeCloseTo(9.906, 6);
+
+    const onApply2 = vi.fn();
+    const onChange2 = vi.fn();
+    const { host: host2 } = mount(createElement(GuideLinePanel, panelProps({
+      settings: { edges: ["left"], offset: 10 },
+      workspace: inches,
+      onApply: onApply2,
+      onChange: onChange2,
+    })));
+    const input2 = host2.querySelector<HTMLInputElement>('[data-testid="guide-line-offset"]')!;
+    expect(input2.value).toBe("0.39");
+    setNativeValue(input2, "0.39");
+    expect(onChange2).toHaveBeenCalledTimes(1);
+    expect(onChange2.mock.calls[0][0].offset).toBeCloseTo(9.906, 6);
+    act(() => {
+      input2.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onApply2.mock.calls.at(-1)?.[0]).toBeCloseTo(9.906, 6);
   });
 });

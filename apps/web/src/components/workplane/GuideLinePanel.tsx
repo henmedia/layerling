@@ -41,20 +41,19 @@ export function GuideLinePanel({
   const unitLabel = lengthDisplayUnit(workspace).label;
   const formattedOffset = formatMeasurementNumber(millimetersToDisplay(settings.offset, workspace), workspace.accuracy);
   const [draft, setDraft] = useState(() => formattedOffset);
-  const baselineRef = useRef({ text: formattedOffset, mm: settings.offset });
+  const [edited, setEdited] = useState(false);
   const unitKey = `${workspace.units}|${workspace.scale}|${workspace.accuracy}`;
   const prevUnitKeyRef = useRef(unitKey);
   useEffect(() => {
     if (prevUnitKeyRef.current === unitKey) return;
     prevUnitKeyRef.current = unitKey;
     setDraft(formattedOffset);
-    baselineRef.current = { text: formattedOffset, mm: settings.offset };
-  }, [formattedOffset, settings.offset, unitKey]);
+    setEdited(false);
+  }, [formattedOffset, unitKey]);
 
-  const unchanged = draft.trim() === baselineRef.current.text.trim();
-  const parsedDisplay = unchanged ? null : parseLengthInput(draft, workspace);
-  const offsetMm = unchanged
-    ? baselineRef.current.mm
+  const parsedDisplay = edited ? parseLengthInput(draft, workspace) : null;
+  const offsetMm = !edited
+    ? settings.offset
     : parsedDisplay !== null && Number.isFinite(parsedDisplay)
       ? displayToMillimeters(parsedDisplay, workspace)
       : null;
@@ -115,13 +114,20 @@ export function GuideLinePanel({
               data-testid="guide-line-offset"
               value={draft}
               autoFocus
+              onInput={(event) => {
+                const nextText = event.currentTarget.value;
+                if (nextText === draft && !edited) {
+                  setEdited(true);
+                  const parsed = parseLengthInput(nextText, workspace);
+                  if (parsed !== null && Number.isFinite(parsed)) {
+                    onChange({ offset: displayToMillimeters(parsed, workspace) });
+                  }
+                }
+              }}
               onChange={(event) => {
                 const nextText = event.target.value;
                 setDraft(nextText);
-                if (nextText.trim() === baselineRef.current.text.trim()) {
-                  onChange({ offset: baselineRef.current.mm });
-                  return;
-                }
+                setEdited(true);
                 const parsed = parseLengthInput(nextText, workspace);
                 if (parsed !== null && Number.isFinite(parsed)) {
                   onChange({ offset: displayToMillimeters(parsed, workspace) });

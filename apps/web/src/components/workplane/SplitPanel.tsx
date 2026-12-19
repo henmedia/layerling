@@ -187,20 +187,19 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
   }, [formatted, editing]);
   // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
   const cancelledRef = useRef(false);
-  const openedWithRef = useRef<string | null>(null);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
-      openedWithRef.current = null;
+      editedRef.current = false;
       setEditing(false);
       return;
     }
-    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
-      openedWithRef.current = null;
+    if (!editedRef.current) {
       setEditing(false);
       return;
     }
-    openedWithRef.current = null;
+    editedRef.current = false;
     const parsed = parseLengthInput(draft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -217,12 +216,15 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
           title={t("split.fromFaceHint")}
           disabled={disabled}
           onFocus={(event) => {
-            openedWithRef.current = formatted;
+            cancelledRef.current = false;
+            editedRef.current = false;
             setDraft(formatted);
             setEditing(true);
             selectWholeValue(event.currentTarget);
           }}
+          onInput={() => { editedRef.current = true; }}
           onChange={(event) => {
+            editedRef.current = true;
             setDraft(event.currentTarget.value);
           }}
           onBlur={commit}
@@ -236,6 +238,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
               event.preventDefault();
               event.stopPropagation();
               markEscapeHandled(event.nativeEvent);
+              editedRef.current = false;
               setDraft(formatted);
               setEditing(false);
               // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
@@ -416,14 +419,14 @@ export function SplitPanel({
   // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
-  const positionOpenedWithRef = useRef<string | null>(null);
+  const positionEditedRef = useRef(false);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
-    positionOpenedWithRef.current = null;
+    positionEditedRef.current = false;
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
@@ -432,21 +435,18 @@ export function SplitPanel({
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
-      positionOpenedWithRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
-    if (
-      (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)
-      || (positionOpenedWithRef.current !== null && positionDraft.trim() === positionOpenedWithRef.current.trim())
-    ) {
+    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)) {
       positionWheelShownRef.current = null;
-      positionOpenedWithRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
     positionWheelShownRef.current = null;
-    positionOpenedWithRef.current = null;
+    positionEditedRef.current = false;
     const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
@@ -556,14 +556,20 @@ export function SplitPanel({
               aria-describedby="split-position-unit"
               disabled={positionLocked}
               onFocus={(event) => {
+                positionCancelledRef.current = false;
                 positionWheelShownRef.current = null;
-                positionOpenedWithRef.current = formattedPosition;
+                positionEditedRef.current = false;
                 setPositionDraft(formattedPosition);
                 setPositionEditing(true);
                 selectWholeValue(event.currentTarget);
               }}
+              onInput={() => {
+                positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
+              }}
               onChange={(event) => {
                 positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
                 setPositionDraft(event.currentTarget.value);
               }}
               onBlur={commitPositionDraft}
@@ -577,6 +583,8 @@ export function SplitPanel({
                   event.preventDefault();
                   event.stopPropagation();
                   markEscapeHandled(event.nativeEvent);
+                  positionWheelShownRef.current = null;
+                  positionEditedRef.current = false;
                   setPositionDraft(formattedPosition);
                   setPositionEditing(false);
                   positionCancelledRef.current = true;

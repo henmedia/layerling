@@ -123,8 +123,8 @@ function makeProps(overrides: Partial<Parameters<typeof SketchWorkspace>[0]> = {
   };
 }
 
-describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", () => {
-  it("SketchImageRange re-formats when global length unit changes and skips unchanged blur/re-type", () => {
+describe("Audit gp19-03: SketchWorkspace unit sync and edit-flag commit rule", () => {
+  it("SketchImageRange re-formats when global length unit changes, skips untouched blur/Enter, and commits re-typed text", () => {
     const onChange = vi.fn();
     const { host: el, root: r } = mount(createElement(SketchImageRange, {
       label: "Width",
@@ -179,11 +179,26 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
     expect(onChange).not.toHaveBeenCalled();
 
     act(() => input.focus());
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onChange).not.toHaveBeenCalled();
+
+    act(() => input.focus());
     setInput(input, "1");
     setInput(input, "25/64");
     act(() => input.blur());
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toBeCloseTo(9.921875, 6);
 
+    onChange.mockClear();
+    act(() => input.focus());
+    setInput(input, "25/64");
+    act(() => input.blur());
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toBeCloseTo(9.921875, 6);
+
+    onChange.mockClear();
     act(() => input.focus());
     setInput(input, "1/2");
     act(() => input.blur());
@@ -213,7 +228,7 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
     expect(el.querySelector<HTMLInputElement>("input.sketch-corner-input")!.value).not.toBe("4");
   });
 
-  it("does not drift point coordinates on unchanged blur or re-type in fractional inches", () => {
+  it("skips untouched blur/Enter and commits re-typed point coordinates in fractional inches", () => {
     const onMovePoint = vi.fn();
     const fracInches = ws("Imperial", "1:1 (inches)", "fraction");
     const { host: el } = mount(createElement(SketchWorkspace, makeProps({
@@ -229,13 +244,27 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
     expect(onMovePoint).not.toHaveBeenCalled();
 
     act(() => xInput.focus());
+    act(() => {
+      xInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onMovePoint).not.toHaveBeenCalled();
+
+    act(() => xInput.focus());
     setInput(xInput, "1");
     setInput(xInput, "25/64");
     act(() => xInput.blur());
-    expect(onMovePoint).not.toHaveBeenCalled();
+    expect(onMovePoint).toHaveBeenCalledTimes(1);
+    expect(onMovePoint.mock.calls[0][1].x).toBeCloseTo(9.921875, 6);
+
+    onMovePoint.mockClear();
+    act(() => xInput.focus());
+    setInput(xInput, "25/64");
+    act(() => xInput.blur());
+    expect(onMovePoint).toHaveBeenCalledTimes(1);
+    expect(onMovePoint.mock.calls[0][1].x).toBeCloseTo(9.921875, 6);
   });
 
-  it("does not resize line on unchanged Enter or re-type in fractional inches", () => {
+  it("skips untouched Enter/blur and commits re-typed line length in fractional inches", () => {
     const onTransformPoints = vi.fn();
     const fracInches = ws("Imperial", "1:1 (inches)", "fraction");
     const { host: el } = mount(createElement(SketchWorkspace, makeProps({
@@ -255,12 +284,35 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
     expect(onTransformPoints).not.toHaveBeenCalled();
 
     act(() => { pill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
+    const dimInputBlur = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
+    act(() => dimInputBlur.blur());
+    expect(onTransformPoints).not.toHaveBeenCalled();
+
+    act(() => { pill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
     const dimInput2 = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
     setInput(dimInput2, "1");
     setInput(dimInput2, "25/64");
     act(() => dimInput2.blur());
-    expect(onTransformPoints).not.toHaveBeenCalled();
+    expect(onTransformPoints).toHaveBeenCalledTimes(1);
+    const retypedPoints = onTransformPoints.mock.calls[0][0] as SketchProfile["points"];
+    const rp1 = retypedPoints.find((p) => p.id === "p1")!;
+    const rp2 = retypedPoints.find((p) => p.id === "p2")!;
+    expect(Math.hypot(rp2.x - rp1.x, rp2.z - rp1.z)).toBeCloseTo(9.921875, 6);
 
+    onTransformPoints.mockClear();
+    act(() => { pill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
+    const dimInputSame = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
+    setInput(dimInputSame, "25/64");
+    act(() => {
+      dimInputSame.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onTransformPoints).toHaveBeenCalledTimes(1);
+    const samePoints = onTransformPoints.mock.calls[0][0] as SketchProfile["points"];
+    const sp1 = samePoints.find((p) => p.id === "p1")!;
+    const sp2 = samePoints.find((p) => p.id === "p2")!;
+    expect(Math.hypot(sp2.x - sp1.x, sp2.z - sp1.z)).toBeCloseTo(9.921875, 6);
+
+    onTransformPoints.mockClear();
     act(() => { pill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
     const dimInput3 = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
     setInput(dimInput3, "1/2");
@@ -274,7 +326,7 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
     expect(Math.hypot(p2.x - p1.x, p2.z - p1.z)).toBeCloseTo(12.7, 6);
   });
 
-  it("does not resize multi-selection box on unchanged Enter in fractional inches", () => {
+  it("skips untouched Enter/blur and commits re-typed multi-selection box size in fractional inches", () => {
     const onTransformPoints = vi.fn();
     const fracInches = ws("Imperial", "1:1 (inches)", "fraction");
     const selection: SketchSelection = {
@@ -296,6 +348,33 @@ describe("Audit gp19-03: SketchWorkspace unit sync and unchanged-commit drift", 
       dimInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     });
     expect(onTransformPoints).not.toHaveBeenCalled();
+
+    act(() => { boxPill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
+    const dimInputBlur = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
+    act(() => dimInputBlur.blur());
+    expect(onTransformPoints).not.toHaveBeenCalled();
+
+    act(() => { boxPill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
+    const dimInput2 = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
+    setInput(dimInput2, "1");
+    setInput(dimInput2, "25/64");
+    act(() => {
+      dimInput2.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(onTransformPoints).toHaveBeenCalledTimes(1);
+    const retypedPoints = onTransformPoints.mock.calls[0][0] as SketchProfile["points"];
+    const rxs = retypedPoints.map((p) => p.x);
+    expect(Math.max(...rxs) - Math.min(...rxs)).toBeCloseTo(9.921875, 6);
+
+    onTransformPoints.mockClear();
+    act(() => { boxPill.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
+    const dimInputSame = el.querySelector<HTMLInputElement>("input.sketch-dimension-input")!;
+    setInput(dimInputSame, "25/64");
+    act(() => dimInputSame.blur());
+    expect(onTransformPoints).toHaveBeenCalledTimes(1);
+    const samePoints = onTransformPoints.mock.calls[0][0] as SketchProfile["points"];
+    const sxs = samePoints.map((p) => p.x);
+    expect(Math.max(...sxs) - Math.min(...sxs)).toBeCloseTo(9.921875, 6);
   });
 
   it("updates SketchImageInspector calibration draft when workspace scale changes", () => {

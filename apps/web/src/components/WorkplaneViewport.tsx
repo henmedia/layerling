@@ -2816,10 +2816,12 @@ export function WorkplaneViewport({
   const [protractorOpen, setProtractorOpen] = useState(false);
   const [protractorKind, setProtractorKind] = useState<ProtractorKind>("points");
   const [protractorOverlay, setProtractorOverlay] = useState<ProtractorOverlayState | null>(null);
-  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ rulerId: string; shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; original: string; base: number } | null>(null);
+  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ rulerId: string; shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; base: number } | null>(null);
+  const rulerDimensionEditedRef = useRef(false);
   const [rulerDuplicatePreview, setRulerDuplicatePreview] = useState<{ x: number; y: number; label: string } | null>(null);
   const [rulerDuplicateEditing, setRulerDuplicateEditing] = useState<{ rulerId: string; shapeId: string; baseAlong: number; x: number; y: number; value: string } | null>(null);
-  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string; original: string } | null>(null);
+  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
+  const rulerCoordinateEditedRef = useRef(false);
   const [tapeLengthEditing, setTapeLengthEditing] = useState<{ segmentId: string; x: number; y: number; length: string; axes: Array<{ axis: TapeAxis; text: string }> } | null>(null);
   const [noteOverlay, setNoteOverlay] = useState<NoteOverlayState | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -2897,7 +2899,7 @@ export function WorkplaneViewport({
   const sectionOffsetDraftRef = useRef<string | null>(null);
   sectionOffsetDraftRef.current = sectionOffsetDraft;
   const sectionWheelShownRef = useRef<string | null>(null);
-  const sectionOpenedWithRef = useRef<string | null>(null);
+  const sectionOffsetEditedRef = useRef(false);
   useWheelField(sectionOffsetInputRef, sectionOffsetDraft !== null, ({ direction, keys }) => {
     const settings = sectionSettingsRef.current;
     const bounds = getSectionBounds(shapesRef.current, settings.axis, workspaceRef.current.width, workspaceRef.current.depth, settings.frame ?? null);
@@ -2911,7 +2913,7 @@ export function WorkplaneViewport({
     sectionOffsetDraftRef.current = shown;
     setSectionOffsetDraft(shown);
     sectionWheelShownRef.current = shown;
-    sectionOpenedWithRef.current = null;
+    sectionOffsetEditedRef.current = false;
     handleSectionOffsetChange(sign * displayToMillimeters(next, display));
   });
   const sectionFineDraggingRef = useRef(false);
@@ -7814,13 +7816,16 @@ export function WorkplaneViewport({
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
     const shown = formatMeasure(item.value, workspaceRef.current.accuracy);
-    setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: shown, original: shown, base: item.value });
+    rulerDimensionEditedRef.current = false;
+    setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: shown, base: item.value });
   }, []);
 
   const commitRulerDimensionEdit = useCallback(() => {
     const edit = rulerDimensionEditing;
+    const edited = rulerDimensionEditedRef.current;
+    rulerDimensionEditedRef.current = false;
     setRulerDimensionEditing(null);
-    if (!edit || edit.value.trim() === edit.original.trim()) return;
+    if (!edit || !edited) return;
     const shape = shapesRef.current.find((entry) => entry.id === edit.shapeId);
     const value = resolveMeasureMm(edit.value, edit.base);
     if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && Number.isFinite(value) && value > 0) {
@@ -7835,6 +7840,7 @@ export function WorkplaneViewport({
   }, [onUpdateShape, rulerDimensionEditing]);
 
   const cancelRulerDimensionEdit = useCallback(() => {
+    rulerDimensionEditedRef.current = false;
     setRulerDimensionEditing(null);
   }, []);
 
@@ -8606,6 +8612,7 @@ export function WorkplaneViewport({
   ) => {
     if (shapeIds.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked)) return;
     const shown = formatMeasure(value, workspaceRef.current.accuracy);
+    rulerCoordinateEditedRef.current = false;
     setRulerCoordinateEditing({
       rulerId,
       shapeIds,
@@ -8613,14 +8620,15 @@ export function WorkplaneViewport({
       x,
       y,
       value: shown,
-      original: shown,
     });
   }, []);
 
   const commitRulerCoordinateEdit = useCallback(() => {
     const edit = rulerCoordinateEditing;
+    const edited = rulerCoordinateEditedRef.current;
+    rulerCoordinateEditedRef.current = false;
     setRulerCoordinateEditing(null);
-    if (!edit || edit.value.trim() === edit.original.trim()) return;
+    if (!edit || !edited) return;
     const wanted = new Set(edit.shapeIds);
     const moved = shapesRef.current.filter((entry) => wanted.has(entry.id));
     const ruler = cornerRulerModelRef.current.find((entry) => entry.id === edit.rulerId);
@@ -8662,6 +8670,7 @@ export function WorkplaneViewport({
   }, [onInteractionActiveChange, onUpdateShape, rulerCoordinateEditing]);
 
   const cancelRulerCoordinateEdit = useCallback(() => {
+    rulerCoordinateEditedRef.current = false;
     setRulerCoordinateEditing(null);
   }, []);
 
@@ -11950,20 +11959,25 @@ export function WorkplaneViewport({
                           value={sectionOffsetDraft ?? String(shown)}
                           onFocus={(e) => {
                             sectionWheelShownRef.current = null;
-                            sectionOpenedWithRef.current = String(shown);
+                            sectionOffsetEditedRef.current = false;
+                            sectionOffsetCancelRef.current = false;
                             setSectionOffsetDraft(String(shown));
                             e.currentTarget.select();
                           }}
+                          onInput={() => {
+                            sectionWheelShownRef.current = null;
+                            sectionOffsetEditedRef.current = true;
+                          }}
                           onChange={(e) => {
                             sectionWheelShownRef.current = null;
+                            sectionOffsetEditedRef.current = true;
                             setSectionOffsetDraft(e.target.value);
                           }}
                           onBlur={() => {
-                            const unchanged = sectionOpenedWithRef.current !== null && (sectionOffsetDraft ?? "").trim() === sectionOpenedWithRef.current.trim();
                             const fromWheel = sectionWheelShownRef.current !== null && sectionOffsetDraft === sectionWheelShownRef.current;
                             const val = parseLengthInput(sectionOffsetDraft ?? "", workspace);
-                            if (!unchanged && !fromWheel && !sectionOffsetCancelRef.current && Number.isFinite(val)) handleSectionOffsetChange(sign * displayToMillimeters(val, workspace));
-                            sectionOpenedWithRef.current = null;
+                            if (sectionOffsetEditedRef.current && !fromWheel && !sectionOffsetCancelRef.current && Number.isFinite(val)) handleSectionOffsetChange(sign * displayToMillimeters(val, workspace));
+                            sectionOffsetEditedRef.current = false;
                             sectionWheelShownRef.current = null;
                             sectionOffsetCancelRef.current = false;
                             setSectionOffsetDraft(null);
@@ -11975,6 +11989,7 @@ export function WorkplaneViewport({
                               e.preventDefault();
                               e.stopPropagation();
                               markEscapeHandled(e.nativeEvent);
+                              sectionOffsetEditedRef.current = false;
                               sectionOffsetCancelRef.current = true;
                               e.currentTarget.blur();
                             }
@@ -12816,7 +12831,8 @@ export function WorkplaneViewport({
               inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setRulerDimensionEditing((edit) => edit && { ...edit, value: event.target.value })}
+              onInput={() => { rulerDimensionEditedRef.current = true; }}
+              onChange={(event) => { rulerDimensionEditedRef.current = true; setRulerDimensionEditing((edit) => edit && { ...edit, value: event.target.value }); }}
               onBlur={commitRulerDimensionEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerDimensionEdit();
@@ -12858,7 +12874,8 @@ export function WorkplaneViewport({
               inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setRulerCoordinateEditing((edit) => edit && { ...edit, value: event.target.value })}
+              onInput={() => { rulerCoordinateEditedRef.current = true; }}
+              onChange={(event) => { rulerCoordinateEditedRef.current = true; setRulerCoordinateEditing((edit) => edit && { ...edit, value: event.target.value }); }}
               onBlur={commitRulerCoordinateEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerCoordinateEdit();
