@@ -156,6 +156,14 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   let gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
   if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
+  if (welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
+    options.debug?.(`${seg.regions.length} faces for ${welded.triangles.length} triangles: not built`);
+    if (options.refuseFreeform) {
+      if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
+      throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
+    }
+    return null;
+  }
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
