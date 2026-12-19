@@ -1,7 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import type { SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment } from "@/types/layerling";
+import type { SketchPoint, SketchProfile, SketchRevolveSettings } from "@/types/layerling";
 import { MAX_HIGH_RESOLUTION_SIDES } from "@/lib/workplaneSettings";
-import { walkClosesRing } from "@/lib/sketchRingClosed";
+import { orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 
 export const DEFAULT_SKETCH_REVOLVE_SETTINGS: SketchRevolveSettings = {
   startAngle: 0,
@@ -15,8 +15,6 @@ export const MAX_SKETCH_REVOLVE_TURNS = 200;
 /** The highest pitch a helical revolve takes, in mm per turn. */
 export const MAX_SKETCH_REVOLVE_PITCH = 1000;
 
-type OrderedStep = { segment: SketchSegment; from: SketchPoint; to: SketchPoint };
-type OrderedPath = { steps: OrderedStep[]; closed: boolean };
 type Point2 = [number, number];
 type SampledPoint = { x: number; z: number };
 
@@ -55,48 +53,6 @@ export function normalizeSketchRevolveSettings(settings?: Partial<SketchRevolveS
   };
 }
 
-function orderedPaths(profile: SketchProfile): OrderedPath[] {
-  const pointById = new Map(profile.points.map((point) => [point.id, point]));
-  const adjacency = new Map<string, Array<{ pointId: string; segment: SketchSegment }>>();
-  profile.points.forEach((point) => adjacency.set(point.id, []));
-  const validSegments = profile.segments.filter((segment) => {
-    if (segment.construction || !pointById.has(segment.startId) || !pointById.has(segment.endId)) return false;
-    adjacency.get(segment.startId)?.push({ pointId: segment.endId, segment });
-    adjacency.get(segment.endId)?.push({ pointId: segment.startId, segment });
-    return true;
-  });
-  const unvisited = new Set(validSegments.map((segment) => segment.id));
-  const paths: OrderedPath[] = [];
-  while (unvisited.size > 0) {
-    const seed = validSegments.find((segment) => unvisited.has(segment.id));
-    if (!seed) break;
-    const componentIds = new Set<string>();
-    const queue = [seed.startId, seed.endId];
-    while (queue.length > 0) {
-      const id = queue.pop();
-      if (!id || componentIds.has(id)) continue;
-      componentIds.add(id);
-      adjacency.get(id)?.forEach((entry) => queue.push(entry.pointId));
-    }
-    const startId = [...componentIds].find((id) => (adjacency.get(id)?.filter((entry) => unvisited.has(entry.segment.id)).length ?? 0) === 1) ?? seed.startId;
-    const steps: OrderedStep[] = [];
-    let currentId = startId;
-    for (let guard = 0; guard <= validSegments.length; guard += 1) {
-      const edge = adjacency.get(currentId)?.find((entry) => unvisited.has(entry.segment.id));
-      if (!edge) break;
-      const from = pointById.get(currentId);
-      const to = pointById.get(edge.pointId);
-      if (!from || !to) break;
-      unvisited.delete(edge.segment.id);
-      steps.push({ segment: edge.segment, from, to });
-      currentId = to.id;
-      if (currentId === startId) break;
-    }
-    if (steps.length > 0) paths.push({ steps, closed: currentId === startId && walkClosesRing(steps) });
-  }
-  return paths;
-}
-
 function cubicPoint(start: SketchPoint, first: { x: number; z: number }, second: { x: number; z: number }, end: SketchPoint, amount: number) {
   const inverse = 1 - amount;
   return {
@@ -105,7 +61,7 @@ function cubicPoint(start: SketchPoint, first: { x: number; z: number }, second:
   };
 }
 
-function samplePath(path: OrderedPath, quality: number) {
+function samplePath(path: OrderedCadSketchPath, quality: number) {
   const first = path.steps[0]?.from;
   if (!first) return [];
   const sampled = [{ x: first.x, z: first.z }];
@@ -180,7 +136,7 @@ function compactPolygon(points: Point2[]) {
 
 export function sketchProfileToRevolvePolygons(profile: SketchProfile, settings?: Partial<SketchRevolveSettings>) {
   const normalized = normalizeSketchRevolveSettings(settings);
-  const paths = orderedPaths(profile).filter((path) => path.closed).flatMap((path) => {
+  const paths = orderedCadSketchPaths(profile).filter((path) => path.closed).flatMap((path) => {
     const sampled = samplePath(path, normalized.quality);
     const clipped = clipClosedPathToRevolveSide(sampled);
     return clipped.length >= 3 ? [clipped] : [];
