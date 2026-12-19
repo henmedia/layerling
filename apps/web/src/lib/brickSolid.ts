@@ -58,7 +58,7 @@ export function brickPieceCount(fields: BrickFields): number {
   const settings = brickSettings(fields);
   const m = brickMeasures(settings);
   const cells = brickCells(settings);
-  const grips = settings.brickHollow ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
+  const grips = settings.brickHollow && !brickIsMotionPart(settings.brickType) ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
   const beamHoles = settings.brickType === "beam" ? 3 * settings.brickLength : 0;
   return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length + beamHoles;
 }
