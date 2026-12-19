@@ -29,6 +29,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const popoverRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const openedByKeyboardRef = useRef(false);
   const id = useId();
   const listId = `${id}-list`;
   const label = (pattern: SurfaceTexturePattern) => t(SURFACE_TEXTURE_LABELS.pattern[pattern]);
@@ -40,10 +41,13 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const shown = groups.flatMap((group): SurfaceTexturePattern[] => group.patterns);
 
   useEffect(() => {
-    if (!open) return undefined;
-    // Skip focusing the search input on a coarse pointer so the phone keyboard does not cover the grid.
+    if (!open) {
+      openedByKeyboardRef.current = false;
+      return undefined;
+    }
+    // Skip focusing the search input when opened by a touch/pointer tap on a coarse pointer so the phone keyboard does not cover the grid; keyboard activation still focuses it.
     const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-    if (!touch) searchRef.current?.focus();
+    if (openedByKeyboardRef.current || !touch) searchRef.current?.focus();
     // Opened low in the panel, the grid scrolls into view.
     popoverRef.current?.scrollIntoView?.({ block: "nearest" });
     const away = (event: PointerEvent) => {
@@ -125,11 +129,21 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
         aria-controls={open ? listId : undefined}
         aria-labelledby={`${id}-label ${id}-value`}
         disabled={disabled}
+        onPointerDown={() => {
+          openedByKeyboardRef.current = false;
+        }}
         onClick={() => (open ? close() : setOpen(true))}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open) {
+          if (event.key === "ArrowDown") {
             event.preventDefault();
-            setOpen(true);
+            if (open) {
+              tiles()[0]?.focus();
+            } else {
+              openedByKeyboardRef.current = true;
+              setOpen(true);
+            }
+          } else if ((event.key === "Enter" || event.key === " ") && !open) {
+            openedByKeyboardRef.current = true;
           }
         }}
       >
