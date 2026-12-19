@@ -183,9 +183,15 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   const totalArea = areas.reduce((sum, a) => sum + a, 0);
   /**
    * The most a mesher lets a triangle stand off a curved surface it divides: 0.4 mm on a part of 50 mm, as two fused
-   * spheres of 10 mm meshed in 662 triangles have them 0.3 mm off (PR #2048).
+   * spheres of 10 mm meshed in 662 triangles have them 0.3 mm off (PR #2048). Small features on large parts keep the
+   * 0.5 mm cap; only surfaces whose own radius makes their chord sag larger may exceed it, up to 0.8% of the diagonal.
    */
-  const chordLimit = Math.max(tolerance * 5, diagonal * 0.008);
+  const maxChordLimit = Math.max(tolerance * 5, diagonal * 0.008);
+  const baseChordLimit = Math.min(maxChordLimit, Math.max(tolerance * 5, 0.5));
+  const chordLimitFor = (s: AnalyticSurface, t: number) => {
+    const r = chordRadiusOf(s, mesh.triangles[t], P);
+    return r > 0 ? Math.max(baseChordLimit, Math.min(maxChordLimit, r * 0.04)) : baseChordLimit;
+  };
   const crease = (t: number, k: number) => {
     const o = neighbors[t * 3 + k];
     return Math.acos(Math.max(-1, Math.min(1, dot(normals[t], normals[o]))));
@@ -376,7 +382,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         if (off.every((d) => d <= tolerance)) {
           const sign = Math.sign(tris.reduce((sum, t) => sum + dot(surfaceNormal(s, centroids[t]), normals[t]) * areas[t], 0)) || 1;
           const chord = maxOf(tris.map((t) => chordOff(s, t)));
-          if (chord <= chordLimit && tris.every((t) => facesTheSurface(s, t, sign)) && currentCorners.points.length >= 6 && !mostlyOnePiece(tris)) {
+          if (tris.every((t) => chordOff(s, t) <= chordLimitFor(s, t) && facesTheSurface(s, t, sign)) && currentCorners.points.length >= 6 && !mostlyOnePiece(tris)) {
             found.push({ surface: s, sign, tris, chord });
           }
           break;
@@ -395,7 +401,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     const tris = seedTris.slice();
     const inRegion = new Set(tris);
     let fittedAt = tris.length;
-    const fits = (t: number) => mesh.triangles[t].every((v) => Math.abs(distanceTo(surface, P[v])) <= tolerance) && facesTheSurface(surface, t, sign) && chordOff(surface, t) <= chordLimit;
+    const fits = (t: number) => mesh.triangles[t].every((v) => Math.abs(distanceTo(surface, P[v])) <= tolerance) && facesTheSurface(surface, t, sign) && chordOff(surface, t) <= chordLimitFor(surface, t);
     const refit = () => {
       const corners = cornersOf(tris);
       try {
@@ -565,7 +571,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         if (torus && surfaceIsSane(torus, diagonal) && wide.every((t) => worstOff(torus!, t) <= tolerance)) {
           const ring = torus;
           const sign = Math.sign(wide.reduce((sum, t) => sum + dot(surfaceNormal(ring, centroids[t]), normals[t]) * areas[t], 0)) || 1;
-          if (wide.every((t) => facesTheSurface(ring, t, sign) && chordOff(ring, t) <= chordLimit)) {
+          if (wide.every((t) => facesTheSurface(ring, t, sign) && chordOff(ring, t) <= chordLimitFor(ring, t))) {
             const further = growCurved(wide, { surface: ring, sign });
             const areaOf = (tris: number[]) => tris.reduce((sum, t) => sum + areas[t], 0);
             if (areaOf(further.tris) > areaOf(grown.tris) * 1.5) grown = further;
@@ -720,7 +726,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
           signs.set(id, sign);
         }
         const facing = sign;
-        const fitsBig = small.triangles.every((t) => mesh.triangles[t].every((v) => Math.abs(distanceTo(big.surface, P[v])) <= tolerance) && facesTheSurface(big.surface, t, facing) && chordOff(big.surface, t) <= chordLimit);
+        const fitsBig = small.triangles.every((t) => mesh.triangles[t].every((v) => Math.abs(distanceTo(big.surface, P[v])) <= tolerance) && facesTheSurface(big.surface, t, facing) && chordOff(big.surface, t) <= chordLimitFor(big.surface, t));
         if (!fitsBig) continue;
         absorb(small, big, smallArea);
         absorbed = true;
@@ -776,7 +782,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       const fitsHost = small.triangles.every((t) => {
         if (!mesh.triangles[t].every((v) => Math.abs(distanceTo(host.surface, P[v])) <= tolerance)) return false;
         const radius = curvedRadiusAt(host.surface, centroids[t]);
-        return chordOff(host.surface, t) <= Math.min(chordLimit, radius * 0.05);
+        return chordOff(host.surface, t) <= Math.min(chordLimitFor(host.surface, t), radius * 0.05);
       });
       if (!fitsHost) continue;
       if (allTouching.size > 1) {
@@ -844,7 +850,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         if (off < bestOff) { best = other; bestOff = off; }
       }
       if (!best || bestOff > tolerance || worstOff(own.surface, t) <= bestOff * 2 + seamMargin) continue;
-      if (!facesTheSurface(best.surface, t, signOf(best)) || chordOff(best.surface, t) > chordLimit) continue;
+      if (!facesTheSurface(best.surface, t, signOf(best)) || chordOff(best.surface, t) > chordLimitFor(best.surface, t)) continue;
       regionOfTriangle[t] = best.id;
       changed.add(own.id).add(best.id);
       for (let k = 0; k < 3; k += 1) {
@@ -919,7 +925,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
           const other = merged[moves.get(o) ?? regionOfTriangle[o]];
           if (other === small || other.facet || other.surface.kind === "plane" || crease(t, k) >= SMOOTH_ANGLE) continue;
           if (faceArea(other) < smallArea) continue;
-          if (worstOff(other.surface, t) <= tolerance && facesTheSurface(other.surface, t, faceSign(other)) && chordOff(other.surface, t) <= chordLimit) {
+          if (worstOff(other.surface, t) <= tolerance && facesTheSurface(other.surface, t, faceSign(other)) && chordOff(other.surface, t) <= chordLimitFor(other.surface, t)) {
             moves.set(t, other.id);
             changed = true;
             for (let j = 0; j < 3; j += 1) askAgain.add(neighbors[t * 3 + j]);
@@ -958,6 +964,27 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
 
 function distanceTo(s: AnalyticSurface, p: V3) {
   return Math.abs(surfaceDistance(s, p));
+}
+
+function chordRadiusOf(s: AnalyticSurface, tri: readonly [number, number, number], points: V3[]): number {
+  switch (s.kind) {
+    case "cylinder":
+    case "sphere":
+      return s.radius;
+    case "torus":
+      return s.major + s.minor;
+    case "cone": {
+      let best = 0;
+      for (const v of tri) {
+        const d = sub(points[v], s.apex);
+        const r = norm(sub(d, scale(s.axis, dot(d, s.axis))));
+        if (r > best) best = r;
+      }
+      return best;
+    }
+    case "plane":
+      return 0;
+  }
 }
 
 function curvedRadiusAt(s: AnalyticSurface, p: V3): number {
