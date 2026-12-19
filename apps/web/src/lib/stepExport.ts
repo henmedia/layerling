@@ -233,7 +233,19 @@ type BuildOutcome = { solid: BrepSolid } | { skip: string };
 function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   // A torus is built and placed by the kernel, as the CAD worker does it; its part carries the placement.
   const torus = exactTorusPart(shape);
-  if (torus) return buildPlacedBody(brep, torus, (kernel) => torusSolid(kernel, torus.majorRadius, torus.minorRadius, torus.sectionAngle, torus.cavityRadius, torus.ringAngle), "torus");
+  if (torus) {
+    // OCCT's STEP writer corrupts a revolved circle that crosses the revolution axis (spindle torus, 0 < R < r):
+    // whole spindles read back self-intersecting, partial-section spindles drop their wall (0 volume), and hollow
+    // spindles come back with the wrong volume. Converting via the identity generalTransform writes exact B-splines;
+    // regular ring/horn tori keep their analytic TOROIDAL_SURFACE.
+    const isSpindle = torus.majorRadius < torus.minorRadius && torus.majorRadius > torus.minorRadius * 1e-9;
+    return buildPlacedBody(brep, torus, (kernel) => {
+      const built = torusSolid(kernel, torus.majorRadius, torus.minorRadius, torus.sectionAngle, torus.cavityRadius, torus.ringAngle);
+      if (!isSpindle) return built;
+      const converted = kernel.generalTransform(built, IDENTITY_CAD_TRANSFORM);
+      return kernel.isValid(converted) ? converted : built;
+    }, "torus");
+  }
   // An open box frame is built and placed by the kernel, as the CAD worker does it.
   const framed = exactBoxFramePart(shape);
   if (framed?.kind === "box" && framed.frame) {
