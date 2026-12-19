@@ -208,8 +208,9 @@ export function archPartModelPatch(shape: WorkplaneShape, model: string): Partia
  * "print" would be built lying on its back yet count as lying to print, with no cutout and no smooth bed.
  */
 function archPartModelReset(model: string): Partial<WorkplaneShape> {
-  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout" && key !== "archPartPotUpright").map((key) => [key, undefined]));
-  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model };
+  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
+  // Another part is built anew, so it takes the chimney pot the right way out (only designs left as saved keep the old one).
+  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model, archPartPotUpright: true };
 }
 
 /**

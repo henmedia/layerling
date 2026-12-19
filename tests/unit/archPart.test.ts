@@ -687,6 +687,12 @@ describe("building parts (archPart)", () => {
     }
   });
 
+  it("gives a part switched to another model the chimney pot the right way out", () => {
+    const oldWindow = part({ archPartModel: "spitzbogenfenster" });
+    expect(oldWindow.archPartPotUpright).toBeUndefined();
+    expect(archPartModelPatch(oldWindow, "cottage_aussenkamin").archPartPotUpright).toBe(true);
+  });
+
   it("gates archPartPotUpright to new shapes and preserves it through save/open without changing old designs", async () => {
     const legacy = part({ archPartModel: "cottage_aussenkamin", archPartHollow: false });
     expect(legacy.archPartPotUpright).toBeUndefined();
