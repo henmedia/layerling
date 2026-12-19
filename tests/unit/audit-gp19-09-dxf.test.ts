@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 
-const dxf = (blocks: string[], entities: string[]) => [
+const dxf = (blocks: string[], entities: string[], header: string[] = []) => [
+  ...(header.length ? ["0", "SECTION", "2", "HEADER", ...header, "0", "ENDSEC"] : []),
   ...(blocks.length ? ["0", "SECTION", "2", "BLOCKS", ...blocks, "0", "ENDSEC"] : []),
   "0", "SECTION", "2", "ENTITIES", ...entities, "0", "ENDSEC", "0", "EOF", "",
 ].join("\n");
@@ -50,7 +51,7 @@ describe("audit gp19-09: foreign DXF files", () => {
     expect(mutualResult.outlines).toBe(2);
   });
 
-  it("rejects non-finite coordinates instead of turning them into 0", () => {
+  it("rejects non-finite coordinates used for geometry instead of turning them into 0", () => {
     const nanCircle = dxf([], [...rect(0, 0, 10, 10), "0", "CIRCLE", "8", "0", "10", "NaN", "20", "0", "40", "5"]);
     expect(() => sketchProfileFromDxf(nanCircle)).toThrow(DxfImportError);
 
@@ -59,5 +60,51 @@ describe("audit gp19-09: foreign DXF files", () => {
       "10", "Infinity", "20", "0", "10", "10", "20", "0", "10", "10", "20", "10", "10", "0", "20", "10",
     ]);
     expect(() => sketchProfileFromDxf(infPoly)).toThrow(DxfImportError);
+
+    const usedBadBlock = dxf(
+      ["0", "BLOCK", "2", "BAD", "10", "nan", "20", "0", ...rect(0, 0, 10, 10), "0", "ENDBLK"],
+      ["0", "INSERT", "8", "0", "2", "BAD", "10", "0", "20", "0"],
+    );
+    try {
+      sketchProfileFromDxf(usedBadBlock);
+      throw new Error("expected throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(DxfImportError);
+      expect((error as DxfImportError).reason).toBe("unreadable");
+    }
+  });
+
+  it("falls back for non-finite values in unused or non-geometry groups", () => {
+    const nanExtrusion = dxf([], [
+      "0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "5", "210", "nan", "220", "nan", "230", "nan",
+    ]);
+    const r1 = sketchProfileFromDxf(nanExtrusion);
+    expect(r1.outlines).toBe(1);
+    expect(r1.width).toBeCloseTo(10, 4);
+
+    const overflowZ = dxf([], [
+      "0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "5", "230", "1e400",
+    ]);
+    const r2 = sketchProfileFromDxf(overflowZ);
+    expect(r2.outlines).toBe(1);
+    expect(r2.width).toBeCloseTo(10, 4);
+
+    const unusedBlock = dxf(
+      ["0", "BLOCK", "2", "UNUSED", "10", "nan", "20", "nan", ...rect(0, 0, 5, 5), "0", "ENDBLK"],
+      ["0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "5"],
+    );
+    const r3 = sketchProfileFromDxf(unusedBlock);
+    expect(r3.outlines).toBe(1);
+    expect(r3.width).toBeCloseTo(10, 4);
+
+    const nanUnits = dxf(
+      [],
+      ["0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "5"],
+      ["9", "$INSUNITS", "70", "nan"],
+    );
+    const r4 = sketchProfileFromDxf(nanUnits);
+    expect(r4.outlines).toBe(1);
+    expect(r4.width).toBeCloseTo(10, 4);
+    expect(r4.unitless).toBe(true);
   });
 });
