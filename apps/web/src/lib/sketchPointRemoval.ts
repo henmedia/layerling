@@ -96,7 +96,8 @@ function arcFromHandle(end: SketchPoint, handle: Vec | undefined, removed: Sketc
   if (!tangent || !chordDir) return null;
   const half = Math.acos(Math.max(-1, Math.min(1, dot(tangent, chordDir))));
   if (half < 1e-4) return null;
-  return { angle: 2 * half, radius: chordLength / (2 * Math.sin(half)) };
+  const turn = Math.sign(chordDir.x * tangent.z - chordDir.z * tangent.x);
+  return { angle: 2 * half, radius: chordLength / (2 * Math.sin(half)), turn };
 }
 
 /**
@@ -151,11 +152,17 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     let startId = startSide.startId === id ? startSide.endId : startSide.startId;
     let endId = endSide.startId === id ? endSide.endId : endSide.startId;
     if (startId === endId) continue;
-    // A side of the outline and a construction line between the same two points are two different things.
-    const duplicate = remaining.some((segment) =>
-      isConstructionSegment(segment) === isConstructionSegment(a)
-      && ((segment.startId === startId && segment.endId === endId) || (segment.startId === endId && segment.endId === startId)),
-    );
+    // A side of the outline and a construction line between the same two points are two different things;
+    // so are a straight side and a curve (halfCircle, pieSlice), or two curves running opposite ways (2-point circle).
+    const bridgedIsLine = isLine(a) && isLine(b);
+    const duplicate = remaining.some((segment) => {
+      if (isConstructionSegment(segment) !== isConstructionSegment(a)) return false;
+      if (bridgedIsLine) {
+        return isLine(segment)
+          && ((segment.startId === startId && segment.endId === endId) || (segment.startId === endId && segment.endId === startId));
+      }
+      return !isLine(segment) && segment.startId === startId && segment.endId === endId;
+    });
     if (duplicate) continue;
     /*
      * Two curves that both end at the removed point, or both start there: the joined side runs from one neighbour
@@ -190,6 +197,11 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
         [handOver(laying.startId, laying.startSide, "handleOut"), handOver(laying.endId, laying.endSide, "handleIn")].filter((change) => change !== "fits").length;
       if (handOvers(layings[1]) < handOvers(layings[0])) layings.reverse();
       for (const laying of layings) {
+        if (!bridgedIsLine && remaining.some((segment) =>
+          isConstructionSegment(segment) === isConstructionSegment(a)
+          && !isLine(segment)
+          && segment.startId === laying.startId
+          && segment.endId === laying.endId)) continue;
         const atStart = handOver(laying.startId, laying.startSide, "handleOut");
         const atEnd = handOver(laying.endId, laying.endSide, "handleIn");
         if (!atStart || !atEnd) continue;
@@ -229,6 +241,9 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     const startArc = arcFromHandle(start, startHandle, removed);
     const endArc = arcFromHandle(end, endHandle, removed);
     if (!startArc || !endArc || !startHandle || !endHandle) continue;
+    // One continuous circular arc turns opposite ways at its two ends (forward from start, backward from end);
+    // an S-curve inflection turns the same way and must keep its handles.
+    if (startArc.turn === 0 || endArc.turn === 0 || startArc.turn * endArc.turn >= 0) continue;
     const angle = startArc.angle + endArc.angle;
     if (angle > MAX_JOINED_ARC) continue;
     // A free curve is left alone; only two halves of one circle (radii within 10 %) are rounded out.
