@@ -26675,7 +26675,8 @@ export function LayerlingEditor({
         setNotice(t("status.addSolidBeforeExport"));
         return;
       }
-      const zipped = zipSync(files, { level: 0 });
+      // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
+      const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
       setTopPanel(null);
       setNotice(savedOn ?? tPlural(count, "status.exportedPlates", "status.exportedPlates", { label: format.toUpperCase() }));
