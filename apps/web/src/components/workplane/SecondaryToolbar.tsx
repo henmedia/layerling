@@ -1524,7 +1524,7 @@ export function SecondaryToolbar({
           t("sketch.group.shapes"),
           true,
           () => onSketchPrimitive(primitive),
-          { icon, keywords: [primitive] },
+          { icon, keywords: [primitive, ...(COMMAND_KEYWORDS[`sketch-shape-${primitive}`] ?? [])] },
         )),
         plain("shapes-panel", t("palette.openShapes"), t("sketch.group.shapes"), true, toggleShapesPanel, { icon: ToolbarShapeAddIcon, active: shapesOpen }),
         plain("sketch-select", t("sketch.select"), selectGroup, true, () => onSketchTool("select"), { icon: SKETCH_PALETTE_ICONS.select, active: sketchTool === "select" }),
