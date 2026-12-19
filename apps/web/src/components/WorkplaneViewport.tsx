@@ -118,7 +118,8 @@ import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, sl
 import { TransformOverlay, captureLostMidDrag, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { referencePoints } from "@/lib/workplaneNotes";
+import { guideLines, referencePoints } from "@/lib/workplaneNotes";
+import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
 import { pivotHeightRange, pivotPlateReach } from "@/lib/zoomPivot";
 import { pointerReach } from "@/lib/pointerReach";
 import type { PointPick } from "@/lib/mateFaces";
@@ -234,6 +235,8 @@ type WorkplaneViewportProps = {
   placementWorkplane: PlacementWorkplane;
   /** Die gesetzte Arbeitsebene gilt weiter, wird aber nicht gezeichnet. */
   workplaneHidden?: boolean;
+  /** True while the presentation view (Ctrl+Alt+F) hides everything but the model. */
+  presentationMode?: boolean;
   onToggleWorkplaneHidden?: () => void;
   workplaneMode: boolean;
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
@@ -497,6 +500,8 @@ type WorkplaneViewportProps = {
   onAddReferencePoints?: (positions: ReferencePosition[]) => string[];
   /** Deletes every reference point at once. */
   onRemoveAllReferencePoints?: () => void;
+  /** Deletes every guide line at once. */
+  onRemoveAllGuideLines?: () => void;
   onNoteUpdate?: (id: string, patch: Partial<WorkplaneNote>, transient?: boolean) => void;
   onNoteRemove?: (id: string) => void;
   onNoteModeChange?: (active: boolean) => void;
@@ -1456,16 +1461,54 @@ function isWorldHorizontalWorkplane(workplane: PlacementWorkplane) {
     && Math.abs(workplane.zAxis.z - 1) < 1e-6;
 }
 
+function visibleGuideLines(notes: readonly WorkplaneNote[], visible: boolean): GuideLineSegment[] {
+  if (!visible) return [];
+  return guideLines(notes).flatMap((note) => {
+    const seg = noteToGuideLine(note);
+    return seg ? [seg] : [];
+  });
+}
+
+function snapReferencePoints(notes: readonly WorkplaneNote[], visible: boolean): ReferencePosition[] {
+  if (!visible) return [];
+  const lines = visibleGuideLines(notes, true);
+  return [...referencePoints(notes), ...guideLineIntersections(lines)];
+}
+
+function guideLineSnapBoxes(lines: readonly GuideLineSegment[]): SnapBox[] {
+  if (lines.length === 0) return [];
+  const { x, z, diagonal } = guideLineAxisTargets(lines);
+  return [
+    ...x.map((target): SnapBox => ({ minX: target.value, maxX: target.value, minZ: target.from, maxZ: target.to, onlyAxis: "x" })),
+    ...z.map((target): SnapBox => ({ minX: target.from, maxX: target.to, minZ: target.value, maxZ: target.value, onlyAxis: "z" })),
+    ...diagonal.map((line): SnapBox => ({
+      minX: Math.min(line.x, line.x2),
+      maxX: Math.max(line.x, line.x2),
+      minZ: Math.min(line.z, line.z2),
+      maxZ: Math.max(line.z, line.z2),
+      segment: { x: line.x, z: line.z, x2: line.x2, z2: line.z2 },
+    })),
+  ];
+}
+
 /**
- * What a moved selection snaps to: every other body that shows, the reference points while the notes
- * show, and the middle of the workplane, so a part can be put in its centre along X, Y or both (Discussion #1266).
+ * What a moved selection snaps to: every other body that shows, the reference points and guide lines
+ * while the notes show, and the middle of the workplane, so a part can be put in its centre along X, Y or both (Discussion #1266).
  * On the plain plate that is the middle of every build plate, not only the first (Antigravity, round 27).
  */
-function moveSnapTargets(shapes: WorkplaneShape[], moved: Set<string>, points: Array<{ x: number; z: number }>, workplane: PlacementWorkplane, workspace: PlateWorkspace): SnapBox[] {
+function moveSnapTargets(
+  shapes: WorkplaneShape[],
+  moved: Set<string>,
+  points: Array<{ x: number; z: number }>,
+  workplane: PlacementWorkplane,
+  workspace: PlateWorkspace,
+  lines: readonly GuideLineSegment[] = [],
+): SnapBox[] {
   return [
     ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldSnapBox),
     // A reference point is a box with no size: its edges and centre are one line.
     ...[...points, ...workplaneSnapCenters(workspace, workplane)].map((point) => ({ minX: point.x, maxX: point.x, minZ: point.z, maxZ: point.z })),
+    ...guideLineSnapBoxes(lines),
   ];
 }
 
@@ -1495,12 +1538,13 @@ function resizeSnapForHandle(
   points: Array<{ x: number; z: number }>,
   workplane: PlacementWorkplane,
   workspace: PlateWorkspace,
+  lines: readonly GuideLineSegment[] = [],
 ): TransformDragState["resizeSnap"] {
   if (!isWorldHorizontalWorkplane(workplane) || (!signs.x && !signs.z)) return undefined;
   if (Math.abs(frame.yAxis.y) < 1 - 1e-6) return undefined;
   const single = signs.x && signs.z && moved.size === 1 ? shapes.find((entry) => moved.has(entry.id)) : undefined;
   if (single && !cornerKeepsBothSides(single)) return undefined;
-  const boxes = moveSnapTargets(shapes, moved, points, workplane, workspace);
+  const boxes = moveSnapTargets(shapes, moved, points, workplane, workspace, lines);
   const skip = wallRaySkip(shapes, moved);
   const sides = (["x", "z"] as const).filter((frameAxis) => signs[frameAxis]).map((frameAxis) => resizeSnapForSide(state, frame, signs, frameAxis, boxes, skip));
   if (!sides.every((side) => side !== undefined)) return undefined;
@@ -1620,6 +1664,54 @@ function syncObjectSnapGuides(state: ThreeState, guides: ObjectSnapGuide[], y: n
   lines.geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   lines.visible = true;
   state.needsRender = true;
+}
+
+/** Draws (or clears) the dashed construction guide lines (#128) in the reference point colour. */
+function syncGuideLinesOverlay(state: ThreeState, notes: readonly WorkplaneNote[], visible: boolean) {
+  let lines = state.scene.getObjectByName("GuideLinesOverlay") as THREE.LineSegments | undefined;
+  const segments = visibleGuideLines(notes, visible);
+  if (segments.length === 0) {
+    if (lines?.visible) {
+      lines.visible = false;
+      state.needsRender = true;
+    }
+    return;
+  }
+  const key = segments.map((seg) => `${seg.x},${seg.y},${seg.z},${seg.x2},${seg.y2},${seg.z2}`).join("|");
+  if (!lines) {
+    lines = new THREE.LineSegments(
+      new THREE.BufferGeometry(),
+      new THREE.LineDashedMaterial({ color: "#ff9a2e", dashSize: 4, gapSize: 3, depthTest: false, transparent: true, opacity: 0.95 }),
+    );
+    lines.name = "GuideLinesOverlay";
+    lines.renderOrder = 998;
+    lines.frustumCulled = false;
+    setObjectRenderLayer(lines, RENDER_LAYER_HELPERS);
+    state.scene.add(lines);
+  }
+  if (lines.userData.guideLinesKey !== key) {
+    const positions: number[] = [];
+    segments.forEach((seg) => {
+      positions.push(seg.x, seg.y, seg.z, seg.x2, seg.y2, seg.z2);
+    });
+    lines.geometry.dispose();
+    lines.geometry = new THREE.BufferGeometry();
+    lines.geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    lines.computeLineDistances();
+    lines.userData.guideLinesKey = key;
+    lines.visible = true;
+    state.needsRender = true;
+  } else if (!lines.visible) {
+    lines.visible = true;
+    state.needsRender = true;
+  }
+}
+
+function disposeGuideLinesOverlay(state: ThreeState) {
+  const lines = state.scene.getObjectByName("GuideLinesOverlay");
+  if (!lines) return;
+  state.scene.remove(lines);
+  disposeObject(lines);
 }
 
 /** Bounding-Box einer Form auf drei vorgegebene Achsen projiziert, relativ zu `origin` - Kern sowohl fuer die Zieh-Griff-Rahmen als auch fuer die Abstands-zum-Ursprung-Anzeige. */
@@ -2225,6 +2317,7 @@ export function WorkplaneViewport({
   onSplitSpotPick,
   placementWorkplane,
   workplaneHidden = false,
+  presentationMode = false,
   onToggleWorkplaneHidden,
   workplaneMode,
   faceSketchPick = false,
@@ -2367,6 +2460,7 @@ export function WorkplaneViewport({
   onNoteAdd,
   onAddReferencePoints,
   onRemoveAllReferencePoints,
+  onRemoveAllGuideLines,
   onNoteUpdate,
   onNoteRemove,
   onNoteModeChange,
@@ -2557,7 +2651,7 @@ export function WorkplaneViewport({
   }, [editingNoteId, notes]);
   // The note being written and, with the note tool, all of them show at any detail level.
   const shownNotes = useMemo(() => noteOverlay && {
-    notes: noteOverlay.notes.filter((note) => noteMode || note.id === editingNoteId || (note.point ? detail.referencePoints : detail.notes)),
+    notes: noteOverlay.notes.filter((note) => noteMode || note.id === editingNoteId || (note.point || note.line ? detail.referencePoints : detail.notes)),
   }, [detail.notes, detail.referencePoints, editingNoteId, noteMode, noteOverlay]);
   const [moveDimensionOverlay, setMoveDimensionOverlay] = useState<MoveDimensionOverlayState | null>(null);
   const [moveDimensionsEnabled, setMoveDimensionsEnabled] = useState(true);
@@ -3315,6 +3409,8 @@ export function WorkplaneViewport({
   placementWorkplaneRef.current = placementWorkplane;
   const workplaneHiddenRef = useRef(workplaneHidden);
   workplaneHiddenRef.current = workplaneHidden;
+  const presentationModeRef = useRef(presentationMode);
+  presentationModeRef.current = presentationMode;
   // Ausgeblendet zeichnet die Szene nur die Grundplatte; Platzieren, Drehen
   // und Verschieben richten sich weiter nach der gesetzten Ebene.
   const drawnWorkplane = () => (workplaneHiddenRef.current ? horizontalPlacementWorkplane() : placementWorkplaneRef.current);
@@ -4230,11 +4326,13 @@ export function WorkplaneViewport({
   useEffect(() => {
     notesRef.current = notes;
     notesVisibleRef.current = notesVisible;
+    presentationModeRef.current = presentationMode;
     if (threeRef.current) {
       syncNoteOverlay(threeRef.current, notes, notesVisible, noteOverlayRef, setNoteOverlay);
+      syncGuideLinesOverlay(threeRef.current, notes, !presentationMode && notesVisible && (noteMode || detail.referencePoints));
       threeRef.current.needsRender = true;
     }
-  }, [notes, notesVisible]);
+  }, [detail.referencePoints, noteMode, notes, notesVisible, presentationMode]);
 
   useEffect(() => {
     noteModeRef.current = noteMode;
@@ -4541,6 +4639,7 @@ export function WorkplaneViewport({
       syncRulerDimensionOverlay(threeRef.current, shapesRef.current, rulerDimensionOverlayRef, setRulerDimensionOverlay, workspace.accuracy);
       syncCornerRulerToolOverlay(threeRef.current, cornerRulerModelRef.current, shapesRef.current, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspace.accuracy, resolvedTheme);
       syncNoteOverlay(threeRef.current, notesRef.current, notesVisibleRef.current, noteOverlayRef, setNoteOverlay);
+      syncGuideLinesOverlay(threeRef.current, notesRef.current, !presentationModeRef.current && notesVisibleRef.current && (noteModeRef.current || detailRef.current.referencePoints));
       syncMoveDimensionWorldLines(threeRef.current, moveDimensionSessionRef.current, resolvedTheme);
       threeRef.current.needsRender = true;
     }
@@ -4871,6 +4970,7 @@ export function WorkplaneViewport({
         syncRulerDimensionOverlay(state, previewShapes, rulerDimensionOverlayRef, setRulerDimensionOverlay, workspaceRef.current.accuracy);
         syncCornerRulerToolOverlay(state, cornerRulerModelRef.current, previewShapes, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspaceRef.current.accuracy, resolvedThemeRef.current);
         syncNoteOverlay(state, notesRef.current, notesVisibleRef.current, noteOverlayRef, setNoteOverlay);
+        syncGuideLinesOverlay(state, notesRef.current, !presentationModeRef.current && notesVisibleRef.current && (noteModeRef.current || detailRef.current.referencePoints));
         syncMoveDimensionOverlay(
           state,
           moveDimensionSessionRef.current,
@@ -4962,6 +5062,7 @@ export function WorkplaneViewport({
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       syncLayerViewOverlay(state, null);
+      disposeGuideLinesOverlay(state);
       disposeCutPreviewResources(state.renderer);
       disposeViewportScene(state.scene, state.renderer);
       host.replaceChildren();
@@ -5670,7 +5771,7 @@ export function WorkplaneViewport({
       // or of a line, then measure from there.
       if (notesVisibleRef.current) {
         const closestReference = nearestReferenceOnScreen(
-          referencePoints(notesRef.current),
+          snapReferencePoints(notesRef.current, true),
           (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
           { x: localX, y: localY },
           referenceReach,
@@ -6199,13 +6300,30 @@ export function WorkplaneViewport({
       const slideSnap = slideMoving
         ? {
             moving: slideMoving,
-            targets: moveSnapTargets(shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane, workspaceRef.current),
+            targets: moveSnapTargets(
+              shapesRef.current,
+              new Set(frame.ids),
+              snapReferencePoints(notesRef.current, notesVisibleRef.current),
+              activeWorkplane,
+              workspaceRef.current,
+              visibleGuideLines(notesRef.current, notesVisibleRef.current),
+            ),
             walls: wallSnapForSelection(shapesRef.current, new Set(frame.ids)),
             guideY: activeWorkplane.origin.y,
           }
         : undefined;
       const resizeSnap = kind === "scale" && scaleSigns && state && workspaceRef.current.objectSnap
-        ? resizeSnapForHandle(state, frame, scaleSigns, shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane, workspaceRef.current)
+        ? resizeSnapForHandle(
+            state,
+            frame,
+            scaleSigns,
+            shapesRef.current,
+            new Set(frame.ids),
+            snapReferencePoints(notesRef.current, notesVisibleRef.current),
+            activeWorkplane,
+            workspaceRef.current,
+            visibleGuideLines(notesRef.current, notesVisibleRef.current),
+          )
         : undefined;
       rememberResizeAnchor(shape.id, kind, resizeHandleKey);
       event.preventDefault();
@@ -6328,7 +6446,7 @@ export function WorkplaneViewport({
     if (!state) return null;
     const rect = state.renderer.domElement.getBoundingClientRect();
     const point = pivotReference(
-      referencePoints(notesRef.current),
+      snapReferencePoints(notesRef.current, true),
       { visible: notesVisibleRef.current, faceCentre },
       (candidate) => projectToScreenInFront(new THREE.Vector3(candidate.x, candidate.y, candidate.z), state),
       { x: clientX - rect.left, y: clientY - rect.top },
@@ -8057,6 +8175,9 @@ export function WorkplaneViewport({
     referencePoints(notesRef.current).forEach((point) => {
       if (point.id !== noteId) spots.push({ x: point.x, y: point.y, z: point.z });
     });
+    guideLineIntersections(visibleGuideLines(notesRef.current, true)).forEach((point) => {
+      spots.push(point);
+    });
     const nearest = nearestReferenceOnScreen(
       spots,
       (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
@@ -8087,7 +8208,7 @@ export function WorkplaneViewport({
     if (centre) spots.push({ x: centre.x, y: centre.y, z: centre.z, shapeId: ownerOf(centre.attachment?.shapeId) });
     // The middle of a round stretch of an edge, such as the end of a capsule (Discussion #2497).
     if (ids.length) tapeArcCentres(state, ids, clientX, clientY, pointerReach(10)).forEach((arc) => spots.push({ x: arc.point.x, y: arc.point.y, z: arc.point.z, shapeId: ownerOf(arc.shapeId) }));
-    if (notesVisibleRef.current) referencePoints(notesRef.current).forEach((point) => spots.push({ x: point.x, y: point.y, z: point.z, shapeId: null }));
+    if (notesVisibleRef.current) snapReferencePoints(notesRef.current, true).forEach((point) => spots.push({ x: point.x, y: point.y, z: point.z, shapeId: null }));
     const nearest = nearestReferenceOnScreen(
       spots,
       (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
@@ -8167,7 +8288,7 @@ export function WorkplaneViewport({
       const corners = visible.flatMap((shape) => shapeBoxCornersWorld(shape));
       const modelVertex = visible.length ? pickModelTapeCandidate(state, visible.map((shape) => shape.id), clientX, clientY) : null;
       if (modelVertex?.attachment?.kind === "vertex") corners.push(new THREE.Vector3(modelVertex.x, modelVertex.y, modelVertex.z));
-      if (notesVisibleRef.current) referencePoints(notesRef.current).forEach((point) => corners.push(new THREE.Vector3(point.x, point.y, point.z)));
+      if (notesVisibleRef.current) snapReferencePoints(notesRef.current, true).forEach((point) => corners.push(new THREE.Vector3(point.x, point.y, point.z)));
       let nearest: { point: THREE.Vector3; distance: number } | null = null;
       corners.forEach((corner) => {
         const screen = projectToScreenInFront(corner, state);
@@ -9632,7 +9753,7 @@ export function WorkplaneViewport({
           axisShape,
           shapesRef.current,
           new Set(items.map((item) => item.id)),
-          notesVisibleRef.current ? referencePoints(notesRef.current) : [],
+          snapReferencePoints(notesRef.current, notesVisibleRef.current),
         ) ?? undefined;
       } else if (!shapeFrame && workspaceRef.current.objectSnap && usesWorldHorizontalAxes && dragRef.current) {
         const dragged = new Set(items.map((item) => item.id));
@@ -9644,9 +9765,10 @@ export function WorkplaneViewport({
         dragRef.current.snapTargets = moveSnapTargets(
           shapesRef.current,
           dragged,
-          notesVisibleRef.current ? referencePoints(notesRef.current) : [],
+          snapReferencePoints(notesRef.current, notesVisibleRef.current),
           activeWorkplane,
           workspaceRef.current,
+          visibleGuideLines(notesRef.current, notesVisibleRef.current),
         );
         dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, dragged);
       }
@@ -12359,6 +12481,7 @@ export function WorkplaneViewport({
               pointCardOffsets={pointCardOffsets}
               onPointCardOffsetChange={changePointCardOffset}
               onRemoveAllPoints={onRemoveAllReferencePoints}
+              onRemoveAllGuideLines={onRemoveAllGuideLines}
               // Its pin would cover the red marker, which the pointer is to take there.
               coveredPivot={transformOverlayShown && onPivotPick && transformOverlay?.pivotMarker && rotationPivot ? rotationPivot : null}
             />

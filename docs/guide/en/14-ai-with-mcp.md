@@ -164,6 +164,9 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_add_reference_points` | marks reference points - on the centre, corners or edge middles of objects, or at exact positions - that shapes snap to |
 | `layerling_list_reference_points` | lists the reference points with their ids and positions |
 | `layerling_remove_reference_points` | deletes reference points by id, or all of them |
+| `layerling_add_guide_lines` | adds dashed construction guide lines parallel to edges of objects' top face (with an offset in mm) or between exact coordinates, that shapes snap to |
+| `layerling_list_guide_lines` | lists the guide lines with their ids and endpoints |
+| `layerling_remove_guide_lines` | deletes guide lines by id, or all of them |
 | `layerling_list_notes` | reads the user's notes with their text, the body each is pinned to and whether it is a request for the AI |
 | `layerling_wait_for_notes` | waits until you tick {{ui:note.forAi}} on a note, and hands the request over at once |
 | `layerling_add_note` | puts a note on the model, pinned to an object or free on the plate |

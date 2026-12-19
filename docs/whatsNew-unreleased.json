@@ -1,6 +1,27 @@
 [
   {
     "title": {
+      "en": "Guide lines along edges: construction geometry that shapes snap to",
+      "da": "Hjælpelinjer langs kanter: konstruktionslinjer som former fanger på",
+      "de": "Hilfslinien an Kanten: Konstruktionslinien zum Einrasten"
+    },
+    "body": {
+      "en": "Right-click a body and choose Guide line along an edge to place dashed construction lines parallel to one or more edges of its top face, with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge). Each line stretches across the active plate, is never printed, and is shown or hidden together with reference points.\n\nDragged and resized shapes snap with their edges and middle onto guide lines, and where two guide lines cross, that crossing acts as a snap point too. Click a line's orange handle to inspect or delete it, or remove all guide lines from the context menu.",
+      "da": "Højreklik på et legeme og vælg Hjælpelinje langs en kant for at lægge stiplede hjælpelinjer parallelt med en eller flere kanter på oversiden med en afstand i mm (positiv = indad, negativ = udad, 0 = på kanten). Hver linje rækker over den aktive byggeplade, printes aldrig og vises eller skjules sammen med referencepunkterne.\n\nFormer, der trækkes eller skaleres, fanger med kanter og midte på hjælpelinjerne, og krydsningspunkter mellem to hjælpelinjer virker også som fangpunkter. Klik på linjens orange håndtag for at se eller slette den, eller slet alle hjælpelinjer i højrekliksmenuen.",
+      "de": "Klicke mit der rechten Maustaste auf einen Körper und wähle Hilfslinie an einer Kante, um gestrichelte Hilfslinien parallel zu einer oder mehreren Kanten seiner Oberseite zu setzen – mit Abstand in mm (positiv = nach innen, negativ = nach außen, 0 = auf der Kante). Jede Linie läuft über die aktive Druckplatte, wird nie gedruckt und zusammen mit den Bezugspunkten ein- oder ausgeblendet.\n\nBeim Verschieben und Skalieren rasten Kanten und Mitte anderer Formen an Hilfslinien ein; Schnittpunkte zweier Hilfslinien dienen ebenfalls als Fangpunkte. Klicke auf den orangefarbenen Griff einer Linie zum Prüfen oder Löschen, oder entferne alle Hilfslinien über das Kontextmenü."
+    },
+    "topic": {
+      "en": "Measuring",
+      "da": "Måling",
+      "de": "Messen"
+    },
+    "guide": {
+      "chapter": "measuring",
+      "section": "referencePoints"
+    }
+  },
+  {
+    "title": {
       "en": "Please save and reload all open layerling tabs",
       "da": "Gem og genindlæs alle åbne layerling-faner",
       "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"

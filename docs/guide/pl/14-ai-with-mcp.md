@@ -164,6 +164,9 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_add_reference_points` | stawia punkty odniesienia (na środku, narożnikach albo środkach krawędzi obiektów albo w dokładnych pozycjach), do których przyciągają się kształty |
 | `layerling_list_reference_points` | wypisuje punkty odniesienia z identyfikatorami i pozycjami |
 | `layerling_remove_reference_points` | usuwa punkty odniesienia według identyfikatora albo wszystkie |
+| `layerling_add_guide_lines` | dodaje przerywane linie pomocnicze równoległe do krawędzi górnej ściany (z odsunięciem w mm) lub między dokładnymi współrzędnymi |
+| `layerling_list_guide_lines` | wyświetla listę linii pomocniczych z ich identyfikatorami i końcami |
+| `layerling_remove_guide_lines` | usuwa linie pomocnicze według identyfikatora lub wszystkie naraz |
 | `layerling_list_notes` | czyta notatki użytkownika z ich tekstem, bryłą, do której każda jest przypięta, i informacją, czy to prośba do AI |
 | `layerling_wait_for_notes` | czeka, aż zaznaczysz {{ui:note.forAi}} przy notatce, i od razu przekazuje prośbę |
 | `layerling_add_note` | stawia notatkę na modelu, przypiętą do obiektu lub swobodnie na płycie |

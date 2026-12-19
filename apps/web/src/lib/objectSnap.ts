@@ -6,7 +6,16 @@
  * Huellrechtecke, so wie Ausrichten sie auch nimmt.
  */
 
-export type SnapBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+export type SnapBox = {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** When set, only edges/middles along this axis snap (used for axis-aligned guide lines). */
+  onlyAxis?: "x" | "z";
+  /** Diagonal guide line segment in XZ; snaps the nearest point on the segment to the box's edges/centre. */
+  segment?: { x: number; z: number; x2: number; z2: number };
+};
 
 /** A guide line at `value` on `axis`, drawn across the other axis from `from` to `to`. */
 export type ObjectSnapGuide = { axis: "x" | "z"; value: number; from: number; to: number };
@@ -26,9 +35,10 @@ function nearer(best: number | null, offset: number, threshold: number) {
   return Math.abs(offset) <= threshold && (best === null || Math.abs(offset) < Math.abs(best) - SAME_LINE) ? offset : best;
 }
 
-function bestOffset(moving: number[], targets: SnapBox[], pick: (box: SnapBox) => number[], threshold: number): number | null {
+function bestOffset(moving: number[], targets: SnapBox[], axis: "x" | "z", pick: (box: SnapBox) => number[], threshold: number): number | null {
   let best: number | null = null;
   targets.forEach((target) => {
+    if (target.segment || (target.onlyAxis && target.onlyAxis !== axis)) return;
     pick(target).forEach((line) => {
       moving.forEach((own) => {
         best = nearer(best, line - own, threshold);
@@ -50,14 +60,47 @@ export function shiftSnapBox(box: SnapBox, dx: number, dz: number): SnapBox {
  */
 export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold: number, walls?: SideWalls): ObjectSnapResult {
   if ((targets.length === 0 && !walls) || !(threshold > 0)) return { dx: null, dz: null, guides: [] };
-  let dx = bestOffset(lines(moving.minX, moving.maxX), targets, (box) => lines(box.minX, box.maxX), threshold);
-  let dz = bestOffset(lines(moving.minZ, moving.maxZ), targets, (box) => lines(box.minZ, box.maxZ), threshold);
+  let dx = bestOffset(lines(moving.minX, moving.maxX), targets, "x", (box) => lines(box.minX, box.maxX), threshold);
+  let dz = bestOffset(lines(moving.minZ, moving.maxZ), targets, "z", (box) => lines(box.minZ, box.maxZ), threshold);
   if (walls) {
     // A wall pulls only the side that faces it, never the middle or the far side, so a part never jumps through it.
     walls.x.min.forEach((wall) => { dx = nearer(dx, wall.value - moving.minX, threshold); });
     walls.x.max.forEach((wall) => { dx = nearer(dx, wall.value - moving.maxX, threshold); });
     walls.z.min.forEach((wall) => { dz = nearer(dz, wall.value - moving.minZ, threshold); });
     walls.z.max.forEach((wall) => { dz = nearer(dz, wall.value - moving.maxZ, threshold); });
+  }
+  // Diagonal guide lines: snap the nearest of the moving box's edges/centre to the nearest point on the segment.
+  if (dx === null && dz === null) {
+    const segTargets = targets.filter((target) => target.segment);
+    if (segTargets.length > 0) {
+      const xs = lines(moving.minX, moving.maxX);
+      const zs = lines(moving.minZ, moving.maxZ);
+      let bestDist = threshold;
+      let bestPull: { dx: number; dz: number } | null = null;
+      for (const target of segTargets) {
+        const seg = target.segment!;
+        const sdx = seg.x2 - seg.x;
+        const sdz = seg.z2 - seg.z;
+        const lenSq = sdx * sdx + sdz * sdz;
+        if (lenSq <= 1e-12) continue;
+        for (const px of xs) {
+          for (const pz of zs) {
+            const t = Math.min(1, Math.max(0, ((px - seg.x) * sdx + (pz - seg.z) * sdz) / lenSq));
+            const nx = seg.x + sdx * t;
+            const nz = seg.z + sdz * t;
+            const dist = Math.hypot(nx - px, nz - pz);
+            if (dist <= bestDist - SAME_LINE || (bestPull === null && dist <= threshold)) {
+              bestDist = dist;
+              bestPull = { dx: nx - px, dz: nz - pz };
+            }
+          }
+        }
+      }
+      if (bestPull) {
+        dx = bestPull.dx;
+        dz = bestPull.dz;
+      }
+    }
   }
   const snapped = shiftSnapBox(moving, dx ?? 0, dz ?? 0);
   const guides: ObjectSnapGuide[] = [];
@@ -73,6 +116,7 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
   const addGuides = (axis: "x" | "z") => {
     const own = axis === "x" ? lines(snapped.minX, snapped.maxX) : lines(snapped.minZ, snapped.maxZ);
     targets.forEach((target) => {
+      if (target.segment || (target.onlyAxis && target.onlyAxis !== axis)) return;
       const theirs = axis === "x" ? lines(target.minX, target.maxX) : lines(target.minZ, target.maxZ);
       theirs.forEach((line) => {
         if (!own.some((value) => Math.abs(value - line) < SAME_LINE)) return;
@@ -119,6 +163,7 @@ export type MoveWallSnap = { height: { min: number; max: number }; skip: Readonl
 /** The left, middle and right (or front, middle and back) lines of each box along `axis`. */
 export function boxEdgeTargets(boxes: readonly SnapBox[], axis: "x" | "z"): EdgeSnapTarget[] {
   return boxes.flatMap((box) => {
+    if (box.segment || (box.onlyAxis && box.onlyAxis !== axis)) return [];
     const [min, max] = axis === "x" ? [box.minX, box.maxX] : [box.minZ, box.maxZ];
     const [from, to] = axis === "x" ? [box.minZ, box.maxZ] : [box.minX, box.maxX];
     return lines(min, max).map((value) => ({ value, from, to }));

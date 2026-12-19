@@ -155,6 +155,7 @@ Checking and measuring
 - `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
+- `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - dashed construction lines along edges (with offset) or between coordinates, never printed; shapes snap to them and to their crossings.
 - `list_notes`, `wait_for_notes`, `add_note`, `update_note`, `remove_notes`.
 
 View and pictures

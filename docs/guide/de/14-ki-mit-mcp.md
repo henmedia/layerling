@@ -164,6 +164,9 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_add_reference_points` | setzt Bezugspunkte - auf Mitte, Ecken oder Kantenmitten von Objekten oder an genauen Stellen -, an denen Formen einrasten |
 | `layerling_list_reference_points` | listet die Bezugspunkte mit Kennung und Lage auf |
 | `layerling_remove_reference_points` | löscht Bezugspunkte nach Kennung oder alle |
+| `layerling_add_guide_lines` | setzt gestrichelte Hilfslinien parallel zu Kanten der Oberseite (mit Abstand in mm) oder zwischen genauen Koordinaten, an denen Formen einrasten |
+| `layerling_list_guide_lines` | listet die Hilfslinien mit ihren Kennungen und Endpunkten auf |
+| `layerling_remove_guide_lines` | löscht Hilfslinien anhand ihrer Kennung oder alle auf einmal |
 | `layerling_list_notes` | liest die Notizen des Nutzers mit Text, dem Körper, an dem jede hängt, und ob sie ein Auftrag für die KI ist |
 | `layerling_wait_for_notes` | wartet, bis du an einer Notiz {{ui:note.forAi}} ankreuzt, und gibt den Auftrag sofort weiter |
 | `layerling_add_note` | setzt eine Notiz ans Modell, an einen Körper geheftet oder frei auf der Arbeitsebene |

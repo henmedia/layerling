@@ -164,6 +164,9 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_reference_points` | marchează puncte de referință - în centrul, colțurile sau mijloacele muchiilor obiectelor, sau în poziții exacte - pe care se fixează formele |
 | `layerling_list_reference_points` | listează punctele de referință cu id-urile și pozițiile lor |
 | `layerling_remove_reference_points` | șterge puncte de referință după id sau pe toate |
+| `layerling_add_guide_lines` | adaugă linii de ghidare punctate paralele cu muchiile feței superioare (cu decalaj în mm) sau între coordonate exacte |
+| `layerling_list_guide_lines` | listează liniile de ghidare cu id-urile și capetele lor |
+| `layerling_remove_guide_lines` | șterge liniile de ghidare după id sau pe toate odată |
 | `layerling_list_notes` | citește notițele utilizatorului cu textul lor, corpul de care este fixată fiecare și dacă este o cerere pentru IA |
 | `layerling_wait_for_notes` | așteaptă până când bifezi {{ui:note.forAi}} la o notiță și predă imediat cererea |
 | `layerling_add_note` | pune o notiță pe model, fixată de un obiect sau liberă pe platformă |

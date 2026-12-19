@@ -316,7 +316,9 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
-import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
+import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
+import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
+import { DEFAULT_GUIDE_LINE_SETTINGS, GuideLinePanel, type GuideLineSettings } from "@/components/workplane/GuideLinePanel";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
@@ -3433,6 +3435,19 @@ function mcpPointInfo(note: WorkplaneNote) {
   return { id: note.id, x: round(note.x), z: round(note.z), elevation: round(note.y) };
 }
 
+/** A guide line as an AI sees it (#128): endpoints on the plate and elevation as the height. */
+function mcpGuideLineInfo(note: WorkplaneNote) {
+  const round = (value: number) => Number(value.toFixed(4));
+  return {
+    id: note.id,
+    x: round(note.x),
+    z: round(note.z),
+    x2: round(note.x2 ?? note.x),
+    z2: round(note.z2 ?? note.z),
+    elevation: round(note.y),
+  };
+}
+
 /** A note as the AI agent reads it (#1191): its text, whether it is a request for the agent, the agent's answer, and the body it is pinned to. */
 function mcpNoteInfo(note: WorkplaneNote, shapes: readonly WorkplaneShape[]) {
   const round = (value: number) => Number(value.toFixed(4));
@@ -4146,6 +4161,7 @@ export function LayerlingEditor({
   const [arrayTool, setArrayTool] = useState<ArraySettings | null>(null);
   const [scalePercentTool, setScalePercentTool] = useState<ScalePercentSettings | null>(null);
   const [scalePercentError, setScalePercentError] = useState<string | null>(null);
+  const [guideLineTool, setGuideLineTool] = useState<GuideLineSettings | null>(null);
   // The model scale chosen last stays for the next time the window opens: a model railway builder keeps to one gauge.
   const lastModelScaleRef = useRef<Pick<ScalePercentSettings, "by" | "ratio" | "useRealSize" | "realSize" | "axis"> | null>(null);
   const editorLanguage = useLanguage();
@@ -6775,7 +6791,7 @@ export function LayerlingEditor({
     () => (historyIndexRef.current === historyRef.current.length - 1 ? historyRef.current[historyIndexRef.current] ?? null : null),
     [],
   );
-  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
+  const { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
   flushPendingNoteCommitRef.current = flushPendingNoteCommit;
   cancelPendingNoteCommitRef.current = cancelPendingNoteCommit;
   pendingNoteValueRef.current = pendingNotesRef;
@@ -6786,6 +6802,19 @@ export function LayerlingEditor({
       if (box) addReferencePoints(referencePointsForBox(box, spot));
     },
     [addReferencePoints, selectedShapes],
+  );
+
+  const applyGuideLineTool = useCallback(
+    (offsetOverride?: number) => {
+      if (!guideLineTool || guideLineTool.edges.length === 0) return;
+      const box = unionReferenceBoxes(selectedShapes.filter((shape) => !shape.hole).map(meshAabb));
+      if (!box) return;
+      const offset = typeof offsetOverride === "number" && Number.isFinite(offsetOverride) ? offsetOverride : guideLineTool.offset;
+      const plate = activePlateSpan(workspaceSettings, buildPlates.active);
+      addGuideLines(guideLinesForBox(box, guideLineTool.edges, offset, plate));
+      setGuideLineTool(null);
+    },
+    [addGuideLines, buildPlates.active, guideLineTool, selectedShapes, workspaceSettings],
   );
 
   /**
@@ -25053,7 +25082,7 @@ export function LayerlingEditor({
           added: created.length,
           points: created,
           note: created.length === 0
-            ? "Nothing added: these points are already marked, or the design holds as many notes and points as it can."
+            ? "Nothing added: these points are already marked, or the design holds as many notes, points and lines as it can."
             : "Points on the top face of the objects (elevation is the height). Shapes snap to them when dragged, and the corner ruler snaps to them.",
         };
       }
@@ -25073,9 +25102,66 @@ export function LayerlingEditor({
         return { removed: targets.length };
       }
 
+      if (command.action === "add_guide_lines") {
+        let segments: GuideLineSegment[];
+        if (Array.isArray(params.lines)) {
+          segments = params.lines.map((entry) => {
+            const line = (entry ?? {}) as Record<string, unknown>;
+            const x = Number(line.x);
+            const z = Number(line.z);
+            const x2 = Number(line.x2);
+            const z2 = Number(line.z2);
+            const y = Number(line.elevation ?? 0);
+            if (![x, y, z, x2, z2].every(Number.isFinite)) throw new Error("Each guide line needs numbers for x, z, x2 and z2, and optionally for elevation");
+            if (Math.hypot(x2 - x, z2 - z) < 1e-6) throw new Error("A guide line needs two different ends");
+            return { x, y, z, x2, y2: y, z2 };
+          });
+        } else {
+          const rawEdges = Array.isArray(params.edges) ? params.edges : typeof params.edge === "string" ? [params.edge] : [];
+          const edges = rawEdges.filter((edge): edge is GuideLineEdge => typeof edge === "string" && (GUIDE_LINE_EDGES as readonly string[]).includes(edge));
+          if (edges.length === 0 || edges.length !== rawEdges.length) {
+            throw new Error("edges must be an array of left, right, front or back");
+          }
+          const offset = params.offset === undefined ? 0 : Number(params.offset);
+          if (!Number.isFinite(offset)) throw new Error("offset must be a finite number in mm");
+          const requestedIds = mcpObjectIds(params.ids ?? params.id);
+          const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
+          const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
+          if (targets.length === 0) throw new Error("Name the objects with ids, or select some, or pass lines");
+          const box = unionReferenceBoxes(targets.map(meshAabb));
+          if (!box) throw new Error("The objects have no size");
+          const plate = activePlateSpan(workspaceSettingsRef.current, buildPlates.active);
+          segments = guideLinesForBox(box, edges, offset, plate);
+        }
+        if (segments.length === 0) throw new Error("No guide lines given");
+        const createdIds = addGuideLines(segments);
+        const created = guideLines(notesRef.current).filter((line) => createdIds.includes(line.id)).map(mcpGuideLineInfo);
+        return {
+          added: created.length,
+          lines: created,
+          note: created.length === 0
+            ? "Nothing added: these guide lines already exist, or the design holds as many notes, points and lines as it can."
+            : "Dashed guide lines in space (elevation is the height). Dragged and resized shapes snap to them and to their crossings.",
+        };
+      }
+
+      if (command.action === "list_guide_lines") {
+        return { lines: guideLines(historyViewStateRef.current?.notes ?? notesRef.current).map(mcpGuideLineInfo) };
+      }
+
+      if (command.action === "remove_guide_lines") {
+        const removeAll = params.ids === undefined && params.id === undefined;
+        const ids = removeAll ? [] : mcpExplicitIds(params.ids ?? params.id, "guide line ids");
+        const current = notesRef.current;
+        const targets = guideLines(current).filter((line) => removeAll || ids.includes(line.id));
+        if (!removeAll && targets.length === 0) throw new Error("No guide line has these ids");
+        if (targets.length > 0) commitNotes(current.filter((note) => !targets.includes(note)), t("status.guideLineRemoved"));
+        return { removed: targets.length };
+      }
+
       if (command.action === "list_notes") {
         // In the History view the notes of the state shown, on its bodies (Antigravity round 27).
-        const notes = normalizeNotes(historyViewStateRef.current?.notes ?? notesRef.current).filter((note) => note.kind !== "point");
+        const notes = normalizeNotes(historyViewStateRef.current?.notes ?? notesRef.current).filter((note) => !isConstructionNote(note));
         const wanted = params.onlyForAi === true ? notes.filter((note) => note.forAi) : notes;
         return { notes: wanted.map((note) => mcpNoteInfo(note, viewedShapes())) };
       }
@@ -25083,7 +25169,7 @@ export function LayerlingEditor({
       if (command.action === "add_note") {
         const text = typeof params.text === "string" ? params.text.trim() : "";
         if (!text) throw new Error("text must be the note's words");
-        if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes and points as it can (${NOTE_COUNT_LIMIT})`);
+        if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes, points and lines as it can (${NOTE_COUNT_LIMIT})`);
         const objectId = typeof params.objectId === "string" ? params.objectId : "";
         const target = objectId ? currentShapes().find((shape) => shape.id === objectId) : undefined;
         if (objectId && !target) throw new Error("No top-level object has this objectId");
@@ -25108,7 +25194,7 @@ export function LayerlingEditor({
 
       if (command.action === "update_note") {
         const id = typeof params.id === "string" ? params.id : "";
-        const existing = notesRef.current.find((note) => note.id === id && note.kind !== "point");
+        const existing = notesRef.current.find((note) => note.id === id && !isConstructionNote(note));
         if (!existing) throw new Error("No note has this id; layerling_list_notes lists them");
         const patch: Partial<WorkplaneNote> = {};
         if (typeof params.text === "string") patch.text = params.text;
@@ -25126,7 +25212,7 @@ export function LayerlingEditor({
         const ids = mcpStringArray(params.ids ?? params.id);
         if (ids.length === 0) throw new Error("Name the notes to delete with ids");
         const current = notesRef.current;
-        const targets = current.filter((note) => note.kind !== "point" && ids.includes(note.id));
+        const targets = current.filter((note) => !isConstructionNote(note) && ids.includes(note.id));
         if (targets.length === 0) throw new Error("No note has these ids");
         commitNotes(current.filter((note) => !targets.includes(note)), t("status.noteRemoved"));
         return { removed: targets.length };
@@ -26081,6 +26167,7 @@ export function LayerlingEditor({
     rebuildSketchBodyFill,
     revolvedShapeWithSettings,
     applyCustomFontToSelection,
+    addGuideLines,
     addReferencePoints,
     commitNotes,
     applyCadModifierForMcp,
@@ -28390,6 +28477,10 @@ export function LayerlingEditor({
           setScalePercentError(null);
           return;
         }
+        if (guideLineTool) {
+          setGuideLineTool(null);
+          return;
+        }
         // The tool windows with a Cancel button go down as with it, and Align, Mirror and Select multiple end, before
         // the selection goes: Escape took the selection away from behind the open window (Antigravity, round 20).
         // A window at work waits, as Delete face does: closed, its step still came in seconds later (Antigravity round 35).
@@ -28777,6 +28868,7 @@ export function LayerlingEditor({
     applyDeleteFaceTool,
     surfaceFacePick,
     surfaceRegionDraw,
+    guideLineTool,
     scalePercentTool,
     selectedIds,
     selectedShapes,
@@ -28924,6 +29016,7 @@ export function LayerlingEditor({
       ];
       if (shapes.some((shape) => shape.hidden)) items.push({ key: "showHidden", label: t("contextMenu.showHidden"), shortcut: "Ctrl+Shift+H", onSelect: showHidden });
       if (referencePoints(notes).length > 0) items.push({ key: "removePoints", label: t("contextMenu.removeAllPoints", { count: referencePoints(notes).length }), danger: true, separated: true, onSelect: removeAllReferencePoints });
+      if (guideLines(notes).length > 0) items.push({ key: "removeGuideLines", label: t("contextMenu.removeAllGuideLines", { count: guideLines(notes).length }), danger: true, separated: referencePoints(notes).length === 0, onSelect: removeAllGuideLines });
       return items;
     }
     const allHoles = selectedShapes.every((shape) => shape.hole);
@@ -29016,7 +29109,9 @@ export function LayerlingEditor({
         ...(activeRotationPivot ? [{ key: "markPivot", label: t("contextMenu.markPivot"), onSelect: () => addReferencePoints([activeRotationPivot]) }] : []),
         { key: "markCorners", label: t("contextMenu.markCorners"), onSelect: () => markSelectionPoints("corners") },
         { key: "markMidpoints", label: t("contextMenu.markMidpoints"), onSelect: () => markSelectionPoints("midpoints") },
+        { key: "guideLine", label: t("contextMenu.guideLine"), onSelect: () => setGuideLineTool({ ...DEFAULT_GUIDE_LINE_SETTINGS }) },
         ...(referencePoints(notes).length > 0 ? [{ key: "removePoints", label: t("contextMenu.removeAllPoints", { count: referencePoints(notes).length }), danger: true, onSelect: removeAllReferencePoints }] : []),
+        ...(guideLines(notes).length > 0 ? [{ key: "removeGuideLines", label: t("contextMenu.removeAllGuideLines", { count: guideLines(notes).length }), danger: true, onSelect: removeAllGuideLines }] : []),
       );
     }
     items.push(
@@ -29624,6 +29719,7 @@ export function LayerlingEditor({
           onSplitSpotPick={pickSplitSpot}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
+          presentationMode={viewMode.mode === "presentation"}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;
             workplaneHiddenRef.current = next;
@@ -29810,6 +29906,7 @@ export function LayerlingEditor({
           onNoteAdd={addNote}
           onAddReferencePoints={addReferencePoints}
           onRemoveAllReferencePoints={removeAllReferencePoints}
+          onRemoveAllGuideLines={removeAllGuideLines}
           onNoteUpdate={updateNote}
           onNoteRemove={removeNote}
           onNoteModeChange={setNoteMode}
@@ -30029,6 +30126,16 @@ export function LayerlingEditor({
           onFilter={(patch: { filterKind?: FindingKind | ""; filterPart?: string }) => setLayerCheckTool((current) => current ? { ...current, ...patch } : current)}
           onView={changeLayerView}
           onClose={closeLayerCheck}
+        />
+      ) : null}
+      {guideLineTool && selectedShapes.some((shape) => !shape.hole) ? (
+        <GuideLinePanel
+          targetName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
+          settings={guideLineTool}
+          workspace={workspaceSettings}
+          onChange={(patch) => setGuideLineTool((current) => current ? { ...current, ...patch } : current)}
+          onApply={applyGuideLineTool}
+          onCancel={() => setGuideLineTool(null)}
         />
       ) : null}
       {scalePercentTool && selectedShapes.length > 0 ? (

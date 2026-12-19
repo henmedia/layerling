@@ -2860,6 +2860,54 @@ export const tools = [
     },
   },
   {
+    name: "layerling_add_guide_lines",
+    description: "Add dashed construction guide lines in space that dragged and resized shapes snap to (and whose crossings act as snap points). They are never printed or exported and travel with the design. Either choose edges (left, right, front, back) of objects' top face box with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge), or pass exact segments with `lines`.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Objects whose top face box to measure from. Left out: the selection." },
+        edges: {
+          type: "array",
+          items: { type: "string", enum: ["left", "right", "front", "back"] },
+          description: "Edges of the top face box to draw guide lines parallel to.",
+        },
+        offset: { type: "number", description: "Offset from each chosen edge in mm (positive = inwards, negative = outwards, 0 = on the edge). Default 0." },
+        lines: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              x: { type: "number", description: "Start X on the plate, in mm." },
+              z: { type: "number", description: "Start Z on the plate, in mm (positive towards the front)." },
+              x2: { type: "number", description: "End X on the plate, in mm." },
+              z2: { type: "number", description: "End Z on the plate, in mm." },
+              elevation: { type: "number", description: "Height in mm, default 0." },
+            },
+            required: ["x", "z", "x2", "z2"],
+          },
+          description: "Exact guide line segments instead of deriving from object edges.",
+        },
+      },
+    },
+  },
+  {
+    name: "layerling_list_guide_lines",
+    description: "List the guide lines of the design: id, x, z, x2, z2 and elevation in mm.",
+    inputSchema: { ...editorTargetSchema, properties: { ...editorTargetSchema.properties } },
+  },
+  {
+    name: "layerling_remove_guide_lines",
+    description: "Delete guide lines by id, or all of them when no ids are given.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Guide lines to delete. Left out: all guide lines." },
+      },
+    },
+  },
+  {
     name: "layerling_list_notes",
     description: "Read the notes the user has put on the model, with the editor's Note tool. A note is a pin with text, free on the plate or pinned to an object. Each comes with its id, text, forAi (the user ticked For the AI: a request to you), reply (what you answered under it), object (the body it is pinned to, with id and name, or null), x, z and elevation in mm (the plate's X, its depth, positive towards the front, and the height), and open. Reference points are not notes; layerling_list_reference_points lists those. Use onlyForAi to get just the requests. Do the work a request asks for, then answer it with layerling_update_note.",
     inputSchema: {
