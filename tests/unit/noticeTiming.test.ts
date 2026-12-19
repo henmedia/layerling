@@ -47,6 +47,21 @@ describe("the unit switch beside the snap grid (#422)", () => {
     expect(back.gridBlockPreset).toBe(metric.gridBlockPreset);
   });
 
+  it("keeps the remembered inch grid across a visit to Bricks, which shares the millimetre grid (Issue #2884)", () => {
+    const metric = { ...DEFAULT_WORKPLANE_WORKSPACE, gridBlockPreset: "1 mm", gridBlockSize: 1 };
+    const imperial = workspaceForUnits(metric, "Imperial");
+    const inch = workspaceForUnits({ ...imperial, gridBlockPreset: "1/2 in", gridBlockSize: 12.7 }, "Metric (Default)");
+    const bricks = workspaceForUnits(inch, "Bricks");
+    expect(bricks.units).toBe("Bricks");
+    expect(bricks.scale).toBe("1:1 (studs)");
+    expect(bricks.gridBlockPreset).toBe(inch.gridBlockPreset);
+    expect(bricks.gridBlockOtherUnits).toBe("1/2 in");
+    const again = workspaceForUnits(bricks, "Imperial");
+    expect(again.gridBlockPreset).toBe("1/2 in");
+    expect(again.gridBlockSize).toBe(12.7);
+    expect(workspaceForUnits(bricks, "Metric (Default)").scale).toBe("1:1 (millimeters)");
+  });
+
   it("brings the grid back that was set before, after a trip to inches (#442)", () => {
     const metric = { ...DEFAULT_WORKPLANE_WORKSPACE, gridBlockPreset: "1 mm", gridBlockSize: 1 };
     const imperial = workspaceForUnits(metric, "Imperial");

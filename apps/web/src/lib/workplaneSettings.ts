@@ -432,6 +432,11 @@ export function gridBlockForUnits(units: string, preset: string, size: number): 
  */
 export function workspaceForUnits<T extends Pick<WorkplaneWorkspaceSettings, "units" | "gridBlockPreset" | "gridBlockSize" | "scale"> & { gridBlockOtherUnits?: string }>(workspace: T, units: string): T {
   if (units === workspace.units) return workspace;
+  // Metric and Bricks share the millimetre grid: between them only the system and its scale change, so the inch grid remembered from before survives (Issue #2884, AG round 1).
+  if ((workspace.units === "Imperial") === (units === "Imperial")) {
+    const next = { ...workspace, units };
+    return { ...next, scale: normalizeScaleForUnits(next.units, next.scale) };
+  }
   const remembered = workspace.gridBlockOtherUnits;
   const arrivingInInches = units === "Imperial";
   const rememberedFits = remembered !== undefined && remembered !== "Custom" && (inchGridPresetMm(remembered) !== null) === arrivingInInches;
