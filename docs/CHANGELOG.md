@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 33 (sketch robustness):** Sketch robustness: two lines crossing a hair's breadth from a line's end no longer leave a zero-length piece behind, and an arc through points with impossible coordinates is refused instead of giving an arc with no size.
+
 - **Whole-project check, nineteenth pass, part 32 (snapping):** Snapping: on a workspace with several plates, snapping to the grid on plate 2 and later now lands on that plate's visible grid lines instead of up to 1 mm beside them.
 
 - **Whole-project check, nineteenth pass, part 31 (shell inserts):** Shell inserts: a knob or bar on a box with an open side that is turned by an odd angle (15°, 30°, 45° and so on) is now placed on the open side instead of failing with "closed".
