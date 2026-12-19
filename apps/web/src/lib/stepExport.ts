@@ -597,7 +597,12 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
-    if (kept.length === solids.length) return false;
+    // A boolean cut or fuse returns a compound around its single solid; leaving that wrapper in makes OCCT's XCAF
+    // writer emit a 'COMPOUND' product instead of a direct 'SOLID' product for a single-body part.
+    const kernel = occtKernel();
+    const id = (part.shape as { wrapped?: { id?: unknown } }).wrapped?.id;
+    const wrappedSingleSolid = kept.length === 1 && solids.length === 1 && kernel !== null && typeof id === "number" && !kernel.isSolid(id as ShapeHandle);
+    if (kept.length === solids.length && !wrappedSingleSolid) return false;
     // A part with loose shells or faces beside its solids stays whole: the repacked one would have only the solids.
     const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
       const faces = brep.getFaces(shape);
