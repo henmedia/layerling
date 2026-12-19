@@ -90,13 +90,20 @@ export function pasteSketchClipboard(
     segments: [...profile.segments, ...segments],
     images: [...(profile.images ?? []), ...images],
   }, createId);
-  // Crossing points all lie on a pasted line, so they belong to the selection.
+  // Only copied points and crossing points lying on a pasted line belong to the selection
+  // (existing unsplit crossings elsewhere in the profile may also be refined by addLineIntersectionPoints).
   const existingPointIds = new Set(profile.points.map((point) => point.id));
   const firstPasted = segments.length ? next.segments.findIndex((segment) => segment.id === segments[0].id) : -1;
+  const pastedSegments = firstPasted < 0 ? [] : next.segments.slice(firstPasted);
+  const pastedPointIds = new Set(points.map((point) => point.id));
+  for (const segment of pastedSegments) {
+    if (!existingPointIds.has(segment.startId)) pastedPointIds.add(segment.startId);
+    if (!existingPointIds.has(segment.endId)) pastedPointIds.add(segment.endId);
+  }
   return {
     profile: next,
-    pointIds: next.points.filter((point) => !existingPointIds.has(point.id)).map((point) => point.id),
-    segmentIds: firstPasted < 0 ? [] : next.segments.slice(firstPasted).map((segment) => segment.id),
+    pointIds: next.points.filter((point) => pastedPointIds.has(point.id)).map((point) => point.id),
+    segmentIds: pastedSegments.map((segment) => segment.id),
     imageIds: images.map((image) => image.id),
   };
 }
