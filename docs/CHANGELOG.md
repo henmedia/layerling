@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 19 (build plates under random sequences):** Changing how many build plates stand in a row was not always an undo step, so Undo and Redo afterwards could put back an old row layout; every change of the row layout is now undone and redone with the plates.
+
 - **Whole-project check, fifteenth pass, part 4 (paint in exports):** A Multicolor group whose parts were painted (brush, fill or height band) lost the paint in a 3MF or OBJ export; the painted areas go out in their colours again.
 
 - **Whole-project check, fifteenth pass, part 3 (holes in nearly flush groups):** A group of nearly flush parts with several holes, where a large hole beside the body came before a smaller one that was missed, kept the smaller hole filled in; every hole of the group is weighed now. The STEP export of such a group no longer misses a hole either, and the edge tool lets go of what a discarded try built.
