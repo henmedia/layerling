@@ -1160,8 +1160,10 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSoli
   let text: string;
   try {
     const merges = {};
-    let current = start as ShapeHandle;
-    for (const tool of tools) current = checkedHoleCut(kernel, current, tool as ShapeHandle, (cad, shape) => Boolean(cad.isValid(shape)), merges);
+    // Copy the caller's body and run fuzzy cuts on a copy so a near-flush hole that fuzzyCut misses
+    // does not widen tolerances on the body and break the plain cut fallback (#2847).
+    let current = kernel.copy(start as ShapeHandle);
+    for (const tool of tools) current = checkedHoleCut(kernel, current, tool as ShapeHandle, (cad, shape) => Boolean(cad.isValid(shape)), merges, true);
     text = kernel.toBREP(current);
   } catch (error) {
     throwIfKernelBroken(error);
