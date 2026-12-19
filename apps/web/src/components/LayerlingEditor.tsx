@@ -25324,8 +25324,10 @@ export function LayerlingEditor({
         if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
         if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
         if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
-        const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(asked === "off" ? null : asked);
-        if (params.turntable === true && mode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
+        const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
         let turning = mode === "presentation" && turntableRef.current;
         if (typeof params.turntable === "boolean" && mode === "presentation") {
           turning = params.turntable;

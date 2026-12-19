@@ -301,8 +301,13 @@ html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-hos
   opacity: 0;
 }
 
-.view-mode-exit.resting:hover,
-.view-mode-exit.resting:focus-within {
+.view-mode-exit.resting:hover {
+  opacity: 1;
+}
+
+/* A key brings the group back; a click leaves the focus on its button and still lets it fade. Its own rule, so a
+   browser without :has() keeps the one above. */
+.view-mode-exit.resting:has(:focus-visible) {
   opacity: 1;
 }
 
