@@ -4802,6 +4802,7 @@ export function LayerlingEditor({
           if (!current) return current;
           // Judged here and not on the ref: the answer can come before the session is drawn.
           const { edgeIds: presetEdgeIds, values: presetValues } = cadModifierPresetValues(preset, current.kind, existingEdgeIds);
+          const sharpAngle = sharpAngleForEdges(message.edges, presetEdgeIds, gesenkteSchwelle ?? current.sharpAngle);
           return {
             ...current,
             edges: message.edges,
@@ -4811,7 +4812,7 @@ export function LayerlingEditor({
             ...(message.faces?.meshUnavailable === "faceted" && !message.faces?.mesh
               ? { facePickDisabledReason: t("edge.pickFaceDisabledFaceted") }
               : {}),
-            sharpAngle: gesenkteSchwelle ?? current.sharpAngle,
+            sharpAngle,
             selectedEdgeIds: presetEdgeIds,
             ...(presetValues ?? {}),
             busy: presetEdgeIds.length > 0,
@@ -4820,7 +4821,7 @@ export function LayerlingEditor({
             componentPreviews: [],
             workingEdgeIds: [],
             failedEdgeIds: [],
-            error: message.selectableEdgeIds.length || gesenkteSchwelle ? null : t("edge.noManifoldEdges"),
+            error: message.selectableEdgeIds.length || gesenkteSchwelle || sharpAngle < current.sharpAngle ? null : t("edge.noManifoldEdges"),
           };
         });
         const reopened = edgeToolReopenedRef.current;
@@ -11211,6 +11212,7 @@ export function LayerlingEditor({
     shape: WorkplaneShape,
     params: Record<string, unknown>,
     lay?: (modified: WorkplaneShape) => void,
+    options?: { lowerSharpAngleForEdges?: boolean },
   ) => {
     invalidateCadModifierSession();
     mcpCheckEnum(params.kind, ["fillet", "chamfer", "chamfillet"], "kind");
@@ -11224,7 +11226,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const kind: CadModifierKind = params.kind === "fillet" ? "fillet" : params.kind === "chamfillet" ? "chamfillet" : "chamfer";
-    const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
+    const baseSharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
     // "largest": the largest size the picked edges take, searched as the panel's button does (Discussion #1635).
     const largest = params.amount === "largest";
     let amount = largest ? 0 : Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.abs(mcpNumber(params.amount, 1)));
@@ -11238,10 +11240,13 @@ export function LayerlingEditor({
     // negative amount as the panel takes it.
     const outward = (kind === "fillet" || kind === "chamfer") && !concave && (params.outward === true || (typeof params.amount === "number" && params.amount < 0));
     const endAmount = kind === "fillet" && !concave && !outward && params.endAmount !== undefined && params.endAmount !== null ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.endAmount, amount)) : undefined;
-    const { response, sourceParts } = await prepareCadModifierForMcp(shape, sharpAngle);
+    const { response, sourceParts } = await prepareCadModifierForMcp(shape, baseSharpAngle);
+    const requestedIds = mcpNumberArray(params.edgeIds);
+    const sharpAngle = options?.lowerSharpAngleForEdges && params.sharpAngle === undefined
+      ? sharpAngleForEdges(response.edges, requestedIds, baseSharpAngle)
+      : baseSharpAngle;
     const selectableIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
     const selectableIdSet = new Set(selectableIds);
-    const requestedIds = mcpNumberArray(params.edgeIds);
     const selectedEdgeIds = params.edgeIds === "all" || params.allEdges === true
       // A copy: corner edges taken along by the worker are added to it below.
       ? [...selectableIds]
@@ -14247,7 +14252,7 @@ export function LayerlingEditor({
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
       ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
-    }, (modified) => { rebuilt = modified; });
+    }, (modified) => { rebuilt = modified; }, { lowerSharpAngleForEdges: true });
     if (!rebuilt) throw new Error("The edge treatment returned nothing");
     let changed = rebuilt as WorkplaneShape;
     const changedFeature = changed.edgeTreatmentHistory?.[changed.edgeTreatmentHistory.length - 1]?.feature;

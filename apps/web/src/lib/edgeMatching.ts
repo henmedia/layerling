@@ -65,7 +65,8 @@ function meanNearest(from: readonly Point[], to: readonly Point[]) {
 /**
  * The angle threshold needed so every selectable stored edge in `pickedIds` stays in the candidate set when
  * rematching or relaying a saved treatment (e.g. a polygon's 19.7 deg edges saved after lowering the threshold below 25 deg).
- * Leaves `baseAngle` unchanged when every stored edge already meets it (and ignores smooth edges below 1 deg).
+ * Uses the same +1e-3 angle tolerance as `selectableCadModifierEdge`, leaves `baseAngle` unchanged when every stored edge
+ * already meets it, and ignores smooth edges below 1 deg.
  */
 export function sharpAngleForEdges(
   edges: readonly CadModifierEdge[],
@@ -75,7 +76,8 @@ export function sharpAngleForEdges(
   const picked = new Set(pickedIds);
   let lowest = baseAngle;
   for (const edge of edges) {
-    if (!picked.has(edge.id) || !edge.selectable || !edge.manifold || edge.boundary || edge.angle < 1) continue;
+    if (!picked.has(edge.id) || !edge.selectable || !edge.manifold || edge.boundary || edge.angle + 1e-3 < 1) continue;
+    if (edge.angle + 1e-3 >= baseAngle) continue;
     if (edge.angle < lowest) lowest = edge.angle;
   }
   return lowest < baseAngle ? Math.max(1, Math.floor(lowest)) : baseAngle;
