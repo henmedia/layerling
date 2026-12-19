@@ -11355,7 +11355,7 @@ export function LayerlingEditor({
    * (e.g. a round cylinder stretched to an oval, where edge 0 becomes the unselectable seam). Unchanged sizes
    * return `feature.edgeIds` directly with no extra kernel work.
    */
-  const resolveEditedEdgeIds = useCallback(async (target: WorkplaneShape, restored: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]) => {
+  const resolveEditedEdgeIds = useCallback(async (_target: WorkplaneShape, restored: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]) => {
     const storedIds = entry.feature.edgeIds ?? [];
     if (!storedIds.length) return storedIds;
     const resized = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
@@ -11369,7 +11369,9 @@ export function LayerlingEditor({
       await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
       await prepareCadModifierForMcp(restored, sharpAngle),
     ];
-    const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, target));
+    // Compare `old` (prepared from `entry.before`) against `fresh` (prepared from `restored`): using `entry.appliedFrame` -> `target`
+    // lost any turn or mirror baked into the mesh by a later treatment that `restoreShapeBeforeEdgeTreatment` already unwound onto `restored`.
+    const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.before, restored));
     const selectable = (edges: typeof fresh.edges) => edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
     // The numbers first: as long as they name edges of the same kind they hold, where a place can mistake two edges that
     // lie close together (the tips of a stretched crescent).
