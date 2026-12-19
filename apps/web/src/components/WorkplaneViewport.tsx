@@ -371,6 +371,9 @@ type WorkplaneViewportProps = {
   /** How many build plates the split can still give pieces of their own; null where it cannot (Discussion #2242). */
   gridfinityFreePlates?: number | null;
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
+  /** A picture frame: how many pieces Split's Fit printer would make of it, and opening Split in that mode. */
+  pictureFrameSplit?: { pieces: number | null } | null;
+  onPictureFrameSplit?: () => void;
   /** Lays so many clips out in front of the selected baseplate, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
   /** Lays the selected bin's swappable labels out in front of it (Discussion #2509). */
@@ -2308,6 +2311,8 @@ export function WorkplaneViewport({
   onGridfinitySplit,
   gridfinityFreePlates = null,
   onBoltSplit,
+  pictureFrameSplit = null,
+  onPictureFrameSplit,
   onGridfinityClips,
   onGridfinityLabels,
   onLayerText,
@@ -12595,6 +12600,8 @@ export function WorkplaneViewport({
           onGridfinitySplit={onGridfinitySplit}
           gridfinityFreePlates={gridfinityFreePlates}
           onBoltSplit={onBoltSplit}
+          pictureFrameSplit={pictureFrameSplit}
+          onPictureFrameSplit={onPictureFrameSplit}
           onGridfinityClips={onGridfinityClips}
           onGridfinityLabels={onGridfinityLabels}
           onLayerText={onLayerText}

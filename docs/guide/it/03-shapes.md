@@ -353,7 +353,7 @@ Una piastra a motivo è un corpo esatto: accetta raccordi, smussi e fori ed entr
 
 La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
 
-Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
+Una cornice più grande del piano di stampa: {{ui:pictureFrame.split}}, sotto le impostazioni della cornice, apre {{ui:editor.tool.split}} in {{ui:split.modeFit}}, che la taglia in pezzi che stanno sul piano e si uniscono con connettori. La riga sopra il pulsante dice se la cornice sta intera o in quanti pezzi viene tagliata. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Elementi per case in miniatura
 

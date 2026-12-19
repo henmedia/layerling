@@ -353,7 +353,7 @@ O placă cu model este un corp exact: acceptă rotunjiri, teșituri și găuri �
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
-Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
+O ramă mai mare decât patul de imprimare: {{ui:pictureFrame.split}}, sub setările ramei, deschide {{ui:editor.tool.split}} în {{ui:split.modeFit}}, care o taie în bucăți ce încap pe pat și se unesc cu conectori. Rândul de deasupra butonului spune dacă rama încape întreagă sau în câte bucăți este tăiată. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## Elemente de construcție pentru case în miniatură
 

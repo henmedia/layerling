@@ -353,7 +353,7 @@ Desen plakası tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulan�
 
 Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
 
-Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
+Baskı tablasından büyük bir çerçeve: çerçevenin ayarları altındaki {{ui:pictureFrame.split}}, {{ui:editor.tool.split}} aracını {{ui:split.modeFit}} ile açar; bu, çerçeveyi tablaya sığan ve bağlantı parçalarıyla birleşen parçalara keser. Düğmenin üstündeki satır, çerçevenin bütün olarak sığıp sığmadığını ya da kaç parçaya kesileceğini söyler. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Maket evler için yapı parçaları
 

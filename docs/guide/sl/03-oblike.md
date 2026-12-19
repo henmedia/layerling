@@ -353,7 +353,7 @@ Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze t
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
-Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
+Okvir, ki je večji od tiskalne podlage: {{ui:pictureFrame.split}} v nastavitvah okvirja odpre {{ui:editor.tool.split}} v načinu {{ui:split.modeFit}}, ki ga razreže na kose, ki gredo na podlago in se spojijo s spojkami. Vrstica nad gumbom pove, ali okvir gre na podlago v celoti ali na koliko kosov bo razrezan. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Gradbeni deli za modelne hiše
 

@@ -353,7 +353,7 @@ Uma placa de padrões é um corpo exato: aceita arredondamentos, chanfros e furo
 
 A linha por baixo das definições indica o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem se vê e a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é construído mais alto ou mais largo, e a linha também o indica.
 
-Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
+Uma moldura maior do que a base de impressão: {{ui:pictureFrame.split}}, nas definições da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na base e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 

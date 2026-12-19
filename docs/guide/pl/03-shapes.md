@@ -353,7 +353,7 @@ Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, faz
 
 Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
 
-Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
+Ramka większa niż stół drukarki: {{ui:pictureFrame.split}} w ustawieniach ramki otwiera {{ui:editor.tool.split}} w trybie {{ui:split.modeFit}}, który tnie ją na części mieszczące się na stole i łączone łącznikami. Wiersz nad przyciskiem mówi, czy ramka mieści się w całości, czy na ile części zostanie pocięta. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Elementy budynków do makiet domów
 

@@ -353,7 +353,7 @@ Une plaque à motif est un corps exact : elle accepte congés, chanfreins et per
 
 La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
 
-Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
+Un cadre plus grand que le plateau d'impression : {{ui:pictureFrame.split}}, sous les réglages du cadre, ouvre {{ui:editor.tool.split}} en mode {{ui:split.modeFit}}, qui le coupe en pièces qui tiennent sur le plateau et s'assemblent par des connecteurs. La ligne au-dessus du bouton dit si le cadre tient entier ou en combien de pièces il est coupé. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Éléments pour maisons miniatures
 

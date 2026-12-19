@@ -353,7 +353,7 @@ Una placa con patrón es un cuerpo exacto: admite redondeos, chaflanes y huecos 
 
 La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
 
-Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
+Un marco más grande que la cama de impresión: {{ui:pictureFrame.split}}, en los ajustes del marco, abre {{ui:editor.tool.split}} en {{ui:split.modeFit}}, que lo corta en piezas que caben en la cama y se unen con conectores. La línea sobre el botón dice si el marco cabe entero o en cuántas piezas se corta. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Piezas para casas en miniatura
 

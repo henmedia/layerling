@@ -353,7 +353,7 @@ En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål o
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
-En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
+En ram som är större än byggplattan: {{ui:pictureFrame.split}} under ramens inställningar öppnar {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som skär den i delar som får plats på plattan och fogas ihop med kopplingar. Raden ovanför knappen säger om ramen får plats hel eller i hur många delar den skärs. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## Husdelar för modellhus
 
