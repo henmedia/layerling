@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { framingMeshForShape } from "@/lib/editorMeshCore";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -53,7 +53,7 @@ export function noteWorldPosition(note: Pick<WorkplaneNote, "x" | "y" | "z" | "a
 
 /** How far `point` is from the surface of `shape`, or Infinity when it is not even near its box. */
 function distanceToSurface(shape: WorkplaneShape, point: THREE.Vector3) {
-  const mesh = meshForShape(shape);
+  const mesh = framingMeshForShape(shape);
   if (!mesh.faces.length) return Number.POSITIVE_INFINITY;
   // The box from the corners as they are, without a Vector3 for each of them.
   const box = new THREE.Box3();
@@ -148,4 +148,75 @@ export function notesPutBack(notes: WorkplaneNote[], kept: readonly WorkplaneNot
   if (!kept.length) return notes;
   const byId = new Map(kept.map((note) => [note.id, note]));
   return notes.map((note) => byId.get(note.id) ?? note);
+}
+
+/**
+ * Re-anchors notes across in-place group membership edits (adding loose shapes into a group or taking one part out),
+ * where `nextGroup` keeps `previousGroup.id` so `notesAfterShapeChange` would otherwise leave stale anchors behind.
+ */
+export function notesAfterGroupPartsChange(
+  notes: WorkplaneNote[],
+  previousGroup: WorkplaneShape,
+  nextGroup: WorkplaneShape,
+  options: { added?: readonly WorkplaneShape[]; taken?: WorkplaneShape },
+): WorkplaneNote[] {
+  if (notes.every((note) => !note.anchor)) return notes;
+  const addedById = new Map((options.added ?? []).map((shape) => [shape.id, shape]));
+  let changed = false;
+  const result = notes.map((note) => {
+    const anchor = note.anchor;
+    if (!anchor) return note;
+    if (options.added?.length) {
+      const source = anchor.shapeId === previousGroup.id ? previousGroup : addedById.get(anchor.shapeId);
+      if (!source) return note;
+      const world = noteAnchorWorld(source, anchor.normalized);
+      changed = true;
+      return { ...note, ...world, anchor: { shapeId: nextGroup.id, normalized: noteAnchorFromWorld(nextGroup, world) } };
+    }
+    if (options.taken && anchor.shapeId === previousGroup.id) {
+      const world = noteAnchorWorld(previousGroup, anchor.normalized);
+      const home = visibleShapeUnderPoint([options.taken, nextGroup], world) ?? nextGroup;
+      changed = true;
+      return { ...note, ...world, anchor: { shapeId: home.id, normalized: noteAnchorFromWorld(home, world) } };
+    }
+    return note;
+  });
+  return changed ? result : notes;
+}
+
+/**
+ * Re-anchors notes pinned to a shape stretched in place by `stretchShapeByPlane`: points past the cut plane shift
+ * with the moved half (or stay put for `fill === "replace"`), then bind onto the rebuilt body's new frame.
+ */
+export function notesAfterStretch(
+  notes: WorkplaneNote[],
+  before: WorkplaneShape,
+  after: WorkplaneShape,
+  plane: { normal: [number, number, number]; position: number },
+  stretch: number,
+  fill?: string,
+): WorkplaneNote[] {
+  if (!notes.some((note) => note.anchor?.shapeId === before.id)) return notes;
+  const length = Math.hypot(plane.normal[0], plane.normal[1], plane.normal[2]);
+  if (!Number.isFinite(length) || length < 1e-12) return notes;
+  const ux = plane.normal[0] / length;
+  const uy = plane.normal[1] / length;
+  const uz = plane.normal[2] / length;
+  return notes.map((note) => {
+    if (note.anchor?.shapeId !== before.id) return note;
+    const world = noteAnchorWorld(before, note.anchor.normalized);
+    let shift = 0;
+    if (fill !== "replace") {
+      const proj = world.x * ux + world.y * uy + world.z * uz;
+      if (stretch > 0) {
+        if (proj > plane.position) shift = stretch;
+      } else if (stretch < 0) {
+        const cut = -stretch;
+        if (proj >= plane.position + cut) shift = -cut;
+        else if (proj > plane.position) shift = plane.position - proj;
+      }
+    }
+    const moved = shift === 0 ? world : { x: world.x + ux * shift, y: world.y + uy * shift, z: world.z + uz * shift };
+    return { ...note, ...moved, anchor: { shapeId: after.id, normalized: noteAnchorFromWorld(after, moved) } };
+  });
 }

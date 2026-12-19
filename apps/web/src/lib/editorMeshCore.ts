@@ -1112,7 +1112,7 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
  * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
  * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
  */
-function framingMeshForShape(shape: WorkplaneShape): MeshData {
+export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
 }

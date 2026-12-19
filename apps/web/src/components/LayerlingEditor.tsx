@@ -323,7 +323,7 @@ import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUN
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
 import { DEFAULT_GUIDE_LINE_SETTINGS, GuideLinePanel, type GuideLineSettings } from "@/components/workplane/GuideLinePanel";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
-import { noteAnchorFromWorld, noteWorldPosition, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
+import { noteAnchorFromWorld, noteWorldPosition, notesAfterGroupPartsChange, notesAfterShapeChange, notesAfterStretch, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
@@ -9470,6 +9470,12 @@ export function LayerlingEditor({
       // A body scaled around keep-shape zones became a mesh and takes the old one's place as a whole.
       return entry ? entry.replace ?? canonicalizeShape({ ...shape, ...entry.patch }) : shape;
     });
+    if (!historyViewStateRef.current) {
+      for (const shape of shapesRef.current) {
+        const replaced = byId.get(shape.id)?.replace;
+        if (replaced) notesRef.current = notesOnNewFrame(notesRef.current, shape, replaced);
+      }
+    }
     const skipped = ids.length - targets.length;
     const scaledNotice = t(skipped > 0 ? "status.scaledByPercentSkipped" : "status.scaledByPercent", { percent: Math.round(percent * 100) / 100, count: targets.length, skipped });
     commitShapes(next, selectedIdsRef.current, result.zones > 0 ? `${scaledNotice}; ${t("status.scaledKeepingZones", { count: result.zones })}` : scaledNotice);
@@ -10797,6 +10803,14 @@ export function LayerlingEditor({
         return;
       }
       if (stretch !== undefined) {
+        if (!historyViewStateRef.current) {
+          const usedPlane = stretchPlane ? stretchPlane.plane : plane;
+          for (const [id, parts] of replacements) {
+            if (parts.length !== 1 || parts[0].id !== id) continue;
+            const before = shapesRef.current.find((shape) => shape.id === id);
+            if (before) notesRef.current = notesAfterStretch(notesRef.current, before, parts[0], usedPlane, stretch, stretchOptions?.fill);
+          }
+        }
         const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
         commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
         return;
@@ -18334,9 +18348,10 @@ export function LayerlingEditor({
    * Commits a part put into or taken out of a group, or says why not: a group holding a part of locked shape keeps
    * its size (#1277), and the commit would refuse it without a word to the caller. `amendNewest` joins the step before.
    */
-  const commitGroupPartsStep = useCallback((next: WorkplaneShape[], selection: string, message: string, amendNewest = false): string | null => {
+  const commitGroupPartsStep = useCallback((next: WorkplaneShape[], selection: string, message: string, amendNewest = false, remapNotes?: (notes: WorkplaneNote[]) => WorkplaneNote[]): string | null => {
     const held = shapeLockBroken(shapesRef.current, next.map(canonicalizeShape));
     if (held) return t("status.shapeLockHeld", { name: displayShapeName(held) });
+    if (remapNotes && !historyViewStateRef.current) notesRef.current = remapNotes(notesRef.current);
     commitShapes(next, selection, message, undefined, amendNewest);
     return shapesRef.current.some((shape) => shape.id === selection) ? null : t("status.groupChanged");
   }, [commitShapes]);
@@ -18378,6 +18393,7 @@ export function LayerlingEditor({
         regrouped.id,
         message,
         amendNewest,
+        (current) => notesAfterGroupPartsChange(current, group, regrouped, { added }),
       );
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, groupId: regrouped.id };
@@ -18426,7 +18442,7 @@ export function LayerlingEditor({
       }
       if (!result.group) return refuseOpenGroupStep(result.failure);
       const regrouped = result.group;
-      const held = commitGroupPartsStep(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape))), taken.id, result.mergeWarning || message);
+      const held = commitGroupPartsStep(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape))), taken.id, result.mergeWarning || message, false, (current) => notesAfterGroupPartsChange(current, group, regrouped, { taken }));
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, partIds: [taken.id], groupId: regrouped.id };
     } finally {
@@ -18724,6 +18740,7 @@ export function LayerlingEditor({
       setNotice(t(result.reason === "zoneGroup" ? "status.deformZonesGroup" : result.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: displayShapeName(shape) }));
       return;
     }
+    if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, shape, result.shape);
     commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
@@ -21308,6 +21325,7 @@ export function LayerlingEditor({
               ? "No keep-shape zone reaches into the object (mark one with keepShapeZone)"
               : t(deformed.reason === "zoneGroup" ? "status.deformZonesGroup" : deformed.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: displayShapeName(gefunden) }));
           }
+          if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, gefunden, deformed.shape);
           const next = currentShapes().map((shape) => (shape.id === gefunden.id ? deformed.shape : shape));
           commitShapes(next, [gefunden.id], t("status.deformedKeepingZones", { count: deformed.zones }));
           return { zones: deformed.zones, object: mcpShapeSummary(deformed.shape) };
@@ -24782,6 +24800,13 @@ export function LayerlingEditor({
         outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes());
         const parts = [...outcome.replacements.values()].flat();
         if (stretch !== undefined) {
+          if (!historyViewStateRef.current) {
+            for (const [id, replaced] of outcome.replacements) {
+              if (replaced.length !== 1 || replaced[0].id !== id) continue;
+              const before = currentShapes().find((shape) => shape.id === id);
+              if (before) notesRef.current = notesAfterStretch(notesRef.current, before, replaced[0], mcpStretchPlane, stretch, stretchFill);
+            }
+          }
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
