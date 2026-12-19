@@ -190,7 +190,7 @@ import { MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThic
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -6367,7 +6367,7 @@ export function LayerlingEditor({
       // Plates of another size (another printer) or in other rows: the bodies on the later plates keep their spot on theirs (#456).
       // Where that step is refused (History view, a locked shape), the plates stay as they are too: they moved away
       // under the bodies before (Antigravity round 33). Undo and Redo put the bodies back themselves (`bodiesAlreadyPlaced`).
-      if (!options?.bodiesAlreadyPlaced && buildPlateCount(workspaceBefore) > 1 && !platesLieAlike(workspaceBefore, nextWorkspace) && plateResizeRef.current?.(workspaceBefore, nextWorkspace) === false) return;
+      if (!options?.bodiesAlreadyPlaced && plateLayoutChangesHistory(workspaceBefore, nextWorkspace) && plateResizeRef.current?.(workspaceBefore, nextWorkspace) === false) return;
       workspaceSettingsRef.current = nextWorkspace;
       if (!nextWorkspace.clickToPlaceShapes && (cruiseAssetRef.current || sketchCruisePrimitiveRef.current)) {
         setCruiseAsset(null);

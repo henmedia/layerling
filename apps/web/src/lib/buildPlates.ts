@@ -338,6 +338,16 @@ export function platesLieAlike(before: PlateWorkspace, after: PlateWorkspace): b
 }
 
 /**
+ * Whether changing the workspace from `before` to `after` changes the build-plate layout for the undo history:
+ * any change to `platesPerRow` (even while few plates lie in the same spots, so Undo and Redo stay in step with
+ * the row setting), or a plate resize with several plates whose centres move.
+ */
+export function plateLayoutChangesHistory(before: PlateWorkspace, after: PlateWorkspace): boolean {
+  return normalizePlatesPerRow(before.platesPerRow) !== normalizePlatesPerRow(after.platesPerRow)
+    || (plateCount(before) > 1 && !platesLieAlike(before, after));
+}
+
+/**
  * When the plates change size (another printer) or stand in other rows, the middles of the plates move: the
  * bodies on the plates after the first move with theirs, so each keeps its spot on its own plate.
  */
