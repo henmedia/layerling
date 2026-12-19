@@ -1371,6 +1371,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartWidth === b.archPartWidth &&
     a.archPartHeight === b.archPartHeight &&
     a.archPartRelief === b.archPartRelief &&
+    a.archPartScale === b.archPartScale &&
     a.archPartPanes === b.archPartPanes &&
     a.archPartArch === b.archPartArch &&
     a.archPartOpenPanes === b.archPartOpenPanes &&

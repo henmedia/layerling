@@ -126,10 +126,47 @@ export const ARCH_PART_LIMITS = {
   roofAngle: [25, 58],
   wall: [0.8, 30],
   clearance: [0, 2],
+  /** The number behind "1:" of a model scale. */
+  scale: [10, 500],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export const ARCH_PART_DEFAULTS = { smokeDia: 5, clearance: 0.2, brickDepth: 1.4 } as const;
 export const ARCH_PART_MAX_TEXT = 24;
+
+/**
+ * The model scale the catalogue's own sizes fit (Discussion #2855): O, 1:45. A door of the catalogue is about
+ * 25 x 46 mm with its frame, which is 1.1 x 2.1 m there. A part without a scale of its own is at this one.
+ */
+export const ARCH_PART_DRAWN_SCALE = 45;
+
+/** The model railway scales the part's settings offer by name; any other is typed in as the number behind "1:". */
+export const ARCH_PART_SCALES = [
+  { id: "O", ratio: 45 },
+  { id: "H0", ratio: 87 },
+  { id: "TT", ratio: 120 },
+  { id: "N", ratio: 160 },
+] as const;
+
+/**
+ * A scale as a part keeps it: the number behind "1:" within its limits, or undefined for the scale the catalogue is
+ * drawn at and for nonsense, so a part at 1:45 is saved as it always was.
+ */
+export function normalizeArchPartScale(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return undefined;
+  const [lo, hi] = ARCH_PART_LIMITS.scale;
+  const scale = Math.round(Math.min(hi, Math.max(lo, value)) * 100) / 100;
+  return scale === ARCH_PART_DRAWN_SCALE ? undefined : scale;
+}
+
+/** The scale a part is at: its own, else the one the catalogue is drawn at. */
+export function archPartScale(fields: Pick<WorkplaneShape, "archPartScale">): number {
+  return normalizeArchPartScale(fields.archPartScale) ?? ARCH_PART_DRAWN_SCALE;
+}
+
+/** A size scaled by a factor and kept to a hundredth of a millimetre; a factor of 1 leaves it as it is. */
+function scaledSize(value: number, factor: number) {
+  return factor === 1 ? value : Math.round(value * factor * 100) / 100;
+}
 
 /** The fields of a shape the part is built from. */
 export type ArchPartFields = Pick<
@@ -138,6 +175,7 @@ export type ArchPartFields = Pick<
   | "archPartWidth"
   | "archPartHeight"
   | "archPartRelief"
+  | "archPartScale"
   | "archPartPanes"
   | "archPartArch"
   | "archPartOpenPanes"
@@ -160,6 +198,7 @@ export const ARCH_PART_FIELD_KEYS = [
   "archPartWidth",
   "archPartHeight",
   "archPartRelief",
+  "archPartScale",
   "archPartPanes",
   "archPartArch",
   "archPartOpenPanes",
@@ -198,13 +237,15 @@ export function normalizeArchPartText(value: unknown): string | undefined {
 export function archPartParams(fields: ArchPartFields): ArchPartParams {
   const model = archPartModelOf(fields.archPartModel);
   const d = model.defaults;
-  const w = clampTo(fields.archPartWidth, ARCH_PART_LIMITS.width, d.w);
-  const h = clampTo(fields.archPartHeight, ARCH_PART_LIMITS.height, d.h);
+  // At another scale the part's own sizes start smaller or larger by that much; a size set by hand is taken as it is.
+  const factor = ARCH_PART_DRAWN_SCALE / archPartScale(fields);
+  const w = clampTo(fields.archPartWidth, ARCH_PART_LIMITS.width, scaledSize(d.w, factor));
+  const h = clampTo(fields.archPartHeight, ARCH_PART_LIMITS.height, scaledSize(d.h, factor));
   return {
     w,
     h,
     wall: clampTo(fields.archPartWall, ARCH_PART_LIMITS.wall, d.wall),
-    relief: clampTo(fields.archPartRelief, ARCH_PART_LIMITS.relief, d.relief),
+    relief: clampTo(fields.archPartRelief, ARCH_PART_LIMITS.relief, scaledSize(d.relief, factor)),
     panes: Math.round(clampTo(fields.archPartPanes, ARCH_PART_LIMITS.panes, d.panes)),
     arch: clampTo(fields.archPartArch, ARCH_PART_LIMITS.arch, d.arch),
     windowEmpty: fields.archPartOpenPanes !== false,
@@ -218,6 +259,50 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     clearance: clampTo(fields.archPartClearance, ARCH_PART_LIMITS.clearance, ARCH_PART_DEFAULTS.clearance),
     brickDepth: ARCH_PART_DEFAULTS.brickDepth,
     bevel45: fields.archPartBevel !== false,
+  };
+}
+
+/** The three sizes that make a part larger or smaller as a whole: the scale and "Keep proportions" change them together. */
+const ARCH_PART_SIZE_FIELDS = [
+  ["archPartWidth", "width"],
+  ["archPartHeight", "height"],
+  ["archPartRelief", "relief"],
+] as const;
+
+/**
+ * The fields that bring a part to another scale (Discussion #2855): the scale itself, and each size set by hand scaled
+ * along within its limits. A size the part has from its catalogue entry stays unset and follows the scale by itself.
+ */
+export function archPartScalePatch(fields: ArchPartFields, scale: unknown): Partial<ArchPartFields> {
+  const next = normalizeArchPartScale(scale);
+  const factor = archPartScale(fields) / (next ?? ARCH_PART_DRAWN_SCALE);
+  const patch: Partial<ArchPartFields> = { archPartScale: next };
+  for (const [key, limit] of ARCH_PART_SIZE_FIELDS) {
+    const own = fields[key];
+    if (typeof own === "number" && Number.isFinite(own)) patch[key] = clampTo(scaledSize(own, factor), ARCH_PART_LIMITS[limit], own);
+  }
+  return patch;
+}
+
+/**
+ * A new width or height with the proportions kept (Discussion #2855): the other of the two and the relief change by
+ * the same factor. The factor stops where the width or the height would leave its limits, so the two keep their
+ * ratio; the relief, whose limits are much narrower, is only held within them. Any other change is passed on as it is.
+ */
+export function archPartProportionPatch(fields: ArchPartFields, patch: Partial<ArchPartFields>): Partial<ArchPartFields> {
+  const changed = (["archPartWidth", "archPartHeight"] as const).filter((key) => typeof patch[key] === "number");
+  if (changed.length !== 1) return patch;
+  const params = archPartParams(fields);
+  const [wLo, wHi] = ARCH_PART_LIMITS.width;
+  const [hLo, hHi] = ARCH_PART_LIMITS.height;
+  const asked = changed[0] === "archPartWidth" ? (patch.archPartWidth as number) / params.w : (patch.archPartHeight as number) / params.h;
+  if (!Number.isFinite(asked) || asked <= 0) return patch;
+  const factor = Math.min(wHi / params.w, hHi / params.h, Math.max(wLo / params.w, hLo / params.h, asked));
+  return {
+    ...patch,
+    archPartWidth: clampTo(scaledSize(params.w, factor), ARCH_PART_LIMITS.width, params.w),
+    archPartHeight: clampTo(scaledSize(params.h, factor), ARCH_PART_LIMITS.height, params.h),
+    archPartRelief: clampTo(scaledSize(params.relief, factor), ARCH_PART_LIMITS.relief, params.relief),
   };
 }
 

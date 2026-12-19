@@ -534,6 +534,7 @@ export const shapeSettingSchema = {
   archPartWidth: { type: "number", description: "Building part only: the width the part is built at, in mm (2 to 400; for a hanging sign how far its bracket reaches out). It builds the part anew, so arches and bricks keep their shape; width/depth/height of the box only stretch it." },
   archPartHeight: { type: "number", description: "Building part only: the height the part is built at, in mm (2 to 400)." },
   archPartRelief: { type: "number", description: "Building part only: how far the frame, sill and ornament stand out, in mm (0.4 to 12)." },
+  archPartScale: { type: "number", description: "Building part only: the model scale it is built in, as the number behind 1: (10 to 500; O 45, H0 87, TT 120, N 160). Without it the part is at 1:45, the scale the catalogue is drawn at. Width, height and relief start from the scale; on a part that has sizes of its own they are scaled along unless given in the same call." },
   archPartPanes: { type: "number", description: "Building part only: the part's divisions, 0 to 5: muntins, panels, planks or rays, as the part has them." },
   archPartArch: { type: "number", description: "Building part with an arch only: how high the arch rises, in per cent (12 to 100: up to 50 a flat segmental arch rising to a round arch at 50, above 50 a pointed arch, at 100 a steep Gothic one)." },
   archPartOpenPanes: { type: "boolean", description: "Building part with glass only: true leaves the panes open (no glass plate), to put in clear film from behind." },

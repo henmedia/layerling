@@ -360,6 +360,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 用於模型房屋或鐵道模型的門、窗、店面、老虎窗、煙囪、滴水獸和招牌：資料庫的 {{ui:library.section.architecture}} 下有它們，每種風格一個圖塊。圖塊會放入該風格的一個部件；接著在部件卡片的 {{ui:archPart.model}} 中可選擇 62 個部件中的任何一個，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中輸入詞語來縮小範圍。部件由自身的設定產生，因此隨時都能修改：
 
 - {{ui:archPart.width}} 和 {{ui:archPart.height}} 會依該尺寸重新產生部件，拱和磚塊保持原有形狀。拖曳控制點只會拉伸它。
+- {{ui:archPart.scale}}設定製作部件所用的鐵道模型比例：O、H0、TT、N，或用{{ui:archPart.scaleOwn}}輸入其他比例，例如 1:100。目錄以 O 比例（1:45）繪製；換成其他比例時，{{ui:archPart.width}}、{{ui:archPart.height}}和{{ui:archPart.relief}}會一起變小或變大，下一個從資料庫取出的部件也從同一比例開始。開啟{{ui:inspector.keepProportions}}後，修改{{ui:archPart.width}}會帶著{{ui:archPart.height}}和{{ui:archPart.relief}}一起變化，反過來也一樣；在輸入框中按 [[Shift]]+[[Enter]] 則只對這一次修改有同樣的作用。
 - 下方各列顯示這個部件具備的選項：{{ui:archPart.relief}}、它的分格（窗櫺、鑲板、木板）、{{ui:archPart.arch}}、老虎窗的 {{ui:archPart.roofAngle}}、招牌的 {{ui:archPart.text}}、用於發煙器的 {{ui:archPart.hollow}} 和 {{ui:archPart.smokeDia}}，以及從背面裝入透明膠片的 {{ui:archPart.openPanes}}。
 - {{ui:archPart.bevel}}：窗台和簷口底部是斜的，因此部件不需支撐即可列印。
 - {{ui:archPart.barWidth}}（有窗櫺的窗和門）：窗櫺有多寬。不單獨設定時，它隨尺寸變化，小窗戶上會變細。0.4 mm 噴嘴設為 0.8 到 1 mm，即使 12 × 8 mm 的窗戶也能列印出來。縮小窗戶請用 {{ui:archPart.width}} 和 {{ui:archPart.height}}：拖動邊框會把窗櫺一起拉伸。
