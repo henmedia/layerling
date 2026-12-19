@@ -12559,7 +12559,7 @@ export function WorkplaneViewport({
             }}
             onDrop={handleDrop}
             onPointerDown={pickOnly ? pickOnlyPointer.onPointerDown : handlePointerDown}
-            onPointerMove={handlePointerMove}
+            onPointerMove={pickOnly ? (event) => { pickOnlyPointer.onPointerMove(event); handlePointerMove(event); } : handlePointerMove}
             onPointerUp={pickOnly ? pickOnlyPointer.onPointerUp : finishDrag}
             onPointerCancel={pickOnly ? pickOnlyPointer.onPointerCancel : finishDrag}
             onLostPointerCapture={pickOnly ? pickOnlyPointer.onPointerCancel : finishDrag}
