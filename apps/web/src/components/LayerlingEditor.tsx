@@ -8013,10 +8013,10 @@ export function LayerlingEditor({
     const trimmed = removeSketchSegments(sketchProfile, sketchProfile.segments
       .filter((segment) => segments.has(segment.id) || points.has(segment.startId) || points.has(segment.endId))
       .map((segment) => segment.id));
-    commitSketchProfile({
+    if (!commitSketchProfile({
       ...trimmed,
       points: trimmed.points.filter((point) => !points.has(point.id)),
-    }, t("status.sketchSelectionRemoved"));
+    }, t("status.sketchSelectionRemoved"))) return;
     setSketchActivePointId(null);
     setSketchSelection(null);
   }, [commitSketchProfile, sketchProfile]);
