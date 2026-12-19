@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, sixteenth pass, part 6 (server store and imports):** On a self-hosted server folder (store.php), the check of exported drawings now refuses a few more kinds of markup that do not belong in a plain drawing, as the built-in server already did, and a small broken upload is answered as broken (400) instead of too large (413).
+
 - **Whole-project check, sixteenth pass, part 5 (worker failures):** When a background part of the editor crashed, timed out or came from an older version, a request could wait forever, a fallback ran twice, a late answer from the stopped part could overwrite the new state, the vase kept using an outdated part, and some messages came in English; each now ends once, with a translated message.
 
 - **Whole-project check, sixteenth pass, part 3 (lasso paint on stretched bodies):** Painting with the lasso in perspective on a body stretched unevenly could put the paint up to a third off where it was drawn once the body was stretched again; it now stays in place.
