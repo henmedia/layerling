@@ -388,7 +388,7 @@ import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -14220,7 +14220,7 @@ export function LayerlingEditor({
     const resizedSinceEntry = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
       || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
       || Math.abs(restored.height - entry.before.height) > 1e-4;
-    if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params)) {
+    if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params, MIN_EDGE_MODIFIER_AMOUNT)) {
       const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
       return { object: mcpShapeSummary(target), changed: unchanged, relaid: 0, skipped: 0 };
     }
@@ -23745,10 +23745,7 @@ export function LayerlingEditor({
         };
       }
       if (command.action === "make_lid") {
-        mcpCheckEnum(params.type, LID_TYPES, "type", { caseInsensitive: true });
-        mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"]);
-        mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true });
-        mcpCheckFiniteNumbers(params, ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"]);
+        mcpValidateMakeLidParams(params, LID_TYPES);
         const ids = new Set(mcpObjectIds(params.ids));
         let targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the body to make a lid for");
@@ -25429,8 +25426,7 @@ export function LayerlingEditor({
 
       if (command.action === "check_layers") {
         // The same check as the Print analysis window: it only reads the design.
-        mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan", "minWall"]);
-        mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+        mcpValidateCheckLayersParams(params);
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         const pickIds = requestedIds.length ? requestedIds : viewedSelection();
         const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();

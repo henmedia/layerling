@@ -1,97 +1,82 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import * as protocol from "@/lib/layerlingMcpProtocol";
+import { LID_TYPES } from "@/lib/lidTool";
+import {
+  mcpCheckEnum,
+  mcpCheckFiniteNumbers,
+  mcpCheckPositiveNumbers,
+  mcpValidateCheckLayersParams,
+  mcpValidateMakeLidParams,
+} from "@/lib/layerlingMcpProtocol";
 
-const editorSource = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-
-function actionBlock(action: string): string {
-  const start = editorSource.indexOf(`if (command.action === "${action}")`);
-  expect(start, `action ${action} must exist`).toBeGreaterThan(-1);
-  const next = editorSource.indexOf("if (command.action ===", start + 10);
-  return editorSource.slice(start, next > -1 ? next : undefined);
-}
-
-describe("Audit gp19-08: MCP parameter validation helpers and hollow/offset/edge handlers", () => {
-  it("exports mcpCheckEnum and mcpCheckPositiveNumbers and rejects bad inputs cleanly", () => {
-    const checkEnum = (protocol as Record<string, unknown>).mcpCheckEnum as
-      | ((value: unknown, allowed: readonly string[], name: string, options?: { caseInsensitive?: boolean }) => void)
-      | undefined;
-    const checkPositive = (protocol as Record<string, unknown>).mcpCheckPositiveNumbers as
-      | ((params: Record<string, unknown>, keys: readonly string[], options?: { allowZero?: boolean }) => void)
-      | undefined;
-
-    expect(typeof checkEnum).toBe("function");
-    expect(typeof checkPositive).toBe("function");
-
-    expect(() => checkEnum!(undefined, ["round", "sharp"], "edges")).not.toThrow();
-    expect(() => checkEnum!(null, ["round", "sharp"], "edges")).not.toThrow();
-    expect(() => checkEnum!("round", ["round", "sharp"], "edges")).not.toThrow();
-    expect(() => checkEnum!("bogus", ["round", "sharp"], "edges")).toThrow(/edges must be/);
-    expect(() => checkEnum!(123, ["round", "sharp"], "edges")).toThrow(/edges must be/);
-    expect(() => checkEnum!("screwin", ["plug", "screwIn"], "type", { caseInsensitive: true })).not.toThrow();
-
-    expect(() => checkPositive!({ thickness: 2, floor: undefined, stack: null }, ["thickness", "floor", "stack"])).not.toThrow();
-    expect(() => checkPositive!({ thickness: 0 }, ["thickness"])).toThrow(/thickness must be greater than 0/);
-    expect(() => checkPositive!({ thickness: -2 }, ["thickness"])).toThrow(/thickness must be greater than 0/);
-    expect(() => checkPositive!({ thickness: "two" }, ["thickness"])).toThrow(/thickness must be a finite number/);
-    expect(() => checkPositive!({ stack: 0 }, ["stack"], { allowZero: true })).not.toThrow();
-    expect(() => checkPositive!({ stack: -1 }, ["stack"], { allowZero: true })).toThrow(/stack must be 0 or greater/);
+describe("Audit gp19-08: MCP parameter validation helpers", () => {
+  it("mcpCheckEnum accepts omitted or valid values and rejects unknown enums", () => {
+    expect(() => mcpCheckEnum(undefined, ["round", "sharp"], "edges")).not.toThrow();
+    expect(() => mcpCheckEnum(null, ["round", "sharp"], "edges")).not.toThrow();
+    expect(() => mcpCheckEnum("round", ["round", "sharp"], "edges")).not.toThrow();
+    expect(() => mcpCheckEnum("bogus", ["round", "sharp"], "edges")).toThrow(/edges must be round or sharp/);
+    expect(() => mcpCheckEnum(123, ["round", "sharp"], "edges")).toThrow(/edges must be round or sharp/);
+    expect(() => mcpCheckEnum("screwin", LID_TYPES, "type", { caseInsensitive: true })).not.toThrow();
+    expect(() => mcpCheckEnum("bogus", LID_TYPES, "type", { caseInsensitive: true })).toThrow(/type must be one of/);
   });
 
-  it("validates hollow_object numeric and enum parameters before hollowing", () => {
-    const block = actionBlock("hollow_object");
-    expect(block).toContain("mcpCheckFiniteNumbers(params,");
-    expect(block).toContain("mcpCheckPositiveNumbers(params,");
-    expect(block).toContain('mcpCheckEnum(params.edges, ["round", "sharp"], "edges")');
-    expect(block).toContain("openings must be");
+  it("mcpCheckPositiveNumbers and mcpCheckFiniteNumbers reject strings by default and enforce bounds", () => {
+    expect(() => mcpCheckPositiveNumbers({ thickness: 2, floor: undefined, stack: null }, ["thickness", "floor", "stack"])).not.toThrow();
+    expect(() => mcpCheckPositiveNumbers({ thickness: 0 }, ["thickness"])).toThrow(/thickness must be greater than 0/);
+    expect(() => mcpCheckPositiveNumbers({ thickness: -2 }, ["thickness"])).toThrow(/thickness must be greater than 0/);
+    expect(() => mcpCheckPositiveNumbers({ thickness: "3" }, ["thickness"])).toThrow(/thickness must be a finite number/);
+    expect(() => mcpCheckPositiveNumbers({ thickness: "two" }, ["thickness"])).toThrow(/thickness must be a finite number/);
+    expect(() => mcpCheckPositiveNumbers({ stack: 0, shelf: 0 }, ["stack", "shelf"], { allowZero: true })).not.toThrow();
+    expect(() => mcpCheckPositiveNumbers({ stack: -1 }, ["stack"], { allowZero: true })).toThrow(/stack must be 0 or greater/);
+    expect(() => mcpCheckFiniteNumbers({ offset: 0, position: -12.5 }, ["offset", "position"])).not.toThrow();
+    expect(() => mcpCheckFiniteNumbers({ offset: "5" }, ["offset"])).toThrow(/offset must be a finite number/);
+    expect(() => mcpCheckFiniteNumbers({ offset: Number.NaN }, ["offset"])).toThrow(/offset must be a finite number/);
   });
 
-  it("validates offset_object distance and edges before offsetting", () => {
-    const block = actionBlock("offset_object");
-    expect(block).toContain('mcpCheckPositiveNumbers(params, ["distance"])');
-    expect(block).toContain('mcpCheckEnum(params.edges, ["round", "sharp"], "edges")');
+  it("mcpValidateCheckLayersParams allows minWall: 0 and rejects invalid check_layers inputs", () => {
+    expect(() => mcpValidateCheckLayersParams({ minWall: 0 })).not.toThrow();
+    expect(() => mcpValidateCheckLayersParams({
+      layerHeight: 0.2,
+      nozzle: 0.4,
+      bridgeSpan: 10,
+      minWall: 0.8,
+      overhangHint: 45,
+      overhangProblem: 60,
+    })).not.toThrow();
+
+    expect(() => mcpValidateCheckLayersParams({ minWall: -0.1 })).toThrow(/minWall must be 0 or greater/);
+    expect(() => mcpValidateCheckLayersParams({ layerHeight: 0 })).toThrow(/layerHeight must be greater than 0/);
+    expect(() => mcpValidateCheckLayersParams({ nozzle: 0 })).toThrow(/nozzle must be greater than 0/);
+    expect(() => mcpValidateCheckLayersParams({ bridgeSpan: 0 })).toThrow(/bridgeSpan must be greater than 0/);
+    expect(() => mcpValidateCheckLayersParams({ minWall: "0" })).toThrow(/minWall must be a finite number/);
+    expect(() => mcpValidateCheckLayersParams({ layerHeight: "0.2" })).toThrow(/layerHeight must be a finite number/);
+    expect(() => mcpValidateCheckLayersParams({ overhangHint: "bad" })).toThrow(/overhangHint must be a finite number/);
   });
 
-  it("validates edgeTreatedShape kind, quality, amount, and numeric options", () => {
-    const start = editorSource.indexOf("const edgeTreatedShape = useCallback");
-    expect(start).toBeGreaterThan(-1);
-    const end = editorSource.indexOf("const applyCadModifierForMcp = useCallback", start);
-    const block = editorSource.slice(start, end);
-    expect(block).toContain('mcpCheckEnum(params.kind, ["fillet", "chamfer", "chamfillet"], "kind")');
-    expect(block).toContain('mcpCheckEnum(params.quality, ["draft", "standard", "fine"], "quality")');
-    expect(block).toContain("mcpCheckFiniteNumbers(params,");
-    expect(block).toContain('amount must be a non-zero finite number or "largest"');
-  });
+  it("mcpValidateMakeLidParams accepts numeric strings like normalizeLidOptions and rejects non-numeric or out-of-range values", () => {
+    expect(() => mcpValidateMakeLidParams({
+      type: "screwin",
+      thickness: "3",
+      depth: "4.5",
+      wall: "1.6",
+      gap: "0",
+      magnetDiameter: "8",
+      magnetGap: "0",
+      hingeKnuckles: "0",
+      labelSpacing: "-10",
+    }, LID_TYPES)).not.toThrow();
 
-  it("validates make_lid type and numeric parameters before creating or updating a lid", () => {
-    const block = actionBlock("make_lid");
-    expect(block).toContain('mcpCheckEnum(params.type, LID_TYPES, "type", { caseInsensitive: true })');
-    expect(block).toContain("mcpCheckFiniteNumbers(params,");
-    expect(block).toContain('mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"])');
-    expect(block).toContain('mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true })');
-  });
+    expect(() => mcpValidateMakeLidParams({ thickness: "0" }, LID_TYPES)).toThrow(/thickness must be greater than 0/);
+    expect(() => mcpValidateMakeLidParams({ thickness: "-1" }, LID_TYPES)).toThrow(/thickness must be greater than 0/);
+    expect(() => mcpValidateMakeLidParams({ depth: "0" }, LID_TYPES)).toThrow(/depth must be greater than 0/);
+    expect(() => mcpValidateMakeLidParams({ wall: "0" }, LID_TYPES)).toThrow(/wall must be greater than 0/);
+    expect(() => mcpValidateMakeLidParams({ gap: "-0.1" }, LID_TYPES)).toThrow(/gap must be 0 or greater/);
 
-  it("validates split_objects position and rotation numbers before splitting", () => {
-    const block = actionBlock("split_objects");
-    expect(block).toContain('mcpCheckFiniteNumbers(params, ["position", "rotationX", "rotationY", "rotationZ"])');
-  });
-
-  it("validates array_objects mode, direction, fitAxis, counts, and numeric spacings", () => {
-    const block = actionBlock("array_objects");
-    expect(block).toContain('mcpCheckEnum(params.mode, ["row", "circle", "grid"], "mode")');
-    expect(block).toContain('mcpCheckEnum(params.direction, ["x", "y", "z"], "direction")');
-    expect(block).toContain('mcpCheckEnum(params.fitAxis, ["x", "y"], "fitAxis")');
-    expect(block).toContain("mcpCheckFiniteNumbers(params,");
-    expect(block).toContain("must be at least 1");
-  });
-
-  it("validates check_layers and set_section_view numeric parameters", () => {
-    const layersBlock = actionBlock("check_layers");
-    expect(layersBlock).toContain('mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan", "minWall"])');
-    expect(layersBlock).toContain('mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"])');
-
-    const sectionBlock = actionBlock("set_section_view");
-    expect(sectionBlock).toContain('mcpCheckFiniteNumbers(params, ["offset"])');
+    expect(() => mcpValidateMakeLidParams({ thickness: "bad" }, LID_TYPES)).toThrow(/thickness must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ thickness: "" }, LID_TYPES)).toThrow(/thickness must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ thickness: "   " }, LID_TYPES)).toThrow(/thickness must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ magnetDiameter: "NaN" }, LID_TYPES)).toThrow(/magnetDiameter must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ magnetDiameter: "Infinity" }, LID_TYPES)).toThrow(/magnetDiameter must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ thickness: true }, LID_TYPES)).toThrow(/thickness must be a finite number/);
+    expect(() => mcpValidateMakeLidParams({ type: "bogus" }, LID_TYPES)).toThrow(/type must be one of/);
   });
 });

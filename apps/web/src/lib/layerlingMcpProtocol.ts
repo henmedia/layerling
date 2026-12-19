@@ -380,10 +380,24 @@ export function mcpShapeParams(action: string, given: Record<string, unknown>): 
  * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
  * assistants send it for every field they do not use.
  */
-export function mcpCheckFiniteNumbers(params: Record<string, unknown>, keys: readonly string[]) {
+function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (allowNumericString && typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+export function mcpCheckFiniteNumbers(
+  params: Record<string, unknown>,
+  keys: readonly string[],
+  options?: { allowNumericString?: boolean },
+) {
+  const allowNumericString = options?.allowNumericString === true;
   for (const key of keys) {
     const value = params[key];
-    if (value !== undefined && value !== null && (typeof value !== "number" || !Number.isFinite(value))) {
+    if (value !== undefined && value !== null && mcpReadNumeric(value, allowNumericString) === null) {
       throw new Error(`${key} must be a finite number`);
     }
   }
@@ -396,16 +410,42 @@ export function mcpCheckFiniteNumbers(params: Record<string, unknown>, keys: rea
 export function mcpCheckPositiveNumbers(
   params: Record<string, unknown>,
   keys: readonly string[],
-  options?: { allowZero?: boolean },
+  options?: { allowZero?: boolean; allowNumericString?: boolean },
 ) {
-  mcpCheckFiniteNumbers(params, keys);
+  const allowNumericString = options?.allowNumericString === true;
+  mcpCheckFiniteNumbers(params, keys, { allowNumericString });
   const allowZero = options?.allowZero === true;
   for (const key of keys) {
     const value = params[key];
-    if (typeof value === "number" && (allowZero ? value < 0 : value <= 0)) {
+    if (value === undefined || value === null) continue;
+    const numeric = mcpReadNumeric(value, allowNumericString);
+    if (numeric !== null && (allowZero ? numeric < 0 : numeric <= 0)) {
       throw new Error(allowZero ? `${key} must be 0 or greater` : `${key} must be greater than 0`);
     }
   }
+}
+
+/**
+ * Validates `check_layers` numeric parameters against their documented ranges (`minWall: 0` takes two lines of the nozzle).
+ */
+export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
+  mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan"]);
+  mcpCheckPositiveNumbers(params, ["minWall"], { allowZero: true });
+  mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+}
+
+/**
+ * Validates `make_lid` parameters while preserving `normalizeLidOptions` numeric-string coercion.
+ */
+export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
+  mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
+  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"], { allowNumericString: true });
+  mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
+  mcpCheckFiniteNumbers(
+    params,
+    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
+    { allowNumericString: true },
+  );
 }
 
 /**
@@ -441,7 +481,7 @@ export function mcpEdgeTreatmentUnchanged(
     outward?: boolean;
   },
   params: Record<string, unknown>,
-  minAmount = 0.05,
+  minAmount = 0.001,
 ): boolean {
   if (feature.kind !== "fillet" && feature.kind !== "chamfer" && feature.kind !== "chamfillet") return false;
   if (params.amount === "largest") return false;
