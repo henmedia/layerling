@@ -219,8 +219,10 @@ export function sketchRebuildSnap(profile: SketchProfile, existing: WorkplaneSha
   if (!before) return SNAP_ALL;
   const settings = (entry: SketchProfile) => orderedJson({ ...entry, points: undefined, segments: undefined, images: undefined });
   if (settings(before) !== settings(profile)) return SNAP_NONE;
-  const was = sketchOutlineExtent(before);
-  const now = sketchOutlineExtent(profile);
+  const solidBefore = solidSketchProfile(before);
+  const solidNow = solidSketchProfile(profile);
+  const was = sketchOutlineExtent(solidBefore.points.length ? solidBefore : before);
+  const now = sketchOutlineExtent(solidNow.points.length ? solidNow : profile);
   const same = (a: number, b: number) => a === b || Math.abs(a - b) <= 1e-9;
   const x = same(was.minX, now.minX) && same(was.maxX, now.maxX);
   const z = same(was.minZ, now.minZ) && same(was.maxZ, now.maxZ);
