@@ -76,6 +76,8 @@ export type ArchPartParams = {
   windowEmpty: boolean;
   lightHole: boolean;
   chimneyHollow: boolean;
+  /** New cottage chimneys build their clay pot outward; saved designs without it keep their mesh. */
+  chimneyPotUpright?: boolean;
   smokeDia: number;
   /** The width of the muntins and glazing bars in mm; missing or 0 sizes them to the part (the thinner the smaller). */
   barWidth?: number;
@@ -2136,6 +2138,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         axis: "y", points: circleLoop(0, zHole, potR, chimneyHollow ? 18 : 16), from: H - 1.2, to: H + 1.4,
         bore: chimneyHollow ? { radius: rSmoke, x: 0, z: zHole } : undefined,
       });
+      const potUpright = p.chimneyPotUpright === true;
       if (chimneyHollow) {
         const potOut = circleLoop(0, zHole, potR, 18), potIn = circleLoop(0, zHole, rSmoke, 18);
         for (let i = 0; i < 18; i++) {
@@ -2144,18 +2147,31 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
           const o0T = [potOut[i][0], H + 1.4, potOut[i][1]], o1T = [potOut[j][0], H + 1.4, potOut[j][1]];
           const i0 = [potIn[i][0], H - 1.2, potIn[i][1]], i1 = [potIn[j][0], H - 1.2, potIn[j][1]];
           const i0T = [potIn[i][0], H + 1.4, potIn[i][1]], i1T = [potIn[j][0], H + 1.4, potIn[j][1]];
-          part.addQuad(o0, o1, o1T, o0T, COL.klinker);
-          // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
-          part.addQuad(i1, i0, i0T, i1T, COL.klinker);
-          part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
-          // Closed underneath too, so the pot is a closed body that joins the chimney's head.
-          part.addQuad(i1, o1, o0, i0, COL.klinker);
+          if (potUpright) {
+            part.addQuad(o0, o0T, o1T, o1, COL.klinker);
+            // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+            part.addQuad(i1, i1T, i0T, i0, COL.klinker);
+            part.addQuad(i0T, i1T, o1T, o0T, COL.klinker);
+            // Closed underneath too, so the pot is a closed body that joins the chimney's head.
+            part.addQuad(i1, i0, o0, o1, COL.klinker);
+          } else {
+            part.addQuad(o0, o1, o1T, o0T, COL.klinker);
+            // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+            part.addQuad(i1, i0, i0T, i1T, COL.klinker);
+            part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
+            // Closed underneath too, so the pot is a closed body that joins the chimney's head.
+            part.addQuad(i1, o1, o0, i0, COL.klinker);
+          }
         }
       } else {
         const potLoop = circleLoop(0, zHole, potR, 16);
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
-          part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
+          if (potUpright) {
+            part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], COL.klinker);
+          } else {
+            part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
+          }
           part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
           part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
         }

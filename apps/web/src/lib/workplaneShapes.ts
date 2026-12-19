@@ -839,6 +839,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   } else if (next.polygonRoof !== undefined) {
     next.polygonRoof = undefined;
   }
+  if (next.archPartPotUpright !== undefined) {
+    next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
+  }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
     Object.assign(next, footprint);
@@ -1376,6 +1379,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartOpenPanes === b.archPartOpenPanes &&
     a.archPartLightHole === b.archPartLightHole &&
     a.archPartHollow === b.archPartHollow &&
+    a.archPartPotUpright === b.archPartPotUpright &&
     a.archPartSmokeDia === b.archPartSmokeDia &&
     a.archPartBarWidth === b.archPartBarWidth &&
     a.archPartText === b.archPartText &&

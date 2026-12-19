@@ -143,6 +143,7 @@ export type ArchPartFields = Pick<
   | "archPartOpenPanes"
   | "archPartLightHole"
   | "archPartHollow"
+  | "archPartPotUpright"
   | "archPartSmokeDia"
   | "archPartBarWidth"
   | "archPartText"
@@ -165,6 +166,7 @@ export const ARCH_PART_FIELD_KEYS = [
   "archPartOpenPanes",
   "archPartLightHole",
   "archPartHollow",
+  "archPartPotUpright",
   "archPartSmokeDia",
   "archPartBarWidth",
   "archPartText",
@@ -210,6 +212,7 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     windowEmpty: fields.archPartOpenPanes !== false,
     lightHole: fields.archPartLightHole !== false,
     chimneyHollow: fields.archPartHollow !== false,
+    chimneyPotUpright: fields.archPartPotUpright === true,
     smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
     barWidth: archPartBarWidth(fields.archPartBarWidth, { w, h }),
     signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,

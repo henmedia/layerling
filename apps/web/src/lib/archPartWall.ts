@@ -208,7 +208,7 @@ export function archPartModelPatch(shape: WorkplaneShape, model: string): Partia
  * "print" would be built lying on its back yet count as lying to print, with no cutout and no smooth bed.
  */
 function archPartModelReset(model: string): Partial<WorkplaneShape> {
-  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
+  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout" && key !== "archPartPotUpright").map((key) => [key, undefined]));
   return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model };
 }
 
@@ -281,5 +281,5 @@ export function mcpArchPartFields(params: Record<string, unknown>): Partial<Work
 
 /** Whether an assistant's call names any of a building part's settings. */
 export function mcpNamesArchPartFields(params: Record<string, unknown>) {
-  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && params[key] !== undefined);
+  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && key !== "archPartPotUpright" && params[key] !== undefined);
 }

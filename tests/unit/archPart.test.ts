@@ -580,4 +580,144 @@ describe("building parts (archPart)", () => {
       expect(meshVolume(tris), `${model} ${JSON.stringify(extra)}`).toBeCloseTo(expectedVol, 1);
     }
   });
+
+  it("builds the cottage chimney pot outward when archPartPotUpright is set, keeping old meshes unchanged", () => {
+    const signedVolume = (positions: Float32Array) => {
+      let vol6 = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const x0 = positions[i], y0 = positions[i + 1], z0 = positions[i + 2];
+        const x1 = positions[i + 3], y1 = positions[i + 4], z1 = positions[i + 5];
+        const x2 = positions[i + 6], y2 = positions[i + 7], z2 = positions[i + 8];
+        vol6 += x0 * (y1 * z2 - z1 * y2) + y0 * (z1 * x2 - x1 * z2) + z0 * (x1 * y2 - y1 * x2);
+      }
+      return vol6 / 6;
+    };
+    const isClosedAndOriented = (positions: Float32Array) => {
+      const key = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+      const index = new Map<string, number>();
+      const edges = new Map<string, number>();
+      const idxOf = (x: number, y: number, z: number) => {
+        const k = key(x, y, z);
+        let idx = index.get(k);
+        if (idx === undefined) {
+          idx = index.size;
+          index.set(k, idx);
+        }
+        return idx;
+      };
+      for (let i = 0; i < positions.length; i += 9) {
+        const vs = [
+          idxOf(positions[i], positions[i + 1], positions[i + 2]),
+          idxOf(positions[i + 3], positions[i + 4], positions[i + 5]),
+          idxOf(positions[i + 6], positions[i + 7], positions[i + 8]),
+        ];
+        for (let k = 0; k < 3; k += 1) {
+          const e = `${vs[k]}>${vs[(k + 1) % 3]}`;
+          edges.set(e, (edges.get(e) ?? 0) + 1);
+        }
+      }
+      if (edges.size === 0) return false;
+      for (const [edge, count] of edges) {
+        const [a, b] = edge.split(">");
+        if (count !== 1 || edges.get(`${b}>${a}`) !== 1) return false;
+      }
+      return true;
+    };
+
+    const model = ARCH_PART_MODELS.find((m) => m.id === "cottage_aussenkamin")!;
+    for (const hollow of [true, false]) {
+      const fields = { archPartModel: model.id, archPartHollow: hollow, archPartPotUpright: true as const };
+      const params = archPartParams(fields);
+      const scene = buildScene(model, params, true, false, true);
+      const H = params.h;
+      const minShaft = hollow ? params.smokeDia + 3.8 : 7.0;
+      const shaftD = Math.max(6.8, params.relief * 2.3, minShaft);
+      const zHole = shaftD * 0.5;
+      const potR = hollow ? Math.max(params.smokeDia * 0.5 + 1.1, shaftD * 0.30) : shaftD * 0.28;
+      const midR = hollow ? (potR + params.smokeDia * 0.5) * 0.5 : 0;
+
+      // Every raw pot triangle (piece === -1, sitting in [H - 1.2, H + 1.4] with COL.klinker) has an outward normal.
+      let potTriCount = 0;
+      scene.part.stlTris.forEach((t, ti) => {
+        if (scene.part.stlPieces[ti] !== -1) return;
+        const ax = t[0], ay = t[1], az = t[2];
+        const bx = t[3], by = t[4], bz = t[5];
+        const cx = t[6], cy = t[7], cz = t[8];
+        if (Math.min(ay, by, cy) < H - 1.2 - 1e-4 || Math.max(ay, by, cy) > H + 1.4 + 1e-4) return;
+        if (scene.part.stlColors[ti] !== COL.klinker) return;
+        potTriCount += 1;
+        const ux = bx - ax, uy = by - ay, uz = bz - az;
+        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const mx = (ax + bx + cx) / 3, my = (ay + by + cy) / 3, mz = (az + bz + cz) / 3;
+        if (Math.abs(my - (H + 1.4)) < 1e-4) {
+          expect(ny, `hollow=${hollow} top cap`).toBeGreaterThan(0);
+        } else if (Math.abs(my - (H - 1.2)) < 1e-4) {
+          expect(ny, `hollow=${hollow} bottom cap`).toBeLessThan(0);
+        } else {
+          const rx = mx, rz = mz - zHole;
+          const r = Math.hypot(rx, rz);
+          const radialDot = nx * rx + nz * rz;
+          if (hollow && r < midR) {
+            expect(radialDot, `hollow=${hollow} inner wall ti=${ti} m=[${mx.toFixed(2)},${my.toFixed(2)},${mz.toFixed(2)}] n=[${nx.toFixed(3)},${ny.toFixed(3)},${nz.toFixed(3)}] H=${H} r=${r.toFixed(2)} midR=${midR.toFixed(2)}`).toBeLessThan(0);
+          } else {
+            expect(radialDot, `hollow=${hollow} outer wall ti=${ti} m=[${mx.toFixed(2)},${my.toFixed(2)},${mz.toFixed(2)}] n=[${nx.toFixed(3)},${ny.toFixed(3)},${nz.toFixed(3)}] H=${H} r=${r.toFixed(2)} midR=${midR.toFixed(2)}`).toBeGreaterThan(0);
+          }
+        }
+      });
+      expect(potTriCount, `hollow=${hollow}`).toBe(hollow ? 144 : 64);
+
+      // Unioned export mesh (withOpen = false, used for STL/3MF) is closed, consistently oriented, positive signed volume, and reaches full pot length.
+      const shape = part(fields);
+      const natural = archPartNaturalSize(fields);
+      const sized = { ...shape, ...natural };
+      const tris = archPartTriangles(sized, false);
+      expect(isClosedAndOriented(tris), `hollow=${hollow} closed/oriented`).toBe(true);
+      expect(signedVolume(tris), `hollow=${hollow} signed volume`).toBeGreaterThan(8700);
+      const b = bounds(tris);
+      // In mount pose the chimney lies on its back (z = engine y), so its full length including the pot is along z.
+      // Without archPartPotUpright, the solid pot's 64 triangles were open and dropped on export, making it 2.6 mm shorter.
+      expect(b.hi[2] - b.lo[2], `hollow=${hollow} full length with pot`).toBeCloseTo(natural.depth, 1);
+      if (!hollow) {
+        const legacy = part({ archPartModel: model.id, archPartHollow: false });
+        const legacyTris = archPartTriangles({ ...legacy, ...archPartNaturalSize(legacy) }, false);
+        const legacyBounds = bounds(legacyTris);
+        expect((b.hi[2] - b.lo[2]) - (legacyBounds.hi[2] - legacyBounds.lo[2])).toBeCloseTo(2.6, 1);
+      }
+    }
+  });
+
+  it("gates archPartPotUpright to new shapes and preserves it through save/open without changing old designs", async () => {
+    const legacy = part({ archPartModel: "cottage_aussenkamin", archPartHollow: false });
+    expect(legacy.archPartPotUpright).toBeUndefined();
+    const legacyBefore = archPartTriangles({ ...legacy, ...archPartNaturalSize(legacy) });
+    const legacyBytes = await exportLylProject({
+      projectId: "p-old", projectName: "Old", createdAt: 1, modifiedAt: 2, shapes: [legacy],
+      history: [editorHistoryEntry([legacy], [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const legacyRestored = (await importLylProject(legacyBytes)).shapes[0];
+    expect(legacyRestored.archPartPotUpright).toBeUndefined();
+    expect(Array.from(archPartTriangles({ ...legacyRestored, ...archPartNaturalSize(legacyRestored) }))).toEqual(Array.from(legacyBefore));
+
+    const cottageAsset = libraryShapeAssets.find((a) => a.id === "archPart-cottage")!;
+    const fresh = makeShapeFromAsset(cottageAsset);
+    expect(fresh.archPartPotUpright).toBe(true);
+    const switched = canonicalizeShape({ ...fresh, ...archPartModelPatch(fresh, "cottage_aussenkamin") });
+    expect(switched.archPartPotUpright).toBe(true);
+    expect(workplaneShapesEqual(canonicalizeShape(legacy), canonicalizeShape({ ...legacy, archPartPotUpright: true }))).toBe(false);
+
+    const freshBytes = await exportLylProject({
+      projectId: "p-new", projectName: "New", createdAt: 1, modifiedAt: 2, shapes: [switched],
+      history: [editorHistoryEntry([switched], [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const freshRestored = (await importLylProject(freshBytes)).shapes[0];
+    expect(freshRestored.archPartPotUpright).toBe(true);
+
+    // Not an MCP-settable field; canonicalize drops false / does not add it to old shapes.
+    expect(mcpNamesArchPartFields({ archPartPotUpright: true })).toBe(false);
+    expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).not.toContain("archPartPotUpright");
+    expect(canonicalizeShape({ ...legacy, archPartPotUpright: false as unknown as true }).archPartPotUpright).toBeUndefined();
+  });
 });
