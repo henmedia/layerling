@@ -123,6 +123,7 @@ describe("Audit gp19-23: curveSketchSegment O(P+S) degree map", () => {
     }
     const elapsedMs = performance.now() - start;
     expect(profile.segments.every((segment) => segment.kind === "bezier")).toBe(true);
-    expect(elapsedMs).toBeLessThan(250);
+    // Measured ~92 ms standalone (vs ~1,740 ms before), ~353 ms under 64 parallel workers.
+    expect(elapsedMs).toBeLessThan(1000);
   });
 });
