@@ -2,7 +2,7 @@
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
-import { BUNDLE_SCOPE_BASE } from "@/lib/cadModifierGroups";
+import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshIsConvex } from "@/lib/meshConvexity";
@@ -4831,7 +4831,7 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     const plainGroup = plainParts && (child.groupOperation === undefined || child.groupOperation === "group");
     // A bundle of nothing but holes cuts what it is grouped with, as its holes would one by one. Left closed it went as
     // its mesh, each round hole a polygon of 96 flat strips, and filleting their rims lost a whole hole (#1503).
-    const holeBundle = plainParts && child.groupOperation === "bundle" && Boolean(child.hole) && cutParts.every((part) => part.hole);
+    const holeBundle = plainParts && child.groupOperation === "bundle" && cutParts.every((part) => part.hole);
     const opensCleanly = holeBundle || (plainGroup
       && (cutParts.every((part) => part.hole) || cutParts.every((part) => !part.hole))
       && (child.hole || cutParts.every((part) => !part.hole)));
@@ -4860,7 +4860,13 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     if (opensAsBundle) return restoreGroupedChildrenForEdges(child, [...scope, BUNDLE_SCOPE_BASE + nestedScopes.count++], { count: 0 });
     // A tube whose bore cuts as a hole goes as the group was cut: the tube and its bore, a hole (#1790). Handed on as the
     // one hollow tube it is, its bore cut nothing, and a chamfer on the group filled the opening it had made in the rest.
-    return splitBoreTube(child).map((shape) => ({ shape, scope }));
+    // Inside a bundle scope, cadModifier.worker.ts cuts bundleHoles into outer solids only and fuses bundleSolids afterwards,
+    // so keeping the hollow tube as the solid (as stepExport.ts withGroupBoresSplit does) leaves its own bore open.
+    const split = splitBoreTube(child);
+    if (split.length > 1 && scope.some(isBundleScopeKey)) {
+      return [{ shape: { ...child, tubeBoreHole: undefined }, scope }, ...split.slice(1).map((bore) => ({ shape: bore, scope }))];
+    }
+    return split.map((shape) => ({ shape, scope }));
   });
 }
 
