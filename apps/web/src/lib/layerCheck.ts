@@ -239,6 +239,8 @@ type Raw = {
   centroid: [number, number];
   /** Which island of its layer the place lies on: places of one kind on one island are one place (the two arms of a T). */
   group: number;
+  /** Exact reach (mm) that produced `value` for an overhang run, to skip bisection on later layers covered within it. */
+  maxD?: number;
 };
 
 type Run = Omit<Raw, "layer" | "polygons" | "centroid"> & {
@@ -493,6 +495,7 @@ export function checkLayersOfSolid(
         // Another place of the same kind on the same island in this layer: the same finding, its outline added.
         sameLayer.area += raw.area;
         sameLayer.value = KEEP_LOWEST.has(raw.kind) ? Math.min(sameLayer.value, raw.value) : Math.max(sameLayer.value, raw.value);
+        if (raw.maxD !== undefined) sameLayer.maxD = Math.max(sameLayer.maxD ?? 0, raw.maxD);
         if (raw.level === "problem") sameLayer.level = "problem";
         sameLayer.rect = [Math.min(sameLayer.rect[0], raw.rect[0]), Math.min(sameLayer.rect[1], raw.rect[1]), Math.max(sameLayer.rect[2], raw.rect[2]), Math.max(sameLayer.rect[3], raw.rect[3])];
         sameLayer.sum[0] += raw.centroid[0] * raw.area;
@@ -506,6 +509,7 @@ export function checkLayersOfSolid(
       if (!run) {
         open.push({
           kind: raw.kind, level: raw.level, area: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group,
+          ...(raw.maxD !== undefined ? { maxD: raw.maxD } : {}),
           regions: [region], sum: [raw.centroid[0] * raw.area, raw.centroid[1] * raw.area, region.z * raw.area],
         });
         return;
@@ -514,6 +518,7 @@ export function checkLayersOfSolid(
       run.group = raw.group;
       run.area += raw.area;
       run.value = KEEP_LOWEST.has(raw.kind) ? Math.min(run.value, raw.value) : Math.max(run.value, raw.value);
+      if (raw.maxD !== undefined) run.maxD = Math.max(run.maxD ?? 0, raw.maxD);
       if (raw.level === "problem") run.level = "problem";
       run.rect = [Math.min(run.rect[0], raw.rect[0]), Math.min(run.rect[1], raw.rect[1]), Math.max(run.rect[2], raw.rect[2]), Math.max(run.rect[3], raw.rect[3])];
       run.sum[0] += raw.centroid[0] * raw.area;
@@ -584,18 +589,29 @@ export function checkLayersOfSolid(
               }
               // How far it reaches out from what is under it: grown until the place is covered.
               const b = pb ?? place.bounds();
-              const maxReach = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
-              let lo = hintReach;
-              let hi = maxReach;
               belowBox ??= below.bounds();
-              const nearFor = (reach: number) => {
-                const far = reach + 0.5;
+              const nearFor = (reachDist: number) => {
+                const far = reachDist + 0.5;
                 const within = b.min[0] - far <= belowBox!.min[0] && b.min[1] - far <= belowBox!.min[1] && b.max[0] + far >= belowBox!.max[0] && b.max[1] + far >= belowBox!.max[1];
                 return within ? below : keep(below.intersect(keep(runtime.CrossSection.ofPolygons([[
                   [b.min[0] - far, b.min[1] - far], [b.max[0] + far, b.min[1] - far], [b.max[0] + far, b.max[1] + far], [b.min[0] - far, b.max[1] + far],
                 ]]))));
               };
-              const coveredBy = (near: CrossSection, dist: number) => keep(place.subtract(keep(near.offset(dist, "Round", 2, 32)))).area() <= 1e-4;
+              const coveredBy = (nearSection: CrossSection, dist: number) => keep(place.subtract(keep(nearSection.offset(dist, "Round", 2, 32)))).area() <= 1e-4;
+              // If an open overhang run from the previous layer already bounds this place, skip the 40-step bisection:
+              // the run keeps max(value) and highest severity, so a smaller reach produces identical run fields.
+              const placeRect: Raw["rect"] = [b.min[0], b.min[1], b.max[0], b.max[1]];
+              const existingOverhang = !open.some((candidate) => candidate.kind === "overhang" && candidate.to === layer)
+                ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && rectsTouch(candidate.rect, placeRect, 1))
+                : undefined;
+              if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach
+                && coveredBy(nearFor(existingOverhang.maxD), existingOverhang.maxD)) {
+                report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", undefined, undefined, b));
+                continue;
+              }
+              const maxReach = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
+              let lo = hintReach;
+              let hi = maxReach;
               // Bracket from flatReach upwards so wide parts keep sub-0.01 mm precision without cropping by the full diagonal.
               let probe = Math.min(maxReach, Math.max(flatReach, hintReach * 2));
               let near = nearFor(probe);
@@ -634,7 +650,9 @@ export function checkLayersOfSolid(
                 report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", undefined, undefined, b));
                 continue;
               }
-              report(rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b));
+              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b);
+              overhangRaw.maxD = d;
+              report(overhangRaw);
             }
           }
         }
