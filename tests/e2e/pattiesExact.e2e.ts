@@ -33,8 +33,7 @@ describe("Patties as CAD bodies", () => {
     }
   });
 
-  const exactPresets = Object.keys(PATTIES_PRESETS).filter((k) => k !== "waves" && k !== "herringbone" && k !== "motif");
-  it.each(exactPresets)("matches the %s preset", (key) => {
+  it.each(Object.keys(PATTIES_PRESETS))("matches the %s preset", (key) => {
     const pattern = key as keyof typeof PATTIES_PRESETS;
     const mark = cad.checkpoint();
     try {
@@ -44,17 +43,10 @@ describe("Patties as CAD bodies", () => {
     }
   });
   it.each<[keyof typeof PATTIES_PRESETS, number]>([
-    ["waves", 3],
-    ["herringbone", 6],
-    ["motif", 4],
-  ])("keeps the dense %s preset on the mesh path and builds count=%i exact", (pattern, count) => {
-    expect(cadModifierEnclosureForShape(plate({ pattern, ...PATTIES_PRESETS[pattern] }))).toBeNull();
-    const mark = cad.checkpoint();
-    try {
-      exact(plate({ pattern, ...PATTIES_PRESETS[pattern], count }));
-    } finally {
-      cad.releaseSince(mark);
-    }
+    ["motif", 7],
+    ["herringbone", 9],
+  ])("keeps over-cap %s count=%i on the mesh path", (pattern, count) => {
+    expect(cadModifierEnclosureForShape(plate({ pattern, ...PATTIES_PRESETS[pattern], count }))).toBeNull();
   });
   it("keeps an overly dense drawing on the mesh path", () => {
     const dense = plate({ pattern: "dots", count: 24, gap: 1, frame: 2 }, { width: 240, depth: 240 });

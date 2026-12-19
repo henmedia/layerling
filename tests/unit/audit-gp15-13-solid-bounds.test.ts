@@ -21,39 +21,22 @@ function building(archPartModel: string, options: Partial<WorkplaneShape> = {}):
 describe("Audit gp15-13: pattiesCanBuild post-arc edge bound", () => {
   it("exports the expected figure and post-arc edge caps", () => {
     expect(PATTIES_MAX_FIGURES).toBe(250);
-    expect(PATTIES_MAX_EDGES).toBe(1400);
+    expect(PATTIES_MAX_EDGES).toBe(2200);
   });
 
-  it("accepts every default preset that prepares under ~4 s, including arc-collapsed patterns with >1400 raw points", () => {
-    const fastPresets: (keyof typeof PATTIES_PRESETS)[] = [
-      "pegboard",
-      "rays",
-      "dots",
-      "warp",
-      "diamonds",
-      "petals",
-      "bricks",
-      "weave",
-      "triangles",
-      "cells",
-      "scales",
-    ];
-    for (const pattern of fastPresets) {
+  it("accepts every default preset, including arc-collapsed patterns with >2200 raw points", () => {
+    for (const pattern of Object.keys(PATTIES_PRESETS) as (keyof typeof PATTIES_PRESETS)[]) {
       expect(pattiesCanBuild(plate({ pattern, ...PATTIES_PRESETS[pattern] })), pattern).toBe(true);
     }
   });
 
-  it("rejects non-arc / over-cap plates while keeping smaller counts exact", () => {
-    expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif, count: 4 }))).toBe(true);
-    expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif, count: 5 }))).toBe(false);
-    expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif }))).toBe(false);
+  it("rejects over-cap high-count plates while keeping defaults exact", () => {
+    expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif }))).toBe(true);
+    expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif, count: 7 }))).toBe(false);
     expect(pattiesCanBuild(plate({ pattern: "motif", ...PATTIES_PRESETS.motif, count: 8 }))).toBe(false);
 
-    expect(pattiesCanBuild(plate({ pattern: "herringbone", ...PATTIES_PRESETS.herringbone, count: 6 }))).toBe(true);
-    expect(pattiesCanBuild(plate({ pattern: "herringbone", ...PATTIES_PRESETS.herringbone }))).toBe(false);
-
-    expect(pattiesCanBuild(plate({ pattern: "waves", ...PATTIES_PRESETS.waves, count: 3 }))).toBe(true);
-    expect(pattiesCanBuild(plate({ pattern: "waves", ...PATTIES_PRESETS.waves }))).toBe(false);
+    expect(pattiesCanBuild(plate({ pattern: "herringbone", ...PATTIES_PRESETS.herringbone }))).toBe(true);
+    expect(pattiesCanBuild(plate({ pattern: "herringbone", ...PATTIES_PRESETS.herringbone, count: 9 }))).toBe(false);
 
     expect(pattiesCanBuild(plate({ pattern: "diamonds", ...PATTIES_PRESETS.diamonds, count: 11 }))).toBe(true);
     expect(pattiesCanBuild(plate({ pattern: "diamonds", ...PATTIES_PRESETS.diamonds, count: 12 }))).toBe(false);

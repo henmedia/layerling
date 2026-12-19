@@ -10,9 +10,9 @@ import { pattiesLoopArea, pattiesTiltShift, type PattiesLoop } from "@/lib/patti
 
 export type PattiesSolidFields = PattiesShapeFields & { width: number; height: number; depth: number };
 
-/** Maximum figure openings and post-arc-smoothing edges sent to OCCT so first prepare stays under ~4 s. */
+/** Maximum figure openings and post-arc-smoothing edges sent to OCCT: keeps every default preset exact while bounding slow high-count plates. */
 export const PATTIES_MAX_FIGURES = 250;
-export const PATTIES_MAX_EDGES = 1400;
+export const PATTIES_MAX_EDGES = 2200;
 
 /** Count the edges a loop sends to OCCT after `arcEnd` collapses smooth circular runs into arcs. */
 function loopEdgeCount(loop: PattiesLoop, smooth: boolean) {
