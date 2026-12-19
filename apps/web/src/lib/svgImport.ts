@@ -268,11 +268,33 @@ function useTarget(use: Element) {
  * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
  * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
  */
+function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean) {
+  const placed = document.createElementNS(ns, "g");
+  for (const attribute of Array.from(element.attributes)) {
+    if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY", "id"].includes(attribute.name)) {
+      placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+    }
+  }
+  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x")) ?? (Number.parseFloat(element.getAttribute("x") ?? "") || 0)) : 0;
+  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y")) ?? (Number.parseFloat(element.getAttribute("y") ?? "") || 0)) : 0;
+  const fitted = [
+    ownX || ownY ? `translate(${ownX} ${ownY})` : "",
+    symbolViewBoxTransform(element, boxSource),
+    placed.getAttribute("transform")?.trim(),
+  ].filter(Boolean).join(" ");
+  if (fitted) placed.setAttribute("transform", fitted);
+  while (element.firstChild) placed.appendChild(element.firstChild);
+  return placed;
+}
+
 export function expandSvgUseElements(source: string) {
-  if (!/<(?:use|symbol)\b/i.test(source) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  const firstSvg = source.search(/<svg\b/i);
+  const hasNestedSvg = firstSvg >= 0 && /<svg\b/i.test(source.slice(firstSvg + 4));
+  if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  let changed = false;
 
   const byId = new Map<string, Element>();
   for (const element of Array.from(root.getElementsByTagName("*"))) {
@@ -293,6 +315,7 @@ export function expandSvgUseElements(source: string) {
       if (!template) {
         parent.removeChild(use);
         elementCount -= 1;
+        changed = true;
         continue;
       }
       if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
@@ -312,22 +335,14 @@ export function expandSvgUseElements(source: string) {
       elementCount += copy.getElementsByTagName("*").length + 2;
       if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
       let placed: Element = copy;
-      if (copy.localName === "symbol") {
-        // A symbol is drawn as a group of what it holds, as SVGLoader drew it.
-        placed = document.createElementNS(root.namespaceURI, "g");
-        for (const attribute of Array.from(copy.attributes)) {
-          if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
-            placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
-          }
-        }
-        // Its viewBox fitted into the use's box: an icon sprite drawn on 512 units shown 24 wide (Antigravity round 30).
-        const fitted = [symbolViewBoxTransform(copy, use), placed.getAttribute("transform")?.trim()].filter(Boolean).join(" ");
-        if (fitted) placed.setAttribute("transform", fitted);
-        while (copy.firstChild) placed.appendChild(copy.firstChild);
+      if (copy.localName === "symbol" || copy.localName === "svg") {
+        // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
+        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false);
       }
       group.appendChild(placed);
       parent.replaceChild(group, use);
       elementCount -= 1;
+      changed = true;
       expandWithin(placed, [...chain, id]);
     }
   };
@@ -336,7 +351,19 @@ export function expandSvgUseElements(source: string) {
   // What only a use draws: the symbols themselves are not part of the picture.
   for (const symbol of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "symbol")) {
     symbol.parentNode?.removeChild(symbol);
+    changed = true;
   }
+  // Inline nested <svg> elements: SVGLoader ignores their x/y/width/height/viewBox, so unwrap them into <g> (innermost first).
+  const nestedSvgs = Array.from(root.getElementsByTagName("*"))
+    .filter((element) => element.localName === "svg" && !elementOrAncestorSuppressesRendering(element.parentElement))
+    .reverse();
+  for (const nested of nestedSvgs) {
+    if (!nested.parentNode) continue;
+    const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true);
+    nested.parentNode.replaceChild(group, nested);
+    changed = true;
+  }
+  if (!changed) return source;
   const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
     /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
   ).length;
@@ -551,11 +578,15 @@ function cumulativeSvgTransform(element: Element): SvgLinear {
   return chain.reduce((m, node) => multiplySvgLinear(m, svgTransformLinear(node.getAttribute("transform"))), SVG_IDENTITY);
 }
 
-/** Whether SVGLoader takes this transform for a skewing one (its isTransformSkewed), only then reading arcs wrongly. */
+/** Whether SVGLoader's transfEllipseNoSkew/Generic mis-transforms rotated elliptical arcs (skew, flip, or non-uniform scale). */
 function svgTransformSkews([a, b, c, d]: SvgLinear) {
+  if (a * d - b * c < 0) return true;
+  const sx = Math.hypot(a, b);
+  const sy = Math.hypot(c, d);
+  if (Math.abs(sx - sy) > 1e-6 * Math.max(sx, sy, 1)) return true;
   const basisDot = a * c + b * d;
   if (basisDot === 0) return false;
-  return Math.abs(basisDot / (Math.hypot(a, b) * Math.hypot(c, d))) > Number.EPSILON;
+  return Math.abs(basisDot / (sx * sy)) > Number.EPSILON;
 }
 
 const SVG_PATH_PARAMETERS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
