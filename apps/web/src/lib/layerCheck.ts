@@ -589,6 +589,9 @@ export function checkLayersOfSolid(
               }
               // How far it reaches out from what is under it: grown until the place is covered.
               const b = pb ?? place.bounds();
+              const maxReach = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
+              let lo = hintReach;
+              let hi = maxReach;
               belowBox ??= below.bounds();
               const nearFor = (reachDist: number) => {
                 const far = reachDist + 0.5;
@@ -598,24 +601,40 @@ export function checkLayersOfSolid(
                 ]]))));
               };
               const coveredBy = (nearSection: CrossSection, dist: number) => keep(place.subtract(keep(nearSection.offset(dist, "Round", 2, 32)))).area() <= 1e-4;
-              // If an open overhang run from the previous layer already bounds this place, skip the 40-step bisection:
-              // the run keeps max(value) and highest severity, so a smaller reach produces identical run fields.
+              // Bracket from flatReach upwards so wide parts keep sub-0.01 mm precision without cropping by the full diagonal.
+              let probe = Math.min(maxReach, Math.max(flatReach, hintReach * 2));
+              let near = nearFor(probe);
+              // A thousandth of the layer height: the angle comes out within about a hundredth of a degree.
+              const tolerance = layerHeight * 1e-3;
+              // If an open overhang run from the previous layer already bounds this place on this layer's exact bisection grid,
+              // skip the 40-step bisection: the run keeps max(value) and highest severity, so any reach <= maxD is bit-identical.
               const placeRect: Raw["rect"] = [b.min[0], b.min[1], b.max[0], b.max[1]];
               const existingOverhang = !open.some((candidate) => candidate.kind === "overhang" && candidate.to === layer)
                 ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && rectsTouch(candidate.rect, placeRect, 1))
                 : undefined;
-              if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach
-                && coveredBy(nearFor(existingOverhang.maxD), existingOverhang.maxD)) {
-                report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", undefined, undefined, b));
-                continue;
+              let probeCovered: boolean | undefined;
+              if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach) {
+                let bound = probe;
+                if (existingOverhang.maxD < probe) {
+                  let gLo = hintReach;
+                  let gHi = probe;
+                  for (let step = 0; step < 40 && gHi - gLo > tolerance; step += 1) {
+                    const mid = (gLo + gHi) / 2;
+                    if (mid <= existingOverhang.maxD) gLo = mid;
+                    else gHi = mid;
+                  }
+                  bound = gLo;
+                }
+                if (bound > hintReach) {
+                  const ok = coveredBy(near, bound);
+                  if (bound === probe) probeCovered = ok;
+                  if (ok) {
+                    report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", undefined, undefined, b));
+                    continue;
+                  }
+                }
               }
-              const maxReach = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
-              let lo = hintReach;
-              let hi = maxReach;
-              // Bracket from flatReach upwards so wide parts keep sub-0.01 mm precision without cropping by the full diagonal.
-              let probe = Math.min(maxReach, Math.max(flatReach, hintReach * 2));
-              let near = nearFor(probe);
-              if (coveredBy(near, probe)) {
+              if (probeCovered ?? coveredBy(near, probe)) {
                 hi = probe;
               } else {
                 lo = probe;
@@ -629,8 +648,6 @@ export function checkLayersOfSolid(
                   lo = probe;
                 }
               }
-              // A thousandth of the layer height: the angle comes out within about a hundredth of a degree.
-              const tolerance = layerHeight * 1e-3;
               for (let step = 0; step < 40 && hi - lo > tolerance; step += 1) {
                 const mid = (lo + hi) / 2;
                 if (coveredBy(near, mid)) hi = mid;
