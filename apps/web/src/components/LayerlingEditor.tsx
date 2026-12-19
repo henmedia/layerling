@@ -17093,7 +17093,7 @@ export function LayerlingEditor({
     clearanceAbortRef.current = controller;
     setClearanceTool((current) => current ? { ...current, settings, scopeIds, running: true, error: null } : current);
     try {
-      const result = await checkClearanceOffThread(source, settings, controller.signal);
+      const result = await checkClearanceOffThread(source, { ...settings, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current) }, controller.signal);
       if (clearanceAbortRef.current !== controller) return;
       setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), activeRow: null } : current);
     } catch (error) {
@@ -25083,7 +25083,7 @@ export function LayerlingEditor({
         }
         if (params.splitParts !== undefined && typeof params.splitParts !== "boolean") throw new Error("splitParts must be true or false");
         // Without a threshold the check starts as the panel does with none chosen: from the printer's play when it is set.
-        const options = normalizeClearanceOptions({ threshold: (params.threshold as number | undefined) ?? clearanceStartThreshold(getPrinterPlay()), splitParts: params.splitParts as boolean | undefined, searchLength: params.searchLength as number | undefined });
+        const options = normalizeClearanceOptions({ threshold: (params.threshold as number | undefined) ?? clearanceStartThreshold(getPrinterPlay()), splitParts: params.splitParts as boolean | undefined, searchLength: params.searchLength as number | undefined, plateCenters: layerCheckPlateCenters(viewedWorkspace()) });
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
         const result = await checkClearanceOffThread(source, options);
         const mm = (value: number) => Number(value.toFixed(3));
