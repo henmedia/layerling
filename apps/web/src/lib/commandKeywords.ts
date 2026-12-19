@@ -122,7 +122,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** What people type for the building bricks: the toy they know them from, and the German names. */
-const BRICK_SHAPE_KEYWORDS: readonly string[] = ["lego", "duplo", "technic", "technik", "building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "лего", "レゴ", "乐高", "樂高", "积木", "積木", "레고"];
+const BRICK_SHAPE_KEYWORDS: readonly string[] = ["lego", "duplo", "technic", "technik", "building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "steckbaustein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "лего", "レゴ", "乐高", "樂高", "积木", "積木", "레고"];
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
