@@ -83,4 +83,26 @@ describe("Audit gp16-04: intermediate OCCT handles in remaining solid builders",
       cad.releaseSince(mark);
     }
   });
+
+  it("releases intermediate handles on small-pitch thread sew retry and failure", () => {
+    const part = cadModifierThreadForShape(
+      asset("thread", { threadRole: "rod", threadDiameter: 2, threadPitch: 0.4, threadProfile: "v", height: 3 }),
+    )!;
+    expect(part).not.toBeNull();
+    const mark = cad.checkpoint();
+    try {
+      const before = cad.shapeCount;
+      expect(() => threadPartSolid(cad, part)).toThrow();
+      expect(cad.shapeCount - before).toBe(0);
+
+      const solid = threadPartSolid(cad, part, { retrySew: true });
+      expect(cad.shapeCount - before).toBe(1);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getVolume(solid)).toBeGreaterThan(0);
+      cad.release(solid);
+      expect(cad.shapeCount - before).toBe(0);
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
 });
