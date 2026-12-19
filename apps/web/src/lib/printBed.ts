@@ -3,6 +3,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
 import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { manifoldRevision } from "@/lib/manifoldHandle";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -173,7 +174,7 @@ function shapeCanDependOnFont(shape: WorkplaneShape): boolean {
  * changes, with every step of a drag, and a turned body that hangs over was measured corner by corner each time
  * although it had not moved (Antigravity round 40, gp19-19). A changed body is a new object and is measured anew.
  */
-const measuredExtents = new WeakMap<WorkplaneShape, { ox: number; oz: number; extent: MeshExtent | null }>();
+const measuredExtents = new WeakMap<WorkplaneShape, { ox: number; oz: number; revision: number; extent: MeshExtent | null }>();
 
 /**
  * The box of a turned import where it stands, from the box editorMeshCore keeps per import and turn (meshAabb): the
@@ -202,14 +203,16 @@ function placedImportBox(shape: WorkplaneShape, originX = 0, originZ = 0): MeshE
 /** measuredMeshExtent, kept per body; on a square plate an import's box comes from the kept box of its turn. */
 function meshExtentOf(shape: WorkplaneShape, round: boolean, originX = 0, originZ = 0): MeshExtent | null {
   const cached = measuredExtents.get(shape);
-  if (cached && cached.ox === originX && cached.oz === originZ) return cached.extent;
+  const revision = manifoldRevision();
+  if (cached && cached.ox === originX && cached.oz === originZ && cached.revision === revision) return cached.extent;
   if (!round) {
     const box = placedImportBox(shape, originX, originZ);
     if (box) return box;
   }
   const extent = measuredMeshExtent(shape, originX, originZ);
-  // Skip bodies whose mesh can still change without a new object (a text while its font loads).
-  if (!shapeCanDependOnFont(shape)) measuredExtents.set(shape, { ox: originX, oz: originZ, extent });
+  // Skip bodies whose mesh can still change without a new object (a text while its font loads); a body measured
+  // before the mesh kernel was there (a stand-in, e.g. a clamp for two pipes) is measured again once it is.
+  if (!shapeCanDependOnFont(shape)) measuredExtents.set(shape, { ox: originX, oz: originZ, revision, extent });
   return extent;
 }
 
