@@ -98,4 +98,40 @@ describe("audit gp15-24: mold and slip mold regressions", () => {
       created.forEach((s) => s.delete?.());
     }
   });
+
+  it("produces a watertight relief die punch (0 bad edges) on tapered as-is masters", async () => {
+    const k = await loadKernel();
+    const created: Solid[] = [];
+    try {
+      for (const [label, rBot, rTop, h] of [
+        ["tapered", 21, 6, 39],
+        ["gentleTaper", 27, 22, 19],
+        ["straight", 20, 20, 12],
+      ] as const) {
+        const cyl = k.Manifold.cylinder(h, rBot, rTop, 36);
+        created.push(cyl);
+        const master = toScene(cyl, created);
+        const opts = normalizeMoldOptions({
+          ...MOLD_DEFAULTS,
+          kind: "die",
+          dieMode: "relief",
+          material: 0.71,
+          depth: 6.3,
+          base: 6.6,
+          pins: true,
+          pinDiameter: 5.5,
+          pinFit: 0.41,
+        });
+        const res = moldForSolid(k, master, opts, false);
+        if ("error" in res) throw new Error(`${label}: ${res.error}`);
+        res.parts.forEach((p) => created.push(p.solid));
+        for (const p of res.parts) {
+          expect(badEdges(p.solid), `${label} ${p.role}`).toBe(0);
+          expect(p.solid.status(), `${label} ${p.role}`).toBe("NoError");
+        }
+      }
+    } finally {
+      created.forEach((s) => s.delete?.());
+    }
+  });
 });

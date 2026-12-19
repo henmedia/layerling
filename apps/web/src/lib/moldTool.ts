@@ -2691,11 +2691,11 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       let made: ReturnType<typeof reliefField> | null = null;
       const fieldOf = () => (made ??= reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0));
       if (asItIs) {
-        // The master's bottom on the plate's top, welded to it by a thin slice of its own footprint.
-        const foot = Math.min(0.05, height / 4);
+        // The master's bottom on the plate's top, welded to it across its full projected footprint so tapered walls do
+        // not leave a coplanar annular rim grazing the plate's top face.
+        const weld = Math.min(0.002, height / 4);
         punchParts.push(keep(created, master.translate([0, 0, b - bz0])));
-        const footprint = keep(created, master.slice(bz0 + foot));
-        if (footprint.area() > 1e-3) punchParts.push(prismOf(created, footprint, b - 0.01, b + foot));
+        if (outline.area() > 1e-3) punchParts.push(prismOf(created, outline, b - 0.01, b + weld));
       } else if (relief) {
         const field = fieldOf();
         punchParts.push(terrain(runtime, field.x0, field.y0, cell, field.nx, field.ny, () => b - 0.01, (i, j) => b + field.node(i, j), created));
