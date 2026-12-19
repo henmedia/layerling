@@ -207,12 +207,19 @@ export function mirrorSketchSelection(
     points: [...points, ...mirrored],
     segments: [...profile.segments, ...segments],
   }, createId);
-  // The same bookkeeping as a paste: crossing points lie on a mirrored line, and the split keeps the new lines last.
+  // Only copied points and crossing points lying on a mirrored line belong to the selection
+  // (existing unsplit crossings elsewhere in the profile may also be refined by addLineIntersectionPoints).
   const existingPointIds = new Set(profile.points.map((point) => point.id));
   const firstNew = segments.length ? next.segments.findIndex((segment) => segment.id === segments[0].id) : -1;
+  const mirroredSegments = firstNew < 0 ? [] : next.segments.slice(firstNew);
+  const mirroredPointIds = new Set(mirrored.map((point) => point.id));
+  for (const segment of mirroredSegments) {
+    if (!existingPointIds.has(segment.startId)) mirroredPointIds.add(segment.startId);
+    if (!existingPointIds.has(segment.endId)) mirroredPointIds.add(segment.endId);
+  }
   return {
     profile: next,
-    pointIds: next.points.filter((point) => !existingPointIds.has(point.id)).map((point) => point.id),
-    segmentIds: firstNew < 0 ? [] : next.segments.slice(firstNew).map((segment) => segment.id),
+    pointIds: next.points.filter((point) => mirroredPointIds.has(point.id)).map((point) => point.id),
+    segmentIds: mirroredSegments.map((segment) => segment.id),
   };
 }
