@@ -2723,7 +2723,11 @@ function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): Workplane
   // One colour for the whole group, nested groups included.
   // A part's paint shows where the part stays a body of its own, in a bundle; a group's own paint is the group's (paint.ts).
   const ownPaint = group.groupOperation === "bundle" ? child.paint : undefined;
-  const tinted = groupShowsPartColors(group) ? { ...child, paint: ownPaint } : { ...child, color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined };
+  const showsParts = groupShowsPartColors(group);
+  const finish = showsParts ? child.finish ?? group.finish : group.finish;
+  const tinted = showsParts
+    ? { ...child, finish, paint: ownPaint }
+    : { ...child, color: group.color, finish, multicolor: false, gridfinityLabelColor: undefined, paint: undefined };
   if (group.transparent) return { ...tinted, transparent: true };
   return tinted;
 }
