@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { OcctKernel, type ShapeHandle } from "occt-wasm";
+import { JoinType, OcctKernel, type ShapeHandle } from "occt-wasm";
 import { shellSolid, shellSolidOutward, shellOpeningFacesBySide } from "@/lib/cadShell";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { shellDividersSolid } from "@/lib/cadShellGrid";
@@ -295,5 +295,102 @@ describe("audit gp15-23: hollowing and shell walls under random settings", () =>
 
     expect(passed).toBeGreaterThan(12);
     expect(passed + refused).toBe(24);
+  });
+
+  it("keeps stretched boxes identical to main's thick-solid/offset path (edge order and boxes)", async () => {
+    const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
+    const refKernel = await OcctKernel.init({ wasm });
+    const testKernel = await OcctKernel.init({ wasm });
+
+    const makeStretchedBox = (cad: OcctKernel, sx: number, sy: number, sz: number) => {
+      const box = cad.makeBox(20, 10, 15);
+      const upright = cad.transform(box, ROTATE_Z_TO_Y);
+      cad.release(box);
+      const stretched = cad.generalTransform(upright, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0]);
+      cad.release(upright);
+      return stretched;
+    };
+
+    const mainCodePath = (cad: OcctKernel, solid: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges) => {
+      const join = edges === "sharp" ? JoinType.Intersection : JoinType.Arc;
+      if (openings === "none") {
+        const rawCavity = cad.offset(solid, -wall, 1e-6, join);
+        const cavity = cad.getShapeType(rawCavity) === "shell" ? cad.makeSolid(rawCavity) : rawCavity;
+        if (cavity !== rawCavity) cad.release(rawCavity);
+        try {
+          return cad.cut(solid, cavity);
+        } finally {
+          cad.release(cavity);
+        }
+      }
+      const unified = cad.unifySameDomain(solid);
+      const faces = cad.getSubShapes(unified, "face");
+      try {
+        const open = [...shellOpeningFacesBySide(cad, unified, faces, openings).values()].flat();
+        return cad.shell(unified, open, wall, 1e-6, join);
+      } finally {
+        faces.forEach((f) => cad.release(f));
+        cad.release(unified);
+      }
+    };
+
+    const scales: Array<[number, number, number]> = [
+      [2, 1, 1],
+      [1.3, 0.8, 1.1],
+    ];
+    const openingsList = ["top", "bottom", "top-bottom", "none"] as const;
+    const edgesList = ["round", "sharp"] as const;
+
+    for (const [sx, sy, sz] of scales) {
+      const refSolid = makeStretchedBox(refKernel, sx, sy, sz);
+      const testSolid = makeStretchedBox(testKernel, sx, sy, sz);
+      try {
+        for (const openings of openingsList) {
+          for (const edges of edgesList) {
+            const label = `scale=[${sx},${sy},${sz}] ${openings} ${edges}`;
+            const expected = mainCodePath(refKernel, refSolid, 1.5, openings, edges);
+            const actual = shellSolid(testKernel, testSolid, 1.5, openings, edges);
+            try {
+              expect(Math.abs(testKernel.getVolume(actual) - refKernel.getVolume(expected)), `${label} volume`).toBeLessThanOrEqual(1e-9);
+              expect(testKernel.subShapeCount(actual, "face"), `${label} faces`).toBe(refKernel.subShapeCount(expected, "face"));
+
+              const refEdges = refKernel.getSubShapes(expected, "edge");
+              const testEdges = testKernel.getSubShapes(actual, "edge");
+              try {
+                expect(testEdges.length, `${label} edges`).toBe(refEdges.length);
+                const boxKey = (b: { xmin: number; ymin: number; zmin: number; xmax: number; ymax: number; zmax: number }) =>
+                  [b.xmin, b.ymin, b.zmin, b.xmax, b.ymax, b.zmax];
+                const refBoxes = refEdges.map((e) => boxKey(refKernel.getBoundingBox(e, false)));
+                const testBoxes = testEdges.map((e) => boxKey(testKernel.getBoundingBox(e, false)));
+                // Open cases go through cad.shell (deterministic index order); closed ("none") goes through
+                // cad.cut whose internal hash map order depends on prior heap allocations, so compare sorted boxes.
+                const cmp = (a: number[], b: number[]) => {
+                  for (let c = 0; c < 6; c++) {
+                    if (Math.abs(a[c] - b[c]) > 1e-6) return a[c] - b[c];
+                  }
+                  return 0;
+                };
+                const rList = openings === "none" ? [...refBoxes].sort(cmp) : refBoxes;
+                const tList = openings === "none" ? [...testBoxes].sort(cmp) : testBoxes;
+                for (let i = 0; i < rList.length; i++) {
+                  for (let c = 0; c < 6; c++) {
+                    expect(Math.abs(tList[i][c] - rList[i][c]), `${label} edge ${i} coord ${c}`).toBeLessThanOrEqual(1e-9);
+                  }
+                }
+              } finally {
+                refEdges.forEach((h) => refKernel.release(h));
+                testEdges.forEach((h) => testKernel.release(h));
+              }
+            } finally {
+              refKernel.release(expected);
+              testKernel.release(actual);
+            }
+          }
+        }
+      } finally {
+        refKernel.release(refSolid);
+        testKernel.release(testSolid);
+      }
+    }
   });
 });
