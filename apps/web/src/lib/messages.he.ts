@@ -5459,7 +5459,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.drawerRoomDeep": "במגירה יש מקום ל-{count} יחידות לעומק, אבל הלוח הזה מקבל לכל היותר {units}, ולכן נשארים {back} מ״מ של ריפוד מאחור ו-{front} מ״מ מלפנים.",
   "gridfinity.drawerRoomAtLeastAcross": "במגירה יש מקום לפחות ל-{count} יחידות לרוחב, אבל הלוח הזה מקבל לכל היותר {units}, ולכן נשארים {left} מ״מ של ריפוד משמאל ו-{right} מ״מ מימין.",
   "gridfinity.drawerRoomAtLeastDeep": "במגירה יש מקום לפחות ל-{count} יחידות לעומק, אבל הלוח הזה מקבל לכל היותר {units}, ולכן נשארים {back} מ״מ של ריפוד מאחור ו-{front} מ״מ מלפנים.",
-  "gridfinity.drawerRoomSecondPlate": "ללוח שני, יש להקליד כאן מגירה קטנה יותר ({size} מ״מ ל-{units} יחידות) ולתת ללוח השני את המגירה פחות {plate} מ״מ.",
+  "gridfinity.drawerRoomSecondPlate": "ללוח שני, יש להקליד כאן מגירה קטנה יותר ({size} mm ל-{units} יחידות) ולתת ללוח השני את המגירה פחות {plate} mm.",
   "gridfinity.drawerRoomFitsAcross": "במגירה יש מקום ל-{count} יחידות לרוחב, והלוח הזה יכול לקבל אותן, אבל עכשיו יחידה שלמה נמצאת בריפוד: {left} מ״מ משמאל ו-{right} מ״מ מימין. «מילוי המגירה» מעביר את היחידה הזו ללוח.",
   "gridfinity.drawerRoomFitsDeep": "במגירה יש מקום ל-{count} יחידות לעומק, והלוח הזה יכול לקבל אותן, אבל עכשיו יחידה שלמה נמצאת בריפוד: {back} מ״מ מאחור ו-{front} מ״מ מלפנים. «מילוי המגירה» מעביר את היחידה הזו ללוח.",
   "gridfinity.drawerRoomFitsAtLeastAcross": "במגירה יש מקום לפחות ל-{count} יחידות לרוחב, והלוח הזה מקבל עד {units}, אבל עכשיו יחידה שלמה נמצאת בריפוד: {left} מ״מ משמאל ו-{right} מ״מ מימין. יש להקליד כאן שוב את המידה המלאה של המגירה, או ללחוץ על «מילוי המגירה» אם המגירה אינה גדולה ממה שמוצג.",
