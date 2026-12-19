@@ -15137,7 +15137,7 @@ export function LayerlingEditor({
     try {
       triangles = await faceReadForClick(source, fingerprint, pickAbort.signal);
     } catch (error) {
-      if (run === threadInsertRunRef.current) setNotice(String(error), true);
+      if (run === threadInsertRunRef.current) setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
       return;
     } finally {
       if (threadInsertPickAbortRef.current === pickAbort) threadInsertPickAbortRef.current = null;
@@ -15269,7 +15269,7 @@ export function LayerlingEditor({
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(String(error), true);
+      setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
   }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes]);
 
@@ -15329,7 +15329,7 @@ export function LayerlingEditor({
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(String(error), true);
+      setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
   }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
 
@@ -19867,7 +19867,7 @@ export function LayerlingEditor({
       );
     } catch (error) {
       if (projectInfoRef.current.projectId === sourceProjectId) {
-        setNotice(error instanceof Error && error.message ? error.message : t("makeExact.failed"));
+        setNotice(error instanceof Error && error.message ? localizedError(error.message) : t("makeExact.failed"));
       }
     } finally {
       makeExactBusyRef.current = false;
@@ -19908,7 +19908,7 @@ export function LayerlingEditor({
       );
     } catch (error) {
       if (projectInfoRef.current.projectId === sourceProjectId) {
-        setNotice(error instanceof Error && error.message ? error.message : t("makeExact.failed"), true);
+        setNotice(error instanceof Error && error.message ? localizedError(error.message) : t("makeExact.failed"), true);
       }
     } finally {
       exactOfferBusyRef.current = false;
