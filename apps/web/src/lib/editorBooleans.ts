@@ -1777,7 +1777,7 @@ async function stretchGroupByParts(
       name: group.name,
       hidden: group.hidden,
       ...(group.transparent ? { transparent: true } : {}),
-      ...(finish !== undefined ? { finish } : {}),
+      finish,
       ...appearance,
     }));
     const single = canonicalizeShape(group.hole ? withHoleMode(unwrapped, true) : unwrapped);
@@ -1806,7 +1806,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       name,
       hidden: group.hidden,
       ...(group.transparent ? { transparent: true } : {}),
-      ...(finish !== undefined ? { finish } : {}),
+      finish,
       ...appearance,
     };
     return canonicalizeShape(group.hole ? withHoleMode(only, true) : only);
