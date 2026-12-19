@@ -509,10 +509,26 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (options.keys && options.plaster >= options.keySize + KEY_ROOM) {
     const from = config.base ? seamZ : bottom;
     if (config.sides > 1) {
+      // Keep side-seam ridge keys clear of the base seam below and the block's top above (normal vessels fit unchanged).
+      const floorZ = (config.base ? seamZ : low) + r + options.keyFit + 0.5;
+      const ceilZ = high - r - options.keyFit - 0.5;
+      const lowDefault = from + (top - from) / 3;
+      const highDefault = from + (2 * (top - from)) / 3;
+      const pairGap = 2 * (r + options.keyFit) + 0.5;
+      const levelsFor = (index: number): readonly [number, number][] => {
+        if (lowDefault >= floorZ && highDefault <= ceilZ && highDefault - lowDefault >= pairGap) {
+          return [[lowDefault, 1], [highDefault, index === 0 ? 0.7 : 1]];
+        }
+        if (ceilZ < floorZ) return [];
+        if (ceilZ - floorZ >= pairGap) {
+          return [[floorZ + (ceilZ - floorZ) / 3, 1], [floorZ + (2 * (ceilZ - floorZ)) / 3, index === 0 ? 0.7 : 1]];
+        }
+        return [[(floorZ + ceilZ) / 2, index === 0 ? 0.7 : 1]];
+      };
       for (let index = 0; index < config.sides; index += 1) {
         const angle = turn + index * span;
         const before = (index - 1 + config.sides) % config.sides;
-        for (const [level, size] of [[from + (top - from) / 3, 1], [from + (2 * (top - from)) / 3, index === 0 ? 0.7 : 1]] as const) {
+        for (const [level, size] of levelsFor(index)) {
           const knob = ridge(angle, level, size, 0);
           const socket = ridge(angle, level, size, options.keyFit);
           sides[before] = clear(sides[before], knob);
@@ -524,19 +540,23 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
     }
     if (base) {
       // One under the middle of each side piece (three for a one piece side), never on a seam between them.
-      const around = config.sides > 1 ? config.sides : 3;
-      for (let index = 0; index < around; index += 1) {
-        const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
-        const x = centre[0] + ringMiddle * Math.cos(angle);
-        const y = centre[1] + ringMiddle * Math.sin(angle);
-        const knob = ball(x, y, seamZ, r);
-        const socket = ball(x, y, seamZ, r + options.keyFit);
-        base = clear(base, knob);
-        for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
-        // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
-        const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
-        caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
-        keyCount += 1;
+      // Keep base key balls below the block's top when the base seam sits close to it.
+      const br = Math.min(r, high - seamZ - options.keyFit - 0.5);
+      if (br >= 1.5) {
+        const around = config.sides > 1 ? config.sides : 3;
+        for (let index = 0; index < around; index += 1) {
+          const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
+          const x = centre[0] + ringMiddle * Math.cos(angle);
+          const y = centre[1] + ringMiddle * Math.sin(angle);
+          const knob = ball(x, y, seamZ, br);
+          const socket = ball(x, y, seamZ, br + options.keyFit);
+          base = clear(base, knob);
+          for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
+          // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
+          const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
+          caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
+          keyCount += 1;
+        }
       }
     }
   }
