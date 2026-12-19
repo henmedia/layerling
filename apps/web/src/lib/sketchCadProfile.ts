@@ -201,9 +201,19 @@ export function sketchFinishProblems(profile: SketchProfile): { ambiguous: Sketc
   return { ambiguous: [], leftOut };
 }
 
-/** Whether the plain walk put every line on a closed outline, so nothing goes missing. */
+/** Whether a walked path visits every point at most once (no figure-8 pinch). */
+function isSimplePath(path: OrderedCadSketchPath) {
+  const seen = new Set<string>();
+  for (const point of path.points) {
+    if (seen.has(point.id)) return false;
+    seen.add(point.id);
+  }
+  return true;
+}
+
+/** Whether the plain walk put every line on a simple closed outline, so nothing goes missing or pinches. */
 function takesEverySide(paths: OrderedCadSketchPath[]) {
-  return paths.every((path) => path.closed);
+  return paths.every((path) => path.closed && isSimplePath(path));
 }
 
 export function orderedCadSketchPaths(drawn: SketchProfile): OrderedCadSketchPath[] {

@@ -1,3 +1,4 @@
+import { sketchJunctions } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { nestOutlines } from "@/lib/sketchContainment";
 import { walkClosesRing } from "@/lib/sketchRingClosed";
@@ -7,11 +8,23 @@ export type PathStep = { segment: SketchSegment; from: SketchPoint; to: SketchPo
 export type DisplayPath = { id: string; points: SketchPoint[]; steps: PathStep[]; closed: boolean };
 export type PlaneEdge = { from: { x: number; z: number }; to: { x: number; z: number } };
 
-export function orderedPaths(profile: SketchProfile): DisplayPath[] {
-  const pointById = new Map(profile.points.map((point) => [point.id, point]));
+function isSimpleDisplayPath(path: DisplayPath) {
+  const seen = new Set<string>();
+  for (const point of path.points) {
+    if (seen.has(point.id)) return false;
+    seen.add(point.id);
+  }
+  return true;
+}
+
+function walkDisplayPaths(
+  profile: SketchProfile,
+  segments: readonly SketchSegment[],
+  pointById: Map<string, SketchPoint>,
+): DisplayPath[] {
   const adjacency = new Map<string, Array<{ pointId: string; segment: SketchSegment }>>();
   profile.points.forEach((point) => adjacency.set(point.id, []));
-  const valid = profile.segments.filter((segment) => {
+  const valid = segments.filter((segment) => {
     if (isConstructionSegment(segment) || !pointById.has(segment.startId) || !pointById.has(segment.endId)) return false;
     adjacency.get(segment.startId)?.push({ pointId: segment.endId, segment });
     adjacency.get(segment.endId)?.push({ pointId: segment.startId, segment });
@@ -55,6 +68,27 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
     paths.push({ id: seed.id, points, steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
+}
+
+export function orderedPaths(profile: SketchProfile): DisplayPath[] {
+  const pointById = new Map(profile.points.map((point) => [point.id, point]));
+  const plain = walkDisplayPaths(profile, profile.segments, pointById);
+  // Keep open/spur walks unchanged (ag22SketchPathOrder) and simple closed outlines as walked;
+  // only split closed walks that pinch through a shared vertex (figure-8, bow-tie).
+  if (!plain.every((path) => path.closed) || plain.every(isSimpleDisplayPath)) return plain;
+  const sides = profile.segments.filter((segment) =>
+    !isConstructionSegment(segment) && segment.startId !== segment.endId && pointById.has(segment.startId) && pointById.has(segment.endId));
+  const degree = new Map<string, number>();
+  for (const side of sides) for (const end of [side.startId, side.endId]) degree.set(end, (degree.get(end) ?? 0) + 1);
+  if (![...degree.values()].some((count) => count > 2)) return plain;
+  const { loops } = sketchJunctions(sides);
+  if (!loops.length) return plain;
+  const inLoop = new Set(loops.flat());
+  const rings = loops.flatMap((loop) => {
+    const own = new Set(loop);
+    return walkDisplayPaths(profile, profile.segments.filter((segment) => own.has(segment.id)), pointById);
+  });
+  return [...rings, ...walkDisplayPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)), pointById)];
 }
 
 export function curveControls(step: PathStep) {
