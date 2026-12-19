@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 4 (print and layer check):** Print and layer check: the print check no longer flags walls as too thin or stacked parts as floating far from the centre of the plate (a 0.8 mm wall measured 0.7998 mm at 2,500 mm), and the layer check is about 2x faster with the same findings (a cone of 1,000 layers 4.1 s -> 1.7 s, a tall cone of 4,000 layers 11.8 s -> 5.5 s).
+
 - **Whole-project check, nineteenth pass, part 12 (make exact):** Make exact: a mesh that cannot be made exact in time (a noisy torus, a box with a noisy torus) now stops after about 3 s instead of running on for more than 15-60 s, with the time message; flat low-poly bodies with many faces (terrains, faceted blocks) still build as before.
 
 - **Whole-project check, nineteenth pass, part 3 (units):** Units: the guide-line field read "1 in" as 645 mm (it converted twice) and showed the wrong unit; magnet-pocket and thread-insert fields read "1,000" as 1 mm and rounded 0.4 mm to 0 in metres; the scale panel and edge sliders showed old values after a unit change, and the model-scale real size now reads units such as "200 cm"; sketch dimensions, sketch images and coordinate, move, split and ruler fields no longer shift a value when you only leave the field (10 mm stayed 10 mm instead of 9.906 mm in inch), while anything you type, even the shown text, is taken as typed.
