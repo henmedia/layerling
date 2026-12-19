@@ -8,8 +8,9 @@ import {
   MIN_SNAP_DEPTH,
   MIN_SNAP_HOLD,
   MIN_SNAP_THICKNESS,
+  MIN_SNAP_CLEARANCE,
   SNAP_DIMPLE_PLAY,
-  SNAP_SEAT,
+  SNAP_PRELOAD,
   SNAP_TIP,
   SPLIT_CONNECTOR_DEFAULTS,
   SPLIT_CONNECTOR_KINDS,
@@ -143,24 +144,37 @@ describe("the measures of a snap", () => {
       // Its foot ends before the fin's tip, and where the fin is still wider than the foot along it.
       expect(each.bumpAt + each.bumpRadius).toBeLessThan(each.depth);
       expect(SNAP_TIP / 2 + (each.depth - each.bumpAt)).toBeGreaterThan(each.bumpRadius);
-      // Up to the bump the clearance and the hold give as set, its slope at the foot stays under 45 degrees.
-      if (each.bumpHeight <= 0.6) expect(each.bumpRadius / each.bumpSphere).toBeLessThanOrEqual(Math.SQRT1_2 + 1e-9);
+      // Its slope at the foot stays under 45 degrees up to a height of 0.6 mm; a higher bump, whose foot may not grow
+      // past the fin's tip, is steeper - 67 degrees at the highest.
+      const slope = (Math.asin(each.bumpRadius / each.bumpSphere) * 180) / Math.PI;
+      expect(slope).toBeLessThanOrEqual(each.bumpHeight <= 0.6 + 1e-9 ? 45 + 1e-6 : 68);
     }
   });
 
-  it("seats the bump on its dimple's slope: the dimple a little larger and deeper, so the fin stays lightly bent", () => {
-    expect(SNAP_DIMPLE_PLAY).toBeGreaterThan(0);
-    expect(SNAP_SEAT).toBeGreaterThan(SNAP_DIMPLE_PLAY);
-    for (const snapHold of [MIN_SNAP_HOLD, 0.25, MAX_SNAP_HOLD]) for (const clearance of [0, 0.2, 0.5]) {
-      const each = snapFinMeasures({ ...snaps, snapHold, clearance });
-      // Where the slot's wall cuts both balls: the bump's half width there, and the dimple's edge towards the mouth.
+  it("seats the bump on its dimple's edge with the fin still bent by a good half of its hold", () => {
+    expect(SNAP_PRELOAD).toBeGreaterThan(0.5);
+    expect(SNAP_PRELOAD).toBeLessThan(0.8);
+    // 0.15 mm as set: more than a printer is off by.
+    expect(measures.preload).toBeCloseTo(0.15, 6);
+    for (const snapDepth of [MIN_SNAP_DEPTH, 8, MAX_SNAP_DEPTH]) for (const snapHold of [MIN_SNAP_HOLD, 0.25, MAX_SNAP_HOLD]) for (const clearance of [0, 0.2, 0.5]) {
+      const each = snapFinMeasures({ ...snaps, snapDepth, snapHold, clearance });
+      // Where the slot's wall cuts the balls: the dimple's edge towards the mouth lies where the bump's own does with the
+      // fin bent by the preload, worked out here from the balls alone.
       const toWall = each.bumpSphere - each.hold;
-      const dimpleEdge = Math.sqrt((each.bumpSphere + SNAP_DIMPLE_PLAY) ** 2 - toWall ** 2) - SNAP_SEAT;
+      const dimpleEdge = Math.sqrt(each.dimpleSphere ** 2 - toWall ** 2) - each.seat;
       const bumpEdge = (bent: number) => Math.sqrt(each.bumpSphere ** 2 - (toWall + bent) ** 2);
-      // Unbent the bump does not fit: it must bend in, but by less than a third of its hold.
-      expect(bumpEdge(0)).toBeGreaterThan(dimpleEdge);
-      expect(bumpEdge(each.hold / 3)).toBeLessThan(dimpleEdge);
+      expect(bumpEdge(each.preload)).toBeCloseTo(dimpleEdge, 6);
+      // Unbent the bump does not fit; it never bends as far as its hold, or it would not be in its dimple at all.
+      expect(bumpEdge(0)).toBeGreaterThan(dimpleEdge + 0.05);
+      expect(each.preload).toBeGreaterThan(0.1);
+      expect(each.preload).toBeLessThanOrEqual(SNAP_PRELOAD * snapHold + 1e-9);
+      // A bump that prints a tenth low still presses, but for the shallowest hold on its own.
+      if (snapHold > MIN_SNAP_HOLD) expect(each.preload).toBeGreaterThan(0.1 + 0.02);
+      // The dimple stays in the slot: not past its floor, and no wider than the slot is long at that depth.
+      expect(each.bumpAt + each.seat + each.dimpleEdge).toBeLessThanOrEqual(each.slotDepth + 1e-9);
+      expect(each.dimpleEdge + each.seat).toBeLessThan(each.slotLength / 2 - each.bumpAt);
       expect(each.dimpleReach).toBeCloseTo(snapHold + SNAP_DIMPLE_PLAY, 9);
+      expect(each.dimpleSphere).toBeCloseTo(each.bumpSphere + SNAP_DIMPLE_PLAY, 9);
     }
   });
 
@@ -173,14 +187,22 @@ describe("the measures of a snap", () => {
     expect(deep.roomWidth).toBeGreaterThan(deep.mouthWidth);
   });
 
-  it("leaves the fins room to bend: the gap takes both holds and more, whatever is set", () => {
-    for (const snapHold of [MIN_SNAP_HOLD, 0.25, MAX_SNAP_HOLD]) {
+  it("leaves the fins room to bend: the gap takes both tips, which swing further than the bumps, and more", () => {
+    for (const snapDepth of [MIN_SNAP_DEPTH, 8, MAX_SNAP_DEPTH]) for (const snapHold of [MIN_SNAP_HOLD, 0.25, 0.4, MAX_SNAP_HOLD]) {
       for (const snapThickness of [MIN_SNAP_THICKNESS, 1.2, MAX_SNAP_THICKNESS]) {
-        const each = snapFinMeasures({ ...snaps, snapHold, snapThickness });
-        expect(each.gap).toBeGreaterThan(2 * snapHold + 0.3);
+        const each = snapFinMeasures({ ...snaps, snapDepth, snapHold, snapThickness });
+        // A fin's slope at its bump is at least 1.5 times the bend over the way there (a fin of even width): the tip,
+        // 1.6 mm on, swings that much further.
+        const tip = snapHold * (1 + (1.5 * 1.6) / each.bumpAt);
+        expect(each.tipBend).toBeGreaterThanOrEqual(tip);
+        expect(each.gap).toBeGreaterThanOrEqual(2 * each.tipBend + 0.4 - 1e-9);
         expect(each.gap).toBeGreaterThanOrEqual(snapThickness);
       }
     }
+    // The shortest fins with the deepest hold, whose tips each swing 0.744 mm as a narrowing fin: still 0.4 mm between them.
+    expect(snapFinMeasures({ ...snaps, snapDepth: 7, snapHold: 0.5 }).gap).toBeGreaterThan(2 * 0.744 + 0.4);
+    // And 0.4 mm of hold on fins as set, where the tips met before with a bump a tenth too high.
+    expect(snapFinMeasures({ ...snaps, snapHold: 0.4 }).gap).toBeGreaterThan(2 * (0.4 + 0.1) * 1.4 + 0.1);
   });
 
   it("bends the fins well under what PLA takes as set, more when they are shorter, thicker or hold more", () => {
@@ -192,18 +214,29 @@ describe("the measures of a snap", () => {
     expect(snapFinMeasures({ ...snaps, snapHold: 0.5 }).strain).toBeGreaterThan(measures.strain);
   });
 
-  it("stays within what PETG and ABS take at every setting the panel allows", () => {
+  it("goes just past what PETG and ABS take only at the shortest, thickest fins with the deepest hold, where the panel says so", () => {
     const worst = snapFinMeasures({ ...snaps, snapDepth: MIN_SNAP_DEPTH, snapThickness: MAX_SNAP_THICKNESS, snapHold: MAX_SNAP_HOLD });
-    expect(worst.strain).toBeLessThan(1.3 * SNAP_FIT_STRAIN_TOUGH);
+    expect(worst.strain).toBeGreaterThan(SNAP_FIT_STRAIN_TOUGH);
+    expect(worst.strain).toBeLessThan(1.05 * SNAP_FIT_STRAIN_TOUGH);
+    // One step back on any of the three and they take it.
+    expect(snapFinMeasures({ ...snaps, snapDepth: 7.5, snapThickness: MAX_SNAP_THICKNESS, snapHold: MAX_SNAP_HOLD }).strain).toBeLessThan(SNAP_FIT_STRAIN_TOUGH);
+    expect(snapFinMeasures({ ...snaps, snapDepth: MIN_SNAP_DEPTH, snapThickness: 1.5, snapHold: MAX_SNAP_HOLD }).strain).toBeLessThan(SNAP_FIT_STRAIN_TOUGH);
+    expect(snapFinMeasures({ ...snaps, snapDepth: MIN_SNAP_DEPTH, snapThickness: MAX_SNAP_THICKNESS, snapHold: 0.45 }).strain).toBeLessThan(SNAP_FIT_STRAIN_TOUGH);
+    // The shortest fins as otherwise set stay under what PLA takes.
     expect(snapFinMeasures({ ...snaps, snapDepth: MIN_SNAP_DEPTH }).strain).toBeLessThan(SNAP_FIT_STRAIN_PLA);
   });
 
-  it("closes without play at clearance 0", () => {
+  it("never closes without play: a clearance of 0 counts as a tenth, as the fins press on the slot besides", () => {
     const tight = snapFinMeasures({ ...snaps, clearance: 0 });
-    expect(tight.slotWidth).toBe(tight.width);
-    expect(tight.slotDepth).toBe(tight.depth);
-    expect(tight.slotLength).toBe(tight.foot);
-    expect(tight.bumpHeight).toBeCloseTo(0.25, 9);
+    expect(tight.clearance).toBe(MIN_SNAP_CLEARANCE);
+    expect(tight.slotWidth).toBeCloseTo(tight.width + 2 * MIN_SNAP_CLEARANCE, 9);
+    expect(tight.slotDepth).toBeGreaterThan(tight.depth + 0.1);
+    expect(tight.slotLength).toBeGreaterThan(tight.foot + 0.2);
+    expect(tight.bumpHeight).toBeCloseTo(0.25 + MIN_SNAP_CLEARANCE, 9);
+    // A wider clearance is taken as set.
+    expect(snapFinMeasures({ ...snaps, clearance: 0.3 }).clearance).toBe(0.3);
+    // Fit printer reckons with the slot as it is made.
+    expect(splitFitConnectorReach({ ...snaps, clearance: 0 })).toBeCloseTo(tight.slotDepth, 9);
   });
 
   it("is what a click on a spot's cross is measured by", () => {
@@ -227,14 +260,24 @@ describe("which way the fins run", () => {
     expect(Math.abs(up)).toBeCloseTo(1, 6);
   });
 
-  it("up a face only while it leans less than about 10 degrees: the lean comes off the fins' 45 degree slopes", () => {
+  it("up a face that leans too, as far as a dovetail's tongues do; only within about 10 degrees does it count as upright", () => {
     const leaning = (degrees: number) => splitPlaneFrame([Math.cos((degrees * Math.PI) / 180), -Math.sin((degrees * Math.PI) / 180), 0]);
-    expect(snapUprightAngle(leaning(0))).not.toBeNull();
-    expect(snapUprightAngle(leaning(8))).not.toBeNull();
-    expect(snapUprightAngle(leaning(12))).toBeNull();
-    expect(snapUprightAngle(leaning(25))).toBeNull();
-    // Past that they run the face's long way, as on one that lies.
-    expect(snapFinAngle(leaning(25), [[rectangle(80, 20)]])).toBe(0);
+    const runsUp = (degrees: number) => {
+      const frame = leaning(degrees);
+      // A face far longer across than up: the long way would be across.
+      const angle = snapFinAngle(frame, [[rectangle(80, 20)], [rectangle(20, 80)]].find(([ring]) => {
+        const long = ring[1][0] - ring[0][0] > 40 ? frame.u : frame.v;
+        return Math.abs(long[1]) < 0.5;
+      })!);
+      const [a, b] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
+      return Math.abs(a * frame.u[1] + b * frame.v[1]);
+    };
+    for (const degrees of [0, 8, -8]) expect(snapUprightAngle(leaning(degrees))).not.toBeNull();
+    for (const degrees of [12, -12, 25, -25, 45]) expect(snapUprightAngle(leaning(degrees))).toBeNull();
+    // Leaning either way up to 30 degrees the fins still run up the face: across it they would lie nearly flat in the air.
+    for (const degrees of [0, 8, 15, -15, 25, -25]) expect(runsUp(degrees)).toBeGreaterThan(0.85);
+    // Past that the face lies, and they run its long way.
+    expect(runsUp(45)).toBeLessThan(0.1);
   });
 
   it("the long way of a face that lies", () => {
@@ -292,6 +335,30 @@ describe("where the snaps go on a piece", () => {
         for (const point of points) expect(snapFitsPiece([rectangle(width, height)], angle, point, snapFinMeasures(options))).toBe(true);
       }
     }
+  });
+
+  it("never gives fewer for asking more, and fills a face with straight sides with all the rooms it takes", () => {
+    // Faces where spreading by shares left a room out: now every number up to what fits comes whole.
+    for (const [width, height, angle, fits] of [[16, 44, 90, 4], [40, 44, 90, 10], [60, 30, 90, 8], [45, 22, 90, 6], [37, 22, 90, 5], [100, 21.1, 0, 8]] as const) {
+      const rooms = Math.floor((angle === 90 ? width : height) / (2 * margins.across)) * Math.floor((angle === 90 ? height : width) / (2 * margins.along));
+      expect(rooms).toBe(fits);
+      let before = 0;
+      for (let count = 1; count <= fits + 2; count += 1) {
+        const points = placeSnapsOnPiece([rectangle(width, height)], { ...snaps, count }, angle);
+        expect(points).toHaveLength(Math.min(count, fits));
+        expect(points.length).toBeGreaterThanOrEqual(before);
+        before = points.length;
+        expectApart(points, angle);
+        for (const point of points) expect(snapFitsPiece([rectangle(width, height)], angle, point, measures)).toBe(true);
+      }
+    }
+  });
+
+  it("keeps away from spots where the other half had no room, by a whole room", () => {
+    const first = placeSnapsOnPiece([rectangle(30, 40)], { ...snaps, count: 1 }, 90);
+    const again = placeSnapsOnPiece([rectangle(30, 40)], { ...snaps, count: 1, avoid: first.map(([x, y]) => ({ x, y })) }, 90);
+    expect(again).toHaveLength(1);
+    expect(Math.abs(again[0][0] - first[0][0])).toBeGreaterThanOrEqual(2 * margins.across - 1e-6);
   });
 
   it("gives the same answer every time, and a face the same on both sides snaps that are nearly so", () => {

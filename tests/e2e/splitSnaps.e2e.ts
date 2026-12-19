@@ -65,6 +65,28 @@ function bumpOverlap(plus: ManifoldSolid, minus: ManifoldSolid, shift: Vec3, cre
   return past;
 }
 
+/**
+ * How much of the minus half's fins still lies in the plus half with every fin bent in by `bend`: each fin past the
+ * plane moved towards its partner across the fins (along z here), as far at its bump as it bends there.
+ */
+function leftWhenBent(plus: ManifoldSolid, minus: ManifoldSolid, bend: number, created: ManifoldSolid[]) {
+  const past = minus.trimByPlane([1, 0, 0], 1);
+  created.push(past);
+  const fins = past.decompose();
+  created.push(...fins);
+  expect(fins.length % 2).toBe(0);
+  const middle = (fin: ManifoldSolid) => (fin.boundingBox().min[2] + fin.boundingBox().max[2]) / 2;
+  // Sorted by where they lie they pair up two and two.
+  let left = 0;
+  [...fins].sort((a, b) => middle(a) - middle(b)).forEach((fin, index) => {
+    const bent = fin.translate([0, 0, index % 2 === 0 ? bend : -bend]);
+    const still = plus.intersect(bent);
+    created.push(bent, still);
+    left += still.volume();
+  });
+  return left;
+}
+
 /** The two halves of a split as solids: the one on the plus side, then the one on the minus side. */
 async function halvesOf(shape: WorkplaneShape, plane: { axis: "x" | "y" | "z"; normal: Vec3; position: number }, connectors: SplitConnectorOptions, created: ManifoldSolid[]) {
   const result = await splitShapeByPlane(shape, plane, connectors);
@@ -148,7 +170,7 @@ describe("snap fins in a box cut upright", () => {
     expect(steepest(plus, (x) => x > 0.01 && x < 9)).toBeGreaterThan(-0.715);
   });
 
-  it("rests each bump on its dimple's slope when put together: a light press that draws the halves shut", async () => {
+  it("rests each bump on its dimple's edge when put together, and catches when pulled apart", async () => {
     const created: ManifoldSolid[] = [];
     try {
       const { plus, minus } = await halvesOf(shape, plane, snaps, created);
@@ -157,47 +179,40 @@ describe("snap fins in a box cut upright", () => {
       created.push(together);
       const seated = bumpOverlap(plus, minus, [0, 0, 0], created, 0.01);
       expect(together.volume()).toBeCloseTo(seated.volume(), 4);
-      // Each of the four bumps presses a little into its dimple's slope: a sliver of about a hundredth of a mm³.
-      const slivers = seated.decompose();
-      created.push(...slivers);
-      expect(slivers).toHaveLength(4);
-      expect(seated.volume()).toBeGreaterThan(1e-3);
-      expect(seated.volume()).toBeLessThan(0.1);
-      // That press closes the seam: opened by 0.1 mm it grows, and it would ease if the halves could go further in.
-      expect(bumpOverlap(plus, minus, [-0.1, 0, 0], created).volume()).toBeGreaterThan(1.5 * seated.volume());
-      expect(bumpOverlap(plus, minus, [0.1, 0, 0], created).volume()).toBeLessThan(0.5 * seated.volume());
-      // Pulled a millimetre apart, the four bumps stand in the slots' walls: that is the hold.
+      // What the halves share as drawn is what the fins give way by: four bumps, each standing in its dimple's edge
+      // towards the mouth - at the bumps' depth, nowhere else.
+      const { bumpAt, bumpRadius, seat } = snapFinMeasures(snaps);
+      expect(seated.volume()).toBeGreaterThan(0.01);
+      expect(seated.boundingBox().min[0]).toBeGreaterThan(bumpAt - bumpRadius - 0.01);
+      expect(seated.boundingBox().max[0]).toBeLessThan(bumpAt + seat);
+      // Opened by 0.1 mm the bumps stand in further: the press works against opening the seam.
+      expect(bumpOverlap(plus, minus, [-0.1, 0, 0], created).volume()).toBeGreaterThan(1.2 * seated.volume());
+      // Pulled a millimetre apart, the four bumps stand in the slots' walls with all their hold: that is the catch.
       const caught = bumpOverlap(plus, minus, [-1, 0, 0], created);
-      expect(caught.volume()).toBeGreaterThan(0.05);
+      expect(caught.volume()).toBeGreaterThan(2 * seated.volume());
       const catches = caught.decompose();
       created.push(...catches);
-      expect(catches).toHaveLength(4);
+      expect(catches.filter((each) => each.volume() > 0.01)).toHaveLength(4);
     } finally {
       dispose(created);
     }
   });
 
-  it("frees the bumps when the fins bend in by a third of their hold: that is all the press there is", async () => {
+  it("leaves the fins bent by the preload when seated: bent in that far they are free, less and they still press", async () => {
     const created: ManifoldSolid[] = [];
     try {
       const { plus, minus } = await halvesOf(shape, plane, snaps, created);
-      const past = minus.trimByPlane([1, 0, 0], 1);
-      created.push(past);
-      const fins = past.decompose();
-      created.push(...fins);
-      expect(fins).toHaveLength(4);
-      // Each fin moved towards its partner, across the fins (z): sorted by where they lie, they pair up two and two.
-      const middle = (fin: ManifoldSolid) => (fin.boundingBox().min[2] + fin.boundingBox().max[2]) / 2;
-      const sorted = [...fins].sort((a, b) => middle(a) - middle(b));
-      const bend = snaps.snapHold / 3;
-      let left = 0;
-      sorted.forEach((fin, index) => {
-        const bent = fin.translate([0, 0, index % 2 === 0 ? bend : -bend]);
-        const still = plus.intersect(bent);
-        created.push(bent, still);
-        left += still.volume();
-      });
-      expect(left).toBeLessThan(1e-5);
+      const { preload, hold } = snapFinMeasures(snaps);
+      expect(preload).toBeCloseTo(0.15, 6);
+      expect(leftWhenBent(plus, minus, preload + 0.02, created)).toBeLessThan(1e-5);
+      expect(leftWhenBent(plus, minus, preload - 0.03, created)).toBeGreaterThan(1e-4);
+      // A bump a tenth low is a fin a tenth further in: it still presses.
+      expect(leftWhenBent(plus, minus, 0.1, created)).toBeGreaterThan(1e-4);
+      // And pulled apart it takes the whole hold to pass the wall.
+      const pulled = minus.translate([-1, 0, 0]);
+      created.push(pulled);
+      expect(leftWhenBent(plus, pulled, hold - 0.03, created)).toBeGreaterThan(1e-4);
+      expect(leftWhenBent(plus, pulled, hold + 0.02, created)).toBeLessThan(1e-5);
     } finally {
       dispose(created);
     }
@@ -206,6 +221,7 @@ describe("snap fins in a box cut upright", () => {
   it("makes sound halves that seat and catch at every corner of the settings", async () => {
     for (const snapDepth of [MIN_SNAP_DEPTH, MAX_SNAP_DEPTH]) for (const snapThickness of [MIN_SNAP_THICKNESS, MAX_SNAP_THICKNESS]) for (const snapHold of [MIN_SNAP_HOLD, MAX_SNAP_HOLD]) for (const clearance of [0, 0.5]) {
       const each = options({ kind: "snaps", snapDepth, snapThickness, snapHold, clearance, count: 1 });
+      const { preload, hold, gap } = snapFinMeasures(each);
       const created: ManifoldSolid[] = [];
       try {
         const { result, plus, minus } = await halvesOf(box(60, 30, 44), plane, each, created);
@@ -214,18 +230,24 @@ describe("snap fins in a box cut upright", () => {
           expect(solid.status()).toBe("NoError");
           expect(solid.decompose().length).toBe(1);
         }
-        // Two bumps, each pressing lightly; nothing else of the halves in each other (at clearance 0 fins and slot
-        // share their faces, which leaves a film of no thickness).
+        // Nothing of the halves in each other but the bumps, near the fins' tips.
         const together = plus.intersect(minus);
         created.push(together);
         const seated = bumpOverlap(plus, minus, [0, 0, 0], created, snapDepth - 4);
-        expect(seated.volume()).toBeGreaterThan(1e-4);
-        expect(seated.volume()).toBeLessThan(0.15);
-        expect(together.volume() - seated.volume()).toBeLessThan(1e-3);
-        // Pulled a millimetre apart both bumps stand in the walls, each by more than a sliver.
-        const catches = bumpOverlap(plus, minus, [-1, 0, 0], created, snapDepth - 4).decompose();
-        created.push(...catches);
-        expect(catches.filter((each) => each.volume() > 0.01)).toHaveLength(2);
+        expect(together.volume() - seated.volume()).toBeLessThan(1e-4);
+        // Seated, the fins are bent by the preload and no more; pulled apart it takes the whole hold to pass.
+        expect(leftWhenBent(plus, minus, preload + 0.02, created)).toBeLessThan(1e-5);
+        expect(leftWhenBent(plus, minus, preload - 0.04, created)).toBeGreaterThan(1e-5);
+        const pulled = minus.translate([-1, 0, 0]);
+        created.push(pulled);
+        expect(leftWhenBent(plus, pulled, hold - 0.04, created)).toBeGreaterThan(1e-5);
+        expect(leftWhenBent(plus, pulled, hold + 0.02, created)).toBeLessThan(1e-5);
+        // The two fins of the pair stand the gap apart at their tips.
+        const tips = minus.trimByPlane([1, 0, 0], snapDepth - 0.5);
+        created.push(tips);
+        const [one, other] = tips.decompose().sort((a, b) => a.boundingBox().min[2] - b.boundingBox().min[2]);
+        created.push(one, other);
+        expect(other.boundingBox().min[2] - one.boundingBox().max[2]).toBeCloseTo(gap, 2);
       } finally {
         dispose(created);
       }
@@ -274,8 +296,8 @@ describe("snap fins on other cuts", () => {
       // Only the bumps press on their dimples: what the halves share lies at the bumps' height above the cut.
       const together = plus.intersect(minus);
       created.push(together);
-      expect(together.volume()).toBeGreaterThan(1e-3);
-      expect(together.volume()).toBeLessThan(0.1);
+      expect(together.volume()).toBeGreaterThan(0.01);
+      expect(together.volume()).toBeLessThan(0.5);
       const { bumpAt, bumpRadius } = snapFinMeasures(snaps);
       // (Above the cut by a hair: the cut faces themselves share a film of no thickness.)
       const above = together.trimByPlane([0, 1, 0], 20.01);
@@ -288,30 +310,36 @@ describe("snap fins on other cuts", () => {
     }
   });
 
-  it("run up a face that leans a little, still within what prints, and the long way of one that leans more", async () => {
+  it("run up a face that leans, either way; past about 10 degrees the preview says it is not upright", async () => {
     const shape = box(60, 30, 40);
     const leaning = (degrees: number) => ({ axis: "x" as const, normal: [Math.cos((degrees * Math.PI) / 180), -Math.sin((degrees * Math.PI) / 180), 0] as Vec3, position: 0 });
-    const slight = await previewSplitConnectors([shape], leaning(8), snaps);
-    expect(slight.tally.placed).toBeGreaterThan(0);
-    expect(slight.snaps?.upright).toBe(true);
-    // The lean comes off the 45 degrees: no face of the fins hangs over by more than 53.
-    const mesh = meshForShape((await splitShapeByPlane(shape, leaning(8), snaps)).parts![1]);
-    let lowest = 0;
-    for (const [a, b, c] of mesh.faces) {
-      const [p, q, r] = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
-      // Past the plane by more than a hair, and not the half's own underside.
-      const out = (point: readonly number[]) => point[0] * Math.cos((8 * Math.PI) / 180) - point[1] * Math.sin((8 * Math.PI) / 180);
-      if (Math.min(out(p), out(q), out(r)) < 0.01) continue;
-      const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
-      const v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
-      const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const length = Math.hypot(...normal);
-      if (length > 1e-9) lowest = Math.min(lowest, normal[1] / length);
+    /** The steepest overhang among the faces of a half that lie past the plane (the fins) or just behind it within `reach` (the slots). */
+    const steepest = (part: WorkplaneShape, degrees: number, from: number, to: number) => {
+      const mesh = meshForShape(part);
+      const [nx, ny] = [Math.cos((degrees * Math.PI) / 180), -Math.sin((degrees * Math.PI) / 180)];
+      let lowest = 0;
+      for (const [a, b, c] of mesh.faces) {
+        const [p, q, r] = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
+        const out = [p, q, r].map((point) => point[0] * nx + point[1] * ny);
+        if (Math.min(...out) < from || Math.max(...out) > to) continue;
+        const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+        const v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+        const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const length = Math.hypot(...normal);
+        if (length > 1e-9) lowest = Math.min(lowest, normal[1] / length);
+      }
+      return (Math.asin(-lowest) * 180) / Math.PI;
+    };
+    for (const degrees of [8, -8, 20, -20]) {
+      const preview = await previewSplitConnectors([shape], leaning(degrees), snaps);
+      expect(preview.tally.placed).toBeGreaterThan(0);
+      expect(preview.snaps?.upright).toBe(Math.abs(degrees) < 10);
+      const [plus, minus] = (await splitShapeByPlane(shape, leaning(degrees), snaps)).parts!;
+      // The fins run up the face: no face of them, nor of the slots, hangs over by more than 45 degrees and the lean.
+      // Across the face they would lie nearly flat: 70 degrees and more.
+      expect(steepest(minus, degrees, 0.01, 99)).toBeLessThan(45 + Math.abs(degrees) + 1);
+      expect(steepest(plus, degrees, 0.01, 8.2)).toBeLessThan(45 + Math.abs(degrees) + 1);
     }
-    expect(lowest).toBeGreaterThan(-Math.sin((54 * Math.PI) / 180));
-    // At 25 degrees the fins would hang over by 70: the face counts as lying, and the panel says so.
-    const steep = await previewSplitConnectors([shape], leaning(25), snaps);
-    expect(steep.snaps?.upright).toBe(false);
   });
 
   it("work on a tilted plane", async () => {
@@ -328,7 +356,7 @@ describe("snap fins on other cuts", () => {
       }
       const together = plus.intersect(minus);
       created.push(together);
-      expect(together.volume()).toBeLessThan(0.1);
+      expect(together.volume()).toBeLessThan(0.5);
     } finally {
       dispose(created);
     }
@@ -399,6 +427,39 @@ describe("snap fins on other cuts", () => {
     }
   });
 
+  it("keep a dimple out of a small hollow right beside the slot, which the slot's own room would let pass", async () => {
+    for (const snapHold of [0.25, MAX_SNAP_HOLD]) {
+      const each = options({ kind: "snaps", snapHold, count: 1 });
+      const measures = snapFinMeasures(each);
+      const created: ManifoldSolid[] = [];
+      try {
+        const half = (from: number, to: number) => {
+          const solid = runtime.Manifold.cube([to - from, 40, 30]).translate([from, 0, -15]);
+          created.push(solid);
+          return solid;
+        };
+        const plain = planSplitConnectors(runtime, half(0, 30), half(-30, 0), [1, 0, 0], 0, each, created);
+        expect(plain.points).toHaveLength(1);
+        const [, y, z] = splitFramePoint(plain.frame, plain.points[0], 0);
+        // A hollow 2 mm each way at the dimple's depth, `skin` from the slot's wall: far less than a hundredth of the slot's room.
+        const beside = (skin: number) => {
+          const hollow = runtime.Manifold.cube([2, 2, 2]).translate([measures.bumpAt + measures.seat - 1, y - 1, z + measures.slotWidth / 2 + skin]);
+          const solid = half(0, 30).subtract(hollow);
+          created.push(hollow, solid);
+          return planSplitConnectors(runtime, solid, half(-30, 0), [1, 0, 0], 0, each, created);
+        };
+        const kept = (plan: typeof plain) => plan.points.some((point) => Math.hypot(point[0] - plain.points[0][0], point[1] - plain.points[0][1]) < 0.5);
+        // Touching the wall, or behind less than the dimple and a thin skin: no snap is left at that spot.
+        expect(kept(beside(0))).toBe(false);
+        expect(kept(beside(measures.dimpleReach + 0.1))).toBe(false);
+        // Behind the dimple and its whole wall the snap stays.
+        expect(kept(beside(measures.dimpleReach + CONNECTOR_WALL / 2 + 0.05))).toBe(true);
+      } finally {
+        dispose(created);
+      }
+    }
+  });
+
   it("join every piece of a cut into several, each cut with its own fins", async () => {
     // A bar 90 long cut twice across: three pieces, 30 each, room enough for the 8.3 mm slots.
     const bar = box(90, 30, 40, { id: "bar" });
@@ -426,8 +487,8 @@ describe("snap fins on other cuts", () => {
         return both.volume();
       };
       for (const [one, other] of [[0, 1], [1, 2]]) {
-        expect(shared(one, other)).toBeGreaterThan(1e-3);
-        expect(shared(one, other)).toBeLessThan(0.1);
+        expect(shared(one, other)).toBeGreaterThan(0.01);
+        expect(shared(one, other)).toBeLessThan(0.5);
       }
       expect(shared(0, 2)).toBeLessThan(1e-6);
     } finally {

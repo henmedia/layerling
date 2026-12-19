@@ -1570,13 +1570,15 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
  * nor the slot's roof needs supports. Each fin carries a low round bump on its outer side, and the slot's walls have a
  * dimple for it: on the way in the fins bend towards each other, into the gap, and the bumps snap into the dimples.
  *
- * A dimple lies a little deeper in the slot than its bump (SNAP_SEAT), so a bump comes to rest on the dimple's slope
- * with its fin still bent a few hundredths of a millimetre: the two fins press outwards against the slot, which centres
- * them across it and draws the cut faces together. That light press, not the clearance, is what makes the fit: a printer
- * that runs tight or loose bends the fins a little more or less. The bumps hold the halves together without glue;
- * pulled hard, they let go again.
+ * A dimple lies a little deeper in the slot than its bump (`seat`), so a bump comes to rest on the dimple's edge towards
+ * the mouth with its fin still bent by a good half of its hold (SNAP_PRELOAD): the two fins press outwards against the
+ * slot, which centres them across it and leaves the halves no play. That press, not the clearance, is what makes the
+ * fit: a printer that runs a tenth tight or loose bends the fins a little more or less, and they still press. The slope
+ * a bump rests on is flat, so the press holds the cut faces where they were pushed shut more than it pulls them there.
+ * The bumps hold the halves together without glue; pulled hard, they let go again.
  *
- * The fins run the way up a standing cut face (snapUprightAngle), and the long way of one that lies (cutFaceLongWay).
+ * The fins run the way up a cut face that stands or leans (uprightTongueAngle), and the long way of one that lies
+ * (cutFaceLongWay). Only within about 10 degrees of upright do they print as drawn (snapUprightAngle).
  * Each snap needs its slot's mouth, its dimples and a wall round them on the cut face (snapFitsPiece); the snaps are
  * spread as the dowels are, on the face seen with the fins' long way pressed together until a snap's room is as long as
  * it is wide (placeSnapsOnPiece).
@@ -1586,28 +1588,39 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
 export const SNAP_TIP = 2;
 /** How far from a fin's tip its bump's middle lies, in mm: near the tip, where the fin bends most for the least strain at its root. */
 const SNAP_BUMP_FROM_TIP = 1.6;
-/** The radius of a bump's foot on its fin, in mm: 2.5 times its height, so its slope stays under 45 degrees, within these bounds. */
+/**
+ * The radius of a bump's foot on its fin, in mm: 2.5 times its height, within these bounds. Up to a height of 0.6 mm its
+ * slope at the foot so stays under 45 degrees; a higher bump - a deep hold with a wide clearance - is steeper there, up
+ * to 67 degrees, as its foot may not reach the fin's tip.
+ */
 const SNAP_BUMP_RADIUS_MIN = 1.2;
 const SNAP_BUMP_RADIUS_MAX = 1.5;
 const SNAP_BUMP_SLOPE = 2.5;
-/** A dimple's ball is larger than its bump's by this, and lies this much deeper in the slot (SNAP_SEAT), in mm. */
+/** A dimple's ball is larger than its bump's by this, in mm. */
 export const SNAP_DIMPLE_PLAY = 0.05;
-export const SNAP_SEAT = 0.2;
+/**
+ * How far a fin stays bent once its bump is seated, as a share of its hold: 0.15 mm of the 0.25 it starts with. More than
+ * a printer is off by, so the press is still there when a bump comes out a tenth low.
+ */
+export const SNAP_PRELOAD = 0.6;
+/** The least clearance snap fins are made with, in mm: at none the fins would fill their slot on every side and the bumps press as well. */
+export const MIN_SNAP_CLEARANCE = 0.1;
 /** The chamfer round the slot's mouth across the fins, and the gusset at each fin's root that lies in it, in mm. */
 export const SNAP_MOUTH_CHAMFER = 0.5;
 export const SNAP_ROOT_GUSSET = 0.4;
-/** The room between the two fins beyond what both bend into it, in mm. */
+/** The room between the two fins beyond what both tips bend into it, in mm: for bumps that print a tenth too high. */
 const SNAP_GAP_SPARE = 0.4;
 /** Area of the cut face per snap, in mm², when the number is left to its size; at least two, so the halves cannot turn. */
 const AREA_PER_SNAP = 1500;
 /** The most snaps a piece gets when the number is left to its size: every one must be pressed in at the same moment. */
 const MAX_AUTO_SNAPS = 4;
 /**
- * How far a cut face's normal may lean from level for snap fins to run up it: about 10 degrees. The fins' 45 degree
- * slopes lie in the plane the face leans in, so the lean comes straight off them - a dovetail's flanks do not, which is
- * why uprightTongueAngle allows 30.
+ * How far a cut face's normal may lean from level for snap fins to print as drawn: about 10 degrees. The fins' 45 degree
+ * slopes lie in the plane the face leans in, so the lean comes straight off them; past this the panel says so.
  */
 const SNAP_STANDING_LEAN = 0.17;
+/** How many more snaps than asked are tried when the number asked does not come out whole (placeSnapsOnPiece). */
+const SNAP_EXTRA_TRIES = 6;
 
 type SnapMeasureOptions = Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold" | "clearance">;
 
@@ -1615,10 +1628,13 @@ type SnapMeasureOptions = Pick<SplitConnectorOptions, "snapDepth" | "snapThickne
  * The measures of one snap, in mm, from its settings. s runs along the fins, t across them, z out of the cut face.
  * `width` is across both fins and the `gap` between them, `foot` a fin's length at the cut face. A bump stands
  * `bumpHeight` out of its fin - the clearance to the slot's wall and the hold behind it - with its middle `bumpAt` from
- * the cut face; `bumpRadius` is its foot's on the fin and `bumpSphere` that of the ball it is a cap of. The slot is
- * `slotWidth` across, `slotLength` long at the cut face and `slotDepth` deep; `mouthWidth` is its chamfered mouth across,
- * and a dimple reaches `dimpleReach` past the slot's wall, so the slot takes `roomWidth` across in its half.
- * `faceLength` is how long a cut face must be along the fins for one snap, walls included.
+ * the cut face; `bumpRadius` is its foot's on the fin and `bumpSphere` that of the ball it is a cap of. A fin's tip lies
+ * past its bump and bends further, by `tipBend` while the bump passes the wall: the gap takes that of both fins.
+ * The slot is `slotWidth` across, `slotLength` long at the cut face and `slotDepth` deep; `mouthWidth` is its chamfered
+ * mouth across. A dimple is the cap of a ball of `dimpleSphere`, its middle `seat` deeper in the slot than the bump's;
+ * it is `dimpleEdge` wide to each side where it opens into the slot's wall and reaches `dimpleReach` past the wall, so
+ * the slot takes `roomWidth` across in its half. Seated, a fin stays bent by `preload`. `faceLength` is how long a cut
+ * face must be along the fins for one snap, walls included. `clearance` is the one used, never under MIN_SNAP_CLEARANCE.
  * `strain` is what a fin's root takes while the bump passes the wall, about 1.5 * thickness * hold / bumpAt² (a
  * cantilever of even thickness, as snapFit.ts reckons): PLA takes about 2 %, PETG and ABS about 4 %.
  */
@@ -1626,23 +1642,35 @@ export function snapFinMeasures(options: SnapMeasureOptions) {
   const depth = options.snapDepth;
   const thickness = options.snapThickness;
   const hold = options.snapHold;
-  const gap = Math.max(thickness, 2 * hold + SNAP_GAP_SPARE);
-  const width = 2 * thickness + gap;
-  const foot = 2 * depth + SNAP_TIP;
-  const bumpHeight = options.clearance + hold;
+  const clearance = Math.max(options.clearance, MIN_SNAP_CLEARANCE);
+  const bumpHeight = clearance + hold;
   const bumpAt = depth - SNAP_BUMP_FROM_TIP;
   const bumpRadius = clamp(SNAP_BUMP_SLOPE * bumpHeight, SNAP_BUMP_RADIUS_MIN, SNAP_BUMP_RADIUS_MAX);
   const bumpSphere = (bumpRadius * bumpRadius + bumpHeight * bumpHeight) / (2 * bumpHeight);
-  const endPlay = connectorEndPlay(options.clearance);
-  const slotWidth = width + 2 * options.clearance;
+  // The tip, past the bump, swings further than the bump is pushed: by the fin's slope there, about 1.5 / bumpAt for a
+  // fin of even width and more for one that narrows, so twice the way to the tip is reckoned with.
+  const tipBend = hold * (1 + (2 * SNAP_BUMP_FROM_TIP) / bumpAt);
+  const gap = Math.max(thickness, 2 * tipBend + SNAP_GAP_SPARE);
+  const width = 2 * thickness + gap;
+  const foot = 2 * depth + SNAP_TIP;
+  const endPlay = connectorEndPlay(clearance);
+  const slotWidth = width + 2 * clearance;
   const slotLength = foot + 2 * endPlay;
   const slotDepth = depth + endPlay;
   const mouthWidth = slotWidth + 2 * SNAP_MOUTH_CHAMFER;
+  // The dimple: where the slot's wall cuts the bump's ball, `toWall` from its middle, the dimple's edge towards the mouth
+  // lies where the bump's own would with the fin bent by the preload - as far as the slot's floor leaves room for it.
+  const dimpleSphere = bumpSphere + SNAP_DIMPLE_PLAY;
+  const toWall = bumpSphere - hold;
+  const dimpleEdge = Math.sqrt(dimpleSphere * dimpleSphere - toWall * toWall);
+  const bumpEdge = (bent: number) => Math.sqrt(Math.max(0, bumpSphere * bumpSphere - (toWall + bent) * (toWall + bent)));
+  const seat = Math.max(0, Math.min(dimpleEdge - bumpEdge(SNAP_PRELOAD * hold), slotDepth - bumpAt - dimpleEdge));
+  const preload = Math.max(0, Math.sqrt(Math.max(0, bumpSphere * bumpSphere - (dimpleEdge - seat) * (dimpleEdge - seat))) - toWall);
   const dimpleReach = hold + SNAP_DIMPLE_PLAY;
   const roomWidth = Math.max(mouthWidth, slotWidth + 2 * dimpleReach);
   const faceLength = slotLength + 2 * CONNECTOR_WALL;
   const strain = (1.5 * thickness * hold) / (bumpAt * bumpAt);
-  return { depth, thickness, hold, gap, width, foot, bumpHeight, bumpAt, bumpRadius, bumpSphere, endPlay, slotWidth, slotLength, slotDepth, mouthWidth, dimpleReach, roomWidth, faceLength, strain };
+  return { depth, thickness, hold, clearance, gap, width, foot, bumpHeight, bumpAt, bumpRadius, bumpSphere, tipBend, endPlay, slotWidth, slotLength, slotDepth, mouthWidth, dimpleSphere, dimpleEdge, seat, preload, dimpleReach, roomWidth, faceLength, strain };
 }
 
 export type SnapFinMeasures = ReturnType<typeof snapFinMeasures>;
@@ -1658,14 +1686,22 @@ export function autoSnapCount(area: number) {
   return Math.round(clamp(area / AREA_PER_SNAP, 2, MAX_AUTO_SNAPS));
 }
 
-/** The way up a cut face for snap fins, in degrees from u towards v, when the face stands within about 10 degrees of upright; null otherwise. */
+/**
+ * The way up a cut face, in degrees from u towards v, when the face stands within about 10 degrees of upright, where
+ * snap fins print as drawn; null otherwise.
+ */
 export function snapUprightAngle(frame: SplitPlaneFrame): number | null {
   return Math.abs(frame.n[1]) > SNAP_STANDING_LEAN ? null : uprightTongueAngle(frame);
 }
 
-/** The way snap fins run on a cut face, in degrees from u towards v: up a standing face, the long way of one that lies or leans. */
+/**
+ * The way snap fins run on a cut face, in degrees from u towards v: up a face that stands or leans, as a dovetail's
+ * tongues do (uprightTongueAngle, within 30 degrees of upright), and the long way of one that lies. On a leaning face
+ * running up is still the better way: one edge of the fins or the slot's roof then hangs over by 45 degrees and the
+ * lean, while fins across it would lie nearly flat in the air.
+ */
 export function snapFinAngle(frame: SplitPlaneFrame, pieces: ReadonlyArray<readonly SectionRing[]>) {
-  return snapUprightAngle(frame) ?? cutFaceLongWay(pieces);
+  return uprightTongueAngle(frame) ?? cutFaceLongWay(pieces);
 }
 
 /** The piece as the snaps are spread on it: seen along the fins, their long way pressed together by `squeeze`. */
@@ -1736,8 +1772,10 @@ export type SnapPlacement = Pick<SplitConnectorOptions, "count"> & SnapMeasureOp
  * (0: as many as its size suits), each with its slot's room and a wall inside the piece and clear of the others'. An
  * empty list when the piece has no room for one. The piece is pressed together along the fins until a snap's room is as
  * long as it is wide, and the snaps are spread on that as round connectors are (placeConnectorsOnPiece). That spreads
- * them well but answers for a round room, not the snap's long one, so each spot is then checked as the rectangle it is,
- * and where some of a number do not fit, fewer are spread instead: a face with room for one gets one, whatever was asked.
+ * them well but answers for a round room, not the snap's long one, so each spot is then checked as the rectangle it is.
+ * Where the number asked does not come out whole, other numbers are spread and rows and columns of rooms are tried
+ * (snapGrid); of the try that fits the most, the snaps furthest apart are kept, up to the number asked. So a face with
+ * room for one gets one, and asking for more never gives fewer.
  */
 export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPlacement, angle: number): Vec2[] {
   const usable = rings.filter((ring) => ring.length >= 3);
@@ -1746,26 +1784,83 @@ export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPl
   const margins = snapEdgeMargins(measures);
   const squeeze = margins.across / margins.along;
   const asked = Math.max(1, options.count > 0 ? Math.round(options.count) : autoSnapCount(sectionArea(usable)));
-  const avoid = options.avoid?.map(({ x, y }) => {
+  const avoid = options.avoid?.map(({ x, y }) => ({ x, y }));
+  const avoided = (middle: Vec2) => avoid?.some((spot) => !snapsApart(angle, middle, [spot.x, spot.y], margins)) ?? false;
+  const squeezedAvoid = avoid?.map(({ x, y }) => {
     const [s, t] = alongTongues(angle, [x, y]);
     return { x: s * squeeze, y: t };
   });
   const squeezed = squeezedAlong(usable, angle, squeeze);
-  let best: Vec2[] = [];
-  for (let count = asked; count >= 1 && count > best.length; count -= 1) {
+  const fitting = (middles: readonly Vec2[]) => {
     const kept: Vec2[] = [];
-    for (const [x, y] of placeConnectorsOnPiece(squeezed, {
-      diameter: measures.roomWidth,
-      count,
-      edgeMargin: margins.across,
-      ...(avoid?.length ? { avoid, avoidRadius: 2 * margins.across } : {}),
-    })) {
-      const middle = fromTongues(angle, x / squeeze, y);
-      if (snapFitsPiece(usable, angle, middle, measures) && kept.every((other) => snapsApart(angle, middle, other, margins))) kept.push(middle);
+    for (const middle of middles) {
+      if (!avoided(middle) && snapFitsPiece(usable, angle, middle, measures) && kept.every((other) => snapsApart(angle, middle, other, margins))) kept.push(middle);
     }
-    if (kept.length > best.length) best = kept;
+    return kept;
+  };
+  const spread = (count: number) => fitting(placeConnectorsOnPiece(squeezed, {
+    diameter: measures.roomWidth,
+    count,
+    edgeMargin: margins.across,
+    ...(squeezedAvoid?.length ? { avoid: squeezedAvoid, avoidRadius: 2 * margins.across } : {}),
+  }).map(([x, y]) => fromTongues(angle, x / squeeze, y)));
+  let best = spread(asked);
+  if (best.length < asked) {
+    const grid = fitting(snapGrid(usable, angle, margins));
+    if (grid.length > best.length) best = grid;
+    // More than asked first - a spread of four may fit where one of three did not - then fewer, while that could still gain.
+    for (let count = asked + SNAP_EXTRA_TRIES; count > best.length && best.length < asked; count -= 1) {
+      if (count === asked) continue;
+      const kept = spread(count);
+      if (kept.length > best.length) best = kept;
+    }
   }
-  return best.map(([a, b]): Vec2 => [round3(a), round3(b)]);
+  return furthestApart(best, asked).map(([a, b]): Vec2 => [round3(a), round3(b)]);
+}
+
+/**
+ * Rows and columns of snap rooms over the piece, as many as its box along and across the fins takes, spread evenly over
+ * it: what fits a face with straight sides exactly, where spreading by shares leaves a room out.
+ */
+function snapGrid(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[] {
+  let minS = Number.POSITIVE_INFINITY;
+  let maxS = Number.NEGATIVE_INFINITY;
+  let minT = Number.POSITIVE_INFINITY;
+  let maxT = Number.NEGATIVE_INFINITY;
+  for (const ring of rings) for (const point of ring) {
+    const [s, t] = alongTongues(angle, point);
+    minS = Math.min(minS, s);
+    maxS = Math.max(maxS, s);
+    minT = Math.min(minT, t);
+    maxT = Math.max(maxT, t);
+  }
+  const rows = Math.min(32, Math.floor((maxS - minS + 1e-6) / (2 * margins.along)));
+  const columns = Math.min(32, Math.floor((maxT - minT + 1e-6) / (2 * margins.across)));
+  const middles: Vec2[] = [];
+  for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
+    middles.push(fromTongues(angle, minS + ((row + 0.5) * (maxS - minS)) / rows, minT + ((column + 0.5) * (maxT - minT)) / columns));
+  }
+  return middles;
+}
+
+/** `count` of these points, chosen to lie as far from each other as can be: the first, then each time the one furthest from those taken. */
+function furthestApart(points: readonly Vec2[], count: number): Vec2[] {
+  if (points.length <= count) return [...points];
+  const taken: Vec2[] = [points[0]];
+  const left = points.slice(1);
+  while (taken.length < count && left.length) {
+    let pick = 0;
+    let far = -1;
+    left.forEach((point, index) => {
+      const near = Math.min(...taken.map((other) => Math.hypot(point[0] - other[0], point[1] - other[1])));
+      if (near > far) {
+        far = near;
+        pick = index;
+      }
+    });
+    taken.push(left.splice(pick, 1)[0]);
+  }
+  return taken;
 }
 
 /**

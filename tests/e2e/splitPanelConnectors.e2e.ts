@@ -181,7 +181,7 @@ describe("the Split panel's connectors", () => {
     // On a face that lies or leans the panel says how to print the fins; they are never made shorter to fit.
     const lying = mount({ kind: "snaps" }, { ...done({ placed: 1, faces: 1 }), snaps: { upright: false } });
     expect(summary(lying.panel)).toHaveLength(2);
-    expect(summary(lying.panel)[1]).toContain("Print the half with the fins with its cut face up");
+    expect(summary(lying.panel)[1]).toContain("print the half with the fins with its cut face up");
     act(() => root?.unmount());
     container?.remove();
     const none = mount({ kind: "snaps" }, done({ placed: 0, faces: 1, tooSmall: 1 }));

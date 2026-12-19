@@ -32,8 +32,6 @@ import {
   placeTeethOnPiece,
   snapFinAngle,
   snapUprightAngle,
-  SNAP_DIMPLE_PLAY,
-  SNAP_SEAT,
   snapFinMeasures,
   SNAP_MOUTH_CHAMFER,
   SNAP_ROOT_GUSSET,
@@ -485,6 +483,8 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     const box = framed.boundingBox();
     return upward ? box.max[2] - (position + SECTION_STEP) >= PROBE_INSIDE * probeLength - 1e-3 : position - SECTION_STEP - box.min[2] >= PROBE_INSIDE * probeLength - 1e-3;
   };
+  // A snap's dimples are asked for on their own as well, in the half with the slot (snapDimpleProbe).
+  const dimples = snaps ? snapDimpleProbe(runtime, options, snaps.angle, created) : null;
   const fits = (framed: ManifoldSolid, upward: boolean, spots: ReadonlyArray<readonly [number, number]>) => {
     if (!spots.length) return [];
     if (!reaches(framed, upward)) return spots.map(() => false);
@@ -495,10 +495,16 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     });
     const inside = framed.intersect(unionOf(runtime, probes, created));
     created.push(inside);
-    return probes.map((each) => {
+    return probes.map((each, index) => {
       const kept = inside.intersect(each);
       created.push(kept);
-      return kept.volume() >= PROBE_INSIDE * each.volume();
+      if (kept.volume() < PROBE_INSIDE * each.volume()) return false;
+      if (!dimples || !upward) return true;
+      const room = dimples.translate([spots[index][0], spots[index][1], position]);
+      created.push(room);
+      const held = framed.intersect(room);
+      created.push(held);
+      return held.volume() >= SNAP_DIMPLE_INSIDE * room.volume();
     });
   };
   const bothHalves = options.kind === "dowels" || magnets;
@@ -603,6 +609,29 @@ function snapSlotProbe(runtime: ManifoldToplevel, options: SplitConnectorOptions
 }
 
 /**
+ * The room a snap's two dimples need in its half, about the origin, z from the cut face: each dimple with the wall
+ * beside it and round it. Asked for apart from the slot's room and almost to the last cubic millimetre
+ * (SNAP_DIMPLE_INSIDE): a dimple is so small beside its slot that a hollow could take all of it within the share the
+ * slot's room may lie outside the half.
+ */
+function snapDimpleProbe(runtime: ManifoldToplevel, options: SplitConnectorOptions, angle: number, created: Disposable[]) {
+  const measures = snapFinMeasures(options);
+  const round = measures.dimpleEdge + HOLE_SIDE_WALL;
+  const middle = measures.bumpAt + measures.seat;
+  const boxes = [1, -1].map((side) => {
+    const from = (side * measures.slotWidth) / 2;
+    const to = from + side * (measures.dimpleReach + HOLE_SIDE_WALL);
+    const box = runtime.Manifold.hull([from, to].flatMap((t) => [round, -round].flatMap((s) => [middle - round, middle + round].map((z) => snapPoint(angle, s, t, z)))));
+    created.push(box);
+    return box;
+  });
+  return unionOf(runtime, boxes, created);
+}
+
+/** The share of a dimple's room that must lie in the half (snapDimpleProbe). */
+const SNAP_DIMPLE_INSIDE = 0.999;
+
+/**
  * One snap's two fins about the origin, standing up from z 0 with their foot in the half below: each a trapezoid along
  * the fins, a gusset at its root on both sides, and a bump on its outer side - the cap of a ball that stands out of it.
  */
@@ -663,14 +692,14 @@ function snapSlotCutter(runtime: ManifoldToplevel, options: SplitConnectorOption
   ]);
   created.push(lead);
   const parts: ManifoldSolid[] = [slot, lead];
-  // The dimples: the bumps' balls, a little larger and a little deeper in the slot, where they reach past its walls. A
-  // bump so comes to rest on its dimple's slope towards the mouth, the fin still slightly bent: that draws the halves shut.
+  // The dimples: the bumps' balls, a little larger and deeper in the slot by the seat, where they reach past its walls. A
+  // bump so comes to rest on its dimple's edge towards the mouth, the fin still bent by the preload (snapFinMeasures).
   for (const side of [1, -1]) {
     const outer = (side * measures.width) / 2;
-    const placed = snapBall(runtime, measures.bumpSphere + SNAP_DIMPLE_PLAY, angle, created)
-      .translate(snapPoint(angle, 0, outer + side * (measures.bumpHeight - measures.bumpSphere), measures.bumpAt + SNAP_SEAT));
+    const placed = snapBall(runtime, measures.dimpleSphere, angle, created)
+      .translate(snapPoint(angle, 0, outer + side * (measures.bumpHeight - measures.bumpSphere), measures.bumpAt + measures.seat));
     created.push(placed);
-    const cap = placed.trimByPlane([side * acrossA, side * acrossB, 0], Math.abs(outer) - SNAP_BUMP_SINK);
+    const cap = placed.trimByPlane([side * acrossA, side * acrossB, 0], Math.abs(outer) + measures.clearance - SNAP_BUMP_SINK);
     created.push(cap);
     parts.push(cap);
   }
