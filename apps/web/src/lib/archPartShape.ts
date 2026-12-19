@@ -889,6 +889,9 @@ export function archPartOutlines(shape: ArchPartFields & Sized): Vec3[][] {
   );
 }
 
+/** Maximum distinct prism ids sent to `archPartSolid` so exact prepare stays under ~4 s and faster than mesh sewing. */
+export const ARCH_SOLID_MAX_IDS = 250;
+
 /** Send only closed prisms in the editor's frame. If even one piece has no profile the entire part keeps its mesh. */
 export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
   const cut = shape.archPartCutout ? archPartCutoutBuild(shape) : null;
@@ -900,7 +903,7 @@ export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
   if (!toLocal || !known || !pieces.length) return null;
   // Keep the worker responsive on a long custom inscription or a very dense brick course.
   const ids = new Set(pieces);
-  if (ids.size > 180) return null;
+  if (ids.size > ARCH_SOLID_MAX_IDS) return null;
   const [sx, sy, sz] = stretchOf(natural, shape);
   const [cx, cy, cz] = cut?.offset ?? [0, 0, 0];
   const prisms: ArchSolidPlan["prisms"] = [];

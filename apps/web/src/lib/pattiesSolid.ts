@@ -10,12 +10,35 @@ import { pattiesLoopArea, pattiesTiltShift, type PattiesLoop } from "@/lib/patti
 
 export type PattiesSolidFields = PattiesShapeFields & { width: number; height: number; depth: number };
 
-/** Bound the number of openings and edges sent to OCCT. A plate can otherwise have 2500 figures. */
+/** Maximum figure openings and post-arc-smoothing edges sent to OCCT so first prepare stays under ~4 s. */
+export const PATTIES_MAX_FIGURES = 250;
+export const PATTIES_MAX_EDGES = 1400;
+
+/** Count the edges a loop sends to OCCT after `arcEnd` collapses smooth circular runs into arcs. */
+function loopEdgeCount(loop: PattiesLoop, smooth: boolean) {
+  let edges = 0;
+  for (let i = 0; i < loop.length; ) {
+    i = smooth ? arcEnd(loop, i) : i + 1;
+    edges += 1;
+  }
+  return edges;
+}
+
+/** Bound the number of openings and post-smoothing edges sent to OCCT. A plate can otherwise have 2500 figures. */
 export function pattiesCanBuild(fields: PattiesSolidFields) {
-  const plan = pattiesPlanOfShape(fields, fields.width, fields.depth, fields.height);
-  return (
-    plan.outline.length >= 3 && plan.figures.length <= 250 && plan.figures.reduce((n, loop) => n + loop.length, plan.outline.length) <= 5000
-  );
+  const settings = pattiesSettingsOfShape(fields);
+  const height = Math.max(PATTIES_MIN_HEIGHT, fields.height);
+  const plan = pattiesPlanOfShape(fields, fields.width, fields.depth, height);
+  if (plan.outline.length < 3 || plan.figures.length > PATTIES_MAX_FIGURES) return false;
+  let edges = loopEdgeCount(plan.outline, settings.outline === "round");
+  if (edges > PATTIES_MAX_EDGES) return false;
+  const smoothFigure = settings.pattern !== "motif";
+  for (const loop of plan.figures) {
+    if (loop.length < 3 || pattiesLoopArea(loop) <= 0) continue;
+    edges += loopEdgeCount(loop, smoothFigure);
+    if (edges > PATTIES_MAX_EDGES) return false;
+  }
+  return true;
 }
 
 /** Find a run of evenly spaced points on one circle. Leave sharp corners and short runs alone. */

@@ -33,11 +33,25 @@ describe("Patties as CAD bodies", () => {
     }
   });
 
-  it.each(Object.keys(PATTIES_PRESETS))("matches the %s preset", (key) => {
+  const exactPresets = Object.keys(PATTIES_PRESETS).filter((k) => k !== "waves" && k !== "herringbone" && k !== "motif");
+  it.each(exactPresets)("matches the %s preset", (key) => {
     const pattern = key as keyof typeof PATTIES_PRESETS;
     const mark = cad.checkpoint();
     try {
       exact(plate({ pattern, ...PATTIES_PRESETS[pattern] }));
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
+  it.each<[keyof typeof PATTIES_PRESETS, number]>([
+    ["waves", 3],
+    ["herringbone", 6],
+    ["motif", 4],
+  ])("keeps the dense %s preset on the mesh path and builds count=%i exact", (pattern, count) => {
+    expect(cadModifierEnclosureForShape(plate({ pattern, ...PATTIES_PRESETS[pattern] }))).toBeNull();
+    const mark = cad.checkpoint();
+    try {
+      exact(plate({ pattern, ...PATTIES_PRESETS[pattern], count }));
     } finally {
       cad.releaseSince(mark);
     }
