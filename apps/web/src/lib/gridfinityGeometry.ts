@@ -960,9 +960,13 @@ export function gridfinityDrawerMax(shape: Pick<GridfinityShapeFields, "gridfini
   return gridfinityMaxUnits(shape) * GRIDFINITY_GRID + 2 * MAX_GRIDFINITY_PADDING + GRIDFINITY_DRAWER_CLEARANCE;
 }
 
-/** The drawer a baseplate fills (#455): its size and the 0.5 mm it leaves. */
+/** The drawer a baseplate fills (#455): its size less any GridFlock puzzle reach, plus the 0.5 mm it leaves. */
 export function gridfinityDrawerSize(shape: GridfinityShapeFields) {
-  return { width: Math.round((shape.width + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100, depth: Math.round(((shape.depth ?? shape.width) + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100 };
+  const reach = gridfinityPuzzleReach(shape);
+  return {
+    width: Math.round((shape.width - reach.left - reach.right + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+    depth: Math.round(((shape.depth ?? shape.width) - reach.back - reach.front + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+  };
 }
 
 /**
