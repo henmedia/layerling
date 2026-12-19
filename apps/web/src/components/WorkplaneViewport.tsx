@@ -149,7 +149,7 @@ import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -2740,6 +2740,7 @@ export function WorkplaneViewport({
   const [moveDimensionsEnabled, setMoveDimensionsEnabled] = useState(true);
   const [originDimensionOverlay, setOriginDimensionOverlay] = useState<OriginDimensionOverlayData | null>(null);
   const [pinnedSizeOverlay, setPinnedSizeOverlay] = useState<PinnedSizeOverlayState | null>(null);
+  const [unselectedPivotsOverlay, setUnselectedPivotsOverlay] = useState<UnselectedPivotsOverlayState | null>(null);
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(true);
   const [startInPerspective, setStartInPerspective] = useState(true);
   const [hasStartView, setHasStartView] = useState(() => readStartView() !== null);
@@ -2964,6 +2965,7 @@ export function WorkplaneViewport({
   const moveDimensionsEnabledRef = useRef(true);
   const originDimensionOverlayRef = useRef<OriginDimensionOverlayData | null>(null);
   const pinnedSizeOverlayRef = useRef<PinnedSizeOverlayState | null>(null);
+  const unselectedPivotsOverlayRef = useRef<UnselectedPivotsOverlayState | null>(null);
   const originDimensionsEnabledRef = useRef(true);
   const marqueeRef = useRef<MarqueeState | null>(null);
   const transformRef = useRef<TransformDragState | null>(null);
@@ -4112,6 +4114,7 @@ export function WorkplaneViewport({
         setOriginDimensionOverlay,
       );
       syncPinnedSizeOverlay(threeRef.current, shapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncUnselectedPivotsOverlay(threeRef.current, shapes, selectedIdsRef.current, !presentationModeRef.current && notesVisibleRef.current && detailRef.current.referencePoints, unselectedPivotsOverlayRef, setUnselectedPivotsOverlay);
       threeRef.current.needsRender = true;
     }
   }, [shapes, drawRound, fontPreview]);
@@ -4226,6 +4229,7 @@ export function WorkplaneViewport({
         setOriginDimensionOverlay,
       );
       syncPinnedSizeOverlay(threeRef.current, shapesRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncUnselectedPivotsOverlay(threeRef.current, shapesRef.current, selectedIds, !presentationModeRef.current && notesVisibleRef.current && detailRef.current.referencePoints, unselectedPivotsOverlayRef, setUnselectedPivotsOverlay);
       threeRef.current.needsRender = true;
     }
   }, [clearMoveDimensions, selectedIds]);
@@ -4417,6 +4421,7 @@ export function WorkplaneViewport({
     if (threeRef.current) {
       syncNoteOverlay(threeRef.current, notes, notesVisible, noteOverlayRef, setNoteOverlay);
       syncGuideLinesOverlay(threeRef.current, notes, !presentationMode && notesVisible && (noteMode || detail.referencePoints));
+      syncUnselectedPivotsOverlay(threeRef.current, shapesRef.current, selectedIdsRef.current, !presentationMode && notesVisible && detail.referencePoints, unselectedPivotsOverlayRef, setUnselectedPivotsOverlay);
       threeRef.current.needsRender = true;
     }
   }, [detail.referencePoints, noteMode, notes, notesVisible, presentationMode]);
@@ -4727,6 +4732,7 @@ export function WorkplaneViewport({
       syncCornerRulerToolOverlay(threeRef.current, cornerRulerModelRef.current, shapesRef.current, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspace.accuracy, resolvedTheme);
       syncNoteOverlay(threeRef.current, notesRef.current, notesVisibleRef.current, noteOverlayRef, setNoteOverlay);
       syncGuideLinesOverlay(threeRef.current, notesRef.current, !presentationModeRef.current && notesVisibleRef.current && (noteModeRef.current || detailRef.current.referencePoints));
+      syncUnselectedPivotsOverlay(threeRef.current, shapesRef.current, selectedIdsRef.current, !presentationModeRef.current && notesVisibleRef.current && detailRef.current.referencePoints, unselectedPivotsOverlayRef, setUnselectedPivotsOverlay);
       syncMoveDimensionWorldLines(threeRef.current, moveDimensionSessionRef.current, resolvedTheme);
       threeRef.current.needsRender = true;
     }
@@ -5058,6 +5064,7 @@ export function WorkplaneViewport({
         syncCornerRulerToolOverlay(state, cornerRulerModelRef.current, previewShapes, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspaceRef.current.accuracy, resolvedThemeRef.current);
         syncNoteOverlay(state, notesRef.current, notesVisibleRef.current, noteOverlayRef, setNoteOverlay);
         syncGuideLinesOverlay(state, notesRef.current, !presentationModeRef.current && notesVisibleRef.current && (noteModeRef.current || detailRef.current.referencePoints));
+        syncUnselectedPivotsOverlay(state, previewShapes, selectedIdsRef.current, !presentationModeRef.current && notesVisibleRef.current && detailRef.current.referencePoints, unselectedPivotsOverlayRef, setUnselectedPivotsOverlay);
         syncMoveDimensionOverlay(
           state,
           moveDimensionSessionRef.current,
@@ -12391,7 +12398,7 @@ export function WorkplaneViewport({
                   aria-label={t("visibility.notes")}
                   aria-pressed={!notesShown}
                   title={noteCount > 0 ? `${t("visibility.notes")} (${noteCount})` : t("visibility.notes")}
-                  disabled={noteCount === 0}
+                  disabled={noteCount === 0 && !shapes.some((shape) => !shape.hidden && !shape.previewOnly && Boolean(shape.rotationPivot))}
                   onClick={onToggleNotes}
                 >
                   {notesShown ? <Eye size={22} strokeWidth={2.1} aria-hidden="true" /> : <EyeOff size={22} strokeWidth={2.1} aria-hidden="true" />}
@@ -12497,6 +12504,9 @@ export function WorkplaneViewport({
                 }
               }}
             />
+          ) : null}
+          {!presentationMode && notesVisible && detail.referencePoints && unselectedPivotsOverlay && unselectedPivotsOverlay.markers.length > 0 ? (
+            <UnselectedPivotsOverlay overlay={unselectedPivotsOverlay} />
           ) : null}
           {transformOverlayShown && transformOverlay ? (
             <TransformOverlay

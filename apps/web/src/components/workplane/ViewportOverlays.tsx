@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -31,6 +31,7 @@ import { roundEdgeMeasure } from "@/lib/tapeCircle";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
+import { unselectedShapePivots } from "@/lib/rotationPivot";
 
 /** Light-blue chrome for origin-distance lines, matching `.origin-dimension-value`. */
 const ORIGIN_DIMENSION_LINE_COLOR = { light: "#6ec4e8", dark: "#8fd4f0" } as const;
@@ -1134,6 +1135,90 @@ export function syncNoteOverlay(
     overlayRef.current = next;
     setOverlay(next);
   }
+}
+
+export type UnselectedPivotMarker = {
+  id: string;
+  x: number;
+  y: number;
+};
+
+export type UnselectedPivotsOverlayState = {
+  markers: UnselectedPivotMarker[];
+};
+
+/**
+ * Projects the own pivots of unselected bodies onto the viewport (Discussion #140).
+ * Cheap per frame: skips everything when hidden or when no unselected body has a pivot,
+ * and leaves React state alone when positions moved by less than 0.2 px.
+ */
+export function syncUnselectedPivotsOverlay(
+  state: ThreeState,
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+  visible: boolean,
+  overlayRef: MutableRefObject<UnselectedPivotsOverlayState | null>,
+  setOverlay: (overlay: UnselectedPivotsOverlayState | null) => void,
+) {
+  if (!visible) {
+    if (overlayRef.current !== null) {
+      overlayRef.current = null;
+      setOverlay(null);
+    }
+    return;
+  }
+  const pivots = unselectedShapePivots(shapes, selectedIds);
+  if (pivots.length === 0) {
+    if (overlayRef.current !== null) {
+      overlayRef.current = null;
+      setOverlay(null);
+    }
+    return;
+  }
+  const markers: UnselectedPivotMarker[] = [];
+  const scratch = new THREE.Vector3();
+  for (const { id, point } of pivots) {
+    scratch.set(point.x, point.y, point.z);
+    const screen = projectToScreenInFront(scratch, state);
+    if (screen) markers.push({ id, x: screen.x, y: screen.y });
+  }
+  if (markers.length === 0) {
+    if (overlayRef.current !== null) {
+      overlayRef.current = null;
+      setOverlay(null);
+    }
+    return;
+  }
+  const previous = overlayRef.current;
+  const unchanged = previous !== null
+    && previous.markers.length === markers.length
+    && previous.markers.every((entry, index) => {
+      const candidate = markers[index];
+      return entry.id === candidate.id
+        && Math.abs(entry.x - candidate.x) < 0.2
+        && Math.abs(entry.y - candidate.y) < 0.2;
+    });
+  if (!unchanged) {
+    const next: UnselectedPivotsOverlayState = { markers };
+    overlayRef.current = next;
+    setOverlay(next);
+  }
+}
+
+/** Faint, non-interactive markers showing where unselected bodies have their own rotation pivots (Discussion #140). */
+export function UnselectedPivotsOverlay({ overlay }: { overlay: UnselectedPivotsOverlayState }) {
+  return (
+    <div className="unselected-pivots-overlay" aria-hidden="true">
+      {overlay.markers.map((marker) => (
+        <span
+          key={marker.id}
+          className="rotation-pivot-marker faint"
+          data-shape-id={marker.id}
+          style={{ "--overlay-x": `${marker.x}px`, "--overlay-y": `${marker.y}px` } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
 }
 
 /**

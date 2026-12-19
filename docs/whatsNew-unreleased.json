@@ -1,6 +1,27 @@
 [
   {
     "title": {
+      "en": "A body's pivot stays visible while not selected",
+      "da": "Et legemes rotationspunkt forbliver synligt uden markering",
+      "de": "Eigener Drehpunkt bleibt auch ohne Auswahl sichtbar"
+    },
+    "body": {
+      "en": "When a body has its own rotation pivot, a small faint red marker now shows where that pivot sits even while the body is not selected — handy for checking hinges or axes across several parts.\n\nThe faint marker never catches clicks, switches to the full draggable marker once you select the body, and hides together with the reference points.",
+      "da": "Når et legeme har sit eget rotationspunkt, viser en lille svag rød markør nu, hvor punktet ligger, også når legemet ikke er valgt — praktisk til at tjekke hængsler eller akser på tværs af flere dele.\n\nDen svage markør fanger aldrig klik, skifter til den fulde flytbare markør når du vælger legemet, og skjules sammen med referencepunkterne.",
+      "de": "Hat ein Körper einen eigenen Drehpunkt, zeigt nun ein kleiner, blasser roter Punkt an, wo er liegt – auch wenn der Körper gerade nicht gewählt ist. So lassen sich Scharniere oder Achsen auf einen Blick prüfen.\n\nDer blasse Punkt fängt keine Klicks ab, weicht bei Auswahl dem vollen verschiebbaren Drehpunkt und wird zusammen mit den Bezugspunkten ein- und ausgeblendet."
+    },
+    "topic": {
+      "en": "Transforming",
+      "da": "Transformering",
+      "de": "Bearbeiten"
+    },
+    "guide": {
+      "chapter": "select",
+      "section": "rotating"
+    }
+  },
+  {
+    "title": {
       "en": "Guide lines along edges: construction geometry that shapes snap to",
       "da": "Hjælpelinjer langs kanter: konstruktionslinjer som former fanger på",
       "de": "Hilfslinien an Kanten: Konstruktionslinien zum Einrasten"
