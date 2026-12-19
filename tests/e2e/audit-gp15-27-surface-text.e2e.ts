@@ -325,6 +325,32 @@ describe("Audit gp15-27: seeded surface texture and text manifold invariants", (
           manifold.delete();
         }
       }
+
+      // Hollow cylinder (outerR=16, wall=1.5, h=24): grooves 2.5 & sunk text 2.5 warn tooDeep; depth 0.8 fits cleanly.
+      const hollowCyl = makeHollowCylinder(runtime, 16, 1.5, 24);
+      const groovesDeep = applySurfaceTexture(hollowCyl, normalizeSurfaceTexture({
+        pattern: "grooves", direction: "inward", depth: 2.5, spacing: 5, detail: "coarse",
+      }), { maxTriangles: 100_000 });
+      expect(groovesDeep.stats.tooDeep).toBe(true);
+
+      const textDeep = applySurfaceTexture(hollowCyl, normalizeSurfaceTexture({
+        pattern: "text", direction: "inward", depth: 2.5, textContent: "OK",
+        textFont: "custom:0123456789abcdef", textSize: 8, textOutline: outline, detail: "coarse",
+      }), { maxTriangles: 100_000 });
+      expect(textDeep.stats.text?.placed).toBe(true);
+      expect(textDeep.stats.tooDeep).toBe(true);
+
+      const groovesFit = applySurfaceTexture(hollowCyl, normalizeSurfaceTexture({
+        pattern: "grooves", direction: "inward", depth: 0.8, spacing: 5, detail: "coarse",
+      }), { maxTriangles: 100_000 });
+      expect(groovesFit.stats.tooDeep).toBe(false);
+      const fitManifold = indexedToManifold(runtime, groovesFit.vertices, groovesFit.indices);
+      try {
+        expect(fitManifold.status()).toBe("NoError");
+        expect(fitManifold.volume()).toBeGreaterThan(0);
+      } finally {
+        fitManifold.delete();
+      }
     } finally {
       resetCustomFontsForTests();
     }
