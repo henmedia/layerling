@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 28 (no empty undo step for plate rows):** Changing how many build plates stand in a row while the plates stay where they are, such as with a single plate, no longer leaves an undo step that changes nothing.
+
 - **Whole-project check, fifteenth pass, part 23 (hollowing under random settings):** Hollowing a cylinder or rounded box that was stretched unevenly took up to ten seconds of retries or failed; it now hollows such a body in under a second with the asked wall.
 
 - **Whole-project check, fifteenth pass, part 27 (surface textures and text under random settings):** An inward surface texture or sunk text deeper than the wall of a hollow body cut through it without a word; the too-deep notice now warns. A curved text with an unreadable radius no longer gives an empty shape, and a surface texture that took too long or whose worker stopped now says so in the chosen language.
