@@ -11374,11 +11374,11 @@ html[data-theme="dark"] .rotation-angle-badge {
   display: flex;
   justify-content: flex-end;
   margin-top: auto;
-  padding: 14px 12px 16px;
+  padding: 22px 12px 12px;
   /* The divider is part of the background, at the spot where the fade turns solid, so it never hangs alone over scrolled content (#2870). */
   background:
-    linear-gradient(180deg, rgba(231, 224, 216, 0) 11px, rgba(231, 224, 216, 0.75) 11px, rgba(231, 224, 216, 0.75) 12px, rgba(231, 224, 216, 0) 12px),
-    linear-gradient(180deg, rgba(248, 246, 244, 0), rgba(248, 246, 244, 0.98) 12px, rgba(248, 246, 244, 0.98));
+    linear-gradient(180deg, rgba(231, 224, 216, 0) 7px, rgba(231, 224, 216, 0.75) 7px, rgba(231, 224, 216, 0.75) 8px, rgba(231, 224, 216, 0) 8px),
+    linear-gradient(180deg, rgba(248, 246, 244, 0), rgba(248, 246, 244, 0.98) 8px, rgba(248, 246, 244, 0.98));
 }
 
 .inspector-header-icon {
@@ -17358,8 +17358,8 @@ html[data-theme="dark"] .transform-lock-badge {
 
 html[data-theme="dark"] .inspector-snap-dock {
   background:
-    linear-gradient(180deg, rgba(83, 67, 51, 0) 11px, #534333 11px, #534333 12px, rgba(83, 67, 51, 0) 12px),
-    linear-gradient(180deg, rgba(39, 30, 20, 0), rgba(39, 30, 20, 0.98) 12px, rgba(39, 30, 20, 0.98));
+    linear-gradient(180deg, rgba(83, 67, 51, 0) 7px, #534333 7px, #534333 8px, rgba(83, 67, 51, 0) 8px),
+    linear-gradient(180deg, rgba(39, 30, 20, 0), rgba(39, 30, 20, 0.98) 8px, rgba(39, 30, 20, 0.98));
 }
 
 html[data-theme="dark"] .property-card-header:hover,
