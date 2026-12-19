@@ -403,7 +403,7 @@ export function packOntoPlates(
   const chosen = solid.filter(packedOnItsOwn);
   const looseHoles = solid.filter((shape) => shape.hole && !shape.locked && !shape.hidden);
   const baseHeld = shapes
-    .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
+    .filter((shape) => !isNonSolidShape(shape) && !shape.hidden && (!ids.has(shape.id) || shape.locked))
     .map((shape) => shapeBedFootprint(shape));
   const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
   const own = chosen.map((shape) => ({ shape, footprint: shapeBedFootprint(shape) }));
@@ -420,6 +420,7 @@ export function packOntoPlates(
       if (area > 0 && (!best || area > best.area)) best = { id: item.shape.id, area };
     }
     if (best) hostOf.set(hole.id, best.id);
+    else baseHeld.push(footprint);
   }
   const sized = own.map(({ shape, footprint: bodyFootprint }) => {
     const footprint = { ...bodyFootprint };
@@ -508,22 +509,12 @@ export function packOntoPlates(
   const { placed, usedPlates } = packing;
   const leftOver = sized.filter((item) => stays.has(item.shape.id)).map((item) => item.shape.id);
   const noRoom = leftOver.filter((id) => !tooLarge.has(id));
-  // A loose hole goes with the packed body it lies over most, so it still cuts that body; when that one stayed, with
-  // the packed one it lies over most.
+  // A loose hole goes with the chosen body it lies over most; if that host stayed, the hole stays with it
+  // (and its room is already held in that host's footprint).
   for (const hole of looseHoles) {
-    const hostMove = placed.get(hostOf.get(hole.id) ?? "");
-    if (hostMove) {
-      placed.set(hole.id, hostMove);
-      continue;
-    }
-    const footprint = holeFootprints.get(hole.id) as BedFootprint;
-    let best: { move: { dx: number; dz: number }; area: number } | null = null;
-    for (const item of sized) {
-      const move = placed.get(item.shape.id);
-      const area = move ? overlap(footprint, item.footprint) : 0;
-      if (move && area > 0 && (!best || area > best.area)) best = { move, area };
-    }
-    if (best) placed.set(hole.id, best.move);
+    const hostId = hostOf.get(hole.id);
+    const hostMove = hostId ? placed.get(hostId) : undefined;
+    if (hostMove) placed.set(hole.id, hostMove);
   }
   const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Math.round(value * 1e6) / 1e6);
   return {
