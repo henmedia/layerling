@@ -270,8 +270,9 @@ import { sizesFirst } from "@/lib/shapePropertyOrder";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { keyholeMeasures, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
-import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
+import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, ARCH_PART_SCALES, archPartProportionPatch, archPartScale, archPartScalePatch, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
 import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
+import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
@@ -1615,13 +1616,23 @@ const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: ()
  * follows, stretched as much as it was (archPartSettingsPatch). Which part it is, the search and the cutout are in its
  * card (ArchPartCard). A cutout has its box only.
  */
-function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, view: ShapePropertyView = NO_PROPERTY_VIEW): ShapePropertyConfig[] {
   if (shape.archPartCutout) return [];
   const model = archPartModelOf(shape.archPartModel);
   const params = archPartParams(shape);
   const offers = archPartOffers(model);
   const text = archPartModelText(model, getLanguage());
-  const set = (patch: Partial<WorkplaneShape>) => onUpdate(archPartSettingsPatch(shape, patch));
+  // With "Keep proportions" on, or Shift+Enter in the field, a new width or height takes the other and the relief along (Discussion #2855).
+  const set = (patch: Partial<WorkplaneShape>) => onUpdate(archPartSettingsPatch(shape, view.keepProportions || proportionsKeptOnce() ? archPartProportionPatch(shape, patch) : patch));
+  // The model scale (Discussion #2855): the part's sizes follow it, and the next part from the library starts in it.
+  const scale = archPartScale(shape);
+  const namedScale = ARCH_PART_SCALES.find((entry) => entry.ratio === scale);
+  const [scaleMin, scaleMax] = ARCH_PART_LIMITS.scale;
+  const setScale = (next: number) => {
+    const patch = archPartScalePatch(shape, next);
+    rememberArchPartScale(patch.archPartScale);
+    onUpdate(archPartSettingsPatch(shape, patch));
+  };
   const range = (id: keyof WorkplaneShape & string, label: string, value: number, [min, max]: readonly [number, number], step: number, hint?: string): ShapePropertyConfig => ({
     id,
     label,
@@ -1651,6 +1662,25 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       hint: shape.archPartPose === "print" ? text.bed : undefined,
       onChange: (value: string) => set({ archPartPose: value === "print" ? "print" : undefined }),
     }] : []),
+    {
+      type: "select" as const,
+      id: "archPartScale",
+      label: t("archPart.scale"),
+      value: namedScale ? String(namedScale.ratio) : "own",
+      options: [...ARCH_PART_SCALES.map((entry) => ({ value: String(entry.ratio), label: `${entry.id} (1:${entry.ratio})` })), { value: "own", label: t("archPart.scaleOwn") }],
+      hint: t("archPart.scaleHint"),
+      // "Own" starts at 1:100, a scale without a name, so the field below has something to show.
+      onChange: (value: string) => setScale(value === "own" ? (namedScale ? 100 : scale) : Number(value)),
+    },
+    ...(namedScale ? [] : [{
+      id: "archPartScaleOwn",
+      label: t("archPart.scaleRatio"),
+      value: scale,
+      min: scaleMin,
+      max: scaleMax,
+      step: 1,
+      onChange: (next: number) => setScale(Math.min(scaleMax, Math.max(scaleMin, Math.round(next)))),
+    } as ShapePropertyConfig]),
     range("archPartWidth", text.width ?? t("archPart.width"), params.w, ARCH_PART_LIMITS.width, 0.5),
     range("archPartHeight", t("archPart.height"), params.h, ARCH_PART_LIMITS.height, 0.5, t("archPart.sizeHint")),
     range("archPartRelief", t("archPart.relief"), params.relief, ARCH_PART_LIMITS.relief, 0.1),
@@ -5986,7 +6016,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 400, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 400, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
-      ...archPartProperties(shape, onUpdate),
+      ...archPartProperties(shape, onUpdate, view),
     ];
   }
 
@@ -8880,7 +8910,8 @@ export function ShapeInspector({
   // Keep proportions goes right under the last size slider it governs, not above the whole list.
   const showKeepProportions = Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize"].includes(property.id));
   // A counterbore's length below the head (#1670) is its height told another way, so it stays with Total length.
-  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead"].includes(property.id) ? index : last), -1) + 1;
+  // A building part's own width, height and relief follow the switch too (Discussion #2855), so it stands under them.
+  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];

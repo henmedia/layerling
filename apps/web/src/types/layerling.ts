@@ -137,6 +137,8 @@ export type MeasurementAccuracy = 1 | 2 | 3;
 export type HistoryRetentionLimit = "unlimited" | number;
 
 export type ShapeCustomization = {
+  /** Building part: the model scale a new one starts in, as the number behind "1:" (lib/archPartScaleMemory.ts). */
+  archPartScale?: number;
   /** The colour a new shape of this kind starts with ("#rrggbb"); the app's own colour of the kind when absent. */
   color?: string;
   width?: number;
@@ -2333,6 +2335,11 @@ export type WorkplaneShape = {
   archPartHeight?: number;
   /** How far the frame stands out of the wall, mm. */
   archPartRelief?: number;
+  /**
+   * The model scale the part is at, as the number behind "1:" (87 for H0; Discussion #2855). Missing for the scale the
+   * catalogue is drawn at, 1:45. The part's own sizes start from it; a size set by hand is in mm as it stands.
+   */
+  archPartScale?: number;
   /** Panes, planks, stones or tracery: how many divisions (0 to 5; what they divide depends on the model). */
   archPartPanes?: number;
   /** The arch: 12 to 34 a flat segmental arch, 50 a round arch, 75 to 100 a pointed Gothic arch. */

@@ -303,6 +303,7 @@ export const settingKinds = {
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
   archPartRelief: ["archPart"],
+  archPartScale: ["archPart"],
   archPartPanes: ["archPart"],
   archPartArch: ["archPart"],
   archPartOpenPanes: ["archPart"],
