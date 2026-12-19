@@ -253,6 +253,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 {{ui:workspace.doubleClickOpensSketch}} decide se um clique duplo em um esboço extrudado abre o esboço de novo, como no Tinkercad, e {{ui:workspace.doubleClickOpensGroup}} decide se um clique duplo em um grupo de união ou em um conjunto o abre para edição. {{ui:workspace.doubleClickCentersView}} decide se um clique duplo no plano de trabalho vazio move a vista para aquele ponto.
 
 {{ui:workspace.objectSnap}} faz as arestas e o centro de uma forma se encaixarem em outras formas enquanto você a arrasta; o menu da grade no canto inferior direito tem a mesma chave. {{ui:workspace.cruise}} faz uma nova forma acompanhar o ponteiro do mouse e pousar na face que estiver sob ele, como o Cruise no Tinkercad; desligado, uma nova forma aparece no meio da mesa. Mais em [Selecionar e organizar](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (no menu da grade: {{ui:inspector.snapHighlight}}) faz surgir um painel fino e transparente sobre cada linha à qual uma forma se encaixa enquanto você a arrasta ou redimensiona, mais forte onde uma face inteira se alinha. Fica desligado até você ligar.
 
 ### Controles: mouse e câmera
 

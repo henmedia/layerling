@@ -253,6 +253,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 {{ui:workspace.doubleClickOpensSketch}} bepaalt of een dubbelklik op een geëxtrudeerde schets de schets weer opent, zoals in Tinkercad, en {{ui:workspace.doubleClickOpensGroup}} of een dubbelklik op een groep of bundel die opent om te bewerken. {{ui:workspace.doubleClickCentersView}} bepaalt of een dubbelklik op het lege werkvlak de weergave naar die plek verschuift.
 
 {{ui:workspace.objectSnap}} laat de randen en het midden van een vorm vastklikken aan andere vormen terwijl je hem sleept; het rastermenu rechtsonder heeft dezelfde schakelaar. {{ui:workspace.cruise}} laat een nieuwe vorm aan de muisaanwijzer hangen en neerkomen op het vlak eronder, zoals Cruise in Tinkercad; uitgeschakeld verschijnt een nieuwe vorm in het midden van de plaat. Meer in [Selecteren en schikken](chapter:selecteren-en-schikken).
+{{ui:workspace.snapHighlight}} (in het rastermenu: {{ui:inspector.snapHighlight}}) zet tijdens het slepen of vergroten op elke lijn waaraan een vorm vastklikt een dun, doorzichtig vlak, sterker waar een heel vlak gelijkligt. Het staat uit tot je het aanzet.
 
 ### Bediening: muis en camera
 

@@ -8657,6 +8657,7 @@ export function ShapeInspector({
   onSnapOpenChange,
   onUnitsChange,
   onObjectSnapChange,
+  onSnapHighlightChange,
   onEditSketch,
   onOpenGroup,
   boxActions,
@@ -8728,6 +8729,7 @@ export function ShapeInspector({
   onSnapOpenChange: Dispatch<SetStateAction<boolean>>;
   onUnitsChange?: (units: string) => void;
   onObjectSnapChange?: (enabled: boolean) => void;
+  onSnapHighlightChange?: (enabled: boolean) => void;
   onEditSketch?: () => void;
   /** Opens a group so its parts can be changed one by one. */
   onOpenGroup?: () => void;
@@ -10531,7 +10533,7 @@ export function ShapeInspector({
       ) : null}
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} />
+          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
         </>
@@ -14373,6 +14375,8 @@ export function SnapGridControl({
   onSnapOpenChange,
   objectSnap,
   onObjectSnapChange,
+  snapHighlight,
+  onSnapHighlightChange,
   onUnitsChange,
 }: {
   units: string;
@@ -14387,6 +14391,8 @@ export function SnapGridControl({
   /** Only the 3D editor passes these: snapping to other shapes, switched in the same menu. */
   objectSnap?: boolean;
   onObjectSnapChange?: (enabled: boolean) => void;
+  snapHighlight?: boolean;
+  onSnapHighlightChange?: (enabled: boolean) => void;
 }) {
   const label = (size: GridSize) => customSnapGridLabel(size, customGrids) ?? measurementOptionLabel(size);
   // The menu goes onto the page itself: the corner of the 3D view lies under the toolbar and its pinned Shapes
@@ -14456,6 +14462,8 @@ export function SnapGridControl({
             snap={snap}
             objectSnap={objectSnap}
             onObjectSnapChange={onObjectSnapChange}
+            snapHighlight={snapHighlight}
+            onSnapHighlightChange={onSnapHighlightChange}
             onPick={(size) => {
               onSnapChange(size);
               onSnapOpenChange(false);
@@ -15554,6 +15562,7 @@ export function SelectionInspector({
   onSnapOpenChange,
   onUnitsChange,
   onObjectSnapChange,
+  onSnapHighlightChange,
   onSnapDockedChange,
 }: {
   shapes: readonly WorkplaneShape[];
@@ -15577,6 +15586,7 @@ export function SelectionInspector({
   onSnapOpenChange: Dispatch<SetStateAction<boolean>>;
   onUnitsChange?: (units: string) => void;
   onObjectSnapChange?: (enabled: boolean) => void;
+  onSnapHighlightChange?: (enabled: boolean) => void;
   /** True while the snap grid is shown in this panel, so the free-standing control steps aside. */
   onSnapDockedChange?: (docked: boolean) => void;
 }) {
@@ -15774,7 +15784,7 @@ export function SelectionInspector({
       <p className="selection-inspector-hint">{t("inspector.selectionHint")}</p>
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} />
+          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
     </aside>

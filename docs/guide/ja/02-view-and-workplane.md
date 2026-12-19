@@ -253,6 +253,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 {{ui:workspace.doubleClickOpensSketch}}は、押し出したスケッチをダブルクリックしたときに Tinkercad のようにスケッチをまた開くかどうかを決めます。{{ui:workspace.doubleClickOpensGroup}}は、グループやバンドルをダブルクリックしたときに編集のために開くかどうかを決めます。{{ui:workspace.doubleClickCentersView}}は、何もない作業平面をダブルクリックしたときにビューをその場所へ動かすかどうかを決めます。
 
 {{ui:workspace.objectSnap}}は、シェイプをドラッグしているときにそのエッジや中心をほかのシェイプにスナップさせます。右下のグリッドメニューにも同じスイッチがあります。{{ui:workspace.cruise}}は、Tinkercad の Cruise のように新しいシェイプをマウスポインターにくっつけて、その下にある面の上に置きます。オフのときは、新しいシェイプはプレートのまん中に現れます。くわしくは[選択と整列](chapter:select-and-arrange)を見てください。
+{{ui:workspace.snapHighlight}}（グリッドメニューでは{{ui:inspector.snapHighlight}}）をオンにすると、ドラッグやサイズ変更中に図形がスナップする線ごとに薄い透明の板が立ち、面全体が揃う所ではより濃く表示されます。オンにするまでは無効です。
 
 ### 操作：マウスとカメラ
 

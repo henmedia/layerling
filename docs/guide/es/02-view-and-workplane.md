@@ -253,6 +253,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 {{ui:workspace.doubleClickOpensSketch}} decide si un doble clic sobre un boceto extruido vuelve a abrir el boceto, como en Tinkercad, y {{ui:workspace.doubleClickOpensGroup}}, si un doble clic sobre un grupo o un conjunto lo abre para editarlo. {{ui:workspace.doubleClickCentersView}} decide si un doble clic en un punto vacío del plano de trabajo lleva la vista hasta allí.
 
 {{ui:workspace.objectSnap}} hace que los lados y el centro de una forma se ajusten a otras formas mientras la arrastras; el menú de la cuadrícula, abajo a la derecha, tiene el mismo interruptor. {{ui:workspace.cruise}} hace que una forma nueva quede enganchada al puntero del ratón y se pose en la cara que haya debajo, como Cruise en Tinkercad; si lo desactivas, las formas nuevas aparecen en el centro de la placa. Más en [Seleccionar y organizar](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (en el menú de la rejilla: {{ui:inspector.snapHighlight}}) hace que sobre cada línea a la que se ajusta una forma, mientras la arrastras o cambias su tamaño, se alce un panel fino y transparente, más marcado donde se alinea una cara entera. Está desactivado hasta que lo actives.
 
 ### Controles: ratón y cámara
 

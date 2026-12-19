@@ -253,6 +253,7 @@ A(z) {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozgat
 A(z) {{ui:workspace.doubleClickOpensSketch}} azt állítja, hogy egy kihúzott vázlatra duplán kattintva újra megnyílik-e a vázlat, mint a Tinkercadben, a(z) {{ui:workspace.doubleClickOpensGroup}} pedig azt, hogy egy csoportra vagy kötegre duplán kattintva megnyílik-e a szerkesztése. A(z) {{ui:workspace.doubleClickCentersView}} azt állítja, hogy az üres munkasíkra duplán kattintva a nézet arra a helyre ugrik-e.
 
 A(z) {{ui:workspace.objectSnap}} húzás közben más alakzatokhoz illeszti egy alakzat széleit és közepét; a jobb alsó rácsmenüben ugyanez a kapcsoló van. A(z) {{ui:workspace.cruise}} az új alakzatot az egérmutatón lógatja, és a mutató alatti lapra fekteti, mint a Cruise a Tinkercadben; kikapcsolva az új alakzat a tárgyasztal közepén jelenik meg. Bővebben a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetben.
+{{ui:workspace.snapHighlight}} (a rácsmenüben: {{ui:inspector.snapHighlight}}) vékony, átlátszó táblát állít minden olyan vonalra, amelyhez egy alakzat húzás vagy átméretezés közben hozzátapad, erősebben ott, ahol egy egész lap egy vonalba esik. Amíg be nem kapcsolod, ki van kapcsolva.
 
 ### Kezelés: egér és kamera
 

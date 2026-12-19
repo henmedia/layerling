@@ -253,6 +253,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 {{ui:workspace.doubleClickOpensSketch}} določa, ali dvoklik na izvlečeno skico znova odpre skico kot v Tinkercadu, {{ui:workspace.doubleClickOpensGroup}} pa, ali dvoklik na skupino ali sveženj odpre urejanje. {{ui:workspace.doubleClickCentersView}} določa, ali dvoklik na prazno delovno ravnino premakne pogled na to mesto.
 
 {{ui:workspace.objectSnap}} pusti robove in sredino oblike med vlečenjem pripenjati na druge oblike; meni mreže spodaj desno ima isto stikalo. {{ui:workspace.cruise}} pusti novo obliko viseti na kazalcu miške in jo položi na ploskev pod njim, kot Cruise v Tinkercadu; izklopljeno pomeni, da se nova oblika pojavi na sredini plošče. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
+{{ui:workspace.snapHighlight}} (v meniju mreže: {{ui:inspector.snapHighlight}}) postavi med vlečenjem ali spreminjanjem velikosti na vsako črto, h kateri se oblika pritegne, tanko prosojno ploščo, močnejšo tam, kjer se poravna cela ploskev. Izklopljeno je, dokler ga ne vklopite.
 
 ### Upravljanje: miška in kamera
 

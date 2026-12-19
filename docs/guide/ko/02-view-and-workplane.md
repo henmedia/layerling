@@ -253,6 +253,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 {{ui:workspace.doubleClickOpensSketch}} 설정은 돌출된 스케치를 더블 클릭했을 때 Tinkercad처럼 스케치를 다시 열지 여부를 정하고, {{ui:workspace.doubleClickOpensGroup}} 설정은 그룹이나 묶음을 더블 클릭했을 때 편집 모드로 열지 여부를 정합니다. {{ui:workspace.doubleClickCentersView}} 설정은 빈 작업 평면을 더블 클릭했을 때 해당 지점으로 화면 중심을 옮길지 여부를 정합니다.
 
 {{ui:workspace.objectSnap}} 설정은 도형을 드래그하는 동안 모서리와 중심이 다른 도형에 스냅되게 합니다. 오른쪽 아래의 그리드 메뉴에도 같은 스위치가 있습니다. {{ui:workspace.cruise}} 설정을 켜면 Tinkercad의 Cruise 기능처럼 새 도형이 마우스 포인터에 매달려 따라다니다가 포인터 아래의 면 위에 착지합니다. 끄면 새 도형이 플레이트 한가운데에 나타납니다. 자세한 내용은 [선택과 정렬](chapter:select-and-arrange) 장을 참고하세요.
+{{ui:workspace.snapHighlight}}(그리드 메뉴에서는 {{ui:inspector.snapHighlight}})를 켜면 도형을 끌거나 크기를 바꾸는 동안 도형이 스냅되는 선마다 얇은 투명 판이 서고, 면 전체가 맞는 곳은 더 진하게 보입니다. 켜기 전에는 꺼져 있습니다.
 
 ### 제어: 마우스 및 카메라
 
