@@ -232,7 +232,9 @@ export function measureThinWalls(
       // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
       if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
       const across = hit.distance + RAY_OFFSET;
-      if (across >= minimumWall - THIN_WALL_TOLERANCE) return;
+      const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
+      const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
+      if (across >= minimumWall - tolerance) return;
       thickness[baseOffset + pieceIndex] = across;
       thinCount[tri] += 1;
     };
@@ -716,9 +718,16 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     for (let i = 0; i < pieces.length; i += 1) {
       for (let j = i + 1; j < pieces.length; j += 1) {
         if ((pieces[i].onPlate && pieces[j].onPlate) || find(i) === find(j)) continue;
-        if (!clearanceBoxesNear(pieces[i].box, pieces[j].box, PRINT_CHECK_TOUCH_MM)) continue;
-        const hit = closestPointsBetweenGeometries(geometryOfPiece(i), geometryOfPiece(j), PRINT_CHECK_TOUCH_MM, PRINT_CHECK_TOUCH_MM);
-        if (hit && hit.distance <= PRINT_CHECK_TOUCH_MM) root[find(i)] = find(j);
+        const boxMag = Math.max(
+          Math.abs(pieces[i].box.min[0]), Math.abs(pieces[i].box.min[1]), Math.abs(pieces[i].box.min[2]),
+          Math.abs(pieces[i].box.max[0]), Math.abs(pieces[i].box.max[1]), Math.abs(pieces[i].box.max[2]),
+          Math.abs(pieces[j].box.min[0]), Math.abs(pieces[j].box.min[1]), Math.abs(pieces[j].box.min[2]),
+          Math.abs(pieces[j].box.max[0]), Math.abs(pieces[j].box.max[1]), Math.abs(pieces[j].box.max[2]),
+        );
+        const touchLimit = PRINT_CHECK_TOUCH_MM + Math.max(TOUCH_TOLERANCE, boxMag * 2 ** -22);
+        if (!clearanceBoxesNear(pieces[i].box, pieces[j].box, touchLimit)) continue;
+        const hit = closestPointsBetweenGeometries(geometryOfPiece(i), geometryOfPiece(j), touchLimit, touchLimit);
+        if (hit && hit.distance <= touchLimit) root[find(i)] = find(j);
       }
     }
     const standing = new Set(pieces.flatMap((piece, index) => (piece.onPlate ? [find(index)] : [])));
