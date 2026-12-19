@@ -82,6 +82,28 @@ describe("audit gp16-06: store.php and Node shared-projects parity", () => {
     }
   });
 
+  it("refuses processing instructions other than the XML declaration in SVG exports in both Node and store.php", async () => {
+    const pi = `<svg xmlns="http://www.w3.org/2000/svg"><?php echo 1; ?><rect width="1" height="1"/></svg>`;
+    const declared = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>`;
+    const send = (name: string, body: string) => POST(new Request(`http://localhost/api/shared-projects?exportFile=${name}`, {
+      method: "POST",
+      headers: { Origin: "http://localhost" },
+      body,
+    }));
+    expect((await send("pi.svg", pi)).status).toBe(400);
+    expect((await send("declared.svg", declared)).status).toBe(201);
+    if (hasPhpCli()) {
+      const phpRes = evalStorePhpFunctions(`
+        echo json_encode([
+          'pi' => svg_is_plain_drawing(${JSON.stringify(pi)}),
+          'declared' => svg_is_plain_drawing(${JSON.stringify(declared)}),
+        ]);
+      `) as { pi: boolean; declared: boolean };
+      expect(phpRes.pi).toBe(false);
+      expect(phpRes.declared).toBe(true);
+    }
+  });
+
   it("returns 400 rather than 413 for a small malformed multipart upload in both Node and store.php", async () => {
     const headers = {
       Origin: "http://localhost",

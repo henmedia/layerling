@@ -1822,7 +1822,7 @@ function svg_is_plain_drawing(string $svg): bool
     if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
         return false;
     }
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|(?:^|[\s\/"\'>])on[a-z]+\s*=|href\s*=|url\s*\(/iu', $svg) === 1) {
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s\/"\'>])on[a-z]+\s*=|href\s*=|url\s*\(/iu', $svg) === 1) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
