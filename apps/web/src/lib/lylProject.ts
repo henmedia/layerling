@@ -555,6 +555,8 @@ function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?:
   return "bin";
 }
 
+const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+
 function encodeMeshCache(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
   if (mesh.positions.length > LYL_LIMITS.meshNumbers || (mesh.normals?.length ?? 0) > LYL_LIMITS.meshNumbers) {
     throw new Error("Imported mesh is too large for a layerling project file");
@@ -565,6 +567,19 @@ function encodeMeshCache(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
   const view = new DataView(bytes.buffer);
   view.setUint32(8, mesh.positions.length, true);
   view.setUint32(12, normalLength, true);
+  if (LITTLE_ENDIAN) {
+    const out = new Float64Array(bytes.buffer, 16, mesh.positions.length + normalLength);
+    let at = 0;
+    for (const value of mesh.positions) {
+      if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid coordinate");
+      out[at++] = value;
+    }
+    for (const value of mesh.normals ?? []) {
+      if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid normal");
+      out[at++] = value;
+    }
+    return bytes;
+  }
   let offset = 16;
   for (const value of mesh.positions) {
     if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid coordinate");
