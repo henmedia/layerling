@@ -156,10 +156,10 @@ Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tálcára fér, péld�
 ![Két nyomtatótálca egymás mellett, mindegyiken egy testtel.](shot:build-plates)
 
 - Minden tálca akkora, mint a munkasík, és a tálcák egymás mellett fekszenek az első jobb oldalán, 20 mm-re egymástól. Egy test ahhoz a tálcához tartozik, amelyen az alapterülete közepe áll, így áthúzva a másik tálcára kerül. Egy tervnek legfeljebb 12 tálcája lehet.
-- A sávban egy tálcára kattintva az megjelenik, és az új alakzatok, az importált fájlok és a beillesztett részek ezután rá kerülnek. A {{ui:plates.showAll}} mindet megmutatja. Dupla kattintás egy tálcán vagy a {{ui:plates.rename}} nevet ad neki, például „Fedél”, ami a tálcára is kiíródik.
+- A sávban egy tálcára kattintva az megjelenik, és az új alakzatok, az importált fájlok és a beillesztett részek ezután rá kerülnek. A {{ui:plates.showAll}} mindet megmutatja. Dupla kattintás egy tálcán vagy a {{ui:plates.rename}} nevet ad neki, például „Fedél”, ami a tálcára is kiíródik. Egy másik tálcára való dupla kattintás a 3D nézetben vagy a {{ui:contextMenu.centreView}} azt teszi aktív tálcává.
 - A {{ui:plates.selectBodies}}, a {{ui:plates.remove}} utáni gomb, kijelöli az aktív lap minden látható testét. Így kerül egy egész lap egy másik tervbe: jelöld ki, nyomd meg a [[Ctrl]]+[[C]]-t a másoláshoz vagy a [[Ctrl]]+[[X]]-et a kivételhez, nyisd meg a másik tervet, kattints arra a lapra, ahová kerülnie kell, és nyomd meg a [[Ctrl]]+[[V]]-t. Az alkatrészek azon a lapon landolnak, ugyanúgy elrendezve. A [[Delete]] ehelyett kiüríti a lapot.
 - Egy új vázlat a tálcán szintén az aktív tálcán kezdődik: a vázlatterület azt a tálcát mutatja a rajta lévő testekkel, és a kész test oda kerül.
-- A {{ui:plates.moveLeft}} és a {{ui:plates.moveRight}} a sorrendet változtatja, a testek a tálcájukkal mozognak. A {{ui:plates.remove}} eltávolítja az aktív tálcát; a testei ugyanarra a helyre kerülnek az első tálcán.
+- A {{ui:plates.moveLeft}} és a {{ui:plates.moveRight}} a sorrendet változtatja, a testek a tálcájukkal mozognak. A {{ui:plates.remove}} eltávolítja az aktív tálcát; a testei ugyanarra a helyre kerülnek az első tálcán. A következő tálca lesz aktív, és a nézet ráfordul.
 - Az {{ui:plates.arrange}} a kijelölt testeket, vagy mindet, sorról sorra a tálcákra rakja, a legnagyobbat először, 5 mm-re egymástól, és tálcákat ad hozzá, amíg kell. A tálcánál nagyobb test a helyén marad.
   A kijelölés azon a tálcán kezdődik, amelyen áll, vagy az aktív tálcán, ha több tálcán fekszik, és a következő tálcákon folytatódik, soha nem vissza a korábbiakra; ami ott nem talál helyet, a helyén marad.
 - {{ui:plates.perRow}}, a mellette lévő lista, megadja, hány tárgyasztal áll egy sorban: nyolc állhat két sorban, négyesével. A következő sor előtte fekszik, a testek a tárgyasztalukkal mozognak; a visszavonás a sorokat és a testeket együtt állítja vissza.
@@ -255,6 +255,7 @@ A(z) {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozgat
 A(z) {{ui:workspace.doubleClickOpensSketch}} azt állítja, hogy egy kihúzott vázlatra duplán kattintva újra megnyílik-e a vázlat, mint a Tinkercadben, a(z) {{ui:workspace.doubleClickOpensGroup}} pedig azt, hogy egy csoportra vagy kötegre duplán kattintva megnyílik-e a szerkesztése. A(z) {{ui:workspace.doubleClickCentersView}} azt állítja, hogy az üres munkasíkra duplán kattintva a nézet arra a helyre ugrik-e.
 
 A(z) {{ui:workspace.objectSnap}} húzás közben más alakzatokhoz illeszti egy alakzat széleit és közepét; a jobb alsó rácsmenüben ugyanez a kapcsoló van. A(z) {{ui:workspace.cruise}} az új alakzatot az egérmutatón lógatja, és a mutató alatti lapra fekteti, mint a Cruise a Tinkercadben; kikapcsolva az új alakzat a tárgyasztal közepén jelenik meg. Bővebben a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetben.
+{{ui:workspace.snapHighlight}} (a rácsmenüben: {{ui:inspector.snapHighlight}}) vékony, átlátszó táblát állít minden olyan vonalra, amelyhez egy alakzat húzás vagy átméretezés közben hozzátapad, erősebben ott, ahol egy egész lap egy vonalba esik. Amíg be nem kapcsolod, ki van kapcsolva.
 
 ### Kezelés: egér és kamera
 

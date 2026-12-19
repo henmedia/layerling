@@ -10,6 +10,7 @@ import { facetOfCurvedSurface } from "@/lib/protractor";
 import { planarFaceCentroid, planarFaceTriangles, snapsToWalls, type PivotPoint } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
+import { isSyntheticCameraDragRelease } from "@/lib/rightClick";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
@@ -556,6 +557,8 @@ export function usePickOnlyPointer(
     pressRef.current = null;
     const current = selectionRef.current;
     if (!current || !press || press.pointerId !== event.pointerId) return;
+    // The release the camera guard makes up when a turn ends off the window is no click (2876).
+    if (isSyntheticCameraDragRelease(event.nativeEvent)) return;
     if (Math.hypot(event.clientX - press.x, event.clientY - press.y) >= PICK_ONLY_CLICK_PIXELS) return;
     current.onPick(pick(event.clientX, event.clientY, event.pointerType), event.shiftKey);
   }, [pick]);

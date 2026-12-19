@@ -1,7 +1,7 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
 import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
-import { normalizePrinterPlay, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
+import { normalizePrinterPlay, normalizePrinterPlays, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeViewBarHidden, VIEW_BAR_HIDDEN_STORAGE_KEY } from "@/lib/viewBarHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
@@ -85,16 +85,6 @@ function readText(storage: Pick<Storage, "getItem"> | null, key: string) {
   } catch {
     return null;
   }
-}
-
-function normalizePrinterPlays(value: unknown): Record<string, number> {
-  const plays: Record<string, number> = {};
-  if (!value || typeof value !== "object" || Array.isArray(value)) return plays;
-  for (const [printer, play] of Object.entries(value as Record<string, unknown>)) {
-    const normalized = normalizePrinterPlay(play);
-    if (normalized !== null && printer.length > 0 && printer.length <= 200) plays[printer] = normalized;
-  }
-  return plays;
 }
 
 /** The choices of this browser that go into the file, as they are stored now. */
@@ -212,8 +202,8 @@ export function parseSettingsFile(text: string): SettingsFile | null {
   const file = raw as Record<string, unknown>;
   if (file.format !== SETTINGS_FILE_FORMAT) return null;
   if (typeof file.version !== "number" || file.version < 1 || file.version > SETTINGS_FILE_VERSION) return null;
-  if (!file.workspace || typeof file.workspace !== "object") return null;
-  const browser = file.browser && typeof file.browser === "object" ? (file.browser as Record<string, unknown>) : {};
+  if (!file.workspace || typeof file.workspace !== "object" || Array.isArray(file.workspace)) return null;
+  const browser = file.browser && typeof file.browser === "object" && !Array.isArray(file.browser) ? (file.browser as Record<string, unknown>) : {};
   return {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,

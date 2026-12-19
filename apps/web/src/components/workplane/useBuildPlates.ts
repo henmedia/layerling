@@ -51,6 +51,7 @@ export function useBuildPlates({
   updateWorkspace,
   setNotice,
   historyPlatesRef,
+  platesWrittenOutsideHistory,
 }: {
   workspace: WorkplaneWorkspaceSettings;
   workspaceRef: MutableRefObject<WorkplaneWorkspaceSettings>;
@@ -70,6 +71,11 @@ export function useBuildPlates({
   setNotice: (message: string, warn?: boolean) => void;
   /** Set by Undo and Redo when they put other plates back: a plate the view looked at that went away takes the view along (#2849). */
   historyPlatesRef?: MutableRefObject<boolean>;
+  /**
+   * A plate added or renamed, which is no step of its own: the history keeps the plates as now written, so Redo does not
+   * put back older ones (#2849).
+   */
+  platesWrittenOutsideHistory?: (plates: string[] | undefined) => void;
 }) {
   const count = plateCount(workspace);
   const [active, setActive] = useState(0);
@@ -131,6 +137,7 @@ export function useBuildPlates({
       return null;
     }
     writePlates(names);
+    platesWrittenOutsideHistory?.(normalizePlateNames(names));
     const index = names.length - 1;
     activeRef.current = index;
     setActive(index);
@@ -139,11 +146,13 @@ export function useBuildPlates({
     frame(index);
     setNotice(t("status.plateAdded", { plate: plateDisplayLabel({ ...workspaceRef.current, plates: names }, index) }));
     return index;
-  }, [frame, setNotice, workspaceRef, writePlates]);
+  }, [frame, platesWrittenOutsideHistory, setNotice, workspaceRef, writePlates]);
 
   const rename = useCallback((index: number, name: string) => {
-    writePlates(platesRenamed(workspaceRef.current, index, name));
-  }, [workspaceRef, writePlates]);
+    const names = platesRenamed(workspaceRef.current, index, name);
+    writePlates(names);
+    platesWrittenOutsideHistory?.(normalizePlateNames(names));
+  }, [platesWrittenOutsideHistory, workspaceRef, writePlates]);
 
   const move = useCallback((index: number, to: number) => {
     // Named before the plates are written: afterwards another plate stands at `index`.

@@ -156,10 +156,10 @@ Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokr
 ![Dve tiskalni plošči druga ob drugi, na vsaki po eno telo.](shot:build-plates)
 
 - Vsaka plošča je velika kot delovna ravnina, plošče pa ležijo druga ob drugi desno od prve, 20 mm narazen. Telo spada k plošči, na kateri stoji sredina njegovega tlorisa, zato ga z vlečenjem na drugo stran postavite na drugo ploščo. Načrt ima do 12 plošč.
-- Klik na ploščo v vrstici jo pokaže in nove oblike, uvožene datoteke in prilepljeni deli nato pristanejo na njej. {{ui:plates.showAll}} pokaže vse. Dvojni klik na ploščo ali {{ui:plates.rename}} ji da ime, na primer »Pokrov«, ki je napisano na plošči.
+- Klik na ploščo v vrstici jo pokaže in nove oblike, uvožene datoteke in prilepljeni deli nato pristanejo na njej. {{ui:plates.showAll}} pokaže vse. Dvojni klik na ploščo ali {{ui:plates.rename}} ji da ime, na primer »Pokrov«, ki je napisano na plošči. Dvojni klik na drugo ploščo v 3D-pogledu ali {{ui:contextMenu.centreView}} jo naredi dejavno.
 - {{ui:plates.selectBodies}}, gumb za {{ui:plates.remove}}, izbere vsa vidna telesa na aktivni plošči. Tako cela plošča pride v drug načrt: izberi jo, pritisni [[Ctrl]]+[[C]] za kopiranje ali [[Ctrl]]+[[X]] za izrez, odpri drugi načrt, klikni ploščo, na katero naj gre, in pritisni [[Ctrl]]+[[V]]. Deli pristanejo na tej plošči razporejeni kot prej. [[Delete]] ploščo namesto tega izprazni.
 - Tudi nova skica na plošči se začne na aktivni plošči: površina skice pokaže to ploščo s telesi na njej, in končano telo stoji tam.
-- {{ui:plates.moveLeft}} in {{ui:plates.moveRight}} spremenita vrstni red, telesa se premikajo s svojo ploščo. {{ui:plates.remove}} odstrani dejavno ploščo; njena telesa gredo na prvo ploščo na isto mesto.
+- {{ui:plates.moveLeft}} in {{ui:plates.moveRight}} spremenita vrstni red, telesa se premikajo s svojo ploščo. {{ui:plates.remove}} odstrani dejavno ploščo; njena telesa gredo na prvo ploščo na isto mesto. Naslednja plošča postane dejavna in pogled se obrne nanjo.
 - {{ui:plates.arrange}} razporedi izbrana telesa, ali vsa, vrsto za vrsto po ploščah, največja najprej, 5 mm narazen, in dodaja plošče, dokler so potrebne. Telo, večje od plošče, ostane na mestu.
   Izbor začne na plošči, na kateri stoji, ali na aktivni plošči, če leži na več ploščah, in nadaljuje na naslednjih ploščah, nikoli nazaj na prejšnje; kar tam ne najde prostora, ostane na mestu.
 - {{ui:plates.perRow}}, seznam zraven, določi, koliko plošč stoji v vrsti: osem plošč lahko stoji v dveh vrstah po štiri. Naslednja vrsta leži spredaj, telesa se premaknejo s svojo ploščo; Razveljavi vrne vrste in telesa skupaj.
@@ -255,6 +255,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 {{ui:workspace.doubleClickOpensSketch}} določa, ali dvoklik na izvlečeno skico znova odpre skico kot v Tinkercadu, {{ui:workspace.doubleClickOpensGroup}} pa, ali dvoklik na skupino ali sveženj odpre urejanje. {{ui:workspace.doubleClickCentersView}} določa, ali dvoklik na prazno delovno ravnino premakne pogled na to mesto.
 
 {{ui:workspace.objectSnap}} pusti robove in sredino oblike med vlečenjem pripenjati na druge oblike; meni mreže spodaj desno ima isto stikalo. {{ui:workspace.cruise}} pusti novo obliko viseti na kazalcu miške in jo položi na ploskev pod njim, kot Cruise v Tinkercadu; izklopljeno pomeni, da se nova oblika pojavi na sredini plošče. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
+{{ui:workspace.snapHighlight}} (v meniju mreže: {{ui:inspector.snapHighlight}}) postavi med vlečenjem ali spreminjanjem velikosti na vsako črto, h kateri se oblika pritegne, tanko prosojno ploščo, močnejšo tam, kjer se poravna cela ploskev. Izklopljeno je, dokler ga ne vklopite.
 
 ### Upravljanje: miška in kamera
 

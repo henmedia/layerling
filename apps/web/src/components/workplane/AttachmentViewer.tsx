@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MarkdownView } from "@/components/workplane/MarkdownView";
@@ -74,8 +75,10 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
         // Saving stays with the editor; stopped here, the browser would offer to save the web page.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
+          event.nativeEvent.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
           onClose();
         }
       }}
@@ -112,7 +115,7 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
           {blocks ? <div className="workspace-modal-footer">{t("attachments.viewerFooter")}</div> : null}
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("attachments.viewerClose", { name: attachment.name })} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("attachments.viewerClose", { name: attachment.name })} onClick={onClose} />
     </div>
   );
 }

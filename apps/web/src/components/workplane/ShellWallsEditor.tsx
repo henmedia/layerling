@@ -203,7 +203,8 @@ export function ShellScoopsEditor({
         thickness={thickness}
         scoops={scoops}
         pick={index === null ? null : { type: "compartment", index }}
-        disabled
+        disabled={disabled}
+        wallsDisabled
         label={t("shell.wallsPlan")}
         wallLabel={(entry, position) => t(entry.dir === "x" ? "shell.wallAcross" : "shell.wallAlong", { number: position + 1 })}
         compartmentLabel={(entry, position) => t("shell.compartment", { number: position + 1, width: length(entry.maxX - entry.minX), depth: length(entry.maxZ - entry.minZ) })}

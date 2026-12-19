@@ -156,10 +156,10 @@ Gdy projekt zawiera więcej, niż zmieści jeden stół, na przykład pudełko z
 ![Dwa stoły robocze obok siebie, na każdym po jednej bryle.](shot:build-plates)
 
 - Każdy stół jest tak duży jak płaszczyzna robocza, a stoły leżą obok siebie na prawo od pierwszego, 20 mm od siebie. Bryła należy do stołu, na którym stoi środek jej podstawy, więc po przeciągnięciu na drugą stronę trafia na inny stół. Projekt ma do 12 stołów.
-- Kliknięcie stołu na pasku pokazuje go, a nowe kształty, importowane pliki i wklejone części trafiają potem na niego. {{ui:plates.showAll}} pokazuje wszystkie. Dwukrotne kliknięcie stołu lub {{ui:plates.rename}} nadaje mu nazwę, np. „Pokrywka”, która jest napisana na stole.
+- Kliknięcie stołu na pasku pokazuje go, a nowe kształty, importowane pliki i wklejone części trafiają potem na niego. {{ui:plates.showAll}} pokazuje wszystkie. Dwukrotne kliknięcie stołu lub {{ui:plates.rename}} nadaje mu nazwę, np. „Pokrywka”, która jest napisana na stole. Dwukrotne kliknięcie innego stołu w widoku 3D lub {{ui:contextMenu.centreView}} czyni go aktywnym stołem.
 - {{ui:plates.selectBodies}}, przycisk za {{ui:plates.remove}}, zaznacza wszystkie widoczne bryły na aktywnej płycie. Tak cała płyta trafia do innego projektu: zaznacz ją, naciśnij [[Ctrl]]+[[C]], aby skopiować, lub [[Ctrl]]+[[X]], aby wyjąć, otwórz drugi projekt, kliknij płytę, na którą ma trafić, i naciśnij [[Ctrl]]+[[V]]. Części lądują na tej płycie ułożone jak wcześniej. [[Delete]] zamiast tego opróżnia płytę.
 - Nowy szkic na stole też zaczyna się na aktywnym stole: obszar szkicu pokazuje ten stół z jego bryłami, a gotowa bryła stoi właśnie tam.
-- {{ui:plates.moveLeft}} i {{ui:plates.moveRight}} zmieniają kolejność, a bryły przesuwają się ze swoim stołem. {{ui:plates.remove}} usuwa aktywny stół; jego bryły trafiają na pierwszy stół w to samo miejsce.
+- {{ui:plates.moveLeft}} i {{ui:plates.moveRight}} zmieniają kolejność, a bryły przesuwają się ze swoim stołem. {{ui:plates.remove}} usuwa aktywny stół; jego bryły trafiają na pierwszy stół w to samo miejsce. Kolejny stół staje się aktywny, a widok obraca się ku niemu.
 - {{ui:plates.arrange}} układa zaznaczone bryły, albo wszystkie, rząd po rzędzie na stołach, największe najpierw, 5 mm od siebie, i dodaje stoły, dopóki są potrzebne. Bryła większa niż stół zostaje na miejscu.
   Zaznaczenie zaczyna na stole, na którym stoi, albo na aktywnym stole, gdy leży na kilku, i idzie dalej na kolejne stoły, nigdy z powrotem na wcześniejsze; co nie znajdzie tam miejsca, zostaje na miejscu.
 - {{ui:plates.perRow}}, lista obok, ustala, ile stołów stoi w rzędzie: osiem stołów może stać w dwóch rzędach po cztery. Następny rząd leży przed nim, a bryły przesuwają się ze swoim stołem; Cofnij przywraca rzędy i bryły razem.
@@ -255,6 +255,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 {{ui:workspace.doubleClickOpensSketch}} decyduje, czy dwukrotne kliknięcie wyciągniętego szkicu otwiera go ponownie, jak w Tinkercadzie, a {{ui:workspace.doubleClickOpensGroup}}, czy dwukrotne kliknięcie grupy albo zestawu otwiera je do edycji. {{ui:workspace.doubleClickCentersView}} decyduje, czy dwukrotne kliknięcie pustego miejsca płaszczyzny roboczej przesuwa tam widok.
 
 {{ui:workspace.objectSnap}} sprawia, że krawędzie i środek kształtu przyciągają się podczas przeciągania do innych kształtów. Menu siatki w prawym dolnym rogu ma ten sam przełącznik. {{ui:workspace.cruise}} sprawia, że nowy kształt wisi na wskaźniku myszy i ląduje na ścianie pod nim, jak Cruise w Tinkercadzie. Po wyłączeniu nowy kształt pojawia się na środku płyty. Więcej w rozdziale [Zaznaczanie i rozmieszczanie](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (w menu siatki: {{ui:inspector.snapHighlight}}) sprawia, że podczas przeciągania lub zmiany rozmiaru na każdej linii, do której kształt się przyciąga, staje cienka, przezroczysta tafla, mocniejsza tam, gdzie wyrównała się cała ściana. Jest wyłączone, dopóki go nie włączysz.
 
 ### Sterowanie: mysz i kamera
 

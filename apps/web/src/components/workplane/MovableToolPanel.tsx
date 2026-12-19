@@ -49,10 +49,16 @@ export function MovableToolPanel({
   const { panelRef } = movable;
   useEffect(() => {
     if (!focusOnOpen) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    panelRef.current?.focus({ preventScroll: true });
+    const panel = panelRef.current;
+    if (!panel) return;
+    const active = document.activeElement;
+    const previousFocus = active instanceof HTMLElement && active !== document.body && !panel.contains(active) ? active : null;
+    if (!panel.contains(active)) panel.focus({ preventScroll: true });
     return () => {
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      const now = document.activeElement;
+      if (previousFocus?.isConnected && (!now || now === document.body || panel.contains(now))) {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
   }, [focusOnOpen, panelRef]);
   return (

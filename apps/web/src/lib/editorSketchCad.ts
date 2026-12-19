@@ -46,7 +46,15 @@ const sketchCadPending = new Map<number, {
 
 function ensureSketchCadWorker() {
   if (sketchCadWorker) return sketchCadWorker;
-  const worker = new Worker(new URL("../workers/sketchCad.worker.ts", import.meta.url), { type: "module" });
+  let worker: Worker;
+  try {
+    worker = new Worker(new URL("../workers/sketchCad.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "sketchCad worker failed to start" }));
+    }
+    throw new Error(t("edge.errorWorkerFailed"));
+  }
   const gate = createKernelGate();
   worker.onmessage = (event: MessageEvent<SketchCadBuildResponse>) => {
     if (sketchCadWorker !== worker) return;
@@ -80,7 +88,10 @@ function ensureSketchCadWorker() {
     sketchCadWorker = null;
     sketchCadGate = null;
   };
-  worker.onerror = failWorker;
+  worker.onerror = (event) => {
+    event?.preventDefault?.();
+    failWorker();
+  };
   worker.onmessageerror = failWorker;
   sketchCadWorker = worker;
   sketchCadGate = gate;

@@ -163,7 +163,7 @@ describe("the Split panel's connectors", () => {
   it("shows the teeth settings and lets the tooth shape be switched (Discussion #2800)", () => {
     const { panel, changes } = mount({ kind: "teeth" }, done({ placed: 4, faces: 1 }));
     expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "true", "false"]);
-    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Tooth depth", "Direction", "Clearance per side"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Tooth depth", "Direction", "Straight ends (0 = at the rim only)", "Clearance per side"]);
     const shapeSelect = panel.querySelector<HTMLSelectElement>(".split-panel select[aria-label='Tooth shape']")!;
     expect(shapeSelect.value).toBe("triangle");
     act(() => {

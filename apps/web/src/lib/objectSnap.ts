@@ -6,10 +6,20 @@
  * Huellrechtecke, so wie Ausrichten sie auch nimmt.
  */
 
-export type SnapBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+export type SnapBox = {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** When set, only edges/middles along this axis snap (used for axis-aligned guide lines). */
+  onlyAxis?: "x" | "z";
+  /** Diagonal guide line segment in XZ; snaps the nearest point on the segment to the box's edges/centre. */
+  segment?: { x: number; z: number; x2: number; z2: number };
+};
 
 /** A guide line at `value` on `axis`, drawn across the other axis from `from` to `to`. */
-export type ObjectSnapGuide = { axis: "x" | "z"; value: number; from: number; to: number };
+/** `face`: an outer side (not a middle) lines up with a side or wall, so a whole face is aligned, not just a line. */
+export type ObjectSnapGuide = { axis: "x" | "z"; value: number; from: number; to: number; face?: boolean };
 
 export type ObjectSnapResult = { dx: number | null; dz: number | null; guides: ObjectSnapGuide[] };
 
@@ -26,9 +36,10 @@ function nearer(best: number | null, offset: number, threshold: number) {
   return Math.abs(offset) <= threshold && (best === null || Math.abs(offset) < Math.abs(best) - SAME_LINE) ? offset : best;
 }
 
-function bestOffset(moving: number[], targets: SnapBox[], pick: (box: SnapBox) => number[], threshold: number): number | null {
+function bestOffset(moving: number[], targets: SnapBox[], axis: "x" | "z", pick: (box: SnapBox) => number[], threshold: number): number | null {
   let best: number | null = null;
   targets.forEach((target) => {
+    if (target.segment || (target.onlyAxis && target.onlyAxis !== axis)) return;
     pick(target).forEach((line) => {
       moving.forEach((own) => {
         best = nearer(best, line - own, threshold);
@@ -50,8 +61,8 @@ export function shiftSnapBox(box: SnapBox, dx: number, dz: number): SnapBox {
  */
 export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold: number, walls?: SideWalls): ObjectSnapResult {
   if ((targets.length === 0 && !walls) || !(threshold > 0)) return { dx: null, dz: null, guides: [] };
-  let dx = bestOffset(lines(moving.minX, moving.maxX), targets, (box) => lines(box.minX, box.maxX), threshold);
-  let dz = bestOffset(lines(moving.minZ, moving.maxZ), targets, (box) => lines(box.minZ, box.maxZ), threshold);
+  let dx = bestOffset(lines(moving.minX, moving.maxX), targets, "x", (box) => lines(box.minX, box.maxX), threshold);
+  let dz = bestOffset(lines(moving.minZ, moving.maxZ), targets, "z", (box) => lines(box.minZ, box.maxZ), threshold);
   if (walls) {
     // A wall pulls only the side that faces it, never the middle or the far side, so a part never jumps through it.
     walls.x.min.forEach((wall) => { dx = nearer(dx, wall.value - moving.minX, threshold); });
@@ -59,26 +70,64 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
     walls.z.min.forEach((wall) => { dz = nearer(dz, wall.value - moving.minZ, threshold); });
     walls.z.max.forEach((wall) => { dz = nearer(dz, wall.value - moving.maxZ, threshold); });
   }
+  // Diagonal guide lines: snap the nearest of the moving box's edges/centre to the nearest point on the segment.
+  if (dx === null && dz === null) {
+    const segTargets = targets.filter((target) => target.segment);
+    if (segTargets.length > 0) {
+      const xs = lines(moving.minX, moving.maxX);
+      const zs = lines(moving.minZ, moving.maxZ);
+      let bestDist = threshold;
+      let bestPull: { dx: number; dz: number } | null = null;
+      for (const target of segTargets) {
+        const seg = target.segment!;
+        const sdx = seg.x2 - seg.x;
+        const sdz = seg.z2 - seg.z;
+        const lenSq = sdx * sdx + sdz * sdz;
+        if (lenSq <= 1e-12) continue;
+        for (const px of xs) {
+          for (const pz of zs) {
+            const t = Math.min(1, Math.max(0, ((px - seg.x) * sdx + (pz - seg.z) * sdz) / lenSq));
+            const nx = seg.x + sdx * t;
+            const nz = seg.z + sdz * t;
+            const dist = Math.hypot(nx - px, nz - pz);
+            if (dist <= bestDist - SAME_LINE || (bestPull === null && dist <= threshold)) {
+              bestDist = dist;
+              bestPull = { dx: nx - px, dz: nz - pz };
+            }
+          }
+        }
+      }
+      if (bestPull) {
+        dx = bestPull.dx;
+        dz = bestPull.dz;
+      }
+    }
+  }
   const snapped = shiftSnapBox(moving, dx ?? 0, dz ?? 0);
   const guides: ObjectSnapGuide[] = [];
-  const addGuide = (axis: "x" | "z", value: number, from: number, to: number) => {
+  const addGuide = (axis: "x" | "z", value: number, from: number, to: number, face = false) => {
     const existing = guides.find((guide) => guide.axis === axis && Math.abs(guide.value - value) < SAME_LINE);
     if (existing) {
       existing.from = Math.min(existing.from, from);
       existing.to = Math.max(existing.to, to);
+      if (face) existing.face = true;
     } else {
-      guides.push({ axis, value, from, to });
+      guides.push({ axis, value, from, to, ...(face ? { face: true } : {}) });
     }
   };
   const addGuides = (axis: "x" | "z") => {
     const own = axis === "x" ? lines(snapped.minX, snapped.maxX) : lines(snapped.minZ, snapped.maxZ);
     targets.forEach((target) => {
+      if (target.segment || (target.onlyAxis && target.onlyAxis !== axis)) return;
       const theirs = axis === "x" ? lines(target.minX, target.maxX) : lines(target.minZ, target.maxZ);
-      theirs.forEach((line) => {
+      theirs.forEach((line, theirIndex) => {
         if (!own.some((value) => Math.abs(value - line) < SAME_LINE)) return;
+        // Index 1 is the middle: only a side meeting a side (0 and 2) makes a face line up.
+        // A target or a moving box without width (the workplane's centre, a reference point, a guide line) has no face.
+        const face = Math.abs(theirs[2] - theirs[0]) > SAME_LINE && Math.abs(own[2] - own[0]) > SAME_LINE && theirIndex !== 1 && own.some((value, ownIndex) => ownIndex !== 1 && Math.abs(value - line) < SAME_LINE);
         const from = axis === "x" ? Math.min(snapped.minZ, target.minZ) : Math.min(snapped.minX, target.minX);
         const to = axis === "x" ? Math.max(snapped.maxZ, target.maxZ) : Math.max(snapped.maxX, target.maxX);
-        addGuide(axis, line, from, to);
+        addGuide(axis, line, from, to, face);
       });
     });
     if (!walls) return;
@@ -87,7 +136,7 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
     const [crossMin, crossMax] = axis === "x" ? [snapped.minZ, snapped.maxZ] : [snapped.minX, snapped.maxX];
     const touching = (side: number) => (wall: EdgeSnapTarget) => Math.abs(wall.value - side) < SAME_LINE;
     [...walls[axis].min.filter(touching(min)), ...walls[axis].max.filter(touching(max))].forEach((wall) => {
-      addGuide(axis, wall.value, Math.min(wall.from, crossMin), Math.max(wall.to, crossMax));
+      addGuide(axis, wall.value, Math.min(wall.from, crossMin), Math.max(wall.to, crossMax), true);
     });
   };
   if (dx !== null) addGuides("x");
@@ -99,7 +148,8 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
  * Where the dragged side of a resize can stop (Discussion #1647): a line along `axis` with the stretch it takes up
  * across the other axis, for the guide line. Edges and middles of other bodies, and the walls the side runs into.
  */
-export type EdgeSnapTarget = { value: number; from: number; to: number };
+/** `middle`: the centre line of a body (or a point without width), so lining up with it is no face lining up. */
+export type EdgeSnapTarget = { value: number; from: number; to: number; middle?: boolean };
 
 /**
  * The walls a moved part runs into along each axis, by the side of it they face: `max` holds the faces turned towards
@@ -119,9 +169,11 @@ export type MoveWallSnap = { height: { min: number; max: number }; skip: Readonl
 /** The left, middle and right (or front, middle and back) lines of each box along `axis`. */
 export function boxEdgeTargets(boxes: readonly SnapBox[], axis: "x" | "z"): EdgeSnapTarget[] {
   return boxes.flatMap((box) => {
+    if (box.segment || (box.onlyAxis && box.onlyAxis !== axis)) return [];
     const [min, max] = axis === "x" ? [box.minX, box.maxX] : [box.minZ, box.maxZ];
     const [from, to] = axis === "x" ? [box.minZ, box.maxZ] : [box.minX, box.maxX];
-    return lines(min, max).map((value) => ({ value, from, to }));
+    const flat = !(Math.abs(max - min) > SAME_LINE);
+    return lines(min, max).map((value, index) => ({ value, from, to, ...(flat || index === 1 ? { middle: true } : {}) }));
   });
 }
 
@@ -143,7 +195,9 @@ export function snapResizeEdge(
   let best: { size: number; target: EdgeSnapTarget; distance: number } | null = null;
   for (const target of targets) {
     const distance = Math.abs(target.value - side);
-    if (distance > threshold || (best && distance >= best.distance - SAME_LINE)) continue;
+    // On the same line a face (side or wall) wins over a centre line found first, so the highlight shows the face.
+    const faceOnSameLine = Boolean(best && best.target.middle && !target.middle && Math.abs(target.value - best.target.value) < SAME_LINE);
+    if (distance > threshold || (best && distance >= best.distance - SAME_LINE && !faceOnSameLine)) continue;
     const towards = (target.value - edge.anchor) * edge.direction;
     // Rounded to a millionth, so a side snapped to 45.2 from -35.2 gives 80.4 and not 80.40000000000001.
     const size = Math.round((edge.symmetric ? towards * 2 : towards) * 1e6) / 1e6;
@@ -155,7 +209,7 @@ export function snapResizeEdge(
 
 /** The guide line of a snapped side: along the target, reaching over the moving body's own stretch too. */
 export function edgeSnapGuide(axis: "x" | "z", target: EdgeSnapTarget, movingFrom: number, movingTo: number): ObjectSnapGuide {
-  return { axis, value: target.value, from: Math.min(target.from, movingFrom), to: Math.max(target.to, movingTo) };
+  return { axis, value: target.value, from: Math.min(target.from, movingFrom), to: Math.max(target.to, movingTo), ...(target.middle ? {} : { face: true }) };
 }
 
 /**
@@ -203,4 +257,57 @@ export function wallTargetsFromHits(hits: readonly WallHit[], axis: "x" | "z"): 
   const facing = (sign: 1 | -1) => wallLines(hits.filter((hit) => hit.normal[axis] * sign >= WALL_FACING).map((hit) => hit.point), axis)
     .sort((a, b) => a.value - b.value);
   return { min: facing(1), max: facing(-1) };
+}
+
+/** The height range and the footprint of a body, for snapping its height to another body's (forum, Kanal-Nautiker). */
+export type HeightSnapBox = { minY: number; maxY: number; minX: number; maxX: number; minZ: number; maxZ: number };
+
+/** A horizontal alignment: a height where the moved body lines up with others, and the area to mark. `face`: a top or bottom meets a top or bottom, not a middle. */
+export type HeightSnapGuide = { value: number; face: boolean; minX: number; maxX: number; minZ: number; maxZ: number };
+
+/**
+ * The smallest lift (at most `threshold`) that lays the bottom, middle or top of `moving` onto the bottom, middle or
+ * top of a target, and the horizontal alignments the moved body then has.
+ */
+export function heightSnapOffset(moving: HeightSnapBox, targets: readonly HeightSnapBox[], threshold: number): { dy: number | null; guides: HeightSnapGuide[] } {
+  const own = lines(moving.minY, moving.maxY);
+  let dy: number | null = null;
+  targets.forEach((target) => {
+    lines(target.minY, target.maxY).forEach((line) => {
+      own.forEach((value) => {
+        dy = nearer(dy, line - value, threshold);
+      });
+    });
+  });
+  if (dy === null) return { dy: null, guides: [] };
+  return { dy, guides: heightAlignments({ ...moving, minY: moving.minY + dy, maxY: moving.maxY + dy }, targets) };
+}
+
+/** Every height at which the box lines up with a target (top, bottom or middle), with the footprints of both. */
+export function heightAlignments(moving: HeightSnapBox, targets: readonly HeightSnapBox[], tolerance = 1e-4): HeightSnapGuide[] {
+  const ownLines = lines(moving.minY, moving.maxY);
+  const guides: HeightSnapGuide[] = [];
+  targets.forEach((target) => {
+    lines(target.minY, target.maxY).forEach((line, targetIndex) => {
+      ownLines.forEach((value, ownIndex) => {
+        if (Math.abs(line - value) > tolerance) return;
+        const face = targetIndex !== 1 && ownIndex !== 1;
+        const found = guides.find((guide) => Math.abs(guide.value - line) <= tolerance);
+        const area = {
+          minX: Math.min(moving.minX, target.minX), maxX: Math.max(moving.maxX, target.maxX),
+          minZ: Math.min(moving.minZ, target.minZ), maxZ: Math.max(moving.maxZ, target.maxZ),
+        };
+        if (!found) {
+          guides.push({ value: line, face, ...area });
+          return;
+        }
+        found.face = found.face || face;
+        found.minX = Math.min(found.minX, area.minX);
+        found.maxX = Math.max(found.maxX, area.maxX);
+        found.minZ = Math.min(found.minZ, area.minZ);
+        found.maxZ = Math.max(found.maxZ, area.maxZ);
+      });
+    });
+  });
+  return guides;
 }

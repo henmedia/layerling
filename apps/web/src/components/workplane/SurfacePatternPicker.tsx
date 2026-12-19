@@ -29,6 +29,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const popoverRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const openedByKeyboardRef = useRef(false);
   const id = useId();
   const listId = `${id}-list`;
   const label = (pattern: SurfaceTexturePattern) => t(SURFACE_TEXTURE_LABELS.pattern[pattern]);
@@ -40,8 +41,13 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const shown = groups.flatMap((group): SurfaceTexturePattern[] => group.patterns);
 
   useEffect(() => {
-    if (!open) return undefined;
-    searchRef.current?.focus();
+    if (!open) {
+      openedByKeyboardRef.current = false;
+      return undefined;
+    }
+    // Skip focusing the search input when opened by a touch/pointer tap on a coarse pointer so the phone keyboard does not cover the grid; keyboard activation still focuses it.
+    const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (openedByKeyboardRef.current || !touch) searchRef.current?.focus();
     // Opened low in the panel, the grid scrolls into view.
     popoverRef.current?.scrollIntoView?.({ block: "nearest" });
     const away = (event: PointerEvent) => {
@@ -67,7 +73,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   /** The tiles as they stand on screen: two to a row, and every group begins a new row. */
   const tileRows = () => [...(listRef.current?.querySelectorAll<HTMLElement>("[role=group]") ?? [])].flatMap((group) => {
     const inGroup = [...group.querySelectorAll<HTMLButtonElement>("[role=option]")];
-    return inGroup.flatMap((tile, index) => (index % 2 === 0 ? [inGroup.slice(index, index + 2)] : []));
+    return inGroup.flatMap((_tile, index) => (index % 2 === 0 ? [inGroup.slice(index, index + 2)] : []));
   });
   const onGridKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const focused = document.activeElement as HTMLButtonElement;
@@ -84,7 +90,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
       const next = rows[event.key === "ArrowDown" ? Math.min(rows.length - 1, row + 1) : row - 1];
       if (next) next[Math.min(next.length - 1, column)].focus();
       else searchRef.current?.focus();
-    } else if (event.key === "Escape") {
+    } else if (event.key === "Escape" && !event.nativeEvent.isComposing) {
       event.preventDefault();
       markEscapeHandled(event.nativeEvent);
       close();
@@ -99,6 +105,11 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
         // The editor listens for keys on the window. As in the select this stands in for, they stop here: Delete on a
         // picture must not delete the body, Escape not deselect it. Shortcuts with Ctrl or Cmd, like undo, go through.
         if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
+        if (open && event.key === "Escape" && !event.nativeEvent.isComposing && !event.defaultPrevented) {
+          event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
+          close();
+        }
       }}
       onBlur={(event) => {
         // Tabbing out of the open grid closes it, as a click elsewhere does.
@@ -118,11 +129,21 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
         aria-controls={open ? listId : undefined}
         aria-labelledby={`${id}-label ${id}-value`}
         disabled={disabled}
+        onPointerDown={() => {
+          openedByKeyboardRef.current = false;
+        }}
         onClick={() => (open ? close() : setOpen(true))}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open) {
+          if (event.key === "ArrowDown") {
             event.preventDefault();
-            setOpen(true);
+            if (open) {
+              tiles()[0]?.focus();
+            } else {
+              openedByKeyboardRef.current = true;
+              setOpen(true);
+            }
+          } else if ((event.key === "Enter" || event.key === " ") && !open) {
+            openedByKeyboardRef.current = true;
           }
         }}
       >
@@ -149,7 +170,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
                 } else if (event.key === "Enter" && shown.length > 0) {
                   event.preventDefault();
                   choose(shown[0]);
-                } else if (event.key === "Escape") {
+                } else if (event.key === "Escape" && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   markEscapeHandled(event.nativeEvent);
                   close();

@@ -128,6 +128,8 @@ Et referansepunkt er bare et merke i rommet, som et blyantmerke eller et rissepu
 - Punkter lagres i designet, blir ikke med i noen eksport og vises eller skjules sammen med notatene med {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - En KI kan sette, liste opp og fjerne dem med `layerling_add_reference_points`, `layerling_list_reference_points` og `layerling_remove_reference_points`.
 
+**Hjelpelinjer:** Høyreklikk et legeme og velg {{ui:contextMenu.guideLine}} for å legge stiplede konstruksjonslinjer parallelt med én eller flere kanter av oversiden, med en avstand i mm (positiv = innover, negativ = utover, 0 = på kanten). Hver linje strekker seg til kantene av den aktive byggeplaten, skrives aldri ut og vises eller skjules sammen med referansepunktene ({{ui:visibility.notes}}). Former som dras eller skaleres fester kanter og midte til hjelpelinjene, og krysset mellom to hjelpelinjer virker også som festepunkt. Klikk på det oransje håndtaket på en hjelpelinje for å se eller slette den, eller bruk {{ui:contextMenu.removeAllGuideLines}}. En AI kan legge til, liste og fjerne dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` og `layerling_remove_guide_lines`.
+
 ## Referansebilder
 
 Et referansebilde er et bilde du kan rette inn deler etter: legg et bilde av et kretskort på bunnen av dekselet sitt, og plasser avstandsstykker, hull og utsparinger for kontakter rett oppå det. Det er et hjelpemiddel, ikke et legeme: det blir aldri skrevet ut, aldri eksportert (STL, 3MF, OBJ, STEP, SVG), er aldri en del av en gruppe, en bunt eller et kutt, og utskriftsberegningen utelater det.
