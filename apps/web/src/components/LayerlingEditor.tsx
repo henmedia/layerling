@@ -22610,7 +22610,7 @@ export function LayerlingEditor({
           strokes: strokes.length,
           colors: paintColors(painted),
           skipped,
-          ...(laid ? { cut: laid.cut || !strokes.some((stroke) => stroke.mode !== "fill"), paintedFaces: laid.colors.filter(Boolean).length } : {}),
+          ...(laid ? { cut: laid.cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), paintedFaces: laid.colors.filter(Boolean).length } : {}),
         };
       }
 
