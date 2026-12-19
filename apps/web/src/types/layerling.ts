@@ -528,7 +528,7 @@ export type ShapeCustomization = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -2041,7 +2041,7 @@ export type WorkplaneShape = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
