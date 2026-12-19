@@ -203,7 +203,7 @@ describe("snap fins in a box cut upright", () => {
     try {
       const { plus, minus } = await halvesOf(shape, plane, snaps, created);
       const { preload, hold } = snapFinMeasures(snaps);
-      expect(preload).toBeCloseTo(0.15, 6);
+      expect(preload).toBeCloseTo(0.18, 6);
       expect(leftWhenBent(plus, minus, preload + 0.02, created)).toBeLessThan(1e-5);
       expect(leftWhenBent(plus, minus, preload - 0.03, created)).toBeGreaterThan(1e-4);
       // And pulled apart it takes the whole hold to pass the wall.

@@ -124,7 +124,7 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   teethEdge: 0,
   snapDepth: 8,
   snapThickness: 1.2,
-  snapHold: 0.25,
+  snapHold: 0.3,
   spots: [],
 };
 /** How far snap fins stand out of the cut face, in mm: shorter ones are too stiff to bend, longer ones too limp to hold. */
@@ -1599,7 +1599,7 @@ const SNAP_BUMP_SLOPE = 2.5;
 /** A dimple's ball is larger than its bump's by this, in mm. */
 export const SNAP_DIMPLE_PLAY = 0.05;
 /**
- * How far a fin stays bent once its bump is seated, as a share of its hold: 0.15 mm of the 0.25 it starts with. More than
+ * How far a fin stays bent once its bump is seated, as a share of its hold: 0.18 mm of the 0.3 it starts with. More than
  * a printer is off by, so the press is still there when a bump comes out a tenth low.
  */
 export const SNAP_PRELOAD = 0.6;
