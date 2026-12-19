@@ -29,15 +29,11 @@ export function pocketBevelPositions(runtime: ManifoldToplevel, outline: Pick<Po
     const steps = Math.max(1, Math.ceil(chamfer / POCKET_BEVEL_STEP - 1e-9));
     const rise = chamfer / steps;
     const top = chamfer + overshoot;
-    // Each intermediate step only needs to reach slightly into the next wider step above it; extruding every step all
-    // the way to `top` stacks up to 25 coplanar top faces at `z = top` and makes Manifold.union >10x slower.
-    const overlap = Math.min(0.05, rise * 0.25);
     const pieces = [];
     for (let step = 1; step <= steps; step += 1) {
       const grown = keep(region.offset((chamfer * step) / steps, "Round", 2, BEVEL_ROUND_SEGMENTS));
       const bottom = rise * (step - 1);
-      const height = step === steps ? top - bottom : rise + overlap;
-      pieces.push(keep(keep(grown.extrude(height)).translate([0, 0, bottom])));
+      pieces.push(keep(keep(grown.extrude(top - bottom)).translate([0, 0, bottom])));
     }
     const mesh = keep(runtime.Manifold.union(pieces)).getMesh();
     const positions = new Float32Array(mesh.triVerts.length * 3);
