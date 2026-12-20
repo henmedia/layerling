@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Printer plates: eight Namma printers:** The printer list now has the Namma ANA 300 HT, 300G, 300X, 300X V2 and 600X, the EVA 500 and EVA 1000 (3DF05) and the Lucy 300Y, with their plate and build height from OrcaSlicer (now at its f9dab98 state; no other plate changed). The copy and mirror modes of the ANA machines and the pellet and large-nozzle EVA variants are left out.
+
 - **Gears, pulleys and Hirth joints: rotate the shaft bore, with a half-tooth button (Discussion #2891, GeeqNL):** D, double D and splined bores can now be rotated about the axis by any angle in degrees (`boreRotation`, normalised into (-180, 180], default 0) without moving the teeth, in both the display mesh and the exact CAD body. In the properties panel, **Rotate axle hole** appears whenever a non-round bore is chosen, and on gears (except worms) a one-click **Half tooth** button sets `360° / (2 × teeth)` (for example 7.5° on a 24-tooth gear) so paired gears align on their shafts. Saved in `.lyl` projects, shape defaults, copies and the MCP API; texts and guide chapter 9 updated in all 27 languages. Unit tests.
 
 - **Sizes of several parts: the switches of a single part no longer reach in (Discussion #2893, willi1955):** The card of several parts of one kind has neither **Keep proportions** nor **Grow from the middle**, yet a switch left on after working on a single part still applied there: changing only the height of two bodies stretched their other measures, or the bodies grew round their middle instead of keeping their place. The card now ignores both; each part gets the value and stays where it stands, as its hint says.
