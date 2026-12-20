@@ -3,8 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HolePatternPanel } from "@/components/workplane/HolePatternPanel";
 import { SupportRibPanel } from "@/components/workplane/SupportRibPanel";
+import { splitConnectorSummary } from "@/components/workplane/SplitPanel";
 import { boltSplitStatus } from "@/lib/boltSplit";
+import { withConnectorsNote } from "@/lib/editorBooleans";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
+import { flexiErrorMessage } from "@/lib/flexiJoints";
 import { normalizeHolePattern } from "@/lib/holePattern";
 import { setLanguage, t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
@@ -217,5 +220,36 @@ describe("Audit gp19-52: lengths in status and hint texts follow workspace units
     expect(t("status.cutOutDoneClearance", { part: "A", host: "B", size: formatLengthWithUnit(3.175, INCH_WS) })).toBe("Cut A out of B with ⅛ in clearance");
     expect(t("status.gearPairKept", { name: "Gear", module: "2", distance: formatLengthWithUnit(50.8, INCH_WS) })).toContain("centre distance of 2 in.");
     expect(t("status.surfaceCracks", { count: 4, length: formatLengthWithUnit(50.8, INCH_WS) })).toBe("4 crack lines, 2 in together.");
+  });
+
+  it("splitConnectorSummary, withConnectorsNote, and flexiErrorMessage format lengths in workspace units", () => {
+    setLanguage("en");
+    const preview = {
+      state: "done" as const,
+      tally: { faces: 1, placed: 1, tooSmall: 0, tooThin: 0, lipDepth: 3.175 },
+      holes: [],
+      dovetail: { dovetailWidth: 12.7, dovetailDepth: 6.35, turned: false },
+    };
+    const mmDovetail = splitConnectorSummary(preview, "dovetail", false, { dovetailWidth: 20, dovetailDepth: 10 }, MM_WS);
+    expect(mmDovetail.join(" ")).toContain("12.7 mm wide, 6.3 mm deep");
+    const inDovetail = splitConnectorSummary(preview, "dovetail", false, { dovetailWidth: 20, dovetailDepth: 10 }, INCH_WS);
+    expect(inDovetail.join(" ")).toContain("½ in wide, ¼ in deep");
+    expect(inDovetail.join(" ")).not.toContain(" mm");
+
+    const mmLip = withConnectorsNote("Split.", "lip", { faces: 1, placed: 1, tooSmall: 0, tooThin: 0, lipDepth: 3.2 }, undefined, false, MM_WS);
+    expect(mmLip).toContain("3.2 mm deep");
+    const inLip = withConnectorsNote("Split.", "lip", { faces: 1, placed: 1, tooSmall: 0, tooThin: 0, lipDepth: 3.175 }, undefined, false, INCH_WS);
+    expect(inLip).toContain("⅛ in deep");
+    expect(inLip).not.toContain(" mm");
+
+    const inFil = withConnectorsNote("Split.", "dowels", { faces: 1, placed: 2, tooSmall: 0, tooThin: 0 }, 25.4, false, INCH_WS);
+    expect(inFil).toContain("1 in long");
+    expect(inFil).toContain("1.75 mm filament");
+
+    expect(flexiErrorMessage({ code: "tooThin", joint: 2, value: 6.35 }, MM_WS)).toContain("6.3 mm wide");
+    expect(flexiErrorMessage({ code: "tooThin", joint: 2, value: 6.35 }, INCH_WS)).toContain("¼ in wide");
+    expect(flexiErrorMessage({ code: "foldTooThin", joint: 1, value: 6.35, need: 12.7 }, INCH_WS)).toContain("¼ in wide");
+    expect(flexiErrorMessage({ code: "foldTooThin", joint: 1, value: 6.35, need: 12.7 }, INCH_WS)).toContain("½ in");
+    expect(flexiErrorMessage({ code: "tooClose", joint: 3, value: 12.7 }, CM_WS)).toContain("1.27 cm");
   });
 });

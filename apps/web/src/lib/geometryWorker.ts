@@ -4,7 +4,7 @@ import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
-import { articulateShapes, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
@@ -354,10 +354,10 @@ export function previewSplitConnectorsOffThread(targets: readonly WorkplaneShape
 }
 
 /** articulateShapes (lib/flexiJoints.ts) off the page: the links of a flexi body. */
-export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal): Promise<FlexiShapesResult> {
-  const onPage = () => articulateShapes([...targets], options);
+export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
+  const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**

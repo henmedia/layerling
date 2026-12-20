@@ -10750,7 +10750,7 @@ export function LayerlingEditor({
         const done = t("status.splitColorsDone", { count: colourCount });
         const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
         const fitNote = fitted?.status === "done" && fitted.cut > 0
-          ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors)}`
+          ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors, workspaceSettingsRef.current)}`
           // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
           : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
         commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
@@ -10793,7 +10793,7 @@ export function LayerlingEditor({
       setSplitSession(null);
       if (fit) {
         const madeParts = [...replacements.values()].flat();
-        commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), closedHoles), session.connectors, outcome.connectors));
+        commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), closedHoles), session.connectors, outcome.connectors, workspaceSettingsRef.current));
         return;
       }
       if (stretch !== undefined) {
@@ -10806,7 +10806,7 @@ export function LayerlingEditor({
         nextSelection,
         withConnectorsNote(withClosedHolesNote(splitCount === 1
           ? tPlural(nextSelection.length, "status.splitOne", "status.splitOne")
-          : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
+          : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length), workspaceSettingsRef.current),
       );
     } catch (error: unknown) {
       if (splitRunRef.current !== runId) return;
@@ -12115,7 +12115,12 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("flexi.working"), true);
-    const result = await articulateShapesOffThread(targets, options);
+    const result = await articulateShapesOffThread(targets, options, undefined, {
+      units: workspaceSettingsRef.current.units,
+      scale: workspaceSettingsRef.current.scale,
+      accuracy: workspaceSettingsRef.current.accuracy,
+      inchFormat: workspaceSettingsRef.current.inchFormat,
+    });
     if (!result.links) return fail(result.error);
     if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return fail(t("flexi.error.changed"));
@@ -24646,7 +24651,7 @@ export function LayerlingEditor({
           const madeParts = [...replacements.values()].flat();
           const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
           const fitNote = plate && fitted?.status === "done" && fitted.cut > 0
-            ? ` ${splitFitNotice(madeParts, plate.bed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), connectors, fitted.connectors)}`
+            ? ` ${splitFitNotice(madeParts, plate.bed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), connectors, fitted.connectors, workspaceSettingsRef.current)}`
             : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
           commitShapes(replaceInFolders(currentShapes(), replacements), madeParts.map((shape) => shape.id), `${t("status.splitColorsDone", { count: made.parts.length })}${fine}${fitNote}`);
           const overBed = plate ? splitFitPiecesOverBed(madeParts, plate.bed) : [];
@@ -24700,7 +24705,7 @@ export function LayerlingEditor({
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
-            splitFitNotice(parts, bed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), outcome.closedHoles), connectors, outcome.connectors),
+            splitFitNotice(parts, bed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), outcome.closedHoles), connectors, outcome.connectors, workspaceSettingsRef.current),
           );
           const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
           const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
@@ -24794,7 +24799,7 @@ export function LayerlingEditor({
           parts.map((shape) => shape.id),
           withConnectorsNote(withClosedHolesNote(outcome.splitCount === 1
             ? tPlural(parts.length, "status.splitOne", "status.splitOne")
-            : tPlural(outcome.splitCount, "status.splitOne", "status.splitMany", { bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length)),
+            : tPlural(outcome.splitCount, "status.splitOne", "status.splitMany", { bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length), workspaceSettingsRef.current),
         );
         return {
           axis: splitAxisLabel(axis).toLowerCase(),

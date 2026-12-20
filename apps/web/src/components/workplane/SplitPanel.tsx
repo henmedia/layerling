@@ -4,7 +4,7 @@ import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -117,6 +117,7 @@ export function splitConnectorSummary(
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
   asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
   if (preview.state !== "done") return [];
@@ -135,10 +136,10 @@ export function splitConnectorSummary(
     if (chosen?.upright) lines.push(t("split.dovetailUpright"));
     else if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
-      lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
+      lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
     if (kind === "lip" && tally.lipDepth !== undefined) {
-      lines.push(t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) }));
+      lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));
     }
     if (tally.tooSmall > 0) {
       lines.push(dovetail
@@ -1040,7 +1041,7 @@ export function SplitPanel({
             onChange={(value) => onConnectorsChange({ depth: value })}
           />
           {filamentDowels(connectors) ? (
-            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: String(filamentDowelLength(connectors)) })}</span>
+            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: formatLengthWithUnit(filamentDowelLength(connectors), workspace) })}</span>
           ) : connectors.kind === "dowels" ? (
             // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
             <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
@@ -1062,7 +1063,7 @@ export function SplitPanel({
         />
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         <div className="split-connector-summary" role="status">
-          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors).map((line) => <span key={line}>{line}</span>)}
+          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
         </div>
       </>)}
       </>)}

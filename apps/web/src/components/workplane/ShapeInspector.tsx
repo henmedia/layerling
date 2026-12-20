@@ -11930,7 +11930,12 @@ function FoldingHandleCard({ shapeId, controls, workspace, disabled, onInteracti
     </label>
   );
   const size = foldingHandleSize(settings);
-  const mm = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
+  const lengthWithUnit = (value: number) => formatLengthWithUnit(value, workspace);
+  const unitSuffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const lengthNum = (value: number) => {
+    const text = lengthWithUnit(value);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
   return (
     <div className={`property-card name-tag-card folding-handle-card ${open ? "" : "collapsed"}`}>
       <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`folding-handle-${shapeId}`} onClick={() => setOpen((current) => !current)}>
@@ -11948,7 +11953,7 @@ function FoldingHandleCard({ shapeId, controls, workspace, disabled, onInteracti
             disabled={disabled || busy}
             onChange={(value) => regenerate({ mount: value as FoldingHandleSettings["mount"] })}
           />
-          <p className="name-tag-hint">{t(settings.mount === "external" ? "foldingHandle.mountHint.external" : "foldingHandle.mountHint.recessed", { width: mm(size.width), depth: mm(size.depth), height: mm(size.height) })}</p>
+          <p className="name-tag-hint">{t(settings.mount === "external" ? "foldingHandle.mountHint.external" : "foldingHandle.mountHint.recessed", { width: lengthNum(size.width), depth: lengthNum(size.depth), height: lengthWithUnit(size.height) })}</p>
           {field("span", "foldingHandle.span")}
           {field("reach", "foldingHandle.reach")}
           {field("grip", "foldingHandle.grip")}

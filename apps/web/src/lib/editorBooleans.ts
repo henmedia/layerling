@@ -14,7 +14,7 @@ import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
-import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
+import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
@@ -1502,7 +1502,14 @@ function formatFilamentLength(length: number) {
  * were split without. Nothing for a split without connectors, or one that only cut holes. `pieces` for a split into more
  * than two pieces (Discussion #2244): the messages then speak of the pieces and the cut faces, not of two halves.
  */
-export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number, pieces = false) {
+export function withConnectorsNote(
+  message: string,
+  kind: SplitConnectorKind,
+  tally?: SplitConnectorTally,
+  filament?: number,
+  pieces = false,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
+) {
   if (kind === "none" || !tally || tally.faces === 0) return message;
   const count = tally.placed;
   const note = count === 0
@@ -1514,14 +1521,14 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
         const base = pieces
           ? tPlural(count, "status.splitLipOnePieces", "status.splitLipManyPieces")
           : tPlural(count, "status.splitLipOne", "status.splitLipMany");
-        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
+        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) })}` : base;
       })()
     : kind === "teeth"
       ? (pieces
         ? tPlural(count, "status.splitTeethOnePieces", "status.splitTeethManyPieces")
         : tPlural(count, "status.splitTeethOne", "status.splitTeethMany"))
     : kind === "dowels" && filament !== undefined
-      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatFilamentLength(filament) })
+      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatLengthWithUnit(filament, workspace) })
     : kind === "dowels"
       ? (pieces
         ? tPlural(count, "status.splitDowelsOnePieces", "status.splitDowelsManyPieces")
@@ -1578,8 +1585,15 @@ const FIT_NOTICE_NAMES = 3;
  * Split to fit's status message: what the cut made, what its connectors came to (withConnectorsNote), and whether every
  * piece fits the plate - or which do not.
  */
-export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBed, message: string, connectors: SplitConnectorOptions, tally?: SplitConnectorTally) {
-  const withConnectors = withConnectorsNote(message, connectors.kind, tally, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, true);
+export function splitFitNotice(
+  parts: readonly WorkplaneShape[],
+  bed: SplitFitBed,
+  message: string,
+  connectors: SplitConnectorOptions,
+  tally?: SplitConnectorTally,
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+) {
+  const withConnectors = withConnectorsNote(message, connectors.kind, tally, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, true, workspace);
   const over = splitFitPiecesOverBed(parts, bed);
   const sentence = over.length === 0
     ? t("status.splitFitAllFit")
