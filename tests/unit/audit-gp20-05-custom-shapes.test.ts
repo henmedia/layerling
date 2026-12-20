@@ -10,6 +10,73 @@ import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerl
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+function installFakeIndexedDb() {
+  const stores = new Map<string, Map<string, unknown>>();
+  const ensureStore = (name: string) => {
+    let map = stores.get(name);
+    if (!map) {
+      map = new Map();
+      stores.set(name, map);
+    }
+    return map;
+  };
+  const makeRequest = <T>(getValue: () => T) => {
+    const req = { result: undefined as T, error: null as unknown, onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
+    queueMicrotask(() => {
+      try {
+        req.result = getValue();
+        req.onsuccess?.();
+      } catch (err) {
+        req.error = err;
+        req.onerror?.();
+      }
+    });
+    return req;
+  };
+  const fakeDb = {
+    objectStoreNames: { contains: (name: string) => stores.has(name) },
+    createObjectStore: (name: string) => { ensureStore(name); return {}; },
+    transaction: (_names: string[], _mode: string) => {
+      const tx = {
+        error: null as unknown,
+        oncomplete: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+        onabort: null as (() => void) | null,
+        objectStore: (name: string) => {
+          const map = ensureStore(name);
+          return {
+            getAll: () => makeRequest(() => [...map.values()]),
+            get: (key: string) => makeRequest(() => map.get(key)),
+            put: (value: { id: string }) => makeRequest(() => { map.set(value.id, value); return value.id; }),
+            delete: (key: string) => makeRequest(() => { map.delete(key); return undefined; }),
+          };
+        },
+      };
+      queueMicrotask(() => queueMicrotask(() => tx.oncomplete?.()));
+      return tx;
+    },
+    close: () => {},
+  };
+  vi.stubGlobal("indexedDB", {
+    open: () => {
+      const req = {
+        result: fakeDb,
+        error: null as unknown,
+        onupgradeneeded: null as (() => void) | null,
+        onsuccess: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+        onblocked: null as (() => void) | null,
+      };
+      queueMicrotask(() => {
+        req.onupgradeneeded?.();
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  });
+  return stores;
+}
+
 const cleanups: Array<() => void> = [];
 let originalLanguage = getLanguage();
 
@@ -82,5 +149,18 @@ describe("audit gp20-05: custom shapes and folder store", () => {
     expect(caught!.message).toBe(t("myShapes.folderDepthLimit", { depth: 3 }));
     setLanguage("en");
     expect(t("myShapes.folderDepthLimit", { depth: 3 })).toBe("Folders go 3 levels deep; this one cannot hold another folder");
+  });
+
+  it("refuses stale server shape ids in delete, rename, and move instead of falling through to IndexedDB", async () => {
+    installFakeIndexedDb();
+    const { getApi, options } = mountHook();
+    await act(async () => {
+      await getApi().refreshMyShapes();
+    });
+    const staleId = "server:Brackets/Gone.lyl";
+    await expect(getApi().deleteMyShapeEntry(staleId)).rejects.toThrow(t("status.myShapeGone"));
+    await expect(getApi().renameMyShapeEntry(staleId, "NewName")).rejects.toThrow(t("status.myShapeGone"));
+    await expect(getApi().moveMyShapeToFolder(staleId, null)).rejects.toThrow(t("status.myShapeGone"));
+    expect(options.setNotice).not.toHaveBeenCalledWith(expect.stringContaining(staleId));
   });
 });

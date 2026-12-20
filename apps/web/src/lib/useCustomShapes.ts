@@ -287,7 +287,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
 
   const renameMyShapeEntry = useCallback(async (id: string, name: string) => {
     const server = serverShapeFor(id);
-    if (server) {
+    if (id.startsWith("server:")) {
+      if (!server) throw new Error(t("status.myShapeGone"));
       await renameServerCustomShape(server, name, t("status.myShapeNameTaken", { name }));
       await refreshServerShapes();
       return;
@@ -299,7 +300,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
   const deleteMyShapeEntry = useCallback(async (id: string) => {
     const name = customShapeName(id);
     const server = serverShapeFor(id);
-    if (server) {
+    if (id.startsWith("server:")) {
+      if (!server) throw new Error(t("status.myShapeGone"));
       await deleteServerCustomShape(server);
       await refreshServerShapes();
     } else {
@@ -325,7 +327,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
     const name = customShapeName(id);
     const server = serverShapeFor(id);
     const target = folderId ? folderName(folderId) : null;
-    if (server) {
+    if (id.startsWith("server:")) {
+      if (!server) throw new Error(t("status.myShapeGone"));
       await moveServerCustomShape(server, serverFolderPath(folderId), t("status.myShapeNameTakenInFolder", { name, folder: target ?? t("myShapes.title") }));
       await refreshServerShapes();
     } else {
