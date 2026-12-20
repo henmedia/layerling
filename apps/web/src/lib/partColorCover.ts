@@ -13,6 +13,9 @@ const COVER_SAMPLES: Array<[number, number]> = (() => {
   return samples;
 })();
 
+const COVER_POINTS: THREE.Vector3[] = COVER_SAMPLES.map(() => new THREE.Vector3());
+const COVER_HITS: THREE.Intersection[] = [];
+
 /**
  * Of the parts a triangle's middle lies in, the one whose inside reaches the most of the triangle, sampled just
  * behind its face; between parts that reach all of it, the one higher in the Objects list. The view and the 3MF
@@ -28,18 +31,44 @@ export function ownerCoveringTriangle<T extends { probe: THREE.Mesh; box: THREE.
   raycaster: THREE.Raycaster,
   order: (left: T, right: T) => number,
 ): T {
-  const counts = new Map<T, number>(candidates.map((candidate) => [candidate, 0]));
-  const point = new THREE.Vector3();
-  for (const [u, v] of COVER_SAMPLES) {
-    point.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v).addScaledVector(faceNormal, -inset);
-    for (const candidate of candidates) {
-      if (!candidate.box.containsPoint(point)) continue;
-      raycaster.set(point, COVER_PROBE_DIRECTION);
-      if (raycaster.intersectObject(candidate.probe, false).length % 2 === 1) counts.set(candidate, (counts.get(candidate) ?? 0) + 1);
+  if (candidates.length <= 1) return candidates[0];
+  let ordered = candidates;
+  for (let index = 1; index < candidates.length; index += 1) {
+    if (order(candidates[index - 1], candidates[index]) > 0) {
+      ordered = candidates.slice().sort(order);
+      break;
     }
   }
-  return candidates.reduce((best, candidate) => {
-    const difference = (counts.get(candidate) ?? 0) - (counts.get(best) ?? 0);
-    return difference > 0 || (difference === 0 && order(candidate, best) < 0) ? candidate : best;
-  });
+  const sampleCount = COVER_SAMPLES.length;
+  for (let sample = 0; sample < sampleCount; sample += 1) {
+    const [u, v] = COVER_SAMPLES[sample];
+    COVER_POINTS[sample].copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v).addScaledVector(faceNormal, -inset);
+  }
+  let best = ordered[0];
+  let bestCount = -1;
+  try {
+    for (let index = 0; index < ordered.length; index += 1) {
+      const candidate = ordered[index];
+      let count = 0;
+      if (candidate.probe.layers.test(raycaster.layers)) {
+        for (let sample = 0; sample < sampleCount; sample += 1) {
+          if (count + (sampleCount - sample) <= bestCount) break;
+          const point = COVER_POINTS[sample];
+          if (!candidate.box.containsPoint(point)) continue;
+          raycaster.set(point, COVER_PROBE_DIRECTION);
+          COVER_HITS.length = 0;
+          candidate.probe.raycast(raycaster, COVER_HITS);
+          if (COVER_HITS.length % 2 === 1) count += 1;
+        }
+      }
+      if (count > bestCount) {
+        best = candidate;
+        bestCount = count;
+        if (bestCount === sampleCount) break;
+      }
+    }
+  } finally {
+    COVER_HITS.length = 0;
+  }
+  return best;
 }
