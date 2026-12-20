@@ -219,6 +219,8 @@ Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsa
 
 For en tykkere vegg, en opphøyd pute på en flate eller en lomme skåret inn i den, fungerer verktøyet {{ui:faceTool.title}} på én flat flate, eller på flere flater på ett legeme samtidig. Det fungerer også på en importert STL-fil, der det ikke finnes noen skisse å endre. Velg nøyaktig ett legeme og klikk på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktøybåndet, ved siden av hullmønsteret. Du kan også høyreklikke på legemet, eller finne det med [[Ctrl]]+[[K]].
 
+![Vinduet Flateverktøy etter at en flate på en boks er valgt: retning ut eller inn, innrykk, hjørneradius, dybde og knappen Opprett.](shot:face-tool)
+
 1. Klikk på en flat flate på legemet. Som ved hullmønsteret teller hele den flate flaten rundt klikket ditt; en buet flate fungerer ikke her, og heller ikke en rund vegg. På en gruppe eller bunt går flaten videre over deler som møtes, som ved hullmønsteret. Valget forblir åpent: et klikk på en annen flate på legemet legger den til, og et klikk på en allerede valgt flate, eller på delen som vises stikkende ut fra den, tar den bort igjen. Én flate er nok.
 2. I vinduet, for alle valgte flater samtidig:
    - **{{ui:faceTool.direction}}:** Velg {{ui:faceTool.direction.out}} for materiale som bygger ut fra flaten, eller {{ui:faceTool.direction.in}} for en lomme som skjæres inn i den. En lomme går ikke dypere enn legemet bak flaten; på et hult legeme kan den fortsatt nå hulrommet. Når flere flater er valgt, blir alle lommene like dype, så flaten med minst materiale bak seg setter grensen.
@@ -242,6 +244,8 @@ Når alle valgte deler er av samme slag, for eksempel flere sylindere eller fler
 ## Skalere i prosent
 
 For å gjøre én eller flere deler større eller mindre med samme andel, for eksempel alle delene i en utskriftsfil med 20 %, bruker du {{ui:scalePercent.title}}. Velg delene, høyreklikk på dem og velg {{ui:scalePercent.title}}, eller søk det opp med [[Ctrl]]+[[K]].
+
+![Vinduet Skaler i prosent for to valgte deler: Prosent eller Modellskala, den nye størrelsen og Sammen eller Hver på sin plass.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du inn den nye størrelsen som en prosentandel av den nåværende: 120 % er en femdel større, 50 % er halv størrelse. Bredde, dybde og høyde endres likt, slik at proporsjonene bevares. Bunnen blir stående der den er, så ingenting synker ned i utskriftsplaten.
 

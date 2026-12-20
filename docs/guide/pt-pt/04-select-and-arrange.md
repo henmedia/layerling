@@ -219,6 +219,8 @@ Cada alojamento é um furo normal agrupado com a sua peça, tal como o furo do i
 
 Para uma parede mais espessa, uma saliência numa face ou um rebaixo cortado nela, a ferramenta {{ui:faceTool.title}} funciona numa face plana ou em várias de um mesmo corpo de uma só vez. Também funciona num STL importado, onde não existe esboço para alterar. Seleciona exatamente um corpo e clica em {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}} do friso, ao lado do padrão de furos. Também podes clicar com o botão direito do rato no corpo ou procurá-la com [[Ctrl]]+[[K]].
 
+![A janela da ferramenta Face depois de escolher uma face de uma caixa: direção para fora ou para dentro, recuo, raio dos cantos, profundidade e o botão Criar.](shot:face-tool)
+
 1. Clica numa face plana do corpo. Tal como no padrão de furos, conta toda a face plana em redor do teu clique; uma face curva não funciona aqui, nem uma parede redonda. Num grupo ou num conjunto, a face continua pelas peças que se tocam, tal como no padrão de furos. A seleção mantém-se aberta: um clique noutra face do corpo adiciona-a, e um clique numa face selecionada, ou na parte mostrada a sair dela, volta a removê-la. Uma face chega.
 2. Na janela, para todas as faces selecionadas em simultâneo:
    - **{{ui:faceTool.direction}}:** escolhe {{ui:faceTool.direction.out}} para acrescentar material sobre a face ou {{ui:faceTool.direction.in}} para cortar um rebaixo nela. Um rebaixo não vai mais fundo do que o corpo atrás da face; num corpo oco ainda pode alcançar a cavidade. Com várias faces, todos os rebaixos têm a mesma profundidade, pelo que a face com menos corpo atrás de si define o limite.
@@ -242,6 +244,8 @@ Quando todas as peças selecionadas são do mesmo tipo, como vários cilindros o
 ## Escalar por percentagem
 
 Para aumentar ou diminuir uma ou várias peças na mesma proporção, por exemplo todas as peças de um ficheiro de impressão em 20 %, usa {{ui:scalePercent.title}}. Seleciona as peças, clica nelas com o botão direito do rato e escolhe {{ui:scalePercent.title}}, ou procura a ferramenta com [[Ctrl]]+[[K]].
+
+![A janela Escalar por percentagem com duas peças selecionadas: Percentagem ou Escala do modelo, o novo tamanho e Juntas ou Cada uma no lugar.](shot:scale-percent)
 
 Em {{ui:scalePercent.percent}} escreves o novo tamanho como percentagem do atual: 120 % é um quinto maior, 50 % é metade do tamanho. A largura, a profundidade e a altura mudam por igual, mantendo as proporções. A base fica onde está, para nada se afundar na placa.
 

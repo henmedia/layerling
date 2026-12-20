@@ -219,6 +219,8 @@ Setiap poket ialah lubang biasa yang dikumpulkan bersama bahagiannya, sama seper
 
 Untuk dinding yang lebih tebal, pad timbul pada sesuatu muka atau poket yang dipotong ke dalamnya, alat {{ui:faceTool.title}} berfungsi pada satu muka rata, atau pada beberapa muka daripada satu jasad serentak. Ia juga berfungsi pada STL yang diimport, apabila tiada lakaran untuk diubah. Pilih tepat satu jasad dan klik {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}} pada reben, di sebelah corak lubang. Anda juga boleh klik kanan pada jasad tersebut, atau mencarinya dengan [[Ctrl]]+[[K]].
 
+![Tetingkap alat Permukaan selepas satu permukaan kotak dipilih: arah ke luar atau ke dalam, sorong masuk, jejari penjuru, kedalaman dan butang Cipta.](shot:face-tool)
+
 1. Klik satu muka rata pada jasad. Seperti corak lubang, keseluruhan muka rata di sekeliling klik anda dikira; muka melengkung tidak berfungsi di sini, begitu juga dinding bulat. Pada kumpulan atau himpunan, muka tersebut bersambung merentasi bahagian yang bertemu, seperti corak lubang. Pemilihan kekal terbuka: klik pada muka lain pada jasad akan menambahnya, dan klik pada muka yang sudah dipilih, atau pada bahagian yang ditunjukkan keluar daripadanya, akan mengeluarkannya semula. Satu muka sudah memadai.
 2. Di dalam tetingkap, untuk semua muka yang dipilih serentak:
    - **{{ui:faceTool.direction}}:** pilih {{ui:faceTool.direction.out}} untuk bahan yang menonjol di atas muka atau {{ui:faceTool.direction.in}} untuk poket yang dipotong ke dalamnya. Poket tidak akan pergi lebih dalam daripada jasad di belakang muka itu; pada jasad berongga ia masih boleh menembusi ke rongga. Dengan beberapa muka, semua poket mempunyai kedalaman yang sama, jadi muka dengan jasad paling nipis di belakangnya menentukan had.
@@ -242,6 +244,8 @@ Apabila semua bahagian yang dipilih adalah daripada satu jenis, seperti beberapa
 ## Menskala mengikut peratus
 
 Untuk menjadikan satu atau beberapa bahagian lebih besar atau lebih kecil mengikut kadar yang sama, contohnya semua bahagian fail cetakan sebanyak 20 %, gunakan {{ui:scalePercent.title}}. Pilih bahagian-bahagian tersebut, klik kanan padanya dan pilih {{ui:scalePercent.title}}, atau carinya dengan [[Ctrl]]+[[K]].
+
+![Tetingkap Skala mengikut peratus untuk dua bahagian terpilih: Peratus atau Skala model, saiz baharu dan Bersama atau Setiap satu di tempatnya.](shot:scale-percent)
 
 Di bawah {{ui:scalePercent.percent}} anda taip saiz baharu sebagai peratusan daripada saiz semasa: 120 % ialah seperlima lebih besar, 50 % separuh saiz. Lebar, kedalaman dan tinggi berubah secara sekata, jadi perkadaran kekal. Bahagian bawah kekal di tempatnya, supaya tiada apa yang tenggelam ke dalam plat.
 

@@ -219,6 +219,8 @@ Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungrou
 
 Voor een dikkere wand, een verhoogd plateau op een vlak of een kamer erin werkt het gereedschap {{ui:faceTool.title}} op één plat vlak, of op meerdere vlakken van één lichaam tegelijk. Het werkt ook op een geïmporteerde STL, waar geen schets is om te veranderen. Selecteer precies één lichaam en klik op {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}} van het lint, naast het gatenpatroon. Je kunt ook met rechts op het lichaam klikken, of het vinden met [[Ctrl]]+[[K]].
 
+![Het venster van het gereedschap Vlak nadat één vlak van een balk is gekozen: richting naar buiten of naar binnen, inspringing, hoekstraal, diepte en de knop Maken.](shot:face-tool)
+
 1. Klik op een plat vlak van het lichaam. Net als bij het gatenpatroon telt het hele platte vlak rond je klik; een gebogen vlak werkt hier niet, ook geen ronde wand. Bij een groep of een bundel loopt het vlak door over onderdelen die elkaar raken, zoals bij het gatenpatroon. Het kiezen blijft open: een klik op een ander vlak van het lichaam voegt het toe, en een klik op een gekozen vlak, of op het deel dat eruit komt, haalt het er weer af. Eén vlak is genoeg.
 2. In het venster, voor alle gekozen vlakken tegelijk:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} voor materiaal op het vlak of {{ui:faceTool.direction.in}} voor een kamer erin. Een kamer gaat niet dieper dan het lichaam achter het vlak; bij een uitgehold lichaam kan ze toch tot in de holte reiken. Bij meerdere vlakken worden alle kamers even diep, dus het vlak met het minste lichaam erachter bepaalt de grens.
@@ -242,6 +244,8 @@ Zijn alle geselecteerde delen van dezelfde soort, zoals meerdere cilinders of me
 ## Schalen in procenten
 
 Om een of meer onderdelen met hetzelfde deel groter of kleiner te maken, zeg alle onderdelen van een printbestand met 20 %, gebruik je {{ui:scalePercent.title}}. Selecteer de onderdelen, klik er met rechts op en kies {{ui:scalePercent.title}}, of zoek het met [[Ctrl]]+[[K]].
+
+![Het venster Schalen in procenten voor twee gekozen onderdelen: Procent of Modelschaal, de nieuwe grootte en Samen of Elk op zijn plek.](shot:scale-percent)
 
 Onder {{ui:scalePercent.percent}} typ je de nieuwe maat als percentage van de huidige: 120 % is een vijfde groter, 50 % half zo groot. Breedte, diepte en hoogte veranderen gelijk, zodat de verhoudingen blijven. De onderkant blijft waar hij is, zodat er niets in de plaat zakt.
 

@@ -219,6 +219,8 @@ Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{u
 
 Vastagabb falhoz, egy lapra emelt párnához vagy egy belevágott zsebhez a {{ui:faceTool.title}} eszköz egyetlen sík lapon dolgozik, vagy egy test több lapján egyszerre. Importált STL-en is működik, ahol nincs módosítható vázlat. Jelölj ki pontosan egy testet, és kattints a szalag {{ui:editor.section.mirrorPattern}} csoportjában a {{ui:faceTool.title}} gombra, a lyukminta mellett. A testre jobb gombbal is kattinthatsz, vagy megkeresheted a [[Ctrl]]+[[K]] billentyűkkel.
 
+![A Lap eszköz ablaka, miután kiválasztották egy doboz egyik lapját: irány kifelé vagy befelé, behúzás, sarokrádiusz, mélység és a Létrehozás gomb.](shot:face-tool)
+
 1. Kattints a test egy sík lapjára. A lyukmintához hasonlóan a kattintás körüli teljes sík lap számít; görbe lap itt nem működik, kerek fal sem. Csoporton vagy kötegen a lap átfut az összeérő részeken, mint a lyukmintánál. A kiválasztás nyitva marad: a test egy másik lapjára kattintva hozzáadod, egy kiválasztott lapra vagy a belőle kiálló részre kattintva pedig újra leveszed. Egy lap is elég.
 2. Az ablakban, az összes kiválasztott lapra egyszerre:
    - **{{ui:faceTool.direction}}:** válaszd a {{ui:faceTool.direction.out}} lehetőséget a lapon álló anyaghoz, vagy a {{ui:faceTool.direction.in}} lehetőséget egy belevágott zsebhez. Egy zseb nem megy mélyebbre, mint a lap mögötti test; üreges testen elérheti az üreget. Több lapnál minden zseb egyforma mély, így az a lap szabja meg a határt, amely mögött a legkevesebb a test.
@@ -242,6 +244,8 @@ Ha minden kijelölt rész azonos fajtájú, például több henger vagy több cs
 ## Méretezés százalékban
 
 Ha egy vagy több részt ugyanannyival nagyobbítanál vagy kisebbítenél, mondjuk egy nyomtatási fájl összes részét 20%-kal, használd a {{ui:scalePercent.title}} parancsot. Jelöld ki a részeket, kattints rájuk jobb gombbal, és válaszd a {{ui:scalePercent.title}} parancsot, vagy keresd meg a [[Ctrl]]+[[K]] billentyűvel.
+
+![A Skálázás százalékban ablak két kijelölt alkatrészhez: Százalék vagy Modellméretarány, az új méret, valamint Együtt vagy Mindegyik a helyén.](shot:scale-percent)
 
 Az {{ui:scalePercent.percent}} alá a jelenlegi méret százalékában gépeled be az új méretet: 120% egyötöddel nagyobb, 50% fele akkora. A szélesség, a mélység és a magasság egyformán változik, így az arányok megmaradnak. Az alja a helyén marad, így semmi sem süllyed a tárgyasztalba.
 

@@ -222,6 +222,8 @@ Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup
 
 Til en tykkere væg, et hævet stykke på en flade eller en lomme skåret ind i den arbejder {{ui:faceTool.title}} på én flad flade, eller på flere på samme form på én gang. Det virker også på en importeret STL, hvor der ingen skitse er at ændre. Vælg præcis én form og klik på {{ui:faceTool.title}} i {{ui:editor.section.mirrorPattern}}-gruppen i båndet, ved siden af hulmønsteret. Du kan også højreklikke på formen, eller finde den med [[Ctrl]]+[[K]].
 
+![Vinduet Fladeværktøj efter valg af en flade på en kasse: retning ud eller ind, indrykning, hjørneradius, dybde og knappen Opret.](shot:face-tool)
+
 1. Klik en flad flade af formen. Som med hulmønsteret tæller hele fladen omkring dit klik, ikke kun trekanten under markøren; en krum flade virker ikke her, heller ikke en rund væg. På en gruppe eller et bundt løber fladen videre på tværs af de dele der mødes, som med hulmønsteret. Valget forbliver åbent: et klik på en anden flade af formen føjer den til, og et klik på en valgt flade, eller på den del der vises ud fra den, fjerner den igen. Én flade er nok.
 2. I vinduet, for alle valgte flader på én gang:
    - **{{ui:faceTool.direction}}:** vælg {{ui:faceTool.direction.out}} for materiale der står på fladen, eller {{ui:faceTool.direction.in}} for en lomme skåret ind i den. En lomme går ikke dybere end legemet bag fladen; på en udhulet form kan den stadig nå hulrummet. Med flere flader bliver alle lommer lige dybe, så fladen med mindst legeme bag sig sætter grænsen.
@@ -245,6 +247,8 @@ Er alle valgte dele af samme slags, f.eks. flere cylindre eller flere skruehulle
 ## Skalér med procent
 
 For at gøre en eller flere dele større eller mindre med den samme andel, for eksempel alle dele i en printfil med 20 %, brug {{ui:scalePercent.title}}. Vælg delene, højreklik på dem og vælg {{ui:scalePercent.title}}, eller søg efter den med [[Ctrl]]+[[K]].
+
+![Vinduet Skaler i procent for to valgte dele: Procent eller Modelskala, den nye størrelse og Sammen eller Hver på sin plads.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} taster du den nye størrelse som en procent af den aktuelle: 120 % er en femtedel større, 50 % halv størrelse. Bredde, dybde og højde ændres ens, så proportionerne bevares. Bunden bliver hvor den er, så intet synker ned i pladen.
 

@@ -219,6 +219,8 @@ Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup
 
 För att göra en vägg tjockare, höja en klack på en yta eller fälla in en ficka i den arbetar {{ui:faceTool.title}} på en plan yta, eller på flera ytor på samma kropp samtidigt. Det fungerar även på importerade STL-filer där det inte finns någon skiss att redigera. Markera exakt en kropp och klicka på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktygsfältet bredvid hålmönstret. Du kan också högerklicka på kroppen eller söka med [[Ctrl]]+[[K]].
 
+![Fönstret Ytverktyg efter att en yta på en låda valts: riktning ut eller in, indrag, hörnradie, djup och knappen Skapa.](shot:face-tool)
+
 1. Klicka på en plan yta på kroppen. Precis som för hålmönstret räknas hela den plana ytan runt ditt klick; en krökt yta fungerar inte här, och inte heller en rund vägg. På en grupp eller bunt fortsätter ytan över mötande delar precis som med hålmönstret. Valet förblir öppet: ett klick på en annan yta på kroppen lägger till den, och ett klick på en vald yta, eller på delen som syns gå ut från den, tar bort den igen. Det räcker med en yta.
 2. I fönstret, för alla valda ytor samtidigt:
    - **{{ui:faceTool.direction}}:** välj {{ui:faceTool.direction.out}} för material som växer ut från ytan, eller {{ui:faceTool.direction.in}} för en ficka som skärs in i den. En ficka når aldrig djupare än kroppen bakom ytan; på en ihålig kropp kan den fortfarande öppna in i hålrummet. Med flera ytor blir alla fickor lika djupa, så ytan med minst kropp bakom sig sätter gränsen.
@@ -242,6 +244,8 @@ När flera delar är markerade visar egenskapspanelen till höger hur många de 
 ## Skala i procent
 
 För att göra en eller flera delar större eller mindre i samma proportion, säg alla delar i en utskriftsfil med 20 %, använder du {{ui:scalePercent.title}}. Markera delarna, högerklicka och välj {{ui:scalePercent.title}}, eller sök efter den med [[Ctrl]]+[[K]].
+
+![Fönstret Skala i procent för två valda delar: Procent eller Modellskala, den nya storleken och Tillsammans eller Var och en på sin plats.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du den nya storleken i procent av den nuvarande: 120 % är en femtedel större, 50 % halva storleken. Bredd, djup och höjd ändras lika mycket så proportionerna består. Undersidan ligger kvar där den stod så att inget sjunker ned i plattan.
 

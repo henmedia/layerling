@@ -219,6 +219,8 @@ Každá kapsa je obyčejný otvor seskupený se svým dílem; {{ui:editor.tool.u
 
 Pro zesílení stěny, vyvýšenou plošku nebo vyříznutou kapsu pracuje nástroj {{ui:faceTool.title}} s jednou rovinnou plochou, nebo s několika plochami jednoho tělesa najednou. Funguje i u importovaného STL, které nemá náčrt ke změně. Vyberte právě jedno těleso a spusťte {{ui:faceTool.title}} v {{ui:editor.section.mirrorPattern}} vedle rastru otvorů, pravým tlačítkem nebo vyhledáváním [[Ctrl]]+[[K]].
 
+![Okno nástroje Plocha po výběru jedné plochy kvádru: směr ven nebo dovnitř, odsazení, poloměr rohů, hloubka a tlačítko Vytvořit.](shot:face-tool)
+
 1. Klikněte na rovinnou plochu tělesa. Stejně jako u rastru otvorů se použije celá souvislá rovinná oblast; oblá plocha tu podporovaná není, ani kulatá stěna. U sloučeného celku nebo skupiny se plocha jako u rastru otvorů táhne přes díly, které se stýkají. Výběr zůstává otevřený: kliknutí na další plochu tělesa ji přidá a kliknutí na vybranou plochu, nebo na díl, který z ní vystupuje, ji zase odebere. Stačí jedna plocha.
 2. V okně, pro všechny vybrané plochy najednou:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} pro materiál na ploše, nebo {{ui:faceTool.direction.in}} pro kapsu vyříznutou do ní. Kapsa nejde hlouběji než těleso za plochou; u dutého tělesa může přesto dosáhnout do dutiny. U několika ploch jsou všechny kapsy stejně hluboké, takže mez určuje plocha, za kterou je tělesa nejméně.
@@ -242,6 +244,8 @@ Jsou-li všechny vybrané díly stejného druhu, například několik válců ne
 ## Změna velikosti o procenta
 
 Pro stejné zvětšení či zmenšení jednoho nebo více dílů použijte {{ui:scalePercent.title}} v pravé nabídce nebo přes [[Ctrl]]+[[K]].
+
+![Okno Měřítko v procentech pro dvě vybrané části: Procenta nebo Měřítko modelu, nová velikost a Společně nebo Každá na svém místě.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} zadává novou velikost v procentech původní. 120 % znamená zvětšení o pětinu, 50 % poloviční velikost. Všechny tři rozměry se mění stejně a zachovají proporce. Spodek zůstává na místě, takže se díl nezanoří do podložky.
 

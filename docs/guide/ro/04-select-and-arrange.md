@@ -219,6 +219,8 @@ Fiecare buzunar este o gaură obișnuită grupată cu piesa lui, ca gaura inser�
 
 Pentru un perete mai gros, un suport ridicat pe o față sau un buzunar tăiat în ea, unealta {{ui:faceTool.title}} lucrează pe o singură față plană sau pe mai multe ale aceluiași corp deodată. Funcționează și pe un STL importat, unde nu există nicio schiță de modificat. Selectează exact un corp și fă clic pe {{ui:faceTool.title}} în grupul {{ui:editor.section.mirrorPattern}} din panglică, lângă modelul de găuri. Poți face și clic dreapta pe corp sau o poți găsi cu [[Ctrl]]+[[K]].
 
+![Fereastra instrumentului Fațetă după alegerea unei fețe a unei cutii: direcție în afară sau înăuntru, retragere, rază de colț, adâncime și butonul Creează.](shot:face-tool)
+
 1. Fă clic pe o față plană a corpului. Ca la modelul de găuri, contează toată fața plană din jurul clicului tău; o față curbă nu funcționează aici, nici un perete rotund. Pe un grup sau un pachet, fața continuă peste piesele care se ating, ca la modelul de găuri. Alegerea rămâne deschisă: un clic pe altă față a corpului o adaugă, iar un clic pe o față aleasă, sau pe piesa arătată ieșind din ea, o scoate din nou. O față este suficientă.
 2. În fereastră, pentru toate fețele alese deodată:
    - **{{ui:faceTool.direction}}:** alege {{ui:faceTool.direction.out}} pentru material care stă pe față sau {{ui:faceTool.direction.in}} pentru un buzunar tăiat în ea. Un buzunar nu merge mai adânc decât corpul din spatele feței; pe un corp gol poate totuși ajunge în cavitate. Cu mai multe fețe, toate buzunarele au aceeași adâncime, deci fața cu cel mai puțin corp în spate stabilește limita.
@@ -242,6 +244,8 @@ Când toate piesele selectate sunt de același fel, de exemplu mai mulți cilind
 ## Scalare în procente
 
 Pentru a face una sau mai multe piese mai mari sau mai mici cu aceeași parte, de exemplu toate piesele unui fișier de printare cu 20 %, folosește {{ui:scalePercent.title}}. Selectează piesele, fă clic dreapta pe ele și alege {{ui:scalePercent.title}}, sau caută-l cu [[Ctrl]]+[[K]].
+
+![Fereastra Scalare procentuală pentru două piese selectate: Procent sau Scară de model, noua mărime și Împreună sau Fiecare pe loc.](shot:scale-percent)
 
 La {{ui:scalePercent.percent}} tastezi noua dimensiune ca procent din cea actuală: 120 % este cu o cincime mai mare, 50 % jumătate din dimensiune. Lățimea, adâncimea și înălțimea se schimbă la fel, deci proporțiile rămân. Partea de jos rămâne unde este, astfel încât nimic nu se scufundă în platformă.
 

@@ -1090,3 +1090,40 @@ scenes["tool-insert"] = async (ctx) => {
   await ctx.wait(2000);
   await ctx.shot("tool-insert");
 };
+// December, second batch: scaling by percent, pushing a face out, and the intersection of two bodies.
+scenes["scale-percent"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
+  await ctx.key("k", 2);
+  await ctx.wait(1000);
+  await ctx.evaluate(`(() => { const input = [...document.querySelectorAll('input')].filter((candidate) => (candidate.type === 'text' || candidate.type === 'search') && candidate.getBoundingClientRect().width > 0).pop(); if (!input) return false; input.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; setter.call(input, ${JSON.stringify(ctx.t("scalePercent.title"))}); input.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+  await ctx.wait(1000);
+  await ctx.key("Enter");
+  await ctx.wait(2000);
+  await ctx.shot("scale-percent");
+};
+
+scenes["face-tool"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 18, color: BLUE });
+  await select(ctx, [box]);
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("faceTool.title"));
+  await ctx.wait(1000);
+  await ctx.mouse(640, 360);
+  await ctx.wait(2000);
+  await ctx.shot("face-tool");
+};
+
+scenes["intersect"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: -6, z: 0, width: 36, depth: 36, height: 24, color: BLUE });
+  const ball = await create(ctx, { kind: "sphere", x: 8, z: 0, width: 40, depth: 40, height: 40, color: ORANGE });
+  await select(ctx, [box, ball]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("editor.tool.intersect"));
+  await ctx.wait(3000);
+  await quiet(ctx, 1500);
+  await ctx.shot("intersect");
+};

@@ -219,6 +219,8 @@ Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór
 
 Do grubszej ścianki, wypukłej podkładki na ścianie albo wyciętej w niej kieszeni służy narzędzie {{ui:faceTool.title}}, które działa na jednej płaskiej ścianie albo na kilku ścianach jednej bryły naraz. Działa też na zaimportowanym STL, gdzie nie ma szkicu do zmiany. Zaznacz dokładnie jedną bryłę i kliknij {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}} paska narzędzi, obok wzoru otworów. Możesz też kliknąć bryłę prawym przyciskiem albo znaleźć narzędzie przez [[Ctrl]]+[[K]].
 
+![Okno narzędzia Ściana po wybraniu jednej ściany prostopadłościanu: kierunek na zewnątrz lub do wewnątrz, odsunięcie, promień narożników, głębokość i przycisk Utwórz.](shot:face-tool)
+
 1. Kliknij płaską ścianę bryły. Jak przy wzorze otworów liczy się cała płaska ściana wokół kliknięcia, a zakrzywiona ściana, także okrągła ścianka, tu nie działa. Na grupie albo zestawie ściana przechodzi przez stykające się części, jak przy wzorze otworów. Wybieranie pozostaje otwarte: kliknięcie innej ściany bryły ją dodaje, a kliknięcie wybranej ściany albo części, która z niej wychodzi, znowu ją usuwa. Wystarczy jedna ściana.
 2. W oknie, dla wszystkich wybranych ścian naraz:
    - **{{ui:faceTool.direction}}:** wybierz {{ui:faceTool.direction.out}}, aby materiał stał na ścianie, albo {{ui:faceTool.direction.in}}, aby wyciąć w niej kieszeń. Kieszeń nie sięga głębiej niż bryła za ścianą, ale w bryle wydrążonej może dojść do wnęki. Przy kilku ścianach wszystkie kieszenie są równie głębokie, więc granicę wyznacza ściana, za którą jest najmniej bryły.
@@ -242,6 +244,8 @@ Gdy wszystkie zaznaczone części są tego samego rodzaju, na przykład kilka wa
 ## Skalowanie o procent
 
 Aby powiększyć lub zmniejszyć jedną lub kilka części o ten sam odsetek, na przykład wszystkie części pliku do druku o 20 %, użyj {{ui:scalePercent.title}}. Zaznacz części, kliknij je prawym przyciskiem i wybierz {{ui:scalePercent.title}} albo znajdź to przez [[Ctrl]]+[[K]].
+
+![Okno Skaluj procentowo dla dwóch zaznaczonych części: Procent lub Skala modelu, nowy rozmiar oraz Razem lub Każda na swoim miejscu.](shot:scale-percent)
 
 W polu {{ui:scalePercent.percent}} wpisujesz nowy rozmiar jako procent obecnego: 120 % to o jedną piątą więcej, 50 % to połowa rozmiaru. Szerokość, głębokość i wysokość zmieniają się jednakowo, więc proporcje zostają. Spód zostaje na miejscu, więc nic nie zapada się w płytę.
 

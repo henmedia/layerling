@@ -219,6 +219,8 @@ Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bi
 
 Daha kalın bir duvar, bir yüzey üzerinde yükseltilmiş bir çıkıntı ya da içine oyulmuş bir cep oluşturmak için {{ui:faceTool.title}} aracı tek bir düz yüzeyde veya aynı gövdenin birden fazla düz yüzeyinde aynı anda çalışır. Değiştirilecek bir eskizi olmayan içe aktarılmış bir STL üzerinde de çalışır. Tam olarak bir gövde seçin ve şeridin {{ui:editor.section.mirrorPattern}} grubunda, delik dizisinin yanındaki {{ui:faceTool.title}} aracına tıklayın. Gövdeye sağ tıklayabilir veya [[Ctrl]]+[[K]] ile de bulabilirsiniz.
 
+![Bir kutunun bir yüzü seçildikten sonra Yüz aracının penceresi: dışa veya içe yön, içeri çekme, köşe yarıçapı, derinlik ve Oluştur düğmesi.](shot:face-tool)
+
 1. Gövdenin düz bir yüzeyine tıklayın. Delik dizisinde olduğu gibi, tıkladığınız yerin etrafındaki tüm düz yüzey geçerli olur; kavisli bir yüzey ya da yuvarlak bir duvar burada çalışmaz. Bir grupta veya bir pakette yüzey, delik dizisinde olduğu gibi birbirine değen parçalar boyunca devam eder. Seçim açık kalır: gövdenin başka bir yüzeyine tıklamak onu ekler; seçilmiş bir yüzeye veya ondan dışarı doğru gösterilen parçaya tıklamak onu yeniden çıkarır. Tek bir yüzey yeterlidir.
 2. Pencerede, seçilen tüm yüzeyler için aynı anda:
    - **{{ui:faceTool.direction}}:** Yüzey üzerinde duran bir malzeme için {{ui:faceTool.direction.out}}, yüzeyin içine oyulmuş bir cep için {{ui:faceTool.direction.in}} seçin. Bir cep, yüzeyin arkasındaki gövdeden daha derine gidemez; içi boş bir gövdede yine de boşluğa ulaşabilir. Birden fazla yüzeyde tüm cepler eşit derinliktedir; bu nedenle arkasında en az gövde bulunan yüzey sınırı belirler.
@@ -242,6 +244,8 @@ Seçilen tüm parçalar aynı türden olduğunda (örneğin birkaç silindir vey
 ## Yüzdeyle ölçekleme
 
 Bir veya birden fazla parçayı aynı oranda büyütmek veya küçültmek için — örneğin bir baskı dosyasındaki tüm parçaları %20 büyütmek için — {{ui:scalePercent.title}} aracını kullanın. Parçaları seçin, üzerlerine sağ tıklayıp {{ui:scalePercent.title}} seçeneğini seçin veya [[Ctrl]]+[[K]] ile arayın.
+
+![İki seçili parça için Yüzde ile ölçekle penceresi: Yüzde veya Model ölçeği, yeni boyut ve Birlikte veya Her biri yerinde.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} altında yeni boyutu mevcut boyutun yüzdesi olarak yazarsınız: %120 beşte bir daha büyük, %50 ise yarı boyuttadır. Genişlik, derinlik ve yükseklik aynı oranda değişir, böylece oranlar korunur. Alt kenar olduğu yerde kalır, bu nedenle hiçbir şey tablanın içine batmaz.
 

@@ -219,6 +219,8 @@ Cada alojamiento es un agujero normal agrupado con su pieza; {{ui:editor.tool.un
 
 Para engrosar una pared, poner un resalte sobre una cara o abrir un hueco en ella, la herramienta {{ui:faceTool.title}} trabaja sobre una cara plana, o sobre varias de un mismo cuerpo a la vez. También funciona con un STL importado, donde no hay ningún boceto que cambiar. Selecciona exactamente un cuerpo y haz clic en {{ui:faceTool.title}}, en el grupo {{ui:editor.section.mirrorPattern}} de la cinta, junto al patrón de orificios. También puedes hacer clic derecho en el cuerpo o buscarla con [[Ctrl]]+[[K]].
 
+![La ventana de la herramienta Cara tras elegir una cara de una caja: dirección hacia fuera o hacia dentro, retranqueo, radio de esquina, profundidad y el botón Crear.](shot:face-tool)
+
 1. Haz clic en una cara plana del cuerpo. Igual que con el patrón de orificios, cuenta toda la cara plana alrededor de tu clic; una cara curva no sirve aquí, tampoco una pared redonda. En un grupo o un conjunto, la cara continúa por las piezas que se tocan, igual que con el patrón de orificios. La selección sigue abierta: un clic en otra cara del cuerpo la añade, y un clic en una cara elegida, o en la parte que se ve salir de ella, la vuelve a quitar. Basta con una cara.
 2. En la ventana, para todas las caras elegidas a la vez:
    - **{{ui:faceTool.direction}}:** elige {{ui:faceTool.direction.out}} para añadir material que sobresalga de la cara o {{ui:faceTool.direction.in}} para abrir un hueco en ella. Un hueco no llega más hondo que el cuerpo que hay detrás de la cara; en un cuerpo vaciado, aun así, puede llegar a la cavidad. Con varias caras, todos los huecos son igual de hondos, así que el límite lo marca la cara que menos cuerpo tiene detrás.
@@ -242,6 +244,8 @@ Si todas las piezas seleccionadas son del mismo tipo, como varios cilindros o va
 ## Escalar en porcentaje
 
 Para hacer una o varias piezas más grandes o más pequeñas en la misma proporción, por ejemplo todas las piezas de un archivo de impresión un 20 %, usa {{ui:scalePercent.title}}. Selecciona las piezas, haz clic derecho sobre ellas y elige {{ui:scalePercent.title}}, o búscalo con [[Ctrl]]+[[K]].
+
+![La ventana Escalar por porcentaje con dos piezas seleccionadas: Porcentaje o Escala del modelo, el nuevo tamaño y Juntas o Cada una en su sitio.](shot:scale-percent)
 
 En {{ui:scalePercent.percent}} escribes el tamaño nuevo como porcentaje del actual: 120 % es una quinta parte más grande y 50 %, la mitad. La anchura, la profundidad y la altura cambian igual, así que se mantienen las proporciones. La base se queda donde está, así que nada se hunde en la placa.
 

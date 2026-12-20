@@ -219,6 +219,8 @@ Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das L
 
 Für eine dickere Wand, eine Erhebung auf einer Fläche oder eine hineingeschnittene Tasche arbeitet das Werkzeug {{ui:faceTool.title}} an einer ebenen Fläche oder an mehreren eines Körpers zugleich. Es geht auch bei einem importierten STL, an dem es keine Skizze zu ändern gibt. Wähle genau einen Körper aus und klicke in der Gruppe {{ui:editor.section.mirrorPattern}} des Menübands auf {{ui:faceTool.title}}, gleich neben dem Lochmuster. Du kannst auch mit der rechten Maustaste auf den Körper klicken oder es mit [[Strg]]+[[K]] suchen.
 
+![Das Fenster des Flächenwerkzeugs, nachdem eine Fläche eines Quaders gewählt ist: Richtung heraus oder hinein, Einzug, Eckenradius, Tiefe und der Knopf Erstellen.](shot:face-tool)
+
 1. Klicke eine ebene Fläche des Körpers an. Wie beim Lochmuster zählt die ganze ebene Fläche um deinen Klick; eine gewölbte Fläche geht hier nicht, auch keine runde Wand. Bei einer Gruppe oder einem Bündel geht die Fläche wie beim Lochmuster über Teile hinweg, die sich berühren. Das Wählen bleibt offen: Ein Klick auf eine weitere Fläche des Körpers nimmt sie dazu, ein Klick auf eine gewählte Fläche, oder auf das Teil, das dort herauskommt, nimmt sie wieder heraus. Eine Fläche genügt.
 2. Im Fenster, für alle gewählten Flächen zugleich:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} für Material auf der Fläche oder {{ui:faceTool.direction.in}} für eine hineingeschnittene Tasche. Eine Tasche geht nicht tiefer als der Körper hinter der Fläche; bei einem ausgehöhlten Körper kann sie trotzdem bis in den Hohlraum reichen. Bei mehreren Flächen werden alle Taschen gleich tief; die Fläche mit dem wenigsten Körper dahinter setzt also die Grenze.
@@ -242,6 +244,8 @@ Sind alle gewählten Teile von derselben Art, etwa mehrere Zylinder oder mehrere
 ## Um Prozent skalieren
 
 Sollen ein oder mehrere Teile um denselben Anteil größer oder kleiner werden, etwa alle Teile einer Druckdatei um 20 %, nimmst du {{ui:scalePercent.title}}. Wähle die Teile aus, klicke mit der rechten Maustaste darauf und wähle {{ui:scalePercent.title}}, oder suche es mit [[Strg]]+[[K]].
+
+![Das Fenster Skalieren in Prozent für zwei gewählte Teile: Prozent oder Modellmaßstab, die neue Größe und Zusammen oder Jedes an seinem Platz.](shot:scale-percent)
 
 Bei {{ui:scalePercent.percent}} gibst du die neue Größe in Prozent der jetzigen ein: 120 % ist ein Fünftel größer, 50 % halb so groß. Breite, Tiefe und Höhe ändern sich dabei gleich, die Proportionen bleiben also erhalten. Die Unterseite bleibt, wo sie ist, so dass nichts in die Platte rutscht.
 

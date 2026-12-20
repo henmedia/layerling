@@ -219,6 +219,8 @@ Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.
 
 Pour une paroi plus épaisse, un bossage sur une face ou une poche creusée dedans, l'outil {{ui:faceTool.title}} travaille sur une face plane, ou sur plusieurs faces d'un même corps à la fois. Il fonctionne aussi sur un STL importé, qui n'a pas d'esquisse à modifier. Sélectionnez exactement un corps et cliquez sur {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}} du ruban, à côté du motif de trous. Vous pouvez également cliquer avec le bouton droit sur le corps ou le trouver avec [[Ctrl]]+[[K]].
 
+![La fenêtre de l'outil Face une fois une face de boîte choisie : direction vers l'extérieur ou l'intérieur, retrait, rayon d'angle, profondeur et le bouton Créer.](shot:face-tool)
+
 1. Cliquez sur une face plane du corps. Comme pour le motif de trous, toute la face plane autour de votre clic compte ; une face courbe ne fonctionne pas ici, une paroi ronde non plus. Sur un groupe ou un lot, la face se prolonge sur les pièces qui se touchent, comme pour le motif de trous. La sélection reste ouverte : un clic sur une autre face du corps l'ajoute, et un clic sur une face choisie, ou sur la pièce qui en sort à l'aperçu, la retire. Une seule face suffit.
 2. Dans la fenêtre, pour toutes les faces choisies à la fois :
    - **{{ui:faceTool.direction}} :** {{ui:faceTool.direction.out}} pour de la matière sur la face, ou {{ui:faceTool.direction.in}} pour une poche creusée dedans. Une poche ne va pas plus loin que le corps derrière la face ; dans un corps évidé, elle peut quand même atteindre la cavité. Avec plusieurs faces, toutes les poches ont la même profondeur : c'est donc la face qui a le moins de corps derrière elle qui fixe la limite.
@@ -242,6 +244,8 @@ Si toutes les pièces sélectionnées sont du même type, par exemple plusieurs 
 ## Mise à l'échelle en pourcentage
 
 Pour agrandir ou réduire une ou plusieurs parties d'un même partage, disons toutes les parties d'un fichier d'impression de 20 %, utilisez {{ui:scalePercent.title}}. Sélectionnez les pièces, cliquez dessus avec le bouton droit et choisissez {{ui:scalePercent.title}}, ou recherchez-la avec [[Ctrl]]+[[K]].
+
+![La fenêtre Mettre à l'échelle en pourcentage pour deux pièces sélectionnées : Pourcentage ou Échelle de maquette, la nouvelle taille et Ensemble ou Chacune en place.](shot:scale-percent)
 
 Sous {{ui:scalePercent.percent}}, vous saisissez la nouvelle taille en pourcentage de la taille actuelle : 120 % correspond à un cinquième de plus, 50 % à la moitié de la taille. La largeur, la profondeur et la hauteur changent de la même manière, donc les proportions restent. Le fond reste là où il est, donc rien ne coule dans l'assiette.
 

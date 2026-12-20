@@ -219,6 +219,8 @@ Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.u
 
 Za debelejšo steno, dvignjeno ploščico na ploskvi ali vanjo izrezan žep orodje {{ui:faceTool.title}} dela na eni ravni ploskvi ali na več ploskvah enega telesa hkrati. Deluje tudi na uvoženem STL, ki nima skice za spreminjanje. Izberi natanko eno telo in v skupini {{ui:editor.section.mirrorPattern}} orodne vrstice klikni {{ui:faceTool.title}}, tik ob vzorcu lukenj. Lahko tudi z desnim gumbom klikneš na telo ali ga poiščeš s [[Ctrl]]+[[K]].
 
+![Okno orodja Ploskev po izbiri ene ploskve škatle: smer navzven ali navznoter, zamik, polmer vogalov, globina in gumb Ustvari.](shot:face-tool)
+
 1. Klikni ravno ploskev telesa. Tako kot pri vzorcu lukenj šteje cela ravna ploskev okoli tvojega klika; ukrivljena ploskev tu ne gre, tudi okrogla stena ne. Pri skupini ali svežnju se ploskev kot pri vzorcu lukenj razteza čez dele, ki se stikajo. Izbiranje ostane odprto: klik na drugo ploskev telesa jo doda, klik na izbrano ploskev ali na del, ki sega iz nje, pa jo spet odstrani. Dovolj je ena ploskev.
 2. V oknu, za vse izbrane ploskve hkrati:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} za material na ploskvi ali {{ui:faceTool.direction.in}} za žep, izrezan vanjo. Žep ne gre globlje od telesa za ploskvijo; pri izdolbenem telesu lahko vseeno seže do votline. Pri več ploskvah so vsi žepi enako globoki, zato mejo določa ploskev, za katero je telesa najmanj.
@@ -242,6 +244,8 @@ Umetna inteligenca lahko isto naredi prek vmesnika MCP, z `layerling_push_face` 
 ## Povečava v odstotkih
 
 Če naj se en del ali več delov poveča ali zmanjša za isti delež, na primer vsi deli neke tiskalne datoteke za 20 %, uporabi {{ui:scalePercent.title}}. Izberi dele, klikni nanje z desnim gumbom in izberi {{ui:scalePercent.title}}, ali ga poišči s [[Ctrl]]+[[K]].
+
+![Okno Merilo v odstotkih za dva izbrana dela: Odstotek ali Merilo modela, nova velikost ter Skupaj ali Vsak na svojem mestu.](shot:scale-percent)
 
 Pri {{ui:scalePercent.percent}} vpišeš novo velikost v odstotkih sedanje: 120 % je petino večje, 50 % pol manjše. Širina, globina in višina se pri tem spremenijo enako, razmerja torej ostanejo. Spodnja stran ostane, kjer je, tako da nič ne zdrsne v ploščo.
 
