@@ -331,13 +331,20 @@ function toCadZUp(brep: Brep, solid: BrepSolid): BrepSolid {
 // only genuinely non-uniform resize falls back to applyMatrix, which validly
 // turns the affected primitives into B-splines. The shared toCadZUp applies the
 // final Y-up→Z-up flip afterwards, as for primitives.
-async function buildImportedBody(brep: Brep, shape: WorkplaneShape): Promise<BuildOutcome> {
+async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<string, BrepSolid | null>): Promise<BuildOutcome> {
   const mesh = shape.importedMesh;
   if (!mesh?.brepStep) {
     return { skip: "imported mesh has no B-Rep source; re-import as STEP to round-trip" };
   }
-  const imported = await brep.importSTEP(new Blob([mesh.brepStep]));
-  if (!imported.ok) {
+  let body: BrepSolid | null;
+  if (cache && cache.has(mesh.brepStep)) {
+    body = cache.get(mesh.brepStep)!;
+  } else {
+    const imported = await brep.importSTEP(new Blob([mesh.brepStep]));
+    body = imported.ok ? imported.value as unknown as BrepSolid : null;
+    if (cache) cache.set(mesh.brepStep, body);
+  }
+  if (!body) {
     return { skip: "stored B-Rep failed to re-import" };
   }
 
@@ -345,7 +352,6 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape): Promise<Bui
   const sx = shapeWidth(shape) / Math.max(0.001, mesh.baseWidth);
   const sy = h / Math.max(0.001, mesh.baseHeight);
   const sz = shapeDepth(shape) / Math.max(0.001, mesh.baseDepth);
-  let body = imported.value as unknown as BrepSolid;
 
   if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
     if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
@@ -493,7 +499,7 @@ const MESH_PIECE_TOLERANCE = 1e-4;
 const FREEFORM_REASON = "mostly free-form mesh";
 const MESH_NOT_EXACT_REASON = "mesh not made exact";
 
-export type ExactExportBudget = { until: number };
+export type ExactExportBudget = { until: number; importedStepCache?: Map<string, BrepSolid | null> };
 
 /**
  * An imported mesh (STL, OBJ, 3MF, the mesh of a cut) made exact for the file, as Make exact does in the editor: its
@@ -931,7 +937,7 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
     if (!("skip" in drawn)) return drawn;
   }
   switch (source) {
-    case "imported": return buildImportedBody(brep, shape);
+    case "imported": return buildImportedBody(brep, shape, budget.importedStepCache);
     case "primitive": return buildExactSolid(brep, shape);
     case "baked": return buildBakedBody(brep, shape);
     case "profile": return buildProfileBody(brep, shape);
@@ -1377,8 +1383,9 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   let step: string;
   let exportedCount: number;
   const skipped: SkippedShape[] = [];
+  const importedStepCache = new Map<string, BrepSolid | null>();
   try {
-    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
+    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
 
     // Specks of no volume stay out of the file (#2792): inside a part that holds several solids, and whole parts.
     const specks = parts.map((part) => dropSpecksFromPart(brep, part));
@@ -1409,6 +1416,12 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   } finally {
     if (occt && mark !== undefined && occtKernel() === occt) {
       releaseKernelSince(occt, mark);
+    } else {
+      for (const cached of importedStepCache.values()) {
+        if (cached && "delete" in cached && typeof (cached as { delete?: () => void }).delete === "function") {
+          (cached as { delete: () => void }).delete();
+        }
+      }
     }
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
