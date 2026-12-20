@@ -62,10 +62,6 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, nineteenth pass, part 40 (object list):** Object list: the order of parts dragged in the list while a group is open is now kept when the group is closed, and selecting, Shift/Ctrl-clicking, moving into folders and showing selection sets are much faster with many objects (5,000 objects: toggling one object 294 -> 1.4 ms, 50 selection sets 40 -> 4.5 ms).
 
-- **Whole-project check, nineteenth pass, part 40 (object list):** Object list: the order of parts dragged in the list while a group is open is now kept when the group is closed, and selecting, Shift/Ctrl-clicking, moving into folders and showing selection sets are much faster with many objects (5,000 objects: toggling one object 294 -> 1.4 ms, 50 selection sets 40 -> 4.5 ms).
-
-- **Whole-project check, nineteenth pass, part 38 (printing):** Printing: "One file per plate" now warns about bodies outside the bed and failed joins instead of always reporting success, the AI bridge's print estimate for picked objects counts the loose holes that cut them, and an unknown material no longer gives "NaN g".
-
 - **Whole-project check, nineteenth pass, part 38 (printing):** Printing: "One file per plate" now warns about bodies outside the bed and failed joins instead of always reporting success, the AI bridge's print estimate for picked objects counts the loose holes that cut them, and an unknown material no longer gives "NaN g".
 
 - **Whole-project check, nineteenth pass, part 36 (dashboard):** Dashboard: a design keeps at most the set number of backups even when two are made in the same millisecond, renaming a design to its own name no longer moves it to the top of "Recent", and saving the design list is 15-17x faster with many designs (2,000 designs 213 -> 13 ms), moving designs between folders 38-70x faster.
@@ -115,8 +111,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Whole-project check, nineteenth pass, part 2 (groups and holes):** Groups and holes: making a lid, a mould or flexible joints from a selection with bundles now leaves hidden parts out, cuts the holes inside a bundle and keeps the bore of a tube whose bore cuts as a hole open (the result was up to 3 % off before). Rounding or hollowing a group in which such a tube sits directly in a bundle keeps its bore open, and a bundle of only holes that is set to solid cuts as it is drawn; such groups that were already rounded get their true shape back when they open, so a rounding on them may need picking again.
 
 - **Whole-project check, nineteenth pass, part 7 (painting and saving):** Painting and saving: painting on a body is 1.1-1.4x faster with the same result (20,000-triangle sphere with 15 strokes 2.2 s -> 2.0 s), writing the mesh store of a .lyl file is 2.7x faster (990,000 values 24 -> 9 ms), and the AI bridge's paint reply no longer says a cut was needed when only fill and gap strokes were used.
-
-- **Whole-project check, nineteenth pass, part 6 (workers):** Workers: joining the walls of several parts no longer leaves kernel memory behind, and after the geometry worker crashes a request that was called off no longer gets a stale result, nor does one failing request leave the others hanging.
 
 - **Whole-project check, nineteenth pass, part 6 (workers):** Workers: joining the walls of several parts no longer leaves kernel memory behind, and after the geometry worker crashes a request that was called off no longer gets a stale result, nor does one failing request leave the others hanging.
 
