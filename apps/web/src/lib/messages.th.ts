@@ -3666,7 +3666,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "ฟัน",
   "inspector.helix": "เฮลิกซ์",
   "inspector.snapGrid": "กริดยึดติด",
-  "inspector.unitsSwitch": "หน่วย: มิลลิเมตรหรือนิ้ว",
+  "inspector.unitsSwitch": "หน่วยและสัดส่วน",
   "inspector.objectSnap": "ยึดติดกับรูปทรง",
   "inspector.objectSnapHint": "ขอบและจุดศูนย์กลางจะยึดติดกับรูปทรงอื่น และด้านที่ลากจะหยุดที่ผนังที่ไปถึง กด Alt ค้างขณะย้ายเพื่อหยุดชั่วคราว",
   "inspector.snapHighlight": "เน้นหน้าที่จัดแนวตรงกัน",

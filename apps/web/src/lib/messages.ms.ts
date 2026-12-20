@@ -3666,7 +3666,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Gigi",
   "inspector.helix": "Heliks",
   "inspector.snapGrid": "Grid snap",
-  "inspector.unitsSwitch": "Unit: milimeter atau inci",
+  "inspector.unitsSwitch": "Unit dan skala",
   "inspector.objectSnap": "Snap pada bentuk",
   "inspector.objectSnapHint": "Tepi dan pusat akan terkunci pada bentuk lain, dan sisi yang diseret akan berhenti apabila menyentuh dinding. Tahan Alt semasa mengalih untuk menjeda fungsi ini.",
   "inspector.snapHighlight": "Serlahkan muka yang sejajar",
