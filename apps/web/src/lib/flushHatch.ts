@@ -154,9 +154,15 @@ function boxesOverlapWithMargin(a: THREE.Box3, b: THREE.Box3, margin: number): b
 
 function canonicalizePlane(nx: number, ny: number, nz: number, d: number): [number, number, number, number] {
   const eps = 1e-4;
+  const ax = Math.abs(nx);
+  const ay = Math.abs(ny);
+  const az = Math.abs(nz);
   let flip = false;
-  if (Math.abs(nx) > eps) flip = nx < 0;
-  else if (Math.abs(ny) > eps) flip = ny < 0;
+  if (ax > ay + eps && ax > az + eps) flip = nx < 0;
+  else if (ay > ax + eps && ay > az + eps) flip = ny < 0;
+  else if (az > ax + eps && az > ay + eps) flip = nz < 0;
+  else if (ax > eps) flip = nx < 0;
+  else if (ay > eps) flip = ny < 0;
   else flip = nz < 0;
   return flip ? [-nx, -ny, -nz, -d] : [nx, ny, nz, d];
 }
@@ -166,6 +172,54 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
   const buckets = new Map<string, PlanarFaceGroup[]>();
   const normalBucketScale = 20;
   const distBucketSize = Math.max(distTol * 4, 0.05);
+
+  const findInNeighborhood = (
+    nx: number, ny: number, nz: number, d: number,
+    snx: number, sny: number, snz: number, sd: number,
+  ): PlanarFaceGroup | undefined => {
+    const vx = snx * normalBucketScale;
+    const vy = sny * normalBucketScale;
+    const vz = snz * normalBucketScale;
+    const vd = sd / distBucketSize;
+
+    const qx0 = Math.round(vx);
+    const qy0 = Math.round(vy);
+    const qz0 = Math.round(vz);
+    const qd0 = Math.round(vd);
+
+    // Max normal component shift within FLUSH_HATCH_NORMAL_COS_TOLERANCE (0.9998) is sqrt(2*(1-0.9998))*20 = 0.40;
+    // max d shift within distTol is distTol / distBucketSize <= 0.25. Query the neighbor bucket whenever within reach.
+    const qx1 = vx - qx0 > 0.09 ? qx0 + 1 : vx - qx0 < -0.09 ? qx0 - 1 : qx0;
+    const qy1 = vy - qy0 > 0.09 ? qy0 + 1 : vy - qy0 < -0.09 ? qy0 - 1 : qy0;
+    const qz1 = vz - qz0 > 0.09 ? qz0 + 1 : vz - qz0 < -0.09 ? qz0 - 1 : qz0;
+    const qd1 = vd - qd0 > 0.24 ? qd0 + 1 : vd - qd0 < -0.24 ? qd0 - 1 : qd0;
+
+    for (let ix = 0; ix < (qx1 === qx0 ? 1 : 2); ix += 1) {
+      const kx = ix === 0 ? qx0 : qx1;
+      for (let iy = 0; iy < (qy1 === qy0 ? 1 : 2); iy += 1) {
+        const ky = iy === 0 ? qy0 : qy1;
+        for (let iz = 0; iz < (qz1 === qz0 ? 1 : 2); iz += 1) {
+          const kz = iz === 0 ? qz0 : qz1;
+          for (let id = 0; id < (qd1 === qd0 ? 1 : 2); id += 1) {
+            const kd = id === 0 ? qd0 : qd1;
+            const bucket = buckets.get(`${kx},${ky},${kz},${kd}`);
+            if (!bucket) continue;
+            for (let b = 0; b < bucket.length; b += 1) {
+              const g = bucket[b];
+              const dot = g.nx * nx + g.ny * ny + g.nz * nz;
+              if (dot >= FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d - d) <= distTol) {
+                return g;
+              }
+              if (dot <= -FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d + d) <= distTol) {
+                return g;
+              }
+            }
+          }
+        }
+      }
+    }
+    return undefined;
+  };
 
   const v0 = new THREE.Vector3();
   const v1 = new THREE.Vector3();
@@ -208,26 +262,26 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
 
       const [nx, ny, nz, d] = canonicalizePlane(rawNx, rawNy, rawNz, rawD);
 
-      const qx = Math.round(nx * normalBucketScale);
-      const qy = Math.round(ny * normalBucketScale);
-      const qz = Math.round(nz * normalBucketScale);
-      const qd = Math.round(d / distBucketSize);
-      const key = `${qx},${qy},${qz},${qd}`;
-
-      let target: PlanarFaceGroup | undefined;
-      const bucket = buckets.get(key);
-      if (bucket) {
-        for (let b = 0; b < bucket.length; b += 1) {
-          const g = bucket[b];
-          const dot = g.nx * nx + g.ny * ny + g.nz * nz;
-          if (dot >= FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d - d) <= distTol) {
-            target = g;
-            break;
-          }
-          if (dot <= -FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d + d) <= distTol) {
-            target = g;
-            break;
-          }
+      let target = findInNeighborhood(nx, ny, nz, d, nx, ny, nz, d);
+      if (!target) {
+        const ax = Math.abs(nx);
+        const ay = Math.abs(ny);
+        const az = Math.abs(nz);
+        let max1 = ax;
+        let max2 = ay;
+        if (max2 > max1) {
+          max1 = ay;
+          max2 = ax;
+        }
+        if (az > max1) {
+          max2 = max1;
+          max1 = az;
+        } else if (az > max2) {
+          max2 = az;
+        }
+        // Near a dominant-axis tie (45-deg seam), coplanar triangles may canonicalize to opposite signs.
+        if (max1 - max2 <= 0.04) {
+          target = findInNeighborhood(nx, ny, nz, d, -nx, -ny, -nz, -d);
         }
       }
 
@@ -242,8 +296,14 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
           target.triangles.push(tri);
         }
       } else {
+        const qx = Math.round(nx * normalBucketScale);
+        const qy = Math.round(ny * normalBucketScale);
+        const qz = Math.round(nz * normalBucketScale);
+        const qd = Math.round(d / distBucketSize);
+        const key = `${qx},${qy},${qz},${qd}`;
         const created: PlanarFaceGroup = { nx, ny, nz, d, triangles: [tri] };
         groups.push(created);
+        const bucket = buckets.get(key);
         if (bucket) bucket.push(created);
         else buckets.set(key, [created]);
       }
