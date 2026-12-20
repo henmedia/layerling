@@ -1184,7 +1184,24 @@ export function propertyUsesLengthUnit(key: string) {
  * centre hole the shape allows: a motor whose shaft does not fit is not offered. `apply` makes the change, so a
  * pulley can size itself round it.
  */
-function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiameter: number, apply: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function formatInspectorLength(value: number, workspace: WorkplaneWorkspaceSettings, minDecimals: MeasurementAccuracy = 1) {
+  const ws = minDecimals > workspace.accuracy ? { ...workspace, accuracy: minDecimals } : workspace;
+  return formatLengthWithUnit(value, ws);
+}
+
+function formatInspectorLengthNumber(value: number, workspace: WorkplaneWorkspaceSettings, minDecimals: MeasurementAccuracy = 1) {
+  const text = formatInspectorLength(value, workspace, minDecimals);
+  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+}
+
+function shaftBoreProperties(
+  shape: WorkplaneShape,
+  diameter: number,
+  maxDiameter: number,
+  apply: ShapeInspectorUpdate,
+  workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE,
+): ShapePropertyConfig[] {
   if (!(diameter > 0)) return [];
   const form = normalizeShaftBoreForm(shape.boreForm);
   const preset = shaftPresetOf(diameter, shape);
@@ -1197,7 +1214,7 @@ function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiamete
       value: preset?.id ?? "own",
       options: [
         { value: "own", label: t("prop.boreShaftOwn") },
-        ...SHAFT_PRESETS.filter((entry) => entry.diameter <= maxDiameter + 1e-9).map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: plainNumber(entry.diameter), form: entry.form === "spline" ? "" : formLabel(entry.form) }).trim() })),
+        ...SHAFT_PRESETS.filter((entry) => entry.diameter <= maxDiameter + 1e-9).map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: formatInspectorLength(entry.diameter, workspace, 2), form: entry.form === "spline" ? "" : formLabel(entry.form) }).trim() })),
       ],
       // A servo's splines come from no data sheet: there the hint says to count and measure.
       hint: t(form === "spline" ? "prop.boreTeethHint" : "prop.boreShaftHint"),
@@ -1456,7 +1473,7 @@ function cornerReliefProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
   ];
 }
 
-function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig[] {
   if (!shapeTakesDrillPoint(shape)) return [];
   const angle = normalizeDrillPointAngle(shape.drillPointAngle);
   const preset = angle === undefined ? "flat" : DRILL_POINT_ANGLES.find((value) => Math.abs(value - angle) < 1e-6)?.toString() ?? "custom";
@@ -1485,7 +1502,7 @@ function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpd
       min: MIN_DRILL_POINT_ANGLE,
       max: MAX_DRILL_POINT_ANGLE,
       step: 1,
-      hint: t("prop.drillPointAngleHint", { tip: plainNumber(shapeDrillPointLength(shape)) }),
+      hint: t("prop.drillPointAngleHint", { tip: formatInspectorLength(shapeDrillPointLength(shape), workspace, 2) }),
       onChange: (value) => onUpdate({ drillPointAngle: normalizeDrillPointAngle(value) ?? DEFAULT_DRILL_POINT_ANGLE }),
     },
   ];
@@ -1800,7 +1817,7 @@ function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
  * outline, the profile and the outer edge. Each builds the frame anew and its box follows (pictureFrameSettingsPatch).
  * The line under the picture size says what glass, mat and backing are cut to and how deep the rabbet is.
  */
-function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig[] {
   const settings = normalizePictureFrameSettings(shape.pictureFrame);
   const dims = pictureFrameDims(settings);
   const set = (change: PictureFrameSettings) => onUpdate(pictureFrameSettingsPatch(shape, change));
@@ -1833,13 +1850,13 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     ? t("pictureFrame.tooSmall")
     : [
       t("pictureFrame.sizeHint", {
-        width: plainNumber(dims.rabbetWidth),
-        height: plainNumber(dims.rabbetHeight),
-        sightWidth: plainNumber(dims.sightWidth),
-        sightHeight: plainNumber(dims.sightHeight),
-        rabbet: plainNumber(dims.rabbet),
+        width: formatInspectorLengthNumber(dims.rabbetWidth, workspace),
+        height: formatInspectorLength(dims.rabbetHeight, workspace),
+        sightWidth: formatInspectorLengthNumber(dims.sightWidth, workspace),
+        sightHeight: formatInspectorLength(dims.sightHeight, workspace),
+        rabbet: formatInspectorLength(dims.rabbet, workspace),
       }),
-      settings.mat ? t("pictureFrame.matHint", { width: plainNumber(dims.windowWidth), height: plainNumber(dims.windowHeight) }) : "",
+      settings.mat ? t("pictureFrame.matHint", { width: formatInspectorLengthNumber(dims.windowWidth, workspace), height: formatInspectorLength(dims.windowHeight, workspace) }) : "",
     ].filter(Boolean).join(" ");
   // The hangers' line: what fits in the slots and how far apart two are, or that the moulding has no room for them.
   const hangers = pictureFrameHangerLayout(settings);
@@ -1848,8 +1865,8 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     : hangers.noRoom
       ? t("pictureFrame.hangersNoRoom")
       : [
-        t("pictureFrame.hangersHint", { head: plainNumber(PICTURE_FRAME_KEYHOLE.head - 0.5), shank: plainNumber(PICTURE_FRAME_KEYHOLE.shank - 0.5) }),
-        hangers.spacing > 0 ? t("pictureFrame.hangersSpacing", { spacing: plainNumber(Math.round(hangers.spacing)) }) : "",
+        t("pictureFrame.hangersHint", { head: formatInspectorLength(PICTURE_FRAME_KEYHOLE.head - 0.5, workspace), shank: formatInspectorLength(PICTURE_FRAME_KEYHOLE.shank - 0.5, workspace) }),
+        hangers.spacing > 0 ? t("pictureFrame.hangersSpacing", { spacing: formatInspectorLength(Math.round(hangers.spacing), workspace) }) : "",
       ].filter(Boolean).join(" ");
   return [
     {
@@ -2701,7 +2718,7 @@ function getShapePropertiesWithAppLimits(
         },
       },
       // Set as a hole, its bottom may be a drill point (Discussion #621).
-      ...drillPointProperties(shape, onUpdate),
+      ...drillPointProperties(shape, onUpdate, workspace),
       ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
@@ -3390,7 +3407,7 @@ function getShapePropertiesWithAppLimits(
     const mm = (value: number) => plainNumber(Math.round(value * 100) / 100);
     const angle = brickSlopeAngle(settings);
     const summary = [
-      t("brick.summary", { width: mm(size.width), depth: mm(size.depth), height: mm(size.height) }),
+      t("brick.summary", { width: lenNum(size.width, 2), depth: lenText(size.depth, 2), height: lenText(size.height, 2) }),
       angle > 0 ? t("brick.angle", { angle: plainNumber(Math.round(angle)) }) : "",
       type === "hinge" ? t("brick.hingeNote") : "",
       type === "gear" ? t("brick.gearTeeth", { teeth: plainNumber(brickGearPlan(settings, brickMeasures(settings)).teeth) }) : "",
@@ -3461,8 +3478,8 @@ function getShapePropertiesWithAppLimits(
     const layout = vesaLayout(width, depth, shape);
     const size = (value: number) => plainNumber(Math.round(value * 100) / 100);
     const hint = layout.fits
-      ? t("vesaPlate.info", { spacing: layout.spacing, hole: size(layout.hole), min: size(layout.minSize) })
-      : t("vesaPlate.noRoom", { hole: size(layout.hole), min: size(layout.minSize) });
+      ? t("vesaPlate.info", { spacing: lenText(layout.spacing, 2), hole: lenText(layout.hole, 2), min: lenText(layout.minSize, 2) })
+      : t("vesaPlate.noRoom", { hole: lenText(layout.hole, 2), min: lenText(layout.minSize, 2) });
     // The other pattern keeps the plate's margin round the holes: the sides grow or shrink by the change in the spacing.
     const setPattern = (value: string) => {
       const next = normalizeVesaSpacing(Number(value));
@@ -3905,7 +3922,7 @@ function getShapePropertiesWithAppLimits(
           }]
         : []),
       // A blind one may end in a drill point below its shaft (Discussion #621); the double countersink goes through.
-      ...drillPointProperties(shape, onUpdate),
+      ...drillPointProperties(shape, onUpdate, workspace),
       // One entry in the library for both: the double countersink is the countersink chamfered on both faces (#621).
       ...(shape.kind === "counterbore"
         ? []
@@ -4057,7 +4074,7 @@ function getShapePropertiesWithAppLimits(
         value: measures.shank,
         min: 0.1,
         max: Math.max(0.1, measures.head - MIN_KEYHOLE_MARGIN),
-        hint: t("prop.keyholeHint", { head: plainNumber(Math.max(0, Math.round((measures.head - 0.5) * 10) / 10)), shank: plainNumber(Math.max(0, Math.round((measures.shank - 0.5) * 10) / 10)) }),
+        hint: t("prop.keyholeHint", { head: lenText(Math.max(0, Math.round((measures.head - 0.5) * 10) / 10)), shank: lenText(Math.max(0, Math.round((measures.shank - 0.5) * 10) / 10)) }),
         onChange: (value) => onUpdate({ keyholeShank: normalizeKeyholeShank(value, measures.head) }),
       },
       {
@@ -4955,7 +4972,7 @@ function getShapePropertiesWithAppLimits(
         min: MIN_HINGE_SNAP_GRIP,
         max: MAX_HINGE_SNAP_GRIP,
         step: 0.05,
-        hint: t("prop.hingeSnapGripHint", { opening: plainNumber(2 * plan.snapHalf), pin: plainNumber(2 * plan.pinRadius) }),
+        hint: t("prop.hingeSnapGripHint", { opening: lenText(2 * plan.snapHalf, 2), pin: lenText(2 * plan.pinRadius, 2) }),
         onChange: (value: number) => onUpdate({ hingeSnapGrip: normalizeHingeSnapGrip(value) }),
       }] : []),
       // As on the lid's hinge (#2405): bores with a point on top, and a piece of filament held tight in A's knuckles.
@@ -4971,7 +4988,7 @@ function getShapePropertiesWithAppLimits(
         id: "hingePinTight",
         label: t("prop.hingePinTight"),
         value: shape.hingePinTight === true,
-        hint: t("prop.hingePinTightHint", { grip: plainNumber(filamentPinGrip(plan.clearance)), clearance: plainNumber(plan.clearance) }),
+        hint: t("prop.hingePinTightHint", { grip: lenText(filamentPinGrip(plan.clearance), 2), clearance: lenText(plan.clearance, 2) }),
         onChange: (value: boolean) => onUpdate({ hingePinTight: value ? true : undefined }),
       }] : []),
       ...(plan.style === "cone" ? [{
@@ -5091,7 +5108,7 @@ function getShapePropertiesWithAppLimits(
           step: 0.1,
           // What it is now, and how deep the leaf lets the pocket go.
           hint: plan.nutDepth > 0
-            ? t("prop.hingeNutWidthHint", { width: plainNumber(plan.nutWidth), depth: plainNumber(plan.nutDepth) })
+            ? t("prop.hingeNutWidthHint", { width: lenText(plan.nutWidth, 2), depth: lenText(plan.nutDepth, 2) })
             : t("prop.hingeNutTooThin"),
           onChange: (value: number) => onUpdate({ hingeNutWidth: value > 0 ? value : undefined }),
         }] : []),
@@ -5398,7 +5415,7 @@ function getShapePropertiesWithAppLimits(
         ? t("snapFit.strainTough", { strain: percent(plan.strain) })
         : t("snapFit.strainFine", { strain: percent(plan.strain) });
     // Where the box has no room for what was asked, the field shows what fits and says so (#2161).
-    const limitedTo = (value: number) => t("snapFit.limited", { value: (Math.round(value * 100) / 100).toLocaleString(numberLocale()) });
+    const limitedTo = (value: number) => t("snapFit.limited", { value: lenText(value, 2) });
     const withLimit = (limited: boolean, note: string, hint?: string) => (limited ? [note, ...(hint ? [hint] : [])].join(" ") : hint);
     const setPart = (value: string) => {
       const part: SnapFitPart = value === "hook" || value === "catch" ? value : "both";
@@ -5477,7 +5494,7 @@ function getShapePropertiesWithAppLimits(
         min: plan.minSpacing,
         max: MAX_LATCH_SPACING,
         step: 0.5,
-        hint: t("latch.spacingHint", { min: decimal(plan.minSpacing), pin: decimal(plan.measures.pin * 2) }),
+        hint: t("latch.spacingHint", { min: lenText(plan.minSpacing, 2), pin: lenText(plan.measures.pin * 2, 2) }),
         onChange: (value) => update({ latchSpacing: value }),
       },
     ];
@@ -6129,7 +6146,7 @@ function getShapePropertiesWithAppLimits(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 2000, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 2000, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
-      ...pictureFrameProperties(shape, onUpdate),
+      ...pictureFrameProperties(shape, onUpdate, workspace),
     ];
   }
 
@@ -6471,7 +6488,7 @@ function getShapePropertiesWithAppLimits(
           min: wireLimits.min,
           max: wireLimits.max,
           step: 0.1,
-          hint: t("spring.spiralGap", { gap: plainNumber(spiralSpringGap(shape, width)) }),
+          hint: t("spring.spiralGap", { gap: lenText(spiralSpringGap(shape, width), 2) }),
           onChange: (value) => onUpdate(change({ springWire: value })),
         },
         {
@@ -7066,7 +7083,7 @@ function getShapePropertiesWithAppLimits(
         max: threadStartsLimit(settings.diameter, settings.pitch),
         step: 1,
         hint: settings.starts > 1
-          ? t("thread.startsLeadHint", { lead: (settings.pitch * settings.starts).toLocaleString(numberLocale()), starts: settings.starts, pitch: settings.pitch.toLocaleString(numberLocale()) })
+          ? t("thread.startsLeadHint", { lead: lenText(settings.pitch * settings.starts, 2), starts: settings.starts, pitch: lenText(settings.pitch, 2) })
           : t("thread.startsHint"),
         onChange: (starts: number) => applyThread({ starts: Math.round(starts) }),
       }]),
@@ -7242,7 +7259,7 @@ function getShapePropertiesWithAppLimits(
           min: MIN_PULLEY_TEETH,
           max: MAX_PULLEY_TEETH,
           step: 1,
-          hint: t("inspector.pulleyHint", { outside: plainNumber(Math.round(measures.outsideRadius * 200) / 100), pitch: plainNumber(Math.round(pulleyPitchDiameter(measures.teeth) * 100) / 100) }),
+          hint: t("inspector.pulleyHint", { outside: lenText(Math.round(measures.outsideRadius * 200) / 100, 2), pitch: lenText(Math.round(pulleyPitchDiameter(measures.teeth) * 100) / 100, 2) }),
           onChange: (value) => applyPulley({ teeth: normalizePulleyTeeth(value) }),
         },
         {
@@ -7265,7 +7282,7 @@ function getShapePropertiesWithAppLimits(
           min: MIN_PULLEY_DIAMETER,
           max: MAX_PULLEY_DIAMETER,
           step: 0.5,
-          hint: t("inspector.pulleyDiameterHint", { outside: plainNumber(Math.round(measures.outsideRadius * 200) / 100) }),
+          hint: t("inspector.pulleyDiameterHint", { outside: lenText(Math.round(measures.outsideRadius * 200) / 100, 2) }),
           onChange: (value) => applyPulley({ pulleyDiameter: value }),
         },
         {
@@ -7308,7 +7325,7 @@ function getShapePropertiesWithAppLimits(
           min: MIN_PULLEY_DIAMETER,
           max: MAX_PULLEY_DIAMETER,
           step: 0.5,
-          hint: t("inspector.pulleyDiameterHint", { outside: plainNumber(Math.round(measures.flangeRadius * 200) / 100) }),
+          hint: t("inspector.pulleyDiameterHint", { outside: lenText(Math.round(measures.flangeRadius * 200) / 100, 2) }),
           onChange: (value) => applyPulley({ pulleyDiameter: value }),
         },
         {
@@ -7318,16 +7335,16 @@ function getShapePropertiesWithAppLimits(
           min: MIN_PULLEY_ROPE_DIAMETER,
           max: MAX_PULLEY_ROPE_DIAMETER,
           step: 0.5,
-          hint: t("inspector.pulleyRopeHint", { radius: plainNumber(Math.round(measures.ropeGrooveRadius * 100) / 100) }),
+          hint: t("inspector.pulleyRopeHint", { radius: lenText(Math.round(measures.ropeGrooveRadius * 100) / 100, 2) }),
           onChange: (value) => applyPulley({ pulleyRopeDiameter: value }),
         },
       );
     }
 
     const bearingHint = measures.bearingFit === "tooWide"
-      ? t("inspector.pulleyBearingTooWide", { min: plainNumber(Math.ceil(measures.bearingMinDiameter * 10) / 10) })
+      ? t("inspector.pulleyBearingTooWide", { min: lenText(Math.ceil(measures.bearingMinDiameter * 10) / 10) })
       : measures.bearingFit === "tooThin"
-        ? t("inspector.pulleyBearingTooThin", { min: plainNumber(Math.ceil(measures.bearingMinHeight * 10) / 10) })
+        ? t("inspector.pulleyBearingTooThin", { min: lenText(Math.ceil(measures.bearingMinHeight * 10) / 10) })
         : t("inspector.pulleyBearingHint");
 
     pulleyProperties.push({
@@ -7361,7 +7378,7 @@ function getShapePropertiesWithAppLimits(
             { value: "2", label: t("prop.pulleyBearingTwo") },
           ],
           hint: countWanted === 2 && !measures.bearingDoubleFits && measures.bearingFit === "ok"
-            ? t("inspector.pulleyBearingDoubleTooThin", { min: plainNumber(Math.ceil(doubleMin * 10) / 10) })
+            ? t("inspector.pulleyBearingDoubleTooThin", { min: lenText(Math.ceil(doubleMin * 10) / 10) })
             : t("inspector.pulleyBearingCountHint"),
           onChange: (value) => applyPulley({ pulleyBearingCount: value === "2" ? 2 : undefined }),
         },
@@ -7390,7 +7407,7 @@ function getShapePropertiesWithAppLimits(
           step: 0.1,
           onChange: (value) => applyPulley({ centerHoleSize: Math.min(value, boreLimit) }),
         },
-        ...shaftBoreProperties(shape, measures.shaftDiameter, boreLimit, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) })),
+        ...shaftBoreProperties(shape, measures.shaftDiameter, boreLimit, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) }), workspace),
       );
     }
 
@@ -7569,7 +7586,7 @@ function getShapePropertiesWithAppLimits(
         value: settings.outline,
         options: PATTIES_OUTLINES.map((value) => ({ value, label: t(`patties.outline.${value}`) })),
         hint: fan
-          ? t(vessel.straight ? "patties.fanStraightHint" : "patties.fanHint", { width: plainNumber(vessel.width), depth: plainNumber(vessel.depth) })
+          ? t(vessel.straight ? "patties.fanStraightHint" : "patties.fanHint", { width: lenNum(vessel.width), depth: lenText(vessel.depth) })
           : undefined,
         onChange: (value) => set({ outline: value as PattiesSettings["outline"] }),
       },
@@ -7703,7 +7720,7 @@ function getShapePropertiesWithAppLimits(
         min: PATTIES_MIN_BASE,
         max: Math.max(PATTIES_MIN_BASE, Math.min(PATTIES_MAX_BASE, shape.height - PATTIES_MIN_BASE)),
         step: 0.1,
-        hint: t(settings.mode === "raised" ? "patties.baseRaisedHint" : "patties.baseSunkHint", { step: plainNumber(shape.height - pattiesBaseThickness(settings, shape.height)) }),
+        hint: t(settings.mode === "raised" ? "patties.baseRaisedHint" : "patties.baseSunkHint", { step: lenText(shape.height - pattiesBaseThickness(settings, shape.height), 2) }),
         onChange: (value) => set({ base: clamp(value, PATTIES_MIN_BASE, PATTIES_MAX_BASE) }),
       });
     }
@@ -7805,7 +7822,7 @@ function getShapePropertiesWithAppLimits(
         step: 0.1,
         onChange: (value) => onUpdate({ centerHoleSize: normalizeHirthBore(value, baseWidth, baseDepth) }),
       },
-      ...shaftBoreProperties(shape, bore, hirthBoreLimit(baseWidth, baseDepth), (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeHirthBore(patch.centerHoleSize, baseWidth, baseDepth) })),
+      ...shaftBoreProperties(shape, bore, hirthBoreLimit(baseWidth, baseDepth), (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeHirthBore(patch.centerHoleSize, baseWidth, baseDepth) }), workspace),
       // Round like a cylinder: stretched, the teeth would no longer interlock all round.
       {
         id: "diameter",
@@ -7910,13 +7927,13 @@ function getShapePropertiesWithAppLimits(
           ...(modular ? [] : [{ value: "simple", label: t("gear.profileSimple") }]),
         ],
         hint: gearType === "rack"
-          ? t(gearProfile === "round" ? "gear.rackRoundHint" : "gear.rackHint", { pitchLength: plainNumber(Math.PI * module), module: plainNumber(module), offset: plainNumber(gearAddendum(gearProfile) * module) })
+          ? t(gearProfile === "round" ? "gear.rackRoundHint" : "gear.rackHint", { pitchLength: lenText(Math.PI * module, 2), module: plainNumber(module), offset: lenText(gearAddendum(gearProfile) * module, 2) })
           : gearType === "internal"
-            ? t(gearProfile === "round" ? "gear.internalRoundHint" : "gear.internalHint", { pitch: plainNumber(pitchDiameter), module: plainNumber(module) })
+            ? t(gearProfile === "round" ? "gear.internalRoundHint" : "gear.internalHint", { pitch: lenText(pitchDiameter, 2), module: plainNumber(module) })
             : gearProfile === "involute"
-              ? t("gear.involuteHint", { pitch: plainNumber(pitchDiameter), module: plainNumber(module) })
+              ? t("gear.involuteHint", { pitch: lenText(pitchDiameter, 2), module: plainNumber(module) })
               : gearProfile === "round"
-                ? t("gear.roundHint", { pitch: plainNumber(pitchDiameter), module: plainNumber(module) })
+                ? t("gear.roundHint", { pitch: lenText(pitchDiameter, 2), module: plainNumber(module) })
                 : t("gear.simpleHint"),
         onChange: (value: string) => {
           if (value === "involute" || value === "round") {
@@ -8011,8 +8028,8 @@ function getShapePropertiesWithAppLimits(
             max: MAX_WORM_STARTS,
             step: 1,
             hint: gearType === "worm"
-              ? t("gear.wormHint", { pitch: plainNumber(wormPitch), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) })
-              : t("gear.wormWheelHint", { ratio: `${teeth}:${wormStarts}`, distance: plainNumber(wormCentre), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) }),
+              ? t("gear.wormHint", { pitch: lenText(wormPitch, 2), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) })
+              : t("gear.wormWheelHint", { ratio: `${teeth}:${wormStarts}`, distance: lenText(wormCentre, 2), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) }),
             onChange: (value) => {
               const nextStarts = normalizeWormStarts(value);
               const nextFactor = normalizeWormDiameterFactor(wormDiameterFactor, nextStarts);
@@ -8030,7 +8047,7 @@ function getShapePropertiesWithAppLimits(
             min: wormMinFactor,
             max: MAX_WORM_DIAMETER_FACTOR,
             step: 0.5,
-            hint: t("inspector.wormDiameterFactorHint", { pitch: plainNumber(wormPitch), minQ: plainNumber(wormMinFactor) }),
+            hint: t("inspector.wormDiameterFactorHint", { pitch: lenText(wormPitch, 2), minQ: plainNumber(wormMinFactor) }),
             onChange: (value) => {
               const nextFactor = normalizeWormDiameterFactor(value, wormStarts);
               if (gearType === "worm") setInvoluteSize(module, teeth, { wormDiameterFactor: nextFactor });
@@ -8071,7 +8088,7 @@ function getShapePropertiesWithAppLimits(
           min: MIN_RATCHET_TOOTH_DEPTH,
           max: MAX_RATCHET_TOOTH_DEPTH,
           step: 0.05,
-          hint: t("inspector.ratchetToothDepthHint", { depth: plainNumber(Math.round(ratchetMeasures.toothDepth * 100) / 100) }),
+          hint: t("inspector.ratchetToothDepthHint", { depth: lenText(Math.round(ratchetMeasures.toothDepth * 100) / 100, 2) }),
           onChange: (value) => {
             const nextDepth = normalizeRatchetToothDepth(value);
             onUpdate({
@@ -8187,7 +8204,7 @@ function getShapePropertiesWithAppLimits(
         max: centerHoleLimits.max,
         step: 0.1,
         onChange: (centerHoleSize) => onUpdate({ centerHoleSize: normalizeGearCenterHoleSize(centerHoleSize, width, depth, toothSize, shape) }),
-      }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) })));
+      }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) }), workspace));
     }
     properties.push(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setGearDepth },
@@ -10101,7 +10118,7 @@ export function ShapeInspector({
                     <span>{t("inspector.boltSplitFilament")}</span>
                   </label>
                 ) : null}
-                {boltPins ? <p className="cylinder-wrap-hint">{boltFilament ? t("inspector.boltSplitFilamentHint") : t("inspector.boltSplitPinsHint", { diameter: boltSplit.pinDiameter.toLocaleString(numberLocale()) })}</p> : null}
+                {boltPins ? <p className="cylinder-wrap-hint">{boltFilament ? t("inspector.boltSplitFilamentHint") : t("inspector.boltSplitPinsHint", { diameter: formatInspectorLength(boltSplit.pinDiameter, workspace, 2) })}</p> : null}
                 <button className="inspector-action-button" type="button" disabled={frozen} data-testid="bolt-split" onClick={() => onBoltSplit(boltPins, boltPins && boltFilament)}>
                   <Scissors size={17} strokeWidth={2.5} />
                   <span>{t("inspector.boltSplit")}</span>
@@ -11070,7 +11087,7 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
           </label>
           <ShapePropertyRows properties={[{ ...fontProperty, id: "tagBackFont", label: t("tagBack.font") }]} workspace={workspace} disabled={disabled || empty} onInteractionActiveChange={onInteractionActiveChange} />
           {back?.clipped && !empty ? <p className="name-tag-hint icon-tag-card-error" role="alert">{t("tagBack.clipped")}</p> : null}
-          {back?.fitted !== undefined && !back.clipped && !empty ? <p className="name-tag-hint">{t("tagBack.fitted", { size: plainNumber(back.fitted) })}</p> : null}
+          {back?.fitted !== undefined && !back.clipped && !empty ? <p className="name-tag-hint">{t("tagBack.fitted", { size: formatInspectorLength(back.fitted, workspace, 2) })}</p> : null}
           <RangeProperty id="tagBackSize" label={t("tagBack.size")} value={kept.size} min={MIN_BACK_SIZE} max={MAX_BACK_SIZE} step={0.5} hint={t("tagBack.sizeHint")} workspace={workspace} disabled={disabled || empty} onChange={(size) => change({ size })} onInteractionActiveChange={onInteractionActiveChange} />
           <RangeProperty id="tagBackDepth" label={t("tagBack.depth")} value={Math.min(kept.depth, deepest)} min={MIN_BACK_DEPTH} max={deepest} step={0.1} hint={t("tagBack.depthHint")} workspace={workspace} disabled={disabled || empty} onChange={(depth) => change({ depth })} onInteractionActiveChange={onInteractionActiveChange} />
           <ToggleProperty label={t("tagBack.fill")} value={Boolean(kept.fill)} disabled={disabled || empty} onChange={(on) => change({ fill: on ? kept.fill ?? DEFAULT_BACK_FILL : undefined })} />
@@ -15827,7 +15844,7 @@ export function SelectionInspector({
                 : gearPair.wormMismatch === "diameterFactor"
                   ? t("inspector.gearPairWormFactorMismatch")
                   : t("inspector.gearPairMismatch", { a: plainNumber(gearPair.modules[0]), b: plainNumber(gearPair.modules[1]) })
-            : t(gearPair.internal ? "inspector.gearPairInternal" : "inspector.gearPair", { distance: plainNumber(gearPair.distance), current: plainNumber(gearPair.current) })}
+            : t(gearPair.internal ? "inspector.gearPairInternal" : "inspector.gearPair", { distance: formatInspectorLength(gearPair.distance, workspace, 2), current: formatInspectorLength(gearPair.current, workspace, 2) })}
           {gearPair.wormPose && !gearPair.wormPose.horizontal ? <> {t("inspector.gearPairWormLayDown")}</> : null}
           {gearPair.wormPose && gearPair.wormPose.horizontal && !gearPair.wormPose.crossAxis ? <> {t("inspector.gearPairWormCrossAxis")}</> : null}
           {gearPair.wormPose && gearPair.wormPose.horizontal && !gearPair.wormPose.midHeight ? <> {t("inspector.gearPairWormMidHeight")}</> : null}

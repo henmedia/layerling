@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
 import type { GuideSection } from "@/lib/guideLinks";
@@ -1810,8 +1811,16 @@ export function WorkspaceSettingsModal({
                   <p className="workspace-printer-info">
                     {chosenPrinter
                       ? chosenPrinter.round
-                        ? t("workspace.printerInfoRound", { diameter: chosenPrinter.width, height: chosenPrinter.height })
-                        : t("workspace.printerInfo", { width: chosenPrinter.width, depth: chosenPrinter.depth, height: chosenPrinter.height })
+                        ? t("workspace.printerInfoRound", { diameter: formatLengthWithUnit(chosenPrinter.width, workspace), height: formatLengthWithUnit(chosenPrinter.height, workspace) })
+                        : t("workspace.printerInfo", {
+                            width: (() => {
+                              const text = formatLengthWithUnit(chosenPrinter.width, workspace);
+                              const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+                              return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+                            })(),
+                            depth: formatLengthWithUnit(chosenPrinter.depth, workspace),
+                            height: formatLengthWithUnit(chosenPrinter.height, workspace),
+                          })
                       : t("workspace.printerHint")}
                   </p>
                   <PrinterPlaySetting
@@ -2091,7 +2100,7 @@ export function WorkspaceSettingsModal({
                         }}
                       />
                     </label>
-                    <p className="workspace-shape-note">{t("workspace.shapeNote", { max: MAX_CUSTOM_SHAPE_DIMENSION })}</p>
+                    <p className="workspace-shape-note">{t("workspace.shapeNote", { max: formatLengthWithUnit(MAX_CUSTOM_SHAPE_DIMENSION, workspace) })}</p>
                   </div>
                 </section>
               ) : null}

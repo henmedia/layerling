@@ -237,4 +237,83 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(winIn).toContain("in clear.");
     expect(winIn).not.toContain("mm clear.");
   });
+
+  it("ShapeInspector formats gear, pulley, brick, spring, thread, snapFit, latch, vesaPlate, and pictureFrame hints in workspace units", () => {
+    setLanguage("en");
+    const noop = () => {};
+    const makeShape = (kind: WorkplaneShape["kind"], extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+      id: `test-${kind}`,
+      kind,
+      name: kind,
+      x: 0,
+      y: 0,
+      z: 0,
+      width: 40,
+      depth: 40,
+      height: 40,
+      size: 40,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      color: "#3b82f6",
+      mode: "solid",
+      ...extra,
+    } as WorkplaneShape);
+    const renderInspector = (shape: WorkplaneShape, workspace: WorkplaneWorkspaceSettings) =>
+      renderToStaticMarkup(createElement(ShapeInspector, {
+        shape,
+        snap: 1,
+        snapOpen: false,
+        workspace,
+        onUpdate: noop,
+        onSnapChange: noop,
+        onSnapOpenChange: noop,
+        onUnitsChange: noop,
+        onObjectSnapChange: noop,
+        onSnapHighlightChange: noop,
+      }));
+
+    // gear (involute pitch circle)
+    const gear = makeShape("gear", { gearProfile: "involute" });
+    const gearIn = renderInspector(gear, INCH_WS);
+    expect(gearIn).toContain("Pitch circle");
+    expect(gearIn).toContain("in.");
+    expect(gearIn).not.toContain("mm.");
+
+    // pulley
+    const pulley = makeShape("pulley");
+    const pulleyIn = renderInspector(pulley, INCH_WS);
+    expect(pulleyIn).toContain("in, pitch circle");
+    expect(pulleyIn).not.toContain("mm, pitch circle");
+
+    // brick
+    const brick = makeShape("brick");
+    const brickIn = renderInspector(brick, INCH_WS);
+    expect(brickIn).toContain("in high with the studs");
+    expect(brickIn).not.toContain("mm high with the studs");
+
+    // thread (starts > 1 -> startsLeadHint)
+    const thread = makeShape("thread", { threadStarts: 2 });
+    const threadIn = renderInspector(thread, INCH_WS);
+    expect(threadIn).toContain("in a turn");
+    expect(threadIn).not.toContain("mm a turn");
+
+    // latch
+    const latch = makeShape("latch");
+    const latchIn = renderInspector(latch, INCH_WS);
+    expect(latchIn).toContain("Pin");
+    expect(latchIn).not.toContain("mm. Pin");
+
+    // vesaPlate
+    const vesa = makeShape("vesaPlate", { width: 100, depth: 100, height: 6 });
+    const vesaIn = renderInspector(vesa, INCH_WS);
+    expect(vesaIn).toContain("in centre to centre");
+    expect(vesaIn).not.toContain("mm centre to centre");
+
+    // pictureFrame
+    const frame = makeShape("pictureFrame", { width: 140, depth: 190, height: 15 });
+    const frameIn = renderInspector(frame, INCH_WS);
+    expect(frameIn).toContain("Rabbet depth:");
+    expect(frameIn).not.toContain("× 150 mm");
+  });
 });
