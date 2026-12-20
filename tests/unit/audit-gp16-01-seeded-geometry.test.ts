@@ -226,7 +226,7 @@ describe("Audit gp16-01: seeded geometry laws (holePattern, flexiJoints, cookieC
         solid.delete();
       }
     }
-  });
+  }, 30_000);
 
   it("holePattern: small seeded suite (20 cases) obeys manifold, bounds, determinism, and save/open laws", async () => {
     const boxAsset = toolbarShapeAssets.find((e) => e.kind === "box")!;

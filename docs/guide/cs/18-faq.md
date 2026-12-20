@@ -120,7 +120,7 @@ Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 
 ### Moje 3D myš se nerozpozná nebo se otáčí obráceně. Co s tím?
 
-V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají.
+V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají. Ve Firefoxu a Safari nebo s 3DxWare, ovladačem od 3Dconnexion, zaškrtněte místo toho {{ui:workspace.spaceMouse3dx}}: 3DxWare pak pohybuje pohledem v každém prohlížeči a tlačítka myši mohou spouštět příkazy layerlingu, nastavené v nastavení 3DxWare.
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 

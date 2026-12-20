@@ -19,6 +19,8 @@ export function useSettingsSearch(query: string) {
   const searching = queryTokens(query).length > 0;
   const wanted = searching ? query : markedQuery;
   const keptRef = useRef<{ query: string; elements: WeakSet<Element> }>({ query: "", elements: new WeakSet() });
+  const appliedRef = useRef(false);
+  const skipCountsRerenderRef = useRef<{ state: string; keywords: ReadonlyMap<string, readonly string[]> } | null>(null);
   const keywords = useMemo(() => {
     const map = new Map<string, string[]>();
     for (const [key, words] of Object.entries(SETTINGS_KEYWORDS)) {
@@ -34,20 +36,32 @@ export function useSettingsSearch(query: string) {
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
+    const state = `${searching}:${wanted}`;
     const run = () => {
       body.classList.toggle("search-marked", !searching && Boolean(wanted));
       if (!wanted) {
-        clearSettingsSearch(body);
-        closeSearchOpened(body);
+        if (appliedRef.current) {
+          clearSettingsSearch(body);
+          closeSearchOpened(body);
+          appliedRef.current = false;
+        }
         return;
       }
-      const state = `${searching}:${wanted}`;
       if (keptRef.current.query !== state) keptRef.current = { query: state, elements: new WeakSet() };
+      appliedRef.current = true;
       const next = applySettingsSearch(body, { query: wanted, mode: searching ? "filter" : "mark", keywords, kept: keptRef.current.elements });
       if (!searching) return;
-      setCounts((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+      setCounts((current) => {
+        if (JSON.stringify(current) === JSON.stringify(next)) return current;
+        skipCountsRerenderRef.current = { state, keywords };
+        return next;
+      });
     };
-    run();
+    const skipped = skipCountsRerenderRef.current;
+    skipCountsRerenderRef.current = null;
+    if (!(skipped && wanted && skipped.state === state && skipped.keywords === keywords)) {
+      run();
+    }
     if (!wanted) return;
     // Parts of the window that change on their own, without the window being drawn anew.
     const observer = new MutationObserver(run);

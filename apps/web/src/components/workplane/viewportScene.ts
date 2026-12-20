@@ -11,7 +11,7 @@ import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
@@ -345,9 +345,16 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   controls.addEventListener("change", requestRender);
   // Any camera input (drag, wheel, touch) takes over from a view cube turn that is still running.
   const cancelCameraTurn = () => {
-    state.cameraTurn = null;
+    stopCameraTurn(state);
   };
   controls.addEventListener("start", cancelCameraTurn);
+  // The 3D mouse through 3DxWare may turn the view over the top, upside down (navlibCamera.ts); a turn with the mouse or
+  // a finger sets it upright again first, as their own turn cannot go over the top.
+  const uprightForMouseTurn = () => {
+    const turning = (controls as unknown as { state: number }).state;
+    if (state.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) state.camera.up.set(0, 1, 0);
+  };
+  controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
@@ -368,6 +375,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
+    controls.removeEventListener("start", uprightForMouseTurn);
     cameraDragGuard.dispose();
     ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });

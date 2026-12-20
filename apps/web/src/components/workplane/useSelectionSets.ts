@@ -75,7 +75,8 @@ export function useSelectionSets({
       onNotice(t("selectionSets.nothing", { name }));
       return [];
     }
-    const next = add ? [...currentSelection().filter((id) => !found.includes(id)), ...found] : found;
+    const foundSet = add ? new Set(found) : null;
+    const next = foundSet ? [...currentSelection().filter((id) => !foundSet.has(id)), ...found] : found;
     select(next);
     onNotice(tPlural(found.length, "selectionSets.selectedOne", "selectionSets.selected", { name }));
     return next;

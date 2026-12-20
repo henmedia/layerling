@@ -120,7 +120,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 ### 3D 마우스가 인식되지 않거나 반대 방향으로 움직입니다. 어떻게 해야 하나요?
 
-Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다.
+Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다. Firefox와 Safari에서, 또는 3Dconnexion의 드라이버인 3DxWare가 있으면 대신 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. 그러면 3DxWare가 모든 브라우저에서 화면을 움직이고, 마우스 버튼으로 3DxWare 설정에서 지정한 layerling 명령을 실행할 수 있습니다.
 
 자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
 

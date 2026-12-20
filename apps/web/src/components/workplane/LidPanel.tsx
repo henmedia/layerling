@@ -131,10 +131,11 @@ import {
 } from "@/lib/lidTool";
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { useLanguage } from "@/lib/useLanguage";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
  * A lid for a body open at the top (#1009): pushed into the opening, put over the outside, gripping the wall from both
@@ -233,7 +234,14 @@ export function LidPanel({
   const magnetsFit = lidTakesMagnets(settings);
   const cornerScrews = settings.cornerScrews && magnetsFit;
   const tooThin = (settings.magnets || settings.cornerScrews) && magnetsFit && settings.thickness < needed - 1e-9;
-  const millimetres = (value: number) => value.toLocaleString(numberLocale());
+  const plainNum = (value: number) => value.toLocaleString(numberLocale());
+  const lenWs = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+  const unitSuffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const millimetres = (value: number) => formatLengthWithUnit(value, lenWs);
+  const lenNum = (value: number) => {
+    const text = millimetres(value);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
   // A lip and a rim together would hit the back wall as the lid swings open: the hinge goes with a lip, a flat lid or a
   // cap, whose hinge sits below its rim (Discussion #1220).
   const hingeFits = LID_HINGE_TYPES.includes(settings.type);
@@ -344,7 +352,7 @@ export function LidPanel({
                 ? t("lid.neckNotRound")
                 : t(neckMiss ? "lid.neckSize" : "lid.neckFits", {
                   measured: millimetres(Math.round(200 * neckTop.outer) / 100), standard: standard.name,
-                  from: millimetres(Math.round(standard.neckFrom * 100) / 100), to: millimetres(Math.round(standard.neckTo * 100) / 100),
+                  from: lenNum(Math.round(standard.neckFrom * 100) / 100), to: millimetres(Math.round(standard.neckTo * 100) / 100),
                 })}
           </span>
           {neckTop !== undefined && (neckTop === null || neckMiss) ? (
@@ -579,7 +587,7 @@ export function LidPanel({
         {standard ? (
           <span className="shell-openings-summary">{t("lid.screwStandardHint", {
             standard: standard.name, major: millimetres(standard.major), pitch: millimetres(standard.pitch), depth: millimetres(standard.capDepth),
-            from: millimetres(Math.round(standard.neckFrom * 100) / 100), to: millimetres(Math.round(standard.neckTo * 100) / 100),
+            from: lenNum(Math.round(standard.neckFrom * 100) / 100), to: millimetres(Math.round(standard.neckTo * 100) / 100),
           })}</span>
         ) : screw ? (
           <span className="shell-openings-summary">{t("lid.screwHint", { depth: millimetres(Math.round(thread.depth * 100) / 100), height: millimetres(Math.round(thread.height * 10) / 10) })}</span>
@@ -612,7 +620,7 @@ export function LidPanel({
             onChange={(value) => onChange({ bayonetDetent: value })}
           />
           <span className="shell-openings-summary">{t("lid.bayonetDetentHint")}</span>
-          <span className="shell-openings-summary">{t("lid.bayonetHint", { count: settings.bayonetLugs, turn: millimetres(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
+          <span className="shell-openings-summary">{t("lid.bayonetHint", { count: settings.bayonetLugs, turn: plainNum(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
         </>) : null}
         {/* The body widened below a screw cap to the cap's width, so the two close flush (Discussion #2148); not with a tether, whose ring goes round the body there. */}
         {lidFlushBaseFits(settings) && !settings.tether ? (<>
@@ -754,7 +762,7 @@ export function LidPanel({
                   disabled={busy}
                   onClick={() => withMagnet({ magnetDiameter: diameter, magnetHeight: height })}
                 >
-                  {t("lid.magnetSizeOption", { diameter: millimetres(diameter), height: millimetres(height) })}
+                  {t("lid.magnetSizeOption", { diameter: plainNum(diameter), height: plainNum(height) })}
                 </button>
               );
             })}

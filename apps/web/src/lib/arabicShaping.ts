@@ -140,6 +140,9 @@ function joinsPrevious(char: string) {
  */
 export function shapeText(text: string, hasGlyph: (char: string) => boolean = () => true): string {
   if (!textNeedsShaping(text)) return text;
+  if (text.includes("\n")) {
+    return text.split(/(\r?\n)/).map((part, index) => (index % 2 === 1 ? part : shapeText(part, hasGlyph))).join("");
+  }
   // Letters with their marks: a mark follows its letter and is skipped when looking for neighbours.
   const letters: string[] = [];
   const marksAfter: string[][] = [];

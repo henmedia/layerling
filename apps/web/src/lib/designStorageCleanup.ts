@@ -14,8 +14,18 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.designDescription.",
 ] as const;
 
+/** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */
+const suppressedDesignViews = new Set<string>();
+
+export function isDesignViewSuppressed(projectId: string | null | undefined): boolean {
+  return Boolean(projectId && suppressedDesignViews.has(projectId));
+}
+
 /** Removes what the browser kept beside these designs. Storage that cannot be reached is left as it is. */
 export function removeDesignStorage(projectIds: readonly string[], storage?: Pick<Storage, "removeItem"> | null) {
+  for (const projectId of projectIds) {
+    if (projectId) suppressedDesignViews.add(projectId);
+  }
   let target = storage;
   if (target === undefined) {
     try {

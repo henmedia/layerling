@@ -6,12 +6,15 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
+import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { measurementOptionLabel } from "@/lib/measurementUnits";
 import { customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
 import type { CustomSnapGrid, GridSize } from "@/types/layerling";
 
 type SnapGridMenuProps = {
   units: string;
+  /** The workspace scale, so the unit switch in the menu title names it (Issue #2884). */
+  scale?: string;
   /** The user's own snap measures, listed after the fixed steps. */
   customGrids?: CustomSnapGrid[];
   snap: GridSize;
@@ -76,6 +79,8 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
+  // Remember what held focus before the menu opened (captured during initial render, before useLayoutEffect moves focus inside).
+  const [before] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
   useLayoutEffect(() => {
     const element = menuRef.current;
@@ -119,6 +124,16 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
     };
   }, [onClose]);
 
+  useEffect(() => {
+    const menu = menuRef.current;
+    return () => {
+      const now = document.activeElement;
+      if (before?.isConnected && (!now || now === document.body || menu?.contains(now))) {
+        before.focus({ preventScroll: true });
+      }
+    };
+  }, [before]);
+
   const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -145,10 +160,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       <div className="snap-menu-title">
         <span>{t("inspector.snapGrid")}</span>
         {onUnitsChange ? (
-          <span className="snap-units" role="group" aria-label={t("inspector.unitsSwitch")} title={t("inspector.unitsSwitch")}>
-            <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={menu.units === "Metric (Default)"} onClick={() => onUnitsChange("Metric (Default)")}>mm</button>
-            <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={menu.units === "Imperial"} onClick={() => onUnitsChange("Imperial")}>in</button>
-          </span>
+          <UnitsSwitch units={menu.units} scale={menu.scale} onUnitsChange={onUnitsChange} />
         ) : null}
         <GuideHelpLink section="gridAndSnapping" iconSize={14} />
       </div>

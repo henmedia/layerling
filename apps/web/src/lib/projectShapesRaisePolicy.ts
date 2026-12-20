@@ -27,6 +27,8 @@ export function toleratesRaisedStorage(version: unknown): boolean {
  * version, an error, a late answer from an old tab, a failed raise) means: no raise in this session.
  */
 export type RaisePolicy = {
+  /** The start page can see an old tab before the first design opens. */
+  observeVersion(version: unknown): void;
   /** Starts asking in the background; harmless to call again. */
   start(): void;
   /** True once the other tabs are known to be tolerant and the raise has not started or failed. */
@@ -75,6 +77,9 @@ export function createRaisePolicy(options: {
     state = "denied";
     stopListening();
   };
+  const observeVersion = (version: unknown) => {
+    if (!toleratesRaisedStorage(version)) deny();
+  };
 
   const defaultCreate = (name: string): ChannelLike => {
     if (typeof BroadcastChannel === "undefined") throw new Error("No BroadcastChannel");
@@ -82,6 +87,7 @@ export function createRaisePolicy(options: {
   };
 
   return {
+    observeVersion,
     start() {
       if (state !== "idle") return;
       state = "asking";
@@ -97,9 +103,7 @@ export function createRaisePolicy(options: {
       created.onmessage = (event: MessageEvent) => {
         const message: unknown = event.data;
         if (!isTabPresenceMessage(message)) return;
-        if (message.kind === "here" || message.kind === "hello") {
-          if (!toleratesRaisedStorage(message.version)) deny();
-        }
+        if (message.kind === "here" || message.kind === "hello") observeVersion(message.version);
       };
       created.onmessageerror = () => deny();
       try {

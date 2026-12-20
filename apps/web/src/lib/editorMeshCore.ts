@@ -818,6 +818,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchLeft: shape.skadisNotchLeft,
         skadisNotchFront: shape.skadisNotchFront,
         skadisNotchRight: shape.skadisNotchRight,
+        skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -1111,7 +1112,7 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
  * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
  * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
  */
-function framingMeshForShape(shape: WorkplaneShape): MeshData {
+export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
 }
@@ -1169,7 +1170,7 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];

@@ -56,8 +56,13 @@ describe("a mesh file made in one go", () => {
     expect(file.triangles).toBeGreaterThan(0);
   });
 
-  it("writes nothing but a header for a design without bodies", async () => {
-    const file = await meshExportFile([box("hole", { hole: true })], "stl", "Empty");
-    expect(file).toMatchObject({ bodies: 0, triangles: 0 });
+  it("refuses a design without bodies or where a loose hole swallows every solid", async () => {
+    const holeOnly = [box("hole", { hole: true })];
+    const swallowed = [box("a"), box("bigHole", { hole: true, width: 40, depth: 40, size: 40, height: 40, elevation: -10 })];
+    for (const emptyDesign of [holeOnly, swallowed]) {
+      await expect(meshExportFile(emptyDesign, "stl", "Empty")).rejects.toThrow(/STL export needs at least one body/i);
+      await expect(meshExportFile(emptyDesign, "obj", "Empty")).rejects.toThrow(/OBJ export needs at least one body/i);
+      await expect(meshExportFile(emptyDesign, "3mf", "Empty")).rejects.toThrow(/3MF export needs at least one body/i);
+    }
   });
 });

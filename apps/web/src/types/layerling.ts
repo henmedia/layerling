@@ -462,7 +462,7 @@ export type ShapeCustomization = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -528,7 +528,7 @@ export type ShapeCustomization = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -733,6 +733,11 @@ export type ShapeCustomization = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -1055,6 +1060,12 @@ export type WorkplaneWorkspaceSettings = {
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
   zoomSpeed: number;
+  /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
+  wheelFieldStep: number;
+  /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */
+  wheelDragStep: number;
+  /** One mouse wheel notch while something is being turned, in degrees. */
+  wheelTurnStep: number;
   /** How fast shifting the 3D view follows the mouse, a slider from 1 to 9; at 5 the grabbed point stays under the cursor (#1553). */
   panSpeed: number;
   /**
@@ -1953,11 +1964,13 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /** Version gate for grating platforms created since 1.209.0 (2D CrossSection extrusion for fast dense builds); missing on older saved designs so released platforms keep bit-identical meshes and edge order. */
+  platformV2?: true;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -1966,6 +1979,8 @@ export type WorkplaneShape = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
+  /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
+  brickV2?: true;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2028,7 +2043,7 @@ export type WorkplaneShape = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -2253,6 +2268,11 @@ export type WorkplaneShape = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;

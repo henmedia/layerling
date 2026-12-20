@@ -240,7 +240,7 @@ export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFa
   };
 
   const addSplit = (segment: SketchSegment, amount: number, pointId: string) => {
-    if (amount <= ENDPOINT_EPSILON || amount >= 1 - ENDPOINT_EPSILON) return;
+    if (amount <= ENDPOINT_EPSILON || amount >= 1 - ENDPOINT_EPSILON || pointId === segment.startId || pointId === segment.endId) return;
     const current = splits.get(segment.id) ?? [];
     if (!current.some((entry) => entry.pointId === pointId || Math.abs(entry.amount - amount) <= ENDPOINT_EPSILON)) {
       current.push({ amount, pointId });

@@ -6,7 +6,13 @@ import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
  * and the notes pinned to it when it was opened, where they stood - cancelling
  * puts them back.
  */
-export type OpenGroupLevel = { original: WorkplaneShape; childIds: string[]; notes: WorkplaneNote[] };
+export type OpenGroupLevel = {
+  original: WorkplaneShape;
+  childIds: string[];
+  /** The loose part ids created when the group was opened (before any replacements). */
+  openedIds?: readonly string[];
+  notes: WorkplaneNote[];
+};
 
 export function mcpOpenGroupSummary(level: OpenGroupLevel) {
   return { groupId: level.original.id, name: displayShapeName(level.original), partIds: level.childIds };

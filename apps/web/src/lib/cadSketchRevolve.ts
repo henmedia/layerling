@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles } from "@/lib/cadSolidHandles";
 import { cadSketchRegions, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { circularArcMidpoint } from "@/lib/sketchCircularArc";
 import { solidSketchProfile } from "@/lib/sketchConstruction";
@@ -44,21 +45,23 @@ function onLine(from: { x: number; z: number }, to: { x: number; z: number }, po
  * axis comes out at x < 0 and is cut off from the face afterwards.
  */
 function sectionWire(cad: OcctKernel, path: OrderedCadSketchPath, maxZ: number) {
-  const map = (point: { x: number; z: number }) => ({ x: -point.x, y: maxZ - point.z, z: 0 });
-  const edges = path.steps.map(({ segment, from, to }) => {
-    const forward = segment.startId === from.id;
-    const first = forward ? from.handleOut : from.handleIn;
-    const second = forward ? to.handleIn : to.handleOut;
-    // A curve whose handles lie on the line between its ends is that line: so a top drawn as such a curve stays a flat face to hollow from (#1183).
-    if ((segment.kind ?? "line") !== "line" && first && second && !(onLine(from, to, first) && onLine(from, to, second))) {
-      // A rounded corner turns into a torus piece, not a free-form surface.
-      const middle = circularArcMidpoint(from, first, second, to);
-      if (middle) return cad.makeArcEdge(map(from), map(middle), map(to));
-      return cad.makeBezierEdge([map(from), map(first), map(second), map(to)]);
-    }
-    return cad.makeLineEdge(map(from), map(to));
+  return withSolidHandles(cad, (own) => {
+    const map = (point: { x: number; z: number }) => ({ x: -point.x, y: maxZ - point.z, z: 0 });
+    const edges = path.steps.map(({ segment, from, to }) => {
+      const forward = segment.startId === from.id;
+      const first = forward ? from.handleOut : from.handleIn;
+      const second = forward ? to.handleIn : to.handleOut;
+      // A curve whose handles lie on the line between its ends is that line: so a top drawn as such a curve stays a flat face to hollow from (#1183).
+      if ((segment.kind ?? "line") !== "line" && first && second && !(onLine(from, to, first) && onLine(from, to, second))) {
+        // A rounded corner turns into a torus piece, not a free-form surface.
+        const middle = circularArcMidpoint(from, first, second, to);
+        if (middle) return own(cad.makeArcEdge(map(from), map(middle), map(to)));
+        return own(cad.makeBezierEdge([map(from), map(first), map(second), map(to)]));
+      }
+      return own(cad.makeLineEdge(map(from), map(to)));
+    });
+    return own(cad.makeWire(edges));
   });
-  return cad.makeWire(edges);
 }
 
 /**
@@ -81,23 +84,25 @@ export function buildRevolvedSketchSolid(cad: OcctKernel, sketch: SketchProfile,
   const angle = Math.min(2 * Math.PI, (sweep * Math.PI) / 180);
   const rotation = sweepAngle < 0 ? startAngle + sweepAngle : startAngle;
   const axis = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } };
-  const solids: ShapeHandle[] = regions.flatMap((region) => {
-    let face = cad.makeFace(sectionWire(cad, region.outer, maxZ));
-    if (region.holes.length > 0) face = cad.addHolesInFace(face, region.holes.map((hole) => sectionWire(cad, hole, maxZ)));
-    const bounds = cad.getBoundingBox(face, false);
-    if (bounds.xmax <= AXIS_TOLERANCE) return [];
-    // The part past the axis would turn through the body; keep only the half x >= 0, which may leave several faces.
-    const faces = bounds.xmin < -AXIS_TOLERANCE
-      ? cad.getSubShapes(cad.common(face, cad.translate(cad.makeRectangle(bounds.xmax + 1, bounds.ymax - bounds.ymin + 2), 0, bounds.ymin - 1, 0)), "face")
-      : [face];
-    return faces.map((piece) => {
-      let solid = cad.revolve(piece, axis, angle);
-      if (Math.abs(rotation) > 1e-8) solid = cad.rotate(solid, axis, (rotation * Math.PI) / 180);
-      return solid;
+  return withSolidHandles(cad, (own) => {
+    const solids: ShapeHandle[] = regions.flatMap((region) => {
+      let face = own(cad.makeFace(own(sectionWire(cad, region.outer, maxZ))));
+      if (region.holes.length > 0) face = own(cad.addHolesInFace(face, region.holes.map((hole) => own(sectionWire(cad, hole, maxZ)))));
+      const bounds = cad.getBoundingBox(face, false);
+      if (bounds.xmax <= AXIS_TOLERANCE) return [];
+      // The part past the axis would turn through the body; keep only the half x >= 0, which may leave several faces.
+      const faces = bounds.xmin < -AXIS_TOLERANCE
+        ? cad.getSubShapes(own(cad.common(face, own(cad.translate(own(cad.makeRectangle(bounds.xmax + 1, bounds.ymax - bounds.ymin + 2)), 0, bounds.ymin - 1, 0)))), "face").map(own)
+        : [face];
+      return faces.map((piece) => {
+        let solid = own(cad.revolve(piece, axis, angle));
+        if (Math.abs(rotation) > 1e-8) solid = own(cad.rotate(solid, axis, (rotation * Math.PI) / 180));
+        return solid;
+      });
     });
+    if (solids.length === 0) throw new Error("The profile lies right of the revolve axis");
+    const result = solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
+    if (!cad.isValid(result)) throw new Error("OpenCascade produced invalid sketch topology");
+    return result;
   });
-  if (solids.length === 0) throw new Error("The profile lies right of the revolve axis");
-  const result = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
-  if (!cad.isValid(result)) throw new Error("OpenCascade produced invalid sketch topology");
-  return result;
 }

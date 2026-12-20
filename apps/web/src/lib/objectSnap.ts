@@ -258,3 +258,57 @@ export function wallTargetsFromHits(hits: readonly WallHit[], axis: "x" | "z"): 
     .sort((a, b) => a.value - b.value);
   return { min: facing(1), max: facing(-1) };
 }
+
+/** The height range and the footprint of a body, for snapping its height to another body's (forum, Kanal-Nautiker). */
+export type HeightSnapBox = { minY: number; maxY: number; minX: number; maxX: number; minZ: number; maxZ: number };
+
+/** A horizontal alignment: a height where the moved body lines up with others, and the area to mark. `face`: a top or bottom meets a top or bottom, not a middle. */
+export type HeightSnapGuide = { value: number; face: boolean; minX: number; maxX: number; minZ: number; maxZ: number };
+
+/**
+ * The smallest lift (at most `threshold`) that lays the bottom, middle or top of `moving` onto the bottom, middle or
+ * top of a target, and the horizontal alignments the moved body then has.
+ */
+export function heightSnapOffset(moving: HeightSnapBox, targets: readonly HeightSnapBox[], threshold: number): { dy: number | null; guides: HeightSnapGuide[] } {
+  if (targets.length === 0 || !(threshold > 0)) return { dy: null, guides: [] };
+  const own = lines(moving.minY, moving.maxY);
+  let dy: number | null = null;
+  targets.forEach((target) => {
+    lines(target.minY, target.maxY).forEach((line) => {
+      own.forEach((value) => {
+        dy = nearer(dy, line - value, threshold);
+      });
+    });
+  });
+  if (dy === null) return { dy: null, guides: [] };
+  return { dy, guides: heightAlignments({ ...moving, minY: moving.minY + dy, maxY: moving.maxY + dy }, targets) };
+}
+
+/** Every height at which the box lines up with a target (top, bottom or middle), with the footprints of both. */
+export function heightAlignments(moving: HeightSnapBox, targets: readonly HeightSnapBox[], tolerance = 1e-4): HeightSnapGuide[] {
+  const ownLines = lines(moving.minY, moving.maxY);
+  const guides: HeightSnapGuide[] = [];
+  targets.forEach((target) => {
+    lines(target.minY, target.maxY).forEach((line, targetIndex) => {
+      ownLines.forEach((value, ownIndex) => {
+        if (Math.abs(line - value) > tolerance) return;
+        const face = targetIndex !== 1 && ownIndex !== 1;
+        const found = guides.find((guide) => Math.abs(guide.value - line) <= tolerance);
+        const area = {
+          minX: Math.min(moving.minX, target.minX), maxX: Math.max(moving.maxX, target.maxX),
+          minZ: Math.min(moving.minZ, target.minZ), maxZ: Math.max(moving.maxZ, target.maxZ),
+        };
+        if (!found) {
+          guides.push({ value: line, face, ...area });
+          return;
+        }
+        found.face = found.face || face;
+        found.minX = Math.min(found.minX, area.minX);
+        found.maxX = Math.max(found.maxX, area.maxX);
+        found.minZ = Math.min(found.minZ, area.minZ);
+        found.maxZ = Math.max(found.maxZ, area.maxZ);
+      });
+    });
+  });
+  return guides;
+}

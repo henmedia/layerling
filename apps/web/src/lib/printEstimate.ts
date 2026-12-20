@@ -36,14 +36,15 @@ export type PrintEstimate = {
 };
 
 export function printEstimate(volumeMm3: number, material: PrintMaterial = DEFAULT_PRINT_MATERIAL): PrintEstimate {
+  const safeMaterial = normalizePrintMaterial(material);
   const volume = Math.max(0, Number.isFinite(volumeMm3) ? volumeMm3 : 0);
   const volumeCm3 = volume / 1000;
   const radius = FILAMENT_DIAMETER_MM / 2;
   return {
-    material,
+    material: safeMaterial,
     volumeMm3: volume,
     volumeCm3,
-    grams: volumeCm3 * PRINT_MATERIAL_DENSITY[material],
+    grams: volumeCm3 * PRINT_MATERIAL_DENSITY[safeMaterial],
     filamentMeters: volume / (Math.PI * radius * radius) / 1000,
   };
 }
@@ -130,11 +131,12 @@ export function printEstimateWithInfill(
   infillPercent = DEFAULT_INFILL_PERCENT,
   walls = DEFAULT_WALLS,
 ): PrintEstimateWithInfill {
+  const safeMaterial = normalizePrintMaterial(material);
   const infill = normalizeInfillPercent(infillPercent);
   const wallCount = normalizeWalls(walls);
   return {
-    solid: printEstimate(volumeMm3, material),
-    printed: printEstimate(printedVolume(volumeMm3, areas, infill, wallCount), material),
+    solid: printEstimate(volumeMm3, safeMaterial),
+    printed: printEstimate(printedVolume(volumeMm3, areas, infill, wallCount), safeMaterial),
     infillPercent: infill,
     walls: wallCount,
   };

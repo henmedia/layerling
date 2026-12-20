@@ -364,7 +364,7 @@ function textBackInside(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneS
  * How a name tag's bottom layer fits its back text (tagBack.ts): `size` when it was made smaller to fit, `clipped` when
  * some of it is cut off at the outline all the same. Nothing of either without the 2D kernel.
  */
-export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): { clipped: boolean; size?: number } {
+export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): { clipped: boolean; size?: number; empty?: boolean } {
   if (!shape.textBack) return { clipped: false };
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
@@ -372,8 +372,8 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
     return item;
   };
   try {
-    const { clipped, size } = textBackInside(runtime, keep as Keep, shape);
-    return { clipped, ...(size !== undefined ? { size } : {}) };
+    const { region, clipped, size } = textBackInside(runtime, keep as Keep, shape);
+    return { clipped, ...(size !== undefined ? { size } : {}), ...(!region ? { empty: true } : {}) };
   } catch {
     return { clipped: false };
   } finally {

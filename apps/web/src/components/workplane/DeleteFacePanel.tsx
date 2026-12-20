@@ -8,6 +8,7 @@ import { EdgeFeatureHistory, type EdgeHistoryOption } from "@/components/workpla
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
  * Deleting faces of a body (#451): the faces are clicked on the body, the
@@ -23,6 +24,7 @@ export function DeleteFacePanel({
   appliedFeatureCount,
   reversibleFeatureCount,
   historyOptions,
+  workspace,
   onRemoveFeature,
   onClear,
   onApply,
@@ -40,6 +42,7 @@ export function DeleteFacePanel({
   appliedFeatureCount: number;
   reversibleFeatureCount: number;
   historyOptions: EdgeHistoryOption[];
+  workspace?: WorkplaneWorkspaceSettings;
   onRemoveFeature: (id: string) => void;
   onClear: () => void;
   onApply: () => void;
@@ -77,6 +80,7 @@ export function DeleteFacePanel({
         appliedFeatureCount={appliedFeatureCount}
         reversibleFeatureCount={reversibleFeatureCount}
         historyOptions={historyOptions}
+        workspace={workspace}
         onRemoveFeature={onRemoveFeature}
       />
 

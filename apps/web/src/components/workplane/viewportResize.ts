@@ -9,7 +9,7 @@ import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyG
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
+import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type HeightSnapBox, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -137,6 +137,8 @@ export type TransformDragState = {
    * guideY: where its lines are drawn.
    */
   slideSnap?: { moving: SnapBox; targets: SnapBox[]; walls?: MoveWallSnap; guideY: number };
+  /** The lift arrow on the flat workplane (forum, Kanal-Nautiker): the heights of the other bodies it snaps to; `null` once found there are none. Made on the first move. */
+  liftHeightSnap?: { moving: HeightSnapBox; targets: HeightSnapBox[] } | null;
   /** A side or corner handle on the flat workplane (Discussion #1647): one side for a side handle, two for a corner; guideY: where its lines are drawn. */
   resizeSnap?: { sides: ResizeSnapSide[]; guideY: number };
   rotationAxisVector?: THREE.Vector3;
@@ -161,7 +163,14 @@ export type TransformDragState = {
   lastFrameHeight?: number;
   /** Whether that height grew round the middle (Alt, or Grow from the centre): the same height then stands elsewhere. */
   lastFrameHeightCentred?: boolean;
+  /** What the mouse wheel has added: millimetres for a size or lift, degrees for a turn; kept until the drag lets go. */
+  wheelNudge?: number;
+  /** Where the pointer last was, so a turn of the wheel can work the drag out again without a move. */
+  lastPointer?: DragPointer;
 };
+
+/** The pointer as a drag last saw it. */
+export type DragPointer = { clientX: number; clientY: number; shiftKey: boolean; altKey: boolean };
 
 /**
  * Whether a drag on a height handle has a height to give that it did not give last time, which is then remembered.
@@ -542,12 +551,15 @@ function resizeShapeFromFrameHandleBox(
   // A handle dragged past the opposite side keeps growing there, as in Tinkercad: the size is the
   // distance from that side and the body stands on the other side of it.
   // A side that snapped to another body (Discussion #1647) keeps that size off the grid.
+  // The mouse wheel's fine step goes on after the grid; Shift+corner adds it once after proportional scaling.
+  const nudge = transform.wheelNudge ?? 0;
+  const axisNudge = shiftKey && signs.x && signs.z ? 0 : nudge;
   const axisResize = (current: number, delta: number, sign: number, free: boolean) => {
     if (!sign) {
       return { size: current, flipped: false };
     }
     const raw = current + sign * delta * (altKey ? 2 : 1);
-    return { size: snapDimension(Math.abs(raw), free ? 0 : step, MIN_SHAPE_SIZE, maxSize), flipped: raw < 0 && !altKey };
+    return { size: clamp(snapDimension(Math.abs(raw), free ? 0 : step, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize), flipped: raw < 0 && !altKey };
   };
 
   const resizedX = axisResize(width, localDelta.x, signs.x, freeAxes.includes("x"));
@@ -587,6 +599,14 @@ function resizeShapeFromFrameHandleBox(
     const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
     nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     nextDepth = snapDimension(depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+    if (nudge) {
+      // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
+      const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(nextWidth, nextDepth));
+      const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, nextWidth, nextDepth);
+      const grown = clamp((nextWidth + nudge) / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.min(minGrow, maxGrow), maxGrow);
+      nextWidth *= grown;
+      nextDepth *= grown;
+    }
     uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
     // Past the opposite corner both sides cross together.
     flipX = flipZ = flipX || flipZ;
@@ -1066,7 +1086,10 @@ export function resizeSelectionFromHandle(
   const localDelta = transform.scaleStartPoint ? frameLocalDelta(frame, transform.scaleStartPoint, point) : new THREE.Vector3();
   const signs = transform.scaleSigns ?? resizeSignsForHandle(handleKey);
   // Past the opposite side the selection keeps growing there, mirrored: its scale is negative then
-  // and the bodies in it change sides with it.
+  // and the bodies in it change sides with it. The mouse wheel's fine step goes on after the grid;
+  // Shift+corner adds it once after proportional scaling.
+  const nudge = transform.wheelNudge ?? 0;
+  const axisNudge = shiftKey && signs.x && signs.z ? 0 : nudge;
   const axisResize = (current: number, delta: number, sign: number, free: boolean) => {
     if (!sign) {
       return { size: current, scale: 1, flipped: false };
@@ -1074,11 +1097,11 @@ export function resizeSelectionFromHandle(
     // A side that snapped to another body (Discussion #1647) keeps that size off the grid.
     const grid = free ? 0 : step;
     if (altKey) {
-      const size = snapDimension(Math.abs(current + sign * delta * 2), grid, MIN_SHAPE_SIZE, maxSize);
+      const size = clamp(snapDimension(Math.abs(current + sign * delta * 2), grid, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize);
       return { size, scale: size / Math.max(MIN_SHAPE_SIZE, current), flipped: false };
     }
     const rawSize = current + sign * delta;
-    const size = snapDimension(Math.abs(rawSize), grid, MIN_SHAPE_SIZE, maxSize);
+    const size = clamp(snapDimension(Math.abs(rawSize), grid, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize);
     const flipped = rawSize < 0;
     return {
       size,
@@ -1096,8 +1119,14 @@ export function resizeSelectionFromHandle(
     const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(frame.width, frame.depth));
     const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, frame.width, frame.depth);
     const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
-    const width = snapDimension(frame.width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
-    const depth = snapDimension(frame.depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+    const snappedWidth = snapDimension(frame.width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+    const snappedDepth = snapDimension(frame.depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+    // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
+    const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(snappedWidth, snappedDepth));
+    const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, snappedWidth, snappedDepth);
+    const grown = nudge ? clamp((snappedWidth + nudge) / Math.max(MIN_SHAPE_SIZE, snappedWidth), Math.min(minGrow, maxGrow), maxGrow) : 1;
+    const width = snappedWidth * grown;
+    const depth = snappedDepth * grown;
     // Past the opposite corner both sides cross together.
     const flipped = nextX.flipped || nextZ.flipped;
     nextX = {

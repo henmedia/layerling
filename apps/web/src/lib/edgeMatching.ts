@@ -63,6 +63,27 @@ function meanNearest(from: readonly Point[], to: readonly Point[]) {
 }
 
 /**
+ * The angle threshold needed so every selectable stored edge in `pickedIds` stays in the candidate set when
+ * rematching or relaying a saved treatment (e.g. a polygon's 19.7 deg edges saved after lowering the threshold below 25 deg).
+ * Uses the same +1e-3 angle tolerance as `selectableCadModifierEdge`, leaves `baseAngle` unchanged when every stored edge
+ * already meets it, and ignores smooth edges below 1 deg.
+ */
+export function sharpAngleForEdges(
+  edges: readonly CadModifierEdge[],
+  pickedIds: readonly number[],
+  baseAngle: number,
+): number {
+  const picked = new Set(pickedIds);
+  let lowest = baseAngle;
+  for (const edge of edges) {
+    if (!picked.has(edge.id) || !edge.selectable || !edge.manifold || edge.boundary || edge.angle + 1e-3 < 1) continue;
+    if (edge.angle + 1e-3 >= baseAngle) continue;
+    if (edge.angle < lowest) lowest = edge.angle;
+  }
+  return lowest < baseAngle ? Math.max(1, Math.floor(lowest)) : baseAngle;
+}
+
+/**
  * The picked edges of a body built anew from its changed sketch, by their numbers (#1804). A corner of the outline
  * dragged elsewhere takes its edges with it, so they do not lie where they lay, and in a frame that has grown the
  * others do not either. But a body built the same way from an outline with as many pieces has as many edges, and the

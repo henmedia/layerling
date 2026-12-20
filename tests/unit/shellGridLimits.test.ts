@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_SHELL_DIVIDERS, MAX_SHELL_GRID_CELLS, normalizeShellDividers, shellDividerCount, normalizeShellGrid, SHELL_GRID_FLOOR, shellGridEstimate, shellGridFloor } from "@/lib/shellGridLimits";
 import { clampShellStackHeight } from "@/lib/shellStackLimits";
+import { shellGridCells } from "@/lib/cadShellGrid";
 
 describe("what the Gridfinity floor, the dividers and the stacking of a hollow box offer", () => {
   it("keeps the floor to whole cells, or none", () => {
@@ -15,6 +16,15 @@ describe("what the Gridfinity floor, the dividers and the stacking of a hollow b
     expect(shellGridFloor({ screws: true })).toBeCloseTo(SHELL_GRID_FLOOR + 2.4, 6);
     expect(shellGridFloor({ magnets: true, screws: true })).toBeCloseTo(SHELL_GRID_FLOOR + 2.4, 6);
     expect(shellGridFloor(null)).toBeCloseTo(SHELL_GRID_FLOOR, 6);
+  });
+
+  it("keeps the floor to 12 x 12 cells on a box with room for more", () => {
+    // A box 800 mm square has room for 19 cells a row; the floor keeps 12 of them in each direction.
+    const square = [{ x: -400, z: -400 }, { x: 400, z: -400 }, { x: 400, z: 400 }, { x: -400, z: 400 }];
+    const cells = shellGridCells(square, MAX_SHELL_GRID_CELLS);
+    expect(cells).toHaveLength(144);
+    expect(new Set(cells.map((cell) => cell.x)).size).toBe(12);
+    expect(new Set(cells.map((cell) => cell.z)).size).toBe(12);
   });
 
   it("keeps the dividers to whole numbers up to the most", () => {

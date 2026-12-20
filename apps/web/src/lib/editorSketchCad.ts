@@ -142,6 +142,16 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
   });
 }
 
+/** Terminates the sketch CAD worker when no build is waiting so its OCCT WASM heap is freed. */
+export function releaseIdleSketchCadWorker() {
+  if (sketchCadPending.size > 0 || !sketchCadWorker) return false;
+  sketchCadWorker.terminate();
+  sketchCadGate?.dispose();
+  sketchCadWorker = null;
+  sketchCadGate = null;
+  return true;
+}
+
 /** A stored body meshed again on the sketch worker (lib/cadMeshRelief.ts): its triangles in the body's own place, or null when the kernel could not. */
 export async function remeshCadBrep(brep: string, deflection: CadModifierDeflection, capped: CadModifierDeflection) {
   const response = await requestSketchCad({ type: "remesh", brep, deflection, capped });
@@ -209,8 +219,10 @@ export function sketchRebuildSnap(profile: SketchProfile, existing: WorkplaneSha
   if (!before) return SNAP_ALL;
   const settings = (entry: SketchProfile) => orderedJson({ ...entry, points: undefined, segments: undefined, images: undefined });
   if (settings(before) !== settings(profile)) return SNAP_NONE;
-  const was = sketchOutlineExtent(before);
-  const now = sketchOutlineExtent(profile);
+  const solidBefore = solidSketchProfile(before);
+  const solidNow = solidSketchProfile(profile);
+  const was = sketchOutlineExtent(solidBefore.points.length ? solidBefore : before);
+  const now = sketchOutlineExtent(solidNow.points.length ? solidNow : profile);
   const same = (a: number, b: number) => a === b || Math.abs(a - b) <= 1e-9;
   const x = same(was.minX, now.minX) && same(was.maxX, now.maxX);
   const z = same(was.minZ, now.minZ) && same(was.maxZ, now.maxZ);

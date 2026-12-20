@@ -62,7 +62,7 @@ describe("the VESA plate in the settings panel", () => {
     expect(Number(field(panel, "Length").value)).toBe(95);
     expect(Number(field(panel, "Plate thickness").value)).toBe(5);
     expect(Number(field(panel, "Hole diameter").value)).toBe(4.5);
-    expect(hint(panel)).toContain("75 × 75 mm centre to centre");
+    expect(hint(panel)).toContain("75 mm × 75 mm centre to centre");
     expect(panel.textContent).toContain("Hole pattern");
     const select = panel.querySelector("select")!;
     expect([...select.options].map((option) => option.textContent)).toEqual(["75 × 75 mm", "100 × 100 mm"]);
@@ -73,7 +73,7 @@ describe("the VESA plate in the settings panel", () => {
     const panel = mount("vesaPlate100");
     expect(panel.querySelector("select")!.value).toBe("100");
     expect(Number(field(panel, "Width").value)).toBe(120);
-    expect(hint(panel)).toContain("100 × 100 mm centre to centre");
+    expect(hint(panel)).toContain("100 mm × 100 mm centre to centre");
   });
 
   it("switches the pattern and moves the sides with it, so the margin round the holes stays", () => {
@@ -88,7 +88,7 @@ describe("the VESA plate in the settings panel", () => {
   });
 
   it("says when the plate has no room for the holes and what size it needs", () => {
-    expect(hint(mount("vesaPlate75", { width: 80, depth: 95 }))).toBe("No room for the holes: with a 4.5 mm hole the plate must be at least 83.5 × 83.5 mm. It stays closed until it is.");
+    expect(hint(mount("vesaPlate75", { width: 80, depth: 95 }))).toBe("No room for the holes: with a 4.5 mm hole the plate must be at least 83.5 mm × 83.5 mm. It stays closed until it is.");
   });
 
   it("sends the thickness, the hole diameter and the corner radius typed in, within their limits", () => {

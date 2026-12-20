@@ -16,7 +16,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { useWheelField } from "@/lib/useWheelField";
-import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 
 const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 const EDGE_MODIFIER_AMOUNT_STEP = 0.001;
@@ -53,12 +53,14 @@ export function EdgeFeatureHistory({
   appliedFeatureCount,
   reversibleFeatureCount,
   historyOptions,
+  workspace,
   onRemoveFeature,
   onEditFeature,
 }: {
   appliedFeatureCount: number;
   reversibleFeatureCount: number;
   historyOptions: EdgeHistoryOption[];
+  workspace?: WorkplaneWorkspaceSettings;
   onRemoveFeature: (id: string) => void;
   onEditFeature?: (id: string) => void;
 }) {
@@ -92,7 +94,7 @@ export function EdgeFeatureHistory({
               <button className="edge-modifier-history-item" type="button" onClick={() => onRemoveFeature(option.id)}>
                 <RotateCcw size={14} />
                 <span>
-                  <strong>{`${t("edge.revertAction")}: ${edgeHistoryLabel(option)}`}</strong>
+                  <strong>{`${t("edge.revertAction")}: ${edgeHistoryLabel(option, workspace)}`}</strong>
                   <small>{option.targetName}</small>
                   {option.removesNewerCount > 0 ? (
                     <small className="edge-modifier-history-warning">{t("edge.alsoRemovesNewer", { count: option.removesNewerCount })}</small>
@@ -125,6 +127,7 @@ export function EdgeModifierSlider({
   unit,
   workspace,
   length = false,
+  parseWorkspace,
   disabled = false,
   coarse,
   autoFocus = false,
@@ -140,6 +143,7 @@ export function EdgeModifierSlider({
   unit?: string;
   workspace: WorkplaneWorkspaceSettings;
   length?: boolean;
+  parseWorkspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
   disabled?: boolean;
   /**
    * The slider moves in these larger steps and goes only as far as `max`, in millimetres for a length, while the field
@@ -184,7 +188,10 @@ export function EdgeModifierSlider({
     }
   }, [controlStep, controlValue, editing, shownDecimals, workspace.accuracy]);
 
-  const readDraft = (text: string) => length ? parseLengthInput(text, workspace) : parseMeasurementInput(text);
+  const readDraft = (text: string) =>
+    length ? parseLengthInput(text, workspace)
+    : parseWorkspace ? parseLengthInput(text, parseWorkspace)
+    : parseMeasurementInput(text);
   const toModelValue = (nextValue: number) => length ? displayToMillimeters(nextValue, workspace) : nextValue;
 
   // The mouse wheel in the clicked field (#536). What the wheel wrote stays as it is when the field is left, so
@@ -203,7 +210,8 @@ export function EdgeModifierSlider({
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
     const parsed = readDraft(draft);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
-    const next = clamp(wheelNextValue(current, direction, wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in"), keys), controlMin, controlMax);
+    const autoStep = wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in");
+    const next = clamp(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
     // The value has changed under the field: typing back what it opened with is a change again.
@@ -300,6 +308,7 @@ export function EdgeModifierSlider({
       <div className="range-control">
         <input
           type="range"
+          aria-label={label}
           min={rangeMin}
           max={rangeMax}
           step={rangeStep}
@@ -511,6 +520,7 @@ export function EdgeModifierPanel({
         appliedFeatureCount={appliedFeatureCount}
         reversibleFeatureCount={reversibleFeatureCount}
         historyOptions={historyOptions}
+        workspace={workspace}
         onRemoveFeature={onRemoveFeature}
         onEditFeature={onEditFeature}
       />

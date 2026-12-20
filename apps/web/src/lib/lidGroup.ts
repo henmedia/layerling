@@ -51,6 +51,21 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
   })) : null;
 }
 
+/**
+ * The inverse of `lidGroupBody`: when Make lid groups a lone box with the lid's parts (hinge knuckles, latch cheeks,
+ * magnet pockets and posts), the new group takes the box's own pivot, look, folder, lock, formulas and pinned sizes.
+ * Selection-wide pins (`pinnedSelections`) stay dropped, as they named the old ids.
+ */
+export function lidGroupWithBoxMetadata(source: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
+  const withMeta = carryPreservedShapeMetadata(source, {
+    ...group,
+    pinnedSizes: source.pinnedSizes,
+    ...(source.formulas ? { formulas: source.formulas } : {}),
+  });
+  const carried = carryShapePivot(source, withMeta);
+  return carried.pinnedSelections !== undefined ? { ...carried, pinnedSelections: undefined } : carried;
+}
+
 type Standing = Pick<WorkplaneShape, "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorY" | "mirrorZ">;
 
 /**

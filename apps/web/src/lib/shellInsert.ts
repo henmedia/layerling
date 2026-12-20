@@ -411,10 +411,45 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       // The frame here has the scene's front (+z) at -y.
       side = own.min[1] <= bounds.min[1] + reach ? "front" : own.max[0] >= bounds.max[0] - reach ? "right" : own.max[1] >= bounds.max[1] - reach ? "back" : own.min[0] <= bounds.min[0] + reach ? "left" : null;
       if (options.knob) {
-        if (!side) return { error: "knobClosed" };
+        if (!side && !way) return { error: "knobClosed" };
         knobSize = shellInsertKnobSize(options.knobSize, wallTop - floor);
         if (knobSize <= 0) return { error: "knobNoRoom" };
-        const along = side === "front" || side === "back" ? own.max[0] - own.min[0] : own.max[1] - own.min[1];
+        // A rotated box has no axis-aligned outer face matching the AABB, so use the detected outward direction `way`.
+        let outDir: [number, number];
+        let along: number;
+        let at: [number, number];
+        if (side) {
+          outDir = side === "front" ? [0, -1] : side === "right" ? [1, 0] : side === "back" ? [0, 1] : [-1, 0];
+          along = side === "front" || side === "back" ? own.max[0] - own.min[0] : own.max[1] - own.min[1];
+          at = side === "front" ? [(own.min[0] + own.max[0]) / 2, own.min[1]] : side === "back" ? [(own.min[0] + own.max[0]) / 2, own.max[1]] : side === "right" ? [own.max[0], (own.min[1] + own.max[1]) / 2] : [own.min[0], (own.min[1] + own.max[1]) / 2];
+        } else {
+          outDir = way!;
+          const tan: [number, number] = [-outDir[1], outDir[0]];
+          let maxOut = -Infinity;
+          let minTan = Infinity;
+          let maxTan = -Infinity;
+          let faceMinTan = Infinity;
+          let faceMaxTan = -Infinity;
+          const pts = outline.toPolygons().flat();
+          for (const [px, py] of pts) {
+            const pOut = px * outDir[0] + py * outDir[1];
+            const pTan = px * tan[0] + py * tan[1];
+            if (pOut > maxOut) maxOut = pOut;
+            if (pTan < minTan) minTan = pTan;
+            if (pTan > maxTan) maxTan = pTan;
+          }
+          for (const [px, py] of pts) {
+            const pOut = px * outDir[0] + py * outDir[1];
+            if (pOut >= maxOut - 0.15) {
+              const pTan = px * tan[0] + py * tan[1];
+              if (pTan < faceMinTan) faceMinTan = pTan;
+              if (pTan > faceMaxTan) faceMaxTan = pTan;
+            }
+          }
+          const midTan = Number.isFinite(faceMinTan) && Number.isFinite(faceMaxTan) ? (faceMinTan + faceMaxTan) / 2 : (minTan + maxTan) / 2;
+          along = Number.isFinite(faceMinTan) && Number.isFinite(faceMaxTan) && faceMaxTan - faceMinTan > 1 ? faceMaxTan - faceMinTan : maxTan - minTan;
+          at = [outDir[0] * maxOut + tan[0] * midTan, outDir[1] * maxOut + tan[1] * midTan];
+        }
         const half = knobSize / 2;
         const neck = knobNeck(knobSize);
         const reachOut = shellInsertKnobReach(knobSize);
@@ -436,8 +471,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           body = keep(keep(new runtime.CrossSection([profile], "Positive")).revolve(64));
         }
         // Out along +z becomes the front (-y), then the knob is turned to the side it stands at and set on the wall's middle.
-        const turned = keep(keep(body.rotate([90, 0, 0])).rotate([0, 0, side === "front" ? 0 : side === "right" ? 90 : side === "back" ? 180 : 270]));
-        const at: [number, number] = side === "front" ? [(own.min[0] + own.max[0]) / 2, own.min[1]] : side === "back" ? [(own.min[0] + own.max[0]) / 2, own.max[1]] : side === "right" ? [own.max[0], (own.min[1] + own.max[1]) / 2] : [own.min[0], (own.min[1] + own.max[1]) / 2];
+        const angleDeg = side ? (side === "front" ? 0 : side === "right" ? 90 : side === "back" ? 180 : 270) : (Math.atan2(outDir[0], -outDir[1]) * 180) / Math.PI;
+        const turned = keep(keep(body.rotate([90, 0, 0])).rotate([0, 0, angleDeg]));
         slabs.push(keep(turned.translate([at[0], at[1], middle])));
       }
     }

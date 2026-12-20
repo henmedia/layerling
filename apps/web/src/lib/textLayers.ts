@@ -263,7 +263,7 @@ export function layerTextLayersError(value: unknown): string | null {
   return badEdge >= 0 ? `layers[${badEdge}].edge must be a round or chamfer edge with a size` : null;
 }
 
-/** A shape's own (x, y, z) offset in the world: its turn applied, as the scene turns it. */
+/** A shape's own (x, y, z) offset in the world: mirrored and turned, as the scene draws it. */
 function turned(shape: WorkplaneShape, offset: { x: number; z: number }) {
   const euler = new THREE.Euler(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -271,12 +271,12 @@ function turned(shape: WorkplaneShape, offset: { x: number; z: number }) {
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
     "XYZ",
   );
-  return new THREE.Vector3(offset.x, 0, offset.z).applyEuler(euler);
+  return new THREE.Vector3(offset.x * (shape.mirrorX ? -1 : 1), 0, offset.z * (shape.mirrorZ ? -1 : 1)).applyEuler(euler);
 }
 
 /** Which way a shape's own up points: the stack grows that way, on a side face too (#696). */
 function upOf(shape: WorkplaneShape) {
-  return new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(
+  return new THREE.Vector3(0, shape.mirrorY ? -1 : 1, 0).applyEuler(new THREE.Euler(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
     THREE.MathUtils.degToRad(shape.rotation ?? 0),
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
@@ -518,15 +518,15 @@ function withTagBack(topDown: WorkplaneShape[], back: TagBack, pocketDepth: numb
   let carrier: WorkplaneShape = { ...bottom, textBack: sunk };
   // Text that does not fit is made smaller, and what is past the layer's outline even then cut off; the card says which (tagBack.ts).
   const runtime = loadedManifoldRuntime();
-  const fit = runtime ? textBackFit(runtime, carrier) : { clipped: false };
+  const fit: { clipped: boolean; size?: number; empty?: boolean } = runtime ? textBackFit(runtime, carrier) : { clipped: false };
   if (fit.clipped || fit.size !== undefined) carrier = { ...carrier, textBack: { ...sunk, ...(fit.clipped ? { clipped: true } : {}), ...(fit.size !== undefined ? { fitted: fit.size } : {}) } };
-  if (!back.fill || depth <= 0) return [...topDown.slice(0, -1), carrier];
+  if (!back.fill || depth <= 0 || fit.empty) return [...topDown.slice(0, -1), carrier];
   // The fill stands on the bottom layer's underside: its middle is the layer's, moved down its up by half of what it is lower.
   const middle = new THREE.Vector3(bottom.x, (bottom.elevation ?? 0) + bottom.height / 2, bottom.z).addScaledVector(up, -(bottom.height - depth) / 2);
   const { textFlush: _flush, textEdge: _edge, ...plain } = carrier;
   const fill: WorkplaneShape = {
     ...plain,
-    id: fillId ?? `${bottom.id}-back`,
+    id: fillId ?? `${localIdBase(bottom.id)}-back`,
     name: `${bottom.name.replace(/\s\d+$/, "")} back`,
     color: back.fill,
     height: depth,

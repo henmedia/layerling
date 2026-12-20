@@ -111,26 +111,34 @@ export function resizeImageLocal(start: SketchImage, handle: ResizeHandle, local
   const maxX = start.width / 2;
   const minZ = -start.depth / 2;
   const maxZ = start.depth / 2;
-  const aspect = start.width / Math.max(minimum, start.depth);
   let next: { x: number; z: number; width: number; depth: number };
   if (start.lockAspect !== false) {
+    const safeWidth = Math.max(minimum, start.width);
+    const safeDepth = Math.max(minimum, start.depth);
+    const minScale = minimum / Math.min(Math.max(1e-9, start.width), Math.max(1e-9, start.depth));
     if ((startsWest || startsEast) && (startsNorth || startsSouth)) {
       const fixedX = startsWest ? maxX : minX;
       const fixedZ = startsNorth ? maxZ : minZ;
-      const widthScale = Math.abs(local.x - fixedX) / Math.max(minimum, start.width);
-      const depthScale = Math.abs(local.z - fixedZ) / Math.max(minimum, start.depth);
-      const scale = Math.max(minimum / Math.min(start.width, start.depth), widthScale, depthScale);
-      const width = Math.max(minimum, start.width * scale);
-      const depth = Math.max(minimum, start.depth * scale);
+      const spanX = Math.max(0, startsWest ? fixedX - local.x : local.x - fixedX);
+      const spanZ = Math.max(0, startsNorth ? fixedZ - local.z : local.z - fixedZ);
+      const scale = Math.max(minScale, spanX / safeWidth, spanZ / safeDepth);
+      const width = start.width * scale;
+      const depth = start.depth * scale;
       next = { width, depth, x: fixedX + (startsWest ? -1 : 1) * width / 2, z: fixedZ + (startsNorth ? -1 : 1) * depth / 2 };
     } else if (startsWest || startsEast) {
       const fixedX = startsWest ? maxX : minX;
-      const width = Math.max(minimum, Math.abs(local.x - fixedX));
-      next = { width, depth: Math.max(minimum, width / aspect), x: fixedX + (startsWest ? -1 : 1) * width / 2, z: 0 };
+      const spanX = Math.max(0, startsWest ? fixedX - local.x : local.x - fixedX);
+      const scale = Math.max(minScale, spanX / safeWidth);
+      const width = start.width * scale;
+      const depth = start.depth * scale;
+      next = { width, depth, x: fixedX + (startsWest ? -1 : 1) * width / 2, z: 0 };
     } else {
       const fixedZ = startsNorth ? maxZ : minZ;
-      const depth = Math.max(minimum, Math.abs(local.z - fixedZ));
-      next = { depth, width: Math.max(minimum, depth * aspect), z: fixedZ + (startsNorth ? -1 : 1) * depth / 2, x: 0 };
+      const spanZ = Math.max(0, startsNorth ? fixedZ - local.z : local.z - fixedZ);
+      const scale = Math.max(minScale, spanZ / safeDepth);
+      const width = start.width * scale;
+      const depth = start.depth * scale;
+      next = { depth, width, z: fixedZ + (startsNorth ? -1 : 1) * depth / 2, x: 0 };
     }
   } else {
     let nextMinX = minX;
@@ -235,11 +243,13 @@ export function calibrateImage(image: SketchImage, first: Vec2, second: Vec2, le
   const measured = Math.hypot(second.x - first.x, second.z - first.z);
   if (!(measured > 1e-6) || !(length > 0) || !Number.isFinite(measured) || !Number.isFinite(length)) return null;
   const scale = length / measured;
-  const width = Math.max(MIN_IMAGE_SIZE, image.width * scale);
-  const depth = Math.max(MIN_IMAGE_SIZE, image.depth * scale);
+  const minScale = MIN_IMAGE_SIZE / Math.min(Math.max(1e-9, image.width), Math.max(1e-9, image.depth));
+  const effectiveScale = Math.max(scale, minScale);
+  const width = image.width * effectiveScale;
+  const depth = image.depth * effectiveScale;
   return {
-    x: first.x + (image.x - first.x) * scale,
-    z: first.z + (image.z - first.z) * scale,
+    x: first.x + (image.x - first.x) * effectiveScale,
+    z: first.z + (image.z - first.z) * effectiveScale,
     width,
     depth,
   };

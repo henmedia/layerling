@@ -10,7 +10,7 @@ import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { inflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
+import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -38,6 +38,7 @@ import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
 import { MAX_TEXT_PATH_POINTS, normalizeTextPath } from "@/lib/textPath";
+import type { SvgReadOptions } from "@/lib/svgImport";
 import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
@@ -452,7 +453,7 @@ export type LylProjectPackageSummary = {
 };
 
 /** Reads an imported file again. `stl.yUp` reads an STL as it was read before 1.151.0 (Issue #1518). */
-export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
+export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions; svg?: SvgReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
 
 export type ImportLylOptions = {
   sourceImporter?: LylSourceImporter;
@@ -511,16 +512,48 @@ const SETTING_PICTURE_KEYS = new Set(["imageOwn", "patternImage"]);
 const SETTING_PICTURE_MIN_CHARS = 2048;
 
 /**
+ * Synchronous pre-check for `withSettingPicturesStored`: avoids creating millions of Promises and
+ * object copies when a shape definition (for example dense `paint` stroke arrays) contains no
+ * inline setting picture waiting to be extracted into a package asset.
+ */
+function hasSettingPicture(value: unknown): boolean {
+  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return false;
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      if (hasSettingPicture(value[index])) return true;
+    }
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  for (const key in record) {
+    if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+    const entry = record[key];
+    if (!entry || typeof entry !== "object") continue;
+    if (SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry)) {
+      const picture = entry as Record<string, unknown>;
+      if (typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) return true;
+    }
+    if (hasSettingPicture(entry)) return true;
+  }
+  return false;
+}
+
+/**
  * `value` with the text of every picture of a setting taken out into a file of the package (`dataAssetId` names it).
  * What holds no such picture comes back as it is, the very object; nothing given is changed.
  */
 async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
+  if (!hasSettingPicture(value)) return value;
+  return storeSettingPictures(value, builder);
+}
+
+async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
   if (!value || typeof value !== "object") return value;
   if (Array.isArray(value)) {
     let changed = false;
     const items: unknown[] = [];
     for (const item of value) {
-      const next = await withSettingPicturesStored(item, builder);
+      const next = await storeSettingPictures(item, builder);
       if (next !== item) changed = true;
       items.push(next);
     }
@@ -533,8 +566,10 @@ async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder
     if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
       const { data, ...rest } = picture;
       next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+    } else if (!hasSettingPicture(entry)) {
+      next = entry;
     } else {
-      next = await withSettingPicturesStored(entry, builder);
+      next = await storeSettingPictures(entry, builder);
     }
     if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
   }
@@ -556,6 +591,8 @@ function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?:
   return "bin";
 }
 
+const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+
 function encodeMeshCache(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
   if (mesh.positions.length > LYL_LIMITS.meshNumbers || (mesh.normals?.length ?? 0) > LYL_LIMITS.meshNumbers) {
     throw new Error("Imported mesh is too large for a layerling project file");
@@ -566,6 +603,19 @@ function encodeMeshCache(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
   const view = new DataView(bytes.buffer);
   view.setUint32(8, mesh.positions.length, true);
   view.setUint32(12, normalLength, true);
+  if (LITTLE_ENDIAN) {
+    const out = new Float64Array(bytes.buffer, 16, mesh.positions.length + normalLength);
+    let at = 0;
+    for (const value of mesh.positions) {
+      if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid coordinate");
+      out[at++] = value;
+    }
+    for (const value of mesh.normals ?? []) {
+      if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid normal");
+      out[at++] = value;
+    }
+    return bytes;
+  }
   let offset = 16;
   for (const value of mesh.positions) {
     if (!Number.isFinite(value)) throw new Error("Imported mesh contains an invalid coordinate");
@@ -850,6 +900,9 @@ const PROJECT_TOO_LARGE_TEXT = "Project data exceeds the 64 MB project file limi
  * text as before.
  */
 const STATE_ID_PLACEHOLDER = "@@layerling-state-id-5b9e2d@@";
+
+/** Immutable history shape arrays already verified to have unique root and grouped object IDs. */
+const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
 
 /** The serialized text of a history state and the assets it used, remembered per history entry. */
 const serializedStateCache = new WeakMap<object, {
@@ -1473,11 +1526,16 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const hydrated = hydrateEditorHistoryState(input.shapes, input.history, input.historyIndex, "unlimited", normalizeNotes(input.notes), placementWorkplane);
   if (hydrated.entries.length > LYL_LIMITS.states) throw new Error("Project has too many undo states for the project format");
   const exportEntries = hydrated.entries.map((entry) => {
+    if (cleanGroupedObjectIds.has(entry.shapes)) return entry;
     const repaired = repairDuplicateGroupedObjectIds(entry.shapes);
     // `hydrated` entries are already canonical and fingerprinted; only a state that
     // needed an ID repair has to be measured again.
     const idsWereRepaired = repaired.some((shape, index) => shape !== entry.shapes[index]);
-    return idsWereRepaired ? withHistoryPlateChange(editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at), entry.plateChange) : entry;
+    if (!idsWereRepaired) {
+      cleanGroupedObjectIds.add(entry.shapes);
+      return entry;
+    }
+    return withHistoryPlateChange(editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at), entry.plateChange);
   });
   const builder = new LylArchiveBuilder();
   const stateShapes = exportEntries.map((entry) => entry.shapes);
@@ -1614,7 +1672,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   // result is the same text JSON.stringify would give for the whole document.
   const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
   if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-  builder.files["project.json"] = projectJson;
+  builder.files["project.json"] = { byteLength: projectJson.byteLength, read: () => projectJson };
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
     builder.files[path] = bytes;
@@ -2746,6 +2804,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (typeof value !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
       } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
+    if (definition.platformV2 !== undefined && typeof definition.platformV2 !== "boolean") {
+      throw new Error(`${label}.platformV2 must be true or false`);
+    }
   }
   if (kind === "brick") {
     // A building brick (lib/brick): the numbers are brought within their limits when it is built; what is no number, a
@@ -2763,6 +2824,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         const limits = BRICK_LIMITS[key as BrickNumberKey];
         if (key === "brickPlay" ? number < limits.min || number > limits.max : number < 1) throw new Error(`${label}.${key} must be ${key === "brickPlay" ? `between ${limits.min} and ${limits.max}` : "at least 1"}`);
       }
+    }
+    if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
+      throw new Error(`${label}.brickV2 must be true or false`);
     }
   }
   if (kind === "pipeClamp") {
@@ -2910,7 +2974,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert"] as const) {
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }
@@ -3046,6 +3110,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
 
   const assetById = new Map<string, LylAssetRecordV1>();
   const assetPaths = new Set<string>();
+  const checkedAssets: Array<{ asset: LylAssetRecordV1; bytes: Uint8Array }> = [];
   for (let index = 0; index < document.assets.length; index += 1) {
     const asset = document.assets[index];
     const id = stringValue(asset?.id, `assets[${index}].id`);
@@ -3056,8 +3121,14 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     const bytes = files[asset.path];
     if (!(bytes instanceof Uint8Array)) throw new Error(`Missing asset '${asset.path}'`);
     if (typeof asset.byteLength !== "number" || bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
-    const hash = await sha256Hex(bytes);
-    if (hash !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
+    assetById.set(id, asset);
+    checkedAssets.push({ asset, bytes });
+  }
+  const assetHashes = checkedAssets.length > 0 ? await Promise.all(checkedAssets.map(({ bytes }) => sha256Hex(bytes))) : [];
+  for (let index = 0; index < checkedAssets.length; index += 1) {
+    const { asset, bytes } = checkedAssets[index];
+    const id = asset.id;
+    if (assetHashes[index] !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
@@ -3070,7 +3141,6 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
       const problem = bytes.byteLength === 0 ? "empty" : type.check(bytes);
       if (problem) throw new Error(`Attachment asset '${id}': ${attachmentProblemText(problem)}`);
     }
-    assetById.set(id, asset);
   }
   // The list of files comes after the assets: it is checked against them.
   const attachments = validateAttachments(document, assetById);
@@ -3235,9 +3305,13 @@ function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAsse
     return changed ? items as T : value;
   }
   let copy: Record<string, unknown> | null = null;
-  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+  const recordObj = value as Record<string, unknown>;
+  for (const key in recordObj) {
+    if (!Object.prototype.hasOwnProperty.call(recordObj, key)) continue;
+    const entry = recordObj[key];
+    if (!entry || typeof entry !== "object") continue;
     let next: unknown;
-    const picture = SETTING_PICTURE_KEYS.has(key) && entry && typeof entry === "object" && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+    const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
     if (picture && picture.dataAssetId !== undefined) {
       const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
       if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE || !files[record.path]) throw new Error(`Object '${label}' has a missing picture of a setting`);
@@ -3246,7 +3320,7 @@ function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAsse
     } else {
       next = withSettingPicturesRestored(entry, assetById, files, label);
     }
-    if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
+    if (next !== entry) (copy ??= { ...recordObj })[key] = next;
   }
   return (copy ?? value) as T;
 }
@@ -3275,7 +3349,7 @@ function sameMeshBase(a: MeshBase, b: MeshBase) {
   return same(a.baseWidth, b.baseWidth) && same(a.baseDepth, b.baseDepth) && same(a.baseHeight, b.baseHeight);
 }
 
-async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions } = {}) {
+async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions; svg?: SvgReadOptions } = {}) {
   // `saved`: the file comes from a design that was saved with it. Whatever an import refuses today, the design must open.
   if (asset.sourceFormat === "stl") {
     const stl = { ...options.stl, saved: true };
@@ -3295,7 +3369,11 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {
     const { decodeSvgBytes, importedShapeFromSvg } = await import("@/lib/svgImport");
-    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), {
+      legacyNestedSvg: true,
+      legacyRotatedArcs: true,
+      ...options.svg,
+    }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "3mf") {
     const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
@@ -3398,6 +3476,21 @@ async function restoreShapeFromNode(
         meshKey = unitlessKey;
       }
     }
+    // Stored SVGs reopen with legacyNestedSvg and legacyRotatedArcs above so older designs open identically; a
+    // source-backed design saved with the modern reading whose size or triangle count differs falls back to it.
+    if (sourceAsset.sourceFormat === "svg" && (!sameMeshBase(regenerated, node.importedMesh) || regenerated.triangleCount !== node.importedMesh.triangleCount)) {
+      const modernKey = `${sourceAsset.id}#modern-svg`;
+      let modern = sourceMeshCache.get(modernKey);
+      if (!modern) {
+        modern = sourceImporter(sourceAsset, { svg: { legacyNestedSvg: false, legacyRotatedArcs: false } });
+        sourceMeshCache.set(modernKey, modern);
+      }
+      const modernMesh = await modern;
+      if (sameMeshBase(modernMesh, node.importedMesh) && (!sameMeshBase(regenerated, node.importedMesh) || modernMesh.triangleCount === node.importedMesh.triangleCount)) {
+        regenerated = modernMesh;
+        meshKey = modernKey;
+      }
+    }
     const mesh = regenerated;
     importedMesh = sharedImportedMesh(mesh, meshKey, () => ({ ...mesh, assetId: sourceAsset.id }));
   } else if (node.importedMesh?.meshAssetId) {
@@ -3480,7 +3573,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
       displayEdgeCache,
       sourceImporter,
     )));
-    restoredStates.set(state.id, shapes);
+    restoredStates.set(state.id, canonicalShapeList(shapes));
     restoredNotes.set(state.id, normalizeNotes(state.notes));
   }
   // A plate change that cannot be read is left out: the step then leaves the plates, as every step of an older file does.
@@ -3702,7 +3795,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
     // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
     checkExpandedTotal(inspected, cut ? ["project.json", ...cut.paths] : null);
     try {
-      files = cut ? await unzipOnly(bytes, cut.paths) : await unzipAsync(bytes);
+      files = cut ? (cut.paths.size === 0 ? Object.create(null) : await unzipOnly(bytes, cut.paths)) : await unzipAsync(bytes);
     } catch (error) {
       throw new Error(`Could not expand .lyl package: ${error instanceof Error ? error.message : "corrupt ZIP data"}`);
     }

@@ -2,7 +2,7 @@
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
-import { BUNDLE_SCOPE_BASE } from "@/lib/cadModifierGroups";
+import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshIsConvex } from "@/lib/meshConvexity";
@@ -14,7 +14,7 @@ import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
-import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
+import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
@@ -37,7 +37,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
 import { boundsOverlap, exportColorGroups, meshBounds, overlappingExportClusters } from "@/lib/exportUnion";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { pointInDrillPoint, shapeDrillPointAngle } from "@/lib/drillPoint";
@@ -46,6 +46,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -975,6 +976,78 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
 }
 
 /**
+ * The combined Manifold solid of selected targets for tools that work on the joined body (Make lid, Make mold, Flexi):
+ * hidden and non-solid shapes are skipped, bundles with holes cut other solids without cutting their own (#646), and
+ * bore-as-hole tubes/T-clips cut other solids as grouping cuts them (#892). Plain selections without bundles or
+ * multi-body bore-as-hole parts take the direct path unchanged.
+ */
+export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
+  const shown = targets.filter((shape) => !shape.hidden && !isNonSolidShape(shape));
+  const ok = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
+  const needsExpand = shown.some(isBundleWithHole) || (shown.length > 1 && shown.some((shape) => !shape.hole && shape.tubeBoreHole === true));
+  if (!needsExpand) {
+    const solids = shown.filter((shape) => !shape.hole);
+    const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
+    const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    const cutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    if (!built.length || !built.every(ok) || !cutters.every(ok)) return null;
+    let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
+    created.push(body);
+    if (cutters.length) {
+      const together = runtime.Manifold.union(cutters);
+      created.push(together);
+      body = body.subtract(together);
+      created.push(body);
+    }
+    return ok(body) ? body : null;
+  }
+  const bundles = shown.filter(isBundleWithHole);
+  const rest = shown.filter((shape) => !bundles.includes(shape)).flatMap((shape) => (shape.hole ? [shape] : splitBoreTube(shape)));
+  const bundleSets = bundles.map((bundle) => {
+    const parts = bundleParts(bundle);
+    return { solids: parts.filter((part) => !part.hole && !isNonSolidShape(part)), holes: parts.filter((part) => part.hole && !isNonSolidShape(part)) };
+  });
+  const solids = [...rest.filter((shape) => !shape.hole), ...bundleSets.flatMap((set) => set.solids)];
+  const outerHoles = rest.filter((shape) => shape.hole);
+  const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+  const builtOuterHoles = outerHoles.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+  if (!built.length || !built.every(ok) || !builtOuterHoles.every(ok)) return null;
+  let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
+  created.push(body);
+  if (builtOuterHoles.length) {
+    const together = builtOuterHoles.length === 1 ? builtOuterHoles[0] : runtime.Manifold.union(builtOuterHoles);
+    if (builtOuterHoles.length > 1) created.push(together);
+    body = body.subtract(together);
+    created.push(body);
+  }
+  for (const set of bundleSets) {
+    const bores = set.holes.filter((hole) => set.solids.includes(boreSolids.get(hole)!));
+    const groups = [
+      { holes: set.holes.filter((hole) => !bores.includes(hole)), own: set.solids },
+      ...bores.map((bore) => ({ holes: [bore], own: set.solids.filter((solid) => solid !== boreSolids.get(bore)) })),
+    ];
+    for (const { holes, own } of groups) {
+      if (!holes.length) continue;
+      const builtHoles = holes.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+      if (!builtHoles.every(ok)) return null;
+      let cutter = builtHoles.length === 1 ? builtHoles[0] : runtime.Manifold.union(builtHoles);
+      if (builtHoles.length > 1) created.push(cutter);
+      if (own.length) {
+        const builtOwn = own.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+        if (!builtOwn.every(ok)) return null;
+        const kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
+        if (builtOwn.length > 1) created.push(kept);
+        cutter = cutter.subtract(kept);
+        created.push(cutter);
+      }
+      body = body.subtract(cutter);
+      created.push(body);
+    }
+  }
+  return ok(body) ? body : null;
+}
+
+/**
  * The one body of a mesh for a cut or a join in the export, or null when it is no solid. As `shapeToManifoldSolid`
  * builds a shape's mesh: small openings are capped (#791), and shells lying in one another are joined first. Taken as
  * it is, the pile of a plain group counts twice where its parts overlap, and a hole takes only one of the two away.
@@ -1317,7 +1390,7 @@ export async function stretchShapeByPlane(
       // id it lost them all, and a stretched group keeps its own id already.
       const stretched = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), shape.id, shape.name);
       if (!stretched) return { parts: null, error: t("split.error.store") };
-      return { parts: [canonicalizeShape(carryPreservedShapeMetadata(shape, stretched))], closedHoles, ...(pattern ? { pattern } : {}) };
+      return { parts: [canonicalizeShape(carryShapePivot(shape, carryPreservedShapeMetadata(shape, stretched)))], closedHoles, ...(pattern ? { pattern } : {}) };
     } finally {
       disposeManifold(mesh);
     }
@@ -1429,7 +1502,14 @@ function formatFilamentLength(length: number) {
  * were split without. Nothing for a split without connectors, or one that only cut holes. `pieces` for a split into more
  * than two pieces (Discussion #2244): the messages then speak of the pieces and the cut faces, not of two halves.
  */
-export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number, pieces = false) {
+export function withConnectorsNote(
+  message: string,
+  kind: SplitConnectorKind,
+  tally?: SplitConnectorTally,
+  filament?: number,
+  pieces = false,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
+) {
   if (kind === "none" || !tally || tally.faces === 0) return message;
   const count = tally.placed;
   const note = count === 0
@@ -1441,14 +1521,14 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
         const base = pieces
           ? tPlural(count, "status.splitLipOnePieces", "status.splitLipManyPieces")
           : tPlural(count, "status.splitLipOne", "status.splitLipMany");
-        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
+        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) })}` : base;
       })()
     : kind === "teeth"
       ? (pieces
         ? tPlural(count, "status.splitTeethOnePieces", "status.splitTeethManyPieces")
         : tPlural(count, "status.splitTeethOne", "status.splitTeethMany"))
     : kind === "dowels" && filament !== undefined
-      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatFilamentLength(filament) })
+      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatLengthWithUnit(filament, workspace) })
     : kind === "dowels"
       ? (pieces
         ? tPlural(count, "status.splitDowelsOnePieces", "status.splitDowelsManyPieces")
@@ -1505,8 +1585,15 @@ const FIT_NOTICE_NAMES = 3;
  * Split to fit's status message: what the cut made, what its connectors came to (withConnectorsNote), and whether every
  * piece fits the plate - or which do not.
  */
-export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBed, message: string, connectors: SplitConnectorOptions, tally?: SplitConnectorTally) {
-  const withConnectors = withConnectorsNote(message, connectors.kind, tally, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, true);
+export function splitFitNotice(
+  parts: readonly WorkplaneShape[],
+  bed: SplitFitBed,
+  message: string,
+  connectors: SplitConnectorOptions,
+  tally?: SplitConnectorTally,
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+) {
+  const withConnectors = withConnectorsNote(message, connectors.kind, tally, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, true, workspace);
   const over = splitFitPiecesOverBed(parts, bed);
   const sentence = over.length === 0
     ? t("status.splitFitAllFit")
@@ -1648,7 +1735,7 @@ async function stretchGroupByParts(
       if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
       const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
       // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
-      const kept = canonicalizeShape(carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name }));
+      const kept = canonicalizeShape(carryShapePivot(child, carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name })));
       if (!child.hidden) crossed = true;
       closedHoles += trimmed.closedHoles ?? 0;
       next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
@@ -1684,15 +1771,15 @@ async function stretchGroupByParts(
     const appearance = !groupShowsPartColors(group)
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
       : group.groupOperation === "bundle" ? {} : { paint: undefined };
-    const unwrapped = carryPreservedShapeMetadata(group, {
+    const unwrapped = carryShapePivot(group, carryPreservedShapeMetadata(group, {
       ...part,
       id: group.id,
       name: group.name,
       hidden: group.hidden,
       ...(group.transparent ? { transparent: true } : {}),
-      ...(finish !== undefined ? { finish } : {}),
+      finish,
       ...appearance,
-    });
+    }));
     const single = canonicalizeShape(group.hole ? withHoleMode(unwrapped, true) : unwrapped);
     return { parts: [single], closedHoles, ...(pattern ? { pattern } : {}) };
   }
@@ -1719,7 +1806,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       name,
       hidden: group.hidden,
       ...(group.transparent ? { transparent: true } : {}),
-      ...(finish !== undefined ? { finish } : {}),
+      finish,
       ...appearance,
     };
     return canonicalizeShape(group.hole ? withHoleMode(only, true) : only);
@@ -4759,7 +4846,7 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     const plainGroup = plainParts && (child.groupOperation === undefined || child.groupOperation === "group");
     // A bundle of nothing but holes cuts what it is grouped with, as its holes would one by one. Left closed it went as
     // its mesh, each round hole a polygon of 96 flat strips, and filleting their rims lost a whole hole (#1503).
-    const holeBundle = plainParts && child.groupOperation === "bundle" && Boolean(child.hole) && cutParts.every((part) => part.hole);
+    const holeBundle = plainParts && child.groupOperation === "bundle" && cutParts.every((part) => part.hole);
     const opensCleanly = holeBundle || (plainGroup
       && (cutParts.every((part) => part.hole) || cutParts.every((part) => !part.hole))
       && (child.hole || cutParts.every((part) => !part.hole)));
@@ -4788,7 +4875,15 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     if (opensAsBundle) return restoreGroupedChildrenForEdges(child, [...scope, BUNDLE_SCOPE_BASE + nestedScopes.count++], { count: 0 });
     // A tube whose bore cuts as a hole goes as the group was cut: the tube and its bore, a hole (#1790). Handed on as the
     // one hollow tube it is, its bore cut nothing, and a chamfer on the group filled the opening it had made in the rest.
-    return splitBoreTube(child).map((shape) => ({ shape, scope }));
+    // Inside a bundle scope, cadModifier.worker.ts cuts bundleHoles into outer solids only and fuses bundleSolids afterwards,
+    // so keeping the hollow tube as the solid (as stepExport.ts withGroupBoresSplit does) leaves its own bore open.
+    const split = splitBoreTube(child);
+    // Only directly in the bundle's own scope: a tube in a plain group nested inside a bundle opens in a scope of its own,
+    // where the worker already cuts the bore, and changing it there renumbered sound bodies' edges (cross-read gp19-02).
+    if (split.length > 1 && scope.length > 0 && isBundleScopeKey(scope[scope.length - 1])) {
+      return [{ shape: { ...child, tubeBoreHole: undefined }, scope }, ...split.slice(1).map((bore) => ({ shape: bore, scope }))];
+    }
+    return split.map((shape) => ({ shape, scope }));
   });
 }
 

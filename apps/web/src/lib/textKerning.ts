@@ -35,7 +35,7 @@ type FontKerning = {
   capHeight: number;
   profiles: Map<string, Profile | null>;
   pairs: Map<string, number>;
-  reference: number | null;
+  reference: number | null | undefined;
 };
 
 const kerningByData = new WeakMap<object, FontKerning>();
@@ -53,7 +53,7 @@ function stateOf(font: Font): FontKerning {
   const high = data.boundingBox?.yMax ?? resolution;
   const lines = new Float64Array(SCAN_LINES);
   for (let index = 0; index < SCAN_LINES; index += 1) lines[index] = low + ((index + 0.5) * (high - low)) / SCAN_LINES;
-  state = { lines, capHeight: 0.7 * resolution, profiles: new Map(), pairs: new Map(), reference: null };
+  state = { lines, capHeight: 0.7 * resolution, profiles: new Map(), pairs: new Map(), reference: undefined };
   kerningByData.set(data, state);
   const capital = profileOf(font, state, "H");
   if (capital) {
@@ -131,8 +131,8 @@ function pairMeasure(font: Font, state: FontKerning, first: string, second: stri
 export const KERNING_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 /** The usual distance of the font: the median over the pairs of its Latin letters. */
-function referenceOf(font: Font, state: FontKerning) {
-  if (state.reference !== null) return state.reference;
+function referenceOf(font: Font, state: FontKerning): number | null {
+  if (state.reference !== undefined) return state.reference;
   const letters = [...KERNING_LETTERS].filter((char) => profileOf(font, state, char));
   const values: number[] = [];
   letters.forEach((first) => letters.forEach((second) => {
@@ -140,7 +140,7 @@ function referenceOf(font: Font, state: FontKerning) {
     if (measure) values.push(measure.mean);
   }));
   values.sort((x, y) => x - y);
-  state.reference = values.length ? values[Math.floor(values.length / 2)] : 0;
+  state.reference = values.length ? values[Math.floor(values.length / 2)] : null;
   return state.reference;
 }
 
@@ -157,11 +157,14 @@ export function kerningOf(font: Font, first: string, second: string): number {
   let kern = 0;
   const measure = pairMeasure(font, state, first, second);
   if (measure) {
-    const extra = measure.mean - referenceOf(font, state) - TOLERANCE * state.capHeight;
-    if (extra > 0) {
-      const room = Math.max(0, measure.closest - FLOOR * state.capHeight);
-      // A pair with no room left stays where it is (0, not -0).
-      kern = 0 - Math.min(STRENGTH * extra, room, MAX_KERN * state.capHeight) || 0;
+    const reference = referenceOf(font, state);
+    if (reference !== null) {
+      const extra = measure.mean - reference - TOLERANCE * state.capHeight;
+      if (extra > 0) {
+        const room = Math.max(0, measure.closest - FLOOR * state.capHeight);
+        // A pair with no room left stays where it is (0, not -0).
+        kern = 0 - Math.min(STRENGTH * extra, room, MAX_KERN * state.capHeight) || 0;
+      }
     }
   }
   state.pairs.set(key, kern);
