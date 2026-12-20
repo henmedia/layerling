@@ -136,5 +136,22 @@
     "guide": {
       "section": "sketchCurve"
     }
+  },
+  {
+    "title": {
+      "en": "Split: Grip fins hold the halves without glue",
+      "de": "Teilen: Klemmfinnen halten die Hälften ohne Kleber"
+    },
+    "body": {
+      "en": "Split has a new connector, Grip fins: two thin fins stand on one half and go into a slot in the other, bending towards each other on the way in, and a bump on each snaps into the slot's wall. The halves hold without glue and sit without play, whatever your printer's tolerance. Set the fin length, thickness and hold; the panel warns when a cut face is too small, leans, or the fins would be stretched more than your filament takes. Print the fins on an upright face, without supports.",
+      "de": "Teilen hat einen neuen Verbinder, die Klemmfinnen: Zwei dünne Finnen stehen auf der einen Hälfte und gehen in einen Schlitz der anderen, biegen sich beim Einschieben zueinander, und je eine Nase rastet in der Schlitzwand ein. Die Hälften halten ohne Kleber und sitzen ohne Spiel, fast unabhängig von der Toleranz deines Druckers. Länge, Dicke und Haltetiefe der Finnen sind einstellbar; das Feld warnt, wenn eine Schnittfläche zu klein ist, schräg liegt oder die Finnen stärker gedehnt würden, als dein Filament verträgt. Die Finnen am besten auf einer stehenden Fläche drucken, ohne Stützen."
+    },
+    "topic": {
+      "en": "Split",
+      "de": "Teilen"
+    },
+    "guide": {
+      "chapter": "solids"
+    }
   }
 ]
