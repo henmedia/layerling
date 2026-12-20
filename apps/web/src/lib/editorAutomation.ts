@@ -227,12 +227,12 @@ function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {
     color: config.color,
     x: 0,
     z: 0,
-    width,
-    depth,
-    height,
     size: Math.max(width, depth),
     ...config.props,
     ...overrides,
+    width,
+    depth,
+    height,
   });
 }
 
@@ -508,5 +508,5 @@ export function booleanAutomationScene(caseId: string): { label: string; shapes:
       shapes: [automationSolidBox({ id: "solid-pyramid", name: "Pyramid", kind: "pyramid", color: "#f2cf10", sides: 4 }), rotatedHole()],
     },
   };
-  return cases[caseId] ?? booleanAutomationDynamicScene(caseId);
+  return Object.prototype.hasOwnProperty.call(cases, caseId) ? cases[caseId] : booleanAutomationDynamicScene(caseId);
 }
