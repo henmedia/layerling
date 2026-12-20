@@ -22,6 +22,7 @@ import type { ColorSplitShapesResult } from "@/lib/colorSplitShapes";
 import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
+import { meshHollowPositions, type MeshHollowHow, type MeshHollowResult } from "@/lib/meshHollow";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
 import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -639,6 +640,18 @@ export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: nu
 export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null): Promise<SectionShellResult> {
   const onPage = async () => (await import("@/lib/sectionShell")).sectionShellPositions(shape, thickness, open, edges, floor);
   return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
+}
+
+/**
+ * A body hollowed on its mesh (meshHollowPositions in lib/meshHollow.ts), off the page: one to four seconds. A text stays
+ * on the page, where the fonts are.
+ */
+export function meshHollowPositionsOffThread(shape: WorkplaneShape, wall: number, openSides: ShellSide[], how: MeshHollowHow = {}): Promise<MeshHollowResult> {
+  const onPage = () => meshHollowPositions(shape, wall, openSides, how);
+  if (containsText([shape])) return onPage();
+  return runGeometryTask<MeshHollowResult>("meshHollow", { shape, wall, openSides, how }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   });
 }
