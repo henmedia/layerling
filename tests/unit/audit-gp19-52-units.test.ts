@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HolePatternPanel } from "@/components/workplane/HolePatternPanel";
 import { SupportRibPanel } from "@/components/workplane/SupportRibPanel";
+import { boltSplitStatus } from "@/lib/boltSplit";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { normalizeHolePattern } from "@/lib/holePattern";
 import { setLanguage, t } from "@/lib/i18n";
@@ -195,5 +196,26 @@ describe("Audit gp19-52: lengths in status and hint texts follow workspace units
     expect(edgeHistoryLabel({ kind: "offset", amount: 6.35, edgeCount: 0 }, INCH_WS)).toBe("Offset (¼ in)");
     expect(edgeHistoryLabel({ kind: "surfaceTexture", amount: 3.175, edgeCount: 0 }, INCH_WS)).toBe("Surface texture (⅛ in deep)");
     expect(edgeHistoryLabel({ kind: "chamfillet", amount: 10, edgeCount: 3 }, CM_WS)).toBe("Chamfillet (1 cm, 3 edges)");
+  });
+
+  it("boltSplitStatus and core status toasts format lengths in workspace units without duplicate units", () => {
+    setLanguage("en");
+    const splitResult = { pins: 3, pinDiameter: 3.175, pinLength: 12.7, placed: { head: true }, filament: [] };
+    expect(boltSplitStatus("Bolt", splitResult, true, MM_WS)).toContain("Ø 3.17 × 12.7 mm");
+    expect(boltSplitStatus("Bolt", splitResult, true, INCH_WS)).toContain("Ø ⅛ × ½ in");
+    expect(boltSplitStatus("Bolt", splitResult, true, INCH_WS)).not.toContain(" mm");
+
+    const filResult = { pins: 0, pinDiameter: 0, pinLength: 0, placed: { head: true }, filament: [25.4, 50.8] };
+    expect(boltSplitStatus("Bolt", filResult, true, INCH_WS)).toContain("1 in, 2 in");
+    expect(boltSplitStatus("Bolt", filResult, true, MM_WS)).toContain("25.4 mm, 50.8 mm");
+
+    expect(t("status.cableMade", { length: formatLengthWithUnit(25.4, INCH_WS), name: "Box" })).toBe("Cable channel made: 1 in through Box.");
+    expect(t("status.shelled", { size: formatLengthWithUnit(3.175, INCH_WS) })).toBe("Hollowed with ⅛ in walls");
+    expect(t("status.offsetGrown", { size: formatLengthWithUnit(6.35, INCH_WS) })).toBe("Grown by ¼ in");
+    expect(t("status.faceToolCreated", { depth: formatLengthWithUnit(12.7, INCH_WS) })).toBe("Face pushed out by ½ in");
+    expect(t("status.snappedOne", { grid: formatLengthWithUnit(25.4, INCH_WS) })).toBe("Snapped 1 shape to the 1 in grid");
+    expect(t("status.cutOutDoneClearance", { part: "A", host: "B", size: formatLengthWithUnit(3.175, INCH_WS) })).toBe("Cut A out of B with ⅛ in clearance");
+    expect(t("status.gearPairKept", { name: "Gear", module: "2", distance: formatLengthWithUnit(50.8, INCH_WS) })).toContain("centre distance of 2 in.");
+    expect(t("status.surfaceCracks", { count: 4, length: formatLengthWithUnit(50.8, INCH_WS) })).toBe("4 crack lines, 2 in together.");
   });
 });

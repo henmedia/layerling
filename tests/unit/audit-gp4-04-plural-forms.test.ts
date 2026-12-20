@@ -78,8 +78,8 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
   });
 
   it("uses Arabic neutral base wording for 100/200/0 without plural noun directly after the number", () => {
-    expect(translatePlural("ar", 100, "status.faceToolCreated", "status.faceToolCreatedMany", { depth: 5 })).toBe("سُحبت الأوجه (100) إلى الخارج بمقدار 5 مم");
-    expect(translatePlural("ar", 100, "status.faceToolPocketCreated", "status.faceToolPocketsCreated", { depth: 5 })).toBe("قُطعت الجيوب (100) بعمق 5 مم في الأوجه");
+    expect(translatePlural("ar", 100, "status.faceToolCreated", "status.faceToolCreatedMany", { depth: "5 mm" })).toBe("سُحبت الأوجه (100) إلى الخارج بمقدار 5 mm");
+    expect(translatePlural("ar", 100, "status.faceToolPocketCreated", "status.faceToolPocketsCreated", { depth: "5 mm" })).toBe("قُطعت الجيوب (100) بعمق 5 mm في الأوجه");
     expect(translatePlural("ar", 100, "status.alignedMiddleOne", "status.alignedMiddleMany", { alignment: "X" })).toBe("وُضع منتصف الأشكال (100) على الجانب: X");
     expect(translatePlural("ar", 100, "status.mcpAlignedMiddleOne", "status.mcpAlignedMiddleMany", { alignment: "X" })).toBe("وضع MCP منتصف الأجسام (100) على الجانب: X");
     expect(translatePlural("ar", 100, "status.mirroredOneAcross", "status.mirroredManyAcross", { axis: "X", name: "Box" })).toBe("عُكست الأشكال (100) (X) عبر منتصف Box");

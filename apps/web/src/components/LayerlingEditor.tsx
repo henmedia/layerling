@@ -3568,9 +3568,19 @@ function translateSelectedShapes(shapes: WorkplaneShape[], selected: Set<string>
   );
 }
 
+/** A length formatted in the workspace unit with at least `minAccuracy` decimal places for status toasts. */
+function statusLength(
+  valueMm: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+  minAccuracy: 1 | 2 = 2,
+) {
+  const accuracy = workspace.accuracy >= minAccuracy ? workspace.accuracy : minAccuracy;
+  return formatLengthWithUnit(valueMm, { ...workspace, accuracy });
+}
+
 /** What the face tool says after it made its parts, in the view and through the MCP. */
-function faceToolCreatedMessage(settings: FaceToolSettings, count: number) {
-  const depth = Number(settings.depth.toFixed(2));
+function faceToolCreatedMessage(settings: FaceToolSettings, count: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] }) {
+  const depth = statusLength(settings.depth, workspace);
   if (count === 1) return t(settings.direction === "in" ? "status.faceToolPocketCreated" : "status.faceToolCreated", { depth });
   return settings.direction === "in"
     ? tPlural(count, "status.faceToolPocketCreated", "status.faceToolPocketsCreated", { depth })
@@ -11976,7 +11986,7 @@ export function LayerlingEditor({
         if (cutOutRunRef.current !== run) return;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
-        const size = Number(clearance.toFixed(2));
+        const size = statusLength(clearance, workspaceSettingsRef.current);
         const message = piece
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutKeptBoth", { part: displayShapeName(part), host: displayShapeName(host) })
           : clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutDone", { part: displayShapeName(part), host: displayShapeName(host) });
@@ -13236,11 +13246,11 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) throw new Error(t("status.groupChanged"));
     if (!result.group) throw new Error(result.failureNotice || t("cable.error.kernel"));
     const group = canonicalizeShape({ ...result.group, name: nameForNewGroup([target], result.group.name), groupOperation: "group" });
-    const length = Math.round(path.length);
+    const length = statusLength(path.length, workspaceSettingsRef.current, 1);
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== target.id), group],
       group.id,
-      path.tight ? t("status.cableMadeTight", { length, name, bend: Math.round(path.minBend * 10) / 10 }) : t("status.cableMade", { length, name }),
+      path.tight ? t("status.cableMadeTight", { length, name, bend: statusLength(path.minBend, workspaceSettingsRef.current, 1) }) : t("status.cableMade", { length, name }),
     );
     return { group, hole };
   }, [commitShapes]);
@@ -13490,7 +13500,7 @@ export function LayerlingEditor({
       const shrink = shellTool.shrink === true;
       const keepCopy = shellTool.keepCopy === true;
       const copyRole: OffsetCopyRole | null = keepCopy ? (shellTool.copyAs === "solid" ? "solid" : "hole") : null;
-      const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
+      const size = `${shrink ? "-" : "+"}${statusLength(thickness, workspaceSettingsRef.current)}`;
       // Every selected body, one after the other (the CAD worker holds one body at a time) with the same settings; one
       // that fails stops the lot and nothing is changed (Discussion #2379). Each result stays a body of its own.
       const targets = selectedShapes.slice();
@@ -13532,8 +13542,8 @@ export function LayerlingEditor({
             : copyRole === "hole"
               ? tPlural(results.length, "status.offsetCopy", "status.offsetCopyMany", { size })
               : shrink
-                ? tPlural(results.length, "status.offsetShrunk", "status.offsetShrunkMany", { size: Number(thickness.toFixed(2)) })
-                : tPlural(results.length, "status.offsetGrown", "status.offsetGrownMany", { size: Number(thickness.toFixed(2)) });
+                ? tPlural(results.length, "status.offsetShrunk", "status.offsetShrunkMany", { size: statusLength(thickness, workspaceSettingsRef.current) })
+                : tPlural(results.length, "status.offsetGrown", "status.offsetGrownMany", { size: statusLength(thickness, workspaceSettingsRef.current) });
           const next = applyOffsetResultsToShapes(shapesRef.current, results, copyRole);
           commitShapes(
             next,
@@ -13587,7 +13597,7 @@ export function LayerlingEditor({
           next.shapes,
           modifiedShape.id,
           // A sealed cavity looks like nothing happened (#658), so say where it went.
-          partsRemadeNote(t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: Number(thickness.toFixed(2)) }), next),
+          partsRemadeNote(t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) }), next),
         );
         setShellTool(null);
       })
@@ -13698,7 +13708,7 @@ export function LayerlingEditor({
       commitShapes(
         next.shapes,
         selectedIdsRef.current,
-        partsRemadeNote(t(shellOpenSides(tool.openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: Number(tool.thickness.toFixed(2)) }), next),
+        partsRemadeNote(t(shellOpenSides(tool.openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(tool.thickness, workspaceSettingsRef.current) }), next),
       );
       return true;
     } catch (error) {
@@ -13764,7 +13774,7 @@ export function LayerlingEditor({
       .then((made) => {
         if (shellRunRef.current !== run) return;
         if (projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current) {
-          commitShapes([...shapesRef.current, made], made.id, t("status.shelled", { size: Number(wall.toFixed(2)) }));
+          commitShapes([...shapesRef.current, made], made.id, t("status.shelled", { size: statusLength(wall, workspaceSettingsRef.current) }));
         }
         setShellTool(null);
       })
@@ -13925,7 +13935,7 @@ export function LayerlingEditor({
           const follows = before.some((shape) => shape.lidFor?.body === body.id || shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
           const lids = follows ? await withPartsRemade(before, body, { clear: true }) : null;
           if (replaceRebuiltShape(stale.id, fingerprint, body, lids && (lids.remade || lids.insert) ? { before, after: lids.shapes } : undefined)) {
-            setNotice(lids ? partsRemadeNote(t("status.shellRebuilt", { size: Number(amount.toFixed(2)) }), lids) : t("status.shellRebuilt", { size: Number(amount.toFixed(2)) }));
+            setNotice(lids ? partsRemadeNote(t("status.shellRebuilt", { size: statusLength(amount, workspaceSettingsRef.current) }), lids) : t("status.shellRebuilt", { size: statusLength(amount, workspaceSettingsRef.current) }));
           }
         })
         .catch((error: unknown) => {
@@ -13970,7 +13980,7 @@ export function LayerlingEditor({
         if (!rebuilt) throw new Error("not rebuilt");
         const textured = await surfaceTexturedAgain(rebuilt, stale, shapesRef.current);
         if (!textured) throw new Error("no texture");
-        if (replaceRebuiltShape(stale.id, fingerprint, textured)) setNotice(t("status.shellRebuilt", { size: Number((shellRebuildEntry(rebuilt)?.feature.amount ?? 0).toFixed(2)) }));
+        if (replaceRebuiltShape(stale.id, fingerprint, textured)) setNotice(t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(rebuilt)?.feature.amount ?? 0, workspaceSettingsRef.current) }));
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
@@ -14668,7 +14678,7 @@ export function LayerlingEditor({
           : shape,
       ),
       selectedIds,
-      tPlural(selectedShapes.length, "status.snappedOne", "status.snappedMany", { grid }),
+      tPlural(selectedShapes.length, "status.snappedOne", "status.snappedMany", { grid: statusLength(grid, workspaceSettings, 1) }),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, selectedShapes.length, shapes, workspaceSettings]);
 
@@ -16238,7 +16248,7 @@ export function LayerlingEditor({
       setNotice(bodies.length === 1 ? t("faceTool.empty") : t("faceTool.emptySome", { count: bodies.length - parts.length, total: bodies.length }));
       return;
     }
-    const createdMessage = faceToolCreatedMessage(tool.settings, parts.length);
+    const createdMessage = faceToolCreatedMessage(tool.settings, parts.length, workspaceSettingsRef.current);
     if (tool.settings.separate) {
       // As a part of its own (#750): beside the body, not grouped with it, ready to be resized, moved or used to cut.
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -18964,7 +18974,7 @@ export function LayerlingEditor({
     const notes = [
       masks.length ? t("status.surfaceMasksUsed", { count: masks.length }) : "",
       masksBefore && !masks.length ? t("status.surfaceMasksGone", { count: masksBefore }) : "",
-      stats.cracks ? t("status.surfaceCracks", { count: stats.cracks.lines, length: Math.round(stats.cracks.length) }) : "",
+      stats.cracks ? t("status.surfaceCracks", { count: stats.cracks.lines, length: statusLength(stats.cracks.length, workspaceSettingsRef.current, 1) }) : "",
       gold ? t("status.surfaceGold") : "",
       isSurfacePatternBundle(textured) ? t(surfacePatternPartWay(used, usedLayers) === "outward" ? "status.surfacePatternRaised" : "status.surfacePatternCut") : "",
       used.patternPart && !surfacePatternPartWay(used, usedLayers) ? t("status.surfacePatternOneBody") : "",
@@ -19391,7 +19401,7 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.gridfinityKeysChanged"));
     if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
     const name = displayShapeName(bolt);
-    const message = boltSplitStatus(name, result, options.pins);
+    const message = boltSplitStatus(name, result, options.pins, workspaceSettingsRef.current);
     const at = shapesRef.current.findIndex((shape) => shape.id === bolt.id);
     const next = [...shapesRef.current.slice(0, at), ...result.parts, ...shapesRef.current.slice(at + 1)];
     commitShapes(next, result.parts.map((part) => part.id), message);
@@ -22937,7 +22947,7 @@ export function LayerlingEditor({
         });
         const parts = bodies.filter((body) => body !== null);
         if (parts.length < bodies.length) throw new Error(`${inList(bodies.indexOf(null))}The inset leaves nothing of that face; make it smaller`);
-        const pushedMessage = faceToolCreatedMessage(settings, parts.length);
+        const pushedMessage = faceToolCreatedMessage(settings, parts.length, workspaceSettingsRef.current);
         const normals = picks.map(({ normal }) => [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))));
         const pushed = { settings, ...(targetFaces ? { normals } : { normal: normals[0] }) };
         if (settings.separate) {
@@ -24930,7 +24940,7 @@ export function LayerlingEditor({
         commitShapes(
           lids.shapes,
           modifiedShape.id,
-          partsRemadeNote(t("status.shelledMcp", { size: Number(thickness.toFixed(2)) }), lids),
+          partsRemadeNote(t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) }), lids),
         );
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
@@ -24964,7 +24974,7 @@ export function LayerlingEditor({
         commitShapes(
           nextShapes,
           offset.id,
-          t("status.offsetMcp", { size: `${shrink ? "-" : "+"}${Number(distance.toFixed(2))}` }),
+          t("status.offsetMcp", { size: `${shrink ? "-" : "+"}${statusLength(distance, workspaceSettingsRef.current)}` }),
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
