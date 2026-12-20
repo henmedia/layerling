@@ -632,7 +632,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "ratchetToothDepth" | "ratchetDirection">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;

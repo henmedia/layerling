@@ -19,6 +19,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
@@ -532,6 +533,7 @@ function booleanMeshShape(selection: WorkplaneShape[], groupChildren?: Workplane
     }
 
     const firstSolid = solids[0];
+    const finish = sharedSolidFinish(groupChildren ?? solids);
     const nextTriangleCount = Math.floor(positions.length / 9);
     if (overlappingCut && Math.abs(nextTriangleCount - sourceTriangleCount) <= 1) {
       return null;
@@ -542,6 +544,7 @@ function booleanMeshShape(selection: WorkplaneShape[], groupChildren?: Workplane
       name: "Group",
       kind: "mesh",
       color: firstSolid.color,
+      ...(finish ? { finish } : {}),
       x: centerX,
       z: centerZ,
       elevation: minY,
@@ -599,12 +602,14 @@ function resultGeometryToMeshShape(
   }
 
   const firstSolid = solids[0];
+  const finish = sharedSolidFinish(groupChildren ?? solids);
 
   return {
     id: createLocalId(idPrefix),
     name: "Group",
     kind: "mesh",
     color: firstSolid.color,
+    ...(finish ? { finish } : {}),
     x: centerX,
     z: centerZ,
     elevation: minY,
@@ -2267,11 +2272,13 @@ function meshPositionsToGroupShape(selection: WorkplaneShape[], solids: Workplan
   }
 
   const firstSolid = solids[0];
+  const finish = sharedSolidFinish(groupChildren ?? solids);
   return {
     id: createLocalId(idPrefix),
     name: "Group",
     kind: "mesh",
     color: firstSolid.color,
+    ...(finish ? { finish } : {}),
     x: centerX,
     z: centerZ,
     elevation: minY,
@@ -4406,12 +4413,14 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
   const mesh = cuboidsToMesh("Group", cuboids, centerX, centerZ, minY);
   const positions = mesh.faces.flatMap(([ai, bi, ci]) => [mesh.vertices[ai], mesh.vertices[bi], mesh.vertices[ci]]).flat();
   const firstSolid = solids[0];
+  const finish = sharedSolidFinish(groupChildren ?? solids);
 
   return {
     id: createLocalId("grouped-boolean"),
     name: "Group",
     kind: "mesh",
     color: firstSolid.color,
+    ...(finish ? { finish } : {}),
     x: centerX,
     z: centerZ,
     elevation: minY,
@@ -4515,12 +4524,14 @@ function mergedMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneS
 
   const firstSolid = groupable.find((shape) => !shape.hole) ?? groupable[0];
   const holeOnly = groupable.every((shape) => shape.hole);
+  const finish = holeOnly ? undefined : sharedSolidFinish(groupChildren ?? groupable);
 
   return {
     id: createLocalId("grouped-mesh"),
     name: "Group",
     kind: "mesh",
     color: holeOnly ? "#b8c2cc" : firstSolid.color,
+    ...(finish ? { finish } : {}),
     hole: holeOnly,
     x: centerX,
     z: centerZ,
@@ -4547,6 +4558,38 @@ function mergedMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneS
   };
 }
 
+function effectiveSharedFinish(shape: WorkplaneShape, inherited?: ShapeFinish): ShapeFinish | undefined {
+  if (shape.hole || shape.hidden || shape.locked || isNonSolidShape(shape)) return undefined;
+  const own = shapeFinish(shape);
+  if (!shape.groupedShapes?.length || !groupShowsPartColors(shape)) {
+    return own ?? inherited;
+  }
+  const fallback = own ?? inherited;
+  const children = shape.groupedShapes.filter((child) => !child.hole && !child.hidden && !child.locked && !isNonSolidShape(child));
+  if (children.length === 0) return undefined;
+  let shared: ShapeFinish | undefined;
+  for (const child of children) {
+    const next = effectiveSharedFinish(child, fallback);
+    if (!next) return undefined;
+    if (shared === undefined) shared = next;
+    else if (shared !== next) return undefined;
+  }
+  return shared;
+}
+
+function sharedSolidFinish(shapes: readonly WorkplaneShape[]): ShapeFinish | undefined {
+  const solids = shapes.filter((shape) => !shape.hole && !shape.hidden && !shape.locked && !isNonSolidShape(shape));
+  if (solids.length === 0) return undefined;
+  let shared: ShapeFinish | undefined;
+  for (const solid of solids) {
+    const next = effectiveSharedFinish(solid);
+    if (!next) return undefined;
+    if (shared === undefined) shared = next;
+    else if (shared !== next) return undefined;
+  }
+  return shared;
+}
+
 /**
  * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
@@ -4554,7 +4597,9 @@ function mergedMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneS
  */
 function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
-  return group && groupDisplayMergeable({ ...group, multicolor: false }) ? { ...group, multicolor: false } : group;
+  if (!group || !groupDisplayMergeable({ ...group, multicolor: false })) return group;
+  const finish = sharedSolidFinish(selection);
+  return { ...group, multicolor: false, ...(finish ? { finish } : {}) };
 }
 
 export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {
@@ -5269,10 +5314,14 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       ? bakedImportedMerge ?? groupedShape(groupable)
       : newPlainGroup(groupable);
   const roomy = built ? withRoomForHiddenParts(built, selected) : null;
+  const inheritedFinish = roomy && !roomy.finish && (hasHole || built === bakedImportedMerge || built?.multicolor === false)
+    ? sharedSolidFinish(selected)
+    : undefined;
+  const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
   // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
   // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
   // solids cut show two colours or more, the result keeps showing them.
-  const group = roomy && roomy.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...roomy, multicolor: true } : roomy;
+  const group = finished && finished.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)

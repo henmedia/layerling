@@ -1,4 +1,5 @@
 "use client";
+import { normalizeBoreRotation } from "@/lib/shaftBore";
 import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner } from "@/components/UnsavedDesignBanner";
@@ -142,7 +143,7 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
-import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
@@ -7284,7 +7285,7 @@ export function LayerlingEditor({
     } else if (extraNotice) setNotice(extraNotice, true);
     else setNotice(editingId
       ? initial.inset
-        ? t("status.editingInsetProfile", { distance: Number(initial.inset.distance.toFixed(2)), radius: Number(initial.inset.radius.toFixed(2)) })
+        ? t("status.editingInsetProfile", { distance: statusLength(initial.inset.distance, workspaceSettingsRef.current), radius: statusLength(initial.inset.radius, workspaceSettingsRef.current) })
         : t(operation === "revolve" ? "status.editingRevolveProfile" : operation === "sweep" ? "status.editingSweepProfile" : "status.editingProfile")
       : operation === "revolve" ? t("status.revolveStarted") : operation === "sweep" ? t("status.sweepStarted") : t("status.sketchStarted"));
   }, [invalidateCadModifierSession, sketchWorkplaneOnActivePlate]);
@@ -7681,7 +7682,7 @@ export function LayerlingEditor({
       setSketchMeasurement(measurement);
       setSketchMeasureStart(null);
       setNotice(t("status.measured", {
-        value: Number(Math.hypot(measurement.end.x - measurement.start.x, measurement.end.z - measurement.start.z).toFixed(2)),
+        value: statusLength(Math.hypot(measurement.end.x - measurement.start.x, measurement.end.z - measurement.start.z), workspaceSettingsRef.current),
       }));
     },
     [sketchMeasureStart],
@@ -15541,10 +15542,10 @@ export function LayerlingEditor({
     // does not open again for the next spot (Antigravity round 37).
     const run = threadInsertRunRef.current;
     try {
-      const built = await buildGroupedShapeOffThread([live, ...spots.map((spot) => makeMagnetPocketHole(spot, spec))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await buildGroupedShapeOffThread([live, ...spots.map((spot) => makeMagnetPocketHole(spot, spec, workspaceSettingsRef.current))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (threadInsertRunRef.current !== run) return;
       const builtPartner = partner && built.group
-        ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
+        ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
       if (threadInsertRunRef.current !== run) return;
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
@@ -15561,7 +15562,7 @@ export function LayerlingEditor({
       const group = canonicalizeShape({ ...built.group!, name: nameForNewGroup([live], built.group!.name), groupOperation: "group" });
       const partnerGroup = builtPartner?.group ? canonicalizeShape({ ...builtPartner.group, name: nameForNewGroup([partner!.live], builtPartner.group.name), groupOperation: "group" }) : null;
       const replaced = new Map<string, WorkplaneShape>([[live.id, group], ...(partner && partnerGroup ? [[partner.live.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
-      const size = magnetSizeName(spec);
+      const size = magnetSizeLabel(spec, workspaceSettingsRef.current);
       const asked = magnetPocketBoth && !threadInsertFourCorners && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
       nextThreadInsertSpot(tool, group.id);
       commitShapes(
@@ -17936,10 +17937,11 @@ export function LayerlingEditor({
       }
       const fit = gridfinityOutlineFit(plate, read.points);
       if (fit.error) {
+        const ws = workspaceSettingsRef.current;
         setNotice(fit.error === "points" ? t("status.gridfinityOutlineNoOutline")
           : fit.error === "complex" ? t("status.gridfinityOutlineTooComplex", { count: fit.limit })
-            : fit.error === "small" ? t("status.gridfinityOutlineTooSmall", { size: fit.limit })
-              : fit.large ? t("status.gridfinityOutlineTooLargeSwitch", { size: fit.limit, large: fit.large }) : t("status.gridfinityOutlineTooLarge", { size: fit.limit }));
+            : fit.error === "small" ? t("status.gridfinityOutlineTooSmall", { size: statusLength(fit.limit, ws, 1) })
+              : fit.large ? t("status.gridfinityOutlineTooLargeSwitch", { size: statusLength(fit.limit, ws, 1), large: statusLength(fit.large, ws, 1) }) : t("status.gridfinityOutlineTooLarge", { size: statusLength(fit.limit, ws, 1) }));
         return;
       }
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -18209,17 +18211,22 @@ export function LayerlingEditor({
    */
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
-    const result = operation === "intersection"
-      ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
-      : operation === "hull"
-        ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
-        : operation === "loft"
-        ? await buildSketchLoftFromSelection(parts)
-        : operation === "bundle"
-        ? { group: groupedShape(parts) }
-        : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
+    try {
+      result = operation === "intersection"
+        ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
+        : operation === "hull"
+          ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
+          : operation === "loft"
+          ? await buildSketchLoftFromSelection(parts)
+          : operation === "bundle"
+          ? { group: groupedShape(parts) }
+          : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    } catch (error) {
+      return { group: null, failure: localizedThrownError(error, t("status.groupChanged")) };
+    }
     if (!result.group) {
-      return { group: null, failure: "failureNotice" in result && result.failureNotice ? result.failureNotice : t("status.groupChanged") };
+      return { group: null, failure: "failureNotice" in result && result.failureNotice ? localizedError(result.failureNotice) : t("status.groupChanged") };
     }
     // Its colour stays if it had been given one apart from its first part.
     const firstSolid = original.groupedShapes?.find((child) => !child.hole) ?? original.groupedShapes?.[0];
@@ -19298,7 +19305,7 @@ export function LayerlingEditor({
         ? [t("status.gridfinitySplitClips", { count: pieces.length, printer: printerName, clips: clips.length }), keys.length ? t("status.gridfinityKeysMade", { count: keys.length }) : ""].filter(Boolean).join(" ")
         : t("status.gridfinitySplit", { count: pieces.length, printer: printerName, keys: keys.length });
       // A grid left whole in one plate is not split: only its padding comes off.
-      const stripWidth = MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale());
+      const stripWidth = statusLength(MIN_GRIDFINITY_STRIP, workspaceSettingsRef.current, 1);
       const notice = pieces.length === 1
         ? t("status.gridfinityStripsWhole", { printer: printerName, size: stripWidth, count: keys.length + clips.length })
         : [message, stripShapes.length ? t("status.gridfinityStripsMade", { size: stripWidth }) : ""].filter(Boolean).join(" ");
@@ -21519,6 +21526,10 @@ export function LayerlingEditor({
           if (params.boreFlat === undefined && patch.boreForm !== target.boreForm) patch.boreFlat = undefined;
           if (params.boreTeeth === undefined && patch.boreForm !== target.boreForm) patch.boreTeeth = undefined;
         }
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
+          const rot = normalizeBoreRotation(params.boreRotation);
+          patch.boreRotation = rot !== 0 ? rot : undefined;
+        }
         // The settings keep only a reversed flank, so false is left out above: it turns the flank back here (Antigravity round 27).
         if (target.kind === "hirth" && params.hirthReverse === false) patch.hirthReverse = undefined;
         // hingeKnuckleWidth 0 means automatic width (matching ShapeInspector.tsx normalizeHingeKnuckleWidth).
@@ -22694,9 +22705,9 @@ export function LayerlingEditor({
           ].filter(Boolean);
           throw new Error(`No magnet pocket made: ${reasons.join("; ")}`);
         }
-        const built = await buildGroupedShapeOffThread([target, makeMagnetPocketHole(face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const built = await buildGroupedShapeOffThread([target, makeMagnetPocketHole(face, spec, workspaceSettingsRef.current)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         const builtPartner = partner?.allowed && built.group
-          ? await groupMagnetPartner(partner.shape, makeMagnetPocketHole(partner.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
+          ? await groupMagnetPartner(partner.shape, makeMagnetPocketHole(partner.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
           : null;
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while the pocket was made; run the command again");
@@ -22706,7 +22717,7 @@ export function LayerlingEditor({
         const group = canonicalizeShape({ ...built.group, name: nameForNewGroup([target], built.group.name), groupOperation: "group" });
         const partnerGroup = builtPartner?.group ? canonicalizeShape({ ...builtPartner.group, name: nameForNewGroup([partner!.shape], builtPartner.group.name), groupOperation: "group" }) : null;
         const replaced = new Map<string, WorkplaneShape>([[target.id, group], ...(partner && partnerGroup ? [[partner.shape.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
-        const size = magnetSizeName(spec);
+        const size = magnetSizeLabel(spec, workspaceSettingsRef.current);
         commitShapes(
           currentShapes().map((shape) => replaced.get(shape.id) ?? shape),
           group.id,
@@ -27216,8 +27227,9 @@ export function LayerlingEditor({
     return { views: drawing.views, selection: source.selection };
   }, [buildDrawing, exportSource, projectName]);
 
+  const stepExportRunningRef = useRef(false);
   const exportStepDesign = useCallback(async (exportName: string, destination: ExportDestination = "download") => {
-    if (stepExporting) {
+    if (stepExporting || stepExportRunningRef.current) {
       return;
     }
     const { visible: sourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
@@ -27229,12 +27241,14 @@ export function LayerlingEditor({
       setNotice(t("status.selectSolidForStep"));
       return;
     }
+    stepExportRunningRef.current = true;
     setStepExporting(true);
     setNotice(t("status.buildingBrep"), true);
     try {
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
       const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes, geometryAbortRef.current?.signal);
       const text = await blob.text();
+      if (geometryAbortRef.current?.signal.aborted) return;
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "step"), text, "application/step", destination);
       setTopPanel(null);
       if (skipped.length > 0) console.info("layerling: STEP export skipped", skipped);
@@ -27256,6 +27270,7 @@ export function LayerlingEditor({
       }
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportStepFailed"));
     } finally {
+      stepExportRunningRef.current = false;
       setStepExporting(false);
     }
   }, [deliverExportFile, exportSource, projectName, stepExporting]);

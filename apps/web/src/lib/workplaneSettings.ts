@@ -1,4 +1,4 @@
-import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH } from "@/lib/shaftBore";
+import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBore";
 import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
 import { latchShapeMeasures, MAX_LID_LATCH_GRIP as MAX_LATCH_GRIP, MAX_LID_LATCH_WIDTH as MAX_LATCH_WIDTH, MIN_LID_LATCH_GRIP as MIN_LATCH_GRIP, MIN_LID_LATCH_WIDTH as MIN_LATCH_WIDTH } from "@/lib/lidLatch";
@@ -1176,6 +1176,12 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreFlat = optionalShapeNumber(source.boreFlat, formChanged ? undefined : fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boreTeeth = optionalShapeNumber(source.boreTeeth, formChanged ? undefined : fallbackEntry?.boreTeeth, MIN_BORE_TEETH, MAX_BORE_TEETH, true);
       entry.boreClearance = optionalShapeNumber(source.boreClearance, fallbackEntry?.boreClearance, 0, MAX_BORE_CLEARANCE);
+      if (typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation)) {
+        const rot = normalizeBoreRotation(source.boreRotation);
+        entry.boreRotation = rot !== 0 ? rot : undefined;
+      } else if (fallbackEntry?.boreRotation !== undefined) {
+        entry.boreRotation = fallbackEntry.boreRotation;
+      }
     }
     if (kind === "patties") {
       // The pattern plate's settings travel as one object; what is given is laid over what was there, and every

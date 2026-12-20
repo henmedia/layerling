@@ -264,7 +264,7 @@ import { VasePrintReport } from "@/components/workplane/VasePrintReport";
 import { vaseNote } from "@/lib/vaseNotes";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/printerPlay";
-import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
+import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
@@ -1158,7 +1158,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -1202,6 +1202,7 @@ function shaftBoreProperties(
   maxDiameter: number,
   apply: ShapeInspectorUpdate,
   workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE,
+  gearTeeth?: number,
 ): ShapePropertyConfig[] {
   if (!(diameter > 0)) return [];
   const form = normalizeShaftBoreForm(shape.boreForm);
@@ -1234,7 +1235,7 @@ function shaftBoreProperties(
       // A width across a flat means something else on the other form: the new one starts from its own.
       onChange: (value) => {
         const next = normalizeShaftBoreForm(value);
-        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined, boreTeeth: next === form ? shape.boreTeeth : undefined });
+        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined, boreTeeth: next === form ? shape.boreTeeth : undefined, boreRotation: next === "round" ? undefined : shape.boreRotation });
       },
     },
   ];
@@ -1269,6 +1270,36 @@ function shaftBoreProperties(
       step: 0.05,
       hint: t(double ? "prop.boreFlatDoubleDHint" : "prop.boreFlatDHint"),
       onChange: (value) => apply({ boreFlat: normalizeBoreFlat(value, diameter, form) }),
+    });
+  }
+  if (form !== "round") {
+    const halfTooth = gearTeeth && gearTeeth > 0 ? halfToothBoreRotation(gearTeeth) : 0;
+    rows.push({
+      id: "boreRotation",
+      label: t("prop.boreRotation"),
+      value: normalizeBoreRotation(shape.boreRotation),
+      min: -180,
+      max: 180,
+      step: 0.5,
+      hint: t("prop.boreRotationHint"),
+      ...(halfTooth > 0 ? {
+        after: (disabled: boolean) => (
+          <div className="gridfinity-padding-actions">
+            <button
+              type="button"
+              className="property-subheading-action"
+              disabled={disabled}
+              onClick={() => apply({ boreRotation: halfTooth })}
+            >
+              {t("prop.boreRotationHalfTooth", { angle: plainNumber(halfTooth) })}
+            </button>
+          </div>
+        ),
+      } : {}),
+      onChange: (value) => {
+        const rotation = normalizeBoreRotation(value);
+        apply({ boreRotation: rotation !== 0 ? rotation : undefined });
+      },
     });
   }
   rows.push({
@@ -4575,7 +4606,7 @@ function getShapePropertiesWithAppLimits(
       const trayMax = Math.max(gridfinityTrayMax(view.bed), plan.size.width, plan.size.depth);
       properties.push(
         { id: "length", label: t("prop.length"), value: plan.size.depth, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, onChange: setDepth },
-        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, hint: t("gridfinity.bedLimitHint", { size: gridfinityTrayMax(view.bed).toLocaleString(numberLocale()) }), onChange: setWidth },
+        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, hint: t("gridfinity.bedLimitHint", { size: lenText(gridfinityTrayMax(view.bed)) }), onChange: setWidth },
         { id: "height", label: t("prop.height"), value: plan.size.height, min: gridfinityTrayMinHeight({ ...shape, depth }), max: MAX_GRIDFINITY_TRAY_HEIGHT, onChange: setHeight },
       );
       // The stacking rim (Discussion #2399): the bin's lip and a hollow foot; switched open on all four sides, no side carries the lip.
@@ -4586,7 +4617,7 @@ function getShapePropertiesWithAppLimits(
       // A padding strip's size comes from the split, so it has no fields for it. A bin takes as many units as the
       // printer's bed reaches (#1917); a bin already larger, from a drag, a file or the MCP, keeps its units in the field.
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
-      const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: gridfinityBedReach(view.bed).toLocaleString(numberLocale()) }) : undefined;
+      const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
         { id: "gridfinityUnitsX", label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
@@ -4745,7 +4776,7 @@ function getShapePropertiesWithAppLimits(
       const maxFloor = gridfinityFloorFullHeight(fields);
       const minFloor = gridfinityFloorMinHeight(fields);
       const stackFloor = gridfinityFloorMaxHeight(fields);
-      const hint = plan.lip ? t("gridfinity.floorHeightLipHint", { height: stackFloor.toLocaleString(numberLocale()) }) : t("gridfinity.floorHeightHint");
+      const hint = plan.lip ? t("gridfinity.floorHeightLipHint", { height: lenText(stackFloor, 2) }) : t("gridfinity.floorHeightHint");
       properties.push({ id: "gridfinityFloorHeight", label: t("prop.gridfinityFloorHeight"), value: gridfinityFloorHeight(fields), min: minFloor, max: maxFloor, step: 0.05, hint, gap: { from: stackFloor, to: maxFloor }, onChange: (value) => onUpdate({ gridfinityFloorHeight: clamp(value, minFloor, maxFloor) }) });
     }
     const { switched } = plan;
@@ -4871,7 +4902,7 @@ function getShapePropertiesWithAppLimits(
         // A wedge too low or without room keeps its room in the box all the same, which its note says too.
         const note = state === "low" && plan.lip ? "gridfinity.labelWedgeChamferHint" : LABEL_OUTSIDE_STATE_HINTS[state];
         const kept = value === "wedge" && (state === "low" || state === "noRoom");
-        const hint = note ? [t(note), ...(kept ? [t("gridfinity.labelWedgeKeptHint")] : [])].join(" ") : value === "wedge" ? t("gridfinity.labelWedgeReachHint", { reach: reach[wall].toLocaleString(numberLocale()) }) : undefined;
+        const hint = note ? [t(note), ...(kept ? [t("gridfinity.labelWedgeKeptHint")] : [])].join(" ") : value === "wedge" ? t("gridfinity.labelWedgeReachHint", { reach: lenText(reach[wall], 2) }) : undefined;
         properties.push({
           type: "select",
           id: key,
@@ -8205,7 +8236,7 @@ function getShapePropertiesWithAppLimits(
         max: centerHoleLimits.max,
         step: 0.1,
         onChange: (centerHoleSize) => onUpdate({ centerHoleSize: normalizeGearCenterHoleSize(centerHoleSize, width, depth, toothSize, shape) }),
-      }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) }), workspace));
+      }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) }), workspace, gearType !== "worm" ? teeth : undefined));
     }
     properties.push(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setGearDepth },
@@ -9051,7 +9082,7 @@ export function ShapeInspector({
   const primaryProperties = shape.kind === "vase"
     ? properties.filter((property) => !property.id.startsWith("vase"))
     : shape.kind === "gear"
-    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreClearance", "length", "width", "height"].includes(property.id))
+    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
       ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
       : properties.filter((property) => shape.kind !== "text" || !TEXT_FILL_MORE_IDS.has(property.id));
@@ -10143,7 +10174,7 @@ export function ShapeInspector({
             ) : null}
             {splitPrinter && gridfinitySplit ? (
               <>
-                <p className="cylinder-wrap-hint">{gridfinitySplitChosen?.length === 1 ? t("gridfinity.splitStripsWholeHint", { printer: `${splitPrinter.vendor} ${splitPrinter.model}`, size: MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale()) }) : t(gridfinityPlateSplitsWithPuzzle(shape) ? (shape.gridfinitySwallowtail === true ? "gridfinity.splitHintPuzzleKeys" : "gridfinity.splitHintPuzzle") : gridfinityPlateSplitsWithClips(shape) ? "gridfinity.splitHintClips" : "gridfinity.splitHint", { count: (gridfinitySplitChosen ?? gridfinitySplit).length, printer: `${splitPrinter.vendor} ${splitPrinter.model}` })}</p>
+                <p className="cylinder-wrap-hint">{gridfinitySplitChosen?.length === 1 ? t("gridfinity.splitStripsWholeHint", { printer: `${splitPrinter.vendor} ${splitPrinter.model}`, size: formatInspectorLength(MIN_GRIDFINITY_STRIP, workspace) }) : t(gridfinityPlateSplitsWithPuzzle(shape) ? (shape.gridfinitySwallowtail === true ? "gridfinity.splitHintPuzzleKeys" : "gridfinity.splitHintPuzzle") : gridfinityPlateSplitsWithClips(shape) ? "gridfinity.splitHintClips" : "gridfinity.splitHint", { count: (gridfinitySplitChosen ?? gridfinitySplit).length, printer: `${splitPrinter.vendor} ${splitPrinter.model}` })}</p>
                 {gridfinityStaggeredSplit ? (
                   <label className="check-property gridfinity-split-staggered">
                     <input type="checkbox" checked={gridfinityStaggered} disabled={frozen} data-testid="gridfinity-split-staggered" onChange={(event) => setGridfinityStaggered(event.currentTarget.checked)} />
@@ -10156,7 +10187,7 @@ export function ShapeInspector({
                       <input type="checkbox" checked={splitStrips} disabled={frozen || !stripsFit} data-testid="gridfinity-split-strips" onChange={(event) => setGridfinityStrips(event.currentTarget.checked)} />
                       <span>{t("inspector.gridfinitySplitStrips")}</span>
                     </label>
-                    {!stripsFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsNone")}</p> : splitStrips && gridfinitySplitChosen && gridfinitySplitChosen.length > 1 ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsHint", { size: MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale()) })}</p> : null}
+                    {!stripsFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsNone")}</p> : splitStrips && gridfinitySplitChosen && gridfinitySplitChosen.length > 1 ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsHint", { size: formatInspectorLength(MIN_GRIDFINITY_STRIP, workspace) })}</p> : null}
                   </>
                 ) : null}
                 {ownPlatesOffered ? (

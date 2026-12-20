@@ -155,6 +155,7 @@ type PulleySource = Pick<
   | "boreFlat"
   | "boreTeeth"
   | "boreClearance"
+  | "boreRotation"
   | "pulleyGroove"
   | "pulleyDiameter"
   | "pulleyGrooveAngle"

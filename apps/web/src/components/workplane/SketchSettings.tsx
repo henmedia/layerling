@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { AppThemePreference } from "@/lib/appTheme";
-import { readStartView, writeStartView } from "@/lib/designView";
+import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { setDetail } from "@/lib/detailLevel";
 import {
+  EDITOR_VIEW_PREFERENCE_EVENT,
   MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
   ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY,
   readMoveDimensionsEnabled,
@@ -39,6 +40,34 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
   const [originDimensions, setOriginDimensions] = useState(readOriginDimensionsEnabled);
   const [perspective, setPerspective] = useState(readStartInPerspective);
   const [hasStartView, setHasStartView] = useState(() => readStartView() !== null);
+
+  useEffect(() => {
+    const syncViewPrefs = () => {
+      setMoveDimensions(readMoveDimensionsEnabled());
+      setOriginDimensions(readOriginDimensionsEnabled());
+      setPerspective(readStartInPerspective());
+    };
+    const syncStartView = () => setHasStartView(readStartView() !== null);
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === null
+        || event.key === MOVE_DIMENSIONS_ENABLED_STORAGE_KEY
+        || event.key === ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY
+        || event.key === START_IN_PERSPECTIVE_STORAGE_KEY
+      ) {
+        syncViewPrefs();
+      }
+      if (event.key === null || event.key === START_VIEW_STORAGE_KEY) syncStartView();
+    };
+    window.addEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
+    window.addEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
+      window.removeEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   useEffect(() => {
     const show = () => setOpen(true);

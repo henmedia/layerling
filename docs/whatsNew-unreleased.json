@@ -1,6 +1,23 @@
 [
   {
     "title": {
+      "en": "Gears and pulleys: rotate the shaft bore",
+      "de": "Zahnräder und Riemenscheiben: Achsbohrung drehen"
+    },
+    "body": {
+      "en": "D, double D and splined shaft bores on gears, pulleys and Hirth joints can now be rotated about the axis in degrees without moving the teeth. On gears, a one-click Half tooth button next to Rotate axle hole sets 360° ÷ (2 × teeth) — for example 7.5° on a 24-tooth gear — so paired gears align on their shafts.",
+      "de": "D-, Doppel-D- und verzahnte Achsbohrungen an Zahnrädern, Riemenscheiben und Hirth-Verzahnungen lassen sich jetzt in Grad um die Achse drehen, ohne die Zähne zu bewegen. Bei Zahnrädern stellt der Knopf „Halber Zahn“ neben „Achsbohrung drehen“ mit einem Klick 360° ÷ (2 × Zähnezahl) ein – etwa 7,5° bei 24 Zähnen –, damit gepaarte Zahnräder auf ihren Achsen sauber fluchten."
+    },
+    "topic": {
+      "en": "Mechanics",
+      "de": "Mechanik"
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Gridfinity: large baseplates up to 16 × 16 units",
       "da": "Gridfinity: store bundplader op til 16 × 16 enheder",
       "de": "Gridfinity: große Bodenplatten bis 16 × 16 Einheiten"

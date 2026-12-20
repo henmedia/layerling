@@ -80,6 +80,8 @@ export function bendSegmentHandles(
     || !Number.isFinite(end.x) || !Number.isFinite(end.z)
     || !Number.isFinite(target.x) || !Number.isFinite(target.z)
     || (options?.t !== undefined && !Number.isFinite(options.t))
+    || (options?.handleOut !== undefined && (!Number.isFinite(options.handleOut.x) || !Number.isFinite(options.handleOut.z)))
+    || (options?.handleIn !== undefined && (!Number.isFinite(options.handleIn.x) || !Number.isFinite(options.handleIn.z)))
   ) return null;
   const dx = end.x - start.x;
   const dz = end.z - start.z;

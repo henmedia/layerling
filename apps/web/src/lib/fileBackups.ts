@@ -11,6 +11,7 @@ import {
   BACKUP_STORE_LIMIT_BYTES,
   backupsKeptFor,
   backupsToDrop,
+  FILE_BACKUP_SETTINGS_STORAGE_KEY,
   folderBackupName,
   folderBackupsToRemove,
   fullBackupFolderName,
@@ -37,7 +38,7 @@ const BYTES = "bytes";
 const HANDLES = "handles";
 const FOLDER_KEY = "folder";
 
-const SETTINGS_KEY = "layerling.fileBackups.settings";
+const SETTINGS_KEY = FILE_BACKUP_SETTINGS_STORAGE_KEY;
 /** Fired on the window when the settings changed, so an open editor and the start page follow. */
 export const FILE_BACKUP_SETTINGS_EVENT = "layerling:file-backup-settings";
 /** Fired on the window when a backup was added or deleted, so an open list shows it. */
@@ -63,7 +64,9 @@ export function writeFileBackupSettings(settings: FileBackupSettings) {
   } catch {
     // Without storage the defaults stay; nothing else depends on it.
   }
-  window.dispatchEvent(new CustomEvent(FILE_BACKUP_SETTINGS_EVENT, { detail: normalized }));
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(FILE_BACKUP_SETTINGS_EVENT, { detail: normalized }));
+  }
   return normalized;
 }
 

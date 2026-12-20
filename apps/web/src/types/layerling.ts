@@ -235,6 +235,8 @@ export type ShapeCustomization = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -1741,6 +1743,8 @@ export type WorkplaneShape = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */

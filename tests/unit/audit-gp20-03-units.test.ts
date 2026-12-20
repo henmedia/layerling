@@ -40,10 +40,10 @@ describe("Audit gp20-03: unit formatting and 27-language consistency", () => {
     expect(windowSrc).not.toMatch(/\bnote:\s*vaseNote\b/);
   });
 
-  it("messages.fr.ts status.measured keeps {value} adjacent to mm without splitting word", () => {
+  it("messages.fr.ts status.measured keeps French word order without splitting {value}", () => {
     setLanguage("fr");
-    expect(MESSAGES_FR["status.measured"]).not.toMatch(/\{value\}\s+[a-zA-Zéèêëàâäîïôöùûüç]+\s+mm/);
-    expect(t("status.measured", { value: 42 })).toContain("42 mm");
+    expect(MESSAGES_FR["status.measured"]).toBe("Mesuré : {value}");
+    expect(t("status.measured", { value: "42 mm" })).toContain("42 mm");
   });
 
   it("inspector.unitsSwitch is updated to 'Unit and scale' in ms and th", () => {

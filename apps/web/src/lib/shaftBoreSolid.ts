@@ -45,6 +45,8 @@ function buildShaftBoreCutter(cad: OcctKernel, own: OwnShape, radius: number, fl
     const solids = cad.isSolid(cutter) ? [cutter] : cad.getSubShapes(cutter, "solid").map(own);
     if (solids.length !== 1) throw new Error(`The bore came out as ${solids.length} solids`);
     cutter = solids[0];
+    // Turn counter-clockwise from +x towards +z after Z_TO_Y_UP, which maps angle -phi in z-up to +phi in y-up.
+    if (flat.rotation) cutter = own(cad.rotate(cutter, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, -flat.rotation));
   }
   return own(cad.transform(cutter, Z_TO_Y_UP));
 }

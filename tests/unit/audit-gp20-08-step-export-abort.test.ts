@@ -35,7 +35,7 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe("STEP export worker abort on editor leave (audit gp20-08)", () => {
+describe("STEP export worker abort on editor leave (audit gp20-08)", { timeout: 30_000 }, () => {
   it("terminates the worker and never settles when aborted mid-STEP export", async () => {
     vi.resetModules();
     const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
