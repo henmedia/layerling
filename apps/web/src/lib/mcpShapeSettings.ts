@@ -50,7 +50,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
-  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
+  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadTaper", "threadDiameter", "threadPitch",
   "threadClearance", "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom",
   "threadHeadChamfer", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDrive", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
@@ -400,6 +400,24 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
  * win over the size they would change.
  */
 export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind === "bearing") {
+    const { width, depth, height, size: _size, ...rest } = patch;
+    if (width === undefined && depth === undefined && height === undefined) return {};
+    const diameterAsked = rest.bearingOuterDiameter !== undefined;
+    const widthAsked = rest.bearingWidth !== undefined;
+    const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
+      width: diameterAsked ? undefined : width,
+      depth: diameterAsked ? undefined : depth,
+      height: widthAsked ? undefined : height,
+    });
+    const out: Partial<WorkplaneShape> = { width: sized.width, depth: sized.depth, height: sized.height };
+    if (sized.bearingOuterDiameter !== undefined) out.bearingOuterDiameter = sized.bearingOuterDiameter;
+    if (sized.bearingWidth !== undefined) out.bearingWidth = sized.bearingWidth;
+    if (sized.bearingBore !== undefined) out.bearingBore = sized.bearingBore;
+    if (sized.bearingClearance !== undefined) out.bearingClearance = sized.bearingClearance;
+    if (sized.bearingRidgeDepth !== undefined) out.bearingRidgeDepth = sized.bearingRidgeDepth;
+    return out;
+  }
   if (target.kind !== "pulley") return {};
   const { width, depth, height, size: _size, ...rest } = patch;
   if (width === undefined && depth === undefined && height === undefined) return {};

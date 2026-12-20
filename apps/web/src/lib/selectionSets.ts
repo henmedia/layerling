@@ -85,7 +85,7 @@ export function withRenamedSelectionSet(sets: readonly SelectionSet[], name: str
  */
 export function selectionSetIds(set: SelectionSet, shapes: readonly { id: string }[]): string[] {
   const exact = new Set(set.ids);
-  const bases = new Set(set.ids.map(localIdBase));
+  const bases = new Set(set.ids.filter((id) => !id.includes("-bore-")).map(localIdBase));
   return shapes.filter((shape) => exact.has(shape.id) || (bases.has(localIdBase(shape.id)) && !shape.id.includes("-bore-"))).map((shape) => shape.id);
 }
 
@@ -110,6 +110,7 @@ export function selectionSetCounts(sets: readonly SelectionSet[], shapes: readon
     const matched = new Set<string>();
     for (const id of set.ids) {
       if (exactIds.has(id)) matched.add(id);
+      if (id.includes("-bore-")) continue;
       const bucket = byBase.get(localIdBase(id));
       if (bucket) {
         for (const shapeId of bucket) matched.add(shapeId);

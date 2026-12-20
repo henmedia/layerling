@@ -1,5 +1,5 @@
 import { MAX_SPLIT_PIECES, modelSplitPlane, splitPiecePositions, type ModelSplitPlane } from "@/lib/modelSplit";
-import { connectorEndPlay, plugHeight, splitMagnetPocket, type SplitConnectorKind, type SplitConnectorOptions } from "@/lib/splitConnectors";
+import { connectorEndPlay, plugHeight, snapFinMeasures, splitMagnetPocket, type SplitConnectorKind, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { AlignAxis } from "@/types/layerling";
 
 /*
@@ -93,6 +93,7 @@ export function splitFitConnectorOverhang(options: SplitConnectorOptions) {
   if (options.kind === "plugs" || options.kind === "lip") return Math.max(0, plugHeight(options));
   if (options.kind === "dovetail") return options.dovetailDepth;
   if (options.kind === "teeth") return options.teethDepth;
+  if (options.kind === "snaps") return options.snapDepth;
   return 0;
 }
 
@@ -103,6 +104,7 @@ export function splitFitConnectorOverhang(options: SplitConnectorOptions) {
 export function splitFitConnectorReach(options: SplitConnectorOptions) {
   if (options.kind === "magnets") return splitMagnetPocket(options).totalDepth;
   if (options.kind === "dowels" || options.kind === "plugs") return options.depth + connectorEndPlay(options.clearance);
+  if (options.kind === "snaps") return snapFinMeasures(options).slotDepth;
   return 0;
 }
 

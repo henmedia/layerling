@@ -133,7 +133,7 @@ import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
-import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
@@ -1486,8 +1486,15 @@ export default function Home() {
   useEffect(() => {
     setFileBackupSettings(readFileBackupSettings());
     const follow = () => setFileBackupSettings(readFileBackupSettings());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === FILE_BACKUP_SETTINGS_STORAGE_KEY) follow();
+    };
     window.addEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
-    return () => window.removeEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);

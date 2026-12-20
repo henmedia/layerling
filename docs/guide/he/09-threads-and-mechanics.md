@@ -119,6 +119,8 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 ![גלגלת GT2 כשציר המנוע מוגדר ל-NEMA 17: צורת החור D והמידה מעל השטוח מולאו.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} תחת {{ui:library.section.mechanics}} יוצר מיסב החלקה להדפסה במקום משתי טבעות קונצנטריות נפרדות המונחות שטוח על משטח ההדפסה ללא תמיכות. הוא מתחיל במידת 608 התקנית (8 מ"מ {{ui:prop.bearingBore}}, 22 מ"מ {{ui:prop.bearingOuterDiameter}}, 7 מ"מ {{ui:prop.bearingWidth}}) עם {{ui:prop.bearingPreset}} ושינוי חופשי של כל המידות. רכס V ב-45° בטבעת הפנימית ננעל בחריץ בטבעת החיצונית ({{ui:prop.bearingRidgeDepth}}) עם מרווח רדיאלי ({{ui:prop.bearingClearance}}, ממרווח המדפסת או 0.4 מ"מ). שתי הטבעות נשארות חלקים נפרדים בגוף ה-CAD המדויק, בייצוא STEP ובבדיקת המרווחים ({{ui:clearance.splitParts}}).
+
 ## קפיצים
 
 ל-{{ui:shape.spring}} יש {{ui:prop.turns}} ו-{{ui:prop.wire}}. יחד עם הגובה הם קובעים עד כמה הקפיץ רך. {{ui:prop.springHand}} קובע לאיזה כיוון רץ התיל: {{ui:spring.right}} כמו קפיץ לחיצה רגיל, או {{ui:spring.left}}.

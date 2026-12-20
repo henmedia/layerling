@@ -68,7 +68,7 @@ Deux formes sélectionnées ou plus sont alignées avec {{ui:editor.tool.align}}
 
 Une forme tournée selon un angle, disons de 45°, a sa boîte autour d'elle pour s'aligner, et non ses propres bords. Pour aligner les bords, définissez d'abord un plan de travail sur une face de cette forme ({{ui:camera.placeWorkplane}}, puis cliquez sur la face) : les points se trouvent ensuite sur les axes de ce plan, et les formes sont mesurées et déplacées le long d'eux, comme dans Tinkercad. Réinitialisez le plan de travail pour l'aligner à nouveau le long de la plaque.
 
-![Align affiche les cibles possibles sous forme de points autour de la sélection.](shot:align)
+![Aligner affiche les cibles possibles sous forme de points autour de la sélection.](shot:align)
 
 La touche est [[L]]. [[Esc]] annule.
 

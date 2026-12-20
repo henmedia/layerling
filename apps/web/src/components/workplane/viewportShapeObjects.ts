@@ -11,6 +11,7 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
+import { createBearingGeometry } from "@/lib/bearingGeometry";
 import { createPulleyGeometry, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
@@ -475,6 +476,11 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    bearingBore: shape.bearingBore,
+    bearingOuterDiameter: shape.bearingOuterDiameter,
+    bearingWidth: shape.bearingWidth,
+    bearingClearance: shape.bearingClearance,
+    bearingRidgeDepth: shape.bearingRidgeDepth,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -1265,6 +1271,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    bearingBore: shape.bearingBore,
+    bearingOuterDiameter: shape.bearingOuterDiameter,
+    bearingWidth: shape.bearingWidth,
+    bearingClearance: shape.bearingClearance,
+    bearingRidgeDepth: shape.bearingRidgeDepth,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -2903,11 +2914,13 @@ function keepsMaterialAcrossSelection(shape: WorkplaneShape) {
  */
 function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
   if (!shape.groupedShapes?.length || shape.transparent !== undefined || shape.hole) return shape;
-  // A bundle, a hull and a group that already carries its own mesh (a boolean's result) are no merged mesh of their
-  // parts and keep their own look (createShapeObject).
-  if (shape.groupOperation === "bundle" || shape.groupOperation === "hull" || shape.importedMesh) return shape;
+  // A bundle, a hull, a loft and a group that already carries its own mesh (a boolean's result) are no merged mesh of
+  // their parts and keep their own look (createShapeObject).
+  if ((shape.groupOperation && shape.groupOperation !== "group") || shape.importedMesh) return shape;
   const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
-  return visibleParts.length > 0 && visibleParts.every((part) => part.transparent) ? { ...shape, transparent: true } : shape;
+  return visibleParts.length > 0 && visibleParts.every((part) => Boolean(mergedGroupLook(part).transparent))
+    ? { ...shape, transparent: true }
+    : shape;
 }
 
 /**
@@ -3588,6 +3601,9 @@ export function createShapeObject(
       break;
     case "pulley":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPulleyGeometry(shape)), material, shape);
+      break;
+    case "bearing":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBearingGeometry(shape)), material, shape);
       break;
     case "honeycomb":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHoneycombGeometry({
@@ -4293,7 +4309,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

@@ -119,6 +119,8 @@ Tandhjul, Hirth-kobling og remskive passer på en motoraksel med flade: under {{
 
 ![En GT2-remskive med motorakslen sat til NEMA 17: hullets form D og målet over fladen er udfyldt.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} under {{ui:library.section.mechanics}} bygger et print-in-place glideleje af to adskilte koncentriske ringe, der ligger fladt på byggepladen uden støtte. Det starter i standardstørrelsen 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) med {{ui:prop.bearingPreset}} og frit redigerbare mål. En 45° V-vulst på inderringen griber ind i en rille i yderringen ({{ui:prop.bearingRidgeDepth}}) med det valgte radiale spillerum ({{ui:prop.bearingClearance}}, fra printerens spillerum eller 0,4 mm). Begge ringe forbliver adskilte dele i den eksakte CAD-krop, i STEP-eksport og i afstandstesten ({{ui:clearance.splitParts}}).
+
 ## Fjedre
 
 {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med højden bestemmer de hvor blød fjederen er. {{ui:prop.springHand}} sætter hvilken vej wiren løber: {{ui:spring.right}} som en almindelig trykfjeder, eller {{ui:spring.left}}.

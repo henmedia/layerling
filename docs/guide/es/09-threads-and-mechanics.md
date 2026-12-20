@@ -119,6 +119,8 @@ El engranaje, la unión Hirth y la polea encajan en un eje de motor con plano: b
 
 ![Una polea GT2 con el eje del motor en NEMA 17: la forma del orificio D y la medida sobre la cara plana ya están rellenadas.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} en {{ui:library.section.mechanics}} crea un rodamiento de fricción de impresión en una sola pieza formado por dos anillos concéntricos separados que se apoyan planos sobre la cama sin soportes. Empieza con la medida estándar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), incluye {{ui:prop.bearingPreset}} y permite cambiar todas las medidas. Un reborde en V de 45° en el anillo interior encaja en una ranura del exterior ({{ui:prop.bearingRidgeDepth}}) con holgura radial ({{ui:prop.bearingClearance}}, tomada del juego de la impresora o 0,4 mm). Ambos anillos permanecen como cuerpos separados en el sólido CAD exacto, en la exportación STEP y en la comprobación de holguras ({{ui:clearance.splitParts}}).
+
 ## Muelles
 
 El {{ui:shape.spring}} tiene los ajustes {{ui:prop.turns}} y {{ui:prop.wire}}. Junto con la altura, deciden lo blando que es el muelle. {{ui:prop.springHand}} fija en qué sentido va el alambre: {{ui:spring.right}}, como un muelle de compresión normal, o {{ui:spring.left}}.

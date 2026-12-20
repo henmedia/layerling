@@ -119,6 +119,8 @@ Koło zębate, sprzęgło Hirtha i koło pasowe pasują na wałek silnika ze śc
 
 ![Koło pasowe GT2 z wałkiem silnika ustawionym na NEMA 17: kształt otworu D i wymiar przez płaszczyznę są wypełnione.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} w sekcji {{ui:library.section.mechanics}} tworzy łożysko ślizgowe do druku w jednym kawałku z dwóch oddzielnych koncentrycznych pierścieni leżących płasko na stole bez podpór. Domyślnie ma rozmiar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), oferuje {{ui:prop.bearingPreset}} i pozwala dowolnie zmieniać wszystkie wymiary. Występ V 45° na pierścieniu wewnętrznym wchodzi w rowek zewnętrznego ({{ui:prop.bearingRidgeDepth}}) z luzem promieniowym ({{ui:prop.bearingClearance}}, z luzu drukarki lub 0,4 mm). Oba pierścienie pozostają osobnymi bryłami w dokładnym modelu CAD, w eksporcie STEP i w kontroli luzu ({{ui:clearance.splitParts}}).
+
 ## Sprężyny
 
 {{ui:shape.spring}} ma {{ui:prop.turns}} i {{ui:prop.wire}}. Razem z wysokością decydują, jak miękka jest sprężyna. {{ui:prop.springHand}} ustawia, w którą stronę biegnie drut: {{ui:spring.right}}, jak zwykła sprężyna naciskowa, albo {{ui:spring.left}}.

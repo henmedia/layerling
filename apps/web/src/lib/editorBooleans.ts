@@ -27,7 +27,8 @@ import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill,
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
-import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -1418,6 +1419,8 @@ export type SplitConnectorPreview = {
   holes: number;
   tongues?: SplitTongueOutline[];
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+  /** Grip fins: whether they run up a standing face, on every cut face. Their outlines are in `tongues`. */
+  snaps?: { upright: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
   /** The 3D wave ribbons of interlocking teeth along the cut seam. */
@@ -1439,6 +1442,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
   let dovetail: SplitConnectorPreview["dovetail"];
   const lips: NonNullable<SplitConnectorPreview["lips"]> = [];
   const teeth: SplitTeethRibbon[] = [];
+  let snaps: SplitConnectorPreview["snaps"];
   if (connectors.kind === "none") return { tally, points, holes };
   for (const shape of targets) {
     if (!splitPlaneIntersectsPoints(meshForShape(shape).vertices, plane.normal, plane.position)) continue;
@@ -1457,13 +1461,19 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
       if (!dovetail && plan.dovetail && plan.tongues.length) dovetail = plan.dovetail;
       lips.push(...lipOutlines(halves.runtime, plan, created).map((ring) => ring.map(([a, b]) => splitFramePoint(plan.frame, [a, b], plan.position))));
       if (plan.teeth?.length) teeth.push(...plan.teeth.map((piece) => teethRibbon(plan.frame, plan.position, piece)));
+      const planSnaps = plan.snaps;
+      if (planSnaps && plan.points.length) {
+        tongues.push(...plan.points.map((point) => snapOutlines(plan.frame, plan.position, point, planSnaps.angle, connectors)));
+        // Lying as soon as one cut face lies.
+        snaps = { upright: (snaps?.upright ?? true) && planSnaps.upright };
+      }
     } catch {
       // The split will say what went wrong with this body.
     } finally {
       Array.from(new Set(created)).forEach(disposeManifold);
     }
   }
-  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}), ...(connectors.kind === "teeth" ? { teeth } : {}) };
+  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}), ...(connectors.kind === "teeth" ? { teeth } : {}), ...(connectors.kind === "snaps" ? { tongues, ...(snaps ? { snaps } : {}) } : {}) };
 }
 
 /**
@@ -1482,6 +1492,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     holes: Math.max(merged.holes, next.holes),
     ...(merged.tongues || next.tongues ? { tongues: [...(merged.tongues ?? []), ...(next.tongues ?? [])] } : {}),
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
+    ...(merged.snaps || next.snaps ? { snaps: { upright: (merged.snaps?.upright ?? true) && (next.snaps?.upright ?? true) } } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
     ...(merged.teeth || next.teeth ? { teeth: [...(merged.teeth ?? []), ...(next.teeth ?? [])] } : {}),
   }), first);
@@ -1519,8 +1530,12 @@ export function withConnectorsNote(
   const count = tally.placed;
   const note = count === 0
     ? (pieces
-      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : kind === "teeth" ? "status.splitNoTeethPieces" : "status.splitNoConnectorsPieces")
-      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : kind === "teeth" ? "status.splitNoTeeth" : "status.splitNoConnectors"))
+      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : kind === "teeth" ? "status.splitNoTeethPieces" : kind === "snaps" ? "status.splitNoSnapsPieces" : "status.splitNoConnectorsPieces")
+      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : kind === "teeth" ? "status.splitNoTeeth" : kind === "snaps" ? "status.splitNoSnaps" : "status.splitNoConnectors"))
+    : kind === "snaps"
+      ? (pieces
+        ? tPlural(count, "status.splitSnapsOnePieces", "status.splitSnapsManyPieces")
+        : tPlural(count, "status.splitSnapsOne", "status.splitSnapsMany"))
     : kind === "lip"
       ? (() => {
         const base = pieces
@@ -2170,7 +2185,7 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
  * a row right of everything, 3 mm apart; so does one that lies on another dowel of the same split. `replacements` is what the split made (the sources' ids to their parts, the
  * dowels after the pieces, named `split.dowelsName`), `scene` the shapes before it.
  */
-export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[]) {
+export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[], workspace?: PlateWorkspace) {
   const sourceName = new Map(scene.map((shape) => [shape.id, shape.name] as const));
   const isDowel = (sourceId: string, part: WorkplaneShape) => part.name === t("split.dowelsName", { name: sourceName.get(sourceId) ?? "" });
   // Reference images and rulers lie under or beside the work and are no obstacle.
@@ -2190,12 +2205,21 @@ export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>
   const hidden: WorkplaneShape[] = [];
   loose.forEach((dowel) => (bodies.some((body) => touches(dowel, body)) || clear.some((kept) => touches(dowel, kept)) ? hidden : clear).push(dowel));
   if (!hidden.length) return replacements;
-  let cursor = Math.max(...[...bodies, ...clear].map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
+  const multiPlate = Boolean(workspace && plateCount(workspace) > 1);
+  const all = [...bodies, ...clear];
+  const cursorByPlate = new Map<number, number>();
   const moved = new Map<string, WorkplaneShape>();
   hidden.forEach((dowel) => {
+    const plate = multiPlate ? plateOfShape(workspace!, dowel) : 0;
+    let cursor = cursorByPlate.get(plate);
+    if (cursor === undefined) {
+      const samePlate = multiPlate ? all.filter((shape) => plateOfShape(workspace!, shape) === plate) : all;
+      const obstacles = samePlate.length ? samePlate : all;
+      cursor = Math.max(...obstacles.map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
+    }
     const footprint = shapeBedFootprint(dowel);
     moved.set(dowel.id, { ...dowel, x: dowel.x + cursor - footprint.minX });
-    cursor += footprint.maxX - footprint.minX + DOWEL_ROW_GAP;
+    cursorByPlate.set(plate, cursor + footprint.maxX - footprint.minX + DOWEL_ROW_GAP);
   });
   const result = new Map<string, WorkplaneShape[]>();
   replacements.forEach((parts, sourceId) => result.set(sourceId, parts.map((part) => moved.get(part.id) ?? part)));
@@ -3057,18 +3081,31 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
 
 /** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
 function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
-  const positions = new Float32Array(world.faces.length * 9);
-  world.faces.forEach((face, faceIndex) => face.forEach((point, corner) => {
-    const vertex = world.vertices[point];
-    positions.set([vertex[0], vertex[1], vertex[2]], faceIndex * 9 + corner * 3);
-  }));
+  const { faces, vertices } = world;
+  const positions = new Float32Array(faces.length * 9);
+  for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
+    const face = faces[faceIndex];
+    const base = faceIndex * 9;
+    const v0 = vertices[face[0]];
+    const v1 = vertices[face[1]];
+    const v2 = vertices[face[2]];
+    positions[base] = v0[0];
+    positions[base + 1] = v0[1];
+    positions[base + 2] = v0[2];
+    positions[base + 3] = v1[0];
+    positions[base + 4] = v1[1];
+    positions[base + 5] = v1[2];
+    positions[base + 6] = v2[0];
+    positions[base + 7] = v2[1];
+    positions[base + 8] = v2[2];
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.computeBoundingBox();
   computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === world.faces.length ? { faceColors } : {}) };
+  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}) };
 }
 
 /** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
@@ -3098,37 +3135,57 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
   const point = new THREE.Vector3();
   const near = 0.5;
   const solidOrder = new Map(solids.map((solid, index) => [solid, index]));
-  return mesh.faces.map(([ia, ib, ic]) => {
-    a.fromArray(mesh.vertices[ia]);
-    b.fromArray(mesh.vertices[ib]);
-    c.fromArray(mesh.vertices[ic]);
+  const bySolidOrder = (left: PartColorSolid, right: PartColorSolid) => (solidOrder.get(left) ?? -1) - (solidOrder.get(right) ?? -1);
+  const containing: PartColorSolid[] = [];
+  const hits: THREE.Intersection[] = [];
+  const { faces, vertices } = mesh;
+  const result = new Array<string>(faces.length);
+  for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
+    const [ia, ib, ic] = faces[faceIndex];
+    a.fromArray(vertices[ia]);
+    b.fromArray(vertices[ib]);
+    c.fromArray(vertices[ic]);
     normal.subVectors(b, a).cross(edge.subVectors(c, a));
     const area = normal.length();
-    if (area < 1e-12) return fallback;
+    if (area < 1e-12) {
+      result[faceIndex] = fallback;
+      continue;
+    }
     normal.divideScalar(area);
     point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -0.02);
-    const containing = solids.filter((solid) => {
-      if (!solid.box.containsPoint(point)) return false;
+    containing.length = 0;
+    for (let solidIndex = 0; solidIndex < solids.length; solidIndex += 1) {
+      const solid = solids[solidIndex];
+      if (!solid.box.containsPoint(point)) continue;
+      if (!solid.probe.layers.test(raycaster.layers)) continue;
       raycaster.set(point, PART_COLOR_PROBE);
-      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
-    });
+      hits.length = 0;
+      solid.probe.raycast(raycaster, hits);
+      if (hits.length % 2 === 1) containing.push(solid);
+    }
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => (solidOrder.get(left) ?? -1) - (solidOrder.get(right) ?? -1)), point);
+      result[faceIndex] = partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, bySolidOrder), point);
+      continue;
     }
-    if (containing.length === 1) return partColorAt(containing[0], point);
+    if (containing.length === 1) {
+      result[faceIndex] = partColorAt(containing[0], point);
+      continue;
+    }
     let best: PartColorSolid | null = null;
     let bestDistance = near;
-    for (const solid of solids) {
+    for (let solidIndex = 0; solidIndex < solids.length; solidIndex += 1) {
+      const solid = solids[solidIndex];
       const distance = solid.box.distanceToPoint(point);
       if (distance <= bestDistance) {
         best = solid;
         bestDistance = distance;
       }
     }
-    return best ? partColorAt(best, point) : fallback;
-  });
+    result[faceIndex] = best ? partColorAt(best, point) : fallback;
+  }
+  return result;
 }
 
 /**
@@ -4591,6 +4648,25 @@ function sharedSolidFinish(shapes: readonly WorkplaneShape[]): ShapeFinish | und
 }
 
 /**
+ * The finish a rebuilt group keeps: an explicit finish set on the group itself (differing from what its parts shared,
+ * or on a bundle/loft whose rebuild does not derive one) stays, while an inherited finish follows the rebuilt parts.
+ */
+export function rebuiltGroupFinish(
+  original: WorkplaneShape,
+  rebuilt: WorkplaneShape,
+  operation: "group" | "intersection" | "hull" | "bundle" | "loft",
+): ShapeFinish | undefined {
+  const ownFinish = Boolean(
+    original.finish
+    && (operation === "bundle"
+      || operation === "loft"
+      || !original.groupedShapes?.length
+      || sharedSolidFinish(original.groupedShapes) !== original.finish),
+  );
+  return ownFinish ? original.finish : rebuilt.finish;
+}
+
+/**
  * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
  * the editor makes itself (a name tag's plate and letters).
@@ -5269,7 +5345,10 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     if (shape.groupedShapes.some((part) => !part.hidden && (part.hole || part.tubeBoreHole === true))) return [shape];
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
-    return restoreGroupedChildren(shape);
+    const restored = restoreGroupedChildren(shape);
+    return shape.finish !== undefined
+      ? restored.map((part) => (part.finish === undefined ? { ...part, finish: shape.finish } : part))
+      : restored;
   });
 }
 

@@ -119,6 +119,8 @@ Dişli, Hirth bağlantısı ve kasnak düzlüklü bir motor miline oturur: {{ui:
 
 ![Motor mili NEMA 17 olarak ayarlanmış bir GT2 kasnağı: delik biçimi D ve düz yüzey ölçüsü doldurulmuş.](shot:motor-shaft-bore)
 
+{{ui:library.section.mechanics}} altındaki {{ui:shape.bearing}}, baskı tablasında düz duran ve desteksiz tek parça halinde basılabilen iki ayrı eş merkezli halkadan oluşan bir kaymalı rulman oluşturur. Standart 608 ölçüsüyle başlar (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), {{ui:prop.bearingPreset}} sunar ve tüm ölçüler serbestçe değiştirilebilir. İç halkadaki 45° V-çıkıntı dış halkadaki kanala oturur ({{ui:prop.bearingRidgeDepth}}) ve aradaki radyal boşluk ({{ui:prop.bearingClearance}}, yazıcı boşluğundan veya 0,4 mm) serbest dönüş sağlar. İki halka kesin CAD gövdesinde, STEP aktarımında ve boşluk kontrolünde ({{ui:clearance.splitParts}}) ayrı parçalar olarak kalır.
+
 ## Yaylar
 
 {{ui:shape.spring}}, {{ui:prop.turns}} ve {{ui:prop.wire}} değerlerine sahiptir. Yükseklikle birlikte yayın ne kadar yumuşak olacağını belirlerler. {{ui:prop.springHand}}, telin hangi yönde ilerlediğini ayarlar: alışılmış bir baskı yayı gibi {{ui:spring.right}} veya {{ui:spring.left}}.

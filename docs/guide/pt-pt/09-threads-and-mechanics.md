@@ -119,6 +119,8 @@ A engrenagem, o acoplamento Hirth e a polia encaixam num veio de motor com plano
 
 ![Uma polia GT2 com o veio do motor em NEMA 17: a forma do furo D e a medida sobre a face plana já estão preenchidas.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} em {{ui:library.section.mechanics}} cria um rolamento deslizante impresso numa só peça com dois anéis concêntricos separados, assentes planos na mesa sem suportes. Começa no padrão 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), inclui {{ui:prop.bearingPreset}} e permite ajustar livremente todas as medidas. Um ressalto em V de 45° no anel interior encaixa na ranhura do anel exterior ({{ui:prop.bearingRidgeDepth}}) com folga radial ({{ui:prop.bearingClearance}}, da folga da impressora ou 0,4 mm). Ambos os anéis mantêm-se sólidos separados no corpo CAD exato, na exportação STEP e na verificação de folgas ({{ui:clearance.splitParts}}).
+
 ## Molas
 
 A {{ui:shape.spring}} tem {{ui:prop.turns}} e um {{ui:prop.wire}}. Juntamente com a altura, determinam quão flexível é a mola. {{ui:prop.springHand}} define o sentido em que o arame enrola: {{ui:spring.right}}, como numa mola de compressão habitual, ou {{ui:spring.left}}.

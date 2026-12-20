@@ -209,6 +209,7 @@ const booleanAutomationShapeConfigs: Record<
   head: { name: "Head", kind: "head", color: "#d9a066", width: 150, depth: 190, height: 230, props: { headCrown: 0.45, headJaw: 0.72, headNeck: 0.62, headTop: 0 } },
   torus: { name: "Torus", kind: "torus", color: "#0098c7", width: 34, depth: 34, height: 8, props: { sides: 96 } },
   tube: { name: "Tube", kind: "tube", color: "#ce7013", width: 34, depth: 34, height: 28, props: { bevel: 6, sides: 96 } },
+  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2 } },
 };
 
 function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {

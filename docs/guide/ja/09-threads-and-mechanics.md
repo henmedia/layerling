@@ -119,6 +119,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ![モーター軸を NEMA 17 にした GT2 プーリー。穴の形 D と、平らな面までの寸法が入力されています。](shot:motor-shaft-bore)
 
+{{ui:library.section.mechanics}} の {{ui:shape.bearing}} は、サポートなしで平置き一体造形できる2つの独立した同心リング（内輪・外輪）からなるすべり軸受を作成します。標準の608サイズ（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm）から始まり、{{ui:prop.bearingPreset}} の選択や各寸法の自由な変更が可能です。内輪の45° V字突起が外輪の溝に噛み合い（{{ui:prop.bearingRidgeDepth}}）、半径方向の {{ui:prop.bearingClearance}}（プリンターの遊び、未設定時は 0.4 mm）を保って軸方向に抜けずに回転します。2つのリングは精密CADボディ、STEP出力、クリアランス検査（{{ui:clearance.splitParts}}）でも別々のパーツとして保たれます。
+
 ## ばね
 
 {{ui:shape.spring}}には{{ui:prop.turns}}と{{ui:prop.wire}}があります。高さといっしょに、ばねのやわらかさが決まります。{{ui:prop.springHand}}で線材の巻き方を決めます（ふつうの押しばねのような{{ui:spring.right}}、または{{ui:spring.left}}）。

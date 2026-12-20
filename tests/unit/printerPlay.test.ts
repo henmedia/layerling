@@ -211,6 +211,7 @@ describe("which settings follow the play, and how", () => {
       ["thread.clearance", "total"],
       ["clearance.threshold", "perSide"],
       ["split.connectorClearance", "perSide"],
+      ["bearing.clearance", "perSide"],
     ]);
   });
 

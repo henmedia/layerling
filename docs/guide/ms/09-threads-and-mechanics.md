@@ -119,6 +119,8 @@ Gear, sambungan Hirth dan takal boleh dipasang pada aci motor yang mempunyai bah
 
 ![Takal GT2 dengan aci motor ditetapkan kepada NEMA 17: bentuk lubang D dan ukuran merentasi bahagian rata telah diisi.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} di bawah {{ui:library.section.mechanics}} membina galas gelongsor cetak-di-tempat daripada dua gelang sepusat berasingan yang diletakkan rata di atas plat tanpa sokongan. Ia bermula pada saiz piawai 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) dengan {{ui:prop.bearingPreset}} dan semua ukuran boleh diubah bebas. Rabung V 45° pada gelang dalam masuk ke dalam alur gelang luar ({{ui:prop.bearingRidgeDepth}}) dengan kelegaan jejarian ({{ui:prop.bearingClearance}}, daripada kelegaan pencetak atau 0.4 mm). Kedua-dua gelang kekal sebagai bahagian berasingan dalam badan CAD tepat, eksport STEP dan semakan kelegaan ({{ui:clearance.splitParts}}).
+
 ## Spring
 
 {{ui:shape.spring}} mempunyai {{ui:prop.turns}} dan {{ui:prop.wire}}. Bersama ketinggian, kedua-duanya menentukan kelembutan spring. {{ui:prop.springHand}} menetapkan arah lilitan dawai: {{ui:spring.right}} seperti spring mampatan biasa, atau {{ui:spring.left}}.

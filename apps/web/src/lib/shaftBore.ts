@@ -97,6 +97,7 @@ export function normalizeBoreRotation(value: unknown): number {
   if (deg > 180) deg -= 360;
   deg = Math.round(deg * 10000) / 10000;
   if (deg === 0 || Object.is(deg, -0)) return 0;
+  if (deg === -180) return 180;
   return deg;
 }
 

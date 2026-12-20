@@ -119,6 +119,8 @@ Kugghjul, Hirth-koppling och remskiva passar på en motoraxel med flat sida: und
 
 ![En GT2-remskiva med motoraxeln inställd på NEMA 17: hålformen D och måttet över planet är ifyllda.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} under {{ui:library.section.mechanics}} skapar ett glidlager som skrivs ut i ett stycke av två separata koncentriska ringar, liggande plant på byggplattan utan stöd. Det börjar i standardstorlek 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} och låter alla mått ändras fritt. En 45° V-vulst på innerringen griper in i ett spår i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiellt spel ({{ui:prop.bearingClearance}}, från skrivarens spel eller 0,4 mm). Båda ringarna förblir separata delar i den exakta CAD-kroppen, vid STEP-export och i spelkontrollen ({{ui:clearance.splitParts}}).
+
 ## Fjädrar
 
 {{ui:shape.spring}} har {{ui:prop.turns}} och {{ui:prop.wire}}. Tillsammans med höjden avgör de hur mjuk fjädern blir. {{ui:prop.springHand}} ställer in vilket håll tråden löper åt: {{ui:spring.right}} som en vanlig tryckfjäder, eller {{ui:spring.left}}.
