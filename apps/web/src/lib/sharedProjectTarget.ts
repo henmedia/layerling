@@ -57,7 +57,9 @@ export function sharedListingFailureOutcome(input: {
   wasEnabled: boolean;
 }): { keepEnabled: boolean; notice: string | null } {
   if (input.payload?.enabled === false) return { keepEnabled: false, notice: null };
-  if ((input.status === 404 || input.status === null) && !input.wasEnabled) return { keepEnabled: false, notice: null };
+  // Before the server tab was ever shown, only a store that says it is on may speak up: a host without one answers
+  // with 403, 404, a network error or an HTML page, and the start page must stay quiet then, as it always did.
+  if (!input.wasEnabled && !input.payload?.enabled) return { keepEnabled: false, notice: null };
   return {
     keepEnabled: input.wasEnabled || Boolean(input.payload?.enabled),
     notice: typeof input.payload?.error === "string" ? input.payload.error : "",

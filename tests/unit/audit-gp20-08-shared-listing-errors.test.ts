@@ -11,7 +11,13 @@ describe("shared-projects listing failure handling (audit gp20-08)", () => {
       wasEnabled: false,
     });
     expect(forbidden.keepEnabled).toBe(false);
-    expect(forbidden.notice).toBe("Shared projects only accept same-origin requests");
+    // Before the tab was ever shown, a 403 without "enabled" stays silent, as on a host without a store.
+    expect(forbidden.notice).toBe(null);
+    expect(sharedListingFailureOutcome({ status: 200, payload: null, wasEnabled: false })).toEqual({ keepEnabled: false, notice: null });
+    expect(sharedListingFailureOutcome({ status: 500, payload: { enabled: true, error: "Could not read shared projects" }, wasEnabled: false }))
+      .toEqual({ keepEnabled: true, notice: "Could not read shared projects" });
+    const lostAccess = sharedListingFailureOutcome({ status: 403, payload: { error: "Shared projects only accept same-origin requests" }, wasEnabled: true });
+    expect(lostAccess).toEqual({ keepEnabled: true, notice: "Shared projects only accept same-origin requests" });
 
     const serverError = sharedListingFailureOutcome({
       status: 500,
