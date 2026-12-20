@@ -5168,15 +5168,35 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   }
 
   .toolbar-title-row .toolbar-brand {
-    padding: 0 8px;
+    padding: 0 5px;
+  }
+
+  .toolbar-title-row .toolbar-brand img {
+    width: 26px;
+    height: 26px;
   }
 
   .toolbar-title-row .toolbar-brand-text {
     display: none;
   }
 
+  .toolbar-title-row .toolbar-title-home {
+    width: 34px;
+    margin-left: 2px;
+  }
+
+  .toolbar-title-row .toolbar-title-home svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .toolbar-title-row .toolbar-workspace-tabs {
+    margin-left: 4px;
+  }
+
   .toolbar-title-row .toolbar-workspace-tabs button {
-    padding-inline: 7px;
+    padding-inline: 6px;
+    font-size: 11px;
   }
 
   /* The language shows its sign only, like the colour scheme. */
@@ -5186,14 +5206,33 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 
   .toolbar-title-row .toolbar-project-name {
     width: 0;
-    min-width: 110px;
-    padding-inline: 6px;
-    flex: 1 1 0;
+    min-width: 56px;
+    padding-inline: 4px;
+    flex: 1 1 56px;
+  }
+
+  .toolbar-title-row .toolbar-project-name-field input {
+    padding: 0 24px 0 6px;
+    font-size: 12.5px;
+  }
+
+  .toolbar-title-row .toolbar-title-help {
+    margin-right: 3px;
+    padding: 0 2px;
+    gap: 1px;
+  }
+
+  .toolbar-title-row .toolbar-title-help .action-icon-button {
+    width: 26px;
   }
 
   .toolbar-title-row-actions {
-    margin-right: 8px;
-    gap: 4px;
+    margin-right: 4px;
+    gap: 2px;
+  }
+
+  .toolbar-title-row-actions .theme-switch-button {
+    padding-inline: 5px;
   }
 
   .toolbar-title-row .theme-dropdown-menu {
@@ -5201,6 +5240,68 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
     top: calc(var(--editor-toolbar-title-height) + 2px);
     right: 8px;
     left: auto;
+  }
+}
+
+/* At 1024 px with 150 % zoom (683 px CSS width) long tab labels (e.g. Finnish)
+   would still push Theme, Language and Settings off the right edge. */
+@media (max-width: 720px) {
+  .toolbar-title-row .toolbar-brand {
+    padding: 0 3px;
+    margin-right: 0;
+  }
+
+  .toolbar-title-row .toolbar-title-home {
+    width: 30px;
+    margin-left: 0;
+  }
+
+  .toolbar-title-row .toolbar-workspace-tabs {
+    margin-left: 2px;
+  }
+
+  .toolbar-title-row .toolbar-workspace-tabs button {
+    padding-inline: 5px;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .toolbar-title-row .toolbar-project-name {
+    min-width: 44px;
+    padding-inline: 2px;
+    flex: 1 1 44px;
+  }
+
+  .toolbar-title-row .toolbar-ribbon-pin,
+  .toolbar-title-row .toolbar-focus-mode {
+    width: 24px;
+    height: 24px;
+  }
+
+  .toolbar-title-row .toolbar-title-help {
+    height: 30px;
+    margin-right: 2px;
+    gap: 0;
+  }
+
+  .toolbar-title-row .toolbar-title-help .action-icon-button {
+    width: 22px;
+    height: 24px;
+  }
+
+  .toolbar-title-row .toolbar-title-help .action-icon-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .toolbar-title-row-actions .theme-switch-button {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+
+  .toolbar-title-row .toolbar-title-settings {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -7415,6 +7516,29 @@ html[data-theme="dark"] .visibility-hidden-badge {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .dashboard-legal.editor-legal {
+    padding: 0 10px;
+    gap: 6px 10px;
+    font-size: 11px;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group {
+    gap: 6px;
+  }
+
+  /* Keep the Donate pill and the right-hand version/GitHub group readable instead
+     of hard-clipping the pill or truncating the version number (e.g. v1.2...). */
+  .dashboard-legal.editor-legal a.dashboard-legal-sponsor {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group:last-child {
+    flex: 0 0 auto;
+  }
 }
 
 .workplane-stage {
