@@ -408,7 +408,9 @@ function clipPolygonByHalfPlane(
         const denom = prevSide - curSide;
         if (Math.abs(denom) > 1e-12) {
           const t = prevSide / denom;
-          out.push(prevX + t * (curX - prevX), prevY + t * (curY - prevY));
+          if (t > 0 && t < 1) {
+            out.push(prevX + t * (curX - prevX), prevY + t * (curY - prevY));
+          }
         }
       }
       out.push(curX, curY);
@@ -416,7 +418,9 @@ function clipPolygonByHalfPlane(
       const denom = prevSide - curSide;
       if (Math.abs(denom) > 1e-12) {
         const t = prevSide / denom;
-        out.push(prevX + t * (curX - prevX), prevY + t * (curY - prevY));
+        if (t > 0 && t < 1) {
+          out.push(prevX + t * (curX - prevX), prevY + t * (curY - prevY));
+        }
       }
     }
 
