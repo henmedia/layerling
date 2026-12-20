@@ -112,6 +112,8 @@ export type CadModifierBoreFlat = {
    * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
    */
   spline?: { teeth: number; tip: number; foot: number };
+  /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  rotation?: number;
 };
 
 export type CadModifierProfileLoop = {

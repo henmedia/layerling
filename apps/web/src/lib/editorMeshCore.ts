@@ -848,6 +848,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         boreFlat: shape.boreFlat,
         boreTeeth: shape.boreTeeth,
         boreClearance: shape.boreClearance,
+        boreRotation: shape.boreRotation,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
