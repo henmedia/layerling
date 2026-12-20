@@ -10759,7 +10759,7 @@ export function LayerlingEditor({
         // Only the shown bodies went into the pieces (colorSplitSource); a hidden one stays as it is.
         const [first, ...others] = splitTargetShapes.filter((shape) => !shape.hidden);
         const replacements = new Map<string, WorkplaneShape[]>([[first.id, madeParts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]);
-        const cleared = withLooseDowelsClear(replacements, shapesRef.current);
+        const cleared = withLooseDowelsClear(replacements, shapesRef.current, workspaceSettingsRef.current);
         const nextShapes = replaceInFolders(shapesRef.current, cleared);
         const nextSelection = [...cleared.values()].flat().map((shape) => shape.id);
         setSplitSession(null);
@@ -10796,7 +10796,7 @@ export function LayerlingEditor({
         return;
       }
       // Dowels that stand inside a neighbouring piece, hidden in it, move out to a free row (Discussion #2583).
-      outcome.replacements = withLooseDowelsClear(outcome.replacements, shapesRef.current);
+      outcome.replacements = withLooseDowelsClear(outcome.replacements, shapesRef.current, workspaceSettingsRef.current);
       const { replacements, splitCount, closedHoles } = outcome;
       if (splitCount === 0) {
         setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.movePlane") } : current);
@@ -24853,7 +24853,7 @@ export function LayerlingEditor({
           if (fitted?.status === "stale" || !stillCurrent()) throw new Error("The scene changed while splitting; run the command again");
           const parts = fitted?.status === "done" ? fitted.parts : made.parts;
           const [first, ...others] = targets;
-          const replacements = withLooseDowelsClear(new Map<string, WorkplaneShape[]>([[first.id, parts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]), currentShapes());
+          const replacements = withLooseDowelsClear(new Map<string, WorkplaneShape[]>([[first.id, parts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]), currentShapes(), workspaceSettingsRef.current);
           const madeParts = [...replacements.values()].flat();
           const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
           const fitNote = plate && fitted?.status === "done" && fitted.cut > 0
@@ -24906,7 +24906,7 @@ export function LayerlingEditor({
           if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
           if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: displayShapeName(outcome.shape), detail: outcome.error }));
           if (outcome.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
-          outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes());
+          outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes(), workspaceSettingsRef.current);
           const parts = [...outcome.replacements.values()].flat();
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
@@ -24974,7 +24974,7 @@ export function LayerlingEditor({
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: displayShapeName(outcome.shape), detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
-        outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes());
+        outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes(), workspaceSettingsRef.current);
         const parts = [...outcome.replacements.values()].flat();
         if (stretch !== undefined) {
           if (!historyViewStateRef.current) {

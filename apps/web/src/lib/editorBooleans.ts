@@ -28,6 +28,7 @@ import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGrou
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -2184,7 +2185,7 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
  * a row right of everything, 3 mm apart; so does one that lies on another dowel of the same split. `replacements` is what the split made (the sources' ids to their parts, the
  * dowels after the pieces, named `split.dowelsName`), `scene` the shapes before it.
  */
-export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[]) {
+export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[], workspace?: PlateWorkspace) {
   const sourceName = new Map(scene.map((shape) => [shape.id, shape.name] as const));
   const isDowel = (sourceId: string, part: WorkplaneShape) => part.name === t("split.dowelsName", { name: sourceName.get(sourceId) ?? "" });
   // Reference images and rulers lie under or beside the work and are no obstacle.
@@ -2204,12 +2205,21 @@ export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>
   const hidden: WorkplaneShape[] = [];
   loose.forEach((dowel) => (bodies.some((body) => touches(dowel, body)) || clear.some((kept) => touches(dowel, kept)) ? hidden : clear).push(dowel));
   if (!hidden.length) return replacements;
-  let cursor = Math.max(...[...bodies, ...clear].map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
+  const multiPlate = Boolean(workspace && plateCount(workspace) > 1);
+  const all = [...bodies, ...clear];
+  const cursorByPlate = new Map<number, number>();
   const moved = new Map<string, WorkplaneShape>();
   hidden.forEach((dowel) => {
+    const plate = multiPlate ? plateOfShape(workspace!, dowel) : 0;
+    let cursor = cursorByPlate.get(plate);
+    if (cursor === undefined) {
+      const samePlate = multiPlate ? all.filter((shape) => plateOfShape(workspace!, shape) === plate) : all;
+      const obstacles = samePlate.length ? samePlate : all;
+      cursor = Math.max(...obstacles.map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
+    }
     const footprint = shapeBedFootprint(dowel);
     moved.set(dowel.id, { ...dowel, x: dowel.x + cursor - footprint.minX });
-    cursor += footprint.maxX - footprint.minX + DOWEL_ROW_GAP;
+    cursorByPlate.set(plate, cursor + footprint.maxX - footprint.minX + DOWEL_ROW_GAP);
   });
   const result = new Map<string, WorkplaneShape[]>();
   replacements.forEach((parts, sourceId) => result.set(sourceId, parts.map((part) => moved.get(part.id) ?? part)));
