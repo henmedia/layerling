@@ -693,6 +693,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "实心",
   "workspace.flushFlicker": "齐平面闪烁",
   "workspace.flushFlickerHint": "关闭实体之间的深度偏移，使齐平面像在 Tinkercad 中一样闪烁，便于快速判断两个面是否完全共面。",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "边线颜色",
   "workspace.sketchBackground": "草图：窗口背景（浅色主题）",
   "workspace.sketchPlateColor": "草图：网格下方区域（浅色主题）",

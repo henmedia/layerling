@@ -1249,6 +1249,12 @@ export function WorkspaceSettingsModal({
                     checked={workspace.flushFlicker}
                     onChange={(flushFlicker) => patchWorkspace({ flushFlicker })}
                   />
+                  <WorkspaceToggle
+                    label={t("workspace.flushHatch")}
+                    description={t("workspace.flushHatchHint")}
+                    checked={workspace.flushHatch}
+                    onChange={(flushHatch) => patchWorkspace({ flushHatch })}
+                  />
                   <ColorSettingControl
                     label={t("workspace.sketchBackground")}
                     color={sketchBackground}

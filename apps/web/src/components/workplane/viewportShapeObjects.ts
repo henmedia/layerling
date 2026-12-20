@@ -104,6 +104,7 @@ import { cadFaceHighlightColor, cadFaceHighlightPositions, type CadFacePick } fr
 import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { buildFlushHatchMesh, collectShapeSurfaceMeshes, computeFlushHatch, type FlushHatchBodyInput } from "@/lib/flushHatch";
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
@@ -2184,8 +2185,72 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.flushHatchLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.scene.getObjectByName("FaceMarks")?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
 
+  state.needsRender = true;
+}
+
+const FLUSH_HATCH_DRAG_THROTTLE_MS = 90;
+const FLUSH_HATCH_DRAG_BUDGET_MS = 12;
+
+/**
+ * Recomputes and updates the flush-face hatch overlay for the current selection (#2902).
+ * Only called on selection/shape/setting changes — never every render frame.
+ * When `throttled` is true (during interactive drag/transform), updates are rate-limited
+ * and paused automatically if the previous computation exceeded the drag budget, then
+ * refreshed immediately once the drag ends.
+ */
+export function syncFlushHatchOverlay(
+  state: ThreeState | null,
+  enabled: boolean,
+  selectedIds: readonly string[],
+  throttled = false,
+) {
+  if (!state?.flushHatchLayer) return;
+  if (!enabled || selectedIds.length === 0 || state.officialShapeLayerActive || state.shapeRecords.size < 2) {
+    if (state.flushHatchLayer.children.length > 0) {
+      disposeChildren(state.flushHatchLayer);
+      state.needsRender = true;
+    }
+    return;
+  }
+
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (throttled) {
+    if ((state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_DRAG_BUDGET_MS) {
+      if (state.flushHatchLayer.children.length > 0) {
+        disposeChildren(state.flushHatchLayer);
+        state.needsRender = true;
+      }
+      return;
+    }
+    if (now - (state.flushHatchLastSyncMs ?? 0) < FLUSH_HATCH_DRAG_THROTTLE_MS) {
+      return;
+    }
+  }
+
+  const start = now;
+  const bodies: FlushHatchBodyInput[] = [];
+  state.shapeRecords.forEach((record, id) => {
+    if (record.shape.hidden || !record.object.visible) return;
+    const meshes = collectShapeSurfaceMeshes(record.object);
+    if (meshes.length === 0) return;
+    bodies.push({ id, meshes });
+  });
+
+  const result = computeFlushHatch(bodies, selectedIds);
+  const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - start;
+  state.flushHatchLastSyncMs = start;
+  state.flushHatchLastDurationMs = elapsed;
+
+  disposeChildren(state.flushHatchLayer);
+  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
+  const mesh = buildFlushHatchMesh(result, clippingPlanes);
+  if (mesh) {
+    setObjectRenderLayer(mesh, RENDER_LAYER_PREVIEWS);
+    state.flushHatchLayer.add(mesh);
+  }
   state.needsRender = true;
 }
 

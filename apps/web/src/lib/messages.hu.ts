@@ -731,6 +731,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Tömör",
   "workspace.flushFlicker": "Villogás az egy síkban lévő lapokon",
   "workspace.flushFlickerHint": "Kikapcsolja a testek közötti mélységi eltolást, így az egy síkban lévő lapok a Tinkercadhoz hasonlóan villognak — gyors visszajelzés arra, hogy két lap pontosan egy síkban van.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Élvonal színe",
   "workspace.sketchBackground": "Vázlat: ablak háttere (világos téma)",
   "workspace.sketchPlateColor": "Vázlat: terület a rács alatt (világos téma)",

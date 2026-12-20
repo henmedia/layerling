@@ -986,6 +986,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.holeOpacitySolid": "Husté",
   "workspace.flushFlicker": "Blikání u zarovnaných ploch",
   "workspace.flushFlickerHint": "Vypne hloubkový posun mezi tělesy, takže zarovnané plochy blikají jako v Tinkercadu — rychlá nápověda, že dvě plochy leží ve stejné rovině.",
+  "workspace.flushHatch": "Označit zarovnané plochy",
+  "workspace.flushHatchHint": "Označí překrývající se plochy, které leží ve stejné rovině jako vybrané těleso, klidným šikmým šrafováním místo blikání.",
   "workspace.edgeColor": "Barva hran",
   "workspace.sketchBackground": "Náčrt: pozadí okna (světlý motiv)",
   "workspace.sketchPlateColor": "Náčrt: plocha pod mřížkou (světlý motiv)",

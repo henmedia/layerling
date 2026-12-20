@@ -188,7 +188,10 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const modifierLayer = new THREE.Group();
   modifierLayer.name = "EdgeModifier";
   modifierLayer.layers.set(RENDER_LAYER_MODIFIERS);
-  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
+  const flushHatchLayer = new THREE.Group();
+  flushHatchLayer.name = "FlushHatch";
+  flushHatchLayer.layers.set(RENDER_LAYER_PREVIEWS);
+  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, flushHatchLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
 
   const raycaster = new THREE.Raycaster();
   raycaster.params.Line = { threshold: 1.15 };
@@ -233,6 +236,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     originDimensionLayer,
     cornerRulerLayer,
     modifierLayer,
+    flushHatchLayer,
     shapeRecords: new Map<string, ShapeRenderRecord>(),
     officialShapeLayerActive: false,
     raycaster,

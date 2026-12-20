@@ -605,6 +605,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacitySolid": "Gosto",
   "workspace.flushFlicker": "Utripanje na poravnanih ploskvah",
   "workspace.flushFlickerHint": "Izklopi globinski zamik med telesi, da poravnane ploskve utripajo kot v Tinkercadu — hiter znak, da dve ploskvi ležita v isti ravnini.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Barva robnih črt",
   "workspace.sketchBackground": "Ozadje skice (svetla tema)",
   "workspace.sketchGridColor": "Barva mreže skice (svetla tema)",

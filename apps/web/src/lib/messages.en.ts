@@ -735,6 +735,8 @@ export const MESSAGES_EN = {
   "workspace.holeOpacitySolid": "Solid",
   "workspace.flushFlicker": "Flicker on flush faces",
   "workspace.flushFlickerHint": "Turns off the depth offset between bodies so flush faces flicker as in Tinkercad — a quick visual cue that two faces lie in the same plane.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Edge line color",
   "workspace.sketchBackground": "Sketch: window background (light theme)",
   "workspace.sketchPlateColor": "Sketch: area under the grid (light theme)",

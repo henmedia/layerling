@@ -737,6 +737,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Opaco",
   "workspace.flushFlicker": "Parpadeo en caras enrasadas",
   "workspace.flushFlickerHint": "Desactiva el desplazamiento de profundidad entre cuerpos para que las caras enrasadas parpadeen como en Tinkercad: una señal rápida de que dos caras están en el mismo plano.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Color de las líneas de arista",
   "workspace.sketchBackground": "Boceto: fondo de la ventana (tema claro)",
   "workspace.sketchPlateColor": "Boceto: zona bajo la cuadrícula (tema claro)",

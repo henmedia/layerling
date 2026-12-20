@@ -741,6 +741,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacitySolid": "Plin",
   "workspace.flushFlicker": "Pâlpâire pe fețele aliniate",
   "workspace.flushFlickerHint": "Dezactivează decalajul de adâncime dintre corpuri, astfel încât fețele aliniate să pâlpâie ca în Tinkercad — un indiciu rapid că două fețe se află în același plan.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Culoarea liniei de muchie",
   "workspace.sketchBackground": "Schiță: fundalul ferestrei (temă luminoasă)",
   "workspace.sketchPlateColor": "Schiță: zona de sub grilă (temă luminoasă)",

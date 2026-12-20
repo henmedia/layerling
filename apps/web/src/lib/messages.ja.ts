@@ -733,6 +733,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "不透明",
   "workspace.flushFlicker": "同一面のちらつき",
   "workspace.flushFlickerHint": "立体間の深度オフセットを無効にし、Tinkercad のように同一面がちらつくようにします。2 つの面が同じ高さに揃っているかの素早い目安になります。",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "エッジ線の色",
   "workspace.sketchBackground": "スケッチ: ウィンドウの背景（ライトテーマ）",
   "workspace.sketchPlateColor": "スケッチ: グリッドの下の領域（ライトテーマ）",

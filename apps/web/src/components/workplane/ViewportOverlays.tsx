@@ -100,6 +100,11 @@ export type ThreeState = {
   /** The arms, ticks and arrows of the corner ruler as lines in the room, so a body can hide them (forum). */
   cornerRulerLayer: THREE.Group;
   modifierLayer: THREE.Group;
+  /** Quiet diagonal hatch marking overlapping coplanar faces against the current selection (#2902). */
+  flushHatchLayer: THREE.Group;
+  /** Throttling metadata for flush-hatch updates during interactive dragging. */
+  flushHatchLastSyncMs?: number;
+  flushHatchLastDurationMs?: number;
   shapeRecords: Map<string, ShapeRenderRecord>;
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;

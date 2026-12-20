@@ -725,6 +725,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Opak",
   "workspace.flushFlicker": "Aynı düzlemdeki yüzlerde titreşim",
   "workspace.flushFlickerHint": "Gövdeler arasındaki derinlik kaymasını kapatır; böylece aynı düzlemdeki yüzler Tinkercad'deki gibi titreşir ve iki yüzün hizalı olduğunu hızlıca gösterir.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Kenar çizgisi rengi",
   "workspace.sketchBackground": "Eskiz: pencere arka planı (açık tema)",
   "workspace.sketchPlateColor": "Eskiz: ızgaranın altındaki alan (açık tema)",

@@ -725,6 +725,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Pejal",
   "workspace.flushFlicker": "Kelipan pada permukaan searas",
   "workspace.flushFlickerHint": "Mematikan ofset kedalaman antara badan supaya permukaan searas berkelip seperti dalam Tinkercad — petunjuk pantas bahawa dua permukaan berada pada satah yang sama.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Warna garis tepi",
   "workspace.sketchBackground": "Lakaran: latar belakang tetingkap (tema cerah)",
   "workspace.sketchPlateColor": "Lakaran: kawasan di bawah grid (tema cerah)",

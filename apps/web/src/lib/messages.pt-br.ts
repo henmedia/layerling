@@ -731,6 +731,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Sólido",
   "workspace.flushFlicker": "Cintilação em faces niveladas",
   "workspace.flushFlickerHint": "Desativa o deslocamento de profundidade entre corpos para que faces niveladas cintilem como no Tinkercad — um sinal rápido de que duas faces estão no mesmo plano.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Cor das linhas de aresta",
   "workspace.sketchBackground": "Esboço: fundo da janela (tema claro)",
   "workspace.sketchPlateColor": "Esboço: área sob a grade (tema claro)",

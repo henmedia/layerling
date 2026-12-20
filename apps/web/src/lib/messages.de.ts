@@ -734,6 +734,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.holeOpacitySolid": "Dicht",
   "workspace.flushFlicker": "Flackern bei bündigen Flächen",
   "workspace.flushFlickerHint": "Schaltet die Tiefenverschiebung zwischen Körpern ab, sodass bündige Flächen wie in Tinkercad flackern — ein schneller Hinweis darauf, dass zwei Flächen in derselben Ebene liegen.",
+  "workspace.flushHatch": "Bündige Flächen markieren",
+  "workspace.flushHatchHint": "Markiert überlappende Flächen, die mit dem ausgewählten Körper in derselben Ebene liegen, mit einer ruhigen diagonalen Schraffur statt Flackern.",
   "workspace.edgeColor": "Farbe der Kantenlinien",
   "workspace.sketchBackground": "Skizze: Fensterhintergrund (helles Thema)",
   "workspace.sketchPlateColor": "Skizze: Fläche unter dem Raster (helles Thema)",

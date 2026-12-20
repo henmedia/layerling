@@ -725,6 +725,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "ทึบ",
   "workspace.flushFlicker": "การกะพริบบนผิวที่เสมอกัน",
   "workspace.flushFlickerHint": "ปิดการเลื่อนความลึกระหว่างวัตถุ เพื่อให้ผิวที่เสมอกันกะพริบเหมือนใน Tinkercad ซึ่งเป็นสัญญาณรวดเร็วว่าทั้งสองผิวอยู่ในระนาบเดียวกัน",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "สีเส้นขอบ",
   "workspace.sketchBackground": "สเก็ตช์: พื้นหลังหน้าต่าง (ธีมสว่าง)",
   "workspace.sketchPlateColor": "สเก็ตช์: พื้นที่ใต้กริด (ธีมสว่าง)",

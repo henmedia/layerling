@@ -730,6 +730,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Täckande",
   "workspace.flushFlicker": "Flimmer på jämna ytor",
   "workspace.flushFlickerHint": "Stänger av djupförskjutningen mellan kroppar så att jämna ytor flimrar som i Tinkercad — ett snabbt tecken på att två ytor ligger i samma plan.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Kantlinjens färg",
   "workspace.sketchBackground": "Skiss: fönsterbakgrund (ljust tema)",
   "workspace.sketchPlateColor": "Skiss: yta under rutnätet (ljust tema)",

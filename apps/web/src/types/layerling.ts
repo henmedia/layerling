@@ -1005,6 +1005,8 @@ export type WorkplaneWorkspaceSettings = {
   holeOpacity: number;
   /** Disable the coplanar depth bias so flush faces flicker as before 1.209.0 (Discussion #2902). */
   flushFlicker: boolean;
+  /** Hatch overlapping coplanar faces against the current selection with a calm diagonal pattern (#2902). */
+  flushHatch: boolean;
   showShadows: boolean;
   /** The camera keeps turning for a moment after you let go, and slows down. */
   cameraInertia: boolean;

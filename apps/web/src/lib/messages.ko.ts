@@ -725,6 +725,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "불투명",
   "workspace.flushFlicker": "맞닿은 면 깜빡임",
   "workspace.flushFlickerHint": "물체 사이의 깊이 오프셋을 꺼서 Tinkercad처럼 맞닿은 면이 깜빡이게 합니다. 두 면이 같은 평면에 놓였는지 빠르게 확인하는 표시로 쓸 수 있습니다.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "모서리 선 색상",
   "workspace.sketchBackground": "스케치: 창 배경 (라이트 테마)",
   "workspace.sketchPlateColor": "스케치: 그리드 아래 영역 (라이트 테마)",

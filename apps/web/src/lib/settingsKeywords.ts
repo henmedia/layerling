@@ -18,6 +18,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.edgeLines": ["outline", "wireframe", "contour", "umriss", "konturen"],
   "workspace.holeOpacity": ["transparency", "transparent", "see through", "transparenz", "durchsichtig"],
   "workspace.flushFlicker": ["flicker", "z-fighting", "coplanar", "flush", "tinkercad", "flackern", "bündig"],
+  "workspace.flushHatch": ["hatch", "coplanar", "flush", "overlap", "bündig", "schraffur", "überlappung"],
   "workspace.startInPerspective": ["orthographic", "camera", "orthografisch", "kamera", "perspektive"],
   "workspace.startView": ["home view", "camera", "kamera", "startansicht"],
   "workspace.showShadows": ["shadow", "light", "schatten", "licht"],

@@ -752,6 +752,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacitySolid": "אטום",
   "workspace.flushFlicker": "הבהוב על פאות מיושרות",
   "workspace.flushFlickerHint": "מכבה את היסט העומק בין גופים כך שפאות מיושרות מהבהבות כמו ב-Tinkercad — רמז מהיר לכך ששתי פאות נמצאות באותו מישור.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "צבע קווי הקצה",
   "workspace.sketchBackground": "סקיצה: רקע החלון (ערכה בהירה)",
   "workspace.sketchPlateColor": "סקיצה: האזור מתחת לרשת (ערכה בהירה)",

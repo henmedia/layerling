@@ -769,6 +769,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacitySolid": "Плотно",
   "workspace.flushFlicker": "Мерцание на совпадающих гранях",
   "workspace.flushFlickerHint": "Отключает смещение глубины между телами, чтобы совпадающие грани мерцали, как в Tinkercad — быстрый признак того, что две грани лежат в одной плоскости.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Цвет линий кромок",
   "workspace.sketchBackground": "Эскиз: фон окна (светлая тема)",
   "workspace.sketchPlateColor": "Эскиз: область под сеткой (светлая тема)",

@@ -774,6 +774,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacitySolid": "كثيف",
   "workspace.flushFlicker": "وميض على الأسطح المتساوية",
   "workspace.flushFlickerHint": "يُوقف إزاحة العمق بين الأجسام فتومض الأسطح المتساوية كما في Tinkercad — إشارة بصرية سريعة على أن سطحين في المستوى نفسه.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "لون خط الحافة",
   "workspace.sketchBackground": "الرسم التخطيطي: خلفية النافذة (الوضع الفاتح)",
   "workspace.sketchPlateColor": "الرسم التخطيطي: المساحة تحت الشبكة (الوضع الفاتح)",

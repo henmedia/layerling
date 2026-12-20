@@ -734,6 +734,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.holeOpacitySolid": "Dicht",
   "workspace.flushFlicker": "Flikkeren op gelijke vlakken",
   "workspace.flushFlickerHint": "Schakelt de diepteverschuiving tussen lichamen uit, zodat gelijke vlakken flikkeren zoals in Tinkercad — een snelle aanwijzing dat twee vlakken in hetzelfde vlak liggen.",
+  "workspace.flushHatch": "Gelijke vlakken markeren",
+  "workspace.flushHatchHint": "Markeert overlappende vlakken die in hetzelfde vlak liggen als het geselecteerde lichaam met een rustige diagonale arcering in plaats van flikkeren.",
   "workspace.edgeColor": "Kleur van randlijnen",
   "workspace.sketchBackground": "Schets: vensterachtergrond (licht thema)",
   "workspace.sketchPlateColor": "Schets: vlak onder het raster (licht thema)",

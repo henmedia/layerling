@@ -725,6 +725,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Peittävä",
   "workspace.flushFlicker": "Välkkyminen samassa tasossa olevilla pinnoilla",
   "workspace.flushFlickerHint": "Poistaa kappaleiden välisen syvyyssiirtymän, jolloin samassa tasossa olevat pinnat välkkyvät kuten Tinkercadissa — nopea merkki siitä, että kaksi pintaa on täsmälleen tasassa.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Särmäviivojen väri",
   "workspace.sketchBackground": "Luonnos: ikkunan tausta (vaalea teema)",
   "workspace.sketchPlateColor": "Luonnos: ruudukon alusta (vaalea teema)",

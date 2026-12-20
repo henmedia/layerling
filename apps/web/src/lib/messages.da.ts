@@ -2279,6 +2279,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacitySolid": "Tæt",
   "workspace.flushFlicker": "Flimren på flugtende flader",
   "workspace.flushFlickerHint": "Slår dybdeforskydningen mellem kroppe fra, så flugtende flader flimrer som i Tinkercad — et hurtigt tegn på, at to flader ligger i samme plan.",
+  "workspace.flushHatch": "Mark flush faces",
+  "workspace.flushHatchHint": "Marks overlapping faces that lie in the same plane as the selected body with calm diagonal hatching instead of flickering.",
   "workspace.edgeColor": "Kantlinjefarve",
   "workspace.sketchBackground": "Skitse: vinduesbaggrund (lys tema)",
   "workspace.sketchPlateColor": "Skitse: område under gitteret (lys tema)",
