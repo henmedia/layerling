@@ -3476,13 +3476,15 @@ export function SketchWorkspace({
           onInsertPoint(segment.id, placement.point, placement.amount);
         }
       }
-      else if (event.button === 0 && tool === "select" && event.altKey && !event.shiftKey && onBendSegment) {
+      else if (event.button === 0 && canHoverBend && event.altKey && !event.shiftKey) {
         linePressRef.current = null;
         const start = pointById.get(segment.startId);
         const end = pointById.get(segment.endId);
         const raw = unsnappedPointFromEvent(event);
         if (start && end && raw) {
-          if (canBendSketchSegment(profile, segment.id)) {
+          const pointReach = BEND_POINT_PRIORITY_PX * screenUnit;
+          const nearPoint = profile.points.some((entry) => Math.hypot(entry.x - raw.x, entry.z - raw.z) <= pointReach);
+          if (!nearPoint && canBendSketchSegment(profile, segment.id)) {
             const hit = bendPointOnSegment(segment, start, end, raw);
             onSelectSegment(segment.id);
             setBendHover(null);
