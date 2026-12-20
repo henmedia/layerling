@@ -4832,9 +4832,9 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     // A cylinder always stays round (canonicalizeShape), so one the group stretches more one way than the other
     // would come back as a circle of the larger size: an ellipse keeps both (#844).
     const asEllipse = Math.abs(width - depth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
-    // A pulley takes its stretched box as teeth/groove and belt/rope width, and a hinge stretched the same all round
-    // keeps its pin and leaf in proportion (#2845).
-    const parametricSizePatch = child.kind === "pulley" || child.kind === "hinge" ? pulleySizedPatch(child, { width, depth, height }) : null;
+    // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
+    // and a hinge stretched the same all round keeps its pin and leaf in proportion (#2845).
+    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "hinge" ? pulleySizedPatch(child, { width, depth, height }) : null;
     const finalHeight = parametricSizePatch?.height ?? height;
     const restored: WorkplaneShape = {
       ...child,
