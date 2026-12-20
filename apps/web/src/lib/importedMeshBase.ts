@@ -47,12 +47,13 @@ export function repairClampedMeshBase(shape: WorkplaneShape): WorkplaneShape {
   if (baseWidth === mesh.baseWidth && baseHeight === mesh.baseHeight && baseDepth === mesh.baseDepth) return shape;
   const width = shape.width * (baseWidth / mesh.baseWidth);
   const depth = shape.depth * (baseDepth / mesh.baseDepth);
+  const oldFootprint = Math.max(shape.width, shape.depth);
   return {
     ...shape,
     width,
     depth,
     height: shape.height * (baseHeight / mesh.baseHeight),
-    size: shape.size * Math.max(width, depth) / Math.max(shape.width, shape.depth),
+    size: oldFootprint > 0 ? shape.size * Math.max(width, depth) / oldFootprint : shape.size,
     importedMesh: { ...mesh, baseWidth, baseHeight, baseDepth },
   };
 }
