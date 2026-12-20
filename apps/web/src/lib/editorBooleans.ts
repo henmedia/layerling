@@ -4920,12 +4920,48 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
   return group.groupedShapes.every((child) => {
     if (child.hidden) return true;
     if (hasFixedSize(child)) return false;
+    const axes = groupPartAxes(child);
     // Each of the part's own axes along one of the group's, or the stretch even over the axes it mixes.
-    return groupPartAxes(child).every((axis) => {
+    if (!axes.every((axis) => {
       const used = [Math.abs(axis[0]) > 1e-4, Math.abs(axis[1]) > 1e-4, Math.abs(axis[2]) > 1e-4];
       const factors = [sx, sy, sz].filter((_, index) => used[index]);
       return factors.every((factor) => even(factor, factors[0]));
-    });
+    })) return false;
+    const partScale = groupedPartSizeScale(axes, [sx, sy, sz]);
+    const resized = !even(partScale.width, 1) || !even(partScale.depth, 1) || !even(partScale.height, 1);
+    if (!resized) return true;
+    // A nested non-baked group stretched by this group only opens as drawn when its own parts do too.
+    if (child.groupedShapes?.length && !child.importedMesh && !shapeHasShapeDeform(child)) {
+      const nextWidth = shapeWidth(child) * partScale.width;
+      const nextDepth = shapeDepth(child) * partScale.depth;
+      const stretchedChild: WorkplaneShape = {
+        ...child,
+        width: nextWidth,
+        depth: nextDepth,
+        height: child.height * partScale.height,
+        size: resizedShapeSize(nextWidth, nextDepth),
+      };
+      if (!groupOpensAsDrawn(stretchedChild)) return false;
+    }
+    // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
+    // so a group that stretches it does not draw what restoreGroupedChildren produces.
+    if (child.kind === "bearing" && !child.importedMesh && !child.cadBrep) return false;
+    // A Wall-System (Skadis) part whose minimum dimensions clamp in canonicalizeShape cannot open at its stretched box.
+    if (child.kind === "skadis" && !child.importedMesh && !child.cadBrep) {
+      const wantedWidth = shapeWidth(child) * partScale.width;
+      const wantedDepth = shapeDepth(child) * partScale.depth;
+      const wantedHeight = child.height * partScale.height;
+      const clamped = canonicalizeShape({
+        ...child,
+        width: wantedWidth,
+        depth: wantedDepth,
+        height: wantedHeight,
+        size: resizedShapeSize(wantedWidth, wantedDepth),
+      });
+      const close = (a: number, b: number) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(a), Math.abs(b));
+      if (!close(shapeWidth(clamped), wantedWidth) || !close(shapeDepth(clamped), wantedDepth) || !close(clamped.height, wantedHeight)) return false;
+    }
+    return true;
   });
 }
 
