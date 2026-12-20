@@ -12413,7 +12413,7 @@ export function LayerlingEditor({
     // A box whose dividers are a loose insert is taken with them fixed in it: a lip and a label for every compartment.
     const geometry = await lidGeometryTargets(lidTargets);
     const twinned = geometry[0] !== lidTargets[0];
-    const result = await lidForShapesOffThread(geometry, options);
+    const result = await lidForShapesOffThread(geometry, options, undefined, workspaceSettingsRef.current);
     if (!result.lid) return fail(result.error);
     if (changed()) return fail(t("lid.error.changed"));
     // Magnets in the corners of a box with a Gridfinity floor must stay clear of its cells: the box is made larger or has fewer.

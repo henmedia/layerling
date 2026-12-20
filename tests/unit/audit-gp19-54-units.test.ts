@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { LidPanel } from "@/components/workplane/LidPanel";
 import { MagnetPocketPanel } from "@/components/workplane/MagnetPocketPanel";
 import { MoldPanel } from "@/components/workplane/MoldPanel";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
@@ -8,6 +9,7 @@ import { ThreadInsertPanel } from "@/components/workplane/ThreadInsertPanel";
 import { VasePrintReport } from "@/components/workplane/VasePrintReport";
 import type { WorkplaneShape } from "@/types/layerling";
 import { setLanguage, t } from "@/lib/i18n";
+import { LID_DEFAULTS, lidErrorMessage } from "@/lib/lidTool";
 import { magnetPocketMeasures, magnetPocketSummary, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { MOLD_DEFAULTS, moldNotes, moldWarningText } from "@/lib/moldTool";
@@ -421,5 +423,28 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(bulbIn).toContain("Ø 2 in");
     expect(bulbIn).toContain("¼ in are missing");
     expect(bulbIn).not.toContain(" mm");
+  });
+
+  it("lidErrorMessage and LidPanel format lid lengths in workspace units", () => {
+    setLanguage("en");
+    expect(lidErrorMessage({ code: "openThroughSolid", diameter: 9.5 }, MM_WS)).toContain("9.5 mm");
+    expect(lidErrorMessage({ code: "openThroughSolid", diameter: 25.4 }, INCH_WS)).toContain("1 in");
+    expect(lidErrorMessage({ code: "openThroughSolid", diameter: 25.4 }, INCH_WS)).not.toContain(" mm");
+
+    expect(lidErrorMessage({ code: "screwTooLow", height: 12.7 }, INCH_WS)).toContain("½ in down");
+    expect(lidErrorMessage({ code: "screwTooLow", height: 12.7 }, INCH_WS)).not.toContain(" mm");
+
+    const noop = () => {};
+    const htmlIn = renderToStaticMarkup(createElement(LidPanel, {
+      targetName: "Jar",
+      settings: { ...LID_DEFAULTS, type: "screw", screwPitch: 6.35, screwTurns: 2 },
+      workspace: INCH_WS,
+      busy: false,
+      onChange: noop,
+      onApply: noop,
+      onCancel: noop,
+    }));
+    expect(htmlIn).toContain("in deep on the outside");
+    expect(htmlIn).not.toContain("mm deep on the outside");
   });
 });

@@ -470,10 +470,10 @@ export function forgetMoldMasterOffThread() {
 }
 
 /** lidForShapes (lib/lidTool.ts) off the page: the lid for a body open at the top (#1009). */
-export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal): Promise<LidShapeResult> {
-  const onPage = () => lidForShapes([...targets], options);
+export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult> {
+  const onPage = () => lidForShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**
@@ -481,9 +481,9 @@ export function lidForShapesOffThread(targets: readonly WorkplaneShape[], option
  * on. A body with text in it would be worked out on the page, which a preview redone on every change must not hold up:
  * it says so instead. Called off, it never answers.
  */
-export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal): Promise<LidShapeResult | { lid: null; text: true }> {
+export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult | { lid: null; text: true }> {
   if (containsText([...targets])) return Promise.resolve({ lid: null, text: true });
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options }, () => lidForShapes([...targets], options), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */

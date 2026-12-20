@@ -101,8 +101,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
         },
       });
     } else if (request.task === "lid") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: LidOptions };
-      result = await lidForShapes(targets, options);
+      const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: LidOptions; workspace?: WorkplaneWorkspaceSettings };
+      result = await lidForShapes(targets, options, workspace);
     } else if (request.task === "mold") {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: MoldOptions; workspace?: WorkplaneWorkspaceSettings };
       result = await moldForShapes(targets, options, workspace);
