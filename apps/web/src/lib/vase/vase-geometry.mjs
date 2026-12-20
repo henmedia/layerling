@@ -637,6 +637,7 @@ export function normalizeParams(input = {}) {
   p.bottom = Math.min(p.bottom, p.height * 0.5)
   // A bottom thinner than one layer pair is no bottom: below 0.2 mm none, from there at least 0.4 mm.
   if (p.bottom > 0) p.bottom = p.bottom < 0.2 ? 0 : Math.max(p.bottom, 0.4)
+  if (input && typeof input === 'object' && input.vaseV2 === true) p.vaseV2 = true
   return p
 }
 

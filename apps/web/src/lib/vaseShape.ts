@@ -475,7 +475,7 @@ export function vaseDrawingPatch(shape: { vase?: unknown }, drawing: VaseSetting
 /** The vase's own settings from the drawing boards' ones (height and diameter kept as stored) and the frame's height. */
 function vaseDrawingTarget(shape: { vase?: unknown }, drawing: VaseSettings) {
   const stored = normalizeVaseSettings(shape.vase);
-  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter });
+  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter, ...(stored.vaseV2 === true ? { vaseV2: true } : { vaseV2: undefined }) });
   const body = Math.max(1, drawing.height);
   return { vase, height: vase.legMode === "angeformt" ? body + vase.legHeight : body };
 }
