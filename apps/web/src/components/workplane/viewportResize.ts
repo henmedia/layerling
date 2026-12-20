@@ -551,14 +551,15 @@ function resizeShapeFromFrameHandleBox(
   // A handle dragged past the opposite side keeps growing there, as in Tinkercad: the size is the
   // distance from that side and the body stands on the other side of it.
   // A side that snapped to another body (Discussion #1647) keeps that size off the grid.
-  // The mouse wheel's fine step goes on after the grid.
+  // The mouse wheel's fine step goes on after the grid; Shift+corner adds it once after proportional scaling.
   const nudge = transform.wheelNudge ?? 0;
+  const axisNudge = shiftKey && signs.x && signs.z ? 0 : nudge;
   const axisResize = (current: number, delta: number, sign: number, free: boolean) => {
     if (!sign) {
       return { size: current, flipped: false };
     }
     const raw = current + sign * delta * (altKey ? 2 : 1);
-    return { size: clamp(snapDimension(Math.abs(raw), free ? 0 : step, MIN_SHAPE_SIZE, maxSize) + nudge, MIN_SHAPE_SIZE, maxSize), flipped: raw < 0 && !altKey };
+    return { size: clamp(snapDimension(Math.abs(raw), free ? 0 : step, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize), flipped: raw < 0 && !altKey };
   };
 
   const resizedX = axisResize(width, localDelta.x, signs.x, freeAxes.includes("x"));
@@ -599,8 +600,10 @@ function resizeShapeFromFrameHandleBox(
     nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     nextDepth = snapDimension(depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     if (nudge) {
-      // The wheel grows the width by its step and the depth in proportion.
-      const grown = clamp(nextWidth + nudge, MIN_SHAPE_SIZE, maxSize) / Math.max(MIN_SHAPE_SIZE, nextWidth);
+      // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
+      const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(nextWidth, nextDepth));
+      const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, nextWidth, nextDepth);
+      const grown = clamp((nextWidth + nudge) / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.min(minGrow, maxGrow), maxGrow);
       nextWidth *= grown;
       nextDepth *= grown;
     }
@@ -1083,8 +1086,10 @@ export function resizeSelectionFromHandle(
   const localDelta = transform.scaleStartPoint ? frameLocalDelta(frame, transform.scaleStartPoint, point) : new THREE.Vector3();
   const signs = transform.scaleSigns ?? resizeSignsForHandle(handleKey);
   // Past the opposite side the selection keeps growing there, mirrored: its scale is negative then
-  // and the bodies in it change sides with it. The mouse wheel's fine step goes on after the grid.
+  // and the bodies in it change sides with it. The mouse wheel's fine step goes on after the grid;
+  // Shift+corner adds it once after proportional scaling.
   const nudge = transform.wheelNudge ?? 0;
+  const axisNudge = shiftKey && signs.x && signs.z ? 0 : nudge;
   const axisResize = (current: number, delta: number, sign: number, free: boolean) => {
     if (!sign) {
       return { size: current, scale: 1, flipped: false };
@@ -1092,11 +1097,11 @@ export function resizeSelectionFromHandle(
     // A side that snapped to another body (Discussion #1647) keeps that size off the grid.
     const grid = free ? 0 : step;
     if (altKey) {
-      const size = clamp(snapDimension(Math.abs(current + sign * delta * 2), grid, MIN_SHAPE_SIZE, maxSize) + nudge, MIN_SHAPE_SIZE, maxSize);
+      const size = clamp(snapDimension(Math.abs(current + sign * delta * 2), grid, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize);
       return { size, scale: size / Math.max(MIN_SHAPE_SIZE, current), flipped: false };
     }
     const rawSize = current + sign * delta;
-    const size = clamp(snapDimension(Math.abs(rawSize), grid, MIN_SHAPE_SIZE, maxSize) + nudge, MIN_SHAPE_SIZE, maxSize);
+    const size = clamp(snapDimension(Math.abs(rawSize), grid, MIN_SHAPE_SIZE, maxSize) + axisNudge, MIN_SHAPE_SIZE, maxSize);
     const flipped = rawSize < 0;
     return {
       size,
@@ -1115,10 +1120,13 @@ export function resizeSelectionFromHandle(
     const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, frame.width, frame.depth);
     const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
     const snappedWidth = snapDimension(frame.width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
-    // The wheel grows the width by its step and the depth in proportion.
-    const grown = nudge ? clamp(snappedWidth + nudge, MIN_SHAPE_SIZE, maxSize) / Math.max(MIN_SHAPE_SIZE, snappedWidth) : 1;
+    const snappedDepth = snapDimension(frame.depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+    // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
+    const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(snappedWidth, snappedDepth));
+    const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, snappedWidth, snappedDepth);
+    const grown = nudge ? clamp((snappedWidth + nudge) / Math.max(MIN_SHAPE_SIZE, snappedWidth), Math.min(minGrow, maxGrow), maxGrow) : 1;
     const width = snappedWidth * grown;
-    const depth = snapDimension(frame.depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize) * grown;
+    const depth = snappedDepth * grown;
     // Past the opposite corner both sides cross together.
     const flipped = nextX.flipped || nextZ.flipped;
     nextX = {
