@@ -4638,6 +4638,25 @@ function sharedSolidFinish(shapes: readonly WorkplaneShape[]): ShapeFinish | und
 }
 
 /**
+ * The finish a rebuilt group keeps: an explicit finish set on the group itself (differing from what its parts shared,
+ * or on a bundle/loft whose rebuild does not derive one) stays, while an inherited finish follows the rebuilt parts.
+ */
+export function rebuiltGroupFinish(
+  original: WorkplaneShape,
+  rebuilt: WorkplaneShape,
+  operation: "group" | "intersection" | "hull" | "bundle" | "loft",
+): ShapeFinish | undefined {
+  const ownFinish = Boolean(
+    original.finish
+    && (operation === "bundle"
+      || operation === "loft"
+      || !original.groupedShapes?.length
+      || sharedSolidFinish(original.groupedShapes) !== original.finish),
+  );
+  return ownFinish ? original.finish : rebuilt.finish;
+}
+
+/**
  * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
  * the editor makes itself (a name tag's plate and letters).
