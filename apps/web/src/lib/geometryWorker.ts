@@ -542,10 +542,11 @@ export function importedShapesFromStepOffThread(fileName: string, buffer: ArrayB
  * with a StepExportEmptyError by name. A design with text in it is written on the page, as every other task with text:
  * the fonts are loaded there, and the worker stopped such an export with "fonts are not loaded" (#1337).
  */
-export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[]): Promise<StepExportResult> {
+export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<StepExportResult> {
   if (containsText(shapes)) {
+    if (signal?.aborted) return new Promise<StepExportResult>(() => {});
     const { exportShapesToStep } = await import("@/lib/stepExport");
-    return exportShapesToStep([...shapes]);
+    return runFallback(() => exportShapesToStep([...shapes]), signal);
   }
   const result = await runGeometryTask<{ text: string; exportedCount: number; skipped: StepExportResult["skipped"] }>("stepExport", { shapes: [...shapes] }, async () => {
     const { exportShapesToStep } = await import("@/lib/stepExport");
@@ -553,7 +554,7 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
     return { text: await blob.text(), exportedCount, skipped };
   }, () => {
     throw new Error(t("status.computeTimedOut"));
-  }, undefined, true);
+  }, signal, true);
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
 }
 

@@ -27233,7 +27233,7 @@ export function LayerlingEditor({
     setNotice(t("status.buildingBrep"), true);
     try {
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
-      const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes);
+      const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes, geometryAbortRef.current?.signal);
       const text = await blob.text();
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "step"), text, "application/step", destination);
       setTopPanel(null);
