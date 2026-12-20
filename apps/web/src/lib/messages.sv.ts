@@ -5403,7 +5403,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Anpassad till kontur",
   "gridfinity.outlineCells": "Hela rutor i konturen: {cells}, resten massivt. Stäng av konturen för en platta av hela enheter med utfyllnad igen.",
   "gridfinity.outlineNoCells": "Konturen är för liten för en hel 42 mm-ruta: en massiv platta. Stäng av konturen för en platta av hela enheter med utfyllnad igen.",
-  "gridfinity.outlineNeedsLargePlate": "Stor basplatta förblir aktiverad så länge konturen är bredare eller djupare än {size} mm; gör den mindre för att stänga av Stor basplatta.",
+  "gridfinity.outlineNeedsLargePlate": "Stor basplatta förblir aktiverad så länge konturen är bredare eller djupare än {size}; gör den mindre för att stänga av Stor basplatta.",
   "gridfinity.outlineFitHint": "För en utdragslåda som inte är rektangulär markerar du basplattan tillsammans med en form som motsvarar lådans insida och använder Anpassa basplatta till kontur.",
   "inspector.gridfinityOutlineFit": "Anpassa basplatta till kontur",
   "inspector.gridfinityOutlineFitHint": "Fyller det som den andra formen står på, indraget med 0,25 mm, med hela 42 mm-rutor och gör resten massivt. Basplattan flyttas dit; den andra formen ligger kvar.",

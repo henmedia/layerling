@@ -5314,7 +5314,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Padankan dengan garis luar",
   "gridfinity.outlineCells": "Sel penuh dalam garis luar: {cells}, selebihnya padu. Matikan garis luar untuk kembali kepada plat unit penuh dengan padding.",
   "gridfinity.outlineNoCells": "Garis luar terlalu kecil untuk satu sel penuh 42 mm: plat padu. Matikan garis luar untuk kembali kepada plat unit penuh dengan padding.",
-  "gridfinity.outlineNeedsLargePlate": "Plat besar kekal aktif apabila garis luar lebih lebar atau dalam daripada {size} mm; kecilkan garis luar untuk mematikan Plat besar.",
+  "gridfinity.outlineNeedsLargePlate": "Plat besar kekal aktif apabila garis luar lebih lebar atau dalam daripada {size}; kecilkan garis luar untuk mematikan Plat besar.",
   "gridfinity.outlineFitHint": "Untuk laci yang bukan berbentuk segi empat tepat, pilih plat bersama bentuk bahagian dalam laci dan gunakan “Padankan plat dasar dengan garis luar”.",
   "inspector.gridfinityOutlineFit": "Padankan plat dasar dengan garis luar",
   "inspector.gridfinityOutlineFitHint": "Mengisi kawasan tempat bentuk lain bertumpu, dengan anjakan ke dalam 0.25 mm, menggunakan sel penuh 42 mm dan menjadikan selebihnya padu. Plat bergerak ke kawasan itu; bentuk lain kekal.",

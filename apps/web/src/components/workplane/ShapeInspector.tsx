@@ -4599,7 +4599,7 @@ function getShapePropertiesWithAppLimits(
       properties.push(
         { type: "toggle", id: "gridfinityOutline", label: t("prop.gridfinityOutline"), value: true, onChange: removeOutline },
         { id: "length", label: t("prop.length"), value: plan.size.depth, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, onChange: setDepth },
-        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, showHint: plan.cells.length === 0 || needsLargePlate, hint: [plan.cells.length > 0 ? t("gridfinity.outlineCells", { cells: plan.cells.length }) : t("gridfinity.outlineNoCells"), ...(needsLargePlate ? [t("gridfinity.outlineNeedsLargePlate", { size: gridfinityOutlineLimit({ ...shape, gridfinityLargePlate: false }) })] : [])].join(" "), onChange: setWidth },
+        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, showHint: plan.cells.length === 0 || needsLargePlate, hint: [plan.cells.length > 0 ? t("gridfinity.outlineCells", { cells: plan.cells.length }) : t("gridfinity.outlineNoCells"), ...(needsLargePlate ? [t("gridfinity.outlineNeedsLargePlate", { size: lenText(gridfinityOutlineLimit({ ...shape, gridfinityLargePlate: false })) })] : [])].join(" "), onChange: setWidth },
       );
     } else if (plan.type === "tray") {
       // A tray (#837) has no grid: its size is free in mm, as a box's, as far as the printer's bed reaches (#1917).

@@ -5564,7 +5564,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.gridfinityOutline": "Vsazená do obrysu",
   "gridfinity.outlineCells": "Celé buňky v obrysu: {cells}, zbytek plný. Vypni obrys a bude to zase deska z celých jednotek s pruhy.",
   "gridfinity.outlineNoCells": "Obrys je na celou buňku 42 mm příliš malý: plná deska. Vypni obrys a bude to zase deska z celých jednotek s pruhy.",
-  "gridfinity.outlineNeedsLargePlate": "Velká deska zůstane zapnutá, dokud je obrys širší nebo hlubší než {size} mm; zmenši ho, aby šla vypnout.",
+  "gridfinity.outlineNeedsLargePlate": "Velká deska zůstane zapnutá, dokud je obrys širší nebo hlubší než {size}; zmenši ho, aby šla vypnout.",
   "gridfinity.outlineFitHint": "Pro zásuvku, která není obdélník: vyber desku spolu s tvarem vnitřku zásuvky a použij Vsadit nosnou desku do obrysu.",
   "inspector.gridfinityOutlineFit": "Vsadit nosnou desku do obrysu",
   "inspector.gridfinityOutlineFitHint": "Vyplní to, na čem stojí druhý tvar, celými buňkami 42 mm, 0,25 mm uvnitř, a zbytek udělá plný. Deska se tam přesune; druhý tvar zůstane.",

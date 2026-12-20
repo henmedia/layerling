@@ -5322,7 +5322,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "輪郭に合わせ済み",
   "gridfinity.outlineCells": "輪郭の中に{cells}マス、残りは中実です。輪郭をオフにすると、余白付きの欠けのないマスのプレートにもどります。",
   "gridfinity.outlineNoCells": "輪郭が42 mmの1マスより小さいため、中実のプレートです。輪郭をオフにすると、余白付きの欠けのないマスのプレートにもどります。",
-  "gridfinity.outlineNeedsLargePlate": "輪郭の幅か奥行きが{size} mmを超えている間は「大きなベースプレート」はオンのままです。オフにするには輪郭を小さくしてください。",
+  "gridfinity.outlineNeedsLargePlate": "輪郭の幅か奥行きが{size}を超えている間は「大きなベースプレート」はオンのままです。オフにするには輪郭を小さくしてください。",
   "gridfinity.outlineFitHint": "長方形でない引き出しには、プレートと引き出しの内側の形を一緒に選び、「ベースプレートを輪郭に合わせる」を使います。",
   "inspector.gridfinityOutlineFit": "ベースプレートを輪郭に合わせる",
   "inspector.gridfinityOutlineFitHint": "もう一方の形が置かれている部分を、0.25 mm内側で42 mmの欠けのないマスで埋め、残りを中実にします。プレートはそこへ移動し、もう一方の形はそのまま残ります。",

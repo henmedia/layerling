@@ -5314,7 +5314,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Dış hatta oturtuldu",
   "gridfinity.outlineCells": "Dış hatta {cells} tam hücre, gerisi dolu. Dış hattı kapatırsan yine şeritli, tam birimlerden bir plaka olur.",
   "gridfinity.outlineNoCells": "Dış hat 42 mm'lik tam bir hücre için çok küçük: dolu bir plaka. Dış hattı kapatırsan yine şeritli, tam birimlerden bir plaka olur.",
-  "gridfinity.outlineNeedsLargePlate": "Dış hat {size} mm'den geniş ya da derin olduğu sürece Büyük taban plakası açık kalır; kapatmak için onu küçült.",
+  "gridfinity.outlineNeedsLargePlate": "Dış hat {size}'den geniş ya da derin olduğu sürece Büyük taban plakası açık kalır; kapatmak için onu küçült.",
   "gridfinity.outlineFitHint": "Dikdörtgen olmayan bir çekmece için plakayı, çekmecenin içinin şekliyle birlikte seç ve Taban plakasını dış hatta oturt'u kullan.",
   "inspector.gridfinityOutlineFit": "Taban plakasını dış hatta oturt",
   "inspector.gridfinityOutlineFitHint": "Diğer şeklin durduğu yeri 0,25 mm içeride 42 mm'lik tam hücrelerle doldurur ve gerisini dolu yapar. Plaka oraya taşınır; diğer şekil yerinde kalır.",

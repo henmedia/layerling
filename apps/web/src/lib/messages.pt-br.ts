@@ -5320,7 +5320,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Ajustada a um contorno",
   "gridfinity.outlineCells": "Células inteiras no contorno: {cells}, o resto maciço. Desative o contorno para voltar a uma base de unidades inteiras com faixa.",
   "gridfinity.outlineNoCells": "O contorno é pequeno demais para uma célula inteira de 42 mm: uma base maciça. Desative o contorno para voltar a uma base de unidades inteiras com faixa.",
-  "gridfinity.outlineNeedsLargePlate": "Base grande continua ativada enquanto o contorno for mais largo ou mais fundo que {size} mm; diminua-o para desativá-la.",
+  "gridfinity.outlineNeedsLargePlate": "Base grande continua ativada enquanto o contorno for mais largo ou mais fundo que {size}; diminua-o para desativá-la.",
   "gridfinity.outlineFitHint": "Para uma gaveta que não é retangular, selecione a base junto com uma forma do interior da gaveta e use Ajustar base ao contorno.",
   "inspector.gridfinityOutlineFit": "Ajustar base ao contorno",
   "inspector.gridfinityOutlineFitHint": "Preenche aquilo sobre o que a outra forma está com células inteiras de 42 mm, 0,25 mm para dentro, e deixa o resto maciço. A base vai para lá; a outra forma fica.",

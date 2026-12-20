@@ -5267,7 +5267,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "已贴合轮廓",
   "gridfinity.outlineCells": "轮廓内有 {cells} 个整格，其余为实心。关闭轮廓即可变回带留边的整单元底板。",
   "gridfinity.outlineNoCells": "轮廓太小，放不下一个 42 mm 的整格：实心底板。关闭轮廓即可变回带留边的整单元底板。",
-  "gridfinity.outlineNeedsLargePlate": "只要轮廓的宽度或深度超过 {size} mm，“大底板”就保持开启；缩小轮廓后才能关闭它。",
+  "gridfinity.outlineNeedsLargePlate": "只要轮廓的宽度或深度超过 {size}，“大底板”就保持开启；缩小轮廓后才能关闭它。",
   "gridfinity.outlineFitHint": "抽屉不是矩形时：把底板和一个抽屉内部形状一起选中，然后使用“将底板贴合轮廓”。",
   "inspector.gridfinityOutlineFit": "将底板贴合轮廓",
   "inspector.gridfinityOutlineFitHint": "用 42 mm 的整格填满另一个形状所在的底面区域（向内 0.25 mm），其余做成实心。底板会移到那里；另一个形状保持不动。",

@@ -5331,7 +5331,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.gridfinityOutline": "In een omtrek gepast",
   "gridfinity.outlineCells": "Hele cellen in de omtrek: {cells}, de rest massief. Zet de omtrek uit voor weer een plaat van hele eenheden met opvulling.",
   "gridfinity.outlineNoCells": "De omtrek is te klein voor een hele cel van 42 mm: een massieve plaat. Zet de omtrek uit voor weer een plaat van hele eenheden met opvulling.",
-  "gridfinity.outlineNeedsLargePlate": "Grote draagplaat blijft aan zolang de omtrek breder of dieper is dan {size} mm; maak hem kleiner om hem uit te zetten.",
+  "gridfinity.outlineNeedsLargePlate": "Grote draagplaat blijft aan zolang de omtrek breder of dieper is dan {size}; maak hem kleiner om hem uit te zetten.",
   "gridfinity.outlineFitHint": "Voor een lade die geen rechthoek is: selecteer de plaat samen met een vorm van de binnenkant van de lade en kies Draagplaat in omtrek passen.",
   "inspector.gridfinityOutlineFit": "Draagplaat in omtrek passen",
   "inspector.gridfinityOutlineFitHint": "Vult waar de andere vorm op staat met hele cellen van 42 mm, 0,25 mm daarbinnen, en maakt de rest massief. De plaat schuift daarheen; de andere vorm blijft.",

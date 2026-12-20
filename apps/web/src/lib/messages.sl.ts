@@ -4242,7 +4242,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityOutline": "Vstavljen v obris",
   "gridfinity.outlineCells": "Cele celice v obrisu: {cells}, ostalo polno. Ko izklopiš obris, je spet podstavek iz celih enot s pasovi.",
   "gridfinity.outlineNoCells": "Obris je premajhen za celo celico 42 mm: poln podstavek. Ko izklopiš obris, je spet podstavek iz celih enot s pasovi.",
-  "gridfinity.outlineNeedsLargePlate": "Velik podstavek ostane vklopljen, dokler je obris širši ali globlji od {size} mm; zmanjšaj ga, da ga lahko izklopiš.",
+  "gridfinity.outlineNeedsLargePlate": "Velik podstavek ostane vklopljen, dokler je obris širši ali globlji od {size}; zmanjšaj ga, da ga lahko izklopiš.",
   "gridfinity.outlineFitHint": "Za predal, ki ni pravokoten: izberi podstavek skupaj z obliko notranjosti predala in uporabi Vstavi podstavek v obris.",
   "inspector.gridfinityOutlineFit": "Vstavi podstavek v obris",
   "inspector.gridfinityOutlineFitHint": "Zapolni tisto, na čemer stoji druga oblika, s celimi celicami 42 mm, 0,25 mm znotraj, ostalo pa naredi polno. Podstavek se premakne tja; druga oblika ostane.",

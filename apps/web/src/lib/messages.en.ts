@@ -5331,7 +5331,7 @@ export const MESSAGES_EN = {
   "prop.gridfinityOutline": "Fitted to an outline",
   "gridfinity.outlineCells": "Whole cells in the outline: {cells}, the rest solid. Switch the outline off for a plate of whole units with padding again.",
   "gridfinity.outlineNoCells": "The outline is too small for a whole 42 mm cell: a solid plate. Switch the outline off for a plate of whole units with padding again.",
-  "gridfinity.outlineNeedsLargePlate": "Large plate stays on while the outline is wider or deeper than {size} mm; make it smaller to switch Large plate off.",
+  "gridfinity.outlineNeedsLargePlate": "Large plate stays on while the outline is wider or deeper than {size}; make it smaller to switch Large plate off.",
   "gridfinity.outlineFitHint": "For a drawer that is not a rectangle, select the plate together with a shape of the drawer's inside and use Fit baseplate to outline.",
   "inspector.gridfinityOutlineFit": "Fit baseplate to outline",
   "inspector.gridfinityOutlineFitHint": "Fills what the other shape stands on, set in by 0.25 mm, with whole 42 mm cells and makes the rest solid. The plate moves there; the other shape stays.",

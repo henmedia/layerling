@@ -5578,7 +5578,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityOutline": "Dopasowana do konturu",
   "gridfinity.outlineCells": "Całe komórki w konturze: {cells}, reszta pełna. Wyłącz kontur, aby znów mieć podstawkę z całych jednostek z obrzeżem.",
   "gridfinity.outlineNoCells": "Kontur jest za mały na całą komórkę 42 mm: pełna podstawka. Wyłącz kontur, aby znów mieć podstawkę z całych jednostek z obrzeżem.",
-  "gridfinity.outlineNeedsLargePlate": "Duża podstawka pozostaje włączona, dopóki kontur jest szerszy lub głębszy niż {size} mm; zmniejsz go, aby ją wyłączyć.",
+  "gridfinity.outlineNeedsLargePlate": "Duża podstawka pozostaje włączona, dopóki kontur jest szerszy lub głębszy niż {size}; zmniejsz go, aby ją wyłączyć.",
   "gridfinity.outlineFitHint": "Dla szuflady, która nie jest prostokątem: zaznacz podstawkę razem z kształtem wnętrza szuflady i użyj Dopasuj podstawkę do konturu.",
   "inspector.gridfinityOutlineFit": "Dopasuj podstawkę do konturu",
   "inspector.gridfinityOutlineFitHint": "Wypełnia to, na czym stoi drugi kształt, całymi komórkami 42 mm, 0,25 mm do środka, a resztę robi pełną. Podstawka przesuwa się tam; drugi kształt zostaje.",

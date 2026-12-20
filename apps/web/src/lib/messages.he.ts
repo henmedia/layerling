@@ -5475,7 +5475,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityOutline": "מותאם לקו מתאר",
   "gridfinity.outlineCells": "תאים שלמים בקו המתאר: {cells}, השאר מלא. כיבוי קו המתאר מחזיר ללוח של יחידות שלמות עם ריפוד.",
   "gridfinity.outlineNoCells": "קו המתאר קטן מדי לתא שלם של 42 מ״מ: לוח מלא. כיבוי קו המתאר מחזיר ללוח של יחידות שלמות עם ריפוד.",
-  "gridfinity.outlineNeedsLargePlate": "«לוח גדול» נשאר פעיל כל עוד קו המתאר רחב או עמוק מ-{size} מ״מ; יש להקטין אותו כדי לכבות את «לוח גדול».",
+  "gridfinity.outlineNeedsLargePlate": "«לוח גדול» נשאר פעיל כל עוד קו המתאר רחב או עמוק מ-{size}; יש להקטין אותו כדי לכבות את «לוח גדול».",
   "gridfinity.outlineFitHint": "למגירה שאינה מלבן, יש לבחור את הלוח יחד עם צורה של פנים המגירה ולהשתמש ב«התאמת לוח בסיס לקו מתאר».",
   "inspector.gridfinityOutlineFit": "התאמת לוח בסיס לקו מתאר",
   "inspector.gridfinityOutlineFitHint": "ממלא את מה שהצורה השנייה עומדת עליו, פנימה ב-0.25 מ״מ, בתאים שלמים של 42 מ״מ והופך את השאר למלא. הלוח עובר לשם; הצורה השנייה נשארת.",

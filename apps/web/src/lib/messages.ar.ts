@@ -5824,7 +5824,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityOutline": "مُطابَق لحدّ خارجي",
   "gridfinity.outlineCells": "الخلايا الكاملة داخل الحد الخارجي: {cells}، والباقي صلب. أوقف الحد الخارجي ليعود لوحًا من وحدات كاملة مع حاشية.",
   "gridfinity.outlineNoCells": "الحد الخارجي أصغر من أن تتسع فيه خلية كاملة بمقاس 42 مم: لوح صلب. أوقف الحد الخارجي ليعود لوحًا من وحدات كاملة مع حاشية.",
-  "gridfinity.outlineNeedsLargePlate": "يبقى «لوح شبكة كبير» مفعّلًا ما دام الحد الخارجي أعرض أو أعمق من {size} مم؛ صغّره لتتمكن من إيقافه.",
+  "gridfinity.outlineNeedsLargePlate": "يبقى «لوح شبكة كبير» مفعّلًا ما دام الحد الخارجي أعرض أو أعمق من {size}؛ صغّره لتتمكن من إيقافه.",
   "gridfinity.outlineFitHint": "لدرج غير مستطيل: حدّد اللوح مع شكلٍ لداخل الدرج واستخدم «مطابقة لوح الشبكة للحد الخارجي».",
   "inspector.gridfinityOutlineFit": "مطابقة لوح الشبكة للحد الخارجي",
   "inspector.gridfinityOutlineFitHint": "يملأ ما يقف عليه الشكل الآخر بخلايا كاملة بمقاس 42 مم، على بعد 0.25 مم داخله، ويجعل الباقي صلبًا. ينتقل اللوح إلى هناك ويبقى الشكل الآخر في مكانه.",

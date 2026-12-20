@@ -5314,7 +5314,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Tilpasset et omriss",
   "gridfinity.outlineCells": "Hele celler i omrisset: {cells}, resten massivt. Slå av omrisset for å få en plate av hele enheter med utfylling igjen.",
   "gridfinity.outlineNoCells": "Omrisset er for lite for én hel 42 mm-celle: en massiv plate. Slå av omrisset for å få en plate av hele enheter med utfylling igjen.",
-  "gridfinity.outlineNeedsLargePlate": "«Stor plate» forblir på så lenge omrisset er bredere eller dypere enn {size} mm; gjør det mindre for å slå av «Stor plate».",
+  "gridfinity.outlineNeedsLargePlate": "«Stor plate» forblir på så lenge omrisset er bredere eller dypere enn {size}; gjør det mindre for å slå av «Stor plate».",
   "gridfinity.outlineFitHint": "For en skuff som ikke er rektangulær, velger du platen sammen med en form som viser innsiden av skuffen og bruker «Tilpass bunnplate til omriss».",
   "inspector.gridfinityOutlineFit": "Tilpass bunnplate til omriss",
   "inspector.gridfinityOutlineFitHint": "Fyller flaten den andre formen står på, trukket inn med 0,25 mm, med hele 42 mm-celler og gjør resten massivt. Platen flyttes dit; den andre formen blir stående.",

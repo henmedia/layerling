@@ -5396,7 +5396,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Adatta al contorno",
   "gridfinity.outlineCells": "Celle intere nel contorno: {cells}; il resto è pieno. Disattiva il contorno per tornare a una piastra di unità intere con margine.",
   "gridfinity.outlineNoCells": "Il contorno è troppo piccolo per contenere una cella intera da 42 mm: la piastra sarà piena. Disattiva il contorno per tornare a una piastra di unità intere con margine.",
-  "gridfinity.outlineNeedsLargePlate": "La piastra grande resta attiva finché il contorno supera {size} mm in larghezza o profondità. Riduci il contorno per disattivare la piastra grande.",
+  "gridfinity.outlineNeedsLargePlate": "La piastra grande resta attiva finché il contorno supera {size} in larghezza o profondità. Riduci il contorno per disattivare la piastra grande.",
   "gridfinity.outlineFitHint": "Per un cassetto non rettangolare, seleziona insieme la piastra e una forma che rappresenta l'interno del cassetto, poi usa «Adatta la piastra di base al contorno».",
   "inspector.gridfinityOutlineFit": "Adatta la piastra di base al contorno",
   "inspector.gridfinityOutlineFitHint": "Riempie con celle intere da 42 mm la superficie sotto l'altra forma, arretrando di 0,25 mm; il resto diventa pieno. La piastra viene spostata, l'altra forma resta dov'è.",

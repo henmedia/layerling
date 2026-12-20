@@ -5320,7 +5320,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Körvonalba illesztve",
   "gridfinity.outlineCells": "{cells} egész cella a körvonalban, a többi tömör. Kapcsold ki a körvonalat, és újra egész egységekből álló keret lesz szegélysávval.",
   "gridfinity.outlineNoCells": "A körvonal túl kicsi egy egész 42 mm-es cellához: tömör keret. Kapcsold ki a körvonalat, és újra egész egységekből álló keret lesz szegélysávval.",
-  "gridfinity.outlineNeedsLargePlate": "A Nagy alapkeret bekapcsolva marad, amíg a körvonal szélesebb vagy mélyebb {size} mm-nél; kisebbítsd, hogy kikapcsolhasd.",
+  "gridfinity.outlineNeedsLargePlate": "A Nagy alapkeret bekapcsolva marad, amíg a körvonal szélesebb vagy mélyebb {size}-nél; kisebbítsd, hogy kikapcsolhasd.",
   "gridfinity.outlineFitHint": "Nem téglalap alakú fiókhoz jelöld ki a keretet a fiók belsejének alakjával együtt, és használd az Alapkeret körvonalba illesztése gombot.",
   "inspector.gridfinityOutlineFit": "Alapkeret körvonalba illesztése",
   "inspector.gridfinityOutlineFitHint": "Kitölti azt, amin a másik alakzat áll, egész 42 mm-es cellákkal, 0,25 mm-rel belül, a többit tömörré teszi. A keret odakerül; a másik alakzat marad.",

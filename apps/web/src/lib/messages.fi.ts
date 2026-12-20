@@ -5314,7 +5314,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Sovitettu ääriviivaan",
   "gridfinity.outlineCells": "Kokonaista ruutua ääriviivassa: {cells}, loput umpinaista. Kytke ääriviivasovitus pois päältä, jos haluat taas kokonaisten yksiköiden levyn reunatäytteellä.",
   "gridfinity.outlineNoCells": "Ääriviiva on liian pieni kokonaiselle 42 mm:n ruudulle: levy on umpinainen. Kytke ääriviivasovitus pois päältä, jos haluat taas kokonaisten yksiköiden levyn reunatäytteellä.",
-  "gridfinity.outlineNeedsLargePlate": "Suuri levy pysyy päällä niin kauan kuin ääriviiva on yli {size} mm leveä tai syvä; pienennä sitä kytkeäksesi Suuren levyn pois päältä.",
+  "gridfinity.outlineNeedsLargePlate": "Suuri levy pysyy päällä niin kauan kuin ääriviiva on yli {size} leveä tai syvä; pienennä sitä kytkeäksesi Suuren levyn pois päältä.",
   "gridfinity.outlineFitHint": "Jos vetolaatikko ei ole suorakulmainen, valitse levy yhdessä vetolaatikon sisämuodon kanssa ja käytä toimintoa ”Sovita pohjalevy ääriviivaan”.",
   "inspector.gridfinityOutlineFit": "Sovita pohjalevy ääriviivaan",
   "inspector.gridfinityOutlineFitHint": "Täyttää toisen muodon alustan – 0,25 mm sisäänpäin vedettynä – kokonaisilla 42 mm:n ruuduilla ja tekee lopusta umpinaista. Levy siirtyy siihen; toinen muoto pysyy paikallaan.",

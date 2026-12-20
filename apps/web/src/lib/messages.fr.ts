@@ -5317,7 +5317,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Ajusté à un contour",
   "gridfinity.outlineCells": "Cellules entières dans le contour : {cells}, le reste plein. Désactivez le contour pour revenir à un socle d'unités entières avec bordure.",
   "gridfinity.outlineNoCells": "Le contour est trop petit pour une cellule entière de 42 mm : un socle plein. Désactivez le contour pour revenir à un socle d'unités entières avec bordure.",
-  "gridfinity.outlineNeedsLargePlate": "Grand socle reste activé tant que le contour dépasse {size} mm en largeur ou en profondeur ; réduisez-le pour le désactiver.",
+  "gridfinity.outlineNeedsLargePlate": "Grand socle reste activé tant que le contour dépasse {size} en largeur ou en profondeur ; réduisez-le pour le désactiver.",
   "gridfinity.outlineFitHint": "Pour un tiroir qui n'est pas rectangulaire, sélectionnez le socle avec une forme de l'intérieur du tiroir et utilisez Ajuster le socle au contour.",
   "inspector.gridfinityOutlineFit": "Ajuster le socle au contour",
   "inspector.gridfinityOutlineFitHint": "Remplit de cellules entières de 42 mm ce sur quoi repose l'autre forme, 0,25 mm à l'intérieur, et rend le reste plein. Le socle s'y déplace ; l'autre forme reste.",

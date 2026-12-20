@@ -5490,7 +5490,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityOutline": "Potrivită la un contur",
   "gridfinity.outlineCells": "Celule întregi în contur: {cells}, restul plin. Dezactivează conturul pentru o placă de unități întregi cu margine, ca înainte.",
   "gridfinity.outlineNoCells": "Conturul este prea mic pentru o celulă întreagă de 42 mm: o placă plină. Dezactivează conturul pentru o placă de unități întregi cu margine, ca înainte.",
-  "gridfinity.outlineNeedsLargePlate": "Placa mare rămâne activată cât timp conturul este mai lat sau mai adânc de {size} mm; fă-l mai mic ca să dezactivezi Placa mare.",
+  "gridfinity.outlineNeedsLargePlate": "Placa mare rămâne activată cât timp conturul este mai lat sau mai adânc de {size}; fă-l mai mic ca să dezactivezi Placa mare.",
   "gridfinity.outlineFitHint": "Pentru un sertar care nu este dreptunghi, selectează placa împreună cu o formă a interiorului sertarului și folosește Potrivește placa de bază la contur.",
   "inspector.gridfinityOutlineFit": "Potrivește placa de bază la contur",
   "inspector.gridfinityOutlineFitHint": "Umple ceea ce stă sub cealaltă formă, tras spre interior cu 0,25 mm, cu celule întregi de 42 mm și face restul plin. Placa se mută acolo; cealaltă formă rămâne.",

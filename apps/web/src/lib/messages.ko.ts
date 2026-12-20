@@ -5314,7 +5314,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "윤곽선에 맞춤",
   "gridfinity.outlineCells": "윤곽선 안의 온전한 셀: {cells}개이며 나머지는 채워집니다. 여백이 있는 정수 단위 플레이트로 되돌리려면 윤곽선 맞춤을 끄세요.",
   "gridfinity.outlineNoCells": "윤곽선이 42 mm 온전한 셀 하나가 들어가기에 너무 작아 속이 꽉 찬 플레이트가 됩니다. 여백이 있는 정수 단위 플레이트로 되돌리려면 윤곽선 맞춤을 끄세요.",
-  "gridfinity.outlineNeedsLargePlate": "윤곽선의 가로 또는 세로가 {size} mm보다 큰 동안에는 대형 플레이트가 켜진 상태로 유지됩니다. 대형 플레이트를 끄려면 크기를 줄이세요.",
+  "gridfinity.outlineNeedsLargePlate": "윤곽선의 가로 또는 세로가 {size}보다 큰 동안에는 대형 플레이트가 켜진 상태로 유지됩니다. 대형 플레이트를 끄려면 크기를 줄이세요.",
   "gridfinity.outlineFitHint": "직사각형이 아닌 서랍의 경우, 서랍 내부 모양의 도형과 플레이트를 함께 선택한 뒤 윤곽선에 베이스플레이트 맞추기를 사용하세요.",
   "inspector.gridfinityOutlineFit": "윤곽선에 베이스플레이트 맞추기",
   "inspector.gridfinityOutlineFitHint": "다른 도형이 차지하는 영역에서 안쪽으로 0.25 mm 들인 공간에 온전한 42 mm 셀을 채우고 나머지는 속이 꽉 찬 면으로 만듭니다. 플레이트는 해당 위치로 이동하며 다른 도형은 그대로 유지됩니다.",

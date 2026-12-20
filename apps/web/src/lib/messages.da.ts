@@ -5745,7 +5745,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Tilpasset et omrids",
   "gridfinity.outlineCells": "Hele celler i omridset: {cells}, resten massivt. Slår du omridset fra, bliver det igen en plade af hele enheder med stribe.",
   "gridfinity.outlineNoCells": "Omridset er for lille til en hel celle på 42 mm: en massiv plade. Slår du omridset fra, bliver det igen en plade af hele enheder med stribe.",
-  "gridfinity.outlineNeedsLargePlate": "Stor bundplade forbliver slået til, så længe omridset er bredere eller dybere end {size} mm; gør det mindre for at slå den fra.",
+  "gridfinity.outlineNeedsLargePlate": "Stor bundplade forbliver slået til, så længe omridset er bredere eller dybere end {size}; gør det mindre for at slå den fra.",
   "gridfinity.outlineFitHint": "Til en skuffe, der ikke er rektangulær: vælg pladen sammen med en form af skuffens inderside, og brug Tilpas bundplade til omrids.",
   "inspector.gridfinityOutlineFit": "Tilpas bundplade til omrids",
   "inspector.gridfinityOutlineFitHint": "Fylder det, den anden form står på, med hele celler på 42 mm, 0,25 mm indenfor, og gør resten massivt. Pladen flytter derhen; den anden form bliver.",

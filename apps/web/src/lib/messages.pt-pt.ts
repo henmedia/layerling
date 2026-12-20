@@ -5314,7 +5314,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Adaptada a um contorno",
   "gridfinity.outlineCells": "Células completas dentro do contorno: {cells}; o restante é maciço. Desativa o contorno para voltar a uma placa de unidades completas com margens adicionais.",
   "gridfinity.outlineNoCells": "O contorno é demasiado pequeno para uma célula completa de 42 mm: a placa fica maciça. Desativa o contorno para voltar a uma placa de unidades completas com margens adicionais.",
-  "gridfinity.outlineNeedsLargePlate": "Placa grande mantém-se ativa enquanto o contorno tiver mais de {size} mm de largura ou profundidade; reduz o tamanho para a desativar.",
+  "gridfinity.outlineNeedsLargePlate": "Placa grande mantém-se ativa enquanto o contorno tiver mais de {size} de largura ou profundidade; reduz o tamanho para a desativar.",
   "gridfinity.outlineFitHint": "Para uma gaveta que não seja retangular, seleciona a placa juntamente com uma forma do interior da gaveta e usa Adaptar placa de base ao contorno.",
   "inspector.gridfinityOutlineFit": "Adaptar placa de base ao contorno",
   "inspector.gridfinityOutlineFitHint": "Preenche a área ocupada pela outra forma, com um recuo de 0,25 mm, usando células completas de 42 mm e tornando o restante maciço. A placa move-se para essa posição; a outra forma mantém-se.",

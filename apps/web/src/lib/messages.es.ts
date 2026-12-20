@@ -5411,7 +5411,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityOutline": "Ajustada a un contorno",
   "gridfinity.outlineCells": "Celdas enteras en el contorno: {cells}, el resto macizo. Desactiva el contorno para volver a una placa de unidades enteras con franja.",
   "gridfinity.outlineNoCells": "El contorno es demasiado pequeño para una celda entera de 42 mm: una placa maciza. Desactiva el contorno para volver a una placa de unidades enteras con franja.",
-  "gridfinity.outlineNeedsLargePlate": "Placa base grande sigue activada mientras el contorno sea más ancho o más profundo que {size} mm; hazlo más pequeño para desactivarla.",
+  "gridfinity.outlineNeedsLargePlate": "Placa base grande sigue activada mientras el contorno sea más ancho o más profundo que {size}; hazlo más pequeño para desactivarla.",
   "gridfinity.outlineFitHint": "Para un cajón que no es rectangular, selecciona la placa junto con una forma del interior del cajón y usa Ajustar placa base al contorno.",
   "inspector.gridfinityOutlineFit": "Ajustar placa base al contorno",
   "inspector.gridfinityOutlineFitHint": "Llena aquello sobre lo que está la otra forma con celdas enteras de 42 mm, 0,25 mm por dentro, y hace maciza el resto. La placa se mueve allí; la otra forma se queda.",

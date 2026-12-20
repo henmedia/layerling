@@ -5330,7 +5330,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.gridfinityOutline": "In einen Umriss eingepasst",
   "gridfinity.outlineCells": "Ganze Zellen im Umriss: {cells}, der Rest massiv. Schaltest du „In einen Umriss eingepasst“ aus, besteht die Platte wieder aus ganzen Einheiten mit Ausgleich.",
   "gridfinity.outlineNoCells": "Der Umriss ist zu klein für eine ganze Zelle von 42 mm: eine massive Platte. Schaltest du „In einen Umriss eingepasst“ aus, besteht die Platte wieder aus ganzen Einheiten mit Ausgleich.",
-  "gridfinity.outlineNeedsLargePlate": "„Große Bodenplatte“ bleibt an, solange der Umriss breiter oder tiefer als {size} mm ist; mach ihn kleiner, um sie auszuschalten.",
+  "gridfinity.outlineNeedsLargePlate": "„Große Bodenplatte“ bleibt an, solange der Umriss breiter oder tiefer als {size} ist; mach ihn kleiner, um sie auszuschalten.",
   "gridfinity.outlineFitHint": "Für eine Schublade, die kein Rechteck ist: Wähle die Platte zusammen mit einer Form, die das Innere der Schublade nachbildet, und klicke auf „Bodenplatte in Umriss einpassen“.",
   "inspector.gridfinityOutlineFit": "Bodenplatte in Umriss einpassen",
   "inspector.gridfinityOutlineFitHint": "Füllt das, worauf die andere Form steht, 0,25 mm nach innen versetzt, mit ganzen Zellen von 42 mm und macht den Rest massiv. Die Platte rückt dorthin; die andere Form bleibt.",
