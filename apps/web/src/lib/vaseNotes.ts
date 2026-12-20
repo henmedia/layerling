@@ -204,7 +204,8 @@ const CHECKS: Note[] = [
 
 /** A note of the vase tool's import modules in the current language. */
 export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): string {
-  const fmt = makeLengthFmt(workspace);
+  const resolvedWorkspace = workspace && typeof workspace === "object" ? workspace : DEFAULT_WORKPLANE_WORKSPACE;
+  const fmt = makeLengthFmt(resolvedWorkspace);
   for (const { pattern, key, params } of [...NOTES, ...CHECKS]) {
     const match = text.match(pattern);
     if (match) return t(key, params?.(match, fmt));
