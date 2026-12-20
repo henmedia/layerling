@@ -27227,8 +27227,9 @@ export function LayerlingEditor({
     return { views: drawing.views, selection: source.selection };
   }, [buildDrawing, exportSource, projectName]);
 
+  const stepExportRunningRef = useRef(false);
   const exportStepDesign = useCallback(async (exportName: string, destination: ExportDestination = "download") => {
-    if (stepExporting) {
+    if (stepExporting || stepExportRunningRef.current) {
       return;
     }
     const { visible: sourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
@@ -27240,12 +27241,14 @@ export function LayerlingEditor({
       setNotice(t("status.selectSolidForStep"));
       return;
     }
+    stepExportRunningRef.current = true;
     setStepExporting(true);
     setNotice(t("status.buildingBrep"), true);
     try {
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
       const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes, geometryAbortRef.current?.signal);
       const text = await blob.text();
+      if (geometryAbortRef.current?.signal.aborted) return;
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "step"), text, "application/step", destination);
       setTopPanel(null);
       if (skipped.length > 0) console.info("layerling: STEP export skipped", skipped);
@@ -27267,6 +27270,7 @@ export function LayerlingEditor({
       }
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportStepFailed"));
     } finally {
+      stepExportRunningRef.current = false;
       setStepExporting(false);
     }
   }, [deliverExportFile, exportSource, projectName, stepExporting]);
