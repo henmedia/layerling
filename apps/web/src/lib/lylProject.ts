@@ -3083,15 +3083,27 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   });
   const visiting = new Set<string>();
   const visited = new Set<string>();
-  const visit = (id: string) => {
-    if (visiting.has(id)) throw new Error(`Cyclic feature dependency detected at '${id}'`);
-    if (visited.has(id)) return;
-    visiting.add(id);
-    ((byId.get(id)?.dependsOnFeatureIds as string[] | undefined) ?? []).forEach(visit);
-    visiting.delete(id);
-    visited.add(id);
-  };
-  byId.forEach((_feature, id) => visit(id));
+  for (const startId of byId.keys()) {
+    if (visited.has(startId)) continue;
+    const stack: Array<{ id: string; depIndex: number; deps: string[] }> = [
+      { id: startId, depIndex: 0, deps: (byId.get(startId)?.dependsOnFeatureIds as string[] | undefined) ?? [] },
+    ];
+    visiting.add(startId);
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1];
+      if (frame.depIndex < frame.deps.length) {
+        const dep = frame.deps[frame.depIndex++];
+        if (visiting.has(dep)) throw new Error(`Cyclic feature dependency detected at '${dep}'`);
+        if (visited.has(dep)) continue;
+        visiting.add(dep);
+        stack.push({ id: dep, depIndex: 0, deps: (byId.get(dep)?.dependsOnFeatureIds as string[] | undefined) ?? [] });
+      } else {
+        visiting.delete(frame.id);
+        visited.add(frame.id);
+        stack.pop();
+      }
+    }
+  }
 }
 
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
@@ -3194,24 +3206,65 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     });
     const roots = stringArray(state.rootNodeIds, `state '${stateId}'.rootNodeIds`);
     const visiting = new Set<string>();
-    const visited = new Set<string>();
+    const historySubtreeSize = new Map<string, number>();
     const primaryObjectIds = new Set<string>();
-    const walk = (nodeId: string, primary: boolean) => {
-      if (visiting.has(nodeId)) throw new Error(`Cyclic group or history reference detected at '${nodeId}'`);
-      if (!primary && visited.has(`history:${nodeId}`)) return;
-      const node = nodeById.get(nodeId);
-      if (!node) throw new Error(`State '${stateId}' references missing node '${nodeId}'`);
-      visiting.add(nodeId);
-      if (primary) {
-        if (primaryObjectIds.has(node.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${node.objectId}'`);
-        primaryObjectIds.add(node.objectId);
+    let expandedTotal = 0;
+    const expandedLimit = LYL_LIMITS.objectsPerState;
+    for (const root of roots) {
+      const rootNode = nodeById.get(root);
+      if (!rootNode) throw new Error(`State '${stateId}' references missing node '${root}'`);
+      if (primaryObjectIds.has(rootNode.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${rootNode.objectId}'`);
+      primaryObjectIds.add(rootNode.objectId);
+      const stack: Array<{ nodeId: string; primary: boolean; node: LylShapeNodeV1; groupIndex: number; historyIndex: number; size: number }> = [
+        { nodeId: root, primary: true, node: rootNode, groupIndex: 0, historyIndex: 0, size: 1 },
+      ];
+      visiting.add(root);
+      while (stack.length > 0) {
+        const frame = stack[stack.length - 1];
+        const groups = frame.node.groupedShapeNodeIds ?? [];
+        const history = frame.node.edgeTreatmentHistory ?? [];
+        let childId: string | undefined;
+        let childPrimary = false;
+        if (frame.groupIndex < groups.length) {
+          childId = groups[frame.groupIndex++];
+          childPrimary = frame.primary;
+        } else if (frame.historyIndex < history.length) {
+          childId = history[frame.historyIndex++].beforeNodeId;
+          childPrimary = false;
+        }
+        if (childId !== undefined) {
+          if (visiting.has(childId)) throw new Error(`Cyclic group or history reference detected at '${childId}'`);
+          if (!childPrimary) {
+            const cachedSize = historySubtreeSize.get(childId);
+            if (cachedSize !== undefined) {
+              frame.size += cachedSize;
+              if (frame.size > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+              continue;
+            }
+          }
+          const childNode = nodeById.get(childId);
+          if (!childNode) throw new Error(`State '${stateId}' references missing node '${childId}'`);
+          if (childPrimary) {
+            if (primaryObjectIds.has(childNode.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${childNode.objectId}'`);
+            primaryObjectIds.add(childNode.objectId);
+          }
+          visiting.add(childId);
+          stack.push({ nodeId: childId, primary: childPrimary, node: childNode, groupIndex: 0, historyIndex: 0, size: 1 });
+        } else {
+          visiting.delete(frame.nodeId);
+          if (!frame.primary) historySubtreeSize.set(frame.nodeId, frame.size);
+          stack.pop();
+          if (stack.length > 0) {
+            const parent = stack[stack.length - 1];
+            parent.size += frame.size;
+            if (parent.size > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+          } else {
+            expandedTotal += frame.size;
+            if (expandedTotal > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+          }
+        }
       }
-      (node.groupedShapeNodeIds ?? []).forEach((child) => walk(child, primary));
-      (node.edgeTreatmentHistory ?? []).forEach((entry) => walk(entry.beforeNodeId, false));
-      visiting.delete(nodeId);
-      if (!primary) visited.add(`history:${nodeId}`);
-    };
-    roots.forEach((root) => walk(root, true));
+    }
     if (stateId === document.sceneStateId) primaryObjectIds.forEach((id) => activeObjectIds.add(id));
     stateById.set(stateId, state);
   }
@@ -3411,6 +3464,7 @@ async function restoreShapeFromNode(
   const node = nodeById.get(nodeId);
   if (!node) throw new Error(`Missing shape node '${nodeId}'`);
   restoring.add(nodeId);
+  if (restoring.size > 0 && restoring.size % 64 === 0) await Promise.resolve();
   const definition = withSettingPicturesRestored({ ...node.definition } as Record<string, unknown>, assetById, files, node.objectId);
   // A name tag's logo comes back as the normal form, so a file with a short ring or a wild size cannot reach the layout (Discussion #2604).
   if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
@@ -3523,15 +3577,17 @@ async function restoreShapeFromNode(
     }));
   }
 
+  const singleGroupChild = node.groupedShapeNodeIds?.length === 1 && !node.edgeTreatmentHistory?.length;
+  const singleHistoryChild = !node.groupedShapeNodeIds?.length && node.edgeTreatmentHistory?.length === 1;
   const groupedShapes = node.groupedShapeNodeIds?.length
-    ? await Promise.all(node.groupedShapeNodeIds.map((childId) => restoreShapeFromNode(childId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring))))
+    ? await Promise.all(node.groupedShapeNodeIds.map((childId) => restoreShapeFromNode(childId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, singleGroupChild ? restoring : new Set(restoring))))
     : undefined;
   const edgeTreatmentHistory = node.edgeTreatmentHistory?.length
     ? await Promise.all(node.edgeTreatmentHistory.map(async (entry) => ({
         id: entry.id,
         createdAt: entry.createdAt,
         feature: withSettingPicturesRestored(entry.feature, assetById, files, node.objectId) as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["feature"],
-        before: await restoreShapeFromNode(entry.beforeNodeId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring)),
+        before: await restoreShapeFromNode(entry.beforeNodeId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, singleHistoryChild ? restoring : new Set(restoring)),
         ...(entry.appliedFrame ? { appliedFrame: entry.appliedFrame as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["appliedFrame"] } : {}),
       })))
     : undefined;
