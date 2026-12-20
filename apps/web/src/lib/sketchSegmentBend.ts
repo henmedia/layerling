@@ -162,8 +162,10 @@ function syncSmoothOpposite(point: SketchPoint, moved: Pt, oppositeSlot: "handle
 
 /**
  * Bends a straight segment into a cubic Bezier curve or reshapes an already curved segment so it passes
- * through `target` at parameter `t`. Endpoints never move; smooth endpoints keep their opposite handle
- * collinear while preserving its length; neighbouring `smooth` segments become plain `bezier` curves so
+ * through `target` at parameter `t`. Endpoints never move; on a segment that was already curved, smooth endpoints
+ * keep their opposite handle collinear while preserving its length, while a first bend (or a bend beside a curve of
+ * the other kind, construction or outline) turns a smooth endpoint into a split corner, as Curve does, instead of
+ * pulling the other curve round; neighbouring `smooth` segments become plain `bezier` curves so
  * later smoothing does not overwrite the bend.
  */
 export function bendSketchSegment(profile: SketchProfile, segmentId: string, target: Pt, t = 0.5): SketchProfile | null {
