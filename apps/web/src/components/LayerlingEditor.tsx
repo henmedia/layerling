@@ -293,7 +293,7 @@ import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyNam
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
-import { skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
+import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
@@ -21757,7 +21757,7 @@ export function LayerlingEditor({
         if (target.kind === "skadis" && params.skadisBoardPattern !== undefined) {
           patch.skadisBoardPattern = skadisBoardPatternSetting(params.skadisBoardPattern, patch.skadisPart ?? target.skadisPart);
           if (!patch.skadisBoardPattern) patch.skadisPatternRib = undefined;
-        } else if (target.kind === "skadis" && patch.skadisPatternRib !== undefined && (normalizeSkadisPart(patch.skadisPart ?? target.skadisPart) !== "board" || !target.skadisBoardPattern)) {
+        } else if (target.kind === "skadis" && patch.skadisPatternRib !== undefined && (normalizeSkadisPart(patch.skadisPart ?? target.skadisPart) !== "board" || normalizeSkadisBoardPattern(target.skadisBoardPattern) === "solid")) {
           // A rib width without a pattern (a solid board or another part) is not kept.
           delete patch.skadisPatternRib;
         }
