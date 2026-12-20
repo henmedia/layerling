@@ -1,10 +1,11 @@
 "use client";
 
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, Download, Home, PlusCircle } from "lucide-react";
 import { guideHref } from "@/lib/guideLinks";
 import { getLanguage, t } from "@/lib/i18n";
 import { PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { isWebGLContextError } from "@/lib/webglError";
 
@@ -72,9 +73,11 @@ export type SafeModeScreenProps = {
  * what helps on the computer, and leaves out "Start a new design", which would stop the same way.
  */
 export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard, onNewEmptyProject }: SafeModeScreenProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const movable = useMovablePanel<HTMLDivElement>("layerling.safeModePosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const [backup, setBackup] = useState<"idle" | "busy" | "missing">("idle");
   const noWebGL = isWebGLContextError(error);
+  useModalDialog(dialogRef, { focusOnOpen: movable.panelRef });
 
   const downloadBackup = async () => {
     if (!projectId) return;
@@ -89,12 +92,13 @@ export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard,
   };
 
   return (
-    <div className="workspace-modal safe-mode-screen" role="alertdialog" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
+    <div ref={dialogRef} className="workspace-modal safe-mode-screen" role="alertdialog" aria-modal="true" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
       <div className="workspace-modal-backdrop" aria-hidden="true" />
       <div
         className={`workspace-modal-card safe-mode-card ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         ref={movable.panelRef}
         style={movable.style}
+        tabIndex={-1}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="safe-mode-title"><AlertTriangle size={20} aria-hidden="true" />{t(noWebGL ? "crash.webgl.title" : "crash.title")}</strong>
