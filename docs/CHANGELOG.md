@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Start page: the sort field says what it is (forum, Lofo):** Beside the list of designs, the field that sorts them now carries its name, "Sort designs", next to its icon; before, only the icon and the current choice ("Recently used") stood there, and it was easy to take for something else and not find.
+
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
 - **Whole-project check, twenty-third pass, part 3 (camera reach):** Scenes wider or taller than about 3.6 m, such as many 600 or 1000 mm build plates side by side, can be framed and zoomed out in full without far plates being cut off, also in the flat view, the second window, with a 3D mouse and after a held view (normal scenes keep exactly the camera they had); and the AI bridge drops a rib width on a Wall-System board whose pattern is set to solid.

@@ -6652,6 +6652,8 @@ function Dashboard({
             </button>
             <label className="dashboard-select">
               <SlidersHorizontal size={17} />
+              {/* Named on screen too (Forum, Lofo): a bare icon and the current value did not say this is where the list is sorted. */}
+              <span>{t("dashboard.sortLabel")}</span>
               <select value={sortMode} onChange={(event) => onSortModeChange(event.currentTarget.value)} aria-label={t("dashboard.sortLabel")}>
                 <option value="recent">{t("dashboard.sortRecent")}</option>
                 <option value="created">{t("dashboard.sortCreated")}</option>
