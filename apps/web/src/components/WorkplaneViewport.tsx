@@ -5210,7 +5210,7 @@ export function WorkplaneViewport({
       },
       pointer: () => spaceMousePointer,
       changed: () => {
-        state.cameraTurn = null;
+        stopCameraTurn(state);
         state.needsRender = true;
       },
       showPivot: (position) => {
@@ -5219,7 +5219,7 @@ export function WorkplaneViewport({
         state.needsRender = true;
       },
       moving: (active) => {
-        if (active) state.cameraTurn = null;
+        if (active) stopCameraTurn(state);
         // Like a hand on the view, the 3D mouse holds the presentation's turntable while it moves the view.
         if (turntableRef.current) turntableRef.current.held = active;
         state.needsRender = true;

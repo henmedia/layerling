@@ -281,6 +281,7 @@ export function setCameraOntoPlane(state: CameraRig, point: THREE.Vector3, norma
 
 /** Slides the view so that a point comes to the middle of the screen and becomes the pivot, from the same angle and distance. */
 export function panCameraTo(state: CameraRig, point: THREE.Vector3, animate = true) {
+  stopCameraTurn(state);
   // constrainCamera holds the pivot on the plate; a spot beside it may be centred too, as with
   // "Center view" (#352), until the house button takes the allowance back.
   state.focusReach = (state.focusReach?.clone() ?? new THREE.Box3()).expandByPoint(point);
@@ -289,7 +290,6 @@ export function panCameraTo(state: CameraRig, point: THREE.Vector3, animate = tr
     state.needsRender = true;
     return;
   }
-  state.cameraTurn = null;
   state.camera.position.add(point.clone().sub(state.controls.target));
   state.controls.target.copy(point);
   state.controls.update();
