@@ -1,6 +1,6 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
-import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
@@ -229,14 +229,18 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const width = applied ? before.width * stretch.x : before.width;
   const depth = applied ? before.depth * stretch.z : before.depth;
   const height = applied ? before.height * stretch.height : before.height;
-  // A bearing, pulley or hinge keeps its box from its own parametric settings: without updating them on a resize,
-  // canonicalizeShape resets width/depth/height back to the pre-treatment size and breaks hollow rebuilds and undo.
+  // A bearing keeps its box from its own parametric settings (bearingOuterDiameter, bearingWidth) while always
+  // preserving the same two-ring revolved edge topology: without updating them on a resize, canonicalizeShape resets
+  // width/depth/height back to the pre-treatment size and breaks hollow rebuilds and undo. Pulleys (tooth count can
+  // change) and hinges (scaled leaf thickness can drop nut pockets) stay out so stored feature.edgeIds keep fitting.
   const resized = Boolean(applied) && (
     Math.abs(width - before.width) > 1e-6
     || Math.abs(depth - before.depth) > 1e-6
     || Math.abs(height - before.height) > 1e-6
   );
-  const sized = resized ? pulleySizedPatch(before, { width, depth, height }) : null;
+  const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
+    ? bearingSizedPatch(before, { width, depth, height })
+    : null;
   const nextWidth = sized?.width ?? width;
   const nextDepth = sized?.depth ?? depth;
   const nextHeight = sized?.height ?? height;

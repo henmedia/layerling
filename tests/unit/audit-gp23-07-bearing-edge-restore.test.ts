@@ -29,6 +29,18 @@ function makePulley(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
   });
 }
 
+function makeHinge(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  const asset = libraryShapeAssets.find((entry) => entry.kind === "hinge") ?? toolbarShapeAssets.find((entry) => entry.kind === "hinge")!;
+  return canonicalizeShape({
+    ...makeShapeFromAsset(asset, 0, 0),
+    id: "hinge-1",
+    x: 0,
+    z: 0,
+    elevation: 0,
+    ...overrides,
+  });
+}
+
 function makeTreatedShape(before: WorkplaneShape, kind: "shell" | "fillet" = "shell"): { treated: WorkplaneShape; entry: EdgeTreatmentHistoryEntry } {
   const appliedBase = canonicalizeShape({
     ...before,
@@ -60,7 +72,7 @@ function makeTreatedShape(before: WorkplaneShape, kind: "shell" | "fillet" = "sh
   return { treated, entry };
 }
 
-describe("Audit gp23-07: bearing and pulley edge-treatment restore and hollow rebuild", () => {
+describe("Audit gp23-07: bearing edge-treatment restore and hollow rebuild", () => {
   it("preserves resized bearing dimensions, elevation, and pivot when restoring before hollow or fillet", () => {
     const before = makeBearing({ x: 12, z: -8, elevation: 4 });
     const { treated, entry } = makeTreatedShape(before, "shell");
@@ -106,21 +118,32 @@ describe("Audit gp23-07: bearing and pulley edge-treatment restore and hollow re
     expect(restored.bearingWidth).toBeCloseTo(14, 5);
   });
 
-  it("preserves resized pulley parametric dimensions when restoring before an edge treatment", () => {
-    const before = makePulley();
-    const { treated, entry } = makeTreatedShape(before, "shell");
-    const scaled = canonicalizeShape({
-      ...treated,
-      width: before.width * 1.5,
-      depth: shapeDepth(before) * 1.5,
-      height: before.height * 1.5,
-      size: before.width * 1.5,
+  it("leaves resized GT2 pulley teeth and hinge pin/leaf settings untouched on restore (same as main)", () => {
+    const pulleyBefore = makePulley();
+    const { treated: pulleyTreated, entry: pulleyEntry } = makeTreatedShape(pulleyBefore, "fillet");
+    const pulleyScaled = canonicalizeShape({
+      ...pulleyTreated,
+      width: pulleyBefore.width * 1.5,
+      depth: shapeDepth(pulleyBefore) * 1.5,
+      height: pulleyBefore.height * 1.5,
+      size: pulleyBefore.width * 1.5,
     });
+    const pulleyRestored = restoreShapeBeforeEdgeTreatment(pulleyScaled, pulleyEntry);
+    expect(pulleyRestored.teeth).toBe(pulleyBefore.teeth);
+    expect(shapeWidth(pulleyRestored)).toBeCloseTo(shapeWidth(pulleyBefore), 5);
 
-    const restored = restoreShapeBeforeEdgeTreatment(scaled, entry);
-    expect(shapeWidth(restored)).toBeGreaterThan(before.width * 1.3);
-    expect(restored.height).toBeCloseTo(before.height * 1.5, 3);
-    expect(restored.teeth).toBeGreaterThan(before.teeth ?? 0);
+    const hingeBefore = makeHinge({ hingeLeafThickness: 1.2, hingePinDiameter: 1.0, hingeScrewHoles: 2, hingeScrewHead: "nut" });
+    const { treated: hingeTreated, entry: hingeEntry } = makeTreatedShape(hingeBefore, "fillet");
+    const hingeScaled = canonicalizeShape({
+      ...hingeTreated,
+      width: hingeBefore.width * 0.8,
+      depth: shapeDepth(hingeBefore) * 0.8,
+      height: hingeBefore.height * 0.8,
+      size: hingeBefore.width * 0.8,
+    });
+    const hingeRestored = restoreShapeBeforeEdgeTreatment(hingeScaled, hingeEntry);
+    expect(hingeRestored.hingeLeafThickness).toBe(1.2);
+    expect(hingeRestored.hingePinDiameter).toBe(1.0);
   });
 
   it("keeps an unresized bearing bit-identical on restore (control case)", () => {
@@ -139,28 +162,27 @@ describe("Audit gp23-07: bearing and pulley edge-treatment restore and hollow re
     expect(restored.elevation).toBe(before.elevation);
   });
 
-  it("skips hollow rebuild when a hollowed bearing or pulley is stretched unevenly, but keeps uniform and height resizes", () => {
-    for (const before of [makeBearing(), makePulley()]) {
-      const { treated } = makeTreatedShape(before, "shell");
+  it("skips hollow rebuild when a hollowed bearing is stretched unevenly, but keeps uniform and height resizes", () => {
+    const before = makeBearing();
+    const { treated } = makeTreatedShape(before, "shell");
 
-      const uneven = canonicalizeShape({
-        ...treated,
-        width: before.width * 1.5,
-        size: before.width * 1.5,
-      });
-      expect(shellRebuildEntry(uneven)).toBeNull();
+    const uneven = canonicalizeShape({
+      ...treated,
+      width: before.width * 1.5,
+      size: before.width * 1.5,
+    });
+    expect(shellRebuildEntry(uneven)).toBeNull();
 
-      const uniform = canonicalizeShape({
-        ...treated,
-        width: before.width * 1.5,
-        depth: shapeDepth(before) * 1.5,
-        height: before.height * 1.5,
-        size: before.width * 1.5,
-      });
-      expect(shellRebuildEntry(uniform)).not.toBeNull();
+    const uniform = canonicalizeShape({
+      ...treated,
+      width: before.width * 1.5,
+      depth: shapeDepth(before) * 1.5,
+      height: before.height * 1.5,
+      size: before.width * 1.5,
+    });
+    expect(shellRebuildEntry(uniform)).not.toBeNull();
 
-      const taller = canonicalizeShape({ ...treated, height: before.height * 1.5 });
-      expect(shellRebuildEntry(taller)).not.toBeNull();
-    }
+    const taller = canonicalizeShape({ ...treated, height: before.height * 1.5 });
+    expect(shellRebuildEntry(taller)).not.toBeNull();
   });
 });
