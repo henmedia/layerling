@@ -2115,14 +2115,6 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const back = front - board - spacer;
     const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
     const openings = skadisPatternOpenings(runtime, { width, height, outline, layout, split, slotRing, options, keep });
-    // On split boards, index the decomposed opening CrossSections by bounds so each piece only subtracts overlapping
-    // openings via CrossSection.compose (no JS polygon round-trip or extra union).
-    const splitOpeningBoxes = split.pieces.length > 1 && openings
-      ? openings.pieces.map((part) => {
-        const b = part.bounds();
-        return { part, minX: b.min[0], minY: b.min[1], maxX: b.max[0], maxY: b.max[1] };
-      })
-      : null;
     const piecePad = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY + 2;
     // The board's own far edges, also when it is cut along one direction only (else that far edge lost the play, Antigravity round 1).
     const lastX = width / 2;
@@ -2152,18 +2144,9 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         section = keep(outline.intersect(region));
         const nearSlots = layout.slots.filter((slot) => inside(slot, piece, slotHeight + piecePad));
         if (nearSlots.length > 0) section = keep(section.subtract(keep(new CrossSection(nearSlots.map(({ x, y }) => slotRing(x, y)), "Positive"))));
-        if (splitOpeningBoxes) {
-          const x0 = piece.x0 - piecePad;
-          const x1 = piece.x1 + piecePad;
-          const y0 = piece.y0 - piecePad;
-          const y1 = piece.y1 + piecePad;
-          const nearOpenings: Section[] = [];
-          for (let i = 0; i < splitOpeningBoxes.length; i += 1) {
-            const box = splitOpeningBoxes[i];
-            if (box.maxX >= x0 && box.minX <= x1 && box.maxY >= y0 && box.minY <= y1) nearOpenings.push(box.part);
-          }
-          if (nearOpenings.length > 0) section = keep(section.subtract(keep(CrossSection.compose(nearOpenings))));
-        }
+        // The whole pattern is taken out of every piece: subtracting only the openings near a piece is a little faster
+        // but changes Clipper's output and so the triangle order of a released board (review of gp23-09).
+        if (openings) section = keep(section.subtract(openings.section));
       } else {
         if (slots) section = keep(section.subtract(slots));
         if (openings) section = keep(section.subtract(openings.section));
