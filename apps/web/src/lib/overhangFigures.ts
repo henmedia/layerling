@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
-import { appendMeshData, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
+import { appendMeshData, importedMeshWorldPositions, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
 import { expandBundles } from "@/lib/editorBooleans";
 import { numberLocale, t } from "@/lib/i18n";
-import { OVERHANG_PLATE_TOLERANCE, overhangArea } from "@/lib/overhang";
+import { OVERHANG_PLATE_TOLERANCE, overhangArea, overhangAreaFlat } from "@/lib/overhang";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -43,7 +43,15 @@ const COVER_RAYS: ReadonlyArray<THREE.Vector3> = [
 ];
 
 /** One visible part another body's faces may lie in or rest on: its box at once, its search tree when first needed. */
-type CoveringPart = { key: string; min: Point; max: Point; vertices: Vec3[]; faces: [number, number, number][]; bvh: MeshBVH | null };
+type CoveringPart = {
+  key: string;
+  min: Point;
+  max: Point;
+  vertices?: Vec3[];
+  faces?: [number, number, number][];
+  flatPositions?: Float64Array;
+  bvh: MeshBVH | null;
+};
 
 /**
  * The visible bodies together, for telling which faces of a body lie in another body or rest on one (#2139): a text
@@ -61,6 +69,23 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
   const parts: CoveringPart[] = [];
   for (const shape of overhangBodies(shapes)) {
     for (const { part, key } of partKeys(shape)) {
+      const flat = part.importedMesh ? importedMeshWorldPositions(part) : null;
+      if (flat) {
+        if (flat.length < 9) continue;
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+        for (let i = 0; i < flat.length; i += 3) {
+          const x = flat[i], y = flat[i + 1], z = flat[i + 2];
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          if (z < minZ) minZ = z;
+          if (z > maxZ) maxZ = z;
+        }
+        parts.push({ key, min: [minX, minY, minZ], max: [maxX, maxY, maxZ], flatPositions: flat, bvh: null });
+        continue;
+      }
       const mesh = meshForShape(part);
       if (!mesh.faces.length) continue;
       const min: [number, number, number] = [Infinity, Infinity, Infinity];
@@ -80,13 +105,19 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
 function coveringTree(part: CoveringPart) {
   if (!part.bvh) {
     const geometry = new THREE.BufferGeometry();
-    // Filled in a loop: flat() made a list of every number first.
-    const positions = new Float32Array(part.vertices.length * 3);
-    part.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
-    const indices = new Uint32Array(part.faces.length * 3);
-    part.faces.forEach((face, index) => indices.set(face, index * 3));
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    if (part.flatPositions) {
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(part.flatPositions), 3));
+    } else {
+      // Filled in a loop: flat() made a list of every number first.
+      const vertices = part.vertices!;
+      const faces = part.faces!;
+      const positions = new Float32Array(vertices.length * 3);
+      vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
+      const indices = new Uint32Array(faces.length * 3);
+      faces.forEach((face, index) => indices.set(face, index * 3));
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    }
     part.bvh = new MeshBVH(geometry);
   }
   return part.bvh;
@@ -163,19 +194,43 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
   const onBase = parts.filter(({ part }) => standsOnBreakawayBase(part));
   const rest = parts.filter(({ part }) => !standsOnBreakawayBase(part));
   // Which part each triangle comes from, as runs: the first triangle of each part and its key.
-  type Mesh = { vertices: Vec3[]; faces: [number, number, number][]; footMm: number; owners: Array<{ from: number; key: string }> };
+  type Mesh = {
+    vertices?: Vec3[];
+    faces?: [number, number, number][];
+    flatPositions?: Float64Array;
+    box?: { min: Point; max: Point };
+    footMm: number;
+    owners: Array<{ from: number; key: string }>;
+  };
   // The cover has read each part's mesh already: read again, an imported mesh of a million triangles made ten million
   // small arrays a second time, on the thread the editor runs on.
-  const meshOf = (part: WorkplaneShape, key: string): { vertices: Vec3[]; faces: [number, number, number][] } => cover?.byKey?.get(key) ?? meshForShape(part);
-  const meshes: Mesh[] = onBase.map(({ part, key }) => ({ ...meshOf(part, key), footMm: BREAKAWAY_FOOT_MM, owners: [{ from: 0, key }] }));
-  if (rest.length === 1) meshes.push({ ...meshOf(rest[0].part, rest[0].key), footMm: 0, owners: [{ from: 0, key: rest[0].key }] });
+  const singlePartMesh = (part: WorkplaneShape, key: string, footMm: number): Mesh => {
+    const cached = cover?.byKey?.get(key);
+    if (cached?.flatPositions) {
+      return { flatPositions: cached.flatPositions, box: { min: cached.min, max: cached.max }, footMm, owners: [{ from: 0, key }] };
+    }
+    if (cached?.vertices && cached.faces) {
+      return { vertices: cached.vertices, faces: cached.faces, box: { min: cached.min, max: cached.max }, footMm, owners: [{ from: 0, key }] };
+    }
+    const flat = part.importedMesh ? importedMeshWorldPositions(part) : null;
+    if (flat) return { flatPositions: flat, footMm, owners: [{ from: 0, key }] };
+    const mesh = meshForShape(part);
+    return { vertices: mesh.vertices, faces: mesh.faces, footMm, owners: [{ from: 0, key }] };
+  };
+  const indexedMeshOf = (part: WorkplaneShape, key: string): { vertices: Vec3[]; faces: [number, number, number][] } => {
+    const cached = cover?.byKey?.get(key);
+    if (cached?.vertices && cached.faces) return { vertices: cached.vertices, faces: cached.faces };
+    return meshForShape(part);
+  };
+  const meshes: Mesh[] = onBase.map(({ part, key }) => singlePartMesh(part, key, BREAKAWAY_FOOT_MM));
+  if (rest.length === 1) meshes.push(singlePartMesh(rest[0].part, rest[0].key, 0));
   else if (rest.length > 1) {
     const vertices: Vec3[] = [];
     const faces: [number, number, number][] = [];
     const owners: Mesh["owners"] = [];
     rest.forEach(({ part, key }) => {
       owners.push({ from: faces.length, key });
-      appendMeshData(vertices, faces, { name: "", ...meshOf(part, key) });
+      appendMeshData(vertices, faces, { name: "", ...indexedMeshOf(part, key) });
     });
     meshes.push({ vertices, faces, footMm: 0, owners });
   }
@@ -185,7 +240,14 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
   for (const mesh of meshes) {
     // Only faces that begin within `startsWithinMm` of the plate count: a mesh that lies wholly higher has none, and
     // is not read at all (the orientation of its faces alone takes a walk over all of them).
-    if (Number.isFinite(startsWithinMm) && lowestVertexY(mesh.vertices) > startsWithinMm) continue;
+    if (Number.isFinite(startsWithinMm)) {
+      const lowest = mesh.box
+        ? mesh.box.min[1]
+        : mesh.flatPositions
+          ? lowestFlatY(mesh.flatPositions)
+          : lowestVertexY(mesh.vertices!);
+      if (lowest > startsWithinMm) continue;
+    }
     const ownerOf = (face: number) => {
       let key = mesh.owners[0].key;
       for (const run of mesh.owners) if (run.from <= face) key = run.key;
@@ -193,16 +255,52 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     };
     // Only parts whose box comes near this mesh's box can cover one of its faces: the others are left out once here,
     // not at every face pointing down (200 bodies standing apart asked all 200 for each of their faces).
-    const nearCover = cover && cover.parts.length > 1 ? coverNear(cover, mesh.vertices, mesh.owners) : null;
+    const nearCover = cover && cover.parts.length > 1
+      ? (mesh.box
+        ? coverNearBox(cover, mesh.box.min, mesh.box.max, mesh.owners)
+        : mesh.flatPositions
+          ? coverNearFlat(cover, mesh.flatPositions, mesh.owners)
+          : coverNear(cover, mesh.vertices!, mesh.owners))
+      : null;
     const share = nearCover
       ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(nearCover, ownerOf(face), corners, outward)
       : undefined;
-    const found = overhangArea(mesh.vertices, mesh.faces, angle, 0, mesh.footMm, startsWithinMm, share);
+    const found = mesh.flatPositions
+      ? overhangAreaFlat(mesh.flatPositions, angle, 0, mesh.footMm, startsWithinMm, share)
+      : overhangArea(mesh.vertices!, mesh.faces!, angle, 0, mesh.footMm, startsWithinMm, share);
     areaMm2 += found.areaMm2;
     if (found.lowestY !== null) lowestY = lowestY === null ? found.lowestY : Math.min(lowestY, found.lowestY);
     if (found.steepestDegrees !== null) steepestDegrees = steepestDegrees === null ? found.steepestDegrees : Math.max(steepestDegrees, found.steepestDegrees);
   }
   return { id: shape.id, name: shape.name, areaMm2, lowestY, steepestDegrees };
+}
+
+function coverNearBox(cover: OverhangCover, min: Point, max: Point, owners: ReadonlyArray<{ key: string }>): OverhangCover | null {
+  const [minX, minY, minZ] = min;
+  const [maxX, maxY, maxZ] = max;
+  // A NaN corner leaves the box unknown: keep every part, as before.
+  if (!(minX <= maxX && minY <= maxY && minZ <= maxZ)) return cover;
+  const parts = cover.parts.filter((part) => (
+    maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
+    && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
+    && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM
+  ));
+  if (!parts.length || (owners.length === 1 && parts.every((part) => part.key === owners[0].key))) return null;
+  return { parts, byKey: cover.byKey };
+}
+
+function coverNearFlat(cover: OverhangCover, flat: Float64Array, owners: ReadonlyArray<{ key: string }>): OverhangCover | null {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = 0; i < flat.length; i += 3) {
+    const x = flat[i], y = flat[i + 1], z = flat[i + 2];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  return coverNearBox(cover, [minX, minY, minZ], [maxX, maxY, maxZ], owners);
 }
 
 /**
@@ -220,15 +318,13 @@ function coverNear(cover: OverhangCover, vertices: readonly Vec3[], owners: Read
     if (vertex[2] < minZ) minZ = vertex[2];
     if (vertex[2] > maxZ) maxZ = vertex[2];
   }
-  // A NaN corner leaves the box unknown: keep every part, as before.
-  if (!(minX <= maxX && minY <= maxY && minZ <= maxZ)) return cover;
-  const parts = cover.parts.filter((part) => (
-    maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
-    && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
-    && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM
-  ));
-  if (!parts.length || (owners.length === 1 && parts.every((part) => part.key === owners[0].key))) return null;
-  return { parts, byKey: cover.byKey };
+  return coverNearBox(cover, [minX, minY, minZ], [maxX, maxY, maxZ], owners);
+}
+
+function lowestFlatY(flat: Float64Array) {
+  let lowest = Infinity;
+  for (let i = 1; i < flat.length; i += 3) if (flat[i] < lowest) lowest = flat[i];
+  return lowest;
 }
 
 function lowestVertexY(vertices: readonly Vec3[]) {
