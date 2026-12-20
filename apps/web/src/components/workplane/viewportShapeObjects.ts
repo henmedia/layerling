@@ -2068,18 +2068,22 @@ export function syncShapeObjectAppearance(
 
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   if (!surface) return;
-  const keepsOwnMaterial = keepsMaterialAcrossSelection(shape);
+  const displayMesh = !shape.importedMesh ? (object.userData.displayMesh as GroupDisplayMesh | undefined) : undefined;
+  const drawnShape = displayMesh
+    ? { ...mergedGroupLook(shape), importedMesh: displayMesh, multicolor: groupShowsPartColors(shape) }
+    : shape;
+  const keepsOwnMaterial = keepsMaterialAcrossSelection(drawnShape);
   if (updateSurfaceMaterial === true || (updateSurfaceMaterial === "selection" && !keepsOwnMaterial)) {
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
-    const material = sharedShapeMaterial(mergedGroupLook(shape), Boolean(surface.geometry.getAttribute("color")) && !shape.hole, selected && !keepsOwnMaterial);
+    const material = sharedShapeMaterial(mergedGroupLook(drawnShape), Boolean(surface.geometry.getAttribute("color")) && !drawnShape.hole, selected && !keepsOwnMaterial);
     // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
     // colour, see-through or the edge lines (Antigravity, round 31).
-    const nextMaterial = shape.kind === "box" && shape.imagePlate && !shape.hole
-      ? createImagePlateMaterials(shape, material, onTextureReady)
-      : shape.kind === "ruler" ? createRulerMaterials(shape, material)
-        : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry, selected)
-          : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry, selected) : material;
+    const nextMaterial = drawnShape.kind === "box" && drawnShape.imagePlate && !drawnShape.hole
+      ? createImagePlateMaterials(drawnShape, material, onTextureReady)
+      : drawnShape.kind === "ruler" ? createRulerMaterials(drawnShape, material)
+        : surface.geometry.userData.paintColors ? paintMaterials(drawnShape, material, surface.geometry, selected)
+          : drawnShape.kind === "gridfinity" ? gridfinityMaterials(drawnShape, material, surface.geometry, selected) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
       ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
@@ -2089,7 +2093,7 @@ export function syncShapeObjectAppearance(
     }
   }
   removeShapeDecorations(object);
-  addShapeEdgeDecorations(object, surface, surface.geometry, shape);
+  addShapeEdgeDecorations(object, surface, surface.geometry, drawnShape);
   object.traverse((child) => {
     child.userData.shapeId = shape.id;
   });
@@ -3102,13 +3106,15 @@ export function createShapeObject(
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
       const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
-        return createShapeObject({
+        const merged = createShapeObject({
           ...mergedGroupLook(shape),
           importedMesh: displayMesh,
           // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
           // as one colour.
           multicolor: groupShowsPartColors(shape),
         }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
+        merged.userData.displayMesh = displayMesh;
+        return merged;
       }
     }
     const content = new THREE.Group();
