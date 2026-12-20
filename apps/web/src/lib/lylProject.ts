@@ -10,7 +10,7 @@ import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { inflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
+import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -3105,6 +3105,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
 
   const assetById = new Map<string, LylAssetRecordV1>();
   const assetPaths = new Set<string>();
+  const checkedAssets: Array<{ asset: LylAssetRecordV1; bytes: Uint8Array }> = [];
   for (let index = 0; index < document.assets.length; index += 1) {
     const asset = document.assets[index];
     const id = stringValue(asset?.id, `assets[${index}].id`);
@@ -3115,8 +3116,14 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     const bytes = files[asset.path];
     if (!(bytes instanceof Uint8Array)) throw new Error(`Missing asset '${asset.path}'`);
     if (typeof asset.byteLength !== "number" || bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
-    const hash = await sha256Hex(bytes);
-    if (hash !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
+    assetById.set(id, asset);
+    checkedAssets.push({ asset, bytes });
+  }
+  const assetHashes = checkedAssets.length > 0 ? await Promise.all(checkedAssets.map(({ bytes }) => sha256Hex(bytes))) : [];
+  for (let index = 0; index < checkedAssets.length; index += 1) {
+    const { asset, bytes } = checkedAssets[index];
+    const id = asset.id;
+    if (assetHashes[index] !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
@@ -3129,7 +3136,6 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
       const problem = bytes.byteLength === 0 ? "empty" : type.check(bytes);
       if (problem) throw new Error(`Attachment asset '${id}': ${attachmentProblemText(problem)}`);
     }
-    assetById.set(id, asset);
   }
   // The list of files comes after the assets: it is checked against them.
   const attachments = validateAttachments(document, assetById);
@@ -3294,9 +3300,13 @@ function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAsse
     return changed ? items as T : value;
   }
   let copy: Record<string, unknown> | null = null;
-  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+  const recordObj = value as Record<string, unknown>;
+  for (const key in recordObj) {
+    if (!Object.prototype.hasOwnProperty.call(recordObj, key)) continue;
+    const entry = recordObj[key];
+    if (!entry || typeof entry !== "object") continue;
     let next: unknown;
-    const picture = SETTING_PICTURE_KEYS.has(key) && entry && typeof entry === "object" && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+    const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
     if (picture && picture.dataAssetId !== undefined) {
       const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
       if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE || !files[record.path]) throw new Error(`Object '${label}' has a missing picture of a setting`);
@@ -3305,7 +3315,7 @@ function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAsse
     } else {
       next = withSettingPicturesRestored(entry, assetById, files, label);
     }
-    if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
+    if (next !== entry) (copy ??= { ...recordObj })[key] = next;
   }
   return (copy ?? value) as T;
 }
@@ -3558,7 +3568,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
       displayEdgeCache,
       sourceImporter,
     )));
-    restoredStates.set(state.id, shapes);
+    restoredStates.set(state.id, canonicalShapeList(shapes));
     restoredNotes.set(state.id, normalizeNotes(state.notes));
   }
   // A plate change that cannot be read is left out: the step then leaves the plates, as every step of an older file does.
@@ -3780,7 +3790,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
     // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
     checkExpandedTotal(inspected, cut ? ["project.json", ...cut.paths] : null);
     try {
-      files = cut ? await unzipOnly(bytes, cut.paths) : await unzipAsync(bytes);
+      files = cut ? (cut.paths.size === 0 ? Object.create(null) : await unzipOnly(bytes, cut.paths)) : await unzipAsync(bytes);
     } catch (error) {
       throw new Error(`Could not expand .lyl package: ${error instanceof Error ? error.message : "corrupt ZIP data"}`);
     }
