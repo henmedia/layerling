@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-third pass, part 4 (tool panels):** Face and punch tools no longer open and close again at once while another body tool is still working, support rib, paint, thread insert, delete face, cut out and offset close the other body tools like the rest, and two storage checks close a late database connection.
+
 - **Whole-project check, twenty-third pass, part 6 (untested modules):** A message meant to stay no longer goes away after the pointer leaves it; the second view window copes with a blocked or closed pop-up and older browsers; a selection set is not saved or announced with empty or doubled ids; an adhesion finding shows its area; default mould settings can no longer be changed by accident; and the axis lock line and cylinder wrap preview skip needless redraws. Thirty-two modules without tests got them.
 
 - **Whole-project check, twenty-third pass, part 2 (grip fins):** Grip fins: the 0.1 mm least clearance no longer shows as 0 in in inches and the stretch percentage uses the local decimal sign; a split half with an inside cavity stays hollow when a thin sliver or tooth splinter is dropped; fin roots no longer poke through a thin minus half or into a cavity behind the cut; and a deep slot can no longer break into a channel behind it.
