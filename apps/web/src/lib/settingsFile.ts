@@ -259,8 +259,8 @@ export function parseSettingsFile(text: string): SettingsFile | null {
   if (typeof file.version !== "number" || file.version < 1 || file.version > SETTINGS_FILE_VERSION) return null;
   if (!isPlainRecord(file.workspace)) return null;
   const browser = isPlainRecord(file.browser) ? file.browser : {};
-  const hasValidPrinterPlay = "printerPlay" in browser
-    && (browser.printerPlay === null || typeof browser.printerPlay === "number" || typeof browser.printerPlay === "string");
+  const printerPlay = browser.printerPlay === null ? null : normalizePrinterPlay(browser.printerPlay);
+  const hasValidPrinterPlay = browser.printerPlay === null || printerPlay !== null;
   const startView = browser.startView === null ? null : normalizeDesignView(browser.startView);
   const hasValidStartView = browser.startView === null || startView !== null;
   return {
@@ -275,7 +275,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       viewCubePosition: normalizeViewCubePosition(browser.viewCubePosition),
       shapeColors: typeof browser.shapeColors === "boolean" ? browser.shapeColors : true,
       printerPlays: normalizePrinterPlays(browser.printerPlays),
-      ...(hasValidPrinterPlay ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
+      ...(hasValidPrinterPlay ? { printerPlay } : {}),
       ...(isPlainRecord(browser.customShortcuts) ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
       ...(Array.isArray(browser.ribbonHidden) ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
       ...(Array.isArray(browser.viewBarHidden) ? { viewBarHidden: normalizeViewBarHidden(browser.viewBarHidden) } : {}),
