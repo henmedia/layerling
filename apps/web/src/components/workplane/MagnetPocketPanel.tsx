@@ -19,11 +19,11 @@ import {
 } from "@/lib/magnetPocket";
 import type { ThreadInsertResult } from "@/lib/threadInsert";
 import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
-import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
+import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Coordinates = { x: number; y: number };
 const DEFAULT_COORDINATE_UNITS: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
@@ -82,7 +82,7 @@ export function MagnetPocketPanel({
   made: number;
   coordinates: Coordinates | null;
   /** Workspace unit and scale used to format and parse the X/Y position fields. */
-  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>;
   /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
   corner: SpotCorner;
   allCorners: boolean;
@@ -101,6 +101,13 @@ export function MagnetPocketPanel({
   useLanguage();
   const title = t("magnetPocket.title");
   const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { useGrouping: false });
+  const lengthWs = {
+    units: workspace.units,
+    scale: workspace.scale,
+    accuracy: Math.max(workspace.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace.inchFormat,
+  };
+  const lengthText = (value: number) => formatLengthWithUnit(value, lengthWs);
   const unit = lengthDisplayUnit(workspace);
   const formatCoordinate = (mm: number) => {
     const display = millimetersToDisplay(mm, workspace);
@@ -198,17 +205,17 @@ export function MagnetPocketPanel({
     : !result || result.invalid
       ? t("threadInsert.invalidMeasure")
       : result.allowed
-        ? t("threadInsert.allowed", { wall: millimetres(result.wall), depth: millimetres(result.materialDepth) })
+        ? t("threadInsert.allowed", { wall: lengthText(result.wall), depth: lengthText(result.materialDepth) })
         : null;
   const problems = ready && result && !result.invalid && !result.allowed ? (
     <>
       {result.wallShort ? (
         <span role="alert">
-          {t("magnetPocket.wallShort", { wall: millimetres(Math.max(0, result.wall)), required: millimetres(result.requiredWall), minimum: millimetres(Math.round(result.minimumOuterDiameter * 10 + 1) / 10) })}
+          {t("magnetPocket.wallShort", { wall: lengthText(Math.max(0, result.wall)), required: lengthText(result.requiredWall), minimum: lengthText(Math.round(result.minimumOuterDiameter * 10 + 1) / 10) })}
         </span>
       ) : null}
       {result.depthShort ? (
-        <span role="alert">{t("magnetPocket.depthShort", { depth: millimetres(result.materialDepth), required: millimetres(result.requiredDepth) })}</span>
+        <span role="alert">{t("magnetPocket.depthShort", { depth: lengthText(result.materialDepth), required: lengthText(result.requiredDepth) })}</span>
       ) : null}
     </>
   ) : null;
@@ -283,7 +290,7 @@ export function MagnetPocketPanel({
         <span>{t("magnetPocket.well")}</span>
       </label>
       <div className="edge-modifier-target">
-        <span>{magnetPocketSummary(magnetPocketMeasures(spec))}</span>
+        <span>{magnetPocketSummary(magnetPocketMeasures(spec), workspace)}</span>
       </div>
       <label className="edge-modifier-check" title={t("magnetPocket.bothHint")}>
         <input type="checkbox" checked={both} disabled={busy} onChange={(event) => onBoth(event.currentTarget.checked)} />

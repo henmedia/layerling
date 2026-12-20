@@ -1007,7 +1007,7 @@ export function SplitPanel({
             <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
             <span>{t("magnetPocket.well")}</span>
           </label>
-          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors))}</span>
+          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
         </>) : (<>
           {connectors.kind === "dowels" ? (
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).

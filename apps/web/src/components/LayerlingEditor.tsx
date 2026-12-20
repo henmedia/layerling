@@ -1135,13 +1135,12 @@ function cadModifiedShape(
   return carryShapePivot(source, repainted);
 }
 
-function bedOverhangMessage(overhangs: BedOverhang[], printer: string) {
+function bedOverhangMessage(overhangs: BedOverhang[], printer: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE) {
   if (overhangs.length > 1) return tPlural(overhangs.length, "status.bedOverhangOne", "status.bedOverhangMany", { printer });
   const [overhang] = overhangs;
-  const mm = (value: number) => Number(value.toFixed(1));
   const sides = (["left", "right", "back", "front", "edge", "top"] as const)
     .filter((side) => overhang[side] > 0.01)
-    .map((side) => t(`bed.side.${side}`, { mm: mm(overhang[side]) }))
+    .map((side) => t(`bed.side.${side}`, { mm: formatLengthWithUnit(overhang[side], workspace) }))
     .join(", ");
   return t("status.bedOverhangOne", { name: displayShapeName(overhang.shape), printer, sides });
 }
@@ -3881,7 +3880,7 @@ export function LayerlingEditor({
     setDismissedOverhangIds((current) => keepDismissedOverhangs(current, overhangs));
   }, [overhangs]);
   const shownOverhangs = useMemo(() => overhangs.filter((overhang) => !dismissedOverhangIds.has(overhang.shape.id)), [dismissedOverhangIds, overhangs]);
-  const overhangWarning = bedPrinter && workspaceSettings.warnBedOverhang && shownOverhangs.length > 0 ? bedOverhangMessage(shownOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`) : null;
+  const overhangWarning = bedPrinter && workspaceSettings.warnBedOverhang && shownOverhangs.length > 0 ? bedOverhangMessage(shownOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`, workspaceSettings) : null;
   const dismissOverhangWarning = useCallback(() => {
     setDismissedOverhangIds((current) => new Set([...current, ...shownOverhangs.map((overhang) => overhang.shape.id)]));
   }, [shownOverhangs]);
@@ -15596,10 +15595,11 @@ export function LayerlingEditor({
       }
       const group = canonicalizeShape({ ...built.group, name: nameForNewGroup([live], built.group.name), groupOperation: "group" });
       nextThreadInsertSpot(tool, group.id);
+      const insertWs = { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy };
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
-        t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
+        t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -22533,10 +22533,11 @@ export function LayerlingEditor({
         }
         if (!result.group) throw new Error(result.failureNotice);
         const editableGroup = canonicalizeShape({ ...result.group, name: nameForNewGroup([target], result.group.name), groupOperation: "group" });
+        const insertWs = { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy };
         commitShapes(
           [...currentShapes().filter((shape) => shape.id !== target.id), editableGroup],
           editableGroup.id,
-          t("threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
+          t("threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }),
         );
         return {
           made: true,
@@ -26864,7 +26865,7 @@ export function LayerlingEditor({
       setTopPanel(null);
       const splinterNote = totalSplinters > 0 ? ` ${t("status.exportSplinters", { count: totalSplinters })}` : "";
       if (anyUnionFailed) setNotice(t("status.exportUnionFailed"), true);
-      else if (bedPrinter && plateOverhangsList.length > 0) setNotice(bedOverhangMessage(plateOverhangsList, `${bedPrinter.vendor} ${bedPrinter.model}`), true);
+      else if (bedPrinter && plateOverhangsList.length > 0) setNotice(bedOverhangMessage(plateOverhangsList, `${bedPrinter.vendor} ${bedPrinter.model}`, workspaceSettingsRef.current), true);
       else setNotice((savedOn ?? tPlural(count, "status.exportedPlates", "status.exportedPlates", { label: format.toUpperCase() })) + splinterNote);
       return;
     }
@@ -27050,7 +27051,7 @@ export function LayerlingEditor({
         const pickerFallbackText = pickerFallback ? t("status.savePickerFallback") : "";
         const pickerFallbackSuffix = pickerFallbackText ? ` ${pickerFallbackText}` : "";
         if (gescheitert > 0) setNotice(t("status.exportUnionFailed") + pickerFallbackSuffix, true);
-        else if (bedPrinter && exportOverhangs.length > 0) setNotice(bedOverhangMessage(exportOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`) + pickerFallbackSuffix, true);
+        else if (bedPrinter && exportOverhangs.length > 0) setNotice(bedOverhangMessage(exportOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`, workspaceSettingsRef.current) + pickerFallbackSuffix, true);
         else if (verschmolzen > 0) setNotice(t("status.exportUnioned", { count: verschmolzen, label }) + (savedOn ? ` ${savedOn}` : "") + hiddenNote + splinterNote + pickerFallbackSuffix, pickerFallback);
         else if (savedFile) setNotice(t("status.stlSavedToFile", { name: savedFile.name, format: label }) + hiddenNote + splinterNote);
         else if (pickerFallback) setNotice(pickerFallbackText + hiddenNote + splinterNote, true);

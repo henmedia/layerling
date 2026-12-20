@@ -1,4 +1,6 @@
 import { numberLocale, t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /*
  * Pockets for round magnets (an idea from the Layerling user group): figure painters set small magnets into the joints
@@ -127,9 +129,18 @@ export function magnetSizeFromId(id: string) {
 }
 
 /** What the pocket comes to, in a line for the panels: "Pocket Ø6.2 × 2.2 mm, glue well Ø3 × 1 mm". */
-export function magnetPocketSummary(measures: MagnetPocketMeasures) {
-  const mm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+export function magnetPocketSummary(
+  measures: MagnetPocketMeasures,
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>,
+) {
+  const ws = {
+    units: workspace?.units ?? ("Metric (Default)" as const),
+    scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
+    accuracy: Math.max(workspace?.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace?.inchFormat,
+  };
+  const len = (value: number) => formatLengthWithUnit(value, ws);
   return measures.wellDepth > 0
-    ? t("magnetPocket.summaryWell", { diameter: mm(measures.pocketDiameter), depth: mm(measures.pocketDepth), well: mm(measures.wellDiameter), wellDepth: mm(measures.wellDepth) })
-    : t("magnetPocket.summary", { diameter: mm(measures.pocketDiameter), depth: mm(measures.pocketDepth) });
+    ? t("magnetPocket.summaryWell", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth), well: len(measures.wellDiameter), wellDepth: len(measures.wellDepth) })
+    : t("magnetPocket.summary", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth) });
 }
