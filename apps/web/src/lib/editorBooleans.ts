@@ -5345,7 +5345,10 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     if (shape.groupedShapes.some((part) => !part.hidden && (part.hole || part.tubeBoreHole === true))) return [shape];
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
-    return restoreGroupedChildren(shape);
+    const restored = restoreGroupedChildren(shape);
+    return shape.finish !== undefined
+      ? restored.map((part) => (part.finish === undefined ? { ...part, finish: shape.finish } : part))
+      : restored;
   });
 }
 
