@@ -7,6 +7,8 @@ import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewCubeYa
 import { cameraTurn, cameraTurnOffset, pivotSlide, pivotSlidePoint, prefersReducedMotion, type CameraTurn } from "@/lib/viewCubeTransition";
 import { readStartView, type DesignView } from "@/lib/designView";
 import { zoomDistanceScale } from "@/lib/workplaneSettings";
+import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * The camera of a 3D view and the moves it makes: home, a face of the view cube, a zoom step,
@@ -26,10 +28,18 @@ export const CAMERA_TARGET = new THREE.Vector3(0, 0, 0);
  * A camera that looks at the scene with its own controls: the 3D view's, or the second view's in
  * its own window. The helpers below turn either.
  */
-export type CameraRig = Pick<ThreeState, "renderer" | "camera" | "controls" | "needsRender" | "focusReach"> & {
+export type CameraRig = Pick<ThreeState, "renderer" | "camera" | "controls" | "needsRender" | "focusReach" | "sceneSpan"> & {
   /** The view cube turn under way: the camera eases to the clicked face instead of jumping. */
   cameraTurn?: CameraTurn | null;
 };
+
+/**
+ * Multiplier from scene diagonal to zoom-out ceiling (cutoff CAMERA_MAX_DISTANCE / 2.5 = 3600 mm)
+ * and extra depth margin behind the target (900 mm = 4500 - 3600, so scenes up to 3600 mm never
+ * exceed max(6000, distance * 2 + 3000) at any camera distance).
+ */
+const CAMERA_SPAN_DISTANCE_FACTOR = 2.5;
+const CAMERA_DEPTH_SPAN_MARGIN = 900;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -43,19 +53,111 @@ export function platesSceneSpan(workspace: PlateWorkspace): number {
 }
 
 /**
+ * Real 3D diagonal of all build plates together with every shown body and any framed focus reach, in mm.
+ * Uses the actual union bounds (not a doubled symmetric box about the origin), so normal plates, multi-plate
+ * beds up to 3600 mm and parts parked beside the plate keep their original reach while wider or taller scenes expand.
+ */
+export function sceneReachSpan(
+  workspace: PlateWorkspace,
+  shapes: Iterable<WorkplaneShape> = [],
+  focusReach?: THREE.Box3 | null,
+): number {
+  const extentX = platesExtentX(workspace);
+  const extentZ = platesExtentZ(workspace);
+  let minX = extentX.minX;
+  let maxX = extentX.maxX;
+  let minY = 0;
+  let maxY = 0;
+  let minZ = extentZ.minZ;
+  let maxZ = extentZ.maxZ;
+
+  for (const shape of shapes) {
+    const x = shape.x;
+    const z = shape.z;
+    const elevation = shape.elevation ?? 0;
+    const w = Math.max(0, shapeWidth(shape));
+    const d = Math.max(0, shapeDepth(shape));
+    const h = Math.max(0, shape.height);
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(elevation) || !Number.isFinite(w) || !Number.isFinite(d) || !Number.isFinite(h)) {
+      continue;
+    }
+    if (shape.rotationX || shape.rotationZ) {
+      const radius = Math.hypot(w, h, d) / 2;
+      const centerY = elevation + h / 2;
+      minX = Math.min(minX, x - radius);
+      maxX = Math.max(maxX, x + radius);
+      minY = Math.min(minY, centerY - radius);
+      maxY = Math.max(maxY, centerY + radius);
+      minZ = Math.min(minZ, z - radius);
+      maxZ = Math.max(maxZ, z + radius);
+    } else {
+      let halfX = w / 2;
+      let halfZ = d / 2;
+      if (shape.rotation) {
+        const radians = THREE.MathUtils.degToRad(shape.rotation);
+        const cos = Math.abs(Math.cos(radians));
+        const sin = Math.abs(Math.sin(radians));
+        halfX = (w * cos + d * sin) / 2;
+        halfZ = (w * sin + d * cos) / 2;
+      }
+      minX = Math.min(minX, x - halfX);
+      maxX = Math.max(maxX, x + halfX);
+      minY = Math.min(minY, elevation);
+      maxY = Math.max(maxY, elevation + h);
+      minZ = Math.min(minZ, z - halfZ);
+      maxZ = Math.max(maxZ, z + halfZ);
+    }
+  }
+
+  if (focusReach && !focusReach.isEmpty()) {
+    if (Number.isFinite(focusReach.min.x)) minX = Math.min(minX, focusReach.min.x);
+    if (Number.isFinite(focusReach.max.x)) maxX = Math.max(maxX, focusReach.max.x);
+    if (Number.isFinite(focusReach.min.y)) minY = Math.min(minY, focusReach.min.y);
+    if (Number.isFinite(focusReach.max.y)) maxY = Math.max(maxY, focusReach.max.y);
+    if (Number.isFinite(focusReach.min.z)) minZ = Math.min(minZ, focusReach.min.z);
+    if (Number.isFinite(focusReach.max.z)) maxZ = Math.max(maxZ, focusReach.max.z);
+  }
+
+  return Math.hypot(maxX - minX, maxY - minY, maxZ - minZ);
+}
+
+/**
  * How far the camera may back off for a scene of this span, in mm: CAMERA_MAX_DISTANCE on normal
- * plates, and further when large multi-plate beds (such as twelve 1000 mm plates) need more room
- * to fit on screen from any angle and viewport aspect ratio.
+ * plates, and further when large multi-plate beds (such as twelve 1000 mm plates) or tall/wide scenes
+ * need more room to fit on screen.
  */
 export function cameraMaxDistanceForSpan(sceneSpan: number): number {
   if (!Number.isFinite(sceneSpan) || sceneSpan <= 0) return CAMERA_MAX_DISTANCE;
-  return Math.max(CAMERA_MAX_DISTANCE, sceneSpan * 2.5);
+  return Math.max(CAMERA_MAX_DISTANCE, sceneSpan * CAMERA_SPAN_DISTANCE_FACTOR);
 }
 
-/** The active zoom-out ceiling of a camera rig: at least CAMERA_MAX_DISTANCE, or wider for large plates. */
+/** The active zoom-out ceiling of a camera rig: at least CAMERA_MAX_DISTANCE, or wider for large scenes. */
 export function cameraMaxDistanceOf(state: Pick<CameraRig, "controls">): number {
   const limit = state.controls?.maxDistance;
   return typeof limit === "number" && Number.isFinite(limit) && limit > CAMERA_MAX_DISTANCE ? limit : CAMERA_MAX_DISTANCE;
+}
+
+/** The active scene span recorded on a camera rig, in mm (0 when none has been recorded yet). */
+export function cameraSceneSpanOf(state: Pick<CameraRig, "sceneSpan">): number {
+  const span = state.sceneSpan;
+  return typeof span === "number" && Number.isFinite(span) && span > 0 ? span : 0;
+}
+
+/**
+ * Applies one scene span to a camera rig's stored span, maxDistance and (in the flat view) zoom range,
+ * so rebuildWorkplane, constrainCamera and the second view window always agree.
+ */
+export function applyCameraReach(state: Pick<CameraRig, "camera" | "controls" | "sceneSpan">, sceneSpan: number) {
+  const span = Number.isFinite(sceneSpan) && sceneSpan > 0 ? sceneSpan : 0;
+  const maxDistance = cameraMaxDistanceForSpan(span);
+  state.sceneSpan = span;
+  state.controls.maxDistance = maxDistance;
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const range = orthographicZoomRange(state.camera, maxDistance);
+    state.controls.minZoom = range.min;
+    state.controls.maxZoom = range.max;
+  }
+  return maxDistance;
 }
 
 /**
@@ -87,7 +189,7 @@ export function orthographicZoomRange(camera: THREE.OrthographicCamera, maxDista
 export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3, sceneSpan = 0) {
   const extraSpan = Number.isFinite(sceneSpan) && sceneSpan > 0 ? sceneSpan : 0;
   if (camera instanceof THREE.OrthographicCamera) {
-    const reach = Math.max(CAMERA_MAX_DISTANCE, extraSpan + 3000);
+    const reach = Math.max(CAMERA_MAX_DISTANCE, extraSpan + CAMERA_DEPTH_SPAN_MARGIN);
     const far = camera.position.distanceTo(target) + reach;
     if (camera.near === -reach && Math.abs(camera.far - far) <= camera.far * 0.05) return;
     camera.near = -reach;
@@ -98,7 +200,7 @@ export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3,
   if (!(camera instanceof THREE.PerspectiveCamera)) return;
   const distance = camera.position.distanceTo(target);
   const near = Math.min(5, Math.max(0.01, distance / 2000));
-  const far = Math.max(6000, distance * 2 + 3000, extraSpan > 0 ? distance + extraSpan + 3000 : 0);
+  const far = Math.max(6000, distance * 2 + 3000, extraSpan > 0 ? distance + extraSpan + CAMERA_DEPTH_SPAN_MARGIN : 0);
   if (Math.abs(camera.near - near) <= camera.near * 0.05 && Math.abs(camera.far - far) <= camera.far * 0.05) return;
   camera.near = near;
   camera.far = far;
@@ -226,7 +328,7 @@ export function toggleCameraProjection(state: CameraRig) {
   next.layers.mask = current.layers.mask;
   next.lookAt(target);
   next.updateProjectionMatrix();
-  fitCameraDepthRange(next, target);
+  fitCameraDepthRange(next, target, cameraSceneSpanOf(state));
   // What rides on the camera (the "Soft light" light, #812, viewportScene.ts) moves to the new one, and the new one
   // takes the old one's place in the scene: left behind, the light stayed frozen where the old camera last looked.
   // The second view's camera is in no scene and carries nothing.
@@ -461,7 +563,8 @@ function cameraBasisForDirection(direction: THREE.Vector3, cameraUp: THREE.Vecto
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   stopCameraTurn(state);
   const center = bounds.getCenter(new THREE.Vector3());
-  const radius = Math.max(bounds.getSize(new THREE.Vector3()).length() / 2, 0.5);
+  const boundsSpan = bounds.getSize(new THREE.Vector3()).length();
+  const radius = Math.max(boundsSpan / 2, 0.5);
   const canvas = state.renderer.domElement;
   const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
   const offset = state.camera.position.clone().sub(state.controls.target);
@@ -469,7 +572,12 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
     ? offset.clone().normalize()
     : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
 
-  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(radius * 2));
+  const span = Math.max(cameraSceneSpanOf(state), boundsSpan);
+  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(span));
+  state.sceneSpan = span;
+  if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) {
+    state.controls.maxDistance = maxDistance;
+  }
   if (state.camera instanceof THREE.OrthographicCamera) {
     const halfHeight = Math.max(0.001, (state.camera.top - state.camera.bottom) / 2);
     const zoom = orthographicFramingZoom(radius, halfHeight, aspect);
@@ -478,7 +586,6 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
     if (zoom) state.camera.zoom = clamp(zoom, range.min, range.max);
     state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, maxDistance)));
   } else {
-    if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) state.controls.maxDistance = maxDistance;
     const distance = clamp(perspectiveFramingDistance(radius, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, maxDistance);
     state.camera.position.copy(center).add(direction.multiplyScalar(distance));
   }
@@ -514,7 +621,12 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
     : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
   const basis = cameraBasisForDirection(direction, state.camera.up);
 
-  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(size.length()));
+  const span = Math.max(cameraSceneSpanOf(state), size.length());
+  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(span));
+  state.sceneSpan = span;
+  if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) {
+    state.controls.maxDistance = maxDistance;
+  }
   if (state.camera instanceof THREE.OrthographicCamera) {
     const halfHeight = Math.max(0.001, (state.camera.top - state.camera.bottom) / 2);
     const zoom = orthographicBoxFramingZoom(halfExtents, basis, halfHeight, aspect);
@@ -523,7 +635,6 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
     if (zoom) state.camera.zoom = clamp(zoom, range.min, range.max);
     state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, maxDistance)));
   } else {
-    if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) state.controls.maxDistance = maxDistance;
     const distance = clamp(perspectiveBoxFramingDistance(halfExtents, basis, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, maxDistance);
     state.camera.position.copy(center).add(direction.multiplyScalar(distance));
   }

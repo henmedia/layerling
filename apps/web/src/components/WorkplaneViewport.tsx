@@ -79,7 +79,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { cameraMaxDistanceForSpan, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, orthographicZoomRange, panCameraTo, pictureBounds, platesSceneSpan, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
@@ -5010,7 +5010,18 @@ export function WorkplaneViewport({
       // A tag shown from its Back is in the picture as it is.
       const turned = tagsShownTurnedNow();
       const leftOut: THREE.Object3D[] = [];
-      const saved = { position: state.camera.position.clone(), target: state.controls.target.clone(), up: state.camera.up.clone(), zoom: state.camera.zoom, reach: state.focusReach, turn: state.cameraTurn };
+      const saved = {
+        position: state.camera.position.clone(),
+        target: state.controls.target.clone(),
+        up: state.camera.up.clone(),
+        zoom: state.camera.zoom,
+        reach: state.focusReach,
+        turn: state.cameraTurn,
+        maxDistance: state.controls.maxDistance,
+        minZoom: state.controls.minZoom,
+        maxZoom: state.controls.maxZoom,
+        sceneSpan: state.sceneSpan,
+      };
       let framed = false;
       // Whatever fails while the graphics card is in trouble, the view goes back to how it was. Nothing is waited for in
       // here: the view is put back before the browser draws again.
@@ -5030,7 +5041,7 @@ export function WorkplaneViewport({
         if (bounds) {
           framed = true;
           frameBounds(state, bounds);
-          fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+          fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
         }
         state.camera.updateMatrixWorld();
         renderFrame(state);
@@ -5046,9 +5057,13 @@ export function WorkplaneViewport({
           state.camera.zoom = saved.zoom;
           state.focusReach = saved.reach;
           state.cameraTurn = saved.turn;
+          state.controls.maxDistance = saved.maxDistance;
+          state.controls.minZoom = saved.minZoom;
+          state.controls.maxZoom = saved.maxZoom;
+          state.sceneSpan = saved.sceneSpan;
           state.camera.lookAt(saved.target);
           state.camera.updateProjectionMatrix();
-          fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+          fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
           state.camera.updateMatrixWorld();
           state.needsRender = true;
         }
@@ -5093,7 +5108,7 @@ export function WorkplaneViewport({
         setCameraToViewDirection(state, direction, false);
       }
       syncViewCube(state, viewCubeRef.current);
-      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+      fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       state.camera.updateMatrixWorld();
       renderFrame(state);
       return state.renderer.domElement.toDataURL("image/png");
@@ -5140,7 +5155,7 @@ export function WorkplaneViewport({
         state.renderer.setClearColor(0x000000, 0);
       }
       try {
-        fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+        fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
         state.camera.updateMatrixWorld();
         state.renderer.setRenderTarget(target);
         renderFrame(state);
@@ -5302,7 +5317,7 @@ export function WorkplaneViewport({
       state.controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
       const controlsChanged = state.controls.update();
-      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+      fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       const cameraSettled = state.wasCameraMoving && !controlsChanged;
       if (!turning && !controlsChanged && !state.needsRender && !cameraSettled) {
         return;
@@ -5370,7 +5385,7 @@ export function WorkplaneViewport({
         state.lastOverlaySync = now;
       }
       const renderStart = performance.now();
-      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
+      fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       renderFrame(state);
       const frameMs = performance.now() - renderStart;
       const perf = perfRef.current;
@@ -5571,7 +5586,7 @@ export function WorkplaneViewport({
       constrainCamera(state, workspace);
       frameBoundsToView(state, bounds);
       constrainCamera(state, workspace);
-      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspace));
+      fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       syncViewCube(state, viewCubeRef.current);
       state.needsRender = true;
       return true;
@@ -13591,12 +13606,13 @@ function createSpaceMousePivot() {
   return marker;
 }
 
-function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
+export function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
   // The pivot stays on the plate, but as far out as the part "Center view" went to, so that part can be centred (#352).
   const reach = state.focusReach;
   // shownShapes, not shapeRecords alone: with the fillet or chamfer open the records are empty, and the pivot was held
   // to 120 mm, below the top of a tall body (#2234).
-  const bodies = shownShapes(state).map((shape) => ({ x: shape.x, z: shape.z, elevation: shape.elevation ?? 0, extent: Math.max(shape.height, shapeWidth(shape), shapeDepth(shape)) }));
+  const shapes = shownShapes(state);
+  const bodies = shapes.map((shape) => ({ x: shape.x, z: shape.z, elevation: shape.elevation ?? 0, extent: Math.max(shape.height, shapeWidth(shape), shapeDepth(shape)) }));
   // Sideways the pivot reaches the farthest body too, not only the part "Center view" last went to: parts
   // parked far beside the plate could not be panned to with the mouse (#502).
   const { halfWidth, halfDepth } = pivotPlateReach(bodies, {
@@ -13612,13 +13628,7 @@ function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
     reach ? { minY: reach.min.y, maxY: reach.max.y } : null,
   );
   state.pivotLimits = { halfWidth, halfDepth, minY, maxY };
-  const maxDistance = cameraMaxDistanceForSpan(Math.max(platesSceneSpan(workspace), Math.hypot(halfWidth * 2, halfDepth * 2)));
-  state.controls.maxDistance = maxDistance;
-  if (state.camera instanceof THREE.OrthographicCamera) {
-    const range = orthographicZoomRange(state.camera, maxDistance);
-    state.controls.minZoom = range.min;
-    state.controls.maxZoom = range.max;
-  }
+  applyCameraReach(state, sceneReachSpan(workspace, shapes, reach));
   const target = state.controls.target;
   const previousTarget = target.clone();
   target.x = clamp(target.x, -halfWidth, halfWidth);
