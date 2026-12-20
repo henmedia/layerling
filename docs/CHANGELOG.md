@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-third pass, part 2 (grip fins):** Grip fins: the 0.1 mm least clearance no longer shows as 0 in in inches and the stretch percentage uses the local decimal sign; a split half with an inside cavity stays hollow when a thin sliver or tooth splinter is dropped; fin roots no longer poke through a thin minus half or into a cavity behind the cut; and a deep slot can no longer break into a channel behind it.
+
 - **Whole-project check, twenty-third pass, part 1 (bearing):** The print-in-place bearing keeps its bore, clearance and ridge when saved as a default, its help link opens the mechanics chapter, and it keeps its sizes and its place when it is scaled by percent, ungrouped after scaling a group, or dragged past its smallest or largest size; the AI bridge takes a depth alone when creating one and checks bearing settings changed on their own.
 
 - **Whole-project check, twenty-third pass, part 5 (e2e tests):** Tests only: seven end-to-end tests that could pass without checking anything (a card never mounted, lid kinds never built, empty lists, a forced failure never confirmed) now check what they name.
