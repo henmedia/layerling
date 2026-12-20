@@ -37,13 +37,17 @@ function normalizeStepForComparison(text: string): string {
   const normalized = text
     .replace(/FILE_NAME\([\s\S]*?\);/, "FILE_NAME(...);")
     .replace(/NEXT_ASSEMBLY_USAGE_OCCURRENCE\('\d+'/g, "NEXT_ASSEMBLY_USAGE_OCCURRENCE('N'");
-  // OCCT iterates TopTools_MapOfShape by pointer address when emitting presentation representations
-  // at the end of the file, so sort only the presentation target entity refs while keeping all
-  // geometry, topology, and entity IDs strictly ordered.
-  const presRe = /MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\('',\(\),\s*#\d+\);/g;
-  const refs = (normalized.match(presRe) ?? []).map((m) => m.match(/#\d+/)![0]).sort();
-  let idx = 0;
-  return normalized.replace(presRe, () => `MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(),${refs[idx++]});`);
+  // OCCT iterates TopTools_MapOfShape by pointer address when it writes the colour section at the
+  // end of the file, so the order of its styled items (and the ids inside them) differs from run to
+  // run. Everything before that section (geometry, topology, entity ids) is compared strictly; of the
+  // colour section only the count of its entities and the sorted list of bodies it colours.
+  const start = normalized.search(/#\d+ = MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\(/);
+  if (start < 0) return normalized;
+  const head = normalized.slice(0, start);
+  const tail = normalized.slice(start);
+  const entities = (tail.match(/^#\d+ = /gm) ?? []).length;
+  const coloured = [...tail.matchAll(/STYLED_ITEM\('[^']*',\(#\d+\),(#\d+)\)/g)].map((m) => m[1]).sort();
+  return `${head}[colour section: ${entities} entities, styling ${coloured.join(",")}]`;
 }
 
 describe("audit gp19-57: STEP export caches parsed brepStep solids within one export", () => {
