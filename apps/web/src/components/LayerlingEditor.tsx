@@ -18211,17 +18211,22 @@ export function LayerlingEditor({
    */
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
-    const result = operation === "intersection"
-      ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
-      : operation === "hull"
-        ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
-        : operation === "loft"
-        ? await buildSketchLoftFromSelection(parts)
-        : operation === "bundle"
-        ? { group: groupedShape(parts) }
-        : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
+    try {
+      result = operation === "intersection"
+        ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
+        : operation === "hull"
+          ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
+          : operation === "loft"
+          ? await buildSketchLoftFromSelection(parts)
+          : operation === "bundle"
+          ? { group: groupedShape(parts) }
+          : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    } catch (error) {
+      return { group: null, failure: localizedThrownError(error, t("status.groupChanged")) };
+    }
     if (!result.group) {
-      return { group: null, failure: "failureNotice" in result && result.failureNotice ? result.failureNotice : t("status.groupChanged") };
+      return { group: null, failure: "failureNotice" in result && result.failureNotice ? localizedError(result.failureNotice) : t("status.groupChanged") };
     }
     // Its colour stays if it had been given one apart from its first part.
     const firstSolid = original.groupedShapes?.find((child) => !child.hole) ?? original.groupedShapes?.[0];
