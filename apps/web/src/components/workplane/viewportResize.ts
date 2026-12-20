@@ -51,14 +51,21 @@ function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; 
   return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER, depth: normalizeSkadisBoard(shape.skadisBoard) + MIN_SKADIS_JOINER_PLATE };
 }
 
+/** Wall-System parts whose box `canonicalizeShape` clamps or quantizes (all parametric parts except the hook). */
+function isParametricClampedSkadis(shape: WorkplaneShape) {
+  return shape.kind === "skadis"
+    && normalizeSkadisPart(shape.skadisPart) !== "hook"
+    && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
 /**
  * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
- * clamp's or a joiner's sizes, so a frame measured from the size asked placed it off the plate (Antigravity round 33).
- * Other bodies are measured as asked, as before.
+ * clamp's or a clamped Wall-System part's sizes, so a frame measured from the size asked placed it off the plate
+ * (Antigravity round 33, GP24-03). Other bodies are measured as asked, as before.
  */
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
   const draft = { ...shape, ...patch } as WorkplaneShape;
-  return isParametricPipeClamp(shape) || isParametricJoiner(shape) ? canonicalizeShape(draft) : draft;
+  return isParametricPipeClamp(shape) || isParametricClampedSkadis(shape) ? canonicalizeShape(draft) : draft;
 }
 
 function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
@@ -1011,10 +1018,17 @@ export function resizeShapeAlongFrameNormal(
   nextFrameHeight: number,
   resizingFromBottom: boolean,
 ): Partial<WorkplaneShape> {
-  // A GT2 pulley (Discussion #1319) standing up takes its height as the belt width, rounded to what it allows.
-  if (shape.kind === "pulley" && !shape.rotationX && !shape.rotationZ) {
-    const height = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
-    return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+  // A GT2/V/round pulley (Discussion #1319) keeps its belt/groove width and discrete teeth diameter before anchoring.
+  if (shape.kind === "pulley") {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own === "height") {
+      const height = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+    }
+    if (own === "width" || own === "depth") {
+      const diameter = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { width: Math.abs(nextFrameHeight) }) }).width;
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * diameter, resizingFromBottom));
+    }
   }
   // A bearing (Discussion #2894) keeps its axial width and outer diameter within limits before anchoring.
   if (shape.kind === "bearing") {
@@ -1047,17 +1061,30 @@ function resizeShapeAlongFrameNormalBox(
   // middle moved for a size canonicalizeShape puts back and the clamp rose off the plate (Antigravity, round 32).
   const pipeClampMeasure = isParametricPipeClamp(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
   if (pipeClampMeasure === "width" || pipeClampMeasure === "depth") return {};
-  // A Gridfinity bin is whole height units (a tray's height is free): the height is rounded before the fixed face is kept.
+  // A Gridfinity bin is whole height/grid units (a tray's height is free): the size along the dragged axis is rounded
+  // before the fixed face is kept, preserving negative sign when flipped past the opposite face (GP24-03).
   // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
-  const least = leastOwnSizes(shape);
-  const leastMeasure = least ? ownMeasureAlong(shape, frame.yAxis) : null;
-  const frameHeight = shape.kind === "gridfinity" && !shape.rotationX && !shape.rotationZ
-    ? gridfinityFootprintPatch({ ...shape, height: Math.abs(nextFrameHeight) }).height
-    : pipeClampMeasure === "height"
-      ? pipeClampPlan({ ...shape, height: Math.abs(nextFrameHeight) }).height
-      : least && leastMeasure
-        ? Math.max(least[leastMeasure], Math.abs(nextFrameHeight))
-        : nextFrameHeight;
+  // Clamped Wall-System parts (board, openGrid, bin, cup, rail, label, joiners) likewise stop at canonicalizeShape's box.
+  const sign = Math.sign(nextFrameHeight || 1);
+  const absFrameHeight = Math.abs(nextFrameHeight);
+  const ownAxis = shape.kind === "gridfinity" || isParametricClampedSkadis(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
+  const clampedFrameHeight = (clampedOwn: number, ownCurrent: number) =>
+    Math.abs(ownCurrent - frame.height) < 1e-4 ? clampedOwn : clampedOwn * (frame.height / Math.max(MIN_SHAPE_SIZE, ownCurrent));
+  let frameHeight = nextFrameHeight;
+  if (shape.kind === "gridfinity" && ownAxis) {
+    const ownCurrent = ownAxis === "width" ? shapeWidth(shape) : ownAxis === "depth" ? shapeDepth(shape) : shape.height;
+    const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
+    const footprint = gridfinityFootprintPatch({ ...shape, [ownAxis]: askedOwn });
+    frameHeight = sign * clampedFrameHeight(footprint[ownAxis], ownCurrent);
+  } else if (pipeClampMeasure === "height") {
+    frameHeight = sign * pipeClampPlan({ ...shape, height: absFrameHeight }).height;
+  } else if (isParametricClampedSkadis(shape) && ownAxis) {
+    const ownCurrent = ownAxis === "width" ? shapeWidth(shape) : ownAxis === "depth" ? shapeDepth(shape) : shape.height;
+    const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
+    const canonical = canonicalizeShape({ ...shape, [ownAxis]: askedOwn });
+    const keptOwn = ownAxis === "width" ? shapeWidth(canonical) : ownAxis === "depth" ? shapeDepth(canonical) : canonical.height;
+    frameHeight = sign * clampedFrameHeight(keptOwn, ownCurrent);
+  }
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
   const scale = frameHeight / Math.max(MIN_SHAPE_SIZE, frame.height);
   const currentCenter = shapeCenter(shape);
