@@ -450,6 +450,12 @@ Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sa
 
 Mai mult: [Forme](chapter:shapes#setarile-formei)
 
+### Cum înglobez un text la nivel într-o altă piesă?
+
+Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să fie înglobat, cu fața de sus la nivelul suprafeței. Selectează textul și piesa, apasă {{ui:editor.tool.cutOut}}, lasă {{ui:cutOut.clearance}} la 0 și apasă {{ui:cutOut.apply}}: piesa primește un buzunar în forma literelor, iar textul rămâne în el la nivel cu suprafața, ca un corp separat pe care îl poți colora altfel sau tipări cu alt filament. Un logo sau orice alt solid funcționează la fel.
+
+Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

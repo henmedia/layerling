@@ -450,6 +450,12 @@ Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
 
+### Hur fäller jag in en text i jämnhöjd i en annan del?
+
+Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
+
+Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

@@ -450,6 +450,12 @@ Alle lengdefelt godtar en enhet etter tallet (`mm`, `cm`, `m`, `in` eller `"`, `
 
 Mer: [Former](chapter:shapes#innstillingene-til-formen)
 
+### Hvordan legger jeg en tekst inn i en annen del, så den ligger i flukt?
+
+Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innfelt, og overflaten på den er i flukt med overflaten. Velg teksten og delen, klikk på {{ui:editor.tool.cutOut}}, la {{ui:cutOut.clearance}} stå på 0 og klikk på {{ui:cutOut.apply}}: Delen får en lomme i bokstavenes form, og teksten blir stående i den i flukt med overflaten, som et eget legeme du kan gi en annen farge eller printe i et annet filament. En logo eller et annet massivt legeme fungerer på samme måte.
+
+Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?

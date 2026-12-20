@@ -450,6 +450,12 @@ Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in`
 
 Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
 
+### Miten upotan tekstin tasaisesti toiseen kappaleeseen?
+
+Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen upotettavan ja sen yläpinta on tasan pinnan kanssa. Valitse teksti ja kappale, napsauta {{ui:editor.tool.cutOut}}, jätä {{ui:cutOut.clearance}} arvoon 0 ja napsauta {{ui:cutOut.apply}}: kappaleeseen tulee kirjainten muotoinen tasku, ja teksti jää siihen tasan pinnan kanssa omana kappaleenaan, jolle voit antaa toisen värin tai jonka voit tulostaa toisella filamentilla. Logo tai mikä tahansa muu umpikappale toimii samoin.
+
+Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?

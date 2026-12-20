@@ -450,6 +450,12 @@ Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m
 
 Saiba mais: [Formas](chapter:shapes#configuracoes-da-forma)
 
+### Como embuto um texto rente em outra peça?
+
+Posicione o texto de modo que ele entre na peça tão fundo quanto você quer embuti-lo, com a face superior rente à superfície. Selecione o texto e a peça, clique em {{ui:editor.tool.cutOut}}, deixe {{ui:cutOut.clearance}} em 0 e clique em {{ui:cutOut.apply}}: a peça ganha um bolso no formato das letras, e o texto fica nele rente à superfície, como um corpo próprio que você pode colorir de outra cor ou imprimir em outro filamento. Um logotipo ou qualquer outro sólido funciona do mesmo jeito.
+
+Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual usar?

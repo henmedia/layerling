@@ -450,6 +450,12 @@ Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"
 
 Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
 
+### Hoe zet ik een tekst vlak in een ander onderdeel?
+
+Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inleggen, met de bovenkant gelijk aan het oppervlak. Selecteer de tekst en het onderdeel, klik op {{ui:editor.tool.cutOut}}, laat {{ui:cutOut.clearance}} op 0 staan en klik op {{ui:cutOut.apply}}: het onderdeel krijgt een uitsparing in de vorm van de letters en de tekst blijft er vlak in staan, als een eigen lichaam dat je een andere kleur kunt geven of in een ander filament kunt printen. Een logo of elk ander massief lichaam werkt hetzelfde.
+
+Meer: [Het ene lichaam uit het andere snijden](chapter:lichamen-en-gaten#het-ene-lichaam-uit-het-andere-snijden)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

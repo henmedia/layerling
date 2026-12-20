@@ -450,6 +450,12 @@ Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` ne
 
 Více: [Tvary](chapter:shapes#nastaveni-tvaru)
 
+### Jak zapustím text do jiného dílu do roviny?
+
+Umísti text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyber text a díl, klikni na {{ui:editor.tool.cutOut}}, nech {{ui:cutOut.clearance}} na 0 a klikni na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžeš obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.
+
+Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

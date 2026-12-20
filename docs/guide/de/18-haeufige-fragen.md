@@ -450,6 +450,12 @@ Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` o
 
 Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
 
+### Wie lasse ich einen Text bündig in ein anderes Teil ein?
+
+Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.
+
+Mehr dazu: [Körper ausschneiden](chapter:koerper-und-aussparungen#koerper-ausschneiden)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

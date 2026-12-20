@@ -450,6 +450,12 @@ Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `
 
 Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
 
+### ¿Cómo embuto un texto a ras en otra pieza?
+
+Coloca el texto de modo que entre en la pieza tanto como quieras que quede embutido y su cara superior quede a ras de la superficie. Selecciona el texto y la pieza, haz clic en {{ui:editor.tool.cutOut}}, deja {{ui:cutOut.clearance}} en 0 y haz clic en {{ui:cutOut.apply}}: la pieza recibe un hueco con la forma de las letras y el texto queda dentro, a ras, como un cuerpo propio al que puedes dar otro color o imprimir con otro filamento. Un logotipo o cualquier otro sólido funciona igual.
+
+Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

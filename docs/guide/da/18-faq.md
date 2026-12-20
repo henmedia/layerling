@@ -450,6 +450,12 @@ Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller 
 
 Mere: [Former](chapter:shapes#formens-indstillinger)
 
+### Hvordan lægger jeg en tekst ind i en anden del, så den ligger i plan?
+
+Placér teksten, så den rækker lige så dybt ind i delen, som den skal være indlagt, og dens overside ligger i plan med overfladen. Vælg teksten og delen, klik på {{ui:editor.tool.cutOut}}, lad {{ui:cutOut.clearance}} stå på 0 og klik på {{ui:cutOut.apply}}: Delen får en lomme i bogstavernes form, og teksten bliver stående i den i plan med overfladen som et legeme for sig, du kan give en anden farve eller printe i et andet filament. Et logo eller et hvilket som helst andet massivt legeme fungerer på samme måde.
+
+Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

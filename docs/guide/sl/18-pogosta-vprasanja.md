@@ -450,6 +450,12 @@ Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"
 
 Več: [Oblike](chapter:oblike#nastavitve-oblike)
 
+### Kako vstavim besedilo poravnano v drug del?
+
+Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegova zgornja ploskev pa naj bo poravnana s površino. Izberi besedilo in del, klikni {{ui:editor.tool.cutOut}}, pusti {{ui:cutOut.clearance}} na 0 in klikni {{ui:cutOut.apply}}: del dobi žep v obliki črk, besedilo pa ostane v njem poravnano s površino kot samostojno telo, ki mu lahko daš drugo barvo ali ga natisneš z drugim filamentom. Logotip ali katero koli drugo polno telo deluje enako.
+
+Več: [Izrezovanje enega telesa iz drugega](chapter:telesa-in-luknje#izrezovanje-enega-telesa-iz-drugega)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

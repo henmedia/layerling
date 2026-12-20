@@ -450,6 +450,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[形状](chapter:shapes#the-shape-s-settings)
 
+### 如何把文字平齐地嵌入另一个零件?
+
+放好文字,让它伸入零件的深度等于你想要的嵌入深度,并使它的顶面与表面齐平。选中文字和零件,点击{{ui:editor.tool.cutOut}},让{{ui:cutOut.clearance}}保持为 0,再点击{{ui:cutOut.apply}}:零件上会出现一个字形的凹槽,文字作为独立的实体平齐地留在其中,你可以给它换一种颜色,或用另一种耗材打印。徽标或任何其他实心体也是同样的做法。
+
+更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

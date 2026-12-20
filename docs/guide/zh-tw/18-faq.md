@@ -450,6 +450,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[形狀](chapter:shapes#the-shape-s-settings)
 
+### 如何把文字平齊地嵌入另一個零件?
+
+放好文字,讓它伸入零件的深度等於你想要的嵌入深度,並使它的頂面與表面齊平。選取文字和零件,按一下{{ui:editor.tool.cutOut}},讓{{ui:cutOut.clearance}}維持為 0,再按一下{{ui:cutOut.apply}}:零件上會出現一個字形的凹槽,文字作為獨立的實體平齊地留在其中,你可以為它換一種顏色,或用另一種線材列印。標誌或任何其他實心體也是同樣的做法。
+
+更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

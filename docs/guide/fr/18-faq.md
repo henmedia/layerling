@@ -450,6 +450,12 @@ Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in
 
 Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
 
+### Comment encastrer un texte à fleur dans une autre pièce ?
+
+Place le texte de façon qu'il pénètre dans la pièce aussi profondément que tu veux l'encastrer, sa face supérieure affleurant la surface. Sélectionne le texte et la pièce, clique sur {{ui:editor.tool.cutOut}}, laisse {{ui:cutOut.clearance}} à 0 et clique sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que tu peux colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
+
+Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

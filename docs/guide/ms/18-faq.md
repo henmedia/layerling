@@ -450,6 +450,12 @@ Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau
 
 Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 
+### Bagaimana saya membenamkan teks rata ke dalam bahagian lain?
+
+Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, dengan permukaan atasnya sama aras dengan permukaan. Pilih teks dan bahagian itu, klik {{ui:editor.tool.cutOut}}, biarkan {{ui:cutOut.clearance}} pada 0 dan klik {{ui:cutOut.apply}}: bahagian itu mendapat poket berbentuk huruf, dan teks kekal di dalamnya sama aras sebagai jasad tersendiri yang boleh anda warnakan berbeza atau cetak dengan filamen lain. Logo atau pepejal lain berfungsi dengan cara yang sama.
+
+Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

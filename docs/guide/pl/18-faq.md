@@ -450,6 +450,12 @@ Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` l
 
 Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
 
+### Jak wpuścić tekst równo w inną część?
+
+Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpuszczony, a jego górna powierzchnia leżała równo z powierzchnią. Zaznacz tekst i część, kliknij {{ui:editor.tool.cutOut}}, zostaw {{ui:cutOut.clearance}} na 0 i kliknij {{ui:cutOut.apply}}: część dostaje kieszeń w kształcie liter, a tekst zostaje w niej równo z powierzchnią jako osobna bryła, której możesz nadać inny kolor albo wydrukować z innego filamentu. Logo lub dowolna inna bryła pełna działa tak samo.
+
+Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

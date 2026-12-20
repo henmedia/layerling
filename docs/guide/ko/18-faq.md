@@ -450,6 +450,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [도형](chapter:shapes#the-shape-s-settings)
 
+### 글자를 다른 부품에 면이 맞게 끼워 넣으려면 어떻게 하나요?
+
+글자를 끼워 넣고 싶은 깊이만큼 부품 안으로 들어가게, 그리고 윗면이 표면과 같은 높이가 되게 놓습니다. 글자와 부품을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭한 뒤, {{ui:cutOut.clearance}}은(는) 0으로 두고 {{ui:cutOut.apply}}을(를) 클릭합니다. 부품에 글자 모양의 포켓이 생기고, 글자는 표면과 같은 높이로 그 안에 남습니다. 글자는 별도의 바디이므로 다른 색을 주거나 다른 필라멘트로 출력할 수 있습니다. 로고나 다른 솔리드도 같은 방법으로 됩니다.
+
+자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?

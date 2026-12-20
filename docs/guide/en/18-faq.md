@@ -450,6 +450,12 @@ Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, 
 
 More: [Shapes](chapter:shapes#the-shape-s-settings)
 
+### How do I sink a text flush into another part?
+
+Put the text so that it reaches into the part as deep as you want it inlaid, its top level with the surface. Select the text and the part, click {{ui:editor.tool.cutOut}}, leave {{ui:cutOut.clearance}} at 0 and click {{ui:cutOut.apply}}: the part gets a pocket in the shape of the letters, and the text stays in it, flush, as a body of its own that you can give another colour or print in another filament. A logo or any other solid works the same way.
+
+More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
