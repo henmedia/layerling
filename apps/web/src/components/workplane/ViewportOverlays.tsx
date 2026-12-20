@@ -2534,7 +2534,7 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
       // Lines on a plane that a plate or a body also lies in: the lines win the tie.
       material.polygonOffset = true;
       material.polygonOffsetFactor = -2;
-      material.polygonOffsetUnits = -2;
+      material.polygonOffsetUnits = -4;
       material.toneMapped = false;
       material.userData.cached = true;
       sharedOverlayMaterials.set(key, material);

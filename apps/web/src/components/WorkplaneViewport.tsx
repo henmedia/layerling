@@ -13608,7 +13608,7 @@ function buildSectionCaps(state: ThreeState, bodies: readonly SectionBody[], axi
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetUnits: -4,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = "SectionCap";

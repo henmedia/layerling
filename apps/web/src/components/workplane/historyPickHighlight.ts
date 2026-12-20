@@ -84,7 +84,7 @@ export function syncPickHighlight(state: ThreeState, ids: readonly string[], nam
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetUnits: -3,
       side: THREE.DoubleSide,
       clippingPlanes,
     });

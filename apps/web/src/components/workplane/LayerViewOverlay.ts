@@ -120,7 +120,7 @@ function fillMesh(positions: number[], color: string, opacity: number, order: nu
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   // No normals: an unlit MeshBasicMaterial does not read them.
   const material = new THREE.MeshBasicMaterial({
-    color, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -order,
+    color, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -(order + 2),
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = 1000 + order;
