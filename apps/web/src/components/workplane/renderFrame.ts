@@ -483,9 +483,10 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
 }
 
 // The light-blue marks on the face a tool waits for: lay flat, align faces and the hole pattern
-// (viewportTransformOverlays.ts), delete faces and the faces of a texture (viewportShapeObjects.ts).
+// (viewportTransformOverlays.ts), delete faces and the faces of a texture (viewportShapeObjects.ts),
+// and the flush-face diagonal hatch overlay (flushHatch.ts, #2902).
 // With "Only visible edges" the edge tool's lines test the depth too, and from below they were gone behind the plate (#1982).
-const MARK_LAYERS = ["LayFlatHover", "CadFacePick", "EdgeModifier", "FaceMarks"];
+const MARK_LAYERS = ["LayFlatHover", "CadFacePick", "EdgeModifier", "FaceMarks", "FlushHatch"];
 const PLATE_NAMES = new Set(["WorkplaneBase", "WorkplaneBaseReference"]);
 const markBox = new THREE.Box3();
 const markPart = new THREE.Box3();
