@@ -4,12 +4,12 @@ import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput, showsInchFractions } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t, tPlural } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
@@ -176,6 +176,23 @@ export function splitConnectorSummary(
   if (spotsWithout > 0) lines.push(t("split.spotsOff", { count: spotsWithout }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
+}
+
+/** Formats a small non-zero clearance (such as the 0.1 mm grip-fin floor) in the workspace unit without rounding it to 0 in inches or feet. */
+function formatSmallClearanceWithUnit(
+  valueMm: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+) {
+  const unit = lengthDisplayUnit(workspace);
+  const shown = valueMm / unit.millimetersPerUnit;
+  if (valueMm !== 0) {
+    const roundsToZeroFraction = unit.label === "in" && showsInchFractions(workspace) && Math.round(Math.abs(shown) * 64) === 0;
+    const minDecimals = Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy);
+    if (roundsToZeroFraction || Math.abs(shown) < 0.5 * 10 ** -minDecimals) {
+      return `${Number(formatMeasurementNumber(shown, workspace.accuracy)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} ${unit.label}`;
+    }
+  }
+  return formatLengthWithUnit(valueMm, workspace);
 }
 
 /** A length for the panel's fields with the sums' last digits dropped: anything within a ten-thousandth of 0 is 0 (#2282). */
@@ -1062,7 +1079,7 @@ export function SplitPanel({
           {(() => {
             const strain = snapFinMeasures(connectors).strain;
             if (strain <= SNAP_FIT_STRAIN_PLA) return null;
-            return <span className="shell-openings-summary">{t(strain > SNAP_FIT_STRAIN_TOUGH ? "split.snapStrainHigh" : "split.snapStrainTough", { strain: (strain * 100).toFixed(1) })}</span>;
+            return <span className="shell-openings-summary">{t(strain > SNAP_FIT_STRAIN_TOUGH ? "split.snapStrainHigh" : "split.snapStrainTough", { strain: (Math.round(strain * 1000) / 10).toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>;
           })()}
         </>) : (<>
           {connectors.kind === "dowels" ? (
@@ -1120,7 +1137,7 @@ export function SplitPanel({
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         {/* Grip fins keep a least clearance (MIN_SNAP_CLEARANCE): with less set, the one they are made with. */}
         {connectors.kind === "snaps" && snapFinMeasures(connectors).clearance > connectors.clearance + 1e-9 ? (
-          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatLengthWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
+          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatSmallClearanceWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
         ) : null}
         <div className="split-connector-summary" role="status">
           {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
