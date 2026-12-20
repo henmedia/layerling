@@ -24,6 +24,9 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Lift arrow: snaps in height (forum, Kanal-Nautiker):** The bottom, middle or top of a body lifted with the blue arrow is pulled onto the bottom, middle or top of another body, so a part can be set flush with a neighbour or level to it. An outline and, with **Highlight aligned faces** switched on, a see-through pane show at that height; Alt lets it go free. The panes of that highlight now show through the bodies and reach a little past the face they mark.
+
+
 - **Whole-project check, twenty-first pass, part 6 (outline extrusion):** An outline cut out of a shape (rounded polygons, sectors and the like) whose loops repeat their first point no longer comes out open around a hole.
 
 - **Whole-project check, twenty-first pass, part 5 (GP20 fixes):** A My Shapes shape that could not be deleted, renamed or moved on the server says so in your language; a group whose parts are changed and cannot be rebuilt says why instead of failing silently; two quick STEP exports in a row no longer run twice.
@@ -175,7 +178,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Shape card: more room around Solid and Hole (Issue #2874, @math-GH):** The background that shows when you move over the Solid and Hole buttons sat tight against them. They now have more padding; the card keeps its height, because the row under the buttons rises into the new space, and the part colour list under it keeps its old distance.
 
 - **Arabic (PR #2882, @sevagjb):** The release-note cards of 1.201.0 to 1.208.0 in Arabic, with corrections to the interface texts and the guide.
-
 ## 1.208.0
 
 > [!IMPORTANT]
@@ -189,7 +191,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A body's pivot shows while it is not selected (Discussion #140, rjacobs1969, prmod3d):** When a body has its own rotation pivot, a small, faint red marker now stays visible at that pivot even when the body is not selected, so hinge points and axes can be checked without clicking each body. It is non-interactive (`pointer-events: none`), disappears when the body is selected (where the full marker shows), is omitted for hidden bodies and parts inside closed groups, and shows or hides together with the reference points (and stays out of presentation view).
 
-- **Highlight the faces a shape snaps to (forum, 3D-Novize):** While a shape snaps to another one, a thin see-through pane can now stand on every aligned line, stronger where a whole face lines up (a side meeting a side or a wall) and softer for a middle. **Highlight aligned faces** is under the snap menu at the bottom, below **Snap to shapes**, and in the settings; it needs **Snap to shapes** and the snap guide lines, and it is off until you switch it on. The panes show through the bodies and reach a little past the face they mark. The lift arrow now snaps in height too (Kanal-Nautiker): the bottom, middle or top of the lifted body is pulled onto the bottom, middle or top of another body, with an outline and, with the highlight, a see-through pane at that height; Alt lets it go free.
+- **Highlight the faces a shape snaps to (forum, 3D-Novize):** While a shape snaps to another one, a thin see-through pane can now stand on every aligned line, stronger where a whole face lines up (a side meeting a side or a wall) and softer for a middle. **Highlight aligned faces** is under the snap menu at the bottom, below **Snap to shapes**, and in the settings; it needs **Snap to shapes** and the snap guide lines, and it is off until you switch it on.
 
 - **Guide lines (Discussion #128, structurednewstore-rgb):** Dashed construction lines in space that are never printed, stay visible while working and travel with the undo history, `.lyl` files and server storage. Right-click a body and choose **Guide line along an edge** to pick one or more edges of its top face box (left, right, front, back) and an offset in mm (positive = inwards, negative = outwards, 0 = on the edge); each line runs across the active plate at the height of the top face. Dragged and resized shapes snap their edges and middle onto guide lines, and crossings of two guide lines act as snap points too. Guide lines share the reference point colour and visibility (**Notes** / detail level **Reference points**), can be inspected or deleted via their handle card or **Delete all guide lines**, and are available through MCP (`layerling_add_guide_lines`, `layerling_list_guide_lines`, `layerling_remove_guide_lines`).
 

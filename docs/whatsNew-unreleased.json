@@ -122,6 +122,23 @@
   },
   {
     "title": {
+      "en": "The lift arrow snaps in height",
+      "de": "Der Hebe-Pfeil rastet in der Höhe ein"
+    },
+    "body": {
+      "en": "When you lift a body with the blue arrow, its bottom, middle or top is now pulled onto the bottom, middle or top of another body, so a part can be set exactly flush with, or level to, a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height. Hold Alt to lift freely. The panes of that highlight now show through the bodies and reach a little past the face they mark.",
+      "de": "Wenn du einen Körper mit dem blauen Pfeil hebst, rastet jetzt sein Boden, seine Mitte oder seine Oberseite am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sich ein Teil genau bündig oder auf gleicher Höhe zu einem Nachbarn setzen lässt. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche. Mit gehaltener Alt-Taste hebst du frei. Die Flächen dieser Hervorhebung scheinen jetzt durch die Körper hindurch und reichen ein wenig über die markierte Fläche hinaus."
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "de": "Bearbeiten und Messen"
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    }
+  },
+  {
+    "title": {
       "en": "Sketch: bend lines directly with Alt + drag",
       "de": "Skizze: Linien direkt mit Alt + Ziehen biegen"
     },
@@ -135,6 +152,71 @@
     },
     "guide": {
       "section": "sketchCurve"
+    }
+  },
+  {
+    "title": {
+      "en": "View cube: a side view holds until you let it go",
+      "de": "Ansichtswürfel: eine Seitenansicht bleibt, bis du sie loslässt"
+    },
+    "body": {
+      "en": "A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc, a click on the lock or the same side once more bring back the view from before, projection and zoom included.",
+      "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 halten die Ansicht jetzt auch an dieser Seite fest, zum Ausrichten von Teilen: Die Seite erscheint flach, ohne Perspektive, Maus und 3D-Maus drehen sie nicht mehr, Verschieben und Zoomen gehen weiter. Ein Schloss an der Ecke des Würfels zeigt es an. Esc, ein Klick auf das Schloss oder auf dieselbe Seite noch einmal bringen die Ansicht von vorher zurück, mit Projektion und Zoom."
+    },
+    "topic": {
+      "en": "View",
+      "de": "Ansicht"
+    },
+    "guide": {
+      "section": "viewCube"
+    }
+  },
+  {
+    "title": {
+      "en": "Presentation and History view: a left drag turns the view",
+      "de": "Präsentation und Verlaufsansicht: Ziehen mit links dreht die Ansicht"
+    },
+    "body": {
+      "en": "With a mouse scheme that turns the view with another button, such as Bambu Studio, a drag with the left button did nothing in the presentation (Ctrl+Alt+F) and in the History view. In both views a plain left drag now turns the view, whichever scheme you chose.",
+      "de": "Bei einem Mausschema, das die Ansicht mit einer anderen Taste dreht, etwa Bambu Studio, tat ein Ziehen mit der linken Taste in der Präsentation (Strg+Alt+F) und in der Verlaufsansicht nichts. In beiden Ansichten dreht ein einfaches Ziehen mit links die Ansicht jetzt, welches Schema du auch gewählt hast."
+    },
+    "topic": {
+      "en": "Fixed",
+      "de": "Behoben"
+    },
+    "guide": {
+      "section": "viewMode"
+    }
+  },
+  {
+    "title": {
+      "en": "Several parts: single-part switches no longer reach in",
+      "de": "Mehrere Teile: Schalter für ein einzelnes Teil wirken nicht mehr hinein"
+    },
+    "body": {
+      "en": "The card of several parts of one kind has neither Keep proportions nor Grow from the middle, yet a switch left on after working on a single part still applied there: changing only the height of two bodies stretched their other measures, or the bodies grew round their middle instead of keeping their place. The card now ignores both; each part gets the value and stays where it stands.",
+      "de": "Die Karte mehrerer Teile einer Art hat weder „Proportionen beibehalten“ noch „Von der Mitte aus wachsen“, trotzdem galt dort ein Schalter, der nach der Arbeit an einem einzelnen Teil noch an war: Wer nur die Höhe von zwei Körpern änderte, dehnte auch ihre anderen Maße, oder die Körper wuchsen um ihre Mitte, statt an ihrem Platz zu bleiben. Die Karte ignoriert beide jetzt; jedes Teil bekommt den Wert und bleibt, wo es steht."
+    },
+    "topic": {
+      "en": "Fixed",
+      "de": "Behoben"
+    },
+    "guide": {
+      "section": "selectionProperties"
+    }
+  },
+  {
+    "title": {
+      "en": "Holes and selected bodies no longer flicker on another body",
+      "de": "Aussparungen und gewählte Körper flackern nicht mehr auf einem anderen Körper"
+    },
+    "body": {
+      "en": "When a hole or a selected shape lay flush on another body, the two faces fought over the same pixels and flickered, most of all in Chrome and Edge on Windows. Holes and the selected solid now carry a small depth bias, so the face you work on stays in front, and the tints, lines and marks drawn on faces stay on top of it.",
+      "de": "Lag eine Aussparung oder eine gewählte Form bündig auf einem anderen Körper, stritten beide Flächen um dieselben Bildpunkte und flackerten, vor allem in Chrome und Edge unter Windows. Aussparungen und der gewählte Körper tragen jetzt einen kleinen Tiefenvorsprung, sodass die Fläche, an der du arbeitest, vorn bleibt und die Farbflächen, Linien und Markierungen auf den Flächen darüber liegen."
+    },
+    "topic": {
+      "en": "Fixed",
+      "de": "Behoben"
     }
   }
 ]
