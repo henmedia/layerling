@@ -117,7 +117,7 @@ describe("Audit gp23-07: groupOpensAsDrawn keeps resized bearing and clamped Wal
     expect(edgeParts.some((part) => Boolean(part.groupedShapes?.length))).toBe(true);
   });
 
-  it("keeps a resized outer group closed when a nested inner group contains a bearing", () => {
+  it("opens a stretched outer group one level at a time for the edge tool: base box stays exact while nested bearing inner group stays whole", () => {
     const inner = groupedShape([makeBearing("b1"), makeBox("lug", { x: 25, width: 10, depth: 10 })])!;
     const outer = groupedShape([inner, makeBox("base", { x: -40 })])!;
     const stretchedOuter = canonicalizeShape({
@@ -125,7 +125,37 @@ describe("Audit gp23-07: groupOpensAsDrawn keeps resized bearing and clamped Wal
       width: shapeWidth(outer) * 1.4,
       size: shapeWidth(outer) * 1.4,
     });
-    expect(groupOpensAsDrawn(stretchedOuter)).toBe(false);
+    expect(groupOpensAsDrawn(stretchedOuter)).toBe(true);
+    const edgeParts = restoreGroupedChildrenForEdges(stretchedOuter).map((entry) => entry.shape);
+    expect(edgeParts).toHaveLength(2);
+    const basePart = edgeParts.find((part) => part.kind === "box" && !part.groupedShapes?.length);
+    const innerPart = edgeParts.find((part) => Boolean(part.groupedShapes?.length));
+    expect(basePart).toBeDefined();
+    expect(basePart!.importedMesh).toBeUndefined();
+    expect(shapeWidth(basePart!)).toBeCloseTo(28, 4);
+    expect(innerPart).toBeDefined();
+    expect(groupOpensAsDrawn(innerPart!)).toBe(false);
+  });
+
+  it("matches main for a stretched outer group containing a nested Slot Peg group", () => {
+    const pegAsset = libraryShapeAssets.find((entry) => entry.id === "skadisRailPeg")!;
+    const peg = canonicalizeShape({ ...makeShapeFromAsset(pegAsset, 0, 0), id: "peg1", x: 0, z: 0, elevation: 0 });
+    const inner = groupedShape([peg, makeBox("lug", { x: 25, width: 10, depth: 10 })])!;
+    const outer = groupedShape([inner, makeBox("base", { x: -40 })])!;
+    const stretchedOuter = canonicalizeShape({
+      ...outer,
+      width: shapeWidth(outer) * 1.4,
+      size: shapeWidth(outer) * 1.4,
+    });
+    expect(groupOpensAsDrawn(stretchedOuter)).toBe(true);
+    const edgeParts = restoreGroupedChildrenForEdges(stretchedOuter).map((entry) => entry.shape);
+    expect(edgeParts).toHaveLength(2);
+    const basePart = edgeParts.find((part) => part.kind === "box" && !part.groupedShapes?.length);
+    const innerPart = edgeParts.find((part) => Boolean(part.groupedShapes?.length));
+    expect(basePart).toBeDefined();
+    expect(basePart!.importedMesh).toBeUndefined();
+    expect(innerPart).toBeDefined();
+    expect(groupOpensAsDrawn(innerPart!)).toBe(false);
   });
 
   it("keeps a resized group containing an open-pattern Wall-System board closed when scaling clamps its dimensions", () => {

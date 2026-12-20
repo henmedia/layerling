@@ -4930,19 +4930,6 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     const partScale = groupedPartSizeScale(axes, [sx, sy, sz]);
     const resized = !even(partScale.width, 1) || !even(partScale.depth, 1) || !even(partScale.height, 1);
     if (!resized) return true;
-    // A nested non-baked group stretched by this group only opens as drawn when its own parts do too.
-    if (child.groupedShapes?.length && !child.importedMesh && !shapeHasShapeDeform(child)) {
-      const nextWidth = shapeWidth(child) * partScale.width;
-      const nextDepth = shapeDepth(child) * partScale.depth;
-      const stretchedChild: WorkplaneShape = {
-        ...child,
-        width: nextWidth,
-        depth: nextDepth,
-        height: child.height * partScale.height,
-        size: resizedShapeSize(nextWidth, nextDepth),
-      };
-      if (!groupOpensAsDrawn(stretchedChild)) return false;
-    }
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // so a group that stretches it does not draw what restoreGroupedChildren produces.
     if (child.kind === "bearing" && !child.importedMesh && !child.cadBrep) return false;
