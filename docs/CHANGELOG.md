@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
+
 - **Whole-project check, twenty-third pass, part 9 (speed):** Speed with the same results: placing grip fins and other split connectors on a small or round face is up to 90 times faster (16 fins on a 16 x 22 mm face 1.6 s to 18 ms), the cells of a Voronoi Wall-System board are worked out 4 times faster, and the viewport's cache of unused shapes also counts their edge lines, a third less memory after editing a large patterned board.
 
 - **Whole-project check, twenty-third pass, part 3 (camera reach):** Scenes wider or taller than about 3.6 m, such as many 600 or 1000 mm build plates side by side, can be framed and zoomed out in full without far plates being cut off, also in the flat view, the second window, with a 3D mouse and after a held view (normal scenes keep exactly the camera they had); and the AI bridge drops a rib width on a Wall-System board whose pattern is set to solid.

@@ -7125,7 +7125,32 @@ export function WorkplaneViewport({
           return true;
         }
         const resizingFromBottom = transform.handleKey === "bottom-height";
-        const rawFrameHeight = transform.selectionFrame.height + (resizingFromBottom ? -rawDelta : rawDelta);
+        // On the flat workplane the face you drag is pulled onto the bottom, middle or top of another body, with its pane
+        // (forum, Kanal-Nautiker), as the lift arrow does; Keep proportions lets it go free. A snapped height goes off the grid.
+        let heightPull = 0;
+        let heightSnapped = false;
+        const heightState = threeRef.current;
+        if (heightState && workspaceRef.current.objectSnap && !proportionLockRef.current) {
+          const frame = transform.selectionFrame;
+          const standing = Math.abs(frame.yAxis.y) > 0.9999 && frame.yAxis.y > 0;
+          if (transform.heightResizeSnap === undefined) {
+            transform.heightResizeSnap = standing && isWorldHorizontalWorkplane(placementWorkplaneRef.current) ? liftHeightSnapFor(shapesRef.current, transform.ids) : null;
+          }
+          const snapBox = transform.heightResizeSnap;
+          let heightGuides: HeightSnapGuide[] = [];
+          if (snapBox) {
+            const bounds = selectionWorldYBounds(frame);
+            const face = (resizingFromBottom ? bounds.min : bounds.max) + rawDelta;
+            const pull = heightSnapOffset({ ...snapBox.moving, minY: face, maxY: face }, snapBox.targets, objectSnapThreshold(heightState, transform.liftHandlePoint ?? frame.center));
+            if (pull.dy !== null) {
+              heightPull = pull.dy;
+              heightSnapped = true;
+              heightGuides = pull.guides;
+            }
+          }
+          syncHeightSnapGuides(heightState, detailRef.current.snapGuides ? heightGuides : [], workspaceRef.current.snapHighlight);
+        }
+        const rawFrameHeight = transform.selectionFrame.height + (resizingFromBottom ? -(rawDelta + heightPull) : rawDelta + heightPull);
         const printerHeight = printerPresetById(workspaceRef.current.printer)?.height;
         // Laid on its side, the height runs along the plate: the printer's height is then no limit (Discussion #1558).
         const heightUpright = Math.abs(transform.selectionFrame.yAxis.clone().normalize().y) > 0.9999;
@@ -7135,7 +7160,9 @@ export function WorkplaneViewport({
         const upright = transform.selectionFrame.yAxis.clone().normalize().dot(startLift.axis) > 0.9999;
         // Dragged past the other face the height goes negative: the body then stands on the other side of
         // that face, which stays where it is (resizeShapeAlongFrameNormal).
-        const snappedHeight = upright
+        const snappedHeight = heightSnapped
+          ? rawFrameHeight
+          : upright
           ? heightWithFaceOnGrid(startLift.low, transform.selectionFrame.height, rawFrameHeight, resizingFromBottom, step)
           : transform.selectionFrame.height + snapValue(rawFrameHeight - transform.selectionFrame.height, step);
         // Round the middle, with Alt or the switch, as at the other size handles: the face across goes as far the other way.
@@ -11122,7 +11149,7 @@ export function WorkplaneViewport({
         if (transform.kind === "scale" && transform.hasMoved) {
           suppressCornerEditAfterDrag();
         }
-        if ((transform.resizeSnap || transform.kind === "lift") && state) syncObjectSnapGuides(state, [], 0);
+        if ((transform.resizeSnap || transform.kind === "lift" || transform.kind === "height") && state) syncObjectSnapGuides(state, [], 0);
         transformRef.current = null;
         setActiveRotationWheel(false);
         setActiveTransformKind(null);
