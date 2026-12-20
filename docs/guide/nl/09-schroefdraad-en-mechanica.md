@@ -231,6 +231,8 @@ Draagplaten die in meerdere stukken geprint worden, kun je verbinden met {{ui:pr
 
 {{ui:shape.toolInsert}} in de vormenbibliotheek, naast {{ui:shape.gridfinity}}, maakt een inleg met een uitsparing voor elk stuk gereedschap, passend op de omtrek van het gereedschap zelf - voor een gereedschapskist, een lade of een Gridfinity-draagplaat. De omtrekken komen uit een foto of uit een SVG-tekening; {{ui:toolInsert.browse}} neemt beide aan.
 
+![Het venster Gereedschapsinzet: een foto of SVG-bestand kiezen, het vel papier onder het gereedschap en de ruimte rondom.](shot:tool-insert)
+
 Voor een foto leg je het gereedschap op een vel papier op een donkerdere tafel, zoals het in de inleg moet liggen, en maak je de foto recht van boven, met het hele vel in beeld. Het vel geeft de schaal: kies de maat ervan onder {{ui:toolInsert.paper}} - A3 tot A6 en B5, de Noord-Amerikaanse formaten Letter, Legal, Tabloid, Half Letter en Executive, of {{ui:toolInsert.paper.custom}} met de twee zijden in mm. Of het staand of liggend ligt, maakt niet uit. layerling vindt het vel, zet de foto recht en snijdt hem bij tot het vel, zodat ook een iets schuin genomen foto de juiste maten geeft. Een paar dingen maken het resultaat beter:
 
 - Maak de foto van zo hoog als je kunt en zoom zo nodig in. Alleen wat plat op het vel ligt, is op schaal: van dichtbij lijkt dik gereedschap groter dan het is, en zie je de zijkanten.
@@ -265,6 +267,8 @@ De regel onder de instellingen geeft de uiteindelijke maat. {{ui:toolInsert.ok}}
 Past op IKEA Skådis-gatenplaten: sleuven van 5 × 15 mm op een raster van 40 mm, platen van ongeveer 5 mm dik. Niet verbonden aan IKEA.
 
 De {{ui:shape.skadis}} (vormenbibliotheek, onder {{ui:library.section.wallSystem}}) hangt dingen aan een gaatjesbord. Hij staat zoals hij aan de muur hangt: een plaat met haken aan de achterkant die in de sleuven van het bord gaan, 5 × 15 mm op een raster van 40 mm in een bord van ongeveer 5 mm dik. Breedte en hoogte zijn die van de plaat. Bovenaan loopt een rij haken op 40 mm van elkaar, zoveel als in de breedte passen: 30 mm geeft één haak, 80 mm twee. Elke 40 mm lager, zover de plaat reikt, komt een rij pennen die hem recht houden. {{ui:prop.skadisPlate}} bepaalt hoe dik de plaat is en {{ui:prop.skadisClearance}} de speling per kant in de sleuven, 0,2 mm tenzij je het wijzigt: groter als de haak moeilijk inhaakt, kleiner als hij wiebelt.
+
+![De vorm Nordic Hook voor een gatenplaat: de haakplaat en rechts de instellingen (onderdeel, haakstijl, breedte en hoogte).](shot:skadis)
 
 {{ui:prop.skadisFillet}} rondt de binnenhoek boven elke haak en pen af, waar die uit de plaat komt, zodat een last op de plaat daar niet aan een scherpe kerf trekt; een nieuwe haak heeft 1 mm. Alleen de bovenkant wordt afgerond: de onderkant rust op de rand van de sleuf en de lip ligt tegen de achterkant van het bord, dus die blijven haaks. De afronding gaat met de haak de sleuf in, daarom is ze hoogstens 2 mm, en kleiner bij weinig speling, bijvoorbeeld 1 mm bij 0,1 mm speling.
 
@@ -399,6 +403,8 @@ Een **getapt gat** op zijn zij zakt aan de bovenkant op dezelfde manier door. Ge
 
 Een behuizing voor elektronica heeft een opening voor de kabel nodig. De {{ui:shape.port}} is die opening: een liggend gat met afgeronde hoeken. Kies de aansluiting bij {{ui:prop.portPreset}} - {{ui:port.usbC}}, {{ui:port.microUsb}} of {{ui:port.usbA}} - en hij krijgt de maat daarvan plus ongeveer 0,25 mm speling aan elke kant. {{ui:port.usbCPlug}} is voor een aansluiting die achter de wand zit, waar de behuizing van de stekker in moet. Breedte, hoogte en {{ui:prop.portCorner}} kun je met de hand wijzigen; de lijst toont dan {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} en {{ui:port.miniDisplayPort}} hebben net als de aansluiting schuin afgesneden onderhoeken, DisplayPort alleen de linker, en {{ui:port.rj45}} past voor een netwerkaansluiting; deze maten komen uit de aanbevolen paneeluitsparingen van de fabrikanten en de VESA-tekeningen. {{ui:prop.portClearance}} voegt daar rondom nog meer ruimte aan toe, en de lijst toont nog steeds de aansluiting: voor een geprinte doos 0,2 tot 0,5 mm, zodat de printplaat erin schuift.
 
+![Een poortopening als liggend gat, met de lijst van aansluitingen (hier USB-C) en de maten in de instellingen.](shot:port)
+
 Voor modelaccu's en motoren heeft de lijst {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} en {{ui:port.mpx}}, liggend en rondom ongeveer 0,25 mm groter dan de stekker, zodat de stekker erdoor past - de maten uit de tekeningen van Amass en Multiplex. {{ui:port.dsub9}} is de paneeluitsnijding voor de stekker van de seriële poort (RS-232 of RS-485), met schuine zijden zoals de stekker. De twee schroefgaten (3,18 mm) komen erbij, 24,99 mm uit elkaar op halve hoogte van de opening: de opening en de gaten zijn één groep, ze verplaatsen en draaien samen, en gegroepeerd met een wand worden alle drie uitgesneden.
 
 Voor Anderson Powerpole (PP15, PP30 en PP45) heeft de lijst {{ui:port.powerpole1}} tot {{ui:port.powerpole4}}: de behuizingen naast elkaar geschoven, 7,9 mm per pool, met ruimte voor hun zwaluwstaartlippen en rondom ongeveer 0,25 mm speling - de maten uit de tekening van Anderson.
@@ -416,6 +422,8 @@ Op de Raspberry Pi-borden is de microSD-kaartsleuf ook een aansluiting aan de li
 ## Verzinkboring en verzinking
 
 Een schroefkop moet vaak niet uitsteken. De {{ui:shape.counterbore}} snijdt een ronde kamer voor een cilinderkopschroef met binnenzeskant (DIN 912), de {{ui:shape.countersink}} een kegel voor een verzonken schroef (DIN 7991). Beide staan met het kopeinde omhoog: de {{ui:prop.screwHoleHead}} is de diameter van de kamer of de kegel, de {{ui:prop.screwHoleShaft}} de boring eronder, de {{ui:prop.screwHoleLength}} de hele lengte. Bij de verzinkboring stel je de {{ui:prop.screwHoleHeadDepth}} in, bij de verzinking de {{ui:prop.screwHoleAngle}} (90° past bij verzonken schroeven). De standaardwaarden passen bij een M3-schroef.
+
+![Een verzinking als gatvorm: kop en schacht in één lichaam, met in de instellingen schroefmaat, kopdiameter, schachtdiameter en kopdiepte.](shot:counterbore)
 
 De {{ui:shape.doubleCountersink}} is een gat met een afschuining aan beide kanten, voor een plaat die er aan de voor- en achterkant netjes uit moet zien. Ze heeft geen eigen plek in de vormenbibliotheek: neem de {{ui:shape.countersink}} en zet {{ui:prop.screwHoleBothSides}} aan in de eigenschappen (lichamen die al een dubbele verzinking zijn, tonen de schakelaar aan): aan elk uiteinde opent een kegel zich naar de {{ui:prop.screwHoleHead}}, met de {{ui:prop.screwHoleShaft}} ertussen. De {{ui:prop.screwHoleAngle}} en de {{ui:prop.screwHoleLength}} stel je in zoals eerder. Is het gat te kort voor twee hele kegels, dan ontmoeten ze elkaar in het midden onder die hoek en blijft de schacht breder dan ingesteld: een kop van 10 mm, een schacht van 6 mm, 90° en een lengte van 2 mm geven twee kegels van 10 naar 8 mm. Als uitsparing duw je haar net als de andere door een onderdeel.
 

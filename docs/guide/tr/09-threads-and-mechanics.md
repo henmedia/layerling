@@ -231,6 +231,8 @@ Birden fazla parça hâlinde basılan taban plakaları, adını Mısır tapınak
 
 Şekil kitaplığında {{ui:shape.gridfinity}} yanındaki {{ui:shape.toolInsert}}, her alet için aletin kendi dış hatlarına uyan bir yuvası olan bir tepsi yapar - bir alet kutusu, bir çekmece ya da bir Gridfinity taban plakası için. Dış hatlar bir fotoğraftan ya da bir SVG çiziminden gelir; {{ui:toolInsert.browse}} ikisini de alır.
 
+![Alet yuvası penceresi: fotoğraf veya SVG dosyası seçme, aletlerin altındaki kâğıt ve çevresindeki boşluk.](shot:tool-insert)
+
 Fotoğraf için aletleri daha koyu bir masanın üzerindeki bir kâğıda, yuvada duracakları gibi koyun ve fotoğrafı tam yukarıdan, kâğıdın tamamı görünecek şekilde çekin. Kâğıt ölçeği verir: boyutunu {{ui:toolInsert.paper}} altında seçin - A3'ten A6'ya ve B5, Kuzey Amerika'nın Letter, Legal, Tabloid, Half Letter ve Executive boyutları ya da iki kenarı mm olarak girilen {{ui:toolInsert.paper.custom}}. Kâğıdın dik mi yatay mı durduğu fark etmez. layerling kâğıdı bulur, resmi düzeltir ve kâğıdın kenarlarından kırpar; bu yüzden biraz eğik çekilmiş bir fotoğraf da doğru ölçüleri verir. Sonucu iyileştiren birkaç şey:
 
 - Fotoğrafı olabildiğince yukarıdan çekin, gerekirse yakınlaştırın. Yalnızca kâğıdın üzerinde düz yatan şey doğru ölçektedir: yakından bakıldığında kalın bir alet olduğundan büyük görünür ve yanları da görünür.
@@ -265,6 +267,8 @@ Ayarların altındaki satır bitmiş boyutu verir. {{ui:toolInsert.ok}}, yuvayı
 IKEA Skådis delikli panolara uyar: 40 mm ızgarada 5 × 15 mm yuvalar, yaklaşık 5 mm kalınlığında paneller. IKEA ile bağlantısı yoktur.
 
 {{ui:shape.skadis}} (şekil kütüphanesi, {{ui:library.section.wallSystem}} altında), eşyaları delikli bir panoya asar. Duvarda asılı durduğu şekliyle durur: yaklaşık 5 mm kalınlığındaki panoda 40 mm'lik bir ızgara üzerinde 5 × 15 mm boyutlarındaki yuvalara giren, arkasında kancalar bulunan bir plakadır. Genişlik ve yükseklik plakanın ölçüleridir. Üst kısmı boyunca 40 mm aralıklarla, genişliğin alabildiği kadar kancadan oluşan bir sıra uzanır: 30 mm bir kanca, 80 mm iki kanca verir. Plakanın aşağı doğru ulaştığı her 40 mm'lik mesafede eğilmesini önleyen bir pim sırası bulunur. {{ui:prop.skadisPlate}} plakanın kalınlığını, {{ui:prop.skadisClearance}} ise yuvalardaki kenar başına boşluk payını ayarlar; siz değiştirmediğiniz sürece 0,2 mm'dir: kancayı takmak zorsa artırın, sallanıyorsa azaltın.
+
+![Delikli pano için Nordic Hook biçimi: kancalı plaka ve sağda ayarları (parça, kanca tarzı, genişlik ve yükseklik).](shot:skadis)
 
 {{ui:prop.skadisFillet}}, her kanca ve pimin plakadan çıktığı yerdeki iç köşeyi yuvarlatır; böylece plakadaki yük orada keskin bir çentiği çekmez. Yeni bir kancada 1 mm'dir. Yalnızca üst taraf yuvarlatılır: alt taraf yuvanın kenarına oturur ve dil panonun arkasına yaslanır, bu yüzden keskin kalırlar. Yuvarlama kancayla birlikte yuvaya girer, bu yüzden en fazla 2 mm'dir ve boşluk azsa daha küçüktür; örneğin 0,1 mm boşlukta 1 mm.
 
@@ -400,6 +404,8 @@ Yan yatan bir **dişli delik** de üst kısmından aynı şekilde sarkar. Bunun 
 
 Elektronik bir kutu, kablo için bir açıklığa ihtiyaç duyar. {{ui:shape.port}} tam olarak bu açıklıktır: yan yatmış, köşeleri yuvarlatılmış bir delik. {{ui:prop.portPreset}} altından soketi seçin - {{ui:port.usbC}}, {{ui:port.microUsb}} veya {{ui:port.usbA}} - böylece soketin boyutuna her kenardan yaklaşık 0,25 mm pay eklenerek ayarlanır. {{ui:port.usbCPlug}}, fiş gövdesinin içeri uzanması gereken, duvarın gerisinde kalan bir soket içindir. Genişlik, yükseklik ve {{ui:prop.portCorner}} elle değiştirilebilir; bu durumda listede {{ui:port.custom}} görünür. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} ve {{ui:port.miniDisplayPort}} soketlerinde alt köşeler soketteki gibi eğik kesilmiştir (DisplayPort'ta yalnızca sol alt köşe), {{ui:port.rj45}} ise bir ağ jakına uygundur; bu ölçüler üreticilerin önerdiği panel kesimlerinden ve VESA çizimlerinden alınmıştır. {{ui:prop.portClearance}} bunun üzerine her kenara biraz daha pay ekler ve listede hâlâ soket adı görünür: 3D baskı bir kutuda kartın içeri kayabilmesi için 0,2 ila 0,5 mm uygundur.
 
+![Yan yatmış bir delik olarak bağlantı noktası açıklığı; ayarlarda soket listesi (burada USB-C) ve ölçüler.](shot:port)
+
 Model pilleri ve motorları için listede {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} ve {{ui:port.mpx}} bulunur; yatay konumdadırlar ve fişin geçebilmesi için çepeçevre fişten yaklaşık 0,25 mm daha geniştirler - ölçüler Amass çizimlerinden ve Multiplex'ten alınmıştır. {{ui:port.dsub9}}, seri port fişi (RS-232 veya RS-485) için panel kesimidir ve yanları fiş gibi eğimlidir. Açıklığın orta yüksekliğinde, aralarında 24,99 mm mesafe bulunan iki adet 3,18 mm vida deliği de birlikte gelir: açıklık ve delikler tek bir gruptur, bu nedenle birlikte taşınır ve döndürülürler; bir duvarla gruplandıklarında üçü birden kesilir.
 
 Anderson Powerpole (PP15, PP30 ve PP45) için listede {{ui:port.powerpole1}} ile {{ui:port.powerpole4}} arasındaki seçenekler yer alır: yan yana dizilmiş gövdeler, kutup başına 7,9 mm, kırlangıç kuyruğu çıkıntıları için boşluk ve çepeçevre yaklaşık 0,25 mm pay - ölçüler Anderson çiziminden alınmıştır.
@@ -417,6 +423,8 @@ Raspberry Pi kartlarında microSD kart yuvası da kartın altında (Zero 2 W'de 
 ## Silindirik havşa ve konik havşa
 
 Vida başının dışarıda çıkıntı yapmaması çoğu zaman tercih edilir. {{ui:shape.counterbore}} silindir başlı imbus vida (DIN 912) için yuvarlak bir cep, {{ui:shape.countersink}} ise havşa başlı vida (DIN 7991) için bir koni keser. Her ikisi de baş kısmı yukarı bakacak şekilde durur: {{ui:prop.screwHoleHead}} cebin veya koninin çapıdır, {{ui:prop.screwHoleShaft}} altındaki delik çapıdır, {{ui:prop.screwHoleLength}} ise tüm uzunluktur. Silindirik havşada {{ui:prop.screwHoleHeadDepth}} değerini, konik havşada ise {{ui:prop.screwHoleAngle}} değerini ayarlarsınız (90° havşa başlı vidalar için uygundur). Varsayılan değerler M3 vidaya uygundur.
+
+![Delik biçimi olarak havşa: baş ve gövde tek cisimde; ayarlarda vida boyutu, baş çapı, gövde çapı ve baş derinliği.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}}, hem ön hem arka yüzünün düzgün görünmesi gereken bir plaka için iki yüzü de pahlı bir deliktir. Şekil kitaplığında ayrı bir girişi yoktur: {{ui:shape.countersink}} şeklini alın ve özelliklerinde {{ui:prop.screwHoleBothSides}} anahtarını açın (zaten çift konik havşa olan gövdelerde bu anahtar açık görünür): her iki uçta {{ui:prop.screwHoleHead}} çapına açılan birer koni, aralarında ise {{ui:prop.screwHoleShaft}} bulunur. {{ui:prop.screwHoleAngle}} ve {{ui:prop.screwHoleLength}} değerlerini eskisi gibi ayarlarsınız. Delik iki tam koni için çok kısaysa, koniler ortada o açıyla buluşur ve gövde deliği ayarladığınızdan daha geniş kalır: 10 mm baş, 6 mm gövde, 90° açı ve 2 mm uzunluk, 10 mm'den 8 mm'ye inen iki koni oluşturur. Delik olarak diğerleri gibi bir parçanın içinden geçirilir.
 

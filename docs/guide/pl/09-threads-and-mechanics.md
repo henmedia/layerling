@@ -231,6 +231,8 @@ Podstawki drukowane w kilku częściach można połączyć opcją {{ui:prop.grid
 
 {{ui:shape.toolInsert}} w bibliotece kształtów, obok {{ui:shape.gridfinity}}, tworzy tackę z gniazdem na każde narzędzie, dopasowanym do jego konturu - do skrzynki narzędziowej, szuflady albo na podstawkę Gridfinity. Kontury pochodzą ze zdjęcia albo z rysunku SVG; {{ui:toolInsert.browse}} przyjmuje jedno i drugie.
 
+![Okno Wkład na narzędzia: wybór zdjęcia lub pliku SVG, arkusz papieru pod narzędziami i luz dookoła.](shot:tool-insert)
+
 Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak mają leżeć we wkładce, i zrób zdjęcie dokładnie z góry, z całą kartką w kadrze. Kartka wyznacza skalę: wybierz jej rozmiar w polu {{ui:toolInsert.paper}} - od A3 do A6 i B5, północnoamerykańskie Letter, Legal, Tabloid, Half Letter i Executive albo {{ui:toolInsert.paper.custom}} z dwoma bokami w mm. Nie ma znaczenia, czy leży pionowo, czy poziomo. layerling znajduje kartkę, prostuje obraz i przycina go do kartki, więc także zdjęcie zrobione trochę pod kątem daje właściwe wymiary. Kilka rzeczy poprawia wynik:
 
 - Rób zdjęcie z jak największej wysokości i w razie potrzeby przybliż obraz. W skali jest tylko to, co leży płasko na kartce: z bliska grube narzędzie wygląda na większe, niż jest, i widać jego boki.
@@ -265,6 +267,8 @@ Wiersz pod ustawieniami podaje gotowy rozmiar. {{ui:toolInsert.ok}} stawia wkła
 Pasuje do tablic perforowanych IKEA Skådis: szczeliny 5 × 15 mm w siatce 40 mm, płyty o grubości około 5 mm. Bez związku z IKEA.
 
 {{ui:shape.skadis}} (biblioteka kształtów, w {{ui:library.section.wallSystem}}) wiesza rzeczy na tablicy perforowanej. Stoi tak, jak wisi na ścianie: płytka z haczykami z tyłu, które wchodzą w szczeliny tablicy, 5 × 15 mm w siatce 40 mm, w tablicy grubej na około 5 mm. Szerokość i wysokość to wymiary płytki. Na górze biegnie rząd haczyków co 40 mm, tyle, ile zmieści szerokość: 30 mm daje jeden haczyk, 80 mm dwa. Co 40 mm niżej, dokąd sięga płytka, rząd kołków chroni ją przed przechyleniem. {{ui:prop.skadisPlate}} ustala grubość płytki, a {{ui:prop.skadisClearance}} luz na stronę w szczelinach, 0,2 mm, jeśli go nie zmienisz: większy, gdy haczyk trudno wchodzi, mniejszy, gdy się chwieje.
+
+![Kształt Nordic Hook do płyty perforowanej: płyta z hakami i po prawej jej ustawienia (część, styl haka, szerokość i wysokość).](shot:skadis)
 
 {{ui:prop.skadisFillet}} zaokrągla wewnętrzny narożnik nad każdym hakiem i kołkiem, tam gdzie wychodzi z płytki, żeby obciążenie płytki nie ciągnęło za ostry karb; nowy hak ma 1 mm. Zaokrąglana jest tylko górna strona: dolna opiera się na krawędzi szczeliny, a zaczep przylega do tyłu tablicy, więc zostają ostre. Zaokrąglenie wchodzi do szczeliny razem z hakiem, dlatego ma najwyżej 2 mm, a przy małym luzie mniej, na przykład 1 mm przy luzie 0,1 mm.
 
@@ -400,6 +404,8 @@ Zmień otwór łezkowy w otwór i zgrupuj go z częścią. Jego długość biegn
 
 Obudowa do elektroniki potrzebuje otworu na kabel. {{ui:shape.port}} to właśnie taki otwór: leżące wycięcie z zaokrąglonymi narożnikami. W polu {{ui:prop.portPreset}} wybierz złącze - {{ui:port.usbC}}, {{ui:port.microUsb}} lub {{ui:port.usbA}} - a otwór dostanie jego wymiar z luzem ok. 0,25 mm z każdej strony. {{ui:port.usbCPlug}} jest dla złącza schowanego za ścianką, gdzie musi wejść obudowa wtyczki. Szerokość, wysokość i {{ui:prop.portCorner}} można zmienić ręcznie; lista pokazuje wtedy {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} i {{ui:port.miniDisplayPort}} mają, jak gniazdo, ukośnie ścięte dolne narożniki, DisplayPort tylko lewy, a {{ui:port.rj45}} pasuje do gniazda sieciowego; te wymiary pochodzą z zalecanych przez producentów wycięć w panelu i z rysunków VESA. {{ui:prop.portClearance}} dodaje do tego jeszcze luz z każdej strony, a lista nadal pokazuje złącze: do drukowanej obudowy od 0,2 do 0,5 mm, żeby płytka weszła.
 
+![Otwór na złącze jako otwór leżący na boku, w ustawieniach lista gniazd (tu USB-C) i wymiary.](shot:port)
+
 Dla akumulatorów i silników modelarskich lista ma {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} i {{ui:port.mpx}}, leżące i dookoła o około 0,25 mm większe od wtyku, żeby wtyk przeszedł - wymiary z rysunków Amass i Multiplex. {{ui:port.dsub9}} to wycięcie w panelu na wtyk portu szeregowego (RS-232 lub RS-485), z bokami skośnymi jak we wtyku. Jego dwa otwory na śruby (3,18 mm) dochodzą od razu, w odstępie 24,99 mm na połowie wysokości otworu: otwór i dziury tworzą jedną grupę, przesuwają się i obracają razem, a zgrupowane ze ścianą wycinają się wszystkie trzy.
 
 Dla złączy Anderson Powerpole (PP15, PP30 i PP45) lista ma od {{ui:port.powerpole1}} do {{ui:port.powerpole4}}: obudowy złożone obok siebie, 7,9 mm na biegun, z miejscem na ich wypusty na jaskółczy ogon i luzem około 0,25 mm dookoła - wymiary z rysunku Andersona.
@@ -417,6 +423,8 @@ W płytkach Raspberry Pi gniazdo karty microSD to też złącze przy lewej kraw�
 ## Pogłębienie walcowe i stożkowe
 
 Łeb śruby często nie powinien wystawać. {{ui:shape.counterbore}} wycina okrągłą kieszeń pod śrubę z łbem walcowym z gniazdem (DIN 912), a {{ui:shape.countersink}} stożek pod śrubę z łbem stożkowym (DIN 7991). Oba stoją końcem na łeb do góry: {{ui:prop.screwHoleHead}} to średnica kieszeni albo stożka, {{ui:prop.screwHoleShaft}} to otwór poniżej, a {{ui:prop.screwHoleLength}} to cała długość. Na pogłębieniu walcowym ustawiasz {{ui:prop.screwHoleHeadDepth}}, a na stożkowym {{ui:prop.screwHoleAngle}} (90° pasuje do śrub z łbem stożkowym). Wartości domyślne pasują do śruby M3.
+
+![Pogłębienie jako kształt otworu: łeb i trzon w jednej bryle, w ustawieniach rozmiar śruby, średnica łba, średnica trzonu i głębokość łba.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} to otwór sfazowany z obu stron, do płytki, która ma ładnie wyglądać z przodu i z tyłu. Nie ma osobnej pozycji w bibliotece kształtów: weź {{ui:shape.countersink}} i włącz w jego właściwościach {{ui:prop.screwHoleBothSides}} (bryły, które już są podwójnym pogłębieniem stożkowym, pokazują ten przełącznik włączony): stożek na każdym końcu otwiera się do średnicy {{ui:prop.screwHoleHead}}, z {{ui:prop.screwHoleShaft}} pomiędzy nimi. {{ui:prop.screwHoleAngle}} i {{ui:prop.screwHoleLength}} ustawiasz jak wcześniej. Jeśli otwór jest za krótki na dwa pełne stożki, spotykają się one na środku pod tym kątem, a trzpień zostaje szerszy, niż ustawiłeś: łeb 10 mm, trzpień 6 mm, 90° i długość 2 mm dają dwa stożki od 10 do 8 mm. Jako otwór przebija się go przez część jak inne.
 

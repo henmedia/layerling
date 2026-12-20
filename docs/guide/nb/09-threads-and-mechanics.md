@@ -231,6 +231,8 @@ Bunnplater som skrives ut i flere deler kan kobles sammen med {{ui:prop.gridfini
 
 {{ui:shape.toolInsert}} i formbiblioteket, ved siden av {{ui:shape.gridfinity}}, lager en innsats med en lomme til hvert verktøy, formet etter verktøyenes egne omriss – til en verktøykasse, en skuff eller en Gridfinity-bunnplate. Omrissene kommer fra et foto eller fra en SVG-tegning; {{ui:toolInsert.browse}} tar imot begge deler.
 
+![Vinduet Verktøyinnsats: velg et foto eller en SVG-fil, papirarket under verktøyene og rommet hele veien rundt.](shot:tool-insert)
+
 For et foto legger du verktøyene på et papirark på et mørkere bord, slik de skal ligge i innsatsen, og tar bildet rett ovenfra med hele arket i bildet. Arket gir målestokken: velg størrelsen under {{ui:toolInsert.paper}} – A3 til A6 og B5, de nordamerikanske formatene Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med de to sidene i mm. Det spiller ingen rolle om arket ligger på høykant eller på tvers. layerling finner arket, retter opp bildet og beskjærer det til arket, så selv et foto som er tatt litt på skrå, gir riktige mål. Noen ting gjør resultatet bedre:
 
 - Ta bildet fra så høyt oppe som du kan, og zoom inn ved behov. Bare det som ligger flatt på arket, har riktig målestokk: sett på nært hold ser et tykt verktøy større ut enn det er, og sidene på det synes.
@@ -265,6 +267,8 @@ Linjen under innstillingene viser den ferdige størrelsen. Knappen {{ui:toolInse
 Passer til IKEA Skådis-hullplater: spor på 5 × 15 mm i et 40 mm rutenett, plater på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.
 
 Formen {{ui:shape.skadis}} (i formbiblioteket under {{ui:library.section.wallSystem}}) henger opp ting på en hullplate. Den står slik den henger på veggen: en plate med kroker på baksiden som går inn i sporene på tavlen, som er 5 × 15 mm på et 40 mm rutenett i en tavle på omtrent 5 mm tykkelse. Bredde og høyde tilhører platen. En rad med kroker med 40 mm mellomrom går langs toppen, så mange som bredden har plass til: 30 mm gir én krok, 80 mm gir to. Hver 40 mm lenger ned som platen rekker får en rad med tapper som hindrer den i å vippe. {{ui:prop.skadisPlate}} bestemmer hvor tykk platen er, og {{ui:prop.skadisClearance}} hvor mye spillerom det er per side i sporene, 0,2 mm inntil du endrer den: gjør den større hvis kroken er vanskelig å henge inn, mindre hvis den vakler.
+
+![Formen Nordic Hook for en hullplate: krokplaten og innstillingene til høyre (del, krokstil, bredde og høyde).](shot:skadis)
 
 {{ui:prop.skadisFillet}} runder av innerhjørnet over hver krok og tapp, der den går ut av platen, så en last på platen ikke trekker i et skarpt hakk; en ny krok har 1 mm. Bare oversiden rundes av: undersiden hviler på kanten av spalten og leppen ligger mot baksiden av tavlen, så de forblir skarpe. Avrundingen går inn i spalten sammen med kroken, så den er høyst 2 mm og mindre med lite klaring, for eksempel 1 mm ved 0,1 mm klaring.
 
@@ -400,6 +404,8 @@ Et **gjenget hull** på siden siger ned på toppen på samme måte. Gi det sin e
 
 En boks til elektronikk trenger en åpning til kabelen. Formen {{ui:shape.port}} er en slik åpning: et hull som ligger på siden, med avrundede hjørner. Velg kontakten under {{ui:prop.portPreset}} – {{ui:port.usbC}}, {{ui:port.microUsb}} eller {{ui:port.usbA}} – så får den størrelsen på kontakten pluss omtrent 0,25 mm klaring på hver side. {{ui:port.usbCPlug}} er for en kontakt som sitter bak veggen, der plugghuset må nå inn. Bredden, høyden og {{ui:prop.portCorner}} kan endres for hånd; da viser listen {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} og {{ui:port.miniDisplayPort}} har de nedre hjørnene skåret av på skrå slik som kontakten – DisplayPort bare det venstre – og {{ui:port.rj45}} passer til en nettverkskontakt; disse målene kommer fra produsentenes anbefalte panelutsparinger og VESA-tegningene. {{ui:prop.portClearance}} legger til mer rom på hver side i tillegg til det, og listen viser fortsatt kontakten: for en utskrevet boks 0,2 til 0,5 mm, slik at kortet glir inn.
 
+![En portåpning som et hull som ligger på siden, med listen over kontakter (her USB-C) og målene i innstillingene.](shot:port)
+
 For modellbatterier og motorer har listen {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} og {{ui:port.mpx}}, liggende og omtrent 0,25 mm videre enn pluggen hele veien rundt, slik at pluggen går gjennom – målene kommer fra Amass-tegningene og Multiplex. {{ui:port.dsub9}} er panelutsparingen for serieportens plugg (RS-232 eller RS-485), med sider som skråner som pluggen. De to 3,18 mm skruehullene følger med den, med 24,99 mm mellomrom i åpningens halve høyde: åpningen og hullene er én gruppe, så de flyttes og dreies sammen, og når de grupperes med en vegg, skjæres alle tre ut.
 
 For Anderson Powerpole (PP15, PP30 og PP45) har listen {{ui:port.powerpole1}} til {{ui:port.powerpole4}}: husene satt side om side, 7,9 mm per pol, med plass til svalehalesporene sine og omtrent 0,25 mm rundt hele – målene kommer fra Anderson-tegningen.
@@ -417,6 +423,8 @@ På Raspberry Pi-kortene er sporet for microSD-kort også en kontakt på venstre
 ## Plansenking og konisk senking
 
 Et skruehoved bør ofte ikke stikke opp. {{ui:shape.counterbore}} skjærer ut en rund lomme for en sylinderhodeskrue (DIN 912), og {{ui:shape.countersink}} skjærer ut en kon for en senkeskrue (DIN 7991). Begge står med hodeenden opp: {{ui:prop.screwHoleHead}} er diameteren på lommen eller konen, {{ui:prop.screwHoleShaft}} er boringen under den, og {{ui:prop.screwHoleLength}} er hele lengden. På plansenkingen stiller du inn {{ui:prop.screwHoleHeadDepth}}, og på den koniske senkingen {{ui:prop.screwHoleAngle}} (90° passer til senkeskruer). Standardverdiene passer til en M3-skrue.
+
+![En forsenkning som hullform: hode og skaft i ett legeme, i innstillingene skruestørrelse, hodediameter, skaftdiameter og hodedybde.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} gir et hull som er faset på begge sider, til en plate som skal se pen ut både foran og bak. Den har ingen egen oppføring i formbiblioteket: ta formen {{ui:shape.countersink}} og slå på {{ui:prop.screwHoleBothSides}} i egenskapene dens (legemer som allerede er en dobbel konisk senking viser bryteren slått på): en kon i hver ende åpner ut til {{ui:prop.screwHoleHead}}, med {{ui:prop.screwHoleShaft}} mellom dem. Du stiller inn {{ui:prop.screwHoleAngle}} og {{ui:prop.screwHoleLength}} som før. Hvis hullet er for kort for to hele koner, møtes de på midten i den vinkelen og skaftet forblir videre enn du stilte inn: et hode på 10 mm, et skaft på 6 mm, 90° og en lengde på 2 mm gir to koner fra 10 ned til 8 mm. Som hull skyves den gjennom en del på samme måte som de andre.
 

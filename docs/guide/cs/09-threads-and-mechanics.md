@@ -231,6 +231,8 @@ Nosné desky tištěné z několika kusů lze spojit přepínačem {{ui:prop.gri
 
 {{ui:shape.toolInsert}} v knihovně tvarů, vedle {{ui:shape.gridfinity}}, vytvoří podnos s lůžkem pro každý nástroj, přesně podle obrysů nástrojů - do kufru na nářadí, do zásuvky nebo na nosnou desku Gridfinity. Obrysy se berou z fotografie nebo z kresby SVG; {{ui:toolInsert.browse}} přijme obojí.
 
+![Okno Držák nástrojů: výběr fotografie nebo souboru SVG, list papíru pod nástroji a vůle kolem dokola.](shot:tool-insert)
+
 Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak mají ve vložce ležet, a vyfoťte je přímo shora, s celým listem na snímku. List udává měřítko: jeho velikost zvolte v poli {{ui:toolInsert.paper}} - A3 až A6 a B5, severoamerické formáty Letter, Legal, Tabloid, Half Letter a Executive, nebo {{ui:toolInsert.paper.custom}} s oběma stranami v mm. Nezáleží na tom, jestli leží na výšku, nebo na šířku. layerling list najde, snímek narovná a ořízne ho na list, takže správné rozměry dá i fotografie pořízená trochu šikmo. Výsledek zlepší několik věcí:
 
 - Foťte z co největší výšky a podle potřeby si obraz přibližte. V měřítku je jen to, co leží naplocho na listu: zblízka vypadá tlustý nástroj větší, než je, a jsou vidět jeho boky.
@@ -265,6 +267,8 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska silná asi 5 mm. Bez spojení s IKEA.
 
 {{ui:shape.skadis}} (knihovna tvarů, v {{ui:library.section.wallSystem}}) věší věci na děrovanou desku. Stojí tak, jak visí na stěně: destička s háčky vzadu, které zapadnou do štěrbin desky, 5 × 15 mm v rastru 40 mm, v desce silné asi 5 mm. Šířka a výška jsou rozměry destičky. Nahoře vede řada háčků po 40 mm, tolik, kolik se vejde do šířky: 30 mm dá jeden háček, 80 mm dva. Každých 40 mm níže, kam destička sahá, přidá řadu kolíků, aby se nenakláněla. {{ui:prop.skadisPlate}} určuje tloušťku destičky a {{ui:prop.skadisClearance}} vůli na stranu ve štěrbinách, 0,2 mm, pokud ji nezměníte: větší, když háček jde ztuha, menší, když se viklá.
+
+![Tvar Nordic Hook pro děrovanou desku: deska s háčky a vpravo její nastavení (díl, styl háčku, šířka a výška).](shot:skadis)
 
 {{ui:prop.skadisFillet}} zaoblí vnitřní roh nad každým háčkem a čepem, kde vychází z destičky, aby zatížení destičky netahalo za ostrý vrub; nový háček má 1 mm. Zaobluje se jen horní strana: spodní leží na okraji štěrbiny a zobáček doléhá na zadní stranu desky, takže zůstávají ostré. Zaoblení vchází do štěrbiny spolu s háčkem, proto má nejvýš 2 mm a při malé vůli méně, například 1 mm při vůli 0,1 mm.
 
@@ -399,6 +403,8 @@ Stejně se prověšuje vodorovný **závitový otvor**. Přidejte {{ui:shape.tea
 
 Krabička pro elektroniku potřebuje otvor pro kabel. {{ui:shape.port}} je přesně takový otvor: ležící výřez se zaoblenými rohy. V poli {{ui:prop.portPreset}} vyberte konektor - {{ui:port.usbC}}, {{ui:port.microUsb}} nebo {{ui:port.usbA}} - a otvor dostane jeho rozměr s vůlí asi 0,25 mm na každé straně. {{ui:port.usbCPlug}} je pro konektor, který sedí za stěnou, takže do otvoru musí zasahovat pouzdro zástrčky. Šířku, výšku a {{ui:prop.portCorner}} lze změnit ručně; seznam pak ukáže {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} a {{ui:port.miniDisplayPort}} mají jako konektor šikmo seříznuté spodní rohy, DisplayPort jen levý, a {{ui:port.rj45}} se hodí pro síťovou zásuvku; tyto rozměry pocházejí z výřezů doporučených výrobci a z výkresů VESA. {{ui:prop.portClearance}} k tomu přidá další vůli na každé straně a seznam stále ukazuje konektor: pro tištěnou krabičku 0,2 až 0,5 mm, aby deska zajela dovnitř.
 
+![Otvor pro konektor jako otvor ležící na boku, v nastavení seznam zdířek (zde USB-C) a rozměry.](shot:port)
+
 Pro modelářské akumulátory a motory má seznam {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} a {{ui:port.mpx}}, ležící a kolem dokola asi o 0,25 mm větší než zástrčka, aby prošla - rozměry z výkresů Amass a Multiplex. {{ui:port.dsub9}} je výřez v panelu pro zástrčku sériového portu (RS-232 nebo RS-485), jeho boky jsou našikmo jako u zástrčky. Jeho dva šroubové otvory (3,18 mm) přijdou s ním, 24,99 mm od sebe ve střední výšce otvoru: otvor a díry tvoří jednu skupinu, hýbou se a otáčejí společně, a seskupené se stěnou se vyříznou všechny tři.
 
 Pro Anderson Powerpole (PP15, PP30 a PP45) má seznam {{ui:port.powerpole1}} až {{ui:port.powerpole4}}: pouzdra zasunutá vedle sebe, 7,9 mm na pól, s místem pro jejich rybinové výstupky a kolem dokola asi 0,25 mm vůle - rozměry z výkresu Anderson.
@@ -416,6 +422,8 @@ Na deskách Raspberry Pi je slot na kartu microSD také konektor na levém okraj
 ## Válcové a kuželové zahloubení
 
 Pro zapuštěnou hlavu šroubu slouží {{ui:shape.counterbore}} jako válcová kapsa pro válcovou hlavu DIN 912 a {{ui:shape.countersink}} jako kužel pro zápustnou hlavu DIN 7991. Oba tvary míří hlavou vzhůru. {{ui:prop.screwHoleHead}} je průměr kapsy či kužele, {{ui:prop.screwHoleShaft}} průměr průchozího otvoru a {{ui:prop.screwHoleLength}} celková délka. U válcového nastavujete {{ui:prop.screwHoleHeadDepth}}, u kuželového {{ui:prop.screwHoleAngle}}, obvykle 90°. Výchozí hodnoty odpovídají M3.
+
+![Záhlubník jako tvar díry: hlava a dřík v jednom tělese, v nastavení velikost šroubu, průměr hlavy, průměr dříku a hloubka hlavy.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} je otvor se zkosením na obou stranách pro desku, která má vepředu i vzadu vypadat čistě. V knihovně tvarů nemá vlastní položku: vezměte {{ui:shape.countersink}} a v jeho vlastnostech zapněte {{ui:prop.screwHoleBothSides}} (tělesa, která už dvojitým zahloubením jsou, mají přepínač zapnutý): na každém konci se kužel otevírá na {{ui:prop.screwHoleHead}} a mezi nimi je {{ui:prop.screwHoleShaft}}. {{ui:prop.screwHoleAngle}} a {{ui:prop.screwHoleLength}} nastavíte jako dosud. Je-li otvor příliš krátký na dva celé kužely, setkají se uprostřed s tímto úhlem a dřík zůstane širší, než jste nastavili: hlava 10 mm, dřík 6 mm, 90° a délka 2 mm dají dva kužely z 10 na 8 mm. Jako výřez ji protáhnete dílem jako ostatní.
 

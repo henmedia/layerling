@@ -1066,3 +1066,27 @@ scenes["text-path"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("text-path");
 };
+// December: more shapes with their settings, the handles of a shape, and the tool insert window.
+shapeScene("skadis", { kind: "skadis", color: BLUE });
+shapeScene("port", { kind: "port", color: ORANGE });
+shapeScene("counterbore", { kind: "counterbore", color: ORANGE });
+shapeScene("arch-part", { kind: "archPart", color: BLUE });
+
+scenes["handles"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 30, height: 22, color: BLUE });
+  await select(ctx, [box]);
+  for (let step = 0; step < 2; step += 1) await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  await quiet(ctx, 2000);
+  await ctx.shot("handles");
+};
+
+scenes["tool-insert"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.toolInsert"));
+  await ctx.wait(2000);
+  await ctx.shot("tool-insert");
+};

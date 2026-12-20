@@ -231,6 +231,8 @@ Bases impressas em várias peças podem ser unidas com {{ui:prop.gridfinitySwall
 
 {{ui:shape.toolInsert}} na biblioteca de formas, ao lado de {{ui:shape.gridfinity}}, cria uma bandeja com uma cavidade para cada ferramenta, ajustada ao contorno da ferramenta - para uma caixa de ferramentas, uma gaveta ou uma base Gridfinity. Os contornos vêm de uma foto ou de um desenho SVG; {{ui:toolInsert.browse}} aceita os dois.
 
+![A janela Inserto de ferramentas: escolher uma foto ou um arquivo SVG, a folha de papel sob as ferramentas e a folga ao redor.](shot:tool-insert)
+
 Para uma foto, coloque as ferramentas sobre uma folha de papel em uma mesa mais escura, do jeito que devem ficar no organizador, e tire a foto exatamente de cima, com a folha inteira na imagem. A folha dá a escala: escolha o tamanho dela em {{ui:toolInsert.paper}} - de A3 a A6 e B5, os formatos norte-americanos Letter, Legal, Tabloid, Half Letter e Executive, ou {{ui:toolInsert.paper.custom}} com os dois lados em mm. Tanto faz se ela está em pé ou deitada. O layerling encontra a folha, endireita a imagem e a recorta na folha, então uma foto tirada um pouco inclinada ainda dá as medidas certas. Algumas coisas melhoram o resultado:
 
 - Tire a foto do mais alto que puder e aproxime com o zoom se precisar. Só o que está deitado na folha fica em escala: vista de perto, uma ferramenta grossa parece maior do que é, e os lados dela aparecem.
@@ -265,6 +267,8 @@ A linha abaixo das configurações mostra o tamanho final. {{ui:toolInsert.ok}} 
 Serve em painéis perfurados IKEA Skådis: fendas de 5 × 15 mm numa grade de 40 mm, painéis com cerca de 5 mm de espessura. Sem ligação com a IKEA.
 
 O {{ui:shape.skadis}} (biblioteca de formas, em {{ui:library.section.wallSystem}}) pendura coisas em um painel perfurado. Ele fica em pé como se pendura na parede: uma placa com ganchos atrás que entram nas fendas do painel, que medem 5 × 15 mm em uma grade de 40 mm em um painel com cerca de 5 mm de espessura. Largura e altura são as da placa. Uma fileira de ganchos separados por 40 mm corre pelo topo dela, tantos quantos cabem na largura: 30 mm dão um gancho, 80 mm dão dois. A cada 40 mm mais para baixo que a placa alcançar entra uma fileira de pinos que a impedem de inclinar. {{ui:prop.skadisPlate}} define a espessura da placa, e {{ui:prop.skadisClearance}} a folga de cada lado nas fendas, 0,2 mm até você mudar: aumente se o gancho for difícil de pendurar, diminua se ele balançar.
+
+![A forma Nordic Hook para um painel perfurado: a placa com ganchos e à direita seus ajustes (peça, estilo do gancho, largura e altura).](shot:skadis)
 
 {{ui:prop.skadisFillet}} arredonda o canto interno acima de cada gancho e pino, onde ele sai da placa, para que uma carga na placa não puxe um entalhe vivo; um gancho novo tem 1 mm. Só o lado de cima é arredondado: o de baixo se apoia na borda do rasgo e a aba encosta na parte de trás do painel, então ficam em ângulo reto. O arredondamento entra no rasgo com o gancho, por isso tem no máximo 2 mm, e menos com pouca folga, por exemplo 1 mm com 0,1 mm de folga.
 
@@ -400,6 +404,8 @@ Um **furo roscado** deitado cede no topo do mesmo jeito. Dê a ele uma gota pró
 
 Uma caixa para eletrônica precisa de abertura para o cabo. A {{ui:shape.port}} é essa abertura: um buraco deitado, com cantos arredondados. Escolha o conector em {{ui:prop.portPreset}} — {{ui:port.usbC}}, {{ui:port.microUsb}} ou {{ui:port.usbA}} — e ela ganha o tamanho do conector mais cerca de 0,25 mm de espaço em cada lado. {{ui:port.usbCPlug}} é para um conector que fica atrás da parede, onde o corpo do plugue precisa entrar. A largura, a altura e o {{ui:prop.portCorner}} podem ser alterados manualmente; a lista então mostra {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} e {{ui:port.miniDisplayPort}} têm os cantos inferiores cortados em ângulo como o conector, DisplayPort apenas o esquerdo, e {{ui:port.rj45}} serve para uma tomada de rede; essas medidas vêm dos recortes de painel recomendados pelos fabricantes e dos desenhos VESA. {{ui:prop.portClearance}} adiciona mais espaço em cada lado além disso, e a lista continua mostrando o conector: para uma caixa impressa, 0,2 a 0,5 mm, para a placa deslizar para dentro.
 
+![Uma abertura de porta como um furo deitado de lado, com a lista de conectores (aqui USB-C) e as medidas nos ajustes.](shot:port)
+
 Para baterias e motores de modelismo, a lista traz {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} e {{ui:port.mpx}}, deitados e cerca de 0,25 mm mais largos que o plugue em toda a volta, para o plugue passar — medidas dos desenhos da Amass e da Multiplex. {{ui:port.dsub9}} é o recorte de painel para o plugue da porta serial (RS-232 ou RS-485), com os lados inclinados como o plugue. Os dois furos de parafuso de 3,18 mm vêm junto com ele, separados por 24,99 mm na meia altura da abertura: a abertura e os furos formam um único grupo, então se movem e giram juntos, e agrupados com uma parede todos os três são cortados.
 
 Para Anderson Powerpole (PP15, PP30 e PP45), a lista traz de {{ui:port.powerpole1}} a {{ui:port.powerpole4}}: os invólucros encaixados lado a lado, 7,9 mm por polo, com espaço para suas linguetas rabo de andorinha e cerca de 0,25 mm em toda a volta — medidas do desenho da Anderson.
@@ -417,6 +423,8 @@ Nas placas Raspberry Pi, o slot para cartão microSD também é um conector na b
 ## Rebaixo e escareado
 
 Muitas vezes a cabeça de um parafuso não deve ficar saliente. O {{ui:shape.counterbore}} corta um alojamento redondo para um parafuso de cabeça cilíndrica (DIN 912), o {{ui:shape.countersink}} um cone para um parafuso escareado (DIN 7991). Ambos ficam em pé com a ponta da cabeça para cima: {{ui:prop.screwHoleHead}} é o diâmetro do alojamento ou do cone, {{ui:prop.screwHoleShaft}} o furo abaixo dele, {{ui:prop.screwHoleLength}} o comprimento total. No rebaixo você define a {{ui:prop.screwHoleHeadDepth}}; no escareado, o {{ui:prop.screwHoleAngle}} (90° serve para parafusos escareados). Os valores iniciais servem para um parafuso M3.
+
+![Um rebaixo como forma de furo: cabeça e haste em um só corpo, com nos ajustes o tamanho do parafuso, diâmetro da cabeça, diâmetro da haste e profundidade da cabeça.](shot:counterbore)
 
 O {{ui:shape.doubleCountersink}} é um furo chanfrado nas duas faces, para uma placa que deve ter bom acabamento na frente e atrás. Ele não tem entrada própria na biblioteca de formas: pegue o {{ui:shape.countersink}} e ative {{ui:prop.screwHoleBothSides}} nas propriedades (corpos que já são um escareado duplo mostram a chave ativada): um cone em cada ponta abre até {{ui:prop.screwHoleHead}}, com o {{ui:prop.screwHoleShaft}} entre eles. Você define {{ui:prop.screwHoleAngle}} e {{ui:prop.screwHoleLength}} como antes. Se o furo for curto demais para dois cones inteiros, eles se encontram no meio naquele ângulo e o corpo fica mais largo do que você definiu: cabeça de 10 mm, corpo de 6 mm, 90° e comprimento de 2 mm formam dois cones de 10 até 8 mm. Como buraco, ele atravessa uma peça como os outros.
 

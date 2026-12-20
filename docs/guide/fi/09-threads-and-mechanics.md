@@ -231,6 +231,8 @@ Useammassa osassa tulostetut pohjalevyt voi liittää toisiinsa valinnalla {{ui:
 
 Muotokirjaston muoto {{ui:shape.toolInsert}}, joka on muodon {{ui:shape.gridfinity}} vieressä, tekee kaukalon, jossa on tasku jokaiselle työkalulle työkalujen omien ääriviivojen mukaan – työkalulaatikkoon, vetolaatikkoon tai Gridfinity-pohjalevyyn. Ääriviivat saadaan valokuvasta tai SVG-piirroksesta; painike {{ui:toolInsert.browse}} ottaa vastaan kumman tahansa.
 
+![Työkaluteline-ikkuna: valitse kuva tai SVG-tiedosto, työkalujen alla oleva paperiarkki ja väli ympärillä.](shot:tool-insert)
+
 Valokuvaa varten aseta työkalut paperiarkille tummemmalle pöydälle siihen asentoon, jossa niiden pitää olla sisäosassa, ja ota kuva suoraan ylhäältä niin, että koko arkki on kuvassa. Arkki antaa mittakaavan: valitse sen koko kohdassa {{ui:toolInsert.paper}} – A3–A6 ja B5, pohjoisamerikkalaiset Letter, Legal, Tabloid, Half Letter ja Executive tai {{ui:toolInsert.paper.custom}}, jolle annat kahden sivun pituudet millimetreinä. Ei ole väliä, onko arkki pysty- vai vaakasuunnassa. layerling löytää arkin, oikaisee kuvan ja rajaa sen arkin kokoiseksi, joten hieman vinosta otettukin kuva antaa oikeat mitat. Muutama asia parantaa tulosta:
 
 - Ota kuva mahdollisimman korkealta ja lähennä tarvittaessa. Vain se, mikä on litteänä arkilla, on oikeassa mittakaavassa: läheltä katsottuna paksu työkalu näyttää todellista suuremmalta, ja sen kyljet näkyvät.
@@ -265,6 +267,8 @@ Asetusten alla oleva rivi kertoo valmiin koon. Painike {{ui:toolInsert.ok}} aset
 Sopii IKEA Skådis -reikälevyille: 5 × 15 mm:n raot 40 mm:n ruudukossa, levyn paksuus noin 5 mm. Ei yhteyttä IKEAan.
 
 {{ui:shape.skadis}} (muotokirjasto, kohdassa {{ui:library.section.wallSystem}}) ripustaa tavaroita reikätauluun. Se seisoo siinä asennossa kuin se riippuu seinällä: levy, jonka takana on koukut taulun 5 × 15 mm:n aukkoihin, jotka ovat 40 mm:n ruudukossa noin 5 mm paksussa levyssä. Leveys ja korkeus ovat levyn mitat. Yläreunassa kulkee rivi koukkuja 40 mm:n välein niin monta kuin leveyteen mahtuu: 30 mm antaa yhden koukun, 80 mm kaksi. Jokaista 40 mm:ä kohden alempana, johon levy yltää, tulee rivi tappeja, jotka estävät sitä kallistumasta. {{ui:prop.skadisPlate}} määrittää levyn paksuuden ja {{ui:prop.skadisClearance}} välyksen kummallakin puolella aukossa, lähtöarvona 0,2 mm: suurenna sitä, jos koukkua on vaikea ripustaa, ja pienennä, jos se heiluu.
+
+![Nordic Hook -muoto koukkulevyä varten: koukkulevy ja sen asetukset oikealla (osa, koukun tyyli, leveys ja korkeus).](shot:skadis)
 
 {{ui:prop.skadisFillet}} pyöristää sisäkulman jokaisen koukun ja tapin yläpuolella, kohdassa jossa se lähtee levystä, jotta levyn kuorma ei vedä terävästä lovesta; uudessa koukussa se on 1 mm. Vain yläpuoli pyöristetään: alapuoli lepää raon reunalla ja kieleke on taulun takapintaa vasten, joten ne jäävät teräviksi. Pyöristys menee rakoon koukun mukana, joten se on enintään 2 mm ja pienempi, jos välystä on vähän, esimerkiksi 1 mm 0,1 mm:n välyksellä.
 
@@ -400,6 +404,8 @@ Kyljellään oleva **kierteitetty reikä** roikkuu yläreunastaan samalla tavall
 
 Elektroniikkakotelo tarvitsee aukon kaapelille. {{ui:shape.port}} on tuo aukko: kyljellään oleva reikä pyöristetyillä kulmilla. Valitse liitin kohdassa {{ui:prop.portPreset}} – {{ui:port.usbC}}, {{ui:port.microUsb}} tai {{ui:port.usbA}} – niin se saa liittimen koon plus noin 0,25 mm tilaa joka sivulla. {{ui:port.usbCPlug}} on tarkoitettu seinämän takana sijaitsevalle liittimelle, jossa pistokkeen rungon on mahduttava sisään. Leveyttä, korkeutta ja arvoa {{ui:prop.portCorner}} voi muuttaa käsin; lista näyttää silloin vaihtoehdon {{ui:port.custom}}. Liittimissä {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} ja {{ui:port.miniDisplayPort}} alakulmat on viistetty liittimen mukaisesti, DisplayPortissa vain vasen, ja {{ui:port.rj45}} sopii verkkoliittimelle; nämä mitat perustuvat valmistajien suosittelemiin paneeliaukkoihin ja VESA-piirustuksiin. {{ui:prop.portClearance}} lisää joka sivulle vielä lisää tilaa tämän päälle, ja lista näyttää edelleen liittimen nimen: tulostetulle kotelolle 0,2–0,5 mm, jotta piirilevy liukuu sisään.
 
+![Liitinaukko kyljellään olevana reikänä, asetuksissa liittimien luettelo (tässä USB-C) ja mitat.](shot:port)
+
 Lennokkien ja RC-mallien akuille ja moottoreille listassa ovat {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} ja {{ui:port.mpx}}, vaaka-asennossa ja ympäriinsä noin 0,25 mm liitintä leveämpinä, jotta pistoke mahtuu läpi – mitat perustuvat Amassin ja Multiplexin piirustuksiin. {{ui:port.dsub9}} on sarjaporttiliittimen (RS-232 tai RS-485) paneeliaukko, jonka sivut viettävät pistokkeen tavoin. Sen kaksi 3,18 mm:n ruuvinreikää tulevat mukana 24,99 mm:n päässä toisistaan aukon keskikorkeudella: aukko ja reiät ovat yksi ryhmä, joten ne liikkuvat ja kääntyvät yhdessä, ja seinämän kanssa ryhmitettyinä kaikki kolme leikkautuvat.
 
 Anderson Powerpole -liittimille (PP15, PP30 ja PP45) listassa ovat koot {{ui:port.powerpole1}} – {{ui:port.powerpole4}}: rinnakkain pinotut kotelot, 7,9 mm napaa kohden, tilaa niiden lohenpyrstökielekkeille ja noin 0,25 mm joka puolella – mitat Andersonin piirustuksesta.
@@ -417,6 +423,8 @@ Raspberry Pi -levyillä myös microSD-korttipaikka on vasemman reunan liitin pii
 ## Tasaupotus ja kartioupotus
 
 Ruuvin kannan ei useinkaan kuulu jäädä koholle. {{ui:shape.counterbore}} leikkaa pyöreän syvennyksen kuusiokoloruuvin kannalle (DIN 912), ja {{ui:shape.countersink}} leikkaa kartion uppokantaruuvin kannalle (DIN 7991). Molemmat seisovat kantapää ylöspäin: {{ui:prop.screwHoleHead}} on syvennyksen tai kartion halkaisija, {{ui:prop.screwHoleShaft}} sen alla oleva varsi ja {{ui:prop.screwHoleLength}} kokonaispituus. Tasaupotuksessa asetat arvon {{ui:prop.screwHoleHeadDepth}}, kartioupotuksessa arvon {{ui:prop.screwHoleAngle}} (90° sopii uppokantaruuveille). Oletusarvot sopivat M3-ruuville.
+
+![Upotus reikämuotona: kanta ja varsi yhdessä kappaleessa, asetuksissa ruuvin koko, kannan halkaisija, varren halkaisija ja kannan syvyys.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} on molemmilta puolilta viistetty reikä levylle, jonka on näytettävä siistiltä sekä edestä että takaa. Sillä ei ole omaa kohtaa muotokirjastossa: ota {{ui:shape.countersink}} ja kytke sen ominaisuuksissa päälle {{ui:prop.screwHoleBothSides}} (valmiiksi kaksoiskartioupotuksena olevat kappaleet näyttävät kytkimen jo päällä): kummassakin päässä oleva kartio avautuu halkaisijaan {{ui:prop.screwHoleHead}}, ja niiden välissä on {{ui:prop.screwHoleShaft}}. Asetat arvot {{ui:prop.screwHoleAngle}} ja {{ui:prop.screwHoleLength}} kuten ennenkin. Jos reikä on liian lyhyt kahdelle täydelle kartiolle, ne kohtaavat keskellä tuossa kulmassa ja varsi jää asettamaasi leveämmäksi: 10 mm:n kanta, 6 mm:n varsi, 90° ja 2 mm:n pituus tekevät kaksi kartiota 10 mm:stä 8 mm:iin. Reikänä se työnnetään osan läpi kuten muutkin.
 

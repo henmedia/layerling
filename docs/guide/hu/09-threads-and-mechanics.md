@@ -231,6 +231,8 @@ A több darabban nyomtatott alapkeretek a {{ui:prop.gridfinitySwallowtail}} kapc
 
 Az alakzattárban a {{ui:shape.gridfinity}} mellett található {{ui:shape.toolInsert}} olyan betétet készít, amelyben minden szerszámnak saját, a körvonalához igazodó fészke van - szerszámosládába, fiókba vagy Gridfinity-alapkeretbe. A körvonalak fotóból vagy SVG-rajzból származnak; a {{ui:toolInsert.browse}} mindkettőt elfogadja.
 
+![A Szerszámbetét ablak: fénykép vagy SVG-fájl kiválasztása, a szerszámok alatti papírlap és a körüli hézag.](shot:tool-insert)
+
 Fotóhoz tedd a szerszámokat egy papírlapra egy sötétebb asztalon, úgy, ahogy a betétben feküdniük kell, és fényképezd le őket pontosan felülről, úgy, hogy az egész papírlap rajta legyen a képen. A papírlap adja a léptéket: a méretét a {{ui:toolInsert.paper}} alatt választod ki - A3-tól A6-ig és B5, az észak-amerikai Letter, Legal, Tabloid, Half Letter és Executive, vagy {{ui:toolInsert.paper.custom}} a két oldalával mm-ben. Mindegy, hogy álló vagy fekvő helyzetben van. A layerling megkeresi a papírlapot, kiegyenesíti a képet, és a papírlapra vágja, így egy kissé ferdén készült fotó is helyes méreteket ad. Néhány dolog javít az eredményen:
 
 - A lehető legmagasabbról fényképezz, és ha kell, nagyíts rá. Csak az méretarányos, ami laposan fekszik a papíron: közelről egy vastag szerszám nagyobbnak látszik, mint amekkora, és az oldalai is látszanak.
@@ -265,6 +267,8 @@ A beállítások alatti sor a kész méretet adja meg. A {{ui:toolInsert.ok}} a 
 Illeszkedik az IKEA Skådis perforált falakhoz: 5 × 15 mm-es nyílások 40 mm-es raszterben, kb. 5 mm vastag lapokhoz. Nincs kapcsolata az IKEA-val.
 
 A {{ui:shape.skadis}} (alakzatkönyvtár, {{ui:library.section.wallSystem}} alatt) lyukacsos táblára akaszt dolgokat. Úgy áll, ahogy a falon lóg: egy lap kampókkal a hátoldalán, amelyek a tábla réseibe akadnak – 5 × 15 mm-esek, 40 mm-es rácsban, egy kb. 5 mm vastag táblában. A szélesség és a magasság a lapé. Felül egy sor kampó fut 40 mm-enként, annyi, amennyi a szélességbe fér: 30 mm egy kampót ad, 80 mm kettőt. Minden további 40 mm-rel lejjebb, ameddig a lap ér, egy sor csap tartja, hogy ne billenjen. A {{ui:prop.skadisPlate}} a lap vastagságát adja meg, a {{ui:prop.skadisClearance}} az oldalankénti hézagot a résekben, 0,2 mm, ha nem változtatod: nagyobb, ha a kampó nehezen megy be, kisebb, ha lötyög.
+
+![A Nordic Hook forma lyukasztott falhoz: a kampós lap és jobbra a beállításai (alkatrész, kampó stílusa, szélesség és magasság).](shot:skadis)
 
 {{ui:prop.skadisFillet}} lekerekíti a belső sarkot minden kampó és csap fölött, ahol kilép a lapból, hogy a lapra ható terhelés ne egy éles bemetszésnél húzzon; egy új kampón 1 mm. Csak a felső oldal lesz kerek: az alsó a rés szélén fekszik fel, a fül pedig a tábla hátoldalán, ezért ezek élesek maradnak. A lekerekítés a kampóval együtt megy be a résbe, ezért legfeljebb 2 mm, kis hézagnál kisebb, például 0,1 mm hézagnál 1 mm.
 
@@ -400,6 +404,8 @@ Egy oldalán fekvő **menetes furat** teteje ugyanígy belóg. Adj neki saját c
 
 Egy elektronikai doboznak nyílás kell a kábelhez. A {{ui:shape.port}} pontosan ez: fekvő kivágás lekerekített sarkokkal. A {{ui:prop.portPreset}} mezőben válaszd ki az aljzatot - {{ui:port.usbC}}, {{ui:port.microUsb}} vagy {{ui:port.usbA}} -, és megkapja annak méretét, minden oldalon kb. 0,25 mm hézaggal. A {{ui:port.usbCPlug}} a fal mögött ülő aljzathoz való, ahol a dugó házának is be kell férnie. A szélesség, a magasság és a {{ui:prop.portCorner}} kézzel is állítható; ilyenkor a lista ezt mutatja: {{ui:port.custom}}. A {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} és {{ui:port.miniDisplayPort}} alsó sarkai az aljzathoz hasonlóan ferdén levágottak, DisplayPortnál csak a bal, a {{ui:port.rj45}} pedig hálózati aljzathoz való; ezek a méretek a gyártók ajánlott panelkivágásaiból és a VESA-rajzokból származnak. A {{ui:prop.portClearance}} minden oldalon további hézagot ad ehhez, és a lista továbbra is az aljzatot mutatja: nyomtatott dobozhoz 0,2–0,5 mm, hogy a panel becsússzon.
 
+![Egy csatlakozónyílás az oldalán fekvő lyukként, a beállításokban az aljzatok listájával (itt USB-C) és a méretekkel.](shot:port)
+
 Modellakkukhoz és motorokhoz a listában van {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} és {{ui:port.mpx}}, fekve, és körben kb. 0,25 mm-rel nagyobb a dugónál, hogy átférjen rajta - a méretek az Amass rajzaiból és a Multiplextől. A {{ui:port.dsub9}} a soros port (RS-232 vagy RS-485) dugójának panelkivágása, az oldalai a dugóhoz hasonlóan ferdék. A két 3,18 mm-es csavarfurata vele jön, 24,99 mm-re egymástól, a nyílás közepének magasságában: a nyílás és a furatok egy csoport, így együtt mozognak és fordulnak, és a fallal csoportosítva mind kivágódik.
 
 Az Anderson Powerpole csatlakozókhoz (PP15, PP30 és PP45) a listában {{ui:port.powerpole1}}–{{ui:port.powerpole4}} van: a házak egymás mellé tolva, pólusonként 7,9 mm, helyet hagyva a fecskefarkas nyelveknek, körben kb. 0,25 mm hézaggal - a méretek az Anderson rajzáról.
@@ -417,6 +423,8 @@ A Raspberry Pi lapokon a microSD foglalat is szélső csatlakozó a bal oldalon,
 ## Hengeres és kúpos süllyesztés
 
 Egy csavarfej gyakran ne álljon ki. A {{ui:shape.counterbore}} egy belső kulcsnyílású, hengeres fejű csavarhoz (DIN 912) vág kerek zsebet, a {{ui:shape.countersink}} egy süllyesztett fejű csavarhoz (DIN 7991) kúpot. Mindkettő a fej felőli végével felfelé áll: a {{ui:prop.screwHoleHead}} a zseb vagy a kúp átmérője, a {{ui:prop.screwHoleShaft}} az alatta lévő furat, a {{ui:prop.screwHoleLength}} a teljes hossz. A hengeres süllyesztésnél a {{ui:prop.screwHoleHeadDepth}}, a kúposnál a {{ui:prop.screwHoleAngle}} értékét állítod be (a 90° a süllyesztett fejű csavarokhoz illik). Az alapértékek M3-as csavarhoz illenek.
+
+![Süllyesztés lyukformaként: fej és szár egyetlen testben, a beállításokban a csavar mérete, a fej átmérője, a szár átmérője és a fej mélysége.](shot:counterbore)
 
 A(z) {{ui:shape.doubleCountersink}} mindkét oldalán letört szélű lyuk, olyan laphoz, amelynek elöl és hátul is szépnek kell lennie. Az alakzattárban nincs saját bejegyzése: vedd a(z) {{ui:shape.countersink}} alakzatot, és a tulajdonságai között kapcsold be a(z) {{ui:prop.screwHoleBothSides}} kapcsolót (a már kettős süllyesztésű testeknél be van kapcsolva): mindkét végén egy kúp nyílik a(z) {{ui:prop.screwHoleHead}} méretére, köztük a(z) {{ui:prop.screwHoleShaft}}. A(z) {{ui:prop.screwHoleAngle}} és a(z) {{ui:prop.screwHoleLength}} értékét úgy állítod, mint eddig. Ha a lyuk túl rövid két teljes kúphoz, azok ezzel a szöggel középen találkoznak, és a szár szélesebb marad, mint amit beállítottál: 10 mm-es fej, 6 mm-es szár, 90° és 2 mm-es hossz két 10-ről 8 mm-re szűkülő kúpot ad. Lyukként úgy tolod át egy alkatrészen, mint a többit.
 

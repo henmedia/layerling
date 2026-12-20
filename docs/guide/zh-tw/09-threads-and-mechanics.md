@@ -231,6 +231,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 形狀庫中 {{ui:shape.gridfinity}} 旁邊的 {{ui:shape.toolInsert}} 會做出一個托盤，為每件工具都留有一個貼合工具本身輪廓的凹槽——可用於工具箱、抽屜或 Gridfinity 底板。輪廓來自照片或 SVG 圖形；兩者都可以用 {{ui:toolInsert.browse}} 選取。
 
+![工具嵌件視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
+
 用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並輸入兩邊的長度（mm）。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
 
 - 盡量從高處拍照，需要時用變焦拉近。只有平放在紙上的部分才符合比例：從近處看，厚的工具看起來比實際大，還會露出側面。
@@ -265,6 +267,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 適用於 IKEA Skådis 洞洞板：5 × 15 mm 的槽孔，間距 40 mm，板厚約 5 mm。與 IKEA 無關聯。
 
 {{ui:shape.skadis}}（形狀庫，位於{{ui:library.section.wallSystem}}）用來把東西掛在洞洞板上。它按掛在牆上的樣子擺放：一塊背面帶掛鉤的板，掛鉤插入洞洞板的槽中——槽為 5 × 15 mm，間距 40 mm，板厚約 5 mm。寬度和高度就是這塊板的尺寸。頂部有一排間距 40 mm 的掛鉤，寬度能放幾個就放幾個：30 mm 一個，80 mm 兩個。板子每向下延伸 40 mm，就多一排銷，防止它傾斜。{{ui:prop.skadisPlate}} 設定板的厚度，{{ui:prop.skadisClearance}} 設定每側在槽中的間隙，預設 0.2 mm：掛鉤難以掛入時調大，晃動時調小。
+
+![用於掛板的 Nordic Hook 形狀：掛鉤板及右側設定（零件、掛鉤樣式、寬度與高度）。](shot:skadis)
 
 {{ui:prop.skadisFillet}}把每個掛鉤和插銷從板上伸出處的上方內角做成圓角，這樣板上的負載就不會拉扯一個尖銳的缺口；新掛鉤為 1 mm。只有上側做圓角：下側靠在槽的邊緣上，鉤唇貼著洞洞板的背面，所以它們保持直角。圓角會隨掛鉤一起進入槽中，因此最大 2 mm，槽內間隙小時更小，例如間隙 0.1 mm 時為 1 mm。
 
@@ -400,6 +404,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 電子產品外殼需要為線材留開孔。{{ui:shape.port}} 就是這種開孔：一個橫放、帶圓角的挖空體。在 {{ui:prop.portPreset}} 中選擇接頭（{{ui:port.usbC}}、{{ui:port.microUsb}} 或 {{ui:port.usbA}}），它就會取得該接頭的尺寸，並在每邊多留約 0.25 mm 間隙。{{ui:port.usbCPlug}} 用於裝在壁後方的接頭，插頭外殼需要伸進來。寬度、高度和 {{ui:prop.portCorner}} 都可以手動修改，此時清單會顯示 {{ui:port.custom}}。{{ui:port.hdmi}}、{{ui:port.miniHdmi}}、{{ui:port.microHdmi}}、{{ui:port.displayPort}} 和 {{ui:port.miniDisplayPort}} 像接頭本身一樣把下方的角斜切掉，DisplayPort 只切左下角；{{ui:port.rj45}} 適用於網路接頭。這些尺寸來自廠商建議的面板開孔和 VESA 圖紙。 {{ui:prop.portClearance}} 會在此基礎上在每一側再加間隙，清單仍顯示該接頭：列印的盒子用 0.2 到 0.5 mm，讓電路板能滑進去。
 
+![連接埠開口，是側躺的孔，設定中有插座清單（這裡是 USB-C）與尺寸。](shot:port)
+
 對於航模電池和馬達，清單裡有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，橫放，四周比插頭大約寬 0.25 mm，讓插頭能穿過——尺寸取自 Amass 和 Multiplex 的圖紙。{{ui:port.dsub9}}是序列埠（RS-232 或 RS-485）插頭的面板開孔，兩側像插頭一樣傾斜。它的兩個螺絲孔（3.18 mm）一併帶上，相距 24.99 mm，位於開口的中間高度：開口和孔是一個群組，會一起移動和旋轉，與牆壁成組後三者一起被切開。
 
 對於 Anderson Powerpole（PP15、PP30 和 PP45），清單裡有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外殼並排拼插，每極 7.9 mm，留出燕尾榫凸舌的位置，四周約有 0.25 mm 餘量——尺寸來自 Anderson 的圖紙。
@@ -417,6 +423,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 ## 沉頭孔與錐形沉頭孔
 
 螺絲頭常常不該凸出。{{ui:shape.counterbore}} 為內六角螺絲（DIN 912）切出圓形沉頭孔，{{ui:shape.countersink}} 為沉頭螺絲（DIN 7991）切出錐形沉頭孔。兩者都以頭部一端朝上：{{ui:prop.screwHoleHead}} 是沉頭孔或錐面的直徑，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是總長度。沉頭孔上你設定 {{ui:prop.screwHoleHeadDepth}}，錐形沉頭孔上設定 {{ui:prop.screwHoleAngle}}（90° 適合沉頭螺絲）。預設值適合 M3 螺絲。
+
+![作為孔形狀的沉頭孔：頭部與桿在同一個實體中，設定中有螺絲規格、頭部直徑、桿直徑與頭部深度。](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} 是兩面都倒角的孔，用於正面與背面都要整潔的板件。它在形狀庫裡沒有獨立項目：取用 {{ui:shape.countersink}}，並在其屬性中開啟 {{ui:prop.screwHoleBothSides}}（本身就是雙面錐形沉頭孔的實體已顯示該開關開啟）：兩端各有一個錐面張開到 {{ui:prop.screwHoleHead}}，中間是 {{ui:prop.screwHoleShaft}}。你照舊設定 {{ui:prop.screwHoleAngle}} 與 {{ui:prop.screwHoleLength}}。如果孔太短，容不下兩個完整的錐面，它們會以該角度在中央相接，桿部會比你設定的更寬：10 mm 的頭部、6 mm 的桿部、90° 與 2 mm 的長度，會形成兩個從 10 mm 收窄到 8 mm 的錐面。作為孔，它像其他孔一樣被推穿零件。
 

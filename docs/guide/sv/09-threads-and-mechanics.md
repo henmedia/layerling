@@ -231,6 +231,8 @@ Basplattor utskrivna i flera delar kan fogas ihop med {{ui:prop.gridfinitySwallo
 
 {{ui:shape.toolInsert}} i formbiblioteket, bredvid {{ui:shape.gridfinity}}, skapar en insats med en ficka för varje verktyg, formad efter verktygens egna konturer – för en verktygslåda, en utdragslåda eller en Gridfinity-basplatta. Konturerna kommer från ett foto eller från en SVG-ritning; {{ui:toolInsert.browse}} tar emot båda.
 
+![Fönstret Verktygsinsats: välj ett foto eller en SVG-fil, pappersarket under verktygen och utrymmet runt om.](shot:tool-insert)
+
 För ett foto lägger du verktygen på ett pappersark på ett mörkare bord, så som de ska ligga i insatsen, och tar bilden rakt uppifrån med hela arket i bild. Arket ger skalan: välj dess storlek under {{ui:toolInsert.paper}} – A3 till A6 och B5, de nordamerikanska formaten Letter, Legal, Tabloid, Half Letter och Executive, eller {{ui:toolInsert.paper.custom}} med dess två sidor i mm. Om det ligger på höjden eller på tvären spelar ingen roll. layerling hittar arket, rätar upp bilden och beskär den till arket, så även ett foto som är taget lite snett ger rätt mått. Några saker gör resultatet bättre:
 
 - Ta fotot från så högt upp du kan och zooma in vid behov. Bara det som ligger plant på arket är skalenligt: på nära håll ser ett tjockt verktyg större ut än det är, och dess sidor syns.
@@ -265,6 +267,8 @@ Raden under inställningarna anger den färdiga storleken. {{ui:toolInsert.ok}} 
 Passar IKEA Skådis hålplattor: spår på 5 × 15 mm i ett 40 mm-rutnät, skivor på cirka 5 mm tjocklek. Inte knutet till IKEA.
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.wallSystem}}) hänger upp saker på en hålvägg. Den står som den hänger på väggen: en platta med krokar på baksidan som går in i tavlans slitsar, 5 × 15 mm i ett rutnät på 40 mm, i en tavla som är ungefär 5 mm tjock. Bredd och höjd är plattans. Upptill löper en rad krokar med 40 mm mellanrum, så många som bredden rymmer: 30 mm ger en krok, 80 mm två. Varje 40 mm längre ner, så långt plattan räcker, får en rad tappar som hindrar den från att tippa. {{ui:prop.skadisPlate}} anger hur tjock plattan är och {{ui:prop.skadisClearance}} spelet per sida i slitsarna, 0,2 mm om du inte ändrar det: större om kroken är svår att hänga i, mindre om den vickar.
+
+![Formen Nordic Hook för en hålplatta: krokplattan och dess inställningar till höger (del, krokstil, bredd och höjd).](shot:skadis)
 
 {{ui:prop.skadisFillet}} rundar av innerhörnet ovanför varje krok och tapp, där den går ut från plattan, så att en last på plattan inte drar i en skarp skåra; en ny krok har 1 mm. Bara ovansidan rundas: undersidan vilar på springans kant och läppen ligger mot tavlans baksida, så de förblir skarpa. Rundningen går in i springan med kroken, så den är högst 2 mm och mindre med lite spel, till exempel 1 mm vid 0,1 mm spel.
 
@@ -400,6 +404,8 @@ Ett **gängat hål** på sidan hänger ned upptill på samma sätt. Ge det ett e
 
 En låda för elektronik behöver en öppning för kabeln. {{ui:shape.port}} är den öppningen: ett hål som ligger på sidan med rundade hörn. Välj kontakten under {{ui:prop.portPreset}} – {{ui:port.usbC}}, {{ui:port.microUsb}} eller {{ui:port.usbA}} – så får den uttagets mått plus ungefär 0,25 mm utrymme på varje sida. {{ui:port.usbCPlug}} är för ett uttag som sitter bakom väggen där kontaktens kåpa måste nå in. Bredd, höjd och {{ui:prop.portCorner}} kan ändras för hand; listan visar då {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} och {{ui:port.miniDisplayPort}} har sina nedre hörn avfasade snett precis som kontakten, DisplayPort bara det vänstra, och {{ui:port.rj45}} passar ett nätverksuttag; dessa mått kommer från tillverkarnas rekommenderade panelurtagningar och VESA-ritningarna. {{ui:prop.portClearance}} lägger till mer utrymme på varje sida utöver det, och listan visar fortfarande kontakten: för ett utskrivet hölje 0,2 till 0,5 mm så att kortet glider in.
 
+![En portöppning som ett hål liggande på sidan, med listan över uttag (här USB-C) och måtten i inställningarna.](shot:port)
+
 För modellbatterier och motorer innehåller listan {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} och {{ui:port.mpx}}, liggande och cirka 0,25 mm vidare än kontakten runtom så att den går igenom – måtten kommer från Amass ritningar och Multiplex. {{ui:port.dsub9}} är paneluttaget för serieportens kontakt (RS-232 eller RS-485), med sidorna lutande som kontakten. Dess två skruvhål på 3,18 mm följer med, 24,99 mm isär på öppningens mitthöjd: öppningen och hålen bildar en grupp så att de flyttas och vrids tillsammans, och grupperade med en vägg skärs alla tre ut.
 
 För Anderson Powerpole (PP15, PP30 och PP45) finns {{ui:port.powerpole1}} till {{ui:port.powerpole4}} i listan: kåporna staplade bredvid varandra, 7,9 mm per pol, med plats för deras laxstjärtsfjädrar och omkring 0,25 mm runtom – måtten från Andersons ritning.
@@ -417,6 +423,8 @@ På Raspberry Pi-korten är microSD-kortplatsen också en kontakt vid vänstra k
 ## Planförsänkning och försänkning
 
 En skruvskalle ska ofta inte sticka upp. {{ui:shape.counterbore}} skär ut en rund ficka för en cylindrisk skruv (DIN 912), {{ui:shape.countersink}} en kon för en försänkt skruv (DIN 7991). Båda står med skalländen uppåt: {{ui:prop.screwHoleHead}} är diametern på fickan eller konen, {{ui:prop.screwHoleShaft}} hålet nedanför, {{ui:prop.screwHoleLength}} hela längden. På planförsänkningen ställer du in {{ui:prop.screwHoleHeadDepth}}, på försänkningen {{ui:prop.screwHoleAngle}} (90° passar försänkta skruvar). Standardvärdena passar en M3-skruv.
+
+![En försänkning som hålform: huvud och skaft i en kropp, i inställningarna skruvstorlek, huvuddiameter, skaftdiameter och huvuddjup.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} är ett hål fasat på båda sidor, för en platta som ska se prydlig ut både fram och bak. Den har ingen egen post i formbiblioteket: ta {{ui:shape.countersink}} och slå på {{ui:prop.screwHoleBothSides}} i dess egenskaper (kroppar som redan är en dubbel försänkning visar brytaren påslagen): en kon i vardera änden öppnar upp till {{ui:prop.screwHoleHead}}, med {{ui:prop.screwHoleShaft}} emellan. Du ställer in {{ui:prop.screwHoleAngle}} och {{ui:prop.screwHoleLength}} som förut. Är hålet för kort för två fulla koner möts de i mitten i den vinkeln och skaftet förblir bredare än du ställt in: en skalle på 10 mm, ett skaft på 6 mm, 90° och en längd på 2 mm ger två koner från 10 ned till 8 mm. Som hål skjuts det genom en del precis som de andra.
 

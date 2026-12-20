@@ -231,6 +231,8 @@ Plăcile de bază printate în mai multe bucăți pot fi unite cu {{ui:prop.grid
 
 {{ui:shape.toolInsert}} din biblioteca de forme, lângă {{ui:shape.gridfinity}}, face o tavă cu un locaș pentru fiecare sculă, potrivit după conturul sculei - pentru o cutie de scule, un sertar sau o placă de bază Gridfinity. Contururile vin dintr-o fotografie sau dintr-un desen SVG; {{ui:toolInsert.browse}} le primește pe amândouă.
 
+![Fereastra Inserție pentru scule: alegerea unei fotografii sau a unui fișier SVG, foaia de hârtie sub scule și jocul de jur împrejur.](shot:tool-insert)
+
 Pentru o fotografie, pune sculele pe o foaie de hârtie, pe o masă mai închisă la culoare, așa cum trebuie să stea în inserție, și fă fotografia drept de sus, cu toată foaia în imagine. Foaia dă scara: alege mărimea ei la {{ui:toolInsert.paper}} - de la A3 la A6 și B5, formatele nord-americane Letter, Legal, Tabloid, Half Letter și Executive, sau {{ui:toolInsert.paper.custom}}, cu cele două laturi ale ei în mm. Nu contează dacă foaia stă pe verticală sau pe orizontală. layerling găsește foaia, îndreaptă imaginea și o decupează după foaie, așa că și o fotografie făcută puțin oblic dă măsurile corecte. Câteva lucruri fac rezultatul mai bun:
 
 - Fă fotografia de cât mai sus poți și apropie cu zoomul dacă e nevoie. Doar ce stă întins pe foaie este la scară: văzută de aproape, o sculă groasă pare mai mare decât este, iar laturile ei se văd.
@@ -265,6 +267,8 @@ Rândul de sub setări arată mărimea finală. {{ui:toolInsert.ok}} așază ins
 Se potrivește plăcilor perforate IKEA Skådis: fante de 5 × 15 mm pe o grilă de 40 mm, plăci groase de aproximativ 5 mm. Fără legătură cu IKEA.
 
 {{ui:shape.skadis}} (biblioteca de forme, la {{ui:library.section.wallSystem}}) agață lucruri pe un panou perforat. Stă așa cum atârnă pe perete: o placă cu cârlige pe spate, care intră în fantele panoului, de 5 × 15 mm pe o grilă de 40 mm, într-un panou gros de aproximativ 5 mm. Lățimea și înălțimea sunt cele ale plăcii. De-a lungul marginii de sus merge un rând de cârlige la 40 mm unul de altul, câte încap pe lățime: 30 mm dau un cârlig, 80 mm două. Fiecare 40 mm mai jos până unde ajunge placa primește un rând de știfturi care o împiedică să se încline. {{ui:prop.skadisPlate}} stabilește cât de groasă e placa, iar {{ui:prop.skadisClearance}} spațiul de pe fiecare parte din fante, 0,2 mm dacă nu îl schimbi: mărește-l dacă cârligul se agață greu, micșorează-l dacă se clatină.
+
+![Forma Nordic Hook pentru o placă perforată: placa cu cârlige și în dreapta setările ei (piesă, stil de cârlig, lățime și înălțime).](shot:skadis)
 
 {{ui:prop.skadisFillet}} rotunjește colțul interior de deasupra fiecărui cârlig și știft, acolo unde iese din placă, ca o sarcină pe placă să nu tragă de o crestătură ascuțită; un cârlig nou are 1 mm. Se rotunjește doar partea de sus: partea de jos se sprijină pe marginea fantei, iar buza stă lipită de spatele panoului, deci rămân drepte. Rotunjirea intră în fantă împreună cu cârligul, așa că are cel mult 2 mm și mai puțin când jocul e mic, de exemplu 1 mm la 0,1 mm joc.
 
@@ -400,6 +404,8 @@ O **gaură filetată** pe o parte se lasă sus în același fel. Dă-i o picătu
 
 O cutie pentru electronice are nevoie de o deschidere pentru cablu. {{ui:shape.port}} este acea deschidere: o gaură culcată pe o parte, cu colțuri rotunjite. Alege mufa la {{ui:prop.portPreset}} - {{ui:port.usbC}}, {{ui:port.microUsb}} sau {{ui:port.usbA}} - și primește mărimea mufei plus aproximativ 0,25 mm de loc pe fiecare parte. {{ui:port.usbCPlug}} este pentru o mufă care stă în spatele peretelui, unde carcasa ștecherului trebuie să ajungă înăuntru. Lățimea, înălțimea și {{ui:prop.portCorner}} pot fi schimbate manual; lista arată atunci {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} și {{ui:port.miniDisplayPort}} au colțurile de jos tăiate oblic ca mufa, DisplayPort doar pe cel stâng, iar {{ui:port.rj45}} se potrivește unei mufe de rețea; aceste dimensiuni provin din decupările de panou recomandate de producători și din desenele VESA. {{ui:prop.portClearance}} adaugă și mai mult loc pe fiecare parte peste acestea, iar lista arată în continuare mufa: pentru o cutie printată 0,2 până la 0,5 mm, ca placa să alunece înăuntru.
 
+![O deschidere de port ca o gaură culcată pe o parte, cu lista de mufe (aici USB-C) și dimensiunile în setări.](shot:port)
+
 Pentru baterii și motoare de modelism lista are {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} și {{ui:port.mpx}}, culcate și cu aproximativ 0,25 mm mai late decât ștecherul pe tot conturul, ca ștecherul să treacă - dimensiunile provin din desenele Amass și Multiplex. {{ui:port.dsub9}} este decuparea de panou pentru ștecherul portului serial (RS-232 sau RS-485), cu laturile oblice ca ștecherul. Vin cu ea cele două găuri de șurub de 3,18 mm, la 24,99 mm una de alta, la înălțimea de mijloc a deschiderii: deschiderea și găurile formează un grup, așa că se mută și se rotesc împreună, iar grupate cu un perete se taie toate trei.
 
 Pentru Anderson Powerpole (PP15, PP30 și PP45) lista are {{ui:port.powerpole1}} până la {{ui:port.powerpole4}}: carcasele așezate una lângă alta, 7,9 mm per pol, cu loc pentru limbile lor în coadă de rândunică și cam 0,25 mm pe tot conturul - dimensiunile provin din desenul Anderson.
@@ -417,6 +423,8 @@ Pe plăcile Raspberry Pi, slotul pentru cardul microSD este tot un conector la m
 ## Lamare și înecare
 
 Capul unui șurub nu ar trebui adesea să iasă în afară. {{ui:shape.counterbore}} taie un buzunar rotund pentru un șurub cu cap cilindric (DIN 912), {{ui:shape.countersink}} un con pentru un șurub cu cap înecat (DIN 7991). Ambele stau cu capătul capului în sus: {{ui:prop.screwHoleHead}} este diametrul buzunarului sau al conului, {{ui:prop.screwHoleShaft}} alezajul de sub el, {{ui:prop.screwHoleLength}} lungimea totală. La lamare setezi {{ui:prop.screwHoleHeadDepth}}, la înecare {{ui:prop.screwHoleAngle}} (90° convine șuruburilor cu cap înecat). Valorile implicite se potrivesc unui șurub M3.
+
+![O lamare ca formă de gaură: cap și tijă într-un singur corp, cu în setări mărimea șurubului, diametrul capului, diametrul tijei și adâncimea capului.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} este o gaură teșită pe ambele fețe, pentru o placă care trebuie să arate îngrijit pe față și pe spate. Nu are intrare proprie în biblioteca de forme: ia {{ui:shape.countersink}} și activează {{ui:prop.screwHoleBothSides}} în proprietățile ei (corpurile care sunt deja o înecare dublă arată comutatorul activat): câte un con la fiecare capăt se deschide spre {{ui:prop.screwHoleHead}}, cu {{ui:prop.screwHoleShaft}} între ele. Setezi {{ui:prop.screwHoleAngle}} și {{ui:prop.screwHoleLength}} ca înainte. Dacă gaura e prea scurtă pentru două conuri întregi, ele se întâlnesc la mijloc la acel unghi, iar tija rămâne mai lată decât ai setat: un cap de 10 mm, o tijă de 6 mm, 90° și o lungime de 2 mm fac două conuri de la 10 la 8 mm. Ca gaură este împinsă printr-o piesă ca celelalte.
 

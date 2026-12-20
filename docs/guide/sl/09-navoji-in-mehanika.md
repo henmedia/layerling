@@ -231,6 +231,8 @@ Podstavke, natisnjene v več kosih, lahko povežeš s stikalom {{ui:prop.gridfin
 
 {{ui:shape.toolInsert}} v knjižnici oblik, poleg {{ui:shape.gridfinity}}, naredi pladenj z ležiščem za vsako orodje, natančno po obrisih orodij - za zaboj za orodje, predal ali podstavek Gridfinity. Obrisi pridejo iz fotografije ali iz risbe SVG; {{ui:toolInsert.browse}} sprejme oboje.
 
+![Okno Vložek za orodje: izbira fotografije ali datoteke SVG, list papirja pod orodji in zračnost naokoli.](shot:tool-insert)
+
 Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj ležijo v vložku, in jih fotografiraj naravnost od zgoraj, tako da je na sliki ves list. List določa merilo: njegovo velikost izberi pod {{ui:toolInsert.paper}} - A3 do A6 in B5, severnoameriški formati Letter, Legal, Tabloid, Half Letter in Executive, ali {{ui:toolInsert.paper.custom}} z obema stranicama v mm. Ni pomembno, ali leži pokonci ali počez. layerling najde list, poravna sliko in jo obreže na list, zato da prave mere tudi fotografija, posneta malo postrani. Nekaj stvari izboljša rezultat:
 
 - Fotografiraj s čim večje višine in po potrebi približaj sliko. V merilu je samo tisto, kar leži plosko na listu: od blizu je debelo orodje videti večje, kot je, in vidijo se njegove stranice.
@@ -265,6 +267,8 @@ Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vlo
 Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, plošče debele okoli 5 mm. Brez povezave z IKEA.
 
 {{ui:shape.skadis}} (knjižnica oblik, pod {{ui:library.section.wallSystem}}) obesi stvari na luknjasto ploščo. Stoji tako, kot visi na steni: ploščica s kavlji zadaj, ki gredo v reže plošče, 5 × 15 mm v mreži 40 mm, v plošči debeline približno 5 mm. Širina in višina sta mere ploščice. Zgoraj teče vrsta kavljev na 40 mm, kolikor jih gre v širino: 30 mm da en kavelj, 80 mm dva. Vsakih 40 mm niže, kamor seže ploščica, dobi vrsto zatičev, da se ne nagne. {{ui:prop.skadisPlate}} določa debelino ploščice, {{ui:prop.skadisClearance}} pa zračnost na stran v režah, 0,2 mm, če je ne spremenite: večjo, če kavelj težko gre noter, manjšo, če se maje.
+
+![Oblika Nordic Hook za perforirano ploščo: plošča s kavlji in desno njene nastavitve (del, slog kavlja, širina in višina).](shot:skadis)
 
 {{ui:prop.skadisFillet}} zaobli notranji kot nad vsakim kavljem in čepom, kjer izstopa iz ploščice, da obremenitev ploščice ne vleče ostre zareze; nov kavelj ima 1 mm. Zaobli se le zgornja stran: spodnja leži na robu reže, zob pa nalega na hrbet plošče, zato ostaneta ostri. Zaobljenje gre v režo skupaj s kavljem, zato meri največ 2 mm in manj pri majhni zračnosti, na primer 1 mm pri 0,1 mm zračnosti.
 
@@ -399,6 +403,8 @@ Kapljično izvrtino naredi za luknjo in jo združi v skupino z delom. Z dolžino
 
 Ohišje za elektroniko potrebuje odprtino za kabel. {{ui:shape.port}} je prav to: ležeča izrezna oblika z zaobljenimi vogali. Pod {{ui:prop.portPreset}} izberi priključek - {{ui:port.usbC}}, {{ui:port.microUsb}} ali {{ui:port.usbA}} - in dobi njegovo mero z zračnostjo približno 0,25 mm na vsaki strani. {{ui:port.usbCPlug}} je za priključek, ki je za steno, kamor mora seči ohišje vtiča. Širino, višino in {{ui:prop.portCorner}} lahko spremeniš ročno; seznam takrat pokaže {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} in {{ui:port.miniDisplayPort}} imajo kot priključek poševno odrezane spodnje vogale, DisplayPort samo levega, {{ui:port.rj45}} pa je za omrežno vtičnico; mere izhajajo iz izrezov, ki jih priporočajo proizvajalci, in iz risb VESA. {{ui:prop.portClearance}} doda poleg tega še več prostora na vsaki strani, seznam pa še vedno kaže priključek: za natisnjeno ohišje 0,2 do 0,5 mm, da plošča zdrsne noter.
 
+![Odprtina za priključek kot luknja, ki leži na boku, v nastavitvah seznam vtičnic (tu USB-C) in mere.](shot:port)
+
 Za modelarske akumulatorje in motorje ima seznam {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} in {{ui:port.mpx}}, ležeče in vsenaokrog približno 0,25 mm večje od vtiča, da vtič gre skozi - mere iz risb podjetij Amass in Multiplex. {{ui:port.dsub9}} je izrez v plošči za vtič serijskih vrat (RS-232 ali RS-485), s poševnimi stranicami kot vtič. Njegovi dve luknji za vijaka (3,18 mm) pridete zraven, 24,99 mm narazen na polovici višine odprtine: odprtina in luknji sta ena skupina, se premikata in vrtita skupaj, in združene s steno se izrežejo vse tri.
 
 Za Anderson Powerpole (PP15, PP30 in PP45) ima seznam {{ui:port.powerpole1}} do {{ui:port.powerpole4}}: ohišja, nataknjena drugo ob drugo, 7,9 mm na pol, s prostorom za njihove lastovičje repe in vsenaokrog približno 0,25 mm zračnosti - mere iz Andersonove risbe.
@@ -416,6 +422,8 @@ Na ploščah Raspberry Pi je reža za kartico microSD prav tako priključek na l
 ## Stopničasta in udirna izvrtina
 
 Glava vijaka pogosto ne sme štrleti. {{ui:shape.counterbore}} za to izreže okroglo žep za valjasto glavo (DIN 912), {{ui:shape.countersink}} stožec za vijak z udirno glavo (DIN 7991). Obe stojita z glavo navzgor: {{ui:prop.screwHoleHead}} je premer žepa ali stožca, {{ui:prop.screwHoleShaft}} izvrtina pod njim, {{ui:prop.screwHoleLength}} celotna dolžina. Pri stopničasti izvrtini nastaviš {{ui:prop.screwHoleHeadDepth}}, pri udirni {{ui:prop.screwHoleAngle}} (90° ustreza vijakom z udirno glavo). Privzete vrednosti ustrezajo vijaku M3.
+
+![Poglobitev kot oblika luknje: glava in steblo v enem telesu, v nastavitvah velikost vijaka, premer glave, premer stebla in globina glave.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} je luknja s posnetim robom na obeh straneh, za ploščo, ki mora biti spredaj in zadaj lepa. V knjižnici oblik nima lastnega vnosa: vzemi {{ui:shape.countersink}} in v njegovih lastnostih vklopi {{ui:prop.screwHoleBothSides}} (telesa, ki so že dvojno ugrezanje, imajo stikalo vklopljeno): na vsakem koncu se stožec odpre na {{ui:prop.screwHoleHead}}, vmes pa je {{ui:prop.screwHoleShaft}}. {{ui:prop.screwHoleAngle}} in {{ui:prop.screwHoleLength}} nastaviš kot doslej. Če je luknja prekratka za dva cela stožca, se srečata na sredini pri tem kotu in telo ostane širše, kot si nastavil: glava 10 mm, telo 6 mm, 90° in dolžina 2 mm dajo dva stožca od 10 do 8 mm. Kot izrez jo porineš skozi del kot druge.
 

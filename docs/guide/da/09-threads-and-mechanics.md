@@ -231,6 +231,8 @@ Grundplader, der printes i flere stykker, kan samles med {{ui:prop.gridfinitySwa
 
 {{ui:shape.toolInsert}} i formbiblioteket, ved siden af {{ui:shape.gridfinity}}, laver en indsats med en lomme til hvert værktøj, tilpasset værktøjets eget omrids - til en værktøjskasse, en skuffe eller en Gridfinity-bundplade. Omridsene kommer fra et foto eller fra en SVG-tegning; {{ui:toolInsert.browse}} tager begge dele.
 
+![Vinduet Værktøjsindsats: vælg et foto eller en SVG-fil, papirarket under værktøjerne og rummet hele vejen rundt.](shot:tool-insert)
+
 Til et foto lægger du værktøjet på et ark papir på et mørkere bord, sådan som det skal ligge i indsatsen, og tager billedet lige ovenfra med hele arket i billedet. Arket giver målestokken: vælg dets størrelse under {{ui:toolInsert.paper}} - A3 til A6 og B5, de nordamerikanske formater Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med dets to sider i mm. Om det ligger på højkant eller på tværs, er lige meget. layerling finder arket, retter billedet op og beskærer det til arket, så også et foto, der er taget lidt skævt, giver de rigtige mål. Et par ting gør resultatet bedre:
 
 - Tag billedet så højt oppefra, som du kan, og zoom ind, hvis det er nødvendigt. Kun det, der ligger fladt på arket, er i rigtig målestok: tæt på ser et tykt værktøj større ud, end det er, og man ser dets sider.
@@ -265,6 +267,8 @@ Linjen under indstillingerne viser den færdige størrelse. {{ui:toolInsert.ok}}
 Passer til IKEA Skådis-hulplader: slidser på 5 × 15 mm i et 40 mm gitter, plader på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.wallSystem}}) hænger ting op på en hulplade. Den står, som den hænger på væggen: en plade med kroge på bagsiden, der går ind i tavlens slidser, 5 × 15 mm i et net på 40 mm, i en tavle på ca. 5 mm. Bredde og højde er pladens. Øverst løber en række kroge med 40 mm imellem, så mange som bredden rummer: 30 mm giver én krog, 80 mm to. For hver 40 mm længere nede, så langt pladen rækker, kommer en række tapper, så den ikke vipper. {{ui:prop.skadisPlate}} bestemmer, hvor tyk pladen er, og {{ui:prop.skadisClearance}} frirummet pr. side i slidserne, 0,2 mm, medmindre du ændrer det: større, hvis krogen er svær at hænge i, mindre, hvis den vipper.
+
+![Formen Nordic Hook til en hulplade: krogpladen og dens indstillinger til højre (del, krogtype, bredde og højde).](shot:skadis)
 
 {{ui:prop.skadisFillet}} afrunder inderhjørnet over hver krog og tap, hvor den går ud af pladen, så en belastning på pladen ikke trækker i et skarpt hak; en ny krog har 1 mm. Kun oversiden afrundes: undersiden hviler på slidsens kant, og læben ligger mod bagsiden af tavlen, så de forbliver skarpe. Afrundingen går ind i slidsen sammen med krogen, så den er højst 2 mm og mindre med lidt spillerum, for eksempel 1 mm ved 0,1 mm spillerum.
 
@@ -400,6 +404,8 @@ Et **gevindhul** på siden falder sammen foroven på samme måde. Giv det en dr�
 
 En kasse til elektronik skal have en åbning til kablet. {{ui:shape.port}} er netop den åbning: en liggende udskæring med afrundede hjørner. Vælg stikket under {{ui:prop.portPreset}} - {{ui:port.usbC}}, {{ui:port.microUsb}} eller {{ui:port.usbA}} - så får den stikkets mål plus ca. 0,25 mm luft på hver side. {{ui:port.usbCPlug}} er til et stik, der sidder bag væggen, så stikhuset skal kunne nå ind. Bredde, højde og {{ui:prop.portCorner}} kan ændres i hånden; listen viser så {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} og {{ui:port.miniDisplayPort}} har ligesom stikket skråt afskårne nederste hjørner, DisplayPort kun det venstre, og {{ui:port.rj45}} passer til et netværksstik; målene stammer fra producenternes anbefalede udskæringer og VESA-tegningerne. {{ui:prop.portClearance}} giver mere plads på hver side oveni det, og listen viser stadig stikket: til en printet kasse 0,2 til 0,5 mm, så printet kan skubbes ind.
 
+![En portåbning som et hul på siden, med listen over stik (her USB-C) og målene i indstillingerne.](shot:port)
+
 Til modelbatterier og motorer har listen {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} og {{ui:port.mpx}}, liggende og cirka 0,25 mm større end stikket hele vejen rundt, så stikket kan komme igennem - målene fra tegningerne fra Amass og Multiplex. {{ui:port.dsub9}} er paneludskæringen til stikket på den serielle port (RS-232 eller RS-485), med skrå sider som stikket. Dets to skruehuller (3,18 mm) følger med, 24,99 mm fra hinanden i åbningens midte: åbningen og hullerne er én gruppe, så de flyttes og drejes sammen, og grupperet med en væg skæres alle tre ud.
 
 Til Anderson Powerpole (PP15, PP30 og PP45) har listen {{ui:port.powerpole1}} til {{ui:port.powerpole4}}: husene sat side om side, 7,9 mm pr. pol, med plads til deres svalehaler og cirka 0,25 mm luft hele vejen rundt - målene fra Andersons tegning.
@@ -417,6 +423,8 @@ På Raspberry Pi-kortene er microSD-kortholderen også et stik ved den venstre k
 ## Forsænkning og undersænkning
 
 Et skruehoved bør ofte ikke stå ovenpå. {{ui:shape.counterbore}} skærer en rund lomme til en unbrakoskrue (DIN 912), {{ui:shape.countersink}} en kegle til en skrue med undersænket hoved (DIN 7991). Begge står med hovedenden opad: {{ui:prop.screwHoleHead}} er diameteren af lommen eller keglen, {{ui:prop.screwHoleShaft}} boringen under den, {{ui:prop.screwHoleLength}} den samlede længde. På forsænkningen sætter du {{ui:prop.screwHoleHeadDepth}}, på undersænkningen {{ui:prop.screwHoleAngle}} (90° passer til undersænkede skruer). Standardværdierne passer til en M3-skrue.
+
+![En forsænkning som hulform: hoved og skaft i ét legeme, i indstillingerne skruestørrelse, hoveddiameter, skaftdiameter og hoveddybde.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} er et hul der er fased på begge flader, til en plade der skal se ordentlig ud foran og bagpå. Det har ingen egen post i formbiblioteket: tag {{ui:shape.countersink}} og slå {{ui:prop.screwHoleBothSides}} til i dens egenskaber (legemer der allerede er en dobbeltundersænkning viser kontakten tændt): en kegle i hver ende åbner ud til {{ui:prop.screwHoleHead}}, med {{ui:prop.screwHoleShaft}} mellem dem. Du sætter {{ui:prop.screwHoleAngle}} og {{ui:prop.screwHoleLength}} som før. Er hullet for kort til to fulde kegler, mødes de i midten ved den vinkel, og skaftet bliver bredere end du satte: et hoved på 10 mm, et skaft på 6 mm, 90° og en længde på 2 mm giver to kegler fra 10 ned til 8 mm. Som hul skubbes det gennem en del som de andre.
 

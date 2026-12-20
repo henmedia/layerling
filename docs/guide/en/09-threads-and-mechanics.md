@@ -231,6 +231,8 @@ Baseplates printed in several pieces can be joined with {{ui:prop.gridfinitySwal
 
 {{ui:shape.toolInsert}} in the shape library, beside {{ui:shape.gridfinity}}, makes a tray with a pocket for every tool, fitted to the tools' own outlines - for a toolbox, a drawer or a Gridfinity baseplate. The outlines come from a photo or from an SVG drawing; {{ui:toolInsert.browse}} takes either.
 
+![The Tool insert window: choose a photo or an SVG file, the sheet of paper under the tools and the room all round.](shot:tool-insert)
+
 For a photo, lay the tools on a sheet of paper on a darker table, the way they should lie in the insert, and take the picture from straight above with the whole sheet in it. The sheet gives the scale: choose its size under {{ui:toolInsert.paper}} - A3 to A6 and B5, the North American Letter, Legal, Tabloid, Half Letter and Executive, or {{ui:toolInsert.paper.custom}} with its two sides in mm. Whether it lies upright or crosswise does not matter. layerling finds the sheet, straightens the picture and cuts it to the sheet, so a photo taken a little at a slant still gives the right measures. A few things make the result better:
 
 - Take the photo from as far up as you can and zoom in if needed. Only what lies flat on the sheet is true to scale: seen from near by, a thick tool looks larger than it is, and its sides show.
@@ -265,6 +267,8 @@ The line under the settings gives the finished size. {{ui:toolInsert.ok}} puts t
 Fits IKEA Skådis pegboards: slots of 5 × 15 mm on a 40 mm grid, boards about 5 mm thick. Not affiliated with IKEA.
 
 The {{ui:shape.skadis}} (shape library, under {{ui:library.section.wallSystem}}) hangs things on a pegboard. It stands as it hangs on the wall: a plate with hooks on its back that go into the board's slots, which are 5 × 15 mm on a 40 mm grid in a board about 5 mm thick. Width and height are the plate's. A row of hooks 40 mm apart runs along its top, as many as the width holds: 30 mm gives one hook, 80 mm two. Every 40 mm further down that the plate reaches gets a row of pegs that keep it from tilting. {{ui:prop.skadisPlate}} sets how thick the plate is, and {{ui:prop.skadisClearance}} the room per side in the slots, 0.2 mm unless you change it: make it larger if the hook is hard to hang in, smaller if it wobbles.
+
+![The Nordic Hook shape for a pegboard: the hook plate with its settings on the right (part, hook style, width and height).](shot:skadis)
 
 {{ui:prop.skadisFillet}} rounds the inner corner above every hook and peg, where it leaves the plate, so a load on the plate does not pull on a sharp notch there; a new hook has 1 mm. Only the top side is rounded: the underside rests on the edge of the slot and the lip lies against the back of the board, so they stay square. The rounding goes into the slot with the hook, so it is at most 2 mm, and less with little room in the slot, such as 1 mm at 0.1 mm room.
 
@@ -399,6 +403,8 @@ A **tapped hole** on its side sags at the top in the same way. Give it a teardro
 
 A box for electronics needs an opening for the cable. The {{ui:shape.port}} is that opening: a hole lying on its side, with rounded corners. Pick the socket under {{ui:prop.portPreset}} - {{ui:port.usbC}}, {{ui:port.microUsb}} or {{ui:port.usbA}} - and it gets the socket's size plus about 0.25 mm of room on every side. {{ui:port.usbCPlug}} is for a socket that sits behind the wall, where the plug's housing has to reach in. The width, the height and the {{ui:prop.portCorner}} can be changed by hand; the list then shows {{ui:port.custom}}. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} and {{ui:port.miniDisplayPort}} have their lower corners cut off at a slant like the socket, DisplayPort only the left one, and {{ui:port.rj45}} fits a network jack; these sizes come from the makers' recommended panel cut-outs and the VESA drawings. {{ui:prop.portClearance}} adds more room on every side on top of that, and the list still shows the socket: for a printed box 0.2 to 0.5 mm, so the board slides in.
 
+![A port opening as a hole lying on its side, with the socket list (USB-C here) and the measures in the settings.](shot:port)
+
 For model batteries and motors the list has {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} and {{ui:port.mpx}}, lying and about 0.25 mm wider than the plug all round, so the plug goes through - the sizes from the Amass drawings and Multiplex. {{ui:port.dsub9}} is the panel cut-out for the serial port's plug (RS-232 or RS-485), its sides slanting like the plug. Its two 3.18 mm screw holes come with it, 24.99 mm apart at the opening's middle height: the opening and the holes are one group, so they move and turn together, and grouped with a wall all three are cut.
 
 For Anderson Powerpole (PP15, PP30 and PP45) the list has {{ui:port.powerpole1}} to {{ui:port.powerpole4}}: the housings stacked side by side, 7.9 mm per pole, with room for their dovetail tongues and about 0.25 mm all round - the sizes from the Anderson drawing.
@@ -416,6 +422,8 @@ On the Raspberry Pi boards, the microSD card slot is a connector at the left edg
 ## Counterbore and countersink
 
 A screw head often should not stand proud. The {{ui:shape.counterbore}} cuts a round pocket for a socket-head screw (DIN 912), the {{ui:shape.countersink}} a cone for a countersunk screw (DIN 7991). Both stand with the head end up: the {{ui:prop.screwHoleHead}} is the diameter of the pocket or the cone, the {{ui:prop.screwHoleShaft}} the bore below it, the {{ui:prop.screwHoleLength}} the whole length. On the counterbore you set the {{ui:prop.screwHoleHeadDepth}}, on the countersink the {{ui:prop.screwHoleAngle}} (90° suits countersunk screws). The defaults fit an M3 screw.
+
+![A counterbore as a hole shape: head and shaft in one body, with the screw size, head diameter, shaft diameter and head depth in the settings.](shot:counterbore)
 
 The {{ui:shape.doubleCountersink}} is a hole chamfered on both faces, for a plate that is to look neat on its front and its back. It has no entry of its own in the shape library: take the {{ui:shape.countersink}} and switch on {{ui:prop.screwHoleBothSides}} in its properties (bodies that are a double countersink already show the switch on): a cone at each end opens to the {{ui:prop.screwHoleHead}}, with the {{ui:prop.screwHoleShaft}} between them. You set the {{ui:prop.screwHoleAngle}} and the {{ui:prop.screwHoleLength}} as before. If the hole is too short for two full cones, they meet in the middle at that angle and the shaft stays wider than you set: a head of 10 mm, a shaft of 6 mm, 90° and a length of 2 mm make two cones from 10 down to 8 mm. As a hole it is pushed through a part like the others.
 
