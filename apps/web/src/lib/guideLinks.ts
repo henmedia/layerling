@@ -263,6 +263,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
     case "gear":
     case "hirth":
     case "pulley":
+    case "bearing":
       return "gears";
     case "spring":
       return "springs";
