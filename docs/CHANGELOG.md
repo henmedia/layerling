@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 47 (big designs):** Speed: snapping in the section view is 26x faster on big sections, and the overhang figures of the print check are 2.9x faster on big designs with large imported meshes (face orientation of large meshes 1.9x).
+
 - **Whole-project check, nineteenth pass, part 56 (small screens):** Small screens: on narrow or zoomed windows the title bar buttons, the footer, the collapsed toolbar group names, the two-column view bar, the workspace settings and the shortcuts list now stay inside the window and readable, and the workspace settings rows are readable in dark mode.
 
 - **Whole-project check, nineteenth pass, part 55 (keyboard):** Keyboard: Tab now walks the toolbar from top to bottom, the edge slider is named for screen readers, the body and snap menus give focus back when closed, the safe mode screen keeps Tab inside it, and four inputs show a focus ring.
