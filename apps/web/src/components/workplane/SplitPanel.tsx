@@ -111,7 +111,7 @@ export type SplitConnectorPreviewState =
     teeth?: SplitTeethRibbon[];
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
-    /** Snap fins: whether they run up a standing face. */
+    /** Grip fins: whether they run up a standing face. */
     snaps?: { upright: boolean };
     /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
     normals?: Array<[number, number, number]>;
@@ -149,7 +149,7 @@ export function splitConnectorSummary(
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
-    // Snap fins on a face that lies or leans: they print standing and break along the layers.
+    // Grip fins on a face that lies or leans: they print standing and break along the layers.
     if (snaps && preview.snaps && !preview.snaps.upright) lines.push(t("split.snapsLying"));
     if (kind === "lip" && tally.lipDepth !== undefined) {
       lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));
@@ -1118,6 +1118,10 @@ export function SplitPanel({
           onChange={(value) => onConnectorsChange({ clearance: value })}
         />
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        {/* Grip fins keep a least clearance (MIN_SNAP_CLEARANCE): with less set, the one they are made with. */}
+        {connectors.kind === "snaps" && snapFinMeasures(connectors).clearance > connectors.clearance + 1e-9 ? (
+          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatLengthWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
+        ) : null}
         <div className="split-connector-summary" role="status">
           {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
         </div>

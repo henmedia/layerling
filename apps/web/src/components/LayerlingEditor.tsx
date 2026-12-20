@@ -10609,7 +10609,7 @@ export function LayerlingEditor({
     if (!splitSession || splitSession.connectors.kind === "none" || splitConnectorPreview.state !== "done") return null;
     // A dovetail shows its tongues' outlines, dowels and plugs the rings of their holes.
     if (splitSession.connectors.kind === "dovetail") return splitConnectorPreview.tongues?.length ? { points: [], radius: 0, tongues: splitConnectorPreview.tongues } : null;
-    // Snap fins show as a dovetail's tongue does: the fins' foot on the cut face and their tip above it.
+    // Grip fins show as a dovetail's tongue does: the fins' foot on the cut face and their tip above it.
     if (splitSession.connectors.kind === "snaps") return splitConnectorPreview.tongues?.length ? { points: [], radius: 0, tongues: splitConnectorPreview.tongues } : null;
     // A lip shows its ring's two edges.
     if (splitSession.connectors.kind === "lip") return splitConnectorPreview.lips?.length ? { points: [], radius: 0, lips: splitConnectorPreview.lips } : null;
@@ -24517,7 +24517,7 @@ export function LayerlingEditor({
         if (connectorKind !== "snaps" && snapFields.some((field) => params[field] !== undefined)) throw new Error("snapDepth, snapThickness and snapHold go with connectors snaps");
         if ((connectorKind === "dovetail" || connectorKind === "magnets" || connectorKind === "teeth" || connectorKind === "snaps") && roundFields.some((field) => params[field] !== undefined)) {
           throw new Error(connectorKind === "snaps"
-            ? "connectorDiameter and connectorDepth go with dowels or plugs - snap fins take snapDepth, snapThickness and snapHold"
+            ? "connectorDiameter and connectorDepth go with dowels or plugs - grip fins take snapDepth, snapThickness and snapHold"
             : connectorKind === "magnets"
             ? "connectorDiameter and connectorDepth go with dowels or plugs - magnets take magnetDiameter and magnetHeight"
             : connectorKind === "teeth"
@@ -24654,7 +24654,7 @@ export function LayerlingEditor({
                       ? { depth: connectors.depth, lipWidth: connectors.lipWidth }
                       : { diameter: connectors.diameter, depth: connectors.depth }),
               ...(connectors.kind === "dowels" ? { dowelBase: connectors.dowelBase && !connectors.dowelFilament, dowelFilament: connectors.dowelFilament } : {}),
-              // Snap fins keep a least clearance (MIN_SNAP_CLEARANCE): the answer names the one they were made with.
+              // Grip fins keep a least clearance (MIN_SNAP_CLEARANCE): the answer names the one they were made with.
               clearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
               ...(() => {
                 // The spots' counts the cuts kept apart become one: how many got no connector (Discussion #2695).

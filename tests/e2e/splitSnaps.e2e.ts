@@ -8,7 +8,7 @@ import { planSplitConnectors, type ManifoldSolid } from "@/lib/manifoldSplit";
 import { CONNECTOR_WALL, MAX_SNAP_DEPTH, MAX_SNAP_HOLD, MAX_SNAP_THICKNESS, MIN_SNAP_DEPTH, MIN_SNAP_HOLD, MIN_SNAP_THICKNESS, normalizeSplitConnectorOptions, snapFinMeasures, splitFramePoint, SPLIT_CONNECTOR_DEFAULTS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 
 /*
- * Split's snap fins with the real kernel: both halves come out as one closed body each, the fins stand on the half on
+ * Split's grip fins with the real kernel: both halves come out as one closed body each, the fins stand on the half on
  * the minus side and their slots go into the other. Put together the halves meet only where each bump rests on its
  * dimple's slope - the light press that draws them shut - and pulled apart the bumps run into the slot's walls: that is
  * what holds. For a standing cut, a leaning one, a lying one, a tilted one, a thin plate, several pieces and every
@@ -95,7 +95,7 @@ async function halvesOf(shape: WorkplaneShape, plane: { axis: "x" | "y" | "z"; n
   return { result, plus, minus };
 }
 
-describe("snap fins in a box cut upright", () => {
+describe("grip fins in a box cut upright", () => {
   // 60 wide (x), 30 deep (z), 40 high (y): the cut face stands, 30 by 40.
   const shape = box(60, 30, 40);
   const plane = { axis: "x" as const, normal: [1, 0, 0] as Vec3, position: 0 };
@@ -266,12 +266,12 @@ describe("snap fins in a box cut upright", () => {
   });
 
   it("says in the status line how the halves go together", () => {
-    expect(withConnectorsNote("Split.", "snaps", { placed: 2, faces: 1, tooSmall: 0, tooThin: 0 })).toContain("2 pairs of snap fins");
-    expect(withConnectorsNote("Split.", "snaps", { placed: 0, faces: 1, tooSmall: 1, tooThin: 0 })).toContain("No snap fins fit");
+    expect(withConnectorsNote("Split.", "snaps", { placed: 2, faces: 1, tooSmall: 0, tooThin: 0 })).toContain("2 pairs of grip fins");
+    expect(withConnectorsNote("Split.", "snaps", { placed: 0, faces: 1, tooSmall: 1, tooThin: 0 })).toContain("No grip fins fit");
   });
 });
 
-describe("snap fins on other cuts", () => {
+describe("grip fins on other cuts", () => {
   it("run the long way of a cut face that lies, and the preview says it lies", async () => {
     // Cut level through a box 60 by 24: the face lies, its long way is x.
     const shape = box(60, 24, 40);

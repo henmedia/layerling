@@ -16,9 +16,9 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * - magnets: a round pocket for a magnet in each half, face to face across the cut, with a narrower well below it for
  *   the glue (an inverted top hat, as figure painters set magnets into the joints of a multi-part figure), so the halves
  *   hold together and still come apart (magnetPocket.ts).
- * - snap fins: two thin fins side by side that stand on one half and go into a slot in the other. They bend towards each
+ * - grip fins: two thin fins side by side that stand on one half and go into a slot in the other. They bend towards each
  *   other on the way in, and a small bump on each snaps into a dimple in the slot's wall, so the halves hold without glue
- *   and the fit does not hang on the printer's play (see "The snap fins" below).
+ *   and the fit does not hang on the printer's play (see "The grip fins" below).
  * None, the default, splits as the tool always did.
  *
  * What is worked out here is plain arithmetic, the same on the page and in the worker: the settings and their limits,
@@ -60,7 +60,7 @@ export type SplitTeethShape = "triangle" | "square";
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
  * `spots` are places set by hand (Discussion #2695), world points on or near the plane: a piece of the cut face with a
  * spot on it gets its dowels, plugs, magnets or dovetail tongues there instead of spread by `count` (placeConnectorsAtSpots,
- * placeSplitDovetails); a piece without one keeps them spread. A lip has none. Snap fins take `count`, `clearance`,
+ * placeSplitDovetails); a piece without one keeps them spread. A lip has none. Grip fins take `count`, `clearance`,
  * `spots` and their own measures (snapFinMeasures): `snapDepth` how far the fins stand out of the cut face,
  * `snapThickness` how thick each fin is, and `snapHold` how far each bump catches behind the slot's wall, all in mm.
  */
@@ -127,7 +127,7 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   snapHold: 0.3,
   spots: [],
 };
-/** How far snap fins stand out of the cut face, in mm: shorter ones are too stiff to bend, longer ones too limp to hold. */
+/** How far grip fins stand out of the cut face, in mm: shorter ones are too stiff to bend, longer ones too limp to hold. */
 export const MIN_SNAP_DEPTH = 7;
 export const MAX_SNAP_DEPTH = 14;
 /** A fin's thickness, in mm: from two lines of a 0.4 mm nozzle. */
@@ -392,7 +392,7 @@ export function splitMagnetPocket(options: Pick<SplitConnectorOptions, "magnetDi
  */
 export function connectorFootprint(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament" | "snapDepth" | "snapThickness" | "snapHold">>) {
   if (filamentDowels(options)) return DOWEL_FILAMENT_DIAMETER;
-  // Snap fins: the slot's width across the fins, what a click on a spot's cross is measured by.
+  // Grip fins: the slot's width across the fins, what a click on a spot's cross is measured by.
   if (options.kind === "snaps") return snapFinMeasures({
     snapDepth: options.snapDepth ?? SPLIT_CONNECTOR_DEFAULTS.snapDepth,
     snapThickness: options.snapThickness ?? SPLIT_CONNECTOR_DEFAULTS.snapThickness,
@@ -1564,7 +1564,7 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
 }
 
 /*
- * The snap fins. Two thin fins stand side by side on the half on the minus side of the plane, a gap between them, and go
+ * The grip fins. Two thin fins stand side by side on the half on the minus side of the plane, a gap between them, and go
  * into one slot in the other half. Seen from the side a fin is a trapezoid: as long as the slot at the cut face and
  * narrowing at 45 degrees to a short tip, so on a standing cut face - the fins then run up the face - neither the fin
  * nor the slot's roof needs supports. Each fin carries a low round bump on its outer side, and the slot's walls have a
@@ -1584,7 +1584,7 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
  * it is wide (placeSnapsOnPiece).
  */
 
-/** The flat tip of a snap fin along it, in mm. */
+/** The flat tip of a grip fin along it, in mm. */
 export const SNAP_TIP = 2;
 /** How far from a fin's tip its bump's middle lies, in mm: near the tip, where the fin bends most for the least strain at its root. */
 const SNAP_BUMP_FROM_TIP = 1.6;
@@ -1603,7 +1603,7 @@ export const SNAP_DIMPLE_PLAY = 0.05;
  * a printer is off by, so the press is still there when a bump comes out a tenth low.
  */
 export const SNAP_PRELOAD = 0.6;
-/** The least clearance snap fins are made with, in mm: at none the fins would fill their slot on every side and the bumps press as well. */
+/** The least clearance grip fins are made with, in mm: at none the fins would fill their slot on every side and the bumps press as well. */
 export const MIN_SNAP_CLEARANCE = 0.1;
 /** The chamfer round the slot's mouth across the fins, and the gusset at each fin's root that lies in it, in mm. */
 export const SNAP_MOUTH_CHAMFER = 0.5;
@@ -1615,7 +1615,7 @@ const AREA_PER_SNAP = 1500;
 /** The most snaps a piece gets when the number is left to its size: every one must be pressed in at the same moment. */
 const MAX_AUTO_SNAPS = 4;
 /**
- * How far a cut face's normal may lean from level for snap fins to print as drawn: about 10 degrees. The fins' 45 degree
+ * How far a cut face's normal may lean from level for grip fins to print as drawn: about 10 degrees. The fins' 45 degree
  * slopes lie in the plane the face leans in, so the lean comes straight off them; past this the panel says so.
  */
 const SNAP_STANDING_LEAN = 0.17;
@@ -1688,14 +1688,14 @@ export function autoSnapCount(area: number) {
 
 /**
  * The way up a cut face, in degrees from u towards v, when the face stands within about 10 degrees of upright, where
- * snap fins print as drawn; null otherwise.
+ * grip fins print as drawn; null otherwise.
  */
 export function snapUprightAngle(frame: SplitPlaneFrame): number | null {
   return Math.abs(frame.n[1]) > SNAP_STANDING_LEAN ? null : uprightTongueAngle(frame);
 }
 
 /**
- * The way snap fins run on a cut face, in degrees from u towards v: up a face that stands or leans, as a dovetail's
+ * The way grip fins run on a cut face, in degrees from u towards v: up a face that stands or leans, as a dovetail's
  * tongues do (uprightTongueAngle, within 30 degrees of upright), and the long way of one that lies. On a leaning face
  * running up is still the better way: one edge of the fins or the slot's roof then hangs over by 45 degrees and the
  * lean, while fins across it would lie nearly flat in the air.

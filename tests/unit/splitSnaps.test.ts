@@ -36,7 +36,7 @@ import { readSplitConnectorMemory, rememberSplitConnectors } from "@/lib/splitCo
 import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 
 /*
- * Split's snap fins, worked out on outlines in the plane's frame: their settings and limits, the measures of fins, bumps
+ * Split's grip fins, worked out on outlines in the plane's frame: their settings and limits, the measures of fins, bumps
  * and slot, which way they run, and where they go on a piece of the cut face - each with its slot's room and a whole
  * wall inside the piece, clear of the others'. The solids and how they fit are in the e2e test.
  */
@@ -72,7 +72,7 @@ function expectInside(points: ReadonlyArray<readonly [number, number]>, width: n
   }
 }
 
-describe("the snap fins' settings", () => {
+describe("the grip fins' settings", () => {
   it("are a connector kind of their own, last in the row, placed by hand like the pegs", () => {
     expect(SPLIT_CONNECTOR_KINDS.at(-1)).toBe("snaps");
     expect(connectorKindTakesSpots("snaps")).toBe(true);
@@ -103,7 +103,7 @@ describe("the snap fins' settings", () => {
   });
 });
 
-describe("the snap fins' MCP arguments", () => {
+describe("the grip fins' MCP arguments", () => {
   it("name the same ranges and start values as the panel", () => {
     const tools = readFileSync(new URL("../../scripts/layerling-mcp-tools.mjs", import.meta.url), "utf8");
     const described = (name: string) => tools.match(new RegExp(`${name}: \\{ type: "number", description: "([^"]*)"`))?.[1] ?? "";

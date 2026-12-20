@@ -1621,7 +1621,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   /*
    * A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a
    * fainter line about it. Each also stands out of the plane as the see-through body it will be, and an arrow at each end
-   * shows the way the halves slide together along it (Discussion #2129). Snap fins are shown the same way, without the
+   * shows the way the halves slide together along it (Discussion #2129). Grip fins are shown the same way, without the
    * arrows: their halves are pressed straight together.
    */
   if (connectorMarks?.tongues?.length) {
@@ -1645,7 +1645,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const marksOfTongue: THREE.Object3D[] = [
         new THREE.Mesh(fill, fillMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(foot)), footMaterial),
-        // Snap fins are pressed straight in: their tip is shown where it is, on the body, not as an outline on the plane.
+        // Grip fins are pressed straight in: their tip is shown where it is, on the body, not as an outline on the plane.
         ...(pressed ? [] : [new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial)]),
         new THREE.Mesh(body, bodyMaterial),
         bodyEdges,

@@ -264,7 +264,7 @@ export type SplitConnectorPlan = {
   teethFaces?: ReadonlyArray<readonly SectionRing[]>;
   /** Index of each `teeth` entry into `teethFaces` (parallel to `teeth`), so `applySplitTeeth` never subtracts a piece from its own territory. */
   teethFaceIndices?: number[];
-  /** Snap fins instead (splitConnectors.ts): `points` are their middles, the fins run `angle` degrees from u towards v, `upright` up a standing face. */
+  /** Grip fins instead (splitConnectors.ts): `points` are their middles, the fins run `angle` degrees from u towards v, `upright` up a standing face. */
   snaps?: { angle: number; upright: boolean };
   tally: SplitConnectorTally;
 };
@@ -463,7 +463,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const pocket = magnets ? splitMagnetPocket(options) : null;
   // A filament dowel keeps less: the room it was placed with on the cut face, all the way down (Discussion #1986).
   const probeRadius = filamentDowels(options) ? filamentDowelEdgeMargin() : (pocket ? pocket.pocketDiameter / 2 : connectorHoleRadius(options)) + HOLE_SIDE_WALL;
-  // Snap fins run one way on the whole face: up it when it stands, its long way otherwise.
+  // Grip fins run one way on the whole face: up it when it stands, its long way otherwise.
   const snaps = options.kind === "snaps" ? { angle: snapFinAngle(frame, pieces), upright: snapUprightAngle(frame) !== null } : null;
   const probeLength = (snaps ? snapFinMeasures(options).slotDepth : pocket ? pocket.pocketDepth : options.depth) + CONNECTOR_FLOOR_SKIN;
   const probe = snaps ? snapSlotProbe(runtime, options, snaps.angle, probeLength, created) : runtime.Manifold.cylinder(probeLength, probeRadius, probeRadius, CONNECTOR_SIDES);
@@ -586,7 +586,7 @@ function snapBall(runtime: ManifoldToplevel, radius: number, angle: number, crea
   return turned;
 }
 
-/** A point `s` along and `t` across snap fins running `angle`, `z` above the frame's origin plane, about the frame's origin. */
+/** A point `s` along and `t` across grip fins running `angle`, `z` above the frame's origin plane, about the frame's origin. */
 function snapPoint(angle: number, s: number, t: number, z: number): [number, number, number] {
   const [a, b] = fromTongues(angle, s, t);
   return [a, b, z];

@@ -1418,7 +1418,7 @@ export type SplitConnectorPreview = {
   holes: number;
   tongues?: SplitTongueOutline[];
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
-  /** Snap fins: whether they run up a standing face, on every cut face. Their outlines are in `tongues`. */
+  /** Grip fins: whether they run up a standing face, on every cut face. Their outlines are in `tongues`. */
   snaps?: { upright: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
