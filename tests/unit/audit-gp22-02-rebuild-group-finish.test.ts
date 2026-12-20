@@ -44,11 +44,10 @@ describe("audit gp22-02: rebuildGroupFromParts updates inherited finish when par
     );
     const start = editorSource.indexOf("const rebuildGroupFromParts = useCallback");
     expect(start).toBeGreaterThan(-1);
-    const block = editorSource.slice(start, start + 3500);
-    const linksIdx = block.indexOf("...groupLinksOf(original, parts.length)");
+    const linksIdx = editorSource.indexOf("...groupLinksOf(original, parts.length)", start);
     expect(linksIdx).toBeGreaterThan(-1);
-    // finish must be resolved via rebuiltGroupFinish after spreading groupLinksOf(original, parts.length).
-    expect(block.slice(linksIdx)).toContain("rebuiltGroupFinish(original, rebuilt, operation)");
+    // finish must be resolved via rebuiltGroupFinish right after spreading groupLinksOf(original, parts.length).
+    expect(editorSource.slice(linksIdx, linksIdx + 200)).toContain("rebuiltGroupFinish(original, rebuilt, operation)");
   });
 
   it("rebuiltGroupFinish drops or updates inherited finish when edited parts change, while preserving explicit group finish", async () => {
