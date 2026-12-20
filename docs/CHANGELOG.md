@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-third pass, part 5 (e2e tests):** Tests only: seven end-to-end tests that could pass without checking anything (a card never mounted, lid kinds never built, empty lists, a forced failure never confirmed) now check what they name.
+
 ## 1.209.0
 
 - **Printer plates: eight Namma printers:** The printer list now has the Namma ANA 300 HT, 300G, 300X, 300X V2 and 600X, the EVA 500 and EVA 1000 (3DF05) and the Lucy 300Y, with their plate and build height from OrcaSlicer (now at its f9dab98 state; no other plate changed). The copy and mirror modes of the ANA machines and the pellet and large-nozzle EVA variants are left out.
