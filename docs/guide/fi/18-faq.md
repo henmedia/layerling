@@ -208,7 +208,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
+Selain ilmoittaa vapaata tilaa, mutta pienikin testikirjoitus epäonnistui. Syytä ei tiedetä. Valitse {{ui:notice.designNotSavedSaveCopy}} ja lataa nykyinen malli .lyl-tiedostona ilman muokkaushistoriaa. Tarkista tiedosto ennen välilehden sulkemista. Varmuuskopioi muut mallit aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Jos ongelma toistuu, luo virheraportti.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 

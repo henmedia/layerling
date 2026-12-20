@@ -208,7 +208,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
 
-Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
+Browserul indică spațiu liber, dar chiar și un mic test de scriere a eșuat. Cauza este necunoscută. Folosește {{ui:notice.designNotSavedSaveCopy}} pentru a descărca proiectul curent ca fișier .lyl fără istoric. Verifică fișierul înainte de a închide fila. Salvează celelalte proiecte cu {{ui:dashboard.backupAll}} pe pagina de pornire. Dacă problema reapare, creează un raport de eroare.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 

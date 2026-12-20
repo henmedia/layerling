@@ -208,7 +208,7 @@ Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-you
 
 ### Designet blir ikke lagret, selv om lagringsplassen nesten er tom. Hva nå?
 
-Da er nettleserens lagring for layerling.com skadet: den nekter enhver skriving selv om det er plass, og verken å slette design eller en oppdatering hjelper. Ta vare på designene dine først: dette med eksport som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slett deretter nettstedsdataene for layerling.com i nettleserens innstillinger (i Chrome under `chrome://settings/content/all`; det gjelder også den installerte appen), åpne layerling på nytt og hent alt tilbake med {{ui:dashboard.restoreBackup}}. Hvis meldingen kommer tilbake, sjekk hvor mye ledig plass som er igjen på disken. Den røde meldingen kan brettes sammen til en liten stripe med pilen øverst til høyre og flyttes i tittellinjen.
+Nettleseren viser ledig plass, men selv en liten skrivetest mislyktes. Årsaken er ukjent. Bruk {{ui:notice.designNotSavedSaveCopy}} for å laste ned gjeldende design som en .lyl-fil uten historikk. Kontroller filen før du lukker fanen. Sikkerhetskopier de andre designene med {{ui:dashboard.backupAll}} på startsiden. Lag en feilrapport hvis problemet kommer tilbake.
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 

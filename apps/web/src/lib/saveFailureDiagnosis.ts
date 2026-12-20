@@ -81,15 +81,56 @@ export function storageProbeText(probe: StorageProbe): string {
   return parts.join(" · ");
 }
 
-/**
- * Whether the browser's storage for this site looks broken rather than full: a tiny test write is refused although
- * most of the room is free. Two people's Chrome on a Mac did this, at 3 % of 10 GB (#1639, Facebook); deleting the
- * site's data in the browser and restoring a backup was the cure, deleting designs was not.
- */
-export function storageLooksBroken(probe: StorageProbe): boolean {
+/** A small independent write failed despite apparent headroom. The estimate cannot establish the cause (#2565). */
+export function storageWriteRefused(probe: StorageProbe): boolean {
   if (!probe.indexedDbWrite.startsWith("failed")) return false;
   if (probe.usage === undefined || !probe.quota) return false;
   return probe.usage / probe.quota < 0.5 && probe.quota - probe.usage > 100 * 1024 * 1024;
+}
+
+// A hidden tab can be frozen before a timer fires. Finish the wait as soon as it leaves the foreground.
+function waitForRetry() {
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, 350);
+    document.addEventListener("visibilitychange", finish);
+  });
+}
+
+/** One extra transaction per autosave, reusing the packed bytes before sacrificing any undo steps (#2565). */
+export function retryQuotaWrite(
+  write: (bytes: Uint8Array) => Promise<void>,
+  superseded: () => boolean,
+  report: (text: string) => void,
+) {
+  const requireCurrent = () => {
+    if (superseded()) throw new Error("Save superseded during retry");
+  };
+  let tried = false;
+  return async (bytes: Uint8Array) => {
+    requireCurrent();
+    try {
+      await write(bytes);
+    } catch (error) {
+      requireCurrent();
+      if (tried || !isStorageFullError(error) || typeof document === "undefined" || document.visibilityState === "hidden") throw error;
+      tried = true;
+      await waitForRetry();
+      requireCurrent();
+      const detail = `IndexedDB retry (${bytes.byteLength} bytes) after ${describeSaveError(error)}`;
+      try {
+        await write(bytes);
+      } catch (retryError) {
+        report(`${detail} failed: ${describeSaveError(retryError)}`);
+        throw retryError;
+      }
+      report(`${detail} succeeded`);
+    }
+  };
 }
 
 const PROBE_DB = "layerling-storage-probe";
