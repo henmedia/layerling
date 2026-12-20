@@ -1176,7 +1176,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreFlat = optionalShapeNumber(source.boreFlat, formChanged ? undefined : fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boreTeeth = optionalShapeNumber(source.boreTeeth, formChanged ? undefined : fallbackEntry?.boreTeeth, MIN_BORE_TEETH, MAX_BORE_TEETH, true);
       entry.boreClearance = optionalShapeNumber(source.boreClearance, fallbackEntry?.boreClearance, 0, MAX_BORE_CLEARANCE);
-      if (typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation)) {
+      if (!entry.boreForm) {
+        entry.boreRotation = undefined;
+      } else if (typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation)) {
         const rot = normalizeBoreRotation(source.boreRotation);
         entry.boreRotation = rot !== 0 ? rot : undefined;
       } else if (fallbackEntry?.boreRotation !== undefined) {

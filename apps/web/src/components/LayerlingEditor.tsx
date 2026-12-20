@@ -21530,9 +21530,11 @@ export function LayerlingEditor({
           patch.boreForm = params.boreForm === "round" ? undefined : params.boreForm;
           if (params.boreFlat === undefined && patch.boreForm !== target.boreForm) patch.boreFlat = undefined;
           if (params.boreTeeth === undefined && patch.boreForm !== target.boreForm) patch.boreTeeth = undefined;
+          if (patch.boreForm === undefined) patch.boreRotation = undefined;
         }
         if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
-          const rot = normalizeBoreRotation(params.boreRotation);
+          const nextForm = "boreForm" in patch ? patch.boreForm : target.boreForm;
+          const rot = nextForm ? normalizeBoreRotation(params.boreRotation) : 0;
           patch.boreRotation = rot !== 0 ? rot : undefined;
         }
         // The settings keep only a reversed flank, so false is left out above: it turns the flank back here (Antigravity round 27).
