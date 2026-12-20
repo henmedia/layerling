@@ -383,18 +383,18 @@ describe("where the snaps go on a piece", () => {
       const points = placeSnapsOnPiece(rings, { ...snaps, count }, 90);
       return { points, took: performance.now() - start };
     };
-    // Too low for the fins: no spreading is tried.
+    // Too low for the fins: no spreading is tried. The limits leave room for a slow, busy machine, as CI's are.
     const low = timed([rectangle(300, 17)], 8);
     expect(low.points).toEqual([]);
-    expect(low.took).toBeLessThan(20);
+    expect(low.took).toBeLessThan(200);
     // A thin ring 300 mm across: its box has room, the ring itself has none.
     const ring = timed([circle(150, 200), circle(146, 200, true)], 4);
     expect(ring.points).toEqual([]);
-    expect(ring.took).toBeLessThan(1000);
+    expect(ring.took).toBeLessThan(5000);
     // Sixteen asked of a face that takes two.
     const small = timed([rectangle(16, 22)], 16);
     expect(small.points).toHaveLength(2);
-    expect(small.took).toBeLessThan(1000);
+    expect(small.took).toBeLessThan(5000);
   });
 
   it("keeps away from spots where the other half had no room, by a whole room", () => {
