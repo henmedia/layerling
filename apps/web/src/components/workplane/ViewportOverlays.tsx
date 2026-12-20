@@ -3149,7 +3149,18 @@ function disposeSharedShapeGeometry(geometry: THREE.BufferGeometry) {
 }
 
 function sharedGeometryVertexCount(geometry: THREE.BufferGeometry) {
-  return geometry.getAttribute("position")?.count ?? 0;
+  let count = geometry.getAttribute("position")?.count ?? 0;
+  const edges = sharedEdgesGeometryCache.get(geometry);
+  if (edges && edges.size > 0) {
+    // calmEdgesGeometry aliases CALM_EDGES_KEY (-1) to the same EdgesGeometry stored under its threshold; count each unique buffer once.
+    const seen = new Set<THREE.BufferGeometry>();
+    for (const entry of edges.values()) {
+      if (seen.has(entry)) continue;
+      seen.add(entry);
+      count += entry.getAttribute("position")?.count ?? 0;
+    }
+  }
+  return count;
 }
 
 /**
