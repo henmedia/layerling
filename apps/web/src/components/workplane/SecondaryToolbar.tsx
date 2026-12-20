@@ -1882,6 +1882,112 @@ export function SecondaryToolbar({
       {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
       {favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
+      <div className="toolbar-title-row">
+        {/* The brand, in the same corner as on the start page. Not a link:
+            leaving the editor is not something to trigger by accident. */}
+        <div className="toolbar-brand">
+          <img src={brandLogoSrc} alt="Layerling" />
+          <span className="toolbar-brand-text">
+            <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
+            <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
+          </span>
+        </div>
+        {/* Back to the start page, before the tabs rather than as a group of its own in the ribbon, which needs the room
+            (Stefan, 29.10.2026). An open sketch is finished or left first, as before, when the button was only in 3D. */}
+        {onHome ? (
+          <button
+            className="toolbar-title-home editor-home-control"
+            type="button"
+            aria-label={t("editor.homeDashboard")}
+            title={t("editor.homeDashboard")}
+            disabled={toolbarMode !== "geometry"}
+            onClick={onHome}
+          >
+            <ToolbarHomeIcon />
+          </button>
+        ) : null}
+        <div className="toolbar-workspace-tabs" role="tablist" aria-label={t("editor.modeLabel")}>
+          <button
+            className={toolbarMode === "geometry" ? "active" : ""}
+            type="button"
+            role="tab"
+            aria-selected={toolbarMode === "geometry"}
+            onClick={() => selectToolbarMode("geometry")}
+          >
+            {t("editor.modeGeometry")}
+          </button>
+          <button
+            className={toolbarMode === "sketch" ? "active" : ""}
+            type="button"
+            role="tab"
+            aria-selected={toolbarMode === "sketch"}
+            onClick={() => selectToolbarMode("sketch")}
+            disabled={historyViewActive}
+          >
+            {t("editor.modeSketch")}
+          </button>
+        </div>
+        <div className="toolbar-project-name">
+          <ProjectNameField projectName={projectName} onProjectNameChange={onProjectNameChange} />
+        </div>
+        <div className="toolbar-title-row-actions">
+          {/* Focus mode (Discussion #1554): this row and the footer make room, a small bar over the view keeps the tabs. */}
+          {onFocusModeChange ? (
+            <button
+              className="action-icon-button toolbar-focus-mode"
+              type="button"
+              aria-label={t("focusMode.enter")}
+              title={`${t("focusMode.enter")} (${comboLabel(FOCUS_MODE_SHORTCUT)}) - ${t("focusMode.enterHint")}`}
+              data-layerling-tool="focus-mode"
+              onClick={() => onFocusModeChange(true)}
+            >
+              <Maximize2 size={17} aria-hidden="true" />
+            </button>
+          ) : null}
+          {simpleMode ? null : (
+            <button
+              className={`toolbar-ribbon-pin ${ribbonPinned ? "active" : ""}`}
+              type="button"
+              aria-pressed={ribbonPinned}
+              aria-label={t("editor.ribbonPin")}
+              title={ribbonPinned ? t("editor.ribbonUnpin") : t("editor.ribbonPin")}
+              onClick={toggleRibbonPinned}
+            >
+              {ribbonPinned ? <Pin size={17} aria-hidden="true" /> : <PinOff size={17} aria-hidden="true" />}
+            </button>
+          )}
+          {/* The help is the same in 3D and in a sketch, so it sits in the title row they share, framed in its colour, and
+              the ribbon keeps its room for the tools (Stefan, 29.10.2026). No name beside it: that read as a button too. */}
+          {simpleMode ? null : (
+            <div className="toolbar-title-help" data-group="help" role="group" aria-label={t("editor.group.help")} title={t("editor.group.help")}>
+              <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" data-layerling-tool="command-search" onClick={openPalette}>
+                <Search className="toolbar-search-icon" aria-hidden="true" />
+              </button>
+              <button className="action-icon-button" type="button" aria-label={t("editor.guide")} title={t("editor.guide")} onClick={onGuide}>
+                <ToolbarGuideIcon />
+              </button>
+              {/* What's new (#1530) beside the guide, so the list of updates can be read without leaving the design. */}
+              {onWhatsNew ? (
+                <button className="action-icon-button" type="button" aria-label={t("whatsNew.footerLink")} title={t("whatsNew.footerLink")} data-layerling-tool="whats-new" onClick={onWhatsNew}>
+                  <Sparkles className="toolbar-search-icon" aria-hidden="true" />
+                </button>
+              ) : null}
+              <button className="action-icon-button" type="button" aria-label={t("editor.keyboardShortcuts")} title={t("editor.keyboardShortcuts")} onClick={onShortcuts}>
+                <ToolbarKeyboardIcon />
+              </button>
+              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${comboLabel(COMMAND_SHORTCUTS["interactive-help"])})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
+                <CircleHelp className="toolbar-search-icon" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <ThemeSwitch />
+          <LanguageSwitch />
+          {/* The settings sit with the theme and the language, which are settings too, in the corner every mode shares (Stefan, 31.10.2026). */}
+          <button className="action-icon-button toolbar-title-settings" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}>
+            <ToolbarSettingsIcon />
+          </button>
+        </div>
+      </div>
       <div ref={toolbarContentRef} className={`toolbar-mode-content ${toolbarMode}${ribbonPinned && !simpleMode ? " ribbon-pinned" : ""}`}>
         {toolbarMode === "geometry" ? (
           <>
@@ -2416,112 +2522,6 @@ export function SecondaryToolbar({
             )}
           </div>
         )}
-      </div>
-      <div className="toolbar-title-row">
-        {/* The brand, in the same corner as on the start page. Not a link:
-            leaving the editor is not something to trigger by accident. */}
-        <div className="toolbar-brand">
-          <img src={brandLogoSrc} alt="Layerling" />
-          <span className="toolbar-brand-text">
-            <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
-            <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
-          </span>
-        </div>
-        {/* Back to the start page, before the tabs rather than as a group of its own in the ribbon, which needs the room
-            (Stefan, 29.10.2026). An open sketch is finished or left first, as before, when the button was only in 3D. */}
-        {onHome ? (
-          <button
-            className="toolbar-title-home editor-home-control"
-            type="button"
-            aria-label={t("editor.homeDashboard")}
-            title={t("editor.homeDashboard")}
-            disabled={toolbarMode !== "geometry"}
-            onClick={onHome}
-          >
-            <ToolbarHomeIcon />
-          </button>
-        ) : null}
-        <div className="toolbar-workspace-tabs" role="tablist" aria-label={t("editor.modeLabel")}>
-          <button
-            className={toolbarMode === "geometry" ? "active" : ""}
-            type="button"
-            role="tab"
-            aria-selected={toolbarMode === "geometry"}
-            onClick={() => selectToolbarMode("geometry")}
-          >
-            {t("editor.modeGeometry")}
-          </button>
-          <button
-            className={toolbarMode === "sketch" ? "active" : ""}
-            type="button"
-            role="tab"
-            aria-selected={toolbarMode === "sketch"}
-            onClick={() => selectToolbarMode("sketch")}
-            disabled={historyViewActive}
-          >
-            {t("editor.modeSketch")}
-          </button>
-        </div>
-        <div className="toolbar-project-name">
-          <ProjectNameField projectName={projectName} onProjectNameChange={onProjectNameChange} />
-        </div>
-        <div className="toolbar-title-row-actions">
-          {/* Focus mode (Discussion #1554): this row and the footer make room, a small bar over the view keeps the tabs. */}
-          {onFocusModeChange ? (
-            <button
-              className="action-icon-button toolbar-focus-mode"
-              type="button"
-              aria-label={t("focusMode.enter")}
-              title={`${t("focusMode.enter")} (${comboLabel(FOCUS_MODE_SHORTCUT)}) - ${t("focusMode.enterHint")}`}
-              data-layerling-tool="focus-mode"
-              onClick={() => onFocusModeChange(true)}
-            >
-              <Maximize2 size={17} aria-hidden="true" />
-            </button>
-          ) : null}
-          {simpleMode ? null : (
-            <button
-              className={`toolbar-ribbon-pin ${ribbonPinned ? "active" : ""}`}
-              type="button"
-              aria-pressed={ribbonPinned}
-              aria-label={t("editor.ribbonPin")}
-              title={ribbonPinned ? t("editor.ribbonUnpin") : t("editor.ribbonPin")}
-              onClick={toggleRibbonPinned}
-            >
-              {ribbonPinned ? <Pin size={17} aria-hidden="true" /> : <PinOff size={17} aria-hidden="true" />}
-            </button>
-          )}
-          {/* The help is the same in 3D and in a sketch, so it sits in the title row they share, framed in its colour, and
-              the ribbon keeps its room for the tools (Stefan, 29.10.2026). No name beside it: that read as a button too. */}
-          {simpleMode ? null : (
-            <div className="toolbar-title-help" data-group="help" role="group" aria-label={t("editor.group.help")} title={t("editor.group.help")}>
-              <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" data-layerling-tool="command-search" onClick={openPalette}>
-                <Search className="toolbar-search-icon" aria-hidden="true" />
-              </button>
-              <button className="action-icon-button" type="button" aria-label={t("editor.guide")} title={t("editor.guide")} onClick={onGuide}>
-                <ToolbarGuideIcon />
-              </button>
-              {/* What's new (#1530) beside the guide, so the list of updates can be read without leaving the design. */}
-              {onWhatsNew ? (
-                <button className="action-icon-button" type="button" aria-label={t("whatsNew.footerLink")} title={t("whatsNew.footerLink")} data-layerling-tool="whats-new" onClick={onWhatsNew}>
-                  <Sparkles className="toolbar-search-icon" aria-hidden="true" />
-                </button>
-              ) : null}
-              <button className="action-icon-button" type="button" aria-label={t("editor.keyboardShortcuts")} title={t("editor.keyboardShortcuts")} onClick={onShortcuts}>
-                <ToolbarKeyboardIcon />
-              </button>
-              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${comboLabel(COMMAND_SHORTCUTS["interactive-help"])})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
-                <CircleHelp className="toolbar-search-icon" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-          <ThemeSwitch />
-          <LanguageSwitch />
-          {/* The settings sit with the theme and the language, which are settings too, in the corner every mode shares (Stefan, 31.10.2026). */}
-          <button className="action-icon-button toolbar-title-settings" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}>
-            <ToolbarSettingsIcon />
-          </button>
-        </div>
       </div>
       {focusMode && onFocusModeChange ? (
         <FocusModeBar
