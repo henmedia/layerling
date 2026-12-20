@@ -186,7 +186,10 @@ export function parseOpenPath(value: unknown): EmbedHostOpenRequest | null {
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f\\]/.test(value) || value.startsWith("/")) return null;
   const segments = value.split("/");
-  if (segments.some((segment) => segment.trim() === "" || segment === "." || segment === "..")) return null;
+  if (segments.some((segment) => {
+    const trimmed = segment.trim();
+    return trimmed === "" || trimmed === "." || trimmed === "..";
+  })) return null;
   const fileName = segments.pop()!;
   if (!/\.lyl$/i.test(fileName)) return null;
   return { path: value, folder: segments.join("/"), fileName };
@@ -265,9 +268,12 @@ export function createEmbedHostLink(
   return {
     host: () => current?.host ?? null,
     send: async (fileName, blob) => {
-      if (!current) throw new Error("No app to send to");
+      const recipient = current;
+      if (!recipient) throw new Error("No app to send to");
+      const origin = targetOrigin();
       const message = await fileMessage(fileName, blob);
-      parent.postMessage(message, targetOrigin(), [message.data]);
+      if (disposed || current !== recipient) throw new Error("No app to send to");
+      parent.postMessage(message, origin, [message.data]);
     },
     saved: (path) => {
       if (!current || !allowedOrigin(current.origin) || !parseOpenPath(path)) return;
