@@ -2545,7 +2545,21 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   return rows;
 }
 
-function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, view: ShapePropertyView = NO_PROPERTY_VIEW): ShapePropertyConfig[] {
+function getShapePropertiesWithAppLimits(
+  shape: WorkplaneShape,
+  onUpdate: ShapeInspectorUpdate,
+  view: ShapePropertyView = NO_PROPERTY_VIEW,
+  workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE,
+): ShapePropertyConfig[] {
+  const wsUnitLabel = ` ${lengthDisplayUnit(workspace).label}`;
+  const lenText = (value: number, minDecimals: MeasurementAccuracy = 1) => {
+    const ws = minDecimals > workspace.accuracy ? { ...workspace, accuracy: minDecimals } : workspace;
+    return formatLengthWithUnit(value, ws);
+  };
+  const lenNum = (value: number, minDecimals: MeasurementAccuracy = 1) => {
+    const text = lenText(value, minDecimals);
+    return text.endsWith(wsUnitLabel) ? text.slice(0, -wsUnitLabel.length) : text;
+  };
   const baseWidth = shapeWidth(shape);
   const baseDepth = shapeDepth(shape);
   const footprint = shapeOverallFootprintDimensions(shape);
@@ -2932,7 +2946,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       : isPClip
         ? t(plan.screwCount === 1 ? "pipeClamp.hardwarePClipOne" : "pipeClamp.hardwarePClip", {
             size: plan.screwSize,
-            length: plan.screwLength,
+            length: lenText(plan.screwLength),
             count: plan.screwCount,
           })
         : t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
@@ -3037,7 +3051,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             label: t("pipeClamp.slots"),
             value: normalizePipeClampSlots(shape.pipeClampSlots),
             hint: normalizePipeClampSlots(shape.pipeClampSlots) && !plan.slots
-              ? t("pipeClamp.slotsNoRoom", { min: plainNumber(plan.slotMinWall) })
+              ? t("pipeClamp.slotsNoRoom", { min: lenText(plan.slotMinWall) })
               : t("pipeClamp.slotsHint"),
             onChange: (value: boolean) => updateClamp({ pipeClampSlots: normalizePipeClampSlots(value) }),
           } satisfies ShapePropertyConfig]
@@ -3080,7 +3094,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: plan.minHeight,
         max: 200,
         step: 0.5,
-        hint: plan.height <= plan.minHeight + 1e-6 ? t(isPClip ? "pipeClamp.minWidthPlain" : "pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
+        hint: plan.height <= plan.minHeight + 1e-6 ? t(isPClip ? "pipeClamp.minWidthPlain" : "pipeClamp.minWidth", { min: lenText(plan.minHeight) }) : undefined,
         onChange: (value) => {
           const nextHeight = Math.max(plan.minHeight, value);
           if (isPClip) {
@@ -3159,13 +3173,15 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     });
     // What the numbers give, and what does not fit, under the last row of the ladder and of the cage.
     const summary = t("cagedLadder.summary", {
-      clear: plainNumber(Math.max(0, layout.clearWidth)),
+      clear: lenText(Math.max(0, layout.clearWidth)),
       rungs: layout.rungs.length,
       hoops: layout.cage?.hoops.length ?? 0,
-      depth: plainNumber(layout.depth),
+      depth: lenText(layout.depth),
     });
-    const hoopsAt = layout.cage ? t("cagedLadder.hoopsAt", { heights: layout.cage.hoops.map((y) => plainNumber(y)).join(", ") }) : "";
-    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("cagedLadder.thin", { width: plainNumber(CAGED_LADDER_THIN) }) : t(`cagedLadder.${warning}` as MessageKey)));
+    const hoopsAt = layout.cage
+      ? t("cagedLadder.hoopsAt", { heights: layout.cage.hoops.map((y, index, all) => (index === all.length - 1 ? lenText(y) : lenNum(y))).join(", ") })
+      : "";
+    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("cagedLadder.thin", { width: lenText(CAGED_LADDER_THIN, 2) }) : t(`cagedLadder.${warning}` as MessageKey)));
     return [
       { id: "height", label: t("cagedLadder.height"), value: shape.height, min: CAGED_LADDER_MIN_HEIGHT, max: 400, typedMax: CAGED_LADDER_MAX_HEIGHT, step: 0.5, onChange: setHeight },
       range("ladderWidth", "cagedLadder.width", 0.1, 50),
@@ -3213,11 +3229,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     });
     // What the numbers give, under the landing's row: each riser's height, the width over all and the reach from the wall.
     const summary = t("entryStairs.summary", {
-      riser: plainNumber(Math.round(layout.riser * 1000) / 1000),
-      width: plainNumber(Math.round(layout.totalWidth * 1000) / 1000),
-      depth: plainNumber(Math.round(layout.projection * 1000) / 1000),
+      riser: lenText(Math.round(layout.riser * 1000) / 1000, 2),
+      width: lenText(Math.round(layout.totalWidth * 1000) / 1000, 2),
+      depth: lenText(Math.round(layout.projection * 1000) / 1000, 2),
     });
-    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("entryStairs.thin", { width: plainNumber(ENTRY_STAIRS_THIN) }) : t(`entryStairs.${warning}` as MessageKey)));
+    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("entryStairs.thin", { width: lenText(ENTRY_STAIRS_THIN, 2) }) : t(`entryStairs.${warning}` as MessageKey)));
     const wood = settings.stairsStyle === "wood";
     const railing = settings.stairsRailing !== "none";
     return [
@@ -3277,9 +3293,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     });
     // What the numbers give, under the grating's last row: the bars, their real gap and the cross bars' distance.
     const summary = layout.inner
-      ? t("gratingPlatform.summary", { bars: layout.bars.length, gap: round(layout.gap), cross: layout.crossBars.length, pitch: round(layout.crossPitch) })
+      ? t("gratingPlatform.summary", { bars: layout.bars.length, gap: lenText(Math.round(layout.gap * 1000) / 1000, 2), cross: layout.crossBars.length, pitch: lenText(Math.round(layout.crossPitch * 1000) / 1000, 2) })
       : "";
-    const warnings = layout.warnings.map((warning) => t(`gratingPlatform.${warning}` as MessageKey, { width: plainNumber(settings.platformMinimum) }));
+    const warnings = layout.warnings.map((warning) => t(`gratingPlatform.${warning}` as MessageKey, { width: lenText(settings.platformMinimum, 2) }));
     const relief = settings.platformGrating === "relief";
     const railing = GRATING_PLATFORM_EDGES.some((edge) => settings[GRATING_PLATFORM_RAIL_KEY[edge]]);
     return [
@@ -3495,10 +3511,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const size = (value: number) => plainNumber(Math.max(0, value));
     const lines = [
       layout.fits
-        ? t("windowFrame.openingSize", { width: size(layout.openingWidth), height: size(layout.openingHeight), count: layout.columns * layout.rows })
+        ? t("windowFrame.openingSize", { width: lenNum(Math.max(0, layout.openingWidth)), height: lenText(Math.max(0, layout.openingHeight)), count: layout.columns * layout.rows })
         : t("windowFrame.noRoom", { columns: layout.maxColumns, rows: layout.maxRows }),
     ];
-    if (layout.thin) lines.push(t("windowFrame.thin", { width: plainNumber(WINDOW_FRAME_THIN_BAR) }));
+    if (layout.thin) lines.push(t("windowFrame.thin", { width: lenText(WINDOW_FRAME_THIN_BAR, 2) }));
     return [
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: setWidth },
       { id: "length", label: t("windowFrame.windowHeight"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
@@ -5299,12 +5315,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const sizeOption = (size: ReturnType<typeof screwBossSize>) => ({
       value: size.id,
       label: size.fastener === "insert"
-        ? t(size.id === "M3S" ? "screwBoss.insertShortOption" : "screwBoss.insertOption", { size: size.id === "M3S" ? "M3" : size.name, hole: mm(size.hole), length: mm(size.length) })
-        : t("screwBoss.screwOption", { size: size.name, hole: mm(size.hole) }),
+        ? t(size.id === "M3S" ? "screwBoss.insertShortOption" : "screwBoss.insertOption", { size: size.id === "M3S" ? "M3" : size.name, hole: lenText(size.hole, 2), length: lenText(size.length, 2) })
+        : t("screwBoss.screwOption", { size: size.name, hole: lenText(size.hole, 2) }),
     });
     const wallHint = plan.wall + 1e-6 < plan.minWall
-      ? t("screwBoss.wallThin", { wall: mm(plan.wall), min: mm(plan.minWall) })
-      : t("screwBoss.wall", { wall: mm(plan.wall) });
+      ? t("screwBoss.wallThin", { wall: lenText(plan.wall, 2), min: lenText(plan.minWall, 2) })
+      : t("screwBoss.wall", { wall: lenText(plan.wall, 2) });
     const properties: ShapePropertyConfig[] = [
       {
         type: "select",
@@ -8620,7 +8636,7 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   // A body turned by right angles names its measures by the way they run now (#230).
   const oriented = orientedMeasures(shape);
   const printer = printerPresetById(workspace.printer);
-  const own = sizesFirst(shape.kind, getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, savedFlare: workspace.shapeCustomizations[shape.kind], bed: printer ? { width: printer.width, depth: printer.depth } : null }));
+  const own = sizesFirst(shape.kind, getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, savedFlare: workspace.shapeCustomizations[shape.kind], bed: printer ? { width: printer.width, depth: printer.depth } : null }, workspace));
   // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
   const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
     if (property.type && property.type !== "range") return property;

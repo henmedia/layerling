@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MagnetPocketPanel } from "@/components/workplane/MagnetPocketPanel";
+import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { ThreadInsertPanel } from "@/components/workplane/ThreadInsertPanel";
+import type { WorkplaneShape } from "@/types/layerling";
 import { setLanguage, t } from "@/lib/i18n";
 import { magnetPocketMeasures, magnetPocketSummary, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
@@ -154,5 +156,85 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(t("bed.side.top", { mm: formatLengthWithUnit(10, MM_WS) })).toBe("10 mm too tall");
     expect(t("threadInsert.status.created", { size: "M3", diameter: formatLengthWithUnit(6.35, INCH_WS), depth: formatLengthWithUnit(12.7, INCH_WS) }))
       .toBe("Thread insert hole M3: Ø ¼ in, ½ in deep");
+  });
+
+  it("ShapeInspector formats pipeClamp, screwBoss, gratingPlatform, cagedLadder, entryStairs, and windowFrame hints in workspace units", () => {
+    setLanguage("en");
+    const noop = () => {};
+    const makeShape = (kind: WorkplaneShape["kind"], extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+      id: `test-${kind}`,
+      kind,
+      name: kind,
+      x: 0,
+      y: 0,
+      z: 0,
+      width: 40,
+      depth: 40,
+      height: 40,
+      size: 40,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      color: "#3b82f6",
+      mode: "solid",
+      ...extra,
+    } as WorkplaneShape);
+    const renderInspector = (shape: WorkplaneShape, workspace: WorkplaneWorkspaceSettings) =>
+      renderToStaticMarkup(createElement(ShapeInspector, {
+        shape,
+        snap: 1,
+        snapOpen: false,
+        workspace,
+        onUpdate: noop,
+        onSnapChange: noop,
+        onSnapOpenChange: noop,
+        onUnitsChange: noop,
+        onObjectSnapChange: noop,
+        onSnapHighlightChange: noop,
+      }));
+
+    // pipeClamp (pClip hardware length + slotsNoRoom + minWidth)
+    const pClip = makeShape("pipeClamp", { pipeClampParts: "pClip", pipeClampSlots: true, pipeClampWall: 2 });
+    const pClipIn = renderInspector(pClip, INCH_WS);
+    expect(pClipIn).toContain("in for both tabs");
+    expect(pClipIn).not.toContain("mm for both tabs");
+
+    // screwBoss (insert options + wall)
+    const boss = makeShape("screwBoss");
+    const bossMm = renderInspector(boss, MM_WS);
+    expect(bossMm).toContain("Wall round the hole:");
+    expect(bossMm).toContain("mm.");
+    const bossIn = renderInspector(boss, INCH_WS);
+    expect(bossIn).toContain("Wall round the hole:");
+    expect(bossIn).toContain("in.");
+    expect(bossIn).not.toContain("mm.");
+
+    // gratingPlatform
+    const grating = makeShape("gratingPlatform");
+    const gratingIn = renderInspector(grating, INCH_WS);
+    expect(gratingIn).toContain("in gaps");
+    expect(gratingIn).toContain("in apart");
+    expect(gratingIn).not.toContain("mm gaps");
+
+    // cagedLadder
+    const ladder = makeShape("cagedLadder", { height: 120 });
+    const ladderIn = renderInspector(ladder, INCH_WS);
+    expect(ladderIn).toContain("in clear between the rails");
+    expect(ladderIn).toContain("in deep from the wall");
+    expect(ladderIn).not.toContain("mm clear");
+
+    // entryStairs
+    const stairs = makeShape("entryStairs");
+    const stairsIn = renderInspector(stairs, INCH_WS);
+    expect(stairsIn).toContain("in wide over all");
+    expect(stairsIn).not.toContain("mm wide over all");
+
+    // windowFrame
+    const win = makeShape("windowFrame");
+    const winMm = renderInspector(win, MM_WS);
+    expect(winMm).toContain("mm clear.");
+    const winIn = renderInspector(win, INCH_WS);
+    expect(winIn).toContain("in clear.");
+    expect(winIn).not.toContain("mm clear.");
   });
 });
