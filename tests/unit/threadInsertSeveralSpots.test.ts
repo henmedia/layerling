@@ -14,7 +14,10 @@ const toolbar = fold(read("../../apps/web/src/components/workplane/SecondaryTool
 function body(start: string, end: string) {
   const from = editor.indexOf(start);
   expect(from).toBeGreaterThan(-1);
-  return editor.slice(from, editor.indexOf(end, from));
+  const to = editor.indexOf(end, from);
+  // A lost end anchor would read on to the end of the file and check almost nothing.
+  expect(to).toBeGreaterThan(from);
+  return editor.slice(from, to);
 }
 
 describe("the thread insert and magnet pocket tools for several spots", () => {
@@ -33,11 +36,11 @@ describe("the thread insert and magnet pocket tools for several spots", () => {
   });
 
   it("open with nothing selected and take the first part clicked", () => {
-    const toggle = body("const toggleThreadInsert = useCallback(", "}, [threadInsertTool, closeThreadInsert,");
+    const toggle = body("const toggleThreadInsert = useCallback(", "}, [cableTool?.busy, cookieCutterTool?.busy,");
     expect(toggle).toContain("if (selectedShapes.length > 0 && (!source || source.hole || isNonSolidShape(source))) {");
     expect(toggle).toContain('setThreadInsertTool({ kind, sourceId: source?.id ?? "", face: null, busy: false });');
     expect(toggle).toContain('"magnetPocket.status.pickPart"');
-    const follow = body("// The tool belongs to the body it was started for.", "}, [selectedIds, selectedShapes, shapes, threadInsertTool, closeThreadInsert]);");
+    const follow = body('if (threadInsertTool.sourceId === "") {', "}, [alignFramePickMode, alignMode, arrayTool, cableTool, closeThreadInsert,");
     expect(follow).toContain('if (threadInsertTool.sourceId === "") {');
     expect(follow).toContain("bodyLocked(part) || holdsShapeLock(part)");
     expect(follow).toContain('setThreadInsertTool((tool) => (tool && tool.sourceId === "" ? { ...tool, sourceId: part.id } : tool));');
