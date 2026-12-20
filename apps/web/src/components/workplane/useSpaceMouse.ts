@@ -16,7 +16,7 @@ import {
   type SpaceMouseWay,
 } from "@/lib/spaceMouse";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import { stopCameraTurn } from "@/components/workplane/cameraRig";
+import { cameraMaxDistanceOf, stopCameraTurn } from "@/components/workplane/cameraRig";
 import { spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { onSpaceMouseDriverChange, spaceMouseDriverActive } from "@/lib/spaceMouseConnection";
 
@@ -165,7 +165,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       const held = state.controls.enableRotate === false;
       const moving = held ? { ...smoothed, rx: 0, ry: 0, rz: 0 } : smoothed;
       if (held && spaceMouseMoving(moving)) stopCameraTurn(state);
-      if (moveCameraBySpaceMouse(state.camera, state.controls.target, moving, seconds, invert[way], speed)) {
+      if (moveCameraBySpaceMouse(state.camera, state.controls.target, moving, seconds, invert[way], speed, cameraMaxDistanceOf(state))) {
         state.cameraTurn = null;
         state.controls.update();
         state.needsRender = true;

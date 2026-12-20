@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { CAMERA_FOV, cameraMaxDistanceOf, fitCameraDepthRange, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { isDesignViewSuppressed } from "@/lib/designStorageCleanup";
 import { readDesignView, readSavedViews, SAVED_VIEW_KEYS, writeDesignView, writeSavedViews, type DesignView } from "@/lib/designView";
@@ -51,7 +51,7 @@ function applyCameraView(state: CameraRig, view: DesignView) {
   state.camera.zoom = view.zoom;
   state.camera.lookAt(state.controls.target);
   state.camera.updateProjectionMatrix();
-  fitCameraDepthRange(state.camera, state.controls.target);
+  fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
   state.controls.update();
   state.needsRender = true;
 }

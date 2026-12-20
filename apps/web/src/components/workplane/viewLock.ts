@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CAMERA_FOV, orthographicZoomRange, setCameraToViewFace, stepCameraTurn, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, cameraMaxDistanceOf, orthographicZoomRange, setCameraToViewFace, stepCameraTurn, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { DesignView } from "@/lib/designView";
 import type { ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, pivotSlide, prefersReducedMotion } from "@/lib/viewCubeTransition";
@@ -67,7 +67,7 @@ export function goBackFromHeldView(state: CameraRig, held: HeldView) {
     const halfHeight = Math.max(0.001, distance * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)));
     const canvas = state.renderer.domElement;
     updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), halfHeight);
-    const range = orthographicZoomRange(state.camera);
+    const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
     state.controls.minZoom = range.min;
     state.controls.maxZoom = range.max;
   }
