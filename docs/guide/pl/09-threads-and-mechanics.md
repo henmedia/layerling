@@ -234,6 +234,7 @@ Podstawki drukowane w kilku częściach można połączyć opcją {{ui:prop.grid
 {{ui:shape.toolInsert}} w bibliotece kształtów, obok {{ui:shape.gridfinity}}, tworzy tackę z gniazdem na każde narzędzie, dopasowanym do jego konturu - do skrzynki narzędziowej, szuflady albo na podstawkę Gridfinity. Kontury pochodzą ze zdjęcia albo z rysunku SVG; {{ui:toolInsert.browse}} przyjmuje jedno i drugie.
 
 ![Okno Wkładka na narzędzia: wybór zdjęcia lub pliku SVG, arkusz papieru pod narzędziami i luz dookoła.](shot:tool-insert)
+
 Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak mają leżeć we wkładce, i zrób zdjęcie dokładnie z góry, z całą kartką w kadrze. Kartka wyznacza skalę: wybierz jej rozmiar w polu {{ui:toolInsert.paper}} - od A3 do A6 i B5, północnoamerykańskie Letter, Legal, Tabloid, Half Letter i Executive albo {{ui:toolInsert.paper.custom}} z dwoma bokami w mm. Nie ma znaczenia, czy leży pionowo, czy poziomo. layerling znajduje kartkę, prostuje obraz i przycina go do kartki, więc także zdjęcie zrobione trochę pod kątem daje właściwe wymiary. Kilka rzeczy poprawia wynik:
 
 - Rób zdjęcie z jak największej wysokości i w razie potrzeby przybliż obraz. W skali jest tylko to, co leży płasko na kartce: z bliska grube narzędzie wygląda na większe, niż jest, i widać jego boki.

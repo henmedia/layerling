@@ -234,6 +234,7 @@ Des socles imprimés en plusieurs pièces peuvent être assemblés avec {{ui:pro
 {{ui:shape.toolInsert}} dans la bibliothèque de formes, à côté de {{ui:shape.gridfinity}}, crée un bloc avec un logement pour chaque outil, ajusté au contour de l'outil - pour une boîte à outils, un tiroir ou un socle Gridfinity. Les contours viennent d'une photo ou d'un dessin SVG ; {{ui:toolInsert.browse}} accepte les deux.
 
 ![La fenêtre Range-outils : choisir une photo ou un fichier SVG, la feuille de papier sous les outils et le jeu tout autour.](shot:tool-insert)
+
 Pour une photo, posez les outils sur une feuille de papier, sur une table plus sombre, comme ils doivent être rangés dans le range-outils, et prenez la photo exactement du dessus, avec toute la feuille dans l'image. La feuille donne l'échelle : choisissez sa taille sous {{ui:toolInsert.paper}} - A3 à A6 et B5, les formats nord-américains Letter, Legal, Tabloid, Half Letter et Executive, ou {{ui:toolInsert.paper.custom}} avec ses deux côtés en mm. Qu'elle soit posée en hauteur ou en largeur n'a pas d'importance. layerling trouve la feuille, redresse l'image et la recadre sur la feuille : une photo prise un peu de biais donne donc quand même les bonnes mesures. Quelques points améliorent le résultat :
 
 - Prenez la photo d'aussi haut que possible et zoomez si nécessaire. Seul ce qui est à plat sur la feuille est à l'échelle : vu de près, un outil épais paraît plus grand qu'il ne l'est, et on voit ses côtés.

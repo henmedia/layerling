@@ -234,6 +234,7 @@ Useammassa osassa tulostetut pohjalevyt voi liittää toisiinsa valinnalla {{ui:
 Muotokirjaston muoto {{ui:shape.toolInsert}}, joka on muodon {{ui:shape.gridfinity}} vieressä, tekee kaukalon, jossa on tasku jokaiselle työkalulle työkalujen omien ääriviivojen mukaan – työkalulaatikkoon, vetolaatikkoon tai Gridfinity-pohjalevyyn. Ääriviivat saadaan valokuvasta tai SVG-piirroksesta; painike {{ui:toolInsert.browse}} ottaa vastaan kumman tahansa.
 
 ![Työkalusisäosa-ikkuna: valitse kuva tai SVG-tiedosto, työkalujen alla oleva paperiarkki ja väli ympärillä.](shot:tool-insert)
+
 Valokuvaa varten aseta työkalut paperiarkille tummemmalle pöydälle siihen asentoon, jossa niiden pitää olla sisäosassa, ja ota kuva suoraan ylhäältä niin, että koko arkki on kuvassa. Arkki antaa mittakaavan: valitse sen koko kohdassa {{ui:toolInsert.paper}} – A3–A6 ja B5, pohjoisamerikkalaiset Letter, Legal, Tabloid, Half Letter ja Executive tai {{ui:toolInsert.paper.custom}}, jolle annat kahden sivun pituudet millimetreinä. Ei ole väliä, onko arkki pysty- vai vaakasuunnassa. layerling löytää arkin, oikaisee kuvan ja rajaa sen arkin kokoiseksi, joten hieman vinosta otettukin kuva antaa oikeat mitat. Muutama asia parantaa tulosta:
 
 - Ota kuva mahdollisimman korkealta ja lähennä tarvittaessa. Vain se, mikä on litteänä arkilla, on oikeassa mittakaavassa: läheltä katsottuna paksu työkalu näyttää todellista suuremmalta, ja sen kyljet näkyvät.

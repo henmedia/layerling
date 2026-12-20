@@ -246,6 +246,7 @@ AI도 MCP 브리지를 통해 `layerling_push_face` 도구로 동일한 작업�
 출력 파일의 모든 부품처럼 하나 이상의 부품을 똑같은 비율(예: 20%)로 키우거나 줄이려면 {{ui:scalePercent.title}} 도구를 사용하세요. 부품들을 선택한 뒤 오른쪽 클릭하여 {{ui:scalePercent.title}} 항목을 고르거나 [[Ctrl]]+[[K]]로 검색하세요.
 
 ![선택한 두 부품에 대한 '비율로 크기 조정' 창: 백분율 또는 모형 축척, 새 크기, '함께 조정' 또는 '각자 제자리에서'.](shot:scale-percent)
+
 {{ui:scalePercent.percent}} 입력란에 현재 크기 대비 새 크기를 백분율로 입력합니다. 120%는 1/5 더 크게, 50%는 절반 크기로 만듭니다. 너비, 깊이, 높이가 똑같이 변하므로 비율이 그대로 유지되며, 바닥면이 제자리에 고정되어 플레이트 아래로 파고들지 않습니다.
 
 모형 제작용으로 쓰려면 상단에서 {{ui:scalePercent.by.percent}} 대신 {{ui:scalePercent.by.scale}} 모드를 선택하세요. {{ui:scalePercent.scalePresets}}에는 Z 스케일(1:220)부터 16mm 스케일(1:19.05)까지 자주 쓰는 모형 축척이 준비되어 있고, {{ui:scalePercent.ratio}} 입력란에는 1:35용 “35”처럼 원하는 축척 비율을 직접 입력할 수 있습니다. 모델을 실물 크기(1:1)로 만들었다면 {{ui:scalePercent.original.fullSize}}를 그대로 두세요. 예를 들어 1:87을 고르면 87배 작아집니다. 임의의 다른 크기로 만들었다면 {{ui:scalePercent.original.realSize}}를 선택하고 {{ui:scalePercent.axis.height}} 또는 {{ui:scalePercent.axis.length}}(플레이트 위에서 가장 긴 변)를 고른 뒤 {{ui:scalePercent.realSize}}에 실물의 실제 크기를 미터 단위(야드파운드법 사용 시 피트 단위)로 입력하세요. 그러면 실제 키가 16 m인 나무는 이전 크기가 얼마였든 상관없이 H0 스케일에서 16,000 mm / 87 = 184 mm 높이로 정확히 변환됩니다. {{ui:scalePercent.apply}} 버튼을 누르기 전에 입력란 아래에서 새 크기를 미리 확인할 수 있으며, 설정한 축척은 편집기가 열려 있는 동안 유지됩니다.

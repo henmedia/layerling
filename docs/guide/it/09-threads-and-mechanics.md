@@ -235,6 +235,7 @@ Un contenitore può sporgere sopra l'imbottitura di una piastra, così che i con
 {{ui:shape.toolInsert}} nella libreria delle forme, accanto a {{ui:shape.gridfinity}}, crea un vassoio con una sede per ogni attrezzo, adattata al contorno dell'attrezzo - per una cassetta degli attrezzi, un cassetto o una base a griglia Gridfinity. I contorni vengono da una foto o da un disegno SVG; {{ui:toolInsert.browse}} accetta entrambi.
 
 ![La finestra Inserto per attrezzi: scegliere una foto o un file SVG, il foglio di carta sotto gli attrezzi e il gioco tutto intorno.](shot:tool-insert)
+
 Per una foto, disponi gli attrezzi su un foglio di carta sopra un tavolo più scuro, così come devono stare nell'inserto, e scatta la foto esattamente dall'alto, con tutto il foglio nell'immagine. Il foglio dà la scala: scegli la sua misura in {{ui:toolInsert.paper}} - da A3 ad A6 e B5, i formati nordamericani Letter, Legal, Tabloid, Half Letter ed Executive, oppure {{ui:toolInsert.paper.custom}} con i suoi due lati in mm. Non importa se è in verticale o in orizzontale. layerling trova il foglio, raddrizza l'immagine e la ritaglia sul foglio, così anche una foto scattata un po' di sbieco dà le misure giuste. Alcune cose migliorano il risultato:
 
 - Scatta la foto dal punto più alto possibile e, se serve, ingrandisci con lo zoom. Solo ciò che è piatto sul foglio è in scala: visto da vicino, un attrezzo spesso sembra più grande di quanto è, e se ne vedono i fianchi.

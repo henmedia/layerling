@@ -234,6 +234,7 @@ Birden fazla parça hâlinde basılan taban plakaları, adını Mısır tapınak
 Şekil kitaplığında {{ui:shape.gridfinity}} yanındaki {{ui:shape.toolInsert}}, her alet için aletin kendi dış hatlarına uyan bir yuvası olan bir tepsi yapar - bir alet kutusu, bir çekmece ya da bir Gridfinity taban plakası için. Dış hatlar bir fotoğraftan ya da bir SVG çiziminden gelir; {{ui:toolInsert.browse}} ikisini de alır.
 
 ![Alet tepsisi penceresi: fotoğraf veya SVG dosyası seçme, aletlerin altındaki kâğıt ve çevresindeki boşluk.](shot:tool-insert)
+
 Fotoğraf için aletleri daha koyu bir masanın üzerindeki bir kâğıda, yuvada duracakları gibi koyun ve fotoğrafı tam yukarıdan, kâğıdın tamamı görünecek şekilde çekin. Kâğıt ölçeği verir: boyutunu {{ui:toolInsert.paper}} altında seçin - A3'ten A6'ya ve B5, Kuzey Amerika'nın Letter, Legal, Tabloid, Half Letter ve Executive boyutları ya da iki kenarı mm olarak girilen {{ui:toolInsert.paper.custom}}. Kâğıdın dik mi yatay mı durduğu fark etmez. layerling kâğıdı bulur, resmi düzeltir ve kâğıdın kenarlarından kırpar; bu yüzden biraz eğik çekilmiş bir fotoğraf da doğru ölçüleri verir. Sonucu iyileştiren birkaç şey:
 
 - Fotoğrafı olabildiğince yukarıdan çekin, gerekirse yakınlaştırın. Yalnızca kâğıdın üzerinde düz yatan şey doğru ölçektedir: yakından bakıldığında kalın bir alet olduğundan büyük görünür ve yanları da görünür.

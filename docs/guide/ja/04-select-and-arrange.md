@@ -246,6 +246,7 @@ AI も MCP ブリッジ経由で `layerling_push_face` を使って同じこと�
 1 つまたは複数のパーツを同じ割合で大きくしたり小さくしたりしたいとき（たとえばプリント用ファイルのすべてのパーツを 20 % 大きくしたいときなど）は、{{ui:scalePercent.title}} を使います。パーツを選んで右クリックから {{ui:scalePercent.title}} を選ぶか、[[Ctrl]]+[[K]] でさがします。
 
 ![選択した2つのパーツに対する「パーセントで拡大縮小」ウィンドウ：パーセントまたは縮尺、新しいサイズ、「まとめて」または「各パーツをその場で」。](shot:scale-percent)
+
 {{ui:scalePercent.percent}} に、いまの大きさを 100 % としたパーセントで新しいサイズを入力します。120 % で 5 分の 1 大きくなり、50 % で半分になります。幅、奥行き、高さが同じように変わるので、比率が保たれます。底の位置はその場に留まるため、プレートにめりこむことはありません。
 
 模型づくりでは、上で {{ui:scalePercent.by.percent}} の代わりに {{ui:scalePercent.by.scale}} を選びます。{{ui:scalePercent.scalePresets}} には Z（1:220）から 16mm（1:19.05）までのよく使われるゲージが並び、{{ui:scalePercent.ratio}} には 1:35 なら「35」のように好きな縮尺を入力できます。モデルを実物と同じ大きさで作ってあるなら {{ui:scalePercent.original.fullSize}} のままにします。1:87 にすると 87 分の 1 に小さくなります。別の大きさで作った場合は {{ui:scalePercent.original.realSize}} を選び、{{ui:scalePercent.axis.height}} か {{ui:scalePercent.axis.length}}（プレート上でいちばん長い辺）を選んでから、{{ui:scalePercent.realSize}} に本物の大きさをメートル（ヤード・ポンド法ではフィート）で入力します。たとえば本物が高さ 16 m の木なら、元の大きさがいくつであっても H0 スケールでは 16,000 mm / 87 = 184 mm の高さになります。{{ui:scalePercent.apply}} を押す前に入力欄の下へ新しいサイズが表示され、縮尺はエディターを開いている間ずっと記憶されます。
