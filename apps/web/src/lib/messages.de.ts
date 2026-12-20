@@ -3919,7 +3919,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.plates": "Höhe (Platten)",
   "brick.summary": "{width} × {depth}, mit Noppen {height} hoch. Eine Platte ist ein Drittel Stein.",
   "brick.angle": "Die Schräge hat etwa {angle}°.",
-  "brick.compatHint": "Passt auf die Noppen deiner vorhandenen LEGO®-Steine. LEGO ist eine Marke der LEGO Gruppe, die layerling weder sponsert noch genehmigt noch unterstützt.",
+  "brick.compatHint": "Passt auf die Noppen von Klemmbausteinen, die du schon hast.",
   "brick.warning.archTooShort": "Ein Bogen braucht mindestens 3 Noppen Länge; dieser ist ein einfacher Stein.",
   "brick.warning.pinHoleTooLow": "Unter 3 Platten passen die Stecklöcher nicht gut in den Stein.",
   "brick.warning.miniThin": "In Mini sind die Wände nur 0,6 mm dick: mit feiner Düse drucken.",

@@ -3909,7 +3909,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Magasság (lap)",
   "brick.summary": "{width} × {depth}, a bütykökkel {height} magas. Egy lap a kocka harmada.",
   "brick.angle": "A lejtés kb. {angle}°.",
-  "brick.compatHint": "Illeszkedik a már meglévő LEGO®-kockáid bütykeire. A LEGO a LEGO Csoport védjegye, amely a layerlinget nem szponzorálja, nem engedélyezi és nem támogatja.",
+  "brick.compatHint": "Illeszkedik a már meglévő építőkockáid bütykeire.",
   "brick.warning.archTooShort": "Egy ívhez legalább 3 bütyök hossz kell; ez egyszerű kocka.",
   "brick.warning.pinHoleTooLow": "3 lap alatt a lyukak nem férnek el jól a kockában.",
   "brick.warning.miniThin": "Mini méretben a falak csak 0,6 mm vastagok: finom fúvókával nyomtass.",

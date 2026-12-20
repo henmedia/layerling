@@ -4000,7 +4000,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Alto (placas)",
   "brick.summary": "{width} × {depth}, {height} de alto con las espigas. Una placa es un tercio de bloque.",
   "brick.angle": "La inclinación es de unos {angle}°.",
-  "brick.compatHint": "Encaja en los tetones de las piezas LEGO® que ya tienes. LEGO es una marca registrada del Grupo LEGO, que no patrocina, autoriza ni respalda layerling.",
+  "brick.compatHint": "Encaja en los tetones de las piezas de construcción que ya tienes.",
   "brick.warning.archTooShort": "Un arco necesita al menos 3 espigas de largo; este es un bloque simple.",
   "brick.warning.pinHoleTooLow": "Con menos de 3 placas los agujeros no caben bien en el bloque.",
   "brick.warning.miniThin": "En tamaño mini las paredes solo tienen 0,6 mm: imprime con una boquilla fina.",

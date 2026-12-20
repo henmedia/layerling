@@ -3903,7 +3903,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.plates": "높이(플레이트)",
   "brick.summary": "{width} × {depth}, 돌기 포함 높이 {height}. 플레이트는 블록의 3분의 1입니다.",
   "brick.angle": "경사는 약 {angle}°입니다.",
-  "brick.compatHint": "이미 가지고 있는 LEGO® 블록의 스터드에 맞습니다. LEGO는 LEGO 그룹의 상표이며, LEGO 그룹은 layerling을 후원, 승인 또는 보증하지 않습니다.",
+  "brick.compatHint": "이미 가지고 있는 블록의 스터드에 맞습니다.",
   "brick.warning.archTooShort": "아치는 길이가 돌기 3개 이상이어야 합니다. 이것은 일반 블록입니다.",
   "brick.warning.pinHoleTooLow": "3플레이트보다 낮으면 핀 구멍이 블록에 잘 들어가지 않습니다.",
   "brick.warning.miniThin": "미니 크기에서는 벽 두께가 0.6 mm뿐입니다. 가는 노즐로 출력하세요.",

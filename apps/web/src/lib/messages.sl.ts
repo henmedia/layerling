@@ -3211,7 +3211,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "Višina (ploščice)",
   "brick.summary": "{width} × {depth}, s čepki {height} visok. Ploščica je tretjina gradnika.",
   "brick.angle": "Naklon je približno {angle}°.",
-  "brick.compatHint": "Ustreza zatičem kock LEGO®, ki jih že imaš. LEGO je blagovna znamka skupine LEGO, ki layerlinga ne sponzorira, ne odobrava in ne podpira.",
+  "brick.compatHint": "Ustreza zatičem kock, ki jih že imaš.",
   "brick.warning.archTooShort": "Lok potrebuje vsaj 3 čepke dolžine; ta je navaden gradnik.",
   "brick.warning.pinHoleTooLow": "Pod 3 ploščicami luknje ne pridejo dobro v gradnik.",
   "brick.warning.miniThin": "Pri velikosti mini so stene debele le 0,6 mm: tiskaj s fino šobo.",

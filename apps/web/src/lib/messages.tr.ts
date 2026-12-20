@@ -3903,7 +3903,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Yükseklik (plaka)",
   "brick.summary": "{width} × {depth}, çıkıntılarla {height} yüksek. Bir plaka bloğun üçte biridir.",
   "brick.angle": "Eğim yaklaşık {angle}°.",
-  "brick.compatHint": "Zaten sahip olduğun LEGO® parçalarının çıkıntılarına uyar. LEGO, LEGO Grubu'nun ticari markasıdır; grup layerling'e sponsor olmaz, onay vermez ve desteklemez.",
+  "brick.compatHint": "Zaten sahip olduğun yapı taşlarının çıkıntılarına uyar.",
   "brick.warning.archTooShort": "Bir kemer en az 3 çıkıntı uzunluğunda olmalı; bu düz bir bloktur.",
   "brick.warning.pinHoleTooLow": "3 plakanın altında delikler bloğa iyi sığmaz.",
   "brick.warning.miniThin": "Mini boyutta duvarlar yalnızca 0,6 mm: ince bir nozulla yazdırın.",

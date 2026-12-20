@@ -3903,7 +3903,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Høyde (plater)",
   "brick.summary": "{width} × {depth}, {height} høy med knottene. En plate er en tredjedels kloss.",
   "brick.angle": "Hellingen er omtrent {angle}°.",
-  "brick.compatHint": "Passer på knottene til LEGO®-klossene du allerede har. LEGO er et varemerke tilhørende LEGO-gruppen, som verken sponser, godkjenner eller støtter layerling.",
+  "brick.compatHint": "Passer på knottene til byggeklossene du allerede har.",
   "brick.warning.archTooShort": "En bue trenger minst 3 knotter i lengde; denne er en vanlig kloss.",
   "brick.warning.pinHoleTooLow": "Under 3 plater får pinnehullene ikke godt plass i klossen.",
   "brick.warning.miniThin": "I mini er veggene bare 0,6 mm tykke: skriv ut med en fin dyse.",

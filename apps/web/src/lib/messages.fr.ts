@@ -3906,7 +3906,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Hauteur (plaques)",
   "brick.summary": "{width} × {depth}, {height} de haut avec les tenons. Une plaque fait un tiers de brique.",
   "brick.angle": "La pente fait environ {angle}°.",
-  "brick.compatHint": "S'adapte aux tenons des briques LEGO® que vous avez déjà. LEGO est une marque du groupe LEGO, qui ne sponsorise, n'autorise ni ne soutient layerling.",
+  "brick.compatHint": "S'adapte aux tenons des briques de construction que vous avez déjà.",
   "brick.warning.archTooShort": "Une arche demande au moins 3 tenons de long ; celle-ci est une brique simple.",
   "brick.warning.pinHoleTooLow": "Sous 3 plaques, les trous ne tiennent pas bien dans la brique.",
   "brick.warning.miniThin": "En mini, les parois ne font que 0,6 mm : imprimez avec une buse fine.",

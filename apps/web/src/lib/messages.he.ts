@@ -4054,7 +4054,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "גובה (לוחות)",
   "brick.summary": "{width} × {depth}, גובה {height} עם הבליטות. לוח הוא שליש לבנה.",
   "brick.angle": "השיפוע כ-{angle}°.",
-  "brick.compatHint": "מתאים לפינים של קוביות LEGO®‎ שכבר יש לך. LEGO הוא סימן מסחרי של קבוצת LEGO, שאינה מממנת, מאשרת או תומכת ב-layerling.",
+  "brick.compatHint": "מתאים לפינים של קוביות בנייה שכבר יש לך.",
   "brick.warning.archTooShort": "קשת צריכה אורך של 3 בליטות לפחות; זו לבנה רגילה.",
   "brick.warning.pinHoleTooLow": "מתחת ל-3 לוחות החורים לא נכנסים היטב בלבנה.",
   "brick.warning.miniThin": "במידת מיני הדפנות בעובי 0.6 מ\"מ בלבד: הדפיסו עם חרירית דקה.",

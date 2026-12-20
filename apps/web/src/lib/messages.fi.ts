@@ -3903,7 +3903,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Korkeus (levyt)",
   "brick.summary": "{width} × {depth}, nuppeineen {height} korkea. Levy on kolmasosa palikasta.",
   "brick.angle": "Kaltevuus on noin {angle}°.",
-  "brick.compatHint": "Sopii jo omistamiesi LEGO®-palikoiden nappeihin. LEGO on LEGO-konsernin tavaramerkki, joka ei sponsoroi, hyväksy tai tue layerlingiä.",
+  "brick.compatHint": "Sopii jo omistamiesi rakennuspalikoiden nappeihin.",
   "brick.warning.archTooShort": "Kaari tarvitsee vähintään 3 nupin pituuden; tämä on tavallinen palikka.",
   "brick.warning.pinHoleTooLow": "Alle 3 levyn korkuisena reiät eivät mahdu hyvin palikkaan.",
   "brick.warning.miniThin": "Minikoossa seinät ovat vain 0,6 mm paksuja: tulosta ohuella suuttimella.",

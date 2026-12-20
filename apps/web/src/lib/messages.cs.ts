@@ -4172,7 +4172,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.plates": "Výška (destičky)",
   "brick.summary": "{width} × {depth}, s výstupky {height} vysoká. Destička je třetina kostky.",
   "brick.angle": "Sklon je asi {angle}°.",
-  "brick.compatHint": "Pasuje na čepy kostek LEGO®, které už máš. LEGO je ochranná známka skupiny LEGO, která layerling nesponzoruje, neschvaluje ani nepodporuje.",
+  "brick.compatHint": "Pasuje na čepy stavebnicových kostek, které už máš.",
   "brick.warning.archTooShort": "Oblouk potřebuje délku aspoň 3 výstupky; tohle je obyčejná kostka.",
   "brick.warning.pinHoleTooLow": "Pod 3 destičky se otvory do kostky dobře nevejdou.",
   "brick.warning.miniThin": "Ve velikosti mini mají stěny jen 0,6 mm: tiskněte jemnou tryskou.",

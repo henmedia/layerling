@@ -470,7 +470,7 @@ Under {{ui:library.section.bricks}} the library has clamping bricks that fit the
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} The axle, pin, gear and wheel fit the pin holes and each other's cross holes; a gear has 8 teeth per stud of its size, so gears on pin holes a whole number of studs apart mesh. Print gears and wheels lying flat, a pin standing, an axle on its side.
 
 {{ui:brick.type.beam}} and {{ui:brick.type.crank}} take pins and axles too: a beam has a pin hole at every stud and is as high as it is wide, so a pin two studs long holds two beams; a crank has a cross hole at one end and a handle at the other. {{ui:brick.type.axleHole}}: an axle goes straight down through the plate where four studs meet. {{ui:brick.type.gutter}} has a channel along it instead of studs, {{ui:brick.type.steps}} rise a row at a time to the back.
-Fits the studs of LEGO® bricks you already have. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse layerling.
+Fits the studs of toy bricks you already have.
 
 - {{ui:brick.type}} changes the kind of part. A plate, a brick, a tile and a baseplate are all {{ui:brick.type.block}}: they differ only in height, studs and underside.
 - {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.

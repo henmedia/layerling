@@ -3871,7 +3871,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "brick.plates": "高度（薄板）",
   "brick.summary": "{width} × {depth}，含凸点高 {height}。一块薄板是砖的三分之一。",
   "brick.angle": "斜度约 {angle}°。",
-  "brick.compatHint": "适配你已有的 LEGO® 积木的凸点。LEGO 是 LEGO 集团的商标，该集团未赞助、授权或认可 layerling。",
+  "brick.compatHint": "适配你已有的积木的凸点。",
   "brick.warning.archTooShort": "拱至少需要 3 个凸点长；这是一块普通砖。",
   "brick.warning.pinHoleTooLow": "低于 3 块薄板时，销孔放不进砖里。",
   "brick.warning.miniThin": "迷你尺寸的壁厚只有 0.6 mm：请用细喷嘴打印。",

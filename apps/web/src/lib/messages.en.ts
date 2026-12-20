@@ -3920,7 +3920,7 @@ export const MESSAGES_EN = {
   "brick.plates": "Height (plates)",
   "brick.summary": "{width} × {depth}, {height} high with the studs. One plate is a third of a brick.",
   "brick.angle": "The slope is about {angle}°.",
-  "brick.compatHint": "Fits the studs of LEGO® bricks you already have. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse layerling.",
+  "brick.compatHint": "Fits the studs of toy bricks you already have.",
   "brick.warning.archTooShort": "An arch needs at least 3 studs along; this one is a plain brick.",
   "brick.warning.pinHoleTooLow": "Below 3 plates the pin holes do not fit well into the brick.",
   "brick.warning.miniThin": "At the mini size the walls are only 0.6 mm thick: print with a fine nozzle.",

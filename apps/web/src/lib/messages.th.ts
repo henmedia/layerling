@@ -3903,7 +3903,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "brick.plates": "ความสูง (แผ่น)",
   "brick.summary": "{width} × {depth} สูง {height} รวมปุ่ม หนึ่งแผ่นเท่ากับหนึ่งในสามของตัวต่อ",
   "brick.angle": "ความลาดประมาณ {angle}°",
-  "brick.compatHint": "พอดีกับปุ่มของบล็อก LEGO® ที่คุณมีอยู่แล้ว LEGO เป็นเครื่องหมายการค้าของกลุ่ม LEGO ซึ่งไม่ได้สนับสนุน อนุญาต หรือรับรอง layerling",
+  "brick.compatHint": "พอดีกับปุ่มของบล็อกตัวต่อที่คุณมีอยู่แล้ว",
   "brick.warning.archTooShort": "โค้งต้องยาวอย่างน้อย 3 ปุ่ม ชิ้นนี้จึงเป็นตัวต่อธรรมดา",
   "brick.warning.pinHoleTooLow": "ต่ำกว่า 3 แผ่น รูหมุดจะใส่ในตัวต่อได้ไม่ดี",
   "brick.warning.miniThin": "ขนาดจิ๋วผนังหนาเพียง 0.6 มม. ควรพิมพ์ด้วยหัวฉีดเล็ก",

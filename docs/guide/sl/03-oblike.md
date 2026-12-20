@@ -471,7 +471,7 @@ V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegaj
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Os, zatič, zobnik in kolo se prilegajo luknjam za zatiče in križnim luknjam drugih delov; zobnik ima 8 zob na čepek svoje velikosti, zato se zobniki na luknjah, ki so cele čepke narazen, ujemajo. Zobnike in kolesa tiskajte leže, zatič pokonci, os na boku.
 
 {{ui:brick.type.beam}} in {{ui:brick.type.crank}} prav tako sprejmeta zatiče in osi: nosilec ima pri vsakem čepku luknjo za zatič in je enako visok kot širok, zato zatič dolžine 2 čepkov drži dva nosilca; ročica ima na enem koncu križno luknjo, na drugem ročaj. {{ui:brick.type.axleHole}}: os gre navpično skozi ploščico tam, kjer se srečajo štirje čepki. {{ui:brick.type.gutter}} ima namesto čepkov vzdolžni žleb, {{ui:brick.type.steps}} se proti zadnji strani dvigajo vrsto za vrsto.
-Ustreza zatičem kock LEGO®, ki jih že imaš. LEGO je blagovna znamka skupine LEGO, ki layerlinga ne sponzorira, ne odobrava in ne podpira.
+Ustreza zatičem kock, ki jih že imaš.
 
 - {{ui:brick.type}} spremeni vrsto dela. Ploščica, gradnik, gladka ploščica in osnovna plošča so vse {{ui:brick.type.block}}: razlikujejo se le po višini, čepkih in spodnji strani.
 - {{ui:brick.commonSize}} takoj izbere običajno velikost. {{ui:brick.length}} in {{ui:brick.width}} štejeta čepke, {{ui:brick.plates}} šteje ploščice: 1 je ploščica, 3 gradnik. Vrstica pod tem navaja velikost v mm in pri strešniku njegov naklon.

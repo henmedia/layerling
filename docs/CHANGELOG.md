@@ -20,6 +20,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, twenty-third pass, part 5 (e2e tests):** Tests only: seven end-to-end tests that could pass without checking anything (a card never mounted, lid kinds never built, empty lists, a forced failure never confirmed) now check what they name.
 
+- **Building bricks: the brand name is gone from the project (Discussion #1865, @jbat66):** The panel hint and the guide now say that the bricks fit the studs of the toy bricks you already have, without naming the brand and its trademark line, in all 27 languages. The command search no longer knows the brand names of the toys, in any script; "toy brick", Baustein, Klemmbaustein, building brick and the like still find the bricks.
+
 ## 1.209.0
 
 - **Printer plates: eight Namma printers:** The printer list now has the Namma ANA 300 HT, 300G, 300X, 300X V2 and 600X, the EVA 500 and EVA 1000 (3DF05) and the Lucy 300Y, with their plate and build height from OrcaSlicer (now at its f9dab98 state; no other plate changed). The copy and mirror modes of the ANA machines and the pellet and large-nozzle EVA variants are left out.
@@ -214,7 +216,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, eighteenth pass, part 1 (building bricks):** Building bricks: the exact body of a brick frees its intermediate kernel shapes as it goes (up to 1,561 per brick, about 20 % faster to build, the body itself unchanged); a mini brick with axle holes, an even size, studs in the centre and a large play no longer has a loose stud floating inside its middle hole.
 
-- **Command search: "Lego" finds the building bricks (forum):** Typing lego, duplo, Baustein or Klemmbaustein into Ctrl+K (or the shapes search) now lists the building bricks and all their types.
+- **Command search: toy-brick words find the building bricks (forum):** Typing toy brick, Baustein or Klemmbaustein into Ctrl+K (or the shapes search) now lists the building bricks and all their types.
 
 - **Presentation and History view: a plain left drag turns the view in every mouse scheme (Issue #2876, @jwv2d7r4kn-star):** With a mouse scheme that turns the view with another button, such as Bambu Studio, a left drag did nothing in the presentation (Ctrl+Alt+F) and in the History view; only Shift with the right button turned it. In both views a plain left drag now turns the view, whatever scheme you chose. In the view for picking only, the release the camera guard makes up when the pointer leaves is no longer counted as a pick.
 

@@ -4061,7 +4061,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "Înălțime (plăci)",
   "brick.summary": "{width} × {depth}, înaltă de {height} cu nopii. O placă este o treime de cărămidă.",
   "brick.angle": "Panta are aproximativ {angle}°.",
-  "brick.compatHint": "Se potrivește pe butonii pieselor LEGO® pe care le ai deja. LEGO este o marcă a Grupului LEGO, care nu sponsorizează, nu autorizează și nu susține layerling.",
+  "brick.compatHint": "Se potrivește pe butonii pieselor de construcție pe care le ai deja.",
   "brick.warning.archTooShort": "Un arc are nevoie de cel puțin 3 nopi lungime; aceasta este o cărămidă simplă.",
   "brick.warning.pinHoleTooLow": "Sub 3 plăci găurile nu încap bine în cărămidă.",
   "brick.warning.miniThin": "La mărimea mini pereții au doar 0,6 mm: tipărește cu o duză fină.",

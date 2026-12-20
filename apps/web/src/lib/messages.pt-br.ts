@@ -3909,7 +3909,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "brick.plates": "Altura (placas)",
   "brick.summary": "{width} × {depth}, {height} de altura com os pinos. Uma placa é um terço de bloco.",
   "brick.angle": "A inclinação é de cerca de {angle}°.",
-  "brick.compatHint": "Encaixa nos pinos das peças LEGO® que você já tem. LEGO é uma marca do Grupo LEGO, que não patrocina, autoriza nem endossa o layerling.",
+  "brick.compatHint": "Encaixa nos pinos das peças de montar que você já tem.",
   "brick.warning.archTooShort": "Um arco precisa de pelo menos 3 pinos de comprimento; este é um bloco simples.",
   "brick.warning.pinHoleTooLow": "Abaixo de 3 placas os furos não cabem bem no bloco.",
   "brick.warning.miniThin": "No tamanho mini as paredes têm só 0,6 mm: imprima com um bico fino.",
