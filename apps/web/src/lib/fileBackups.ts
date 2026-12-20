@@ -168,12 +168,16 @@ export async function deleteFileBackups(ids: readonly string[]) {
  * copies in it stay where they are.
  */
 export async function deleteAllFileBackups() {
-  const folder = await storedFolder();
   await transact([META, BYTES, HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(META).clear();
     transaction.objectStore(BYTES).clear();
-    transaction.objectStore(HANDLES).clear();
-    if (folder) transaction.objectStore(HANDLES).put(folder, FOLDER_KEY);
+    const cursorRequest = transaction.objectStore(HANDLES).openCursor();
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result;
+      if (!cursor) return;
+      if (cursor.key !== FOLDER_KEY) cursor.delete();
+      cursor.continue();
+    };
   });
   changed();
 }
@@ -429,11 +433,15 @@ export async function allowBackupFolder(): Promise<boolean> {
   const folder = await storedFolder();
   if (!folder) return false;
   if (!folder.queryPermission) return true;
-  if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
-  const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
-  // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
-  if (granted) changed();
-  return granted;
+  try {
+    if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
+    const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+    // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
+    if (granted) changed();
+    return granted;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -580,10 +588,15 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
     // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
     // keeps no place.
     if (folder.keys) {
-      const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
-      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+      try {
+        const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
+        for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+          if (guard.gaveUp) return "failed";
+          await folder.removeEntry(old).catch(() => undefined);
+        }
+      } catch {
+        // Pruning failed, but the backup itself was already written and verified.
         if (guard.gaveUp) return "failed";
-        await folder.removeEntry(old).catch(() => undefined);
       }
     }
     return "written";
@@ -615,10 +628,15 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
       // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
       // keeps no place.
       if (folder.keys) {
-        const { names, empty } = await folderNames(folder, isFullBackupFolderName);
-        for (const old of fullBackupsToRemove(names, undefined, empty)) {
+        try {
+          const { names, empty } = await folderNames(folder, isFullBackupFolderName);
+          for (const old of fullBackupsToRemove(names, undefined, empty)) {
+            if (guard.gaveUp) return "failed";
+            await folder.removeEntry(old).catch(() => undefined);
+          }
+        } catch {
+          // Pruning failed, but the backup itself was already written and verified.
           if (guard.gaveUp) return "failed";
-          await folder.removeEntry(old).catch(() => undefined);
         }
       }
       return "written";
