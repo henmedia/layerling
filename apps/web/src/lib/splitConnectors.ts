@@ -690,66 +690,130 @@ const round3 = (value: number) => {
  * The shares: `count` middles that divide the points into as many groups of equal weight as well as they can, each the
  * middle of the points nearest it (Lloyd's rounds, begun from points as far from one another as the piece allows, the
  * deepest first). Ties go to the first, so the answer is always the same.
+ *
+ * State built once for one set of points so trying several counts (placeConnectorsOnPiece, placeSnapsOnPiece)
+ * reuses the flat coordinate arrays and the prefix of farthest-point initial middles.
  */
-function shareMiddles(points: readonly Candidate[], count: number) {
-  if (!points.length) return [];
-  const deepest = points.reduce((best, point) => (point.depth > best.depth ? point : best), points[0]);
-  const middles = [{ x: deepest.x, y: deepest.y }];
-  const nearestMiddle = points.map((point) => squaredDistance(point, middles[0]));
-  while (middles.length < count) {
-    let farthest = 0;
-    for (let index = 1; index < points.length; index += 1) {
-      if (nearestMiddle[index] > nearestMiddle[farthest]) farthest = index;
+function createShareMiddlesState(points: readonly Candidate[]) {
+  const n = points.length;
+  const px = new Float64Array(n);
+  const py = new Float64Array(n);
+  let deepestIndex = 0;
+  let deepestDepth = n > 0 ? points[0].depth : 0;
+  for (let i = 0; i < n; i += 1) {
+    const point = points[i];
+    px[i] = point.x;
+    py[i] = point.y;
+    if (point.depth > deepestDepth) {
+      deepestDepth = point.depth;
+      deepestIndex = i;
     }
-    if (!(nearestMiddle[farthest] > 0)) break;
-    const next = { x: points[farthest].x, y: points[farthest].y };
-    middles.push(next);
-    points.forEach((point, index) => {
-      nearestMiddle[index] = Math.min(nearestMiddle[index], squaredDistance(point, next));
-    });
   }
-  const owner = new Int32Array(points.length).fill(-1);
-  for (let round = 0; round < SHARE_ROUNDS; round += 1) {
-    let moved = false;
-    points.forEach((point, index) => {
-      let best = 0;
-      let bestDistance = squaredDistance(point, middles[0]);
-      for (let middle = 1; middle < middles.length; middle += 1) {
-        const distance = squaredDistance(point, middles[middle]);
-        if (distance < bestDistance) {
-          best = middle;
-          bestDistance = distance;
+  const seedX: number[] = n > 0 ? [px[deepestIndex]] : [];
+  const seedY: number[] = n > 0 ? [py[deepestIndex]] : [];
+  let seedsExhausted = n === 0;
+  const nearestMiddle = new Float64Array(n);
+  if (n > 0) {
+    const sx = seedX[0];
+    const sy = seedY[0];
+    for (let i = 0; i < n; i += 1) {
+      const dx = px[i] - sx;
+      const dy = py[i] - sy;
+      nearestMiddle[i] = dx * dx + dy * dy;
+    }
+  }
+  const owner = new Int32Array(n);
+
+  return (count: number) => {
+    if (!n) return [];
+    while (!seedsExhausted && seedX.length < count) {
+      let farthest = 0;
+      let farthestDist = nearestMiddle[0];
+      for (let i = 1; i < n; i += 1) {
+        if (nearestMiddle[i] > farthestDist) {
+          farthest = i;
+          farthestDist = nearestMiddle[i];
         }
       }
-      if (owner[index] !== best) {
-        owner[index] = best;
-        moved = true;
+      if (!(farthestDist > 0)) {
+        seedsExhausted = true;
+        break;
       }
-    });
-    if (!moved) break;
-    const sums = middles.map(() => ({ x: 0, y: 0, weight: 0 }));
-    points.forEach((point, index) => {
-      const sum = sums[owner[index]];
-      sum.x += point.x;
-      sum.y += point.y;
-      sum.weight += 1;
-    });
-    sums.forEach((sum, middle) => {
-      if (sum.weight > 0) middles[middle] = { x: sum.x / sum.weight, y: sum.y / sum.weight };
-    });
-  }
-  return middles;
+      const nx = px[farthest];
+      const ny = py[farthest];
+      seedX.push(nx);
+      seedY.push(ny);
+      for (let i = 0; i < n; i += 1) {
+        const dx = px[i] - nx;
+        const dy = py[i] - ny;
+        const d = dx * dx + dy * dy;
+        if (d < nearestMiddle[i]) nearestMiddle[i] = d;
+      }
+    }
+    const mCount = Math.min(count, seedX.length);
+    const mx = new Float64Array(mCount);
+    const my = new Float64Array(mCount);
+    for (let m = 0; m < mCount; m += 1) {
+      mx[m] = seedX[m];
+      my[m] = seedY[m];
+    }
+    const sumX = new Float64Array(mCount);
+    const sumY = new Float64Array(mCount);
+    const sumW = new Int32Array(mCount);
+    owner.fill(-1);
+    for (let round = 0; round < SHARE_ROUNDS; round += 1) {
+      let moved = false;
+      sumX.fill(0);
+      sumY.fill(0);
+      sumW.fill(0);
+      const m0x = mx[0];
+      const m0y = my[0];
+      for (let i = 0; i < n; i += 1) {
+        const x = px[i];
+        const y = py[i];
+        let best = 0;
+        let dx = x - m0x;
+        let dy = y - m0y;
+        let bestDistance = dx * dx + dy * dy;
+        for (let m = 1; m < mCount; m += 1) {
+          dx = x - mx[m];
+          dy = y - my[m];
+          const distance = dx * dx + dy * dy;
+          if (distance < bestDistance) {
+            best = m;
+            bestDistance = distance;
+          }
+        }
+        if (owner[i] !== best) {
+          owner[i] = best;
+          moved = true;
+        }
+        sumX[best] += x;
+        sumY[best] += y;
+        sumW[best] += 1;
+      }
+      if (!moved) break;
+      for (let m = 0; m < mCount; m += 1) {
+        const weight = sumW[m];
+        if (weight > 0) {
+          mx[m] = sumX[m] / weight;
+          my[m] = sumY[m] / weight;
+        }
+      }
+    }
+    const middles: Array<{ x: number; y: number }> = new Array(mCount);
+    for (let m = 0; m < mCount; m += 1) middles[m] = { x: mx[m], y: my[m] };
+    return middles;
+  };
 }
 
 /**
- * Where the connectors go on one piece of the cut face, given by its outside and its holes in the plane's frame: up to
- * `count` points (0: as many as its size suits), each its diameter and a wall from every edge and twice that from the
- * others - or `edgeMargin` from every edge where one is given. An empty list when the piece has no room for one. When
- * fewer than asked fit, they are spread out for that many, not crowded into one end.
+ * Prepares the grid, edge-distance finder, valid room points and memoized count tries for one piece so callers that
+ * try several counts on the same piece (placeSnapsOnPiece) build the grid once and never recompute a count twice.
  */
-export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: ConnectorPlacement): Vec2[] {
+function prepareConnectorPlacer(rings: readonly SectionRing[], options: ConnectorPlacement): ((wanted: number) => Vec2[]) | null {
   const usable = rings.filter((ring) => ring.length >= 3);
-  if (!usable.length || !(options.diameter > 0)) return [];
+  if (!usable.length || !(options.diameter > 0)) return null;
   const margin = options.edgeMargin !== undefined && options.edgeMargin > 0 ? options.edgeMargin : connectorEdgeMargin(options.diameter);
   const edgeCount = usable.reduce((sum, ring) => sum + ring.length, 0);
   const edges = new Float64Array(edgeCount * 4);
@@ -759,20 +823,24 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   let maxY = Number.NEGATIVE_INFINITY;
   let offset = 0;
   for (const ring of usable) {
-    ring.forEach(([x, y], index) => {
+    for (let index = 0; index < ring.length; index += 1) {
+      const [x, y] = ring[index];
       const [nextX, nextY] = ring[(index + 1) % ring.length];
-      edges.set([x, y, nextX, nextY], offset);
+      edges[offset] = x;
+      edges[offset + 1] = y;
+      edges[offset + 2] = nextX;
+      edges[offset + 3] = nextY;
       offset += 4;
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x);
-      maxY = Math.max(maxY, y);
-    });
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
   }
   const width = maxX - minX;
   const height = maxY - minY;
   // Too narrow for a connector across one way or the other: no grid is needed to see it.
-  if (!(width > 2 * margin) || !(height > 2 * margin)) return [];
+  if (!(width > 2 * margin) || !(height > 2 * margin)) return null;
   const area = sectionArea(usable);
 
   // A grid of points over the piece, each in the middle of its cell, so a piece the same on both sides gets a grid that is too.
@@ -817,20 +885,21 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const open = inside.filter((point) => !blocked(point));
     inside.length = 0;
     inside.push(...open);
-    if (!inside.length) return [];
+    if (!inside.length) return null;
   }
   // The middle of the area as well: on a small round piece the only spot with room may fall between the grid's points.
   let centreX = 0;
   let centreY = 0;
   let signedArea = 0;
   for (const ring of usable) {
-    ring.forEach(([x0, y0], index) => {
+    for (let index = 0; index < ring.length; index += 1) {
+      const [x0, y0] = ring[index];
       const [x1, y1] = ring[(index + 1) % ring.length];
       const cross = x0 * y1 - x1 * y0;
       signedArea += cross;
       centreX += (x0 + x1) * cross;
       centreY += (y0 + y1) * cross;
-    });
+    }
   }
   const room = inside.filter((point) => point.depth >= margin);
   if (Math.abs(signedArea) > 1e-9) {
@@ -839,14 +908,43 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const depth = insideRings(usable, x, y) ? depthAt(x, y) : -1;
     if (depth >= margin && !blocked({ x, y })) room.push({ x, y, depth });
   }
-  if (!room.length) return [];
+  if (!room.length) return null;
 
   const spacing = 2 * margin;
-  const wanted = options.count > 0 ? Math.round(options.count) : autoConnectorCount(area, options.diameter);
-  for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
+  const spacing2 = spacing * spacing - 1e-9;
+  // Every chosen connector lies inside the piece at depth >= margin (hence within [minX+margin, maxX-margin] x
+  // [minY+margin, maxY-margin]) and >= spacing from the others, so pairwise-disjoint disks of radius sqrt(spacing2)/2
+  // around them lie wholly inside the bounding box. Counts above this (or above the 1D strip bound when narrow)
+  // can never fit, regardless of ring count or winding.
+  const diskArea = Math.PI * (Math.max(0, spacing2) / 4);
+  let maxPossible = diskArea > 0 ? Math.floor((width * height) / diskArea + 1e-6) : Number.POSITIVE_INFINITY;
+  const availW = width - 2 * margin;
+  const availH = height - 2 * margin;
+  if (availH * availH < spacing2) {
+    const minDx = Math.sqrt(spacing2 - availH * availH);
+    if (minDx > 0) maxPossible = Math.min(maxPossible, 1 + Math.floor(availW / minDx + 1e-6));
+  }
+  if (availW * availW < spacing2) {
+    const minDy = Math.sqrt(spacing2 - availW * availW);
+    if (minDy > 0) maxPossible = Math.min(maxPossible, 1 + Math.floor(availH / minDy + 1e-6));
+  }
+  const shareMiddles = createShareMiddlesState(inside.length ? inside : room);
+  const tried = new Map<number, Vec2[] | null>();
+
+  const tryExactCount = (count: number): Vec2[] | null => {
+    if (count > maxPossible) return null;
+    const cached = tried.get(count);
+    if (cached !== undefined) return cached;
     const chosen: Candidate[] = [];
-    const clear = (point: { x: number; y: number }) => chosen.every((other) => squaredDistance(point, other) >= spacing * spacing - 1e-9);
-    for (const middle of shareMiddles(inside.length ? inside : room, count)) {
+    const clear = (point: { x: number; y: number }) => {
+      for (let i = 0; i < chosen.length; i += 1) {
+        const dx = point.x - chosen[i].x;
+        const dy = point.y - chosen[i].y;
+        if (!(dx * dx + dy * dy >= spacing2)) return false;
+      }
+      return true;
+    };
+    for (const middle of shareMiddles(count)) {
       // The middle of its share where it has room, otherwise the nearest spot that has.
       const own = insideRings(usable, middle.x, middle.y) ? depthAt(middle.x, middle.y) : -1;
       if (own >= margin && clear(middle) && !blocked(middle)) {
@@ -855,8 +953,11 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
       }
       let best: Candidate | null = null;
       let bestDistance = Number.POSITIVE_INFINITY;
-      for (const point of room) {
-        const distance = squaredDistance(point, middle);
+      for (let i = 0; i < room.length; i += 1) {
+        const point = room[i];
+        const dx = point.x - middle.x;
+        const dy = point.y - middle.y;
+        const distance = dx * dx + dy * dy;
         if (distance < bestDistance && clear(point)) {
           best = point;
           bestDistance = distance;
@@ -864,13 +965,33 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
       }
       if (best) chosen.push(best);
     }
-    if (chosen.length === count) {
-      return chosen
+    const result = chosen.length === count
+      ? chosen
         .map((point): Vec2 => [round3(point.x), round3(point.y)])
-        .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+      : null;
+    tried.set(count, result);
+    return result;
+  };
+
+  return (requestedCount: number): Vec2[] => {
+    const wanted = requestedCount > 0 ? Math.round(requestedCount) : autoConnectorCount(area, options.diameter);
+    for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
+      const hit = tryExactCount(count);
+      if (hit) return hit;
     }
-  }
-  return [];
+    return [];
+  };
+}
+
+/**
+ * Where the connectors go on one piece of the cut face, given by its outside and its holes in the plane's frame: up to
+ * `count` points (0: as many as its size suits), each its diameter and a wall from every edge and twice that from the
+ * others - or `edgeMargin` from every edge where one is given. An empty list when the piece has no room for one. When
+ * fewer than asked fit, they are spread out for that many, not crowded into one end.
+ */
+export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: ConnectorPlacement): Vec2[] {
+  return prepareConnectorPlacer(rings, options)?.(options.count) ?? [];
 }
 
 /**
@@ -1724,11 +1845,17 @@ export function snapFitsPiece(rings: readonly SectionRing[], angle: number, midd
   const halfS = margins.along - SNAP_ROOM_SLACK;
   const halfT = margins.across - SNAP_ROOM_SLACK;
   if (!insideRings(rings, middle[0], middle[1])) return false;
-  const [s0, t0] = alongTongues(angle, middle);
+  const [cos, sin] = turnOf(angle);
+  const s0 = middle[0] * cos + middle[1] * sin;
+  const t0 = middle[1] * cos - middle[0] * sin;
   for (const ring of rings) {
-    let [fromS, fromT] = alongTongues(angle, ring[ring.length - 1]);
-    for (const point of ring) {
-      const [toS, toT] = alongTongues(angle, point);
+    const last = ring[ring.length - 1];
+    let fromS = last[0] * cos + last[1] * sin;
+    let fromT = last[1] * cos - last[0] * sin;
+    for (let i = 0; i < ring.length; i += 1) {
+      const point = ring[i];
+      const toS = point[0] * cos + point[1] * sin;
+      const toT = point[1] * cos - point[0] * sin;
       if (segmentMeetsBox(fromS - s0, fromT - t0, toS - s0, toT - t0, halfS, halfT)) return false;
       fromS = toS;
       fromT = toT;
@@ -1739,15 +1866,26 @@ export function snapFitsPiece(rings: readonly SectionRing[], angle: number, midd
 
 /** Whether the stretch from (ax, ay) to (bx, by) touches the box of half sizes `halfX`, `halfY` about the origin. */
 function segmentMeetsBox(ax: number, ay: number, bx: number, by: number, halfX: number, halfY: number) {
+  if (halfX >= 0 && ((ax < -halfX && bx < -halfX) || (ax > halfX && bx > halfX))) return false;
+  if (halfY >= 0 && ((ay < -halfY && by < -halfY) || (ay > halfY && by > halfY))) return false;
   let enter = 0;
   let leave = 1;
-  for (const [from, delta, half] of [[ax, bx - ax, halfX], [ay, by - ay, halfY]] as const) {
-    if (Math.abs(delta) < 1e-12) {
-      if (Math.abs(from) > half) return false;
-      continue;
-    }
-    const first = (-half - from) / delta;
-    const second = (half - from) / delta;
+  const dx = bx - ax;
+  if (Math.abs(dx) < 1e-12) {
+    if (Math.abs(ax) > halfX) return false;
+  } else {
+    const first = (-halfX - ax) / dx;
+    const second = (halfX - ax) / dx;
+    enter = Math.max(enter, Math.min(first, second));
+    leave = Math.min(leave, Math.max(first, second));
+    if (enter > leave) return false;
+  }
+  const dy = by - ay;
+  if (Math.abs(dy) < 1e-12) {
+    if (Math.abs(ay) > halfY) return false;
+  } else {
+    const first = (-halfY - ay) / dy;
+    const second = (halfY - ay) / dy;
     enter = Math.max(enter, Math.min(first, second));
     leave = Math.min(leave, Math.max(first, second));
     if (enter > leave) return false;
@@ -1755,11 +1893,49 @@ function segmentMeetsBox(ax: number, ay: number, bx: number, by: number, halfX: 
   return true;
 }
 
-/** Whether two snaps' rooms, walls included, keep clear of each other: a whole room apart along the fins or across them. */
-function snapsApart(angle: number, one: Vec2, other: Vec2, margins: ReturnType<typeof snapEdgeMargins>) {
-  const [s, t] = alongTongues(angle, one);
-  const [otherS, otherT] = alongTongues(angle, other);
-  return Math.abs(s - otherS) >= 2 * margins.along - 1e-9 || Math.abs(t - otherT) >= 2 * margins.across - 1e-9;
+/** Pre-rotated piece edges and bounds in the fins' (s, t) frame so many candidates are checked without re-rotating every vertex. */
+function prepareSnapPiece(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>) {
+  const [cos, sin] = turnOf(angle);
+  let edgeCount = 0;
+  for (let r = 0; r < rings.length; r += 1) edgeCount += rings[r].length;
+  const rotEdges = new Float64Array(edgeCount * 4);
+  let minS = Number.POSITIVE_INFINITY;
+  let maxS = Number.NEGATIVE_INFINITY;
+  let minT = Number.POSITIVE_INFINITY;
+  let maxT = Number.NEGATIVE_INFINITY;
+  let offset = 0;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    const last = ring[ring.length - 1];
+    let fromS = last[0] * cos + last[1] * sin;
+    let fromT = last[1] * cos - last[0] * sin;
+    for (let i = 0; i < ring.length; i += 1) {
+      const point = ring[i];
+      const toS = point[0] * cos + point[1] * sin;
+      const toT = point[1] * cos - point[0] * sin;
+      if (toS < minS) minS = toS;
+      if (toS > maxS) maxS = toS;
+      if (toT < minT) minT = toT;
+      if (toT > maxT) maxT = toT;
+      rotEdges[offset] = fromS;
+      rotEdges[offset + 1] = fromT;
+      rotEdges[offset + 2] = toS;
+      rotEdges[offset + 3] = toT;
+      offset += 4;
+      fromS = toS;
+      fromT = toT;
+    }
+  }
+  const halfS = margins.along - SNAP_ROOM_SLACK;
+  const halfT = margins.across - SNAP_ROOM_SLACK;
+  const fitsAt = (x: number, y: number, s0: number, t0: number) => {
+    if (!insideRings(rings, x, y)) return false;
+    for (let i = 0; i < rotEdges.length; i += 4) {
+      if (segmentMeetsBox(rotEdges[i] - s0, rotEdges[i + 1] - t0, rotEdges[i + 2] - s0, rotEdges[i + 3] - t0, halfS, halfT)) return false;
+    }
+    return true;
+  };
+  return { cos, sin, minS, maxS, minT, maxT, fitsAt };
 }
 
 export type SnapPlacement = Pick<SplitConnectorOptions, "count"> & SnapMeasureOptions & {
@@ -1782,31 +1958,73 @@ export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPl
   if (!usable.length) return [];
   const measures = snapFinMeasures(options);
   const margins = snapEdgeMargins(measures);
+  const piece = prepareSnapPiece(usable, angle, margins);
+  // No room for one snap's rectangle in the piece's own box along and across the fins: nothing to spread.
+  const grids = snapGridsFromBounds(piece.minS, piece.maxS, piece.minT, piece.maxT, piece.cos, piece.sin, margins);
+  if (!grids.length) return [];
+
   const squeeze = margins.across / margins.along;
   const asked = Math.max(1, options.count > 0 ? Math.round(options.count) : autoSnapCount(sectionArea(usable)));
-  const avoid = options.avoid?.map(({ x, y }) => ({ x, y }));
-  const avoided = (middle: Vec2) => avoid?.some((spot) => !snapsApart(angle, middle, [spot.x, spot.y], margins)) ?? false;
-  const squeezedAvoid = avoid?.map(({ x, y }) => {
-    const [s, t] = alongTongues(angle, [x, y]);
-    return { x: s * squeeze, y: t };
-  });
-  const squeezed = squeezedAlong(usable, angle, squeeze);
+  const minApartS = 2 * margins.along - 1e-9;
+  const minApartT = 2 * margins.across - 1e-9;
+  const { cos, sin } = piece;
+  const avoidST = options.avoid?.map(({ x, y }): Vec2 => [x * cos + y * sin, y * cos - x * sin]);
+  const avoidedST = (s0: number, t0: number) => {
+    if (!avoidST) return false;
+    for (let i = 0; i < avoidST.length; i += 1) {
+      if (!(Math.abs(s0 - avoidST[i][0]) >= minApartS || Math.abs(t0 - avoidST[i][1]) >= minApartT)) return true;
+    }
+    return false;
+  };
   const fitting = (middles: readonly Vec2[]) => {
     const kept: Vec2[] = [];
-    for (const middle of middles) {
-      if (!avoided(middle) && snapFitsPiece(usable, angle, middle, measures) && kept.every((other) => snapsApart(angle, middle, other, margins))) kept.push(middle);
+    const keptS: number[] = [];
+    const keptT: number[] = [];
+    for (let i = 0; i < middles.length; i += 1) {
+      const middle = middles[i];
+      const s0 = middle[0] * cos + middle[1] * sin;
+      const t0 = middle[1] * cos - middle[0] * sin;
+      if (avoidedST(s0, t0)) continue;
+      if (!piece.fitsAt(middle[0], middle[1], s0, t0)) continue;
+      let apart = true;
+      for (let k = 0; k < kept.length; k += 1) {
+        if (!(Math.abs(s0 - keptS[k]) >= minApartS || Math.abs(t0 - keptT[k]) >= minApartT)) {
+          apart = false;
+          break;
+        }
+      }
+      if (apart) {
+        kept.push(middle);
+        keptS.push(s0);
+        keptT.push(t0);
+      }
     }
     return kept;
   };
-  const spread = (count: number) => fitting(placeConnectorsOnPiece(squeezed, {
+
+  const squeezedAvoid = avoidST?.map(([s, t]) => ({ x: s * squeeze, y: t }));
+  const squeezed = squeezedAlong(usable, angle, squeeze);
+  const placer = prepareConnectorPlacer(squeezed, {
     diameter: measures.roomWidth,
-    count,
+    count: asked,
     edgeMargin: margins.across,
     ...(squeezedAvoid?.length ? { avoid: squeezedAvoid, avoidRadius: 2 * margins.across } : {}),
-  }).map(([x, y]) => fromTongues(angle, x / squeeze, y)));
-  // No room for one snap's rectangle in the piece's own box along and across the fins: nothing to spread.
-  const grids = snapGrids(usable, angle, margins);
-  if (!grids.length) return [];
+  });
+  const fittedByRaw = new Map<Vec2[], Vec2[]>();
+  const spread = (count: number) => {
+    if (!placer) return [];
+    const raw = placer(count);
+    const cached = fittedByRaw.get(raw);
+    if (cached) return cached;
+    const unsqueezed = raw.map(([x, y]): Vec2 => {
+      const s = x / squeeze;
+      return [s * cos - y * sin, s * sin + y * cos];
+    });
+    const kept = fitting(unsqueezed);
+    fittedByRaw.set(raw, kept);
+    return kept;
+  };
+
   let best = spread(asked);
   if (best.length < asked) {
     for (const grid of grids) {
@@ -1830,25 +2048,20 @@ export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPl
  * spread evenly over the box, which fills a face with straight sides, and packed room against room about the box's
  * middle, which fits a round face where the spread ones reach over its rim. No list when the box takes no room at all.
  */
-function snapGrids(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[][] {
-  let minS = Number.POSITIVE_INFINITY;
-  let maxS = Number.NEGATIVE_INFINITY;
-  let minT = Number.POSITIVE_INFINITY;
-  let maxT = Number.NEGATIVE_INFINITY;
-  for (const ring of rings) for (const point of ring) {
-    const [s, t] = alongTongues(angle, point);
-    minS = Math.min(minS, s);
-    maxS = Math.max(maxS, s);
-    minT = Math.min(minT, t);
-    maxT = Math.max(maxT, t);
-  }
+function snapGridsFromBounds(minS: number, maxS: number, minT: number, maxT: number, cos: number, sin: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[][] {
   const rows = Math.min(SNAP_GRID_MOST, Math.floor((maxS - minS + 2 * SNAP_ROOM_SLACK) / (2 * margins.along)));
   const columns = Math.min(SNAP_GRID_MOST, Math.floor((maxT - minT + 2 * SNAP_ROOM_SLACK) / (2 * margins.across)));
   if (rows < 1 || columns < 1) return [];
+  const midS = (minS + maxS) / 2;
+  const midT = (minT + maxT) / 2;
   const laid = (inRows: number, inColumns: number, pitchS: number, pitchT: number) => {
     const middles: Vec2[] = [];
-    for (let row = 0; row < inRows; row += 1) for (let column = 0; column < inColumns; column += 1) {
-      middles.push(fromTongues(angle, (minS + maxS) / 2 + (row - (inRows - 1) / 2) * pitchS, (minT + maxT) / 2 + (column - (inColumns - 1) / 2) * pitchT));
+    for (let row = 0; row < inRows; row += 1) {
+      const s = midS + (row - (inRows - 1) / 2) * pitchS;
+      for (let column = 0; column < inColumns; column += 1) {
+        const t = midT + (column - (inColumns - 1) / 2) * pitchT;
+        middles.push([s * cos - t * sin, s * sin + t * cos]);
+      }
     }
     return middles;
   };
@@ -1891,11 +2104,30 @@ export function placeSnapsAtSpots(rings: readonly SectionRing[], spots: readonly
   if (!usable.length) return [];
   const measures = snapFinMeasures(options);
   const margins = snapEdgeMargins(measures);
+  const piece = prepareSnapPiece(usable, angle, margins);
+  const minApartS = 2 * margins.along - 1e-9;
+  const minApartT = 2 * margins.across - 1e-9;
+  const { cos, sin } = piece;
   const kept: Vec2[] = [];
+  const keptS: number[] = [];
+  const keptT: number[] = [];
   for (const spot of spots) {
     const middle: Vec2 = [round3(spot[0]), round3(spot[1])];
-    if (!snapFitsPiece(usable, angle, middle, measures)) continue;
-    if (kept.every((other) => snapsApart(angle, middle, other, margins))) kept.push(middle);
+    const s0 = middle[0] * cos + middle[1] * sin;
+    const t0 = middle[1] * cos - middle[0] * sin;
+    if (!piece.fitsAt(middle[0], middle[1], s0, t0)) continue;
+    let apart = true;
+    for (let k = 0; k < kept.length; k += 1) {
+      if (!(Math.abs(s0 - keptS[k]) >= minApartS || Math.abs(t0 - keptT[k]) >= minApartT)) {
+        apart = false;
+        break;
+      }
+    }
+    if (apart) {
+      kept.push(middle);
+      keptS.push(s0);
+      keptT.push(t0);
+    }
   }
   return kept;
 }

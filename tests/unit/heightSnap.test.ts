@@ -50,10 +50,12 @@ describe("height handle snap (forum, Kanal-Nautiker)", () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
     const start = source.indexOf('const resizingFromBottom = transform.handleKey === "bottom-height"');
-    const body = source.slice(start, start + 4200);
+    const body = source.slice(start, start + 6500);
     expect(body).toContain("workspaceRef.current.objectSnap && !proportionLockRef.current");
     expect(body).toContain("isWorldHorizontalWorkplane(placementWorkplaneRef.current)");
     expect(body).toContain("heightSnapOffset(");
     expect(body).toContain("heightSnapped\n          ? rawFrameHeight");
+    expect(body).toContain("Math.abs(nextFrameHeight - landedHeight) < 1e-6");
+    expect(source).toContain('if ((transform.resizeSnap || transform.kind === "lift" || transform.kind === "height") && threeRef.current)');
   });
 });

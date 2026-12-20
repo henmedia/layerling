@@ -7129,6 +7129,7 @@ export function WorkplaneViewport({
         // (forum, Kanal-Nautiker), as the lift arrow does; Keep proportions lets it go free. A snapped height goes off the grid.
         let heightPull = 0;
         let heightSnapped = false;
+        let heightGuides: HeightSnapGuide[] = [];
         const heightState = threeRef.current;
         if (heightState && workspaceRef.current.objectSnap && !proportionLockRef.current) {
           const frame = transform.selectionFrame;
@@ -7137,7 +7138,6 @@ export function WorkplaneViewport({
             transform.heightResizeSnap = standing && isWorldHorizontalWorkplane(placementWorkplaneRef.current) ? liftHeightSnapFor(shapesRef.current, transform.ids) : null;
           }
           const snapBox = transform.heightResizeSnap;
-          let heightGuides: HeightSnapGuide[] = [];
           if (snapBox) {
             const bounds = selectionWorldYBounds(frame);
             const face = (resizingFromBottom ? bounds.min : bounds.max) + rawDelta;
@@ -7148,7 +7148,6 @@ export function WorkplaneViewport({
               heightGuides = pull.guides;
             }
           }
-          syncHeightSnapGuides(heightState, detailRef.current.snapGuides ? heightGuides : [], workspaceRef.current.snapHighlight);
         }
         const rawFrameHeight = transform.selectionFrame.height + (resizingFromBottom ? -(rawDelta + heightPull) : rawDelta + heightPull);
         const printerHeight = printerPresetById(workspaceRef.current.printer)?.height;
@@ -7175,6 +7174,12 @@ export function WorkplaneViewport({
           -maxHeight,
           maxHeight,
         );
+        // The outline and pane show only where the face really landed: not when the size limits, the least size or the wheel moved it off.
+        if (heightState && workspaceRef.current.objectSnap && !proportionLockRef.current && transform.heightResizeSnap) {
+          const landedHeight = centred ? 2 * rawFrameHeight - transform.selectionFrame.height : rawFrameHeight;
+          const landed = heightSnapped && Math.abs(nextFrameHeight - landedHeight) < 1e-6;
+          syncHeightSnapGuides(heightState, landed && detailRef.current.snapGuides ? heightGuides : [], workspaceRef.current.snapHighlight);
+        }
         // The same height as at the last move, within one step of the grid: nothing to give the shapes again.
         if (!heightDragHasNewHeight(transform, nextFrameHeight, centred)) return true;
         // With Keep proportions the other two sizes grow along with the height (Discussion #2758).
@@ -7618,7 +7623,7 @@ export function WorkplaneViewport({
     if (transform.kind === "scale" && transform.hasMoved) {
       suppressCornerEditAfterDrag();
     }
-    if ((transform.resizeSnap || transform.kind === "lift") && threeRef.current) {
+    if ((transform.resizeSnap || transform.kind === "lift" || transform.kind === "height") && threeRef.current) {
       syncObjectSnapGuides(threeRef.current, [], 0);
     }
     if (transform.kind === "rotate" && transform.hasMoved) {
