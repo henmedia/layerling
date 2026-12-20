@@ -558,10 +558,12 @@ export function computeFlushHatch(
   for (let p = 0; p < pairs.length; p += 1) {
     const [entryA, entryB, distTol] = pairs[p];
     if (!entryA.prepared.planes) {
-      entryA.prepared.planes = extractBodyPlanes(entryA.input, distTol);
+      const ownTolA = flushDistanceTolerance(entryA.prepared.bounds, entryA.prepared.bounds, minDistTol);
+      entryA.prepared.planes = extractBodyPlanes(entryA.input, ownTolA);
     }
     if (!entryB.prepared.planes) {
-      entryB.prepared.planes = extractBodyPlanes(entryB.input, distTol);
+      const ownTolB = flushDistanceTolerance(entryB.prepared.bounds, entryB.prepared.bounds, minDistTol);
+      entryB.prepared.planes = extractBodyPlanes(entryB.input, ownTolB);
     }
 
     const planesA = entryA.prepared.planes;
