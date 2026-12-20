@@ -21,9 +21,25 @@ async function storedProjectPackage(projectId: string): Promise<Uint8Array | nul
   try {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
-      request.onblocked = () => reject(new Error("Project shape storage is busy in another tab"));
+      let settled = false;
+      request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
+        settled = true;
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(request.error ?? new Error("Could not open project shape storage"));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Project shape storage is busy in another tab"));
+      };
     });
     try {
       if (!db.objectStoreNames.contains("projectShapes")) return null;

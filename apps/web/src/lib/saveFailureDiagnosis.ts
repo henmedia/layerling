@@ -114,43 +114,59 @@ function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 /** Writes one small record into a database of its own: "ok", or what the browser said instead. */
 function probeIndexedDbWrite(): Promise<string> {
   if (typeof indexedDB === "undefined") return Promise.resolve("not available");
-  const attempt = new Promise<string>((resolve) => {
+  return new Promise<string>((resolve) => {
+    let settled = false;
+    let database: IDBDatabase | null = null;
+    const finish = (result: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    };
+    const timer = setTimeout(() => {
+      database?.close();
+      finish(`no answer within ${PROBE_TIMEOUT_MS / 1000} s`);
+    }, PROBE_TIMEOUT_MS);
     let request: IDBOpenDBRequest;
     try {
       request = indexedDB.open(PROBE_DB, 1);
     } catch (error) {
-      resolve(`failed, ${errorText(error)}`);
+      finish(`failed, ${errorText(error)}`);
       return;
     }
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains("probe")) request.result.createObjectStore("probe");
     };
-    request.onblocked = () => resolve("blocked");
-    request.onerror = () => resolve(`failed to open, ${errorText(request.error)}`);
+    request.onblocked = () => finish("blocked");
+    request.onerror = () => finish(`failed to open, ${errorText(request.error)}`);
     request.onsuccess = () => {
-      const database = request.result;
+      const opened = request.result;
+      if (settled) {
+        opened.close();
+        return;
+      }
+      database = opened;
       try {
-        const transaction = database.transaction("probe", "readwrite");
+        const transaction = opened.transaction("probe", "readwrite");
         transaction.objectStore("probe").put({ at: Date.now(), bytes: new Uint8Array(1024) }, "probe");
         transaction.oncomplete = () => {
-          database.close();
-          resolve("ok");
+          opened.close();
+          finish("ok");
         };
         transaction.onerror = () => {
-          database.close();
-          resolve(`failed, ${errorText(transaction.error)}`);
+          opened.close();
+          finish(`failed, ${errorText(transaction.error)}`);
         };
         transaction.onabort = () => {
-          database.close();
-          resolve(`failed, ${errorText(transaction.error)}`);
+          opened.close();
+          finish(`failed, ${errorText(transaction.error)}`);
         };
       } catch (error) {
-        database.close();
-        resolve(`failed, ${errorText(error)}`);
+        opened.close();
+        finish(`failed, ${errorText(error)}`);
       }
     };
   });
-  return withTimeout(attempt, `no answer within ${PROBE_TIMEOUT_MS / 1000} s`);
 }
 
 function probeLocalStorageWrite(): string {
