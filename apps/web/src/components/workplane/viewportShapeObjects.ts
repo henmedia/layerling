@@ -3085,7 +3085,7 @@ export function createShapeObject(
   acceleratedPicking = true,
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
-) {
+): THREE.Group {
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
   const group = new THREE.Group();
   group.name = shape.name;
