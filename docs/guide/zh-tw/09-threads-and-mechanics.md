@@ -233,8 +233,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 形狀庫中 {{ui:shape.gridfinity}} 旁邊的 {{ui:shape.toolInsert}} 會做出一個托盤，為每件工具都留有一個貼合工具本身輪廓的凹槽——可用於工具箱、抽屜或 Gridfinity 底板。輪廓來自照片或 SVG 圖形；兩者都可以用 {{ui:toolInsert.browse}} 選取。
 
-![工具嵌件視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
-
+![工具內襯視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
 用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並輸入兩邊的長度（mm）。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
 
 - 盡量從高處拍照，需要時用變焦拉近。只有平放在紙上的部分才符合比例：從近處看，厚的工具看起來比實際大，還會露出側面。

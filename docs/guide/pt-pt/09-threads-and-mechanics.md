@@ -233,8 +233,7 @@ Placas base impressas em várias peças podem ser unidas com {{ui:prop.gridfinit
 
 {{ui:shape.toolInsert}} na biblioteca de formas, ao lado de {{ui:shape.gridfinity}}, cria um tabuleiro com uma cavidade para cada ferramenta, ajustada ao contorno da própria ferramenta - para uma caixa de ferramentas, uma gaveta ou uma base Gridfinity. Os contornos vêm de uma fotografia ou de um desenho SVG; {{ui:toolInsert.browse}} aceita os dois.
 
-![A janela Inserto de ferramentas: escolher uma fotografia ou um ficheiro SVG, a folha de papel sob as ferramentas e a folga em redor.](shot:tool-insert)
-
+![A janela Organizador de ferramentas: escolher uma fotografia ou um ficheiro SVG, a folha de papel sob as ferramentas e a folga em redor.](shot:tool-insert)
 Para uma fotografia, coloque as ferramentas sobre uma folha de papel numa mesa mais escura, tal como devem ficar no organizador, e tire a fotografia exatamente de cima, com a folha inteira na imagem. A folha dá a escala: escolha o tamanho dela em {{ui:toolInsert.paper}} - de A3 a A6 e B5, os formatos norte-americanos Letter, Legal, Tabloid, Half Letter e Executive, ou {{ui:toolInsert.paper.custom}} com os dois lados em mm. Não importa se está ao alto ou deitada. O layerling encontra a folha, endireita a imagem e recorta-a pela folha, por isso uma fotografia tirada um pouco de lado continua a dar as medidas certas. Algumas coisas melhoram o resultado:
 
 - Tire a fotografia o mais de cima possível e aproxime com o zoom, se for preciso. Só o que está deitado na folha fica à escala: vista de perto, uma ferramenta grossa parece maior do que é, e os lados dela aparecem.

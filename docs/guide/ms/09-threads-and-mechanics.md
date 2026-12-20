@@ -233,8 +233,7 @@ Plat asas yang dicetak dalam beberapa kepingan boleh disambungkan menggunakan {{
 
 {{ui:shape.toolInsert}} dalam pustaka bentuk, di sebelah {{ui:shape.gridfinity}}, membuat dulang dengan satu lekuk untuk setiap alat, yang dipadankan dengan garis luar alat itu sendiri - untuk kotak alat, laci atau plat dasar Gridfinity. Garis luar datang daripada foto atau lukisan SVG; {{ui:toolInsert.browse}} menerima kedua-duanya.
 
-![Tetingkap Sisipan alat: pilih foto atau fail SVG, helaian kertas di bawah alat dan ruang di sekeliling.](shot:tool-insert)
-
+![Tetingkap Sisipan perkakas: pilih foto atau fail SVG, helaian kertas di bawah perkakas dan ruang di sekeliling.](shot:tool-insert)
 Untuk foto, letakkan alat di atas sehelai kertas di atas meja yang lebih gelap, sama seperti ia akan terletak dalam sisipan, dan ambil gambar tepat dari atas dengan seluruh helaian kertas di dalamnya. Kertas memberikan skala: pilih saiznya di bawah {{ui:toolInsert.paper}} - A3 hingga A6 dan B5, saiz Amerika Utara Letter, Legal, Tabloid, Half Letter dan Executive, atau {{ui:toolInsert.paper.custom}} dengan kedua-dua sisinya dalam mm. Tidak kira sama ada ia tegak atau melintang. layerling mencari kertas itu, meluruskan gambar dan memotongnya mengikut kertas, jadi foto yang diambil sedikit senget masih memberi ukuran yang betul. Beberapa perkara menjadikan hasilnya lebih baik:
 
 - Ambil foto dari setinggi yang boleh dan zum masuk jika perlu. Hanya apa yang terletak rata di atas kertas tepat mengikut skala: dilihat dari dekat, alat yang tebal kelihatan lebih besar daripada sebenarnya, dan sisinya kelihatan.

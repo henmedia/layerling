@@ -233,8 +233,7 @@ Nosné desky tištěné z několika kusů lze spojit přepínačem {{ui:prop.gri
 
 {{ui:shape.toolInsert}} v knihovně tvarů, vedle {{ui:shape.gridfinity}}, vytvoří podnos s lůžkem pro každý nástroj, přesně podle obrysů nástrojů - do kufru na nářadí, do zásuvky nebo na nosnou desku Gridfinity. Obrysy se berou z fotografie nebo z kresby SVG; {{ui:toolInsert.browse}} přijme obojí.
 
-![Okno Držák nástrojů: výběr fotografie nebo souboru SVG, list papíru pod nástroji a vůle kolem dokola.](shot:tool-insert)
-
+![Okno Vložka na nářadí: výběr fotografie nebo souboru SVG, list papíru pod nástroji a vůle kolem dokola.](shot:tool-insert)
 Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak mají ve vložce ležet, a vyfoťte je přímo shora, s celým listem na snímku. List udává měřítko: jeho velikost zvolte v poli {{ui:toolInsert.paper}} - A3 až A6 a B5, severoamerické formáty Letter, Legal, Tabloid, Half Letter a Executive, nebo {{ui:toolInsert.paper.custom}} s oběma stranami v mm. Nezáleží na tom, jestli leží na výšku, nebo na šířku. layerling list najde, snímek narovná a ořízne ho na list, takže správné rozměry dá i fotografie pořízená trochu šikmo. Výsledek zlepší několik věcí:
 
 - Foťte z co největší výšky a podle potřeby si obraz přibližte. V měřítku je jen to, co leží naplocho na listu: zblízka vypadá tlustý nástroj větší, než je, a jsou vidět jeho boky.

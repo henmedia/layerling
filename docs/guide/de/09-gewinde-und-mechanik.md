@@ -233,8 +233,7 @@ Bodenplatten, die in mehreren Teilen gedruckt werden, lassen sich mit {{ui:prop.
 
 {{ui:shape.toolInsert}} in der Formenbibliothek, neben {{ui:shape.gridfinity}}, baut eine Einlage mit einer Mulde für jedes Werkzeug, passend zum Umriss der Werkzeuge - für einen Werkzeugkasten, eine Schublade oder eine Gridfinity-Bodenplatte. Die Umrisse kommen aus einem Foto oder aus einer SVG-Zeichnung; {{ui:toolInsert.browse}} nimmt beides.
 
-![Das Fenster Werkzeugeinsatz: Foto oder SVG-Datei wählen, das Blatt Papier unter den Werkzeugen und der Abstand ringsum.](shot:tool-insert)
-
+![Das Fenster Werkzeugeinlage: Foto oder SVG-Datei wählen, das Blatt Papier unter den Werkzeugen und der Abstand ringsum.](shot:tool-insert)
 Für ein Foto legst du die Werkzeuge auf ein Blatt Papier auf einem dunkleren Tisch, so wie sie in der Einlage liegen sollen, und fotografierst sie genau von oben, mit dem ganzen Blatt im Bild. Das Blatt gibt den Maßstab: Wähle seine Größe unter {{ui:toolInsert.paper}} - A3 bis A6 und B5, die nordamerikanischen Formate Letter, Legal, Tabloid, Half Letter und Executive, oder {{ui:toolInsert.paper.custom}} mit seinen zwei Seiten in mm. Ob es hochkant oder quer liegt, ist gleich. layerling findet das Blatt, richtet das Bild gerade und schneidet es auf das Blatt zu; auch ein etwas schräg aufgenommenes Foto ergibt so die richtigen Maße. Ein paar Dinge machen das Ergebnis besser:
 
 - Fotografiere aus möglichst großer Höhe und zoome wenn nötig heran. Maßstäblich ist nur, was flach auf dem Blatt liegt: Aus der Nähe sieht ein dickes Werkzeug größer aus, als es ist, und man sieht seine Seiten.

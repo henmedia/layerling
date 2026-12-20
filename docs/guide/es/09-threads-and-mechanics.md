@@ -233,8 +233,7 @@ Las placas base impresas en varias piezas se pueden unir con {{ui:prop.gridfinit
 
 {{ui:shape.toolInsert}}, en la biblioteca de formas junto a {{ui:shape.gridfinity}}, crea una bandeja con un alojamiento para cada herramienta, ajustado al contorno de la herramienta - para una caja de herramientas, un cajón o una placa base Gridfinity. Los contornos salen de una foto o de un dibujo SVG; {{ui:toolInsert.browse}} admite las dos cosas.
 
-![La ventana Inserto para herramientas: elegir una foto o un archivo SVG, la hoja de papel bajo las herramientas y el margen alrededor.](shot:tool-insert)
-
+![La ventana Organizador de herramientas: elegir una foto o un archivo SVG, la hoja de papel bajo las herramientas y el margen alrededor.](shot:tool-insert)
 Para una foto, coloca las herramientas sobre una hoja de papel en una mesa más oscura, tal como deben quedar en el organizador, y haz la foto justo desde arriba, con toda la hoja en la imagen. La hoja da la escala: elige su tamaño en {{ui:toolInsert.paper}} - de A3 a A6 y B5, los formatos norteamericanos Letter, Legal, Tabloid, Half Letter y Executive, o {{ui:toolInsert.paper.custom}} con sus dos lados en mm. Da igual que esté en vertical o en horizontal. layerling encuentra la hoja, endereza la imagen y la recorta a la hoja, así que una foto tomada un poco inclinada también da las medidas correctas. Algunas cosas mejoran el resultado:
 
 - Haz la foto desde tan alto como puedas y acerca con el zoom si hace falta. Solo lo que está plano sobre la hoja queda a escala: vista de cerca, una herramienta gruesa parece más grande de lo que es, y se le ven los lados.

@@ -233,8 +233,7 @@ Draagplaten die in meerdere stukken geprint worden, kun je verbinden met {{ui:pr
 
 {{ui:shape.toolInsert}} in de vormenbibliotheek, naast {{ui:shape.gridfinity}}, maakt een inleg met een uitsparing voor elk stuk gereedschap, passend op de omtrek van het gereedschap zelf - voor een gereedschapskist, een lade of een Gridfinity-draagplaat. De omtrekken komen uit een foto of uit een SVG-tekening; {{ui:toolInsert.browse}} neemt beide aan.
 
-![Het venster Gereedschapsinzet: een foto of SVG-bestand kiezen, het vel papier onder het gereedschap en de ruimte rondom.](shot:tool-insert)
-
+![Het venster Gereedschapsinleg: een foto of SVG-bestand kiezen, het vel papier onder het gereedschap en de ruimte rondom.](shot:tool-insert)
 Voor een foto leg je het gereedschap op een vel papier op een donkerdere tafel, zoals het in de inleg moet liggen, en maak je de foto recht van boven, met het hele vel in beeld. Het vel geeft de schaal: kies de maat ervan onder {{ui:toolInsert.paper}} - A3 tot A6 en B5, de Noord-Amerikaanse formaten Letter, Legal, Tabloid, Half Letter en Executive, of {{ui:toolInsert.paper.custom}} met de twee zijden in mm. Of het staand of liggend ligt, maakt niet uit. layerling vindt het vel, zet de foto recht en snijdt hem bij tot het vel, zodat ook een iets schuin genomen foto de juiste maten geeft. Een paar dingen maken het resultaat beter:
 
 - Maak de foto van zo hoog als je kunt en zoom zo nodig in. Alleen wat plat op het vel ligt, is op schaal: van dichtbij lijkt dik gereedschap groter dan het is, en zie je de zijkanten.
