@@ -10930,6 +10930,18 @@ export function WorkplaneViewport({
     if (tapeModeRef.current && (tapeModelRef.current.hover || tapeModelRef.current.hoverElement)) {
       storeTapeModel({ ...tapeModelRef.current, hover: null, hoverElement: null });
     }
+    if (matePointHoverRef.current) {
+      matePointHoverRef.current = null;
+      syncPointMarks(threeRef.current, matePointPickRef.current?.marks ?? []);
+    }
+    if (mateFaceHoverRef.current || layFlatPickModeRef.current) {
+      mateFaceHoverRef.current = null;
+      syncLayFlatHover(threeRef.current, [], resolvedThemeRef.current, null, null);
+    }
+    if (cadFaceHoverRef.current !== null) {
+      cadFaceHoverRef.current = null;
+      syncCadFaceLayer(threeRef.current, cadFacePickRef.current, resolvedThemeRef.current, null);
+    }
   }, [clearModifierEdgeHover, placePaintCursor, storeTapeModel]);
 
   const finishDrag = useCallback(
