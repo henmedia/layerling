@@ -119,6 +119,8 @@ Zahnrad, Hirth-Verzahnung und Riemenscheibe passen auf eine Motorwelle mit Abfla
 
 ![Eine GT2-Riemenscheibe mit der Motorwelle NEMA 17: Bohrungsform D und Maß über der Fläche sind eingetragen.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} unter {{ui:library.section.mechanics}} erzeugt ein in einem Stück druckbares Gleitlager aus zwei getrennten konzentrischen Ringen – Innenring und Außenring –, die flach auf dem Druckbett liegen und ohne Stützen gedruckt werden. Es startet im gängigen Maß 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), bietet über {{ui:prop.bearingPreset}} Standardgrößen und lässt alle Maße frei ändern. Ein umlaufender 45°-V-Wulst am Innenring greift in eine passende V-Nut im Außenring ({{ui:prop.bearingRidgeDepth}}), sodass beide Ringe axial zusammenhalten und sich frei gegeneinander drehen; {{ui:prop.bearingClearance}} stellt das radiale Spiel ein (Vorgabe aus dem Druckerspiel des Arbeitsbereichs, sonst 0,4 mm). Beide Ringe bleiben im exakten CAD-Körper, im STEP-Export und im Abstandstest ({{ui:clearance.splitParts}}) getrennte Teile.
+
 ## Federn
 
 Die {{ui:shape.spring}} hat {{ui:prop.turns}} und eine {{ui:prop.wire}}. Zusammen mit der Höhe bestimmen sie, wie weich die Feder wird. Unter {{ui:prop.springHand}} wählst du, wie herum der Draht läuft: {{ui:spring.right}} wie bei einer üblichen Druckfeder, oder {{ui:spring.left}}.

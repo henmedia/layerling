@@ -247,6 +247,11 @@ export type CadModifierProfilePart = {
   /** Revolution only: a flat-sided shaft bore cut after standing a revolved pulley up along +Y (Discussion #2603). */
   pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
+   * Revolution only: revolve each loop in `loops` into its own solid and combine them as a compound
+   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts).
+   */
+  separateParts?: boolean;
+  /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer
    * end, measured from the axis through the outline's origin (knurling).

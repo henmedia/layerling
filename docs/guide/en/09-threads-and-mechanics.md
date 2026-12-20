@@ -119,6 +119,8 @@ Gear, Hirth joint and pulley fit a motor shaft with flats: under {{ui:prop.cente
 
 ![A GT2 pulley with the Motor shaft set to NEMA 17: the bore shape D and the measure across the flat are filled in.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} under {{ui:library.section.mechanics}} builds a print-in-place plain bearing from two separate concentric rings — an inner ring and an outer ring — that lie flat on the build plate and print in one piece without supports. It starts at the standard 608 size (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), with {{ui:prop.bearingPreset}} for common sizes and every dimension freely editable. A 45° V-ridge on the inner ring engages a matching V-groove in the outer ring ({{ui:prop.bearingRidgeDepth}}) so both rings stay captive axially while turning freely; {{ui:prop.bearingClearance}} sets the perpendicular radial gap between them (starting from the printer's play when measured, or 0.4 mm otherwise). Both rings stay separate solids in the exact CAD body, in STEP exports and in the clearance check ({{ui:clearance.splitParts}}).
+
 ## Springs
 
 The {{ui:shape.spring}} has {{ui:prop.turns}} and a {{ui:prop.wire}}. Together with the height they decide how soft the spring is. {{ui:prop.springHand}} sets which way the wire runs: {{ui:spring.right}} like a usual compression spring, or {{ui:spring.left}}.

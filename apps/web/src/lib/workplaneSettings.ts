@@ -48,6 +48,16 @@ import {
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
   MIN_HIRTH_TOOTH_HEIGHT,
+  MIN_BEARING_BORE,
+  MAX_BEARING_BORE,
+  MIN_BEARING_OUTER_DIAMETER,
+  MAX_BEARING_OUTER_DIAMETER,
+  MIN_BEARING_WIDTH,
+  MAX_BEARING_WIDTH,
+  MIN_BEARING_CLEARANCE,
+  MAX_BEARING_CLEARANCE,
+  MIN_BEARING_RIDGE_DEPTH,
+  MAX_BEARING_RIDGE_DEPTH,
   MIN_PULLEY_BELT_WIDTH,
   MIN_PULLEY_DIAMETER,
   MIN_PULLEY_FLANGE_RISE,
@@ -458,7 +468,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -1222,6 +1232,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pulleyFlangeRise = optionalShapeNumber(source.pulleyFlangeRise, fallbackEntry?.pulleyFlangeRise, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE);
       entry.pulleyHubHeight = optionalShapeNumber(source.pulleyHubHeight, fallbackEntry?.pulleyHubHeight, 0, MAX_PULLEY_HUB_HEIGHT);
       entry.pulleyHubDiameter = optionalShapeNumber(source.pulleyHubDiameter, fallbackEntry?.pulleyHubDiameter, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
+    if (kind === "bearing") {
+      entry.bearingBore = optionalShapeNumber(source.bearingBore, fallbackEntry?.bearingBore, MIN_BEARING_BORE, MAX_BEARING_BORE);
+      entry.bearingOuterDiameter = optionalShapeNumber(source.bearingOuterDiameter, fallbackEntry?.bearingOuterDiameter, MIN_BEARING_OUTER_DIAMETER, MAX_BEARING_OUTER_DIAMETER);
+      entry.bearingWidth = optionalShapeNumber(source.bearingWidth, fallbackEntry?.bearingWidth, MIN_BEARING_WIDTH, MAX_BEARING_WIDTH);
+      entry.bearingClearance = optionalShapeNumber(source.bearingClearance, fallbackEntry?.bearingClearance, MIN_BEARING_CLEARANCE, MAX_BEARING_CLEARANCE);
+      entry.bearingRidgeDepth = optionalShapeNumber(source.bearingRidgeDepth, fallbackEntry?.bearingRidgeDepth, MIN_BEARING_RIDGE_DEPTH, MAX_BEARING_RIDGE_DEPTH);
     }
     const compact = Object.fromEntries(Object.entries(entry).filter(([, entryValue]) => entryValue !== undefined)) as ShapeCustomization;
     if (Object.keys(compact).length > 0) normalized[kind] = compact;

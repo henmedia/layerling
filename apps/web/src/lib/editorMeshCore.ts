@@ -13,6 +13,7 @@ import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, t
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
+import { createBearingGeometry } from "@/lib/bearingGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
@@ -875,6 +876,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "pulley":
       geometry = createPulleyGeometry(shape);
+      break;
+    case "bearing":
+      geometry = createBearingGeometry(shape);
       break;
     case "honeycomb":
       geometry = createHoneycombGeometry({

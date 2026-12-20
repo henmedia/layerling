@@ -119,6 +119,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ![모터 축을 NEMA 17로 설정한 GT2 풀리: 구멍 모양 D와 평면까지의 치수가 채워져 있습니다.](shot:motor-shaft-bore)
 
+{{ui:library.section.mechanics}}의 {{ui:shape.bearing}}은 서포트 없이 바닥에 평평하게 한 번에 출력할 수 있는 분리된 동심 내륜·외륜 미끄럼 베어링을 만듭니다. 기본값은 표준 608 규격({{ui:prop.bearingBore}} 8 mm, {{ui:prop.bearingOuterDiameter}} 22 mm, {{ui:prop.bearingWidth}} 7 mm)이며 {{ui:prop.bearingPreset}} 선택과 모든 치수의 자유로운 조정이 가능합니다. 내륜의 45° V자 돌기가 외륜의 홈에 맞물려({{ui:prop.bearingRidgeDepth}}) 축 방향으로 빠지지 않으면서 반경 방향 {{ui:prop.bearingClearance}}(프린터 간극 또는 0.4 mm)으로 자유롭게 회전합니다. 두 링은 정밀 CAD 본체, STEP 내보내기 및 간격 검사({{ui:clearance.splitParts}})에서도 분리된 부품으로 유지됩니다.
+
 ## 스프링
 
 {{ui:shape.spring}} 도형에는 {{ui:prop.turns}} 수와 {{ui:prop.wire}} 굵기가 있으며, 높이와 함께 스프링의 탄성(무르기)을 결정합니다. {{ui:prop.springHand}} 옵션으로 선재가 감기는 방향을 일반 압축 스프링과 같은 {{ui:spring.right}} 또는 {{ui:spring.left}} 중에서 정합니다.

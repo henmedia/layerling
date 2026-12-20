@@ -33,6 +33,7 @@ import { createThreadGeometry } from "@/lib/threadGeometry";
 import { bentTubeNaturalDimensions, createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createGearGeometry, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
+import { createBearingGeometry } from "@/lib/bearingGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
@@ -545,6 +546,15 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 28,
       build: () => createPulleyGeometry({ pulleyGroove: "round", pulleyDiameter: 24, pulleyRopeDiameter: 5, pulleyFlange: 1.5, pulleyFlangeRise: 3, pulleyHubHeight: 0, centerHoleSize: 6, pulleyThrustRing: true, pulleyThrustRingHeight: 0.8, pulleyThrustRingDiameter: 11 }),
+    });
+    render({
+      // Print-in-place 608 bearing (Discussion #2894): seen from above at an angle so the bore, separate inner/outer rings and clearance gap read clearly.
+      name: "apps/web/public/assets/editor/shape-icons-gray/bearing.png",
+      height: 7,
+      lay: false,
+      azimuth: 30,
+      elevation: 44,
+      build: () => createBearingGeometry({ bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.65, bearingRidgeDepth: 1.2 }),
     });
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/paraboloid.png",

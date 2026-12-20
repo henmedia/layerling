@@ -88,9 +88,10 @@ describe("shape catalog", () => {
     const dovetailIndex = kinds.indexOf("dovetail");
     expect(kinds.indexOf("hirth")).toBe(gearIndex + 1);
     expect(kinds.indexOf("pulley")).toBe(gearIndex + 2);
-    expect(kinds.indexOf("knurl")).toBe(gearIndex + 3);
-    expect(kinds.indexOf("hinge")).toBe(gearIndex + 4);
-    expect(dovetailIndex).toBe(gearIndex + 5);
+    expect(kinds.indexOf("bearing")).toBe(gearIndex + 3);
+    expect(kinds.indexOf("knurl")).toBe(gearIndex + 4);
+    expect(kinds.indexOf("hinge")).toBe(gearIndex + 5);
+    expect(dovetailIndex).toBe(gearIndex + 6);
     // The enclosure parts come next (the latch with them, Discussion #2063), then the decorative shapes.
     expect(kinds.slice(dovetailIndex + 1, dovetailIndex + 5)).toEqual(["screwBoss", "snapFit", "latch", "rib"]);
     expect(kinds.indexOf("star")).toBe(dovetailIndex + 5);

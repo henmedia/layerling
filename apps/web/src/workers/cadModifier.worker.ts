@@ -316,7 +316,9 @@ function reconstructProfileSolid(cad: OcctKernel, profile: CadModifierProfilePar
       const solids = cad.isSolid(repaired) ? [repaired] : cad.getSubShapes(repaired, "solid").map(own);
       if (solids.length === 1 && cadShapeIsValid(cad, solids[0]) && Math.abs(cad.getVolume(solids[0]) - volume) <= 1e-4 * Math.abs(volume)) placed = solids[0];
     }
-    if (!cad.isSolid(placed) || !cadShapeIsValid(cad, placed)) throw new Error("The exact profile body is not a valid solid after placing it");
+    const allowCompound = profile.kind === "revolution" && Boolean(profile.separateParts);
+    const hasValidTopology = allowCompound ? cad.getSubShapes(placed, "solid").map(own).length > 0 : cad.isSolid(placed);
+    if (!hasValidTopology || !cadShapeIsValid(cad, placed)) throw new Error("The exact profile body is not a valid solid after placing it");
     const mismatch = cadProfileSolidMismatch(cad, placed, profile.expected);
     if (mismatch) throw new Error(`The exact profile body does not match the shape (${mismatch})`);
     return placed;

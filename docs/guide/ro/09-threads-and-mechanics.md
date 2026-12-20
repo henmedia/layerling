@@ -119,6 +119,8 @@ Roata dințată, cuplajul Hirth și scripetele se potrivesc pe un arbore de moto
 
 ![Un scripete GT2 cu axul motorului setat pe NEMA 17: forma găurii D și cota peste suprafața plată sunt completate.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} din {{ui:library.section.mechanics}} creează un rulment de alunecare imprimat dintr-o bucată, format din două inele concentrice separate, așezate plat pe placă fără suporturi. Pornește la dimensiunea standard 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), oferă {{ui:prop.bearingPreset}} și permite modificarea liberă a tuturor cotelor. O nervură în V la 45° de pe inelul interior intră într-un canal al inelului exterior ({{ui:prop.bearingRidgeDepth}}) cu joc radial ({{ui:prop.bearingClearance}}, din jocul imprimantei sau 0,4 mm). Ambele inele rămân corpuri separate în solidul CAD exact, la exportul STEP și la verificarea jocurilor ({{ui:clearance.splitParts}}).
+
 ## Arcuri
 
 {{ui:shape.spring}} are {{ui:prop.turns}} și {{ui:prop.wire}}. Împreună cu înălțimea, ele hotărăsc cât de moale este arcul. {{ui:prop.springHand}} stabilește în ce sens merge sârma: {{ui:spring.right}} ca un arc de compresiune obișnuit, sau {{ui:spring.left}}.

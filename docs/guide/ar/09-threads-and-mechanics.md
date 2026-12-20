@@ -119,6 +119,8 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 ![بكرة GT2 مع ضبط عمود المحرك على NEMA 17: تمّت تعبئة شكل الثقب D والقياس بين الجزء المسطح والجهة المقابلة.](shot:motor-shaft-bore)
 
+تُنشئ الأداة {{ui:shape.bearing}} ضمن {{ui:library.section.mechanics}} محملاً انزلاقياً يُطبع قطعةً واحدة من حلقتين منفصلتين متحدة المركز (داخلية وخارجية) مسطحتين على لوح الطباعة دون دعامات. يبدأ بالمقاس القياسي 608 (8 مم {{ui:prop.bearingBore}}، 22 مم {{ui:prop.bearingOuterDiameter}}، 7 مم {{ui:prop.bearingWidth}}) مع {{ui:prop.bearingPreset}} وإمكانية تعديل كل الأبعاد بحرية. يثبت نتوء V بزاوية 45° في الحلقة الداخلية داخل أخدود مطابق في الخارجية ({{ui:prop.bearingRidgeDepth}}) مع خلوص شعاعي ({{ui:prop.bearingClearance}}) يبدأ من خلوص الطابعة أو 0.4 مم. تبقى الحلقتان جسمين منفصلين في نموذج CAD الدقيق وتصدير STEP وفحص الخلوص ({{ui:clearance.splitParts}}).
+
 ## النوابض
 
 لـ{{ui:shape.spring}} {{ui:prop.turns}} و{{ui:prop.wire}}. ومع الارتفاع يحددان مدى ليونة النابض. و{{ui:prop.springHand}} يضبط اتجاه التفاف السلك: {{ui:spring.right}} كنابض ضغط عادي، أو {{ui:spring.left}}.

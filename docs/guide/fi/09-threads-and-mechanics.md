@@ -119,6 +119,8 @@ Hammaspyörä, Hirth-liitos ja hihnapyörä sopivat tasopinnalliselle moottorin 
 
 ![GT2-hihnapyörä, jonka moottorin akseliksi on valittu NEMA 17: reiän muoto D ja mitta tasopinnan yli on täytetty.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} osiossa {{ui:library.section.mechanics}} luo yhdellä kertaa tulostettavan liukulaakerin kahdesta erillisestä samankeskisestä renkaasta, jotka tulostuvat lappeellaan ilman tukia. Se alkaa vakiokoosta 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), tarjoaa {{ui:prop.bearingPreset}}-valinnan ja kaikki mitat ovat vapaasti muokattavissa. Sisärenkaan 45° V-harjanne lukittuu ulkorenkaan uraan ({{ui:prop.bearingRidgeDepth}}) asetetulla säteittäisellä välyksellä ({{ui:prop.bearingClearance}}, tulostimen välys tai 0,4 mm). Molemmat renkaat pysyvät erillisinä osina tarkassa CAD-kappaleessa, STEP-viennissä ja välystarkistuksessa ({{ui:clearance.splitParts}}).
+
 ## Jouset
 
 Muodolla {{ui:shape.spring}} on asetukset {{ui:prop.turns}} ja {{ui:prop.wire}}. Yhdessä korkeuden kanssa ne määräävät, kuinka pehmeä jousi on. {{ui:prop.springHand}} määrää langan kiertosuunnan: {{ui:spring.right}} kuten tavallisessa puristusjousessa, tai {{ui:spring.left}}.

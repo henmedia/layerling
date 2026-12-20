@@ -31,6 +31,7 @@ export type ShapeKind =
   | "gear"
   | "hirth"
   | "pulley"
+  | "bearing"
   | "patties"
   | "honeycomb"
   | "hinge"
@@ -275,6 +276,16 @@ export type ShapeCustomization = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -1783,6 +1794,16 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;

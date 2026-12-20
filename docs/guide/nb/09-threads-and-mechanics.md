@@ -119,6 +119,8 @@ Tannhjul, Hirth-kobling og reimskive passer på en motoraksel med flate: under {
 
 ![En GT2-reimskive med motoraksel satt til NEMA 17: hullformen D og målet over flaten er fylt ut.](shot:motor-shaft-bore)
 
+{{ui:shape.bearing}} under {{ui:library.section.mechanics}} lager et glidelager som skrives ut i ett stykke av to adskilte konsentriske ringer, liggende flatt på byggeplaten uten støtter. Det starter i standardstørrelse 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} og lar alle mål endres fritt. En 45° V-vulst på innerringen griper inn i et spor i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiell klaring ({{ui:prop.bearingClearance}}, fra skriverens klaring eller 0,4 mm). Begge ringene forblir adskilte deler i den eksakte CAD-kroppen, i STEP-eksport og i klaringskontrollen ({{ui:clearance.splitParts}}).
+
 ## Fjærer
 
 Formen {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med høyden bestemmer de hvor myk fjæren er. {{ui:prop.springHand}} angir hvilken vei tråden løper: {{ui:spring.right}} som en vanlig trykkfjær, eller {{ui:spring.left}}.
