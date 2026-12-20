@@ -2891,8 +2891,9 @@ function keepsMaterialAcrossSelection(shape: WorkplaneShape) {
  */
 function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
   if (!shape.groupedShapes?.length || shape.transparent !== undefined || shape.hole) return shape;
-  // A bundle and a hull are no merged mesh of their parts (createShapeObject).
-  if (shape.groupOperation === "bundle" || shape.groupOperation === "hull") return shape;
+  // A bundle, a hull and a group that already carries its own mesh (a boolean's result) are no merged mesh of their
+  // parts and keep their own look (createShapeObject).
+  if (shape.groupOperation === "bundle" || shape.groupOperation === "hull" || shape.importedMesh) return shape;
   const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
   return visibleParts.length > 0 && visibleParts.every((part) => part.transparent) ? { ...shape, transparent: true } : shape;
 }

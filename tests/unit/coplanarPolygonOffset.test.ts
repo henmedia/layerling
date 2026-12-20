@@ -126,5 +126,18 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(before.transparent).toBe(true);
     expect(after.transparent).toBe(true);
     expect(after.depthWrite).toBe(before.depthWrite);
+
+    // A boolean's result carries its own mesh: it stays as made, see-through parts or not.
+    const booleanGroup = {
+      ...group,
+      id: "group-3",
+      kind: "mesh",
+      importedMesh: { positions: [0, 0, 0, 10, 0, 0, 0, 10, 0], baseWidth: 10, baseDepth: 10, baseHeight: 10, triangleCount: 1, sourceFormat: "json" },
+    } as unknown as WorkplaneShape;
+    const booleanObject = createShapeObject(booleanGroup, false, () => undefined);
+    const booleanSurface = surfaceOf(booleanObject);
+    const booleanBefore = booleanSurface.material as THREE.MeshStandardMaterial;
+    syncShapeObjectAppearance(booleanObject, booleanGroup, true, "selection");
+    expect((booleanSurface.material as THREE.MeshStandardMaterial).transparent).toBe(booleanBefore.transparent);
   });
 });
