@@ -212,10 +212,7 @@ function zoneBand(size: number) {
   return Math.max(2, size / 3);
 }
 
-/**
- * The triangles of `positions` moved by `scaled` far from the zones, by a zone's own move inside it, and smoothly from
- * one to the other in the band round it. `cuts` are the planes (axis, value) to cut at first.
- */
+/** One point moved as `blendAroundZones` moves the mesh's corners: the zone's own move inside it, `scaled` far from it. */
 function blendPointAroundZones(
   point: Vec3,
   scaled: (point: Vec3) => Vec3,
@@ -239,6 +236,10 @@ function blendPointAroundZones(
   return [kept[0] + (far[0] - kept[0]) * weight, kept[1] + (far[1] - kept[1]) * weight, kept[2] + (far[2] - kept[2]) * weight];
 }
 
+/**
+ * The triangles of `positions` moved by `scaled` far from the zones, by a zone's own move inside it, and smoothly from
+ * one to the other in the band round it. `cuts` are the planes (axis, value) to cut at first.
+ */
 function blendAroundZones(
   positions: readonly number[],
   cuts: ReadonlyArray<[number, number]>,
