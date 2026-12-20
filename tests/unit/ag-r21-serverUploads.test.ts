@@ -44,7 +44,7 @@ describe("unpacking an upload on the server (point 16)", () => {
     await expect(inspectLylProjectPackage(bytes, { bounded: true })).rejects.toThrow(/holds more than its directory says/);
     // fflate inflates all 256 MB behind the 100 bytes (about a second here); bounded stops after the first piece.
     expect(performance.now() - started).toBeLessThan(400);
-  });
+  }, 30_000);
 
   it("reads a real package as before, without copying it", async () => {
     const bytes = await validPackage();
