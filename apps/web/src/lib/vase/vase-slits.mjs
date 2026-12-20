@@ -21,7 +21,7 @@ export const REINFORCE = { keine: 'Keine', rippen: 'Rippen innen', doppelwand: '
  * `coords(v)`: [x, y, z] of a point. Locked (no pattern): slit walls, webs, the floor of the slits
  * and the inner wall. Returns the points of the lowest ring (for the bottom).
  */
-export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVertex, coords, locked }) {
+export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVertex, coords, locked, clampSlits = false }) {
   const J = segments
   const mode = p.reinforce
   const w = p.slitWidth
@@ -100,13 +100,16 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
             const ri = inner(t.phi, z)
             const cap = ro > 0.45 ? ro - 0.4 : ro * 0.5
             let rho = Math.max(ri + (ro - ri) * 0.25, Math.min(cap, ro - bond))
-            // Keep the tip behind the outer chord between adjacent columns (sharp dips such as deep Voronoi joints).
-            const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
-            const r0 = outer((2 * Math.PI * t.col) / J, z)
-            const r1 = outer((2 * Math.PI * ((t.col + 1) % J)) / J, z)
-            const safeOuter = Math.min(chordX(r0, r1, -sEff), chordX(r0, r1, sEff)) - 0.15
-            if (rho > safeOuter) {
-              rho = Math.max(ri + Math.min(0.1, Math.max(0, (safeOuter - ri) * 0.5)), safeOuter)
+            if (clampSlits) {
+              // Keep the tip behind the outer chord between adjacent columns only when it actually crosses it.
+              const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
+              const r0 = outer((2 * Math.PI * t.col) / J, z)
+              const r1 = outer((2 * Math.PI * ((t.col + 1) % J)) / J, z)
+              const chordOuter = Math.min(chordX(r0, r1, -sEff), chordX(r0, r1, sEff))
+              if (rho >= chordOuter) {
+                const safeOuter = chordOuter - 0.15
+                rho = Math.max(ri + Math.min(0.1, Math.max(0, (safeOuter - ri) * 0.5)), safeOuter)
+              }
             }
             push(onContour(inner, t.phi, w / 2, z), 'I')
             push(onLine(rho, t.phi, w / 2, z), 'T')
@@ -120,16 +123,16 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
       push(onContour(outer, s.phi, -w / 2, z), 'M')
       if (full) {
         let rho = tipDepth(s)
-        const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
-        const r0 = outer((2 * Math.PI * s.col) / J, z)
-        const r1 = outer((2 * Math.PI * ((s.col + 1) % J)) / J, z)
-        const safeOuter = Math.min(chordX(r0, r1, -sEff), chordX(r0, r1, sEff)) - 0.15
-        if (rho > safeOuter) rho = Math.max(mode === 'doppelwand' ? inner(s.phi, z) + 0.05 : outer(s.phi, z) * 0.2, safeOuter)
-        if (mode === 'doppelwand') {
+        if (clampSlits && mode === 'doppelwand') {
+          const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
           const ir0 = inner((2 * Math.PI * s.col) / J, z)
           const ir1 = inner((2 * Math.PI * ((s.col + 1) % J)) / J, z)
-          const safeInner = Math.max(chordX(ir0, ir1, -sEff), chordX(ir0, ir1, sEff)) + 0.15
-          if (rho < safeInner && safeInner <= safeOuter) rho = safeInner
+          const chordInner = Math.max(chordX(ir0, ir1, -sEff), chordX(ir0, ir1, sEff))
+          if (rho <= chordInner) {
+            const ro = outer(s.phi, z)
+            const cap = ro > 0.45 ? ro - 0.4 : ro * 0.5
+            rho = Math.min(cap, chordInner + 0.15)
+          }
         }
         push(onLine(rho, s.phi, -w / 2, z), 'T')
         push(onLine(rho, s.phi, w / 2, z), 'T')

@@ -61,7 +61,7 @@ describe("Audit gp19-43: slitBody clamps slit tip depth against wall chords", ()
     expect(volume(ribbed.vertices, ribbed.indices), "rippen voronoiDepth=8 vol").toBeGreaterThan(0);
   });
 
-  it("keeps standard double-wall and ribbed spiral vases watertight", () => {
+  it("keeps standard double-wall and ribbed spiral vases watertight and leaves rippen untouched in vaseV2", () => {
     for (const reinforce of ["rippen", "doppelwand"] as const) {
       const mesh = buildVase({
         body: "voll",
@@ -71,9 +71,30 @@ describe("Audit gp19-43: slitBody clamps slit tip depth against wall chords", ()
         diameter: 90,
         height: 120,
         quality: "entwurf",
+        vaseV2: true,
       });
       expect(openEdges(mesh.vertices, mesh.indices), reinforce).toBe(0);
       expect(volume(mesh.vertices, mesh.indices), `${reinforce} vol`).toBeGreaterThan(0);
     }
+
+    // rippen is never clamped even with vaseV2: true (byte-identical to legacy).
+    const rippenCfg = {
+      profile: "schirmGlocke",
+      diameter: 137,
+      height: 110,
+      quality: "entwurf",
+      section: "welle",
+      sectionWaveStyle: "lamellen",
+      sectionWaves: 16,
+      sectionWaveAmp: 0.25,
+      body: "voll",
+      reinforce: "rippen",
+      reinforceDepth: 2,
+      reinforceCount: 29,
+    };
+    const rippenOld = buildVase(rippenCfg, { positions: false });
+    const rippenV2 = buildVase({ ...rippenCfg, vaseV2: true }, { positions: false });
+    expect(rippenV2.vertices).toEqual(rippenOld.vertices);
+    expect(rippenV2.indices).toEqual(rippenOld.indices);
   });
 });

@@ -19,6 +19,7 @@ describe("Audit gp19-43: keep aligned vase segments within MAX_SEGMENTS", () => 
           diameter: 200,
           height: 300,
           quality: "fein",
+          vaseV2: true as const,
         },
       },
       {
@@ -34,6 +35,7 @@ describe("Audit gp19-43: keep aligned vase segments within MAX_SEGMENTS", () => 
           diameter: 200,
           height: 300,
           quality: "standard",
+          vaseV2: true as const,
         },
       },
     ];
@@ -45,5 +47,28 @@ describe("Audit gp19-43: keep aligned vase segments within MAX_SEGMENTS", () => 
       expect(mesh.grid.segments % c.align, `${c.name} aligned`).toBe(0);
       console.log(`AUDIT 19-43 SEGMENTS ${c.name}: segments=${mesh.grid.segments} rows=${mesh.grid.rows} tris=${mesh.triangleCount} ms=${ms}`);
     }
+
+    // Legacy vases without vaseV2 keep the original segment count so saved designs stay byte-identical.
+    const legacy = buildVase({
+      body: "hohl",
+      section: "welle",
+      sectionWaveStyle: "lamellen",
+      sectionWaves: 80,
+      diameter: 120,
+      height: 140,
+      quality: "standard",
+    }, { positions: false });
+    expect(legacy.grid.segments).toBe(2560);
+    const v2 = buildVase({
+      body: "hohl",
+      section: "welle",
+      sectionWaveStyle: "lamellen",
+      sectionWaves: 80,
+      diameter: 120,
+      height: 140,
+      quality: "standard",
+      vaseV2: true,
+    }, { positions: false });
+    expect(v2.grid.segments).toBe(2240);
   });
 });

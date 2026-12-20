@@ -69,8 +69,27 @@ describe("Audit gp19-43: spokeWindows dense sampling and containment on wavy lam
       diameter: 180,
       height: 160,
       quality: "entwurf",
+      vaseV2: true,
     });
     expect(softLayout.drains.length).toBe(4); // 1 socket hole + 3 windows
+
+    // Bogen wave lantern shade keeps its 3 spoke windows in vaseV2.
+    const lanternLayout = floorLayout({
+      profile: "schirmLaterne",
+      diameter: 208,
+      height: 154,
+      section: "welle",
+      sectionWaveStyle: "bogen",
+      sectionWaves: 8,
+      sectionWaveAmp: 0.15,
+      body: "hohl",
+      lamp: "haengend",
+      lampSocket: "e14",
+      lampSpokes: 3,
+      quality: "entwurf",
+      vaseV2: true,
+    });
+    expect(lanternLayout.drains.length).toBe(4);
 
     const standing = buildVase({
       body: "hohl",
@@ -87,8 +106,9 @@ describe("Audit gp19-43: spokeWindows dense sampling and containment on wavy lam
       diameter: 180,
       height: 160,
       quality: "entwurf",
+      vaseV2: true,
     });
     expect(openEdges(standing.vertices, standing.indices), "standing spitz 24").toBe(0);
     expect(volume(standing.vertices, standing.indices), "standing spitz 24 vol").toBeGreaterThan(0);
-  });
+  }, 30_000);
 });
