@@ -441,7 +441,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       }
       const name = myShapeNameFromFile(entry.name, t("myShapes.defaultName"));
       const fingerprint = customShapeFingerprint(restored.shapes);
-      if (myShapesRef.current.some((shape) => shape.name === name && shape.fingerprint === fingerprint)) {
+      if (myShapesRef.current.some((shape) => shape.name === name && !shape.folderId && shape.fingerprint === fingerprint)) {
         skipped += 1;
         return;
       }

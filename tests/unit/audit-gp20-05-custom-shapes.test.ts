@@ -3,7 +3,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getLanguage, setLanguage, t } from "@/lib/i18n";
-import { createMyShapeFolder, listMyShapeFolders } from "@/lib/myShapes";
+import { exportLylProject } from "@/lib/lylProject";
+import { createMyShapeFolder, listMyShapeFolders, listMyShapes } from "@/lib/myShapes";
 import { useCustomShapes, type CustomShapesOptions } from "@/lib/useCustomShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
@@ -210,5 +211,60 @@ describe("audit gp20-05: custom shapes and folder store", () => {
       .rejects.toThrow("z must be a finite number");
     const placed = await getApi().runCustomShapeMcp("insert_custom_shape", { name: "Clip", x: 280 }) as { objects: Array<{ position: { x: number; z: number } }> };
     expect(placed.objects[0].position).toMatchObject({ x: 280, z: 40 });
+  });
+
+  it("loads a loose .lyl at top level even when a matching shape exists in a subfolder, and deduplicates shapes with stripped external links", async () => {
+    installFakeIndexedDb();
+    const box: WorkplaneShape = { id: "box-1", name: "Washer", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 10, height: 6, rotation: 0, locked: false, hidden: false };
+    const ribWithExternalLink: WorkplaneShape = { ...box, id: "rib-1", name: "Rib", supportRibFor: "missing-box" };
+    const { getApi } = mountHook({ shapesRef: { current: [box] }, selectedIdsRef: { current: ["box-1"] } });
+
+    // (a) Save "Washer" inside folder "M3", then load loose "Washer.lyl" at top level.
+    const folderId = await act(async () => getApi().createShapeFolder("M3", "browser", null));
+    await act(async () => {
+      await getApi().saveSelectionAsMyShape("Washer", ["box-1"], "browser", folderId);
+    });
+    const washerBytes = await exportLylProject({
+      projectName: "Washer",
+      createdAt: 1,
+      modifiedAt: 1,
+      shapes: [box],
+      notes: [],
+      history: [],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const washerFile = { name: "Washer.lyl", arrayBuffer: async () => washerBytes.slice().buffer } as unknown as File;
+    await act(async () => {
+      await getApi().loadMyShapeFiles([washerFile]);
+    });
+    const allWashers = (await listMyShapes()).filter((shape) => shape.name === "Washer");
+    expect(allWashers).toHaveLength(2);
+    expect(allWashers.some((shape) => shape.folderId === folderId)).toBe(true);
+    expect(allWashers.some((shape) => !shape.folderId)).toBe(true);
+
+    // (b) Load a .lyl whose shape has an external link twice: second load must be skipped as duplicate.
+    const ribBytes = await exportLylProject({
+      projectName: "Rib",
+      createdAt: 1,
+      modifiedAt: 1,
+      shapes: [ribWithExternalLink],
+      notes: [],
+      history: [],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const ribFile = { name: "Rib.lyl", arrayBuffer: async () => ribBytes.slice().buffer } as unknown as File;
+    await act(async () => {
+      await getApi().loadMyShapeFiles([ribFile]);
+      await getApi().loadMyShapeFiles([ribFile]);
+    });
+    expect((await listMyShapes()).filter((shape) => shape.name === "Rib")).toHaveLength(1);
   });
 });
