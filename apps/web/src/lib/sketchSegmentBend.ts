@@ -75,9 +75,16 @@ export function bendSegmentHandles(
   target: Pt,
   options?: { handleOut?: Pt; handleIn?: Pt; t?: number },
 ): { handleOut: Pt; handleIn: Pt } | null {
+  if (
+    !Number.isFinite(start.x) || !Number.isFinite(start.z)
+    || !Number.isFinite(end.x) || !Number.isFinite(end.z)
+    || !Number.isFinite(target.x) || !Number.isFinite(target.z)
+    || (options?.t !== undefined && !Number.isFinite(options.t))
+  ) return null;
   const dx = end.x - start.x;
   const dz = end.z - start.z;
-  if (Math.hypot(dx, dz) < 1e-6) return null;
+  const len = Math.hypot(dx, dz);
+  if (!Number.isFinite(len) || len < 1e-6) return null;
   const hasHandles = Boolean(
     options?.handleOut &&
       options?.handleIn &&
@@ -115,6 +122,27 @@ export function canBendSketchSegment(profile: SketchProfile, segmentId: string):
   const forwardFree = !slotHeld(profile, segment.id, start.id, "handleOut") && !slotHeld(profile, segment.id, end.id, "handleIn");
   const reverseFree = !slotHeld(profile, segment.id, end.id, "handleOut") && !slotHeld(profile, segment.id, start.id, "handleIn");
   return forwardFree || reverseFree;
+}
+
+function oppositeSegmentAt(
+  profile: SketchProfile,
+  segmentId: string,
+  pointId: string,
+  oppositeSlot: "handleIn" | "handleOut",
+): SketchSegment | undefined {
+  return profile.segments.find((entry) =>
+    entry.id !== segmentId
+    && (entry.kind ?? "line") !== "line"
+    && (oppositeSlot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
+}
+
+function handlesCollinear(point: SketchPoint, a: Pt, b: Pt): boolean {
+  const ax = a.x - point.x;
+  const az = a.z - point.z;
+  const bx = b.x - point.x;
+  const bz = b.z - point.z;
+  return Math.abs(ax * bz - az * bx) <= 1e-6 * Math.max(1, Math.hypot(ax, az) * Math.hypot(bx, bz))
+    && ax * bx + az * bz <= 0;
 }
 
 function syncSmoothOpposite(point: SketchPoint, moved: Pt, oppositeSlot: "handleIn" | "handleOut") {
@@ -175,8 +203,20 @@ export function bendSketchSegment(profile: SketchProfile, segmentId: string, tar
   segment.kind = "bezier";
   from.handleOut = handles.handleOut;
   to.handleIn = handles.handleIn;
-  syncSmoothOpposite(from, from.handleOut, "handleIn");
-  syncSmoothOpposite(to, to.handleIn, "handleOut");
+  const adjustOpposite = (point: SketchPoint, moved: Pt, oppositeSlot: "handleIn" | "handleOut") => {
+    if (point.mode !== "smooth") return;
+    const existing = point[oppositeSlot];
+    if (!existing || isDegenerateHandle(point, existing)) return;
+    const opposite = oppositeSegmentAt(next, segment.id, point.id, oppositeSlot);
+    const crossKind = Boolean(opposite && Boolean(opposite.construction) !== Boolean(segment.construction));
+    if (!alreadyCurved || crossKind) {
+      if (!handlesCollinear(point, moved, existing)) point.mode = "split";
+      return;
+    }
+    syncSmoothOpposite(point, moved, oppositeSlot);
+  };
+  adjustOpposite(from, from.handleOut, "handleIn");
+  adjustOpposite(to, to.handleIn, "handleOut");
   withoutSmoothSidesAt(next, new Set([from.id, to.id]));
   return next;
 }
