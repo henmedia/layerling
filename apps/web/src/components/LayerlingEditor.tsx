@@ -328,7 +328,7 @@ import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
 import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, revolveReferenceWorkplaneFor, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
+import { localizedError, localizedErrorDetail, localizedThrownError } from "@/lib/userErrors";
 import { alignNaturalCenter } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
@@ -20617,7 +20617,7 @@ export function LayerlingEditor({
     shapesRef, selectedIdsRef, notesRef, historyViewStateRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
     newShapeOrigin: buildPlates.newShapeOrigin,
   });
-  const noticeError = (error: unknown) => setNotice(error instanceof Error ? localizedError(error.message) : String(error));
+  const noticeError = (error: unknown) => setNotice(localizedThrownError(error));
   /**
    * A custom shape put into the design, from the shapes panel or the command search: like the shapes of the library it
    * hangs on the pointer and sits down where you click, also on a face (#463). Without "click to place" it stays where
@@ -29736,7 +29736,7 @@ export function LayerlingEditor({
                 await saveSelectionAsMyShape(name, undefined, location, folderId);
                 return true;
               } catch (error) {
-                setNotice(error instanceof Error ? localizedError(error.message) : String(error));
+                setNotice(localizedThrownError(error));
                 return false;
               }
             }}

@@ -191,6 +191,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /shape library could not be written/i, key: "error.libraryWrite" },
   { pattern: /shape is no longer in the library/i, key: "error.libraryMissing" },
   { pattern: /Could not save the shape on the server/i, key: "error.serverShapeSave" },
+  { pattern: /This shape is no longer on the server/i, key: "status.myShapeGone" },
+  { pattern: /Could not create the (?:custom shapes )?folder on the server/i, key: "notice.folderCreateFailed" },
+  { pattern: /Could not rename the folder on the server/i, key: "notice.folderRenameFailed" },
+  { pattern: /Could not delete the folder on the server/i, key: "notice.folderDeleteFailed" },
+  { pattern: /Could not list the custom shapes on the server/i, key: "notice.sharedLoadFailed" },
   { pattern: /Project shape storage is unavailable|Could not (open|load|save|delete) project shape/i, key: "error.projectStorage" },
   // the server: the shared project store and thumbnails
   { pattern: /^The shared folder ([\s\S]+?) from (\S+) cannot be created \(([\s\S]*)\)\. Mount/, key: "error.storeFolderCreate", values: (m) => ({ folder: m[1], setting: m[2], reason: m[3] }) },
@@ -302,4 +307,23 @@ export function localizedError(raw: string): string {
     return t("error.unknown", { detail: text });
   }
   return text;
+}
+
+/**
+ * Formats any thrown value for display to the user: preserves `QuotaExceededError` when the browser
+ * omits "quota" from `error.message` (or leaves `message` empty) so `localizedError` still maps it
+ * to `error.storageFull`, and falls back to `error.name` or `fallback` rather than returning "".
+ */
+export function localizedThrownError(error: unknown, fallback?: string): string {
+  if (error instanceof Error || (typeof error === "object" && error !== null && typeof (error as { name?: unknown }).name === "string")) {
+    const name = (error as { name?: string }).name ?? "";
+    const message = typeof (error as { message?: unknown }).message === "string" ? (error as { message: string }).message : "";
+    const raw = name === "QuotaExceededError" && !/quota/i.test(message)
+      ? (message ? `${name}: ${message}` : name)
+      : (message || name);
+    const localized = localizedError(raw);
+    if (localized) return localized;
+  }
+  const text = typeof error === "string" ? localizedError(error) : (fallback ?? localizedError(String(error ?? "")));
+  return text || fallback || "";
 }
