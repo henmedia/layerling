@@ -132,4 +132,22 @@ describe("Audit gp21-03: remaining mm-fixed runtime texts in workspace units", (
       }
     }
   });
+
+  it("all 27 locales drop hardcoded mm in status.editingInsetProfile and status.measured (keeping French word order) and LayerlingEditor formats them with statusLength", () => {
+    const keys = ["status.editingInsetProfile", "status.measured"] as const;
+    const placeholderWithUnit = /\{(distance|radius|value)\}\s*(mm|мм|مم|מ״מ)/i;
+    for (const key of keys) {
+      const enPlaceholders = placeholderSet(MESSAGES_EN[key]);
+      for (const lang of ALL_LANGS) {
+        const val = readLocaleMessage(lang, key);
+        expect(placeholderSet(val), `${lang}:${key} placeholders`).toEqual(enPlaceholders);
+        expect(val, `${lang}:${key} still has unit after placeholder`).not.toMatch(placeholderWithUnit);
+      }
+    }
+    expect(readLocaleMessage("fr", "status.measured")).toBe("Mesuré : {value}");
+
+    const editorSrc = readFileSync(path.join(REPO_ROOT, "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    expect(editorSrc).toContain('t("status.editingInsetProfile", { distance: statusLength(');
+    expect(editorSrc).toContain('t("status.measured", {\n        value: statusLength(');
+  });
 });

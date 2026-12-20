@@ -7284,7 +7284,7 @@ export function LayerlingEditor({
     } else if (extraNotice) setNotice(extraNotice, true);
     else setNotice(editingId
       ? initial.inset
-        ? t("status.editingInsetProfile", { distance: Number(initial.inset.distance.toFixed(2)), radius: Number(initial.inset.radius.toFixed(2)) })
+        ? t("status.editingInsetProfile", { distance: statusLength(initial.inset.distance, workspaceSettingsRef.current), radius: statusLength(initial.inset.radius, workspaceSettingsRef.current) })
         : t(operation === "revolve" ? "status.editingRevolveProfile" : operation === "sweep" ? "status.editingSweepProfile" : "status.editingProfile")
       : operation === "revolve" ? t("status.revolveStarted") : operation === "sweep" ? t("status.sweepStarted") : t("status.sketchStarted"));
   }, [invalidateCadModifierSession, sketchWorkplaneOnActivePlate]);
@@ -7681,7 +7681,7 @@ export function LayerlingEditor({
       setSketchMeasurement(measurement);
       setSketchMeasureStart(null);
       setNotice(t("status.measured", {
-        value: Number(Math.hypot(measurement.end.x - measurement.start.x, measurement.end.z - measurement.start.z).toFixed(2)),
+        value: statusLength(Math.hypot(measurement.end.x - measurement.start.x, measurement.end.z - measurement.start.z), workspaceSettingsRef.current),
       }));
     },
     [sketchMeasureStart],
