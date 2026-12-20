@@ -1597,15 +1597,40 @@ export function applySplitConnectors(
   if (options.kind === "snaps") {
     // The fins stand on the half on the minus side and their slots go into the other, as a plug's peg and hole do.
     const angle = plan.snaps?.angle ?? 0;
-    const place = (solid: ManifoldSolid) => world(plan.points.map(([a, b]) => {
+    const placeInFrame = (solid: ManifoldSolid) => unionOf(runtime, plan.points.map(([a, b]) => {
       const placed = solid.translate([a, b, plan.position]);
       created.push(placed);
       return placed;
-    }));
-    const slotted = positive.subtract(place(snapSlotCutter(runtime, options, angle, created)));
+    }), created);
+    const slotCutters = placeInFrame(snapSlotCutter(runtime, options, angle, created)).transform(toWorld);
+    created.push(slotCutters);
+    const slotted = positive.subtract(slotCutters);
     created.push(slotted);
-    const finned = negative.add(place(snapFins(runtime, options, angle, created)));
-    created.push(finned);
+    let fins = placeInFrame(snapFins(runtime, options, angle, created));
+    // Keep the fins' root foot (below the cut plane) inside the minus half so it never pokes through a thin wall,
+    // an internal cavity, or a sharply undercut edge behind the cut face (like applySplitDovetails, Discussion #1451).
+    const framedNegative = negative.transform(toSplitFrame(plan.frame));
+    created.push(framedNegative);
+    const below = fins.trimByPlane([0, 0, -1], -plan.position);
+    created.push(below);
+    const outsideBelow = below.subtract(framedNegative);
+    created.push(outsideBelow);
+    let finned: ManifoldSolid;
+    if (outsideBelow.volume() > 1e-6) {
+      fins = fins.subtract(outsideBelow);
+      created.push(fins);
+      const joinedFramed = framedNegative.add(fins);
+      created.push(joinedFramed);
+      const cleaned = dropSplitSlivers(runtime, joinedFramed);
+      created.push(...cleaned.created);
+      finned = (cleaned.solid ?? joinedFramed).transform(toWorld);
+      created.push(finned);
+    } else {
+      const movedFins = fins.transform(toWorld);
+      created.push(movedFins);
+      finned = negative.add(movedFins);
+      created.push(finned);
+    }
     return { positive: slotted, negative: finned, pins: null };
   }
   const cutter = options.kind === "magnets" ? magnetCutter(runtime, options, created) : holeCutter(runtime, options, created);
