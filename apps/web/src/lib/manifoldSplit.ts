@@ -1595,6 +1595,44 @@ export function dovetailSizeOf(plan: Pick<SplitConnectorPlan, "dovetail">) {
   return plan.dovetail ? { dovetailWidth: plan.dovetail.dovetailWidth, dovetailDepth: plan.dovetail.dovetailDepth } : {};
 }
 
+/**
+ * Unions a connector solid whose foot reaches `-CONNECTOR_OVERLAP` below `plan.position` onto `negative`.
+ * When the entire foot stays inside `negative`, takes the original direct `negative.add(moved)` path so thick
+ * halves stay bit-identical; only when part of the foot protrudes past a thin wall, internal cavity, or undercut
+ * behind the cut face is that protruding portion trimmed before joining in the cut plane's frame.
+ */
+function joinConnectorWithFootTrim(
+  runtime: ManifoldToplevel,
+  negative: ManifoldSolid,
+  connectorsInFrame: ManifoldSolid,
+  plan: Pick<SplitConnectorPlan, "frame" | "position">,
+  toWorld: Mat4,
+  created: Disposable[],
+): ManifoldSolid {
+  const framedNegative = negative.transform(toSplitFrame(plan.frame));
+  created.push(framedNegative);
+  const below = connectorsInFrame.trimByPlane([0, 0, -1], -plan.position);
+  created.push(below);
+  const outsideBelow = below.subtract(framedNegative);
+  created.push(outsideBelow);
+  if (outsideBelow.volume() > 1e-6) {
+    const trimmed = connectorsInFrame.subtract(outsideBelow);
+    created.push(trimmed);
+    const joinedFramed = framedNegative.add(trimmed);
+    created.push(joinedFramed);
+    const cleaned = dropSplitSlivers(runtime, joinedFramed);
+    created.push(...cleaned.created);
+    const result = (cleaned.solid ?? joinedFramed).transform(toWorld);
+    created.push(result);
+    return result;
+  }
+  const moved = connectorsInFrame.transform(toWorld);
+  created.push(moved);
+  const joined = negative.add(moved);
+  created.push(joined);
+  return joined;
+}
+
 export function applySplitConnectors(
   runtime: ManifoldToplevel,
   positive: ManifoldSolid,
@@ -1633,31 +1671,10 @@ export function applySplitConnectors(
     created.push(slotCutters);
     const slotted = positive.subtract(slotCutters);
     created.push(slotted);
-    let fins = placeInFrame(snapFins(runtime, options, angle, created));
+    const fins = placeInFrame(snapFins(runtime, options, angle, created));
     // Keep the fins' root foot (below the cut plane) inside the minus half so it never pokes through a thin wall,
     // an internal cavity, or a sharply undercut edge behind the cut face (like applySplitDovetails, Discussion #1451).
-    const framedNegative = negative.transform(toSplitFrame(plan.frame));
-    created.push(framedNegative);
-    const below = fins.trimByPlane([0, 0, -1], -plan.position);
-    created.push(below);
-    const outsideBelow = below.subtract(framedNegative);
-    created.push(outsideBelow);
-    let finned: ManifoldSolid;
-    if (outsideBelow.volume() > 1e-6) {
-      fins = fins.subtract(outsideBelow);
-      created.push(fins);
-      const joinedFramed = framedNegative.add(fins);
-      created.push(joinedFramed);
-      const cleaned = dropSplitSlivers(runtime, joinedFramed);
-      created.push(...cleaned.created);
-      finned = (cleaned.solid ?? joinedFramed).transform(toWorld);
-      created.push(finned);
-    } else {
-      const movedFins = fins.transform(toWorld);
-      created.push(movedFins);
-      finned = negative.add(movedFins);
-      created.push(finned);
-    }
+    const finned = joinConnectorWithFootTrim(runtime, negative, fins, plan, toWorld, created);
     return { positive: slotted, negative: finned, pins: null };
   }
   const cutter = options.kind === "magnets" ? magnetCutter(runtime, options, created) : holeCutter(runtime, options, created);
@@ -1675,8 +1692,7 @@ export function applySplitConnectors(
       created.push(placed);
       return placed;
     });
-    const joined = negative.add(world(pegs));
-    created.push(joined);
+    const joined = joinConnectorWithFootTrim(runtime, negative, unionOf(runtime, pegs, created), plan, toWorld, created);
     return { positive: cutPositive, negative: joined, pins: null };
   }
   const mirrored = cutter.mirror([0, 0, 1]);
