@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, twenty-first pass, part 7 (face tools):** With the section view on, the face highlight of Align faces and Lay flat is cut like the body; undo, redo or hiding the target closes Align faces instead of leaving its marks floating; leaving the 3D view with the pointer clears the face and point highlights of Align faces and Delete face; Punch and Stencil bridges no longer stay open together.
+
 - **Whole-project check, twenty-first pass, part 6 (outline extrusion):** An outline cut out of a shape (rounded polygons, sectors and the like) whose loops repeat their first point no longer comes out open around a hole.
 
 - **Whole-project check, twenty-first pass, part 5 (GP20 fixes):** A My Shapes shape that could not be deleted, renamed or moved on the server says so in your language; a group whose parts are changed and cannot be rebuilt says why instead of failing silently; two quick STEP exports in a row no longer run twice.
