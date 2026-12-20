@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 57 (STEP speed):** Speed: a STEP export with many copies of an imported STEP part is 3.6x faster, because the part is read once per export.
+
 - **Whole-project check, nineteenth pass, part 28 (colours and finishes):** Colours and finishes: a material finish set on a group or bundle now shows on its parts, splitting or shortening a group down to one part no longer leaves an old finish on it, and changing only the finish no longer rebuilds the body's mesh.
 
 - **Whole-project check, nineteenth pass, part 41 (notes and measurements):** Notes and measuring: restoring a saved or held orthographic view brings back its zoom instead of a view up to 10 times further away, notes pinned to a body stay on it when the body is rebuilt or cut by a bundle hole, the AI bridge reports a pinned note's current position, and the section measurement shows the workspace's unit.
