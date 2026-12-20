@@ -1850,7 +1850,7 @@ export function WorkspaceSettingsModal({
                       <input
                         type="text"
                         inputMode="decimal"
-                        data-wheel-step="length"
+                        data-wheel-step="mm"
                         onFocus={(event) => selectWholeValue(event.currentTarget)}
                         value={dimensionDrafts.width}
                         onChange={(event) => {
@@ -1869,7 +1869,7 @@ export function WorkspaceSettingsModal({
                       <input
                         type="text"
                         inputMode="decimal"
-                        data-wheel-step="length"
+                        data-wheel-step="mm"
                         onFocus={(event) => selectWholeValue(event.currentTarget)}
                         value={dimensionDrafts.depth}
                         onChange={(event) => {
@@ -1921,7 +1921,7 @@ export function WorkspaceSettingsModal({
                         <input
                           type="text"
                           inputMode="decimal"
-                          data-wheel-step="length"
+                          data-wheel-step="mm"
                           onFocus={(event) => selectWholeValue(event.currentTarget)}
                           value={gridBlockSizeDraft}
                           onChange={(event) => setGridBlockSizeDraft(event.currentTarget.value)}
@@ -1991,7 +1991,7 @@ export function WorkspaceSettingsModal({
                             key={`${selectedShapeKind}-${key}-${selectedShapeCustomization[key] ?? "app"}`}
                             type="text"
                             inputMode="decimal"
-                            data-wheel-step="length"
+                            data-wheel-step="mm"
                             onFocus={(event) => selectWholeValue(event.currentTarget)}
                             defaultValue={(selectedShapeCustomization[key] ?? selectedShapeAppDefaults[key]).toFixed(workspace.accuracy)}
                             onBlur={(event) => setShapeDefaultDimension(key, event.currentTarget.value)}
@@ -2080,7 +2080,7 @@ export function WorkspaceSettingsModal({
                         key={`${selectedShapeKind}-limit-${selectedShapeCustomization.maxDimension ?? "app"}`}
                         type="text"
                         inputMode="decimal"
-                        data-wheel-step="length"
+                        data-wheel-step="mm"
                         onFocus={(event) => selectWholeValue(event.currentTarget)}
                         defaultValue={selectedShapeCustomization.maxDimension?.toFixed(workspace.accuracy) ?? ""}
                         placeholder={t("workspace.appLimits")}
