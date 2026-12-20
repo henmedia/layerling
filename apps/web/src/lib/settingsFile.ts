@@ -190,6 +190,10 @@ export function settingsFileText(file: SettingsFile) {
  * What a settings file holds, each value brought into range the way the app reads its own storage, or null when the
  * text is not a layerling settings file (not JSON, another format, or a newer version than this one knows).
  */
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
 export function parseSettingsFile(text: string): SettingsFile | null {
   if (text.length > SETTINGS_FILE_MAX_BYTES) return null;
   let raw: unknown;
@@ -198,12 +202,14 @@ export function parseSettingsFile(text: string): SettingsFile | null {
   } catch {
     return null;
   }
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const file = raw as Record<string, unknown>;
+  if (!isPlainRecord(raw)) return null;
+  const file = raw;
   if (file.format !== SETTINGS_FILE_FORMAT) return null;
   if (typeof file.version !== "number" || file.version < 1 || file.version > SETTINGS_FILE_VERSION) return null;
-  if (!file.workspace || typeof file.workspace !== "object" || Array.isArray(file.workspace)) return null;
-  const browser = file.browser && typeof file.browser === "object" && !Array.isArray(file.browser) ? (file.browser as Record<string, unknown>) : {};
+  if (!isPlainRecord(file.workspace)) return null;
+  const browser = isPlainRecord(file.browser) ? file.browser : {};
+  const hasValidPrinterPlay = "printerPlay" in browser
+    && (browser.printerPlay === null || typeof browser.printerPlay === "number" || typeof browser.printerPlay === "string");
   return {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
@@ -216,16 +222,16 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       viewCubePosition: normalizeViewCubePosition(browser.viewCubePosition),
       shapeColors: typeof browser.shapeColors === "boolean" ? browser.shapeColors : true,
       printerPlays: normalizePrinterPlays(browser.printerPlays),
-      ...("printerPlay" in browser ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
-      ...("customShortcuts" in browser ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
-      ...("ribbonHidden" in browser ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
-      ...("viewBarHidden" in browser ? { viewBarHidden: normalizeViewBarHidden(browser.viewBarHidden) } : {}),
-      ...("ribbonOrder" in browser ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),
-      ...("ribbonToolOrder" in browser ? { ribbonToolOrder: { ...normalizeRibbonToolOrder(browser.ribbonToolOrder) } as Record<string, string[]> } : {}),
-      ...("ribbonFold" in browser ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),
-      ...("workspaceProfiles" in browser ? { workspaceProfiles: normalizeWorkspaceProfiles(browser.workspaceProfiles) } : {}),
-      ...("viewBars" in browser ? { viewBars: { ...normalizeViewBars(browser.viewBars) } } : {}),
-      ...("favoriteTools" in browser ? { favoriteTools: normalizeFavoriteTools(browser.favoriteTools) } : {}),
+      ...(hasValidPrinterPlay ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
+      ...(isPlainRecord(browser.customShortcuts) ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
+      ...(Array.isArray(browser.ribbonHidden) ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
+      ...(Array.isArray(browser.viewBarHidden) ? { viewBarHidden: normalizeViewBarHidden(browser.viewBarHidden) } : {}),
+      ...(Array.isArray(browser.ribbonOrder) ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),
+      ...(isPlainRecord(browser.ribbonToolOrder) ? { ribbonToolOrder: { ...normalizeRibbonToolOrder(browser.ribbonToolOrder) } as Record<string, string[]> } : {}),
+      ...(isPlainRecord(browser.ribbonFold) ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),
+      ...(Array.isArray(browser.workspaceProfiles) ? { workspaceProfiles: normalizeWorkspaceProfiles(browser.workspaceProfiles) } : {}),
+      ...(isPlainRecord(browser.viewBars) ? { viewBars: { ...normalizeViewBars(browser.viewBars) } } : {}),
+      ...(Array.isArray(browser.favoriteTools) || isPlainRecord(browser.favoriteTools) ? { favoriteTools: normalizeFavoriteTools(browser.favoriteTools) } : {}),
       ...(typeof browser.confirmTabClose === "boolean" ? { confirmTabClose: browser.confirmTabClose } : {}),
     },
   };
