@@ -1490,8 +1490,9 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
         return false;
       }
     };
-    if (!isValid(solid) && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
-    if (!isValid(solid)) {
+    const solidValid = isValid(solid);
+    if (!solidValid && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
+    if (!solidValid) {
       // Some font outlines (the "1" of the Rounded face, for one) come out of
       // the face builder flagged invalid, and the kernel's own repair fixes
       // them. It is only kept when it did not change the body: its volume has to
