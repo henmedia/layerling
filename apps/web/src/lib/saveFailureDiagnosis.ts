@@ -126,6 +126,8 @@ export function retryQuotaWrite(
         await write(bytes);
       } catch (retryError) {
         report(`${detail} failed: ${describeSaveError(retryError)}`);
+        // A newer state came in while the second try ran: stop here, before the history is trimmed and packed again for nothing.
+        requireCurrent();
         throw retryError;
       }
       report(`${detail} succeeded`);

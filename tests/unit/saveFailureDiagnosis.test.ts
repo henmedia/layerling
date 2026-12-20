@@ -134,6 +134,21 @@ describe("one IndexedDB retry per autosave (#2565)", () => {
     expect(write).toHaveBeenCalledOnce();
   });
 
+  it("stops without packing a smaller history when a newer state comes in during the second try", async () => {
+    let stale = false;
+    const write = vi.fn(async () => { throw quota; }).mockImplementationOnce(async () => { throw quota; })
+      .mockImplementationOnce(async () => { stale = true; throw quota; });
+    const pack = vi.fn(async () => bytes);
+    const report = vi.fn();
+    const save = saveWithLessHistoryIfNeeded([1, 2], 1, pack, retryQuotaWrite(write, () => stale, report));
+    const result = expect(save).rejects.toThrow("superseded");
+    await vi.runAllTimersAsync();
+    await result;
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(pack).toHaveBeenCalledOnce();
+    expect(report).toHaveBeenCalledWith(expect.stringContaining("failed: QuotaExceededError"));
+  });
+
   it("does not wait for a throttled timer when the tab becomes hidden", async () => {
     const write = vi.fn(async () => {}).mockRejectedValueOnce(quota);
     const save = retryQuotaWrite(write, () => false, vi.fn())(bytes);
