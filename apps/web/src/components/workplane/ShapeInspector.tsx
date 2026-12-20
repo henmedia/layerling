@@ -4575,7 +4575,7 @@ function getShapePropertiesWithAppLimits(
       const trayMax = Math.max(gridfinityTrayMax(view.bed), plan.size.width, plan.size.depth);
       properties.push(
         { id: "length", label: t("prop.length"), value: plan.size.depth, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, onChange: setDepth },
-        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, hint: t("gridfinity.bedLimitHint", { size: gridfinityTrayMax(view.bed).toLocaleString(numberLocale()) }), onChange: setWidth },
+        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: trayMax, hint: t("gridfinity.bedLimitHint", { size: lenText(gridfinityTrayMax(view.bed)) }), onChange: setWidth },
         { id: "height", label: t("prop.height"), value: plan.size.height, min: gridfinityTrayMinHeight({ ...shape, depth }), max: MAX_GRIDFINITY_TRAY_HEIGHT, onChange: setHeight },
       );
       // The stacking rim (Discussion #2399): the bin's lip and a hollow foot; switched open on all four sides, no side carries the lip.
@@ -4586,7 +4586,7 @@ function getShapePropertiesWithAppLimits(
       // A padding strip's size comes from the split, so it has no fields for it. A bin takes as many units as the
       // printer's bed reaches (#1917); a bin already larger, from a drag, a file or the MCP, keeps its units in the field.
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
-      const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: gridfinityBedReach(view.bed).toLocaleString(numberLocale()) }) : undefined;
+      const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
         { id: "gridfinityUnitsX", label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
@@ -4745,7 +4745,7 @@ function getShapePropertiesWithAppLimits(
       const maxFloor = gridfinityFloorFullHeight(fields);
       const minFloor = gridfinityFloorMinHeight(fields);
       const stackFloor = gridfinityFloorMaxHeight(fields);
-      const hint = plan.lip ? t("gridfinity.floorHeightLipHint", { height: stackFloor.toLocaleString(numberLocale()) }) : t("gridfinity.floorHeightHint");
+      const hint = plan.lip ? t("gridfinity.floorHeightLipHint", { height: lenText(stackFloor, 2) }) : t("gridfinity.floorHeightHint");
       properties.push({ id: "gridfinityFloorHeight", label: t("prop.gridfinityFloorHeight"), value: gridfinityFloorHeight(fields), min: minFloor, max: maxFloor, step: 0.05, hint, gap: { from: stackFloor, to: maxFloor }, onChange: (value) => onUpdate({ gridfinityFloorHeight: clamp(value, minFloor, maxFloor) }) });
     }
     const { switched } = plan;
@@ -4871,7 +4871,7 @@ function getShapePropertiesWithAppLimits(
         // A wedge too low or without room keeps its room in the box all the same, which its note says too.
         const note = state === "low" && plan.lip ? "gridfinity.labelWedgeChamferHint" : LABEL_OUTSIDE_STATE_HINTS[state];
         const kept = value === "wedge" && (state === "low" || state === "noRoom");
-        const hint = note ? [t(note), ...(kept ? [t("gridfinity.labelWedgeKeptHint")] : [])].join(" ") : value === "wedge" ? t("gridfinity.labelWedgeReachHint", { reach: reach[wall].toLocaleString(numberLocale()) }) : undefined;
+        const hint = note ? [t(note), ...(kept ? [t("gridfinity.labelWedgeKeptHint")] : [])].join(" ") : value === "wedge" ? t("gridfinity.labelWedgeReachHint", { reach: lenText(reach[wall], 2) }) : undefined;
         properties.push({
           type: "select",
           id: key,
@@ -10143,7 +10143,7 @@ export function ShapeInspector({
             ) : null}
             {splitPrinter && gridfinitySplit ? (
               <>
-                <p className="cylinder-wrap-hint">{gridfinitySplitChosen?.length === 1 ? t("gridfinity.splitStripsWholeHint", { printer: `${splitPrinter.vendor} ${splitPrinter.model}`, size: MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale()) }) : t(gridfinityPlateSplitsWithPuzzle(shape) ? (shape.gridfinitySwallowtail === true ? "gridfinity.splitHintPuzzleKeys" : "gridfinity.splitHintPuzzle") : gridfinityPlateSplitsWithClips(shape) ? "gridfinity.splitHintClips" : "gridfinity.splitHint", { count: (gridfinitySplitChosen ?? gridfinitySplit).length, printer: `${splitPrinter.vendor} ${splitPrinter.model}` })}</p>
+                <p className="cylinder-wrap-hint">{gridfinitySplitChosen?.length === 1 ? t("gridfinity.splitStripsWholeHint", { printer: `${splitPrinter.vendor} ${splitPrinter.model}`, size: formatInspectorLength(MIN_GRIDFINITY_STRIP, workspace) }) : t(gridfinityPlateSplitsWithPuzzle(shape) ? (shape.gridfinitySwallowtail === true ? "gridfinity.splitHintPuzzleKeys" : "gridfinity.splitHintPuzzle") : gridfinityPlateSplitsWithClips(shape) ? "gridfinity.splitHintClips" : "gridfinity.splitHint", { count: (gridfinitySplitChosen ?? gridfinitySplit).length, printer: `${splitPrinter.vendor} ${splitPrinter.model}` })}</p>
                 {gridfinityStaggeredSplit ? (
                   <label className="check-property gridfinity-split-staggered">
                     <input type="checkbox" checked={gridfinityStaggered} disabled={frozen} data-testid="gridfinity-split-staggered" onChange={(event) => setGridfinityStaggered(event.currentTarget.checked)} />
@@ -10156,7 +10156,7 @@ export function ShapeInspector({
                       <input type="checkbox" checked={splitStrips} disabled={frozen || !stripsFit} data-testid="gridfinity-split-strips" onChange={(event) => setGridfinityStrips(event.currentTarget.checked)} />
                       <span>{t("inspector.gridfinitySplitStrips")}</span>
                     </label>
-                    {!stripsFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsNone")}</p> : splitStrips && gridfinitySplitChosen && gridfinitySplitChosen.length > 1 ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsHint", { size: MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale()) })}</p> : null}
+                    {!stripsFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsNone")}</p> : splitStrips && gridfinitySplitChosen && gridfinitySplitChosen.length > 1 ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsHint", { size: formatInspectorLength(MIN_GRIDFINITY_STRIP, workspace) })}</p> : null}
                   </>
                 ) : null}
                 {ownPlatesOffered ? (

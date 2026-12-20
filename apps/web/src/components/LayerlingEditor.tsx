@@ -17936,10 +17936,11 @@ export function LayerlingEditor({
       }
       const fit = gridfinityOutlineFit(plate, read.points);
       if (fit.error) {
+        const ws = workspaceSettingsRef.current;
         setNotice(fit.error === "points" ? t("status.gridfinityOutlineNoOutline")
           : fit.error === "complex" ? t("status.gridfinityOutlineTooComplex", { count: fit.limit })
-            : fit.error === "small" ? t("status.gridfinityOutlineTooSmall", { size: fit.limit })
-              : fit.large ? t("status.gridfinityOutlineTooLargeSwitch", { size: fit.limit, large: fit.large }) : t("status.gridfinityOutlineTooLarge", { size: fit.limit }));
+            : fit.error === "small" ? t("status.gridfinityOutlineTooSmall", { size: statusLength(fit.limit, ws, 1) })
+              : fit.large ? t("status.gridfinityOutlineTooLargeSwitch", { size: statusLength(fit.limit, ws, 1), large: statusLength(fit.large, ws, 1) }) : t("status.gridfinityOutlineTooLarge", { size: statusLength(fit.limit, ws, 1) }));
         return;
       }
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -19298,7 +19299,7 @@ export function LayerlingEditor({
         ? [t("status.gridfinitySplitClips", { count: pieces.length, printer: printerName, clips: clips.length }), keys.length ? t("status.gridfinityKeysMade", { count: keys.length }) : ""].filter(Boolean).join(" ")
         : t("status.gridfinitySplit", { count: pieces.length, printer: printerName, keys: keys.length });
       // A grid left whole in one plate is not split: only its padding comes off.
-      const stripWidth = MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale());
+      const stripWidth = statusLength(MIN_GRIDFINITY_STRIP, workspaceSettingsRef.current, 1);
       const notice = pieces.length === 1
         ? t("status.gridfinityStripsWhole", { printer: printerName, size: stripWidth, count: keys.length + clips.length })
         : [message, stripShapes.length ? t("status.gridfinityStripsMade", { size: stripWidth }) : ""].filter(Boolean).join(" ");
