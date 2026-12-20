@@ -21640,6 +21640,9 @@ export function LayerlingEditor({
         if (target.kind === "skadis" && params.skadisBoardPattern !== undefined) {
           patch.skadisBoardPattern = skadisBoardPatternSetting(params.skadisBoardPattern, patch.skadisPart ?? target.skadisPart);
           if (!patch.skadisBoardPattern) patch.skadisPatternRib = undefined;
+        } else if (target.kind === "skadis" && patch.skadisPatternRib !== undefined && (normalizeSkadisPart(patch.skadisPart ?? target.skadisPart) !== "board" || !target.skadisBoardPattern)) {
+          // A rib width without a pattern (a solid board or another part) is not kept.
+          delete patch.skadisPatternRib;
         }
         // A rounded box with a radius of its own at each corner is built from those: one radius set here takes their
         // place, or the body would not change.
