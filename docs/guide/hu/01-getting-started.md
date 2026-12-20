@@ -76,7 +76,7 @@ A terv neve ({{ui:confirm.projectName}}) egészen fent áll. Kattints rá, írj,
 
 {{ui:camera.hide}} összecsukja a bal oldali nézetsávot, és több helyet ad a munkaterületnek; a {{ui:camera.show}} visszahozza.
 
-### Illesztőrács
+### Mértékegység és méretarány
 
 {{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in | stud** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
 

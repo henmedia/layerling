@@ -76,7 +76,7 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 {{ui:camera.hide}} sbalí lištu pohledu vlevo a dá pracovní ploše víc místa; {{ui:camera.show}} ho vrátí.
 
-### Krok přichytávání
+### Jednotka a měřítko
 
 {{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in | stud** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
 

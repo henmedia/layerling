@@ -76,7 +76,7 @@ Nazwa projektu ({{ui:confirm.projectName}}) stoi na samej górze. Kliknij ją, w
 
 {{ui:camera.hide}} chowa pasek widoku po lewej i daje obszarowi roboczemu więcej miejsca. {{ui:camera.show}} przywraca je z powrotem.
 
-### Siatka przyciągania
+### Jednostka i skala
 
 {{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in | stud** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
 

@@ -76,7 +76,7 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 {{ui:camera.hide}} fäller undan vyfältet till vänster och ger arbetsområdet större plats; {{ui:camera.show}} tar fram det igen.
 
-### Fäst mot rutnät
+### Enhet och skala
 
 {{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in | stud** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
 

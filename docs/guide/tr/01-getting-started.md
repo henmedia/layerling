@@ -76,7 +76,7 @@ Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri göst
 
 {{ui:camera.hide}} soldaki görünüm çubuğunu katlayarak çalışma alanına daha fazla yer açar; {{ui:camera.show}} çubuğu geri getirir.
 
-### Hizalama ızgarası
+### Birim ve ölçek
 
 Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in | stud** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
 

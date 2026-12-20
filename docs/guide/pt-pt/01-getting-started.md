@@ -76,7 +76,7 @@ O nome do projeto ({{ui:confirm.projectName}}) aparece na barra superior. Clica 
 
 {{ui:camera.hide}} recolhe os controlos da câmara à esquerda, libertando espaço na área de trabalho; {{ui:camera.show}} volta a mostrá-los.
 
-### Grelha de ajuste
+### Unidade e escala
 
 {{ui:inspector.snapGrid}}, na parte inferior das propriedades, define o incremento ao qual se ajustam os movimentos e o redimensionamento. Ao lado, o pequeno seletor **mm | in | stud** permite mudar a unidade. Mais informações em [Vista e plano de trabalho](chapter:view-and-workplane).
 

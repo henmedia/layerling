@@ -76,7 +76,7 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpi�
 
 {{ui:camera.hide}} zloži vrstico pogleda na levi in da delovni površini več prostora; {{ui:camera.show}} ga vrne.
 
-### Mreža pripenjanja
+### Enota in merilo
 
 {{ui:inspector.snapGrid}} spodaj v lastnostih je korak, na katerega se pripenjata premikanje in spreminjanje velikosti. Ob njem majhno stikalo **mm | in | stud** spremeni enoto. Več v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
 

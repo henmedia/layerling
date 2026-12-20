@@ -76,7 +76,7 @@ Il nome del progetto ({{ui:confirm.projectName}}) si trova in cima alla finestra
 
 {{ui:camera.hide}} chiude i controlli della vista a sinistra e lascia più spazio all’area di lavoro; {{ui:camera.show}} li mostra di nuovo.
 
-### Griglia di aggancio
+### Unità e scala
 
 {{ui:inspector.snapGrid}}, in fondo alle proprietà, imposta l’intervallo degli scatti a cui si agganciano gli spostamenti e i ridimensionamenti. L’interruttore **mm | in | stud** accanto permette di cambiare unità. Per saperne di più, vedi [Vista e piano di lavoro](chapter:view-and-workplane).
 

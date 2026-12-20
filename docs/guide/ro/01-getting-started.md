@@ -76,7 +76,7 @@ Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de s
 
 {{ui:camera.hide}} strânge bara de vizualizare din stânga și dă mai mult loc zonei de lucru; {{ui:camera.show}} le aduce înapoi.
 
-### Grilă de fixare
+### Unitate și scară
 
 {{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in | stud** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
 

@@ -76,7 +76,7 @@ Le nom de la conception ({{ui:confirm.projectName}}) se trouve tout en haut. Cli
 
 {{ui:camera.hide}} replie la barre de vue à gauche et laisse plus de place à la zone de travail ; {{ui:camera.show}} les ramène.
 
-### Grille d'accrochage
+### Unité et échelle
 
 {{ui:inspector.snapGrid}}, en bas des propriétés, est le pas sur lequel le déplacement et le redimensionnement s'accrochent. À côté, le petit commutateur **mm | in | stud** change l'unité. Plus de détails dans [Vue et plan de travail](chapter:view-and-workplane).
 

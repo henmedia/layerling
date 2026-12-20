@@ -76,7 +76,7 @@ Suunnitelman nimi ({{ui:confirm.projectName}}) on aivan ylhäällä. Napsauta si
 
 {{ui:camera.hide}} taittaa vasemmalla olevan näkymäpalkin pois ja antaa työalueelle lisää tilaa; {{ui:camera.show}} tuo sen takaisin.
 
-### Kohdistusruudukko
+### Yksikkö ja mittakaava
 
 Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in | stud** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
 
