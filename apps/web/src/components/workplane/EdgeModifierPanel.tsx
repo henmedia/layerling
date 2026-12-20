@@ -308,6 +308,7 @@ export function EdgeModifierSlider({
       <div className="range-control">
         <input
           type="range"
+          aria-label={label}
           min={rangeMin}
           max={rangeMax}
           step={rangeStep}
