@@ -2383,7 +2383,7 @@ html[data-theme="dark"] .announcement-body li::marker {
 
 .dashboard-select {
   display: inline-flex;
-  height: 36px;
+  min-height: 36px;
   align-items: center;
   gap: 7px;
   padding: 0 9px;
@@ -2411,6 +2411,10 @@ html[data-theme="dark"] .announcement-body li::marker {
 .dashboard-new-on-server input {
   margin: 0;
   accent-color: #c9731d;
+}
+
+.dashboard-select svg {
+  flex-shrink: 0;
 }
 
 .dashboard-select select {
