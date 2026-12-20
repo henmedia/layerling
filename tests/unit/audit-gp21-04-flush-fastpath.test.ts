@@ -10,6 +10,7 @@ import {
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { normalizePaintStroke } from "@/lib/paint";
 import type { WorkplaneShape } from "@/types/layerling";
 
 beforeAll(async () => {
@@ -143,5 +144,35 @@ describe("Audit gp21-04: display-merged group selection-only fast path parity", 
     } finally {
       applySectionClipping(fast, null);
     }
+  });
+
+  it("draws the same selection edges on a painted twisted body as on a full rebuild", () => {
+    const wp = horizontalPlacementWorkplane();
+    const stroke = normalizePaintStroke({
+      mode: "fill",
+      color: "#00ff00",
+      size: [20, 10, 20],
+      point: [0, 10, 0],
+      normal: [0, 1, 0],
+    })!;
+    const paintedTwisted = makeShape("gp21-04-paint-twist", {
+      extrudeTwist: 30,
+      paint: [stroke],
+    });
+    const paintedPlain = makeShape("gp21-04-paint-plain", {
+      x: 30,
+      paint: [stroke],
+    });
+
+    const fast = makeState();
+    rebuildShapes(fast, [paintedTwisted, paintedPlain], [], false, wp);
+    rebuildShapes(fast, [paintedTwisted, paintedPlain], ["gp21-04-paint-twist", "gp21-04-paint-plain"], false, wp);
+
+    const full = makeState();
+    rebuildShapes(full, [paintedTwisted, paintedPlain], ["gp21-04-paint-twist", "gp21-04-paint-plain"], false, wp);
+
+    expect(edgeVertexCounts(fast)).toEqual(edgeVertexCounts(full));
+    // Twisted body uses the 25-degree crease threshold (hundreds of vertices), not 1-degree band diagonals (tens of thousands).
+    expect(edgeVertexCounts(full)[0]).toBeLessThan(1000);
   });
 });

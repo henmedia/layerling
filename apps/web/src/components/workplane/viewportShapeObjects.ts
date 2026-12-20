@@ -2876,6 +2876,11 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.paintColors = colors;
+  // createShapeObject passes shapeWithoutDeform(shape) to addMesh so the already-deformed painted mesh is not
+  // twisted or sloped again; mark twistBanded so addShapeEdgeDecorations still uses the 25-degree crease threshold.
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) {
+    geometry.userData.twistBanded = true;
+  }
   geometry.userData.cached = true;
   return geometry;
 }
