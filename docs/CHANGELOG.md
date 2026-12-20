@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 29 (grating):** Grating platforms: new platforms build 2.5-5x faster (100x100 dense open 4.9 -> 1.5 s, 50x50 4.9 -> 1.0 s) with the same body; platforms saved before keep the old build exactly. In the sketch, a small edit next to a construction line is no longer snapped away.
+
 - **Whole-project check, nineteenth pass, part 37 (picture frames):** Picture frames: picture size, mat border, corner rounding and edge pitch typed in inches (or with decimals) are kept exactly instead of being rounded to whole millimetres (7 in gives 177.8 mm, not 178).
 
 - **Whole-project check, nineteenth pass, part 35 (threads and gears):** Threads and gears: a tapered rod or screw with a large top chamfer now builds its exact body and exports to STEP instead of failing, and changing a ring gear's rim, a worm wheel's throat or a worm's starts through the AI bridge keeps the gear's module, as the panel does.
