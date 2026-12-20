@@ -208,7 +208,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
 
-Prohlížeč hlásí volné místo, ale selhal i malý zkušební zápis. Příčina není jasná. Pomocí {{ui:notice.designNotSavedSaveCopy}} stáhni aktuální návrh jako soubor .lyl bez historie. Před zavřením karty soubor zkontroluj. Ostatní návrhy zálohuj pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Pokud se problém opakuje, vytvoř hlášení o chybě.
+Pak je úložiště prohlížeče pro layerling.com nejspíš poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 

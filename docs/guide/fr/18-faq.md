@@ -208,7 +208,7 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le navigateur indique de l’espace libre, mais même un petit test d’écriture a échoué. La cause reste inconnue. Utilisez {{ui:notice.designNotSavedSaveCopy}} pour télécharger le projet actuel au format .lyl sans historique. Vérifiez le fichier avant de fermer l’onglet. Sauvegardez les autres projets avec {{ui:dashboard.backupAll}} sur la page d’accueil. Si le problème revient, créez un rapport de bug.
+Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 

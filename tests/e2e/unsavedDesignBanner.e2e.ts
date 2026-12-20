@@ -73,8 +73,10 @@ describe("the note 'This design is not saved'", () => {
     click(byTestId("unsaved-design-fold"));
     render(broken);
     expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
-    expect(view.textContent).toContain("small test write");
-    expect(view.textContent).not.toMatch(/damaged|delete the site data/i);
+    expect(view.textContent).toContain("Keep this design with Export");
+    // The cure that helped in #1639 and #2565 stays in the note, said as a likely cause, not a certain one.
+    expect(view.textContent).toContain("probably damaged");
+    expect(view.textContent).toContain("delete the site data");
   });
 
   it("does not fold itself when the first reason comes back after another one opened it", () => {

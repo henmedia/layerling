@@ -208,7 +208,7 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 ### O projeto não é salvo, embora o armazenamento esteja quase vazio. E agora?
 
-O navegador indica espaço livre, mas até um pequeno teste de gravação falhou. A causa é desconhecida. Use {{ui:notice.designNotSavedSaveCopy}} para baixar o projeto atual como arquivo .lyl sem histórico. Confira o arquivo antes de fechar a aba. Faça uma cópia dos outros projetos com {{ui:dashboard.backupAll}} na página inicial. Se o problema voltar, crie um relatório de erro.
+Então o armazenamento do navegador para layerling.com provavelmente está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido em uma pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 

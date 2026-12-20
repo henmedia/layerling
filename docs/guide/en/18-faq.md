@@ -208,7 +208,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-The browser reports free space, but even a small test write failed. The cause is unclear. Use {{ui:notice.designNotSavedSaveCopy}} to download the current design as a .lyl file without undo steps. Check the file before closing the tab. Back up your other designs with {{ui:dashboard.backupAll}} on the start page. If the problem recurs, create a bug report.
+Then the browser's storage for layerling.com is probably damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 

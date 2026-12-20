@@ -208,7 +208,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
 
-Przeglądarka zgłasza wolne miejsce, ale nawet niewielki próbny zapis się nie udał. Przyczyna jest nieznana. Wybierz {{ui:notice.designNotSavedSaveCopy}}, aby pobrać bieżący projekt jako plik .lyl bez historii zmian. Sprawdź plik przed zamknięciem karty. Zabezpiecz pozostałe projekty za pomocą {{ui:dashboard.backupAll}} na stronie startowej. Jeśli problem powróci, utwórz raport o błędzie.
+Wtedy pamięć przeglądarki dla layerling.com jest prawdopodobnie uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 

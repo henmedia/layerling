@@ -7893,7 +7893,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Uusimmat muutoksesi ovat vain tässä välilehdessä: älä sulje tai lataa sitä uudelleen. Tallenna kopio valinnalla Vie → LYL.",
   "notice.designNotSavedSaveCopy": "Tallenna kopio tälle tietokoneelle",
   "notice.designNotSavedSaveCopyHint": "Kopiossa on suunnitelma sellaisena kuin se on nyt, ilman kumoamisvaiheita, LYL-tiedostona latauksissasi. Selaimessa ei muutu mitään.",
-  "notice.storageBroken": "Selain ilmoittaa vapaata tilaa, mutta pienikin testikirjoitus epäonnistui. Syytä ei tiedetä.",
+  "notice.storageBroken": "Selain kieltäytyy tallentamasta mitään layerling-ohjelmalle, vaikka suurin osa sen tilasta on vapaana: tämän sivuston tallennustila on luultavasti vioittunut, eikä suunnitelmien poistaminen auta. Tallenna tämä suunnitelma valinnalla Vie → LYL ja muut aloitussivun painikkeella ”{backupAll}”. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa: chrome://settings/content/all), avaa layerling uudelleen ja palauta varmuuskopio.",
   "notice.designNotSavedDetail": "Lisätiedot: {detail}",
   "notice.designNotSavedFold": "Pienennä",
   "notice.designNotSavedUnfold": "Näytä ilmoitus",

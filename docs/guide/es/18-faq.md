@@ -208,7 +208,7 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
 
-El navegador indica que hay espacio libre, pero ha fallado incluso una pequeña prueba de escritura. Se desconoce la causa. Usa {{ui:notice.designNotSavedSaveCopy}} para descargar el diseño actual como archivo .lyl sin historial. Comprueba el archivo antes de cerrar la pestaña. Guarda los demás diseños con {{ui:dashboard.backupAll}} en la página de inicio. Si vuelve a ocurrir, crea un informe de error.
+Entonces el almacenamiento del navegador para layerling.com probablemente está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 

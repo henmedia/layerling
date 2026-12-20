@@ -8102,7 +8102,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedHintCopy": "השינויים האחרונים נמצאים רק בכרטיסייה הזו: לא לסגור או לטעון אותה מחדש. כדאי לשמור עותק עם ייצוא ← LYL.",
   "notice.designNotSavedSaveCopy": "שמור עותק במחשב הזה",
   "notice.designNotSavedSaveCopyHint": "העותק מכיל את העיצוב כפי שהוא עכשיו, בלי שלבי הביטול, כקובץ LYL בתיקיית ההורדות. בדפדפן לא משתנה דבר.",
-  "notice.storageBroken": "הדפדפן מציג מקום פנוי, אך אפילו בדיקת כתיבה קטנה נכשלה. הסיבה אינה ידועה.",
+  "notice.storageBroken": "הדפדפן מסרב לשמור משהו עבור layerling, למרות שרוב המקום שלו פנוי: האחסון שלו לאתר הזה כנראה פגום, ומחיקת עיצובים לא תעזור. יש לשמור את העיצוב הזה עם ייצוא ← LYL ואת האחרים עם «{backupAll}» בדף הפתיחה. אחר כך למחוק את נתוני האתר של layerling.com בהגדרות הדפדפן (ב-Chrome: chrome://settings/content/all), לפתוח שוב את layerling ולשחזר את הגיבוי.",
   "notice.designNotSavedDetail": "פרטים: {detail}",
   "notice.designNotSavedFold": "כיווץ",
   "notice.designNotSavedUnfold": "הצגת ההודעה",

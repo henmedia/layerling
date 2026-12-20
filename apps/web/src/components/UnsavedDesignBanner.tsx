@@ -69,7 +69,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
     if (foldedFor !== null && foldedFor !== reason) setFoldedFor(null);
   }, [foldedFor, reason]);
 
-  const shown = unsaved.writeRefused ? t("notice.storageBroken") : unsaved.message;
+  const shown = unsaved.writeRefused ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : unsaved.message;
   const lighter = unsaved.kind === "outOfMemory" || unsaved.kind === "tooLarge" || unsaved.kind === "partTooLarge";
   // Don't offer to discard undo steps while the independent write test is pending.
   const mayBenefitFromTrim = unsaved.kind === "storageFull" ? unsaved.writeRefused === false : lighter && unsaved.kind !== "partTooLarge";

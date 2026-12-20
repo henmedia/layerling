@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Saving in the browser: a refused autosave is tried once more before undo steps go (Issue #2565, irDragon; PR #2905, @Hainlein4711):** When the browser turns down a save as "full", layerling waits a moment and writes the same data once again; only if that fails too are older undo steps dropped as before. A newer state cancels the second try, and a tab sent to the background ends the wait at once. The bug report now shows the size of the design's data and whether the second try got through. The red note still says that the browser's storage for layerling.com is probably damaged when even a tiny test write is refused with most of the room free, and how to get going again; "probably", because that is the likely cause, not a proven one.
+
 - **Start page: the sort field says what it is (forum, Lofo):** Beside the list of designs, the field that sorts them now carries its name, "Sort designs", next to its icon; before, only the icon and the current choice ("Recently used") stood there, and it was easy to take for something else and not find.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
