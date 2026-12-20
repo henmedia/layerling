@@ -2154,6 +2154,7 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   sharedLineMaterialCache.forEach(setPlanes);
   // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.scene.getObjectByName("FaceMarks")?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
 
   state.needsRender = true;
