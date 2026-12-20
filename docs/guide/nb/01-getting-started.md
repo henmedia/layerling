@@ -76,11 +76,11 @@ Navnet på designet ({{ui:confirm.projectName}}) står helt øverst. Klikk på d
 
 {{ui:camera.hide}} feller bort visningslinjen til venstre og gir arbeidsområdet mer plass; {{ui:camera.show}} henter den tilbake.
 
-### Enhet og målestokk
+### Fest til rutenett
 
 {{ui:inspector.snapGrid}}, nederst i egenskapene, er trinnet som flytting og størrelsesendring fester seg til. Ved siden av endrer den lille bryteren **mm | in | stud** enheten. Mer i [Visning og arbeidsplan](chapter:view-and-workplane).
 
-### Enhet: millimeter eller tommer
+### Enhet og målestokk
 
 Bryteren **mm | in | stud** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rutenettet på platen og festetrinnet for dette designet.
 

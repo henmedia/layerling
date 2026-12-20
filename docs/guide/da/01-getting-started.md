@@ -77,11 +77,11 @@ Designets navn ({{ui:confirm.projectName}}) står helt øverst. Klik på det, sk
 
 {{ui:camera.hide}} folder visningsbjælken til venstre væk og giver arbejdsområdet mere plads; {{ui:camera.show}} henter den tilbage.
 
-### Enhed og skala
+### Snap til gitter
 
 {{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in | stud** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
 
-### Enhed: millimeter eller tommer
+### Enhed og skala
 
 Kontakten **mm | in | stud** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design.
 

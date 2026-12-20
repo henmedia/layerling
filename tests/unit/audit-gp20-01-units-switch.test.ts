@@ -37,6 +37,11 @@ describe("Audit gp20-01: UnitsSwitch label and guide heading across all 27 langu
     const langs = allMessageLanguages();
     expect(langs.length).toBe(27);
     const mismatches: string[] = [];
+    const headingsOf = (lang: string) => fs.readFileSync(firstChapterPath(lang), "utf8")
+      .split(/\r?\n/).filter((line) => line.startsWith("### ")).map((line) => line.slice(4).trim());
+    // The heading of the unit switch sits where English has it (right after the snap grid), not on another section.
+    const place = headingsOf("en").indexOf(readMessageKey("en", "inspector.unitsSwitch"));
+    expect(place).toBeGreaterThan(0);
     for (const lang of langs) {
       const label = readMessageKey(lang, "inspector.unitsSwitch");
       const content = fs.readFileSync(firstChapterPath(lang), "utf8");
@@ -44,8 +49,8 @@ describe("Audit gp20-01: UnitsSwitch label and guide heading across all 27 langu
         .split(/\r?\n/)
         .filter((line) => line.startsWith("### "))
         .map((line) => line.slice(4).trim());
-      if (!headings.includes(label)) {
-        mismatches.push(`${lang}: message="${label}" not in chapter 01 headings`);
+      if (headings[place] !== label) {
+        mismatches.push(`${lang}: heading ${place} is "${headings[place]}", message is "${label}"`);
       }
     }
     expect(mismatches).toEqual([]);

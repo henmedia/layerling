@@ -76,11 +76,11 @@ De naam van het ontwerp ({{ui:confirm.projectName}}) staat helemaal bovenaan. Kl
 
 {{ui:camera.hide}} klapt de weergavebalk links weg en geeft het werkvlak meer ruimte; {{ui:camera.show}} haalt ze terug.
 
-### Eenheid en schaal
+### Uitlijnraster
 
 {{ui:inspector.snapGrid}}, onderaan de eigenschappen, is de stap waarop verplaatsen en vergroten vastklikt. Ernaast verandert de kleine schakelaar **mm | in | stud** de eenheid. Meer in [Beeld en werkvlak](chapter:weergave-en-werkvlak).
 
-### Eenheid: millimeters of inches
+### Eenheid en schaal
 
 De schakelaar **mm | in | stud** naast {{ui:inspector.snapGrid}} verandert de eenheid, het raster van de plaat en de vangstap, voor dit ontwerp.
 

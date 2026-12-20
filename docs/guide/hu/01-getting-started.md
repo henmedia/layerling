@@ -76,11 +76,11 @@ A terv neve ({{ui:confirm.projectName}}) egészen fent áll. Kattints rá, írj,
 
 {{ui:camera.hide}} összecsukja a bal oldali nézetsávot, és több helyet ad a munkaterületnek; a {{ui:camera.show}} visszahozza.
 
-### Mértékegység és méretarány
+### Illesztőrács
 
 {{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in | stud** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
 
-### Mértékegység: milliméter vagy hüvelyk
+### Mértékegység és méretarány
 
 A {{ui:inspector.snapGrid}} melletti **mm | in | stud** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél.
 

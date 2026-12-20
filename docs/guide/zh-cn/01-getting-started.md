@@ -76,11 +76,11 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 {{ui:camera.hide}} 收起左侧的视图栏，给工作区腾出更多空间；{{ui:camera.show}} 会把它们调回来。
 
-### 单位和比例
+### 吸附网格
 
 属性面板底部的 {{ui:inspector.snapGrid}} 是移动和调整尺寸时吸附的步距。它旁边的小开关 **mm | in | stud** 用来切换单位。详见[视图与工作平面](chapter:view-and-workplane)。
 
-### 单位：毫米或英寸
+### 单位和比例
 
 {{ui:inspector.snapGrid}} 旁的开关 **mm | in | stud** 会为本设计更改单位、平台网格和吸附步距。
 

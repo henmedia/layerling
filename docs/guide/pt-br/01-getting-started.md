@@ -76,11 +76,11 @@ Em {{ui:editor.visibilityOptions}}, na seta ao lado do ícone de olho, você enc
 
 {{ui:camera.hide}} recolhe a barra de visualização à esquerda e dá mais espaço à área de trabalho; {{ui:camera.show}} os traz de volta.
 
-### Unidade e escala
+### Grade de encaixe
 
 {{ui:inspector.snapGrid}}, no fim do painel de propriedades, define o incremento usado ao mover e redimensionar as formas. Ao lado, a pequena chave **mm | in | stud** troca a unidade. Mais em [Vista e plano de trabalho](chapter:view-and-workplane).
 
-### Unidade: milímetros ou polegadas
+### Unidade e escala
 
 A chave **mm | in | stud** ao lado de {{ui:inspector.snapGrid}} troca a unidade, a grade da mesa e o incremento de encaixe, para este projeto.
 
