@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.209.0
+
 - **Printer plates: eight Namma printers:** The printer list now has the Namma ANA 300 HT, 300G, 300X, 300X V2 and 600X, the EVA 500 and EVA 1000 (3DF05) and the Lucy 300Y, with their plate and build height from OrcaSlicer (now at its f9dab98 state; no other plate changed). The copy and mirror modes of the ANA machines and the pellet and large-nozzle EVA variants are left out.
 
 - **Print-in-place bearing under Mechanics (Discussion #2894):** New **Bearing** shape (`bearing`) for printing a plain bearing in one piece without supports. Starts at the standard 608 size (8 mm bore, 22 mm outer diameter, 7 mm width) with quick size presets (608, 625, 688, 6001) and editable bore, outer diameter, width, radial clearance (defaulting to the workspace printer's play when measured, otherwise 0.4 mm) and 45° V-ridge depth. Built from two separate concentric rings — inner ring with V-ridge and outer ring with matching V-groove offset along the flank normals so the true 3D clearance matches the setting — kept as separate solids in the exact CAD body, in STEP export and in the clearance check (`splitParts`). Saved in `.lyl` projects, shape defaults and the MCP API; texts and guide chapter 9 updated in all 27 languages.
