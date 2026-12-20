@@ -20,6 +20,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, nineteenth pass, part 38 (printing):** Printing: "One file per plate" now warns about bodies outside the bed and failed joins instead of always reporting success, the AI bridge's print estimate for picked objects counts the loose holes that cut them, and an unknown material no longer gives "NaN g".
 
+- **Whole-project check, nineteenth pass, part 38 (printing):** Printing: "One file per plate" now warns about bodies outside the bed and failed joins instead of always reporting success, the AI bridge's print estimate for picked objects counts the loose holes that cut them, and an unknown material no longer gives "NaN g".
+
 - **Whole-project check, nineteenth pass, part 36 (dashboard):** Dashboard: a design keeps at most the set number of backups even when two are made in the same millisecond, renaming a design to its own name no longer moves it to the top of "Recent", and saving the design list is 15-17x faster with many designs (2,000 designs 213 -> 13 ms), moving designs between folders 38-70x faster.
 
 - **Whole-project check, nineteenth pass, part 27 (long sessions):** Long sessions: closing the editor releases its background workers and caches, a deleted design no longer comes back through its saved camera view or old draft keys, and autosave no longer copies source files or rescans every number of a big design on each save (saved files stay byte-identical).
