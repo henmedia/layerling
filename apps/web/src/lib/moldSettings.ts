@@ -10,10 +10,11 @@ const MOLD_SETTINGS_KEY = "layerling.moldTool";
 export function readMoldSettings(): MoldOptions {
   try {
     const raw: unknown = JSON.parse(window.localStorage.getItem(MOLD_SETTINGS_KEY) ?? "null");
-    const stored = raw && typeof raw === "object" ? (raw as Partial<Record<keyof MoldOptions, unknown>>) : {};
-    return { ...normalizeMoldOptions(stored, MOLD_DEFAULTS), ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, openings: [] };
+    const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Partial<Record<keyof MoldOptions, unknown>>) : {};
+    const normalized = normalizeMoldOptions(stored, MOLD_DEFAULTS);
+    return { ...normalized, ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, openings: [], slipPlate: [...normalized.slipPlate] };
   } catch {
-    return { ...MOLD_DEFAULTS };
+    return { ...MOLD_DEFAULTS, ventsOff: [], openings: [], slipPlate: [...MOLD_DEFAULTS.slipPlate] };
   }
 }
 
