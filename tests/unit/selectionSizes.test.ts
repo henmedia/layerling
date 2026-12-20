@@ -90,4 +90,14 @@ describe("sizes of several parts of one kind (#2293)", () => {
     expect(first).toHaveBeenCalledWith("M4");
     expect(second).toHaveBeenCalledWith("M4");
   });
+
+  it("does not take the single-part switches for proportions and growing from the middle (#2893)", () => {
+    // The card has neither switch, so one left on after a single part must not stretch the other measures or move the parts.
+    const viewport = readFileSync(fileURLToPath(new URL("../../apps/web/src/components/WorkplaneViewport.tsx", import.meta.url)), "utf8");
+    const start = viewport.indexOf("onResizeParts={onSelectionUpdateShapes");
+    const block = viewport.slice(start, start + 900);
+    expect(block).toContain("patchFromInspector(shape, part.patch, part.options, false, null, placementWorkplaneRef.current, false)");
+    expect(block).not.toContain("proportionLockRef");
+    expect(block).not.toContain("growFromCenterRef");
+  });
 });
