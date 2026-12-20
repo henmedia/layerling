@@ -174,7 +174,7 @@ function circle(u: number, v: number, radius: number, steps = 32): ProfilePoint[
  * running into the wall at 45 degrees on the side away from it (`way` -1 below the body's pin, 1 above the lid's), as
  * the lid tool's cheeks do.
  */
-function cheekOutline(measures: LidLatchMeasures, pin: number, way: -1 | 1, back: number): ProfilePoint[] {
+export function latchCheekOutline(measures: LidLatchMeasures, pin: number, way: -1 | 1, back: number): ProfilePoint[] {
   const { reach, cheekRadius } = measures;
   const run = reach + cheekRadius * Math.SQRT2;
   const points: ProfilePoint[] = [
@@ -203,7 +203,7 @@ function shift(mesh: IndexedMesh, start: number, dx: number, dy: number, dz: num
 function addPinMount(mesh: IndexedMesh, measures: LidLatchMeasures, pin: number, way: -1 | 1, back: number) {
   const inside = measures.width / 2 + measures.sidePlay;
   const outside = inside + measures.cheek;
-  const cheek = cheekOutline(measures, pin, way, back);
+  const cheek = latchCheekOutline(measures, pin, way, back);
   const hole = circle(measures.reach, pin, measures.pin);
   const flatCheek = cheek.map((p) => new THREE.Vector2(p.u, p.v));
   const flatHole = hole.map((p) => new THREE.Vector2(p.u, p.v));

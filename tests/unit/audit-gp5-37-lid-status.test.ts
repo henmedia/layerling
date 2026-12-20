@@ -31,7 +31,7 @@ describe("audit gp5-37: lid status messages", () => {
       expect(val, `${language}:status.lidMadeSlideOver`).toBeTruthy();
       expect(val, `${language}:status.lidMadeSlideOver`).toContain("{depth}");
     }
-    expect(t("status.lidMadeSlideOver", { depth: "1.5" })).toBe(
+    expect(t("status.lidMadeSlideOver", { depth: "1.5 mm" })).toBe(
       "Slide-over lid made: grooves 1.5 mm deep in the outside of two walls of the body, and the lid slides on over the outside. The lid lies beside the body on its roof, ready to print.",
     );
     expect(EDITOR_SOURCE).toContain('options.type === "slideOver"');
@@ -52,9 +52,9 @@ describe("audit gp5-37: lid status messages", () => {
     expect(
       tPlural(4, "status.lidMadeCornerScrewsPlastic", "status.lidMadeCornerScrewsPlastic", {
         type: "Cap",
-        diameter: "3",
-        hole: "2.6",
-        depth: "6",
+        diameter: "3 mm",
+        hole: "2.6 mm",
+        depth: "6 mm",
       }),
     ).toContain("with 4 3 mm screws in the corners:");
     expect(
@@ -132,10 +132,10 @@ describe("audit gp5-37: lid status messages", () => {
 
   it("distinguishes print-in-place clip latches and wraps cap-only screw lids with extras", async () => {
     await setLanguage("en", false);
-    expect(tPlural(1, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: "3" })).toBe(
+    expect(tPlural(1, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: "3 mm" })).toBe(
       "1 latch with a clip printed in place on the lid, pins 3 mm.",
     );
-    expect(tPlural(2, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: "3" })).toBe(
+    expect(tPlural(2, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: "3 mm" })).toBe(
       "2 latches with clips printed in place on the lid, pins 3 mm.",
     );
     expect(EDITOR_SOURCE).toContain("latch.inPlace");

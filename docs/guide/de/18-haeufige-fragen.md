@@ -120,7 +120,7 @@ Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtslei
 
 ### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
 
-Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet. In Firefox und Safari oder mit 3DxWare, dem Treiber von 3Dconnexion, hakst du stattdessen {{ui:workspace.spaceMouse3dx}} an: Dann bewegt 3DxWare die Ansicht in jedem Browser, und die Tasten der Maus können Befehle von layerling ausführen, festgelegt in den Einstellungen von 3DxWare.
 
 Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
 
@@ -135,6 +135,12 @@ Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellu
 [[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
 
 Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
+
+### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
+
+Nein. Weil layerling im Browser statt als reine Desktop-Anwendung läuft, erlauben Browser es nicht, Bedienfelder aus dem Browserfenster auf einen anderen Bildschirm zu ziehen, und blockieren oder begrenzen Pop-ups und neue Fenster, da diese oft missbraucht werden – zudem verhält sich jeder Browser dabei anders. Interaktive Menüs in eigene Browserfenster auszulagern, würde außerdem das Ziehen von Formen auf die Arbeitsebene stören, den Tastaturfokus von den Kurzbefehlen abziehen und viele browserspezifische Fehler erzeugen. Für zwei Monitore gibt es stattdessen {{ui:camera.secondView}} in der Ansichtsleiste, das eine zweite 3D-Ansicht des Entwurfs in einem eigenen Fenster öffnet; im Hauptfenster lassen sich die Werkzeugfenster frei verschieben oder einklappen, damit die Arbeitsebene frei bleibt.
+
+Mehr dazu: [Eine zweite Ansicht im eigenen Fenster](chapter:ansicht-und-arbeitsebene#eine-zweite-ansicht-im-eigenen-fenster)
 
 ## KI
 
@@ -196,7 +202,7 @@ Mehr dazu: [Gespeicherter Verlauf](chapter:ansicht-und-arbeitsebene#gespeicherte
 
 ### Was tue ich, wenn der Speicher des Browsers voll ist?
 
-Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
+Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Die rote Meldung im Editor hat dafür den Knopf {{ui:notice.designNotSavedSaveCopy}}: Er lädt den Entwurf, wie er jetzt ist, ohne seinen Verlauf herunter, und das klappt auch, wenn der Speicher voll ist. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -438,6 +444,12 @@ Wahrscheinlich liegt es weit neben der Platte. Öffne die Objektliste ({{ui:edit
 
 Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
 
+### Wie tippe ich eine Einheit oder Prozent in ein Maßfeld ein?
+
+Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
+
+Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -448,7 +460,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Warum ist meine STL zehnmal zu groß oder zu klein?
 
-Eine STL-Datei kennt keine Einheit, nur nackte Zahlen. layerling schreibt sie in Millimetern. Ein Programm, das sie als Zentimeter liest, zeigt das Modell zehnmal zu groß. Wähle dort beim Import Millimeter, oder exportiere 3MF, denn darin steht die Einheit. Ist auch das 3MF zu groß, sieh nach der Einheit in layerling: Mit {{ui:scale.centimeters}} unter {{ui:workspace.title}} bedeutet 10 also 100 mm.
+Eine STL-Datei kennt keine Einheit, nur nackte Zahlen. layerling schreibt sie in Millimetern. Ein Programm, das sie als Zentimeter liest, zeigt das Modell zehnmal zu groß. Wähle dort beim Import Millimeter, oder exportiere 3MF, denn darin steht die Einheit. Ist auch das 3MF zu groß, sieh nach der Einheit in layerling: Mit {{ui:scale.centimeters}} unter {{ui:workspace.title}} bedeutet 10 also 100 mm. Liest ein Programm die Zahlen als Zoll, erscheint das Modell 25,4-mal zu groß: Ein Teil von 3,5 Zoll (88,9 mm) Höhe kommt mit etwa 90 Zoll an. Wählen Sie auch dort Millimeter.
 
 Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 

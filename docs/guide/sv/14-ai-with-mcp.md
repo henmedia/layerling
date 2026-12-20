@@ -128,7 +128,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_cookie_cutter` | gör en pepparkaksform av objekten: en vägg med en skäregg och en kant runt den spegelvända konturen (Pepparkaksform) |
 | `layerling_flexi_joints` | skär upp en platt kropp i länkar med leder som skrivs ut på plats och svänger åt sidorna eller viker sig upp och ned (Flexileder) |
 | `layerling_make_lid` | gör ett lock till en kropp som är öppen upptill: intryckt, utanpå eller platt, med den passning du väljer och magneter om du vill (Lock) |
-| `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
+| `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en gipsform i delar för gjutlera med utskrivna gjutlådor att gjuta dem i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
 | `layerling_make_cable_channel` | drar en rund kanal för en kabel genom en kropp från en ingång till en utgång och letar själv upp vägen med mjuka böjar (Kabelkanal) |
 | `layerling_loft_sketches` | förenar två skisskroppar till en övergång från ena konturen till den andra (Lofta skisser) |
 | `layerling_separate_parts` | delar upp en form i dess lösa delar, en skisskropp i en kropp per kontur |
@@ -164,6 +164,9 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_add_reference_points` | markerar referenspunkter – på objekts mittpunkt, hörn eller kanters mittpunkter, eller vid exakta koordinater – som former fäster mot |
 | `layerling_list_reference_points` | listar referenspunkterna med sina id:n och positioner |
 | `layerling_remove_reference_points` | tar bort referenspunkter efter id, eller alla tillsammans |
+| `layerling_add_guide_lines` | lägger till streckade hjälplinjer parallellt med ovansidans kanter (med avstånd i mm) eller mellan exakta koordinater |
+| `layerling_list_guide_lines` | listar hjälplinjerna med id och ändpunkter |
+| `layerling_remove_guide_lines` | tar bort hjälplinjer via id eller alla på en gång |
 | `layerling_list_notes` | läser användarens anteckningar med deras text, kroppen var och en är fäst vid och om den är en förfrågan till AI:n |
 | `layerling_wait_for_notes` | väntar tills du kryssar i {{ui:note.forAi}} på en anteckning, och lämnar över förfrågan direkt |
 | `layerling_add_note` | sätter en anteckning på modellen, fäst vid ett objekt eller fritt på plattan |
@@ -182,6 +185,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
 | `layerling_show_workplane` | döljer och visar plattan med dess rutnät, till exempel för en bild av undersidan (endast vyn) |
 | `layerling_focus_mode` | slår på och av fokusläge: döljer rubrikraden och sidfoten för mer plats (endast redigerarens ram) |
+| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsplanet blir kvar) eller presentationen (bara modellen, helskärm) |
 | `layerling_detail_level` | läser eller ställer in detaljnivån för redigeraren eller skissen: hur många hjälpmedel som ritas runt modellen (endast vyn) |
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |

@@ -145,7 +145,7 @@ export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_
  * is steeper. It joins a skin a floor thick over the slope, so a
  * hollow overhang never opens through it (gridfinityOverhangPieces).
  *
- * A baseplate can be made large (#1061): up to 12 units across and deep instead
+ * A baseplate can be made large (#1061): up to 16 units across and deep instead
  * of 6, for print beds over 256 mm. More would take too long to build as an
  * exact body.
  *
@@ -250,13 +250,13 @@ export const GRIDFINITY_MAGNET_OFFSET = 13;
 export const MIN_GRIDFINITY_UNITS = 1;
 export const MAX_GRIDFINITY_UNITS = 6;
 /**
- * The most a bin or tray reaches across or deep at all (#1917): 504 mm, 12 units as a large baseplate. The fields
+ * The most a bin or tray reaches across or deep at all (#1917): 504 mm, 12 units. The fields
  * offer as much as the chosen printer's bed takes (gridfinityBedReach), at least the 252 mm of 6 units; this is only
  * what a drag, a file or the MCP is kept to, so a bin made for a large bed keeps its size without that printer chosen.
  */
 export const MAX_GRIDFINITY_BED_REACH = 12 * 42;
-/** A large baseplate's most units across and deep (#1061): 504 mm, more than the 11 a 500 mm bed takes. */
-export const MAX_GRIDFINITY_LARGE_PLATE_UNITS = 12;
+/** A large baseplate's most units across and deep (#1061, Discussion #2663): 672 mm, for a drawer of up to 754.5 mm. */
+export const MAX_GRIDFINITY_LARGE_PLATE_UNITS = 16;
 export const MAX_GRIDFINITY_HEIGHT_UNITS = 20;
 /** The most padding on a side of a baseplate: 42 mm would be room for another unit of grid. */
 export const MAX_GRIDFINITY_PADDING = GRIDFINITY_GRID - 1;
@@ -706,7 +706,7 @@ export function gridfinityTrayMax(bed: GridfinityBed) {
 /**
  * The most units across or deep. A bin takes as many units of 42 mm, or cells of 21 mm on the half-size grid, as fit
  * the bed's reach (#1917): its box is 0.5 mm smaller than the units, so 7 units (293.5 mm) fit a 320 x 330 mm bed.
- * Without a bed that is 6, the same 251.5 mm as 12 cells. A baseplate keeps 6, or 12 on a large plate (#1061); one
+ * Without a bed that is 6, the same 251.5 mm as 12 cells. A baseplate keeps 6, or 16 on a large plate (#1061); one
  * larger than the bed is split into plates that fit it instead (#1388).
  */
 export function gridfinityMaxUnits(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityHalfGrid" | "gridfinityLargePlate">, bed: GridfinityBed | "any" = null) {
@@ -960,14 +960,18 @@ export function gridfinityDrawerMax(shape: Pick<GridfinityShapeFields, "gridfini
   return gridfinityMaxUnits(shape) * GRIDFINITY_GRID + 2 * MAX_GRIDFINITY_PADDING + GRIDFINITY_DRAWER_CLEARANCE;
 }
 
-/** The drawer a baseplate fills (#455): its size and the 0.5 mm it leaves. */
+/** The drawer a baseplate fills (#455): its size less any GridFlock puzzle reach, plus the 0.5 mm it leaves. */
 export function gridfinityDrawerSize(shape: GridfinityShapeFields) {
-  return { width: Math.round((shape.width + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100, depth: Math.round(((shape.depth ?? shape.width) + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100 };
+  const reach = gridfinityPuzzleReach(shape);
+  return {
+    width: Math.round((shape.width - reach.left - reach.right + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+    depth: Math.round(((shape.depth ?? shape.width) - reach.back - reach.front + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+  };
 }
 
 /**
  * What fitting a baseplate to a drawer's inside writes on one axis: as many
- * units as fit, up to 6 (12 on a large plate), and the rest split evenly into
+ * units as fit, up to 6 (16 on a large plate), and the rest split evenly into
  * the two paddings of that axis, up to 41 mm a side. A drawer that one plate
  * cannot fill gets what it can; the other axis is left as it is.
  */
@@ -984,6 +988,29 @@ export function gridfinityDrawerPatch(shape: GridfinityShapeFields, axis: "x" | 
   const sides = { [GRIDFINITY_PADDING_KEYS[first]]: Math.min(most, half) / 100, [GRIDFINITY_PADDING_KEYS[second]]: Math.min(most, rest - half) / 100 } as Partial<Record<(typeof GRIDFINITY_PADDING_KEYS)[GridfinityWall], number>>;
   const { width, depth } = gridfinitySize("baseplate", { ...gridfinityUnits(shape), [axis]: count }, false, GRIDFINITY_GRID, gridfinityGrowth({ ...shape, ...sides }));
   return { ...sides, width, depth };
+}
+
+/**
+ * A whole unit of a drawer in a baseplate's padding (Discussion #2663): filling a drawer gives the plate at most 6 units, or
+ * 16 with Large plate, and the rest as padding. For each axis: the units the drawer has room for, the most the plate takes,
+ * the two paddings, whether the drawer may hold more and the drawer of a plate with the most units, or none. Counted from
+ * the units and the padding, not the box, as a puzzle's tabs reach past the drawer's wall.
+ */
+export function gridfinityDrawerRoom(shape: GridfinityShapeFields) {
+  // An outline plate keeps the padding it had but fills its outline.
+  const padding = normalizeGridfinityOutline(shape.gridfinityOutline) ? NO_GRIDFINITY_PADDING : gridfinityPadding(shape);
+  const count = gridfinityUnits(shape);
+  const takes = gridfinityMaxUnits(shape);
+  const drawer = takes * GRIDFINITY_GRID + GRIDFINITY_DRAWER_CLEARANCE;
+  const axis = (units: number, first: number, second: number) => {
+    // 41 mm on both sides, the most a drawer typed in leaves: the drawer may be larger than shown. Otherwise a whole unit of
+    // padding puts 21 mm or more on one side, which takes a row of half cells.
+    const clamped = first === MAX_GRIDFINITY_PADDING && second === MAX_GRIDFINITY_PADDING;
+    if (first + second < GRIDFINITY_GRID || (shape.gridfinityHalfCells === true && !clamped)) return null;
+    // A plate of 6 units may be a large one switched off, which keeps the padding, and perhaps on again.
+    return { units: units + 1, takes, first, second, atLeast: clamped || units === MAX_GRIDFINITY_UNITS, drawer };
+  };
+  return { x: axis(count.x, padding.left, padding.right), z: axis(count.z, padding.back, padding.front) };
 }
 
 /** An inside narrower than this (mm) would not print: the bin is solid instead. */

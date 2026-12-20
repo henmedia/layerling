@@ -44,6 +44,8 @@ import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
+import { createBrickGeometry } from "@/lib/brickGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1076,7 +1078,7 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
-  it("renders the Slot Back from behind, its three slots open at the top, and the Slot Peg on its neck", async () => {
+  it("renders the Slot Back from behind, its three slots open at the bottom, and the Slot Peg on its neck", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
     rememberManifoldRuntime(runtime);
@@ -1407,6 +1409,29 @@ describe("palette icon of the grating platform", () => {
       build: () => flat,
     });
   });
+});
+
+describe("palette icons of the building bricks", () => {
+  it("renders every library entry's part as the editor builds it, seen from the front at a slant", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    for (const entry of BRICK_LIBRARY_ENTRIES) {
+      const settings = brickEntrySettings(entry.id);
+      const geometry = createBrickGeometry(settings);
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox!;
+      const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+      render({
+        name: `apps/web/public/assets/editor/shape-icons-gray/${entry.id}.png`,
+        height: box.max.y - box.min.y,
+        lay: false,
+        azimuth: 35,
+        elevation: 35,
+        build: () => flat,
+      });
+    }
+  }, 60_000);
 });
 
 describe("palette icon of the VESA plate", () => {

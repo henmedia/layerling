@@ -26,6 +26,8 @@ Båndet i skitsetilstand er delt i områder. Nedenfor har hvert værktøj sit eg
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik punkter ét efter ét.
 Hold [[Shift]] nede for at snappe den nye linje i 15°-trin, vandret og lodret inkluderet.
+Et tryk på [[X]] eller [[Y]] holder i stedet linjen helt vandret eller lodret, til du klikker; en stiplet linje og en besked foroven viser det, og samme tast igen slipper den.
+Drej musehjulet for at gøre linjen lidt længere eller kortere: 0,01 mm pr. hak, 0,1 mm med [[Shift]]. Hold [[Z]] nede, mens du drejer, for at zoome i stedet.
 => Den nye linjes længde og vinkel vises ved markøren.
 For at taste hvor lang den skal være, se [Linjer med tal](#linjer-med-tal).
 > Ethvert punkt, du klikker, lander på det gitter, der er sat under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt kommer 15°-trinnet først: længden går stadig i gittertrin, men enden kan ligge mellem gitterlinjerne.
@@ -74,7 +76,7 @@ Begynd eller slut et strøg ved en åben ende for at fortsætte den linje, så e
 > Strøget holder sig ikke til gitteret, så det følger din hånd. Et punkt, du trækker bagefter, snapper dog til det, medmindre {{ui:inspector.snapGrid}} er slået fra.
 :::
 
-> Mens der ikke tegnes en linje, vælger [[1]] til [[5]] et tegneværktøj, og [[6]] til [[8]] slår {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til og fra; mens en linje tegnes, indtaster cifrene dens længde (se nedenfor). Med {{ui:sketch.select}} og linjer eller punkter valgt ændrer [[1]] til [[3]] dem i stedet: [[1]] gør linjer lige og punkter til hjørner, [[2]] gør linjer til kurver og [[3]] gør punkter glatte. Med intet valgt vælger de værktøjet som før.
+> Mens der ikke tegnes en linje, vælger [[1]] til [[5]] et tegneværktøj, og [[6]] til [[8]] slår {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til og fra; mens en linje tegnes, indtaster cifrene dens længde (se nedenfor). Med {{ui:sketch.select}} og linjer eller punkter valgt ændrer [[1]] til [[3]] dem i stedet: [[1]] gør linjer lige og punkter til hjørner, [[2]] gør linjer til kurver og [[3]] gør punkter glatte. [[8]] deler håndtagene på de markerede bløde punkter. Med intet valgt vælger de værktøjet som før.
 
 > Mens en linje, kurve eller bue er i gang, flytter piletasterne det næste punkt et gittertrin ad gangen ([[Shift]] for et større trin, [[Alt]] for et fint trin) og viser forhåndsvisningslinjen med længde og vinkel som vanligt; [[Enter]] sætter punktet dér, og når du bevæger musen igen, overtager markøren.
 
@@ -114,6 +116,8 @@ Træk en boks over tom plads for at vælge alt i den; hold [[Shift]] mens du tr�
 Træk en linje for at flytte den med dens to ender, eller hele markeringen hvis den er del af en.
 Piletasterne flytter markeringen med ét gittertrin, [[Shift]] med dem med et større.
 Hold [[Shift]] mens du trækker for at holde flytningen på én akse.
+Tryk på [[X]] eller [[Y]], mens du trækker, for at holde flytningen på den akse, til du slipper; samme tast igen frigør den.
+Drej musehjulet, mens du trækker, for at føre det et trin videre i trækkets retning; det, hjulet lægger til, bliver, indtil du slipper.
 :::
 
 ::: Rammen omkring markeringen
@@ -124,6 +128,7 @@ Træk i de buede pile ved hjørnerne for at dreje hele markeringen omkring dens 
 => Tallet over markøren viser vinklen; med [[Shift]] holdt drejer den i 15°-trin.
 => Mens du drejer, vises en ring: med markøren inden for den snapper drejningen til 22,5°, uden for går den i hele grader, uanset gitteret.
 [[R]] drejer et helt lukket omrids 45° ved hvert tryk.
+Drej musehjulet, mens du holder et håndtag, for at gøre markeringen et trin større eller mindre eller dreje den et trin videre.
 :::
 
 ::: Bjælken over skitsen
@@ -226,6 +231,10 @@ Vinklen tæller mod uret fra højre: 0° til højre, 90° op, 180° til venstre,
 Vælg en lige linje og klik på {{ui:sketch.curveLine}} i den bjælke der dukker op: siden buer ud til en kurve, som i Tinkercad, og viser sine to håndtag. Træk dem for at forme kurven; jo længere ud et håndtag står, jo stærkere bøjningen. Under markøren bliver et håndtag orange, og det fanger også et klik lige ved siden af, så et skabelonbillede nedenunder ikke flyttes ved et uheld. {{ui:sketch.straightenLine}} gør siden lige igen. Et punkt du vælger kan gøres rundt med {{ui:sketch.smooth}}: det får sine egne håndtag og linjerne ved siden af bliver kurver. Med tre eller flere punkter valgt lægger {{ui:sketch.curveThroughPoints}} i bjælken én glat kurve fra det første af dem til det sidste, gennem hvert punkt imellem, sådan som værktøjet {{ui:sketch.smooth}} tegner en; linjerne uden for de to ender bliver som de er. I andre programmer hedder det "Fit curve" eller "Fit point spline". Forskellen: {{ui:sketch.curveLine}} bøjer hver valgt side for sig og beholder hjørnerne imellem dem, til en bue på én side; {{ui:sketch.curveThroughPoints}} lægger én kurve gennem punkterne uden hjørner, til at glatte en takket, aftegnet kant. Klik på et håndtag og det lyser op: piletasterne flytter det så ét gittertrin, med [[Shift]] et større trin, så du kan sætte en kurve præcist. {{ui:sketch.flipCurve}} lægger buen på en krum side over på den anden side af linjen mellem dens ender, hvis den buler den forkerte vej. {{ui:sketch.splitHandles}} i bjælken deler håndtagene på et valgt kurvepunkt eller på flere valgte punkter og linjer på én gang i ét fortrydelsestrin uden at ændre formen; skarpe hjørner uden håndtag og låste punkter springes over.
 
 Et punkt viser sin art med sin form: en **cirkel** er et glat punkt, en **firkant** er et punkt, hvis håndtag bevæger sig hver for sig (delte håndtag), en **rude** er et hjørne uden håndtag.
+
+Med {{ui:sketch.select}} gør [[Alt]] og et klik på et punkt et hjørne til et blødt punkt og et blødt eller opdelt punkt til et hjørne igen. Hold [[Alt]] nede, når du tager fat i et håndtag, så deles de to håndtag, og kun den side flytter sig. [[8]] deler håndtagene på de markerede bløde punkter.
+
+Med {{ui:sketch.select}} kan du holde [[Alt]] nede og trække hvor som helst langs en linje for at bøje en lige side til en kurve eller omforme en kurve direkte med liveforhåndsvisning; endepunkterne bliver stående, og håndtagene tilpasses automatisk (på bløde punkter bliver de på én linje). Trækket gemmes som ét fortrydelsestrin, [[Esc]] afbryder det, og almindeligt træk flytter stadig linjen.
 
 Værdier kan også tastes. Et markeret punkt viser {{ui:sketch.selectionX}} og {{ui:sketch.selectionY}} i bjælken: hvor det ligger, i mm fra skitsens origo, med Y talt opad. Klik på et håndtag, og bjælken viser i stedet {{ui:sketch.handleX}} og {{ui:sketch.handleY}}: hvor håndtaget ligger fra sit eget punkt. Ved et glat punkt drejer det modsatte håndtag med. Giv det tilsvarende håndtag på den anden side samme Y og X med modsat fortegn, så bliver kurven præcist spejlet; {{ui:sketch.mirror}} spejler en hel halvdel på én gang.
 
@@ -378,10 +387,12 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 | [[Ctrl]]+[[A]] | vælg alle punkter og linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: snap linjen i 15°-trin; mens du trækker: hold flytningen på én akse |
-| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter |
+| [[X]], [[Y]] | mens du tegner eller trækker: hold linjen eller flytningen på den akse; samme tast igen slipper |
+| musehjul | mens du tegner eller trækker: lidt længere eller kortere; med [[Z]] holdt nede: zoom |
+| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve |
 | ciffer, [[<]], [[Tab]], [[Enter]] | mens du tegner: tast og sæt længden og vinklen på den næste linje |
 | [[1]] til [[5]] | mens der ikke tegnes: vælg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og en markering gør [[1]]–[[3]] lige/hjørne, kurve eller glat |
-| [[6]], [[7]], [[8]] | mens der ikke tegnes: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til eller fra |
+| [[6]], [[7]], [[8]] | mens der ikke tegnes: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til eller fra; [[8]] deler håndtagene på de markerede bløde punkter |
 | [[R]] | drej den lukkede skitse 45° |
 | [[Ctrl]]+[[L]] | lås eller lås op for skabelonbilledet, eller det valgte omrids |
 | [[N]] | sæt en note: det næste klik placerer den på skitsen |

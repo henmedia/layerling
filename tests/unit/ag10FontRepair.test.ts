@@ -34,17 +34,14 @@ describe("a font read by an earlier version", () => {
 
   it("opens a counter that was written the same way round as its body", () => {
     const old = typeface({ O: filled });
-    expect(holes(old, "O")).toEqual([0, 0]);
     expect(holes(repairedTypefaceData(old), "O")).toEqual([1]);
   });
 
   it("gives a mark that only touches its letter its body back", () => {
     const mark = "m 400 0 l 300 -150 l 450 -150";
     const old = typeface({ ą: box(0, 0, 500, 700, true) + " " + mark });
-    const before = new Font(old).generateShapes("ą", 100);
     const after = new Font(repairedTypefaceData(old)).generateShapes("ą", 100);
-    // Counter-clockwise it was no body of its own.
-    expect(before.length).toBe(1);
+    // Counter-clockwise it was no body of its own (three.js before r185 dropped it; later ones sort it by size).
     expect(after.map((shape) => shape.holes.length)).toEqual([0, 0]);
   });
 

@@ -30,7 +30,7 @@ Auch die Kanten einer Schrift lassen sich fasen oder verrunden, gerade oder gebo
 
 ## Eigene Schriften
 
-Die Liste unter {{ui:prop.font}} zeigt jede Schrift in ihren eigenen Buchstaben, mit den Wörtern deines Textes, sodass du vor dem Wählen siehst, wie sie aussehen wird. Im Fenster darunter zeigen alle Schriften ihren Namen in ihren eigenen Buchstaben. In der Liste gehen die Pfeiltasten und [[Enter]], und ein Buchstabe springt zur nächsten Schrift, die damit beginnt.
+Die Liste unter {{ui:prop.font}} zeigt jede Schrift in ihren eigenen Buchstaben, mit den Wörtern deines Textes, sodass du vor dem Wählen siehst, wie sie aussehen wird. Fährst du mit der Maus oder den Pfeiltasten über einen Eintrag, trägt der Text in der 3D-Ansicht so lange diese Schrift; geändert wird erst, wenn du eine wählst, und beim Schließen der Liste kommt die alte Schrift zurück. Im Fenster darunter zeigen alle Schriften ihren Namen in ihren eigenen Buchstaben. In der Liste gehen die Pfeiltasten und [[Enter]], und ein Buchstabe springt zur nächsten Schrift, die damit beginnt.
 
 Neben den acht mitgelieferten Schriften kannst du jede eigene Schrift nehmen: eine Schriftdatei von deinem Rechner oder, in Chrome und Edge, eine Schrift, die auf deinem Computer installiert ist. Wähle dazu unter {{ui:prop.font}} ganz unten {{ui:font.manage}}. Es öffnet sich das Fenster {{ui:font.title}}.
 

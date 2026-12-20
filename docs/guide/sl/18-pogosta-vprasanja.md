@@ -120,7 +120,7 @@ Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
 ### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
 
-V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja.
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja. V Firefoxu in Safariju ali s 3DxWare, gonilnikom podjetja 3Dconnexion, namesto tega obkljukaj {{ui:workspace.spaceMouse3dx}}: 3DxWare tedaj premika pogled v vsakem brskalniku, gumbi miške pa lahko izvajajo ukaze layerlinga, nastavljene v nastavitvah 3DxWare.
 
 Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
 
@@ -135,6 +135,12 @@ Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 [[Q]] skrije mere, [[Shift+Q]] pa ročaje okoli izbora; ista tipka jih vrne. Puščične tipke in vlečenje še naprej delujejo, z držanjem [[V]] pa se za trenutek pokaže vse. Če naj izgine še kaj, na primer mreža ali vodila, uporabi {{ui:detail.title}} v vrstici pogleda.
 
 Več: [Raven podrobnosti](chapter:pogled-in-delovna-ravnina#raven-podrobnosti)
+
+### Ali lahko plošče z orodji ali menije premaknem na drugi zaslon?
+
+Ne. Ker layerling teče v brskalniku in ne kot samostojen namizni program, brskalniki ne dovolijo vlečenja plošč izven okna brskalnika na drug zaslon ter omejujejo pojavna in ločena okna, ker se pogosto zlorabljajo — poleg tega jih vsak brskalnik obravnava drugače. Ločitev interaktivnih menijev v lastna okna brskalnika bi prekinila tudi vlečenje oblik na delovno ravnino, odvzela fokus tipkovnice bližnjicam in prinesla napake, odvisne od brskalnika. Za dva zaslona uporabi {{ui:camera.secondView}} v vrstici pogleda, ki odpre drugi 3D-pogled na načrt v lastnem oknu; v glavnem oknu lahko plošče z orodji prosto premikaš ali strneš, da ostane več prostora za delovno ravnino.
+
+Več: [Drugi pogled v lastnem oknu](chapter:pogled-in-delovna-ravnina#drugi-pogled-v-lastnem-oknu)
 
 ## Umetna inteligenca
 
@@ -196,7 +202,7 @@ Več: [Shranjena zgodovina](chapter:pogled-in-delovna-ravnina#shranjena-zgodovin
 
 ### Kaj naredim, ko je shramba brskalnika polna?
 
-Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
+Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Rdeče obvestilo v urejevalniku ima za to gumb {{ui:notice.designNotSavedSaveCopy}}: prenese načrt, kot je zdaj, brez zgodovine, in to deluje tudi, ko je shramba polna. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -438,6 +444,12 @@ Verjetno leži daleč ob plošči. Odpri seznam objektov ({{ui:editor.tool.showO
 
 Več: [Seznam objektov](chapter:izbiranje-in-razporejanje#the-object-list)
 
+### Kako v polje za mero vnesem enoto ali odstotek?
+
+Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"`, `ft` ali `'`, `stud`) in jo pretvori v enoto polja – vključno s palčnimi ulomki (`1 5/8 in`), več enotami (`1 ft 2 in`) in vsotami (`1 in + 3 mm`). Odstotek velja od trenutne vrednosti: `50%` jo prepolovi, `110%` doda desetino, deluje tudi `(40+10)%`. Vsota z znakom za odstotek, kot je `10+10%`, ostane neupoštevana, ker lahko pomeni 10,1 ali 11 – namesto tega vnesite `110%` ali `10*1.1`.
+
+Več: [Oblike](chapter:oblike#nastavitve-oblike)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -448,7 +460,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Zakaj je moj STL desetkrat prevelik ali premajhen?
 
-Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm.
+Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm. Če program prebere števila kot palce, je model 25,4-krat prevelik: del, visok 3,5 palca (88,9 mm), pride kot približno 90 palcev. Tudi tam izberite milimetre.
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 

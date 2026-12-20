@@ -79,11 +79,11 @@ Designets navn ({{ui:confirm.projectName}}) står helt øverst. Klik på det, sk
 
 ### Snap til gitter
 
-{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in | stud** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
 
 ### Enhed: millimeter eller tommer
 
-Kontakten **mm | in** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design.
+Kontakten **mm | in | stud** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design.
 
 ### Sidefoden
 
@@ -93,6 +93,10 @@ Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtt
 
 På en lille skærm giver {{ui:focusMode.enter}} titellinjen og sidefoden til arbejdet: knappen med de to pile, der peger udad, øverst til højre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøgningen slår den til. Båndet rykker op, og visningen når ned til vinduets kant. En lille bjælke under båndet beholder huset til startsiden, fanerne {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, indstillingerne og knappen med de to pile, der peger indad, som afslutter fokustilstanden; træk bjælken i dens greb et andet sted hen, et dobbeltklik på grebet sætter den tilbage. layerling husker valget i denne browser, og mens browseren fylder hele skærmen (F11), skifter den selv til fokustilstand.
 Bjælken viser også designets navn; klik på det for at omdøbe designet uden at forlade fokustilstand.
+
+### Eksempel og præsentation
+
+For at se modellen uden editoren omkring tænder [[Ctrl]]+[[Alt]]+[[P]] for {{ui:viewMode.preview}}: båndet, titellinjen, sidefoden, objektlisten, egenskaberne og kamerabjælken forsvinder, og arbejdsplanet med gitteret og visningsterningen bliver. [[Ctrl]]+[[Alt]]+[[F]] tænder for {{ui:viewMode.presentation}}: kun modellen er tilbage, uden arbejdsplan og markering, og browseren fylder skærmen, til at vise et design frem eller til et rent skærmbillede. Samme tast, [[Esc]] eller knappen øverst til højre bringer alt tilbage, som det var; begge findes også i kommandosøgningen. De virker i 3D-editoren, ikke i en skitse. I præsentationen drejer [[T]] eller knappen {{ui:viewMode.turntable}} visningen langsomt om modellen, til at vise den frem eller til en kort skærmvideo; træk med musen holder den.
 
 ## Din første del
 

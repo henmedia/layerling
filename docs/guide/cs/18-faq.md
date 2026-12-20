@@ -120,7 +120,7 @@ Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 
 ### Moje 3D myš se nerozpozná nebo se otáčí obráceně. Co s tím?
 
-V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají.
+V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají. Ve Firefoxu a Safari nebo s 3DxWare, ovladačem od 3Dconnexion, zaškrtněte místo toho {{ui:workspace.spaceMouse3dx}}: 3DxWare pak pohybuje pohledem v každém prohlížeči a tlačítka myši mohou spouštět příkazy layerlingu, nastavené v nastavení 3DxWare.
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 [[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.
 
 Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
+
+### Mohu přesunout panely nástrojů nebo nabídky na druhý monitor?
+
+Ne. Protože layerling běží v prohlížeči a ne jako nativní desktopová aplikace, prohlížeče nedovolují přetahovat panely mimo okno prohlížeče na jinou obrazovku a omezují vyskakovací i samostatná okna, protože bývají zneužívána – navíc se každý prohlížeč chová jinak. Přesunutí interaktivních nabídek do samostatných oken prohlížeče by také narušilo přetahování tvarů na pracovní plochu, odvádělo by fokus klávesnice od klávesových zkratek a přinášelo chyby závislé na prohlížeči. Pro dva monitory použijte {{ui:camera.secondView}} na liště pohledu, které otevře druhý 3D pohled na návrh ve vlastním okně; uvnitř hlavního okna lze panely nástrojů libovolně přesouvat nebo sbalit, aby zůstalo místo pro pracovní plochu.
+
+Více: [Druhý pohled ve vlastním okně](chapter:view-and-workplane#druhy-pohled-ve-vlastnim-okne)
 
 ## AI
 
@@ -196,7 +202,7 @@ Více: [Uložená historie](chapter:view-and-workplane#ulozena-historie)
 
 ### Co dělat, když je úložiště prohlížeče plné?
 
-Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
+Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Červené hlášení v editoru má k tomu tlačítko {{ui:notice.designNotSavedSaveCopy}}: stáhne návrh tak, jak je teď, bez historie, a funguje to i při plném úložišti. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -438,6 +444,12 @@ Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.s
 
 Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
 
+### Jak zadat jednotku nebo procenta do pole rozměru?
+
+Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` nebo `"`, `ft` nebo `'`, `stud`) a převede ji na jednotku pole – včetně palcových zlomků (`1 5/8 in`), více jednotek (`1 ft 2 in`) i součtů (`1 in + 3 mm`). Procenta se vztahují k aktuální hodnotě: `50%` ji zmenší na polovinu, `110%` přidá desetinu, funguje i `(40+10)%`. Součet se znakem procent jako `10+10%` pole nepřijme, protože by mohl znamenat 10,1 nebo 11 – zadejte raději `110%` nebo `10*1.1`.
+
+Více: [Tvary](chapter:shapes#nastaveni-tvaru)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -448,7 +460,7 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Proč je moje STL desetkrát větší nebo menší?
 
-Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm.
+Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm. Pokud program čte čísla jako palce, model se zobrazí 25,4krát větší: díl vysoký 3,5 palce (88,9 mm) přijde jako asi 90 palců. Zvolte tam také milimetry.
 
 Více: [Export](chapter:files-and-saving#export)
 

@@ -351,24 +351,36 @@ export function stretchedLassoFrame(stroke: PaintStroke, stretch: THREE.Vector3)
   if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return null;
   const right = new THREE.Vector3(...stroke.right).normalize().multiply(stretch);
   const up = new THREE.Vector3(...stroke.up).normalize().multiply(stretch);
-  const look = new THREE.Vector3(...stroke.forward).normalize().multiply(stretch);
-  const forward = look.clone().normalize();
-  // Square again round the line of sight, turned as the old right and up were.
-  const across = right.clone().addScaledVector(forward, -right.dot(forward)).normalize();
-  const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across)).normalize();
-  const ray = new THREE.Vector3();
-  const outline: Array<[number, number]> = [];
-  for (const [x, y] of stroke.outline) {
-    ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
-    if (stroke.perspective) {
-      ray.add(look);
-      const depth = ray.dot(forward);
-      if (depth <= 1e-9) return null;
-      ray.divideScalar(depth);
+  const baseForward = new THREE.Vector3(...stroke.forward).normalize();
+  const look = baseForward.clone().multiply(stretch);
+  const project = (forward: THREE.Vector3) => {
+    // Square again round the line of sight, turned as the old right and up were.
+    const across = right.clone().addScaledVector(forward, -right.dot(forward));
+    if (across.lengthSq() < 1e-12) return null;
+    across.normalize();
+    const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across));
+    if (high.lengthSq() < 1e-12) return null;
+    high.normalize();
+    const ray = new THREE.Vector3();
+    const outline: Array<[number, number]> = [];
+    for (const [x, y] of stroke.outline!) {
+      ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
+      if (stroke.perspective) {
+        ray.add(look);
+        const depth = ray.dot(forward);
+        if (depth <= 1e-9) return null;
+        ray.divideScalar(depth);
+      }
+      outline.push([ray.dot(across), ray.dot(high)]);
     }
-    outline.push([ray.dot(across), ray.dot(high)]);
-  }
-  return { right: across, up: high, forward, outline };
+    return { right: across, up: high, forward, outline };
+  };
+  const primary = project(look.clone().normalize());
+  if (primary || !stroke.perspective) return primary;
+  // A wide perspective outline under a strong non-uniform stretch can lean past 90° from S·forward even though every
+  // stretched ray S·r still lies in front of the stretched image plane normal S⁻¹·forward ((S·r)·(S⁻¹·f) = r·f = 1 > 0).
+  const planeNormal = baseForward.clone().divide(stretch);
+  return planeNormal.lengthSq() < 1e-12 ? null : project(planeNormal.normalize());
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */
@@ -377,31 +389,30 @@ export function meshIsClosed(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike
   if (flat.length < 3) return false;
   // Each edge counted the way it runs, in a flat table: twice the same way is not closed, and so is one without its partner.
   const edges = new DirectedEdgeTable(flat.length);
-  const twice = new Uint8Array(edges.capacity);
   for (let index = 0; index + 2 < flat.length; index += 3) {
     const a = flat[index], b = flat[index + 1], c = flat[index + 2];
     if (a === b || b === c || c === a) return false;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const slot = edges.slot(flat[index + corner], flat[index + ((corner + 1) % 3)]);
-      if (!edges.added) twice[slot] = 1;
-    }
+    edges.slot(a, b);
+    if (!edges.added) return false;
+    edges.slot(b, c);
+    if (!edges.added) return false;
+    edges.slot(c, a);
+    if (!edges.added) return false;
   }
   for (let index = 0; index + 2 < flat.length; index += 3) {
     for (let corner = 0; corner < 3; corner += 1) {
       const from = flat[index + corner];
       const to = flat[index + ((corner + 1) % 3)];
-      if (twice[edges.find(from, to)]) return false;
-      const back = edges.find(to, from);
-      if (back < 0 || twice[back]) return false;
+      if (edges.find(to, from) < 0) return false;
     }
   }
   return true;
 }
 
-function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>): number[] {
+function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>): ArrayLike<number> {
   const list = faces as ArrayLike<unknown>;
   if (list.length && typeof list[0] !== "number") return (faces as ReadonlyArray<ArrayLike<number>>).flatMap((face) => [face[0], face[1], face[2]]);
-  return Array.from(faces as ArrayLike<number>);
+  return faces as ArrayLike<number>;
 }
 
 /**
@@ -436,12 +447,17 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
     source.push(face);
   }
   /** The edges without a partner running the other way, four numbers each: face, from, to, the face's third corner. */
+  let openDuplicate = false;
   const openEdges = () => {
+    openDuplicate = false;
     const edges = new DirectedEdgeTable(triangles.length);
     for (let at = 0; at < triangles.length; at += 3) {
       edges.slot(triangles[at], triangles[at + 1]);
+      if (!edges.added) openDuplicate = true;
       edges.slot(triangles[at + 1], triangles[at + 2]);
+      if (!edges.added) openDuplicate = true;
       edges.slot(triangles[at + 2], triangles[at]);
+      if (!edges.added) openDuplicate = true;
     }
     const open: number[] = [];
     for (let at = 0; at < triangles.length; at += 3) {
@@ -597,7 +613,7 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
     }
     outFaces.push(index);
   }
-  return { positions: kept, faces: outFaces, source, closed: open.length === 0 && meshIsClosed(outFaces, usedCount) };
+  return { positions: kept, faces: outFaces, source, closed: triangles.length >= 3 && open.length === 0 && !openDuplicate };
 }
 
 function faceNormals(mesh: WorkMesh) {
@@ -634,23 +650,28 @@ function centroid(mesh: WorkMesh, face: number, target: THREE.Vector3) {
  * at, and of their neighbours those in it: for a spread that stays within them, on a closed mesh, where every edge runs
  * each way once, so no face left out could have taken an edge's place.
  */
-function faceNeighbours(mesh: WorkMesh, only?: Uint8Array) {
+function faceNeighbours(mesh: WorkMesh, only?: Uint8Array, onlyList?: Int32Array) {
   const count = mesh.faces.length / 3;
   let taken = count;
-  if (only) {
+  if (onlyList) {
+    taken = onlyList.length;
+  } else if (only) {
     taken = 0;
     for (let face = 0; face < count; face += 1) if (only[face]) taken += 1;
   }
   // The face at each edge the way it runs, in a flat table; where two faces run an edge the same way, the later one stays.
   const edges = new DirectedEdgeTable(taken * 3);
   const faceAt = new Int32Array(edges.capacity);
-  for (let face = 0; face < count; face += 1) {
-    if (only && !only[face]) continue;
+  const total = onlyList ? onlyList.length : count;
+  for (let at = 0; at < total; at += 1) {
+    const face = onlyList ? onlyList[at] : at;
+    if (!onlyList && only && !only[face]) continue;
     for (let corner = 0; corner < 3; corner += 1) faceAt[edges.slot(mesh.faces[face * 3 + corner], mesh.faces[face * 3 + ((corner + 1) % 3)])] = face;
   }
   const neighbours = new Int32Array(count * 3).fill(-1);
-  for (let face = 0; face < count; face += 1) {
-    if (only && !only[face]) continue;
+  for (let at = 0; at < total; at += 1) {
+    const face = onlyList ? onlyList[at] : at;
+    if (!onlyList && only && !only[face]) continue;
     for (let corner = 0; corner < 3; corner += 1) {
       const across = edges.find(mesh.faces[face * 3 + ((corner + 1) % 3)], mesh.faces[face * 3 + corner]);
       if (across >= 0) neighbours[face * 3 + corner] = faceAt[across];
@@ -937,12 +958,20 @@ function ballLineVolume(runtime: ManifoldToplevel, stroke: PaintStroke, made: Ar
   return { solid, frame: new THREE.Matrix4() };
 }
 
+/**
+ * How much a band's slab reaches past each of its edges, in mm. An edge exactly in the plane of a flat face of the body
+ * (a band up to the top of a box, which painting half a box makes) would leave the kernel's cut with faces lying in both
+ * of its halves; it then gave up, and the band fell back to whole triangles by their middles, which on a box's side runs
+ * diagonally from corner to corner. A hair past the face, too little to see or print, the cut is clean.
+ */
+const BAND_LEEWAY = 5e-5;
+
 /** A band's volume: a slab `band` thick across its up direction through its point, wider than the body. */
 function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: THREE.Box3, made: Array<{ delete(): void }>) {
   const centre = new THREE.Vector3(...stroke.point!);
   const up = new THREE.Vector3(...stroke.normal!).normalize();
   const across = (frameBox.getSize(new THREE.Vector3()).length() + frameBox.distanceToPoint(centre)) * 3 + 10;
-  const slab = runtime.Manifold.cube([across, across, stroke.band ?? 0], true);
+  const slab = runtime.Manifold.cube([across, across, (stroke.band ?? 0) + 2 * BAND_LEEWAY], true);
   made.push(slab);
   const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), up));
   return { solid: slab, frame: new THREE.Matrix4().makeTranslation(centre.x, centre.y, centre.z).multiply(turn) };
@@ -1346,15 +1375,15 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
     facing[face] = ok ? 1 : -1;
     return ok;
   };
-  const neighbours = faceNeighbours(mesh, closed ? inside : undefined);
-  const region = new Uint8Array(inside.length);
-  const step = Math.max(1, Math.ceil(points.length / PAINT_BRUSH_SEEDS));
-  const seeds = points.map((_, index) => index).filter((index) => index % step === 0 || index === points.length - 1);
-  // The faces inside, listed once: on a large mesh with a small cut each seed would walk all its faces again.
   let insideCount = 0;
   for (let face = 0; face < inside.length; face += 1) if (inside[face]) insideCount += 1;
   const insideFaces = new Int32Array(insideCount);
   for (let face = 0, at = 0; face < inside.length; face += 1) if (inside[face]) insideFaces[at++] = face;
+  const neighbours = faceNeighbours(mesh, closed ? inside : undefined, closed ? insideFaces : undefined);
+  const region = new Uint8Array(inside.length);
+  const step = Math.max(1, Math.ceil(points.length / PAINT_BRUSH_SEEDS));
+  const seeds = points.map((_, index) => index).filter((index) => index % step === 0 || index === points.length - 1);
+  // The faces inside, listed once: on a large mesh with a small cut each seed would walk all its faces again.
   let found = false;
   for (const index of seeds) {
     const seed = seedFace(mesh, normals, points[index], pointNormals[index], reach, inside, insideFaces);
@@ -1458,7 +1487,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
       }
     } else {
       // The stroke's volume, in its own frame, stretched with the body onto the mesh.
-      const frameBox = strokeFrameBounds(mesh, stretch);
+      const frameBox = stretch.x === 1 && stretch.y === 1 && stretch.z === 1 ? (box ?? boxOf()) : strokeFrameBounds(mesh, stretch);
       const stretchMatrix = new THREE.Matrix4().makeScale(stretch.x, stretch.y, stretch.z);
       let inside: Uint8Array | null = null;
       if (canCut && runtime) {
@@ -1527,11 +1556,18 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
       } else if (stroke.mode === "circle") {
         const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
         const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
-        const seed = seedFace(mesh, normals, point, normal, reachFor(box!), inside);
+        let insideFaces: Int32Array | undefined;
+        if (closed) {
+          let insideCount = 0;
+          for (let face = 0; face < inside.length; face += 1) if (inside[face]) insideCount += 1;
+          insideFaces = new Int32Array(insideCount);
+          for (let face = 0, at = 0; face < inside.length; face += 1) if (inside[face]) insideFaces[at++] = face;
+        }
+        const seed = seedFace(mesh, normals, point, normal, reachFor(box!), inside, insideFaces);
         if (seed >= 0) {
           const limit = Math.cos(THREE.MathUtils.degToRad(PAINT_CIRCLE_TURN));
           const facing = (face: number) => normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit;
-          region = spread(mesh, closed ? faceNeighbours(mesh, inside) : neighboursOf(), seed, (_, to) => inside![to] === 1 && facing(to));
+          region = spread(mesh, closed ? faceNeighbours(mesh, inside, insideFaces) : neighboursOf(), seed, (_, to) => inside![to] === 1 && facing(to));
         }
       } else if (stroke.mode === "brush") {
         region = brushRegion(mesh, normals, inside, stroke, stretch, reachFor(box!), closed);

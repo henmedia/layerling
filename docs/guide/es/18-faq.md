@@ -120,7 +120,7 @@ Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
 ### Mi ratón 3D no se detecta o gira al revés. ¿Qué puedo hacer?
 
-En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan.
+En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan. En Firefox y Safari, o con 3DxWare, el controlador de 3Dconnexion, marca en su lugar {{ui:workspace.spaceMouse3dx}}: 3DxWare mueve entonces la vista en cualquier navegador, y los botones del ratón pueden ejecutar comandos de layerling, asignados en los ajustes de 3DxWare.
 
 Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the
 [[Q]] oculta las medidas y [[Mayús+Q]] los tiradores alrededor de la selección; la misma tecla los devuelve. Las flechas y el arrastre siguen funcionando, y si mantienes [[V]] se ve todo un momento. Para quitar más cosas, como la cuadrícula o las líneas guía, usa {{ui:detail.title}} en la barra de vista.
 
 Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detalle)
+
+### ¿Puedo mover los paneles de herramientas o los menús a un segundo monitor?
+
+No. Como layerling funciona en el navegador y no como una aplicación de escritorio nativa, los navegadores no permiten arrastrar paneles fuera de la ventana del navegador hacia otra pantalla y restringen las ventanas emergentes o separadas porque suelen usarse de forma abusiva, además de que cada navegador las gestiona de manera distinta. Llevar los menús interactivos a ventanas aparte también impediría arrastrar formas al plano de trabajo, quitaría el foco del teclado a los atajos y generaría errores propios de cada navegador. Para trabajar con dos monitores, usa {{ui:camera.secondView}} en la barra de vista para abrir una segunda vista 3D del diseño en su propia ventana; dentro de la ventana principal puedes mover o plegar los paneles libremente para dejar espacio al plano de trabajo.
+
+Más información: [Una segunda vista en su propia ventana](chapter:view-and-workplane#una-segunda-vista-en-su-propia-ventana)
 
 ## IA
 
@@ -196,7 +202,7 @@ Más información: [Historial guardado](chapter:view-and-workplane#historial-gua
 
 ### ¿Qué hago cuando el almacenamiento del navegador está lleno?
 
-No cierres ni recargues la pestaña: tus últimos cambios solo están ahí. Primero guarda una copia exportando como .lyl. Después haz sitio: elimina pasos en la vista del historial, quita los diseños que ya no necesites, o haz una copia de seguridad de ellos y elimínalos.
+No cierres ni recargues la pestaña: tus últimos cambios solo están ahí. Primero guarda una copia exportando como .lyl. El aviso rojo del editor tiene para ello el botón {{ui:notice.designNotSavedSaveCopy}}: descarga el diseño tal como está ahora, sin su historial, y funciona aunque el almacenamiento esté lleno. Después haz sitio: elimina pasos en la vista del historial, quita los diseños que ya no necesites, o haz una copia de seguridad de ellos y elimínalos.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -438,6 +444,12 @@ Probablemente está muy lejos de la placa. Abre la lista de objetos ({{ui:editor
 
 Más información: [La lista de objetos](chapter:select-and-arrange#the-object-list)
 
+### ¿Cómo escribo una unidad o un porcentaje en un campo de medida?
+
+Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) y la convierte a la unidad del campo, incluidas fracciones de pulgada (`1 5/8 in`), varias unidades (`1 ft 2 in`) y sumas (`1 in + 3 mm`). Un porcentaje se aplica al valor actual: `50%` lo reduce a la mitad, `110%` añade una décima parte y `(40+10)%` también funciona. Una suma con signo de porcentaje como `10+10%` se deja sin leer porque podría significar 10,1 u 11: escribe `110%` o `10*1.1`.
+
+Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -448,7 +460,7 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 
 ### ¿Por qué mi STL es diez veces más grande o más pequeño?
 
-Un archivo STL no lleva unidad, solo números. layerling los escribe en milímetros. Un programa que los lea como centímetros muestra el modelo diez veces más grande. Elige milímetros al importarlo allí, o exporta 3MF, que indica su unidad. Si el 3MF también sale grande, revisa la unidad en layerling: con {{ui:scale.centimeters}} en {{ui:workspace.title}}, 10 significa 100 mm.
+Un archivo STL no lleva unidad, solo números. layerling los escribe en milímetros. Un programa que los lea como centímetros muestra el modelo diez veces más grande. Elige milímetros al importarlo allí, o exporta 3MF, que indica su unidad. Si el 3MF también sale grande, revisa la unidad en layerling: con {{ui:scale.centimeters}} en {{ui:workspace.title}}, 10 significa 100 mm. Si un programa lee los números como pulgadas, el modelo aparece 25,4 veces más grande: una pieza de 3,5 pulgadas (88,9 mm) de alto llega como unas 90 pulgadas. Elige también milímetros allí.
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
 

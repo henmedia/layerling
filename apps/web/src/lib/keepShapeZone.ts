@@ -14,6 +14,7 @@ import { extrudeDeformOf, MIN_SHAPE_DIMENSION, meshAabb, meshForShape, shapePlac
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
@@ -285,7 +286,7 @@ export function scaleShapesByPercentKeepingZones(
     // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
     // the cut and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
     const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
-    if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
+    if (grouped) return { ok: false, reason: "zoneGroup", name: displayShapeName(grouped) };
     const mapped = group.filter((shape) => !(isLooseGroup(shape) && canKeepSizeScale(shape)));
     const cutBodies = mapped.filter(canKeepSizeScale);
     if (!cutBodies.length) continue;
@@ -312,7 +313,7 @@ export function scaleShapesByPercentKeepingZones(
       const kept = AXES.map((key, axis) => (follows[axis] ? Infinity : Math.min(own[`max${key}`], reached[`max${key}`]) - Math.max(own[`min${key}`], reached[`min${key}`])));
       // A zone as large as what is left of the bodies along an axis would stick out of them once they are smaller.
       if (AXES.some((key, axis) => !follows[axis] && kept[axis] >= (reached[`max${key}`] - reached[`min${key}`]) * factor - END_TOLERANCE)) {
-        return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
+        return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? displayShapeName(group[0]) : undefined };
       }
       const size = Math.min(...kept);
       if (!Number.isFinite(size)) continue;
@@ -355,7 +356,7 @@ export function scaleShapesByPercentKeepingZones(
         continue;
       }
       const mesh = meshForShape(shape);
-      if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: shape.name };
+      if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
       const positions: number[] = [];
       mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
       const moved = blendAroundZones(positions, cuts, scaled, placed);
@@ -368,10 +369,10 @@ export function scaleShapesByPercentKeepingZones(
         }
         return high - low;
       });
-      if (sizes.some((size) => size < MIN_SHAPE_DIMENSION)) return { ok: false, reason: "tooSmall", name: shape.name };
-      if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
+      if (sizes.some((size) => size < MIN_SHAPE_DIMENSION)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
+      if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
       const rebuilt = splitShapeFromWorldPositions(shape, moved, shape.id, shape.name);
-      if (!rebuilt) return { ok: false, reason: "zoneMesh", name: shape.name };
+      if (!rebuilt) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
       patches.push({ id: shape.id, patch: {}, replace: canonicalizeShape(carryPreservedShapeMetadata(shape, rebuilt)) });
     }
     // The zones move with the part they keep, so they still sit on it for the next scale; an upright one that runs

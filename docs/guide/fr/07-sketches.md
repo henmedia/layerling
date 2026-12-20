@@ -26,6 +26,8 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
+Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
+Tournez la molette pour allonger ou raccourcir un peu la ligne : 0,01 mm par cran, 0,1 mm avec [[Shift]]. Maintenez [[Z]] en tournant pour zoomer à la place.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -74,7 +76,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 > Le trait ne suit pas la grille, afin de suivre votre main. Un point que vous faites glisser ensuite s'y accroche en revanche, sauf si {{ui:inspector.snapGrid}} est désactivé.
 :::
 
-> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
+> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. [[8]] sépare les poignées des points lisses sélectionnés. Sans sélection, elles choisissent l'outil comme avant.
 
 > Pendant qu'une ligne, une courbe ou un arc est en cours, les touches fléchées déplacent le point suivant d'un pas de grille ([[Shift]] pour un pas plus grand, [[Alt]] pour un pas fin), en affichant la ligne d'aperçu avec sa longueur et son angle habituels ; [[Enter]] place le point à cet endroit, et bouger de nouveau la souris redonne la main au pointeur.
 
@@ -114,6 +116,8 @@ Tirez un cadre sur un espace vide pour sélectionner tout ce qu'il contient ; m
 Faites glisser une ligne pour la déplacer par ses deux extrémités, ou toute la sélection si elle en fait partie.
 Les touches fléchées déplacent la sélection d'un pas de grille, [[Shift]] avec elles d'un pas plus grand.
 Maintenez [[Shift]] pendant le glissement pour garder le déplacement sur un axe.
+Appuyez sur [[X]] ou [[Y]] pendant le glissement pour garder le déplacement sur cet axe jusqu’à ce que vous relâchiez ; la même touche à nouveau le libère.
+Tournez la molette pendant le glissement pour avancer d'un pas de plus dans le sens du glissement ; ce que la molette ajoute reste jusqu'à ce que vous relâchiez.
 :::
 
 ::: Le cadre autour de la sélection
@@ -124,6 +128,7 @@ Tirez les flèches courbes au-delà des coins pour faire pivoter toute la sélec
 => Le chiffre au-dessus du pointeur indique l'angle ; avec [[Shift]] maintenue, la rotation se fait par pas de 15°.
 => Pendant la rotation, un anneau apparaît : avec le pointeur à l'intérieur, la rotation s'accroche à 22,5° ; à l'extérieur, elle avance par degrés entiers, quelle que soit la grille.
 [[R]] fait pivoter un contour fermé entier de 45° à chaque pression.
+Tournez la molette en tenant une poignée pour agrandir ou réduire la sélection d'un pas, ou la faire tourner d'un pas de plus.
 :::
 
 ::: La barre au-dessus de l'esquisse
@@ -226,6 +231,10 @@ L'angle compte dans le sens inverse des aiguilles d'une montre à partir de la d
 Sélectionnez une ligne droite et cliquez sur {{ui:sketch.curveLine}} dans la barre qui apparaît : le côté s'incline en courbe, comme dans Tinkercad, et montre ses deux poignées. Faites-les glisser pour façonner la courbe ; plus une poignée est éloignée, plus la courbure est forte. Sous le pointeur, une poignée devient orange et attrape aussi un clic juste à côté, pour qu'une image modèle en dessous ne bouge pas par erreur. {{ui:sketch.straightenLine}} rend le côté droit. Un point que vous sélectionnez peut être arrondi avec {{ui:sketch.smooth}} : il obtient ses propres poignées et les lignes à côté deviennent des courbes. Avec trois points ou plus sélectionnés, {{ui:sketch.curveThroughPoints}} dans la barre trace une seule courbe douce du premier au dernier, en passant par chaque point entre eux, comme le fait l'outil {{ui:sketch.smooth}} ; les lignes au-delà des deux extrémités restent telles quelles. D'autres logiciels l'appellent « Fit curve » ou « Fit point spline ». La différence : {{ui:sketch.curveLine}} courbe chaque côté sélectionné séparément et garde les angles entre eux, pour un arc sur un côté ; {{ui:sketch.curveThroughPoints}} fait passer une seule courbe par les points sans laisser d'angles, pour lisser un bord dentelé décalqué. Cliquez sur une poignée et elle s'allume : les touches fléchées la déplacent alors d'un pas de grille, avec [[Shift]] d'un pas plus grand, pour régler une courbe avec précision. {{ui:sketch.flipCurve}} place le renflement d'un côté courbe de l'autre côté de la droite entre ses extrémités, quand il bombe du mauvais côté. {{ui:sketch.splitHandles}} dans la barre sépare les poignées d'un point courbe sélectionné ou de plusieurs points et lignes sélectionnés d'un coup en une seule étape d'annulation sans changer la forme ; les coins vifs sans poignées et les points verrouillés restent intacts.
 
 Un point montre son type par sa forme : un **cercle** est un point lisse, un **carré** est un point dont les poignées bougent séparément (poignées scindées), un **losange** est un angle sans poignées.
+
+Avec {{ui:sketch.select}}, [[Alt]] et un clic sur un point transforment un angle en point lisse, et un point lisse ou divisé de nouveau en angle. Maintenez [[Alt]] en saisissant une poignée : les deux poignées se séparent et seul ce côté bouge. [[8]] sépare les poignées des points lisses sélectionnés.
+
+Avec {{ui:sketch.select}}, maintenez [[Alt]] et faites glisser n'importe où le long d'une ligne pour courber directement un côté droit ou remodeler une courbe avec aperçu en direct ; les extrémités ne bougent pas et les poignées s'ajustent automatiquement (les points lisses gardent leurs poignées opposées alignées). Relâcher enregistre une seule étape d'annulation, [[Esc]] annule et un glisser simple déplace toujours la ligne.
 
 Les valeurs se tapent aussi. Un point sélectionné affiche {{ui:sketch.selectionX}} et {{ui:sketch.selectionY}} dans la barre : sa position, en mm depuis l'origine de l'esquisse, Y comptant vers le haut. Cliquez sur une poignée et la barre affiche à la place {{ui:sketch.handleX}} et {{ui:sketch.handleY}} : la position de la poignée depuis son propre point. Sur un point lisse, la poignée opposée tourne avec elle. Donnez à la poignée correspondante de l'autre côté le même Y et le X de signe opposé, et la courbe sort exactement symétrique ; {{ui:sketch.mirror}} reproduit toute une moitié d'un coup.
 
@@ -378,10 +387,12 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
-| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux |
+| [[X]], [[Y]] | pendant le dessin ou le glissement : garder la ligne ou le déplacement sur cet axe ; la même touche à nouveau libère |
+| molette | pendant le dessin ou le glissement : un peu plus long ou plus court ; avec [[Z]] maintenu : zoom |
+| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées, faire glisser une ligne la courbe |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |
-| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}}; [[8]] sépare les poignées des points lisses sélectionnés |
 | [[R]] | faire pivoter l'esquisse fermée de 45° |
 | [[Ctrl]]+[[L]] | verrouiller ou déverrouiller le contour sélectionné, ou l'image du modèle |
 | [[N]] | poser une note : le clic suivant la place sur l'esquisse |

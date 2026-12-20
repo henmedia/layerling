@@ -120,7 +120,7 @@ More: [The view bar](chapter:view-and-workplane#the-view-bar)
 
 ### My 3D mouse is not picked up or turns the wrong way. What can I do?
 
-In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used.
+In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used. In Firefox and Safari, or with 3Dconnexion's driver 3DxWare, tick {{ui:workspace.spaceMouse3dx}} instead: 3DxWare then moves the view in every browser, and the mouse's buttons can run layerling's commands, set in 3DxWare's own settings.
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 [[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.
 
 More: [Detail level](chapter:view-and-workplane#detail-level)
+
+### Can I move tool panels or menus onto a second monitor?
+
+No. Because layerling runs in the browser rather than as a native desktop app, browsers do not allow dragging panels outside the browser window onto another screen, and they restrict pop-ups and separate windows because those mechanisms are often abused — with each browser handling them differently. Putting interactive menus into separate browser windows would also break dragging shapes onto the workplane, take keyboard focus away from shortcuts and introduce browser-specific bugs. For two monitors, use {{ui:camera.secondView}} in the view bar to open a second 3D view of your design in its own window; inside the main window, the tool panels can be moved freely or collapsed to leave room for the workplane.
+
+More: [A second view in its own window](chapter:view-and-workplane#a-second-view-in-its-own-window)
 
 ## AI
 
@@ -196,7 +202,7 @@ More: [Saved history](chapter:view-and-workplane#saved-history)
 
 ### What do I do when the browser's storage is full?
 
-Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
+Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. The red note in the editor has the button {{ui:notice.designNotSavedSaveCopy}} for this: it downloads the design as it is now, without its history, so it works even when the storage is full. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -438,6 +444,12 @@ It is probably lying far beside the plate. Open the object list ({{ui:editor.too
 
 More: [The object list](chapter:select-and-arrange#the-object-list)
 
+### How do I type a unit or a percentage in a size field?
+
+Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
+
+More: [Shapes](chapter:shapes#the-shape-s-settings)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -448,7 +460,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### Why is my STL ten times too big or too small?
 
-An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm.
+An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm. A program that reads the numbers as inches shows the model 25.4 times too big: a part 3.5 inches (88.9 mm) high comes in at about 90 inches. Choose millimetres there too.
 
 More: [Exporting](chapter:files-and-saving#exporting)
 

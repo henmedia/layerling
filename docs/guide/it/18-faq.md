@@ -120,7 +120,7 @@ Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-
 
 ### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
 
-In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati.
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare.
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-
 [[Q]] nasconde le misure e [[Shift+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
 
 Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
+
+### Posso spostare i pannelli degli strumenti o i menu su un secondo monitor?
+
+No. Poiché layerling gira nel browser e non come applicazione desktop nativa, i browser non consentono di trascinare pannelli fuori dalla finestra del browser su un altro schermo e limitano pop-up e finestre separate perché vengono spesso usati in modo abusivo — inoltre ogni browser li gestisce in modo diverso. Spostare i menu interattivi in finestre separate impedirebbe anche di trascinare le forme sul piano di lavoro, toglierebbe il focus della tastiera alle scorciatoie e introdurrebbe errori specifici per ogni browser. Con due monitor usa {{ui:camera.secondView}} nella barra della vista per aprire una seconda vista 3D del progetto in una finestra dedicata; nella finestra principale i pannelli degli strumenti possono essere spostati liberamente o ridotti per lasciare spazio al piano di lavoro.
+
+Per saperne di più: [Una seconda vista in una finestra separata](chapter:view-and-workplane#una-seconda-vista-in-una-finestra-separata)
 
 ## IA
 
@@ -196,7 +202,7 @@ Per saperne di più: [Cronologia salvata](chapter:view-and-workplane#cronologia-
 
 ### Che cosa faccio quando lo spazio di archiviazione del browser è pieno?
 
-Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
+Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. L'avviso rosso nell'editor ha per questo il pulsante {{ui:notice.designNotSavedSaveCopy}}: scarica il progetto così com'è ora, senza la cronologia, e funziona anche quando lo spazio è pieno. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -438,6 +444,12 @@ Probabilmente si trova molto lontano dal piano. Apri l’elenco degli oggetti ({
 
 Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-object-list)
 
+### Come si inserisce un'unità o una percentuale in un campo di misura?
+
+Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). Una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
+
+Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -448,7 +460,7 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
 ### Perché il mio STL è dieci volte troppo grande o troppo piccolo?
 
-Un file STL non porta alcuna unità, solo numeri. layerling li scrive in millimetri. Un programma che li legge come centimetri mostra il modello dieci volte più grande. Scegli i millimetri quando lo importi lì, oppure esporta in 3MF, che indica l'unità. Se anche il 3MF è troppo grande, controlla l'unità in layerling: con {{ui:scale.centimeters}} in {{ui:workspace.title}}, 10 significa 100 mm.
+Un file STL non porta alcuna unità, solo numeri. layerling li scrive in millimetri. Un programma che li legge come centimetri mostra il modello dieci volte più grande. Scegli i millimetri quando lo importi lì, oppure esporta in 3MF, che indica l'unità. Se anche il 3MF è troppo grande, controlla l'unità in layerling: con {{ui:scale.centimeters}} in {{ui:workspace.title}}, 10 significa 100 mm. Se un programma legge i numeri come pollici, il modello appare 25,4 volte troppo grande: un pezzo alto 3,5 pollici (88,9 mm) arriva a circa 90 pollici. Scegli i millimetri anche lì.
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 

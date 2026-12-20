@@ -11,7 +11,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ![シェイプライブラリ。それぞれの小さな画像は、シェイプの本物の形から描かれています。](shot:shape-menu)
 
-ライブラリは、{{ui:library.section.basic}}から{{ui:library.section.architecture}}までいくつかのグループに分かれた 1 つの一覧で、それぞれにシェイプの数が書かれています。グループの名前をクリックするとたたむことができ、どこをたたんだかはブラウザーが覚えておきます。最初はすべて開いた状態です。いちばん上の{{ui:library.recent}}には、最近置いた 4 つのシェイプが入っています。検索らんでは、シェイプの名前だけでなく別の呼び方でも探せます（英語やドイツ語でも探せます）。たとえば「USB」と打つと{{ui:shape.port}}が見つかります。入力しているあいだは、見つかったグループだけが表示されます。検索らんを空にもどすと、たたんであったグループももとの状態にもどります。いちばん上の{{ui:myShapes.title}}は、そこにシェイプを保存するまでは 1 行だけの表示です。検索らんの下にある{{ui:library.foldAll}}を押すとすべてのグループが一度にたたまれ、ボタンは{{ui:library.openAll}}に変わります。{{ui:library.chooseSections}}では、ライブラリに表示するグループにチェックを入れて選べるので、使わないグループは表示しないでおけます。表示しないグループも検索の対象には残るため、そのシェイプはこれまでどおり見つけやすく、いちばん下の行には非表示のグループがいくつあるかが書かれていて、そこから選択をもとにもどせます。
+ライブラリは、{{ui:library.section.basic}}から{{ui:library.section.architecture}}までいくつかのグループに分かれた 1 つの一覧で、それぞれにシェイプの数が書かれています。グループの名前をクリックするとたたむことができ、どこをたたんだかはブラウザーが覚えておきます。最初はすべて開いた状態です。いちばん上の{{ui:library.recent}}には、最近置いた 4 つのシェイプが入っています。検索らんでは、シェイプの名前だけでなく別の呼び方でも探せます（英語やドイツ語でも探せます）。たとえば「USB」と打つと{{ui:shape.port}}が見つかります。入力しているあいだは、見つかったグループだけが表示されます。検索らんを空にもどすと、たたんであったグループももとの状態にもどります。いちばん上の{{ui:myShapes.title}}は、そこにシェイプを保存するまでは 1 行だけの表示です。検索らんの下にある{{ui:library.foldAll}}を押すとすべてのグループが一度にたたまれ、ボタンは{{ui:library.openAll}}に変わります。{{ui:library.chooseSections}}では、ライブラリに表示するグループにチェックを入れて選べるので、使わないグループは表示しないでおけます。表示しないグループも検索の対象には残るため、そのシェイプはこれまでどおり見つけやすく、いちばん下の行には非表示のグループがいくつあるかが書かれていて、そこから選択をもとにもどせます。 お気に入りに登録した形状は {{ui:library.recent}} のすぐ後ろの {{ui:library.favorites}} にも表示されます。{{ui:myShapes.title}}、{{ui:library.recent}}、{{ui:library.favorites}} も折りたたんだり {{ui:library.chooseSections}} で非表示にしたりでき、{{ui:myShapes.title}} を手動で折りたたむとボタン行も隠れます。
 
 ライブラリはシェイプを 1 つ選ぶたびに閉じます。タイトルバーをドラッグすると動かせるので、たとえばプロパティパネルの上など、置きたい場所のじゃまにならないところへよけられます。タイトルバーをダブルクリックするとボタンの下にもどり、最後に置いた場所はブラウザーが覚えておきます。タイトルバーのピンを押しておくと、いくつものシェイプを続けて置くあいだもライブラリが開いたままになります。端や角をドラッグすると、画面におさまる範囲で好きな幅と高さに大きさを変えられます。大きさもブラウザーに保存され、端をダブルクリックするともとにもどります。幅をせまくすると、名前がかくれて絵だけになり、シェイプにポインターを合わせたときだけ名前が出ます。
 
@@ -23,7 +23,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.torus}}、{{ui:shape.sector}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。
+- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やネジに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}, {{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}と{{ui:shape.ropePulley}}。
@@ -33,6 +33,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
 
@@ -142,6 +143,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - 上に出る赤と緑の**移動矢印**は、X 方向だけ、または Y 方向だけにシェイプを動かします。低い角度からプレートを見ていてふつうのドラッグだと遠くへ飛んでしまいそうなときでも、その線に沿ってマウスについてきます。ふつうのドラッグと同じようにほかのシェイプにスナップし、動かしたあとで移動したきょりをクリックして正確な数字を入力できます。青い矢印と同じように、最初から [[Alt]] を押しながら動かすと元のシェイプはそのまま残り、コピーだけが動きます（[[Alt]] を押したままにするとスナップせず自由に動かせます）。じゃまなときは、設定で{{ui:workspace.showSlideArrows}}をオフにできます。
 - **曲がった矢印**で回転させます。最初から [[Alt]] を押しながらドラッグすると、元のシェイプはそのまま残り、コピーだけが回転するので、棒とそのコピーを 90° 回して十字を作れます。
 - シェイプの横にある**数字**はサイズを表しています。クリックすると入力らんが開き、好きな数字を打ち込めます。[[Enter]] で確定すると、ドラッグしたときと同じように数字と反対側のはしを基準にして広がります。[[Alt]]+[[Enter]] で確定すると真ん中を中心に広がるので、ほかのシェイプとそろえてあった位置がずれません。プロパティの{{ui:inspector.keepProportions}}にチェックが入っているか、[[Shift]]+[[Enter]] を押すと、ほかの 2 つのサイズも同じ割合で変わります。[[Alt]] を押さないときは底の位置が動かず上に向かって高さが伸び、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動かないので、パイプを横に貫く穴のように横向きに置いたシェイプでも中心がずれません。右側にあるプロパティの入力らんは、キーを押さなくても横方向の真ん中が動かず、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動きません。そちらでも [[Shift]]+[[Enter]] でほかの 2 つのサイズが合わせて変わります。横に寝かせた円柱、パイプ、円錐、楕円などの丸い形状の直径は、これらの欄ではキーなしで軸を中心に変わります。プレートに載っている場合は、プレート上に留まります。[[Tab]] を押すと数字を決めて次のらん（幅、奥行き、高さ）へ進み、[[Shift]]+[[Tab]] で前のらんにもどります。クリックしたプロパティのらんでは、マウスホイールでも値を変えられます。1 目盛りで 1 単位ずつ、[[Shift]] を押しながらだと 10 倍（大きさや位置のらんならスナップグリッドの 1 歩分）、[[Ctrl]] で 10 分の 1、[[Alt]] で 100 分の 1 ずつ変わります。クリックしていないらんでは、ホイールはパネルのスクロールに使われます。
+- ハンドルをつかんでいる間は、マウスホイールはズームせず、シェイプを少し大きく・小さくします。1 目盛りで 0.01 mm、[[Shift]] を押しながらだと 0.1 mm です。曲がった矢印は 1 目盛りで 0.1° 回り、ドラッグしている立体は動いている向きに 1 歩進みます。ホイールで加えた分は、離すまで残ります。この刻みは設定の {{ui:workspace.measurement}} で変えられます。長さの入力らん用の決まった刻みもそこで設定できます。
 - **角のハンドルをクリック**（ドラッグせずに）すると、幅と奥行きの両方が同時に開きます。1 つ目を打ち込んで [[Tab]] で 2 つ目に移り、[[Enter]] で両方を決めます。[[Esc]] でキャンセルします。
 - ハンドルや数字にポインターを合わせたり、ドラッグしたり、数字を打ち込んだりしているあいだは、右側のプロパティでそれに対応するらんにオレンジ色の枠がつくので、どの値を変えているかすぐわかります。そのらんがあるカードがたたまれていれば、カードのタイトルに枠がつきます。ハンドルをつかんだり数字を開いたりすると、パネルはそのらんまでスクロールしますが、キーボードの操作はシェイプ側に残ります。上のハンドルや辺のハンドル、または X や Y の矢印を（ドラッグせずに）クリックすると、対応するらんの数字が選ばれた状態になり、[[↑]] と [[↓]] の矢印キーで値を変えられます（マウスホイールと同じく、[[Shift]]・[[Ctrl]]・[[Alt]] で変わり方の大きさを変えられます）。[[Esc]] を押すかビューの中をクリックすると、キーボード操作がシェイプにもどります。
 
@@ -155,7 +157,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ## コピーと複製
 
-{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}}、{{ui:editor.tool.duplicate}}はリボン（{{ui:editor.group.clipboard}}）にあります。[[Ctrl]]+[[D]] で選んだものを複製します。layerling はコピーを最後にどう動かしたか、どう回したかを覚えていて、次に複製したときにも同じだけ動かしたり回したりします。これを使うと、キーを数回押すだけで一列に並んだ穴や階段が作れます。いくつかのパーツをまとめても使えます。1 段まるごと複製してコピーを上に持ち上げると、あとは [[Ctrl]]+[[D]] を押すたびに同じきょりで次の段が積み上がります。きまった並び方を一気にするにはパターン機能もあります。くわしくは[選択と並べ方](chapter:select-and-arrange)を見てください。コピーの大きさを変えたときは、Tinkercad と同じように、そのあとのコピーも同じ割合でどんどん大きくなったり小さくなったりします。自分で名前を付けたシェイプを複製すると、「ホルダー（コピー）」「ホルダー（コピー 2）」のように元の名前に続く名前がつくので、オブジェクト一覧が見やすくなります。layerling が自動で付けた名前のまま（「直方体」など）のシェイプは、そのままの名前になります。
+{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}}、{{ui:editor.tool.duplicate}}はリボン（{{ui:editor.group.clipboard}}）にあります。[[Ctrl]]+[[D]] で選んだものを複製します。layerling はコピーを最後にどう動かしたか、どう回したかを覚えていて、次に複製したときにも同じだけ動かしたり回したりします。これを使うと、キーを数回押すだけで一列に並んだ穴や階段が作れます。いくつかのパーツをまとめても使えます。1 段まるごと複製してコピーを上に持ち上げると、あとは [[Ctrl]]+[[D]] を押すたびに同じきょりで次の段が積み上がります。きまった並び方を一気にするにはパターン機能もあります。くわしくは[選択と並べ方](chapter:select-and-arrange)を見てください。コピーの大きさを変えたときは、Tinkercad と同じように、そのあとのコピーも同じ割合でどんどん大きくなったり小さくなったりします。自分で名前を付けたシェイプを複製すると、「ホルダー（コピー）」「ホルダー（コピー 2）」のように元の名前に続く名前がつくので、オブジェクト一覧が見やすくなります。layerling が自動で付けた名前のまま（「直方体」など）のシェイプは、そのままの名前になります。 コピーを移動と回転の両方で動かすと、以降のコピーはそれぞれ自分の回転を基準に同じ動きをするので、コピーは直線ではなく円周上に並びます。
 
 > **ヒント：** シェイプが思うような大きさになってくれないときは、新しいシェイプの上限にひっかかっていることが多いです。設定の{{ui:workspace.shapeDefaults}}で、それぞれのシェイプが最初の大きさいくつで出て、最大どこまで大きくできるかを決められます。
 
@@ -217,7 +219,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ![表面テクスチャを付けた 2 つの円柱。ハニカムとローレットです。](shot:surface-texture)
 
-1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。
+1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。 一覧では模様がグループに分かれています：{{ui:inspector.surfacePatternGroupGrip}}、{{ui:inspector.surfacePatternGroupGeometric}}、{{ui:inspector.surfacePatternGroupFabric}}、{{ui:inspector.surfacePatternGroupMaterial}}、{{ui:inspector.surfacePatternGroupBuilding}}、{{ui:inspector.surfacePatternGroupOwn}}。
 2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。球や、どの方向にも丸い立体では、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状の立体では {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
 3. {{ui:inspector.surfaceApply}}をクリックします。大きなボディでは数秒かかりますが、そのあいだも作業を続けられます。
 
@@ -244,6 +246,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 {{ui:surfaceTexture.bricks}}は、しっくいの目地がへこんだレンガの壁をボディに作ります。{{ui:inspector.surfaceBrickBond}}で積み方を選べます。ふつうの壁に多い{{ui:surfaceTexture.bondRunning}}、{{ui:surfaceTexture.bondStack}}、または長いレンガのあいだに短いレンガが入る積み方（{{ui:surfaceTexture.bondEnglish}}、{{ui:surfaceTexture.bondEnglishCross}}、{{ui:surfaceTexture.bondFlemish}}）があります。{{ui:inspector.surfaceSpacingBricks}}と{{ui:inspector.surfaceBrickHeight}}は目地から目地までの長さで、コップのまわりや箱の側面のはしからはし、下から上までレンガがまるごとぴったり並ぶように少しだけ調整されます。{{ui:inspector.surfaceBrickJoint}}で目地の幅を決めます。{{ui:inspector.more}}にある{{ui:inspector.surfaceBrickVary}}を上げると、古い壁のようにレンガごとの出っ張りに少しずつちがいが出ます。
 
 {{ui:surfaceTexture.squares}}と{{ui:surfaceTexture.triangles}}は、同じ大きさのタイルを格子状に並べ、壁をまっすぐくっきり切り立てて浮き出させたりへこませたりします。三角は上向きと下向きが交互に列に並びます。{{ui:inspector.surfaceSpacingSquares}}・{{ui:inspector.surfaceSpacingTriangles}}と{{ui:inspector.surfaceTileGap}}は入力したとおりの正確な値になります。たとえば 3.2 mm の四角を 3.2 mm あけると、0.4 mm ノズルのちょうど 8 本分の幅になってきれいに印刷できます。格子はどの面でも真ん中にそろえられ、丸いボディを一周するときは整数個がぴったり回るようにすき間が少しだけ調整されます。{{ui:inspector.surfaceTileFromBottom}}をオンにすると、最初の列が下の角のぎりぎりから始まり、1 層目まで下がってブリムでしっかり支えられるようになります。2 つの側面の下半分だけにタイルを付けたいときは、その 2 つの面を選んでおき、上半分に補助ボディを重ねて{{ui:inspector.surfaceMask}}で{{ui:surfaceTexture.maskExclude}}を選びます（下を見てください）。{{ui:inspector.more}}で{{ui:inspector.surfaceProfile}}を{{ui:surfaceTexture.pointed}}にするとピラミッド型になり、{{ui:surfaceTexture.round}}や{{ui:surfaceTexture.dome}}にするとクッションのようにふっくらします。
+
+チェス盤のような模様（飾りやゲーム盤）には、{{ui:surfaceTexture.squares}} で {{ui:inspector.surfaceTileChecker}} を設定します。チェス盤の黒いマスのように1マスおきに、その分だけ浅く（低く）なります。100 % では1マスおきにだけ模様が出ます。{{ui:inspector.surfacePatternPart}} と組み合わせるとそのマスが別パーツになり、2色で印刷できます。丸いボディでは偶数個でひとまわりするので、盤は裏側でもきれいにつながります。
 
 {{ui:surfaceTexture.timber}}と{{ui:surfaceTexture.stones}}は、鉄道模型やジオラマの建物などに向いています。{{ui:surfaceTexture.timber}}は壁から木のはりを浮き立たせ、あいだのしっくいを低くします。{{ui:inspector.surfaceSpacingTimber}}の間かくで柱が立ち、{{ui:inspector.surfaceTimberHeight}}の階ごとに土台とはりがあり、そのあいだに{{ui:inspector.surfaceTimberRails}}が通ります。{{ui:inspector.surfaceTimberBracing}}で枠の中にどれくらい木を入れるか選べます。{{ui:surfaceTexture.timberBraces}}は両はしから真ん中へ斜めに伸び、{{ui:surfaceTexture.timberCross}}はいちばん下の横木の下に入り、{{ui:surfaceTexture.timberKnee}}は上の角に入り、{{ui:surfaceTexture.timberMixed}}は古い家のように両はしに斜めのすじかい、あいだに X 字や角のすじかいを入れます。{{ui:inspector.surfaceTimberBeam}}と{{ui:inspector.surfaceDepthTimber}}ではりの幅と高さを決め、{{ui:inspector.surfaceTimberGrain}}で木目を付けられます。0 % で木目なし、50 % より下では細かい線がいくつも入り、それより上では太くて深い 2 本のみぞになって、かんなをかけた木からあらい板まで作れます。レンガと同じように、区画と階は下の角から上に向かって丸ごと収まるように少し調整されます。{{ui:surfaceTexture.stones}}はいろいろな大きさの石をざっくり段に積んだ古い石垣を作り、しっくいの目地が低く、石がそれぞれ少しずつふくらみます。{{ui:inspector.surfaceStoneRound}}は角のとがった割り石（0 %）から丸い川原の石（100 %）まで変えられ、{{ui:inspector.surfaceStoneVary}}、{{ui:inspector.surfaceBrickJoint}}、{{ui:inspector.surfaceSeed}}で石の大きさのちがい、目地の幅、並び方を決めます。どちらも 1 色の形だけなので、{{ui:inspector.surfacePatternPart}}を使うと木のはりや石だけを 2 色目の別パーツにできます。{{ui:surfaceTexture.allRound}}でゆるく曲がった壁に付けると、れんが、木骨組み、石積み、四角、三角は 45° までかたむいた面でも目地にそってきれいに切られます。そこでは模様を正面から見るので、れんがは少し長くなります。
 
@@ -334,7 +338,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 設定の下にある{{ui:inspector.pattiesSvg}}を押すと、プレートの外側とすべての図形をレーザーカッターやカッティングプロッター向けのミリメートル単位の図面ファイルとして保存できます。
 
-模様プレートは読みこんだモデルと同じメッシュなので、グループ化したり切り抜いたりして STL や 3MF でエクスポートできますが、STEP エクスポートでは省かれます。
+模様プレートは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。とても大きな模様はメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## フォトフレーム
 
@@ -351,13 +355,14 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 設定の下の行には、ガラス・マット・裏板の最大サイズ、写真の見える範囲、欠き込みの深さが表示されます。欠き込みに枠より大きな場所が必要なときは、枠が高く、または広く作られ、そのこともこの行に表示されます。
 
-造形台より大きなフレームは、今のところ{{ui:editor.tool.split}}で分けられます。フォトフレームは読みこんだモデルと同じメッシュなので、グループ化したり切り抜いたりして STL や 3MF でエクスポートできますが、STEP エクスポートでは省かれます。
+造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## 模型の家のための建物パーツ
 
 模型の家や鉄道模型のレイアウトに使うドア、窓、お店の正面、屋根窓、えんとつ、ガーゴイル、看板は、ライブラリの{{ui:library.section.architecture}}にあり、スタイルごとにタイルが 1 つあります。タイルはそのスタイルのパーツを 1 つ入れます。パーツのカードの{{ui:archPart.model}}で 62 個のパーツのどれでも選べ、{{ui:archPart.style}}や{{ui:archPart.search}}に入れたことばでしぼりこめます。パーツは設定から作られるので、いつでもすべてを変えられます。
 
 - {{ui:archPart.width}}と{{ui:archPart.height}}は、パーツをその大きさで作り直すので、アーチやレンガの形はくずれません。ハンドルを引っぱると、のびるだけです。
+- {{ui:archPart.scale}}は、パーツを作る鉄道模型の縮尺を決めます。O、H0、TT、N のほか、{{ui:archPart.scaleOwn}}で 1:100 などの縮尺も入力できます。カタログは O（1:45）でかかれています。ほかの縮尺では{{ui:archPart.width}}、{{ui:archPart.height}}、{{ui:archPart.relief}}がいっしょに小さく、または大きくなり、次にライブラリから取り出すパーツも同じ縮尺で始まります。{{ui:inspector.keepProportions}}をオンにすると、{{ui:archPart.width}}を変えたときに{{ui:archPart.height}}と{{ui:archPart.relief}}もいっしょに変わり、逆も同じです。入力欄で [[Shift]]+[[Enter]] を押すと、その1回の変更だけ同じようになります。
 - その下の行には、このパーツにあるものが出ます。{{ui:archPart.relief}}、分け方（格子、パネル、板）、{{ui:archPart.arch}}、屋根窓の{{ui:archPart.roofAngle}}、看板の{{ui:archPart.text}}、スモークジェネレーター用の{{ui:archPart.hollow}}と{{ui:archPart.smokeDia}}、うしろから透明なフィルムを入れるための{{ui:archPart.openPanes}}です。
 - {{ui:archPart.bevel}}：窓台や出っぱりの下がななめになっているので、パーツはサポートなしで印刷できます。
 - {{ui:archPart.barWidth}}（桟のある窓とドア）：桟の太さです。自分で値を決めないとサイズに合わせて決まり、小さな窓では細くなります。0.4 mm ノズルなら 0.8〜1 mm にすると、12 × 8 mm の窓でも印刷できます。窓を小さくするときは {{ui:archPart.width}} と {{ui:archPart.height}} を使ってください。枠を引っぱると桟も一緒に伸び縮みします。
@@ -438,3 +443,32 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:pipeClamp.diameter2}}を0より大きくすると、最初のリングの隣に独自の直径の2つ目のリングが付き、2本のパイプを並べて留められます。一体型では各リングが自分の端に専用のスリットとねじを持ち、2分割型では1本のスリットが両方のリングを貫き、両端にねじが付きます。{{ui:pipeClamp.screwRows}}は幅の広いクランプにねじを並べて追加します。幅はそれに合わせて広がります。
 
 {{ui:pipeClamp.parts}}の下の行に、合うねじ（ISO 4762）とナットが表示されます。{{ui:pipeClamp.widthAlongPipe}}は、入力欄の下に表示されるねじ頭やナットポケットが収まる最小幅で止まるため、ボディが閉じたまま保たれます。
+
+## 鍵穴ハンガー
+
+{{ui:shape.keyhole}} はフォトフレームの鍵穴スロットを独立した穴にしたものです。どんな部品でも壁の釘やネジに掛けられます。{{ui:library.section.holes}} にあります。下向きに開いています：ビルドプレートに寝かせた部品の背面に、底面をプレートに合わせて入れてください。ネジの頭を丸い穴に通し、部品を下へずらすと、頭が縁の奥に掛かります。
+
+- {{ui:prop.keyholeHead}} は頭を通す丸い穴で、縁の奥の空洞も同じ幅です。{{ui:prop.keyholeLength}} は鍵穴全体の長さで、丸い穴の端から溝の端までです。
+- {{ui:prop.keyholeShank}} はネジの軸が通る細い溝、{{ui:prop.keyholeLip}} は頭が掛かる縁、{{ui:prop.keyholeDepth}} はポケットの深さです。その上に少なくとも 1.5 mm の材料を残してください。
+
+上から見ると溝は手前から奥へ向いています：部品を吊るしたときの上側に溝が向くよう、形を回してください。空洞の平らな天井は短いブリッジなので、サポートなしで印刷できます。
+
+![穴としての鍵穴ハンガー。プロパティに頭穴、スロット長、軸スロット、リップが並びます。](shot:keyhole)
+
+## ブロック
+
+{{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。各項目は出発点で、プロパティからどんなサイズにもできます。パーツは、このシステムが数十年使ってきた寸法で作られます。ポッチ間隔は 8 mm、プレートの高さは 3.2 mm、ブロックの高さはプレート 3 枚分です。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
+
+{{ui:brick.type.beam}}と{{ui:brick.type.crank}}もピンと軸を受けます。穴あきビームは各ポッチにピン穴があり、幅と同じ高さなので、長さ2ポッチのピンでビーム2本を留められます。クランクは一端に十字穴、もう一端に取っ手があります。{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
+お持ちのLEGO®ブロックのスタッドに合います。LEGOはLEGOグループの商標であり、同グループはlayerlingを後援・承認・支持していません。
+
+- {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。
+- {{ui:brick.commonSize}} はよく使うサイズをすぐに選びます。{{ui:brick.length}} と {{ui:brick.width}} はポッチの数、{{ui:brick.plates}} はプレートの枚数を数えます。1 がプレート、3 がブロックです。その下の行にはサイズが mm で表示され、スロープでは角度も表示されます。
+- {{ui:brick.studs}}：{{ui:brick.studs.none}} はタイル、{{ui:brick.studs.center}} はずらしプレートになります。{{ui:brick.hollow}} は下のポッチをつかむチューブを付けます。オフにすると、基礎板のように裏面が詰まります。
+- {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。
+- {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。
+
+枠は設定に従います。枠をドラッグするとパーツが引き伸ばされるだけで、他のブロックにははまらなくなります。ブロックはポッチを上にして、サポートなしで印刷してください。

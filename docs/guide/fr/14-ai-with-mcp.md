@@ -128,7 +128,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_cookie_cutter` | crée un emporte-pièce à partir des objets : une paroi avec un tranchant et un rebord autour du contour inversé (Emporte-pièce) |
 | `layerling_flexi_joints` | découpe un corps plat en maillons avec des articulations imprimées en place qui pivotent sur les côtés ou se plient de haut en bas (Articulations flexi) |
 | `layerling_make_lid` | crée un couvercle pour un corps ouvert en haut : emboîté, par-dessus ou plat, avec l'ajustement choisi et des aimants si voulu (Couvercle) |
-| `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
+| `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule en plâtre en pièces pour coulage en barbotine avec les coffrages imprimés pour les couler, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
 | `layerling_make_cable_channel` | fait passer un canal rond pour un câble à travers un corps d'une entrée à une sortie, en trouvant lui-même son chemin avec des courbes douces (Passage de câble) |
 | `layerling_loft_sketches` | relie deux corps d'esquisse en un lissage d'un contour à l'autre (Lisser les esquisses) |
 | `layerling_separate_parts` | sépare une forme en ses parties détachées, un corps d'esquisse en un corps par contour |
@@ -164,6 +164,9 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_add_reference_points` | marque des points de référence - au centre, dans les coins ou au milieu des bords des objets, ou à des positions exactes - sur lesquels les formes s'accrochent |
 | `layerling_list_reference_points` | répertorie les points de référence avec leurs identifiants et positions |
 | `layerling_remove_reference_points` | supprime les points de référence par identifiant, ou tous |
+| `layerling_add_guide_lines` | ajoute des lignes guides en pointillés parallèles aux arêtes de la face supérieure (avec décalage en mm) ou entre des coordonnées exactes |
+| `layerling_list_guide_lines` | liste les lignes guides avec leurs identifiants et extrémités |
+| `layerling_remove_guide_lines` | supprime des lignes guides par identifiant ou toutes à la fois |
 | `layerling_list_notes` | lit les notes de l'utilisateur avec leur texte, le corps auquel chacune est fixée et si c'est une demande pour l'IA |
 | `layerling_wait_for_notes` | attend que vous cochiez {{ui:note.forAi}} sur une note et transmet aussitôt la demande |
 | `layerling_add_note` | pose une note sur le modèle, fixée à un objet ou libre sur le plateau |
@@ -182,6 +185,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_delete_custom_shape` | supprime une forme personnalisée ; les corps insérés restent |
 | `layerling_show_workplane` | cache et affiche la plaque avec sa grille, pour une photo du dessous par exemple (uniquement la vue) |
 | `layerling_focus_mode` | active et désactive le mode concentration : masque la ligne de titre et le pied de page pour plus de place (seulement le cadre de l’éditeur) |
+| `layerling_view_mode` | active et désactive l'aperçu (barres et panneaux masqués, le plan de travail reste) ou la présentation (le modèle seul, plein écran) |
 | `layerling_detail_level` | lit ou règle le niveau de détail de l'éditeur ou de l'esquisse : combien d'aides sont dessinées autour du modèle (uniquement la vue) |
 | `layerling_set_section_view` | coupe la vue ouverte le long d'un plan pour regarder à l'intérieur (seulement la vue, rien n'est coupé) |
 | `layerling_measurements` | affiche ou masque les mesures du ruban à mesurer et les liste avec leurs longueurs, et masque ou affiche les cotes autour de la sélection comme [[Q]], et saisit une longueur pour l'une d'elles, ce qui déplace le corps à son extrémité comme un clic sur son nombre |

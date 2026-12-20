@@ -78,11 +78,11 @@ Nazwa projektu ({{ui:confirm.projectName}}) stoi na samej górze. Kliknij ją, w
 
 ### Siatka przyciągania
 
-{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in | stud** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
 
 ### Jednostka: milimetry albo cale
 
-Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania.
+Przełącznik **mm | in | stud** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania.
 
 ### Stopka
 
@@ -92,6 +92,10 @@ Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz we
 
 Na małym ekranie {{ui:focusMode.enter}} oddaje pracy wiersz tytułu i stopkę: włącza go przycisk z dwiema strzałkami skierowanymi na zewnątrz w prawym górnym rogu, [[Ctrl]]+[[Shift]]+[[F]] lub wyszukiwanie poleceń. Wstążka przesuwa się w górę, a widok sięga do krawędzi okna. Mały pasek pod wstążką zachowuje domek do strony startowej, karty {{ui:editor.modeGeometry}} i {{ui:editor.modeSketch}}, lupę, ustawienia i przycisk z dwiema strzałkami skierowanymi do środka, który kończy tryb; pasek można przeciągnąć za uchwyt w inne miejsce, a dwuklik na uchwycie przywraca go. layerling zapamiętuje wybór w tej przeglądarce, a gdy przeglądarka wypełnia cały ekran (F11), sam przechodzi w tryb skupienia.
 Pasek pokazuje też nazwę projektu; kliknij ją, aby zmienić nazwę bez wychodzenia z trybu skupienia.
+
+### Podgląd i prezentacja
+
+Aby obejrzeć model bez edytora dookoła, [[Ctrl]]+[[Alt]]+[[P]] włącza {{ui:viewMode.preview}}: znikają wstążka, wiersz tytułu, stopka, lista obiektów, właściwości i pasek kamery, a płaszczyzna robocza z siatką i kostka widoku zostają. [[Ctrl]]+[[Alt]]+[[F]] włącza {{ui:viewMode.presentation}}: zostaje sam model, bez płaszczyzny roboczej i zaznaczenia, a przeglądarka wypełnia ekran, by pokazać projekt albo zrobić czysty zrzut ekranu. Ten sam klawisz, [[Esc]] lub przycisk w prawym górnym rogu przywraca wszystko jak było; oba są też w wyszukiwarce poleceń. Działają w edytorze 3D, nie w szkicu. W prezentacji [[T]] lub przycisk {{ui:viewMode.turntable}} powoli obraca widok wokół modelu, do pokazania go lub krótkiego nagrania ekranu; przeciąganie myszą go zatrzymuje.
 
 ## Twoja pierwsza część
 

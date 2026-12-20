@@ -514,7 +514,7 @@ export function normalizeThreadRole(value?: string): ThreadRole {
   return value === "screw" || value === "nut" || value === "bore" ? value : DEFAULT_THREAD_ROLE;
 }
 
-export const THREAD_HEADS: readonly ThreadHead[] = ["cylinder", "countersunk", "hex", "square", "flange", "wing", "knob", "round"];
+export const THREAD_HEADS: readonly ThreadHead[] = ["cylinder", "countersunk", "hex", "square", "flange", "wing", "knob", "round", "hammer"];
 
 export function normalizeThreadHead(value?: string): ThreadHead {
   return THREAD_HEADS.includes(value as ThreadHead) ? value as ThreadHead : DEFAULT_THREAD_HEAD;
@@ -528,7 +528,7 @@ export function threadNutShape(head: ThreadHead): ThreadHead {
 /** The heads and nut shapes (#1131) built from outlines in tiers, rather than the hexagon and cylinder of old. */
 function outlineShaped(settings: Pick<ThreadSettings, "role" | "head">) {
   if (settings.role === "nut") return threadNutShape(settings.head) !== "hex";
-  return settings.role === "screw" && (settings.head === "square" || settings.head === "flange" || settings.head === "wing" || settings.head === "knob");
+  return settings.role === "screw" && (settings.head === "square" || settings.head === "flange" || settings.head === "wing" || settings.head === "knob" || settings.head === "hammer");
 }
 
 /** The flange under a flange nut or head: about 2.2 times the thread wide (ISO 4161), at least half a millimetre round the hexagon's corners, 0.15 of the thread thick. */
@@ -566,6 +566,7 @@ export function threadOutlineTiers(settings: Pick<ThreadSettings, "role" | "head
   const size = settings.headDiameter;
   if (settings.head === "square") return [{ from: 0, to: headHeight, outline: { kind: "square", acrossFlats: size } }];
   if (settings.head === "wing") return [{ from: 0, to: headHeight, outline: wingHeadOutline(d, size, settings.wingWidth ?? defaultThreadWingWidth(settings)) }];
+  if (settings.head === "hammer") return [{ from: 0, to: headHeight, outline: { kind: "bar", halfSpan: size / 2, halfWidth: (settings.wingWidth ?? defaultThreadWingWidth(settings)) / 2 } }];
   if (settings.head === "knob") return [{ from: 0, to: headHeight, outline: knobGripOutline(size, settings) }];
   const flange = flangeMeasures(d, size, headHeight);
   return [
@@ -598,8 +599,9 @@ function knobGripOutline(size: number, settings: GripMeasures): ThreadOutline {
   return knobOutline(size / 2, lobes, share);
 }
 
-/** 1.1 times the thread on a wing nut, 1.4 times on a wing head. */
-export function defaultThreadWingWidth(settings: Pick<ThreadSettings, "role" | "diameter">) {
+/** 1.1 times the thread on a wing nut, 1.4 times on a wing head, 1.2 times on a hammer head (Discussion #2836). */
+export function defaultThreadWingWidth(settings: Pick<ThreadSettings, "role" | "diameter"> & { head?: ThreadHead }) {
+  if (settings.head === "hammer" && settings.role !== "nut") return settings.diameter * 1.2;
   return settings.diameter * (settings.role === "nut" ? 1.1 : 1.4);
 }
 
@@ -631,7 +633,8 @@ export function threadNutSizeLimits(settings: Pick<ThreadSettings, "head" | "dia
 export function threadWingWidthLimits(settings: GripShape & { nutSize?: number }) {
   const span = settings.role === "nut" ? nutGripSize(settings) : settings.headDiameter;
   const standard = defaultThreadWingWidth(settings);
-  const min = Math.min(standard, Math.max(0.8, settings.diameter * 0.4));
+  // A hammer head has no hub like a wing's: narrower than the shaft it would leave the thread standing out beside the bar.
+  const min = Math.min(standard, settings.role !== "nut" && settings.head === "hammer" ? settings.diameter + 0.4 : Math.max(0.8, settings.diameter * 0.4));
   return { min, max: Math.max(standard, Math.min(settings.diameter * 3, span * 0.8)) };
 }
 
@@ -1027,6 +1030,7 @@ export function defaultThreadHeadHeight(settings: HeadShape) {
   if (settings.head === "hex" || settings.head === "square") return spec.headHeight * 0.7;
   if (settings.head === "flange") return spec.headHeight * 0.8;
   if (settings.head === "wing" || settings.head === "knob") return settings.diameter * 1.2;
+  if (settings.head === "hammer") return settings.diameter * 0.6;
   return spec.headHeight;
 }
 
@@ -1084,6 +1088,8 @@ export function defaultThreadHeadDiameter(settings: HeadSizeShape) {
   if (settings.head === "countersunk") return settings.diameter + settings.headHeight * 2;
   // A wing head's span and a star knob's diameter: five times the thread, like a DIN 6336 star knob.
   if (settings.head === "wing" || settings.head === "knob") return settings.diameter * 5;
+  // A hammer head's length across the shank (Discussion #2836): 2.4 times the thread, the bar of a T-slot bolt.
+  if (settings.head === "hammer") return settings.diameter * 2.4;
   return settings.head === "hex" || settings.head === "square" || settings.head === "flange" ? spec.acrossFlats : spec.headDiameter;
 }
 
@@ -1095,6 +1101,8 @@ export function threadHeadDiameterLimits(settings: HeadSizeShape) {
   // A wing head under 2.4 times the thread would leave no wing beyond its hub, a star knob under twice no scallops round the shaft.
   if (settings.head === "wing") return { min: settings.diameter * 2.4, max: settings.diameter * 8 };
   if (settings.head === "knob") return { min: settings.diameter * 2, max: settings.diameter * 8 };
+  // A hammer head shorter than 1.6 times the thread would hardly stand out beyond the shaft.
+  if (settings.head === "hammer") return { min: settings.diameter * 1.6, max: settings.diameter * 8 };
   return { min: settings.diameter + 0.4, max: Math.max(settings.diameter + 1, settings.diameter * 4) };
 }
 
@@ -1126,6 +1134,8 @@ function headInscribedRadius(settings: HeadSizeShape & { headDiameter: number })
   }
   // The hub of `wingHeadOutline`: its bar is narrower.
   if (settings.head === "wing") return settings.diameter;
+  // The bar's narrow side: half the width on each side of the axis.
+  if (settings.head === "hammer") return (settings.wingWidth ?? defaultThreadWingWidth(settings)) / 2;
   if (settings.head === "flange") return flangeMeasures(settings.diameter, settings.headDiameter, settings.headHeight).radius;
   return settings.headDiameter / 2;
 }
@@ -1293,7 +1303,7 @@ export function threadDriveSizeLimits(settings: DriveShape & { headDiameter: num
     : face;
   const reach = threadDriveRadius(settings.drive, 1);
   // A star knob's scallops and a wing head's bar reach less far than half the head's width nearly all the way round.
-  const outline = settings.head === "knob" || settings.head === "wing" ? threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline : undefined;
+  const outline = settings.head === "knob" || settings.head === "wing" || settings.head === "hammer" ? threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline : undefined;
   const drive = outline ? threadDriveOutline(settings.drive, 1) : null;
   if (outline && drive) return { min: 0.3, max: Math.max(0.3, driveRoomInOutline(drive, outline) * 0.9) };
   return { min: 0.3, max: Math.max(0.3, (room * 0.9) / reach) };

@@ -33,6 +33,8 @@ type ViewportDoubleClickOptions = {
   drawnWorkplane: () => PlacementWorkplane;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
+  /** A double click on empty space centred the view there (plate level, scene X and Z): the plate bar follows (#2849). */
+  onViewCentredAt?: (x: number, z: number) => void;
 };
 
 /** Where a ray meets a workplane inside a plate of this size around its origin; null beside it or along it. */
@@ -107,7 +109,10 @@ export function useViewportDoubleClick(options: ViewportDoubleClickOptions) {
         aimPickRay(state, event.clientX, event.clientY);
         const point = nearestWorkplanePoint(state.raycaster.ray, drawnWorkplane(), settings.width, settings.depth);
         // A ray close to the horizon meets the plate's level thousands of millimetres out: no slide that far.
-        if (point && point.distanceTo(state.controls.target) <= CAMERA_MAX_DISTANCE) panCameraTo(state, point);
+        if (point && point.distanceTo(state.controls.target) <= CAMERA_MAX_DISTANCE) {
+          panCameraTo(state, point);
+          optionsRef.current.onViewCentredAt?.(point.x, point.z);
+        }
         return;
       }
       if (toolBlocksDoubleClick?.()) return;

@@ -128,7 +128,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
 | `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |
 | `layerling_make_lid` | lager et lokk til et legeme som er åpent øverst: innstikk, over toppen eller flatt, med den passformen du velger og magneter hvis du vil (Lokk) |
-| `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
+| `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en gipsform i deler for støpeleire med utskrevne støpekasser å helle dem i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_make_cable_channel` | fører en rund kanal for en kabel gjennom et legeme fra en inngang til en utgang, og finner veien selv med myke bøyer (Kabelkanal) |
 | `layerling_loft_sketches` | forbinder to skisselegemer til et loft fra det ene omrisset til det andre (Loft skisser) |
 | `layerling_separate_parts` | deler en form opp i de løse delene sine, og et skisselegeme i ett legeme per omriss |
@@ -164,6 +164,9 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_add_reference_points` | setter referansepunkter – på midten, hjørnene eller midten av kanter på objekter, eller på nøyaktige koordinater – som former fester seg til |
 | `layerling_list_reference_points` | lister opp referansepunktene med id og plassering |
 | `layerling_remove_reference_points` | sletter referansepunkter etter id, eller alle sammen |
+| `layerling_add_guide_lines` | legger til stiplede hjelpelinjer parallelt med oversidens kanter (med avstand i mm) eller mellom nøyaktige koordinater |
+| `layerling_list_guide_lines` | lister hjelpelinjene med id og endepunkter |
+| `layerling_remove_guide_lines` | sletter hjelpelinjer etter id eller alle samtidig |
 | `layerling_list_notes` | leser brukerens notater med teksten deres, hvilket legeme hvert notat er festet til, og om det er en forespørsel til KI-en |
 | `layerling_wait_for_notes` | venter til du krysser av for {{ui:note.forAi}} på et notat, og sender forespørselen videre med én gang |
 | `layerling_add_note` | setter et notat på modellen, festet til et objekt eller fritt på platen |
@@ -182,6 +185,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

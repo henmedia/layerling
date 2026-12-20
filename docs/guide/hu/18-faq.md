@@ -120,7 +120,7 @@ Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
 
 ### A 3D egeremet nem ismeri fel, vagy fordítva forgat. Mit tehetek?
 
-Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.controls}} alatt kattints a(z) {{ui:workspace.spaceMouseConnect}} gombra, és válaszd ki az eszközt; ezt csak egyszer kell megtenned. Egyes 3D-egereket a böngésző játékvezérlőként is megtalál: ilyenkor a layerling használatba veszi az egeret, amint megmozdítod a kupakot, kattintás nélkül. A fordítva működő irányt a gomb alatt jelöld be; a két mód külön jegyzi meg a bejelöléseket. Az egér további gombjait a program nem használja.
+Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.controls}} alatt kattints a(z) {{ui:workspace.spaceMouseConnect}} gombra, és válaszd ki az eszközt; ezt csak egyszer kell megtenned. Egyes 3D-egereket a böngésző játékvezérlőként is megtalál: ilyenkor a layerling használatba veszi az egeret, amint megmozdítod a kupakot, kattintás nélkül. A fordítva működő irányt a gomb alatt jelöld be; a két mód külön jegyzi meg a bejelöléseket. Az egér további gombjait a program nem használja. Firefoxban és Safariban, vagy a 3Dconnexion illesztőprogramjával, a 3DxWare-rel inkább ezt jelöld be: {{ui:workspace.spaceMouse3dx}}. Ekkor a 3DxWare mozgatja a nézetet minden böngészőben, az egér gombjai pedig layerling-parancsokat futtathatnak, amelyeket a 3DxWare beállításaiban adhatsz meg.
 
 Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-vie
 A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat; ugyanaz a billentyű visszahozza őket. A nyílbillentyűk és a húzás közben is működnek, a [[V]] nyomva tartása pedig egy pillanatra mindent megmutat. Ha többet rejtenél el, például a rácsot vagy a segédvonalakat, használd a nézetsávon a(z) {{ui:detail.title}} menüt.
 
 Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
+
+### Áthelyezhetem az eszközpaneleket vagy a menüket egy második monitorra?
+
+Nem. Mivel a layerling böngészőben fut, nem pedig natív asztali alkalmazásként, a böngészők nem engedik a panelek kihúzását a böngészőablakon kívülre egy másik képernyőre, és a visszaélések miatt korlátozzák a felugró és külön ablakokat – ráadásul minden böngésző másképp kezeli ezeket. Az interaktív menük külön böngészőablakba helyezése megakadályozná az alakzatok munkasíkra húzását is, elvenné a billentyűzetfókuszt a gyorsbillentyűktől, és böngészőfüggő hibákat okozna. Két monitorhoz használd a nézetsávon a {{ui:camera.secondView}} gombot, amely a terv második 3D-s nézetét nyitja meg saját ablakban; a főablakon belül az eszközpanelek szabadon mozgathatók vagy összecsukhatók, hogy hely maradjon a munkasíknak.
+
+Bővebben: [Második nézet saját ablakban](chapter:view-and-workplane#masodik-nezet-sajat-ablakban)
 
 ## MI
 
@@ -196,7 +202,7 @@ Bővebben: [Mentett előzmények](chapter:view-and-workplane#mentett-elozmenyek)
 
 ### Mit tegyek, ha betelt a böngésző tárhelye?
 
-Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
+Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. A szerkesztő piros üzenetében erre szolgál a(z) {{ui:notice.designNotSavedSaveCopy}} gomb: letölti a tervet úgy, ahogy most van, az előzmények nélkül, és akkor is működik, ha a tárhely betelt. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -438,6 +444,12 @@ Valószínűleg messze a lemez mellett fekszik. Nyisd meg az objektumlistát ({{
 
 Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
 
+### Hogyan írjak be mértékegységet vagy százalékot egy méretmezőbe?
+
+Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`, `in` vagy `"`, `ft` vagy `'`, `stud`), és átváltja a mező egységére – hüvelyktörtekkel (`1 5/8 in`), több egységgel (`1 ft 2 in`) és összegekkel (`1 in + 3 mm`) együtt. A százalék az aktuális értékre vonatkozik: a `50%` megfelezi, a `110%` egytizeddel növeli, és a `(40+10)%` is működik. A százalékjelet tartalmazó összeg (például `10+10%`) változatlan marad, mert jelenthet 10,1-et vagy 11-et – írj helyette `110%`-ot vagy `10*1.1`-et.
+
+Bővebben: [Formák](chapter:shapes#az-alakzat-beallitasai)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -448,7 +460,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### Miért tízszer nagyobb vagy kisebb az STL-em?
 
-Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm.
+Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm. Ha egy program a számokat hüvelykként olvassa, a modell 25,4-szer túl nagy lesz: egy 3,5 hüvelyk (88,9 mm) magas alkatrész kb. 90 hüvelykesként érkezik. Ott is millimétert válassz.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 

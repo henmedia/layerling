@@ -17,6 +17,8 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | 双击工作平面上的空白处或平台旁边 | 平移视图，使该处位于中央；之后视图绕该处旋转 |
 | 右键单击，然后选 {{ui:contextMenu.centreView}} | 平移视图，使指针下的位置（实体上或工作平面上）来到中央；之后视图绕它旋转 |
 
+以上是 layerling 自己的鼠标按键；在设置的 {{ui:workspace.mouseScheme}} 中可以切换为 Fusion、SolidWorks 或你的切片软件的方式（见下文）。
+
 滚轮缩放的速度在设置的 {{ui:workspace.controls}} 下用 {{ui:workspace.zoomSpeed}} 设定：滑块范围 1 到 14，初始为 5。它只作用于滚轮和触控板：按钮以及 [[+]] 和 [[−]] 键始终按同样的小步距缩放。鼠标滚轮的一格在任何浏览器里缩放幅度都相同，触控板则按你滑过的距离缩放。其下方的 {{ui:workspace.panSpeed}} 设定平移时视图跟随鼠标的速度：滑块范围 1 到 9，初始为 5，此时你抓住的点会一直停在光标下。
 
 **与切片软件一致的鼠标按键。** 如果你习惯了 Bambu Studio 或 OrcaSlicer，在设置的 {{ui:workspace.controls}} 下把 {{ui:workspace.mouseScheme}} 设为 {{ui:workspace.mouseSchemeSlicer}}。这样在空白处左键拖动会旋转视图，右键像中键一样平移视图，Shift 加左键拖动会画出选择框。拖动实体仍会移动它，短按右键仍会打开菜单。在草图中右键同样平移视图。
@@ -24,6 +26,8 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 **像你的 CAD 软件一样的鼠标按键。** layerling 自己的方案与 Tinkercad 和 Onshape 相同：右键旋转视图，中键平移。选择{{ui:workspace.mouseSchemeFusion}}时，中键平移视图，按住 Shift 时旋转，按住 Ctrl 和 Shift 时缩放。选择{{ui:workspace.mouseSchemeSolidWorks}}时，中键旋转视图，按住 Ctrl 时平移，按住 Shift 时缩放。向上拖动靠近，向下拖动远离。两种方案中右键都旋转视图，滚轮照常缩放，左键用于选择和移动。草图是平面的，所以在草图中中键始终平移视图。
 
 **3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，倾斜它倾斜视图，扭转它旋转视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
+
+**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上，并为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。
 
 平板或手机上，两根手指缩放（张开和捏合）并平移视图（并拢滑动）。一根手指在空白处会转动视图，在那里轻点会清除选择；落在形状或控制柄上时，则像鼠标左键那样操作设计。要让从形状上开始的手指也能转动视图，请打开视图栏中的 {{ui:camera.touchRotate}}。这个开关只在带触摸屏的设备上显示。
 
@@ -38,6 +42,8 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 左上角的立方体显示你正看向哪里。点击它的某一面，就会跳到从上、下、前、后、左或右看的正视图。点击立方体的角，会从那个角斜着看向模型；点击边附近，则从那条边看过去，位于两个面之间；指针停在上面时该处会亮起。数字键 [[1]] 到 [[6]] 也能给出正视图。同时按住 [[Shift]]，视图还会缩放到选中项，就像 [[Shift]]+[[F]] 那样。
 
 拖动立方体可以转动视图，和按住右键拖动一样。没有选中任何东西时，方向键也会转动视图：每按一次 15°，配合 [[Shift]] 为 90°。它们按所指的方向转动模型——[[→]] 把模型的正面转向右，[[↑]] 把它的正面向上仰。按住 [[Ctrl]] 时，方向键改为让视图在屏幕上平移：每按一次移动画面的十分之一，同时按 [[Shift]] 则为一半。模型按所指的方向移动。如果选中了东西，方向键会移动它；先点击空白处再转动视图。在触摸屏上，用一根手指即可，无需打开 {{ui:camera.touchRotate}}。
+
+点击立方体的某一面，或按 [[1]] 到 [[6]] 中的一个键，还会把视图锁定在这一面，便于对齐零件：该面以无透视的平面方式显示，视图不再旋转；平移和缩放照常可用。立方体角上的锁形图标表示锁定。[[Esc]]、点击锁形图标或再次选择同一面，会回到之前的视图。{{ui:camera.home}}、点击立方体的角或棱、拖动立方体以及方向键也会解除锁定，但不会回到之前的视图。
 
 ### 视图栏
 
@@ -152,10 +158,10 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 ![并排放置的两个打印板，每个上面各有一个物体。](shot:build-plates)
 
 - 每个打印板与工作平面一样大，打印板并排排列在第一个打印板的右侧，相距 20 毫米。物体属于其底面中心所在的打印板，因此把它拖到另一边就会放到另一个打印板上。一个设计最多有 12 个打印板。
-- 在栏中点击一个打印板会显示它，之后新形状、导入的文件和粘贴的部件会放在它上面。{{ui:plates.showAll}} 显示全部。双击打印板或使用 {{ui:plates.rename}} 可以给它起一个名字，例如“盖子”，名字会写在打印板上。
+- 在栏中点击一个打印板会显示它，之后新形状、导入的文件和粘贴的部件会放在它上面。{{ui:plates.showAll}} 显示全部。双击打印板或使用 {{ui:plates.rename}} 可以给它起一个名字，例如“盖子”，名字会写在打印板上。在 3D 视图中双击另一块打印板，或选择 {{ui:contextMenu.centreView}}，也会将其设为当前打印板。
 - {{ui:plates.selectBodies}}，即 {{ui:plates.remove}} 后面的按钮，会选择当前打印板上所有可见的实体。整块打印板就这样进入另一个设计：选择它，按 [[Ctrl]]+[[C]] 复制或按 [[Ctrl]]+[[X]] 取出，打开另一个设计，点击它要去的打印板，然后按 [[Ctrl]]+[[V]]。零件会按原来的排列落在该打印板上。按 [[Delete]] 则清空该打印板。
 - 在打印板上新建的草图也从当前打印板开始：草图区域显示该打印板及其上的实体，完成的实体也放在那里。
-- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。
+- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。下一块打印板会变为当前打印板，视图也会转向它。
 - {{ui:plates.arrange}} 将所选物体（或全部物体）逐行排列到打印板上，先放最大的，间距 5 毫米，并在需要时添加打印板。比打印板大的物体会留在原处。
   所选物体从其所在的打印板开始排列（分布在多个打印板上时从当前打印板开始），并继续排到后面的打印板，从不回到前面的打印板；找不到空间的物体留在原处。
 - 旁边的列表{{ui:plates.perRow}}设定一行放多少个打印板：八个打印板可以排成两行，每行四个。下一行在其前方，物体随所在的打印板移动；撤销会同时恢复行的设置和物体的移动。
@@ -251,6 +257,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 {{ui:workspace.doubleClickOpensSketch}} 决定双击拉伸出的草图是否会重新打开草图，与 Tinkercad 相同；{{ui:workspace.doubleClickOpensGroup}} 决定双击分组或捆绑是否会打开它进行编辑。{{ui:workspace.doubleClickCentersView}} 决定双击工作平面上的空白处是否会把视图移到该处。
 
 {{ui:workspace.objectSnap}} 让形状的边和中心在拖动时吸附到其他形状；右下角的网格菜单有同样的开关。{{ui:workspace.cruise}} 让新形状挂在鼠标指针上，并落在其下方的面上，类似 Tinkercad 的 Cruise；关闭时，新形状出现在平台中央。更多内容见[选择与排列](chapter:select-and-arrange)。
+{{ui:workspace.snapHighlight}}（网格菜单中为{{ui:inspector.snapHighlight}}）开启后，拖动或调整形状大小时，形状吸附到的每条线上会立起一块薄薄的透明板，整个面对齐的地方颜色更深。开启前默认关闭。
 
 ### 操作：鼠标与相机
 
@@ -282,7 +289,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 在 {{ui:workspace.measurement}} 下，你可以设置 {{ui:workspace.units}}，即测量显示所用的单位（{{ui:workspace.scale}}：公制为毫米、厘米或米，英制为英寸或英尺）、数字显示的小数位数（{{ui:workspace.accuracy}}）、移动和调整尺寸时吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下自己的吸附步距。
 
-在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in**：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
+在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in | stud**：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
 
 在同一处的 {{ui:workspace.customSnapGrids}} 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 {{ui:workspace.customSnapGridParts}}；菜单就只剩这一个步距。自定义步距随设计保存，也会随 {{ui:workspace.makeDefault}} 一起保存。菜单在标准步距之后按列表顺序列出它们：拖动前面的手柄来移动某个步距，用手柄旁的箭头上下移动，或用 {{ui:workspace.customSnapGridSort}} 一次性按从小到大排列。
 

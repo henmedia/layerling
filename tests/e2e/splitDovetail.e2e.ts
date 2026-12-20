@@ -659,3 +659,39 @@ describe("when no dovetail fits", () => {
   });
 
 });
+
+describe("a tongue and groove: a dovetail with square flanks (Discussion #2823)", () => {
+  const shape = box(60, 30, 40);
+  const plane = { axis: "y" as const, normal: [0, 1, 0] as Vec3, position: 20 };
+  const square = options({ kind: "dovetail", dovetailAngle: 0 });
+
+  it("keeps 0 degrees, and its tongue is as wide at the top as at the face", () => {
+    expect(square.dovetailAngle).toBe(0);
+    expect(dovetailTopWidth(square)).toBeCloseTo(square.dovetailWidth, 9);
+  });
+
+  it("comes out closed, fits with the play, slides along the tongue and pulls straight apart", async () => {
+    const result = await splitShapeByPlane(shape, plane, square);
+    expect(result.parts).toHaveLength(2);
+    expect(result.connectors).toMatchObject({ placed: 1, tooSmall: 0, tooThin: 0 });
+    const created: ManifoldSolid[] = [];
+    const [above, below] = result.parts!.map((part) => solidOf(part, created));
+    for (const solid of [above, below]) {
+      expect(solid.status()).toBe("NoError");
+      expect(solid.decompose().length).toBe(1);
+      expect(solid.genus()).toBe(0);
+    }
+    expect(overlapWhenMoved(below, above, [0, 0, 0], created)).toBeLessThan(1e-3);
+    for (const along of [1, 10, 45]) {
+      expect(overlapWhenMoved(below, above, [along, 0, 0], created)).toBeLessThan(1e-3);
+    }
+    // Across the tongue the play is the clearance; beyond it the flanks touch.
+    for (const side of [1, -1]) {
+      expect(overlapWhenMoved(below, above, [0, 0, side * (square.clearance - 0.03)], created)).toBeLessThan(1e-3);
+      expect(overlapWhenMoved(below, above, [0, 0, side * (square.clearance + 0.05)], created)).toBeGreaterThan(1e-3);
+    }
+    // Nothing holds it across the cut: lifted off, the groove lets the tongue out.
+    expect(overlapWhenMoved(below, above, [0, 3, 0], created)).toBeLessThan(1e-3);
+    dispose(created);
+  });
+});

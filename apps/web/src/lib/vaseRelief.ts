@@ -86,6 +86,8 @@ export function vaseSettingsWithoutPictureData(settings: Partial<VaseSettings>):
 export function vaseSettingsFromRequest(requested: Record<string, unknown> | undefined, before?: unknown): Record<string, unknown> {
   const had = before && typeof before === "object" ? (before as Partial<VaseSettings>) : null;
   const merged: Record<string, unknown> = { ...had, ...requested };
+  delete merged.vaseV2;
+  if (had?.vaseV2 === true) merged.vaseV2 = true;
   const picture = requested?.patternImage;
   if (picture && typeof picture === "object" && typeof (picture as { data?: unknown }).data !== "string") merged.patternImage = had?.patternImage ?? null;
   // A count of recesses for feet without a start angle: half a step round, unless the vase has an angle of its own.

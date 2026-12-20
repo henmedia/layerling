@@ -123,9 +123,9 @@ export function expandShortcutCombo(combo: string): string[] {
  */
 const EDITOR_KEYS: readonly string[] = [
   // Q with Shift too: Shift+Q shows and hides the handles (shortcuts.toggleHandles).
-  ..."BDEFHLMNOQRSTW".split("").flatMap((letter) => [letter, `Shift+${letter}`]),
-  // V held shows every detail of the view (shortcuts.showAllDetails).
-  ..."CPV".split(""),
+  ..."BDEFHLMNQRSTW".split("").flatMap((letter) => [letter, `Shift+${letter}`]),
+  // V held shows every detail of the view (shortcuts.showAllDetails). O switches the projection only without Shift.
+  ..."COPV".split(""),
   ..."ABCDEGHILOSVXYZ".split("").flatMap((letter) => [`Ctrl+${letter}`, `Ctrl+Shift+${letter}`]),
   "Alt+W",
   // J held moves along the shape's own axes: a key of your own on J would take the press and the hold never starts.
@@ -191,14 +191,14 @@ export function keyRefusal(
 
 /** Commands whose id changes from design to design (a body of the design) cannot keep a key. */
 export function isBindableCommandId(id: string) {
-  return id.length > 0 && id.length <= 200 && !id.startsWith("object-");
+  return id.length > 0 && id.length <= 200 && !id.startsWith("object-") && id !== "__proto__" && id !== "constructor" && id !== "prototype";
 }
 
 /**
  * The keys the shortcut list names in its own lines and the two lists above do not hold. The list loads with its window,
  * so an import checks against these; a test keeps them in step with the list.
  */
-const LISTED_ONLY_KEYS: readonly string[] = ["Alt+C", "Alt+D", "Alt+V", "Alt+X", "Ctrl+Shift+F"];
+const LISTED_ONLY_KEYS: readonly string[] = ["Alt+C", "Alt+D", "Alt+V", "Alt+X", "Ctrl+Shift+F", "Ctrl+Alt+P", "Ctrl+Alt+F", "X", "Y", "Z"];
 
 let refusedKeys: ReadonlySet<string> | null = null;
 
@@ -255,7 +255,7 @@ function isTextEntry(target: EventTarget | null) {
 export function runCustomShortcutKey<T extends RunnableCommand>(
   event: KeyboardEvent,
   commands: () => readonly T[],
-  options: { blocked?: boolean; unavailable?: (command: T) => void } = {},
+  options: { blocked?: boolean; unavailable?: (command: T) => void; allowed?: (id: string) => boolean } = {},
 ): boolean {
   if (event.repeat || event.isComposing || recording || options.blocked) return false;
   if (isTextEntry(event.target)) return false;
@@ -266,7 +266,7 @@ export function runCustomShortcutKey<T extends RunnableCommand>(
   }
   const combo = comboFromKeyPress(event);
   const id = combo ? commandForCombo(readCustomShortcuts(), combo) : null;
-  if (!id) return false;
+  if (!id || (options.allowed && !options.allowed(id))) return false;
   const command = commands().find((entry) => entry.id === id);
   if (!command) return false;
   event.preventDefault();

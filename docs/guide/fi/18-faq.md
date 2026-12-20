@@ -120,7 +120,7 @@ Lisätietoja: [Näkymäpalkki](chapter:view-and-workplane#the-view-bar)
 
 ### 3D-hiirtäni ei tunnisteta tai se kääntää väärään suuntaan. Mitä voin tehdä?
 
-Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls}} painiketta {{ui:workspace.spaceMouseConnect}} ja valitse laite; tämä tarvitsee tehdä vain kerran. Selain tunnistaa osan 3D-hiiristä myös peliohjaimena: silloin layerling ottaa tällaisen hiiren käyttöön heti kun liikutat sen nuppia ilman tuota napsautusta. Väärin päin toimivan suunnan voit kääntää rastimalla valinnan painikkeen alta; molemmat yhteystavat säilyttävät rastitut suunnat erillään toisistaan. Hiiren lisäpainikkeet eivät ole käytössä.
+Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls}} painiketta {{ui:workspace.spaceMouseConnect}} ja valitse laite; tämä tarvitsee tehdä vain kerran. Selain tunnistaa osan 3D-hiiristä myös peliohjaimena: silloin layerling ottaa tällaisen hiiren käyttöön heti kun liikutat sen nuppia ilman tuota napsautusta. Väärin päin toimivan suunnan voit kääntää rastimalla valinnan painikkeen alta; molemmat yhteystavat säilyttävät rastitut suunnat erillään toisistaan. Hiiren lisäpainikkeet eivät ole käytössä. Firefoxissa ja Safarissa tai 3Dconnexionin ajurin 3DxWaren kanssa valitse sen sijaan {{ui:workspace.spaceMouse3dx}}: silloin 3DxWare liikuttaa näkymää kaikissa selaimissa, ja hiiren painikkeet voivat suorittaa layerlingin komentoja, jotka asetetaan 3DxWaren asetuksissa.
 
 Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view
 [[Q]] piilottaa mitat ja [[Shift+Q]] valinnan ympärillä olevat kahvat; sama näppäin tuo ne takaisin. Nuolinäppäimet ja vetäminen toimivat edelleen, ja [[V]]-näppäintä pitämällä näet hetken kaiken. Jos haluat piilottaa enemmän, kuten ruudukon tai apuviivat, käytä näkymäpalkin valintaa {{ui:detail.title}}.
 
 Lisätietoja: [Yksityiskohtaisuus](chapter:view-and-workplane#yksityiskohtaisuus)
+
+### Voinko siirtää työkalupaneelit tai valikot toiselle näytölle?
+
+Et. Koska layerling toimii selaimessa eikä erillisenä työpöytäsovelluksena, selaimet eivät salli paneelien vetämistä selainikkunan ulkopuolelle toiselle näytölle ja rajoittavat ponnahdus- ja lisäikkunoita väärinkäytösten vuoksi – lisäksi jokainen selain käsittelee niitä eri tavalla. Interaktiivisten valikoiden siirtäminen erillisiin selainikkunoihin rikkoisi myös muotojen vetämisen työtasolle, veisi näppäimistöfokuksen pikanäppäimiltä ja aiheuttaisi selainkohtaisia virheitä. Kahdella näytöllä voit käyttää näkymäpalkin {{ui:camera.secondView}}-painiketta, joka avaa mallistasi toisen 3D-näkymän omaan ikkunaansa; pääikkunan sisällä työkalupaneeleja voi siirtää vapaasti tai pienentää, jotta työtasolle jää tilaa.
+
+Lisätietoja: [Toinen näkymä omassa ikkunassaan](chapter:view-and-workplane#toinen-naekymae-omassa-ikkunassaan)
 
 ## Tekoäly
 
@@ -196,7 +202,7 @@ Lisätietoja: [Tallennettu historia](chapter:view-and-workplane#saved-history)
 
 ### Mitä teen, kun selaimen tallennustila on täynnä?
 
-Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
+Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Editorin punaisessa ilmoituksessa on tätä varten painike {{ui:notice.designNotSavedSaveCopy}}: se lataa suunnitelman sellaisena kuin se on nyt, ilman historiaa, ja se toimii myös, kun tallennustila on täynnä. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -438,6 +444,12 @@ Se on luultavasti kaukana alustan vieressä. Avaa kohdeluettelo ({{ui:editor.too
 
 Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
 
+### Miten kirjoitan yksikön tai prosentin mittakenttään?
+
+Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
+
+Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
@@ -448,7 +460,7 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
 ### Miksi STL-tiedostoni on kymmenen kertaa liian suuri tai pieni?
 
-STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm.
+STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm. Jos ohjelma lukee luvut tuumina, malli näkyy 25,4 kertaa liian suurena: 3,5 tuumaa (88,9 mm) korkea kappale tulee sisään noin 90 tuumana. Valitse sielläkin millimetrit.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 

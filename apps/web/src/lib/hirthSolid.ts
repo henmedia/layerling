@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import type { CadModifierHirthPart } from "@/lib/cadModifierTypes";
 import { hirthCrestAngle, hirthRootAngle } from "@/lib/hirthGeometry";
@@ -27,6 +28,10 @@ type Point = { x: number; y: number; z: number };
 
 /** The Hirth joint part's exact solid in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function hirthPartSolid(cad: OcctKernel, part: CadModifierHirthPart): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildHirthPartSolid(cad, own, part));
+}
+
+function buildHirthPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierHirthPart): ShapeHandle {
   const { rx, rz, height, teeth, toothHeight, boreRadius } = part;
   const split = part.split ?? 0.5;
   if (!(rx > 0 && rz > 0 && height >= toothHeight && toothHeight > 0 && teeth >= 3 && boreRadius >= 0 && boreRadius < Math.min(rx, rz) && split >= 0 && split <= 1)) {
@@ -56,7 +61,7 @@ export function hirthPartSolid(cad: OcctKernel, part: CadModifierHirthPart): Sha
     return [at(index - 1), at(index + 1)].filter((other) => sameAngle(other.angle, corner.angle) && other.point.y < corner.point.y).map((other) => other.point);
   };
   const foot = (point: Point): Point => ({ ...point, y: bottom });
-  const polygon = (points: Point[]) => cad.makeFace(cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]))));
+  const polygon = (points: Point[]) => own(cad.makeFace(own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))))));
   const faces: ShapeHandle[] = [];
   const feet: Point[] = [];
   corners.forEach((corner, index) => {
@@ -68,29 +73,29 @@ export function hirthPartSolid(cad: OcctKernel, part: CadModifierHirthPart): Sha
   });
   faces.push(polygon(feet));
   const size = Math.max(rx, rz, height);
-  const shells = cad.getSubShapes(cad.sew(faces, size * 1e-6), "shell");
+  const shells = cad.getSubShapes(own(cad.sew(faces, size * 1e-6)), "shell").map(own);
   if (shells.length !== 1) throw new Error(`The Hirth joint's crown sewed into ${shells.length} shells`);
-  let crown = cad.makeSolid(shells[0]);
-  if (!(cad.getVolume(crown) > 0)) crown = cad.makeSolid(cad.reverseShape(shells[0]));
+  let crown = own(cad.makeSolid(shells[0]));
+  if (!(cad.getVolume(crown) > 0)) crown = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
   if (!cad.isValid(crown) || !(cad.getVolume(crown) > 0)) throw new Error("The Hirth joint's crown did not close into a valid solid");
 
   // The rim's cylinder from y = 0 to above the crests; on an oval footprint a true ellipse pushed
   // up (a stretched cylinder comes out a B-spline about 1 % too big).
   const round = Math.abs(rx - rz) <= 1e-9 * size;
   const ellipse = () => {
-    const edge = cad.makeEllipseArc({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, Math.max(rx, rz), Math.min(rx, rz), 0, 2 * Math.PI, rx >= rz ? { x: 1, y: 0, z: 0 } : { x: 0, y: 0, z: 1 });
-    return cad.extrude(cad.makeFace(cad.makeWire([edge])), 0, height + 1, 0);
+    const edge = own(cad.makeEllipseArc({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, Math.max(rx, rz), Math.min(rx, rz), 0, 2 * Math.PI, rx >= rz ? { x: 1, y: 0, z: 0 } : { x: 0, y: 0, z: 1 }));
+    return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([edge])))), 0, height + 1, 0));
   };
-  const rim = round ? cad.transform(cad.makeCylinder(rx, height + 1), Z_TO_Y_UP) : ellipse();
-  const kept = cad.common(crown, rim);
-  const pieces = cad.isSolid(kept) ? [kept] : cad.getSubShapes(kept, "solid");
+  const rim = round ? own(cad.transform(own(cad.makeCylinder(rx, height + 1)), Z_TO_Y_UP)) : ellipse();
+  const kept = own(cad.common(crown, rim));
+  const pieces = cad.isSolid(kept) ? [kept] : cad.getSubShapes(kept, "solid").map(own);
   if (pieces.length !== 1) throw new Error(`The Hirth joint came out as ${pieces.length} solids`);
   let solid = pieces[0];
   if (boreRadius > 0) {
     // Round, or with the flats of a motor shaft (Discussion #2436), stood up on y like the rest.
-    const bore = shaftBoreCutter(cad, boreRadius, part.boreFlat, height);
-    const cut = cad.cut(solid, bore);
-    const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid");
+    const bore = own(shaftBoreCutter(cad, boreRadius, part.boreFlat, height));
+    const cut = own(cad.cut(solid, bore));
+    const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
     if (solids.length !== 1) throw new Error(`The Hirth joint with its bore came out as ${solids.length} solids`);
     solid = solids[0];
   }

@@ -120,7 +120,7 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
 
-Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés.
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare.
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance
 [[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
+
+### Puis-je déplacer les panneaux d'outils ou les menus sur un deuxième écran ?
+
+Non. Comme layerling fonctionne dans le navigateur plutôt que comme une application de bureau native, les navigateurs n'autorisent pas à faire glisser des panneaux hors de la fenêtre du navigateur vers un autre écran et limitent les fenêtres contextuelles ou séparées parce qu'elles sont souvent utilisées de façon abusive — et chaque navigateur les gère différemment. Placer les menus interactifs dans des fenêtres séparées empêcherait aussi de glisser des formes sur le plan de travail, ferait perdre le focus clavier aux raccourcis et introduirait des bogues propres à chaque navigateur. Pour travailler sur deux écrans, utilisez {{ui:camera.secondView}} dans la barre de vue afin d'ouvrir une deuxième vue 3D du modèle dans sa propre fenêtre ; dans la fenêtre principale, les panneaux d'outils peuvent être déplacés librement ou repliés pour dégager le plan de travail.
+
+Pour en savoir plus : [Une deuxième vue dans sa propre fenêtre](chapter:view-and-workplane#une-deuxieme-vue-dans-sa-propre-fenetre)
 
 ## IA
 
@@ -196,7 +202,7 @@ Pour en savoir plus : [Historique enregistré](chapter:view-and-workplane#histor
 
 ### Que faire quand le stockage du navigateur est plein ?
 
-Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
+Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. La note rouge de l'éditeur a pour cela le bouton {{ui:notice.designNotSavedSaveCopy}} : il télécharge le design tel qu'il est maintenant, sans son historique, et cela fonctionne même quand le stockage est plein. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -438,6 +444,12 @@ Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets 
 
 Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
 
+### Comment saisir une unité ou un pourcentage dans un champ de mesure ?
+
+Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) et la convertit dans l'unité du champ, y compris les fractions de pouce (`1 5/8 in`), plusieurs unités (`1 ft 2 in`) et les sommes (`1 in + 3 mm`). Un pourcentage s'applique à la valeur actuelle : `50%` la divise par deux, `110%` ajoute un dixième et `(40+10)%` fonctionne aussi. Une somme avec un signe pour cent comme `10+10%` n'est pas interprétée car elle pourrait vouloir dire 10,1 ou 11 : saisissez `110%` ou `10*1.1` à la place.
+
+Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -448,7 +460,7 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Pourquoi mon STL est-il dix fois trop grand ou trop petit ?
 
-Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm.
+Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm. Si un programme lit les nombres comme des pouces, le modèle apparaît 25,4 fois trop grand : une pièce haute de 3,5 pouces (88,9 mm) arrive à environ 90 pouces. Choisissez aussi les millimètres là-bas.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 

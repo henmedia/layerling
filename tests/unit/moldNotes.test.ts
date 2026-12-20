@@ -6,6 +6,9 @@ describe("the mold's notes", () => {
     const result = { parts: [], volume: 100, warnings: [], keys: 4, vents: 0, sprues: 1 };
     expect(moldNotes(result, "twoPart")[0]).toBe("Cavity: 100 ml / 3.38 fl oz.");
     expect(moldNotes({ ...result, volume: 74.3 }, "box")[0]).toBe("Silicone needed: about 74.3 ml / 2.51 fl oz.");
+    // A slip mold has pieces, not halves.
+    expect(moldNotes(result, "slip")[0]).toBe("Plaster for all the pieces: about 100 ml / 3.38 fl oz.");
+    expect(moldNotes(result, "halves")[0]).toBe("Mold material for both halves: about 100 ml / 3.38 fl oz.");
     expect(MOLD_ML_PER_US_FL_OZ).toBeCloseTo(29.5735, 4);
   });
 

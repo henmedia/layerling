@@ -8,10 +8,10 @@
 // zu viel in der Liste: Das kostet ein paar Tokens, ein fehlendes dagegen eine Funktion.
 
 /** Einstellungen, die jeder Koerper traegt: Verjuengung, Neigung, Verschmaelerung, Drehung beim Ausziehen. */
-export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart"];
+export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "sector", "hinge"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],
@@ -20,6 +20,8 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  keyholeShank: ["keyhole"],
+  keyholeLip: ["keyhole"],
   headCrown: ["head"],
   headJaw: ["head"],
   headNeck: ["head"],
@@ -301,6 +303,7 @@ export const settingKinds = {
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
   archPartRelief: ["archPart"],
+  archPartScale: ["archPart"],
   archPartPanes: ["archPart"],
   archPartArch: ["archPart"],
   archPartOpenPanes: ["archPart"],
@@ -357,6 +360,7 @@ export const settingKinds = {
   skadisNotchLeft: ["skadis"],
   skadisNotchFront: ["skadis"],
   skadisNotchRight: ["skadis"],
+  skadisHookEveryRow: ["skadis"],
   skadisNotchWidth: ["skadis"],
   skadisNotchDepth: ["skadis"],
   skadisSlotChamfer: ["skadis"],
@@ -369,6 +373,7 @@ export const settingKinds = {
   skadisDividerHeight: ["skadis"],
   skadisDividerInsert: ["skadis"],
   skadisOpenEdges: ["skadis"],
+  skadisRailSlot: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],
@@ -443,6 +448,15 @@ export const settingKinds = {
   platformOpening: ["gratingPlatform"],
   platformOpeningWidth: ["gratingPlatform"],
   platformOpeningOffset: ["gratingPlatform"],
+  brickType: ["brick"],
+  brickLength: ["brick"],
+  brickWidth: ["brick"],
+  brickPlates: ["brick"],
+  brickStuds: ["brick"],
+  brickHollow: ["brick"],
+  brickScale: ["brick"],
+  brickPlay: ["brick"],
+  brickArm: ["brick"],
   windowFrameRows: ["windowFrame"],
   windowFrameBorder: ["windowFrame"],
   windowFrameDivider: ["windowFrame"],

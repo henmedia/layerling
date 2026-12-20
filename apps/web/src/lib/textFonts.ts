@@ -17,15 +17,17 @@ import { textNeedsJapanese, textNeedsJapaneseLevel2 } from "@/lib/japaneseText";
  * lookup.
  */
 
+// The faces came with three.js until r185, which left its example fonts out of the package; they are kept in
+// src/fonts/three with their licences (MgOpen, Droid: Apache 2.0, Kenney: CC0).
 const fontLoaders = {
-  Multilanguage: () => import("three/examples/fonts/helvetiker_bold.typeface.json"),
-  Sans: () => import("three/examples/fonts/droid/droid_sans_bold.typeface.json"),
-  Serif: () => import("three/examples/fonts/droid/droid_serif_bold.typeface.json"),
-  Script: () => import("three/examples/fonts/gentilis_bold.typeface.json"),
-  Monospace: () => import("three/examples/fonts/droid/droid_sans_mono_regular.typeface.json"),
-  Rounded: () => import("three/examples/fonts/optimer_bold.typeface.json"),
+  Multilanguage: () => import("@/fonts/three/helvetiker_bold.typeface.json"),
+  Sans: () => import("@/fonts/three/droid/droid_sans_bold.typeface.json"),
+  Serif: () => import("@/fonts/three/droid/droid_serif_bold.typeface.json"),
+  Script: () => import("@/fonts/three/gentilis_bold.typeface.json"),
+  Monospace: () => import("@/fonts/three/droid/droid_sans_mono_regular.typeface.json"),
+  Rounded: () => import("@/fonts/three/optimer_bold.typeface.json"),
   // Stencil is drawn from the Multilanguage face with straight segments.
-  Stencil: () => import("three/examples/fonts/helvetiker_bold.typeface.json"),
+  Stencil: () => import("@/fonts/three/helvetiker_bold.typeface.json"),
 } satisfies Record<string, () => Promise<{ default: unknown }>>;
 
 let loadedFonts: Record<string, Font> | null = null;
@@ -192,7 +194,7 @@ export function textFont(name: string | undefined): Font {
   if (name === JAPANESE_FONT) {
     if (japaneseFont) return japaneseFont;
     // Chosen before it arrived: Multilanguage meanwhile, and the text is drawn again when it is here.
-    void loadJapaneseTypeface();
+    loadJapaneseTypeface().catch(() => undefined);
   }
   return loadedFonts[name ?? "Multilanguage"] ?? loadedFonts.Multilanguage;
 }
@@ -347,10 +349,11 @@ export function loadChineseFile(file: ChineseFile): Promise<void> {
 }
 
 /** Waits for every file a text needs - the Japanese face, its level-2 kanji, the Chinese files - for code that draws once and cannot draw again. */
-export async function loadGlyphsForText(text: string): Promise<void> {
-  if (!textNeedsJapanese(text)) return;
+export async function loadGlyphsForText(text: string, font?: string): Promise<void> {
+  if (font !== JAPANESE_FONT && !textNeedsJapanese(text)) return;
   const ignore = () => undefined;
   await loadJapaneseTypeface().catch(ignore);
+  if (!textNeedsJapanese(text)) return;
   const waits: Promise<void>[] = [];
   if (textNeedsJapaneseLevel2(text)) waits.push(loadJapaneseLevel2().catch(ignore));
   for (const file of chineseFilesFor(text)) waits.push(loadChineseFile(file).catch(ignore));

@@ -128,7 +128,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |
-| `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
+| `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
 | `layerling_make_cable_channel` | menjalankan saluran bulat untuk kabel melalui jasad dari pintu masuk ke pintu keluar, mencari laluannya sendiri dengan selekoh lembut (Saluran kabel) |
 | `layerling_loft_sketches` | menyambungkan dua jasad lakaran menjadi bentuk loteng dari satu garis luar ke garis luar yang lain (Loteng lakaran) |
 | `layerling_separate_parts` | mengasingkan bentuk kepada bahagian longgarnya, jasad lakaran kepada satu jasad bagi setiap garis luar |
@@ -164,6 +164,9 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_add_reference_points` | menandakan titik rujukan - di tengah, bucu atau pertengahan tepi objek, atau pada kedudukan tepat - tempat bentuk boleh melekap |
 | `layerling_list_reference_points` | menyenaraikan titik rujukan bersama id dan kedudukannya |
 | `layerling_remove_reference_points` | memadamkan titik rujukan mengikut id, atau kesemuanya |
+| `layerling_add_guide_lines` | menambah garis panduan putus-putus selari dengan tepi muka atas (dengan ofset dalam mm) atau antara koordinat tepat |
+| `layerling_list_guide_lines` | menyenaraikan garis panduan dengan id dan titik hujungnya |
+| `layerling_remove_guide_lines` | memadam garis panduan mengikut id atau kesemuanya |
 | `layerling_list_notes` | membaca nota pengguna bersama teksnya, jasad yang dipinkan kepadanya dan sama ada ia merupakan permintaan untuk AI |
 | `layerling_wait_for_notes` | menunggu sehingga anda menanda {{ui:note.forAi}} pada nota, dan menyerahkan permintaan itu serta-merta |
 | `layerling_add_note` | meletakkan nota pada model, dipinkan pada objek atau bebas di atas plat |
@@ -182,6 +185,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh) |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |

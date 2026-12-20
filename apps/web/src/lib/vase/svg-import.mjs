@@ -550,8 +550,13 @@ export function svgToProfile(text, { tolerance = 0.2 } = {}) {
     const xs = crossings(poly, y)
     if (!xs.length) continue
     ts.push(t)
-    los.push(Math.min(...xs))
-    his.push(Math.max(...xs))
+    let lo = xs[0], hi = xs[0]
+    for (let i = 1; i < xs.length; i++) {
+      if (xs[i] < lo) lo = xs[i]
+      if (xs[i] > hi) hi = xs[i]
+    }
+    los.push(lo)
+    his.push(hi)
   }
   // Half: a straight vertical edge on the left almost everywhere, not on the right. A rectangle
   // (both sides straight) counts as the whole silhouette of a cylinder.

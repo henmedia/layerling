@@ -103,16 +103,40 @@ export async function saveWithLessHistoryIfNeeded<T, P>(
     if (!shrinks(error, writing) || history.length <= 1) throw error;
     firstError = error;
   }
-  for (const keep of historyTrimSteps(history.length)) {
-    const trimmed = trimHistoryWindow(history, historyIndex, keep);
+  const tryWindow = async (entries: T[], index: number) => {
     writing = false;
     try {
-      const packed = await pack(trimmed.history, trimmed.historyIndex);
+      const packed = await pack(entries, index);
       writing = true;
       await write(packed);
-      return { historyTrimmed: { kept: trimmed.history.length, total: history.length } };
+      return { historyTrimmed: { kept: entries.length, total: history.length } };
     } catch (error) {
       if (!shrinks(error, writing)) throw error;
+      return null;
+    }
+  };
+  let lastLength = history.length;
+  for (const keep of historyTrimSteps(history.length)) {
+    const trimmed = trimHistoryWindow(history, historyIndex, keep);
+    // When historyIndex lies far back, smaller `keep` values stop shrinking once the cut reaches historyIndex.
+    if (trimmed.history.length >= lastLength) continue;
+    lastLength = trimmed.history.length;
+    const saved = await tryWindow(trimmed.history, trimmed.historyIndex);
+    if (saved) return saved;
+  }
+  // Keeping the redo tail still did not fit (e.g. the user undid a huge mesh): drop the undone steps and retry.
+  const index = Math.min(Math.max(0, Math.round(historyIndex)), Math.max(0, history.length - 1));
+  if (index < history.length - 1) {
+    const undoOnly = history.slice(0, index + 1);
+    const savedUndo = await tryWindow(undoOnly, index);
+    if (savedUndo) return savedUndo;
+    let lastUndoLength = undoOnly.length;
+    for (const keep of historyTrimSteps(undoOnly.length)) {
+      const trimmed = trimHistoryWindow(undoOnly, index, keep);
+      if (trimmed.history.length >= lastUndoLength) continue;
+      lastUndoLength = trimmed.history.length;
+      const saved = await tryWindow(trimmed.history, trimmed.historyIndex);
+      if (saved) return saved;
     }
   }
   throw firstError;

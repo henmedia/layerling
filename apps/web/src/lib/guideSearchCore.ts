@@ -30,13 +30,16 @@ export type GuideFound = { at: number; len: number };
 export type GuideHit = { entry: GuideSearchEntry; score: number; folded: string; forms: string[][] };
 
 export function guideFold(text: string): string {
-  var out = "";
+  var out = "", start = 0;
   for (var i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) < 128) continue;
+    if (i > start) out += text.slice(start, i).toLowerCase();
     var letter = text.charAt(i).toLowerCase().normalize("NFD").charAt(0);
     // "ł" has no decomposition, so it is mapped by hand (Polish): one letter in, one letter out.
     out += letter === "ł" ? "l" : letter;
+    start = i + 1;
   }
-  return out;
+  return start === 0 ? text.toLowerCase() : (start < text.length ? out + text.slice(start).toLowerCase() : out);
 }
 
 export function guideForms(word: string, umlauts: boolean): string[] {
@@ -45,10 +48,10 @@ export function guideForms(word: string, umlauts: boolean): string[] {
   if (word.indexOf("ss") >= 0) forms.push(word.split("ss").join(String.fromCharCode(223)));
   if (word.indexOf(String.fromCharCode(223)) >= 0) forms.push(word.split(String.fromCharCode(223)).join("ss"));
   // The English guide is written in British English, and "select by color" has to find "colour" (Discussion #2210).
-  var spellings = ["color colour", "gray grey", "center centre", "centered centred", "centering centring", "meter metre", "neighbor neighbour", "license licence", "labeled labelled", "modeled modelled", "modeling modelling", "canceled cancelled", "beveled bevelled", "mold mould", "fiber fibre", "miter mitre"];
-  for (var s = 0; s < spellings.length; s++) {
-    var pair = spellings[s].split(" ");
-    for (var side = 0; side < 2; side++) if (word.indexOf(pair[side]) >= 0) forms.push(word.split(pair[side]).join(pair[1 - side]));
+  var spellings = ["color", "colour", "gray", "grey", "center", "centre", "centered", "centred", "centering", "centring", "meter", "metre", "neighbor", "neighbour", "license", "licence", "labeled", "labelled", "modeled", "modelled", "modeling", "modelling", "canceled", "cancelled", "beveled", "bevelled", "mold", "mould", "fiber", "fibre", "miter", "mitre"];
+  for (var s = 0; s < spellings.length; s += 2) {
+    if (word.indexOf(spellings[s]) >= 0) forms.push(word.split(spellings[s]).join(spellings[s + 1]));
+    if (word.indexOf(spellings[s + 1]) >= 0) forms.push(word.split(spellings[s + 1]).join(spellings[s]));
   }
   return forms;
 }

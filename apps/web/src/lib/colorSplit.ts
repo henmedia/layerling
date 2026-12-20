@@ -19,7 +19,8 @@ import type { Vec3 } from "@/lib/editorMeshCore";
  *   f(p) = min(depth - d_patch(p), d_rest(p) - d_patch(p)) > 0
  *
  * with d_patch the distance to the patch and d_rest the distance to the faces not handed out yet; the solid is then cut
- * out of what is left of the body. Patches handed out earlier count for neither, so two colours' common border is drawn
+ * out of the body, less what the patches before it took there, and what is left at the end is the body less all of them.
+ * Patches handed out earlier count for neither, so two colours' common border is drawn
  * only once and no sliver of the one is left along the other. Outside, every piece is the body's own surface (it is cut
  * out of the body); only the seams inside come from the level set's grid, with their corners refined onto the true
  * border, so a seam on the surface follows the paint's edge within a fraction of a millimetre.
@@ -239,6 +240,12 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   const bodyBox = new THREE.Box3();
   mesh.vertices.forEach((vertex) => bodyBox.expandByPoint(new THREE.Vector3(...vertex)));
   const madeOf = new Map<string, Solid[]>();
+  // What each set took, with its box (a hair larger, for solids that only touch), in the order they were handed out.
+  const takenSoFar: { solid: Solid; box: THREE.Box3 }[] = [];
+  const boxOf = (solid: Solid) => {
+    const { min, max } = solid.boundingBox();
+    return new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)).expandByScalar(1e-3);
+  };
   let rest = body;
   const point = new THREE.Vector3();
   const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
@@ -282,8 +289,19 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
       fine.add(color);
       continue;
     }
-    const piece = rest.intersect(region);
+    // What this set may take: the body within its region, less what the sets before it took there. Only those whose
+    // boxes reach into the region count, and the body is cut down to the region first: taking each set out of the whole
+    // rest in turn made the rest ever larger, and forty painted dots ran the kernel out of memory.
+    const regionBox = boxOf(region);
+    let piece = body.intersect(region);
     created.push(piece);
+    const before = takenSoFar.filter((entry) => entry.box.intersectsBox(regionBox)).map((entry) => entry.solid);
+    if (before.length) {
+      const earlier = before.length === 1 ? before[0] : runtime.Manifold.union(before);
+      if (earlier !== before[0]) created.push(earlier);
+      piece = piece.subtract(earlier);
+      created.push(piece);
+    }
     // Slivers the grid leaves along a border stay with the rest: an island far smaller than the patch's own solid.
     const islands = piece.decompose();
     created.push(...islands);
@@ -295,10 +313,15 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
     }
     const taken = solids.length === islands.length ? piece : runtime.Manifold.compose(solids);
     if (taken !== piece) created.push(taken);
-    const next = rest.subtract(taken);
-    created.push(next);
-    rest = next;
+    takenSoFar.push({ solid: taken, box: boxOf(taken) });
     madeOf.set(color, [...(madeOf.get(color) ?? []), taken]);
+  }
+  // The rest: the body less everything taken, in one go.
+  if (takenSoFar.length) {
+    const all = takenSoFar.length === 1 ? takenSoFar[0].solid : runtime.Manifold.union(takenSoFar.map((entry) => entry.solid));
+    if (all !== takenSoFar[0].solid) created.push(all);
+    rest = body.subtract(all);
+    created.push(rest);
   }
 
   // Of the rest, slivers left between two colours' solids join the colour they touch.
@@ -312,22 +335,31 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   created.push(...restIslands);
   if (restIslands.length > 1) {
     const largest = Math.max(...restIslands.map((island) => island.volume()));
+    const pieceBoxes = pieces.map((piece) => {
+      const other = piece.solid.boundingBox();
+      return new THREE.Box3(new THREE.Vector3(...other.min), new THREE.Vector3(...other.max));
+    });
+    const extras = new Map<number, Solid[]>();
     const keep: Solid[] = [];
     for (const island of restIslands) {
       const volume = island.volume();
       const box = island.boundingBox();
       const islandBox = new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max)).expandByScalar(1e-3);
-      const touched = volume < largest * 0.01 ? pieces.find((piece) => {
-        const other = piece.solid.boundingBox();
-        return islandBox.intersectsBox(new THREE.Box3(new THREE.Vector3(...other.min), new THREE.Vector3(...other.max)));
-      }) : undefined;
-      if (touched) {
-        const joined = touched.solid.add(island);
-        created.push(joined);
-        touched.solid = joined;
+      const touchedIndex = volume < largest * 0.01 ? pieceBoxes.findIndex((otherBox) => islandBox.intersectsBox(otherBox)) : -1;
+      if (touchedIndex >= 0) {
+        const list = extras.get(touchedIndex);
+        if (list) list.push(island);
+        else extras.set(touchedIndex, [island]);
+        pieceBoxes[touchedIndex].expandByPoint(new THREE.Vector3(...box.min)).expandByPoint(new THREE.Vector3(...box.max));
       } else {
         keep.push(island);
       }
+    }
+    for (const [index, islands] of extras) {
+      const piece = pieces[index];
+      const joined = islands.length === 1 ? piece.solid.add(islands[0]) : runtime.Manifold.union([piece.solid, ...islands]);
+      created.push(joined);
+      piece.solid = joined;
     }
     // All islands kept: `rest` stays the very handle it was, which is in `created` already (a second push would let it go twice).
     if (keep.length !== restIslands.length) {
@@ -337,6 +369,89 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   }
   if (!rest.isEmpty()) pieces.push({ color: base, solid: rest });
   // A colour with a piece is not too fine, even if one of its specks was.
+  pieces.forEach((piece) => fine.delete(piece.color));
+  if (pieces.length < 2) return { error: "oneColor" };
+  return { pieces, base, fine: [...fine] };
+}
+
+/**
+ * Several bodies, each closed by itself (a green box set on a red one, a lid on its box): every body keeps its own shape
+ * and is cut by its own paint only. Read as one mesh, the faces where two bodies touch would lie inside it and count as
+ * paint: the level sets would draw a jagged seam between them and push the one colour into the other (Discussion #2798).
+ * So a body of one colour is a piece of that colour as it is, a painted one is cut as splitSolidByColors cuts it, and the
+ * pieces of one colour are joined. Where bodies of two colours overlap, the colour with less area keeps the overlap, as a
+ * painted spot is cut out of what is round it; the colour with the most area is what is left. Null when a body is not
+ * closed by itself, as the parts of a coloured 3MF (one open shell per colour): those close only together, as one mesh.
+ */
+export function splitBodiesByColors(runtime: ManifoldToplevel, inputs: readonly ColorSplitMesh[], options: ColorSplitOptions, created: Disposable[]): ColorSplitResult | null {
+  if (inputs.length < 2) return null;
+  const regions: ColorSplitPiece[] = [];
+  const areas = new Map<string, number>();
+  const fine = new Set<string>();
+  for (const input of inputs) {
+    const mesh = weldedMesh(input);
+    if (!mesh.faces.length) continue;
+    const body = bodyOf(runtime, mesh, created);
+    if (!body) return null;
+    const own = colorAreas(mesh);
+    own.forEach((entry) => areas.set(entry.color, (areas.get(entry.color) ?? 0) + entry.area));
+    if (own.length < 2) {
+      regions.push({ color: own[0].color, solid: body });
+      continue;
+    }
+    const cut = splitSolidByColors(runtime, input, options, created);
+    if ("error" in cut) {
+      // All its paint too fine to cut: the body stays whole, in the colour with the most area.
+      own.slice(1).forEach((entry) => fine.add(entry.color));
+      regions.push({ color: own[0].color, solid: body });
+      continue;
+    }
+    regions.push(...cut.pieces);
+    cut.fine.forEach((color) => fine.add(color));
+  }
+  const ranked = [...areas.entries()].sort((left, right) => right[1] - left[1]).map(([color]) => color);
+  if (ranked.length < 2) return { error: "oneColor" };
+  const base = ranked[0];
+  // Past the most colours one split makes, a colour joins the colour with the most area, as its paint does in one body.
+  const order = ranked.slice(1, MAX_COLOR_SPLIT_COLORS);
+  ranked.slice(MAX_COLOR_SPLIT_COLORS).forEach((color) => fine.add(color));
+  const colorOf = (color: string) => (order.includes(color) ? color : base);
+  const grouped = new Map<string, Solid[]>();
+  for (const region of regions) {
+    const color = colorOf(region.color);
+    const list = grouped.get(color);
+    if (list) list.push(region.solid);
+    else grouped.set(color, [region.solid]);
+  }
+  const joined = new Map<string, Solid>();
+  for (const [color, list] of grouped) {
+    if (list.length === 1) {
+      joined.set(color, list[0]);
+      continue;
+    }
+    const both = runtime.Manifold.union(list);
+    created.push(both);
+    joined.set(color, both);
+  }
+  // The colour with the least area first: what it covers is taken out of every colour after it.
+  const solids = new Map<string, Solid>();
+  let taken: Solid | null = null;
+  for (const color of [...order].reverse().concat(base)) {
+    const whole = joined.get(color);
+    if (!whole) continue;
+    let own = whole;
+    if (taken) {
+      own = whole.subtract(taken);
+      created.push(own);
+      const grown: Solid = taken.add(whole);
+      created.push(grown);
+      taken = grown;
+    } else {
+      taken = whole;
+    }
+    if (!own.isEmpty()) solids.set(color, own);
+  }
+  const pieces = [...order, base].filter((color) => solids.has(color)).map((color) => ({ color, solid: solids.get(color)! }));
   pieces.forEach((piece) => fine.delete(piece.color));
   if (pieces.length < 2) return { error: "oneColor" };
   return { pieces, base, fine: [...fine] };

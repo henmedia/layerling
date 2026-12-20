@@ -14,7 +14,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px 8px 8px;
+  /* The toggle's own 6 px padding brings the arrow to the 8 px of the library's other sections (Discussion #2809). */
+  padding: 8px 10px 8px 2px;
 }
 
 .my-shapes-toggle {

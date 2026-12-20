@@ -78,11 +78,11 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 ### Fäst mot rutnät
 
-{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in | stud** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
 
 ### Enhet: millimeter eller tum
 
-Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen.
+Omkopplaren **mm | in | stud** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen.
 
 ### Sidfoten
 
@@ -92,6 +92,10 @@ Längst ned i fönstret: {{ui:dashboard.sponsor}} leder till sidan där du kan s
 
 På en liten skärm ger {{ui:focusMode.enter}} rubrikraden och sidfoten till arbetsytan: knappen med de två pilarna som pekar utåt uppe till höger, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosökningen slår på läget. Verktygsfältet flyttar upp och vyn når ända ned till fönsterkanten. En liten list under verktygsfältet behåller huset till startsidan, flikarna {{ui:editor.modeGeometry}} och {{ui:editor.modeSketch}}, förstoringsglaset, inställningarna och knappen med de två inåtvända pilarna som avslutar fokusläget; dra listen i dess handtag till en annan plats, eller dubbelklicka på handtaget för att sätta tillbaka den. layerling kommer ihåg valet i den aktuella webbläsaren, och när webbläsaren körs i helskärm (F11) växlar den automatiskt till fokusläge.
 Listen visar också designens namn; klicka på det för att byta namn utan att lämna fokusläget.
+
+### Förhandsvisning och presentation
+
+För att titta på modellen utan redigeraren runt omkring slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: menyfliksområdet, titelraden, sidfoten, objektlistan, egenskaperna och kamerafältet försvinner, och arbetsplanet med rutnätet och vykuben blir kvar. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bara modellen blir kvar, utan arbetsplan och markering, och webbläsaren fyller skärmen, för att visa upp en design eller för en ren skärmbild. Samma tangent, [[Esc]] eller knappen uppe till höger ger tillbaka allt som det var; båda finns också i kommandosökningen. De fungerar i 3D-redigeraren, inte i en skiss. I presentationen snurrar [[T]] eller knappen {{ui:viewMode.turntable}} vyn långsamt runt modellen, för att visa den eller för en kort skärmvideo; att dra med musen håller den.
 
 ## Din första del
 

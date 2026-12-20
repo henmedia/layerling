@@ -54,24 +54,30 @@ function cachedWords(text: string): string[] {
   return found;
 }
 
-const holds = (text: string, spellings: readonly string[]) => cachedWords(text).some((word) => spellings.some((token) => wordHolds(word, token)));
+const wordsHold = (words: readonly string[], spellings: readonly string[]) => words.some((word) => spellings.some((token) => wordHolds(word, token)));
+const holds = (text: string, spellings: readonly string[]) => wordsHold(cachedWords(text), spellings);
+
+function matchSettingTokens(tokens: readonly (readonly string[])[], text: string, options: readonly string[]): { options: string[] } | null {
+  if (tokens.length === 0) return null;
+  const words = cachedWords(text);
+  const rest = tokens.filter((spellings) => !wordsHold(words, spellings));
+  if (rest.length === 0) return { options: [] };
+  const found = options.filter((option) => {
+    const optWords = cachedWords(option);
+    return rest.every((spellings) => wordsHold(optWords, spellings));
+  });
+  return found.length > 0 ? { options: found } : null;
+}
 
 /**
  * Whether a setting matches: every typed word stands in its text, or the words its text leaves over stand together in
  * one of its choices ("printer bambu"). Those choices are named. `null`: no match.
  */
 export function matchSetting(query: string, text: string, options: readonly string[]): { options: string[] } | null {
-  const tokens = queryTokens(query);
-  if (tokens.length === 0) return null;
-  const rest = tokens.filter((spellings) => !holds(text, spellings));
-  if (rest.length === 0) return { options: [] };
-  const found = options.filter((option) => rest.every((spellings) => holds(option, spellings)));
-  return found.length > 0 ? { options: found } : null;
+  return matchSettingTokens(queryTokens(query), text, options);
 }
 
-/** The places of a text that answer the query, for marking them. */
-export function matchRanges(query: string, text: string): Array<[number, number]> {
-  const tokens = queryTokens(query).flat();
+function matchRangesTokens(tokens: readonly string[], text: string): Array<[number, number]> {
   const ranges: Array<[number, number]> = [];
   for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
     const word = match[0];
@@ -87,31 +93,55 @@ export function matchRanges(query: string, text: string): Array<[number, number]
   return ranges;
 }
 
+/** The places of a text that answer the query, for marking them. */
+export function matchRanges(query: string, text: string): Array<[number, number]> {
+  return matchRangesTokens(queryTokens(query).flat(), text);
+}
+
 function textNodes(root: Element): Text[] {
+  const hasSelect = root.getElementsByTagName("option").length > 0 || root.getElementsByTagName("optgroup").length > 0;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
-    if (node.data.trim() && !node.parentElement?.closest("option, optgroup")) nodes.push(node);
+    if (!node.data.trim()) continue;
+    if (hasSelect) {
+      const parent = node.parentElement;
+      if (parent && (parent.tagName === "OPTION" || parent.tagName === "OPTGROUP" || parent.closest("option, optgroup"))) continue;
+    }
+    nodes.push(node);
   }
   return nodes;
 }
 
-function rowTexts(element: Element): string[] {
-  const texts = textNodes(element).map((node) => node.data);
-  for (const entry of [element, ...element.querySelectorAll(`[data-help], [title], [${HELD_TITLE}]`)]) {
-    if (entry.matches(".ribbon-buttons-move, .guide-help-link")) continue;
+function rowTextsWithNodes(element: Element): { texts: string[]; nodes: Text[] } {
+  const nodes = textNodes(element);
+  const texts = nodes.map((node) => node.data);
+  const inShapeCard = Boolean(element.closest(".workspace-shape-card"));
+  const collect = (entry: Element) => {
+    if (entry.matches(".ribbon-buttons-move, .guide-help-link")) return;
     // The fields of a shape carry the name of their tab as help, which would find all of them.
-    const help = entry.closest(".workspace-shape-card") ? null : entry.getAttribute("data-help");
+    const help = inShapeCard || entry.closest(".workspace-shape-card") ? null : entry.getAttribute("data-help");
     if (help) texts.push(help);
     const title = entry.getAttribute("title") ?? entry.getAttribute(HELD_TITLE);
     if (title) texts.push(title);
-  }
-  return texts;
+  };
+  collect(element);
+  for (const entry of element.querySelectorAll(`[data-help], [title], [${HELD_TITLE}]`)) collect(entry);
+  return { texts, nodes };
 }
 
-const optionTexts = (elements: readonly Element[]) =>
-  elements.flatMap((element) => [...element.querySelectorAll("option")].map((option) => option.textContent?.trim() ?? "")).filter(Boolean);
+function optionTexts(elements: readonly Element[]): string[] {
+  const out: string[] = [];
+  for (const element of elements) {
+    const options = element.getElementsByTagName("option");
+    for (let i = 0; i < options.length; i += 1) {
+      const text = options[i].textContent?.trim();
+      if (text) out.push(text);
+    }
+  }
+  return out;
+}
 
 type Row = { element: Element; followers: Element[] };
 
@@ -160,6 +190,8 @@ function setHighlights(ranges: Range[]) {
 /** Searches every section shown and returns the number of hits of each. */
 export function applySettingsSearch(root: Element, { query, mode, keywords, kept }: SettingsSearchOptions): SettingsSearchCounts {
   clearSettingsSearch(root);
+  const tokens = queryTokens(query);
+  const flatTokens = tokens.flat();
   const filter = mode === "filter";
   const counts: SettingsSearchCounts = {};
   const ranges: Range[] = [];
@@ -167,9 +199,10 @@ export function applySettingsSearch(root: Element, { query, mode, keywords, kept
   const hide = (element: Element) => {
     if (filter) element.setAttribute(ATTR.hidden, "");
   };
-  const markWords = (element: Element) => {
-    for (const node of textNodes(element)) {
-      for (const [from, to] of matchRanges(query, node.data)) {
+  const markNodes = (nodes: readonly Text[]) => {
+    if (flatTokens.length === 0) return;
+    for (const node of nodes) {
+      for (const [from, to] of matchRangesTokens(flatTokens, node.data)) {
         const range = document.createRange();
         range.setStart(node, from);
         range.setEnd(node, to);
@@ -177,22 +210,29 @@ export function applySettingsSearch(root: Element, { query, mode, keywords, kept
       }
     }
   };
-  const mark = (element: Element) => {
-    element.setAttribute(ATTR.hit, "");
-    markWords(element);
-  };
-  const hits = (row: Row): boolean => {
+  const markWords = (element: Element) => markNodes(textNodes(element));
+  const evaluate = (row: Row): { matched: boolean; nodesByElement: Text[][] } => {
     const elements = rowElements(row);
-    const texts = elements.flatMap(rowTexts);
-    const extra = texts.flatMap((text) => keywords.get(text.trim()) ?? []);
-    const match = matchSetting(query, [...texts, ...extra].join(" "), optionTexts(elements));
-    if (!match) return kept.has(row.element);
+    const texts: string[] = [];
+    const nodesByElement: Text[][] = [];
+    for (const element of elements) {
+      const info = rowTextsWithNodes(element);
+      nodesByElement.push(info.nodes);
+      for (const text of info.texts) texts.push(text);
+    }
+    const extra: string[] = [];
+    for (const text of texts) {
+      const found = keywords.get(text.trim());
+      if (found) extra.push(...found);
+    }
+    const match = matchSettingTokens(tokens, extra.length ? `${texts.join(" ")} ${extra.join(" ")}` : texts.join(" "), optionTexts(elements));
+    if (!match) return { matched: kept.has(row.element), nodesByElement };
     if (match.options.length > 0) {
       const named = match.options.slice(0, MAX_NAMED_OPTIONS).join(", ");
       row.element.setAttribute(ATTR.options, match.options.length > MAX_NAMED_OPTIONS ? `${named}, …` : named);
     }
     kept.add(row.element);
-    return true;
+    return { matched: true, nodesByElement };
   };
   /** How many settings of this wrapper match. */
   const search = (container: Element): number => {
@@ -218,11 +258,16 @@ export function applySettingsSearch(root: Element, { query, mode, keywords, kept
     }
     let count = 0;
     for (const row of rows) {
-      if (hits(row)) {
+      const { matched, nodesByElement } = evaluate(row);
+      const elements = rowElements(row);
+      if (matched) {
         count += 1;
-        rowElements(row).forEach(mark);
+        for (let i = 0; i < elements.length; i += 1) {
+          elements[i].setAttribute(ATTR.hit, "");
+          markNodes(nodesByElement[i]);
+        }
       } else {
-        rowElements(row).forEach(hide);
+        elements.forEach(hide);
       }
     }
     for (const element of inner) count += search(element);
@@ -235,9 +280,11 @@ export function applySettingsSearch(root: Element, { query, mode, keywords, kept
       }
     }
     for (const element of headings) {
-      if (!hits({ element, followers: [] })) continue;
+      const { matched, nodesByElement } = evaluate({ element, followers: [] });
+      if (!matched) continue;
       count += 1;
-      mark(element);
+      element.setAttribute(ATTR.hit, "");
+      markNodes(nodesByElement[0]);
     }
     if (count === 0) hide(container);
     return count;
@@ -246,7 +293,7 @@ export function applySettingsSearch(root: Element, { query, mode, keywords, kept
     let count = search(section);
     const title = section.querySelector(`${SECTION_HEADING} strong`);
     // Typed the name of a tab: the whole of it, when nothing in it goes by that name.
-    if (count === 0 && title && matchSetting(query, title.textContent ?? "", [])) {
+    if (count === 0 && title && matchSettingTokens(tokens, title.textContent ?? "", [])) {
       for (const element of [section, ...section.querySelectorAll(`[${ATTR.hidden}]`)]) element.removeAttribute(ATTR.hidden);
       count = 1;
     }

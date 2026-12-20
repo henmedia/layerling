@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { printVolume, printWeight, vaseChecks, VASE_MODE_BOTTOM } from "@/lib/vase/vase-geometry.mjs";
 import { assemblyCollisions } from "@/lib/vase/vase-collisions.mjs";
 import { assembledMesh, buildParts, layoutParts, meshBox, placePoint, type VasePart } from "@/lib/vase/vase-parts.mjs";
@@ -48,6 +48,7 @@ function rememberVaseBody(key: string, body: VaseBody) {
 }
 
 let worker: Worker | null = null;
+let workerDisabled = false;
 let requestCounter = 0;
 /**
  * Steps of a held value (see vaseShapePatchOffThread) are shown some way apart: showing one takes the editor a
@@ -128,6 +129,20 @@ function settleRequest(requestId: number, settle: (entry: { key: string; resolve
   }
 }
 
+/** Terminates the vase worker and clears cached vase bodies when no build is active or queued. */
+export function releaseIdleVaseWorker() {
+  if (building || pending.size > 0 || waiting.size > 0) return false;
+  let released = false;
+  if (worker) {
+    worker.terminate();
+    worker = null;
+    released = true;
+  }
+  builtCache.clear();
+  latestForShape.clear();
+  return released;
+}
+
 /**
  * The worker is gone or stuck: what it was building is built here instead, and the next change gets a new worker.
  * Changes still waiting for their turn stay in line and go to that new worker.
@@ -158,6 +173,10 @@ function ensureWorker() {
     if (worker !== next) return;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
+      if (buildsDiffer(BUILD_ID, event.data.build)) {
+        workerDisabled = true;
+        dropWorker("The vase worker belongs to another build");
+      }
       return;
     }
     const answer = event.data;
@@ -183,6 +202,10 @@ function ensureWorker() {
 
 /** Sends a request to the worker, with a clock that gives the worker up if no answer comes. */
 function postToWorker(request: VaseBodyWorkerRequest) {
+  if (workerDisabled) {
+    dropWorker("The vase worker belongs to another build");
+    return;
+  }
   let target: Worker;
   try {
     target = ensureWorker();
@@ -231,7 +254,7 @@ export function vaseShapePatchOffThread(
     options.beforeApply?.();
     return vaseShapePatch(shape, vase, draft);
   };
-  if (builtCache.has(key) || typeof Worker === "undefined" || typeof window === "undefined") {
+  if (builtCache.has(key) || workerDisabled || typeof Worker === "undefined" || typeof window === "undefined") {
     apply(patch());
     return;
   }
@@ -452,7 +475,7 @@ export function vaseDrawingPatch(shape: { vase?: unknown }, drawing: VaseSetting
 /** The vase's own settings from the drawing boards' ones (height and diameter kept as stored) and the frame's height. */
 function vaseDrawingTarget(shape: { vase?: unknown }, drawing: VaseSettings) {
   const stored = normalizeVaseSettings(shape.vase);
-  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter });
+  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter, ...(stored.vaseV2 === true ? { vaseV2: true } : { vaseV2: undefined }) });
   const body = Math.max(1, drawing.height);
   return { vase, height: vase.legMode === "angeformt" ? body + vase.legHeight : body };
 }

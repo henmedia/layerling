@@ -128,7 +128,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_cookie_cutter` | iz predmetov naredi modelček za piškote: steno z rezilnim robom in rob okoli zrcaljenega obrisa (Modelček) |
 | `layerling_flexi_joints` | razreže plosko telo na člene z zgibi, natisnjenimi na mestu, ki se gibljejo vstran ali zlagajo gor in dol (Flexi zgibi) |
 | `layerling_make_lid` | naredi pokrov za telo, odprto zgoraj: vstavljen, poveznjen ali raven, z izbranim ujemom in po želji z magneti (Pokrov) |
-| `layerling_make_mold` | naredi kalup ali matrico iz modela: dvodelni kalup za ulivanje (tudi štiridelni, ulit skozi šiv, z luknjo za stenj), okvir za vlivanje silikona, tanek silikonski kalup z lupino, kalup z jedrom za posodo, dve ohišji za ulivanje polovic kalupa, odprt kalup ali žig in matrico za pločevino; pove, kaj zmešati (Kalup in matrica) |
+| `layerling_make_mold` | naredi kalup ali matrico iz modela: dvodelni kalup za ulivanje (tudi štiridelni, ulit skozi šiv, z luknjo za stenj), okvir za vlivanje silikona, tanek silikonski kalup z lupino, kalup z jedrom za posodo, dve ohišji za ulivanje polovic kalupa, mavčni kalup iz delov za vlivanje livne mase z natisnjenimi škatlami za njihovo vlivanje, odprt kalup ali žig in matrico za pločevino; pove, kaj zmešati (Kalup in matrica) |
 | `layerling_make_cable_channel` | spelje okrogel kanal za kabel skozi telo od vstopa do izstopa in sam najde pot z blagimi ovinki (Kabelski kanal) |
 | `layerling_loft_sketches` | poveže dve telesi iz skice v prehod od enega obrisa do drugega (Prehod med skicama) |
 | `layerling_separate_parts` | razstavi obliko z ločenimi deli, telo iz skice na eno telo za vsak obris |
@@ -164,6 +164,9 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_add_reference_points` | postavi referenčne točke - na sredine, vogale ali sredine robov objektov ali na natančna mesta -, na katere se oblike zaskočijo |
 | `layerling_list_reference_points` | našteje referenčne točke z oznako in lego |
 | `layerling_remove_reference_points` | izbriše referenčne točke po oznaki ali vse |
+| `layerling_add_guide_lines` | doda črtkana vodila vzporedno z robovi zgornje ploskve (z odmikom v mm) ali med točnimi koordinatami |
+| `layerling_list_guide_lines` | izpiše vodila z njihovimi id-ji in krajišči |
+| `layerling_remove_guide_lines` | izbriše vodila po id-ju ali vsa hkrati |
 | `layerling_list_notes` | prebere uporabnikove zapiske z besedilom, telesom, na katero je vsak pripet, in ali je naloga za UI |
 | `layerling_wait_for_notes` | počaka, da pri opombi označite {{ui:note.forAi}}, in zahtevo takoj preda |
 | `layerling_add_note` | postavi zapisek na model, pripet na predmet ali prost na plošči |
@@ -182,6 +185,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_delete_custom_shape` | odstrani lastno obliko; vstavljena telesa ostanejo |
 | `layerling_show_workplane` | skrije ploščo z njeno mrežo in jo spet prikaže, na primer za sliko spodnje strani (samo pogled) |
 | `layerling_focus_mode` | vklopi in izklopi način osredotočenja: skrije naslovno vrstico in nogo za več prostora (le okvir urejevalnika) |
+| `layerling_view_mode` | vklopi in izklopi predogled (vrstice in plošče skrite, delovna ravnina ostane) ali predstavitev (samo model, cel zaslon) |
 | `layerling_detail_level` | prebere ali nastavi raven podrobnosti urejevalnika ali skice: koliko pomožnih prikazov se riše okoli modela (samo pogled) |
 | `layerling_set_section_view` | prereže pogled vzdolž ravnine, da se vidi notranjost (samo pogled, nič se ne razreže) |
 | `layerling_measurements` | prikaže ali skrije meritve merilnega traku in jih našteje z njihovimi dolžinami, ter skrije ali prikaže mere okoli izbora kot [[Q]], in vnese dolžino za eno od njih, kar premakne telo na njenem koncu kot klik na število |

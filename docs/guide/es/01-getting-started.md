@@ -78,11 +78,11 @@ El nombre del diseño ({{ui:confirm.projectName}}) está arriba del todo. Haz cl
 
 ### Cuadrícula de ajuste
 
-{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in | stud** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
 
 ### Unidad: milímetros o pulgadas
 
-El interruptor **mm | in**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste.
+El interruptor **mm | in | stud**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste.
 
 ### El pie de página
 
@@ -92,6 +92,10 @@ En la parte de abajo de la ventana: {{ui:dashboard.sponsor}} lleva a la página 
 
 En una pantalla pequeña, {{ui:focusMode.enter}} cede la fila del título y el pie de página al trabajo: lo activan el botón con las dos flechas hacia fuera arriba a la derecha, [[Ctrl]]+[[Mayús]]+[[F]] o la búsqueda de comandos. La cinta sube y la vista llega hasta el borde de la ventana. Una pequeña barra bajo la cinta conserva la casa para la página de inicio, las pestañas {{ui:editor.modeGeometry}} y {{ui:editor.modeSketch}}, la lupa, los ajustes y el botón con las dos flechas hacia dentro, que termina el modo; arrastra la barra por su asa a otro sitio, y un doble clic en el asa la devuelve. layerling recuerda la elección en este navegador y, mientras el navegador ocupa toda la pantalla (F11), pasa solo al modo concentración.
 La barra también muestra el nombre del diseño; haz clic en él para cambiarlo sin salir del modo concentración.
+
+### Vista previa y presentación
+
+Para mirar el modelo sin el editor alrededor, [[Ctrl]]+[[Alt]]+[[P]] activa la {{ui:viewMode.preview}}: desaparecen la cinta, la fila del título, el pie, la lista de objetos, las propiedades y la barra de la cámara, y se quedan el plano de trabajo con su rejilla y el cubo de vista. [[Ctrl]]+[[Alt]]+[[F]] activa la {{ui:viewMode.presentation}}: solo queda el modelo, sin plano de trabajo ni selección, y el navegador llena la pantalla, para enseñar un diseño o para una captura de pantalla limpia. La misma tecla, [[Esc]] o el botón de arriba a la derecha lo devuelve todo como estaba; ambas están también en la búsqueda de comandos. Funcionan en el editor 3D, no en un boceto. En la presentación, [[T]] o el botón {{ui:viewMode.turntable}} gira la vista despacio alrededor del modelo, para mostrarlo o para un vídeo corto de pantalla; arrastrar con el ratón la detiene.
 
 ## Tu primera pieza
 

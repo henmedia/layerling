@@ -41,7 +41,9 @@ export function scalePercentToApply(settings: ScalePercentSettings, selectionSiz
 
 /** The original's size is typed in metres, or in feet with imperial units: nobody measures a tree in millimetres. */
 function realSizeUnit(workspace: WorkplaneWorkspaceSettings) {
-  return workspace.units === "Imperial" ? { label: "ft", millimetres: 304.8 } : { label: "m", millimetres: 1000 };
+  return workspace.units === "Imperial"
+    ? { label: "ft", millimetres: 304.8, parseWorkspace: { units: "Imperial", scale: "1:1 (feet)" } as const }
+    : { label: "m", millimetres: 1000, parseWorkspace: { units: "Metric (Default)", scale: "1:1000 (meters)" } as const };
 }
 
 /** 87, 22.5: no trailing zeros. */
@@ -195,7 +197,7 @@ function ModelScaleFields({
   const percent = scalePercentToApply(settings, selectionSize);
   const inRange = modelScalePercentInRange(percent);
   const unit = lengthDisplayUnit(workspace).label;
-  const scaled = (value: number) => formatLengthMm(value * percent / 100, workspace.accuracy);
+  const scaled = (value: number) => formatLengthMm(value * percent / 100, workspace.accuracy, workspace);
   // Enter in a field applies at once, with the value just typed (#760).
   const applyWith = (patch: Partial<ScalePercentSettings>) => {
     const next = scalePercentToApply({ ...settings, ...patch }, selectionSize);
@@ -286,6 +288,7 @@ function ModelScaleFields({
             coarse={{ step: 0.5, max: 50 }}
             decimals={3}
             unit={real.label}
+            parseWorkspace={real.parseWorkspace}
             workspace={workspace}
             onEnter={(value) => applyWith({ realSize: value * real.millimetres })}
             onChange={(value) => onChange({ realSize: value * real.millimetres })}

@@ -32,7 +32,7 @@ export function useWheelField(
       event.preventDefault();
       latest.current.onTurn({
         direction: turn < 0 ? 1 : -1,
-        keys: { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey },
+        keys: { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey },
       });
       // After the render that writes the new text into the field.
       window.requestAnimationFrame(() => {

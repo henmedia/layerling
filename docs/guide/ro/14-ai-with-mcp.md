@@ -128,7 +128,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |
-| `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță deschisă sau un poanson și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Mold & die) |
+| `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță de ipsos din bucăți pentru turnarea barbotinei cu cutii tipărite în care se toarnă, o matriță deschisă sau un poanson și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Mold & die) |
 | `layerling_make_cable_channel` | trece un canal rotund pentru un cablu prin corp, de la o intrare la o ieșire, găsindu-și singur drumul cu curbe line (Cable channel) |
 | `layerling_loft_sketches` | unește două corpuri din schiță într-o tranziție de la un contur la celălalt (Loft sketches) |
 | `layerling_separate_parts` | desparte o formă în părțile ei libere, un corp din schiță într-un corp pentru fiecare contur |
@@ -164,6 +164,9 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_reference_points` | marchează puncte de referință - în centrul, colțurile sau mijloacele muchiilor obiectelor, sau în poziții exacte - pe care se fixează formele |
 | `layerling_list_reference_points` | listează punctele de referință cu id-urile și pozițiile lor |
 | `layerling_remove_reference_points` | șterge puncte de referință după id sau pe toate |
+| `layerling_add_guide_lines` | adaugă linii de ghidare punctate paralele cu muchiile feței superioare (cu decalaj în mm) sau între coordonate exacte |
+| `layerling_list_guide_lines` | listează liniile de ghidare cu id-urile și capetele lor |
+| `layerling_remove_guide_lines` | șterge liniile de ghidare după id sau pe toate odată |
 | `layerling_list_notes` | citește notițele utilizatorului cu textul lor, corpul de care este fixată fiecare și dacă este o cerere pentru IA |
 | `layerling_wait_for_notes` | așteaptă până când bifezi {{ui:note.forAi}} la o notiță și predă imediat cererea |
 | `layerling_add_note` | pune o notiță pe model, fixată de un obiect sau liberă pe platformă |
@@ -182,6 +185,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |
 | `layerling_show_workplane` | ascunde și arată platforma cu grila ei, de exemplu pentru o poză a părții de dedesubt (doar vizualizarea) |
 | `layerling_focus_mode` | pornește și oprește modul de concentrare: ascunde rândul de titlu și subsolul pentru mai mult spațiu (doar cadrul editorului) |
+| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet) |
 | `layerling_detail_level` | citește sau setează nivelul de detaliu al editorului sau al schiței: câte ajutoare sunt desenate în jurul modelului (doar vizualizarea) |
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |

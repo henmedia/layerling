@@ -26,6 +26,8 @@ Luonnostilan valintanauha on jaettu osa-alueisiin. Alla jokaisella työkalulla o
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Napsauta pisteitä peräkkäin.
 Pidä [[Shift]] painettuna kohdistaaksesi uuden viivan 15° askelin, mukaan lukien vaaka- ja pystysuunnat.
+Napautus [[X]] tai [[Y]] pitää sen sijaan viivan täsmälleen vaakasuorana tai pystysuorana, kunnes napsautat; katkoviiva ja ilmoitus ylhäällä näyttävät sen, ja sama näppäin uudelleen vapauttaa sen.
+Pyöritä hiiren rullaa, niin viiva pitenee tai lyhenee hieman: 0,01 mm napsahdukselta, 0,1 mm näppäimellä [[Shift]]. Pidä [[Z]] painettuna pyörittäessäsi, niin rulla zoomaa sen sijaan.
 => Uuden viivan pituus ja kulma näkyvät osoittimen vieressä.
 Jos haluat syöttää pituuden numeroina, katso [Viivat numeroilla](#lines-by-numbers).
 > Jokainen napsauttamasi piste osuu ruudukkoon, joka on valittu asetuksessa {{ui:inspector.snapGrid}}. Kun [[Shift]] on painettuna, 15° askel menee edelle: pituus kulkee yhä ruudukon askelin, mutta päätepiste voi osua ruudukon viivojen väliin.
@@ -74,7 +76,7 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 > Veto ei noudata kohdistusruudukkoa, jotta se seuraa kättäsi. Jälkikäteen vetämäsi piste sen sijaan tarttuu ruudukkoon, ellei asetus {{ui:inspector.snapGrid}} ole kytketty pois päältä.
 :::
 
-> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
+> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. [[8]] erottaa valittujen tasaisten pisteiden kahvat. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
 
 > Kun viiva, käyrä tai kaari on kesken, nuolinäppäimet siirtävät seuraavaa pistettä yhden ruudukkoaskeleen ([[Shift]] suurempi askel, [[Alt]] hieno askel) ja näyttävät esikatselun, pituuden ja kulman tavalliseen tapaan; [[Enter]] asettaa pisteen, ja hiiren liikuttaminen palauttaa ohjauksen osoittimelle.
 
@@ -114,6 +116,8 @@ Vedä valintaruutu tyhjän alueen yli valitaksesi kaiken sen sisällä olevan; p
 Vedä viivaa siirtääksesi sitä molemmista päistään – tai koko valintaa, jos viiva kuuluu siihen.
 Nuolinäppäimet siirtävät valintaa yhden ruudukkoaskeleen verran, ja yhdessä näppäimen [[Shift]] kanssa suuremman askeleen.
 Pidä [[Shift]] painettuna vetämisen aikana pitääksesi liikkeen yhdellä akselilla.
+Napauta vetäessäsi [[X]] tai [[Y]], niin siirto pysyy sillä akselilla, kunnes päästät irti; sama näppäin uudelleen vapauttaa sen.
+Pyöritä hiiren rullaa vetäessäsi, niin vedettävä siirtyy askeleen pidemmälle vedon suuntaan; rullan lisäys säilyy, kunnes päästät irti.
 :::
 
 ::: Valinnan ympärillä oleva kehys
@@ -124,6 +128,7 @@ Vedä kulmien ulkopuolella olevista kaarevista nuolista kääntääksesi koko va
 => Osoittimen yläpuolella oleva luku näyttää kulman; kun [[Shift]] on painettuna, kierto etenee 15° askelin.
 => Kääntäessä näkyviin tulee rengas: kun osoitin on sen sisällä, kierto kohdistuu 22,5° askelin, ja ulkopuolella kokonaisina asteina ruudukosta riippumatta.
 [[R]] kääntää kokonaista suljettua ääriviivaa 45° jokaisella painalluksella.
+Pyöritä hiiren rullaa pitäessäsi kahvasta kiinni, niin valinta kasvaa tai pienenee askeleen tai kääntyy askeleen pidemmälle.
 :::
 
 ::: Luonnoksen yläpuolella oleva palkki
@@ -226,6 +231,10 @@ Kulma lasketaan vastapäivään oikealta: 0° oikealle, 90° ylös, 180° vasemm
 Valitse suora viiva ja napsauta esiin tulevassa palkissa {{ui:sketch.curveLine}}: sivu kaartuu käyräksi kuten Tinkercadissa ja näyttää kaksi kahvaansa. Muotoile kaarta vetämällä kahvoista; mitä kauemmas kahvan vedät, sitä voimakkaammin viiva kaartuu. Osoittimen alla kahva muuttuu oranssiksi, ja se ottaa vastaan myös hieman viereen osuneen napsautuksen, jottei alla oleva mallikuva siirry vahingossa. Painike {{ui:sketch.straightenLine}} tekee sivusta taas suoran. Valitun pisteen voi pyöristää toiminnolla {{ui:sketch.smooth}}: se saa omat kahvansa ja sen vieressä olevat viivat muuttuvat kaariksi. Kun valittuna on vähintään kolme pistettä, palkin toiminto {{ui:sketch.curveThroughPoints}} piirtää yhden yhtenäisen kaaren ensimmäisestä pisteestä viimeiseen kaikkien väliin jäävien pisteiden kautta samaan tapaan kuin työkalu {{ui:sketch.smooth}}; kahden päätepisteen ulkopuoliset viivat pysyvät ennallaan. Muissa ohjelmissa tätä kutsutaan nimellä ”Fit curve” tai ”Fit point spline”. Näillä kahdella on selvä ero: {{ui:sketch.curveLine}} taivuttaa jokaisen valitun sivun erikseen ja säilyttää kulmat niiden välissä esimerkiksi yhden sivun kaarta varten; {{ui:sketch.curveThroughPoints}} kuljettaa yhden käyrän pisteiden läpi jättämättä kulmia, mikä sopii jäljitetyn sahalaitaisen reunan tasoittamiseen. Napsauta kahvaa, niin se korostuu: nuolinäppäimet siirtävät sitä tällöin yhden ruudukkoaskeleen verran ja yhdessä näppäimen [[Shift]] kanssa suuremman askeleen, joten saat kaaren asetettua tarkasti. Palkin {{ui:sketch.flipCurve}} siirtää käyrän sivun kaaren toiselle puolelle päätepisteiden välistä suoraa, jos se pullistuu väärään suuntaan. {{ui:sketch.splitHandles}} erottaa valitun kaarevan pisteen tai useiden valittujen pisteiden ja viivojen kahvat kerralla yhdessä kumousaskeleessa muotoa muuttamatta; terävät kulmat ilman kahvoja ja lukitut pisteet jätetään koskemattomiksi.
 
 Piste näyttää lajinsa muodollaan: **ympyrä** on pehmeä piste, **neliö** on piste, jonka kahvat liikkuvat erikseen (jaetut kahvat) ja **vinoneliö** on kulma ilman kahvoja.
+
+Kun {{ui:sketch.select}} on valittuna, [[Alt]] ja napsautus pisteessä muuttaa kulman tasaiseksi pisteeksi ja tasaisen tai erotetun pisteen takaisin kulmaksi. Pidä [[Alt]] painettuna, kun tartut kahvaan: kahvat erotetaan ja vain se puoli liikkuu. [[8]] erottaa valittujen tasaisten pisteiden kahvat.
+
+Kun {{ui:sketch.select}} on valittuna, pidä [[Alt]] painettuna ja vedä mistä tahansa viivan kohdalta taivuttaaksesi suoran sivun suoraan kaareksi tai muokataksesi kaarta reaaliaikaisella esikatselulla; päätepisteet pysyvät paikallaan ja kahvat säätyvät automaattisesti (tasaisissa pisteissä vastakkaiset kahvat pysyvät samalla linjalla). Vapautus tallentuu yhtenä kumousaskeleena, [[Esc]] peruuttaa vedon, ja tavallinen veto siirtää viivaa edelleen.
 
 Arvot voi myös kirjoittaa suoraan. Valitun pisteen kohdalla palkissa näkyvät kentät {{ui:sketch.selectionX}} ja {{ui:sketch.selectionY}}: pisteen sijainti millimetreinä luonnoksen origosta, ja Y kasvaa ylöspäin. Napsauta kahvaa, niin palkissa näkyvät niiden sijaan kentät {{ui:sketch.handleX}} ja {{ui:sketch.handleY}}: kahvan sijainti omasta pisteestään mitattuna. Pehmeässä pisteessä vastakkainen kahva kääntyy mukana. Anna toisen puolen vastaavalle kahvalle sama Y ja vastakkaismerkkinen X, niin kaaresta tulee täysin peilattu; toiminto {{ui:sketch.mirror}} peilaa koko puoliskon kerralla.
 
@@ -378,10 +387,12 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Ctrl]]+[[A]] | valitse kaikki pisteet ja viivat |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
-| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin |
+| [[X]], [[Y]] | piirrettäessä tai vedettäessä: pidä viiva tai siirto sillä akselilla; sama näppäin uudelleen vapauttaa |
+| hiiren rulla | piirrettäessä tai vedettäessä: hieman pidempi tai lyhyempi; [[Z]] painettuna: zoomaus |
+| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat, viivan vetäminen taivuttaa sen kaareksi |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
 | [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
-| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois |
+| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois; [[8]] erottaa valittujen tasaisten pisteiden kahvat |
 | [[R]] | käännä suljettua luonnosta 45° |
 | [[Ctrl]]+[[L]] | lukitse tai avaa valitun ääriviivan tai mallikuvan lukitus |
 | [[N]] | lisää muistiinpano: seuraava napsautus asettaa sen luonnokseen |

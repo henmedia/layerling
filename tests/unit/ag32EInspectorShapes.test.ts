@@ -80,6 +80,6 @@ describe("Antigravity round 32, fork E", () => {
     expect(SHAPE_KEYWORDS[entry.id]).toEqual(expect.arrayContaining([industrial.name, industrial.enName]));
     // The style's own words stay first.
     expect(SHAPE_KEYWORDS["archPart-industrial"]?.[0]).toBe("factory");
-    expect(SHAPE_KEYWORDS.box).toEqual(["cube", "block", "quader", "wuerfel", "würfel", "rechteck"]);
+    expect(SHAPE_KEYWORDS.box).toEqual(["cube", "block", "quader", "wuerfel", "würfel", "rechteck", "cubo"]);
   });
 });

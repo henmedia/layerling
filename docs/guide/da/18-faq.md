@@ -120,7 +120,7 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
 
-I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke.
+I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, sætter du i stedet hak i {{ui:workspace.spaceMouse3dx}}: så flytter 3DxWare visningen i alle browsere, og musens knapper kan køre layerlings kommandoer, indstillet i 3DxWares indstillinger.
 
 Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 [[Q]] skjuler målene og [[Shift+Q]] håndtagene omkring markeringen; samme tast henter dem tilbage. Piletasterne og træk virker stadig, og holder du [[V]] nede, ses alt et øjeblik. Skal mere væk, for eksempel gitteret eller hjælpelinjerne, så brug {{ui:detail.title}} i visningslinjen.
 
 Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
+
+### Kan jeg flytte værktøjspaneler eller menuer over på en anden skærm?
+
+Nej. Fordi layerling kører i browseren i stedet for som et indbygget skrivebordsprogram, tillader browsere ikke at trække paneler uden for browservinduet over på en anden skærm, og de begrænser pop op-vinduer og separate vinduer, fordi de ofte misbruges – og hver browser håndterer dem forskelligt. At lægge interaktive menuer i egne browservinduer ville også ødelægge træk-og-slip af former til arbejdsplanet, fjerne tastaturfokus fra genveje og skabe browserspecifikke fejl. Til to skærme kan du bruge {{ui:camera.secondView}} i visningsbjælken til at åbne en ekstra 3D-visning af dit design i sit eget vindue; i hovedvinduet kan værktøjspanelerne flyttes frit eller foldes sammen, så der er plads til arbejdsplanet.
+
+Mere: [En anden visning i sit eget vindue](chapter:view-and-workplane#en-anden-visning-i-sit-eget-vindue)
 
 ## AI
 
@@ -196,7 +202,7 @@ Mere: [Gemt historik](chapter:view-and-workplane#gemt-historik)
 
 ### Hvad gør jeg, når browserens lager er fuldt?
 
-Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
+Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Den røde besked i editoren har knappen {{ui:notice.designNotSavedSaveCopy}} til det: den downloader designet, som det er nu, uden historik, og det virker også, når lageret er fuldt. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -438,6 +444,12 @@ Den ligger sandsynligvis langt ved siden af pladen. Åbn objektlisten ({{ui:edit
 
 Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
+### Hvordan indtaster jeg en enhed eller procent i et målfelt?
+
+Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
+
+Mere: [Former](chapter:shapes#formens-indstillinger)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -448,7 +460,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 
 ### Hvorfor er min STL ti gange for stor eller for lille?
 
-En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm.
+En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm. Læser et program tallene som tommer, vises modellen 25,4 gange for stor: en del på 3,5 tommer (88,9 mm) i højden kommer ind som cirka 90 tommer. Vælg også millimeter dér.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
 

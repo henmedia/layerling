@@ -20,6 +20,7 @@ import { customRecentShapeKey, storeRecentShape } from "@/lib/shapeLibrarySectio
 import { t, tPlural } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { importLylProject, type exportLylProject } from "@/lib/lylProject";
+import { warnOfNewerDesign } from "@/lib/newerDesignWarning";
 import {
   createMyShapeFolder,
   customShapesBackupEntries,
@@ -275,6 +276,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
         setNotice(t("status.insertDesignEmpty", { name: file.name }));
         return false;
       }
+      warnOfNewerDesign(file.name, restored.savedWithNewerVersion);
       const placed = placeInsertedDesign(restored, notesRef.current);
       addInsertedBodies(restored.assets, placed, tPlural(placed.shapes.length, "status.insertedDesign", "status.insertedDesign", { name: file.name }));
       return true;

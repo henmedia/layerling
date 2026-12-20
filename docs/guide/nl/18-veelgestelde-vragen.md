@@ -120,7 +120,7 @@ Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
 ### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
 
-Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt.
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt. In Firefox en Safari, of met 3DxWare, het stuurprogramma van 3Dconnexion, vink je in plaats daarvan {{ui:workspace.spaceMouse3dx}} aan: 3DxWare beweegt dan de weergave in elke browser, en de knoppen van de muis kunnen opdrachten van layerling uitvoeren, ingesteld in de instellingen van 3DxWare.
 
 Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
 
@@ -135,6 +135,12 @@ Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 [[Q]] verbergt de maten en [[Shift+Q]] de hendels rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
 
 Meer: [Detailniveau](chapter:weergave-en-werkvlak#detailniveau)
+
+### Kan ik gereedschapspanelen of menu's naar een tweede monitor verplaatsen?
+
+Nee. Omdat layerling in de browser draait in plaats van als een native desktopprogramma, staan browsers niet toe dat panelen buiten het browservenster naar een ander scherm worden gesleept, en beperken ze pop-ups en losse vensters omdat die vaak worden misbruikt — bovendien gaat elke browser er anders mee om. Interactieve menu's in aparte browservensters zetten zou ook het slepen van vormen naar het werkvlak verstoren, de toetsenbordfocus van sneltoetsen wegnemen en browserspecifieke fouten veroorzaken. Voor twee monitoren gebruik je {{ui:camera.secondView}} op de weergavebalk om een tweede 3D-weergave van je ontwerp in een eigen venster te openen; binnen het hoofdvenster kun je de gereedschapspanelen vrij verplaatsen of inklappen om ruimte te houden voor het werkvlak.
+
+Meer: [Een tweede weergave in een eigen venster](chapter:weergave-en-werkvlak#een-tweede-weergave-in-een-eigen-venster)
 
 ## AI
 
@@ -196,7 +202,7 @@ Meer: [Bewaarde geschiedenis](chapter:weergave-en-werkvlak#bewaarde-geschiedenis
 
 ### Wat doe ik als de opslag van de browser vol is?
 
-Sluit het tabblad niet en herlaad het niet: je nieuwste wijzigingen staan alleen daar. Bewaar eerst een kopie door het als .lyl te exporteren. Maak daarna ruimte: verwijder stappen in de geschiedenisweergave, haal ontwerpen weg die je niet meer nodig hebt, of maak er een back-up van en verwijder ze.
+Sluit het tabblad niet en herlaad het niet: je nieuwste wijzigingen staan alleen daar. Bewaar eerst een kopie door het als .lyl te exporteren. De rode melding in de editor heeft daarvoor de knop {{ui:notice.designNotSavedSaveCopy}}: die downloadt het ontwerp zoals het nu is, zonder geschiedenis, en dat werkt ook als de opslag vol is. Maak daarna ruimte: verwijder stappen in de geschiedenisweergave, haal ontwerpen weg die je niet meer nodig hebt, of maak er een back-up van en verwijder ze.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -438,6 +444,12 @@ Waarschijnlijk ligt het ver naast de plaat. Open de objectlijst ({{ui:editor.too
 
 Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
 
+### Hoe typ ik een eenheid of een percentage in een maatveld?
+
+Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Een percentage geldt van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
+
+Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -448,7 +460,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
 ### Waarom is mijn STL tien keer te groot of te klein?
 
-Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm.
+Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm. Leest een programma de getallen als inches, dan lijkt het model 25,4 keer te groot: een onderdeel van 3,5 inch (88,9 mm) hoog komt binnen als ongeveer 90 inch. Kies daar ook millimeters.
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 

@@ -78,11 +78,11 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 ### Krok přichytávání
 
-{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in | stud** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
 
 ### Jednotka: milimetry nebo palce
 
-Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt.
+Přepínač **mm | in | stud** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt.
 
 ### Zápatí
 
@@ -92,6 +92,10 @@ Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt po
 
 Na malé obrazovce {{ui:focusMode.enter}} přenechá titulní řádek a zápatí práci: zapne ho tlačítko se dvěma šipkami ven vpravo nahoře, [[Ctrl]]+[[Shift]]+[[F]] nebo hledání příkazů. Pás nástrojů se posune nahoru a pohled sahá až k okraji okna. Malá lišta pod pásem ponechá domeček na úvodní stránku, karty {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}, lupu, nastavení a tlačítko se dvěma šipkami dovnitř, které režim ukončí; za úchyt lištu přetáhnete jinam, dvojklik na úchyt ji vrátí. layerling si volbu pamatuje v tomto prohlížeči a dokud prohlížeč vyplňuje celou obrazovku (F11), přepne se do režimu soustředění sám.
 Lišta ukazuje také název projektu; kliknutím na něj projekt přejmenujete, aniž byste opustili režim soustředění.
+
+### Náhled a prezentace
+
+Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás karet, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a krychle pohledu zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují ve 3D editoru, ne ve skice. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví.
 
 ## První díl
 

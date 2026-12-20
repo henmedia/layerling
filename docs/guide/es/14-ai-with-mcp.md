@@ -128,7 +128,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_cookie_cutter` | crea un cortador de galletas a partir de los objetos: una pared con filo y un reborde alrededor del contorno reflejado (Cortador de galletas) |
 | `layerling_flexi_joints` | corta un cuerpo plano en eslabones con articulaciones impresas ya montadas que giran hacia los lados o se pliegan hacia arriba y hacia abajo (Articulaciones flexi) |
 | `layerling_make_lid` | crea una tapa para un cuerpo abierto por arriba: encajada dentro, por encima o plana, con el ajuste que elijas y, si quieres, con imanes (Tapa) |
-| `layerling_make_mold` | crea un molde o un troquel a partir de un modelo maestro: un molde de dos partes para colar (también en cuatro partes, colado por la junta, con un agujero para mecha), una caja para silicona, un molde fino de silicona con su carcasa, un molde con núcleo para un recipiente, dos cubetas para verter las mitades de un molde, un molde abierto o un punzón y una matriz para lámina; responde con lo que hay que mezclar (Molde y troquel) |
+| `layerling_make_mold` | crea un molde o un troquel a partir de un modelo maestro: un molde de dos partes para colar (también en cuatro partes, colado por la junta, con un agujero para mecha), una caja para silicona, un molde fino de silicona con su carcasa, un molde con núcleo para un recipiente, dos cubetas para verter las mitades de un molde, un molde de yeso en piezas para colar barbotina con cajas impresas para verterlas, un molde abierto o un punzón y una matriz para lámina; responde con lo que hay que mezclar (Molde y troquel) |
 | `layerling_make_cable_channel` | abre un canal redondo para un cable a través de un cuerpo, de una entrada a una salida, y encuentra solo el camino con curvas suaves (Canal para cable) |
 | `layerling_loft_sketches` | une dos cuerpos de boceto en una transición de un contorno al otro (Transición entre bocetos) |
 | `layerling_separate_parts` | separa una forma en sus piezas sueltas, y un cuerpo de boceto en un cuerpo por contorno |
@@ -164,6 +164,9 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_add_reference_points` | marca puntos de referencia (en el centro, las esquinas o los puntos medios de las aristas de los objetos, o en posiciones exactas) a los que se ajustan las formas |
 | `layerling_list_reference_points` | lista los puntos de referencia con sus id y posiciones |
 | `layerling_remove_reference_points` | elimina puntos de referencia por id, o todos |
+| `layerling_add_guide_lines` | añade líneas guía discontinuas paralelas a las aristas de la cara superior (con desplazamiento en mm) o entre coordenadas exactas |
+| `layerling_list_guide_lines` | lista las líneas guía con sus identificadores y extremos |
+| `layerling_remove_guide_lines` | elimina líneas guía por identificador o todas a la vez |
 | `layerling_list_notes` | lee las notas del usuario con su texto, el cuerpo al que está fijada cada una y si es un encargo para la IA |
 | `layerling_wait_for_notes` | espera hasta que marques {{ui:note.forAi}} en una nota y entrega la petición al momento |
 | `layerling_add_note` | pone una nota en el modelo, fijada a un objeto o libre en la placa |
@@ -182,6 +185,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_delete_custom_shape` | elimina una forma personalizada; los cuerpos ya insertados se quedan |
 | `layerling_show_workplane` | oculta y muestra la placa con su cuadrícula, por ejemplo para una captura de la parte de abajo (solo la vista) |
 | `layerling_focus_mode` | activa y desactiva el modo concentración: oculta la fila del título y el pie de página para tener más espacio (solo el marco del editor) |
+| `layerling_view_mode` | activa y desactiva la vista previa (barras y paneles fuera, el plano de trabajo se queda) o la presentación (solo el modelo, a pantalla completa) |
 | `layerling_detail_level` | lee o fija el nivel de detalle del editor o del boceto: cuántas ayudas se dibujan alrededor del modelo (solo la vista) |
 | `layerling_set_section_view` | abre la vista en corte por un plano para mirar dentro (solo la vista: no se corta nada) |
 | `layerling_measurements` | muestra u oculta las mediciones de la cinta métrica y las lista con sus longitudes, y oculta o muestra las medidas alrededor de la selección como [[Q]], y escribe una longitud para una de ellas, que mueve el cuerpo de su extremo como un clic en su número |

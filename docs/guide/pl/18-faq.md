@@ -120,7 +120,7 @@ Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 
 ### Moja mysz 3D nie jest wykrywana albo obraca w złą stronę. Co mogę zrobić?
 
-W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane.
+W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane. W Firefoksie i Safari albo z 3DxWare, sterownikiem firmy 3Dconnexion, zaznacz zamiast tego {{ui:workspace.spaceMouse3dx}}: wtedy 3DxWare porusza widokiem w każdej przeglądarce, a przyciski myszy mogą uruchamiać polecenia layerlinga, ustawione w ustawieniach 3DxWare.
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 [[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.
 
 Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
+
+### Czy mogę przenieść panele narzędzi lub menu na drugi monitor?
+
+Nie. Ponieważ layerling działa w przeglądarce, a nie jako natywna aplikacja komputerowa, przeglądarki nie pozwalają przeciągać paneli poza okno przeglądarki na inny ekran i ograniczają wyskakujące oraz osobne okna, bo bywają nadużywane — a każda przeglądarka obsługuje je inaczej. Przeniesienie interaktywnych menu do osobnych okien przeglądarki utrudniłoby też przeciąganie kształtów na płaszczyznę roboczą, odbierało fokus klawiatury skrótom i wprowadzało błędy zależne od przeglądarki. Przy dwóch monitorach użyj {{ui:camera.secondView}} na pasku widoku, aby otworzyć drugi widok 3D projektu we własnym oknie; w głównym oknie panele narzędzi można swobodnie przesuwać lub zwijać, aby zostawić miejsce na płaszczyznę roboczą.
+
+Więcej: [Drugi widok we własnym oknie](chapter:view-and-workplane#drugi-widok-we-wlasnym-oknie)
 
 ## AI
 
@@ -196,7 +202,7 @@ Więcej: [Zapisana historia](chapter:view-and-workplane#zapisana-historia)
 
 ### Co zrobić, gdy pamięć przeglądarki jest pełna?
 
-Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
+Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Czerwony komunikat w edytorze ma do tego przycisk {{ui:notice.designNotSavedSaveCopy}}: pobiera projekt w obecnym stanie, bez historii, i działa nawet wtedy, gdy pamięć jest pełna. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -438,6 +444,12 @@ Prawdopodobnie leży daleko obok płyty. Otwórz listę obiektów ({{ui:editor.t
 
 Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
 
+### Jak wpisać jednostkę lub procent w polu wymiaru?
+
+Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). Procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
+
+Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -448,7 +460,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Dlaczego mój STL jest dziesięć razy za duży lub za mały?
 
-Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm.
+Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm. Jeśli program odczytuje liczby jako cale, model wygląda na 25,4 razy za duży: część o wysokości 3,5 cala (88,9 mm) wchodzi jako około 90 cali. Wybierz tam również milimetry.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 

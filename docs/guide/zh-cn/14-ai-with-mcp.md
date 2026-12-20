@@ -128,7 +128,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具） |
 | `layerling_flexi_joints` | 把扁平实体切成带原位打印关节的节段，可左右摆动或上下折叠（柔性关节） |
 | `layerling_make_lid` | 为顶部开口的实体制作盖子：插入式、罩盖式或平盖，自选配合，需要时还可加磁铁（盖子） |
-| `layerling_make_mold` | 用母模制作模具或压模：可直接浇注的两半模（也支持四件模、从分型面浇注、带灯芯孔）、硅胶浇注框、带外壳的硅胶薄壳模、用于容器的型芯模、两个用于浇注半模的盒子、开放托盘，或用于薄材料的印章与压模；并给出配料说明（模具与压模） |
+| `layerling_make_mold` | 用母模制作模具或压模：可直接浇注的两半模（也支持四件模、从分型面浇注、带灯芯孔）、硅胶浇注框、带外壳的硅胶薄壳模、用于容器的型芯模、两个用于浇注半模的盒子、带打印模盒的多块石膏注浆模、开放托盘，或用于薄材料的印章与压模；并给出配料说明（模具与压模） |
 | `layerling_make_cable_channel` | 从入口到出口在实体内部打通一条线缆通道，自动以平缓弯曲寻找路径（线缆通道） |
 | `layerling_loft_sketches` | 将两个草图实体连接为从一个轮廓过渡到另一个轮廓的放样体（草图放样） |
 | `layerling_separate_parts` | 把形状分离成松散的部件，把草图实体按轮廓分离为每个轮廓一个实体 |
@@ -164,6 +164,9 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_add_reference_points` | 标记参考点——可位于对象的中心、角或边中点，也可位于精确位置——形状会吸附到这些点 |
 | `layerling_list_reference_points` | 列出参考点及其 id 和位置 |
 | `layerling_remove_reference_points` | 按 id 删除参考点，或删除全部 |
+| `layerling_add_guide_lines` | 平行于顶面各边（可设毫米偏移）或在精确坐标之间添加虚线辅助线，供形状吸附 |
+| `layerling_list_guide_lines` | 列出辅助线及其 ID 和端点 |
+| `layerling_remove_guide_lines` | 按 ID 或全部删除辅助线 |
 | `layerling_list_notes` | 读取用户的备注，包括文字、每条所附着的实体，以及它是否是给 AI 的请求 |
 | `layerling_wait_for_notes` | 等待你在注释上勾选 {{ui:note.forAi}}，并立即转交该请求 |
 | `layerling_add_note` | 在模型上放一条备注，附着在对象上或自由放在工作板上 |
@@ -182,6 +185,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |
 | `layerling_show_workplane` | 隐藏和显示带网格的平台，例如为了拍摄底部图片（仅改变视图） |
 | `layerling_focus_mode` | 开启或关闭专注模式：隐藏标题栏和页脚以留出更多空间（只影响编辑器框架） |
+| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏） |
 | `layerling_detail_level` | 读取或设置编辑器或草图的细节级别：模型周围绘制多少辅助显示（仅改变视图） |
 | `layerling_set_section_view` | 沿一个平面把视图剖开以便查看内部（仅改变视图，不会真正切开任何东西） |
 | `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的物体 |

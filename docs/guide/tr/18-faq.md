@@ -120,7 +120,7 @@ Ayrıntılar: [Görünüm çubuğu](chapter:view-and-workplane#the-view-bar)
 
 ### 3B farem algılanmıyor veya ters yöne dönüyor. Ne yapabilirim?
 
-Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3B fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz.
+Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3B fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir.
 
 Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearan
 [[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullan.
 
 Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
+
+### Araç panellerini veya menüleri ikinci bir monitöre taşıyabilir miyim?
+
+Hayır. layerling yerel bir masaüstü uygulaması yerine tarayıcıda çalıştığı için tarayıcılar panelleri tarayıcı penceresinin dışına başka bir ekrana sürüklemeye izin vermez ve kötüye kullanılabildiği için açılır pencereler ile ayrı pencereleri kısıtlar; üstelik her tarayıcı bunları farklı şekilde ele alır. Etkileşimli menüleri ayrı tarayıcı pencerelerine almak, şekilleri çalışma düzlemine sürüklemeyi de bozar, klavye odağını kısayollardan uzaklaştırır ve tarayıcıya özgü hatalara yol açar. İki monitör için görünüm çubuğundaki {{ui:camera.secondView}} düğmesiyle tasarımın ikinci bir 3B görünümünü kendi penceresinde açabilirsin; ana pencerede ise çalışma düzlemine yer açmak için araç panelleri serbestçe taşınabilir veya daraltılabilir.
+
+Ayrıntılar: [Kendi penceresinde ikinci bir görünüm](chapter:view-and-workplane#kendi-penceresinde-ikinci-bir-goeruenuem)
 
 ## Yapay zeka
 
@@ -196,7 +202,7 @@ Ayrıntılar: [Kaydedilen geçmiş](chapter:view-and-workplane#saved-history)
 
 ### Tarayıcının depolama alanı dolduğunda ne yapmalıyım?
 
-Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
+Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Düzenleyicideki kırmızı uyarıda bunun için {{ui:notice.designNotSavedSaveCopy}} düğmesi vardır: tasarımı geçmişi olmadan şu anki hâliyle indirir ve depolama alanı dolu olsa bile çalışır. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -438,6 +444,12 @@ Büyük olasılıkla plakanın çok uzağında duruyor. Nesne listesini açın (
 
 Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
 
+### Ölçü alanına birim veya yüzde nasıl yazılır?
+
+Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
+
+Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?
@@ -448,7 +460,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
 ### STL dosyam neden on kat büyük veya küçük?
 
-STL dosyasında birim yoktur, yalnızca sayılar vardır. layerling bunları milimetre olarak yazar. Onları santimetre olarak okuyan bir program modeli on kat büyük gösterir. O programda içe aktarırken milimetreyi seçin veya birimini belirten 3MF olarak dışa aktarın. 3MF de büyükse layerling'deki birimi kontrol edin: {{ui:workspace.title}} altında {{ui:scale.centimeters}} seçiliyken 10, 100 mm demektir.
+STL dosyasında birim yoktur, yalnızca sayılar vardır. layerling bunları milimetre olarak yazar. Onları santimetre olarak okuyan bir program modeli on kat büyük gösterir. O programda içe aktarırken milimetreyi seçin veya birimini belirten 3MF olarak dışa aktarın. 3MF de büyükse layerling'deki birimi kontrol edin: {{ui:workspace.title}} altında {{ui:scale.centimeters}} seçiliyken 10, 100 mm demektir. Bir program sayıları inç olarak okursa model 25,4 kat fazla büyük görünür: 3,5 inç (88,9 mm) yüksekliğindeki bir parça yaklaşık 90 inç olarak gelir. Orada da milimetreyi seçin.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 

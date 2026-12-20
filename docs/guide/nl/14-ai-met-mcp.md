@@ -128,7 +128,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_cookie_cutter` | maakt een uitsteekvorm van de objecten: een wand met snijrand en een rand rond de gespiegelde omtrek (Koekjesvormer) |
 | `layerling_flexi_joints` | snijdt een plat lichaam in schakels met ter plekke geprinte scharnieren die zijwaarts bewegen of op en neer klappen (Flexi-scharnieren) |
 | `layerling_make_lid` | maakt een deksel voor een lichaam dat bovenaan open is: ingedrukt, eroverheen of plat, met de gekozen passing en desgewenst magneten (Deksel) |
-| `layerling_make_mold` | maakt een gietmal of stans van een origineel: een tweedelige mal om in te gieten (ook in vier delen, gegoten door de naad, met een lontgat), een siliconen gietkist, een dunne siliconen huidmal met steunkap, een kernmal voor een pot, twee bakken om malhelften in te gieten, een open mal, of een stempel en matrijs voor dun materiaal; antwoordt met wat je moet mengen (Gietmal & stans) |
+| `layerling_make_mold` | maakt een gietmal of stans van een origineel: een tweedelige mal om in te gieten (ook in vier delen, gegoten door de naad, met een lontgat), een siliconen gietkist, een dunne siliconen huidmal met steunkap, een kernmal voor een pot, twee bakken om malhelften in te gieten, een gipsmal in delen voor gietklei met geprinte bakken om ze in te gieten, een open mal, of een stempel en matrijs voor dun materiaal; antwoordt met wat je moet mengen (Gietmal & stans) |
 | `layerling_make_cable_channel` | legt een rond kanaal voor een kabel door een lichaam van een ingang naar een uitgang en vindt zelf de weg met zachte bochten (Kabelkanaal) |
 | `layerling_loft_sketches` | verbindt twee schetslichamen tot een overgang van de ene omtrek naar de andere (Schetsen verbinden) |
 | `layerling_separate_parts` | splitst een vorm in zijn losse delen, een schetslichaam in één lichaam per omtrek |
@@ -164,6 +164,9 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_add_reference_points` | markeert referentiepunten - op het midden, de hoeken of de randmiddens van objecten, of op exacte posities - waarop vormen snappen |
 | `layerling_list_reference_points` | somt de referentiepunten op met hun id's en posities |
 | `layerling_remove_reference_points` | verwijdert referentiepunten op id, of allemaal |
+| `layerling_add_guide_lines` | plaatst gestippelde hulplijnen parallel aan randen van het bovenvlak (met afstand in mm) of tussen exacte coördinaten, waarop vormen vastklikken |
+| `layerling_list_guide_lines` | geeft een lijst van de hulplijnen met hun id en eindpunten |
+| `layerling_remove_guide_lines` | verwijdert hulplijnen op id of allemaal tegelijk |
 | `layerling_list_notes` | leest de notities van de gebruiker met hun tekst, het lichaam waaraan elke vastzit en of het een verzoek aan de AI is |
 | `layerling_wait_for_notes` | wacht tot je bij een notitie {{ui:note.forAi}} aanvinkt en geeft het verzoek meteen door |
 | `layerling_add_note` | zet een notitie op het model, vast aan een object of los op het bouwplaat |
@@ -182,6 +185,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
 | `layerling_show_workplane` | verbergt en toont de plaat met zijn raster, bijvoorbeeld voor een afbeelding van de onderkant (alleen de weergave) |
 | `layerling_focus_mode` | zet de focusmodus aan en uit: verbergt de titelregel en de voettekst voor meer ruimte (alleen het kader van de editor) |
+| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit |
 | `layerling_detail_level` | leest of zet het detailniveau van de editor of de schets: hoeveel hulpmiddelen rond het model worden getekend (alleen de weergave) |
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |

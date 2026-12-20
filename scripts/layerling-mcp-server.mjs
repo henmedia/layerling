@@ -323,6 +323,12 @@ async function callTool(name, args) {
       return bridgeCommand("list_reference_points", args);
     case "layerling_remove_reference_points":
       return bridgeCommand("remove_reference_points", args);
+    case "layerling_add_guide_lines":
+      return bridgeCommand("add_guide_lines", args);
+    case "layerling_list_guide_lines":
+      return bridgeCommand("list_guide_lines", args);
+    case "layerling_remove_guide_lines":
+      return bridgeCommand("remove_guide_lines", args);
     case "layerling_list_notes":
       return bridgeCommand("list_notes", args);
     case "layerling_wait_for_notes": {
@@ -351,6 +357,8 @@ async function callTool(name, args) {
       return bridgeCommand("show_workplane", args);
     case "layerling_focus_mode":
       return bridgeCommand("focus_mode", args);
+    case "layerling_view_mode":
+      return bridgeCommand("view_mode", args);
     case "layerling_detail_level":
       return bridgeCommand("detail_level", args);
     case "layerling_measurements":
@@ -374,7 +382,9 @@ async function callTool(name, args) {
     case "layerling_export_mesh": {
       // With a path the file is written here, by this server, and the answer carries no file content.
       const { path: outputPath, overwrite, ...rest } = args || {};
-      if (typeof outputPath !== "string" || !outputPath.trim()) return bridgeCommand("export_mesh", rest, 180000);
+      // Left out, null or blank (some clients fill unused fields with ""): the file comes back as base64, as before.
+      if (outputPath === undefined || outputPath === null || (typeof outputPath === "string" && !outputPath.trim())) return bridgeCommand("export_mesh", rest, 180000);
+      if (typeof outputPath !== "string") throw new Error("path must be a file path string");
       const { target, format } = meshExportTarget(outputPath, rest.format);
       // Before the editor works on it: a big design takes a while.
       await checkTarget(target, overwrite);

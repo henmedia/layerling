@@ -1,3 +1,4 @@
+import { colorWithoutName } from "@/lib/cssColorNames";
 import { projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3 } from "@/lib/drawingProjection";
 
 export type SvgProjectionPolygon = ReadonlyArray<readonly [number, number]>;
@@ -10,9 +11,9 @@ export type SvgProjectionLayer = {
 
 function xmlEscape(value: string) {
   return value
-    // Control characters other than tab, line feed and carriage return are not allowed in XML 1.0 at all,
-    // not even escaped: a name holding one would make the whole file unreadable.
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    // Control characters (other than tab, line feed and carriage return) and U+FFFE/U+FFFF non-characters are not
+    // allowed in XML 1.0 at all, not even escaped: a name holding one would make the whole file unreadable.
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -41,7 +42,8 @@ function pointBounds(points: ReadonlyArray<readonly [number, number]>) {
 }
 
 function safeFillColor(value: string) {
-  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(value.trim()) ? value.trim() : "#0098c7";
+  const color = colorWithoutName(value).trim();
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(color) ? color : "#0098c7";
 }
 
 export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title = "Layerling design") {

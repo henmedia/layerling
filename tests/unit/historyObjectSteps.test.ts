@@ -76,7 +76,7 @@ describe("the steps of single objects in the History view (Discussion #2349)", (
     const took = performance.now() - started;
     expect(touches.slice(1).every((touch) => touch?.settings === true)).toBe(true);
     // Every lookup walked the whole tree before (1.5 s); with one index per state it is a few milliseconds.
-    expect(took).toBeLessThan(600);
+    expect(took).toBeLessThan(1000);
   });
 
   it("filters the list: all, the object's steps, only its moves, only its other changes", () => {

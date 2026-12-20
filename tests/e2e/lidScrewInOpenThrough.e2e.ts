@@ -137,7 +137,7 @@ describe("a screw-in lid open through, a threaded ring for tubes (real Manifold 
       const narrow = openTube(kernel, created, 10, 30, 1);
       const solid = lidForSolid(kernel, narrow, normalizeLidOptions({ ...SCREW_IN, openThrough: true }));
       expect(solid).toEqual({ error: { code: "openThroughSolid", diameter: 9.5 } });
-      if ("error" in solid) expect(lidErrorMessage(solid.error)).toBe(t("lid.error.openThroughSolid", { diameter: (9.5).toLocaleString(numberLocale()) }));
+      if ("error" in solid) expect(lidErrorMessage(solid.error)).toBe(t("lid.error.openThroughSolid", { diameter: `${(9.5).toLocaleString(numberLocale())} mm` }));
       // A tube with an opening as wide as named takes the ring.
       const named = lidForSolid(kernel, openTube(kernel, created, 11.5, 30, 1), normalizeLidOptions({ ...SCREW_IN, openThrough: true }));
       if ("error" in named) throw new Error(JSON.stringify(named.error));

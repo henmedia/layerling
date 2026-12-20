@@ -42,6 +42,7 @@ export type ShapeKind =
   | "doubleCountersink"
   | "finishingWasher"
   | "teardrop"
+  | "keyhole"
   | "port"
   | "loft"
   | "vase"
@@ -62,6 +63,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "gratingPlatform"
+  | "brick"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -136,6 +138,8 @@ export type MeasurementAccuracy = 1 | 2 | 3;
 export type HistoryRetentionLimit = "unlimited" | number;
 
 export type ShapeCustomization = {
+  /** Building part: the model scale a new one starts in, as the number behind "1:" (lib/archPartScaleMemory.ts). */
+  archPartScale?: number;
   /** The colour a new shape of this kind starts with ("#rrggbb"); the app's own colour of the kind when absent. */
   color?: string;
   width?: number;
@@ -163,6 +167,10 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
@@ -450,6 +458,19 @@ export type ShapeCustomization = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -507,7 +528,7 @@ export type ShapeCustomization = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -712,6 +733,11 @@ export type ShapeCustomization = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -724,6 +750,11 @@ export type ShapeCustomization = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -999,6 +1030,8 @@ export type WorkplaneWorkspaceSettings = {
   doubleClickCentersView: boolean;
   /** Moving a shape snaps its edges and centre to other shapes, with guide lines. */
   objectSnap: boolean;
+  /** While snapping to other shapes, the faces that line up are tinted and a thin pane stands on each aligned line (Discussion: forum 3D-Novize). */
+  snapHighlight: boolean;
   /** An STL leaves as a plain download each time, which the browser numbers (name (1).stl), instead of writing into one linked file (#731). */
   stlAsDownload: boolean;
   /** Export > LYL, Ctrl+S and Save as leave as a plain download, without the browser's save dialog (Discussion #1449). */
@@ -1027,6 +1060,12 @@ export type WorkplaneWorkspaceSettings = {
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
   zoomSpeed: number;
+  /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
+  wheelFieldStep: number;
+  /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */
+  wheelDragStep: number;
+  /** One mouse wheel notch while something is being turned, in degrees. */
+  wheelTurnStep: number;
   /** How fast shifting the 3D view follows the mouse, a slider from 1 to 9; at 5 the grabbed point stays under the cursor (#1553). */
   panSpeed: number;
   /**
@@ -1310,7 +1349,7 @@ export type GridfinityOutlinePoint = { x: number; z: number };
 
 /** Was aus dem Gewinde wird: Stange, Schraube, Mutter oder das Loch dafuer. */
 export type ThreadRole = "rod" | "screw" | "nut" | "bore";
-export type ThreadHead = "cylinder" | "countersunk" | "hex" | "square" | "flange" | "wing" | "knob" | "round";
+export type ThreadHead = "cylinder" | "countersunk" | "hex" | "square" | "flange" | "wing" | "knob" | "round" | "hammer";
 /** What drives a screw: a recess in its free head face (#1052). */
 export type ThreadDrive = "hex" | "torx" | "phillips" | "slot" | "robertson" | "none";
 export type ThreadHand = "right" | "left";
@@ -1371,11 +1410,19 @@ export type EdgeTreatmentFeature = {
   edgeCount: number;
   /** The edges picked, as the tool numbered them on the body before this treatment: "Edit" picks them again (#227). */
   edgeIds?: number[];
+  /**
+   * The edges were numbered on the exact body of a picture frame, patties, SKÅDIS hook or model house part (19.12.2026 on).
+   * Before, these shapes went to the edge tool as their mesh, which numbers its edges otherwise: an entry without this
+   * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
+   */
+  exactNumbered?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
+  /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
+  outward?: boolean;
   openings?: ShellOpenings;
   /** Only for "shell" and "offset"; missing means "round". */
   shellEdges?: ShellEdges;
@@ -1495,6 +1542,7 @@ export type ParametricSource = {
   narrowSide?: "back" | "front" | "left" | "right";
   narrowCurve?: number;
   narrowStart?: number;
+  narrowBoth?: boolean;
 };
 
 export type CadPrimitiveFrame = {
@@ -1572,6 +1620,10 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
@@ -1672,6 +1724,11 @@ export type WorkplaneShape = {
   narrowCurve?: number;
   /** Narrow along: 0 to 0.95, the share of the length from the wide end where the narrowing starts. */
   narrowStart?: number;
+  /**
+   * Narrow along: both ends narrow, the middle keeping the full width (Discussion #2764); `narrowSide`
+   * then only picks the axis and `narrowStart` is a share of the half from the middle to an end.
+   */
+  narrowBoth?: boolean;
   teeth?: number;
   toothSize?: number;
   toothWidth?: number;
@@ -1907,6 +1964,23 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /** Version gate for grating platforms created since 1.209.0 (2D CrossSection extrusion for fast dense builds); missing on older saved designs so released platforms keep bit-identical meshes and edge order. */
+  platformV2?: true;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
+  /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
+  brickV2?: true;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -1969,7 +2043,7 @@ export type WorkplaneShape = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -2194,6 +2268,11 @@ export type WorkplaneShape = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2206,6 +2285,11 @@ export type WorkplaneShape = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2300,6 +2384,11 @@ export type WorkplaneShape = {
   archPartHeight?: number;
   /** How far the frame stands out of the wall, mm. */
   archPartRelief?: number;
+  /**
+   * The model scale the part is at, as the number behind "1:" (87 for H0; Discussion #2855). Missing for the scale the
+   * catalogue is drawn at, 1:45. The part's own sizes start from it; a size set by hand is in mm as it stands.
+   */
+  archPartScale?: number;
   /** Panes, planks, stones or tracery: how many divisions (0 to 5; what they divide depends on the model). */
   archPartPanes?: number;
   /** The arch: 12 to 34 a flat segmental arch, 50 a round arch, 75 to 100 a pointed Gothic arch. */
@@ -2310,6 +2399,8 @@ export type WorkplaneShape = {
   archPartLightHole?: boolean;
   /** A chimney hollow all the way down for a smoke generator, with the flue cut through the roof (missing: yes). */
   archPartHollow?: boolean;
+  /** New cottage chimneys build their clay pot outward; saved designs without it keep their mesh. */
+  archPartPotUpright?: true;
   /** The flue's inside diameter, mm (3.5 to 10). */
   archPartSmokeDia?: number;
   /** The width of a window's muntins and glazing bars, mm (0.4 to 3; missing: sized to the part). */
@@ -2801,6 +2892,10 @@ export type WorkplaneNote = {
   x: number;
   y: number;
   z: number;
+  /** Second end of a guide line (`kind: "line"`), in world coordinates. */
+  x2?: number;
+  y2?: number;
+  z2?: number;
   anchor?: WorkplaneNoteAnchor;
   /** Zugeklappt zeigt die Notiz nur ihre Nadel mit der Nummer. */
   collapsed?: boolean;
@@ -2810,10 +2905,11 @@ export type WorkplaneNote = {
   reply?: string;
   /**
    * "point" makes this a reference point instead of a note: a mark in space
-   * that other shapes snap to. It has no text and no anchor, is not counted as
-   * a note, and travels with the design exactly like one (history, file, server).
+   * that other shapes snap to. "line" makes it a guide line between (x, y, z)
+   * and (x2, y2, z2). Both have no text and no anchor, are not counted as
+   * notes, and travel with the design exactly like one (history, file, server).
    */
-  kind?: "point";
+  kind?: "point" | "line";
 };
 
 export type QrErrorCorrection = "L" | "M" | "Q" | "H";

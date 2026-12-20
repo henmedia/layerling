@@ -120,7 +120,7 @@ Lagi: [Bar paparan](chapter:view-and-workplane#the-view-bar)
 
 ### Tetikus 3D saya tidak dikesan atau berpusing ke arah yang salah. Apa yang boleh saya lakukan?
 
-Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan.
+Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan. Dalam Firefox dan Safari, atau dengan 3DxWare, pemacu 3Dconnexion, tandakan {{ui:workspace.spaceMouse3dx}} sebagai gantinya: 3DxWare kemudian menggerakkan paparan dalam setiap pelayar, dan butang tetikus boleh menjalankan arahan layerling yang ditetapkan dalam tetapan 3DxWare.
 
 Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 [[Q]] menyembunyikan ukuran dan [[Shift+Q]] pemegang di sekeliling pilihan; kekunci yang sama memaparkannya semula. Kekunci anak panah dan seretan masih berfungsi, dan menahan [[V]] menunjukkan semuanya seketika. Untuk menyembunyikan lebih banyak, seperti grid atau garis panduan, gunakan {{ui:detail.title}} pada bar paparan.
 
 Lagi: [Tahap perincian](chapter:view-and-workplane#tahap-perincian)
+
+### Bolehkah saya memindahkan panel alat atau menu ke monitor kedua?
+
+Tidak. Oleh sebab layerling berjalan di dalam pelayar dan bukannya sebagai aplikasi desktop asli, pelayar tidak membenarkan panel diseret keluar dari tetingkap pelayar ke skrin lain, serta mengehadkan tetingkap timbul dan tetingkap berasingan kerana sering disalahgunakan — dan setiap pelayar mengendalikannya secara berbeza. Memisahkan menu interaktif ke tetingkap pelayar lain juga akan mengganggu seretan bentuk ke satah kerja, mengalihkan fokus papan kekunci daripada pintasan dan menimbulkan pepijat khusus pelayar. Untuk dua monitor, gunakan {{ui:camera.secondView}} pada bar paparan untuk membuka paparan 3D kedua reka bentuk anda dalam tetingkapnya sendiri; di dalam tetingkap utama, panel alat boleh digerakkan secara bebas atau dilipat untuk memberi ruang kepada satah kerja.
+
+Lagi: [Paparan kedua dalam tetingkapnya sendiri](chapter:view-and-workplane#paparan-kedua-dalam-tetingkapnya-sendiri)
 
 ## AI
 
@@ -196,7 +202,7 @@ Lagi: [Sejarah tersimpan](chapter:view-and-workplane#saved-history)
 
 ### Apa yang perlu saya lakukan apabila storan pelayar penuh?
 
-Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
+Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Notis merah dalam editor mempunyai butang {{ui:notice.designNotSavedSaveCopy}} untuk ini: ia memuat turun reka bentuk seperti sekarang, tanpa sejarahnya, dan ia berfungsi walaupun storan penuh. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -438,6 +444,12 @@ Mungkin ia berada jauh di luar plat. Buka senarai objek ({{ui:editor.tool.showOu
 
 Lagi: [Senarai objek](chapter:select-and-arrange#the-object-list)
 
+### Bagaimanakah cara menaip unit atau peratusan dalam medan saiz?
+
+Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau `"`, `ft` atau `'`, `stud`) dan menukarnya kepada unit medan — termasuk pecahan inci (`1 5/8 in`), beberapa unit (`1 ft 2 in`) dan hasil tambah (`1 in + 3 mm`). Peratusan dikenakan pada nilai semasa: `50%` membahagi dua, `110%` menambah sepersepuluh, dan `(40+10)%` juga berfungsi. Hasil tambah dengan tanda peratus seperti `10+10%` diabaikan kerana ia boleh bermaksud 10.1 atau 11 — taip `110%` atau `10*1.1` sebaliknya.
+
+Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?
@@ -448,7 +460,7 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
 ### Mengapa STL saya sepuluh kali terlalu besar atau terlalu kecil?
 
-Fail STL tidak membawa unit, hanya nombor. layerling menulisnya dalam milimeter. Program yang membacanya sebagai sentimeter memaparkan model sepuluh kali lebih besar. Pilih milimeter semasa mengimport di situ, atau eksport 3MF, yang menyatakan unitnya. Jika 3MF juga terlalu besar, semak unit dalam layerling: dengan {{ui:scale.centimeters}} di bawah {{ui:workspace.title}}, 10 bermaksud 100 mm.
+Fail STL tidak membawa unit, hanya nombor. layerling menulisnya dalam milimeter. Program yang membacanya sebagai sentimeter memaparkan model sepuluh kali lebih besar. Pilih milimeter semasa mengimport di situ, atau eksport 3MF, yang menyatakan unitnya. Jika 3MF juga terlalu besar, semak unit dalam layerling: dengan {{ui:scale.centimeters}} di bawah {{ui:workspace.title}}, 10 bermaksud 100 mm. Jika program membaca nombor itu sebagai inci, model kelihatan 25.4 kali terlalu besar: bahagian setinggi 3.5 inci (88.9 mm) masuk sebagai kira-kira 90 inci. Pilih milimeter di sana juga.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 

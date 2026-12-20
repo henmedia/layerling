@@ -52,14 +52,14 @@ export const GRATING_PLATFORM_BARS_ALONG: readonly GratingPlatformBarsAlong[] = 
 export const GRATING_PLATFORM_EDGES: readonly GratingPlatformEdge[] = ["front", "back", "left", "right"];
 export const GRATING_PLATFORM_OPENINGS: readonly GratingPlatformOpening[] = ["none", ...GRATING_PLATFORM_EDGES];
 
-export type GratingPlatformSettings = typeof GRATING_PLATFORM_DEFAULTS;
+export type GratingPlatformSettings = typeof GRATING_PLATFORM_DEFAULTS & { platformV2?: true };
 export type GratingPlatformFields = Partial<GratingPlatformSettings>;
 type ChoiceKey = "platformGrating" | "platformBarsAlong" | "platformOpening";
 export type GratingPlatformSwitchKey = "platformRailFront" | "platformRailBack" | "platformRailLeft" | "platformRailRight" | "platformMidrail" | "platformToePlate";
-export type GratingPlatformNumberKey = Exclude<keyof GratingPlatformSettings, ChoiceKey | GratingPlatformSwitchKey>;
+export type GratingPlatformNumberKey = Exclude<keyof typeof GRATING_PLATFORM_DEFAULTS, ChoiceKey | GratingPlatformSwitchKey>;
 
 /** The setting names, in the order the panel shows them. */
-export const GRATING_PLATFORM_KEYS = Object.keys(GRATING_PLATFORM_DEFAULTS) as (keyof GratingPlatformSettings)[];
+export const GRATING_PLATFORM_KEYS = Object.keys(GRATING_PLATFORM_DEFAULTS) as (keyof typeof GRATING_PLATFORM_DEFAULTS)[];
 export const GRATING_PLATFORM_SWITCHES: readonly GratingPlatformSwitchKey[] = ["platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformMidrail", "platformToePlate"];
 
 /** The switch that puts a railing on each edge. */
@@ -127,7 +127,7 @@ export function normalizeGratingPlatformOpening(value: unknown): GratingPlatform
 
 /** Every setting of the platform, each within its limits. */
 export function gratingPlatformSettings(fields: GratingPlatformFields): GratingPlatformSettings {
-  const out = { ...GRATING_PLATFORM_DEFAULTS };
+  const out: GratingPlatformSettings = { ...GRATING_PLATFORM_DEFAULTS };
   for (const key of GRATING_PLATFORM_KEYS) {
     if (key === "platformGrating") out.platformGrating = normalizeGratingPlatformGrating(fields.platformGrating);
     else if (key === "platformBarsAlong") out.platformBarsAlong = normalizeGratingPlatformBarsAlong(fields.platformBarsAlong);
@@ -137,6 +137,7 @@ export function gratingPlatformSettings(fields: GratingPlatformFields): GratingP
       out[key as GratingPlatformSwitchKey] = typeof value === "boolean" ? value : GRATING_PLATFORM_DEFAULTS[key as GratingPlatformSwitchKey];
     } else out[key as GratingPlatformNumberKey] = normalizeGratingPlatformNumber(key as GratingPlatformNumberKey, fields[key as GratingPlatformNumberKey]);
   }
+  if (fields.platformV2 === true) out.platformV2 = true;
   return out;
 }
 

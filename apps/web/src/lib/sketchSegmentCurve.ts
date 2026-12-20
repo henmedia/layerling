@@ -22,9 +22,11 @@ export function isSegmentCurved(profile: SketchProfile, segment: SketchSegment) 
 export function curveSketchSegment(profile: SketchProfile, segmentId: string, bulge = CURVE_BULGE): SketchProfile | null {
   const next = cloneSketchProfile(profile);
   const segment = next.segments.find((entry) => entry.id === segmentId);
-  const start = segment && next.points.find((point) => point.id === segment.startId);
-  const end = segment && next.points.find((point) => point.id === segment.endId);
-  if (!segment || !start || !end || start.id === end.id) return null;
+  if (!segment || segment.startId === segment.endId) return null;
+  const pointById = new Map(next.points.map((point) => [point.id, point]));
+  const start = pointById.get(segment.startId);
+  const end = pointById.get(segment.endId);
+  if (!start || !end) return null;
   const dx = end.x - start.x;
   const dz = end.z - start.z;
   const length = Math.hypot(dx, dz);
@@ -33,13 +35,21 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
   let normal = { x: dz / length, z: -dx / length };
   const middle = { x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 };
   const centre = next.points.reduce((sum, point) => ({ x: sum.x + point.x / next.points.length, z: sum.z + point.z / next.points.length }), { x: 0, z: 0 });
-  const closed = next.points.length >= 3 && next.points.every((point) => next.segments.filter((entry) => entry.startId === point.id || entry.endId === point.id).length >= 2);
+  let closed = false;
+  if (next.points.length >= 3) {
+    const incident = new Map<string, number>();
+    for (const entry of next.segments) {
+      incident.set(entry.startId, (incident.get(entry.startId) ?? 0) + 1);
+      if (entry.endId !== entry.startId) incident.set(entry.endId, (incident.get(entry.endId) ?? 0) + 1);
+    }
+    closed = next.points.every((point) => (incident.get(point.id) ?? 0) >= 2);
+  }
   // Where the joined sides lead to, measured across this side: both on one side of it means a corner cut off.
   const across = (point: { x: number; z: number }) => (point.x - middle.x) * normal.x + (point.z - middle.z) * normal.z;
   const neighbourPull = next.segments.reduce((sum, entry) => {
     if (entry.id === segment.id) return sum;
     const farId = entry.startId === start.id || entry.startId === end.id ? entry.endId : entry.endId === start.id || entry.endId === end.id ? entry.startId : null;
-    const far = farId && farId !== start.id && farId !== end.id ? next.points.find((point) => point.id === farId) : null;
+    const far = farId && farId !== start.id && farId !== end.id ? pointById.get(farId) : null;
     return far ? sum + across(far) : sum;
   }, 0);
   if (Math.abs(neighbourPull) > length * 1e-3) {

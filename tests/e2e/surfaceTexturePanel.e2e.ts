@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
-import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureFace, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERN_GROUPS, type SurfaceTextureFace, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { forgetSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { surfaceTexturedShape, surfaceTextureInput, surfaceTextureResultShape, textureSurfacePositions } from "@/lib/surfaceTextureShape";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -127,9 +127,10 @@ describe("the surface texture card in a shape's settings", () => {
     act(() => patternField(panel).click());
     const tiles = patternTiles(panel);
     expect(tiles.map((tile) => tile.textContent)).toEqual([
-      "Grooves", "Knurling", "Honeycomb", "Bumps", "Cells", "Hammered", "Wrinkle paint", "Topographic", "Bricks", "Siding", "Half-timbering", "Stone wall", "Roof", "Squares", "Triangles", "Knitting", "Rope", "Basket weave", "Bark", "Wood grain", "Carbon (twill)", "Grain", "Image", "Cracks (kintsugi)", "Text (stuck on)",
+      "Grooves", "Knurling", "Bumps", "Honeycomb", "Squares", "Triangles", "Cells", "Topographic", "Knitting", "Rope", "Basket weave", "Carbon (twill)", "Bark", "Wood grain", "Grain", "Hammered", "Wrinkle paint", "Cracks (kintsugi)", "Bricks", "Stone wall", "Siding", "Half-timbering", "Roof", "Image", "Text (stuck on)",
     ]);
-    expect(tiles.map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERNS.map((pattern) => `assets/editor/surface-patterns/${pattern}.png`));
+    expect(tiles.map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERN_GROUPS.flatMap((group) => group.patterns.map((pattern) => `assets/editor/surface-patterns/${pattern}.png`)));
+    expect([...panel.querySelectorAll(".pattern-picker-group-title")].map((title) => title.textContent)).toEqual(["Grip", "Geometric", "Fabric and rope", "Nature and materials", "Buildings", "Your own"]);
     expect(tiles.filter((tile) => tile.getAttribute("aria-selected") === "true").map((tile) => tile.textContent)).toEqual(["Knurling"]);
   });
 
@@ -416,12 +417,24 @@ describe("the surface texture card in a shape's settings", () => {
     expect(card(panel).textContent).toContain("pointed makes pyramids");
     choosePattern(panel, "Triangles");
     expect(rangeNamed(panel, "Triangle size")?.value).toBe("6.00");
+    // The checkerboard is the squares' alone (Discussion #2801).
+    expect(rangeNamed(panel, "Checkerboard (%)")).toBeUndefined();
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "triangles", spacing: 6, tileGap: 2, tileFromBottom: true, profile: "flat", direction: "outward" });
     // Leaving them gives knurling its own spacing and direction back.
     choosePattern(panel, "Knurling");
     expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
     expect(selectWith(panel, "outward")?.value).toBe("inward");
+  });
+
+  it("makes a checkerboard of the squares, every other one lower, and hands the share to the editor (Discussion #2801)", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Squares");
+    expect(rangeNamed(panel, "Checkerboard (%)")?.value).toBe("0");
+    expect(card(panel).textContent).toContain("Every other square, as on a chessboard");
+    type(rangeNamed(panel, "Checkerboard (%)")!, "100");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "squares", spacing: 4, tileGap: 2, tileChecker: 1, direction: "outward" });
   });
 
   it("starts a bark at its tree's size and depth, with the annual rings on the ends", () => {

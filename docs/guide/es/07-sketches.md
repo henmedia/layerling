@@ -26,6 +26,8 @@ En el modo de boceto, la cinta está dividida en zonas. Abajo, cada herramienta 
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Haz clic en un punto tras otro.
 Mantén pulsada [[Mayús]] para ajustar la nueva línea en pasos de 15°, horizontal y vertical incluidas.
+Una pulsación de [[X]] o [[Y]] mantiene en cambio la línea exactamente horizontal o vertical hasta que haces clic; una línea discontinua y un aviso arriba lo indican, y la misma tecla otra vez la libera.
+Gira la rueda del ratón para hacer la línea un poco más larga o más corta: 0,01 mm por paso, 0,1 mm con [[Mayús]]. Mantén pulsada [[Z]] mientras la giras para hacer zoom en su lugar.
 => Junto al puntero aparecen la longitud y el ángulo de la nueva línea.
 Para escribir cuánto debe medir, consulta [Líneas a medida](#lineas-a-medida).
 > Cada punto en el que haces clic cae en la rejilla fijada en {{ui:inspector.snapGrid}}. Con [[Mayús]] pulsada manda el paso de 15°: la longitud sigue yendo en pasos de la rejilla, pero el final puede quedar entre sus líneas.
@@ -74,7 +76,7 @@ Empieza o termina un trazo en un extremo abierto para continuar esa línea, así
 > El trazo no se ajusta a la rejilla, para que siga tu mano. Un punto que arrastres después sí se ajusta a ella, salvo que {{ui:inspector.snapGrid}} esté desactivado.
 :::
 
-> Mientras no estés dibujando una línea, [[1]] a [[5]] eligen una herramienta de dibujo y [[6]] a [[8]] activan y desactivan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; mientras dibujas una línea, las cifras escriben su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, [[1]] a [[3]] los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. Sin nada seleccionado, eligen la herramienta como antes.
+> Mientras no estés dibujando una línea, [[1]] a [[5]] eligen una herramienta de dibujo y [[6]] a [[8]] activan y desactivan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; mientras dibujas una línea, las cifras escriben su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, [[1]] a [[3]] los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. [[8]] separa los tiradores de los puntos suaves seleccionados. Sin nada seleccionado, eligen la herramienta como antes.
 
 > Mientras dibujas una línea, curva o arco, las flechas mueven el siguiente punto un paso de cuadrícula ([[Mayús]] para un paso mayor, [[Alt]] para un paso fino), mostrando la línea de vista previa con su longitud y ángulo habituales; [[Intro]] coloca el punto ahí, y al mover el ratón de nuevo el puntero retoma el control.
 
@@ -114,6 +116,8 @@ Arrastra un recuadro sobre una zona vacía para seleccionar todo lo que quede de
 Arrastra una línea para moverla por sus dos extremos, o toda la selección si forma parte de una.
 Las teclas de flecha mueven la selección un paso de cuadrícula, y con [[Mayús]], uno mayor.
 Mantén pulsada [[Mayús]] mientras arrastras para limitar el movimiento a un eje.
+Pulsa [[X]] o [[Y]] mientras arrastras para mantener el movimiento en ese eje hasta que sueltes; la misma tecla otra vez lo libera.
+Gira la rueda del ratón mientras arrastras para llevarlo un paso más en la dirección del arrastre; lo que añade la rueda se mantiene hasta que sueltas.
 :::
 
 ::: El marco alrededor de la selección
@@ -124,6 +128,7 @@ Arrastra las flechas curvas más allá de las esquinas para girar toda la selecc
 => La cifra sobre el puntero indica el ángulo; con [[Mayús]] pulsada gira en pasos de 15°.
 => Al girar aparece un anillo: con el puntero dentro, el giro se ajusta en pasos de 22,5°; fuera avanza en grados enteros, sea cual sea la cuadrícula.
 [[R]] gira 45° un contorno cerrado entero con cada pulsación.
+Gira la rueda del ratón mientras sujetas un tirador para hacer la selección un paso más grande o más pequeña, o para girarla un paso más.
 :::
 
 ::: La barra sobre el boceto
@@ -226,6 +231,10 @@ El ángulo se cuenta desde la derecha en sentido antihorario: 0° hacia la derec
 Selecciona una línea recta y haz clic en {{ui:sketch.curveLine}} en la barra que aparece: el lado se arquea y se convierte en una curva, como en Tinkercad, y muestra sus dos tiradores. Arrástralos para dar forma a la curva; cuanto más se aleja un tirador, más se curva. Bajo el puntero, un tirador se vuelve naranja y también recoge un clic justo al lado, para que una imagen de plantilla debajo no se mueva por error. {{ui:sketch.straightenLine}} vuelve a dejar recto el lado. Un punto seleccionado se puede redondear con {{ui:sketch.smooth}}: recibe sus propios tiradores y las líneas contiguas se convierten en curvas. Con tres o más puntos seleccionados, {{ui:sketch.curveThroughPoints}} en la barra traza una sola curva suave desde el primero hasta el último, pasando por cada punto intermedio, tal como la dibuja la herramienta {{ui:sketch.smooth}}; las líneas más allá de los dos extremos quedan como estaban. En otros programas se llama «Fit curve» o «Fit point spline». La diferencia: {{ui:sketch.curveLine}} curva cada lado seleccionado por separado y mantiene las esquinas entre ellos, para un arco en un lado; {{ui:sketch.curveThroughPoints}} pasa una sola curva por los puntos sin dejar esquinas, para suavizar un borde dentado calcado. Haz clic en un tirador y se ilumina: las teclas de flecha lo mueven entonces un paso de cuadrícula, y con [[Mayús]], un paso mayor, así que puedes ajustar una curva con precisión. {{ui:sketch.flipCurve}} pasa la curvatura de un lado curvo al otro lado de la línea entre sus extremos, para cuando se abomba hacia el lado equivocado. {{ui:sketch.splitHandles}} en la barra separa los manejadores de un punto curvo seleccionado o de varios puntos y líneas seleccionados a la vez en un solo paso de deshacer sin cambiar la forma; las esquinas afiladas sin manejadores y los puntos bloqueados no cambian.
 
 Un punto muestra su tipo con su forma: un **círculo** es un punto suave, un **cuadrado** es un punto cuyos tiradores se mueven por separado (tiradores divididos) y un **rombo** es una esquina sin tiradores.
+
+Con {{ui:sketch.select}}, [[Alt]] y un clic en un punto convierten una esquina en un punto suave, y un punto suave o separado de nuevo en esquina. Si mantienes [[Alt]] al coger un tirador, los dos tiradores se separan y solo se mueve ese lado. [[8]] separa los tiradores de los puntos suaves seleccionados.
+
+Con {{ui:sketch.select}}, mantén [[Alt]] y arrastra en cualquier punto de una línea para curvar directamente un lado recto o remodelar una curva con vista previa en vivo; los extremos no se mueven y los tiradores se ajustan automáticamente (los puntos suaves mantienen sus tiradores opuestos alineados). Al soltar se guarda en un solo paso de deshacer, [[Esc]] cancela y arrastrar sin Alt sigue moviendo la línea.
 
 Los valores también se pueden escribir. Un punto seleccionado muestra {{ui:sketch.selectionX}} y {{ui:sketch.selectionY}} en la barra: dónde está, en mm desde el origen del boceto, con Y contando hacia arriba. Haz clic en un tirador y la barra muestra en su lugar {{ui:sketch.handleX}} y {{ui:sketch.handleY}}: dónde está el tirador respecto a su propio punto. En un punto suave, el tirador opuesto gira con él. Da al tirador correspondiente del otro lado la misma Y y la X con el signo contrario, y la curva sale exactamente simétrica; {{ui:sketch.mirror}} refleja toda una mitad de una vez.
 
@@ -378,10 +387,12 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Ctrl]]+[[A]] | seleccionar todos los puntos y líneas |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
-| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios |
+| [[X]], [[Y]] | al dibujar o arrastrar: mantener la línea o el movimiento en ese eje; la misma tecla otra vez lo libera |
+| rueda del ratón | al dibujar o arrastrar: un poco más largo o más corto; con [[Z]] pulsada: zoom |
+| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
-| [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; [[8]] separa los tiradores de los puntos suaves seleccionados |
 | [[R]] | girar 45° el boceto cerrado |
 | [[Ctrl]]+[[L]] | bloquear o desbloquear el contorno seleccionado o la imagen de plantilla |
 | [[N]] | colocar una nota: el siguiente clic la pone en el boceto |

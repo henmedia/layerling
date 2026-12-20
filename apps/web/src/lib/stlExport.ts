@@ -33,6 +33,9 @@ function writePoint(view: DataView, offset: number, point: MeshPoint) {
 
 export function exportMeshesToStl(meshes: readonly StlExportMesh[]): ArrayBuffer {
   const triangleCount = meshes.reduce((count, mesh) => count + mesh.faces.length, 0);
+  if (triangleCount === 0) {
+    throw new Error("STL export needs at least one body with triangles");
+  }
   if (triangleCount > 0xffff_ffff) {
     throw new Error("STL export exceeds the binary format's triangle limit");
   }
@@ -74,6 +77,9 @@ export type StlExportSoup = { positions: ArrayLike<number>; reversed?: boolean }
  */
 export function exportTriangleSoupsToStl(soups: readonly StlExportSoup[]): ArrayBuffer {
   const triangleCount = soups.reduce((count, soup) => count + Math.floor(soup.positions.length / 9), 0);
+  if (triangleCount === 0) {
+    throw new Error("STL export needs at least one body with triangles");
+  }
   if (triangleCount > 0xffff_ffff) {
     throw new Error("STL export exceeds the binary format's triangle limit");
   }

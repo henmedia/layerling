@@ -78,11 +78,11 @@ The name of the design ({{ui:confirm.projectName}}) stands at the very top. Clic
 
 ### Snap Grid
 
-{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in** changes the unit. More in [View and workplane](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in | stud** changes the unit. More in [View and workplane](chapter:view-and-workplane).
 
-### Unit: millimetres or inches
+### Unit and scale
 
-The switch **mm | in** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design.
+The switch **mm | in | stud** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. **stud** is for building bricks. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
 
 ### The footer
 
@@ -92,6 +92,10 @@ At the foot of the window: {{ui:dashboard.sponsor}} leads to the page where you 
 
 On a small screen, {{ui:focusMode.enter}} gives the title row and the footer to the work: the button with the two arrows pointing outwards at the top right, [[Ctrl]]+[[Shift]]+[[F]] or the command search switch it on. The ribbon moves up and the view reaches down to the edge of the window. A small bar below the ribbon keeps the house for the start page, the tabs {{ui:editor.modeGeometry}} and {{ui:editor.modeSketch}}, the magnifying glass, the settings and the button with the two arrows pointing inwards, which ends focus mode; drag the bar by its grip to another spot, a double click on the grip puts it back. layerling remembers the choice in this browser, and while the browser fills the whole screen (F11) it switches to focus mode by itself.
 The bar also shows the design's name; click it to rename the design without leaving focus mode.
+
+### Preview and presentation
+
+To look at the model without the editor around it, [[Ctrl]]+[[Alt]]+[[P]] switches on the {{ui:viewMode.preview}}: the ribbon, the title row, the footer, the object list, the properties and the camera bar go away, and the workplane with its grid and the view cube stay. [[Ctrl]]+[[Alt]]+[[F]] switches on the {{ui:viewMode.presentation}}: only the model is left, without workplane and selection, and the browser fills the screen, for showing a design or for a clean screenshot. The same key, [[Esc]] or the button at the top right brings everything back as it was; both are in the command search as well. They work in the 3D editor, not in a sketch. In the presentation [[T]] or the {{ui:viewMode.turntable}} button turns the view slowly round the model, for showing it or a short screen video; dragging with the mouse holds it.
 
 ## Your first part
 

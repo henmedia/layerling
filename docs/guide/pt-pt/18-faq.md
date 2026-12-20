@@ -120,7 +120,7 @@ Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 
 ### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
 
-No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados. No Firefox e no Safari, ou com o 3DxWare, o controlador da 3Dconnexion, assinala antes {{ui:workspace.spaceMouse3dx}}: o 3DxWare passa a mover a vista em qualquer navegador, e os botões do rato podem executar comandos do layerling, configurados nas definições do 3DxWare.
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-
 [[Q]] oculta as medidas e [[Shift+Q]] as pegas à volta da seleção; a mesma tecla volta a mostrá-las. As setas e o arrastar continuam a funcionar, e mantendo [[V]] premido vê-se tudo por um momento. Para esconder mais, como a grelha ou as linhas-guia, usa {{ui:detail.title}} na barra de vista.
 
 Mais informações: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
+
+### Posso mover os painéis de ferramentas ou os menus para um segundo monitor?
+
+Não. Como o layerling corre no navegador em vez de ser uma aplicação nativa de ambiente de trabalho, os navegadores não permitem arrastar painéis para fora da janela do navegador para outro ecrã e restringem janelas emergentes e janelas separadas porque esses mecanismos são frequentemente abusados — além de cada navegador os tratar de forma diferente. Colocar menus interativos em janelas separadas também impediria arrastar formas para o plano de trabalho, retiraria o foco do teclado aos atalhos e introduziria erros próprios de cada navegador. Para dois monitores, utilize {{ui:camera.secondView}} na barra de vistas para abrir uma segunda vista 3D do desenho numa janela própria; na janela principal, os painéis de ferramentas podem ser movidos livremente ou recolhidos para deixar espaço para o plano de trabalho.
+
+Mais informações: [Uma segunda vista numa janela própria](chapter:view-and-workplane#uma-segunda-vista-numa-janela-propria)
 
 ## IA
 
@@ -196,7 +202,7 @@ Mais informações: [Histórico guardado](chapter:view-and-workplane#historico-g
 
 ### O que faço quando o armazenamento do navegador está cheio?
 
-Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
+Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. O aviso vermelho no editor tem para isso o botão {{ui:notice.designNotSavedSaveCopy}}: transfere o projeto tal como está agora, sem o histórico, e funciona mesmo quando o armazenamento está cheio. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -438,6 +444,12 @@ Provavelmente está muito longe da placa. Abra a lista de objetos ({{ui:editor.t
 
 Mais informações: [A lista de objetos](chapter:select-and-arrange#the-object-list)
 
+### Como introduzir uma unidade ou percentagem num campo de medida?
+
+Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e converte-a para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Uma percentagem aplica-se ao valor atual: `50%` reduz para metade, `110%` acrescenta um décimo e `(40+10)%` também funciona. Uma soma com sinal de percentagem como `10+10%` é ignorada porque poderia significar 10,1 ou 11 — escreva `110%` ou `10*1.1`.
+
+Mais informações: [Formas](chapter:shapes#as-definicoes-da-forma)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
@@ -448,7 +460,7 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
 ### Porque é que o meu STL fica dez vezes maior ou menor?
 
-Um ficheiro STL não tem unidade, apenas números. O layerling escreve-os em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nesse programa, ou exporte 3MF, que indica a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm.
+Um ficheiro STL não tem unidade, apenas números. O layerling escreve-os em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nesse programa, ou exporte 3MF, que indica a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolha também milímetros aí.
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 

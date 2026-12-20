@@ -120,7 +120,7 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
 
-Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
@@ -135,6 +135,12 @@ Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 [[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
+
+### Kan jag flytta verktygspaneler eller menyer till en andra bildskärm?
+
+Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsplanet, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsplanet.
+
+Mer: [En andra vy i ett eget fönster](chapter:view-and-workplane#en-andra-vy-i-ett-eget-foenster)
 
 ## AI
 
@@ -196,7 +202,7 @@ Mer: [Sparad historik](chapter:view-and-workplane#sparad-historik)
 
 ### Vad gör jag när webbläsarens lagring är full?
 
-Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
+Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Det röda meddelandet i redigeraren har knappen {{ui:notice.designNotSavedSaveCopy}} för detta: den laddar ner designen som den är nu, utan historik, och det fungerar även när lagringen är full. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -438,6 +444,12 @@ Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:edito
 
 Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 
+### Hur skriver jag in en enhet eller procent i ett måttfält?
+
+Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
+
+Mer: [Former](chapter:shapes#formens-instaellningar)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -448,7 +460,7 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Varför är min STL tio gånger för stor eller för liten?
 
-En STL-fil har ingen enhet, bara tal. layerling skriver dem i millimeter. Ett program som läser dem som centimeter visar modellen tio gånger för stor. Välj millimeter när du importerar filen där, eller exportera 3MF, som anger sin enhet. Är 3MF-filen också för stor, kontrollera enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 alltså 100 mm.
+En STL-fil har ingen enhet, bara tal. layerling skriver dem i millimeter. Ett program som läser dem som centimeter visar modellen tio gånger för stor. Välj millimeter när du importerar filen där, eller exportera 3MF, som anger sin enhet. Är 3MF-filen också för stor, kontrollera enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 alltså 100 mm. Läser ett program talen som tum visas modellen 25,4 gånger för stor: en del som är 3,5 tum (88,9 mm) hög kommer in som cirka 90 tum. Välj millimeter där också.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 

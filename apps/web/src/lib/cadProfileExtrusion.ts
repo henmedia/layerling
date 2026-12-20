@@ -1,8 +1,19 @@
+import { PATTIES_MIN_HEIGHT } from "@/lib/pattiesGeometry";
+import { pattiesCanBuild } from "@/lib/pattiesSolid";
+import { skadisCadPart } from "@/lib/skadisGeometry";
+import { archSolidPlan } from "@/lib/archPartShape";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
+import { latchPlan } from "@/lib/latchShape";
+import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
+import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
+import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { brickNaturalSize, brickSettings } from "@/lib/brick";
+import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
 import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
-import { weldOnGrid } from "@/lib/gridWeld";
+import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import type { WorkplaneShape } from "@/types/layerling";
 import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierEnclosurePart, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierSpringPart, CadModifierSweepPiece, CadModifierThreadPart } from "@/lib/cadModifierTypes";
 import { hirthMeasures } from "@/lib/hirthGeometry";
@@ -10,7 +21,7 @@ import { profileArcPoint, profileLoopBounds, TWIST_SECTION_STEP, validateCadProf
 import { cadTransformFromMatrix } from "@/lib/cadBakeMetadata";
 import { CAD_MODIFIER_EXACT_SEGMENT_LIMIT } from "@/lib/cadModifierRuntime";
 import { deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirrorSign, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
-import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAt, normalizeSlopeSide, shapeHasAlongDeform, shapeHasNarrow, shapeHasSymmetricDeform, shapeHasSlope, slopeAlongWidth, slopeCurveForShape, slopeLengths, slopeScaleAt, slopeSectionCount } from "@/lib/slopeAlong";
+import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAtDistance, narrowLevels, type NarrowCurve, normalizeSlopeSide, shapeHasAlongDeform, shapeHasNarrow, shapeHasSymmetricDeform, shapeHasSlope, slopeAlongWidth, slopeCurveForShape, slopeLengths, slopeScaleAt, slopeSectionCount } from "@/lib/slopeAlong";
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
@@ -51,6 +62,7 @@ import { springBuildPlan, springRingSectionShare } from "@/lib/springGeometry";
 import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
 import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
+import { keyholeMeasures } from "@/lib/keyholeShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
@@ -68,7 +80,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1637,7 +1649,7 @@ function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) 
  * of the exact-body plan), an imported or grouped body, or a body that already
  * carries its own BREP.
  */
-const SIDED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["cylinder", "ellipse", "cone", "tube", "ring", "roundRoof", "sphere", "halfSphere", "paraboloid", "curvedCone", "head", "counterbore", "countersink", "doubleCountersink", "finishingWasher"]);
+const SIDED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["cylinder", "ellipse", "cone", "tube", "ring", "roundRoof", "sphere", "halfSphere", "paraboloid", "curvedCone", "head", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "keyhole"]);
 
 /**
  * The shape as designed round: a round kind's side or step count left unset,
@@ -1934,6 +1946,7 @@ function narrowedBoxProfile(shape: WorkplaneShape, width: number, depth: number)
   const curve = narrowCurveForShape(shape);
   const alongWidth = slopeAlongWidth(side);
   const keepAt = keptEndAt(side, (alongWidth ? width : depth) / 2);
+  if (curve.both) return narrowedBothBoxProfile(shape, curve, alongWidth, keepAt);
   const at = alongAt(keepAt, curve.total);
   // (along, across) -> the outline's (x, z): along the depth, across is x; along the width, across is z.
   const point = (along: number, across: number) => (alongWidth ? { x: along, z: across } : { x: across, z: along });
@@ -1957,6 +1970,36 @@ function narrowedBoxProfile(shape: WorkplaneShape, width: number, depth: number)
 }
 
 /**
+ * A box narrowing at both ends (Discussion #2764): the same outline mirrored about the middle,
+ * which keeps the full width - from one narrow end in to where the narrowing starts on that
+ * side, straight across the middle, out to the other end and back the same way on the other side.
+ */
+function narrowedBothBoxProfile(shape: WorkplaneShape, curve: NarrowCurve, alongWidth: boolean, keepAt: number): CadModifierProfilePart {
+  // d runs from -total to total through the middle (0); the outline goes the same way round as the one-ended one, from the kept end's side.
+  const sign = keepAt >= 0 ? 1 : -1;
+  const at = (d: number) => -sign * d;
+  const point = (d: number, across: number) => (alongWidth ? { x: at(d), z: across } : { x: across, z: at(d) });
+  const straight = Math.abs(curve.control.s - curve.length / 2) < 1e-9 && Math.abs(curve.control.y - (curve.keep + curve.end) / 2) < 1e-9;
+  const reach = curve.start + curve.control.s;
+  // A narrowing run between (d, y) and (towards, toY), its control point at `controlD` across `controlY`.
+  const run = (d: number, y: number, controlD: number, controlY: number): CadModifierProfileSegment =>
+    (straight ? { kind: "line", ...point(d, y) } : { kind: "bezier", ...point(d, y), controls: [point(controlD, controlY)] });
+  const segments: CadModifierProfileSegment[] = [];
+  segments.push(run(-curve.start, curve.keep, -reach, curve.control.y));
+  if (curve.start > 1e-9) segments.push({ kind: "line", ...point(curve.start, curve.keep) });
+  segments.push(run(curve.total, curve.end, reach, curve.control.y));
+  segments.push({ kind: "line", ...point(curve.total, -curve.end) });
+  segments.push(run(curve.start, -curve.keep, reach, -curve.control.y));
+  if (curve.start > 1e-9) segments.push({ kind: "line", ...point(-curve.start, -curve.keep) });
+  segments.push(run(-curve.total, -curve.end, -reach, -curve.control.y));
+  const start = point(-curve.total, curve.end);
+  segments.push({ kind: "line", ...start });
+  const part: CadModifierProfilePart = { kind: "extrusion", loops: [{ ...start, segments }], height: shape.height, transform: profileTransformForShape(shape) };
+  validateCadProfile(part);
+  return part;
+}
+
+/**
  * A round roof sloping, narrowing or both (front to back only): its half-ellipse
  * lofted along the length, each section as high as the top and as wide as the
  * narrowing there. Where both lines run straight the loft is ruled between two
@@ -1973,13 +2016,18 @@ function alongRoofProfile(shape: WorkplaneShape, depth: number, designedRound?: 
   const fromKept = (side: string, e: number) => (side === "back" ? e : depth - e);
   const toE = (side: string, s: number) => (side === "back" ? s : depth - s);
   const sz = (e: number) => (slope ? slopeScaleAt(slope.curve, fromKept(slope.side, e)) : 1);
-  const sx = (e: number) => (narrow ? narrowHalfWidthAt(narrow.curve, fromKept(narrow.side, e)) / Math.max(1e-9, narrow.curve.keep) : 1);
+  const sx = (e: number) => (narrow ? narrowHalfWidthAtDistance(narrow.curve, fromKept(narrow.side, e)) / Math.max(1e-9, narrow.curve.keep) : 1);
   const stops = new Set<number>([0, depth]);
   const corners = new Set<number>();
   if (slope) alongLevels(slope.curve.length, 0, slope.curve, false).forEach((s) => stops.add(toE(slope.side, s)));
   if (narrow) {
-    alongLevels(narrow.curve.total, narrow.curve.start, narrow.curve, false).forEach((s) => stops.add(toE(narrow.side, s)));
-    if (narrow.curve.start > 1e-9) corners.add(toE(narrow.side, narrow.curve.start));
+    narrowLevels(narrow.curve, false).forEach((s) => stops.add(toE(narrow.side, s)));
+    // Where the narrowing starts the loft breaks; with both ends on each side of the middle, or at the middle itself when it starts there.
+    const middle = narrow.curve.full / 2;
+    if (!narrow.curve.both) {
+      if (narrow.curve.start > 1e-9) corners.add(toE(narrow.side, narrow.curve.start));
+    } else if (narrow.curve.start > 1e-9) [middle - narrow.curve.start, middle + narrow.curve.start].forEach((s) => corners.add(toE(narrow.side, s)));
+    else corners.add(toE(narrow.side, middle));
   }
   const es = [...stops].sort((a, b) => a - b);
   const sections = es.map((e) => ({ t: e / depth, sx: sx(e), sz: sz(e), corner: [...corners].some((c) => Math.abs(c - e) < 1e-9) }));
@@ -2053,6 +2101,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
+    if (shape.kind === "keyhole") return keyholeProfile(shape, width, depth, options.designedRound);
     const profile = cadProfileForShapeKind(shape, options.designedRound);
     if (!profile) return null;
     const part: CadModifierProfilePart = {
@@ -2568,12 +2617,50 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
 }
 
 /**
+ * Shapes the edge tool once took as their mesh and now takes as their exact body (18–19.12.2026: grating platform,
+ * entry stairs, caged ladder, picture frame, patties, SKÅDIS hook, model house part; then the slot back and the slot peg). An edge treatment stored before
+ * numbered the mesh body's edges; the same numbers name other edges on the exact one, so such an entry is found again
+ * by where its edges lie (`meshNumberedEdgeEntry`).
+ */
+export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = new Set<WorkplaneShape["kind"]>([
+  "gratingPlatform",
+  "entryStairs",
+  "cagedLadder",
+  "pictureFrame",
+  "patties",
+  "skadis",
+  "archPart",
+]);
+
+/**
+ * Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED` that now goes as its exact body. One
+ * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back and its peg, a pattern or building over the limits), and
+ * a part inside a hull, intersection or loft (sent as that group's mesh), keeps the numbers it always had.
+ */
+export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
+  if (EXACT_SINCE_MESH_NUMBERED.has(shape.kind)) return cadModifierEnclosureForShape(shape) !== null;
+  if (!shape.groupedShapes?.length) return false;
+  if (shape.groupOperation === "hull" || shape.groupOperation === "intersection" || shape.groupOperation === "loft") return false;
+  if ((shape.importedMesh && shape.edgeTreatments?.length) || shape.cadBrep || shapeHasShapeDeform(shape) || shape.surfaceTexture || shape.cylinderWrap || shape.vase) return false;
+  return shape.groupedShapes.some((child) => !child.hidden && hasExactSinceMeshNumberedPart(child));
+}
+
+/** A stored edge treatment whose edge numbers belong to the mesh body these shapes had before. */
+export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }; before: WorkplaneShape }): boolean {
+  return entry.feature.exactNumbered !== true && hasExactSinceMeshNumberedPart(entry.before);
+}
+
+/**
  * A screw boss, snap-fit or rib (#1246) as the exact body its display mesh draws, or null for one that has to stay its
  * mesh. The shape's fields go to `enclosureSolid.ts`, which builds the body from the same plan as the mesh; a screw
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
  */
 export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
-  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "rib" && shape.kind !== "pipeClamp") return null;
+  if (
+    shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
+    shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick"
+  ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -2581,6 +2668,23 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) return null;
   // The mesh is built at the shape's size in its own frame, unstretched; the body is placed the same way.
   const transform = profileTransformForShape(shape);
+  if (shape.kind === "pictureFrame") {
+    // A patterned edge changes the section along the rail. Never substitute a plain moulding.
+    if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
+    return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
+  }
+  if (shape.kind === "patties") {
+    const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };
+    return pattiesCanBuild(fields) ? { kind: "patties", fields, transform } : null;
+  }
+  if (shape.kind === "skadis") {
+    const fields = skadisCadPart({ ...shape, width, depth, height });
+    return fields ? { kind: "skadis", fields, transform } : null;
+  }
+  if (shape.kind === "archPart") {
+    const fields = archSolidPlan(shape);
+    return fields ? { kind: "archPart", fields, transform } : null;
+  }
   if (shape.kind === "screwBoss") {
     return {
       kind: "screwBoss",
@@ -2619,6 +2723,60 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       transform,
     };
   }
+  if (shape.kind === "latch") {
+    const fields = {
+      latchPart: shape.latchPart,
+      latchWidth: shape.latchWidth,
+      latchGrip: shape.latchGrip,
+      latchSpacing: shape.latchSpacing,
+      latchPinsFitBox: shape.latchPinsFitBox,
+    };
+    const plan = latchPlan(fields);
+    const sx = width / plan.width;
+    const sy = height / plan.height;
+    const sz = depth / plan.depth;
+    const local = Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6 || Math.abs(sz - 1) > 1e-6
+      ? new THREE.Matrix4().makeScale(sx, sy, sz)
+      : undefined;
+    return {
+      kind: "latch",
+      fields,
+      transform: profileTransformForShape(shape, local),
+    };
+  }
+  if (shape.kind === "brick") {
+    // Built at the size its settings give, as its mesh; a box stretched past that stretches it (brickTriangles).
+    const fields = brickSettings(shape);
+    // A brick with very many studs and tubes (a large baseplate) keeps its mesh (BRICK_EXACT_MAX_PIECES).
+    if (brickPieceCount(fields) > BRICK_EXACT_MAX_PIECES) return null;
+    const natural = brickNaturalSize(fields);
+    const sx = width / natural.width;
+    const sy = height / natural.height;
+    const sz = depth / natural.depth;
+    const local = Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6 || Math.abs(sz - 1) > 1e-6
+      ? new THREE.Matrix4().makeScale(sx, sy, sz)
+      : undefined;
+    return { kind: "brick", fields, transform: profileTransformForShape(shape, local) };
+  }
+  // The grating platform, the entry stairs and the caged ladder: their settings and their box, as their meshes take them.
+  if (shape.kind === "gratingPlatform" || shape.kind === "entryStairs" || shape.kind === "cagedLadder") {
+    const keys: readonly string[] = shape.kind === "gratingPlatform" ? GRATING_PLATFORM_KEYS : shape.kind === "entryStairs" ? ENTRY_STAIRS_KEYS : CAGED_LADDER_KEYS;
+    const settings: Record<string, unknown> = {};
+    for (const key of keys) {
+      const value = (shape as unknown as Record<string, unknown>)[key];
+      if (value !== undefined) settings[key] = value;
+    }
+    const fields = { ...settings, width, depth, height };
+    if (shape.kind === "gratingPlatform") {
+      // A very dense grating keeps its mesh: its exact body would take the kernel minutes (GRATING_EXACT_MAX_CELLS).
+      if (gratingPlatformCellCount(fields as GratingPlatformSolidFields) > GRATING_EXACT_MAX_CELLS) return null;
+      return { kind: "gratingPlatform", fields, transform };
+    }
+    if (shape.kind === "entryStairs") return { kind: "entryStairs", fields, transform };
+    // A very tall, dense ladder keeps its mesh too (CAGED_LADDER_EXACT_MAX_PIECES).
+    if (cagedLadderPieceCount(fields as CagedLadderSolidFields) > CAGED_LADDER_EXACT_MAX_PIECES) return null;
+    return { kind: "cagedLadder", fields, transform };
+  }
   if (shape.kind === "pipeClamp") {
     return {
       kind: "pipeClamp",
@@ -2654,10 +2812,82 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   };
 }
 
+/**
+ * A keyhole hanger (Discussion #2788) as an exact solid: the opening layer [0..lip] (head hole and shank slot)
+ * fused with the chamber layer [lip..height] (full-width slot), using true circular arcs matching `keyholeOutlines`.
+ */
+function keyholeProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
+  const measures = keyholeMeasures({ width, depth, height: shape.height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip });
+  if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, width)), measures.head, measures.head)) return null;
+  const height = measures.lip + measures.chamber;
+  const r = measures.head / 2;
+  const s = measures.shank / 2;
+  const centre = measures.travel / 2;
+  const meet = Math.sqrt(Math.max(0, r * r - s * s));
+  const circleLoop = (cx: number, cz: number, radius: number): CadModifierProfileLoop => ({
+    x: cx + radius,
+    z: cz,
+    segments: [arcSegment({ cx, cz, rx: radius, rz: radius, start: 0, end: Math.PI * 2 })],
+  });
+  const openingLoop = (): CadModifierProfileLoop => {
+    if (measures.travel <= meet + 1e-3) return circleLoop(0, centre, r);
+    const side = Math.acos(Math.min(1, s / r));
+    const headArc: Arc = { cx: 0, cz: centre, rx: r, rz: r, start: Math.PI + side, end: -side };
+    const slotArc: Arc = { cx: 0, cz: -centre, rx: s, rz: s, start: 0, end: -Math.PI };
+    const start = profileArcPoint(headArc, headArc.start);
+    const slotStart = profileArcPoint(slotArc, slotArc.start);
+    return {
+      ...start,
+      segments: [
+        arcSegment(headArc),
+        { kind: "line", ...slotStart },
+        arcSegment(slotArc),
+        { kind: "line", ...start },
+      ],
+    };
+  };
+  const chamberLoop = (): CadModifierProfileLoop => {
+    const nearArc: Arc = { cx: 0, cz: centre, rx: r, rz: r, start: Math.PI, end: 0 };
+    const farArc: Arc = { cx: 0, cz: -centre, rx: r, rz: r, start: 0, end: -Math.PI };
+    const start = profileArcPoint(nearArc, nearArc.start);
+    const farStart = profileArcPoint(farArc, farArc.start);
+    return {
+      ...start,
+      segments: [
+        arcSegment(nearArc),
+        { kind: "line", ...farStart },
+        arcSegment(farArc),
+        { kind: "line", ...start },
+      ],
+    };
+  };
+  const flat = measures.travel < 1e-3 || measures.chamber < 1e-3;
+  const opening = openingLoop();
+  let part: CadModifierProfilePart;
+  if (flat) {
+    part = { kind: "extrusion", loops: [opening], height, transform: profileTransformForShape(shape) };
+  } else {
+    const chamber = chamberLoop();
+    part = {
+      kind: "extrusion",
+      loops: [chamber],
+      layers: [
+        { bottom: 0, top: measures.lip, loops: [opening] },
+        { bottom: measures.lip, top: height, loops: [chamber] },
+      ],
+      height,
+      transform: profileTransformForShape(shape),
+    };
+  }
+  validateCadProfile(part);
+  return part;
+}
+
 /** Outline pieces of a profile, the measure its kernel cost grows with. */
 export function cadProfileSegmentCount(profile: CadModifierProfilePart) {
   // A polyhedron has no outline: its faces carry the edges.
   if (profile.kind === "polyhedron") return (profile.faces ?? []).reduce((total, face) => total + face.length, 0);
+  if (profile.layers?.length) return profile.layers.reduce((total, layer) => total + layer.loops.reduce((sum, loop) => sum + loop.segments.length, 0), 0);
   // A sweep builds its section once per piece of the centre line.
   return profile.loops.reduce((total, loop) => total + loop.segments.length, 0) * Math.max(1, profile.path?.length ?? 1);
 }
@@ -2713,20 +2943,22 @@ export function withinExactProfileLimit<M extends { faces: { length: number } },
  * holds the volume of each connected piece. The walls of a closed cavity (a
  * hollowed body, a hollow import) face into the cavity and count negative.
  */
-export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [number, number, number]>, faces: ReadonlyArray<readonly [number, number, number]>) {
-  let extent = 0;
-  vertices.forEach(([x, y, z]) => {
-    extent = Math.max(extent, Math.abs(x), Math.abs(y), Math.abs(z));
-  });
-  const quantum = Math.max(1e-9, extent * 1e-7);
-  // Numbers, not text keys: the print estimate of a 300,000-triangle import spent over a second on them.
-  const { ids } = weldOnGrid(vertices, quantum);
-  const faceCount = faces.length;
+function orientMeshFaces(
+  ids: Int32Array,
+  faceCount: number,
+  cornerVertex: (faceIndex: number, corner: number) => number,
+  signedVolume: (faceIndex: number) => number,
+  forCavities: () => { vertices: ReadonlyArray<readonly [number, number, number]>; faces: ReadonlyArray<readonly [number, number, number]> },
+) {
   /*
    * The faces at each edge, in a flat table instead of a list per edge: a million triangles made one and a half million
    * small lists and took 400 MB for them. An edge is its two welded corners, the smaller first; the table holds the
    * first two faces at it, in the order the faces come, and the rare edge with more (where bodies touch along an edge)
    * keeps the rest in `more`, in that order too. The walk below depends on the order, so it must stay.
+   *
+   * Manifold edges (2 faces) are linked directly in `adjFace` / `adjSign` while filling the table so the DFS walk
+   * reads neighbours sequentially without re-hashing every edge or scanning face corners again.
+   * Special `adjFace` sentinels: -1 = boundary (1 face), -2 = non-manifold (3+ faces), -3 = degenerate (a === b).
    */
   let capacity = 4;
   while (capacity < faceCount * 4) capacity <<= 1;
@@ -2734,8 +2966,13 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
   const edgeLow = new Int32Array(capacity).fill(-1);
   const edgeHigh = new Int32Array(capacity);
   const edgeFirst = new Int32Array(capacity);
+  const edgeFirstCorner = new Uint8Array(capacity);
+  const edgeFirstDir = new Int8Array(capacity);
   const edgeSecond = new Int32Array(capacity).fill(-1);
+  const edgeSecondCorner = new Uint8Array(capacity);
   const more = new Map<number, number[]>();
+  const adjFace = new Int32Array(faceCount * 3).fill(-1);
+  const adjSign = new Int8Array(faceCount * 3);
   /** The edge's place in the table, or the free place where it belongs. */
   const slotOf = (a: number, b: number) => {
     const low = a < b ? a : b;
@@ -2745,42 +2982,65 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     return slot;
   };
   for (let index = 0; index < faceCount; index += 1) {
-    const face = faces[index];
+    const base = index * 3;
+    const v0 = ids[cornerVertex(index, 0)];
+    const v1 = ids[cornerVertex(index, 1)];
+    const v2 = ids[cornerVertex(index, 2)];
     for (let corner = 0; corner < 3; corner += 1) {
-      const a = ids[face[corner]];
-      const b = ids[face[(corner + 1) % 3]];
+      const a = corner === 0 ? v0 : corner === 1 ? v1 : v2;
+      const b = corner === 0 ? v1 : corner === 1 ? v2 : v0;
       // An edge from a corner to itself is never walked across.
-      if (a === b) continue;
-      const slot = slotOf(a, b);
+      if (a === b) {
+        adjFace[base + corner] = -3;
+        continue;
+      }
+      const low = a < b ? a : b;
+      const high = a < b ? b : a;
+      const dir = a < b ? 1 : -1;
+      let slot = (Math.imul(low, 73856093) ^ Math.imul(high, 19349663)) & mask;
+      while (edgeLow[slot] !== -1 && (edgeLow[slot] !== low || edgeHigh[slot] !== high)) slot = (slot + 1) & mask;
       if (edgeLow[slot] === -1) {
-        edgeLow[slot] = a < b ? a : b;
-        edgeHigh[slot] = a < b ? b : a;
+        edgeLow[slot] = low;
+        edgeHigh[slot] = high;
         edgeFirst[slot] = index;
+        edgeFirstCorner[slot] = corner;
+        edgeFirstDir[slot] = dir;
       } else if (edgeSecond[slot] === -1) {
         edgeSecond[slot] = index;
+        edgeSecondCorner[slot] = corner;
+        const f1 = edgeFirst[slot];
+        const c1 = edgeFirstCorner[slot];
+        // Agreeing neighbours run a shared edge in opposite directions.
+        const sign = edgeFirstDir[slot] === dir ? -1 : 1;
+        adjFace[f1 * 3 + c1] = index;
+        adjSign[f1 * 3 + c1] = sign;
+        adjFace[base + corner] = f1;
+        adjSign[base + corner] = sign;
       } else {
         const rest = more.get(slot);
-        if (rest) rest.push(index);
-        else more.set(slot, [index]);
+        if (rest) {
+          rest.push(index);
+        } else {
+          more.set(slot, [index]);
+          adjFace[edgeFirst[slot] * 3 + edgeFirstCorner[slot]] = -2;
+          adjFace[edgeSecond[slot] * 3 + edgeSecondCorner[slot]] = -2;
+        }
+        adjFace[base + corner] = -2;
       }
     }
   }
   /** +1 when the face runs a -> b along one of its edges, -1 when b -> a, 0 when it has no such edge. */
   const runs = (faceIndex: number, a: number, b: number) => {
-    const face = faces[faceIndex];
-    for (let corner = 0; corner < 3; corner += 1) {
-      const from = ids[face[corner]];
-      const to = ids[face[(corner + 1) % 3]];
-      if (from === a && to === b) return 1;
-      if (from === b && to === a) return -1;
-    }
+    const v0 = ids[cornerVertex(faceIndex, 0)];
+    const v1 = ids[cornerVertex(faceIndex, 1)];
+    const v2 = ids[cornerVertex(faceIndex, 2)];
+    if (v0 === a && v1 === b) return 1;
+    if (v0 === b && v1 === a) return -1;
+    if (v1 === a && v2 === b) return 1;
+    if (v1 === b && v2 === a) return -1;
+    if (v2 === a && v0 === b) return 1;
+    if (v2 === b && v0 === a) return -1;
     return 0;
-  };
-  const signedVolume = (faceIndex: number) => {
-    const [ax, ay, az] = vertices[faces[faceIndex][0]];
-    const [bx, by, bz] = vertices[faces[faceIndex][1]];
-    const [cx, cy, cz] = vertices[faces[faceIndex][2]];
-    return (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   };
   const hasNonManifold = more.size > 0;
   const orientation = new Int8Array(faceCount);
@@ -2803,29 +3063,22 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     let hasBoundary = false;
     while (height > 0) {
       const current = stack[--height];
-      piece += orientation[current] * signedVolume(current);
-      const face = faces[current];
+      const curOrient = orientation[current];
+      piece += curOrient * signedVolume(current);
+      const base = current * 3;
       for (let corner = 0; corner < 3; corner += 1) {
-        const a = ids[face[corner]];
-        const b = ids[face[(corner + 1) % 3]];
-        if (a === b) continue;
-        const slot = slotOf(a, b);
-        if (edgeSecond[slot] === -1) {
-          closed = false;
-          hasBoundary = true;
+        const neighbour = adjFace[base + corner];
+        if (neighbour < 0) {
+          if (neighbour === -1) {
+            closed = false;
+            hasBoundary = true;
+          } else if (neighbour === -2) {
+            closed = false;
+          }
           continue;
         }
-        // Only walk manifold edges (two faces) first; non-manifold edges (3+ faces) are resolved below.
-        if (hasNonManifold && more.has(slot)) {
-          closed = false;
-          continue;
-        }
-        const neighbour = edgeFirst[slot] === current ? edgeSecond[slot] : edgeFirst[slot];
-        if (neighbour < 0 || orientation[neighbour] !== 0) continue;
-        // Agreeing neighbours run a shared edge in opposite directions.
-        const direction = runs(neighbour, a, b);
-        if (direction === 0) continue;
-        orientation[neighbour] = -direction * orientation[current];
+        if (orientation[neighbour] !== 0) continue;
+        orientation[neighbour] = adjSign[base + corner] * curOrient;
         pieceOf[neighbour] = pieceIndex;
         stack[height++] = neighbour;
       }
@@ -3018,10 +3271,9 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
           while (height > 0) {
             const current = stack[--height];
             vol += orientation[current] * signedVolume(current);
-            const face = faces[current];
             for (let corner = 0; corner < 3; corner += 1) {
-              const a = ids[face[corner]];
-              const b = ids[face[(corner + 1) % 3]];
+              const a = ids[cornerVertex(current, corner)];
+              const b = ids[cornerVertex(current, (corner + 1) % 3)];
               if (a === b) continue;
               const slot = slotOf(a, b);
               const visit = (neighbour: number) => {
@@ -3047,21 +3299,21 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
   /** Whether a closed piece's faces, turned as the walk turned them, agree across every edge (an orientable shell). */
   const agreesEverywhere = (faceList: readonly number[]) => {
     for (const index of faceList) {
-      const face = faces[index];
+      const base = index * 3;
       for (let corner = 0; corner < 3; corner += 1) {
-        const a = ids[face[corner]];
-        const b = ids[face[(corner + 1) % 3]];
-        if (a === b) continue;
-        const slot = slotOf(a, b);
-        if (edgeSecond[slot] === -1 || more.has(slot)) return false;
-        const other = edgeFirst[slot] === index ? edgeSecond[slot] : edgeFirst[slot];
-        if (other === index) return false;
-        if (runs(other, a, b) * orientation[other] !== -runs(index, a, b) * orientation[index]) return false;
+        const other = adjFace[base + corner];
+        if (other === -3) continue;
+        if (other < 0 || other === index) return false;
+        if (orientation[other] !== adjSign[base + corner] * orientation[index]) return false;
       }
     }
     return true;
   };
-  const cavity = pieceVolume.length > 1 ? enclosedCavities(vertices, faces, orientation, pieceOf, pieceVolume, pieceClosed, agreesEverywhere) : undefined;
+  let cavity: boolean[] | undefined;
+  if (pieceVolume.length > 1) {
+    const { vertices, faces } = forCavities();
+    cavity = enclosedCavities(vertices, faces, orientation, pieceOf, pieceVolume, pieceClosed, agreesEverywhere);
+  }
   const flip = new Int8Array(faceCount);
   // A cavity's triangles face into the cavity: its shell then encloses a negative volume.
   for (let index = 0; index < faceCount; index += 1) {
@@ -3069,6 +3321,70 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     flip[index] = (pieceVolume[piece] < 0) !== (cavity?.[piece] ?? false) ? -orientation[index] : orientation[index];
   }
   return { flip, pieceVolume: pieceVolume.map((volume, piece) => (cavity?.[piece] ? -Math.abs(volume) : Math.abs(volume))) };
+}
+
+export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [number, number, number]>, faces: ReadonlyArray<readonly [number, number, number]>) {
+  let extent = 0;
+  for (let i = 0; i < vertices.length; i += 1) {
+    const v = vertices[i];
+    extent = Math.max(extent, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2]));
+  }
+  const quantum = Math.max(1e-9, extent * 1e-7);
+  // Numbers, not text keys: the print estimate of a 300,000-triangle import spent over a second on them.
+  const { ids } = weldOnGrid(vertices, quantum);
+  return orientMeshFaces(
+    ids,
+    faces.length,
+    (faceIndex, corner) => faces[faceIndex][corner],
+    (faceIndex) => {
+      const face = faces[faceIndex];
+      const a = vertices[face[0]];
+      const b = vertices[face[1]];
+      const c = vertices[face[2]];
+      return (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    },
+    () => ({ vertices, faces }),
+  );
+}
+
+/**
+ * Same orientation as `closedMeshFaceOrientation`, directly over a non-indexed triangle soup (9 numbers per face).
+ * Avoids allocating per-vertex and per-face JS arrays for large imported meshes.
+ */
+export function closedMeshFaceOrientationFlat(positions: ArrayLike<number>) {
+  const faceCount = Math.floor(positions.length / 9);
+  const coordCount = faceCount * 9;
+  let extent = 0;
+  for (let i = 0; i < coordCount; i += 1) {
+    extent = Math.max(extent, Math.abs(positions[i]));
+  }
+  const quantum = Math.max(1e-9, extent * 1e-7);
+  const { ids } = weldFlatOnGrid(positions, quantum);
+  return orientMeshFaces(
+    ids,
+    faceCount,
+    (faceIndex, corner) => faceIndex * 3 + corner,
+    (faceIndex) => {
+      const o = faceIndex * 9;
+      const ax = positions[o], ay = positions[o + 1], az = positions[o + 2];
+      const bx = positions[o + 3], by = positions[o + 4], bz = positions[o + 5];
+      const cx = positions[o + 6], cy = positions[o + 7], cz = positions[o + 8];
+      return (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+    },
+    () => {
+      const vertices: [number, number, number][] = new Array(faceCount * 3);
+      const faces: [number, number, number][] = new Array(faceCount);
+      for (let f = 0; f < faceCount; f += 1) {
+        const o = f * 9;
+        const v = f * 3;
+        vertices[v] = [positions[o], positions[o + 1], positions[o + 2]];
+        vertices[v + 1] = [positions[o + 3], positions[o + 4], positions[o + 5]];
+        vertices[v + 2] = [positions[o + 6], positions[o + 7], positions[o + 8]];
+        faces[f] = [v, v + 1, v + 2];
+      }
+      return { vertices, faces };
+    },
+  );
 }
 
 /** Above this many closed shells the cavity search is left out (it compares the shells in pairs). */

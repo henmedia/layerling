@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle, SweepMode } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import type { CadModifierThreadPart } from "@/lib/cadModifierTypes";
 import type { ThreadDriveOutline } from "@/lib/threadGeometry";
@@ -35,93 +36,95 @@ const AXIS = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } };
 /** z up to y up: (x, y, z) -> (x, z, -y). A point at angle phi from +x towards +y lands at angle -phi from +x towards +z. */
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 
-function closedWire(cad: OcctKernel, points: readonly Point[]) {
+function closedWire(cad: OcctKernel, own: OwnShape, points: readonly Point[]) {
   const edges: ShapeHandle[] = [];
   for (let index = 0; index < points.length; index += 1) {
     const a = points[index];
     const b = points[(index + 1) % points.length];
     if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) continue;
-    edges.push(cad.makeLineEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] }));
+    edges.push(own(cad.makeLineEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] })));
   }
-  return cad.makeWire(edges);
+  return own(cad.makeWire(edges));
 }
 
 /** The solid of revolution about z of an outline in the x/z half plane (x = radius). */
-function revolved(cad: OcctKernel, outline: readonly Point[]) {
-  return cad.revolve(cad.makeFace(closedWire(cad, outline)), AXIS, 2 * Math.PI);
+function revolved(cad: OcctKernel, own: OwnShape, outline: readonly Point[]) {
+  return own(cad.revolve(own(cad.makeFace(closedWire(cad, own, outline))), AXIS, 2 * Math.PI));
 }
 
 /** A prism of `height` from z = 0 on a hexagon with a corner on +x. */
-function hexPrism(cad: OcctKernel, acrossFlats: number, height: number) {
+function hexPrism(cad: OcctKernel, own: OwnShape, acrossFlats: number, height: number) {
   const corner = acrossFlats / Math.sqrt(3);
   const points = Array.from({ length: 6 }, (_, index) => ({ x: corner * Math.cos((index * Math.PI) / 3), y: corner * Math.sin((index * Math.PI) / 3), z: 0 }));
-  const wire = cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length])));
-  return cad.extrude(cad.makeFace(wire), 0, 0, height);
+  const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
+  return own(cad.extrude(own(cad.makeFace(wire)), 0, 0, height));
 }
 
 /** Both rims of a turned body broken at 45 degrees: what is left of anything round within `faceRadius` at the faces. */
-function rimChamferBound(cad: OcctKernel, faceRadius: number, height: number) {
-  return revolved(cad, [[0, 0], [faceRadius, 0], [faceRadius + height / 2, height / 2], [faceRadius, height], [0, height]]);
+function rimChamferBound(cad: OcctKernel, own: OwnShape, faceRadius: number, height: number) {
+  return revolved(cad, own, [[0, 0], [faceRadius, 0], [faceRadius + height / 2, height / 2], [faceRadius, height], [0, height]]);
 }
 
 /** A prism of `height` from z = 0 on a polygon in the shape's x/z plane, taken to the kernel's (x, -z) as the drive is. */
-function polygonPrism(cad: OcctKernel, corners: readonly Point[], height: number) {
+function polygonPrism(cad: OcctKernel, own: OwnShape, corners: readonly Point[], height: number) {
   const points = corners.map(([x, z]) => ({ x, y: -z, z: 0 }));
-  const wire = cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length])));
-  return cad.extrude(cad.makeFace(wire), 0, 0, height);
+  const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
+  return own(cad.extrude(own(cad.makeFace(wire)), 0, 0, height));
 }
 
 /** An upright cylinder of `radius` and `height` from z = 0 round the point (x, z) of the shape's plane. */
-function cylinderAt(cad: OcctKernel, radius: number, height: number, x: number, z: number) {
-  const cylinder = cad.makeCylinder(radius, height);
-  return x === 0 && z === 0 ? cylinder : cad.translate(cylinder, x, -z, 0);
+function cylinderAt(cad: OcctKernel, own: OwnShape, radius: number, height: number, x: number, z: number) {
+  const cylinder = own(cad.makeCylinder(radius, height));
+  return x === 0 && z === 0 ? cylinder : own(cad.translate(cylinder, x, -z, 0));
 }
 
 /** The outline of a nut body or screw head (#1131) as a prism of `height` from z = 0, as `outlineRadius` draws it. */
-function outlinePrism(cad: OcctKernel, outline: ThreadOutline, height: number): ShapeHandle {
+function outlinePrism(cad: OcctKernel, own: OwnShape, outline: ThreadOutline, height: number): ShapeHandle {
   switch (outline.kind) {
     case "round":
-      return cad.makeCylinder(outline.radius, height);
+      return own(cad.makeCylinder(outline.radius, height));
     case "hex":
-      return hexPrism(cad, outline.acrossFlats, height);
+      return hexPrism(cad, own, outline.acrossFlats, height);
     case "square": {
       const half = outline.acrossFlats / 2;
-      return polygonPrism(cad, [[half, half], [-half, half], [-half, -half], [half, -half]], height);
+      return polygonPrism(cad, own, [[half, half], [-half, half], [-half, -half], [half, -half]], height);
     }
     case "knob": {
-      let body = cad.makeCylinder(outline.radius, height);
+      let body = own(cad.makeCylinder(outline.radius, height));
       for (let index = 0; index < outline.lobes; index += 1) {
         const angle = ((index + 0.5) * Math.PI * 2) / outline.lobes;
         // A little taller than the knob, so the cut leaves no skin at either face.
-        const scallop = cad.translate(cylinderAt(cad, outline.scallopRadius, height + 2, Math.cos(angle) * outline.scallopCenter, Math.sin(angle) * outline.scallopCenter), 0, 0, -1);
-        body = oneSolid(cad, cad.cut(body, scallop), "star knob");
+        const scallop = own(cad.translate(cylinderAt(cad, own, outline.scallopRadius, height + 2, Math.cos(angle) * outline.scallopCenter, Math.sin(angle) * outline.scallopCenter), 0, 0, -1));
+        body = oneSolid(cad, own, own(cad.cut(body, scallop)), "star knob");
       }
       return body;
     }
+    case "bar":
+      return polygonPrism(cad, own, [[outline.halfSpan, outline.halfWidth], [-outline.halfSpan, outline.halfWidth], [-outline.halfSpan, -outline.halfWidth], [outline.halfSpan, -outline.halfWidth]], height);
     case "wing": {
       const straight = Math.max(0, outline.halfSpan - outline.halfWidth);
-      let body = cad.makeCylinder(outline.hubRadius, height);
-      if (straight > 0) body = oneSolid(cad, cad.fuse(body, polygonPrism(cad, [[straight, outline.halfWidth], [-straight, outline.halfWidth], [-straight, -outline.halfWidth], [straight, -outline.halfWidth]], height)), "wings");
-      for (const side of [1, -1]) body = oneSolid(cad, cad.fuse(body, cylinderAt(cad, outline.halfWidth, height, side * straight, 0)), "wings");
+      let body = own(cad.makeCylinder(outline.hubRadius, height));
+      if (straight > 0) body = oneSolid(cad, own, own(cad.fuse(body, polygonPrism(cad, own, [[straight, outline.halfWidth], [-straight, outline.halfWidth], [-straight, -outline.halfWidth], [straight, -outline.halfWidth]], height))), "wings");
+      for (const side of [1, -1]) body = oneSolid(cad, own, own(cad.fuse(body, cylinderAt(cad, own, outline.halfWidth, height, side * straight, 0))), "wings");
       return body;
     }
   }
 }
 
 /** The tiers of a nut body or screw head, each its outline's prism at its height, fused into one solid. */
-function tiersSolid(cad: OcctKernel, tiers: readonly ThreadOutlineTier[], what: string) {
+function tiersSolid(cad: OcctKernel, own: OwnShape, tiers: readonly ThreadOutlineTier[], what: string) {
   let body: ShapeHandle | null = null;
   for (const tier of tiers) {
-    const prism = outlinePrism(cad, tier.outline, tier.to - tier.from);
-    const placed = tier.from === 0 ? prism : cad.translate(prism, 0, 0, tier.from);
-    body = body ? oneSolid(cad, cad.fuse(body, placed), what) : placed;
+    const prism = outlinePrism(cad, own, tier.outline, tier.to - tier.from);
+    const placed = tier.from === 0 ? prism : own(cad.translate(prism, 0, 0, tier.from));
+    body = body ? oneSolid(cad, own, own(cad.fuse(body, placed)), what) : placed;
   }
   if (!body) throw new Error(`The thread's ${what} has no tiers`);
   return body;
 }
 
-function oneSolid(cad: OcctKernel, shape: ShapeHandle, what: string) {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+function oneSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string) {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   if (solids.length !== 1) throw new Error(`The thread's ${what} came out as ${solids.length} solids`);
   return solids[0];
 }
@@ -140,8 +143,8 @@ function boxKey(cad: OcctKernel, face: ShapeHandle) {
  * stands right above its start - some profile edges went down a pitch.
  */
 /** A straight edge in the x/z half plane (x = radius). */
-function lineEdge(cad: OcctKernel, a: Point, b: Point) {
-  return cad.makeLineEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] });
+function lineEdge(cad: OcctKernel, own: OwnShape, a: Point, b: Point) {
+  return own(cad.makeLineEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] }));
 }
 
 /**
@@ -150,7 +153,7 @@ function lineEdge(cad: OcctKernel, a: Point, b: Point) {
  * points joined straight. A curve is one face per edge where the points make
  * one per chord - a Whitworth G1/2 rod had thousands of faces.
  */
-function profileEdges(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle[] {
+function profileEdges(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart): ShapeHandle[] {
   const { pitch, major, minor } = part;
   const radiusAt = (level: number) => minor + (major - minor) * level;
   const curve = part.curve;
@@ -162,7 +165,7 @@ function profileEdges(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle
       const u = index / samples;
       return { x: radiusAt((1 + Math.cos(2 * Math.PI * u)) / 2), y: 0, z: u * pitch };
     });
-    return [cad.interpolatePointsWithTangents(points, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: 1 })];
+    return [own(cad.interpolatePointsWithTangents(points, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: 1 }))];
   }
   if (curve?.kind === "whitworth") {
     // Crest arcs about (major - r, 0) and (major - r, pitch), the root arc
@@ -172,12 +175,12 @@ function profileEdges(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle
     const arcEnd = Math.PI / 2 - curve.halfAngle;
     const crest = (centerZ: number, angle: number): Point => [major - radius + radius * Math.cos(angle), centerZ + radius * Math.sin(angle)];
     const root = (angle: number): Point => [minor + radius - radius * Math.cos(angle), pitch / 2 + radius * Math.sin(angle)];
-    const arc = (a: Point, b: Point, c: Point) => cad.makeArcEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] }, { x: c[0], y: 0, z: c[1] });
+    const arc = (a: Point, b: Point, c: Point) => own(cad.makeArcEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] }, { x: c[0], y: 0, z: c[1] }));
     return [
       arc(crest(0, 0), crest(0, arcEnd / 2), crest(0, arcEnd)),
-      lineEdge(cad, crest(0, arcEnd), root(-arcEnd)),
+      lineEdge(cad, own, crest(0, arcEnd), root(-arcEnd)),
       arc(root(-arcEnd), root(0), root(arcEnd)),
-      lineEdge(cad, root(arcEnd), crest(pitch, -arcEnd)),
+      lineEdge(cad, own, root(arcEnd), crest(pitch, -arcEnd)),
       arc(crest(pitch, -arcEnd), crest(pitch, -arcEnd / 2), crest(pitch, 0)),
     ];
   }
@@ -187,7 +190,7 @@ function profileEdges(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle
     const a = profile[index];
     const b = profile[index + 1];
     if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) continue;
-    edges.push(lineEdge(cad, a, b));
+    edges.push(lineEdge(cad, own, a, b));
   }
   return edges;
 }
@@ -199,29 +202,29 @@ function profileEdges(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle
  * its profile at the nearest point of its spine, and the end of a whole turn
  * stands right above its start - some profile edges went down a pitch.
  */
-function halfTurnFaces(cad: OcctKernel, part: CadModifierThreadPart, climbsCounterClockwise: boolean) {
+function halfTurnFaces(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, climbsCounterClockwise: boolean) {
   const pitch = part.pitch;
   // With several starts (#1348) the profile is still one pitch tall, but it climbs the lead a turn.
   const lead = threadPartLead(part);
   // Both ends of the profile lie at the crest radius of its first point.
   const crestRadius = part.curve ? part.major : part.minor + (part.major - part.minor) * part.profile[0].level;
-  const edges = profileEdges(cad, part);
+  const edges = profileEdges(cad, own, part);
   // The profile keeps the axis in its plane (fixed binormal), so every point
   // of it runs on a helix of its own radius and the same pitch - the
   // display's own construction.
-  const helix = cad.makeHelixWireHanded({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, lead, lead / 2, crestRadius, !climbsCounterClockwise);
-  const flanks = cad.getSubShapes(cad.sweepAdvanced(cad.makeWire(edges), helix, { mode: FIXED_UP, up: { x: 0, y: 0, z: 1 } }), "face");
+  const helix = own(cad.makeHelixWireHanded({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, lead, lead / 2, crestRadius, !climbsCounterClockwise));
+  const flanks = cad.getSubShapes(own(cad.sweepAdvanced(own(cad.makeWire(edges)), helix, { mode: FIXED_UP, up: { x: 0, y: 0, z: 1 } })), "face").map(own);
   // Inside the thread wherever two half turns meet, so only the outermost
   // strips and sections remain - and those are cut away with the ends.
-  const strip = cad.getSubShapes(cad.loft([cad.makeWire([cad.makeLineEdge({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: lead / 2 })]), helix], false, true), "face");
-  const section = cad.makeFace(cad.makeWire([
-    lineEdge(cad, [0, 0], [crestRadius, 0]),
+  const strip = cad.getSubShapes(own(cad.loft([own(cad.makeWire([own(cad.makeLineEdge({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: lead / 2 }))])), helix], false, true)), "face").map(own);
+  const section = own(cad.makeFace(own(cad.makeWire([
+    lineEdge(cad, own, [0, 0], [crestRadius, 0]),
     ...edges,
-    lineEdge(cad, [crestRadius, pitch], [0, pitch]),
-    lineEdge(cad, [0, pitch], [0, 0]),
-  ]));
-  const sectionEnd = cad.translate(cad.rotate(section, AXIS, Math.PI), 0, 0, lead / 2);
-  return [...flanks, ...strip, ...strip.map((face) => cad.translate(face, 0, 0, pitch)), section, sectionEnd];
+    lineEdge(cad, own, [crestRadius, pitch], [0, pitch]),
+    lineEdge(cad, own, [0, pitch], [0, 0]),
+  ]))));
+  const sectionEnd = own(cad.translate(own(cad.rotate(section, AXIS, Math.PI)), 0, 0, lead / 2));
+  return [...flanks, ...strip, ...strip.map((face) => own(cad.translate(face, 0, 0, pitch))), section, sectionEnd];
 }
 
 /** How far the part's thread climbs in a turn: the pitch times its starts (#1348). */
@@ -241,11 +244,11 @@ function halfTurnBase(index: number, crestZ: number, part: CadModifierThreadPart
 }
 
 /** Half turn `index` (0 starts on +x with its crest at z = `crestZ`), as faces. */
-function halfTurn(cad: OcctKernel, unit: readonly ShapeHandle[], index: number, crestZ: number, part: CadModifierThreadPart) {
+function halfTurn(cad: OcctKernel, own: OwnShape, unit: readonly ShapeHandle[], index: number, crestZ: number, part: CadModifierThreadPart) {
   const base = halfTurnBase(index, crestZ, part);
   return unit.map((face) => {
-    const turned = index % 2 === 0 ? face : cad.rotate(face, AXIS, Math.PI);
-    return cad.translate(turned, 0, 0, base);
+    const turned = index % 2 === 0 ? face : own(cad.rotate(face, AXIS, Math.PI));
+    return own(cad.translate(turned, 0, 0, base));
   });
 }
 
@@ -270,7 +273,7 @@ const TAPERED_HELIX_STEPS = 24;
  * one two above it, its end section the start section of the next. Those are built once and handed
  * to both, so `sewnSolid` finds them twice and drops them.
  */
-function taperedHalfTurns(cad: OcctKernel, part: CadModifierThreadPart, crestZ: number, climbsCounterClockwise: boolean) {
+function taperedHalfTurns(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, crestZ: number, climbsCounterClockwise: boolean) {
   const { pitch, major, minor } = part;
   const points = part.profile;
   const count = points.length;
@@ -298,7 +301,7 @@ function taperedHalfTurns(cad: OcctKernel, part: CadModifierThreadPart, crestZ: 
       const radius = Math.max(1e-3, minor + (major - minor) * level + taperShift(part, z));
       return at([radius, z], startAngle(index) + turn * t * Math.PI);
     });
-    const made = cad.makeWire([cad.interpolatePoints(along)]);
+    const made = own(cad.makeWire([own(cad.interpolatePoints(along))]));
     helices.set(key, made);
     return made;
   };
@@ -308,8 +311,8 @@ function taperedHalfTurns(cad: OcctKernel, part: CadModifierThreadPart, crestZ: 
     const known = strips.get(index);
     if (known) return known;
     const z = base(index) + points[0].u * pitch;
-    const axis = cad.makeWire([cad.makeLineEdge({ x: 0, y: 0, z }, { x: 0, y: 0, z: z + pitch / 2 })]);
-    const made = cad.getSubShapes(cad.loft([axis, helix(index, 0)], false, true), "face");
+    const axis = own(cad.makeWire([own(cad.makeLineEdge({ x: 0, y: 0, z }, { x: 0, y: 0, z: z + pitch / 2 }))]));
+    const made = cad.getSubShapes(own(cad.loft([axis, helix(index, 0)], false, true)), "face").map(own);
     strips.set(index, made);
     return made;
   };
@@ -325,9 +328,9 @@ function taperedHalfTurns(cad: OcctKernel, part: CadModifierThreadPart, crestZ: 
       const a = corners[k];
       const b = corners[(k + 1) % corners.length];
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) continue;
-      edges.push(cad.makeLineEdge(at(a, angle), at(b, angle)));
+      edges.push(own(cad.makeLineEdge(at(a, angle), at(b, angle))));
     }
-    const made = cad.makeFace(cad.makeWire(edges));
+    const made = own(cad.makeFace(own(cad.makeWire(edges))));
     sections.set(index, made);
     return made;
   };
@@ -337,32 +340,42 @@ function taperedHalfTurns(cad: OcctKernel, part: CadModifierThreadPart, crestZ: 
       const a = sectionPoint(index, j);
       const b = sectionPoint(index, j + 1);
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) continue;
-      flanks.push(...cad.getSubShapes(cad.loft([helix(index, j), helix(index, j + 1)], false, true), "face"));
+      flanks.push(...cad.getSubShapes(own(cad.loft([helix(index, j), helix(index, j + 1)], false, true)), "face").map(own));
     }
     return [...flanks, ...strip(index), ...strip(index + 2), section(index), section(index + 1)];
   };
 }
 
 /** Half turn `index` of the part as faces: copies of one unit for a straight thread, each built anew for a tapered one. */
-function halfTurnMaker(cad: OcctKernel, part: CadModifierThreadPart, crestZ: number, climbsCounterClockwise: boolean) {
-  if (part.taper) return taperedHalfTurns(cad, part, crestZ, climbsCounterClockwise);
-  const unit = halfTurnFaces(cad, part, climbsCounterClockwise);
-  return (index: number) => halfTurn(cad, unit, index, crestZ, part);
+function halfTurnMaker(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, crestZ: number, climbsCounterClockwise: boolean) {
+  if (part.taper) return taperedHalfTurns(cad, own, part, crestZ, climbsCounterClockwise);
+  const unit = halfTurnFaces(cad, own, part, climbsCounterClockwise);
+  return (index: number) => halfTurn(cad, own, unit, index, crestZ, part);
 }
 
 /** Faces sewn into one solid, less the faces two half turns share: those are inside it. */
-function sewnSolid(cad: OcctKernel, faces: readonly ShapeHandle[], pitch: number) {
+function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[], pitch: number) {
   const keys = faces.map((face) => boxKey(cad, face));
   const count = new Map<string, number>();
   keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
   const outer = faces.filter((_, index) => count.get(keys[index]) === 1);
-  const sewn = cad.sew(outer, Math.max(1e-5, pitch * 1e-4));
-  const shells = cad.getSubShapes(sewn, "shell");
-  if (shells.length !== 1) throw new Error(`The thread's turns sewed into ${shells.length} shells`);
-  let solid = cad.makeSolid(shells[0]);
-  if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The thread's turns did not close into a valid solid");
-  return solid;
+  // Small pitches (< 0.5 mm, e.g. M1.4-M2.5) have pitch * 1e-4 tighter than sweepAdvanced's seam accuracy;
+  // keep the original tolerance first so already-valid threads stay bit-identical, and fall back to 1e-4 only on failure.
+  // Only the STEP export retries: in the editor such a thread stays on its mesh, whose edge numbers stored fillets keep.
+  const primary = Math.max(1e-5, pitch * 1e-4);
+  const fallback = Math.max(1e-4, pitch * 5e-4);
+  let lastShellCount = 0;
+  for (const tolerance of sewRetry && fallback > primary ? [primary, fallback] : [primary]) {
+    const sewn = own(cad.sew(outer, tolerance));
+    const shells = cad.getSubShapes(sewn, "shell").map(own);
+    lastShellCount = shells.length;
+    if (shells.length !== 1) continue;
+    let solid = own(cad.makeSolid(shells[0]));
+    if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+    if (cad.isValid(solid) && cad.getVolume(solid) > 0) return solid;
+  }
+  if (lastShellCount !== 1) throw new Error(`The thread's turns sewed into ${lastShellCount} shells`);
+  throw new Error("The thread's turns did not close into a valid solid");
 }
 
 /**
@@ -389,16 +402,16 @@ function halfTurnRange(zFrom: number, zTo: number, crestZ: number, part: CadModi
 }
 
 /** The tap: the thread as a solid from `zFrom` to `zTo` (at least), uncut. */
-function helicalSolid(cad: OcctKernel, part: CadModifierThreadPart, zFrom: number, zTo: number, crestZ: number, climbsCounterClockwise: boolean) {
-  const halfTurnAt = halfTurnMaker(cad, part, crestZ, climbsCounterClockwise);
+function helicalSolid(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, zFrom: number, zTo: number, crestZ: number, climbsCounterClockwise: boolean) {
+  const halfTurnAt = halfTurnMaker(cad, own, part, crestZ, climbsCounterClockwise);
   const { first, last } = halfTurnRange(zFrom, zTo, crestZ, part);
   const faces: ShapeHandle[] = [];
   for (let index = first; index <= last; index += 1) faces.push(...halfTurnAt(index));
-  return sewnSolid(cad, faces, part.pitch);
+  return sewnSolid(cad, own, faces, part.pitch);
 }
 
 /** The outside thread from `bottom` to the top: within the major radius, less the chamfer cones at its ends. */
-function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom: number, chamferBottom: boolean) {
+function outsideThreadBound(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, bottom: number, chamferBottom: boolean) {
   const { major, height, chamfer, chamferLow } = part;
   // A tapered thread's chamfer starts from the outer diameter at its own end (#1267), as the display's does: at
   // `shaftBottom`, which is the bottom face, not the bottom of the overlap into a screw head.
@@ -417,6 +430,19 @@ function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom
   const cTop = majorTop - chamfer + height;
   const rBottom = Math.min(clear, hasLow ? majorLow - chamferLow : clear, hasTop ? cTop - bottom : clear);
   const rTop = Math.min(clear, hasTop ? majorTop - chamfer : clear, hasLow ? height + cLow : clear);
+  const minRadius = 0.05;
+  if (rBottom < minRadius || rTop < minRadius) {
+    // Match the display mesh (`threadGeometry.ts`), which floors the chamfer cone at 0.05 mm on tapered ends.
+    const radiusAt = (z: number) => Math.min(clear, Math.max(minRadius, Math.min(hasLow ? z + cLow : Infinity, hasTop ? cTop - z : Infinity)));
+    const stops = [bottom, height];
+    if (hasLow) stops.push(minRadius - cLow, clear - cLow);
+    if (hasTop) stops.push(cTop - minRadius, cTop - clear);
+    if (hasLow && hasTop) stops.push((cTop - cLow) / 2);
+    const heights = [bottom, ...stops.filter((z) => z > bottom + 1e-9 && z < height - 1e-9).sort((a, b) => a - b), height]
+      .filter((z, index, all) => index === 0 || z - all[index - 1] > 1e-9);
+    const outline: Point[] = [[0, bottom], ...heights.map((z): Point => [radiusAt(z), z]), [0, height]];
+    return revolved(cad, own, outline);
+  }
   const zLow = clear - cLow;
   const zHigh = cTop - clear;
   const outline: Point[] = [[0, bottom], [rBottom, bottom]];
@@ -429,7 +455,7 @@ function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom
     if (hasTop && zHigh > bottom + 1e-9) outline.push([clear, zHigh]);
   }
   outline.push([rTop, height], [0, height]);
-  return revolved(cad, outline);
+  return revolved(cad, own, outline);
 }
 
 /**
@@ -437,10 +463,10 @@ function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom
  * reach into a chamfer or past an end are cut - a boolean on every turn of a
  * long rod took many seconds - and the rest is sewn on unchanged.
  */
-function outsideThread(cad: OcctKernel, part: CadModifierThreadPart, bottom: number, crestZ: number, climbsCounterClockwise: boolean) {
+function outsideThread(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, bottom: number, crestZ: number, climbsCounterClockwise: boolean) {
   const { pitch, height, chamfer, chamferLow } = part;
-  const halfTurnAt = halfTurnMaker(cad, part, crestZ, climbsCounterClockwise);
-  const bound = outsideThreadBound(cad, part, bottom, part.chamferBottom);
+  const halfTurnAt = halfTurnMaker(cad, own, part, crestZ, climbsCounterClockwise);
+  const bound = outsideThreadBound(cad, own, part, bottom, part.chamferBottom);
   const { first, last } = halfTurnRange(bottom, height, crestZ, part);
   const broken = chamfer > 0;
   const clearOfBottom = bottom + (chamferLow > 0 && part.chamferBottom ? chamferLow + Math.max(0.1, pitch) : 0) + pitch * 0.01;
@@ -469,13 +495,13 @@ function outsideThread(cad: OcctKernel, part: CadModifierThreadPart, bottom: num
     else if (index >= firstHigh) high.push(...faces);
     else middle.push(...faces);
   }
-  const trimmed = (faces: ShapeHandle[]) => cad.getSubShapes(oneSolid(cad, cad.common(sewnSolid(cad, faces, pitch), bound), "thread end"), "face");
-  if (middle.length === 0) return oneSolid(cad, cad.common(sewnSolid(cad, [...low, ...middle, ...high], pitch), bound), "thread");
-  return sewnSolid(cad, [...trimmed(low), ...middle, ...(high.length ? trimmed(high) : [])], pitch);
+  const trimmed = (faces: ShapeHandle[]) => cad.getSubShapes(oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, faces, pitch), bound)), "thread end"), "face").map(own);
+  if (middle.length === 0) return oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, [...low, ...middle, ...high], pitch), bound)), "thread");
+  return sewnSolid(cad, own, [...trimmed(low), ...middle, ...(high.length ? trimmed(high) : [])], pitch);
 }
 
 /** The cone a chamfer cuts into an inside thread at z = `face`, opening outwards from it (`direction` 1 at the bottom, -1 at the top). */
-function insideChamferCone(cad: OcctKernel, part: CadModifierThreadPart, face: number, direction: 1 | -1, chamfer: number) {
+function insideChamferCone(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, face: number, direction: 1 | -1, chamfer: number) {
   // A tapered thread's cone starts from its diameters at this face (#1267).
   const major = part.major + taperShift(part, face);
   const minor = part.minor + taperShift(part, face);
@@ -488,19 +514,19 @@ function insideChamferCone(cad: OcctKernel, part: CadModifierThreadPart, face: n
   // At 45 degrees from the mouth down to the core, so the crests are cut away right down to the
   // core and no ledge is left at the outer diameter (#269).
   const outline: Point[] = [[0, face - direction * beyond], [major + chamfer + beyond, face - direction * beyond], [minor - past, face + direction * (chamfer + reach + past)], [0, face + direction * (chamfer + reach + past)]];
-  return revolved(cad, direction === 1 ? outline : [...outline].reverse());
+  return revolved(cad, own, direction === 1 ? outline : [...outline].reverse());
 }
 
-function screwHead(cad: OcctKernel, head: NonNullable<CadModifierThreadPart["head"]>, tiers?: readonly ThreadOutlineTier[]) {
+function screwHead(cad: OcctKernel, own: OwnShape, head: NonNullable<CadModifierThreadPart["head"]>, tiers?: readonly ThreadOutlineTier[]) {
   let body: ShapeHandle;
-  if (tiers) body = tiersSolid(cad, tiers, "head");
-  else if (head.kind === "hex") body = hexPrism(cad, head.acrossFlats, head.height);
-  else if (head.kind === "countersunk") body = revolved(cad, [[0, 0], [head.radius, 0], [head.neckRadius, head.height], [0, head.height]]);
-  else body = cad.makeCylinder(head.radius, head.height);
-  if (head.chamferFaceRadius > 0) body = oneSolid(cad, cad.common(body, rimChamferBound(cad, head.chamferFaceRadius, head.height)), "head");
-  if (head.socketDepth > 0 && head.driveOutline) body = oneSolid(cad, cad.cut(body, drivePrism(cad, head.driveOutline, head.socketDepth)), "head");
+  if (tiers) body = tiersSolid(cad, own, tiers, "head");
+  else if (head.kind === "hex") body = hexPrism(cad, own, head.acrossFlats, head.height);
+  else if (head.kind === "countersunk") body = revolved(cad, own, [[0, 0], [head.radius, 0], [head.neckRadius, head.height], [0, head.height]]);
+  else body = own(cad.makeCylinder(head.radius, head.height));
+  if (head.chamferFaceRadius > 0) body = oneSolid(cad, own, own(cad.common(body, rimChamferBound(cad, own, head.chamferFaceRadius, head.height))), "head");
+  if (head.socketDepth > 0 && head.driveOutline) body = oneSolid(cad, own, own(cad.cut(body, drivePrism(cad, own, head.driveOutline, head.socketDepth))), "head");
   // After the chamfer bound, which would clip it: the collar (#1152) stands on the head's shaft face.
-  if (head.collar) body = oneSolid(cad, cad.fuse(body, cad.translate(cad.makeCylinder(head.collar.radius, head.collar.height), 0, 0, head.height)), "head");
+  if (head.collar) body = oneSolid(cad, own, own(cad.fuse(body, own(cad.translate(own(cad.makeCylinder(head.collar.radius, head.collar.height)), 0, 0, head.height)))), "head");
   return body;
 }
 
@@ -509,19 +535,35 @@ function screwHead(cad: OcctKernel, head: NonNullable<CadModifierThreadPart["hea
  * edges and true arcs. The outline lies in the shape's x/z plane; the turn
  * up to y takes this z-up (x, y) to (x, -z), so z goes in as -y.
  */
-function drivePrism(cad: OcctKernel, outline: ThreadDriveOutline, depth: number) {
+function drivePrism(cad: OcctKernel, own: OwnShape, outline: ThreadDriveOutline, depth: number) {
   const at = ([x, z]: readonly [number, number]) => ({ x, y: -z, z: 0 });
   const edges: ShapeHandle[] = [];
   let from = outline.start;
   for (const edge of outline.edges) {
-    edges.push(edge.mid ? cad.makeArcEdge(at(from), at(edge.mid), at(edge.to)) : cad.makeLineEdge(at(from), at(edge.to)));
+    edges.push(own(edge.mid ? cad.makeArcEdge(at(from), at(edge.mid), at(edge.to)) : cad.makeLineEdge(at(from), at(edge.to))));
     from = edge.to;
   }
-  return cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, 0, depth);
+  return own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, depth));
 }
 
-/** The thread part's exact solid in the shape's own frame, y up. Throws when the kernel cannot build it. */
-export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart): ShapeHandle {
+/** Set only while threadPartSolid builds for the STEP export (see sewnSolid). */
+let sewRetry = false;
+
+/**
+ * The thread's exact body. `retrySew` (STEP export only) sews small pitches again at a wider tolerance when they do
+ * not close: the editor keeps such a thread on its mesh, as saved designs number their edges on it.
+ */
+export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart, options: { retrySew?: boolean } = {}): ShapeHandle {
+  const before = sewRetry;
+  sewRetry = options.retrySew === true;
+  try {
+    return withSolidHandles(cad, (own) => buildThreadPartSolid(cad, own, part));
+  } finally {
+    sewRetry = before;
+  }
+}
+
+function buildThreadPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart): ShapeHandle {
   const { role, pitch, height, shaftBottom } = part;
   if (!(part.major > part.minor && part.minor > 0 && pitch > 0 && height > 0)) throw new Error("The thread's measures are out of range");
   if (Math.max(part.chamfer, part.chamferLow) > 0.001 && part.major - Math.max(part.chamfer, part.chamferLow) < 0.05) throw new Error("The thread's chamfer reaches its axis");
@@ -537,37 +579,37 @@ export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart): S
     const head = role === "screw" ? part.head : undefined;
     const into = head ? Math.min(pitch, (shaftBottom - (head.socketDepth > 0 ? head.socketDepth : 0)) * 0.5) : 0;
     const bottom = shaftBottom - into;
-    solid = outsideThread(cad, part, bottom, shaftBottom, counterClockwise);
-    if (head) solid = oneSolid(cad, cad.fuse(screwHead(cad, head, part.tiers), solid), "screw");
+    solid = outsideThread(cad, own, part, bottom, shaftBottom, counterClockwise);
+    if (head) solid = oneSolid(cad, own, own(cad.fuse(screwHead(cad, own, head, part.tiers), solid)), "screw");
   } else {
     // A nut or a tapped hole: the thread as the tap that cuts it, reaching
     // past both faces, and the chamfer cones that widen its mouths.
-    const tap = helicalSolid(cad, part, -pitch, height + pitch, 0, counterClockwise);
+    const tap = helicalSolid(cad, own, part, -pitch, height + pitch, 0, counterClockwise);
     const cones = [
-      ...(part.chamferBottom && part.chamferLow > 0 ? [insideChamferCone(cad, part, 0, 1, part.chamferLow)] : []),
-      ...(part.chamfer > 0 ? [insideChamferCone(cad, part, height, -1, part.chamfer)] : []),
+      ...(part.chamferBottom && part.chamferLow > 0 ? [insideChamferCone(cad, own, part, 0, 1, part.chamferLow)] : []),
+      ...(part.chamfer > 0 ? [insideChamferCone(cad, own, part, height, -1, part.chamfer)] : []),
     ];
     if (role === "nut" && part.nut) {
       // The collar (#1175) stands on the body's top face; the body is the height less the collar, and the thread runs through both.
       const collar = part.nut.collar;
       const bodyHeight = collar ? height - collar.height : height;
-      let body = part.tiers ? tiersSolid(cad, part.tiers, "nut") : hexPrism(cad, part.nut.acrossFlats, bodyHeight);
-      if (part.nut.chamferFaceRadius > 0) body = oneSolid(cad, cad.common(body, rimChamferBound(cad, part.nut.chamferFaceRadius, bodyHeight)), "nut");
-      if (collar) body = oneSolid(cad, cad.fuse(body, cad.translate(cad.makeCylinder(collar.radius, collar.height), 0, 0, bodyHeight)), "nut");
-      for (const cone of cones) body = oneSolid(cad, cad.cut(body, cone), "nut");
-      solid = oneSolid(cad, cad.cut(body, tap), "nut");
+      let body = part.tiers ? tiersSolid(cad, own, part.tiers, "nut") : hexPrism(cad, own, part.nut.acrossFlats, bodyHeight);
+      if (part.nut.chamferFaceRadius > 0) body = oneSolid(cad, own, own(cad.common(body, rimChamferBound(cad, own, part.nut.chamferFaceRadius, bodyHeight))), "nut");
+      if (collar) body = oneSolid(cad, own, own(cad.fuse(body, own(cad.translate(own(cad.makeCylinder(collar.radius, collar.height)), 0, 0, bodyHeight)))), "nut");
+      for (const cone of cones) body = oneSolid(cad, own, own(cad.cut(body, cone)), "nut");
+      solid = oneSolid(cad, own, own(cad.cut(body, tap)), "nut");
     } else {
       let hole = tap;
-      for (const cone of cones) hole = oneSolid(cad, cad.fuse(hole, cone), "tapped hole");
+      for (const cone of cones) hole = oneSolid(cad, own, own(cad.fuse(hole, cone)), "tapped hole");
       const clear = part.major + Math.max(part.chamfer, part.chamferLow) + Math.max(1, pitch);
-      solid = oneSolid(cad, cad.common(hole, revolved(cad, [[0, 0], [clear, 0], [clear, height], [0, height]])), "tapped hole");
+      solid = oneSolid(cad, own, own(cad.common(hole, revolved(cad, own, [[0, 0], [clear, 0], [clear, height], [0, height]]))), "tapped hole");
     }
   }
   if (!cad.isValid(solid)) throw new Error("The thread body is not a valid solid");
-  let result = cad.transform(solid, Z_TO_Y_UP);
+  let result = own(cad.transform(solid, Z_TO_Y_UP));
   if (part.boreRadius && part.boreRadius > 0) {
-    const bore = shaftBoreCutter(cad, part.boreRadius, part.boreFlat, height);
-    result = oneSolid(cad, cad.cut(result, bore), "bore");
+    const bore = own(shaftBoreCutter(cad, part.boreRadius, part.boreFlat, height));
+    result = oneSolid(cad, own, own(cad.cut(result, bore)), "bore");
     if (!cad.isValid(result) || !(cad.getVolume(result) > 0)) throw new Error("The bored thread body is not a valid solid");
   }
   return result;

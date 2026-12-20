@@ -1,7 +1,11 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
-import { paddedCutterShape, shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
+import { disposeManifold, restoreGroupedChildren, targetsToManifoldSolid, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
 import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
@@ -1660,9 +1664,12 @@ export function lidNeckFitPatch(shape: WorkplaneShape, standard: Exclude<LidThre
   return { width: diameter, depth: diameter, size: diameter };
 }
 
-/** Whether the walls of the click bumps can be picked: a lip's bumps under one lid; a cap's go round its outside. */
-export function lidClickBumpsOnFits(options: Pick<LidOptions, "type" | "split">) {
-  return (options.type === "plug" || options.type === "both") && options.split === "none";
+/**
+ * Whether the walls of the click bumps can be picked: a lip's bumps, under one lid or under each of a split lid's (each
+ * piece's bumps then go only against the dividers, the ones it is cut along included); a cap's go round its outside.
+ */
+export function lidClickBumpsOnFits(options: Pick<LidOptions, "type">) {
+  return options.type === "plug" || options.type === "both";
 }
 
 /**
@@ -4323,7 +4330,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       // the whole box's outline, and clear of what is open beyond the piece's cuts, the other lids' compartments.
       const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
       const beyond = keep(created, opening.subtract(footprint));
-      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
+      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -6193,12 +6200,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
       // With `dividers` a bump stays only where another compartment lies across its wall: looking out from its place,
-      // that compartment comes before the body's outline ends.
-      const dividersOnly = options.clickBumpsOn === "dividers" && pieces.length > 1;
+      // that compartment comes before the body's outline ends. A split lid's piece counts the other lids' compartments
+      // too, so the divider it is cut along keeps its bumps and its outer walls stay free (Discussion #2378).
+      const dividersOnly = options.clickBumpsOn === "dividers" && rooms.length > 1;
       const body = dividersOnly ? (outline.toPolygons() as Point[][]) : [];
       const far = dividersOnly ? Math.hypot(outline.bounds().max[0] - outline.bounds().min[0], outline.bounds().max[1] - outline.bounds().min[1]) : 0;
       for (const [number, face] of faces.entries()) {
-        const beyond = dividersOnly ? (keep(created, opening.subtract(pieces[number])).toPolygons() as Point[][]) : [];
+        const beyond = dividersOnly ? (keep(created, everything.subtract(pieces[number])).toPolygons() as Point[][]) : [];
         const own = dividersOnly ? (pieces[number].toPolygons() as Point[][]) : [];
         // Looking out from `start` through the wall: another compartment comes before the body's outline ends and before
         // the compartment's own space again (a tongue of wall standing into it is no divider).
@@ -6568,7 +6576,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
 }
 
 /** The message for why the lid could not be made. */
-export function lidErrorMessage(error: LidError) {
+export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE) {
+  const lenWs = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+  const len = (value: number) => formatLengthWithUnit(value, lenWs);
   switch (error.code) {
     case "notClosed":
       return t("lid.error.notClosed");
@@ -6593,9 +6603,9 @@ export function lidErrorMessage(error: LidError) {
     case "cornerScrewsHinge":
       return t("lid.error.cornerScrewsHinge");
     case "cornerScrewsThinLid":
-      return t("lid.error.cornerScrewsThinLid", { thickness: error.thickness.toLocaleString(numberLocale()) });
+      return t("lid.error.cornerScrewsThinLid", { thickness: len(error.thickness) });
     case "magnetsThinLid":
-      return t("lid.error.magnetsThinLid", { thickness: error.thickness.toLocaleString(numberLocale()) });
+      return t("lid.error.magnetsThinLid", { thickness: len(error.thickness) });
     case "hingeLidType":
       return t("lid.error.hingeLidType");
     case "stackTopType":
@@ -6637,7 +6647,7 @@ export function lidErrorMessage(error: LidError) {
     case "sliderStackTop":
       return t("lid.error.sliderStackTop");
     case "latchBodyLow":
-      return t("lid.error.latchBodyLow", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.latchBodyLow", { height: len(error.height) });
     case "splitType":
       return t("lid.error.splitType");
     case "splitHingeStyle":
@@ -6655,41 +6665,41 @@ export function lidErrorMessage(error: LidError) {
     case "screwNotRound":
       return t("lid.error.screwNotRound");
     case "screwThinWall":
-      return t("lid.error.screwThinWall", { wall: SCREW_MIN_WALL.toLocaleString(numberLocale()) });
+      return t("lid.error.screwThinWall", { wall: len(SCREW_MIN_WALL) });
     case "screwTooLow":
-      return t("lid.error.screwTooLow", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.screwTooLow", { height: len(error.height) });
     case "screwRimRound":
-      return t("lid.error.screwRimRound", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.screwRimRound", { height: len(error.height) });
     case "screwGapDeep":
-      return t("lid.error.screwGapDeep", { gap: error.gap.toLocaleString(numberLocale()) });
+      return t("lid.error.screwGapDeep", { gap: len(error.gap) });
     case "screwStandardGapDeep":
-      return t("lid.error.screwStandardGapDeep", { gap: error.gap.toLocaleString(numberLocale()) });
+      return t("lid.error.screwStandardGapDeep", { gap: len(error.gap) });
     case "screwStandardTooLow":
-      return t("lid.error.screwStandardTooLow", { standard: LID_THREAD_STANDARD_SPECS[error.standard].name, height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.screwStandardTooLow", { standard: LID_THREAD_STANDARD_SPECS[error.standard].name, height: len(error.height) });
     case "screwStandardNeck": {
       const thread = lidStandardThread(error.standard);
-      return t("lid.error.screwStandardNeck", { standard: thread.name, neck: thread.minor.toLocaleString(numberLocale()), depth: error.depth.toLocaleString(numberLocale()) });
+      return t("lid.error.screwStandardNeck", { standard: thread.name, neck: len(thread.minor), depth: len(error.depth) });
     }
     case "screwInNotRound":
       return t("lid.error.screwInNotRound");
     case "screwInShallow":
-      return t("lid.error.screwInShallow", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.screwInShallow", { height: len(error.height) });
     case "screwInSmallOpening":
-      return t("lid.error.screwInSmallOpening", { diameter: error.diameter.toLocaleString(numberLocale()) });
+      return t("lid.error.screwInSmallOpening", { diameter: len(error.diameter) });
     case "bayonetExtras":
       return t("lid.error.bayonetExtras");
     case "bayonetNotRound":
       return t("lid.error.bayonetNotRound");
     case "bayonetThinWall":
-      return t("lid.error.bayonetThinWall", { wall: BAYONET_MIN_WALL.toLocaleString(numberLocale()) });
+      return t("lid.error.bayonetThinWall", { wall: len(BAYONET_MIN_WALL) });
     case "bayonetTooLow":
-      return t("lid.error.bayonetTooLow", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.bayonetTooLow", { height: len(error.height) });
     case "bayonetRimRound":
-      return t("lid.error.bayonetRimRound", { height: error.height.toLocaleString(numberLocale()) });
+      return t("lid.error.bayonetRimRound", { height: len(error.height) });
     case "bayonetGapDeep":
-      return t("lid.error.bayonetGapDeep", { gap: error.gap.toLocaleString(numberLocale()) });
+      return t("lid.error.bayonetGapDeep", { gap: len(error.gap) });
     case "bayonetShallow":
-      return t("lid.error.bayonetShallow", { depth: error.depth.toLocaleString(numberLocale()) });
+      return t("lid.error.bayonetShallow", { depth: len(error.depth) });
     case "bayonetNoRoom":
       return t("lid.error.bayonetNoRoom");
     case "slideExtras":
@@ -6697,15 +6707,15 @@ export function lidErrorMessage(error: LidError) {
     case "slideNotBox":
       return t("lid.error.slideNotBox");
     case "slideThinWall":
-      return t("lid.error.slideThinWall", { wall: error.wall.toLocaleString(numberLocale()) });
+      return t("lid.error.slideThinWall", { wall: len(error.wall) });
     case "slideThinLid":
-      return t("lid.error.slideThinLid", { thickness: error.thickness.toLocaleString(numberLocale()) });
+      return t("lid.error.slideThinLid", { thickness: len(error.thickness) });
     case "slideShallow":
-      return t("lid.error.slideShallow", { depth: error.depth.toLocaleString(numberLocale()) });
+      return t("lid.error.slideShallow", { depth: len(error.depth) });
     case "slideFrameShallow":
-      return t("lid.error.slideFrameShallow", { depth: error.depth.toLocaleString(numberLocale()) });
+      return t("lid.error.slideFrameShallow", { depth: len(error.depth) });
     case "slideThinFrame":
-      return t("lid.error.slideThinFrame", { frame: error.frame.toLocaleString(numberLocale()) });
+      return t("lid.error.slideThinFrame", { frame: len(error.frame) });
     case "slideSlopeSteep":
       return t("lid.error.slideSlopeSteep", { most: error.most.toLocaleString(numberLocale()) });
     case "tetherType":
@@ -6717,25 +6727,28 @@ export function lidErrorMessage(error: LidError) {
     case "openThroughType":
       return t("lid.error.openThroughType");
     case "openThroughSolid":
-      return t("lid.error.openThroughSolid", { diameter: error.diameter.toLocaleString(numberLocale()) });
+      return t("lid.error.openThroughSolid", { diameter: len(error.diameter) });
     case "tetherThinWall":
-      return t("lid.error.tetherThinWall", { wall: SCREW_MIN_WALL.toLocaleString(numberLocale()) });
+      return t("lid.error.tetherThinWall", { wall: len(SCREW_MIN_WALL) });
     case "tetherNoNeck":
-      return t("lid.error.tetherNoNeck", { length: error.length.toLocaleString(numberLocale()) });
+      return t("lid.error.tetherNoNeck", { length: len(error.length) });
     case "tetherCapShort":
-      return t("lid.error.tetherCapShort", { depth: error.depth.toLocaleString(numberLocale()) });
+      return t("lid.error.tetherCapShort", { depth: len(error.depth) });
     case "flipTopType":
       return t("lid.error.flipTopType");
     case "gripType":
       return t("lid.error.gripType");
     case "flipTopThin":
-      return t("lid.error.flipTopThin", { thickness: error.thickness.toLocaleString(numberLocale()) });
+      return t("lid.error.flipTopThin", { thickness: len(error.thickness) });
     case "flipTopTooLarge":
-      return t("lid.error.flipTopTooLarge", { opening: error.opening.toLocaleString(numberLocale()) });
+      return t("lid.error.flipTopTooLarge", { opening: len(error.opening) });
     case "flipTopNoRoom":
-      return t("lid.error.flipTopNoRoom", { opening: MIN_FLIP_TOP_OPENING.toLocaleString(numberLocale()) });
-    default:
-      return error.message ? t("lid.error.kernel", { message: error.message }) : t("lid.error.kernelUnknown");
+      return t("lid.error.flipTopNoRoom", { opening: len(MIN_FLIP_TOP_OPENING) });
+    default: {
+      if (!error.message) return t("lid.error.kernelUnknown");
+      const detail = localizedErrorDetail(error.message);
+      return detail === t("lid.error.kernelUnknown") ? detail : t("lid.error.kernel", { message: detail });
+    }
   }
 }
 
@@ -6883,25 +6896,7 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
  * when one of them is not a closed solid. What it makes goes into `created`, to be let go with the rest.
  */
 function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the top left a skin over the opening.
-  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
-  const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
-  const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const parts = builtParts.filter(closed);
-  const cutters = builtCutters.filter(closed);
-  if (!parts.length || parts.length !== builtParts.length || cutters.length !== builtCutters.length) return null;
-  let body = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts);
-  created.push(body);
-  if (cutters.length) {
-    // The holes joined into one are a body of their own in the kernel's memory, let go with the rest.
-    const holesTogether = runtime.Manifold.union(cutters);
-    created.push(holesTogether);
-    body = body.subtract(holesTogether);
-    created.push(body);
-  }
-  return body;
+  return targetsToManifoldSolid(runtime, targets, created);
 }
 
 /**
@@ -6910,7 +6905,7 @@ function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], 
  * the neck's thread (issue #1482). `round` is null for a top that is not round; null for no body, or one that is not closed.
  */
 export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promise<{ round: { outer: number; inner: number } | null } | null> {
-  if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return null;
+  if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return null;
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -6996,7 +6991,7 @@ export function lidLabelsMoved(labels: readonly string[], before: readonly (read
  * closed, or one without an opening at the top.
  */
 export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Promise<{ outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] } | null> {
-  if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return null;
+  if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return null;
   const created: { delete?: () => void }[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -7089,8 +7084,8 @@ export async function lidTargetsWithoutCorners(targets: readonly WorkplaneShape[
  * left. It is a mesh named after the first body, in its colour. With magnets, the posts and pockets for the body come
  * with it, standing where they go: grouped with the bodies, they cut the pockets into them.
  */
-export async function lidForShapes(targets: readonly WorkplaneShape[], given: LidOptions): Promise<LidShapeResult> {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+export async function lidForShapes(targets: readonly WorkplaneShape[], given: LidOptions, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): Promise<LidShapeResult> {
+  const solids = targets.filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape));
   if (!solids.length) return { lid: null, error: t("lid.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {
@@ -7098,7 +7093,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     const body = lidBody(runtime, targets, created);
     if (!body) return { lid: null, error: lidErrorMessage({ code: "notClosed" }) };
     const result = lidForSolid(runtime, body, given);
-    if ("error" in result) return { lid: null, error: lidErrorMessage(result.error) };
+    if ("error" in result) return { lid: null, error: lidErrorMessage(result.error, workspace) };
     created.push(result.lid);
     if (result.magnets?.posts) created.push(result.magnets.posts);
     if (result.hinge) created.push(result.hinge.knuckles, ...[result.hinge.pin, result.hinge.cuts, result.hinge.plugs].filter((part): part is ManifoldSolid => part !== null));

@@ -51,19 +51,19 @@ function mount(fields: Partial<WorkplaneShape> = {}) {
 describe("the snap-fit's panel (#2161)", () => {
   it("says nothing of limits for a new snap-fit", () => {
     const text = mount().textContent ?? "";
-    for (const value of ["0.2", "1", "1.6"]) expect(text).not.toContain(t("snapFit.limited", { value }));
+    for (const value of ["0.2 mm", "1 mm", "1.6 mm"]) expect(text).not.toContain(t("snapFit.limited", { value }));
     expect(text).not.toContain(t("snapFit.leadLimited", { angle: 30 }));
     expect(text).toContain(t("snapFit.leadHint"));
   });
 
   it("says how thick an arm the box has room for", () => {
     const text = mount({ snapFitThickness: 20 }).textContent ?? "";
-    expect(text).toContain(t("snapFit.limited", { value: "7.8" }));
+    expect(text).toContain(t("snapFit.limited", { value: "7.8 mm" }));
   });
 
   it("says how much undercut fits, and how steep the slope has to be for it", () => {
     const text = mount({ snapFitUndercut: 10 }).textContent ?? "";
-    expect(text).toContain(t("snapFit.limited", { value: "7.2" }));
+    expect(text).toContain(t("snapFit.limited", { value: "7.2 mm" }));
     expect(text).toContain(t("snapFit.leadLimited", { angle: 45 }));
     expect(text).toContain(t("snapFit.leadHint"));
   });

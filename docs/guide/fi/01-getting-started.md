@@ -78,11 +78,11 @@ Suunnitelman nimi ({{ui:confirm.projectName}}) on aivan ylhäällä. Napsauta si
 
 ### Kohdistusruudukko
 
-Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
+Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in | stud** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
 
 ### Yksikkö: millimetrit tai tuumat
 
-Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
+Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in | stud** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
 
 ### Alatunniste
 
@@ -92,6 +92,10 @@ Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea proj
 
 Pienellä näytöllä {{ui:focusMode.enter}} vapauttaa otsikkorivin ja alatunnisteen työtilan käyttöön: saat sen päälle oikean yläkulman kahdella ulospäin osoittavalla nuolella varustetusta painikkeesta, yhdistelmällä [[Ctrl]]+[[Shift]]+[[F]] tai komentohaulla. Valintanauha siirtyy ylemmäs ja näkymä ulottuu ikkunan alareunaan saakka. Valintanauhan alla olevassa pienessä palkissa säilyvät aloitussivulle vievä talokuvake, välilehdet {{ui:editor.modeGeometry}} ja {{ui:editor.modeSketch}}, suurennuslasi, asetukset sekä kahdella sisäänpäin osoittavalla nuolella varustettu painike, joka lopettaa keskittymistilan; voit vetää palkin kahvasta toiseen kohtaan, ja kaksoisnapsautus kahvasta palauttaa sen paikalleen. layerling muistaa valinnan tässä selaimessa, ja kun selain on koko näytön tilassa (F11), ohjelma siirtyy keskittymistilaan itsestään.
 Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelman uudelleen poistumatta keskittymistilasta.
+
+### Esikatselu ja esitys
+
+Kun haluat katsoa mallia ilman editoria ympärillä, [[Ctrl]]+[[Alt]]+[[P]] kytkee päälle {{ui:viewMode.preview}}n: valintanauha, otsikkorivi, alatunniste, objektiluettelo, ominaisuudet ja kamerapalkki katoavat, ja työtaso ruudukkoineen sekä näkymäkuutio jäävät. [[Ctrl]]+[[Alt]]+[[F]] kytkee päälle {{ui:viewMode.presentation}}n: vain malli jää, ilman työtasoa ja valintaa, ja selain täyttää näytön, mallin esittelyyn tai siistiä kuvakaappausta varten. Sama näppäin, [[Esc]] tai painike oikeassa yläkulmassa palauttaa kaiken ennalleen; molemmat löytyvät myös komentohausta. Ne toimivat 3D-editorissa, eivät luonnoksessa. Esityksessä [[T]] tai painike {{ui:viewMode.turntable}} kiertää näkymää hitaasti mallin ympäri esittelyä tai lyhyttä näyttövideota varten; hiirellä vetäminen pysäyttää sen.
 
 ## Ensimmäinen osasi
 

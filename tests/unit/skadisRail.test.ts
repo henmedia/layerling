@@ -134,7 +134,7 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
     expect(box.max.y).toBeCloseTo(height);
     expect(box.min.z).toBeCloseTo(-depth / 2);
     expect(box.max.z).toBeCloseTo(depth / 2);
-    // The plate less three slots: their cross-section run from the stop to the top, and half a turned one below it.
+    // The plate less three slots: their cross-section run from the bottom to the stop, and half a turned one above it.
     // Narrow for 1.288 mm, widening at 45 degrees by 2.5 mm a side, wide for the rest of the 5 mm.
     const neck = SKADIS_RAIL_SLOT_NECK / 2;
     const head = SKADIS_RAIL_SLOT_HEAD / 2;

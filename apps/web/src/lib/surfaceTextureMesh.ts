@@ -451,12 +451,6 @@ export function closeTJunctions(v: Float64Array, indices: Uint32Array, passes = 
   return { indices: I, closed };
 }
 
-/** Edges that are not shared by exactly two triangles. */
-function faultyEdges(indices: Uint32Array, vertexCount: number) {
-  const { openEdges, nonManifoldEdges } = surfaceMeshReport(indices, vertexCount, false);
-  return openEdges + nonManifoldEdges;
-}
-
 /** A triangle soup (nine numbers per triangle) cleaned, welded and measured. Throws when nothing usable is left. */
 export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
   const cleaned = cleanSoup(soup);
@@ -470,13 +464,16 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
   let tJoints = tj.closed;
   // Triangles without area belong to a closed mesh too, and points under 1/10000 mm apart can be two on purpose: after
   // two layers of texture leaving both out tore the body open (Discussion #2232). Then again with all of them, the flat
-  // triangles folded into their neighbours - taken when that leaves fewer faulty edges.
-  const faults = lost > 0 ? faultyEdges(I, v.length / 3) : 0;
-  if (faults > 0) {
+  // triangles folded into their neighbours - taken when that closes the body. Not for a body that came open: one triangle
+  // left out leaves three faulty edges at most, so more of them were there before.
+  const before = lost > 0 ? surfaceMeshReport(I, v.length / 3, false) : null;
+  const faults = before ? before.openEdges + before.nonManifoldEdges : 0;
+  if (before && faults > 0 && faults <= 3 * lost) {
     const all = cleanSoup(soup, true);
     const fine = weld(all.soup, 1e7);
     const closed = closeTJunctions(fine.vertices, dropFins(fixCaps(fine.vertices, fine.indices)));
-    if (closed.indices.length > 0 && faultyEdges(closed.indices, fine.vertices.length / 3) < faults) {
+    const after = surfaceMeshReport(closed.indices, fine.vertices.length / 3, false);
+    if (closed.indices.length > 0 && after.openEdges === 0 && after.nonManifoldEdges <= before.nonManifoldEdges) {
       v = fine.vertices;
       I = closed.indices;
       lost = Math.max(0, all.soup.length / 9 - I.length / 3);

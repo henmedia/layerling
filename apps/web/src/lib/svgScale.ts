@@ -14,7 +14,13 @@ function scaledSvgLength(value: string | null, factor: number): string | null {
  */
 export function scaleSvgText(source: string, factor: number, keepPageSize = false): string {
   if (!(factor > 0) || !Number.isFinite(factor) || Math.abs(factor - 1) < 1e-9) return source;
-  const document = new DOMParser().parseFromString(source, "image/svg+xml");
+  const parseSvg = (markup: string) => new DOMParser().parseFromString(markup, "image/svg+xml");
+  let document = parseSvg(source);
+  if ((!document.documentElement || document.documentElement.localName !== "svg" || document.documentElement.querySelector("parsererror"))
+    && /\bxlink:/i.test(source) && !/\bxmlns:xlink\s*=/i.test(source)) {
+    const opening = openingSvgTagAt(source);
+    if (opening) document = parseSvg(`${source.slice(0, opening.index)}<svg xmlns:xlink="http://www.w3.org/1999/xlink"${source.slice(opening.index + 4)}`);
+  }
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || root.querySelector("parsererror")) return source;
   const viewBox = root.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);

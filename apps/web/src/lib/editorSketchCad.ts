@@ -46,7 +46,15 @@ const sketchCadPending = new Map<number, {
 
 function ensureSketchCadWorker() {
   if (sketchCadWorker) return sketchCadWorker;
-  const worker = new Worker(new URL("../workers/sketchCad.worker.ts", import.meta.url), { type: "module" });
+  let worker: Worker;
+  try {
+    worker = new Worker(new URL("../workers/sketchCad.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "sketchCad worker failed to start" }));
+    }
+    throw new Error(t("edge.errorWorkerFailed"));
+  }
   const gate = createKernelGate();
   worker.onmessage = (event: MessageEvent<SketchCadBuildResponse>) => {
     if (sketchCadWorker !== worker) return;
@@ -80,7 +88,10 @@ function ensureSketchCadWorker() {
     sketchCadWorker = null;
     sketchCadGate = null;
   };
-  worker.onerror = failWorker;
+  worker.onerror = (event) => {
+    event?.preventDefault?.();
+    failWorker();
+  };
   worker.onmessageerror = failWorker;
   sketchCadWorker = worker;
   sketchCadGate = gate;
@@ -129,6 +140,16 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
       reject(error instanceof Error ? error : new Error(String(error)));
     }
   });
+}
+
+/** Terminates the sketch CAD worker when no build is waiting so its OCCT WASM heap is freed. */
+export function releaseIdleSketchCadWorker() {
+  if (sketchCadPending.size > 0 || !sketchCadWorker) return false;
+  sketchCadWorker.terminate();
+  sketchCadGate?.dispose();
+  sketchCadWorker = null;
+  sketchCadGate = null;
+  return true;
 }
 
 /** A stored body meshed again on the sketch worker (lib/cadMeshRelief.ts): its triangles in the body's own place, or null when the kernel could not. */
@@ -198,8 +219,10 @@ export function sketchRebuildSnap(profile: SketchProfile, existing: WorkplaneSha
   if (!before) return SNAP_ALL;
   const settings = (entry: SketchProfile) => orderedJson({ ...entry, points: undefined, segments: undefined, images: undefined });
   if (settings(before) !== settings(profile)) return SNAP_NONE;
-  const was = sketchOutlineExtent(before);
-  const now = sketchOutlineExtent(profile);
+  const solidBefore = solidSketchProfile(before);
+  const solidNow = solidSketchProfile(profile);
+  const was = sketchOutlineExtent(solidBefore.points.length ? solidBefore : before);
+  const now = sketchOutlineExtent(solidNow.points.length ? solidNow : profile);
   const same = (a: number, b: number) => a === b || Math.abs(a - b) <= 1e-9;
   const x = same(was.minX, now.minX) && same(was.maxX, now.maxX);
   const z = same(was.minZ, now.minZ) && same(was.maxZ, now.maxZ);
@@ -652,6 +675,7 @@ export function shapeFromCadMesh(
     narrowSide: undefined,
     narrowCurve: undefined,
     narrowStart: undefined,
+    narrowBoth: undefined,
     importedMesh: {
       positions: flattenedPositions,
       normals: flattenedNormals.length === flattenedPositions.length ? flattenedNormals : undefined,

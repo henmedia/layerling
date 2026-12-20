@@ -26,6 +26,8 @@ Pás nástrojů v režimu náčrtu je rozdělen do oblastí. Níže má každý 
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klikejte na body jeden po druhém.
 Podržením [[Shift]] přichytíte novou čáru v krocích po 15°, včetně vodorovného a svislého směru.
+Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo svisle, dokud neklepnete myší; ukazuje to čárkovaná čára a hlášení nahoře a stejná klávesa znovu ji uvolní.
+Otáčením kolečka myši čáru trochu prodloužíte nebo zkrátíte: 0,01 mm na cvaknutí, 0,1 mm se [[Shift]]. Podržíte-li při otáčení [[Z]], kolečko místo toho přibližuje.
 => U ukazatele se zobrazuje délka a úhel nové čáry.
 Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-zadani-usecek).
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
@@ -74,7 +76,7 @@ Začněte nebo ukončete tah na otevřeném konci, čímž tuto čáru prodlouž
 > Tah se nedrží rastru, aby sledoval vaši ruku. Bod, který potom táhnete, se na něj ale přichytí, pokud není {{ui:inspector.snapGrid}} vypnutý.
 :::
 
-> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
+> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. [[8]] oddělí ovládací body vybraných hladkých bodů. Bez výběru opět vybírají nástroj jako dřív.
 
 > Při kreslení čáry, křivky nebo oblouku posouvají šipky další bod o krok mřížky (se [[Shift]] o větší krok, s [[Alt]] o jemný krok) a zobrazují obvyklý náhled s délkou a úhlem; [[Enter]] bod umístí a pohnutím myši převezme řízení znovu ukazatel.
 
@@ -114,6 +116,8 @@ Tažením rámečku po prázdné ploše vyberete vše uvnitř; podržením [[Shi
 Tažením čáry ji posunete za oba konce, nebo celý výběr, je-li jeho součástí.
 Šipky posouvají výběr o krok mřížky, se [[Shift]] o větší krok.
 Podržením [[Shift]] při tažení omezíte pohyb na jednu osu.
+Klepnutím na [[X]] nebo [[Y]] během tažení podržíte posun na této ose, dokud nepustíte; stejná klávesa znovu ho uvolní.
+Otáčením kolečka myši během tažení posunete taženou věc o krok dál ve směru tažení; co kolečko přidá, zůstane, dokud nepustíte.
 :::
 
 ::: Rámeček kolem výběru
@@ -124,6 +128,7 @@ Tažením za zahnuté šipky za rohy otočíte celý výběr kolem jeho středu.
 => Číslo nad ukazatelem ukazuje úhel; s podrženou [[Shift]] se otáčí po 15°.
 => Při otáčení se objeví kruh: s ukazatelem uvnitř se otočení přichytává po 22,5°, venku jde po celých stupních, bez ohledu na mřížku.
 [[R]] otočí celý uzavřený obrys při každém stisku o 45°.
+Otáčením kolečka myši při držení úchytu výběr o krok zvětšíte nebo zmenšíte, případně otočíte o krok dál.
 :::
 
 ::: Lišta nad náčrtem
@@ -226,6 +231,10 @@ Po prvním bodu nástroje {{ui:sketch.line}} nebo {{ui:sketch.smooth}} začněte
 Vyberte úsečku a v zobrazené liště zvolte {{ui:sketch.curveLine}}. Změní se na křivku se dvěma úchyty. Jejich tažením řídíte prohnutí; vzdálenější úchyt ohýbá více. Pod ukazatelem se úchyt zbarví oranžově a zachytí i kliknutí těsně vedle, takže se obrázek předlohy pod ním omylem neposune. {{ui:sketch.straightenLine}} obnoví přímku. Vybraný bod lze převést na plynulý pomocí {{ui:sketch.smooth}}; dostane úchyty a okolní úseky se stanou křivkami. Když vyberete tři nebo více bodů, {{ui:sketch.curveThroughPoints}} v liště proloží jednu plynulou křivku od prvního z nich k poslednímu, přes všechny body mezi nimi, stejně jako ji kreslí nástroj {{ui:sketch.smooth}}; úseky za oběma konci zůstanou beze změny. V jiných programech se tato funkce jmenuje „Fit curve“ nebo „Fit point spline“. Rozdíl: {{ui:sketch.curveLine}} ohne každou vybranou úsečku zvlášť a rohy mezi nimi ponechá, hodí se tedy na oblouk na jedné straně; {{ui:sketch.curveThroughPoints}} vede body jednu křivku bez rohů, hodí se tedy k vyhlazení zubatého obkresleného okraje. Klikněte na úchyt a rozsvítí se: šipky ho pak posunou o krok mřížky, se [[Shift]] o větší krok, takže křivku nastavíte přesně. Tlačítko {{ui:sketch.flipCurve}} přehodí vyklenutí zakřivené strany na druhou stranu přímky mezi jejími konci, když se vyklenuje špatným směrem. {{ui:sketch.splitHandles}} v liště rozdělí táhla jednoho zakřiveného bodu i více vybraných bodů nebo čar najednou v jednom kroku zpět bez změny tvaru; ostré rohy bez táhel a zamčené body zůstanou beze změny.
 
 Bod ukazuje svůj druh tvarem: **kruh** je hladký bod, **čtverec** je bod, jehož úchyty se hýbou samostatně (rozdělené úchyty), **kosočtverec** je roh bez úchytů.
+
+S nástrojem {{ui:sketch.select}} změní [[Alt]] a kliknutí na bod roh na hladký bod a hladký nebo rozdělený bod zase na roh. Podržte [[Alt]] při uchopení ovládacího bodu: oba body se oddělí a pohne se jen tato strana. [[8]] oddělí ovládací body vybraných hladkých bodů.
+
+S nástrojem {{ui:sketch.select}} podržte [[Alt]] a táhněte kdekoli podél čáry, čímž rovnou stranu ohnete do křivky nebo rovnou přetvarujete stávající křivku s živým náhledem; koncové body zůstanou na místě a ovládací body se přizpůsobí automaticky (u hladkých bodů zůstávají v jedné přímce). Tah se uloží jako jeden krok zpět, [[Esc]] jej zruší a běžné tažení čáru dál posouvá.
 
 Hodnoty lze i zadat. Vybraný bod ukazuje na liště {{ui:sketch.selectionX}} a {{ui:sketch.selectionY}}: kde leží, v mm od počátku náčrtu, Y se počítá nahoru. Klikněte na úchyt a lišta místo toho ukáže {{ui:sketch.handleX}} a {{ui:sketch.handleY}}: kde úchyt leží vůči svému bodu. U hladkého bodu se protější úchyt otočí s ním. Dejte odpovídajícímu úchytu na druhé straně stejné Y a X s opačným znaménkem a křivka vyjde přesně zrcadlově; {{ui:sketch.mirror}} zrcadlí celou polovinu najednou.
 
@@ -378,10 +387,12 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Ctrl]]+[[A]] | výběr všech bodů a čar |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
-| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům |
+| [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
+| kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
+| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
-| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |
 | [[R]] | otočení uzavřeného náčrtu o 45° |
 | [[Ctrl]]+[[L]] | zamknutí nebo odemknutí vybraného obrysu nebo obrázku předlohy |
 | [[N]] | vložení poznámky: další kliknutí ji umístí do náčrtu |

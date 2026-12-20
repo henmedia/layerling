@@ -78,11 +78,11 @@ Nama reka bentuk ({{ui:confirm.projectName}}) terletak di bahagian paling atas. 
 
 ### Grid Snap
 
-{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in | stud** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
 
 ### Unit: milimeter atau inci
 
-Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini.
+Suis **mm | in | stud** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini.
 
 ### Pengaki
 
@@ -92,6 +92,10 @@ Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat 
 
 Pada skrin kecil, {{ui:focusMode.enter}} memberikan ruang baris tajuk dan pengaki kepada kerja anda: butang dengan dua anak panah yang menghala keluar di penjuru kanan atas, [[Ctrl]]+[[Shift]]+[[F]] atau carian arahan menghidupkannya. Reben bergerak ke atas dan paparan memanjang hingga ke pinggir tetingkap. Satu bar kecil di bawah reben mengekalkan ikon rumah untuk halaman permulaan, tab {{ui:editor.modeGeometry}} dan {{ui:editor.modeSketch}}, kanta pembesar, tetapan dan butang dengan dua anak panah yang menghala ke dalam untuk menamatkan mod fokus; seret bar tersebut pada pemegangnya ke tempat lain, dan klik dua kali pada pemegangnya mengembalikannya ke tempat asal. layerling mengingati pilihan ini dalam pelayar ini, dan apabila pelayar memenuhi keseluruhan skrin (F11), ia bertukar ke mod fokus secara automatik.
 Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula reka bentuk tanpa meninggalkan mod fokus.
+
+### Pratonton dan persembahan
+
+Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia berfungsi dalam editor 3D, bukan dalam lakaran. Dalam persembahan, [[T]] atau butang {{ui:viewMode.turntable}} memutar paparan perlahan-lahan mengelilingi model, untuk menunjukkannya atau untuk video skrin yang pendek; menyeret dengan tetikus menahannya.
 
 ## Bahagian pertama anda
 

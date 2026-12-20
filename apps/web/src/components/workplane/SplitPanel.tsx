@@ -3,8 +3,8 @@
 import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
-import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
+import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -24,6 +24,7 @@ import {
   MAX_DOVETAIL_WIDTH,
   MAX_LIP_WIDTH,
   MAX_TEETH_DEPTH,
+  MAX_TEETH_EDGE,
   MIN_CONNECTOR_DEPTH,
   MIN_CONNECTOR_DIAMETER,
   MIN_DOVETAIL_ANGLE,
@@ -33,6 +34,8 @@ import {
   MIN_LIP_WIDTH,
   MIN_TEETH_DEPTH,
   SPLIT_CONNECTOR_KINDS,
+  connectorKindTakesSpots,
+  connectorSpotsWithout,
   filamentDowelLength,
   filamentDowels,
   splitMagnetPocket,
@@ -113,7 +116,8 @@ export function splitConnectorSummary(
   preview: SplitConnectorPreviewState,
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
-  asSet?: { dovetailWidth: number; dovetailDepth: number },
+  asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
   if (preview.state !== "done") return [];
@@ -132,10 +136,10 @@ export function splitConnectorSummary(
     if (chosen?.upright) lines.push(t("split.dovetailUpright"));
     else if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
-      lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
+      lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
     if (kind === "lip" && tally.lipDepth !== undefined) {
-      lines.push(t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) }));
+      lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));
     }
     if (tally.tooSmall > 0) {
       lines.push(dovetail
@@ -152,6 +156,9 @@ export function splitConnectorSummary(
       ? tPlural(tally.tooThin, "split.teethTooThinOne", "split.teethTooThinMany")
       : t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
   }
+  // Spots set by hand that got nothing (Discussion #2695): they are not moved, so the panel says so.
+  const spotsWithout = connectorSpotsWithout(tally, asSet?.spots?.length ?? 0);
+  if (spotsWithout > 0) lines.push(t("split.spotsOff", { count: spotsWithout }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
 }
@@ -181,20 +188,19 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
   }, [formatted, editing]);
   // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
   const cancelledRef = useRef(false);
-  const openedWithRef = useRef<string | null>(null);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
-      openedWithRef.current = null;
+      editedRef.current = false;
       setEditing(false);
       return;
     }
-    if (openedWithRef.current !== null && draft === openedWithRef.current) {
-      openedWithRef.current = null;
+    if (!editedRef.current) {
       setEditing(false);
       return;
     }
-    openedWithRef.current = null;
+    editedRef.current = false;
     const parsed = parseLengthInput(draft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -211,13 +217,15 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
           title={t("split.fromFaceHint")}
           disabled={disabled}
           onFocus={(event) => {
-            openedWithRef.current = formatted;
+            cancelledRef.current = false;
+            editedRef.current = false;
             setDraft(formatted);
             setEditing(true);
             selectWholeValue(event.currentTarget);
           }}
+          onInput={() => { editedRef.current = true; }}
           onChange={(event) => {
-            openedWithRef.current = null;
+            editedRef.current = true;
             setDraft(event.currentTarget.value);
           }}
           onBlur={commit}
@@ -231,6 +239,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
               event.preventDefault();
               event.stopPropagation();
               markEscapeHandled(event.nativeEvent);
+              editedRef.current = false;
               setDraft(formatted);
               setEditing(false);
               // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
@@ -296,6 +305,9 @@ export function SplitPanel({
   seeThrough = false,
   onSeeThroughChange = () => undefined,
   onConnectorsChange,
+  spotPicking = false,
+  onSpotPickToggle = () => undefined,
+  onSpotsClear = () => undefined,
   onApply,
   onCancel,
 }: {
@@ -315,6 +327,10 @@ export function SplitPanel({
   /** Dowels, plugs or a dovetail that line the halves up again, or none (Discussion #832). */
   connectors: SplitConnectorOptions;
   connectorPreview: SplitConnectorPreviewState;
+  /** A click on the plane sets a connector spot there or takes one away (Discussion #2695). */
+  spotPicking?: boolean;
+  onSpotPickToggle?: () => void;
+  onSpotsClear?: () => void;
   mode?: SplitMode;
   /** How much longer the bodies get at the plane in Stretch, in mm; minus makes them shorter. */
   stretch?: number;
@@ -404,12 +420,14 @@ export function SplitPanel({
   // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
+  const positionEditedRef = useRef(false);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
-    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
+    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
+    positionEditedRef.current = false;
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
@@ -418,15 +436,18 @@ export function SplitPanel({
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
-    if (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current) {
+    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)) {
       positionWheelShownRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
     positionWheelShownRef.current = null;
+    positionEditedRef.current = false;
     const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
@@ -536,13 +557,20 @@ export function SplitPanel({
               aria-describedby="split-position-unit"
               disabled={positionLocked}
               onFocus={(event) => {
-                positionWheelShownRef.current = formattedPosition;
+                positionCancelledRef.current = false;
+                positionWheelShownRef.current = null;
+                positionEditedRef.current = false;
                 setPositionDraft(formattedPosition);
                 setPositionEditing(true);
                 selectWholeValue(event.currentTarget);
               }}
+              onInput={() => {
+                positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
+              }}
               onChange={(event) => {
                 positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
                 setPositionDraft(event.currentTarget.value);
               }}
               onBlur={commitPositionDraft}
@@ -556,6 +584,8 @@ export function SplitPanel({
                   event.preventDefault();
                   event.stopPropagation();
                   markEscapeHandled(event.nativeEvent);
+                  positionWheelShownRef.current = null;
+                  positionEditedRef.current = false;
                   setPositionDraft(formattedPosition);
                   setPositionEditing(false);
                   positionCancelledRef.current = true;
@@ -756,6 +786,29 @@ export function SplitPanel({
             onChange={(value) => onConnectorsChange({ count: value })}
           />
         )}
+        {/* Where the connectors go, set by hand (Discussion #2695): only when Split puts its own planes. */}
+        {!connectorKindTakesSpots(connectors.kind) || fit || byColor ? null : (<>
+          <div className="split-spot-control">
+            <button
+              type="button"
+              className={`split-position-pick ${spotPicking ? "active" : ""}`}
+              aria-pressed={spotPicking}
+              title={t("split.spotsHint")}
+              disabled={busy}
+              onClick={onSpotPickToggle}
+            >
+              <MousePointerClick size={17} aria-hidden="true" />
+              <span>{t("split.spotsPlace")}</span>
+            </button>
+            {connectors.spots.length ? (
+              <button type="button" className="split-position-pick split-spot-clear" disabled={busy} onClick={onSpotsClear}>
+                <X size={15} aria-hidden="true" />
+                <span>{t("split.spotsClear")}</span>
+              </button>
+            ) : null}
+          </div>
+          <span className="shell-openings-summary">{connectors.spots.length ? t("split.spotsCount", { count: connectors.spots.length }) : t("split.spotsHint")}</span>
+        </>)}
         {connectors.kind === "lip" ? (<>
           <EdgeModifierSlider
             label={t("split.lipDepth")}
@@ -901,6 +954,17 @@ export function SplitPanel({
             disabled={busy}
             onChange={(value) => onConnectorsChange({ teethTurn: value })}
           />
+          <EdgeModifierSlider
+            label={t("split.teethEdge")}
+            value={connectors.teethEdge}
+            min={0}
+            max={MAX_TEETH_EDGE}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ teethEdge: value })}
+          />
         </>) : connectors.kind === "magnets" ? (<>
           <label className="edge-modifier-field">
             <span>{t("magnetPocket.size")}</span>
@@ -943,7 +1007,7 @@ export function SplitPanel({
             <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
             <span>{t("magnetPocket.well")}</span>
           </label>
-          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors))}</span>
+          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
         </>) : (<>
           {connectors.kind === "dowels" ? (
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
@@ -977,7 +1041,7 @@ export function SplitPanel({
             onChange={(value) => onConnectorsChange({ depth: value })}
           />
           {filamentDowels(connectors) ? (
-            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: String(filamentDowelLength(connectors)) })}</span>
+            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: formatLengthWithUnit(filamentDowelLength(connectors), workspace) })}</span>
           ) : connectors.kind === "dowels" ? (
             // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
             <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
@@ -999,7 +1063,7 @@ export function SplitPanel({
         />
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         <div className="split-connector-summary" role="status">
-          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, connectors).map((line) => <span key={line}>{line}</span>)}
+          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
         </div>
       </>)}
       </>)}

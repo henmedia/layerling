@@ -291,14 +291,69 @@ class ObjObjectOverflow extends Error {}
  * layerling selbst geschriebenen Datei trennt zusaetzlich jede `o`-Zeile die
  * Koerper, damit auch gleichfarbige Koerper getrennt bleiben (#2489).
  */
+/** Joins Wavefront OBJ backslash line continuations on v/vn/f lines when the next line starts with a numeric operand. */
+function joinObjContinuations(source: string) {
+  const chunks: string[] = [];
+  let start = 0;
+  let inComment = false;
+  let atLineStart = true;
+  let canContinue = false;
+  const len = source.length;
+  for (let i = 0; i < len; i += 1) {
+    const code = source.charCodeAt(i);
+    if (code === 10 || code === 13) {
+      inComment = false;
+      atLineStart = true;
+      canContinue = false;
+    } else if (atLineStart) {
+      if (code === 32 || code === 9 || (i === 0 && code === 0xfeff)) continue;
+      atLineStart = false;
+      if (code === 35) {
+        inComment = true;
+      } else if (code === 102) { // "f"
+        const after = source.charCodeAt(i + 1);
+        canContinue = after === 32 || after === 9 || after === 92;
+      } else if (code === 118) { // "v" or "vn"
+        const c1 = source.charCodeAt(i + 1);
+        if (c1 === 32 || c1 === 9 || c1 === 92) {
+          canContinue = true;
+        } else if (c1 === 110) {
+          const c2 = source.charCodeAt(i + 2);
+          canContinue = c2 === 32 || c2 === 9 || c2 === 92;
+        }
+      }
+    } else if (code === 35) {
+      inComment = true;
+    } else if (code === 92 && !inComment && canContinue) {
+      const next = source.charCodeAt(i + 1);
+      if (next === 10 || next === 13) {
+        const nlEnd = next === 13 && source.charCodeAt(i + 2) === 10 ? i + 2 : i + 1;
+        let peek = nlEnd + 1;
+        while (peek < len && (source.charCodeAt(peek) === 32 || source.charCodeAt(peek) === 9)) peek += 1;
+        const nextChar = peek < len ? source.charCodeAt(peek) : -1;
+        const isOperand = (nextChar >= 48 && nextChar <= 57) || nextChar === 43 || nextChar === 45 || nextChar === 46 || nextChar === 92;
+        if (isOperand) {
+          chunks.push(source.slice(start, i), " ");
+          i = nlEnd;
+          start = nlEnd + 1;
+        }
+      }
+    }
+  }
+  if (!chunks.length) return source;
+  chunks.push(source.slice(start));
+  return chunks.join("");
+}
+
 function parseObjParts(
-  source: string,
+  rawSource: string,
   materialColors: ReadonlyMap<string, string>,
   legacyAxes = false,
   ignoreVertexColors = false,
   ignoreMaterials = false,
   ignoreObjects = false,
 ) {
+  const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
   const layerlingObj = isLayerlingObj(header);
   const splitByObject = layerlingObj && !ignoreObjects;

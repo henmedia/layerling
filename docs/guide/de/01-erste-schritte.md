@@ -78,11 +78,11 @@ Der Name des Entwurfs ({{ui:confirm.projectName}}) steht ganz oben. Klicke ihn a
 
 ### Raster
 
-{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
+{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in | stud** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
 
-### Einheit: Millimeter oder Zoll
+### Einheit und Maßstab
 
-Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf.
+Der Schalter **mm | in | stud** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. **stud** ist für Bausteine. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
 
 ### Die Fußzeile
 
@@ -92,6 +92,10 @@ Am Fuß des Fensters: {{ui:dashboard.sponsor}} führt zur Seite, auf der du das 
 
 Auf einem kleinen Bildschirm gibt der {{ui:focusMode.enter}} die Titelzeile und die Fußzeile an die Arbeit ab: Der Knopf mit den zwei nach außen zeigenden Pfeilen oben rechts, [[Strg]]+[[Umschalt]]+[[F]] oder die Befehlssuche schalten ihn ein. Das Menüband rückt nach oben, und die Ansicht reicht bis an den unteren Fensterrand. Eine kleine Leiste unter dem Menüband behält das Haus zur Startseite, die Reiter {{ui:editor.modeGeometry}} und {{ui:editor.modeSketch}}, die Lupe, die Einstellungen und den Knopf mit den zwei nach innen zeigenden Pfeilen, der den Fokusmodus beendet; am Griff lässt sich die Leiste an eine andere Stelle ziehen, ein Doppelklick auf den Griff stellt sie zurück. layerling merkt sich die Wahl in diesem Browser, und solange der Browser den ganzen Bildschirm füllt (F11), schaltet es von selbst in den Fokusmodus.
 Die Leiste zeigt auch den Namen des Entwurfs; ein Klick darauf benennt ihn um, ohne den Fokusmodus zu verlassen.
+
+### Vorschau und Präsentation
+
+Um das Modell ohne den Editor drumherum anzusehen, schaltet [[Strg]]+[[Alt]]+[[P]] die {{ui:viewMode.preview}} ein: Menüband, Titelzeile, Fußzeile, Objektliste, Eigenschaften und Kameraleiste verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben. [[Strg]]+[[Alt]]+[[F]] schaltet die {{ui:viewMode.presentation}} ein: Nur das Modell bleibt, ohne Arbeitsebene und Auswahl, und der Browser füllt den Bildschirm, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto. Dieselbe Taste, [[Esc]] oder der Knopf oben rechts stellt alles wieder her, wie es war; beide stehen auch in der Befehlssuche. Sie gehen im 3D-Editor, nicht in einer Skizze. In der Präsentation dreht [[T]] oder der Knopf {{ui:viewMode.turntable}} die Ansicht langsam um das Modell, zum Vorführen oder für ein kurzes Bildschirmvideo; Ziehen mit der Maus hält sie an.
 
 ## Dein erstes Teil
 

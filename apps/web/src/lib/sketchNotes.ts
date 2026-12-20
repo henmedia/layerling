@@ -2,10 +2,11 @@ import { revolveBuildProfile } from "@/lib/editorSketchCad";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { noteAnchorWorld } from "@/lib/noteAnchoring";
 import { revolveAxisOffset } from "@/lib/revolveAxis";
+import { turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { sketchBodyAnchor, type SketchAnchor } from "@/lib/sketchPlacement";
 import { normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
-import { isReferencePoint } from "@/lib/workplaneNotes";
+import { isConstructionNote } from "@/lib/workplaneNotes";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { SketchNote, SketchOperation, SketchProfile, SketchRevolveSettings, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -116,10 +117,47 @@ export function sketchNoteSpot(normalized: readonly [number, number, number], fr
   return Math.abs(turn) > 0.01 ? { x, z, offPlane: frame.angle + turn } : { x, z };
 }
 
+/**
+ * Notes loaded when opening or restoring a sketch. Normal opens read pinned notes from the body in
+ * body coordinates (to be turned into plate view by the caller). Restoring a draft preserves its
+ * already-plate-space `notes` (including edits/additions/deletions), and for legacy drafts without
+ * `notes` reads the body's notes in body frame and turns them once into plate coordinates.
+ */
+export function resolvedInitialSketchNotes({
+  body,
+  drawn,
+  notes,
+  operation,
+  revolveSettings,
+  noteScale,
+  keepDraftNotes,
+  draftTurn,
+}: {
+  body: WorkplaneShape | undefined;
+  drawn: SketchProfile;
+  notes: readonly WorkplaneNote[];
+  operation: SketchOperation;
+  revolveSettings?: Partial<SketchRevolveSettings>;
+  noteScale?: Size;
+  keepDraftNotes?: boolean;
+  draftTurn?: SketchEditTurn | null;
+}): SketchNote[] {
+  if (body?.textPath) return [];
+  if (keepDraftNotes && Array.isArray(drawn.notes)) return drawn.notes;
+  const frameProfile = keepDraftNotes && draftTurn && body?.sketchProfile ? body.sketchProfile : drawn;
+  const extracted = body
+    ? sketchNotesFromBody(notes, body, sketchNoteFrame(body, operation, frameProfile, revolveSettings, noteScale))
+    : drawn.notes ?? [];
+  if (keepDraftNotes && draftTurn && extracted.length > 0) {
+    return turnedSketchProfile({ points: [], segments: [], notes: extracted }, draftTurn, "toPlate").notes ?? extracted;
+  }
+  return extracted;
+}
+
 /** The notes pinned to the sketch body, as the open sketch shows them. */
 export function sketchNotesFromBody(notes: readonly WorkplaneNote[], body: WorkplaneShape, frame: SketchNoteFrame): SketchNote[] {
   return notes.flatMap((note) => {
-    if (isReferencePoint(note) || note.anchor?.shapeId !== body.id) return [];
+    if (isConstructionNote(note) || note.anchor?.shapeId !== body.id) return [];
     const sketchNote: SketchNote = { id: note.id, text: note.text, ...sketchNoteSpot(note.anchor.normalized, frame) };
     if (note.collapsed) sketchNote.collapsed = true;
     return [sketchNote];
@@ -146,7 +184,7 @@ export function notesWithSketchNotes(
   const byId = new Map(sketchNotes.map((note) => [note.id, note]));
   const placed = new Set<string>();
   const kept = notes.flatMap((note) => {
-    if (!editedId || isReferencePoint(note) || note.anchor?.shapeId !== editedId) return [note];
+    if (!editedId || isConstructionNote(note) || note.anchor?.shapeId !== editedId) return [note];
     const sketchNote = byId.get(note.id);
     if (!sketchNote) return [];
     placed.add(note.id);
@@ -165,7 +203,7 @@ export function sketchNoteNumbers(notes: readonly WorkplaneNote[], editedId: str
   const numbers = new Map<string, number>();
   let count = 0;
   for (const note of notes) {
-    if (isReferencePoint(note)) continue;
+    if (isConstructionNote(note)) continue;
     // Taken away in the sketch, the note no longer counts.
     if (editedId && note.anchor?.shapeId === editedId && !inSketch.has(note.id)) continue;
     count += 1;

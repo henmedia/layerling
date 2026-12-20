@@ -1,4 +1,4 @@
-import { ARCH_PART_FIELD_KEYS, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartCutoutBuild, archPartHasCutout, archPartModelOf, archPartOffers, archPartNaturalSize, archPartOutlines } from "@/lib/archPartShape";
+import { ARCH_PART_FIELD_KEYS, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartCutoutBuild, archPartHasCutout, archPartModelOf, archPartOffers, archPartNaturalSize, archPartOutlines, archPartScalePatch, normalizeArchPartScale } from "@/lib/archPartShape";
 import { transformMesh } from "@/lib/editorMeshCore";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { SURFACE_TEXTURE_MAX_EXCEPT_REGIONS, simplifySurfaceTextureOutline, surfaceTextureRegionPoint, type SurfaceTextureRegion } from "@/lib/surfaceTexture";
@@ -160,6 +160,7 @@ const CUTOUT_UNSHAPED: Partial<WorkplaneShape> = {
   narrowSide: undefined,
   narrowCurve: undefined,
   narrowStart: undefined,
+  narrowBoth: undefined,
 };
 
 /** Where a shape's point (in its own frame, before it is placed) stands in the design. */
@@ -203,12 +204,13 @@ export function archPartModelPatch(shape: WorkplaneShape, model: string): Partia
 
 /**
  * The fields that make a part another part of the catalogue: its own settings cleared so the new part starts from its
- * own, the smooth texture and the bar width (chosen for the printer's nozzle) kept. The print pose is kept only where the new part has one too; a window that kept a sign's
+ * own, the smooth texture, the bar width (chosen for the printer's nozzle) and the model scale (Discussion #2855) kept. The print pose is kept only where the new part has one too; a window that kept a sign's
  * "print" would be built lying on its back yet count as lying to print, with no cutout and no smooth bed.
  */
 function archPartModelReset(model: string): Partial<WorkplaneShape> {
-  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
-  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model };
+  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartScale" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
+  // Another part is built anew, so it takes the chimney pot the right way out (only designs left as saved keep the old one).
+  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model, archPartPotUpright: true };
 }
 
 /**
@@ -223,7 +225,9 @@ export function mcpArchPartPatch(shape: WorkplaneShape, params: Record<string, u
     throw new Error(`archPartPose print is only for the parts that print lying otherwise (hanging signs, roof chimneys); ${model.id} prints as it is mounted`);
   }
   const otherPart = fields.archPartModel !== undefined && model.id !== archPartModelOf(shape.archPartModel).id;
-  return archPartSettingsPatch(shape, otherPart ? { ...archPartModelReset(model.id), ...fields } : fields);
+  // Another scale takes the sizes set by hand along (archPartScalePatch); a size given in the same call wins.
+  const scaled = params.archPartScale !== undefined ? { ...archPartScalePatch(shape, fields.archPartScale), ...fields } : fields;
+  return archPartSettingsPatch(shape, otherPart ? { ...archPartModelReset(model.id), ...fields } : scaled);
 }
 
 const MCP_ARCH_PART_NUMBERS = {
@@ -267,6 +271,12 @@ export function mcpArchPartFields(params: Record<string, unknown>): Partial<Work
     if (typeof value !== "number" || !Number.isFinite(value) || (value !== 0 && (value < min || value > max))) throw new Error(`archPartBarWidth must be 0 or a number from ${min} to ${max}`);
     fields.archPartBarWidth = value === 0 ? undefined : value;
   }
+  if (params.archPartScale !== undefined) {
+    const [min, max] = ARCH_PART_LIMITS.scale;
+    const value = params.archPartScale;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`archPartScale must be a number from ${min} to ${max}`);
+    fields.archPartScale = normalizeArchPartScale(value);
+  }
   if (params.archPartText !== undefined) {
     if (typeof params.archPartText !== "string" || params.archPartText.length > ARCH_PART_MAX_TEXT) throw new Error(`archPartText must be a text of at most ${ARCH_PART_MAX_TEXT} characters`);
     fields.archPartText = params.archPartText;
@@ -280,5 +290,5 @@ export function mcpArchPartFields(params: Record<string, unknown>): Partial<Work
 
 /** Whether an assistant's call names any of a building part's settings. */
 export function mcpNamesArchPartFields(params: Record<string, unknown>) {
-  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && params[key] !== undefined);
+  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && key !== "archPartPotUpright" && params[key] !== undefined);
 }

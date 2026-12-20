@@ -55,7 +55,7 @@ const sliders = (panel: HTMLElement) => [...panel.querySelectorAll(".range-prope
 describe("the mold tool's panel", () => {
   it("offers every kind and switches to it", () => {
     const { panel, changes } = mount();
-    const names = ["Two-part mold", "Silicone pour box", "Silicone skin mold", "Core mold for a vessel", "Two cases for mold halves", "Open mold", "Stamp & die"];
+    const names = ["Two-part mold", "Silicone pour box", "Silicone skin mold", "Core mold for a vessel", "Two cases for mold halves", "Slip cast mold (plaster pieces)", "Open mold", "Stamp & die"];
     expect(names.length).toBe(MOLD_KINDS.length);
     for (const name of names) expect(radio(panel, name)).not.toBeNull();
     act(() => radio(panel, "Silicone skin mold")!.click());

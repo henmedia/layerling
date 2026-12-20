@@ -128,7 +128,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
 | `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
 | `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asettuvan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
-| `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
+| `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, osista koostuvan kipsisen valumassamuotin tulostettuine valulaatikoineen, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
 | `layerling_make_cable_channel` | vetää pyöreän kaapelikanavan kappaleen läpi sisääntulosta ulostuloon ja etsii reitin itse loivin kaartein (Kaapelikanava) |
 | `layerling_loft_sketches` | yhdistää kaksi luonnoskappaletta loftiksi ääriviivasta toiseen (Loft luonnoksista) |
 | `layerling_separate_parts` | jakaa muodon irrallisiin osiinsa, luonnoskappaleen yhdeksi kappaleeksi ääriviivaa kohden |
@@ -164,6 +164,9 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_reference_points` | merkitsee vertailupisteitä – kohteiden keskikohtaan, kulmiin tai särmien keskikohtiin tai tarkkoihin paikkoihin – joihin muodot tarttuvat |
 | `layerling_list_reference_points` | luettelee vertailupisteet tunnisteineen ja sijainteineen |
 | `layerling_remove_reference_points` | poistaa vertailupisteitä tunnisteen mukaan tai kaikki kerralla |
+| `layerling_add_guide_lines` | lisää katkoviivaisia apuviivoja yläpinnan reunojen suuntaisesti (etäisyydellä mm) tai tarkkojen koordinaattien välille |
+| `layerling_list_guide_lines` | listaa apuviivat tunnuksineen ja päätepisteineen |
+| `layerling_remove_guide_lines` | poistaa apuviivoja tunnuksen mukaan tai kaikki kerralla |
 | `layerling_list_notes` | lukee käyttäjän muistiinpanot teksteineen, kappaleineen, johon kukin on kiinnitetty, ja tietoineen siitä, onko se pyyntö tekoälylle |
 | `layerling_wait_for_notes` | odottaa, kunnes rastitat muistiinpanossa valinnan {{ui:note.forAi}}, ja välittää pyynnön heti eteenpäin |
 | `layerling_add_note` | lisää malliin muistiinpanon joko kappaleeseen kiinnitettynä tai vapaasti tulostusalustalle |
@@ -182,6 +185,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |
 | `layerling_show_workplane` | piilottaa ja näyttää tulostusalustan ruudukkoineen esimerkiksi alapuolen kuvaa varten (koskee vain näkymää) |
 | `layerling_focus_mode` | kytkee keskittymistilan päälle ja pois: piilottaa otsikkorivin ja alatunnisteen lisätilaa varten (koskee vain editorin kehystä) |
+| `layerling_view_mode` | kytkee esikatselun (palkit ja paneelit pois, työtaso jää) tai esityksen (vain malli, koko näyttö) päälle ja pois |
 | `layerling_detail_level` | lukee tai asettaa editorin tai luonnoksen yksityiskohtaisuuden: kuinka paljon apumerkintöjä mallin ympärille piirretään (koskee vain näkymää) |
 | `layerling_set_section_view` | leikkaa näkymän auki tasoa pitkin sisään katsomista varten (koskee vain näkymää, mitään ei leikata poikki) |
 | `layerling_measurements` | näyttää tai piilottaa mittanauhan mittaukset ja luettelee ne pituuksineen, piilottaa tai näyttää valinnan ympärillä olevat mitat kuten [[Q]] ja kirjoittaa johonkin niistä pituuden, mikä siirtää sen päässä olevaa kappaletta samalla tavalla kuin luvun napsauttaminen |

@@ -8,6 +8,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
 import { preparePicture, type PreparedPicture } from "@/lib/pictureTrace";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
@@ -119,7 +120,7 @@ export function VaseDrawingWindow({
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
         <div>
           <strong>{title}</strong>
-          <span>{shape.name}</span>
+          <span>{displayShapeName(shape)}</span>
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="vase" />

@@ -4,6 +4,7 @@ import { RefreshCw, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { designSaveState, releaseLeaveGuard } from "@/lib/leaveGuard";
+import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { isTabPresenceMessage, TAB_PRESENCE_CHANNEL, tabPresenceState, type TabPeer, type TabPresenceMessage } from "@/lib/tabPresence";
 import { useLanguage } from "@/lib/useLanguage";
 
@@ -51,6 +52,8 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
         announce("here");
         return;
       }
+      // A tab seen now may be busy or asleep by the time the design storage asks.
+      if (message.kind !== "bye") sessionRaisePolicy().observeVersion(message.version);
       setPeers((current) => {
         const next = new Map(current);
         if (message.kind === "bye") next.delete(message.tabId);
@@ -61,10 +64,17 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
       if (message.kind === "hello") announce("here");
     };
     const leave = () => post({ kind: "bye", tabId: tabIdRef.current });
+    const resume = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setPeers(new Map());
+      announce("hello");
+    };
     window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", resume);
     announce("hello");
     return () => {
       window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", resume);
       leave();
       channel.close();
       channelRef.current = null;

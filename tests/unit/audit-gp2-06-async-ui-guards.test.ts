@@ -33,7 +33,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     const serverHistoryPos = serverBlock.indexOf("historyToStore(shapesNow)");
     expect(serverPngPos).toBeGreaterThan(-1);
     expect(serverHistoryPos).toBeGreaterThan(serverPngPos);
-    expect(serverBlock).toContain("if (projectInfoRef.current.projectId !== sourceProjectId) return;\n        await onSaveSharedProject(");
+    expect(serverBlock).toContain("if (projectInfoRef.current.projectId !== sourceProjectId) return;\n        await saveSharedProject(");
   });
 
   it("resets serverSaveStoppedRef, open groups, history view, and workplane on same-projectId re-hydration", () => {
