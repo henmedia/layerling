@@ -175,7 +175,7 @@ import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, typ
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
-import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1640,9 +1640,13 @@ function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
  * The heights the lift arrow snaps to (forum, Kanal-Nautiker): the bottom, middle and top of the other visible bodies
  * against those of the lifted selection, as the arrows on the plate snap to edges and middles. Null with no body to snap to.
  */
-function liftHeightSnapFor(shapes: WorkplaneShape[], ids: readonly string[]): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
+function liftHeightSnapFor(
+  shapes: WorkplaneShape[],
+  ids: readonly string[],
+  movingShapes?: readonly WorkplaneShape[],
+): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
   const moved = new Set(ids);
-  const boxes = shapes.filter((entry) => moved.has(entry.id)).map(worldHeightBox);
+  const boxes = (movingShapes ?? shapes.filter((entry) => moved.has(entry.id))).map(worldHeightBox);
   const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldHeightBox);
   if (boxes.length === 0 || targets.length === 0) return null;
   const moving = boxes.reduce((all, box) => ({
@@ -7143,7 +7147,9 @@ export function WorkplaneViewport({
           const frame = transform.selectionFrame;
           const standing = Math.abs(frame.yAxis.y) > 0.9999 && frame.yAxis.y > 0;
           if (transform.heightResizeSnap === undefined) {
-            transform.heightResizeSnap = standing && isWorldHorizontalWorkplane(placementWorkplaneRef.current) ? liftHeightSnapFor(shapesRef.current, transform.ids) : null;
+            transform.heightResizeSnap = standing && isWorldHorizontalWorkplane(placementWorkplaneRef.current)
+              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))
+              : null;
           }
           const snapBox = transform.heightResizeSnap;
           if (snapBox) {
@@ -7182,26 +7188,34 @@ export function WorkplaneViewport({
           -maxHeight,
           maxHeight,
         );
-        // The outline and pane show only where the face really landed: not when the size limits, the least size or the wheel moved it off.
-        if (heightState && workspaceRef.current.objectSnap && !proportionLockRef.current && transform.heightResizeSnap) {
+        // The same height as at the last move, within one step of the grid: nothing to give the shapes again.
+        if (heightDragHasNewHeight(transform, nextFrameHeight, centred)) {
+          // With Keep proportions the other two sizes grow along with the height (Discussion #2758).
+          const kept = proportionLockRef.current
+            ? resizeKeepingProportionsFromHeight(
+                transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight,
+                Math.max(...transform.items.map((item) => handleDimensionLimit(workspaceRef.current, item.startShape.kind, 260, "across", Math.max(transform.selectionFrame.width, transform.selectionFrame.depth, transform.selectionFrame.height)))),
+              )
+            : null;
+          const patches = kept ?? transform.items.map((item) => ({
+            id: item.id,
+            patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
+          }));
+          const finalPatches = centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
+          transform.lastHeightLandedFace = heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom);
+          updateShapeBatch(finalPatches);
+        }
+        // The outline and pane show only where the face really landed: not when the size limits, parametric clamps, the least size or the wheel moved it off.
+        if (heightState && transform.heightResizeSnap) {
+          const snappedFace = heightGuides[0]?.value;
           const landedHeight = centred ? 2 * rawFrameHeight - transform.selectionFrame.height : rawFrameHeight;
-          const landed = heightSnapped && Math.abs(nextFrameHeight - landedHeight) < 1e-6;
+          const faceLanded = snappedFace !== undefined
+            && transform.lastHeightLandedFace !== null
+            && transform.lastHeightLandedFace !== undefined
+            && Math.abs(transform.lastHeightLandedFace - snappedFace) < 1e-3;
+          const landed = workspaceRef.current.objectSnap && !proportionLockRef.current && heightSnapped && Math.abs(nextFrameHeight - landedHeight) < 1e-6 && faceLanded;
           syncHeightSnapGuides(heightState, landed && detailRef.current.snapGuides ? heightGuides : [], workspaceRef.current.snapHighlight);
         }
-        // The same height as at the last move, within one step of the grid: nothing to give the shapes again.
-        if (!heightDragHasNewHeight(transform, nextFrameHeight, centred)) return true;
-        // With Keep proportions the other two sizes grow along with the height (Discussion #2758).
-        const kept = proportionLockRef.current
-          ? resizeKeepingProportionsFromHeight(
-              transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight,
-              Math.max(...transform.items.map((item) => handleDimensionLimit(workspaceRef.current, item.startShape.kind, 260, "across", Math.max(transform.selectionFrame.width, transform.selectionFrame.depth, transform.selectionFrame.height)))),
-            )
-          : null;
-        const patches = kept ?? transform.items.map((item) => ({
-          id: item.id,
-          patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
-        }));
-        updateShapeBatch(centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches);
         return true;
       }
 
@@ -7221,36 +7235,46 @@ export function WorkplaneViewport({
           : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step);
         // On the flat workplane the bottom, middle or top that comes near one of another body is pulled onto it (forum,
         // Kanal-Nautiker); Alt lets the selection go free.
+        let liftGuides: HeightSnapGuide[] = [];
+        let liftSnapped = false;
         if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && workspaceRef.current.objectSnap) {
-          if (transform.liftHeightSnap === undefined) transform.liftHeightSnap = isWorldHorizontalWorkplane(placementWorkplaneRef.current) ? liftHeightSnapFor(shapesRef.current, transform.ids) : null;
+          if (transform.liftHeightSnap === undefined) {
+            transform.liftHeightSnap = isWorldHorizontalWorkplane(placementWorkplaneRef.current)
+              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))
+              : null;
+          }
           const snapBox = transform.liftHeightSnap;
-          let guides: HeightSnapGuide[] = [];
           if (snapBox && !altKey) {
             const rise = rawDelta * Math.sign(axis.y);
             const raised = { ...snapBox.moving, minY: snapBox.moving.minY + rise, maxY: snapBox.moving.maxY + rise };
             const pull = heightSnapOffset(raised, snapBox.targets, objectSnapThreshold(state, transform.liftHandlePoint ?? transform.selectionFrame.center));
             if (pull.dy !== null) {
               delta = (rise + pull.dy) * Math.sign(axis.y);
-              guides = pull.guides;
+              liftGuides = pull.guides;
+              liftSnapped = true;
             }
           }
-          syncHeightSnapGuides(state, detailRef.current.snapGuides ? guides : [], workspaceRef.current.snapHighlight);
         }
         // The wheel's fine steps go on top of the grid and the height snap.
         delta += nudge;
+        let liftElevationClamped = false;
         updateShapeBatch(transform.items.map((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
+          const rawElevation = nextCenter.y - item.startShape.height / 2;
+          const clampedElevation = clamp(rawElevation, MIN_ELEVATION, MAX_ELEVATION);
+          if (Math.abs(clampedElevation - rawElevation) > 1e-6) liftElevationClamped = true;
           const place = {
             x: cleanNearZero(nextCenter.x, 0.0005),
             z: cleanNearZero(nextCenter.z, 0.0005),
-            elevation: cleanNearZero(
-              clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION),
-              0.0005,
-            ),
+            elevation: cleanNearZero(clampedElevation, 0.0005),
           };
           if (index === 0 && transform.duplicate) transform.duplicate.last = place;
           return { id: item.id, patch: place };
         }));
+        if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && (workspaceRef.current.objectSnap || transform.liftHeightSnap)) {
+          const landed = workspaceRef.current.objectSnap && liftSnapped && Math.abs(nudge) < 1e-6 && !liftElevationClamped;
+          syncHeightSnapGuides(state, landed && detailRef.current.snapGuides ? liftGuides : [], workspaceRef.current.snapHighlight);
+        }
         if (state && !transform.duplicate && moveDimensionsEnabledRef.current) {
           const session = moveDimensionSessionRef.current?.lift
             ? moveDimensionSessionRef.current

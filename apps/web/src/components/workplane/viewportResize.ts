@@ -22,7 +22,7 @@ import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCoun
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
-import { quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
 
@@ -173,6 +173,8 @@ export type TransformDragState = {
   lastFrameHeight?: number;
   /** Whether that height grew round the middle (Alt, or Grow from the centre): the same height then stands elsewhere. */
   lastFrameHeightCentred?: boolean;
+  /** World Y of the dragged face from the last height-handle update (heightResizeLandedFaceY). */
+  lastHeightLandedFace?: number | null;
   /** What the mouse wheel has added: millimetres for a size or lift, degrees for a turn; kept until the drag lets go. */
   wheelNudge?: number;
   /** Where the pointer last was, so a turn of the wheel can work the drag out again without a move. */
@@ -192,6 +194,37 @@ export function heightDragHasNewHeight(transform: Pick<TransformDragState, "last
   transform.lastFrameHeight = nextFrameHeight;
   transform.lastFrameHeightCentred = centred;
   return true;
+}
+
+const WORLD_X_AXIS = new THREE.Vector3(1, 0, 0);
+const WORLD_Y_AXIS = new THREE.Vector3(0, 1, 0);
+const WORLD_Z_AXIS = new THREE.Vector3(0, 0, 1);
+const WORLD_ORIGIN = new THREE.Vector3();
+
+/**
+ * World Y coordinate where the dragged face of a standing height-handle drag actually landed after applying `patches`
+ * and canonicalizing each shape. Lets the viewport suppress the height-snap outline and pane when a shape's parametric
+ * limits, quantization, or fixed axis prevented the face from reaching the snapped target height.
+ */
+export function heightResizeLandedFaceY(
+  items: readonly TransformDragItem[],
+  patches: readonly { id: string; patch: Partial<WorkplaneShape> }[],
+  nextFrameHeight: number,
+  resizingFromBottom: boolean,
+): number | null {
+  if (items.length === 0) return null;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const item of items) {
+    const patch = patches.find((entry) => entry.id === item.id)?.patch;
+    const after = canonicalizeShape(patch ? { ...item.startShape, ...patch } : item.startShape);
+    const { min, max } = projectShapeExtent(after, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, WORLD_ORIGIN);
+    if (min.y < minY) minY = min.y;
+    if (max.y > maxY) maxY = max.y;
+  }
+  if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
+  const movedBottom = nextFrameHeight < 0 ? !resizingFromBottom : resizingFromBottom;
+  return movedBottom ? minY : maxY;
 }
 
 export type TransformDragItem = {
