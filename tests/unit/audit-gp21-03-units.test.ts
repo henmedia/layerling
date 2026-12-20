@@ -5,7 +5,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { gridfinityFloorMaxHeight, gridfinityLabelWedgeReach } from "@/lib/gridfinityGeometry";
-import { setLanguage } from "@/lib/i18n";
+import { setLanguage, t } from "@/lib/i18n";
+import { magnetHoleSizeName, magnetSizeLabel, magnetSizeName } from "@/lib/magnetPocket";
+import { makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { MESSAGES_EN } from "@/lib/messages.en";
@@ -149,5 +151,57 @@ describe("Audit gp21-03: remaining mm-fixed runtime texts in workspace units", (
     const editorSrc = readFileSync(path.join(REPO_ROOT, "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editorSrc).toContain('t("status.editingInsetProfile", { distance: statusLength(');
     expect(editorSrc).toContain('t("status.measured", {\n        value: statusLength(');
+  });
+
+  it("all 27 locales drop hardcoded mm in magnetPocket.status.created* and custom magnet hole names use workspace units", () => {
+    const keys = [
+      "magnetPocket.status.created",
+      "magnetPocket.status.createdCorners",
+      "magnetPocket.status.createdBoth",
+      "magnetPocket.status.createdPartnerSkipped",
+    ] as const;
+    const placeholderWithUnit = /\{size\}\s*(mm|мм|مم|מ״מ|毫米|公釐)/i;
+    for (const key of keys) {
+      const enPlaceholders = placeholderSet(MESSAGES_EN[key]);
+      for (const lang of ALL_LANGS) {
+        const val = readLocaleMessage(lang, key);
+        expect(placeholderSet(val), `${lang}:${key} placeholders`).toEqual(enPlaceholders);
+        expect(val, `${lang}:${key} still has unit after placeholder`).not.toMatch(placeholderWithUnit);
+      }
+    }
+
+    setLanguage("en");
+    const face = {
+      workplane: {
+        origin: { x: 0, y: 10, z: 0 },
+        normal: { x: 0, y: 1, z: 0 },
+        xAxis: { x: 1, y: 0, z: 0 },
+        zAxis: { x: 0, y: 0, z: 1 },
+      },
+      curved: false,
+    } as unknown as Parameters<typeof makeMagnetPocketHole>[0];
+    const catalogueSpec = { diameter: 6, height: 2, gap: 0.15, well: false };
+    const customSpec = { diameter: 6.35, height: 3.175, gap: 0.15, well: false };
+
+    // Catalogue sizes stay metric in every workspace
+    expect(makeMagnetPocketHole(face, catalogueSpec).name).toBe("Magnet pocket 6 × 2");
+    expect((makeMagnetPocketHole as (f: typeof face, s: typeof catalogueSpec, ws?: WorkplaneWorkspaceSettings) => { name: string })(face, catalogueSpec, INCH_WS).name).toBe("Magnet pocket 6 × 2");
+
+    // Custom sizes keep mm identical and format in workspace unit for non-mm workspaces
+    expect((makeMagnetPocketHole as (f: typeof face, s: typeof customSpec, ws?: WorkplaneWorkspaceSettings) => { name: string })(face, { diameter: 7, height: 2, gap: 0.15, well: false }, MM_WS).name).toBe("Magnet pocket 7 × 2");
+    expect((makeMagnetPocketHole as (f: typeof face, s: typeof customSpec, ws?: WorkplaneWorkspaceSettings) => { name: string })(face, customSpec, INCH_WS).name).toBe("Magnet pocket ¼ × ⅛ in");
+    expect((makeMagnetPocketHole as (f: typeof face, s: typeof customSpec, ws?: WorkplaneWorkspaceSettings) => { name: string })(face, { diameter: 7, height: 2, gap: 0.15, well: false }, CM_WS).name).toBe("Magnet pocket 0.7 × 0.2 cm");
+
+    // Existing magnetSizeName stays unchanged for catalogue/MCP callers
+    expect(magnetSizeName(catalogueSpec)).toBe("6 × 2");
+    expect(magnetSizeLabel(catalogueSpec, MM_WS)).toBe("6 × 2 mm");
+    expect(magnetSizeLabel(catalogueSpec, INCH_WS)).toBe("6 × 2 mm");
+    expect(magnetSizeLabel({ diameter: 7, height: 2 }, MM_WS)).toBe("7 × 2 mm");
+    expect(magnetSizeLabel(customSpec, INCH_WS)).toBe("¼ × ⅛ in");
+    expect(magnetSizeLabel({ diameter: 7, height: 2 }, CM_WS)).toBe("0.7 × 0.2 cm");
+    expect(magnetHoleSizeName(customSpec, INCH_WS)).toBe("¼ × ⅛ in");
+    expect(magnetHoleSizeName(catalogueSpec, INCH_WS)).toBe("6 × 2");
+    expect(t("magnetPocket.status.created", { size: magnetSizeLabel(catalogueSpec, MM_WS) })).toBe("Magnet pocket 6 × 2 mm made");
+    expect(t("magnetPocket.status.created", { size: magnetSizeLabel(customSpec, INCH_WS) })).toBe("Magnet pocket ¼ × ⅛ in made");
   });
 });
