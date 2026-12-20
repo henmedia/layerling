@@ -1,4 +1,7 @@
-import { numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { t, type MessageKey } from "@/lib/i18n";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
  * The notes of the vase tool's import modules (SVG, mesh, photo) and of its core (checks, building
@@ -6,13 +9,27 @@ import { numberLocale, t, type MessageKey } from "@/lib/i18n";
  * wording, its numbers carried over. A note not known here stays as it is.
  */
 
-/** A number the vase tool wrote the German way (12,5 or 1.234), in the current language's format. */
-function number(text: string) {
-  const value = Number(text.replace(/\./g, "").replace(",", "."));
-  return Number.isFinite(value) ? value.toLocaleString(numberLocale(), { maximumFractionDigits: 3 }) : text;
+type LengthFmt = {
+  len: (text: string) => string;
+  lenNum: (text: string) => string;
+};
+
+function makeLengthFmt(workspace: WorkplaneWorkspaceSettings): LengthFmt {
+  const ws = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const parse = (text: string) => Number(text.replace(/\./g, "").replace(",", "."));
+  const len = (text: string) => {
+    const value = parse(text);
+    return Number.isFinite(value) ? formatLengthWithUnit(value, ws) : text;
+  };
+  const lenNum = (text: string) => {
+    const formatted = len(text);
+    return formatted.endsWith(suffix) ? formatted.slice(0, -suffix.length) : formatted;
+  };
+  return { len, lenNum };
 }
 
-type Note = { pattern: RegExp; key: MessageKey; params?: (match: RegExpMatchArray) => Record<string, string | number> };
+type Note = { pattern: RegExp; key: MessageKey; params?: (match: RegExpMatchArray, fmt: LengthFmt) => Record<string, string | number> };
 
 const NUMBER = "(-?[\\d.]+(?:,\\d+)?)";
 
@@ -33,14 +50,14 @@ const NOTES: Note[] = [
   {
     pattern: new RegExp(`^Aus der Datei: ${NUMBER} mm hoch, ${NUMBER} mm breit, (\\d+) Punkte\\.$`),
     key: "vaseNote.svgSize",
-    params: (m) => ({ height: number(m[1]), width: number(m[2]), points: m[3] }),
+    params: (m, fmt) => ({ height: fmt.len(m[1]), width: fmt.len(m[2]), points: m[3] }),
   },
   { pattern: /^Das Netz hat keine Höhe/, key: "vaseNote.meshFlat" },
   { pattern: /^Aus dem Netz lässt sich keine Körperform ablesen\.$/, key: "vaseNote.meshNoProfile" },
   {
     pattern: new RegExp(`^Aus dem Netz: ${NUMBER} mm hoch, ${NUMBER} mm breit, (\\d+) Punkte \\(größter Abstand zur senkrechten Achse an (\\d+) Höhen\\)\\.$`),
     key: "vaseNote.meshSize",
-    params: (m) => ({ height: number(m[1]), width: number(m[2]), points: m[3], stations: m[4] }),
+    params: (m, fmt) => ({ height: fmt.len(m[1]), width: fmt.len(m[2]), points: m[3], stations: m[4] }),
   },
   { pattern: /^Unten liegt keine ebene Fläche auf/, key: "vaseNote.meshLying" },
   { pattern: /^Das Teil ist um die senkrechte Achse nicht rund/, key: "vaseNote.meshNotRound" },
@@ -71,46 +88,46 @@ const CHECKS: Note[] = [
   {
     pattern: new RegExp(`^Überhang bis (\\d+)° zwischen ${NUMBER} und ${NUMBER} mm Höhe`),
     key: "vaseCheck.overhang",
-    params: (m) => ({ angle: m[1], from: number(m[2]), to: number(m[3]) }),
+    params: (m, fmt) => ({ angle: m[1], from: fmt.lenNum(m[2]), to: fmt.len(m[3]) }),
   },
   {
     pattern: new RegExp(`^Teekannendeckel, umgedreht gedruckt: Überhang bis (\\d+)° zwischen ${NUMBER} und ${NUMBER} mm Höhe der Vase`),
     key: "vaseCheck.teapotOverhang",
-    params: (m) => ({ angle: m[1], from: number(m[2]), to: number(m[3]) }),
+    params: (m, fmt) => ({ angle: m[1], from: fmt.lenNum(m[2]), to: fmt.len(m[3]) }),
   },
   {
     pattern: new RegExp(`^Teekannendeckel, umgedreht gedruckt: Überhang bis (\\d+)° bei ${NUMBER} mm Höhe der Vase`),
     key: "vaseCheck.teapotOverhangAt",
-    params: (m) => ({ angle: m[1], at: number(m[2]) }),
+    params: (m, fmt) => ({ angle: m[1], at: fmt.len(m[2]) }),
   },
   {
     pattern: new RegExp(`^Relief: Unterkanten bis (\\d+)° überhängend zwischen ${NUMBER} und ${NUMBER} mm Höhe`),
     key: "vaseCheck.reliefOverhang",
-    params: (m) => ({ angle: m[1], from: number(m[2]), to: number(m[3]) }),
+    params: (m, fmt) => ({ angle: m[1], from: fmt.lenNum(m[2]), to: fmt.len(m[3]) }),
   },
-  { pattern: new RegExp(`^Feine Musterteile: an der engsten Stelle nur etwa ${NUMBER} mm breit`), key: "vaseCheck.reliefFine", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Feine Musterteile: an der engsten Stelle nur etwa ${NUMBER} mm breit`), key: "vaseCheck.reliefFine", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   {
     pattern: /^Das Muster reicht bis in den Hals, wo der (Stülpdeckel|Schnappdeckel|Schraubdeckel) sitzt – den Hals glatt lassen \(Musterbereich bis (\d+) %\)/,
     key: "vaseCheck.reliefLidZone",
     params: (m) => ({ lid: t(LIDS[m[1]]), percent: m[2] }),
   },
-  { pattern: new RegExp(`^Wand nur ${NUMBER} mm – unter zwei Linien`), key: "vaseCheck.thinWall", params: (m) => ({ mm: number(m[1]) }) },
-  { pattern: new RegExp(`^Boden nur ${NUMBER} mm – unter 0,8 mm`), key: "vaseCheck.thinBottom", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Wand nur ${NUMBER} mm – unter zwei Linien`), key: "vaseCheck.thinWall", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
+  { pattern: new RegExp(`^Boden nur ${NUMBER} mm – unter 0,8 mm`), key: "vaseCheck.thinBottom", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Ein (Stülpdeckel|Schnappdeckel|Schraubdeckel) braucht eine hohle Vase/, key: "vaseCheck.lidNeedsHollow", params: (m) => ({ lid: t(LIDS[m[1]]) }) },
   { pattern: /^Ein Lampenschirm bekommt keinen Deckel\.$/, key: "vaseCheck.lampNoLid" },
   { pattern: /^Der Teekannendeckel braucht eine hohle Vase/, key: "vaseCheck.teapotNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
   { pattern: /^Der Teekannendeckel geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.teapotLowpoly" },
   { pattern: /^Deckel und Steckeinsatz bzw\. Wasserröhrchen liegen beide auf dem Rand/, key: "vaseCheck.lidAndInsert" },
-  { pattern: new RegExp(`^Neben dem Gewinde bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.threadWall", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Neben dem Gewinde bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.threadWall", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Der Hals ist zu eng für ein Gewinde/, key: "vaseCheck.threadOmitted" },
-  { pattern: new RegExp(`^Neben der Nut bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.grooveWall", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Neben der Nut bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.grooveWall", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Durchbrüche: Die Oberkante jedes Lochs/, key: "vaseCheck.cutoutBridges" },
   {
     pattern: /^„Muss Wasser halten“ und (.+) widersprechen sich\.$/,
     key: "vaseCheck.watertightConflict",
     params: (m) => ({ watertight: t("prop.vaseWatertight"), parts: m[1].split(", ").map((part) => (CONFLICTS[part] ? t(CONFLICTS[part]) : part)).join(", ") }),
   },
-  { pattern: new RegExp(`^Wasserdicht: Wand und Boden mindestens ${NUMBER} mm;`), key: "vaseCheck.watertightHollow", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Wasserdicht: Wand und Boden mindestens ${NUMBER} mm;`), key: "vaseCheck.watertightHollow", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Wasserdicht im Vasenmodus:/, key: "vaseCheck.watertightVaseMode" },
   { pattern: /^Ein Lampenschirm braucht eine hohle Vase/, key: "vaseCheck.lampNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
   { pattern: /^Lampenschirm im Vasenmodus: im Slicer 0 Bodenschichten/, key: "vaseCheck.lampVaseMode" },
@@ -128,9 +145,9 @@ const CHECKS: Note[] = [
   { pattern: /^An der Wand tropft Wasser aus den Ablauflöchern/, key: "vaseCheck.wallDrips" },
   { pattern: /^Wandleuchte: die vordere Hälfte des Schirms/, key: "vaseCheck.lampWall" },
   { pattern: /^Wandleuchte im Vasenmodus: der Slicer druckt die flache Rückwand mit/, key: "vaseCheck.lampWallVaseMode" },
-  { pattern: new RegExp(`^Die Birne \\(Ø ${NUMBER} mm\\) passt nicht in den Schirm – an der engsten Stelle fehlen ${NUMBER} mm`), key: "vaseCheck.bulbTooBig", params: (m) => ({ mm: number(m[1]), gap: number(m[2]) }) },
-  { pattern: new RegExp(`^Die Birne \\(Ø ${NUMBER} mm\\) kommt der Wand bis auf ${NUMBER} mm nahe`), key: "vaseCheck.bulbNear", params: (m) => ({ mm: number(m[1]), gap: number(m[2]) }) },
-  { pattern: new RegExp(`^Die Birne ragt etwa ${NUMBER} mm aus dem Schirm heraus`), key: "vaseCheck.bulbOut", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Die Birne \\(Ø ${NUMBER} mm\\) passt nicht in den Schirm – an der engsten Stelle fehlen ${NUMBER} mm`), key: "vaseCheck.bulbTooBig", params: (m, fmt) => ({ mm: fmt.len(m[1]), gap: fmt.len(m[2]) }) },
+  { pattern: new RegExp(`^Die Birne \\(Ø ${NUMBER} mm\\) kommt der Wand bis auf ${NUMBER} mm nahe`), key: "vaseCheck.bulbNear", params: (m, fmt) => ({ mm: fmt.len(m[1]), gap: fmt.len(m[2]) }) },
+  { pattern: new RegExp(`^Die Birne ragt etwa ${NUMBER} mm aus dem Schirm heraus`), key: "vaseCheck.bulbOut", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Steckbeine brauchen eine hohle Vase/, key: "vaseCheck.legsNeedHollow" },
   { pattern: /^Mit hohlem Fuß gibt es keine Buchsen für Steckbeine/, key: "vaseCheck.legsHollowFoot" },
   { pattern: /^Eine Buchse passt nicht in den Boden/, key: "vaseCheck.socketDropped" },
@@ -138,16 +155,16 @@ const CHECKS: Note[] = [
   { pattern: /^Nur (\d+) Mulden für Gummifüße passen in den Boden\.$/, key: "vaseCheck.feetFew", params: (m) => ({ count: m[1] }) },
   { pattern: /^Mulden für Gummifüße: die Vase normal drucken/, key: "vaseCheck.feetVaseMode" },
   { pattern: /^Ohne Boden \(über einem LED-Puck\) gibt es keine Buchsen und Mulden\.$/, key: "vaseCheck.puckNoSockets" },
-  { pattern: new RegExp(`^Boden auf ${NUMBER} mm verstärkt, damit die Buchsen`), key: "vaseCheck.floorThicker", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Boden auf ${NUMBER} mm verstärkt, damit die Buchsen`), key: "vaseCheck.floorThicker", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Boden auf 2,5 mm verstärkt – er trägt den Schirm/, key: "vaseCheck.floorLamp" },
-  { pattern: new RegExp(`^Das Loch für die Fassung \\(Ø ${NUMBER} mm\\) passt nicht in den Boden`), key: "vaseCheck.lampHoleTooBig", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Das Loch für die Fassung \\(Ø ${NUMBER} mm\\) passt nicht in den Boden`), key: "vaseCheck.lampHoleTooBig", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Beim Lampenschirm gibt es statt Ablauflöchern/, key: "vaseCheck.lampNoDrains" },
   { pattern: /^Mit Buchsen oder Mulden im Boden bleibt die Platte um die Fassung geschlossen/, key: "vaseCheck.lampSpokesBlind" },
   { pattern: /^Für (\d+) Streben ist zwischen Fassungsring und Wand zu wenig Platz/, key: "vaseCheck.lampSpokesNoRoom", params: (m) => ({ count: m[1] }) },
-  { pattern: new RegExp(`^Hängend: Zum Aufhängen umdrehen – die Platte mit dem Loch \\(Ø ${NUMBER} mm\\)`), key: "vaseCheck.lampHanging", params: (m) => ({ mm: number(m[1]) }) },
-  { pattern: new RegExp(`^Stehend: Fassung im Bodenloch \\(Ø ${NUMBER} mm\\).* durch den hohlen Fuß und den Schlitz\\.`), key: "vaseCheck.lampStandingNotch", params: (m) => ({ mm: number(m[1]) }) },
-  { pattern: new RegExp(`^Stehend: Fassung im Bodenloch \\(Ø ${NUMBER} mm\\)`), key: "vaseCheck.lampStanding", params: (m) => ({ mm: number(m[1]) }) },
-  { pattern: new RegExp(`^Der LED-Puck \\(Ø ${NUMBER} mm\\) passt nicht hinein – unten innen sind es nur Ø ${NUMBER} mm\\.$`), key: "vaseCheck.puckTooBig", params: (m) => ({ puck: number(m[1]), inner: number(m[2]) }) },
+  { pattern: new RegExp(`^Hängend: Zum Aufhängen umdrehen – die Platte mit dem Loch \\(Ø ${NUMBER} mm\\)`), key: "vaseCheck.lampHanging", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
+  { pattern: new RegExp(`^Stehend: Fassung im Bodenloch \\(Ø ${NUMBER} mm\\).* durch den hohlen Fuß und den Schlitz\\.`), key: "vaseCheck.lampStandingNotch", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
+  { pattern: new RegExp(`^Stehend: Fassung im Bodenloch \\(Ø ${NUMBER} mm\\)`), key: "vaseCheck.lampStanding", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
+  { pattern: new RegExp(`^Der LED-Puck \\(Ø ${NUMBER} mm\\) passt nicht hinein – unten innen sind es nur Ø ${NUMBER} mm\\.$`), key: "vaseCheck.puckTooBig", params: (m, fmt) => ({ puck: fmt.len(m[1]), inner: fmt.len(m[2]) }) },
   { pattern: /^Ohne Boden \(über einem LED-Puck\) gibt es keine Ablauflöcher\.$/, key: "vaseCheck.puckNoDrains" },
   { pattern: /^Ohne Boden gibt es keine Buchsen und Mulden\.$/, key: "vaseCheck.openNoSockets" },
   { pattern: /^Ohne Boden gibt es keine Ablauflöcher\.$/, key: "vaseCheck.openNoDrains" },
@@ -155,16 +172,16 @@ const CHECKS: Note[] = [
   { pattern: /^Nur LED-Leuchtmittel verwenden/, key: "vaseCheck.ledOnly" },
   { pattern: /^Nur (\d+) Ablauflöcher passen in den Boden\.$/, key: "vaseCheck.drainsFew", params: (m) => ({ count: m[1] }) },
   { pattern: /^Kein Ablaufloch passt in den Boden/, key: "vaseCheck.drainsNone" },
-  { pattern: new RegExp(`^Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${NUMBER} mm groß wählen\\.$`), key: "vaseCheck.drainsRingMiddle", params: (m) => ({ size: number(m[1]) }) },
-  { pattern: new RegExp(`^Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen \\(mindestens ${NUMBER} mm\\)\\.$`), key: "vaseCheck.drainsRingClose", params: (m) => ({ size: number(m[1]) }) },
+  { pattern: new RegExp(`^Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${NUMBER} mm groß wählen\\.$`), key: "vaseCheck.drainsRingMiddle", params: (m, fmt) => ({ size: fmt.len(m[1]) }) },
+  { pattern: new RegExp(`^Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen \\(mindestens ${NUMBER} mm\\)\\.$`), key: "vaseCheck.drainsRingClose", params: (m, fmt) => ({ size: fmt.len(m[1]) }) },
   { pattern: /^Der Lochkreis reicht über den Boden hinaus/, key: "vaseCheck.drainsRingOutside" },
-  { pattern: new RegExp(`^Auf dem Fußkreis stehen die Mulden zu dicht – den Fußkreis größer oder weniger Mulden wählen \\(mindestens ${NUMBER} mm\\)\\.$`), key: "vaseCheck.feetRingClose", params: (m) => ({ size: number(m[1]) }) },
+  { pattern: new RegExp(`^Auf dem Fußkreis stehen die Mulden zu dicht – den Fußkreis größer oder weniger Mulden wählen \\(mindestens ${NUMBER} mm\\)\\.$`), key: "vaseCheck.feetRingClose", params: (m, fmt) => ({ size: fmt.len(m[1]) }) },
   { pattern: /^Der Fußkreis reicht über den Boden hinaus/, key: "vaseCheck.feetRingOutside" },
   { pattern: /^Ein Ablaufloch läuft in eine Mulde für Gummifüße/, key: "vaseCheck.drainOverFoot" },
-  { pattern: new RegExp(`^Gefälle auf ${NUMBER} mm begrenzt \\(Boden ${NUMBER} mm\\)\\.$`), key: "vaseCheck.slopeLimited", params: (m) => ({ slope: number(m[1]), floor: number(m[2]) }) },
+  { pattern: new RegExp(`^Gefälle auf ${NUMBER} mm begrenzt \\(Boden ${NUMBER} mm\\)\\.$`), key: "vaseCheck.slopeLimited", params: (m, fmt) => ({ slope: fmt.len(m[1]), floor: fmt.len(m[2]) }) },
   { pattern: /^Ablauflöcher gibt es nur bei einer hohlen Vase\.$/, key: "vaseCheck.drainsNeedHollow" },
-  { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es einen hohlen Fuß von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchFoot", params: (m) => ({ height: number(m[1]), foot: number(m[2]) }) },
-  { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es eine Höhe von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchHeight", params: (m) => ({ height: number(m[1]), min: number(m[2]) }) },
+  { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es einen hohlen Fuß von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchFoot", params: (m, fmt) => ({ height: fmt.len(m[1]), foot: fmt.len(m[2]) }) },
+  { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es eine Höhe von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchHeight", params: (m, fmt) => ({ height: fmt.len(m[1]), min: fmt.len(m[2]) }) },
   { pattern: /^Für den Teekannendeckel bleibt über dem Boden nicht genug Höhe\.$/, key: "vaseCheck.teapotTooShort" },
   { pattern: /^Eine durchbrochene Wand gibt es nur bei einer hohlen Vase/, key: "vaseCheck.cutoutNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
   { pattern: /^Eine durchbrochene Wand geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.cutoutLowpoly" },
@@ -172,24 +189,25 @@ const CHECKS: Note[] = [
   { pattern: /^Bei „Nur ganze Löcher“ passt keine Lochreihe/, key: "vaseCheck.cutoutNoRow", params: () => ({ whole: t("vase.cutoutWhole") }) },
   { pattern: /^Rippen und Doppelwand sind für den Slicer-Vasenmodus/, key: "vaseCheck.reinforceHollow", params: () => ({ solid: t("vase.bodySolid") }) },
   { pattern: /^Rippen und Doppelwand gehen nicht zusammen mit Facetten\.$/, key: "vaseCheck.reinforceLowpoly" },
-  { pattern: new RegExp(`^Die Wände stehen zu dicht für Stege – Abstand mindestens ${NUMBER} mm`), key: "vaseCheck.doubleWallClose", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: new RegExp(`^Die Wände stehen zu dicht für Stege – Abstand mindestens ${NUMBER} mm`), key: "vaseCheck.doubleWallClose", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   {
     pattern: new RegExp(`^Slicer: Spiral-Vasenmodus an, Linienbreite außen ${NUMBER} mm \\(wie hier eingestellt\\)\\. Die Schlitze \\(${NUMBER} mm\\) bleiben`),
     key: "vaseCheck.slitsKept",
-    params: (m) => ({ line: number(m[1]), slit: number(m[2]) }),
+    params: (m, fmt) => ({ line: fmt.len(m[1]), slit: fmt.len(m[2]) }),
   },
   {
     pattern: new RegExp(`^Slicer: Spiral-Vasenmodus an, Linienbreite außen ${NUMBER} mm \\(wie hier eingestellt\\)\\. Wichtig: .* auf höchstens ${NUMBER} mm stellen – sonst schließt der Slicer die ${NUMBER}-mm-Schlitze`),
     key: "vaseCheck.slitsGap",
-    params: (m) => ({ line: number(m[1]), radius: number(m[2]), slit: number(m[3]) }),
+    params: (m, fmt) => ({ line: fmt.len(m[1]), radius: fmt.len(m[2]), slit: fmt.len(m[3]) }),
   },
 ];
 
 /** A note of the vase tool's import modules in the current language. */
-export function vaseNote(text: string): string {
+export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): string {
+  const fmt = makeLengthFmt(workspace);
   for (const { pattern, key, params } of [...NOTES, ...CHECKS]) {
     const match = text.match(pattern);
-    if (match) return t(key, params?.(match));
+    if (match) return t(key, params?.(match, fmt));
   }
   return text;
 }

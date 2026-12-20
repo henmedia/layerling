@@ -4280,7 +4280,7 @@ function getShapePropertiesWithAppLimits(
       const drainLayout = vase.drainHoles > 0 && vase.lamp === "keine" ? floorLayout(vaseSettingsInFrame(vase, width, depth, shape.height)) : null;
       const drainsBuilt = drainLayout?.drains.length ?? 0;
       // Why holes are left out stands right under the rows that decide it, not only in the print report further down.
-      const drainWarning = drainLayout?.drainNotes.length ? drainLayout.drainNotes.map(vaseNote).join(" ") : undefined;
+      const drainWarning = drainLayout?.drainNotes.length ? drainLayout.drainNotes.map((note) => vaseNote(note, workspace)).join(" ") : undefined;
       const drainTotal = vase.drainHoles > 0 && vase.lamp === "keine" ? t("vase.drainTotal", { count: drainsBuilt }) : undefined;
       if (pot) {
         // A plant pot: the holes are switched on and off, and how many there are is a row of its own.
@@ -10565,7 +10565,7 @@ export function ShapeInspector({
             {vasePrintOpen ? (
               <div className="property-list" id={`vase-print-${shape.id}`}>
                 <ShapePropertyRows properties={vasePrintProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
-                <VasePrintReport shape={shape} />
+                <VasePrintReport shape={shape} workspace={workspace} />
               </div>
             ) : null}
           </div>

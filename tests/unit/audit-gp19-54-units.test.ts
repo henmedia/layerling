@@ -5,11 +5,13 @@ import { MagnetPocketPanel } from "@/components/workplane/MagnetPocketPanel";
 import { MoldPanel } from "@/components/workplane/MoldPanel";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { ThreadInsertPanel } from "@/components/workplane/ThreadInsertPanel";
+import { VasePrintReport } from "@/components/workplane/VasePrintReport";
 import type { WorkplaneShape } from "@/types/layerling";
 import { setLanguage, t } from "@/lib/i18n";
 import { magnetPocketMeasures, magnetPocketSummary, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { MOLD_DEFAULTS, moldNotes, moldWarningText } from "@/lib/moldTool";
+import { vaseNote } from "@/lib/vaseNotes";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -394,5 +396,30 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(binIn).toContain("Compartments:");
     expect(binIn).toContain("in");
     expect(binIn).not.toContain("mm with this room in the slot");
+  });
+
+  it("vaseNote and VasePrintReport format vaseCheck, vaseNote, and vase.printVaseMode lengths in workspace units", () => {
+    setLanguage("en");
+    // mm stays identical
+    expect(vaseNote("Überhang bis 52° zwischen 77,5 und 91,5 mm Höhe.", MM_WS)).toContain("between 77.5 and 91.5 mm of height");
+    expect(vaseNote("Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens 26 mm groß wählen.", MM_WS))
+      .toBe("The holes around run into the middle hole – make the hole circle at least 26 mm.");
+    expect(vaseNote("Aus der Datei: 120 mm hoch, 61,5 mm breit, 7 Punkte.", MM_WS)).toBe("From the file: 120 mm high, 61.5 mm wide, 7 points.");
+
+    // inch workspace converts lengths and drops hardcoded mm
+    const overhangIn = vaseNote("Überhang bis 52° zwischen 25,4 und 50,8 mm Höhe.", INCH_WS);
+    expect(overhangIn).toContain("between 1 and 2 in of height");
+    expect(overhangIn).not.toContain(" mm");
+
+    const holeIn = vaseNote("Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens 25,4 mm groß wählen.", INCH_WS);
+    expect(holeIn).toBe("The holes around run into the middle hole – make the hole circle at least 1 in.");
+
+    const svgIn = vaseNote("Aus der Datei: 127 mm hoch, 50,8 mm breit, 7 Punkte.", INCH_WS);
+    expect(svgIn).toBe("From the file: 5 in high, 2 in wide, 7 points.");
+
+    const bulbIn = vaseNote("Die Birne (Ø 50,8 mm) passt nicht in den Schirm – an der engsten Stelle fehlen 6,35 mm.", INCH_WS);
+    expect(bulbIn).toContain("Ø 2 in");
+    expect(bulbIn).toContain("¼ in are missing");
+    expect(bulbIn).not.toContain(" mm");
   });
 });
