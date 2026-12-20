@@ -14,7 +14,7 @@ import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
 import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
-import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
+import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orbitControlsZoomSpeed, orbitControlsPanSpeed } from "@/lib/workplaneSettings";
 import { axisCrossWidth, mmPerScreenPixel, worldLengthForScreenPixels, workplaneGridBandWidths, AXIS_ARROW_COLORS, axisArrowLayout, fillLightPosition, keyLightPosition, sceneLightLevels, shadowBlurRadius, softSceneLightLevels, workplaneGridLayout, workplaneGridLines, workplaneGridPalette, workplaneLabelLayout, workplaneThemePalette, WORKPLANE_LABEL_ASPECT, WORKPLANE_LINE_ELEVATION, type WorkplaneGridLayout } from "@/lib/workplaneGrid";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -30,6 +30,132 @@ export const WORKPLANE_DEPTH = 140;
 export const DEFAULT_WORKSPACE = DEFAULT_WORKPLANE_WORKSPACE;
 /** How many pieces the rim of a round plate is drawn with: smooth at any zoom a plate is looked at. */
 const ROUND_PLATE_SEGMENTS = 192;
+const DEFAULT_SHADOW_HALF_EXTENT = 130;
+const DEFAULT_SHADOW_NEAR = 0.5;
+const DEFAULT_SHADOW_FAR = 500;
+const DEFAULT_SHADOW_DISTANCE = 165;
+const DEFAULT_SHADOW_BIAS = -0.00008;
+const DEFAULT_SHADOW_NORMAL_BIAS = 0.045;
+
+export type KeyLightShadowLayout = {
+  position: { x: number; y: number; z: number };
+  target: { x: number; y: number; z: number };
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  near: number;
+  far: number;
+  bias: number;
+  normalBias: number;
+};
+
+/**
+ * Fits the directional key light's shadow frustum and light offset to the build plates.
+ * Plates fitting inside the original ±130 mm square (every single plate up to 260 × 260 mm)
+ * keep the exact original frustum, light position, target and bias so they render bit-identically.
+ * Larger beds and multi-plate layouts centre the light target on the plates' union and tightly
+ * bound all plates up to the bed build height in the light's own view frame.
+ */
+export function keyLightShadowLayout(
+  workspace: Pick<WorkspaceSettings, "width" | "depth" | "plates" | "platesPerRow" | "printer" | "lightAzimuth" | "lightElevation">,
+): KeyLightShadowLayout {
+  const extentX = platesExtentX(workspace);
+  const extentZ = platesExtentZ(workspace);
+  const fitsDefault = Number.isFinite(extentX.minX)
+    && Number.isFinite(extentX.maxX)
+    && Number.isFinite(extentZ.minZ)
+    && Number.isFinite(extentZ.maxZ)
+    && extentX.minX >= -DEFAULT_SHADOW_HALF_EXTENT
+    && extentX.maxX <= DEFAULT_SHADOW_HALF_EXTENT
+    && extentZ.minZ >= -DEFAULT_SHADOW_HALF_EXTENT
+    && extentZ.maxZ <= DEFAULT_SHADOW_HALF_EXTENT;
+  if (fitsDefault) {
+    return {
+      position: keyLightPosition(workspace.lightAzimuth, workspace.lightElevation),
+      target: { x: 0, y: 0, z: 0 },
+      left: -DEFAULT_SHADOW_HALF_EXTENT,
+      right: DEFAULT_SHADOW_HALF_EXTENT,
+      top: DEFAULT_SHADOW_HALF_EXTENT,
+      bottom: -DEFAULT_SHADOW_HALF_EXTENT,
+      near: DEFAULT_SHADOW_NEAR,
+      far: DEFAULT_SHADOW_FAR,
+      bias: DEFAULT_SHADOW_BIAS,
+      normalBias: DEFAULT_SHADOW_NORMAL_BIAS,
+    };
+  }
+
+  const centerX = (extentX.minX + extentX.maxX) / 2;
+  const centerZ = (extentZ.minZ + extentZ.maxZ) / 2;
+  const printer = printerPresetById(workspace.printer);
+  const maxY = Math.max(
+    0,
+    printer && printer.width === workspace.width && printer.depth === workspace.depth
+      ? printer.height
+      : Math.max(workspace.width, workspace.depth),
+  );
+  // Unit vector from target toward the key light, and the exact right/up basis that THREE.Object3D.lookAt builds.
+  const dir = keyLightPosition(workspace.lightAzimuth, workspace.lightElevation, 1);
+  const horiz = Math.hypot(dir.x, dir.z);
+  const rx = horiz > 1e-9 ? dir.z / horiz : 1;
+  const rz = horiz > 1e-9 ? -dir.x / horiz : 0;
+  const ux = dir.y * rz;
+  const uy = horiz;
+  const uz = -dir.y * rx;
+
+  let minCamX = Infinity;
+  let maxCamX = -Infinity;
+  let minCamY = Infinity;
+  let maxCamY = -Infinity;
+  let minDot = Infinity;
+  let maxDot = -Infinity;
+  for (const x of [extentX.minX, extentX.maxX]) {
+    for (const y of [0, maxY]) {
+      for (const z of [extentZ.minZ, extentZ.maxZ]) {
+        const dx = x - centerX;
+        const dz = z - centerZ;
+        const vx = dx * rx + dz * rz;
+        const vy = dx * ux + y * uy + dz * uz;
+        const dot = dx * dir.x + y * dir.y + dz * dir.z;
+        if (vx < minCamX) minCamX = vx;
+        if (vx > maxCamX) maxCamX = vx;
+        if (vy < minCamY) minCamY = vy;
+        if (vy > maxCamY) maxCamY = vy;
+        if (dot < minDot) minDot = dot;
+        if (dot > maxDot) maxDot = dot;
+      }
+    }
+  }
+
+  const pad = Math.max(4, Math.max(maxCamX - minCamX, maxCamY - minCamY) * 0.01);
+  const left = minCamX - pad;
+  const right = maxCamX + pad;
+  const bottom = minCamY - pad;
+  const top = maxCamY + pad;
+  const depthMargin = Math.max(10, (maxDot - minDot) * 0.05);
+  const distance = Math.max(DEFAULT_SHADOW_DISTANCE, maxDot + depthMargin);
+  const near = Math.max(DEFAULT_SHADOW_NEAR, distance - maxDot - depthMargin * 0.5);
+  const far = distance - minDot + depthMargin;
+  const span = Math.max(right - left, top - bottom);
+  const scale = Math.max(1, span / (DEFAULT_SHADOW_HALF_EXTENT * 2));
+
+  return {
+    position: {
+      x: centerX + dir.x * distance,
+      y: dir.y * distance,
+      z: centerZ + dir.z * distance,
+    },
+    target: { x: centerX, y: 0, z: centerZ },
+    left,
+    right,
+    top,
+    bottom,
+    near,
+    far,
+    bias: DEFAULT_SHADOW_BIAS,
+    normalBias: DEFAULT_SHADOW_NORMAL_BIAS * scale,
+  };
+}
 
 /**
  * The normal view zooms towards its pivot and stops at the closest distance
@@ -135,14 +261,17 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const key = new THREE.DirectionalLight("#ffffff", 3.1);
   key.position.set(70, 130, 75);
   key.castShadow = true;
-  key.shadow.camera.left = -130;
-  key.shadow.camera.right = 130;
-  key.shadow.camera.top = 130;
-  key.shadow.camera.bottom = -130;
+  key.shadow.camera.left = -DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.right = DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.top = DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.bottom = -DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.near = DEFAULT_SHADOW_NEAR;
+  key.shadow.camera.far = DEFAULT_SHADOW_FAR;
+  key.shadow.camera.updateProjectionMatrix();
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.bias = -0.00008;
-  key.shadow.normalBias = 0.045;
-  scene.add(key);
+  key.shadow.bias = DEFAULT_SHADOW_BIAS;
+  key.shadow.normalBias = DEFAULT_SHADOW_NORMAL_BIAS;
+  scene.add(key, key.target);
 
   const fill = new THREE.DirectionalLight("#c8f4ff", 1.2);
   fill.position.set(-95, 45, -60);
@@ -429,10 +558,23 @@ export function rebuildWorkplane(
   state.lights.key.intensity = lightLevels.key;
   state.lights.fill.intensity = lightLevels.fill;
   state.lights.head.intensity = lightLevels.head;
-  state.lights.key.shadow.intensity = workspace.shadowStrength / 100;
-  state.lights.key.shadow.radius = shadowBlurRadius(workspace.shadowSoftness);
-  const keyPosition = keyLightPosition(workspace.lightAzimuth, workspace.lightElevation);
-  state.lights.key.position.set(keyPosition.x, keyPosition.y, keyPosition.z);
+  const key = state.lights.key;
+  key.shadow.intensity = workspace.shadowStrength / 100;
+  key.shadow.radius = shadowBlurRadius(workspace.shadowSoftness);
+  const shadowLayout = keyLightShadowLayout(workspace);
+  key.position.set(shadowLayout.position.x, shadowLayout.position.y, shadowLayout.position.z);
+  key.target.position.set(shadowLayout.target.x, shadowLayout.target.y, shadowLayout.target.z);
+  if (!key.target.parent) state.scene.add(key.target);
+  key.target.updateMatrixWorld();
+  key.shadow.camera.left = shadowLayout.left;
+  key.shadow.camera.right = shadowLayout.right;
+  key.shadow.camera.top = shadowLayout.top;
+  key.shadow.camera.bottom = shadowLayout.bottom;
+  key.shadow.camera.near = shadowLayout.near;
+  key.shadow.camera.far = shadowLayout.far;
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.bias = shadowLayout.bias;
+  key.shadow.normalBias = shadowLayout.normalBias;
   // The fill light stays opposite the main light, so the side facing away is not left black.
   const fillPosition = fillLightPosition(workspace.lightAzimuth);
   state.lights.fill.position.set(fillPosition.x, fillPosition.y, fillPosition.z);
