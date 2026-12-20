@@ -65,7 +65,7 @@ import {
   MIN_SKADIS_FORK_GAP,
   MIN_SKADIS_LABEL,
   MIN_SKADIS_LABEL_THICKNESS,
-  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT,
+  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MIN_SKADIS_PATTERN_RIB, MAX_SKADIS_PATTERN_RIB, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT,
   MIN_SKADIS_NOTCH_WIDTH,
   MIN_SKADIS_OPENING,
   MIN_SLOT_END_RATIO,
@@ -1003,6 +1003,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
       // The slot back's eight-sided slots (Discussion #2844); anything else is the round slot, which is left out.
       entry.skadisRailSlot = (source.skadisRailSlot ?? fallbackEntry?.skadisRailSlot) === "octagon" ? "octagon" : undefined;
+      // The board's open pattern; anything else is the solid board, which is left out. Its rib held to the widths offered.
+      const pattern = source.skadisBoardPattern ?? fallbackEntry?.skadisBoardPattern;
+      entry.skadisBoardPattern = pattern === "mesh" || pattern === "octagon" || pattern === "voronoi" ? pattern : undefined;
+      entry.skadisPatternRib = optionalShapeNumber(source.skadisPatternRib, fallbackEntry?.skadisPatternRib, MIN_SKADIS_PATTERN_RIB, MAX_SKADIS_PATTERN_RIB);
     }
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);

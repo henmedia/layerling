@@ -174,6 +174,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
+import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisRailSlot, normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
@@ -1752,6 +1753,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
     skadisRailSlot: shape.skadisRailSlot,
+    skadisBoardPattern: shape.skadisBoardPattern,
+    skadisPatternRib: shape.skadisPatternRib,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -2585,6 +2588,13 @@ export function makeShapeFromAsset(
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
+    // The board's open pattern, solid unless asked for, and its rib only with a pattern and only where it is not the usual one.
+    ...(skadisPart === "board" && normalizeSkadisBoardPattern(customization.skadisBoardPattern) !== "solid"
+      ? {
+        skadisBoardPattern: normalizeSkadisBoardPattern(customization.skadisBoardPattern) as Exclude<SkadisBoardPattern, "solid">,
+        skadisPatternRib: normalizeSkadisPatternRib(customization.skadisPatternRib) !== DEFAULT_SKADIS_PATTERN_RIB ? normalizeSkadisPatternRib(customization.skadisPatternRib) : undefined,
+      }
+      : {}),
     // The slot back's eight-sided slots (Discussion #2844); the round ones are left out.
     skadisRailSlot: skadisPart === "rail" && normalizeSkadisRailSlot(customization.skadisRailSlot) !== "round" ? normalizeSkadisRailSlot(customization.skadisRailSlot) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)

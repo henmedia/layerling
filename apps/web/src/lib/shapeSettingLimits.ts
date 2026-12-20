@@ -132,6 +132,9 @@ export const MAX_SKADIS_DIVIDERS = 30;
 export const MIN_SKADIS_DIVIDER_THICKNESS = 0.8;
 export const MAX_SKADIS_DIVIDER_THICKNESS = 5;
 export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
+/** The Nordic Board's open pattern: the narrowest and the widest rib between two openings, in mm. */
+export const MIN_SKADIS_PATTERN_RIB = 2;
+export const MAX_SKADIS_PATTERN_RIB = 8;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */

@@ -375,6 +375,8 @@ export const settingKinds = {
   skadisDividerInsert: ["skadis"],
   skadisOpenEdges: ["skadis"],
   skadisRailSlot: ["skadis"],
+  skadisBoardPattern: ["skadis"],
+  skadisPatternRib: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],

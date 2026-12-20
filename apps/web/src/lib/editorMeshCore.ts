@@ -832,6 +832,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisDividerInsert: shape.skadisDividerInsert,
         skadisOpenEdges: shape.skadisOpenEdges,
         skadisRailSlot: shape.skadisRailSlot,
+        skadisBoardPattern: shape.skadisBoardPattern,
+        skadisPatternRib: shape.skadisPatternRib,
         tClipSeatCut: shape.tClipSeatCut,
       });
       break;
