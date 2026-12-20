@@ -768,6 +768,14 @@ export type ShapeCustomization = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2315,6 +2323,14 @@ export type WorkplaneShape = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
