@@ -140,6 +140,8 @@ export type TransformDragState = {
   slideSnap?: { moving: SnapBox; targets: SnapBox[]; walls?: MoveWallSnap; guideY: number };
   /** The lift arrow on the flat workplane (forum, Kanal-Nautiker): the heights of the other bodies it snaps to; `null` once found there are none. Made on the first move. */
   liftHeightSnap?: { moving: HeightSnapBox; targets: HeightSnapBox[] } | null;
+  /** The height handle on the flat workplane (forum, Kanal-Nautiker): the heights of the other bodies the dragged face snaps to; `null` once found there are none. Made on the first move. */
+  heightResizeSnap?: { moving: HeightSnapBox; targets: HeightSnapBox[] } | null;
   /** A side or corner handle on the flat workplane (Discussion #1647): one side for a side handle, two for a corner; guideY: where its lines are drawn. */
   resizeSnap?: { sides: ResizeSnapSide[]; guideY: number };
   rotationAxisVector?: THREE.Vector3;

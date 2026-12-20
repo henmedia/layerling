@@ -1,6 +1,23 @@
 [
   {
     "title": {
+      "en": "The height handles snap too",
+      "de": "Auch die Höhengriffe rasten ein"
+    },
+    "body": {
+      "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
+      "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "de": "Bearbeiten und Messen"
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    }
+  },
+  {
+    "title": {
       "en": "Flush faces stay calm on unselected bodies too, with a switch for the old flicker",
       "de": "Bündige Flächen bleiben auch bei ungewählten Körpern ruhig, mit Schalter für das alte Flackern"
     },
