@@ -18459,6 +18459,37 @@ html[data-theme="dark"] .theme-check {
   grid-column: 1 / -1;
 }
 
+/* Even in two columns the view bar is ~520 px tall and ran off the bottom of
+   short or zoomed workplanes (720 px height, 125 % / 150 % zoom). Scale it down
+   and widen to three columns when the workplane container is short, keeping
+   overflow visible so popovers are never clipped. */
+@container workplane (max-height: 625px) {
+  .camera-controls[data-two-columns="true"] {
+    transform: scale(0.84);
+    transform-origin: top left;
+  }
+}
+
+@container workplane (max-height: 520px) {
+  .camera-controls[data-two-columns="true"],
+  .camera-controls[data-two-columns="true"] > .camera-group {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .camera-controls[data-two-columns="true"] {
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+}
+
+@container workplane (max-height: 390px) {
+  .camera-controls[data-two-columns="true"] {
+    top: 84px;
+    transform: scale(0.65);
+    transform-origin: top left;
+  }
+}
+
 /* ==========================================================================
    Object List (Outliner) Panel
    ========================================================================== */
