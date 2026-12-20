@@ -51,7 +51,7 @@ export function useSelectionSets({
   /** Keeps these objects (without ids: the selection); returns the set's name, or null when nothing was kept. */
   const save = useCallback((name?: string, ids?: string[]): string | null => {
     const kept = readSelectionSets(projectId);
-    const members = ids ?? currentSelection();
+    const members = [...new Set((ids ?? currentSelection()).filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 200))];
     const wanted = normalizeSelectionSetName(name) || freeSelectionSetName(kept, (number) => t("selectionSets.numbered", { number }));
     if (members.length === 0) return null;
     if (kept.length >= MAX_SELECTION_SETS && !kept.some((set) => set.name === wanted)) {
