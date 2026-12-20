@@ -2066,14 +2066,14 @@ export function syncShapeObjectAppearance(
   if (updateSurfaceMaterial) {
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
-    const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole);
+    const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole, selected);
     // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
     // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = shape.kind === "box" && shape.imagePlate && !shape.hole
       ? createImagePlateMaterials(shape, material, onTextureReady)
       : shape.kind === "ruler" ? createRulerMaterials(shape, material)
-        : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry)
-          : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry) : material;
+        : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry, selected)
+          : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry, selected) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
       ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
@@ -2219,9 +2219,10 @@ export function rebuildShapes(
     // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
+    const refreshSelectionMaterial = !shape.hole && shape.kind !== "ruler" && !(shape.kind === "box" && shape.imagePlate);
     if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith) {
       if (known.selected !== selectedShape) {
-        syncShapeObjectAppearance(known.object, shape, selectedShape, false, () => {
+        syncShapeObjectAppearance(known.object, shape, selectedShape, refreshSelectionMaterial, () => {
           state.needsRender = true;
         });
         known.selected = selectedShape;
@@ -2263,8 +2264,9 @@ export function rebuildShapes(
     record.object.name = shape.name;
     syncShapeObjectDimensions(record.object, shape);
     const materialChanged = record.materialSignature !== materialSignature;
-    if (materialChanged || record.selected !== selectedShape) {
-      syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged, () => {
+    const selectionChanged = record.selected !== selectedShape;
+    if (materialChanged || selectionChanged) {
+      syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || (selectionChanged && refreshSelectionMaterial), () => {
         state.needsRender = true;
       });
     }
@@ -2830,9 +2832,9 @@ function shapeWithoutDeform(shape: WorkplaneShape): WorkplaneShape {
 }
 
 /** A painted body's materials: its own for the faces without paint, then one per colour of the paint, for the groups of paintedBodyGeometry. */
-function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry) {
+function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false) {
   const colors = geometry.userData.paintColors as string[] | undefined;
-  return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }))] : material;
+  return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }, false, selected))] : material;
 }
 
 /**
@@ -2870,12 +2872,23 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
 }
 
 /** A bin's material, and a second one in its letters' colour when they have one of their own (#1308), for the second group of its mesh, which holds their faces. */
-function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry) {
+function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false) {
   const letterColor = geometry.groups.length > 1 ? gridfinityLabelColor(shape) : undefined;
-  return letterColor ? [material, sharedShapeMaterial({ ...shape, color: letterColor })] : material;
+  return letterColor ? [material, sharedShapeMaterial({ ...shape, color: letterColor }, false, selected)] : material;
 }
 
-export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false) {
+/**
+ * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, and selected solids gently
+ * lead unselected solids, so flush overlaps stop Z-fighting without extra render passes or losing Early-Z. Both stay
+ * behind edge lines and overlays (-2 / -3).
+ */
+export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean) {
+  if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -1 };
+  if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -0.5 };
+  return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
+}
+
+export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false, selected = false) {
   // For a look at the texture the body is one plain grey: no colour of its own, no painted or part colours, not see-through.
   const look = drawnForTextureLook(shape);
   if (look) vertexColors = false;
@@ -2887,6 +2900,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
   const metalness = shape.hole ? 0.02 : finish.metalness;
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
+  const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected);
   const key = JSON.stringify({
     color,
     vertexColors,
@@ -2897,6 +2911,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
     pattern,
     reflection,
     depthWrite: !seeThrough,
+    depthBias: depthBias.bias,
     side: "double",
   });
   const cached = sharedShapeMaterialCache.get(key);
@@ -2913,6 +2928,9 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
     roughness,
     metalness,
     depthWrite: !seeThrough,
+    polygonOffset: depthBias.polygonOffset,
+    polygonOffsetFactor: depthBias.polygonOffsetFactor,
+    polygonOffsetUnits: depthBias.polygonOffsetUnits,
     side: THREE.DoubleSide,
   });
   if (reflection > 0) {
@@ -3107,7 +3125,7 @@ export function createShapeObject(
     return group;
   }
 
-  const material = sharedShapeMaterial(shape);
+  const material = sharedShapeMaterial(shape, false, showEdges);
 
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -3120,7 +3138,7 @@ export function createShapeObject(
   if (shapeShowsPaint(shape)) {
     const painted = sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry());
     if (painted.getAttribute("position")) {
-      addMesh(group, painted, paintMaterials(shape, material, painted), shapeWithoutDeform(shape));
+      addMesh(group, painted, paintMaterials(shape, material, painted, showEdges), shapeWithoutDeform(shape));
       group.traverse((child) => {
         child.userData.shapeId = shape.id;
       });
@@ -3358,7 +3376,7 @@ export function createShapeObject(
         // Letters in a colour of their own (#1308): their faces come last, as a group drawn in that colour.
         return gridfinityLetterGroups(createGridfinityGeometry(fields, letters), gridfinityLabelColor(shape) ? gridfinityLettersInBox({ ...shape, width, depth, height }, letters) : []);
       });
-      addMesh(group, geometry, gridfinityMaterials(shape, material, geometry), shape);
+      addMesh(group, geometry, gridfinityMaterials(shape, material, geometry, showEdges), shape);
       break;
     }
     case "loft":
@@ -3671,7 +3689,7 @@ export function createShapeObject(
         addMesh(
           group,
           partColored ?? (preserveEdgeSize ? getPreservedImportedMeshGeometry(shape) : getImportedMeshGeometry(shape.importedMesh)),
-          partColored ? sharedShapeMaterial(shape, true) : material,
+          partColored ? sharedShapeMaterial(shape, true, showEdges) : material,
           shape,
           undefined,
           undefined,
