@@ -11,7 +11,7 @@ import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, cameraMaxDistanceForSpan, cameraMaxDistanceOf, orthographicZoomRange, platesSceneSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
@@ -70,7 +70,7 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
   };
   if (!point) { keepAhead(); return; }
   const depth = point.clone().sub(state.camera.position).dot(forward);
-  if (!(depth > 0) || depth > CAMERA_MAX_DISTANCE) { keepAhead(); return; }
+  if (!(depth > 0) || depth > cameraMaxDistanceOf(state)) { keepAhead(); return; }
   const target = state.camera.position.clone().addScaledVector(forward, depth);
   const limits = state.pivotLimits;
   if (limits && (Math.abs(target.x) > limits.halfWidth || Math.abs(target.z) > limits.halfDepth || target.y < limits.minY || target.y > limits.maxY)) { keepAhead(); return; }
@@ -435,6 +435,13 @@ export function rebuildWorkplane(
   state.needsRender = true;
   state.controls.zoomSpeed = orbitControlsZoomSpeed(workspace.zoomSpeed);
   state.controls.panSpeed = orbitControlsPanSpeed(workspace.panSpeed);
+  const maxDistance = cameraMaxDistanceForSpan(platesSceneSpan(workspace));
+  state.controls.maxDistance = maxDistance;
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const range = orthographicZoomRange(state.camera, maxDistance);
+    state.controls.minZoom = range.min;
+    state.controls.maxZoom = range.max;
+  }
   state.mouseScheme = workspace.mouseScheme;
   Object.assign(state.controls.mouseButtons, cameraButtonsFor(workspace.mouseScheme));
 

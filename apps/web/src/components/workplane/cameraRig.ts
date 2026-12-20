@@ -1,3 +1,4 @@
+import { platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
 import { picturedBoxes } from "@/lib/projectThumbnail";
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
@@ -34,16 +35,40 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+/** How far apart the farthest corners of all build plates lie, in mm. */
+export function platesSceneSpan(workspace: PlateWorkspace): number {
+  const extentX = platesExtentX(workspace);
+  const extentZ = platesExtentZ(workspace);
+  return Math.hypot(extentX.maxX - extentX.minX, extentZ.maxZ - extentZ.minZ);
+}
+
+/**
+ * How far the camera may back off for a scene of this span, in mm: CAMERA_MAX_DISTANCE on normal
+ * plates, and further when large multi-plate beds (such as twelve 1000 mm plates) need more room
+ * to fit on screen from any angle and viewport aspect ratio.
+ */
+export function cameraMaxDistanceForSpan(sceneSpan: number): number {
+  if (!Number.isFinite(sceneSpan) || sceneSpan <= 0) return CAMERA_MAX_DISTANCE;
+  return Math.max(CAMERA_MAX_DISTANCE, sceneSpan * 2.5);
+}
+
+/** The active zoom-out ceiling of a camera rig: at least CAMERA_MAX_DISTANCE, or wider for large plates. */
+export function cameraMaxDistanceOf(state: Pick<CameraRig, "controls">): number {
+  const limit = state.controls?.maxDistance;
+  return typeof limit === "number" && Number.isFinite(limit) && limit > CAMERA_MAX_DISTANCE ? limit : CAMERA_MAX_DISTANCE;
+}
+
 /**
  * The flat (orthographic) view's zoom range, so that it frames exactly what
  * the normal view frames between its closest and farthest distance: its zoom
  * divides the frame it was made with, the normal view's frame grows with the
  * distance. Before, the flat view had a fixed 0.02 to 100 and went much closer.
  */
-export function orthographicZoomRange(camera: THREE.OrthographicCamera) {
+export function orthographicZoomRange(camera: THREE.OrthographicCamera, maxDistance = CAMERA_MAX_DISTANCE) {
   const frameHalfHeight = Math.max(0.001, (camera.top - camera.bottom) / 2);
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
-  return { min: frameHalfHeight / (CAMERA_MAX_DISTANCE * tanHalf), max: frameHalfHeight / (CAMERA_MIN_DISTANCE * tanHalf) };
+  const farDistance = Math.max(CAMERA_MAX_DISTANCE, Number.isFinite(maxDistance) ? maxDistance : CAMERA_MAX_DISTANCE);
+  return { min: frameHalfHeight / (farDistance * tanHalf), max: frameHalfHeight / (CAMERA_MIN_DISTANCE * tanHalf) };
 }
 
 /**
@@ -56,12 +81,16 @@ export function orthographicZoomRange(camera: THREE.OrthographicCamera) {
  * left it, often closer than the parts in front of the pivot: tilted towards
  * the front, everything nearer than the camera was cut off. Its depth range
  * reaches behind the camera as far as in front, so nothing in the picture is.
+ * `sceneSpan` extends the far plane (and orthographic reach) on wide multi-plate
+ * beds so far plates stay visible even when looking closely at plate 1.
  */
-export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3) {
+export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3, sceneSpan = 0) {
+  const extraSpan = Number.isFinite(sceneSpan) && sceneSpan > 0 ? sceneSpan : 0;
   if (camera instanceof THREE.OrthographicCamera) {
-    const far = camera.position.distanceTo(target) + CAMERA_MAX_DISTANCE;
-    if (camera.near === -CAMERA_MAX_DISTANCE && Math.abs(camera.far - far) <= camera.far * 0.05) return;
-    camera.near = -CAMERA_MAX_DISTANCE;
+    const reach = Math.max(CAMERA_MAX_DISTANCE, extraSpan + 3000);
+    const far = camera.position.distanceTo(target) + reach;
+    if (camera.near === -reach && Math.abs(camera.far - far) <= camera.far * 0.05) return;
+    camera.near = -reach;
     camera.far = far;
     camera.updateProjectionMatrix();
     return;
@@ -69,7 +98,7 @@ export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3)
   if (!(camera instanceof THREE.PerspectiveCamera)) return;
   const distance = camera.position.distanceTo(target);
   const near = Math.min(5, Math.max(0.01, distance / 2000));
-  const far = Math.max(6000, distance * 2 + 3000);
+  const far = Math.max(6000, distance * 2 + 3000, extraSpan > 0 ? distance + extraSpan + 3000 : 0);
   if (Math.abs(camera.near - near) <= camera.near * 0.05 && Math.abs(camera.far - far) <= camera.far * 0.05) return;
   camera.near = near;
   camera.far = far;
@@ -88,7 +117,7 @@ export function startViewOf(state: CameraRig): DesignView {
   const distance = state.camera instanceof THREE.OrthographicCamera
     ? (state.camera.top - state.camera.bottom) / 2 / Math.max(state.camera.zoom, 1e-6) / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))
     : state.camera.position.distanceTo(target);
-  const position = target.clone().add(direction.multiplyScalar(clamp(distance, CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE)));
+  const position = target.clone().add(direction.multiplyScalar(clamp(distance, CAMERA_MIN_DISTANCE, cameraMaxDistanceOf(state))));
   return {
     orthographic: false,
     position: position.toArray() as [number, number, number],
@@ -115,7 +144,7 @@ export function resetCamera(state: CameraRig) {
     const halfHeight = distance * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
     const canvas = state.renderer.domElement;
     updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), halfHeight);
-    const range = orthographicZoomRange(state.camera);
+    const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
     state.controls.minZoom = range.min;
     state.controls.maxZoom = range.max;
   } else {
@@ -182,14 +211,14 @@ export function toggleCameraProjection(state: CameraRig) {
     const distance = clamp(
       visibleHalfHeight / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)),
       CAMERA_MIN_DISTANCE,
-      CAMERA_MAX_DISTANCE,
+      cameraMaxDistanceOf(state),
     );
     next = new THREE.PerspectiveCamera(CAMERA_FOV, aspect, 0.1, 6000);
     next.position.copy(target).addScaledVector(direction, distance);
   }
 
   if (next instanceof THREE.OrthographicCamera) {
-    const range = orthographicZoomRange(next);
+    const range = orthographicZoomRange(next, cameraMaxDistanceOf(state));
     state.controls.minZoom = range.min;
     state.controls.maxZoom = range.max;
   }
@@ -233,7 +262,7 @@ export function setCameraToViewFace(state: CameraRig, face: ViewCubeFace) {
 /** Looks at the orbit target from a unit direction, keeping the distance: a face, an edge or a corner of the view cube. */
 export function setCameraToViewDirection(state: CameraRig, direction: THREE.Vector3, animate = true) {
   const offset = state.camera.position.clone().sub(state.controls.target);
-  const distance = clamp(offset.length(), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+  const distance = clamp(offset.length(), CAMERA_MIN_DISTANCE, cameraMaxDistanceOf(state));
 
   if (animate && !prefersReducedMotion()) {
     // A click on the cube turns the view; the render loop eases the camera there and keeps
@@ -259,7 +288,7 @@ export function setCameraToViewDirection(state: CameraRig, direction: THREE.Vect
 export function setCameraOntoPlane(state: CameraRig, point: THREE.Vector3, normal: THREE.Vector3, animate = true) {
   state.focusReach = (state.focusReach?.clone() ?? new THREE.Box3()).expandByPoint(point);
   const offset = state.camera.position.clone().sub(state.controls.target);
-  const distance = clamp(offset.length(), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+  const distance = clamp(offset.length(), CAMERA_MIN_DISTANCE, cameraMaxDistanceOf(state));
   const toOffset = normal.clone().normalize().multiplyScalar(distance);
 
   if (animate && !prefersReducedMotion()) {
@@ -359,13 +388,14 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
 export function zoomCameraBy(state: CameraRig, scale: number) {
   stopCameraTurn(state);
   const scaled = zoomDistanceScale(scale);
+  const maxDistance = cameraMaxDistanceOf(state);
   if (state.camera instanceof THREE.OrthographicCamera) {
-    const range = orthographicZoomRange(state.camera);
+    const range = orthographicZoomRange(state.camera, maxDistance);
     state.camera.zoom = clamp(state.camera.zoom / scaled, range.min, range.max);
   } else {
     const offset = state.camera.position.clone().sub(state.controls.target);
     const direction = offset.lengthSq() > 0 ? offset.clone().normalize() : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
-    const distance = clamp(offset.length() * scaled, CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+    const distance = clamp(offset.length() * scaled, CAMERA_MIN_DISTANCE, maxDistance);
     state.camera.position.copy(state.controls.target).addScaledVector(direction, distance);
   }
   state.camera.updateProjectionMatrix();
@@ -439,14 +469,17 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
     ? offset.clone().normalize()
     : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
 
+  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(radius * 2));
   if (state.camera instanceof THREE.OrthographicCamera) {
     const halfHeight = Math.max(0.001, (state.camera.top - state.camera.bottom) / 2);
     const zoom = orthographicFramingZoom(radius, halfHeight, aspect);
-    const range = orthographicZoomRange(state.camera);
+    const range = orthographicZoomRange(state.camera, maxDistance);
+    if (typeof state.controls.minZoom === "number" && range.min < state.controls.minZoom) state.controls.minZoom = range.min;
     if (zoom) state.camera.zoom = clamp(zoom, range.min, range.max);
-    state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE)));
+    state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, maxDistance)));
   } else {
-    const distance = clamp(perspectiveFramingDistance(radius, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+    if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) state.controls.maxDistance = maxDistance;
+    const distance = clamp(perspectiveFramingDistance(radius, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, maxDistance);
     state.camera.position.copy(center).add(direction.multiplyScalar(distance));
   }
 
@@ -481,14 +514,17 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
     : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
   const basis = cameraBasisForDirection(direction, state.camera.up);
 
+  const maxDistance = Math.max(cameraMaxDistanceOf(state), cameraMaxDistanceForSpan(size.length()));
   if (state.camera instanceof THREE.OrthographicCamera) {
     const halfHeight = Math.max(0.001, (state.camera.top - state.camera.bottom) / 2);
     const zoom = orthographicBoxFramingZoom(halfExtents, basis, halfHeight, aspect);
-    const range = orthographicZoomRange(state.camera);
+    const range = orthographicZoomRange(state.camera, maxDistance);
+    if (typeof state.controls.minZoom === "number" && range.min < state.controls.minZoom) state.controls.minZoom = range.min;
     if (zoom) state.camera.zoom = clamp(zoom, range.min, range.max);
-    state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE)));
+    state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, maxDistance)));
   } else {
-    const distance = clamp(perspectiveBoxFramingDistance(halfExtents, basis, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+    if (typeof state.controls.maxDistance === "number" && maxDistance > state.controls.maxDistance) state.controls.maxDistance = maxDistance;
+    const distance = clamp(perspectiveBoxFramingDistance(halfExtents, basis, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, maxDistance);
     state.camera.position.copy(center).add(direction.multiplyScalar(distance));
   }
 

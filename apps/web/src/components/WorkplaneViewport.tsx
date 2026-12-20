@@ -79,7 +79,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { cameraMaxDistanceForSpan, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, orthographicZoomRange, panCameraTo, pictureBounds, platesSceneSpan, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
@@ -5030,7 +5030,7 @@ export function WorkplaneViewport({
         if (bounds) {
           framed = true;
           frameBounds(state, bounds);
-          fitCameraDepthRange(state.camera, state.controls.target);
+          fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
         }
         state.camera.updateMatrixWorld();
         renderFrame(state);
@@ -5048,7 +5048,7 @@ export function WorkplaneViewport({
           state.cameraTurn = saved.turn;
           state.camera.lookAt(saved.target);
           state.camera.updateProjectionMatrix();
-          fitCameraDepthRange(state.camera, state.controls.target);
+          fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
           state.camera.updateMatrixWorld();
           state.needsRender = true;
         }
@@ -5093,7 +5093,7 @@ export function WorkplaneViewport({
         setCameraToViewDirection(state, direction, false);
       }
       syncViewCube(state, viewCubeRef.current);
-      fitCameraDepthRange(state.camera, state.controls.target);
+      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
       state.camera.updateMatrixWorld();
       renderFrame(state);
       return state.renderer.domElement.toDataURL("image/png");
@@ -5140,7 +5140,7 @@ export function WorkplaneViewport({
         state.renderer.setClearColor(0x000000, 0);
       }
       try {
-        fitCameraDepthRange(state.camera, state.controls.target);
+        fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
         state.camera.updateMatrixWorld();
         state.renderer.setRenderTarget(target);
         renderFrame(state);
@@ -5302,7 +5302,7 @@ export function WorkplaneViewport({
       state.controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
       const controlsChanged = state.controls.update();
-      fitCameraDepthRange(state.camera, state.controls.target);
+      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
       const cameraSettled = state.wasCameraMoving && !controlsChanged;
       if (!turning && !controlsChanged && !state.needsRender && !cameraSettled) {
         return;
@@ -5370,7 +5370,7 @@ export function WorkplaneViewport({
         state.lastOverlaySync = now;
       }
       const renderStart = performance.now();
-      fitCameraDepthRange(state.camera, state.controls.target);
+      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspaceRef.current));
       renderFrame(state);
       const frameMs = performance.now() - renderStart;
       const perf = perfRef.current;
@@ -5571,6 +5571,7 @@ export function WorkplaneViewport({
       constrainCamera(state, workspace);
       frameBoundsToView(state, bounds);
       constrainCamera(state, workspace);
+      fitCameraDepthRange(state.camera, state.controls.target, platesSceneSpan(workspace));
       syncViewCube(state, viewCubeRef.current);
       state.needsRender = true;
       return true;
@@ -13611,6 +13612,13 @@ function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
     reach ? { minY: reach.min.y, maxY: reach.max.y } : null,
   );
   state.pivotLimits = { halfWidth, halfDepth, minY, maxY };
+  const maxDistance = cameraMaxDistanceForSpan(Math.max(platesSceneSpan(workspace), Math.hypot(halfWidth * 2, halfDepth * 2)));
+  state.controls.maxDistance = maxDistance;
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const range = orthographicZoomRange(state.camera, maxDistance);
+    state.controls.minZoom = range.min;
+    state.controls.maxZoom = range.max;
+  }
   const target = state.controls.target;
   const previousTarget = target.clone();
   target.x = clamp(target.x, -halfWidth, halfWidth);

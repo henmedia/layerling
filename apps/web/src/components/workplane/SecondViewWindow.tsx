@@ -7,8 +7,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
+  cameraMaxDistanceOf,
   fitCameraDepthRange,
   frameBounds,
+  orthographicZoomRange,
   resetCamera,
   selectionBounds,
   setCameraToViewFace,
@@ -405,7 +407,17 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
       rig.camera.layers.mask = state.camera.layers.mask & ~(1 << RENDER_LAYER_HELPERS);
-      fitCameraDepthRange(rig.camera, controls.target);
+      const mainMaxDistance = cameraMaxDistanceOf(state);
+      if (controls.maxDistance !== mainMaxDistance) {
+        controls.maxDistance = mainMaxDistance;
+        if (rig.camera instanceof THREE.OrthographicCamera) {
+          const range = orthographicZoomRange(rig.camera, mainMaxDistance);
+          controls.minZoom = range.min;
+          controls.maxZoom = range.max;
+        }
+      }
+      const sceneSpan = state.pivotLimits ? Math.hypot(state.pivotLimits.halfWidth * 2, state.pivotLimits.halfDepth * 2) : 0;
+      fitCameraDepthRange(rig.camera, controls.target, sceneSpan);
       rig.camera.updateMatrixWorld();
       syncViewCube(rig, cubeRef.current);
       const plateVisible = state.workplaneLayer.visible;
