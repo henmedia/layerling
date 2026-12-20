@@ -2035,7 +2035,10 @@ export function syncShapeObjectAppearance(
   object: THREE.Group,
   shape: WorkplaneShape,
   selected: boolean,
-  updateSurfaceMaterial: boolean,
+  // "selection": only the choice changed, so only the depth bias of a chosen solid follows (shapeSurfacePolygonOffset).
+  // A hole keeps its material, and a ruler or picture plate keeps its own, whose scale or picture would be made anew
+  // at every click, also as a part of a group.
+  updateSurfaceMaterial: boolean | "selection",
   onTextureReady?: () => void,
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
@@ -2063,7 +2066,8 @@ export function syncShapeObjectAppearance(
 
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   if (!surface) return;
-  if (updateSurfaceMaterial) {
+  const keepsOwnMaterial = Boolean(shape.hole) || shape.kind === "ruler" || (shape.kind === "box" && Boolean(shape.imagePlate));
+  if (updateSurfaceMaterial === true || (updateSurfaceMaterial === "selection" && !keepsOwnMaterial)) {
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
     const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole, selected);
@@ -2219,10 +2223,9 @@ export function rebuildShapes(
     // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
-    const refreshSelectionMaterial = !shape.hole && shape.kind !== "ruler" && !(shape.kind === "box" && shape.imagePlate);
     if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith) {
       if (known.selected !== selectedShape) {
-        syncShapeObjectAppearance(known.object, shape, selectedShape, refreshSelectionMaterial, () => {
+        syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
           state.needsRender = true;
         });
         known.selected = selectedShape;
@@ -2266,7 +2269,7 @@ export function rebuildShapes(
     const materialChanged = record.materialSignature !== materialSignature;
     const selectionChanged = record.selected !== selectedShape;
     if (materialChanged || selectionChanged) {
-      syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || (selectionChanged && refreshSelectionMaterial), () => {
+      syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || "selection", () => {
         state.needsRender = true;
       });
     }
@@ -2880,10 +2883,11 @@ function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandard
 /**
  * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, and selected solids gently
  * lead unselected solids, so flush overlaps stop Z-fighting without extra render passes or losing Early-Z. Both stay
- * behind edge lines and overlays (-2 / -3).
+ * behind edge lines and overlays (-2 / -3) and behind the tints drawn on a face or the plate at -1 / -1 (the history
+ * pick, the plate's grid bands and label): a hole at -1 units tied with them when looked at square on.
  */
 export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean) {
-  if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -1 };
+  if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -0.75 };
   if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -0.5 };
   return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
 }
