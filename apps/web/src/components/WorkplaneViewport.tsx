@@ -11166,6 +11166,7 @@ export function WorkplaneViewport({
         setRotationReadout(null);
         if (state) {
           setSelectionHelpersVisible(state, true);
+          syncFlushHatchOverlay(state, workspaceRef.current.flushHatch, selectedIdsRef.current);
           state.controls.enabled = true;
           state.needsRender = true;
         }
