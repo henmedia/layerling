@@ -130,6 +130,12 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
+
+Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesCalm}}, ce qui empêche le scintillement des faces alignées des perçages, des corps sélectionnés et non sélectionnés. Choisissez {{ui:workspace.flushFacesHatch}} pour mettre en évidence par des hachures diagonales calmes les faces planes superposées du corps sélectionné par rapport aux autres corps visibles (les corps de plus de 20 000 triangles sont ignorés), ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
+
+Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
 
 [[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.

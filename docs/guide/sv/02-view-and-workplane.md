@@ -240,7 +240,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.holeOpacity}} nedanför styr hur täta hålen ritas, från 10 till 90 procent. Lägre värde låter dig se bättre var ett hål möter en kropp. Från början är det automatiskt: 52 procent, eller 72 med {{ui:workspace.strongHoles}}; ett dubbelklick på skjutreglaget återgår till automatiskt värde.
 
-{{ui:workspace.flushFlicker}} stänger av djupförskjutningen som normalt hindrar jämna ytor på hål, valda och ovalda kroppar från att flimra mot varandra. Påslagen flimrar jämna ytor som i Tinkercad — praktiskt om du använder flimret som ett snabbt tecken på att två ytor ligger i samma plan. Den är av som standard.
+{{ui:workspace.flushFaces}} styr hur ytor i samma plan ritas. {{ui:workspace.flushFacesCalm}} (standard) använder små djupförskjutningar så att ytor i samma plan på hål, valda och ovalda kroppar förblir lugna utan flimmer. {{ui:workspace.flushFacesFlicker}} stänger av djupförskjutningen så att ytorna flimrar som tidigare (utseendet varierar beroende på grafikkort och webbläsare). {{ui:workspace.flushFacesHatch}} håller vyn lugn och markerar överlappande plana ytor på den valda kroppen mot alla andra synliga kroppar med diagonal skraffering; krökta ytor och kroppar med mer än 20 000 trianglar hoppas över.
 
 ### Utseende: ljus och skuggor
 

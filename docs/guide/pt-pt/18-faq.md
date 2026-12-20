@@ -130,6 +130,12 @@ Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a o
 
 Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 
+### Porque cintilam duas faces niveladas, ou como vejo que duas faces estão niveladas?
+
+Abra as definições e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por predefinição está em {{ui:workspace.flushFacesCalm}}, evitando que as faces niveladas de furos, corpos selecionados e não selecionados cintilem. Escolha {{ui:workspace.flushFacesHatch}} para assinalar com hachura diagonal calma as faces planas sobrepostas do corpo selecionado face aos restantes corpos visíveis (corpos com mais de 20 000 triângulos são ignorados), ou {{ui:workspace.flushFacesFlicker}} para repor a cintilação anterior (que varia consoante a placa gráfica e o navegador).
+
+Mais informações: [Aspeto: setas dos eixos e linhas de aresta](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### As medidas ou as pegas tapam a minha peça pequena. Como as oculto?
 
 [[Q]] oculta as medidas e [[Shift+Q]] as pegas à volta da seleção; a mesma tecla volta a mostrá-las. As setas e o arrastar continuam a funcionar, e mantendo [[V]] premido vê-se tudo por um momento. Para esconder mais, como a grelha ou as linhas-guia, usa {{ui:detail.title}} na barra de vista.

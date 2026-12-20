@@ -18,12 +18,12 @@
   },
   {
     "title": {
-      "en": "Flush faces stay calm on unselected bodies too, with a switch for the old flicker",
-      "de": "Bündige Flächen bleiben auch bei ungewählten Körpern ruhig, mit Schalter für das alte Flackern"
+      "en": "Flush faces: calm, classic flicker or diagonal hatching",
+      "de": "Bündige Flächen: ruhig, wie früher oder mit Schraffur"
     },
     "body": {
-      "en": "Unselected bodies lying flush on each other now get small staggered depth offsets behind the selection and holes, so they stop flickering too — including inside bundles and groups. If you prefer the classic Tinkercad-like flicker as a quick sign that two faces sit in the same plane, switch on Flicker on flush faces under Appearance in the workspace settings.",
-      "de": "Ungewählte Körper, die bündig aufeinanderliegen, bekommen jetzt ebenfalls kleine abgestufte Tiefenverschiebungen hinter Auswahl und Aussparungen, sodass auch sie nicht mehr flackern — auch in Bündeln und Gruppen. Wer das frühere Flackern wie in Tinkercad als schnellen Hinweis auf bündige Flächen bevorzugt, kann unter Darstellung in den Einstellungen „Flackern bei bündigen Flächen“ einschalten."
+      "en": "Unselected bodies lying flush on each other now stay calm without flickering too — including inside bundles and groups. Under Appearance in the workspace settings, Flush faces lets you choose Calm (default), As before (the classic flicker, varying by graphics card and browser) or Hatching, which highlights overlapping flat faces of the selected body against all other visible bodies with calm diagonal stripes (bodies over 20,000 triangles are skipped). Beside the snap grid, the stud unit button now appears only when you work with building bricks or already use stud units.",
+      "de": "Ungewählte Körper, die bündig aufeinanderliegen, bleiben jetzt ebenfalls ruhig ohne Flackern — auch in Bündeln und Gruppen. Unter Darstellung in den Einstellungen bietet „Bündige Flächen“ drei Stufen: Ruhig (Standard), Wie früher (das frühere Flackern, je nach Grafikkarte und Browser unterschiedlich) oder Schraffur, die überlappende ebene Flächen des ausgewählten Körpers gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (Körper über 20.000 Dreiecke werden übersprungen). Neben dem Rastermaß erscheint der Knopf „stud“ jetzt nur noch, wenn im Entwurf Bausteine liegen oder stud aktiv ist."
     },
     "topic": {
       "en": "View",

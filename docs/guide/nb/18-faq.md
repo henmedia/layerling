@@ -130,6 +130,12 @@ Topp dreier alltid visningen slik at forsiden av platen ligger nederst. Hvis du 
 
 Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Hvorfor flimrer to fluktende flater, eller hvordan ser jeg at to flater er fluktende?
+
+Åpne innstillingene og finn {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesCalm}}, som hindrer at fluktende flater på hull, valgte og ikke-valgte kropper flimrer. Velg {{ui:workspace.flushFacesHatch}} for rolig å markere overlappende plane flater på valgt kropp mot alle andre synlige kropper med diagonal skravering (kropper over 20 000 trekanter hoppes over), eller {{ui:workspace.flushFacesFlicker}} for å få tilbake den tidligere flimringen (varierer etter grafikkort og nettleser).
+
+Mer: [Utseende: aksepiler og kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Mål eller håndtak dekker den lille delen min. Hvordan skjuler jeg dem?
 
 [[Q]] skjuler målene og [[Shift+Q]] håndtakene rundt utvalget; samme tast henter dem tilbake. Piltastene og draing virker fortsatt, og holder du [[V]] inne, vises alt et øyeblikk. Skal mer bort, for eksempel rutenettet eller hjelpelinjene, bruk {{ui:detail.title}} i visningslinjen.

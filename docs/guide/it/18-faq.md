@@ -130,6 +130,12 @@ Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se pri
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 
+### Perché due facce a filo sfarfallano, o come faccio a vedere che due facce sono a filo?
+
+Apri le impostazioni e cerca {{ui:workspace.flushFaces}} sotto {{ui:workspace.appearance}}. Per impostazione predefinita è su {{ui:workspace.flushFacesCalm}}, che evita lo sfarfallio delle facce a filo di fori, corpi selezionati e non selezionati. Scegli {{ui:workspace.flushFacesHatch}} per evidenziare con un tratteggio diagonale calmo le facce piane sovrapposte del corpo selezionato rispetto a tutti gli altri corpi visibili (i corpi oltre 20.000 triangoli vengono saltati), oppure {{ui:workspace.flushFacesFlicker}} per riattivare lo sfarfallio precedente (che varia in base alla scheda grafica e al browser).
+
+Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Le quote o le maniglie coprono il mio pezzo piccolo. Come le nascondo?
 
 [[Q]] nasconde le misure e [[Shift+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.

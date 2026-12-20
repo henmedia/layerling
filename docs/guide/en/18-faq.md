@@ -130,6 +130,12 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Why do two flush faces flicker, or how do I see that two faces are flush?
+
+Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesCalm}}, which keeps flush faces of holes, selected bodies and unselected bodies from flickering. Choose {{ui:workspace.flushFacesHatch}} to highlight overlapping flat faces of the selected body against all other visible bodies with calm diagonal hatching (bodies over 20,000 triangles are skipped), or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).
+
+More: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Measurements or handles cover my small part. How do I hide them?
 
 [[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.

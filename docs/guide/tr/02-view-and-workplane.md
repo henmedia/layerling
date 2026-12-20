@@ -240,7 +240,7 @@ Bir grubun listesinde {{ui:workspace.ribbonGroupShown}} seçeneğinin altında b
 
 Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında ne kadar opak çizileceğini belirler. Daha düşük değerler, bir deliğin gövdeyle nerede birleştiğini daha iyi görmenizi sağlar. Başlangıçta otomatik olarak yüzde 52 veya {{ui:workspace.strongHoles}} etkinken yüzde 72'dir; kaydırıcıya çift tıklayarak bu değere geri dönebilirsiniz.
 
-{{ui:workspace.flushFlicker}}, deliklerin, seçili gövdelerin ve seçili olmayan gövdelerin aynı düzlemdeki yüzlerinin titreşmesini normalde önleyen derinlik kaymasını kapatır. Açıldığında aynı düzlemdeki yüzler Tinkercad'deki gibi titreşir — iki yüzün hizalı olduğunu hızlıca görmek için bu titreşime güveniyorsanız kullanışlıdır. Varsayılan olarak kapalıdır.
+{{ui:workspace.flushFaces}} aynı düzlemdeki yüzeylerin nasıl çizileceğini belirler. {{ui:workspace.flushFacesCalm}} (varsayılan), deliklerin, seçili ve seçili olmayan gövdelerin aynı düzlemdeki yüzeylerini titreme olmadan sakin tutmak için küçük derinlik kaydırmaları kullanır. {{ui:workspace.flushFacesFlicker}} derinlik kaydırmasını kapatarak yüzeylerin eskisi gibi titremesini sağlar (görünüm ekran kartına ve tarayıcıya göre değişir). {{ui:workspace.flushFacesHatch}} görünümü sakin tutar ve seçili gövdenin diğer tüm görünür gövdelerle çakışan düz yüzeylerini çapraz taramayla işaretler; eğri yüzeyler ve 20.000'den fazla üçgene sahip gövdeler atlanır.
 
 ### Görünüm: ışık ve gölgeler
 

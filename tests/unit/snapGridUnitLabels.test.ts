@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
+import { hasBrickShape, shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { measurementOptionLabel } from "@/lib/measurementUnits";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,6 +37,54 @@ describe("unit labels beside the snap grid and in the pointer menu (#2768, #2884
         expect(onUnitsChange).toHaveBeenCalledExactlyOnceWith(units);
         onUnitsChange.mockClear();
       }
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("offers the stud button only when Bricks units are active or a building brick is in the design or selection (#2902)", () => {
+    expect(hasBrickShape([])).toBe(false);
+    expect(hasBrickShape([{ kind: "box" }, { kind: "cylinder" }])).toBe(false);
+    expect(hasBrickShape([{ kind: "brick" }])).toBe(true);
+    expect(hasBrickShape([{ kind: "group", groupedShapes: [{ kind: "box" }, { kind: "brick" }] }])).toBe(true);
+
+    expect(shouldShowStudUnit("Metric (Default)", [{ kind: "box" }])).toBe(false);
+    expect(shouldShowStudUnit("Imperial", [{ kind: "box" }])).toBe(false);
+    // Never traps the user in stud units even if the design has no bricks.
+    expect(shouldShowStudUnit("Bricks", [])).toBe(true);
+    expect(shouldShowStudUnit("Metric (Default)", [{ kind: "brick" }])).toBe(true);
+    expect(shouldShowStudUnit("Metric (Default)", [{ kind: "box" }], [{ kind: "brick" }])).toBe(true);
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const labels = (container: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>(`${container} .snap-units button`)].map((button) => button.textContent);
+    try {
+      // Without bricks and in Metric: only mm | in.
+      act(() => root.render([
+        createElement(SnapGridControl, { key: "row", units: "Metric (Default)", scale: "1:1 (millimeters)", onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
+        createElement(SnapGridPointerMenu, { key: "menu", units: "Metric (Default)", scale: "1:1 (millimeters)", onUnitsChange: vi.fn(), snap: "Off", x: 30, y: 40, onSnapChange: vi.fn(), onClose: vi.fn() }),
+      ]));
+      expect(labels(".snap-row")).toEqual(["mm", "in"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in"]);
+
+      // With showStuds (e.g. brick in design): mm | in | stud.
+      act(() => root.render([
+        createElement(SnapGridControl, { key: "row", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: true, onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
+        createElement(SnapGridPointerMenu, { key: "menu", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: true, onUnitsChange: vi.fn(), snap: "Off", x: 30, y: 40, onSnapChange: vi.fn(), onClose: vi.fn() }),
+      ]));
+      expect(labels(".snap-row")).toEqual(["mm", "in", "stud"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "stud"]);
+
+      // In Bricks units with showStuds=false: stud stays visible so the user can always see it and switch away.
+      act(() => root.render([
+        createElement(SnapGridControl, { key: "row", units: "Bricks", scale: "1:1 (studs)", showStuds: false, onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
+        createElement(SnapGridPointerMenu, { key: "menu", units: "Bricks", scale: "1:1 (studs)", showStuds: false, onUnitsChange: vi.fn(), snap: "Off", x: 30, y: 40, onSnapChange: vi.fn(), onClose: vi.fn() }),
+      ]));
+      expect(labels(".snap-row")).toEqual(["mm", "in", "stud"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "stud"]);
     } finally {
       act(() => root.unmount());
       host.remove();

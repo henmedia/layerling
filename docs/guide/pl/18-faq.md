@@ -130,6 +130,12 @@ Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześni
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
+### Dlaczego dwie zlicowane ściany migoczą lub jak sprawdzić, czy leżą w jednej płaszczyźnie?
+
+Otwórz ustawienia i w sekcji {{ui:workspace.appearance}} znajdź {{ui:workspace.flushFaces}}. Domyślnie wybrane jest {{ui:workspace.flushFacesCalm}}, co zapobiega migotaniu zlicowanych ścian otworów oraz brył wybranych i niewybranych. Wybierz {{ui:workspace.flushFacesHatch}}, aby spokojnym ukośnym kreskowaniem oznaczyć nakładające się płaskie ściany wybranej bryły względem pozostałych widocznych brył (bryły powyżej 20 000 trójkątów są pomijane), albo {{ui:workspace.flushFacesFlicker}}, aby przywrócić dawne migotanie (zależne od karty graficznej i przeglądarki).
+
+Więcej: [Wygląd: strzałki osi i krawędzie](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Wymiary albo uchwyty zasłaniają mój mały element. Jak je ukryć?
 
 [[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.

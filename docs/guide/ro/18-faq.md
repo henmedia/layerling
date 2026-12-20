@@ -130,6 +130,12 @@ Sus rotește întotdeauna vederea astfel încât partea din față a platformei 
 
 Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
+### De ce pâlpâie două fețe la același nivel sau cum văd că două fețe sunt la același nivel?
+
+Deschide setările și caută {{ui:workspace.flushFaces}} sub {{ui:workspace.appearance}}. Implicit este setată pe {{ui:workspace.flushFacesCalm}}, ceea ce împiedică pâlpâirea fețelor la același nivel ale golurilor, corpurilor selectate și neselectate. Alege {{ui:workspace.flushFacesHatch}} pentru a evidenția printr-o hașurare diagonală calmă fețele plane suprapuse ale corpului selectat față de toate celelalte corpuri vizibile (corpurile de peste 20.000 de triunghiuri sunt omise), sau {{ui:workspace.flushFacesFlicker}} pentru a readuce pâlpâirea de dinainte (care diferă în funcție de placa video și browser).
+
+Mai mult: [Aspect: săgeți de axe și linii de muchie](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Cotele sau mânerele acoperă piesa mea mică. Cum le ascund?
 
 [[Q]] ascunde dimensiunile, iar [[Shift+Q]] mânerele din jurul selecției; aceeași tastă le aduce înapoi. Săgețile și tragerea funcționează în continuare, iar ținând [[V]] apăsat se vede totul o clipă. Pentru a ascunde mai mult, de exemplu grila sau liniile de ghidare, folosește {{ui:detail.title}} din bara de vizualizare.

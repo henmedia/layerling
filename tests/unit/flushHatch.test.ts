@@ -178,7 +178,7 @@ describe("flushHatch detection (#2902)", () => {
     expect(res.skippedBodyIds).toEqual(["dense"]);
   });
 
-  it("builds a properly layered overlay mesh and defaults workspace.flushHatch to false", () => {
+  it("builds a properly layered overlay mesh and normalizes workspace.flushFaces with legacy fallback", () => {
     const a = boxBody("a", 20, 10, 20, [0, 5, 0]);
     const b = boxBody("b", 10, 8, 10, [0, 6, 0]);
     const res = computeFlushHatch([a, b], ["a"]);
@@ -194,8 +194,25 @@ describe("flushHatch detection (#2902)", () => {
 
     const texels = flushHatchTexels(32);
     expect(texels.length).toBe(32 * 32 * 4);
-    expect(DEFAULT_WORKPLANE_WORKSPACE.flushHatch).toBe(false);
-    expect(normalizeWorkspaceSettings({ flushHatch: true }).flushHatch).toBe(true);
-    expect(normalizeWorkspaceSettings({}).flushHatch).toBe(false);
+
+    // Three-state flushFaces setting: default calm, accepts all three values, migrates old booleans on read without writing them back.
+    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("calm");
+    expect(normalizeWorkspaceSettings({}).flushFaces).toBe("calm");
+    expect(normalizeWorkspaceSettings({ flushFaces: "calm" }).flushFaces).toBe("calm");
+    expect(normalizeWorkspaceSettings({ flushFaces: "flicker" }).flushFaces).toBe("flicker");
+    expect(normalizeWorkspaceSettings({ flushFaces: "hatch" }).flushFaces).toBe("hatch");
+    expect(normalizeWorkspaceSettings({ flushFaces: "unknown" }).flushFaces).toBe("calm");
+
+    const fromLegacyFlicker = normalizeWorkspaceSettings({ flushFlicker: true });
+    expect(fromLegacyFlicker.flushFaces).toBe("flicker");
+    expect("flushFlicker" in fromLegacyFlicker).toBe(false);
+    expect("flushHatch" in fromLegacyFlicker).toBe(false);
+
+    const fromLegacyHatch = normalizeWorkspaceSettings({ flushHatch: true });
+    expect(fromLegacyHatch.flushFaces).toBe("hatch");
+    expect("flushHatch" in fromLegacyHatch).toBe(false);
+
+    // Explicit flushFaces wins over legacy flags.
+    expect(normalizeWorkspaceSettings({ flushFaces: "calm", flushFlicker: true, flushHatch: true }).flushFaces).toBe("calm");
   });
 });

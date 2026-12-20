@@ -130,6 +130,12 @@ Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian 
 
 Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
+### Mengapakah dua permukaan sejajar berkelip, atau bagaimanakah cara melihat dua permukaan sejajar?
+
+Buka tetapan dan cari {{ui:workspace.flushFaces}} di bawah {{ui:workspace.appearance}}. Secara lalai ia ditetapkan kepada {{ui:workspace.flushFacesCalm}}, yang menghalang permukaan sejajar bagi lubang, jasad dipilih dan tidak dipilih daripada berkelip. Pilih {{ui:workspace.flushFacesHatch}} untuk menandakan permukaan rata bertindih bagi jasad dipilih berbanding semua jasad kelihatan lain dengan lorekan pepenjuru yang tenang (jasad melebihi 20,000 segi tiga dilangkau), atau {{ui:workspace.flushFacesFlicker}} untuk mengembalikan kelipan dahulu (berbeza mengikut kad grafik dan pelayar).
+
+Lagi: [Penampilan: anak panah paksi dan garisan tepi](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Ukuran atau pemegang menutup bahagian kecil saya. Bagaimana menyembunyikannya?
 
 [[Q]] menyembunyikan ukuran dan [[Shift+Q]] pemegang di sekeliling pilihan; kekunci yang sama memaparkannya semula. Kekunci anak panah dan seretan masih berfungsi, dan menahan [[V]] menunjukkan semuanya seketika. Untuk menyembunyikan lebih banyak, seperti grid atau garis panduan, gunakan {{ui:detail.title}} pada bar paparan.

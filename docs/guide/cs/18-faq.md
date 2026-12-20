@@ -130,6 +130,12 @@ Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses p
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
+### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
+
+Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesCalm}}, které brání blikání zarovnaných ploch děr, vybraných i nevybraných těles. Zvol {{ui:workspace.flushFacesHatch}}, chceš-li klidně diagonálně vyšrafovat překrývající se rovinné plochy vybraného tělesa vůči ostatním viditelným tělesům (tělesa nad 20 000 trojúhelníků se přeskakují), nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
+
+Více: [Vzhled: šipky os a hrany](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Rozměry nebo úchyty zakrývají můj malý díl. Jak je skryju?
 
 [[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.

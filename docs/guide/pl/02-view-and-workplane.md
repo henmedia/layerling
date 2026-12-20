@@ -240,7 +240,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 {{ui:workspace.holeOpacity}} poniżej ustala, jak gęsto rysowane są otwory, od 10 do 90 procent. Niższa wartość lepiej pokazuje, gdzie otwór styka się z bryłą. Na początku ustawienie jest automatyczne: 52 procent albo 72 z opcją {{ui:workspace.strongHoles}}; dwukrotne kliknięcie suwaka przywraca tę wartość.
 
-{{ui:workspace.flushFlicker}} wyłącza przesunięcie głębi, które zwykle zapobiega migotaniu zlicowanych ścian otworów, zaznaczonych i niezaznaczonych brył. Po włączeniu zlicowane ściany migoczą jak w Tinkercadzie — przydatne, jeśli traktujesz to migotanie jako szybki znak, że dwie ściany leżą w jednej płaszczyźnie. Domyślnie opcja jest wyłączona.
+{{ui:workspace.flushFaces}} określa, jak rysowane są ściany leżące w tej samej płaszczyźnie. {{ui:workspace.flushFacesCalm}} (domyślnie) stosuje niewielkie przesunięcia głębi, dzięki czemu zlicowane ściany otworów oraz brył wybranych i niewybranych pozostają spokojne i nie migoczą. {{ui:workspace.flushFacesFlicker}} wyłącza przesunięcie głębi, przez co zlicowane ściany migoczą jak dawniej (efekt zależy od karty graficznej i przeglądarki). {{ui:workspace.flushFacesHatch}} zachowuje spokojny widok i zaznacza ukośnym kreskowaniem nakładające się płaskie ściany wybranej bryły względem wszystkich pozostałych widocznych brył; ściany zakrzywione oraz bryły o ponad 20 000 trójkątów są pomijane.
 
 ### Wygląd: światło i cienie
 

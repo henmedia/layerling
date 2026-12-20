@@ -240,7 +240,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 下方的{{ui:workspace.holeOpacity}}設定孔繪製得有多實，範圍為 10% 到 90%。數值越低，越容易看出孔與實體相接的位置。預設為自動：52%，開啟{{ui:workspace.strongHoles}}時為 72%；按兩下滑桿即可恢復。
 
-{{ui:workspace.flushFlicker}}會關閉通常用來防止孔、已選實體與未選實體的齊平面互相閃爍的深度偏移。開啟後，齊平面會像在 Tinkercad 中一樣閃爍；如果你習慣用這種閃爍快速判斷兩個面是否共面，這個選項會很有用。預設為關閉。
+{{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesCalm}}（預設）使用細微的深度偏移，讓孔洞、所選物體與未選物體的共面表面保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面像以前一樣閃爍（效果因顯示卡與瀏覽器而異）。{{ui:workspace.flushFacesHatch}} 在保持畫面穩定的同時，以斜向剖面線標記所選物體與所有其他可見物體重疊的平面；曲面以及超過 20,000 個三角形的物體會被略過。
 
 ### 外觀：光線與陰影
 

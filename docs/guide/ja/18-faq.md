@@ -130,6 +130,12 @@ Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にあ
 
 くわしくは：[外観：ビュー](chapter:view-and-workplane#appearance-the-view)
 
+### 同一平面の2つの面がちらつくのはなぜですか？また、面が揃っているか確認するには？
+
+設定を開き、{{ui:workspace.appearance}} の {{ui:workspace.flushFaces}} を確認してください。既定は {{ui:workspace.flushFacesCalm}} で、穴・選択中・非選択の立体で同一平面がちらつくのを防ぎます。選択中の立体と他の表示中立体との重なる平面を落ち着いた斜線で確認したいときは {{ui:workspace.flushFacesHatch}}（20,000 三角形を超える立体は対象外）を、以前のようなちらつきを戻したいときは {{ui:workspace.flushFacesFlicker}}（グラフィックカードやブラウザーによって見え方が異なります）を選んでください。
+
+くわしくは：[外観：軸の矢印とエッジ線](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### 寸法やハンドルが小さいパーツを隠してしまいます。非表示にするには？
 
 [[Q]] で寸法、[[Shift+Q]] で選択のまわりのハンドルを非表示にできます。同じキーで元に戻ります。そのあいだも矢印キーやドラッグは使え、[[V]] を押しているあいだはすべて表示されます。グリッドやガイド線なども消したいときは、表示バーの {{ui:detail.title}} を使います。

@@ -130,6 +130,12 @@ Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Ha
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
+### Warum flackern zwei bündige Flächen, oder wie sehe ich, dass zwei Flächen bündig liegen?
+
+Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesCalm}}, sodass bündige Flächen von Aussparungen, ausgewählten und ungewählten Körpern nicht flackern. Mit {{ui:workspace.flushFacesHatch}} werden überlappende ebene Flächen des ausgewählten Körpers gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (Körper über 20.000 Dreiecke werden übersprungen); {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).
+
+Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:ansicht-und-arbeitsebene#darstellung-achsenpfeile-und-kantenlinien)
+
 ### Maße oder Griffe verdecken mein kleines Teil. Wie blende ich sie aus?
 
 [[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.

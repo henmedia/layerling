@@ -240,7 +240,7 @@ Asetus {{ui:workspace.classicLook}} määrittää työalueen samankaltaiseksi ku
 
 Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä reiät piirretään, välillä 10–90 prosenttia. Pienempi arvo auttaa näkemään paremmin, missä reikä kohtaa kappaleen. Aluksi se on automaattinen: 52 prosenttia, tai 72 prosenttia asetuksen {{ui:workspace.strongHoles}} kanssa; liukusäätimen kaksoisnapsautus palaa siihen.
 
-{{ui:workspace.flushFlicker}} poistaa syvyyssiirtymän, joka normaalisti estää reikien, valittujen ja valitsemattomien kappaleiden samassa tasossa olevia pintoja välkkymästä. Käytössä ollessaan tasassa olevat pinnat välkkyvät kuten Tinkercadissa — hyödyllistä, jos käytät välkkymistä nopeana merkkinä pintojen samantasoisuudesta. Asetus on oletuksena pois päältä.
+{{ui:workspace.flushFaces}} määrittää, miten samassa tasossa olevat pinnat piirretään. {{ui:workspace.flushFacesCalm}} (oletus) käyttää pieniä syvyyssiirtymiä, jotta reikien sekä valittujen ja valitsemattomien kappaleiden samassa tasossa olevat pinnat pysyvät rauhallisina ilman välkkymistä. {{ui:workspace.flushFacesFlicker}} poistaa syvyyssiirtymän, jolloin tasopinnat välkkyvät kuten ennen (ulkonäkö vaihtelee näytönohjaimen ja selaimen mukaan). {{ui:workspace.flushFacesHatch}} pitää näkymän rauhallisena ja merkitsee valitun kappaleen ja kaikkien muiden näkyvien kappaleiden päällekkäiset tasopinnat vinoviivoituksella; kaarevat pinnat ja yli 20 000 kolmion kappaleet ohitetaan.
 
 ### Ulkoasu: valo ja varjot
 

@@ -7,7 +7,7 @@ import {
   UNSELECTED_DEPTH_BIAS_LEVELS,
   createShapeObject,
   rebuildShapes,
-  setFlushFlicker,
+  setFlushFaces,
   shapeSurfacePolygonOffset,
   sharedShapeMaterial,
   syncShapeObjectAppearance,
@@ -32,7 +32,7 @@ function makeBox(id: string, hole = false): WorkplaneShape {
 
 describe("coplanar surface polygonOffset depth bias", () => {
   afterEach(() => {
-    setFlushFlicker(false);
+    setFlushFaces("calm");
   });
 
   it("orders holes ahead of selected solids and selected solids ahead of unselected solids, all behind the tints, lines and marks", () => {
@@ -186,8 +186,13 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(sharedShapeMaterial(solid, false, false, UNSELECTED_DEPTH_BIAS_LEVELS)).toBe(rankMaterials[0]);
   });
 
-  it("disables all coplanar depth bias when flushFlicker is enabled (Discussion #2902)", () => {
-    setFlushFlicker(true);
+  it("disables all coplanar depth bias in flicker mode and keeps it in calm and hatch modes (Discussion #2902)", () => {
+    expect(setFlushFaces("hatch")).toBe(false);
+    expect(shapeSurfacePolygonOffset(false, true, 0).polygonOffsetUnits).toBe(-1);
+    expect(shapeSurfacePolygonOffset(false, false, 2).polygonOffsetUnits).toBe(2);
+    expect(shapeSurfacePolygonOffset(true, false, 0).polygonOffsetUnits).toBe(-2);
+
+    expect(setFlushFaces("flicker")).toBe(true);
     for (const [hole, selected, rank] of [
       [true, false, 0],
       [true, true, 2],
@@ -210,9 +215,12 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(sharedShapeMaterial(solid, false, true, 0).polygonOffset).toBe(false);
     expect(sharedShapeMaterial(solid, false, false, 2).polygonOffset).toBe(false);
     expect(sharedShapeMaterial(hole, false, false, 0).polygonOffset).toBe(false);
+
+    expect(setFlushFaces("calm")).toBe(true);
+    expect(sharedShapeMaterial(solid, false, true, 0).polygonOffsetUnits).toBe(-1);
   });
 
-  it("assigns distinct ranks to flush unselected bodies in rebuildShapes, updates on reorder, and reacts immediately to setFlushFlicker", () => {
+  it("assigns distinct ranks to flush unselected bodies in rebuildShapes, updates on reorder, and reacts immediately to setFlushFaces", () => {
     const surfaceOf = (object: THREE.Object3D) => {
       let found: THREE.Mesh | undefined;
       object.traverse((child) => {
@@ -251,13 +259,13 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(matBAfterRemove.polygonOffset).toBe(false);
     expect(matBAfterRemove.polygonOffsetUnits).toBe(0);
 
-    // Toggling flushFlicker on immediately turns off bias on both solids and holes.
+    // Switching flushFaces to "flicker" immediately turns off bias on both solids and holes; "hatch" restores it.
     rebuildShapes(state, [a, b, c], ["a"]);
     expect((surfaceOf(state.shapeRecords.get("a")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-1);
     expect((surfaceOf(state.shapeRecords.get("b")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(1);
     expect((surfaceOf(state.shapeRecords.get("c")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-2);
 
-    setFlushFlicker(true);
+    setFlushFaces("flicker");
     rebuildShapes(state, [a, b, c], ["a"]);
     for (const id of ["a", "b", "c"]) {
       const mat = surfaceOf(state.shapeRecords.get(id)!.object).material as THREE.MeshStandardMaterial;
@@ -265,8 +273,14 @@ describe("coplanar surface polygonOffset depth bias", () => {
       expect(mat.polygonOffsetUnits).toBe(0);
     }
 
+    setFlushFaces("hatch");
+    rebuildShapes(state, [a, b, c], ["a"]);
+    expect((surfaceOf(state.shapeRecords.get("a")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-1);
+    expect((surfaceOf(state.shapeRecords.get("b")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(1);
+    expect((surfaceOf(state.shapeRecords.get("c")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-2);
+
     // Children inside an unmerged unselected bundle also get distinct ranks.
-    setFlushFlicker(false);
+    setFlushFaces("calm");
     const bundle = {
       ...makeBox("bundle-1"),
       kind: "group",

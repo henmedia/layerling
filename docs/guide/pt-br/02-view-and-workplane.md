@@ -240,7 +240,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 {{ui:workspace.holeOpacity}} logo abaixo define quão sólidos os buracos são desenhados, de 10 a 90 por cento. Valores menores deixam ver melhor onde um buraco encontra um corpo. No início é automático: 52 por cento, ou 72 com {{ui:workspace.strongHoles}}; um clique duplo no controle deslizante volta para isso.
 
-{{ui:workspace.flushFlicker}} desativa o deslocamento de profundidade que normalmente impede que faces niveladas de furos, corpos selecionados e corpos não selecionados cintilem entre si. Ativado, as faces niveladas cintilam como no Tinkercad — útil se você usa essa cintilação como sinal rápido de que duas faces estão no mesmo plano. Fica desativado por padrão.
+{{ui:workspace.flushFaces}} controla como as faces no mesmo plano são desenhadas. {{ui:workspace.flushFacesCalm}} (padrão) usa pequenos deslocamentos de profundidade para que faces niveladas de furos, corpos selecionados e não selecionados fiquem estáveis sem cintilar. {{ui:workspace.flushFacesFlicker}} desativa o deslocamento de profundidade para que faces niveladas cintilem como antes (a aparência varia conforme a placa de vídeo e o navegador). {{ui:workspace.flushFacesHatch}} mantém a visualização estável e marca as faces planas sobrepostas do corpo selecionado em relação a todos os outros corpos visíveis com hachura diagonal; faces curvas e corpos com mais de 20.000 triângulos são ignorados.
 
 ### Aparência: luz e sombras
 

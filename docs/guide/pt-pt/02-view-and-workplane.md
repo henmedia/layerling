@@ -240,7 +240,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 {{ui:workspace.holeOpacity}}, logo abaixo, define a opacidade das formas de corte entre 10 e 90 por cento. Um valor mais baixo permite ver melhor onde uma forma de corte interseta um sólido. Inicialmente, o valor é automático: 52 por cento, ou 72 com {{ui:workspace.strongHoles}} ativo. Um duplo clique no controlo deslizante repõe o modo automático.
 
-{{ui:workspace.flushFlicker}} desativa o desvio de profundidade que normalmente impede que faces alinhadas de furos, corpos selecionados e corpos não selecionados cintilem entre si. Ativado, as faces alinhadas cintilam como no Tinkercad — útil se usar essa cintilação como sinal rápido de que duas faces estão no mesmo plano. Está desativado por predefinição.
+{{ui:workspace.flushFaces}} controla como são desenhadas as faces situadas no mesmo plano. {{ui:workspace.flushFacesCalm}} (predefinição) usa pequenos desvios de profundidade para que as faces niveladas de furos, corpos selecionados e não selecionados se mantenham estáveis sem cintilar. {{ui:workspace.flushFacesFlicker}} desativa o desvio de profundidade para que as faces niveladas cintilem como antes (o aspeto varia consoante a placa gráfica e o navegador). {{ui:workspace.flushFacesHatch}} mantém a vista estável e assinala com hachura diagonal as faces planas sobrepostas do corpo selecionado face a todos os outros corpos visíveis; faces curvas e corpos com mais de 20 000 triângulos são ignorados.
 
 ### Aspeto: iluminação e sombras
 

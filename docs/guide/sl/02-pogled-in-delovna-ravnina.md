@@ -240,7 +240,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 {{ui:workspace.holeOpacity}} pod njo določa, kako gosto so narisane luknje, od 10 do 90 odstotkov. Manj bolje pokaže, kje se luknja dotika telesa. Na začetku je samodejno: 52 odstotkov ali 72 z nastavitvijo {{ui:workspace.strongHoles}}; dvoklik na drsnik to vrne.
 
-{{ui:workspace.flushFlicker}} izklopi globinski zamik, ki sicer preprečuje utripanje poravnanih ploskev lukenj, izbranih in neizbranih teles. Ko je vklopljen, poravnane ploskve utripajo kot v Tinkercadu — uporabno, če to utripanje uporabljaš kot hiter znak, da dve ploskvi ležita v isti ravnini. Privzeto je izklopljen.
+{{ui:workspace.flushFaces}} določa, kako se rišejo ploskve v isti ravnini. {{ui:workspace.flushFacesCalm}} (privzeto) uporablja majhne globinske zamike, zato poravnane ploskve lukenj, izbranih in neizbranih teles ostanejo mirne brez utripanja. {{ui:workspace.flushFacesFlicker}} izklopi globinski zamik, tako da poravnane ploskve utripajo kot prej (videz se razlikuje glede na grafično kartico in brskalnik). {{ui:workspace.flushFacesHatch}} ohranja miren pogled in s poševno šrafuro označi prekrivajoče se ravne ploskve izbranega telesa glede na vsa druga vidna telesa; ukrivljene ploskve in telesa z več kot 20.000 trikotniki se preskočijo.
 
 ### Videz: svetloba in sence
 

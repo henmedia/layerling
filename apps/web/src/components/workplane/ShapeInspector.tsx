@@ -8,7 +8,7 @@ import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
-import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
+import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
@@ -8883,6 +8883,7 @@ export function ShapeInspector({
   onSnapChange,
   onSnapOpenChange,
   onUnitsChange,
+  showStuds,
   onObjectSnapChange,
   onSnapHighlightChange,
   onEditSketch,
@@ -8957,6 +8958,7 @@ export function ShapeInspector({
   onSnapChange: Dispatch<SetStateAction<GridSize>>;
   onSnapOpenChange: Dispatch<SetStateAction<boolean>>;
   onUnitsChange?: (units: string) => void;
+  showStuds?: boolean;
   onObjectSnapChange?: (enabled: boolean) => void;
   onSnapHighlightChange?: (enabled: boolean) => void;
   onEditSketch?: () => void;
@@ -10783,7 +10785,7 @@ export function ShapeInspector({
       ) : null}
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} scale={workspace.scale} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
+          <SnapGridControl units={workspace.units} scale={workspace.scale} showStuds={showStuds || shape.kind === "brick" || hasBrickShape(shape.groupedShapes)} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
         </>
@@ -14635,12 +14637,15 @@ export function SnapGridControl({
   snapHighlight,
   onSnapHighlightChange,
   onUnitsChange,
+  showStuds,
 }: {
   units: string;
   /** The workspace scale, so the unit switch names it (Issue #2884). */
   scale?: string;
   /** Switches between the unit systems without the settings window (#422). */
   onUnitsChange?: (units: string) => void;
+  /** Whether to offer the "stud" button (in addition to when `units === "Bricks"`). */
+  showStuds?: boolean;
   /** The user's own snap measures, listed after the fixed steps. */
   customGrids?: CustomSnapGrid[];
   snap: GridSize;
@@ -14708,7 +14713,7 @@ export function SnapGridControl({
         <ChevronDown size={12} fill="currentColor" aria-hidden="true" />
       </button>
       {onUnitsChange ? (
-        <UnitsSwitch units={units} scale={scale} onUnitsChange={onUnitsChange} />
+        <UnitsSwitch units={units} scale={scale} showStuds={showStuds} onUnitsChange={onUnitsChange} />
       ) : null}
       {snapOpen && menuPlace ? createPortal(
         <div className="snap-menu" role="dialog" aria-label={t("inspector.snapGrid")} style={menuPlace}>
@@ -15819,6 +15824,7 @@ export function SelectionInspector({
   onSnapChange,
   onSnapOpenChange,
   onUnitsChange,
+  showStuds,
   onObjectSnapChange,
   onSnapHighlightChange,
   onSnapDockedChange,
@@ -15843,6 +15849,7 @@ export function SelectionInspector({
   onSnapChange: Dispatch<SetStateAction<GridSize>>;
   onSnapOpenChange: Dispatch<SetStateAction<boolean>>;
   onUnitsChange?: (units: string) => void;
+  showStuds?: boolean;
   onObjectSnapChange?: (enabled: boolean) => void;
   onSnapHighlightChange?: (enabled: boolean) => void;
   /** True while the snap grid is shown in this panel, so the free-standing control steps aside. */
@@ -16042,7 +16049,7 @@ export function SelectionInspector({
       <p className="selection-inspector-hint">{t("inspector.selectionHint")}</p>
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} scale={workspace.scale} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
+          <SnapGridControl units={workspace.units} scale={workspace.scale} showStuds={showStuds || hasBrickShape(shapes)} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
     </aside>

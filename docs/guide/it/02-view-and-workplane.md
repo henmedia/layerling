@@ -240,7 +240,7 @@ La vista dello schizzo ha colori propri: {{ui:workspace.sketchBackground}} per l
 
 {{ui:workspace.holeOpacity}}, subito sotto, stabilisce quanto sono pieni i fori, dal 10 al 90 per cento. Un valore più basso mostra meglio dove un foro tocca un corpo. All'inizio è automatico: 52 per cento, oppure 72 con {{ui:workspace.strongHoles}}; un doppio clic sul cursore ci torna.
 
-{{ui:workspace.flushFlicker}} disattiva lo scostamento di profondità che normalmente impedisce alle facce a filo di fori, corpi selezionati e corpi non selezionati di sfarfallare tra loro. Attivato, le facce a filo sfarfallano come in Tinkercad — utile se usi quello sfarfallio come rapido segnale che due facce si trovano sullo stesso piano. È disattivato per impostazione predefinita.
+{{ui:workspace.flushFaces}} controlla come vengono disegnate le facce sullo stesso piano. {{ui:workspace.flushFacesCalm}} (predefinito) applica piccoli scostamenti di profondità affinché le facce a filo di fori, corpi selezionati e non selezionati restino stabili senza sfarfallare. {{ui:workspace.flushFacesFlicker}} disattiva lo scostamento di profondità facendo sfarfallare le facce a filo come prima (l'aspetto varia in base alla scheda grafica e al browser). {{ui:workspace.flushFacesHatch}} mantiene la vista stabile e segnala con un tratteggio diagonale le facce piane sovrapposte del corpo selezionato rispetto a tutti gli altri corpi visibili; le facce curve e i corpi con più di 20.000 triangoli vengono saltati.
 
 ### Aspetto: luce e ombre
 

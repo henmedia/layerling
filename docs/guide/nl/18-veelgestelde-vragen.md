@@ -130,6 +130,12 @@ Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. K
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
+### Waarom flikkeren twee gelijke vlakken, of hoe zie ik dat twee vlakken precies gelijk liggen?
+
+Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesCalm}}, waardoor gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen niet flikkeren. Kies {{ui:workspace.flushFacesHatch}} om overlappende platte vlakken van het geselecteerde lichaam tegenover alle andere zichtbare lichamen rustig diagonaal te arceren (lichamen boven 20.000 driehoeken worden overgeslagen), of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).
+
+Meer: [Weergave: aspijlen en randlijnen](chapter:weergave-en-werkvlak#weergave-aspijlen-en-randlijnen)
+
 ### Maten of hendels bedekken mijn kleine onderdeel. Hoe verberg ik ze?
 
 [[Q]] verbergt de maten en [[Shift+Q]] de hendels rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.

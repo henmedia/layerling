@@ -240,7 +240,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.holeOpacity}} daaronder bepaalt hoe dicht gaten worden getekend, van 10 tot 90 procent. Lager laat beter zien waar een gat een lichaam raakt. In het begin staat het op automatisch: 52 procent, of 72 met {{ui:workspace.strongHoles}}; een dubbelklik op de schuifregelaar zet het daarop terug.
 
-{{ui:workspace.flushFlicker}} schakelt de diepteverschuiving uit die normaal voorkomt dat gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen tegen elkaar flikkeren. Ingeschakeld flikkeren gelijke vlakken zoals in Tinkercad — handig als je dat flikkeren gebruikt als snel teken dat twee vlakken in hetzelfde vlak liggen. Standaard staat deze optie uit.
+{{ui:workspace.flushFaces}} bepaalt hoe vlakken in hetzelfde vlak worden getekend. {{ui:workspace.flushFacesCalm}} (standaard) gebruikt kleine diepteverschuivingen zodat gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen rustig blijven zonder te flikkeren. {{ui:workspace.flushFacesFlicker}} schakelt de diepteverschuiving uit zodat gelijke vlakken zoals vroeger flikkeren (het uiterlijk verschilt per grafische kaart en browser). {{ui:workspace.flushFacesHatch}} houdt het beeld rustig en markeert overlappende platte vlakken van het geselecteerde lichaam tegenover alle andere zichtbare lichamen met een diagonale arcering; gebogen vlakken en lichamen met meer dan 20.000 driehoeken worden overgeslagen.
 
 ### Weergave: licht en schaduwen
 

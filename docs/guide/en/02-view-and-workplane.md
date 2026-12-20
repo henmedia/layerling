@@ -240,7 +240,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 {{ui:workspace.holeOpacity}} below it sets how solid holes are drawn, from 10 to 90 percent. Lower lets you see better where a hole meets a body. At first it is automatic: 52 percent, or 72 with {{ui:workspace.strongHoles}}; a double-click on the slider goes back to that.
 
-{{ui:workspace.flushFlicker}} turns off the depth offset that normally keeps flush faces of holes, selected bodies and unselected bodies from flickering against each other. Switched on, flush faces flicker as in Tinkercad — useful if you rely on that flicker as a quick sign that two faces sit in the same plane. It is off by default.
+{{ui:workspace.flushFaces}} controls how faces lying in the same plane are drawn. {{ui:workspace.flushFacesCalm}} (the default) uses small depth offsets so flush faces of holes, selected bodies and unselected bodies stay calm without flickering. {{ui:workspace.flushFacesFlicker}} turns the depth offset off so flush faces flicker as before (the appearance varies by graphics card and browser). {{ui:workspace.flushFacesHatch}} keeps the view calm and marks overlapping flat faces of the selected body against all other visible bodies with diagonal hatching; curved faces and bodies with more than 20,000 triangles are skipped.
 
 ### Appearance: light and shadows
 

@@ -240,7 +240,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 {{ui:workspace.holeOpacity}}, justo debajo, fija lo opacos que se dibujan los orificios, del 10 al 90 por ciento. Un valor más bajo deja ver mejor dónde un orificio toca un cuerpo. Al principio es automático: 52 por ciento, o 72 con {{ui:workspace.strongHoles}}; un doble clic en el control vuelve a ese valor.
 
-{{ui:workspace.flushFlicker}} desactiva el desplazamiento de profundidad que normalmente evita que parpadeen las caras enrasadas de orificios, cuerpos seleccionados y cuerpos sin seleccionar. Activado, las caras enrasadas parpadean como en Tinkercad, algo útil si usas ese parpadeo como señal rápida de que dos caras están en el mismo plano. Está desactivado de forma predeterminada.
+{{ui:workspace.flushFaces}} controla cómo se dibujan las caras situadas en el mismo plano. {{ui:workspace.flushFacesCalm}} (predeterminado) usa pequeños desplazamientos de profundidad para que las caras enrasadas de huecos, cuerpos seleccionados y no seleccionados permanezcan estables sin parpadear. {{ui:workspace.flushFacesFlicker}} desactiva el desplazamiento de profundidad para que las caras enrasadas parpadeen como antes (el aspecto varía según la tarjeta gráfica y el navegador). {{ui:workspace.flushFacesHatch}} mantiene la vista estable y marca las caras planas superpuestas del cuerpo seleccionado frente a todos los demás cuerpos visibles con un rayado diagonal; se omiten las caras curvas y los cuerpos de más de 20.000 triángulos.
 
 ### Aspecto: luz y sombras
 

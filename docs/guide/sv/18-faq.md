@@ -130,6 +130,12 @@ Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du inna
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
+### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
+
+Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesCalm}}, som hindrar att ytor i samma plan på hål, valda och ovalda kroppar flimrar. Välj {{ui:workspace.flushFacesHatch}} för att lugnt markera överlappande plana ytor på den valda kroppen mot alla andra synliga kroppar med diagonal skraffering (kroppar med över 20 000 trianglar hoppas över), eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
+
+Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
 
 [[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.

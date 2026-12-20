@@ -952,6 +952,8 @@ export type ShapeCustomization = {
 
 export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization>>;
 
+export type FlushFacesMode = "calm" | "flicker" | "hatch";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -1003,10 +1005,8 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
-  /** Disable the coplanar depth bias so flush faces flicker as before 1.209.0 (Discussion #2902). */
-  flushFlicker: boolean;
-  /** Hatch overlapping coplanar faces against the current selection with a calm diagonal pattern (#2902). */
-  flushHatch: boolean;
+  /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset, default), flicker (no depth bias, as before 1.209.0), or hatch (calm plus diagonal hatching on the selection's flush faces; #2902). */
+  flushFaces: FlushFacesMode;
   showShadows: boolean;
   /** The camera keeps turning for a moment after you let go, and slows down. */
   cameraInertia: boolean;

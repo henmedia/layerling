@@ -130,6 +130,12 @@ Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si pr
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
+### Zakaj dve poravnani ploskvi utripata ali kako vidim, da sta dve ploskvi v isti ravnini?
+
+Odpri nastavitve in pod {{ui:workspace.appearance}} poišči {{ui:workspace.flushFaces}}. Privzeto je nastavljeno na {{ui:workspace.flushFacesCalm}}, kar prepreči utripanje poravnanih ploskev lukenj, izbranih in neizbranih teles. Izberi {{ui:workspace.flushFacesHatch}}, da s poševno šrafuro mirno označiš prekrivajoče se ravne ploskve izbranega telesa glede na vsa druga vidna telesa (telesa z več kot 20.000 trikotniki se preskočijo), ali {{ui:workspace.flushFacesFlicker}} za vrnitev prejšnjega utripanja (ki se razlikuje glede na grafično kartico in brskalnik).
+
+Več: [Videz: puščice osi in robne črte](chapter:pogled-in-delovna-ravnina#videz-puscice-osi-in-robne-crte)
+
 ### Mere ali ročaji prekrivajo moj majhen del. Kako jih skrijem?
 
 [[Q]] skrije mere, [[Shift+Q]] pa ročaje okoli izbora; ista tipka jih vrne. Puščične tipke in vlečenje še naprej delujejo, z držanjem [[V]] pa se za trenutek pokaže vse. Če naj izgine še kaj, na primer mreža ali vodila, uporabi {{ui:detail.title}} v vrstici pogleda.

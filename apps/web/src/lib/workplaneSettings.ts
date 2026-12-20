@@ -83,7 +83,7 @@ import {
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
 } from "@/lib/shapeSettingLimits";
-import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
+import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -172,8 +172,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   edgeColor: DEFAULT_EDGE_LINE_COLOR,
   strongHoles: false,
   holeOpacity: 0,
-  flushFlicker: false,
-  flushHatch: false,
+  flushFaces: "calm",
   showShadows: true,
   cameraInertia: true,
   fastMode: false,
@@ -261,6 +260,25 @@ export const MOUSE_SCHEMES = ["layerling", "fusion", "solidworks", "slicer"] as 
 /** The mouse scheme a saved setting names; one it does not know leaves `fallback`. */
 export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): MouseScheme {
   return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
+}
+
+export const FLUSH_FACES_MODES = ["calm", "flicker", "hatch"] as const satisfies readonly FlushFacesMode[];
+
+/**
+ * How flush faces between two bodies are drawn (#2902). Reads legacy pre-release `flushHatch` / `flushFlicker`
+ * booleans when `flushFaces` is absent so saved test designs migrate cleanly; old fields are never written back.
+ */
+export function normalizeFlushFaces(
+  value: unknown,
+  legacyFlicker?: unknown,
+  legacyHatch?: unknown,
+  fallback: FlushFacesMode = "calm",
+): FlushFacesMode {
+  const known = FLUSH_FACES_MODES.find((mode) => mode === value);
+  if (known) return known;
+  if (legacyHatch === true) return "hatch";
+  if (legacyFlicker === true) return "flicker";
+  return fallback;
 }
 
 export const PAN_SPEED_SLIDER_MIN = 1;
@@ -1427,8 +1445,12 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     edgeColor: colorOrDefault(candidate.edgeColor, fallback.edgeColor),
     strongHoles: booleanOrDefault(candidate.strongHoles, fallback.strongHoles),
     holeOpacity: holeOpacityOrAuto(candidate.holeOpacity, fallback.holeOpacity),
-    flushFlicker: booleanOrDefault(candidate.flushFlicker, fallback.flushFlicker),
-    flushHatch: booleanOrDefault(candidate.flushHatch, fallback.flushHatch),
+    flushFaces: normalizeFlushFaces(
+      candidate.flushFaces,
+      (candidate as Record<string, unknown>).flushFlicker,
+      (candidate as Record<string, unknown>).flushHatch,
+      fallback.flushFaces,
+    ),
     showShadows: booleanOrDefault(candidate.showShadows, fallback.showShadows),
     cameraInertia: booleanOrDefault(candidate.cameraInertia, fallback.cameraInertia),
     fastMode: booleanOrDefault(candidate.fastMode, fallback.fastMode),

@@ -130,6 +130,12 @@ A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha e
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 
+### Miért villódzik két egy síkban lévő felület, vagy hogyan látom, hogy két felület egy síkban van?
+
+Nyisd meg a beállításokat, és keresd meg a {{ui:workspace.appearance}} alatt a {{ui:workspace.flushFaces}} lehetőséget. Alapértelmezetten {{ui:workspace.flushFacesCalm}} álláson van, amely megakadályozza a kivágások, a kijelölt és a nem kijelölt testek egy síkban lévő felületeinek villódzását. Válaszd a {{ui:workspace.flushFacesHatch}} módot, hogy nyugodt átlós sraffozással lásd a kijelölt test átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti testek kimaradnak), vagy a {{ui:workspace.flushFacesFlicker}} módot a korábbi villódzás visszakapcsolásához (amely videókártyától és böngészőtől függően eltérő).
+
+Bővebben: [Megjelenés: tengelynyilak és élvonalak](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### A méretek vagy a fogantyúk eltakarják a kis alkatrészemet. Hogyan rejthetem el őket?
 
 A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat; ugyanaz a billentyű visszahozza őket. A nyílbillentyűk és a húzás közben is működnek, a [[V]] nyomva tartása pedig egy pillanatra mindent megmutat. Ha többet rejtenél el, például a rácsot vagy a segédvonalakat, használd a nézetsávon a(z) {{ui:detail.title}} menüt.

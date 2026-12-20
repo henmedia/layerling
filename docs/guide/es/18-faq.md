@@ -130,6 +130,12 @@ Superior siempre gira la vista para que el frente de la placa quede abajo. Si an
 
 Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
+### ¿Por qué parpadean dos caras enrasadas o cómo veo si dos caras están enrasadas?
+
+Abre los ajustes y busca {{ui:workspace.flushFaces}} en {{ui:workspace.appearance}}. De forma predeterminada está en {{ui:workspace.flushFacesCalm}}, lo que evita que parpadeen las caras enrasadas de huecos, cuerpos seleccionados y no seleccionados. Elige {{ui:workspace.flushFacesHatch}} para resaltar con un rayado diagonal tranquilo las caras planas superpuestas del cuerpo seleccionado frente a todos los demás cuerpos visibles (se omiten los cuerpos de más de 20.000 triángulos), o {{ui:workspace.flushFacesFlicker}} para recuperar el parpadeo anterior (que varía según la tarjeta gráfica y el navegador).
+
+Más información: [Aspecto: flechas de ejes y líneas de arista](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Las cotas o los tiradores tapan mi pieza pequeña. ¿Cómo los oculto?
 
 [[Q]] oculta las medidas y [[Mayús+Q]] los tiradores alrededor de la selección; la misma tecla los devuelve. Las flechas y el arrastre siguen funcionando, y si mantienes [[V]] se ve todo un momento. Para quitar más cosas, como la cuadrícula o las líneas guía, usa {{ui:detail.title}} en la barra de vista.

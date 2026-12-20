@@ -240,7 +240,7 @@ A {{ui:workspace.strongHoles}} a lyukakat sötétebb szürkével, kevésbé átl
 
 {{ui:workspace.holeOpacity}} alatta azt állítja, mennyire tömören rajzolódnak a lyukak, 10 és 90 százalék között. Kisebb értéknél jobban látszik, hol ér egy lyuk egy testhez. Kezdetben automatikus: 52 százalék, vagy {{ui:workspace.strongHoles}} mellett 72; a csúszkára duplán kattintva ide tér vissza.
 
-{{ui:workspace.flushFlicker}} kikapcsolja a mélységi eltolást, amely egyébként megakadályozza a lyukak, a kijelölt és a nem kijelölt testek egy síkban lévő lapjainak villogását. Bekapcsolva az egy síkban lévő lapok a Tinkercadhoz hasonlóan villognak — hasznos, ha gyors visszajelzésként erre támaszkodsz annak ellenőrzéséhez, hogy két lap egy síkban van-e. Alapértelmezés szerint ki van kapcsolva.
+A {{ui:workspace.flushFaces}} beállítja, hogyan jelenjenek meg az egy síkban lévő felületek. A {{ui:workspace.flushFacesCalm}} (alapértelmezett) kis mélységi eltolásokkal nyugodtan, villódzás nélkül tartja a kivágások, a kijelölt és a nem kijelölt testek egy síkban lévő felületeit. A {{ui:workspace.flushFacesFlicker}} kikapcsolja a mélységi eltolást, így a felületek a korábbiakhoz hasonlóan villódznak (a megjelenés videókártyától és böngészőtől függ). A {{ui:workspace.flushFacesHatch}} nyugodtan tartja a nézetet, és átlós sraffozással jelöli a kijelölt test átfedő sík felületeit az összes többi látható testhez képest; a görbült felületek és a 20 000 háromszögnél nagyobb testek kimaradnak.
 
 ### Megjelenés: fény és árnyékok
 

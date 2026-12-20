@@ -240,7 +240,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 {{ui:workspace.holeOpacity}} di bawahnya menetapkan betapa padu lubang dilukis, daripada 10 hingga 90 peratus. Nilai lebih rendah membolehkan anda melihat dengan lebih jelas tempat lubang bertemu jasad. Pada mulanya ia automatik: 52 peratus, atau 72 dengan {{ui:workspace.strongHoles}}; klik dua kali pada pelungsur untuk kembali ke nilai tersebut.
 
-{{ui:workspace.flushFlicker}} mematikan ofset kedalaman yang biasanya menghalang permukaan searas bagi lubang, badan dipilih dan badan tidak dipilih daripada berkelip. Apabila dihidupkan, permukaan searas berkelip seperti dalam Tinkercad — berguna jika anda bergantung pada kelipan itu sebagai tanda pantas bahawa dua permukaan berada pada satah yang sama. Ia dimatikan secara lalai.
+{{ui:workspace.flushFaces}} mengawal cara permukaan yang berada pada satah yang sama dilukis. {{ui:workspace.flushFacesCalm}} (lalai) menggunakan ofset kedalaman kecil supaya permukaan sejajar bagi lubang, jasad dipilih dan tidak dipilih kekal tenang tanpa berkelip. {{ui:workspace.flushFacesFlicker}} mematikan ofset kedalaman supaya permukaan sejajar berkelip seperti dahulu (rupanya berbeza mengikut kad grafik dan pelayar). {{ui:workspace.flushFacesHatch}} mengekalkan paparan yang tenang dan menandakan permukaan rata bertindih bagi jasad dipilih berbanding semua jasad kelihatan lain dengan lorekan pepenjuru; permukaan melengkung dan jasad melebihi 20,000 segi tiga dilangkau.
 
 ### Penampilan: cahaya dan bayang-bayang
 

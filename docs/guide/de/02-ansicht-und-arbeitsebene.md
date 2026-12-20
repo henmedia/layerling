@@ -240,7 +240,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.holeOpacity}} darunter legt fest, wie dicht Löcher gezeichnet werden, von 10 bis 90 Prozent. Weniger zeigt besser, wo ein Loch einen Körper berührt. Anfangs steht der Regler auf automatisch: 52 Prozent, mit {{ui:workspace.strongHoles}} 72; ein Doppelklick auf den Regler stellt das wieder her.
 
-{{ui:workspace.flushFlicker}} schaltet die Tiefenverschiebung ab, die bündige Flächen von Löchern, gewählten und ungewählten Körpern sonst ruhig hält. Eingeschaltet flackern bündige Flächen wie in Tinkercad — praktisch, wenn du das Flackern als schnellen Hinweis darauf nutzt, dass zwei Flächen in derselben Ebene liegen. Standardmäßig ist der Schalter aus.
+{{ui:workspace.flushFaces}} legt fest, wie Flächen in derselben Ebene gezeichnet werden. {{ui:workspace.flushFacesCalm}} (Vorgabe) nutzt kleine Tiefenverschiebungen, damit bündige Flächen von Aussparungen, ausgewählten und ungewählten Körpern ruhig bleiben und nicht flackern. {{ui:workspace.flushFacesFlicker}} schaltet die Tiefenverschiebung ab, sodass bündige Flächen wie früher flackern (je nach Grafikkarte und Browser unterschiedlich). {{ui:workspace.flushFacesHatch}} hält die Ansicht ruhig und markiert überlappende ebene Flächen des ausgewählten Körpers gegen alle anderen sichtbaren Körper mit einer diagonalen Schraffur; gekrümmte Flächen und Körper mit mehr als 20.000 Dreiecken werden übersprungen.
 
 ### Darstellung: Licht und Schatten
 

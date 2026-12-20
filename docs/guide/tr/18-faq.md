@@ -130,6 +130,12 @@ Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
 Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
 
+### Aynı düzlemdeki iki yüzey neden titriyor veya iki yüzeyin hizalı olduğunu nasıl görürüm?
+
+Ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.flushFaces}} seçeneğini bulun. Varsayılan olarak {{ui:workspace.flushFacesCalm}} seçilidir; bu, deliklerin, seçili ve seçili olmayan gövdelerin aynı düzlemdeki yüzeylerinin titremesini önler. Seçili gövdenin diğer tüm görünür gövdelerle çakışan düz yüzeylerini sakin çapraz taramayla görmek için {{ui:workspace.flushFacesHatch}} (20.000'den fazla üçgene sahip gövdeler atlanır), önceki titremeyi geri getirmek için {{ui:workspace.flushFacesFlicker}} seçeneğini seçin (ekran kartına ve tarayıcıya göre değişir).
+
+Ayrıntılar: [Görünüm: eksen okları ve kenar çizgileri](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Ölçüler veya tutamaçlar küçük parçamı kapatıyor. Nasıl gizlerim?
 
 [[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullan.

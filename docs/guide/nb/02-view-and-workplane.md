@@ -240,7 +240,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.holeOpacity}} under den bestemmer hvor tette hullene tegnes, fra 10 til 90 prosent. Lavere verdi gjør at du ser bedre hvor et hull møter et legeme. Til å begynne med er den automatisk: 52 prosent, eller 72 med {{ui:workspace.strongHoles}}; et dobbeltklikk på glidebryteren går tilbake til det.
 
-{{ui:workspace.flushFlicker}} slår av dybdeforskyvningen som normalt hindrer fluktende flater på hull, valgte legemer og ikke-valgte legemer i å flimre mot hverandre. Slått på flimrer fluktende flater som i Tinkercad — nyttig hvis du bruker flimringen som et raskt tegn på at to flater ligger i samme plan. Den er av som standard.
+{{ui:workspace.flushFaces}} styrer hvordan flater i samme plan tegnes. {{ui:workspace.flushFacesCalm}} (standard) bruker små dybdeforskyvninger slik at fluktende flater på hull, valgte og ikke-valgte kropper forblir rolige uten flimring. {{ui:workspace.flushFacesFlicker}} slår av dybdeforskyvningen slik at fluktende flater flimrer som før (utseendet varierer etter grafikkort og nettleser). {{ui:workspace.flushFacesHatch}} holder visningen rolig og markerer overlappende plane flater på valgt kropp mot alle andre synlige kropper med diagonal skravering; buede flater og kropper med mer enn 20 000 trekanter hoppes over.
 
 ### Utseende: lys og skygger
 
