@@ -25,11 +25,15 @@ const MAX_DEFLATE_RATIO = 1032;
 export function inflateBounded(packed: Uint8Array, maxBytes: number, name: string): Uint8Array {
   // An empty file some programs mark as deflated without writing a stream for it.
   if (packed.byteLength === 0) return new Uint8Array(0);
-  if (packed.byteLength <= INFLATE_CHUNK_BYTES && maxBytes <= INFLATE_CHUNK_BYTES * MAX_DEFLATE_RATIO) {
+  // Only preallocate on the fast path when the claimed size is small or plausible for the packed length:
+  // a few bytes claiming 16 MB in the directory would otherwise allocate and pin a 16 MB backing ArrayBuffer.
+  const fastCap = Math.min(INFLATE_CHUNK_BYTES * MAX_DEFLATE_RATIO, Math.max(65_536, packed.byteLength * 16));
+  if (packed.byteLength <= INFLATE_CHUNK_BYTES && maxBytes <= fastCap) {
     // A small file at once, several times as fast for the many small ones of a package. What does not fit the room is
     // dropped while it inflates, at most 16 MB of it, and the byte of room too many tells that there was more.
     const data = inflateSync(packed, { out: new Uint8Array(maxBytes + 1) });
     if (data.byteLength > maxBytes) throw new Error(`'${name}' holds more than its directory says`);
+    if (data.buffer.byteLength > 65_536 && data.byteLength * 2 < data.buffer.byteLength) return data.slice();
     return data;
   }
   const chunks: Uint8Array[] = [];
@@ -150,6 +154,7 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
 
     let data: Uint8Array;
     if (method === 0) {
+      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
       data = bytes.slice(start, start + packed);
     } else if (method === 8) {
       data = inflateBounded(bytes.subarray(start, start + packed), expanded, name);
