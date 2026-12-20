@@ -156,7 +156,13 @@ function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 
 /** Writes one small record into a database of its own: "ok", or what the browser said instead. */
 function probeIndexedDbWrite(): Promise<string> {
-  if (typeof indexedDB === "undefined") return Promise.resolve("not available");
+  let idb: IDBFactory | undefined;
+  try {
+    idb = typeof indexedDB !== "undefined" ? indexedDB : undefined;
+  } catch (error) {
+    return Promise.resolve(`failed, ${errorText(error)}`);
+  }
+  if (!idb) return Promise.resolve("not available");
   return new Promise<string>((resolve) => {
     let settled = false;
     let database: IDBDatabase | null = null;
@@ -172,7 +178,7 @@ function probeIndexedDbWrite(): Promise<string> {
     }, PROBE_TIMEOUT_MS);
     let request: IDBOpenDBRequest;
     try {
-      request = indexedDB.open(PROBE_DB, 1);
+      request = idb.open(PROBE_DB, 1);
     } catch (error) {
       finish(`failed, ${errorText(error)}`);
       return;
@@ -191,18 +197,25 @@ function probeIndexedDbWrite(): Promise<string> {
       database = opened;
       try {
         const transaction = opened.transaction("probe", "readwrite");
-        transaction.objectStore("probe").put({ at: Date.now(), bytes: new Uint8Array(1024) }, "probe");
+        const putRequest = transaction.objectStore("probe").put({ at: Date.now(), bytes: new Uint8Array(1024) }, "probe");
+        if (putRequest) {
+          putRequest.onerror = () => {
+            opened.close();
+            finish(`failed, ${errorText(putRequest.error ?? transaction.error)}`);
+          };
+        }
         transaction.oncomplete = () => {
           opened.close();
           finish("ok");
         };
-        transaction.onerror = () => {
+        transaction.onerror = (event) => {
           opened.close();
-          finish(`failed, ${errorText(transaction.error)}`);
+          const targetError = (event?.target as { error?: unknown } | null)?.error;
+          finish(`failed, ${errorText(transaction.error ?? putRequest?.error ?? targetError)}`);
         };
         transaction.onabort = () => {
           opened.close();
-          finish(`failed, ${errorText(transaction.error)}`);
+          finish(`failed, ${errorText(transaction.error ?? putRequest?.error)}`);
         };
       } catch (error) {
         opened.close();
@@ -223,23 +236,35 @@ function probeLocalStorageWrite(): string {
   }
 }
 
+function safeWithTimeout<T>(run: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return withTimeout(run(), fallback);
+  } catch {
+    return Promise.resolve(fallback);
+  }
+}
+
 export async function probeBrowserStorage(): Promise<StorageProbe> {
   const probe: StorageProbe = { indexedDbWrite: "not tried", localStorageWrite: "not tried" };
-  const storage = typeof navigator !== "undefined" ? navigator.storage : undefined;
-  if (storage?.estimate) {
-    const estimate = await withTimeout(storage.estimate(), null);
-    if (estimate) {
-      probe.usage = estimate.usage;
-      probe.quota = estimate.quota;
-      const details = (estimate as StorageEstimate & { usageDetails?: { indexedDB?: number } }).usageDetails;
-      if (details?.indexedDB !== undefined) probe.indexedDb = details.indexedDB;
-    }
+  let storage: StorageManager | undefined;
+  try {
+    storage = typeof navigator !== "undefined" ? navigator.storage : undefined;
+  } catch {
+    storage = undefined;
   }
-  if (storage?.persisted) {
-    const persisted = await withTimeout(storage.persisted(), null);
-    if (persisted !== null) probe.persisted = persisted;
+  const [estimate, persisted, indexedDbWrite] = await Promise.all([
+    storage?.estimate ? safeWithTimeout(() => storage.estimate(), null) : Promise.resolve(null),
+    storage?.persisted ? safeWithTimeout(() => storage.persisted(), null) : Promise.resolve(null),
+    probeIndexedDbWrite(),
+  ]);
+  if (estimate) {
+    probe.usage = estimate.usage;
+    probe.quota = estimate.quota;
+    const details = (estimate as StorageEstimate & { usageDetails?: { indexedDB?: number } }).usageDetails;
+    if (details?.indexedDB !== undefined) probe.indexedDb = details.indexedDB;
   }
-  probe.indexedDbWrite = await probeIndexedDbWrite();
+  if (persisted !== null) probe.persisted = persisted;
+  probe.indexedDbWrite = indexedDbWrite;
   probe.localStorageWrite = typeof window !== "undefined" ? probeLocalStorageWrite() : "not available";
   return probe;
 }
