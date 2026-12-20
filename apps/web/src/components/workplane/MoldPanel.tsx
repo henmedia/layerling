@@ -10,7 +10,7 @@ import { formatClearanceLength } from "@/components/workplane/checkResultPlaces"
 import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
-import { lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
 import {
   MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_DETAILS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,
   MOLD_OPENING_KINDS, MOLD_OUTERS, MOLD_OUTPUTS, MOLD_PIECES, MOLD_POURS, moldDieClearance, moldMixNames, moldWarningText,
@@ -19,7 +19,7 @@ import {
 import { useLanguage } from "@/lib/useLanguage";
 import { SLIP_CLIPS, SLIP_MAKES, type SlipPanelSize } from "@/lib/slipMold";
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Limited = keyof typeof MOLD_LIMITS;
 
@@ -135,9 +135,18 @@ export function MoldPanel({
   // What the check above already lists as a finding, or the panel says beside its setting, is not said twice.
   const listed = kind === "twoPart" || kind === "halves" ? ["undercut", "airTrap", "thinWall", "noSprue", "openingMissed"] : kind === "slip" ? ["undercut"] : ["thinWall"];
   const slip = kind === "slip" ? figures?.slip ?? null : null;
+  const unitSuffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const lenText = (value: number, minDecimals: MeasurementAccuracy = 1) => {
+    const ws = minDecimals > workspace.accuracy ? { ...workspace, accuracy: minDecimals } : workspace;
+    return formatLengthWithUnit(value, ws);
+  };
+  const lenNum = (value: number, minDecimals: MeasurementAccuracy = 1) => {
+    const text = lenText(value, minDecimals);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
   const setupText = (setup: { sides: number; base: boolean; baseSeam: number; turn: number }) => {
     let text = setup.sides === 1 ? t("mold.slipSetupOne") : t("mold.slipSetup", { sides: setup.sides });
-    if (setup.base) text = t("mold.slipSetupBase", { setup: text, mm: formatEstimateNumber(setup.baseSeam, 1) });
+    if (setup.base) text = t("mold.slipSetupBase", { setup: text, mm: lenText(setup.baseSeam) });
     if (setup.sides > 1 && setup.turn) text = t("mold.slipSetupTurn", { setup: text, degrees: setup.turn });
     return text;
   };
@@ -156,7 +165,7 @@ export function MoldPanel({
     const named = t(role, { name: "", number: size.number }).trim();
     return size.piece ? t("mold.part.piece", { part: named, piece: size.piece }) : named;
   };
-  const clearance = moldDieClearance(settings.dieMode, settings.material).toLocaleString(numberLocale());
+  const clearance = lenText(moldDieClearance(settings.dieMode, settings.material), 2);
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel mold-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -397,7 +406,7 @@ export function MoldPanel({
             {hint(t("mold.slipPlayHint"))}
             {hint(t("mold.slipCasesHint"))}
             {hint(t("mold.slipTips"))}
-            {slip?.cases ? hint(t(`mold.slipClipsCount.${slip.cases.clipKind}`, { count: slip.cases.clips, most: slip.cases.perCase, mm: formatEstimateNumber(slip.cases.pair, 1) })) : null}
+            {slip?.cases ? hint(t(`mold.slipClipsCount.${slip.cases.clipKind}`, { count: slip.cases.clips, most: slip.cases.perCase, mm: lenText(slip.cases.pair) })) : null}
           </>) : null}
           {slider("slipSides", 1, t("mold.slipSides"), undefined, { max: 6 })}
           <label className="edge-modifier-field offset-copy">
@@ -436,7 +445,7 @@ export function MoldPanel({
                     return (<Fragment key={`${piece.name}${piece.number}`}>
                       <li className={`layer-check-row ${stuck ? "problem" : "hint"}`}>
                         <span className="layer-check-row-text"><span className="layer-check-remedy">{stuck
-                          ? t("mold.slipPieceStuck", { piece: name, area: formatPrintCheckArea(piece.stuckMm2), from: formatEstimateNumber(piece.from, 0), to: formatEstimateNumber(piece.to, 0), kg: formatEstimateNumber(piece.dryKg, 2) })
+                          ? t("mold.slipPieceStuck", { piece: name, area: formatPrintCheckArea(piece.stuckMm2), from: lenNum(piece.from), to: lenText(piece.to), kg: formatEstimateNumber(piece.dryKg, 2) })
                           : t("mold.slipPieceOk", { piece: name, kg: formatEstimateNumber(piece.dryKg, 2) })}
                           {settings.slipMake === "cases" && mix && mix.bG > 0.5 && slipDry > 0
                             ? ` · ${t("mold.slipPieceMix", { a: grams((mix.aG * piece.dryKg) / slipDry), b: grams((mix.bG * piece.dryKg) / slipDry), nameA: moldMixNames(mix.material)[0], nameB: moldMixNames(mix.material)[1] })}`
@@ -444,7 +453,7 @@ export function MoldPanel({
                       </li>
                       {piece.drags ? (
                         <li className="layer-check-row warning">
-                          <span className="layer-check-row-text"><span className="layer-check-remedy">{t("mold.slipPieceDrags", { piece: name, area: formatPrintCheckArea(piece.dragMm2), from: formatEstimateNumber(piece.dragFrom, 0), to: formatEstimateNumber(piece.dragTo, 0) })}</span></span>
+                          <span className="layer-check-row-text"><span className="layer-check-remedy">{t("mold.slipPieceDrags", { piece: name, area: formatPrintCheckArea(piece.dragMm2), from: lenNum(piece.dragFrom), to: lenText(piece.dragTo) })}</span></span>
                         </li>
                       ) : null}
                     </Fragment>);
@@ -452,17 +461,17 @@ export function MoldPanel({
                   {settings.slipMake === "cases" ? (slip.cases?.sizes ?? []).filter(tooBig).map((size) => (
                     <li key={`size-${size.name}${size.number}-${size.piece ?? 0}`} className="layer-check-row warning">
                       <span className="layer-check-row-text"><span className="layer-check-remedy">{printer
-                        ? t("mold.slipTooBig", { part: slipPanelName(size), x: grams(size.x), y: grams(size.y), z: grams(size.z), w: grams(workspace.width), d: grams(workspace.depth), h: grams(printer.height) })
-                        : t("mold.slipTooBigPlate", { part: slipPanelName(size), x: grams(size.x), y: grams(size.y), w: grams(workspace.width), d: grams(workspace.depth) })}</span></span>
+                        ? t("mold.slipTooBig", { part: slipPanelName(size), x: lenNum(size.x), y: lenNum(size.y), z: lenText(size.z), w: lenNum(workspace.width), d: lenNum(workspace.depth), h: lenText(printer.height) })
+                        : t("mold.slipTooBigPlate", { part: slipPanelName(size), x: lenNum(size.x), y: lenText(size.y), w: lenNum(workspace.width), d: lenText(workspace.depth) })}</span></span>
                     </li>
                   )) : null}
                   {slip.flags.filter((flag) => flag.kind !== "locks").map((flag) => (
                     <li key={flag.kind} className="layer-check-row warning">
                       <span className="layer-check-row-text"><span className="layer-check-remedy">{flag.kind === "seamInFoot"
-                        ? t("mold.slipFlag.seamInFoot", { seam: formatEstimateNumber(flag.seam, 1), foot: formatEstimateNumber(flag.foot, 1) })
-                        : flag.kind === "keysThin" ? t("mold.slipFlag.keysThin", { plaster: formatEstimateNumber(flag.plaster, 0), key: formatEstimateNumber(flag.key, 1) })
+                        ? t("mold.slipFlag.seamInFoot", { seam: lenText(flag.seam), foot: lenText(flag.foot) })
+                        : flag.kind === "keysThin" ? t("mold.slipFlag.keysThin", { plaster: lenText(flag.plaster), key: lenText(flag.key) })
                         : flag.kind === "narrow" ? t("mold.slipFlag.narrow", { degrees: formatEstimateNumber(flag.degrees, 0) })
-                        : flag.kind === "clipsThick" ? t("mold.slipFlag.clipsThick", { mm: formatEstimateNumber(flag.mm, 1) })
+                        : flag.kind === "clipsThick" ? t("mold.slipFlag.clipsThick", { mm: lenText(flag.mm) })
                         : t("mold.slipFlag.noHollow")}</span></span>
                     </li>
                   ))}
@@ -602,7 +611,7 @@ export function MoldPanel({
                 <ul className="layer-check-list" aria-label={t("mold.mix")}>
                   {shownWarnings.map((warning) => (
                     <li key={warning} className="layer-check-row hint" data-kind={warning}>
-                      <span className="layer-check-row-text"><span className="layer-check-remedy">{moldWarningText(warning, 0, figures.rimCut)}</span></span>
+                      <span className="layer-check-row-text"><span className="layer-check-remedy">{moldWarningText(warning, 0, figures.rimCut, workspace)}</span></span>
                     </li>
                   ))}
                 </ul>

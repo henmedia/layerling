@@ -1,4 +1,5 @@
 import type { StretchOptions } from "@/lib/stretchPattern";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
@@ -486,10 +487,10 @@ export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options:
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */
-export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal): Promise<MoldShapeResult> {
-  const onPage = () => moldForShapes([...targets], options);
+export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<MoldShapeResult> {
+  const onPage = () => moldForShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options, workspace }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**

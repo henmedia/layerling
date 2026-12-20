@@ -2,12 +2,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MagnetPocketPanel } from "@/components/workplane/MagnetPocketPanel";
+import { MoldPanel } from "@/components/workplane/MoldPanel";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { ThreadInsertPanel } from "@/components/workplane/ThreadInsertPanel";
 import type { WorkplaneShape } from "@/types/layerling";
 import { setLanguage, t } from "@/lib/i18n";
 import { magnetPocketMeasures, magnetPocketSummary, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { MOLD_DEFAULTS, moldNotes, moldWarningText } from "@/lib/moldTool";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -315,5 +317,32 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     const frameIn = renderInspector(frame, INCH_WS);
     expect(frameIn).toContain("Rabbet depth:");
     expect(frameIn).not.toContain("× 150 mm");
+  });
+
+  it("moldWarningText, moldNotes, and MoldPanel format lengths in workspace units", () => {
+    setLanguage("en");
+    expect(moldWarningText("rimCut", 0, 1.25, MM_WS)).toContain("1.3 mm lower");
+    expect(moldWarningText("rimCut", 0, 25.4, INCH_WS)).toContain("1 in lower");
+    expect(moldWarningText("rimCut", 0, 25.4, INCH_WS)).not.toContain(" mm");
+
+    const dieRes = { parts: [], volume: 0, warnings: [], keys: 0, vents: 0, sprues: 0, clearance: 0.07 };
+    expect(moldNotes(dieRes, "die", MM_WS)).toEqual(["Clearance per side: 0.07 mm."]);
+    expect(moldNotes({ ...dieRes, clearance: 6.35 }, "die", INCH_WS)).toEqual(["Clearance per side: ¼ in."]);
+
+    const noop = () => {};
+    const htmlIn = renderToStaticMarkup(createElement(MoldPanel, {
+      targetName: "Cup",
+      settings: { ...MOLD_DEFAULTS, kind: "die", dieMode: "form", material: 6.35 },
+      workspace: INCH_WS,
+      analysis: null,
+      figures: null,
+      analysing: false,
+      busy: false,
+      onChange: noop,
+      onApply: noop,
+      onCancel: noop,
+    }));
+    expect(htmlIn).toContain("Clearance per side: ¼ in");
+    expect(htmlIn).not.toContain("mm, the material");
   });
 });

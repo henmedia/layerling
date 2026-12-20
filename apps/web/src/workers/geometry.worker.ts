@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import type { StretchOptions } from "@/lib/stretchPattern";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
@@ -103,8 +104,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: LidOptions };
       result = await lidForShapes(targets, options);
     } else if (request.task === "mold") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: MoldOptions };
-      result = await moldForShapes(targets, options);
+      const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: MoldOptions; workspace?: WorkplaneWorkspaceSettings };
+      result = await moldForShapes(targets, options, workspace);
     } else if (request.task === "moldCheck") {
       const { targets, masterKey, options } = args as { targets?: WorkplaneShape[]; masterKey?: number; options: MoldOptions };
       // The panel's master is built once and kept under its key: the next check comes without the shapes.
