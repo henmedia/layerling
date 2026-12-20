@@ -1127,3 +1127,15 @@ scenes["intersect"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("intersect");
 };
+// The side count of a round shape: eight sides beside a smooth cylinder, with the Sides slider in the settings.
+scenes["side-count"] = async (ctx) => {
+  await freshEditor(ctx);
+  const rough = await create(ctx, { kind: "cylinder", x: -24, z: 0, width: 36, depth: 36, height: 26, color: ORANGE });
+  await create(ctx, { kind: "cylinder", x: 24, z: 0, width: 36, depth: 36, height: 26, color: BLUE });
+  await ctx.mcp("update_object", { id: rough, sides: 8 });
+  await select(ctx, [rough]);
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.sides"));
+  await quiet(ctx, 1500);
+  await ctx.shot("side-count");
+};

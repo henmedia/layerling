@@ -106,6 +106,8 @@ Barve delovne površine v nastavitvah imajo svoj preprostejši izbirnik, z barvn
 
 Okrogle oblike, kot so valj, stožec, cev, elipsa ali izvrtine, imajo v lastnostih stikalo {{ui:prop.sidesFollowSize}} in drsnik {{ui:prop.sides}}. {{ui:shape.torus}} ima dva drsnika: {{ui:prop.torusSides}} okoli obroča in {{ui:prop.torusSteps}} okoli cevi. Tudi tam sledita velikosti, dokler ju ne primeš, zato velik torus ne kaže robov. Ozadje: za prikaz ter za STL, 3MF in OBJ layerling krog nariše kot večkotnik iz mnogo majhnih stranic. Več stranic, bolj gladko, a več trikotnikov.
 
+![Dva valja: oranžni z le 8 stranicami, modri gladek, v nastavitvah pa drsnik Stranice.](shot:side-count)
+
 {{ui:prop.torusTube}} določa, kako debela je cev, gledano od zgoraj. Višina cev le stisne ali raztegne, zato plosk obroč obdrži luknjo; pri polovici zunanje mere se luknja zapre. Še debelejša cev je širša od obroča: torus ostane zunaj okrogel, namesto luknje pa ima zgoraj in spodaj vdolbino; pri celotni zunanji meri je krogla. Ko vlečeš ročaje, se cev skalira skupaj z obliko. Natančno telo za posnetja, zaokrožitve in STEP ostane le torus, katerega cev je tako debela, kot je torus visok.
 
 {{ui:prop.torusAngle}} (od 1 do 360°) pusti samo del cevi: reža se odpre zgoraj in raste navzdol na obeh straneh enako, zato pri 180° ostane spodnja polovica, zgoraj ravna. Spodnji del ostane vedno, zato torus leži na plošči. {{ui:prop.torusRingAngle}} pusti samo del obroča, gledano od zgoraj od dvanajste ure v smeri urinega kazalca, z ravnimi konci; oba kota lahko združiš. {{ui:prop.torusHollow}} naredi cev votlo kot rešilni obroč, steno nastavi {{ui:prop.torusWall}} (na začetku 1 mm; sivo, dokler je cev polna).
