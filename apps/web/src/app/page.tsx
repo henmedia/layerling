@@ -18,7 +18,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
-import { sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
+import { sharedListingFailureOutcome, sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { cardTooltip } from "@/lib/cardTooltip";
 import { folderNameParts } from "@/lib/folderEmoji";
@@ -1757,14 +1757,15 @@ export default function Home() {
     let wanted = path ?? sharedPathRef.current;
     setSharedSearchNonce((current) => current + 1);
     setSharedProjectsLoading(true);
+    const wasEnabled = sharedEnabledRef.current;
     try {
       type Listing = { enabled?: boolean; path?: string; total?: number; folders?: SharedFolder[]; allFolders?: string[]; projects?: SharedProject[]; error?: string };
       let response: Response;
-      let payload: Listing;
+      let payload: Listing | null;
       for (;;) {
         const query = wanted ? `?path=${encodeURIComponent(wanted)}` : "";
         response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store", signal: controller.signal });
-        payload = await response.json() as Listing;
+        payload = await response.json().catch(() => null) as Listing | null;
         if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
         // A folder deleted or renamed in another tab answers 404 without "enabled": that hid the whole server tab.
         // The folder above it is shown instead (Antigravity round 33).
@@ -1775,29 +1776,47 @@ export default function Home() {
         break;
       }
       if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
+      if (!response.ok || !payload) {
+        const outcome = sharedListingFailureOutcome({ status: response.status, payload, wasEnabled });
+        sharedEnabledRef.current = outcome.keepEnabled;
+        setSharedProjectsEnabled(outcome.keepEnabled);
+        if (!outcome.keepEnabled) {
+          setSharedProjects([]);
+          setSharedFolders([]);
+          setSharedAllFolders([]);
+          setSharedTotal(null);
+        }
+        if (outcome.notice !== null) {
+          setDashboardNotice(outcome.notice ? localizedError(outcome.notice) : t("notice.sharedLoadFailed"));
+        }
+        return;
+      }
       sharedEnabledRef.current = Boolean(payload.enabled);
       setSharedProjectsEnabled(Boolean(payload.enabled));
       if (typeof payload.total === "number") setSharedTotal(payload.total);
       const listedProjects = Array.isArray(payload.projects) ? payload.projects : [];
       setSharedProjects(listedProjects);
-      if (response.ok && listedProjects.length > 0) {
+      if (listedProjects.length > 0) {
         updateDesignFavorites((current) => syncServerFavoritesFromListing(current, listedProjects.map(toServerFavorite)));
       }
       setSharedFolders(Array.isArray(payload.folders) ? payload.folders : []);
       setSharedAllFolders(Array.isArray(payload.allFolders) ? payload.allFolders : []);
       // A folder that is gone takes us back to where it was, not to an error.
       const landed = typeof payload.path === "string" ? payload.path : "";
-      sharedPathRef.current = response.ok ? landed : parentStorePath(wanted);
+      sharedPathRef.current = landed;
       setSharedPath(sharedPathRef.current);
-      if (!response.ok && payload.enabled) setDashboardNotice(payload.error ? localizedError(payload.error) : t("notice.sharedLoadFailed"));
     } catch {
       if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
-      sharedEnabledRef.current = false;
-      setSharedProjectsEnabled(false);
-      setSharedProjects([]);
-      setSharedFolders([]);
-      setSharedAllFolders([]);
-      setSharedTotal(null);
+      const outcome = sharedListingFailureOutcome({ status: null, payload: null, wasEnabled });
+      sharedEnabledRef.current = outcome.keepEnabled;
+      setSharedProjectsEnabled(outcome.keepEnabled);
+      if (!outcome.keepEnabled) {
+        setSharedProjects([]);
+        setSharedFolders([]);
+        setSharedAllFolders([]);
+        setSharedTotal(null);
+      }
+      if (outcome.notice !== null) setDashboardNotice(t("notice.sharedLoadFailed"));
     } finally {
       if (seq === sharedRefreshSeqRef.current) {
         setSharedProjectsLoading(false);

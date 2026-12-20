@@ -46,3 +46,20 @@ export function sharedProjectThumbnailUrl(endpoint: string, design: { fileName: 
   if (design.path) query.set("path", design.path);
   return `${endpoint}?${query.toString()}`;
 }
+
+/**
+ * Decides whether a failed listing request to the shared-projects endpoint should keep the server tab visible
+ * and which notice to show (`null` means stay silent, `""` means show the generic load-failed notice).
+ */
+export function sharedListingFailureOutcome(input: {
+  status: number | null;
+  payload: { enabled?: boolean; error?: string } | null;
+  wasEnabled: boolean;
+}): { keepEnabled: boolean; notice: string | null } {
+  if (input.payload?.enabled === false) return { keepEnabled: false, notice: null };
+  if ((input.status === 404 || input.status === null) && !input.wasEnabled) return { keepEnabled: false, notice: null };
+  return {
+    keepEnabled: input.wasEnabled || Boolean(input.payload?.enabled),
+    notice: typeof input.payload?.error === "string" ? input.payload.error : "",
+  };
+}
