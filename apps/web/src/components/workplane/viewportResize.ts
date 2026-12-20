@@ -5,6 +5,7 @@ import { type ShapeInspectorUpdateOptions } from "@/components/workplane/ShapeIn
 import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
@@ -586,6 +587,11 @@ function resizeShapeFromFrameHandleBox(
     nextWidth = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { width: nextWidth }) }).width;
     nextDepth = nextWidth;
   }
+  // A print-in-place bearing keeps its outer diameter within [MIN, MAX] before the middle is placed.
+  if (!lying && shape.kind === "bearing" && (signs.x || signs.z)) {
+    nextWidth = bearingFootprint({ ...shape, ...bearingFromSize(shape, { width: nextWidth }) }).width;
+    nextDepth = nextWidth;
+  }
 
   // Shift on a corner keeps every proportion, height included.
   let uniformScale = 1;
@@ -677,6 +683,16 @@ function resizeShapeFromFrameHandleBox(
       if (z.fixed) flipZ = false;
     }
     uniformScale = 1;
+  }
+  if (lying && shape.kind === "bearing" && (signs.x || signs.z)) {
+    const clampAxis = (axis: THREE.Vector3, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      if (own === "height") return bearingFootprint({ ...shape, ...bearingFromSize(shape, { height: next }) }).height;
+      if (own === "width" || own === "depth") return bearingFootprint({ ...shape, ...bearingFromSize(shape, { width: next }) }).width;
+      return next;
+    };
+    if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
+    if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
   }
   const least = leastOwnSizes(shape);
   if (least && (signs.x || signs.z)) {
@@ -788,11 +804,13 @@ export function resizeKeepingProportionsFromHeight(
   const least = Math.max(0, ...items.map(({ startShape }) => {
     const own = leastOwnSizes(startShape);
     if (own) return Math.max(own.height / startShape.height, own.width / shapeWidth(startShape), own.depth / shapeDepth(startShape));
-    if (startShape.kind !== "pulley" && startShape.kind !== "gridfinity") return 0;
+    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity") return 0;
     const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
     const size = startShape.kind === "pulley"
       ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
-      : gridfinityFootprintPatch({ ...startShape, ...small });
+      : startShape.kind === "bearing"
+        ? bearingFootprint({ ...startShape, ...bearingFromSize(startShape, small) })
+        : gridfinityFootprintPatch({ ...startShape, ...small });
     return Math.max(size.height / startShape.height, size.width / shapeWidth(startShape), size.depth / shapeDepth(startShape));
   }));
   const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
@@ -995,6 +1013,18 @@ export function resizeShapeAlongFrameNormal(
   if (shape.kind === "pulley" && !shape.rotationX && !shape.rotationZ) {
     const height = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
     return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+  }
+  // A bearing (Discussion #2894) keeps its axial width and outer diameter within limits before anchoring.
+  if (shape.kind === "bearing") {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own === "height") {
+      const height = bearingFootprint({ ...shape, ...bearingFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+    }
+    if (own === "width" || own === "depth") {
+      const diameter = bearingFootprint({ ...shape, ...bearingFromSize(shape, { width: Math.abs(nextFrameHeight) }) }).width;
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * diameter, resizingFromBottom));
+    }
   }
   return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));
 }
