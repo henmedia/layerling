@@ -357,6 +357,8 @@ Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-parto
 
 Ramka większa niż stół drukarki: {{ui:pictureFrame.split}} w ustawieniach ramki otwiera {{ui:editor.tool.split}} w trybie {{ui:split.modeFit}}, który tnie ją na części mieszczące się na stole i łączone łącznikami. Wiersz nad przyciskiem mówi, czy ramka mieści się w całości, czy na ile części zostanie pocięta. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
+Przy jednym wieszaku pośrodku górnej listwy cięcie przesuwa się nieco obok szczeliny na gwóźdź, jeśli stół ma miejsce, więc oba kawałki dostają łączniki, a szczelina zostaje cała.
+
 ## Elementy budynków do makiet domów
 
 Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 62 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:

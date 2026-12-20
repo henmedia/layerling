@@ -357,6 +357,8 @@ Linjen under innstillingene sier hvor store glass, passepartout og bakplate kan 
 
 En ramme som er større enn byggeplaten: {{ui:pictureFrame.split}} under rammens innstillinger åpner {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som kutter den i deler som får plass på platen og settes sammen med koblinger. Linjen over knappen sier om rammen får plass hel, eller hvor mange deler den kuttes i. En bilderamme med glatt ytterkant er en eksakt kropp: den tar avrundinger, faser og hull og blir med i STEP-eksporten. Rammer med mønstret ytterkant forblir et nett, som fortsatt kan grupperes, kuttes og eksporteres som STL eller 3MF.
 
+Med én oppheng midt på den øverste lista flytter snittet seg litt til siden for nøkkelhullsporet der platen har plass, så begge bitene får sine koblinger og sporet forblir helt.
+
 ## Bygningsdeler til modellhus
 
 Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et modellhus eller en modelljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én rute for hver stil. En rute setter inn en del i sin stil; i delens kort velger du så hvilken som helst av de 62 delene under {{ui:archPart.model}}, avgrenset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ut fra innstillingene sine, så alt kan endres når som helst:

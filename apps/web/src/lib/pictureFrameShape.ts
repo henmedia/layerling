@@ -19,7 +19,7 @@ type Sized = { width?: number; depth?: number; height: number; size?: number };
 type FrameFields = { pictureFrame?: PictureFrameSettings };
 
 const BUILD_CACHE_SIZE = 12;
-const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number } }>();
+const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number }; centre: { x: number; y: number } }>();
 
 /**
  * The frame at its own size in the editor's frame: its triangles, nine numbers each, centred in x and z and standing on
@@ -49,7 +49,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     triangles[k * 3 + 1] = positions[p + 2];
     triangles[k * 3 + 2] = -(positions[p + 1] - cy);
   }
-  const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) } };
+  const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) }, centre: { x: cx, y: cy } };
   buildCache.set(key, build);
   while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
   return build;
@@ -143,6 +143,28 @@ export function pictureFrameTriangles(shape: FrameFields & Sized): Float32Array 
     out[i + 2] = source[i + 2] * sz;
   }
   return out;
+}
+
+/**
+ * The boxes round the frame's keyhole slots in the shape's own frame (before it is placed and turned), at the size of its
+ * box: x across, y up from the back, z with the picture's top towards -z, as pictureFrameTriangles draws them. Each
+ * holds the round hole, the slot above it and the chamber behind the lip, down to the back. Empty without hangers.
+ */
+export function pictureFrameKeyholeBoxes(shape: FrameFields & Sized): Array<{ min: [number, number, number]; max: [number, number, number] }> {
+  const { keyholes } = pictureFrameHangerLayout(shape.pictureFrame);
+  if (!keyholes.length) return [];
+  const { size: natural, centre } = naturalBuild(shape.pictureFrame);
+  const ratio = (value: number | undefined, own: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  const r = PICTURE_FRAME_KEYHOLE.head / 2;
+  return keyholes.map((hole) => {
+    // The generator's (x, y, height) to the editor's (x, height, -y), as naturalBuild turns the triangles.
+    const xs = [(hole.x - r - centre.x) * sx, (hole.x + r - centre.x) * sx];
+    const zs = [-(hole.y + hole.travel + r - centre.y) * sz, -(hole.y - r - centre.y) * sz];
+    return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), (hole.lip + hole.chamber) * sy, Math.max(...zs)] };
+  });
 }
 
 /** The frame as the view draws it, and the mesh the editor's other tools take (editorMeshCore). */

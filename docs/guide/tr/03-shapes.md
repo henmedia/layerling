@@ -357,6 +357,8 @@ Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne bü
 
 Baskı tablasından büyük bir çerçeve: çerçevenin ayarları altındaki {{ui:pictureFrame.split}}, {{ui:editor.tool.split}} aracını {{ui:split.modeFit}} ile açar; bu, çerçeveyi tablaya sığan ve bağlantı parçalarıyla birleşen parçalara keser. Düğmenin üstündeki satır, çerçevenin bütün olarak sığıp sığmadığını ya da kaç parçaya kesileceğini söyler. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
+Üst çıtanın ortasında tek askı varsa, kesim tablada yer olduğu sürece anahtar deliği yuvasının biraz yanına kayar; böylece iki parça da bağlantı parçalarını alır ve yuva bütün kalır.
+
 ## Maket evler için yapı parçaları
 
 Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân cepheleri, çatı pencereleri, bacalar, gargoyller ve tabelalar: kütüphanede {{ui:library.section.architecture}} altında bulunurlar, her stil için bir kutucuk. Bir kutucuk kendi stilinde bir parça ekler; parçanın kartında {{ui:archPart.model}} altında 62 parçadan herhangi birini seçebilir, listeyi {{ui:archPart.style}} ile veya {{ui:archPart.search}} alanına bir kelime yazarak daraltabilirsiniz. Parça kendi ayarlarından oluşturulur, bu yüzden her şeyi her an değiştirebilirsiniz:

@@ -357,6 +357,8 @@ La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro
 
 Una cornice più grande del piano di stampa: {{ui:pictureFrame.split}}, sotto le impostazioni della cornice, apre {{ui:editor.tool.split}} in {{ui:split.modeFit}}, che la taglia in pezzi che stanno sul piano e si uniscono con connettori. La riga sopra il pulsante dice se la cornice sta intera o in quanti pezzi viene tagliata. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
+Con un solo gancio al centro del lato superiore, il taglio si sposta un po' accanto alla sua asola a buco di serratura dove il piatto ha spazio, così entrambi i pezzi ricevono i loro connettori e l'asola resta intera.
+
 ## Elementi per case in miniatura
 
 Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 62 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:

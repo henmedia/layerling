@@ -357,6 +357,8 @@ Raden under inställningarna säger hur stora glas, passepartout och bakskiva f�
 
 En ram som är större än byggplattan: {{ui:pictureFrame.split}} under ramens inställningar öppnar {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som skär den i delar som får plats på plattan och fogas ihop med kopplingar. Raden ovanför knappen säger om ramen får plats hel eller i hur många delar den skärs. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
+Med en upphängning mitt på den övre listen flyttar snittet sig en bit vid sidan av nyckelhålsspåret där bädden har plats, så båda bitarna får sina kopplingar och spåret förblir helt.
+
 ## Husdelar för modellhus
 
 Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 62 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:

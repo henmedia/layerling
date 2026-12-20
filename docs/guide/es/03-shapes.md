@@ -357,6 +357,8 @@ La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y 
 
 Un marco más grande que la cama de impresión: {{ui:pictureFrame.split}}, en los ajustes del marco, abre {{ui:editor.tool.split}} en {{ui:split.modeFit}}, que lo corta en piezas que caben en la cama y se unen con conectores. La línea sobre el botón dice si el marco cabe entero o en cuántas piezas se corta. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
+Con un solo colgador en el centro del travesaño superior, el corte se desplaza un poco al lado de su ranura de bocallave donde la cama tiene sitio, así ambas piezas reciben sus conectores y la ranura queda entera.
+
 ## Piezas para casas en miniatura
 
 Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros para una casa en miniatura o una maqueta de tren: la biblioteca los tiene en {{ui:library.section.architecture}}, una ficha por estilo. Una ficha añade una pieza de su estilo; en la tarjeta de la pieza eliges cualquiera de las 62 piezas en {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una palabra en {{ui:archPart.search}}. La pieza se construye a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:

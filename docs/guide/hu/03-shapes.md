@@ -357,6 +357,8 @@ A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a pasz
 
 A nyomtatóasztalnál nagyobb keret: a keret beállításai alatti {{ui:pictureFrame.split}} a {{ui:editor.tool.split}} eszközt a {{ui:split.modeFit}} módban nyitja meg, amely az asztalra férő, csatlakozókkal összeköthető darabokra vágja. A gomb feletti sor megmondja, hogy a keret egyben ráfér-e, vagy hány darabra vágja. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
+Ha a felső léc közepén egy akasztó van, a vágás kicsit a kulcslyuk mellé kerül, ahol a tálcán van hely, így mindkét darab megkapja az összekötőit, és a kulcslyuk egészben marad.
+
 ## Épületelemek makettházakhoz
 
 Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 62 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:

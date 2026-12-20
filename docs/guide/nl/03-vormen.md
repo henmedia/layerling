@@ -357,6 +357,8 @@ De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand 
 
 Een lijst die groter is dan het printbed: {{ui:pictureFrame.split}} onder de instellingen van de lijst opent {{ui:editor.tool.split}} in {{ui:split.modeFit}}, dat hem in stukken snijdt die op het bed passen en met verbinders aan elkaar gaan. De regel boven de knop zegt of de lijst in zijn geheel past of in hoeveel stukken hij wordt gesneden. Een fotolijst met een gladde buitenrand is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Lijsten met een bewerkte buitenrand blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
+Met één ophanging in het midden van de bovenlat schuift de snede een stukje naast de sleutelgatsleuf, waar het bed ruimte heeft. Zo krijgen beide stukken hun verbinders en blijft de sleuf heel.
+
 ## Bouwdelen voor modelhuizen
 
 Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangborden voor een modelhuis of een modelspoorbaan: de bibliotheek heeft ze onder {{ui:library.section.architecture}}, één tegel per stijl. Een tegel zet een bouwdeel van die stijl neer; in de kaart van het bouwdeel kies je onder {{ui:archPart.model}} elk van de 62 bouwdelen, beperkt met {{ui:archPart.style}} of met een woord onder {{ui:archPart.search}}. Het bouwdeel wordt uit zijn instellingen gebouwd, dus alles is altijd te veranderen:

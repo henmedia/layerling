@@ -357,6 +357,8 @@ A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do
 
 Uma moldura maior que a mesa de impressão: {{ui:pictureFrame.split}}, nos ajustes da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na mesa e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
+Com um único gancho no meio da barra de cima, o corte se desloca um pouco para o lado do rasgo de buraco de fechadura onde a mesa tem espaço, assim as duas peças recebem seus conectores e o rasgo fica inteiro.
+
 ## Peças de construção para casas em miniatura
 
 Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placas para uma casa em miniatura ou uma maquete de ferrovia: a biblioteca as tem em {{ui:library.section.architecture}}, um bloco para cada estilo. Um bloco insere uma peça do seu estilo; no cartão da peça você escolhe qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas configurações, então tudo pode ser mudado a qualquer momento:
