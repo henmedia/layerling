@@ -950,6 +950,11 @@ button {
   font-size: 14px;
 }
 
+.dashboard-search:has(input:focus-visible) {
+  outline: 2px solid #d07313;
+  outline-offset: 2px;
+}
+
 /* The X that empties the search, at the end of the field. */
 .dashboard-search-clear {
   display: grid;
@@ -2415,6 +2420,11 @@ html[data-theme="dark"] .announcement-body li::marker {
   color: inherit;
   background: transparent;
   font: inherit;
+}
+
+.dashboard-select:has(select:focus-visible) {
+  outline: 2px solid #d07313;
+  outline-offset: 2px;
 }
 
 .dashboard-segmented {
@@ -8950,6 +8960,11 @@ html[data-theme="dark"] .panel-grip:hover {
   -moz-appearance: textfield;
 }
 
+.section-number-wrap:has(.section-number-input:focus-visible) {
+  outline: 2px solid #d07313;
+  outline-offset: 2px;
+}
+
 .section-number-input::-webkit-outer-spin-button,
 .section-number-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -15374,6 +15389,11 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
+}
+
+.workspace-color-popover-footer label:has(input:focus-visible) {
+  outline: 2px solid #d07313;
+  outline-offset: 2px;
 }
 
 .workspace-color-reset {
