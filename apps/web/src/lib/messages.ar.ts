@@ -8584,7 +8584,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedHintCopy": "أحدث تغييراتك موجودة في علامة التبويب هذه فقط: لا تغلقها ولا تعِد تحميلها. احتفظ بنسخة عبر تصدير ← LYL.",
   "notice.designNotSavedSaveCopy": "احفظ نسخة على هذا الحاسوب",
   "notice.designNotSavedSaveCopyHint": "تحتوي النسخة على التصميم كما هو الآن، من دون خطوات التراجع، كملف LYL في مجلد التنزيلات. لا يتغير شيء في المتصفح.",
-  "notice.storageBroken": "يرفض المتصفح حفظ أي شيء لـ layerling رغم أن معظم مساحته فارغة: تخزينه لهذا الموقع تالف، وحذف التصاميم لن يفيد. احفظ هذا التصميم عبر «تصدير» ← LYL والباقي عبر «{backupAll}» في صفحة البداية. ثم احذف بيانات موقع layerling.com من إعدادات المتصفح (في Chrome: chrome://settings/content/all)، وافتح layerling من جديد واستعد النسخة الاحتياطية.",
+  "notice.storageBroken": "يعرض المتصفح مساحة خالية، لكن حتى اختبار كتابة كمية صغيرة من البيانات فشل. السبب غير معروف.",
   "notice.designNotSavedDetail": "التفاصيل: {detail}",
   "notice.designNotSavedFold": "طيّ",
   "notice.designNotSavedUnfold": "إظهار الملاحظة",

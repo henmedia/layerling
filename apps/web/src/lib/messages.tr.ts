@@ -7893,7 +7893,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "En son değişiklikleriniz yalnızca bu sekmede: sekmeyi kapatmayın veya yenilemeyin. Dışa Aktar → LYL ile bir kopya saklayın.",
   "notice.designNotSavedSaveCopy": "Bu bilgisayara bir kopya kaydet",
   "notice.designNotSavedSaveCopyHint": "Kopya, tasarımı geri alma adımları olmadan şu anki hâliyle, indirilenler klasörünüzde bir LYL dosyası olarak içerir. Tarayıcıda hiçbir şey değişmez.",
-  "notice.storageBroken": "Tarayıcı, alanının çoğu boş olmasına rağmen layerling için veri depolamayı reddediyor: bu site için depolama alanı bozulmuş durumda ve tasarımları silmek işe yaramayacaktır. Bu tasarımı Dışa Aktar → LYL ile, diğerlerini ise başlangıç sayfasındaki \"{backupAll}\" ile saklayın. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da: chrome://settings/content/all), layerling'i tekrar açın ve yedeği geri yükleyin.",
+  "notice.storageBroken": "Tarayıcı boş alan gösteriyor ancak küçük bir yazma denemesi bile başarısız oldu. Nedeni bilinmiyor.",
   "notice.designNotSavedDetail": "Ayrıntılar: {detail}",
   "notice.designNotSavedFold": "Daralt",
   "notice.designNotSavedUnfold": "Mesajı göster",

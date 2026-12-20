@@ -208,7 +208,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
+Tarayıcı boş alan gösteriyor ancak küçük bir yazma denemesi bile başarısız oldu. Nedeni bilinmiyor. {{ui:notice.designNotSavedSaveCopy}} ile mevcut tasarımı geçmiş olmadan .lyl dosyası olarak indir. Sekmeyi kapatmadan önce dosyayı kontrol et. Diğer tasarımları başlangıç sayfasında {{ui:dashboard.backupAll}} ile yedekle. Sorun tekrarlanırsa hata raporu oluştur.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 

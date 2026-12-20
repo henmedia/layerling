@@ -7896,7 +7896,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Vos dernières modifications n'existent que dans cet onglet : ne le fermez pas et ne le rechargez pas. Gardez une copie avec Exporter → LYL.",
   "notice.designNotSavedSaveCopy": "Enregistrer une copie sur cet ordinateur",
   "notice.designNotSavedSaveCopyHint": "La copie contient le design tel qu'il est maintenant, sans ses étapes d'annulation, sous forme de fichier LYL dans vos téléchargements. Rien ne change dans le navigateur.",
-  "notice.storageBroken": "Le navigateur refuse de stocker quoi que ce soit pour layerling, alors que la plus grande partie de l'espace est libre : son stockage pour ce site est endommagé, et supprimer des conceptions n'y changera rien. Gardez cette conception avec Export → LYL et les autres avec « {backupAll} » sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome : chrome://settings/content/all), rouvrez layerling et restaurez la sauvegarde.",
+  "notice.storageBroken": "Le navigateur indique de l’espace libre, mais même un petit test d’écriture a échoué. La cause reste inconnue.",
   "notice.designNotSavedDetail": "Détails : {detail}",
   "notice.designNotSavedFold": "Réduire",
   "notice.designNotSavedUnfold": "Afficher l'avis",

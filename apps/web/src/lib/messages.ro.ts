@@ -8119,7 +8119,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedHintCopy": "Cele mai recente modificări se află doar în această filă: nu o închide și nu o reîncărca. Păstrează o copie cu Exportă → LYL.",
   "notice.designNotSavedSaveCopy": "Salvează o copie pe acest computer",
   "notice.designNotSavedSaveCopyHint": "Copia conține proiectul așa cum este acum, fără pașii de anulare, ca fișier LYL în descărcările tale. În browser nu se schimbă nimic.",
-  "notice.storageBroken": "Browserul refuză să stocheze ceva pentru layerling, deși cea mai mare parte din spațiu este liberă: spațiul său de stocare pentru acest site este deteriorat, iar ștergerea proiectelor nu va ajuta. Păstrează acest proiect cu Exportă → LYL și pe celelalte cu \"{backupAll}\" pe pagina de start. Apoi șterge datele site-ului layerling.com în setările browserului (în Chrome: chrome://settings/content/all), deschide din nou layerling și restaurează copia de rezervă.",
+  "notice.storageBroken": "Browserul indică spațiu liber, dar chiar și un mic test de scriere a eșuat. Cauza este necunoscută.",
   "notice.designNotSavedDetail": "Detalii: {detail}",
   "notice.designNotSavedFold": "Restrânge",
   "notice.designNotSavedUnfold": "Afișează mesajul",

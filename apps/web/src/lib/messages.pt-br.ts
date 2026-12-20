@@ -7899,7 +7899,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "As suas alterações mais recentes estão só nesta aba: não a feche nem a recarregue. Guarde uma cópia com Exportar → LYL.",
   "notice.designNotSavedSaveCopy": "Salvar uma cópia neste computador",
   "notice.designNotSavedSaveCopyHint": "A cópia contém o projeto como está agora, sem as etapas de desfazer, como arquivo LYL nos seus downloads. Nada muda no navegador.",
-  "notice.storageBroken": "O navegador se recusa a guardar qualquer coisa para o layerling, embora a maior parte do espaço esteja livre: o armazenamento dele para este site está danificado, e excluir projetos não vai ajudar. Guarde este projeto com Exportar → LYL e os outros com “{backupAll}” na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome: chrome://settings/content/all), abra o layerling de novo e restaure o backup.",
+  "notice.storageBroken": "O navegador indica espaço livre, mas até um pequeno teste de gravação falhou. A causa é desconhecida.",
   "notice.designNotSavedDetail": "Detalhes: {detail}",
   "notice.designNotSavedFold": "Recolher",
   "notice.designNotSavedUnfold": "Mostrar o aviso",

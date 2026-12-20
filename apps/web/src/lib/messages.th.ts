@@ -7893,7 +7893,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "การเปลี่ยนแปลงล่าสุดของคุณอยู่ในแท็บนี้เท่านั้น: อย่าปิดหรือโหลดหน้าใหม่ เก็บสำเนาไว้ด้วย ส่งออก → LYL",
   "notice.designNotSavedSaveCopy": "บันทึกสำเนาลงในคอมพิวเตอร์เครื่องนี้",
   "notice.designNotSavedSaveCopyHint": "สำเนาจะมีดีไซน์ตามสภาพตอนนี้ โดยไม่มีขั้นตอนเลิกทำ เป็นไฟล์ LYL ในโฟลเดอร์ดาวน์โหลดของคุณ ไม่มีอะไรเปลี่ยนในเบราว์เซอร์",
-  "notice.storageBroken": "เบราว์เซอร์ไม่ยอมเก็บอะไรให้ layerling ทั้งที่พื้นที่ส่วนใหญ่ยังว่าง: ที่เก็บข้อมูลของไซต์นี้เสียหาย และการลบดีไซน์ไม่ช่วย เก็บดีไซน์นี้ไว้ด้วย ส่งออก → LYL และดีไซน์อื่นด้วย “{backupAll}” ในหน้าเริ่มต้น จากนั้นลบข้อมูลไซต์ของ layerling.com ในการตั้งค่าเบราว์เซอร์ (ใน Chrome: chrome://settings/content/all) เปิด layerling ใหม่ แล้วกู้คืนข้อมูลสำรอง",
+  "notice.storageBroken": "เบราว์เซอร์แสดงว่ามีพื้นที่ว่าง แต่แม้แต่การทดสอบเขียนข้อมูลขนาดเล็กก็ล้มเหลว ยังไม่ทราบสาเหตุ",
   "notice.designNotSavedDetail": "รายละเอียด: {detail}",
   "notice.designNotSavedFold": "พับเก็บ",
   "notice.designNotSavedUnfold": "แสดงข้อความ",
