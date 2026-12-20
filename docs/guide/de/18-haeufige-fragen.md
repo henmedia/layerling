@@ -132,7 +132,7 @@ Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellu
 
 ### Warum flackern zwei bündige Flächen, oder wie sehe ich, dass zwei Flächen bündig liegen?
 
-Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesCalm}}, sodass bündige Flächen von Aussparungen, ausgewählten und ungewählten Körpern nicht flackern. Mit {{ui:workspace.flushFacesHatch}} werden überlappende ebene Flächen des ausgewählten Körpers gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (Körper über 20.000 Dreiecke werden übersprungen); {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).
+Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesHatch}}: Bündige Flächen flackern nicht, und überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt {{ui:workspace.flushFacesCalm}}; {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).
 
 Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:ansicht-und-arbeitsebene#darstellung-achsenpfeile-und-kantenlinien)
 

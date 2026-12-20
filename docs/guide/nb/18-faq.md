@@ -132,7 +132,7 @@ Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 ### Hvorfor flimrer to fluktende flater, eller hvordan ser jeg at to flater er fluktende?
 
-Åpne innstillingene og finn {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesCalm}}, som hindrer at fluktende flater på hull, valgte og ikke-valgte kropper flimrer. Velg {{ui:workspace.flushFacesHatch}} for rolig å markere overlappende plane flater på valgt kropp mot alle andre synlige kropper med diagonal skravering (kropper over 20 000 trekanter hoppes over), eller {{ui:workspace.flushFacesFlicker}} for å få tilbake den tidligere flimringen (varierer etter grafikkort og nettleser).
+Åpne innstillingene og finn {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrer flimring på fluktende flater og rolig markerer overlappende plane flater på valgte kropper mot alle andre synlige kropper med diagonal skravering (svært fine nett over 20 000 trekanter hoppes over). Velg {{ui:workspace.flushFacesCalm}} hvis du foretrekker en rolig visning helt uten merker, eller {{ui:workspace.flushFacesFlicker}} for å få tilbake den tidligere flimringen (varierer etter grafikkort og nettleser).
 
 Mer: [Utseende: aksepiler og kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

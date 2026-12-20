@@ -132,7 +132,7 @@ Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
 ### Zakaj dve poravnani ploskvi utripata ali kako vidim, da sta dve ploskvi v isti ravnini?
 
-Odpri nastavitve in pod {{ui:workspace.appearance}} poišči {{ui:workspace.flushFaces}}. Privzeto je nastavljeno na {{ui:workspace.flushFacesCalm}}, kar prepreči utripanje poravnanih ploskev lukenj, izbranih in neizbranih teles. Izberi {{ui:workspace.flushFacesHatch}}, da s poševno šrafuro mirno označiš prekrivajoče se ravne ploskve izbranega telesa glede na vsa druga vidna telesa (telesa z več kot 20.000 trikotniki se preskočijo), ali {{ui:workspace.flushFacesFlicker}} za vrnitev prejšnjega utripanja (ki se razlikuje glede na grafično kartico in brskalnik).
+Odpri nastavitve in pod {{ui:workspace.appearance}} poišči {{ui:workspace.flushFaces}}. Privzeto je nastavljeno na {{ui:workspace.flushFacesHatch}}, kar prepreči utripanje poravnanih ploskev in s poševno šrafuro mirno označi prekrivajoče se ravne ploskve izbranih teles glede na vsa druga vidna telesa (zelo fine mreže z več kot 20.000 trikotniki se preskočijo). Izberi {{ui:workspace.flushFacesCalm}}, če raje delaš z mirnim pogledom brez kakršnihkoli oznak, ali {{ui:workspace.flushFacesFlicker}} za vrnitev prejšnjega utripanja (ki se razlikuje glede na grafično kartico in brskalnik).
 
 Več: [Videz: puščice osi in robne črte](chapter:pogled-in-delovna-ravnina#videz-puscice-osi-in-robne-crte)
 

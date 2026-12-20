@@ -727,7 +727,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Tenang",
   "workspace.flushFacesFlicker": "Seperti dahulu",
   "workspace.flushFacesHatch": "Lorekan",
-  "workspace.flushFacesHint": "Cara permukaan pada satah yang sama dilukis. Tenang menghalang kelipan. Seperti dahulu mematikan ofset kedalaman supaya permukaan sejajar berkelip (berbeza mengikut kad grafik dan pelayar). Lorekan menandakan permukaan rata bertindih bagi jasad dipilih berbanding semua jasad kelihatan lain secara tenang (jasad melebihi 20,000 segi tiga dilangkau).",
+  "workspace.flushFacesHint": "Cara permukaan pada satah yang sama dilukis. Lorekan (lalai) menandakan permukaan rata bertindih secara tenang — ia hanya muncul untuk jasad dipilih dan dilangkau pada jaringan sangat halus (melebihi 20,000 segi tiga). Pilih Tenang jika anda lebih suka bekerja tanpa sebarang tanda, atau Seperti dahulu untuk mematikan ofset kedalaman supaya permukaan sejajar berkelip (berbeza mengikut kad grafik dan pelayar).",
   "workspace.edgeColor": "Warna garis tepi",
   "workspace.sketchBackground": "Lakaran: latar belakang tetingkap (tema cerah)",
   "workspace.sketchPlateColor": "Lakaran: kawasan di bawah grid (tema cerah)",

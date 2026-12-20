@@ -132,7 +132,7 @@ Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
 ### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
 
-Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesCalm}}, som hindrar att ytor i samma plan på hål, valda och ovalda kroppar flimrar. Välj {{ui:workspace.flushFacesHatch}} för att lugnt markera överlappande plana ytor på den valda kroppen mot alla andra synliga kroppar med diagonal skraffering (kroppar med över 20 000 trianglar hoppas över), eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
+Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrar flimmer på ytor i samma plan och lugnt markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering (mycket fina nät med över 20 000 trianglar hoppas över). Välj {{ui:workspace.flushFacesCalm}} om du föredrar en lugn vy helt utan markeringar, eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
 
 Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

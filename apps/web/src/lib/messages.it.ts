@@ -731,7 +731,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Stabile",
   "workspace.flushFacesFlicker": "Come prima",
   "workspace.flushFacesHatch": "Tratteggio",
-  "workspace.flushFacesHint": "Come vengono disegnate le facce sullo stesso piano. Stabile evita lo sfarfallio. Come prima disattiva lo scostamento di profondità facendo sfarfallare le facce a filo (varia in base alla scheda grafica e al browser). Tratteggio evidenzia con calma le facce piane sovrapposte del corpo selezionato rispetto agli altri corpi visibili (i corpi oltre 20.000 triangoli vengono saltati).",
+  "workspace.flushFacesHint": "Come vengono disegnate le facce sullo stesso piano. Tratteggio (predefinito) evidenzia con calma le facce piane sovrapposte: compare solo per i corpi selezionati e viene saltato sulle mesh molto fitte (oltre 20.000 triangoli). Scegli Stabile se preferisci lavorare senza alcun segno, oppure Come prima per disattivare lo scostamento di profondità facendo sfarfallare le facce a filo (varia in base alla scheda grafica e al browser).",
   "workspace.edgeColor": "Colore delle linee dei bordi",
   "workspace.sketchBackground": "Schizzo: sfondo della finestra (tema chiaro)",
   "workspace.sketchPlateColor": "Schizzo: colore della superficie sotto la griglia (tema chiaro)",

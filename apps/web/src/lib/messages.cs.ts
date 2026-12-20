@@ -988,7 +988,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.flushFacesCalm": "Klidné",
   "workspace.flushFacesFlicker": "Jako dříve",
   "workspace.flushFacesHatch": "Šrafování",
-  "workspace.flushFacesHint": "Jak se vykreslují plochy ležící ve stejné rovině. Klidné zabraňuje blikání. Jako dříve vypne hloubkový posun, takže zarovnané plochy blikají (liší se podle grafické karty a prohlížeče). Šrafování klidně vyznačí překrývající se rovinné plochy vybraného tělesa vůči ostatním viditelným tělesům (tělesa nad 20 000 trojúhelníků se přeskakují).",
+  "workspace.flushFacesHint": "Jak se vykreslují plochy ležící ve stejné rovině. Šrafování (výchozí) klidně vyznačí překrývající se rovinné plochy — zobrazuje se jen pro vybraná tělesa a u velmi jemných sítí (nad 20 000 trojúhelníků) se vynechává. Pokud dáváš přednost práci zcela bez značek, zvol Klidné; Jako dříve vypne hloubkový posun, takže zarovnané plochy blikají (liší se podle grafické karty a prohlížeče).",
   "workspace.edgeColor": "Barva hran",
   "workspace.sketchBackground": "Náčrt: pozadí okna (světlý motiv)",
   "workspace.sketchPlateColor": "Náčrt: plocha pod mřížkou (světlý motiv)",

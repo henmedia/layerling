@@ -132,7 +132,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 為什麼兩個共面表面會閃爍，或者如何看出兩個面位於同一平面？
 
-開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesCalm}}，可防止孔洞、所選物體與未選物體的共面表面閃爍。選擇 {{ui:workspace.flushFacesHatch}} 可用平穩的斜向剖面線標示所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的物體會略過）；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
+開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesHatch}}，既可防止共面表面閃爍，又會以平穩的斜向剖面線標示所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的非常精細的網格會被略過）。若希望畫面穩定且不顯示任何標記，請選擇 {{ui:workspace.flushFacesCalm}}；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
 
 更多： [外觀：座標軸箭頭與邊線](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

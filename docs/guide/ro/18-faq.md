@@ -132,7 +132,7 @@ Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
 ### De ce pâlpâie două fețe la același nivel sau cum văd că două fețe sunt la același nivel?
 
-Deschide setările și caută {{ui:workspace.flushFaces}} sub {{ui:workspace.appearance}}. Implicit este setată pe {{ui:workspace.flushFacesCalm}}, ceea ce împiedică pâlpâirea fețelor la același nivel ale golurilor, corpurilor selectate și neselectate. Alege {{ui:workspace.flushFacesHatch}} pentru a evidenția printr-o hașurare diagonală calmă fețele plane suprapuse ale corpului selectat față de toate celelalte corpuri vizibile (corpurile de peste 20.000 de triunghiuri sunt omise), sau {{ui:workspace.flushFacesFlicker}} pentru a readuce pâlpâirea de dinainte (care diferă în funcție de placa video și browser).
+Deschide setările și caută {{ui:workspace.flushFaces}} sub {{ui:workspace.appearance}}. Implicit este setată pe {{ui:workspace.flushFacesHatch}}, ceea ce împiedică pâlpâirea fețelor la același nivel și evidențiază printr-o hașurare diagonală calmă fețele plane suprapuse ale corpurilor selectate față de toate celelalte corpuri vizibile (plasele foarte fine de peste 20.000 de triunghiuri sunt omise). Alege {{ui:workspace.flushFacesCalm}} dacă preferi o vedere calmă fără niciun marcaj, sau {{ui:workspace.flushFacesFlicker}} pentru a readuce pâlpâirea de dinainte (care diferă în funcție de placa video și browser).
 
 Mai mult: [Aspect: săgeți de axe și linii de muchie](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

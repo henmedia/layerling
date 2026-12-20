@@ -1247,7 +1247,7 @@ export function WorkspaceSettingsModal({
                     <span>{t("workspace.flushFaces")}</span>
                     <select
                       value={workspace.flushFaces}
-                      onChange={(event) => patchWorkspace({ flushFaces: normalizeFlushFaces(event.currentTarget.value, undefined, undefined, "calm") })}
+                      onChange={(event) => patchWorkspace({ flushFaces: normalizeFlushFaces(event.currentTarget.value, undefined, undefined, DEFAULT_WORKPLANE_WORKSPACE.flushFaces) })}
                     >
                       <option value="calm">{t("workspace.flushFacesCalm")}</option>
                       <option value="flicker">{t("workspace.flushFacesFlicker")}</option>

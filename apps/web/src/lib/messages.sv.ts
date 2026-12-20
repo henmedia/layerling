@@ -732,7 +732,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Lugn",
   "workspace.flushFacesFlicker": "Som tidigare",
   "workspace.flushFacesHatch": "Skraffering",
-  "workspace.flushFacesHint": "Hur ytor i samma plan ritas. Lugn förhindrar flimmer. Som tidigare stänger av djupförskjutningen så att ytor i samma plan flimrar (varierar beroende på grafikkort och webbläsare). Skraffering markerar lugnt överlappande plana ytor på den valda kroppen mot alla andra synliga kroppar (kroppar med över 20 000 trianglar hoppas över).",
+  "workspace.flushFacesHint": "Hur ytor i samma plan ritas. Skraffering (standard) markerar överlappande plana ytor lugnt — den visas bara för valda kroppar och hoppas över på mycket fina nät (över 20 000 trianglar). Välj Lugn om du hellre arbetar helt utan markeringar, eller Som tidigare för att stänga av djupförskjutningen så att ytor i samma plan flimrar (varierar beroende på grafikkort och webbläsare).",
   "workspace.edgeColor": "Kantlinjens färg",
   "workspace.sketchBackground": "Skiss: fönsterbakgrund (ljust tema)",
   "workspace.sketchPlateColor": "Skiss: yta under rutnätet (ljust tema)",

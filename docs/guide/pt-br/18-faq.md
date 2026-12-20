@@ -132,7 +132,7 @@ Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-vie
 
 ### Por que duas faces niveladas cintilam, ou como vejo se duas faces estão niveladas?
 
-Abra as configurações e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por padrão ela fica em {{ui:workspace.flushFacesCalm}}, que evita a cintilação em faces niveladas de furos, corpos selecionados e não selecionados. Escolha {{ui:workspace.flushFacesHatch}} para destacar com hachura diagonal calma as faces planas sobrepostas do corpo selecionado em relação aos outros corpos visíveis (corpos acima de 20.000 triângulos são ignorados), ou {{ui:workspace.flushFacesFlicker}} para voltar à cintilação anterior (que varia conforme a placa de vídeo e o navegador).
+Abra as configurações e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por padrão ela fica em {{ui:workspace.flushFacesHatch}}, que evita a cintilação em faces niveladas e destaca com hachura diagonal calma as faces planas sobrepostas de corpos selecionados em relação aos outros corpos visíveis (malhas muito finas acima de 20.000 triângulos são ignoradas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma visualização estável sem nenhuma marca, ou {{ui:workspace.flushFacesFlicker}} para voltar à cintilação anterior (que varia conforme a placa de vídeo e o navegador).
 
 Saiba mais: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

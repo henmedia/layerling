@@ -43,13 +43,14 @@ describe("background, workplane and edge line settings", () => {
     expect(effectiveHoleOpacity({ holeOpacity: 25, strongHoles: true })).toBe(25);
   });
 
-  it("defaults flushFaces to calm, accepts calm/flicker/hatch, and reads legacy booleans (Discussion #2902)", () => {
-    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("calm");
-    expect(normalizeWorkspaceSettings({ gridColor: "#c08a12" }).flushFaces).toBe("calm");
+  it("defaults flushFaces to hatch, accepts calm/flicker/hatch, and reads legacy booleans (Discussion #2902)", () => {
+    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("hatch");
+    expect(normalizeWorkspaceSettings({ gridColor: "#c08a12" }).flushFaces).toBe("hatch");
+    expect(normalizeWorkspaceSettings({ flushFaces: "calm" }).flushFaces).toBe("calm");
     expect(normalizeWorkspaceSettings({ flushFaces: "flicker" }).flushFaces).toBe("flicker");
     expect(normalizeWorkspaceSettings({ flushFaces: "hatch" }).flushFaces).toBe("hatch");
     expect(normalizeWorkspaceSettings({ flushFlicker: true }).flushFaces).toBe("flicker");
     expect(normalizeWorkspaceSettings({ flushHatch: true }).flushFaces).toBe("hatch");
-    expect(normalizeWorkspaceSettings({ flushFaces: "yes" }).flushFaces).toBe("calm");
+    expect(normalizeWorkspaceSettings({ flushFaces: "yes" }).flushFaces).toBe("hatch");
   });
 });

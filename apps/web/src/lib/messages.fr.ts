@@ -729,7 +729,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Calme",
   "workspace.flushFacesFlicker": "Comme avant",
   "workspace.flushFacesHatch": "Hachures",
-  "workspace.flushFacesHint": "Façon dont les faces situées dans le même plan sont affichées. Calme évite le scintillement. Comme avant désactive le décalage de profondeur afin que les faces alignées scintillent (cela varie selon la carte graphique et le navigateur). Hachures signale calmement les faces planes superposées du corps sélectionné par rapport aux autres corps visibles (les corps de plus de 20 000 triangles sont ignorés).",
+  "workspace.flushFacesHint": "Façon dont les faces situées dans le même plan sont affichées. Hachures (par défaut) signale calmement les faces planes superposées : elles n'apparaissent que pour les corps sélectionnés et sont omises sur les maillages très fins (plus de 20 000 triangles). Choisissez Calme si vous préférez travailler sans aucun repère, ou Comme avant pour désactiver le décalage de profondeur afin que les faces alignées scintillent (cela varie selon la carte graphique et le navigateur).",
   "workspace.edgeColor": "Couleur de la ligne de bord",
   "workspace.sketchBackground": "Sketch : fond de fenêtre (thème clair)",
   "workspace.sketchPlateColor": "Sketch : zone sous la grille (thème clair)",

@@ -727,7 +727,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Rolig",
   "workspace.flushFacesFlicker": "Som før",
   "workspace.flushFacesHatch": "Skravering",
-  "workspace.flushFacesHint": "Hvordan flater i samme plan tegnes. Rolig forhindrer flimring. Som før slår av dybdeforskyvningen slik at fluktende flater flimrer (varierer etter grafikkort og nettleser). Skravering markerer rolig overlappende plane flater på valgt kropp mot alle andre synlige kropper (kropper over 20 000 trekanter hoppes over).",
+  "workspace.flushFacesHint": "Hvordan flater i samme plan tegnes. Skravering (standard) markerer overlappende plane flater rolig — den vises bare for valgte kropper og hoppes over på svært fine nett (over 20 000 trekanter). Velg Rolig hvis du foretrekker å arbeide helt uten merker, eller Som før for å slå av dybdeforskyvningen slik at fluktende flater flimrer (varierer etter grafikkort og nettleser).",
   "workspace.edgeColor": "Farge på kantlinjer",
   "workspace.sketchBackground": "Skisse: vindusbakgrunn (lyst tema)",
   "workspace.sketchPlateColor": "Skisse: område under rutenettet (lyst tema)",

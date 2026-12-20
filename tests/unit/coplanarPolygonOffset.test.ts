@@ -32,7 +32,7 @@ function makeBox(id: string, hole = false): WorkplaneShape {
 
 describe("coplanar surface polygonOffset depth bias", () => {
   afterEach(() => {
-    setFlushFaces("calm");
+    setFlushFaces("hatch");
   });
 
   it("orders holes ahead of selected solids and selected solids ahead of unselected solids, all behind the tints, lines and marks", () => {
@@ -187,6 +187,11 @@ describe("coplanar surface polygonOffset depth bias", () => {
   });
 
   it("disables all coplanar depth bias in flicker mode and keeps it in calm and hatch modes (Discussion #2902)", () => {
+    expect(setFlushFaces("calm")).toBe(false);
+    expect(shapeSurfacePolygonOffset(false, true, 0).polygonOffsetUnits).toBe(-1);
+    expect(shapeSurfacePolygonOffset(false, false, 2).polygonOffsetUnits).toBe(2);
+    expect(shapeSurfacePolygonOffset(true, false, 0).polygonOffsetUnits).toBe(-2);
+
     expect(setFlushFaces("hatch")).toBe(false);
     expect(shapeSurfacePolygonOffset(false, true, 0).polygonOffsetUnits).toBe(-1);
     expect(shapeSurfacePolygonOffset(false, false, 2).polygonOffsetUnits).toBe(2);
@@ -216,7 +221,7 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(sharedShapeMaterial(solid, false, false, 2).polygonOffset).toBe(false);
     expect(sharedShapeMaterial(hole, false, false, 0).polygonOffset).toBe(false);
 
-    expect(setFlushFaces("calm")).toBe(true);
+    expect(setFlushFaces("hatch")).toBe(true);
     expect(sharedShapeMaterial(solid, false, true, 0).polygonOffsetUnits).toBe(-1);
   });
 
@@ -280,7 +285,7 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect((surfaceOf(state.shapeRecords.get("c")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-2);
 
     // Children inside an unmerged unselected bundle also get distinct ranks.
-    setFlushFaces("calm");
+    setFlushFaces("hatch");
     const bundle = {
       ...makeBox("bundle-1"),
       kind: "group",

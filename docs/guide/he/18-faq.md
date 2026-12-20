@@ -132,7 +132,7 @@ Chrome, Edge, Firefox ו-Safari, במחשב, בטאבלט או בטלפון; ה�
 
 ### למה שתי פאות מיושרות מהבהבות, או איך רואים ששתי פאות נמצאות באותו מישור?
 
-פתח את ההגדרות וחפש תחת {{ui:workspace.appearance}} את {{ui:workspace.flushFaces}}. כברירת מחדל הוא מוגדר ל-{{ui:workspace.flushFacesCalm}}, שמונע הבהוב בפאות מיושרות של חורים, גופים נבחרים ולא נבחרים. בחר {{ui:workspace.flushFacesHatch}} כדי לסמן בקיווקוו אלכסוני רגוע פאות שטוחות חופפות של הגוף הנבחר מול כל שאר הגופים הגלויים (גופים עם יותר מ-20,000 משולשים מדולגים), או {{ui:workspace.flushFacesFlicker}} כדי להחזיר את ההבהוב הקודם (שמשתנה לפי כרטיס המסך והדפדפן).
+פתח את ההגדרות וחפש תחת {{ui:workspace.appearance}} את {{ui:workspace.flushFaces}}. כברירת מחדל הוא מוגדר ל-{{ui:workspace.flushFacesHatch}}, שמונע הבהוב בפאות מיושרות ומסמן בקיווקוו אלכסוני רגוע פאות שטוחות חופפות של גופים נבחרים מול כל שאר הגופים הגלויים (רשתות עדינות מאוד עם יותר מ-20,000 משולשים מדולגות). בחר {{ui:workspace.flushFacesCalm}} אם אתה מעדיף תצוגה רגועה ללא סימנים כלל, או {{ui:workspace.flushFacesFlicker}} כדי להחזיר את ההבהוב הקודם (שמשתנה לפי כרטיס המסך והדפדפן).
 
 עוד: [מראה: חיצי צירים וקווי קצה](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

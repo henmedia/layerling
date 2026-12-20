@@ -172,7 +172,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   edgeColor: DEFAULT_EDGE_LINE_COLOR,
   strongHoles: false,
   holeOpacity: 0,
-  flushFaces: "calm",
+  flushFaces: "hatch",
   showShadows: true,
   cameraInertia: true,
   fastMode: false,
@@ -272,7 +272,7 @@ export function normalizeFlushFaces(
   value: unknown,
   legacyFlicker?: unknown,
   legacyHatch?: unknown,
-  fallback: FlushFacesMode = "calm",
+  fallback: FlushFacesMode = "hatch",
 ): FlushFacesMode {
   const known = FLUSH_FACES_MODES.find((mode) => mode === value);
   if (known) return known;

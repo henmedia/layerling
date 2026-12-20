@@ -2281,7 +2281,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Rolig",
   "workspace.flushFacesFlicker": "Som før",
   "workspace.flushFacesHatch": "Skravering",
-  "workspace.flushFacesHint": "Sådan tegnes flader i samme plan. Rolig forhindrer flimren. Som før slår dybdeforskydningen fra, så flugtende flader flimrer (varierer efter grafikkort og browser). Skravering markerer roligt overlappende plane flader på den valgte krop mod alle andre synlige kroppe (kroppe over 20.000 trekanter springes over).",
+  "workspace.flushFacesHint": "Sådan tegnes flader i samme plan. Skravering (standard) markerer overlappende plane flader roligt — den vises kun for valgte kroppe og udelades ved meget fine net (over 20.000 trekanter). Vælg Rolig, hvis du foretrækker at arbejde helt uden markeringer, eller Som før for at slå dybdeforskydningen fra, så flugtende flader flimrer (varierer efter grafikkort og browser).",
   "workspace.edgeColor": "Kantlinjefarve",
   "workspace.sketchBackground": "Skitse: vinduesbaggrund (lys tema)",
   "workspace.sketchPlateColor": "Skitse: område under gitteret (lys tema)",

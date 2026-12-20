@@ -737,7 +737,7 @@ export const MESSAGES_EN = {
   "workspace.flushFacesCalm": "Calm",
   "workspace.flushFacesFlicker": "As before",
   "workspace.flushFacesHatch": "Hatching",
-  "workspace.flushFacesHint": "How faces in the same plane are drawn. Calm prevents flickering. As before turns off the depth offset so flush faces flicker (varying by graphics card and browser). Hatching marks overlapping flat faces of the selected body against all other visible bodies calmly (bodies over 20,000 triangles are skipped).",
+  "workspace.flushFacesHint": "How faces in the same plane are drawn. Hatching (default) marks overlapping flat faces calmly — it appears only for selected bodies and is skipped on very fine meshes (over 20,000 triangles). Choose Calm if you prefer no marks at all, or As before to turn off the depth offset so flush faces flicker (varying by graphics card and browser).",
   "workspace.edgeColor": "Edge line color",
   "workspace.sketchBackground": "Sketch: window background (light theme)",
   "workspace.sketchPlateColor": "Sketch: area under the grid (light theme)",

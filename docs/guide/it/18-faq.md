@@ -132,7 +132,7 @@ Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-
 
 ### Perché due facce a filo sfarfallano, o come faccio a vedere che due facce sono a filo?
 
-Apri le impostazioni e cerca {{ui:workspace.flushFaces}} sotto {{ui:workspace.appearance}}. Per impostazione predefinita è su {{ui:workspace.flushFacesCalm}}, che evita lo sfarfallio delle facce a filo di fori, corpi selezionati e non selezionati. Scegli {{ui:workspace.flushFacesHatch}} per evidenziare con un tratteggio diagonale calmo le facce piane sovrapposte del corpo selezionato rispetto a tutti gli altri corpi visibili (i corpi oltre 20.000 triangoli vengono saltati), oppure {{ui:workspace.flushFacesFlicker}} per riattivare lo sfarfallio precedente (che varia in base alla scheda grafica e al browser).
+Apri le impostazioni e cerca {{ui:workspace.flushFaces}} sotto {{ui:workspace.appearance}}. Per impostazione predefinita è su {{ui:workspace.flushFacesHatch}}, che evita lo sfarfallio delle facce a filo ed evidenzia con un tratteggio diagonale calmo le facce piane sovrapposte dei corpi selezionati rispetto a tutti gli altri corpi visibili (le mesh molto fitte oltre 20.000 triangoli vengono saltate). Scegli {{ui:workspace.flushFacesCalm}} se preferisci una vista stabile senza alcun segno, oppure {{ui:workspace.flushFacesFlicker}} per riattivare lo sfarfallio precedente (che varia in base alla scheda grafica e al browser).
 
 Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

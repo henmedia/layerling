@@ -724,7 +724,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.flushFacesCalm": "Spokojny",
   "workspace.flushFacesFlicker": "Jak dawniej",
   "workspace.flushFacesHatch": "Kreskowanie",
-  "workspace.flushFacesHint": "Sposób rysowania ścian leżących w tej samej płaszczyźnie. Spokojny zapobiega migotaniu. Jak dawniej wyłącza przesunięcie głębi, przez co zlicowane ściany migoczą (zależnie od karty graficznej i przeglądarki). Kreskowanie spokojnie zaznacza nakładające się płaskie ściany wybranej bryły względem pozostałych widocznych brył (bryły powyżej 20 000 trójkątów są pomijane).",
+  "workspace.flushFacesHint": "Sposób rysowania ścian leżących w tej samej płaszczyźnie. Kreskowanie (domyślnie) spokojnie zaznacza nakładające się płaskie ściany — pojawia się tylko dla wybranych brył i jest pomijane dla bardzo gęstych siatek (ponad 20 000 trójkątów). Wybierz Spokojny, jeśli wolisz pracować zupełnie bez oznaczeń, lub Jak dawniej, aby wyłączyć przesunięcie głębi, przez co zlicowane ściany migoczą (zależnie od karty graficznej i przeglądarki).",
   "workspace.edgeColor": "Kolor linii krawędzi",
   "workspace.sketchBackground": "Szkic: tło okna (motyw jasny)",
   "workspace.sketchPlateColor": "Szkic: obszar pod siatką (motyw jasny)",

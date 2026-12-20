@@ -735,7 +735,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "安定",
   "workspace.flushFacesFlicker": "以前と同じ",
   "workspace.flushFacesHatch": "ハッチング",
-  "workspace.flushFacesHint": "同一平面上にある面の描画方法です。「安定」はちらつきを防ぎます。「以前と同じ」は深度オフセットを無効にして同一平面をちらつかせます（グラフィックカードやブラウザーによって見え方が異なります）。「ハッチング」は選択中の立体と他の表示中立体との重なる平面を落ち着いて斜線表示します（20,000三角形を超える立体は対象外です）。",
+  "workspace.flushFacesHint": "同一平面上にある面の描画方法です。「ハッチング」（既定）は重なる平面を落ち着いて斜線表示します。選択中の立体にのみ表示され、非常に細かいメッシュ（20,000三角形超）では省略されます。記号なしで作業したい場合は「安定」を選んでください。「以前と同じ」は深度オフセットを無効にして同一平面をちらつかせます（グラフィックカードやブラウザーによって見え方が異なります）。",
   "workspace.edgeColor": "エッジ線の色",
   "workspace.sketchBackground": "スケッチ: ウィンドウの背景（ライトテーマ）",
   "workspace.sketchPlateColor": "スケッチ: グリッドの下の領域（ライトテーマ）",

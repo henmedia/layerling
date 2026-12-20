@@ -132,7 +132,7 @@ Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
 ### Dlaczego dwie zlicowane ściany migoczą lub jak sprawdzić, czy leżą w jednej płaszczyźnie?
 
-Otwórz ustawienia i w sekcji {{ui:workspace.appearance}} znajdź {{ui:workspace.flushFaces}}. Domyślnie wybrane jest {{ui:workspace.flushFacesCalm}}, co zapobiega migotaniu zlicowanych ścian otworów oraz brył wybranych i niewybranych. Wybierz {{ui:workspace.flushFacesHatch}}, aby spokojnym ukośnym kreskowaniem oznaczyć nakładające się płaskie ściany wybranej bryły względem pozostałych widocznych brył (bryły powyżej 20 000 trójkątów są pomijane), albo {{ui:workspace.flushFacesFlicker}}, aby przywrócić dawne migotanie (zależne od karty graficznej i przeglądarki).
+Otwórz ustawienia i w sekcji {{ui:workspace.appearance}} znajdź {{ui:workspace.flushFaces}}. Domyślnie wybrane jest {{ui:workspace.flushFacesHatch}}, co zapobiega migotaniu zlicowanych ścian i spokojnym ukośnym kreskowaniem oznacza nakładające się płaskie ściany wybranych brył względem pozostałych widocznych brył (bardzo gęste siatki powyżej 20 000 trójkątów są pomijane). Wybierz {{ui:workspace.flushFacesCalm}}, jeśli wolisz spokojny widok bez żadnych oznaczeń, albo {{ui:workspace.flushFacesFlicker}}, aby przywrócić dawne migotanie (zależne od karty graficznej i przeglądarki).
 
 Więcej: [Wygląd: strzałki osi i krawędzie](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

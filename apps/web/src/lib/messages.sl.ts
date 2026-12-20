@@ -607,7 +607,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.flushFacesCalm": "Mirno",
   "workspace.flushFacesFlicker": "Kot prej",
   "workspace.flushFacesHatch": "Šrafura",
-  "workspace.flushFacesHint": "Kako se rišejo ploskve v isti ravnini. Mirno prepreči utripanje. Kot prej izklopi globinski zamik, zato poravnane ploskve utripajo (odvisno od grafične kartice in brskalnika). Šrafura mirno označi prekrivajoče se ravne ploskve izbranega telesa glede na vsa druga vidna telesa (telesa z več kot 20.000 trikotniki se preskočijo).",
+  "workspace.flushFacesHint": "Kako se rišejo ploskve v isti ravnini. Šrafura (privzeto) mirno označi prekrivajoče se ravne ploskve — prikaže se samo za izbrana telesa in se pri zelo finih mrežah (več kot 20.000 trikotnikov) preskoči. Izberi Mirno, če raje delaš povsem brez oznak, ali Kot prej, ki izklopi globinski zamik, zato poravnane ploskve utripajo (odvisno od grafične kartice in brskalnika).",
   "workspace.edgeColor": "Barva robnih črt",
   "workspace.sketchBackground": "Ozadje skice (svetla tema)",
   "workspace.sketchGridColor": "Barva mreže skice (svetla tema)",

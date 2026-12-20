@@ -132,7 +132,7 @@ Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view
 
 ### Miksi kaksi samassa tasossa olevaa pintaa välkkyy, tai miten näen, että ne ovat samassa tasossa?
 
-Avaa asetukset ja etsi kohdasta {{ui:workspace.appearance}} asetus {{ui:workspace.flushFaces}}. Oletuksena se on {{ui:workspace.flushFacesCalm}}, joka estää reikien sekä valittujen ja valitsemattomien kappaleiden tasopintojen välkkymisen. Valitse {{ui:workspace.flushFacesHatch}}, jos haluat korostaa valitun kappaleen ja muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisella vinoviivoituksella (yli 20 000 kolmion kappaleet ohitetaan), tai {{ui:workspace.flushFacesFlicker}} palauttaaksesi aiemman välkkymisen (joka vaihtelee näytönohjaimen ja selaimen mukaan).
+Avaa asetukset ja etsi kohdasta {{ui:workspace.appearance}} asetus {{ui:workspace.flushFaces}}. Oletuksena se on {{ui:workspace.flushFacesHatch}}, joka estää tasopintojen välkkymisen ja korostaa valittujen kappaleiden sekä muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisella vinoviivoituksella (hyvin tiheät yli 20 000 kolmion verkot ohitetaan). Valitse {{ui:workspace.flushFacesCalm}}, jos haluat rauhallisen näkymän ilman merkintöjä, tai {{ui:workspace.flushFacesFlicker}} palauttaaksesi aiemman välkkymisen (joka vaihtelee näytönohjaimen ja selaimen mukaan).
 
 Lisätietoja: [Ulkoasu: akselinuolet ja reunaviivat](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

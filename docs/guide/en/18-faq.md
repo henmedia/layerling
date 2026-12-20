@@ -132,7 +132,7 @@ More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
 ### Why do two flush faces flicker, or how do I see that two faces are flush?
 
-Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesCalm}}, which keeps flush faces of holes, selected bodies and unselected bodies from flickering. Choose {{ui:workspace.flushFacesHatch}} to highlight overlapping flat faces of the selected body against all other visible bodies with calm diagonal hatching (bodies over 20,000 triangles are skipped), or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).
+Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesHatch}}, which keeps flush faces from flickering and marks overlapping flat faces of selected bodies against all other visible bodies with calm diagonal hatching (very fine meshes over 20,000 triangles are skipped). Choose {{ui:workspace.flushFacesCalm}} if you prefer a calm view without any marks, or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).
 
 More: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

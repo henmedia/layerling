@@ -727,7 +727,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Rauhallinen",
   "workspace.flushFacesFlicker": "Kuten ennen",
   "workspace.flushFacesHatch": "Viivoitus",
-  "workspace.flushFacesHint": "Miten samassa tasossa olevat pinnat piirretään. Rauhallinen estää välkkymisen. Kuten ennen poistaa syvyyssiirtymän, jolloin tasopinnat välkkyvät (vaihtelee näytönohjaimen ja selaimen mukaan). Viivoitus merkitsee valitun kappaleen ja muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisesti (yli 20 000 kolmion kappaleet ohitetaan).",
+  "workspace.flushFacesHint": "Miten samassa tasossa olevat pinnat piirretään. Viivoitus (oletus) merkitsee päällekkäiset tasopinnat rauhallisesti — se näkyy vain valituille kappaleille ja jätetään pois hyvin tiheissä verkoissa (yli 20 000 kolmiota). Valitse Rauhallinen, jos haluat työskennellä kokonaan ilman merkintöjä, tai Kuten ennen poistaaksesi syvyyssiirtymän, jolloin tasopinnat välkkyvät (vaihtelee näytönohjaimen ja selaimen mukaan).",
   "workspace.edgeColor": "Särmäviivojen väri",
   "workspace.sketchBackground": "Luonnos: ikkunan tausta (vaalea teema)",
   "workspace.sketchPlateColor": "Luonnos: ruudukon alusta (vaalea teema)",

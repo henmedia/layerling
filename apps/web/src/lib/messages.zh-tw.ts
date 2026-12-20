@@ -695,7 +695,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "穩定",
   "workspace.flushFacesFlicker": "與之前相同",
   "workspace.flushFacesHatch": "剖面線",
-  "workspace.flushFacesHint": "控制同一平面上表面的繪製方式。「穩定」可防止閃爍。「與之前相同」會關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。「剖面線」會平穩標記所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的物體會略過）。",
+  "workspace.flushFacesHint": "控制同一平面上表面的繪製方式。「剖面線」（預設）會平穩標記重疊的平面——僅對所選物體顯示，且會略過非常精細的網格（超過 20,000 個三角形）。若希望完全不顯示標記，請選擇「穩定」；「與之前相同」會關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。",
   "workspace.edgeColor": "邊線顏色",
   "workspace.sketchBackground": "草圖：視窗背景（淺色主題）",
   "workspace.sketchPlateColor": "草圖：網格下方區域（淺色主題）",

@@ -727,7 +727,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Sakin",
   "workspace.flushFacesFlicker": "Eskisi gibi",
   "workspace.flushFacesHatch": "Tarama",
-  "workspace.flushFacesHint": "Aynı düzlemdeki yüzeylerin nasıl çizileceğini belirler. Sakin titremeyi önler. Eskisi gibi derinlik kaydırmasını kapatır, böylece aynı düzlemdeki yüzeyler titrer (ekran kartına ve tarayıcıya göre değişir). Tarama, seçili gövdenin diğer tüm görünür gövdelerle çakışan düz yüzeylerini sakin biçimde işaretler (20.000 üçgenden fazla gövdeler atlanır).",
+  "workspace.flushFacesHint": "Aynı düzlemdeki yüzeylerin nasıl çizileceğini belirler. Tarama (varsayılan), çakışan düz yüzeyleri sakin biçimde işaretler — yalnızca seçili gövdeler için görünür ve çok ince ağlarda (20.000 üçgenden fazla) atlanır. Hiç işaret olmadan çalışmayı tercih ediyorsanız Sakin seçeneğini seçin; Eskisi gibi derinlik kaydırmasını kapatır, böylece aynı düzlemdeki yüzeyler titrer (ekran kartına ve tarayıcıya göre değişir).",
   "workspace.edgeColor": "Kenar çizgisi rengi",
   "workspace.sketchBackground": "Eskiz: pencere arka planı (açık tema)",
   "workspace.sketchPlateColor": "Eskiz: ızgaranın altındaki alan (açık tema)",

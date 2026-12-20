@@ -195,13 +195,13 @@ describe("flushHatch detection (#2902)", () => {
     const texels = flushHatchTexels(32);
     expect(texels.length).toBe(32 * 32 * 4);
 
-    // Three-state flushFaces setting: default calm, accepts all three values, migrates old booleans on read without writing them back.
-    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("calm");
-    expect(normalizeWorkspaceSettings({}).flushFaces).toBe("calm");
+    // Three-state flushFaces setting: default hatch, accepts all three values, migrates old booleans on read without writing them back.
+    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("hatch");
+    expect(normalizeWorkspaceSettings({}).flushFaces).toBe("hatch");
     expect(normalizeWorkspaceSettings({ flushFaces: "calm" }).flushFaces).toBe("calm");
     expect(normalizeWorkspaceSettings({ flushFaces: "flicker" }).flushFaces).toBe("flicker");
     expect(normalizeWorkspaceSettings({ flushFaces: "hatch" }).flushFaces).toBe("hatch");
-    expect(normalizeWorkspaceSettings({ flushFaces: "unknown" }).flushFaces).toBe("calm");
+    expect(normalizeWorkspaceSettings({ flushFaces: "unknown" }).flushFaces).toBe("hatch");
 
     const fromLegacyFlicker = normalizeWorkspaceSettings({ flushFlicker: true });
     expect(fromLegacyFlicker.flushFaces).toBe("flicker");

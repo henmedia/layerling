@@ -743,7 +743,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.flushFacesCalm": "Calm",
   "workspace.flushFacesFlicker": "Ca înainte",
   "workspace.flushFacesHatch": "Hașurare",
-  "workspace.flushFacesHint": "Cum sunt desenate fețele aflate în același plan. Calm previne pâlpâirea. Ca înainte dezactivează decalajul de adâncime astfel încât fețele la același nivel pâlpâie (diferă în funcție de placa video și browser). Hașurare marchează calm fețele plane suprapuse ale corpului selectat față de toate celelalte corpuri vizibile (corpurile de peste 20.000 de triunghiuri sunt omise).",
+  "workspace.flushFacesHint": "Cum sunt desenate fețele aflate în același plan. Hașurare (implicit) marchează calm fețele plane suprapuse — apare doar pentru corpurile selectate și este omisă la plasele foarte fine (peste 20.000 de triunghiuri). Alege Calm dacă preferi să lucrezi fără niciun marcaj, sau Ca înainte pentru a dezactiva decalajul de adâncime astfel încât fețele la același nivel să pâlpâie (diferă în funcție de placa video și browser).",
   "workspace.edgeColor": "Culoarea liniei de muchie",
   "workspace.sketchBackground": "Schiță: fundalul ferestrei (temă luminoasă)",
   "workspace.sketchPlateColor": "Schiță: zona de sub grilă (temă luminoasă)",

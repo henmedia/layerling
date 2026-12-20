@@ -727,7 +727,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Estável",
   "workspace.flushFacesFlicker": "Como antes",
   "workspace.flushFacesHatch": "Hachura",
-  "workspace.flushFacesHint": "Como são desenhadas as faces no mesmo plano. Estável evita cintilação. Como antes desativa o desvio de profundidade para que as faces niveladas cintilem (varia consoante a placa gráfica e o navegador). Hachura assinala com calma as faces planas sobrepostas do corpo selecionado face aos restantes corpos visíveis (corpos com mais de 20 000 triângulos são ignorados).",
+  "workspace.flushFacesHint": "Como são desenhadas as faces no mesmo plano. Hachura (predefinição) assinala com calma as faces planas sobrepostas — aparece apenas para corpos selecionados e é omitida em malhas muito finas (mais de 20 000 triângulos). Escolha Estável se preferir trabalhar sem quaisquer marcas, ou Como antes para desativar o desvio de profundidade para que as faces niveladas cintilem (varia consoante a placa gráfica e o navegador).",
   "workspace.edgeColor": "Cor das linhas das arestas",
   "workspace.sketchBackground": "Esboço: fundo da janela (tema claro)",
   "workspace.sketchPlateColor": "Esboço: área sob a grelha (tema claro)",

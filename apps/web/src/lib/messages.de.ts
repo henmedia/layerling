@@ -736,7 +736,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.flushFacesCalm": "Ruhig",
   "workspace.flushFacesFlicker": "Wie früher",
   "workspace.flushFacesHatch": "Schraffur",
-  "workspace.flushFacesHint": "Wie Flächen in derselben Ebene gezeichnet werden. Ruhig verhindert Flackern. Wie früher schaltet die Tiefenverschiebung ab, sodass bündige Flächen je nach Grafikkarte und Browser unterschiedlich flackern. Schraffur markiert überlappende ebene Flächen des ausgewählten Körpers ruhig gegen alle anderen sichtbaren Körper (Körper über 20.000 Dreiecke werden übersprungen).",
+  "workspace.flushFacesHint": "Wie Flächen in derselben Ebene gezeichnet werden. Schraffur (Standard) markiert überlappende ebene Flächen ruhig – sie erscheint nur für ausgewählte Körper und wird bei sehr feinen Netzen (über 20.000 Dreiecke) ausgelassen. Wer lieber ganz ohne Zeichen arbeitet, wählt Ruhig; Wie früher schaltet die Tiefenverschiebung ab, sodass bündige Flächen je nach Grafikkarte und Browser unterschiedlich flackern.",
   "workspace.edgeColor": "Farbe der Kantenlinien",
   "workspace.sketchBackground": "Skizze: Fensterhintergrund (helles Thema)",
   "workspace.sketchPlateColor": "Skizze: Fläche unter dem Raster (helles Thema)",

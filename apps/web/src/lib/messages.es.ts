@@ -739,7 +739,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Estable",
   "workspace.flushFacesFlicker": "Como antes",
   "workspace.flushFacesHatch": "Rayado",
-  "workspace.flushFacesHint": "Cómo se dibujan las caras en el mismo plano. Estable evita el parpadeo. Como antes desactiva el desplazamiento de profundidad para que las caras enrasadas parpadeen (varía según la tarjeta gráfica y el navegador). Rayado marca con calma las caras planas superpuestas del cuerpo seleccionado frente al resto de cuerpos visibles (se omiten los cuerpos de más de 20.000 triángulos).",
+  "workspace.flushFacesHint": "Cómo se dibujan las caras en el mismo plano. Rayado (predeterminado) marca con calma las caras planas superpuestas: solo aparece para los cuerpos seleccionados y se omite en mallas muy finas (más de 20.000 triángulos). Elige Estable si prefieres trabajar sin ninguna marca, o Como antes para desactivar el desplazamiento de profundidad y que las caras enrasadas parpadeen (varía según la tarjeta gráfica y el navegador).",
   "workspace.edgeColor": "Color de las líneas de arista",
   "workspace.sketchBackground": "Boceto: fondo de la ventana (tema claro)",
   "workspace.sketchPlateColor": "Boceto: zona bajo la cuadrícula (tema claro)",

@@ -132,7 +132,7 @@ Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the
 
 ### ¿Por qué parpadean dos caras enrasadas o cómo veo si dos caras están enrasadas?
 
-Abre los ajustes y busca {{ui:workspace.flushFaces}} en {{ui:workspace.appearance}}. De forma predeterminada está en {{ui:workspace.flushFacesCalm}}, lo que evita que parpadeen las caras enrasadas de huecos, cuerpos seleccionados y no seleccionados. Elige {{ui:workspace.flushFacesHatch}} para resaltar con un rayado diagonal tranquilo las caras planas superpuestas del cuerpo seleccionado frente a todos los demás cuerpos visibles (se omiten los cuerpos de más de 20.000 triángulos), o {{ui:workspace.flushFacesFlicker}} para recuperar el parpadeo anterior (que varía según la tarjeta gráfica y el navegador).
+Abre los ajustes y busca {{ui:workspace.flushFaces}} en {{ui:workspace.appearance}}. De forma predeterminada está en {{ui:workspace.flushFacesHatch}}, que evita el parpadeo de las caras enrasadas y resalta con un rayado diagonal tranquilo las caras planas superpuestas de los cuerpos seleccionados frente a todos los demás cuerpos visibles (se omiten las mallas muy finas de más de 20.000 triángulos). Elige {{ui:workspace.flushFacesCalm}} si prefieres una vista estable sin ninguna marca, o {{ui:workspace.flushFacesFlicker}} para recuperar el parpadeo anterior (que varía según la tarjeta gráfica y el navegador).
 
 Más información: [Aspecto: flechas de ejes y líneas de arista](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

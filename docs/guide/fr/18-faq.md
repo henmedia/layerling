@@ -132,7 +132,7 @@ Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance
 
 ### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
 
-Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesCalm}}, ce qui empêche le scintillement des faces alignées des perçages, des corps sélectionnés et non sélectionnés. Choisissez {{ui:workspace.flushFacesHatch}} pour mettre en évidence par des hachures diagonales calmes les faces planes superposées du corps sélectionné par rapport aux autres corps visibles (les corps de plus de 20 000 triangles sont ignorés), ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
+Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesHatch}}, ce qui empêche le scintillement des faces alignées et met en évidence par des hachures diagonales calmes les faces planes superposées des corps sélectionnés par rapport aux autres corps visibles (les maillages très fins de plus de 20 000 triangles sont ignorés). Choisissez {{ui:workspace.flushFacesCalm}} si vous préférez une vue calme sans aucun repère, ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
 
 Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

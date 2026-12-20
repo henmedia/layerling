@@ -132,7 +132,7 @@ Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-vie
 
 ### Miért villódzik két egy síkban lévő felület, vagy hogyan látom, hogy két felület egy síkban van?
 
-Nyisd meg a beállításokat, és keresd meg a {{ui:workspace.appearance}} alatt a {{ui:workspace.flushFaces}} lehetőséget. Alapértelmezetten {{ui:workspace.flushFacesCalm}} álláson van, amely megakadályozza a kivágások, a kijelölt és a nem kijelölt testek egy síkban lévő felületeinek villódzását. Válaszd a {{ui:workspace.flushFacesHatch}} módot, hogy nyugodt átlós sraffozással lásd a kijelölt test átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti testek kimaradnak), vagy a {{ui:workspace.flushFacesFlicker}} módot a korábbi villódzás visszakapcsolásához (amely videókártyától és böngészőtől függően eltérő).
+Nyisd meg a beállításokat, és keresd meg a {{ui:workspace.appearance}} alatt a {{ui:workspace.flushFaces}} lehetőséget. Alapértelmezetten {{ui:workspace.flushFacesHatch}} álláson van, amely megakadályozza az egy síkban lévő felületek villódzását, és nyugodt átlós sraffozással jelöli a kijelölt testek átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti nagyon finom hálók kimaradnak). Válaszd a {{ui:workspace.flushFacesCalm}} módot, ha jelölések nélküli nyugodt nézetet szeretnél, vagy a {{ui:workspace.flushFacesFlicker}} módot a korábbi villódzás visszakapcsolásához (amely videókártyától és böngészőtől függően eltérő).
 
 Bővebben: [Megjelenés: tengelynyilak és élvonalak](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

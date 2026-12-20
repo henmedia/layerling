@@ -132,7 +132,7 @@ Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
 ### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
 
-Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesCalm}}, které brání blikání zarovnaných ploch děr, vybraných i nevybraných těles. Zvol {{ui:workspace.flushFacesHatch}}, chceš-li klidně diagonálně vyšrafovat překrývající se rovinné plochy vybraného tělesa vůči ostatním viditelným tělesům (tělesa nad 20 000 trojúhelníků se přeskakují), nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
+Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváš přednost klidnému zobrazení bez jakýchkoli značek, zvol {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
 
 Více: [Vzhled: šipky os a hrany](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

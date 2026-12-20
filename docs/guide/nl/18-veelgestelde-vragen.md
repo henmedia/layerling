@@ -132,7 +132,7 @@ Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
 ### Waarom flikkeren twee gelijke vlakken, of hoe zie ik dat twee vlakken precies gelijk liggen?
 
-Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesCalm}}, waardoor gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen niet flikkeren. Kies {{ui:workspace.flushFacesHatch}} om overlappende platte vlakken van het geselecteerde lichaam tegenover alle andere zichtbare lichamen rustig diagonaal te arceren (lichamen boven 20.000 driehoeken worden overgeslagen), of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).
+Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesHatch}}, waardoor gelijke vlakken niet flikkeren en overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen rustig diagonaal worden gearceerd (zeer fijne meshes boven 20.000 driehoeken worden overgeslagen). Kies {{ui:workspace.flushFacesCalm}} als je liever een rustig beeld zonder markeringen wilt, of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).
 
 Meer: [Weergave: aspijlen en randlijnen](chapter:weergave-en-werkvlak#weergave-aspijlen-en-randlijnen)
 

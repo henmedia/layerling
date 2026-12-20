@@ -733,7 +733,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.flushFacesCalm": "Nyugodt",
   "workspace.flushFacesFlicker": "Mint korábban",
   "workspace.flushFacesHatch": "Sraffozás",
-  "workspace.flushFacesHint": "Hogyan jelennek meg az egy síkban lévő felületek. A Nyugodt megakadályozza a villódzást. A Mint korábban kikapcsolja a mélységi eltolást, így a síkba eső felületek villódznak (a videókártyától és a böngészőtől függően eltérően). A Sraffozás nyugodtan jelöli a kijelölt test átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti testek kimaradnak).",
+  "workspace.flushFacesHint": "Hogyan jelennek meg az egy síkban lévő felületek. A Sraffozás (alapértelmezett) nyugodtan jelöli az átfedő sík felületeket — csak kijelölt testeknél jelenik meg, és nagyon finom hálóknál (20 000 háromszög felett) kimarad. Ha inkább jelölések nélkül dolgoznál, válaszd a Nyugodt módot; a Mint korábban kikapcsolja a mélységi eltolást, így a síkba eső felületek villódznak (a videókártyától és a böngészőtől függően eltérően).",
   "workspace.edgeColor": "Élvonal színe",
   "workspace.sketchBackground": "Vázlat: ablak háttere (világos téma)",
   "workspace.sketchPlateColor": "Vázlat: terület a rács alatt (világos téma)",

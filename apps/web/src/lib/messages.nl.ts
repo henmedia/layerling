@@ -736,7 +736,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.flushFacesCalm": "Rustig",
   "workspace.flushFacesFlicker": "Zoals vroeger",
   "workspace.flushFacesHatch": "Arcering",
-  "workspace.flushFacesHint": "Hoe vlakken in hetzelfde vlak worden getekend. Rustig voorkomt flikkeren. Zoals vroeger schakelt de diepteverschuiving uit zodat gelijke vlakken flikkeren (verschilt per grafische kaart en browser). Arcering markeert overlappende platte vlakken van het geselecteerde lichaam rustig tegenover alle andere zichtbare lichamen (lichamen met meer dan 20.000 driehoeken worden overgeslagen).",
+  "workspace.flushFacesHint": "Hoe vlakken in hetzelfde vlak worden getekend. Arcering (standaard) markeert overlappende platte vlakken rustig — de arcering verschijnt alleen voor geselecteerde lichamen en wordt bij zeer fijne meshes (meer dan 20.000 driehoeken) overgeslagen. Kies Rustig als je liever helemaal zonder markeringen werkt, of Zoals vroeger om de diepteverschuiving uit te schakelen zodat gelijke vlakken flikkeren (verschilt per grafische kaart en browser).",
   "workspace.edgeColor": "Kleur van randlijnen",
   "workspace.sketchBackground": "Schets: vensterachtergrond (licht thema)",
   "workspace.sketchPlateColor": "Schets: vlak onder het raster (licht thema)",

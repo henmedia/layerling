@@ -132,7 +132,7 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 
 ### 맞닿은 두 면이 왜 깜빡이나요? 두 면이 같은 평면에 있는지 어떻게 확인하나요?
 
-설정을 열고 {{ui:workspace.appearance}} 아래의 {{ui:workspace.flushFaces}}를 확인하세요. 기본값은 {{ui:workspace.flushFacesCalm}}이며 구멍, 선택한 개체, 선택하지 않은 개체의 맞닿은 면이 깜빡이지 않게 합니다. 선택한 개체와 다른 보이는 개체 사이에 겹치는 평면을 차분한 대각선 빗금으로 보려면 {{ui:workspace.flushFacesHatch}}(삼각형 20,000개 초과 개체는 제외)를, 이전과 같은 깜빡임을 다시 보려면 {{ui:workspace.flushFacesFlicker}}(그래픽 카드와 브라우저에 따라 다름)를 선택하세요.
+설정을 열고 {{ui:workspace.appearance}} 아래의 {{ui:workspace.flushFaces}}를 확인하세요. 기본값은 {{ui:workspace.flushFacesHatch}}이며 맞닿은 면의 깜빡임을 막으면서 선택한 개체와 다른 보이는 개체 사이에 겹치는 평면을 차분한 대각선 빗금으로 표시합니다(삼각형 20,000개 초과 매우 촘촘한 메시는 제외). 표시 없이 차분한 화면을 원하면 {{ui:workspace.flushFacesCalm}}을, 이전과 같은 깜빡임을 다시 보려면 {{ui:workspace.flushFacesFlicker}}(그래픽 카드와 브라우저에 따라 다름)를 선택하세요.
 
 자세히 보기: [모양: 축 화살표와 모서리선](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 

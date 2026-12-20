@@ -132,7 +132,7 @@ Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 ### Hvorfor flimrer to flugtende flader, eller hvordan ser jeg, at to flader flugter?
 
-Åbn indstillingerne og find {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesCalm}}, så flugtende flader på huller, valgte og ikke-valgte kroppe ikke flimrer. Vælg {{ui:workspace.flushFacesHatch}} for roligt at markere overlappende plane flader på den valgte krop mod alle andre synlige kroppe med diagonal skravering (kroppe over 20.000 trekanter springes over), eller {{ui:workspace.flushFacesFlicker}} for at få den tidligere flimren tilbage (varierer efter grafikkort og browser).
+Åbn indstillingerne og find {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som forhindrer flimren på flugtende flader og roligt markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering (meget fine net over 20.000 trekanter springes over). Vælg {{ui:workspace.flushFacesCalm}}, hvis du foretrækker en rolig visning helt uden markeringer, eller {{ui:workspace.flushFacesFlicker}} for at få den tidligere flimren tilbage (varierer efter grafikkort og browser).
 
 Mere: [Udseende: aksepile og kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
