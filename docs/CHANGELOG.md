@@ -26,6 +26,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Lift arrow: snaps in height (forum, Kanal-Nautiker):** The bottom, middle or top of a body lifted with the blue arrow is pulled onto the bottom, middle or top of another body, so a part can be set flush with a neighbour or level to it. An outline and, with **Highlight aligned faces** switched on, a see-through pane show at that height; Alt lets it go free. The panes of that highlight now show through the bodies and reach a little past the face they mark.
 
+- **Whole-project check, twenty-first pass, part 7 (face tools):** With the section view on, the face highlight of Align faces and Lay flat is cut like the body; undo, redo or hiding the target closes Align faces instead of leaving its marks floating; leaving the 3D view with the pointer clears the face and point highlights of Align faces and Delete face; Punch and Stencil bridges no longer stay open together.
 
 - **Whole-project check, twenty-first pass, part 6 (outline extrusion):** An outline cut out of a shape (rounded polygons, sectors and the like) whose loops repeat their first point no longer comes out open around a hole.
 
