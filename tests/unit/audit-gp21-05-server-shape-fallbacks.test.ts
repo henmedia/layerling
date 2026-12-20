@@ -9,10 +9,11 @@ describe("Audit gp21-05: custom-shape server delete/rename/move fallbacks are lo
 
   it("localizes delete, rename and move server fallback errors in non-English locales", () => {
     setLanguage("de");
-    expect(localizedError("Could not delete the shape on the server")).toBe(t("notice.deleteSharedFailed"));
-    expect(localizedError("Could not rename the shape on the server")).toBe(t("notice.renameSharedFailed"));
-    expect(localizedError("Could not move the shape on the server")).toBe(t("notice.moveSharedFailed"));
-    expect(localizedThrownError(new Error("Could not move the shape on the server"))).toBe(t("notice.moveSharedFailed"));
+    expect(localizedError("Could not delete the shape on the server")).toBe(t("error.serverShapeDelete"));
+    expect(localizedError("Could not rename the shape on the server")).toBe(t("error.serverShapeRename"));
+    expect(localizedError("Could not move the shape on the server")).toBe(t("error.serverShapeMove"));
+    expect(localizedThrownError(new Error("Could not move the shape on the server"))).toBe(t("error.serverShapeMove"));
+    expect(t("error.serverShapeDelete")).toBe("Die Form ließ sich auf dem Server nicht löschen.");
   });
 
   it("keeps existing custom-shape server fallback localizations intact", () => {
