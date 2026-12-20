@@ -643,11 +643,11 @@ export function shellRebuildEntry(shape: WorkplaneShape) {
   const after = edgeTreatmentsAfterShell(shape);
   const last = after ? history[history.length - 1 - after.length] : undefined;
   if (last?.feature.kind !== "shell" || !last.appliedFrame) return null;
-  // A star, knurl or thread is round by definition; stretched unevenly there is
+  // A star, knurl, thread, pulley or bearing is round by definition; stretched unevenly there is
   // nothing to hollow again, so it keeps the bands as before.
   const stretch = hollowStretchSincePicture(shape, shellRebuildReference(shape, last));
   const stretched = Math.abs(stretch.x - stretch.z) > 1e-3;
-  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread")) return null;
+  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread" || last.before.kind === "pulley" || last.before.kind === "bearing")) return null;
   return last;
 }
 
