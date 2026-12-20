@@ -9,7 +9,9 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     const src = editorSource();
     const startIdx = src.indexOf("const startPunchTool = useCallback");
     expect(startIdx).toBeGreaterThan(-1);
-    const startBlock = src.slice(startIdx, startIdx + 1200);
+    const endIdx = src.indexOf("const applyPunchTool = useCallback", startIdx);
+    expect(endIdx).toBeGreaterThan(startIdx);
+    const startBlock = src.slice(startIdx, endIdx);
     expect(startBlock).toContain("setLayFlatPickMode(false)");
     expect(startBlock).toContain("setMirrorMode(false)");
     expect(startBlock).toContain("setPivotPickMode(false)");
@@ -27,13 +29,15 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     const src = editorSource();
     const startIdx = src.indexOf("const toggleLayFlat = useCallback");
     expect(startIdx).toBeGreaterThan(-1);
-    const startBlock = src.slice(startIdx, startIdx + 1400);
+    const afterLayFlatIdx = src.indexOf("const layFlatOnFace = useCallback", startIdx);
+    expect(afterLayFlatIdx).toBeGreaterThan(startIdx);
+    const startBlock = src.slice(startIdx, afterLayFlatIdx);
     expect(startBlock).toContain("setMateTool(null)");
     expect(startBlock).toContain("setPunchTool(");
 
-    const afterLayFlatIdx = src.indexOf("const layFlatOnFace = useCallback");
-    expect(afterLayFlatIdx).toBeGreaterThan(-1);
-    const effectBlock = src.slice(afterLayFlatIdx, afterLayFlatIdx + 1400);
+    const effectEndIdx = src.indexOf("const toggleMateFaces = useCallback", afterLayFlatIdx);
+    expect(effectEndIdx).toBeGreaterThan(afterLayFlatIdx);
+    const effectBlock = src.slice(afterLayFlatIdx, effectEndIdx);
     expect(effectBlock).toContain("if (!layFlatPickMode) return;");
     for (const tool of ["mateTool", "arrayTool", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool", "splitSession", "punchTool"]) {
       expect(effectBlock).toContain(tool);
