@@ -345,4 +345,54 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(htmlIn).toContain("Clearance per side: ¼ in");
     expect(htmlIn).not.toContain("mm, the material");
   });
+
+  it("ShapeInspector formats skadis hints and prop.tClipSeatWallHint in workspace units", () => {
+    setLanguage("en");
+    const noop = () => {};
+    const makeShape = (kind: WorkplaneShape["kind"], extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+      id: `test-${kind}`,
+      kind,
+      name: kind,
+      x: 0,
+      y: 0,
+      z: 0,
+      width: 80,
+      depth: 40,
+      height: 80,
+      size: 80,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      color: "#3b82f6",
+      mode: "solid",
+      ...extra,
+    } as WorkplaneShape);
+    const renderInspector = (shape: WorkplaneShape, workspace: WorkplaneWorkspaceSettings) =>
+      renderToStaticMarkup(createElement(ShapeInspector, {
+        shape,
+        snap: 1,
+        snapOpen: false,
+        workspace,
+        onUpdate: noop,
+        onSnapChange: noop,
+        onSnapOpenChange: noop,
+        onUnitsChange: noop,
+        onObjectSnapChange: noop,
+        onSnapHighlightChange: noop,
+      }));
+
+    // skadis tClipSeat + prop.tClipSeatWallHint
+    const seat = makeShape("skadis", { skadisPart: "tClipSeat", tubeBoreHole: true });
+    const seatIn = renderInspector(seat, INCH_WS);
+    expect(seatIn).toContain("the seat itself is");
+    expect(seatIn).not.toContain("mm through the part");
+    expect(seatIn).not.toContain("seat itself is 3.5 mm");
+
+    // skadis bin with dividers + fillet/round hints
+    const bin = makeShape("skadis", { skadisPart: "bin", skadisDividersX: 2, skadisDividersZ: 1 });
+    const binIn = renderInspector(bin, INCH_WS);
+    expect(binIn).toContain("Compartments:");
+    expect(binIn).toContain("in");
+    expect(binIn).not.toContain("mm with this room in the slot");
+  });
 });

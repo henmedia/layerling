@@ -1,6 +1,7 @@
 "use client";
 
 import { SOLID_COLORS } from "@/lib/solidColors";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
@@ -1909,14 +1910,14 @@ const MOTIF_CHOICE = "motif:";
  * Which Skådis part the shape is: the hook plate, a bin, a round cup or the pegboard. Switching starts
  * the new part in its own size, as its library entry would, since a hook's 30 mm make a poor board.
  */
-function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
+function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
   const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", openGridConnector: "skadis.partOpenGridConnector", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner", edgeJoiner: "skadis.partEdgeJoiner" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: part === "tClipSeat" ? t(shape.tubeBoreHole === true ? "skadis.tClipSeatCutsHint" : "skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGridConnector" ? "skadis.openGridConnectorHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : part === "edgeJoiner" ? "skadis.edgeJoinerHint" : "skadis.fitsHint"),
+    hint: part === "tClipSeat" ? t(shape.tubeBoreHole === true ? "skadis.tClipSeatCutsHint" : "skadis.tClipSeatHint", { hole: formatInspectorLength(T_CLIP_SEAT_HOLE, workspace, 2) }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGridConnector" ? "skadis.openGridConnectorHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : part === "edgeJoiner" ? "skadis.edgeJoinerHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1974,7 +1975,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
  * The hook's, bin's and cup's roundings: the inner corners above the hooks, held to what still passes the slot with
  * this room, and the outer edges, held to half the thinnest piece in the slot; the largest of both follow the room.
  */
-function skadisRoundingRows(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function skadisRoundingRows(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig[] {
   const clearance = normalizeSkadisClearance(shape.skadisClearance);
   return [
     {
@@ -1984,7 +1985,7 @@ function skadisRoundingRows(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       min: 0,
       max: skadisMaxFillet(clearance),
       step: 0.1,
-      hint: t("skadis.filletHint", { max: skadisMaxFillet(clearance) }),
+      hint: t("skadis.filletHint", { max: formatInspectorLength(skadisMaxFillet(clearance), workspace, 2) }),
       onChange: (value) => onUpdate({ skadisFillet: normalizeSkadisFillet(value, clearance) }),
     },
     {
@@ -1994,7 +1995,7 @@ function skadisRoundingRows(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       min: 0,
       max: skadisMaxRound(clearance),
       step: 0.1,
-      hint: t("skadis.roundHint", { max: skadisMaxRound(clearance) }),
+      hint: t("skadis.roundHint", { max: formatInspectorLength(skadisMaxRound(clearance), workspace, 2) }),
       onChange: (value) => {
         const next = normalizeSkadisRound(value, clearance);
         onUpdate({ skadisRound: next > 0 ? next : undefined });
@@ -2014,6 +2015,7 @@ function skadisPartProperties(
   onUpdate: ShapeInspectorUpdate,
   setWidth: (value: number) => void,
   setHeight: (value: number) => void,
+  workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE,
 ): ShapePropertyConfig[] {
   const part = normalizeSkadisPart(shape.skadisPart);
   const clearance = normalizeSkadisClearance(shape.skadisClearance);
@@ -2049,8 +2051,8 @@ function skadisPartProperties(
   if (part === "label") {
     // A flat label lying on the plate: its width, its height front to back and its thickness upwards.
     return [
-      skadisPartChoice(shape, onUpdate),
-      { id: "width", label: t("prop.skadisLabelWidth"), value: width, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, hint: t("skadis.labelPartHint", { lip: SKADIS_LABEL_LIP }), onChange: setWidth },
+      skadisPartChoice(shape, onUpdate, workspace),
+      { id: "width", label: t("prop.skadisLabelWidth"), value: width, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, hint: t("skadis.labelPartHint", { lip: formatInspectorLength(SKADIS_LABEL_LIP, workspace, 2) }), onChange: setWidth },
       { id: "skadisLabelPartHeight", label: t("prop.skadisLabelHeight"), value: depth, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, onChange: (value) => onUpdate({ depth: Math.max(MIN_SKADIS_LABEL, value) }, { resizeAxis: "depth" }) },
       { id: "height", label: t("prop.skadisLabelThickness"), value: shape.height, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, onChange: setHeight },
     ];
@@ -2058,7 +2060,7 @@ function skadisPartProperties(
 
   if (part === "railPeg" || part === "openGridConnector") {
     // The peg and the openGrid connector have one size, the slots' or the pockets' own; only the part can be chosen.
-    return [skadisPartChoice(shape, onUpdate)];
+    return [skadisPartChoice(shape, onUpdate, workspace)];
   }
 
   if (part === "tClipSeat") {
@@ -2066,7 +2068,7 @@ function skadisPartProperties(
     // as thick as given, so the part needs no hole of its own first.
     const cuts = shape.tubeBoreHole === true;
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       { type: "toggle" as const, id: "tClipSeatHole", label: t("prop.tClipSeatHole"), value: cuts, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) },
       ...(cuts ? [{
         id: "tClipSeatWall",
@@ -2075,7 +2077,7 @@ function skadisPartProperties(
         min: T_CLIP_SEAT_THICKNESS,
         max: MAX_T_CLIP_SEAT_WALL,
         step: 0.1,
-        hint: t("prop.tClipSeatWallHint", { seat: T_CLIP_SEAT_THICKNESS }),
+        hint: t("prop.tClipSeatWallHint", { seat: formatInspectorLength(T_CLIP_SEAT_THICKNESS, workspace, 2) }),
         onChange: (value: number) => onUpdate({ tClipSeatWall: normalizeTClipSeatWall(value) }),
       }] : []),
     ];
@@ -2086,7 +2088,7 @@ function skadisPartProperties(
     const flush = tClipIsFlush(width);
     const board = tClipBoard(flush, depth);
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       {
         type: "select",
         id: "skadisTClipType",
@@ -2111,7 +2113,7 @@ function skadisPartProperties(
         min: MIN_SKADIS_BOARD,
         max: MAX_SKADIS_BOARD,
         step: 0.05,
-        hint: t("skadis.tClipBoardHint", { length: Math.round(tClipLength(flush, board) * 100) / 100 }),
+        hint: t("skadis.tClipBoardHint", { length: formatInspectorLength(Math.round(tClipLength(flush, board) * 100) / 100, workspace, 2) }),
         onChange: (value) => {
           const nextDepth = tClipLength(flush, value);
           onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
@@ -2139,12 +2141,12 @@ function skadisPartProperties(
         onUpdate({ depth: next }, { resizeAxis: "depth" });
       },
     };
-    if (snap) return [skadisPartChoice(shape, onUpdate), typeRow];
+    if (snap) return [skadisPartChoice(shape, onUpdate, workspace), typeRow];
     const columns = openGridCells(width);
     const rows = openGridCells(shape.height);
     const cells = (value: number) => openGridCells(value) * OPEN_GRID_PITCH;
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       typeRow,
       { id: "width", label: t("prop.width"), value: columns * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, hint: t("skadis.openGridLayoutHint", { columns, rows, screws: lite ? openGridScrewNodes(columns, rows).length : 0 }), onChange: (value) => setWidth(cells(value)) },
       { id: "height", label: t("prop.height"), value: rows * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, onChange: (value) => setHeight(cells(value)) },
@@ -2156,7 +2158,7 @@ function skadisPartProperties(
     const slots = skadisRailSlots(width).length;
     const slot = normalizeSkadisRailSlot(shape.skadisRailSlot);
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       {
         type: "select",
         id: "skadisRailSlot",
@@ -2179,7 +2181,7 @@ function skadisPartProperties(
         max: MAX_SKADIS_RAIL_DEPTH,
         step: 0.5,
         // The hint names the round slot's 5 mm; the eight-sided slot is shallower and needs none.
-        hint: slot === "round" ? t("skadis.railDepthHint", { min: MIN_SKADIS_RAIL_DEPTH }) : undefined,
+        hint: slot === "round" ? t("skadis.railDepthHint", { min: formatInspectorLength(MIN_SKADIS_RAIL_DEPTH, workspace, 2) }) : undefined,
         onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
       },
     ];
@@ -2190,9 +2192,9 @@ function skadisPartProperties(
     const board = normalizeSkadisBoard(shape.skadisBoard);
     const plate = skadisEdgeJoinerPlate(depth, board, clearance);
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_EDGE_JOINER_WIDTH, max: 1000, hint: t("skadis.edgeJoinerWidthHint"), onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_EDGE_JOINER_HEIGHT, max: 1000, hint: t("skadis.edgeJoinerHeightHint", { lip: SKADIS_EDGE_JOINER_LIP }), onChange: setHeight },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_EDGE_JOINER_HEIGHT, max: 1000, hint: t("skadis.edgeJoinerHeightHint", { lip: formatInspectorLength(SKADIS_EDGE_JOINER_LIP, workspace, 2) }), onChange: setHeight },
       {
         id: "skadisBoard",
         label: t("prop.skadisBoard"),
@@ -2226,7 +2228,7 @@ function skadisPartProperties(
     const plate = skadisJoinerPlate(depth, board);
     const layout = skadisJoinerLayout(width, shape.height, clearance);
     return [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       {
         id: "width",
         label: t("prop.width"),
@@ -2276,7 +2278,7 @@ function skadisPartProperties(
     const acrossOpen = open.left && open.right;
     const upOpen = open.top && open.bottom;
     const rows: ShapePropertyConfig[] = [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       {
         id: "width",
         label: t("prop.width"),
@@ -2344,7 +2346,7 @@ function skadisPartProperties(
         min: MIN_SKADIS_SCREW_SIZE,
         max: MAX_SKADIS_SCREW_SIZE,
         step: 0.5,
-        hint: t("skadis.screwSizeHint", { hole: screwHole.hole.toLocaleString(numberLocale()), head: screwHole.head.toLocaleString(numberLocale()) }),
+        hint: t("skadis.screwSizeHint", { hole: formatInspectorLength(screwHole.hole, workspace, 2), head: formatInspectorLength(screwHole.head, workspace, 2) }),
         onChange: (value) => {
           const next = normalizeSkadisScrewSize(value);
           onUpdate({ skadisScrewSize: next === DEFAULT_SKADIS_SCREW_SIZE ? undefined : next });
@@ -2383,8 +2385,8 @@ function skadisPartProperties(
         step: 1,
         hint: t("skadis.splitBedHint", {
           pieces: split.pieces.length,
-          width: Math.round(split.largest.width * 10) / 10,
-          height: Math.round(split.largest.height * 10) / 10,
+          width: formatInspectorLengthNumber(split.largest.width, workspace),
+          height: formatInspectorLength(split.largest.height, workspace),
           joints: split.joints.length,
         }),
         onChange: (value) => onUpdate({ skadisSplitBed: normalizeSkadisSplitBed(value) || MIN_SKADIS_SPLIT_BED }),
@@ -2399,7 +2401,7 @@ function skadisPartProperties(
         id: `skadisOpen-${edge}`,
         label: t(text),
         value: open[edge],
-        hint: edge === "left" ? t("skadis.openEdgesHint", { step: SKADIS_OPEN_PERIOD }) : undefined,
+        hint: edge === "left" ? t("skadis.openEdgesHint", { step: formatInspectorLength(SKADIS_OPEN_PERIOD, workspace) }) : undefined,
         onChange: (value) => {
           const next = { ...open, [edge]: value };
           const patch: Partial<WorkplaneShape> = { skadisOpenEdges: skadisOpenEdgesValue(next) };
@@ -2431,7 +2433,7 @@ function skadisPartProperties(
     ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
     : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minimum.width, value), clearance) }, { resizeAxis: "depth" });
-  const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate)];
+  const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
   if (part === "cup") {
     rows.push(
       {
@@ -2486,11 +2488,11 @@ function skadisPartProperties(
       rows.push(
         { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelHeight", label: t("prop.skadisLabelHeight"), value: plan.height, min: MIN_SKADIS_LABEL, max: plan.maxHeight, step: 0.5, onChange: (value) => onUpdate({ skadisLabelHeight: Math.min(plan.maxHeight, Math.max(MIN_SKADIS_LABEL, value)) }) },
-        { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: SKADIS_LABEL_PLAY }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
+        { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: formatInspectorLength(SKADIS_LABEL_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
       );
     }
   }
-  if (part === "bin") rows.push(...skadisDividerRows(shape, width, onUpdate));
+  if (part === "bin") rows.push(...skadisDividerRows(shape, width, onUpdate, workspace));
   // The grip notches; with the bin's label holder on, the front has the pocket and no notch.
   const sides: Array<["skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight", MessageKey]> = [["skadisNotchLeft", "prop.skadisNotchLeft"], ["skadisNotchFront", "prop.skadisNotchFront"], ["skadisNotchRight", "prop.skadisNotchRight"]];
   for (const [key, text] of sides) {
@@ -2505,7 +2507,7 @@ function skadisPartProperties(
   }
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one.
   rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
-  rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate));
+  rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
 }
 
@@ -2513,15 +2515,14 @@ function skadisPartProperties(
  * The Nordic Box's dividers (Discussion #2751): how many each way, and with any, how thick and high they are and
  * whether they make a loose insert. The line under the counts says how many compartments that gives and how large.
  */
-function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig[] {
   const countX = normalizeSkadisDividers(shape.skadisDividersX);
   const countZ = normalizeSkadisDividers(shape.skadisDividersZ);
   const plan = skadisDividerPlan({ ...shape, width });
-  const size = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
   const hint = countX + countZ === 0
     ? t("skadis.dividersHint")
     : plan
-      ? t("skadis.dividersCount", { count: plan.compartments, width: size(plan.compartmentWidth), depth: size(plan.compartmentDepth) })
+      ? t("skadis.dividersCount", { count: plan.compartments, width: formatInspectorLengthNumber(plan.compartmentWidth, workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
       : t("skadis.dividersNoRoom");
   const rows: ShapePropertyConfig[] = [
     { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined }) },
@@ -2557,7 +2558,7 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       // Pulled all the way up, the dividers reach the rim and follow it when the box grows taller.
       onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(lowest, value) }),
     },
-    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: SKADIS_INSERT_PLAY }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
+    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatInspectorLength(SKADIS_INSERT_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
   );
   return rows;
 }
@@ -5596,7 +5597,7 @@ function getShapePropertiesWithAppLimits(
   }
 
   if (shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook") {
-    return skadisPartProperties(shape, width, depth, onUpdate, setWidth, setHeight);
+    return skadisPartProperties(shape, width, depth, onUpdate, setWidth, setHeight, workspace);
   }
 
   if (shape.kind === "skadis") {
@@ -5617,7 +5618,7 @@ function getShapePropertiesWithAppLimits(
       pins: "skadis.stylePins",
     };
     const rows: ShapePropertyConfig[] = [
-      skadisPartChoice(shape, onUpdate),
+      skadisPartChoice(shape, onUpdate, workspace),
       {
         type: "select",
         id: "skadisHookStyle",
@@ -5711,7 +5712,7 @@ function getShapePropertiesWithAppLimits(
           onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next, reach) });
         },
       },
-      ...skadisRoundingRows(shape, onUpdate),
+      ...skadisRoundingRows(shape, onUpdate, workspace),
     );
     return rows;
   }
