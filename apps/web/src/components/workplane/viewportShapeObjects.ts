@@ -2458,7 +2458,8 @@ export function rebuildSelectionHelpers(
     return;
   }
 
-  const workplaneKey = placementWorkplaneFingerprint(workplane);
+  // A footprint is drawn from the body's mesh: what else the mesh is drawn with (fonts, detail, kernels) keys it too.
+  const workplaneKey = `${placementWorkplaneFingerprint(workplane)}|${drawnSettingsKey()}`;
   const byId = firstShapeById(shapes, (entry) => !entry.hidden);
   const cached = selectionHelperCache.get(state);
 
