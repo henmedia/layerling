@@ -4269,6 +4269,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Törlés a tartalmával ({count})?",
   "myShapes.folderEmpty": "Ez a mappa üres",
   "myShapes.newSubfolder": "Új mappa benne",
+  "myShapes.folderDepthLimit": "A mappák legfeljebb {depth} szint mélyek lehetnek; ebbe nem kerülhet újabb mappa",
   "status.myShapeSaved": "„{name}” megőrizve a saját alakzatok között ebben a böngészőben",
   "status.myShapeSavedServer": "„{name}” megőrizve a saját alakzatok között a szerveren",
   "status.myShapeMovedToServer": "„{name}” most már a szerveren van",

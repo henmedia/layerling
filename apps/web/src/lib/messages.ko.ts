@@ -4263,6 +4263,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "폴더와 내용({count}개)을 모두 삭제하시겠습니까?",
   "myShapes.folderEmpty": "이 폴더는 비어 있습니다.",
   "myShapes.newSubfolder": "하위 폴더 만들기",
+  "myShapes.folderDepthLimit": "폴더는 최대 {depth}단계까지 중첩할 수 있습니다. 이 폴더에는 하위 폴더를 더 만들 수 없습니다",
   "status.myShapeSaved": "“{name}” 도형을 이 브라우저의 사용자 지정 도형에 보관했습니다.",
   "status.myShapeSavedServer": "“{name}” 도형을 서버의 사용자 지정 도형에 보관했습니다.",
   "status.myShapeMovedToServer": "“{name}” 도형을 서버로 이동했습니다.",

@@ -4263,6 +4263,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Padam bersama kandungannya ({count})?",
   "myShapes.folderEmpty": "Folder ini kosong",
   "myShapes.newSubfolder": "Folder baharu di dalam",
+  "myShapes.folderDepthLimit": "Folder boleh mencapai {depth} aras kedalaman; folder ini tidak boleh mengandungi folder lain",
   "status.myShapeSaved": "\"{name}\" disimpan dalam bentuk tersuai pada pelayar ini",
   "status.myShapeSavedServer": "\"{name}\" disimpan dalam bentuk tersuai pada pelayan",
   "status.myShapeMovedToServer": "\"{name}\" kini berada pada pelayan",

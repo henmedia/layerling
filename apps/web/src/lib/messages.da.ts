@@ -4761,6 +4761,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Slet med indhold ({count})?",
   "myShapes.folderEmpty": "Denne mappe er tom",
   "myShapes.newSubfolder": "Ny mappe indeni",
+  "myShapes.folderDepthLimit": "Mapper kan højst ligge {depth} niveauer dybt; denne mappe kan ikke indeholde endnu en mappe",
   "status.myShapeSaved": "\"{name}\" beholdt i de egne former i denne browser",
   "status.myShapeSavedServer": "\"{name}\" beholdt i de egne former på serveren",
   "status.myShapeMovedToServer": "\"{name}\" er på serveren nu",

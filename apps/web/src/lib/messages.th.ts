@@ -4263,6 +4263,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "ลบพร้อมเนื้อหา ({count}) หรือไม่?",
   "myShapes.folderEmpty": "โฟลเดอร์นี้ว่างเปล่า",
   "myShapes.newSubfolder": "โฟลเดอร์ใหม่ภายใน",
+  "myShapes.folderDepthLimit": "โฟลเดอร์ซ้อนกันได้สูงสุด {depth} ระดับ โฟลเดอร์นี้ไม่สามารถสร้างโฟลเดอร์ย่อยเพิ่มได้",
   "status.myShapeSaved": "เก็บ \"{name}\" ไว้ในรูปทรงของฉันในเบราว์เซอร์นี้แล้ว",
   "status.myShapeSavedServer": "เก็บ \"{name}\" ไว้ในรูปทรงของฉันบนเซิร์ฟเวอร์แล้ว",
   "status.myShapeMovedToServer": "\"{name}\" อยู่บนเซิร์ฟเวอร์แล้ว",

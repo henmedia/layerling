@@ -3575,6 +3575,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "Izbrišem skupaj z oblikami ({count})?",
   "myShapes.folderEmpty": "Ta mapa je prazna",
   "myShapes.newSubfolder": "Nova mapa v tej mapi",
+  "myShapes.folderDepthLimit": "Mape so lahko globoke največ {depth} ravni; ta mapa ne more vsebovati še ene mape",
   "status.myShapeSaved": "»{name}« shranjena med oblike po meri v tem programu",
   "status.myShapeSavedServer": "»{name}« shranjena med oblike po meri na strežniku",
   "status.myShapeMovedToServer": "»{name}« je zdaj na strežniku",

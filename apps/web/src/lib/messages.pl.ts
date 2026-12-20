@@ -4514,6 +4514,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "Usunąć razem z zawartością ({count})?",
   "myShapes.folderEmpty": "Ten folder jest pusty",
   "myShapes.newSubfolder": "Nowy folder w środku",
+  "myShapes.folderDepthLimit": "Foldery mogą być zagnieżdżone na {depth} poziomy; w tym nie można utworzyć kolejnego folderu",
   "status.myShapeSaved": "„{name}” zachowany we własnych kształtach w tej przeglądarce",
   "status.myShapeSavedServer": "„{name}” zachowany we własnych kształtach na serwerze",
   "status.myShapeMovedToServer": "„{name}” jest teraz na serwerze",

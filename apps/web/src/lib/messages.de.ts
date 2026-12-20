@@ -4279,6 +4279,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "myShapes.deleteFolderConfirm": "Mit Inhalt ({count}) löschen?",
   "myShapes.folderEmpty": "Dieser Ordner ist leer",
   "myShapes.newSubfolder": "Neuer Ordner darin",
+  "myShapes.folderDepthLimit": "Ordner gehen bis zu {depth} Ebenen tief; dieser kann keinen weiteren Ordner aufnehmen",
   "status.myShapeSaved": "„{name}“ bei den eigenen Formen in diesem Browser abgelegt",
   "status.myShapeSavedServer": "„{name}“ bei den eigenen Formen auf dem Server abgelegt",
   "status.myShapeMovedToServer": "„{name}“ liegt jetzt auf dem Server",

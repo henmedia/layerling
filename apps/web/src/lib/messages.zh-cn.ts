@@ -4231,6 +4231,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "连同内容一起删除（{count} 项）？",
   "myShapes.folderEmpty": "此文件夹为空",
   "myShapes.newSubfolder": "在其中新建文件夹",
+  "myShapes.folderDepthLimit": "文件夹最多嵌套 {depth} 层；此文件夹中无法再新建文件夹",
   "status.myShapeSaved": "“{name}”已保存在此浏览器的自定义形状中",
   "status.myShapeSavedServer": "“{name}”已保存在服务器上的自定义形状中",
   "status.myShapeMovedToServer": "“{name}”现在位于服务器上",

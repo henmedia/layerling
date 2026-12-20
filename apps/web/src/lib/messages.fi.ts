@@ -4263,6 +4263,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Poistetaanko sisältöineen ({count})?",
   "myShapes.folderEmpty": "Tämä kansio on tyhjä",
   "myShapes.newSubfolder": "Uusi alikansio",
+  "myShapes.folderDepthLimit": "Kansioita voi olla enintään {depth} tasoa sisäkkäin; tähän kansioon ei voi lisätä uutta kansiota",
   "status.myShapeSaved": "”{name}” tallennettu tämän selaimen omiin muotoihin",
   "status.myShapeSavedServer": "”{name}” tallennettu palvelimen omiin muotoihin",
   "status.myShapeMovedToServer": "”{name}” on nyt palvelimella",

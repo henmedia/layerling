@@ -4263,6 +4263,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Slette med innhold ({count} stk.)?",
   "myShapes.folderEmpty": "Denne mappen er tom",
   "myShapes.newSubfolder": "Ny undermappe",
+  "myShapes.folderDepthLimit": "Mapper kan ligge opptil {depth} nivåer dypt; denne kan ikke inneholde en ny mappe",
   "status.myShapeSaved": "«{name}» er lagret under egne former i denne nettleseren",
   "status.myShapeSavedServer": "«{name}» er lagret under egne former på serveren",
   "status.myShapeMovedToServer": "«{name}» ligger nå på serveren",

@@ -4414,6 +4414,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "למחוק עם התוכן ({count})?",
   "myShapes.folderEmpty": "התיקייה הזו ריקה",
   "myShapes.newSubfolder": "תיקייה חדשה בתוכה",
+  "myShapes.folderDepthLimit": "ניתן לקנן תיקיות עד {depth} רמות; תיקייה זו אינה יכולה להכיל תיקייה נוספת",
   "status.myShapeSaved": "«{name}» נשמר בצורות המותאמות בדפדפן הזה",
   "status.myShapeSavedServer": "«{name}» נשמר בצורות המותאמות בשרת",
   "status.myShapeMovedToServer": "«{name}» נמצא עכשיו בשרת",

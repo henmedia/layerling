@@ -4263,6 +4263,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "İçeriğiyle birlikte silinsin mi ({count})?",
   "myShapes.folderEmpty": "Bu klasör boş",
   "myShapes.newSubfolder": "İçine yeni klasör",
+  "myShapes.folderDepthLimit": "Klasörler en fazla {depth} düzey derinliğinde olabilir; bu klasörün içine başka klasör eklenemez",
   "status.myShapeSaved": "\"{name}\" bu tarayıcıdaki özel şekillerde tutuldu",
   "status.myShapeSavedServer": "\"{name}\" sunucudaki özel şekillerde tutuldu",
   "status.myShapeMovedToServer": "\"{name}\" artık sunucuda",

@@ -4263,6 +4263,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Eliminar a pasta e o seu conteúdo ({count})?",
   "myShapes.folderEmpty": "Esta pasta está vazia",
   "myShapes.newSubfolder": "Nova subpasta",
+  "myShapes.folderDepthLimit": "As pastas vão até {depth} níveis de profundidade; esta não pode conter outra pasta",
   "status.myShapeSaved": "\"{name}\" guardado nas formas personalizadas deste navegador",
   "status.myShapeSavedServer": "\"{name}\" guardado nas formas personalizadas do servidor",
   "status.myShapeMovedToServer": "\"{name}\" está agora no servidor",

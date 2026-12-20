@@ -4421,6 +4421,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "Ștergi cu tot conținutul ({count})?",
   "myShapes.folderEmpty": "Acest dosar este gol",
   "myShapes.newSubfolder": "Dosar nou în interior",
+  "myShapes.folderDepthLimit": "Dosarele pot avea cel mult {depth} niveluri de adâncime; acesta nu poate conține un alt dosar",
   "status.myShapeSaved": "„{name}” a fost păstrată în formele proprii din acest browser",
   "status.myShapeSavedServer": "„{name}” a fost păstrată în formele proprii de pe server",
   "status.myShapeMovedToServer": "„{name}” este acum pe server",

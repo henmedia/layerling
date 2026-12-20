@@ -4271,6 +4271,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "中身ごと削除しますか（{count}）？",
   "myShapes.folderEmpty": "このフォルダーは空です",
   "myShapes.newSubfolder": "この中に新しいフォルダー",
+  "myShapes.folderDepthLimit": "フォルダーは{depth}階層まで作成できます。ここにはこれ以上フォルダーを入れられません",
   "status.myShapeSaved": "「{name}」をこのブラウザーのカスタムシェイプに保管しました",
   "status.myShapeSavedServer": "「{name}」をサーバーのカスタムシェイプに保管しました",
   "status.myShapeMovedToServer": "「{name}」はサーバー上に移りました",

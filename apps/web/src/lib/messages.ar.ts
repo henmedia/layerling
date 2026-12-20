@@ -4770,6 +4770,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "حذف مع المحتوى ({count})؟",
   "myShapes.folderEmpty": "هذا المجلد فارغ",
   "myShapes.newSubfolder": "مجلد جديد بداخله",
+  "myShapes.folderDepthLimit": "يمكن تداخل المجلدات حتى {depth} مستويات؛ لا يمكن لهذا المجلد احتواء مجلد آخر",
   "status.myShapeSaved": "تم الاحتفاظ بـ \"{name}\" في الأشكال المخصصة في هذا المتصفح",
   "status.myShapeSavedServer": "تم الاحتفاظ بـ \"{name}\" في الأشكال المخصصة على الخادم",
   "status.myShapeMovedToServer": "\"{name}\" موجود على الخادم الآن",

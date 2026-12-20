@@ -4678,6 +4678,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "myShapes.deleteFolderConfirm": "Удалить вместе с фигурами ({count})?",
   "myShapes.folderEmpty": "Эта папка пуста",
   "myShapes.newSubfolder": "Новая папка внутри",
+  "myShapes.folderDepthLimit": "Папки могут быть вложены до {depth} уровней; в эту папку нельзя добавить ещё одну",
   "status.myShapeSaved": "«{name}» сохранена в собственных фигурах в этом браузере",
   "status.myShapeSavedServer": "«{name}» сохранена в собственных фигурах на сервере",
   "status.myShapeMovedToServer": "«{name}» теперь на сервере",

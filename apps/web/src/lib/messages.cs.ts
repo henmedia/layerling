@@ -4532,6 +4532,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "myShapes.deleteFolderConfirm": "Smazat i s tvary ({count})?",
   "myShapes.folderEmpty": "Tato složka je prázdná",
   "myShapes.newSubfolder": "Nová složka uvnitř",
+  "myShapes.folderDepthLimit": "Složky mohou být zanořené nejvýše do {depth} úrovní; do této už další složku nelze přidat",
   "status.myShapeSaved": "„{name}“ uloženo mezi vlastní tvary v tomto prohlížeči",
   "status.myShapeSavedServer": "„{name}“ uloženo mezi vlastní tvary na serveru",
   "status.myShapeMovedToServer": "„{name}“ je nyní na serveru",

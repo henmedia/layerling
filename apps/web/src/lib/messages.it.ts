@@ -4345,6 +4345,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "myShapes.deleteFolderConfirm": "Eliminare con il contenuto ({count})?",
   "myShapes.folderEmpty": "Questa cartella è vuota",
   "myShapes.newSubfolder": "Nuova cartella al suo interno",
+  "myShapes.folderDepthLimit": "Le cartelle arrivano fino a {depth} livelli di profondità; questa non può contenere un'altra cartella",
   "status.myShapeSaved": "«{name}» salvata tra le forme personalizzate di questo browser",
   "status.myShapeSavedServer": "«{name}» salvata tra le forme personalizzate sul server",
   "status.myShapeMovedToServer": "«{name}» è ora sul server",

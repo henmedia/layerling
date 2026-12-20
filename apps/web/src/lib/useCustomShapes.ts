@@ -62,7 +62,6 @@ type LylExport = Parameters<typeof exportLylProject>[0];
  */
 const SERVER_FOLDER_PREFIX = "server-folder:";
 const serverFolderId = (path: string) => `${SERVER_FOLDER_PREFIX}${path}`;
-const DEPTH_MESSAGE = `Folders go ${CUSTOM_SHAPE_FOLDER_DEPTH} levels deep; this one cannot hold another folder`;
 
 export interface CustomShapesOptions {
   sharedProjectsEnabled: boolean;
@@ -342,7 +341,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
    * beside it.
    */
   const createShapeFolder = useCallback(async (name: string, location: CustomShapeLocation, parentId: string | null = null) => {
-    if (folderDepthOf(parentId) >= CUSTOM_SHAPE_FOLDER_DEPTH) throw new Error(DEPTH_MESSAGE);
+    if (folderDepthOf(parentId) >= CUSTOM_SHAPE_FOLDER_DEPTH) throw new Error(t("myShapes.folderDepthLimit", { depth: CUSTOM_SHAPE_FOLDER_DEPTH }));
     const taken = t("shared.folderNameTaken");
     let id: string;
     if (location === "server") {
