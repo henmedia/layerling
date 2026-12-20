@@ -294,6 +294,9 @@ export let strongHoles = false;
 /** The hole opacity slider (#1566) in percent, 10 to 90; 0 is automatic and follows strongHoles. */
 export let holeOpacitySetting = 0;
 
+/** "Flicker on flush faces" (Discussion #2902): turns off coplanar depth bias so flush faces Z-fight as before 1.209.0. */
+export let flushFlicker = false;
+
 /**
  * "Show texture clearly" (Discussion #1972): the body with this id is drawn in a plain, matt grey whatever its colour,
  * so that the relief of its surface texture reads on a white body too. A look only, handed over like the edge lines.
@@ -328,6 +331,12 @@ export function setStrongHoles(enabled: boolean, opacityPercent = 0) {
   const changed = strongHoles !== enabled || holeOpacitySetting !== opacityPercent;
   strongHoles = enabled;
   holeOpacitySetting = opacityPercent;
+  return changed;
+}
+
+export function setFlushFlicker(enabled: boolean) {
+  const changed = flushFlicker !== enabled;
+  flushFlicker = enabled;
   return changed;
 }
 export const STRONG_HOLE_COLOR = "#5b6670";
@@ -1028,6 +1037,7 @@ export function shapeMaterialSignature(shape: WorkplaneShape): string {
     // A bin's letters in a colour of their own (#1308) are drawn in a second material; the mesh stays as it is.
     letterColor: gridfinityLabelColor(shape),
     hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}` : false,
+    flushFlicker: shape.hole || !keepsMaterialAcrossSelection(shape) ? flushFlicker : false,
     transparent: Boolean(shape.transparent),
     // A material look of its own (Discussion #1529) draws the body with another material.
     finish: shapeFinish(shape) ?? "",
@@ -2052,13 +2062,14 @@ export function syncShapeObjectAppearance(
   object: THREE.Group,
   shape: WorkplaneShape,
   selected: boolean,
-  // "selection": only the choice changed, so only the depth bias of a chosen solid follows (shapeSurfacePolygonOffset).
-  // A hole keeps its material, and a ruler or picture plate keeps its own, whose scale or picture would be made anew
-  // at every click, also as a part of a group.
+  // "selection": only the choice or unselected depth rank changed, so only the depth bias of a solid follows
+  // (shapeSurfacePolygonOffset). A hole keeps its material, and a ruler or picture plate keeps its own, whose
+  // scale or picture would be made anew at every click, also as a part of a group.
   updateSurfaceMaterial: boolean | "selection",
   onTextureReady?: () => void,
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
+  depthRank = 0,
 ) {
   object.userData.showEdges = selected;
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
@@ -2067,11 +2078,12 @@ export function syncShapeObjectAppearance(
   if (groupedContent && shape.groupedShapes?.length && !shape.importedMesh) {
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child) => {
+      .forEach((child, childIndex) => {
         const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
-        syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor);
+        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank);
       });
     object.traverse((child) => {
       child.userData.shapeId = shape.id;
@@ -2089,16 +2101,18 @@ export function syncShapeObjectAppearance(
     : shape;
   const keepsOwnMaterial = keepsMaterialAcrossSelection(drawnShape);
   if (updateSurfaceMaterial === true || (updateSurfaceMaterial === "selection" && !keepsOwnMaterial)) {
+    const effectiveSelected = selected && !keepsOwnMaterial;
+    const effectiveRank = keepsOwnMaterial ? 0 : depthRank;
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
-    const material = sharedShapeMaterial(mergedGroupLook(drawnShape), Boolean(surface.geometry.getAttribute("color")) && !drawnShape.hole, selected && !keepsOwnMaterial);
+    const material = sharedShapeMaterial(mergedGroupLook(drawnShape), Boolean(surface.geometry.getAttribute("color")) && !drawnShape.hole, effectiveSelected, effectiveRank);
     // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
     // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = drawnShape.kind === "box" && drawnShape.imagePlate && !drawnShape.hole
       ? createImagePlateMaterials(drawnShape, material, onTextureReady)
       : drawnShape.kind === "ruler" ? createRulerMaterials(drawnShape, material)
-        : surface.geometry.userData.paintColors ? paintMaterials(drawnShape, material, surface.geometry, selected)
-          : drawnShape.kind === "gridfinity" ? gridfinityMaterials(drawnShape, material, surface.geometry, selected) : material;
+        : surface.geometry.userData.paintColors ? paintMaterials(drawnShape, material, surface.geometry, effectiveSelected, effectiveRank)
+          : drawnShape.kind === "gridfinity" ? gridfinityMaterials(drawnShape, material, surface.geometry, effectiveSelected, effectiveRank) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
       ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
@@ -2186,10 +2200,11 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
  * loaded, the merged group bodies, the fonts' letters and the vases built coarse while their panel is held. Bodies drawn while it was the same need no new look at their signatures.
  */
 function drawnSettingsKey() {
-  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${groupDisplayChanges}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFlicker}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${groupDisplayChanges}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
 }
 
 const recordDrawnWith = new WeakMap<object, string>();
+const recordDepthRank = new WeakMap<object, number>();
 
 export function rebuildShapes(
   state: ThreeState | null,
@@ -2204,6 +2219,8 @@ export function rebuildShapes(
 
   const selected = new Set(selectedIds);
   const visibleShapes = shapes.filter((shape) => !shape.hidden);
+  const shapeRank = new Map<string, number>();
+  shapes.forEach((shape, index) => shapeRank.set(shape.id, index % UNSELECTED_DEPTH_BIAS_LEVELS));
 
   if (useOfficialModifierRendering) {
     disposeChildren(state.shapeLayer);
@@ -2211,9 +2228,10 @@ export function rebuildShapes(
     state.officialShapeLayerActive = true;
     state.officialShapes = visibleShapes;
     visibleShapes.forEach((shape) => {
+      const depthRank = shapeRank.get(shape.id) ?? 0;
       const object = createShapeObject(shape, selected.has(shape.id), () => {
         state.needsRender = true;
-      }, false);
+      }, false, undefined, depthRank);
       state.shapeLayer.add(object);
     });
     rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
@@ -2242,15 +2260,18 @@ export function rebuildShapes(
 
   visibleShapes.forEach((shape) => {
     const selectedShape = selected.has(shape.id);
+    const depthRank = shapeRank.get(shape.id) ?? 0;
     // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
     if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith) {
-      if (known.selected !== selectedShape) {
+      const rankChanged = recordDepthRank.get(known) !== depthRank;
+      if (known.selected !== selectedShape || rankChanged) {
         syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
           state.needsRender = true;
-        });
+        }, undefined, depthRank);
         known.selected = selectedShape;
+        recordDepthRank.set(known, depthRank);
       }
       return;
     }
@@ -2268,7 +2289,7 @@ export function rebuildShapes(
     if (!record) {
       const object = createShapeObject(shape, selectedShape, () => {
         state.needsRender = true;
-      });
+      }, true, undefined, depthRank);
       state.shapeLayer.add(object);
       record = {
         object,
@@ -2280,6 +2301,7 @@ export function rebuildShapes(
       };
       state.shapeRecords.set(shape.id, record);
       recordDrawnWith.set(record, drawnWith);
+      recordDepthRank.set(record, depthRank);
       return;
     }
 
@@ -2290,10 +2312,11 @@ export function rebuildShapes(
     syncShapeObjectDimensions(record.object, shape);
     const materialChanged = record.materialSignature !== materialSignature;
     const selectionChanged = record.selected !== selectedShape;
-    if (materialChanged || selectionChanged) {
+    const rankChanged = recordDepthRank.get(record) !== depthRank;
+    if (materialChanged || selectionChanged || rankChanged) {
       syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || "selection", () => {
         state.needsRender = true;
-      });
+      }, undefined, depthRank);
     }
     record.shape = shape;
     record.transformSignature = transformSignature;
@@ -2301,6 +2324,7 @@ export function rebuildShapes(
     record.geometrySignature = geometrySignature;
     record.selected = selectedShape;
     recordDrawnWith.set(record, drawnWith);
+    recordDepthRank.set(record, depthRank);
   });
 
 
@@ -2857,9 +2881,9 @@ function shapeWithoutDeform(shape: WorkplaneShape): WorkplaneShape {
 }
 
 /** A painted body's materials: its own for the faces without paint, then one per colour of the paint, for the groups of paintedBodyGeometry. */
-function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false) {
+function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false, depthRank = 0) {
   const colors = geometry.userData.paintColors as string[] | undefined;
-  return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }, false, selected))] : material;
+  return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }, false, selected, depthRank))] : material;
 }
 
 /**
@@ -2902,9 +2926,9 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
 }
 
 /** A bin's material, and a second one in its letters' colour when they have one of their own (#1308), for the second group of its mesh, which holds their faces. */
-function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false) {
+function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry, selected = false, depthRank = 0) {
   const letterColor = geometry.groups.length > 1 ? gridfinityLabelColor(shape) : undefined;
-  return letterColor ? [material, sharedShapeMaterial({ ...shape, color: letterColor }, false, selected)] : material;
+  return letterColor ? [material, sharedShapeMaterial({ ...shape, color: letterColor }, false, selected, depthRank)] : material;
 }
 
 /** Holes, rulers and picture plates: one material whether chosen or not (see syncShapeObjectAppearance). */
@@ -2927,21 +2951,36 @@ function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
     : shape;
 }
 
+/** Number of distinct positive depth-bias levels for unselected solids (units 0..3, factor 0..0.75). Kept at 4 so a 0.1 mm physical gap at typical 100 mm scene distance (~4.2 depth units) never bleeds through, while staying strictly ahead of the build plate (+1 / +16). */
+export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
+
 /**
- * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, and selected solids gently
- * lead unselected solids, so flush overlaps stop Z-fighting without extra render passes or losing Early-Z.
+ * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, selected solids gently lead
+ * unselected solids, and unselected solids take distinct small positive steps (0..3) from their list order so two flush
+ * unselected bodies stop Z-fighting without extra render passes or losing Early-Z.
  * The units are whole steps: Chrome and Edge on Windows (ANGLE on Direct3D 11) cut them to whole numbers, so -0.5 was 0
  * and faces looked at square on still tied (Antigravity). Everything drawn on a face comes after them: the tints at -3
  * (the history pick, the plate's grid bands and label, the layer view), lines, section caps and marks at -4, the
- * marks on top at -5. The plate stays behind at +16.
+ * marks on top at -5. The plate stays behind at +1 / +16.
+ * When `flicker` (workspace.flushFlicker) is on, all bias is switched off to restore the pre-1.209.0 Z-fighting cue.
  */
-export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean) {
+export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean, depthRank = 0, flicker = flushFlicker) {
+  if (flicker) return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
   if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -2 };
   if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
-  return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
+  const normalizedRank = ((Math.trunc(depthRank) % UNSELECTED_DEPTH_BIAS_LEVELS) + UNSELECTED_DEPTH_BIAS_LEVELS) % UNSELECTED_DEPTH_BIAS_LEVELS;
+  if (normalizedRank === 0) {
+    return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
+  }
+  return {
+    bias: `rank:${normalizedRank}` as const,
+    polygonOffset: true,
+    polygonOffsetFactor: normalizedRank * 0.25,
+    polygonOffsetUnits: normalizedRank,
+  };
 }
 
-export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false, selected = false) {
+export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false, selected = false, depthRank = 0) {
   // For a look at the texture the body is one plain grey: no colour of its own, no painted or part colours, not see-through.
   const look = drawnForTextureLook(shape);
   if (look) vertexColors = false;
@@ -2953,7 +2992,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const metalness = shape.hole ? 0.02 : finish.metalness;
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
-  const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected);
+  const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
   const key = JSON.stringify({
     color,
     vertexColors,
@@ -3103,6 +3142,7 @@ export function createShapeObject(
   acceleratedPicking = true,
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
+  depthRank = 0,
 ): THREE.Group {
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
   const group = new THREE.Group();
@@ -3135,7 +3175,7 @@ export function createShapeObject(
           // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
           // as one colour.
           multicolor: groupShowsPartColors(shape),
-        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
+        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, depthRank);
         merged.userData.displayMesh = displayMesh;
         return merged;
       }
@@ -3144,9 +3184,10 @@ export function createShapeObject(
     content.userData.groupedShapeContent = true;
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child) => {
+      .forEach((child, childIndex) => {
         const childShape = groupChildAppearance(shape, child);
-        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
+        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);
       });
@@ -3179,7 +3220,10 @@ export function createShapeObject(
   }
 
   // A ruler or picture plate keeps one material whether chosen or not: a change of choice alone does not draw it anew.
-  const material = sharedShapeMaterial(shape, false, showEdges && !keepsMaterialAcrossSelection(shape));
+  const keepsOwnMaterial = keepsMaterialAcrossSelection(shape);
+  const effectiveSelected = showEdges && !keepsOwnMaterial;
+  const effectiveRank = keepsOwnMaterial ? 0 : depthRank;
+  const material = sharedShapeMaterial(shape, false, effectiveSelected, effectiveRank);
 
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -3192,7 +3236,7 @@ export function createShapeObject(
   if (shapeShowsPaint(shape)) {
     const painted = sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry());
     if (painted.getAttribute("position")) {
-      addMesh(group, painted, paintMaterials(shape, material, painted, showEdges), shapeWithoutDeform(shape));
+      addMesh(group, painted, paintMaterials(shape, material, painted, effectiveSelected, effectiveRank), shapeWithoutDeform(shape));
       group.traverse((child) => {
         child.userData.shapeId = shape.id;
       });
@@ -3430,7 +3474,7 @@ export function createShapeObject(
         // Letters in a colour of their own (#1308): their faces come last, as a group drawn in that colour.
         return gridfinityLetterGroups(createGridfinityGeometry(fields, letters), gridfinityLabelColor(shape) ? gridfinityLettersInBox({ ...shape, width, depth, height }, letters) : []);
       });
-      addMesh(group, geometry, gridfinityMaterials(shape, material, geometry, showEdges), shape);
+      addMesh(group, geometry, gridfinityMaterials(shape, material, geometry, effectiveSelected, effectiveRank), shape);
       break;
     }
     case "loft":
@@ -3747,7 +3791,7 @@ export function createShapeObject(
         addMesh(
           group,
           partColored ?? (preserveEdgeSize ? getPreservedImportedMeshGeometry(shape) : getImportedMeshGeometry(shape.importedMesh)),
-          partColored ? sharedShapeMaterial(shape, true, showEdges) : material,
+          partColored ? sharedShapeMaterial(shape, true, effectiveSelected, effectiveRank) : material,
           shape,
           undefined,
           undefined,

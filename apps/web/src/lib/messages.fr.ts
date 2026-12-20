@@ -725,6 +725,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Densité avec laquelle les trous sont dessinés. Plus bas, on voit mieux où un trou touche un corps. Double-cliquez sur le curseur pour revenir à automatique, qui suit « Afficher les trous plus nettement ».",
   "workspace.holeOpacityClear": "Transparent",
   "workspace.holeOpacitySolid": "Opaque",
+  "workspace.flushFlicker": "Scintillement sur les faces alignées",
+  "workspace.flushFlickerHint": "Désactive le décalage de profondeur entre les corps afin que les faces alignées scintillent comme dans Tinkercad — un repère rapide indiquant que deux faces sont dans le même plan.",
   "workspace.edgeColor": "Couleur de la ligne de bord",
   "workspace.sketchBackground": "Sketch : fond de fenêtre (thème clair)",
   "workspace.sketchPlateColor": "Sketch : zone sous la grille (thème clair)",

@@ -732,6 +732,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.holeOpacityHint": "Hoe dicht gaten worden getekend. Lager laat beter zien waar een gat een lichaam raakt. Dubbelklik op de schuifregelaar om terug te gaan naar automatisch, dat Gaten duidelijker tonen volgt.",
   "workspace.holeOpacityClear": "Doorzichtig",
   "workspace.holeOpacitySolid": "Dicht",
+  "workspace.flushFlicker": "Flikkeren op gelijke vlakken",
+  "workspace.flushFlickerHint": "Schakelt de diepteverschuiving tussen lichamen uit, zodat gelijke vlakken flikkeren zoals in Tinkercad — een snelle aanwijzing dat twee vlakken in hetzelfde vlak liggen.",
   "workspace.edgeColor": "Kleur van randlijnen",
   "workspace.sketchBackground": "Schets: vensterachtergrond (licht thema)",
   "workspace.sketchPlateColor": "Schets: vlak onder het raster (licht thema)",

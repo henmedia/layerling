@@ -984,6 +984,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.holeOpacityHint": "Jak hustě se díry kreslí. Menší hodnota lépe ukáže, kde se díra dotýká tělesa. Dvojklik na posuvník vrátí automatické nastavení, které se řídí volbou „Zobrazit díry výrazněji“.",
   "workspace.holeOpacityClear": "Průhledné",
   "workspace.holeOpacitySolid": "Husté",
+  "workspace.flushFlicker": "Blikání u zarovnaných ploch",
+  "workspace.flushFlickerHint": "Vypne hloubkový posun mezi tělesy, takže zarovnané plochy blikají jako v Tinkercadu — rychlá nápověda, že dvě plochy leží ve stejné rovině.",
   "workspace.edgeColor": "Barva hran",
   "workspace.sketchBackground": "Náčrt: pozadí okna (světlý motiv)",
   "workspace.sketchPlateColor": "Náčrt: plocha pod mřížkou (světlý motiv)",

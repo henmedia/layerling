@@ -735,6 +735,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Lo opacos que se dibujan los orificios. Un valor más bajo deja ver mejor dónde un orificio toca un cuerpo. Haz doble clic en el control para volver a automático, que sigue a «Resaltar los orificios».",
   "workspace.holeOpacityClear": "Transparente",
   "workspace.holeOpacitySolid": "Opaco",
+  "workspace.flushFlicker": "Parpadeo en caras enrasadas",
+  "workspace.flushFlickerHint": "Desactiva el desplazamiento de profundidad entre cuerpos para que las caras enrasadas parpadeen como en Tinkercad: una señal rápida de que dos caras están en el mismo plano.",
   "workspace.edgeColor": "Color de las líneas de arista",
   "workspace.sketchBackground": "Boceto: fondo de la ventana (tema claro)",
   "workspace.sketchPlateColor": "Boceto: zona bajo la cuadrícula (tema claro)",

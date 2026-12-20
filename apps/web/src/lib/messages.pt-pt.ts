@@ -723,6 +723,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Define a opacidade com que as formas de corte são apresentadas. Um valor mais baixo permite ver melhor onde uma forma de corte interseta um sólido. Faz duplo clique no controlo deslizante para voltar ao modo automático, que segue a opção Mostrar formas de corte com mais clareza.",
   "workspace.holeOpacityClear": "Transparente",
   "workspace.holeOpacitySolid": "Opaca",
+  "workspace.flushFlicker": "Cintilação em faces alinhadas",
+  "workspace.flushFlickerHint": "Desativa o desvio de profundidade entre corpos para que faces alinhadas cintilem como no Tinkercad — um sinal rápido de que duas faces estão no mesmo plano.",
   "workspace.edgeColor": "Cor das linhas das arestas",
   "workspace.sketchBackground": "Esboço: fundo da janela (tema claro)",
   "workspace.sketchPlateColor": "Esboço: área sob a grelha (tema claro)",

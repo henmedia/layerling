@@ -739,6 +739,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "Cât de pline sunt desenate găurile. Mai jos te lasă să vezi mai bine unde o gaură întâlnește un corp. Fă dublu clic pe glisor ca să revii la automat, care urmează opțiunea Arată găurile mai clar.",
   "workspace.holeOpacityClear": "Transparent",
   "workspace.holeOpacitySolid": "Plin",
+  "workspace.flushFlicker": "Pâlpâire pe fețele aliniate",
+  "workspace.flushFlickerHint": "Dezactivează decalajul de adâncime dintre corpuri, astfel încât fețele aliniate să pâlpâie ca în Tinkercad — un indiciu rapid că două fețe se află în același plan.",
   "workspace.edgeColor": "Culoarea liniei de muchie",
   "workspace.sketchBackground": "Schiță: fundalul ferestrei (temă luminoasă)",
   "workspace.sketchPlateColor": "Schiță: zona de sub grilă (temă luminoasă)",

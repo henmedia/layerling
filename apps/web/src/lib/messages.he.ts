@@ -750,6 +750,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "עד כמה אטומים החורים מצוירים. ערך נמוך מראה טוב יותר היכן חור פוגש גוף. לחיצה כפולה על המחוון מחזירה לאוטומטי, שעוקב אחרי «הצגת חורים בבירור רב יותר».",
   "workspace.holeOpacityClear": "שקוף",
   "workspace.holeOpacitySolid": "אטום",
+  "workspace.flushFlicker": "הבהוב על פאות מיושרות",
+  "workspace.flushFlickerHint": "מכבה את היסט העומק בין גופים כך שפאות מיושרות מהבהבות כמו ב-Tinkercad — רמז מהיר לכך ששתי פאות נמצאות באותו מישור.",
   "workspace.edgeColor": "צבע קווי הקצה",
   "workspace.sketchBackground": "סקיצה: רקע החלון (ערכה בהירה)",
   "workspace.sketchPlateColor": "סקיצה: האזור מתחת לרשת (ערכה בהירה)",

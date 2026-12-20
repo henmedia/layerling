@@ -728,6 +728,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Hur täta hål ritas. Lägre värde gör det lättare att se var ett hål möter en kropp. Dubbelklicka på skjutreglaget för att återgå till automatiskt, som följer Visa hål tydligare.",
   "workspace.holeOpacityClear": "Genomskinlig",
   "workspace.holeOpacitySolid": "Täckande",
+  "workspace.flushFlicker": "Flimmer på jämna ytor",
+  "workspace.flushFlickerHint": "Stänger av djupförskjutningen mellan kroppar så att jämna ytor flimrar som i Tinkercad — ett snabbt tecken på att två ytor ligger i samma plan.",
   "workspace.edgeColor": "Kantlinjens färg",
   "workspace.sketchBackground": "Skiss: fönsterbakgrund (ljust tema)",
   "workspace.sketchPlateColor": "Skiss: yta under rutnätet (ljust tema)",

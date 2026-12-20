@@ -723,6 +723,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Hvor tette hullene tegnes. Lavere verdi gjør det lettere å se hvor et hull møter et legeme. Dobbeltklikk på glidebryteren for å gå tilbake til automatisk, som følger «Vis hull tydeligere».",
   "workspace.holeOpacityClear": "Gjennomsiktig",
   "workspace.holeOpacitySolid": "Ugjennomsiktig",
+  "workspace.flushFlicker": "Flimring på fluktende flater",
+  "workspace.flushFlickerHint": "Slår av dybdeforskyvningen mellom legemer slik at fluktende flater flimrer som i Tinkercad — et raskt tegn på at to flater ligger i samme plan.",
   "workspace.edgeColor": "Farge på kantlinjer",
   "workspace.sketchBackground": "Skisse: vindusbakgrunn (lyst tema)",
   "workspace.sketchPlateColor": "Skisse: område under rutenettet (lyst tema)",

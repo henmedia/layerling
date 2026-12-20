@@ -720,6 +720,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "Jak gęsto rysowane są otwory. Niższa wartość lepiej pokazuje, gdzie otwór styka się z bryłą. Kliknij dwukrotnie suwak, aby wrócić do ustawienia automatycznego, które zależy od opcji „Wyraźniej pokazuj otwory”.",
   "workspace.holeOpacityClear": "Przezroczyste",
   "workspace.holeOpacitySolid": "Kryjące",
+  "workspace.flushFlicker": "Migotanie na zlicowanych ścianach",
+  "workspace.flushFlickerHint": "Wyłącza przesunięcie głębi między bryłami, dzięki czemu zlicowane ściany migoczą jak w Tinkercadzie — to szybki znak, że dwie ściany leżą w jednej płaszczyźnie.",
   "workspace.edgeColor": "Kolor linii krawędzi",
   "workspace.sketchBackground": "Szkic: tło okna (motyw jasny)",
   "workspace.sketchPlateColor": "Szkic: obszar pod siatką (motyw jasny)",

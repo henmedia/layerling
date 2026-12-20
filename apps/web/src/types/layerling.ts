@@ -1003,6 +1003,8 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** Disable the coplanar depth bias so flush faces flicker as before 1.209.0 (Discussion #2902). */
+  flushFlicker: boolean;
   showShadows: boolean;
   /** The camera keeps turning for a moment after you let go, and slows down. */
   cameraInertia: boolean;

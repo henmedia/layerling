@@ -723,6 +723,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "구멍을 얼마나 불투명하게 그릴지 설정합니다. 낮출수록 구멍이 바디와 만나는 지점을 더 잘 볼 수 있습니다. 슬라이더를 더블클릭하면 ‘구멍을 더 선명하게 표시’ 설정을 따르는 자동 모드로 돌아갑니다.",
   "workspace.holeOpacityClear": "투명",
   "workspace.holeOpacitySolid": "불투명",
+  "workspace.flushFlicker": "맞닿은 면 깜빡임",
+  "workspace.flushFlickerHint": "물체 사이의 깊이 오프셋을 꺼서 Tinkercad처럼 맞닿은 면이 깜빡이게 합니다. 두 면이 같은 평면에 놓였는지 빠르게 확인하는 표시로 쓸 수 있습니다.",
   "workspace.edgeColor": "모서리 선 색상",
   "workspace.sketchBackground": "스케치: 창 배경 (라이트 테마)",
   "workspace.sketchPlateColor": "스케치: 그리드 아래 영역 (라이트 테마)",

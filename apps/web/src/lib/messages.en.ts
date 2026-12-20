@@ -733,6 +733,8 @@ export const MESSAGES_EN = {
   "workspace.holeOpacityHint": "How solid holes are drawn. Lower lets you see better where a hole meets a body. Double-click the slider to go back to automatic, which follows Show holes more clearly.",
   "workspace.holeOpacityClear": "See-through",
   "workspace.holeOpacitySolid": "Solid",
+  "workspace.flushFlicker": "Flicker on flush faces",
+  "workspace.flushFlickerHint": "Turns off the depth offset between bodies so flush faces flicker as in Tinkercad — a quick visual cue that two faces lie in the same plane.",
   "workspace.edgeColor": "Edge line color",
   "workspace.sketchBackground": "Sketch: window background (light theme)",
   "workspace.sketchPlateColor": "Sketch: area under the grid (light theme)",

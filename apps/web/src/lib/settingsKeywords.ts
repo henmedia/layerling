@@ -17,6 +17,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.surfaceColor": ["plate", "bed", "colour", "color", "druckbett", "platte", "farbe"],
   "workspace.edgeLines": ["outline", "wireframe", "contour", "umriss", "konturen"],
   "workspace.holeOpacity": ["transparency", "transparent", "see through", "transparenz", "durchsichtig"],
+  "workspace.flushFlicker": ["flicker", "z-fighting", "coplanar", "flush", "tinkercad", "flackern", "bündig"],
   "workspace.startInPerspective": ["orthographic", "camera", "orthografisch", "kamera", "perspektive"],
   "workspace.startView": ["home view", "camera", "kamera", "startansicht"],
   "workspace.showShadows": ["shadow", "light", "schatten", "licht"],

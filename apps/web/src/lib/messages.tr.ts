@@ -723,6 +723,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Deliklerin ne kadar opak çizileceğini belirler. Daha düşük değer, deliğin gövdeyle buluştuğu yeri daha iyi görmenizi sağlar. Delikleri göster seçeneğini daha belirgin izleyen otomatik moda dönmek için kaydırıcıya çift tıklayın.",
   "workspace.holeOpacityClear": "Saydam",
   "workspace.holeOpacitySolid": "Opak",
+  "workspace.flushFlicker": "Aynı düzlemdeki yüzlerde titreşim",
+  "workspace.flushFlickerHint": "Gövdeler arasındaki derinlik kaymasını kapatır; böylece aynı düzlemdeki yüzler Tinkercad'deki gibi titreşir ve iki yüzün hizalı olduğunu hızlıca gösterir.",
   "workspace.edgeColor": "Kenar çizgisi rengi",
   "workspace.sketchBackground": "Eskiz: pencere arka planı (açık tema)",
   "workspace.sketchPlateColor": "Eskiz: ızgaranın altındaki alan (açık tema)",

@@ -2277,6 +2277,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Hvor tæt huller tegnes. Lavere viser bedre, hvor et hul rører et legeme. Dobbeltklik på skyderen for at gå tilbage til automatisk, som følger Vis huller tydeligere.",
   "workspace.holeOpacityClear": "Gennemsigtig",
   "workspace.holeOpacitySolid": "Tæt",
+  "workspace.flushFlicker": "Flimren på flugtende flader",
+  "workspace.flushFlickerHint": "Slår dybdeforskydningen mellem kroppe fra, så flugtende flader flimrer som i Tinkercad — et hurtigt tegn på, at to flader ligger i samme plan.",
   "workspace.edgeColor": "Kantlinjefarve",
   "workspace.sketchBackground": "Skitse: vinduesbaggrund (lys tema)",
   "workspace.sketchPlateColor": "Skitse: område under gitteret (lys tema)",

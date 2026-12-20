@@ -772,6 +772,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "مدى كثافة رسم الثقوب. القيمة الأقل تُظهر بشكل أفضل أين يلامس الثقب جسمًا. انقر نقرًا مزدوجًا على شريط التمرير للعودة إلى الوضع التلقائي، الذي يتبع «إظهار الثقوب بوضوح أكبر».",
   "workspace.holeOpacityClear": "شفاف",
   "workspace.holeOpacitySolid": "كثيف",
+  "workspace.flushFlicker": "وميض على الأسطح المتساوية",
+  "workspace.flushFlickerHint": "يُوقف إزاحة العمق بين الأجسام فتومض الأسطح المتساوية كما في Tinkercad — إشارة بصرية سريعة على أن سطحين في المستوى نفسه.",
   "workspace.edgeColor": "لون خط الحافة",
   "workspace.sketchBackground": "الرسم التخطيطي: خلفية النافذة (الوضع الفاتح)",
   "workspace.sketchPlateColor": "الرسم التخطيطي: المساحة تحت الشبكة (الوضع الفاتح)",

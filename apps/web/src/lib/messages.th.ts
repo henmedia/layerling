@@ -723,6 +723,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "รูจะถูกวาดให้ทึบแค่ไหน ค่าที่ต่ำลงช่วยให้เห็นชัดขึ้นว่ารูตัดกับชิ้นงานตรงไหน ดับเบิลคลิกแถบเลื่อนเพื่อกลับไปใช้อัตโนมัติ ซึ่งจะทำตามตัวเลือก แสดงรูให้ชัดขึ้น",
   "workspace.holeOpacityClear": "โปร่งแสง",
   "workspace.holeOpacitySolid": "ทึบ",
+  "workspace.flushFlicker": "การกะพริบบนผิวที่เสมอกัน",
+  "workspace.flushFlickerHint": "ปิดการเลื่อนความลึกระหว่างวัตถุ เพื่อให้ผิวที่เสมอกันกะพริบเหมือนใน Tinkercad ซึ่งเป็นสัญญาณรวดเร็วว่าทั้งสองผิวอยู่ในระนาบเดียวกัน",
   "workspace.edgeColor": "สีเส้นขอบ",
   "workspace.sketchBackground": "สเก็ตช์: พื้นหลังหน้าต่าง (ธีมสว่าง)",
   "workspace.sketchPlateColor": "สเก็ตช์: พื้นที่ใต้กริด (ธีมสว่าง)",

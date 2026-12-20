@@ -603,6 +603,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "Kako gosto so narisane luknje. Manj bolje pokaže, kje se luknja dotika telesa. Dvoklik na drsnik vrne na samodejno, ki sledi nastavitvi Luknje prikaži bolj izrazito.",
   "workspace.holeOpacityClear": "Prozorno",
   "workspace.holeOpacitySolid": "Gosto",
+  "workspace.flushFlicker": "Utripanje na poravnanih ploskvah",
+  "workspace.flushFlickerHint": "Izklopi globinski zamik med telesi, da poravnane ploskve utripajo kot v Tinkercadu — hiter znak, da dve ploskvi ležita v isti ravnini.",
   "workspace.edgeColor": "Barva robnih črt",
   "workspace.sketchBackground": "Ozadje skice (svetla tema)",
   "workspace.sketchGridColor": "Barva mreže skice (svetla tema)",

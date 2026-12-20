@@ -732,6 +732,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.holeOpacityHint": "Wie dicht Löcher gezeichnet werden. Weniger zeigt besser, wo ein Loch einen Körper berührt. Ein Doppelklick auf den Regler stellt zurück auf automatisch; das richtet sich nach „Löcher deutlicher zeigen“.",
   "workspace.holeOpacityClear": "Durchsichtig",
   "workspace.holeOpacitySolid": "Dicht",
+  "workspace.flushFlicker": "Flackern bei bündigen Flächen",
+  "workspace.flushFlickerHint": "Schaltet die Tiefenverschiebung zwischen Körpern ab, sodass bündige Flächen wie in Tinkercad flackern — ein schneller Hinweis darauf, dass zwei Flächen in derselben Ebene liegen.",
   "workspace.edgeColor": "Farbe der Kantenlinien",
   "workspace.sketchBackground": "Skizze: Fensterhintergrund (helles Thema)",
   "workspace.sketchPlateColor": "Skizze: Fläche unter dem Raster (helles Thema)",

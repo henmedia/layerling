@@ -42,4 +42,11 @@ describe("background, workplane and edge line settings", () => {
     expect(effectiveHoleOpacity({ holeOpacity: 0, strongHoles: true })).toBe(72);
     expect(effectiveHoleOpacity({ holeOpacity: 25, strongHoles: true })).toBe(25);
   });
+
+  it("keeps coplanar depth bias on by default until flushFlicker is enabled (Discussion #2902)", () => {
+    expect(DEFAULT_WORKPLANE_WORKSPACE.flushFlicker).toBe(false);
+    expect(normalizeWorkspaceSettings({ gridColor: "#c08a12" }).flushFlicker).toBe(false);
+    expect(normalizeWorkspaceSettings({ flushFlicker: true }).flushFlicker).toBe(true);
+    expect(normalizeWorkspaceSettings({ flushFlicker: "yes" }).flushFlicker).toBe(false);
+  });
 });

@@ -691,6 +691,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "孔绘制得有多实。数值越低，越容易看出孔与实体相接的位置。双击滑块可恢复为自动，自动值跟随“更清晰地显示孔”。",
   "workspace.holeOpacityClear": "透明",
   "workspace.holeOpacitySolid": "实心",
+  "workspace.flushFlicker": "齐平面闪烁",
+  "workspace.flushFlickerHint": "关闭实体之间的深度偏移，使齐平面像在 Tinkercad 中一样闪烁，便于快速判断两个面是否完全共面。",
   "workspace.edgeColor": "边线颜色",
   "workspace.sketchBackground": "草图：窗口背景（浅色主题）",
   "workspace.sketchPlateColor": "草图：网格下方区域（浅色主题）",

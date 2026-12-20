@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
-import { createShapeObject, shapeSurfacePolygonOffset, sharedShapeMaterial, syncShapeObjectAppearance } from "@/components/workplane/viewportShapeObjects";
+import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import {
+  UNSELECTED_DEPTH_BIAS_LEVELS,
+  createShapeObject,
+  rebuildShapes,
+  setFlushFlicker,
+  shapeSurfacePolygonOffset,
+  sharedShapeMaterial,
+  syncShapeObjectAppearance,
+} from "@/components/workplane/viewportShapeObjects";
 
 function makeBox(id: string, hole = false): WorkplaneShape {
   return {
@@ -22,6 +31,10 @@ function makeBox(id: string, hole = false): WorkplaneShape {
 }
 
 describe("coplanar surface polygonOffset depth bias", () => {
+  afterEach(() => {
+    setFlushFlicker(false);
+  });
+
   it("orders holes ahead of selected solids and selected solids ahead of unselected solids, all behind the tints, lines and marks", () => {
     const unselected = shapeSurfacePolygonOffset(false, false);
     const selected = shapeSurfacePolygonOffset(false, true);
@@ -139,5 +152,135 @@ describe("coplanar surface polygonOffset depth bias", () => {
     const booleanBefore = booleanSurface.material as THREE.MeshStandardMaterial;
     syncShapeObjectAppearance(booleanObject, booleanGroup, true, "selection");
     expect((booleanSurface.material as THREE.MeshStandardMaterial).transparent).toBe(booleanBefore.transparent);
+  });
+
+  it("staggers unselected solids across distinct whole-unit levels behind selected solids and ahead of the build plate", () => {
+    const hole = shapeSurfacePolygonOffset(true, false, 0);
+    const selected = shapeSurfacePolygonOffset(false, true, 0);
+    const levels = Array.from({ length: UNSELECTED_DEPTH_BIAS_LEVELS }, (_, rank) => shapeSurfacePolygonOffset(false, false, rank));
+
+    expect(UNSELECTED_DEPTH_BIAS_LEVELS).toBe(4);
+    expect(levels[0]).toEqual({ bias: "none", polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 });
+    for (let i = 0; i < levels.length; i += 1) {
+      expect(Number.isInteger(levels[i].polygonOffsetUnits)).toBe(true);
+      expect(levels[i].polygonOffsetUnits).toBeGreaterThan(selected.polygonOffsetUnits);
+      expect(levels[i].polygonOffsetUnits).toBeGreaterThan(hole.polygonOffsetUnits);
+      expect(levels[i].polygonOffsetFactor).toBeGreaterThan(selected.polygonOffsetFactor);
+      // Stay strictly ahead of the build plate (+1 / +16) and small enough not to bleed through a 0.1 mm gap.
+      expect(levels[i].polygonOffsetFactor).toBeLessThan(1);
+      expect(levels[i].polygonOffsetUnits).toBeLessThan(16);
+      if (i > 0) {
+        expect(levels[i].polygonOffset).toBe(true);
+        expect(levels[i].polygonOffsetUnits).toBeGreaterThan(levels[i - 1].polygonOffsetUnits);
+        expect(levels[i].polygonOffsetFactor).toBeGreaterThan(levels[i - 1].polygonOffsetFactor);
+      }
+    }
+    // Wraps modulo UNSELECTED_DEPTH_BIAS_LEVELS so material cache stays bounded.
+    expect(shapeSurfacePolygonOffset(false, false, UNSELECTED_DEPTH_BIAS_LEVELS)).toEqual(levels[0]);
+    expect(shapeSurfacePolygonOffset(false, false, UNSELECTED_DEPTH_BIAS_LEVELS + 1)).toEqual(levels[1]);
+    expect(shapeSurfacePolygonOffset(false, false, -1)).toEqual(levels[UNSELECTED_DEPTH_BIAS_LEVELS - 1]);
+
+    const solid = makeBox("solid-rank");
+    const rankMaterials = Array.from({ length: UNSELECTED_DEPTH_BIAS_LEVELS }, (_, rank) => sharedShapeMaterial(solid, false, false, rank));
+    expect(new Set(rankMaterials).size).toBe(UNSELECTED_DEPTH_BIAS_LEVELS);
+    expect(sharedShapeMaterial(solid, false, false, UNSELECTED_DEPTH_BIAS_LEVELS)).toBe(rankMaterials[0]);
+  });
+
+  it("disables all coplanar depth bias when flushFlicker is enabled (Discussion #2902)", () => {
+    setFlushFlicker(true);
+    for (const [hole, selected, rank] of [
+      [true, false, 0],
+      [true, true, 2],
+      [false, true, 0],
+      [false, false, 0],
+      [false, false, 1],
+      [false, false, 2],
+      [false, false, 3],
+    ] as const) {
+      expect(shapeSurfacePolygonOffset(hole, selected, rank)).toEqual({
+        bias: "none",
+        polygonOffset: false,
+        polygonOffsetFactor: 0,
+        polygonOffsetUnits: 0,
+      });
+    }
+
+    const solid = makeBox("solid-flicker");
+    const hole = makeBox("hole-flicker", true);
+    expect(sharedShapeMaterial(solid, false, true, 0).polygonOffset).toBe(false);
+    expect(sharedShapeMaterial(solid, false, false, 2).polygonOffset).toBe(false);
+    expect(sharedShapeMaterial(hole, false, false, 0).polygonOffset).toBe(false);
+  });
+
+  it("assigns distinct ranks to flush unselected bodies in rebuildShapes, updates on reorder, and reacts immediately to setFlushFlicker", () => {
+    const surfaceOf = (object: THREE.Object3D) => {
+      let found: THREE.Mesh | undefined;
+      object.traverse((child) => {
+        if (!found && child instanceof THREE.Mesh && child.userData.shapeSurface) found = child;
+      });
+      return found!;
+    };
+    const state = {
+      shapeLayer: new THREE.Group(),
+      helperLayer: new THREE.Group(),
+      selectionLayer: new THREE.Group(),
+      shapeRecords: new Map(),
+      scene: new THREE.Scene(),
+      sectionPlane: null,
+      needsRender: false,
+    } as unknown as ThreeState;
+
+    const a = makeBox("a");
+    const b = makeBox("b");
+    const c = makeBox("c", true);
+    rebuildShapes(state, [a, b, c], []);
+
+    const matA = surfaceOf(state.shapeRecords.get("a")!.object).material as THREE.MeshStandardMaterial;
+    const matB = surfaceOf(state.shapeRecords.get("b")!.object).material as THREE.MeshStandardMaterial;
+    const matC = surfaceOf(state.shapeRecords.get("c")!.object).material as THREE.MeshStandardMaterial;
+    expect(matA.polygonOffset).toBe(false);
+    expect(matA.polygonOffsetUnits).toBe(0);
+    expect(matB.polygonOffset).toBe(true);
+    expect(matB.polygonOffsetUnits).toBe(1);
+    expect(matC.polygonOffset).toBe(true);
+    expect(matC.polygonOffsetUnits).toBe(-2);
+
+    // Removing shape `a` shifts `b` to index 0, updating its material rank immediately.
+    rebuildShapes(state, [b, c], []);
+    const matBAfterRemove = surfaceOf(state.shapeRecords.get("b")!.object).material as THREE.MeshStandardMaterial;
+    expect(matBAfterRemove.polygonOffset).toBe(false);
+    expect(matBAfterRemove.polygonOffsetUnits).toBe(0);
+
+    // Toggling flushFlicker on immediately turns off bias on both solids and holes.
+    rebuildShapes(state, [a, b, c], ["a"]);
+    expect((surfaceOf(state.shapeRecords.get("a")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-1);
+    expect((surfaceOf(state.shapeRecords.get("b")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(1);
+    expect((surfaceOf(state.shapeRecords.get("c")!.object).material as THREE.MeshStandardMaterial).polygonOffsetUnits).toBe(-2);
+
+    setFlushFlicker(true);
+    rebuildShapes(state, [a, b, c], ["a"]);
+    for (const id of ["a", "b", "c"]) {
+      const mat = surfaceOf(state.shapeRecords.get(id)!.object).material as THREE.MeshStandardMaterial;
+      expect(mat.polygonOffset).toBe(false);
+      expect(mat.polygonOffsetUnits).toBe(0);
+    }
+
+    // Children inside an unmerged unselected bundle also get distinct ranks.
+    setFlushFlicker(false);
+    const bundle = {
+      ...makeBox("bundle-1"),
+      kind: "group",
+      groupOperation: "bundle",
+      groupedShapes: [makeBox("part-1"), makeBox("part-2")],
+    } as WorkplaneShape;
+    const bundleObject = createShapeObject(bundle, false, () => undefined, true, undefined, 0);
+    const partMaterials: THREE.MeshStandardMaterial[] = [];
+    bundleObject.traverse((child) => {
+      if (child instanceof THREE.Mesh && child.userData.shapeSurface) {
+        partMaterials.push(child.material as THREE.MeshStandardMaterial);
+      }
+    });
+    expect(partMaterials).toHaveLength(2);
+    expect(partMaterials[0].polygonOffsetUnits).not.toBe(partMaterials[1].polygonOffsetUnits);
   });
 });

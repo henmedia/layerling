@@ -729,6 +729,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Mennyire tömören rajzolja a lyukakat. Kisebb értéknél jobban látod, hol találkozik egy lyuk egy testtel. Dupla kattintás a csúszkán visszaáll automatikusra, amely a „Lyukak jobban látható megjelenítése” beállítást követi.",
   "workspace.holeOpacityClear": "Átlátszó",
   "workspace.holeOpacitySolid": "Tömör",
+  "workspace.flushFlicker": "Villogás az egy síkban lévő lapokon",
+  "workspace.flushFlickerHint": "Kikapcsolja a testek közötti mélységi eltolást, így az egy síkban lévő lapok a Tinkercadhoz hasonlóan villognak — gyors visszajelzés arra, hogy két lap pontosan egy síkban van.",
   "workspace.edgeColor": "Élvonal színe",
   "workspace.sketchBackground": "Vázlat: ablak háttere (világos téma)",
   "workspace.sketchPlateColor": "Vázlat: terület a rács alatt (világos téma)",

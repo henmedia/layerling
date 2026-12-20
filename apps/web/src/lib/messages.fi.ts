@@ -723,6 +723,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Määrittää, kuinka peittävinä reiät piirretään. Pienempi arvo auttaa näkemään paremmin, missä reikä kohtaa kappaleen. Kaksoisnapsauta liukusäädintä palataksesi automaattiseen asetukseen, joka noudattaa ”Näytä reiät selkeämmin” -asetusta.",
   "workspace.holeOpacityClear": "Läpinäkyvä",
   "workspace.holeOpacitySolid": "Peittävä",
+  "workspace.flushFlicker": "Välkkyminen samassa tasossa olevilla pinnoilla",
+  "workspace.flushFlickerHint": "Poistaa kappaleiden välisen syvyyssiirtymän, jolloin samassa tasossa olevat pinnat välkkyvät kuten Tinkercadissa — nopea merkki siitä, että kaksi pintaa on täsmälleen tasassa.",
   "workspace.edgeColor": "Särmäviivojen väri",
   "workspace.sketchBackground": "Luonnos: ikkunan tausta (vaalea teema)",
   "workspace.sketchPlateColor": "Luonnos: ruudukon alusta (vaalea teema)",

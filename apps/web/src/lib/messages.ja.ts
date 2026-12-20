@@ -731,6 +731,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "穴をどのくらい濃く描くかです。小さくすると、穴とボディが出会うところが見やすくなります。スライダーをダブルクリックすると自動にもどり、「穴をはっきり表示」に合わせます。",
   "workspace.holeOpacityClear": "透明",
   "workspace.holeOpacitySolid": "不透明",
+  "workspace.flushFlicker": "同一面のちらつき",
+  "workspace.flushFlickerHint": "立体間の深度オフセットを無効にし、Tinkercad のように同一面がちらつくようにします。2 つの面が同じ高さに揃っているかの素早い目安になります。",
   "workspace.edgeColor": "エッジ線の色",
   "workspace.sketchBackground": "スケッチ: ウィンドウの背景（ライトテーマ）",
   "workspace.sketchPlateColor": "スケッチ: グリッドの下の領域（ライトテーマ）",

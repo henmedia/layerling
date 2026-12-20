@@ -727,6 +727,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Quanto sono pieni i fori disegnati. Un valore più basso mostra meglio dove un foro tocca un corpo. Fai doppio clic sul cursore per tornare ad automatico, che segue «Mostra i fori più chiaramente».",
   "workspace.holeOpacityClear": "Trasparente",
   "workspace.holeOpacitySolid": "Pieno",
+  "workspace.flushFlicker": "Sfarfallio sulle facce a filo",
+  "workspace.flushFlickerHint": "Disattiva lo scostamento di profondità tra i corpi così che le facce a filo sfarfallino come in Tinkercad — un segnale rapido che due facce si trovano sullo stesso piano.",
   "workspace.edgeColor": "Colore delle linee dei bordi",
   "workspace.sketchBackground": "Schizzo: sfondo della finestra (tema chiaro)",
   "workspace.sketchPlateColor": "Schizzo: colore della superficie sotto la griglia (tema chiaro)",

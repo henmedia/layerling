@@ -729,6 +729,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Como os buracos sólidos são desenhados. Um valor menor ajuda a ver melhor onde um buraco encontra um corpo. Dê um clique duplo no controle deslizante para voltar ao automático, que acompanha Destacar os buracos.",
   "workspace.holeOpacityClear": "Transparente",
   "workspace.holeOpacitySolid": "Sólido",
+  "workspace.flushFlicker": "Cintilação em faces niveladas",
+  "workspace.flushFlickerHint": "Desativa o deslocamento de profundidade entre corpos para que faces niveladas cintilem como no Tinkercad — um sinal rápido de que duas faces estão no mesmo plano.",
   "workspace.edgeColor": "Cor das linhas de aresta",
   "workspace.sketchBackground": "Esboço: fundo da janela (tema claro)",
   "workspace.sketchPlateColor": "Esboço: área sob a grade (tema claro)",

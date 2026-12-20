@@ -723,6 +723,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.holeOpacityHint": "Tahap kelegapan lubang. Nilai lebih rendah membantu melihat tempat lubang bertemu badan. Klik dua kali peluncur untuk kembali kepada automatik, yang mengikuti tetapan Paparkan lubang dengan lebih jelas.",
   "workspace.holeOpacityClear": "Lutsinar",
   "workspace.holeOpacitySolid": "Pejal",
+  "workspace.flushFlicker": "Kelipan pada permukaan searas",
+  "workspace.flushFlickerHint": "Mematikan ofset kedalaman antara badan supaya permukaan searas berkelip seperti dalam Tinkercad — petunjuk pantas bahawa dua permukaan berada pada satah yang sama.",
   "workspace.edgeColor": "Warna garis tepi",
   "workspace.sketchBackground": "Lakaran: latar belakang tetingkap (tema cerah)",
   "workspace.sketchPlateColor": "Lakaran: kawasan di bawah grid (tema cerah)",

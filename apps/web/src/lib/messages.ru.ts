@@ -767,6 +767,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.holeOpacityHint": "Насколько плотно рисуются отверстия. Меньшее значение лучше показывает, где отверстие касается тела. Двойной щелчок по ползунку возвращает автоматический режим, который следует настройке «Показывать отверстия заметнее».",
   "workspace.holeOpacityClear": "Прозрачно",
   "workspace.holeOpacitySolid": "Плотно",
+  "workspace.flushFlicker": "Мерцание на совпадающих гранях",
+  "workspace.flushFlickerHint": "Отключает смещение глубины между телами, чтобы совпадающие грани мерцали, как в Tinkercad — быстрый признак того, что две грани лежат в одной плоскости.",
   "workspace.edgeColor": "Цвет линий кромок",
   "workspace.sketchBackground": "Эскиз: фон окна (светлая тема)",
   "workspace.sketchPlateColor": "Эскиз: область под сеткой (светлая тема)",
