@@ -447,4 +447,18 @@ describe("Audit gp19-54: workspace length units in remaining status and hint tex
     expect(htmlIn).toContain("in deep on the outside");
     expect(htmlIn).not.toContain("mm deep on the outside");
   });
+
+  it("status.lid* and lid.error.magnetsGridSize format without duplicate units", () => {
+    setLanguage("en");
+    expect(t("status.lidMadeScrew", {
+      pitch: formatLengthWithUnit(3.175, INCH_WS),
+      height: formatLengthWithUnit(12.7, INCH_WS),
+      diameter: formatLengthWithUnit(50.8, INCH_WS),
+    })).toContain("⅛ in pitch, ½ in high), and the cap, 2 in across");
+    expect(t("status.lidBoltsOne", { travel: formatLengthWithUnit(6.35, INCH_WS) })).toContain("slide sideways ¼ in");
+    expect(t("status.lidNeckFitted", { name: "Jar", diameter: formatLengthWithUnit(25.4, INCH_WS), standard: "PCO 1881" }))
+      .toContain("Jar is now 1 in across");
+    expect(t("lid.error.magnetsGridSize", { columns: 2, rows: 2, width: "4", depth: "4 in" }))
+      .toContain("4 × 4 in");
+  });
 });
