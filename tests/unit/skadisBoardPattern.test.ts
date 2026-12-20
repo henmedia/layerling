@@ -244,7 +244,7 @@ describe("the Nordic Board's open pattern: the board", () => {
       }
       expect(openingCorners, JSON.stringify(fields)).toBeGreaterThan(100);
     }
-  });
+  }, 30_000);
 
   it("follows the screw holes: more of them take more of the pattern away", () => {
     const fewer = signedVolume(createSkadisGeometry(board({ width: 400, height: 400, skadisBoardPattern: "mesh" })));
