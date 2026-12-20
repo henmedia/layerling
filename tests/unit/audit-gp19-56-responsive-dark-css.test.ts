@@ -58,7 +58,7 @@ describe("Audit gp19-56: responsive layout, zoomed viewports, and dark-mode cont
   });
 
   it("compacts the narrow title bar and keeps the footer Donate pill and version non-shrinking", () => {
-    const mq720 = extractBlock(globalsCss, "@media (max-width: 720px) {");
+    const mq720 = extractBlock(globalsCss, "@media (max-width: 720px) {\n  .toolbar-title-row");
     expect(mq720).toContain(".toolbar-title-row .toolbar-project-name");
     expect(mq720).toContain(".toolbar-title-row .toolbar-title-settings");
 
@@ -68,16 +68,16 @@ describe("Audit gp19-56: responsive layout, zoomed viewports, and dark-mode cont
     expect(footerMq).toContain(".dashboard-legal.editor-legal .dashboard-legal-group:last-child");
   });
 
-  it("scales and reflows the two-column view bar inside short workplane containers", () => {
-    const c625 = extractBlock(globalsCss, "@container workplane (max-height: 625px) {");
-    expect(c625).toContain(".camera-controls[data-two-columns=\"true\"]");
-    expect(c625).toMatch(/transform:\s*scale\(0\.84\);/);
+  it("scales and reflows the two-column view bar on short viewports", () => {
+    const h760 = extractBlock(globalsCss, "@media (max-height: 760px) {");
+    expect(h760).toContain('.camera-controls[data-two-columns="true"]');
+    expect(h760).toMatch(/transform:\s*scale\(0\.84\);/);
 
-    const c520 = extractBlock(globalsCss, "@container workplane (max-height: 520px) {");
-    expect(c520).toContain("grid-template-columns: repeat(3, auto);");
+    const h620 = extractBlock(globalsCss, "@media (max-height: 620px) {");
+    expect(h620).toContain("grid-template-columns: repeat(3, auto);");
 
-    const c310 = extractBlock(globalsCss, "@container workplane (max-height: 310px) {");
-    expect(c310).toContain("grid-template-columns: repeat(4, auto);");
+    const h520 = extractBlock(globalsCss, "@media (max-height: 520px) {");
+    expect(h520).toContain("grid-template-columns: repeat(4, auto);");
   });
 
   it("makes Workspace Settings scroll as one column on short/zoomed viewports", () => {

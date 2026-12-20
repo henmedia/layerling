@@ -18502,17 +18502,17 @@ html[data-theme="dark"] .theme-check {
 }
 
 /* Even in two columns the view bar is ~520 px tall and ran off the bottom of
-   short or zoomed workplanes (720 px height, 125 % / 150 % zoom). Scale it down
-   and widen to three columns when the workplane container is short, keeping
-   overflow visible so popovers are never clipped. */
-@container workplane (max-height: 625px) {
+   short or zoomed viewports (720 px height, 125 % / 150 % zoom). Scale it down
+   and widen columns when the viewport is short, keeping overflow visible so
+   popovers are never clipped. */
+@media (max-height: 760px) {
   .camera-controls[data-two-columns="true"] {
     transform: scale(0.84);
     transform-origin: top left;
   }
 }
 
-@container workplane (max-height: 520px) {
+@media (max-height: 620px) {
   .camera-controls[data-two-columns="true"],
   .camera-controls[data-two-columns="true"] > .camera-group {
     grid-template-columns: repeat(3, auto);
@@ -18524,23 +18524,15 @@ html[data-theme="dark"] .theme-check {
   }
 }
 
-@container workplane (max-height: 390px) {
-  .camera-controls[data-two-columns="true"] {
-    top: 80px;
-    transform: scale(0.6);
-    transform-origin: top left;
-  }
-}
-
-@container workplane (max-height: 310px) {
+@media (max-height: 520px) {
   .camera-controls[data-two-columns="true"],
   .camera-controls[data-two-columns="true"] > .camera-group {
     grid-template-columns: repeat(4, auto);
   }
 
   .camera-controls[data-two-columns="true"] {
-    top: 68px;
-    transform: scale(0.56);
+    top: 72px;
+    transform: scale(0.58);
     transform-origin: top left;
   }
 }
