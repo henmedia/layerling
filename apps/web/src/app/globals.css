@@ -5520,8 +5520,17 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 }
 
 .toolbar-section[data-collapsed] > .toolbar-section-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  padding-inline: 3px;
+  height: 24px;
+  padding: 2px 2px 0;
+  font-size: 9px;
+  line-height: 10.5px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
   text-overflow: ellipsis;
 }
 
