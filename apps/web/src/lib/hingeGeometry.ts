@@ -515,6 +515,28 @@ export function hingeLeaves(plan: HingePlan) {
 
 export type HingePlan = ReturnType<typeof hingePlan>;
 
+/**
+ * How far a negative-angle hinge's folded leaf dips below y = 0 in local coordinates, and therefore how much
+ * `putGeometryOnBase` and `bufferGeometryToMeshData` lift the mesh before mirror/rotation/elevation. Zero for flat and
+ * positive-angle hinges (leaf A and the knuckles rest on y = 0).
+ */
+export function hingeBaseOffset(plan: HingePlan): number {
+  if (plan.angle >= 0) return 0;
+  const turn = (plan.angle * Math.PI) / 180;
+  const sin = Math.sin(turn);
+  const cos = Math.cos(turn);
+  const half = plan.depth / 2;
+  let minY = 0;
+  for (const y of [plan.lift, plan.lift + plan.leaf]) {
+    const dy = y - plan.radius;
+    for (const z of [0, half]) {
+      const rotated = plan.radius + dy * cos + z * sin;
+      if (rotated < minY) minY = rotated;
+    }
+  }
+  return minY < -1e-6 ? -minY : 0;
+}
+
 type P = { u: number; v: number };
 
 function circle(plan: HingePlan, r: number): P[] {
