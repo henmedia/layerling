@@ -18526,8 +18526,21 @@ html[data-theme="dark"] .theme-check {
 
 @container workplane (max-height: 390px) {
   .camera-controls[data-two-columns="true"] {
-    top: 84px;
-    transform: scale(0.65);
+    top: 80px;
+    transform: scale(0.6);
+    transform-origin: top left;
+  }
+}
+
+@container workplane (max-height: 310px) {
+  .camera-controls[data-two-columns="true"],
+  .camera-controls[data-two-columns="true"] > .camera-group {
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .camera-controls[data-two-columns="true"] {
+    top: 68px;
+    transform: scale(0.56);
     transform-origin: top left;
   }
 }
