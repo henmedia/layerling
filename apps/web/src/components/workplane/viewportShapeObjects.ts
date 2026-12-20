@@ -70,7 +70,7 @@ import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
-import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { groundFootprintForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
@@ -2219,7 +2219,15 @@ export function rebuildShapes(
     // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
-    if (known && known.shape === shape && known.selected === selectedShape && recordDrawnWith.get(known) === drawnWith) return;
+    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith) {
+      if (known.selected !== selectedShape) {
+        syncShapeObjectAppearance(known.object, shape, selectedShape, false, () => {
+          state.needsRender = true;
+        });
+        known.selected = selectedShape;
+      }
+      return;
+    }
     const transformSignature = shapeTransformSignature(shape);
     const materialSignature = shapeMaterialSignature(shape);
     const geometrySignature = shapeGeometrySignature(shape);
@@ -2428,6 +2436,10 @@ export function setModifierEdgeHover(
   state.needsRender = true;
 }
 
+type SelectionHelperEntry = { shape: WorkplaneShape; object: THREE.Group | null };
+type SelectionHelperCache = { workplaneKey: string; entries: Map<string, SelectionHelperEntry> };
+const selectionHelperCache = new WeakMap<ThreeState, SelectionHelperCache>();
+
 export function rebuildSelectionHelpers(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
@@ -2438,11 +2450,58 @@ export function rebuildSelectionHelpers(
     return;
   }
 
-  disposeChildren(state.helperLayer);
+  if (selectedIds.length === 0) {
+    if (state.helperLayer.children.length > 0) {
+      disposeChildren(state.helperLayer);
+    }
+    selectionHelperCache.delete(state);
+    return;
+  }
+
+  const workplaneKey = placementWorkplaneFingerprint(workplane);
   const byId = firstShapeById(shapes, (entry) => !entry.hidden);
+  const cached = selectionHelperCache.get(state);
+
+  if (!cached || cached.workplaneKey !== workplaneKey) {
+    disposeChildren(state.helperLayer);
+    const entries = new Map<string, SelectionHelperEntry>();
+    selectedIds.forEach((id) => {
+      if (entries.has(id)) return;
+      const shape = byId.get(id);
+      if (!shape) return;
+      const shadow = createSelectedGroundFootprint(shape, workplane);
+      if (shadow) {
+        setObjectRenderLayer(shadow, RENDER_LAYER_HELPERS);
+        freezeStaticObjectMatrices(shadow);
+        state.helperLayer.add(shadow);
+      }
+      entries.set(id, { shape, object: shadow });
+    });
+    selectionHelperCache.set(state, { workplaneKey, entries });
+    return;
+  }
+
+  const selected = new Set(selectedIds);
+  for (const [id, entry] of cached.entries) {
+    const current = selected.has(id) ? byId.get(id) : undefined;
+    const stillAttached = entry.object === null || entry.object.parent === state.helperLayer;
+    if (current && current === entry.shape && stillAttached) continue;
+    if (entry.object && entry.object.parent === state.helperLayer) {
+      state.helperLayer.remove(entry.object);
+      disposeObject(entry.object);
+    }
+    cached.entries.delete(id);
+  }
+
   selectedIds.forEach((id) => {
     const shape = byId.get(id);
-    if (!shape) {
+    if (!shape) return;
+    const existing = cached.entries.get(id);
+    if (existing && existing.shape === shape && (existing.object === null || existing.object.parent === state.helperLayer)) {
+      if (existing.object && (existing.object.position.x !== 0 || existing.object.position.y !== 0 || existing.object.position.z !== 0)) {
+        existing.object.position.set(0, 0, 0);
+        refreshFrozenObjectMatrix(existing.object);
+      }
       return;
     }
     const shadow = createSelectedGroundFootprint(shape, workplane);
@@ -2451,6 +2510,7 @@ export function rebuildSelectionHelpers(
       freezeStaticObjectMatrices(shadow);
       state.helperLayer.add(shadow);
     }
+    cached.entries.set(id, { shape, object: shadow });
   });
 }
 
