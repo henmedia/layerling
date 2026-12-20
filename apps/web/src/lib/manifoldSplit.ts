@@ -528,8 +528,9 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     const box = framed.boundingBox();
     return upward ? box.max[2] - (position + SECTION_STEP) >= PROBE_INSIDE * probeLength - 1e-3 : position - SECTION_STEP - box.min[2] >= PROBE_INSIDE * probeLength - 1e-3;
   };
-  // A snap's dimples are asked for on their own as well, in the half with the slot (snapDimpleProbe).
+  // A snap's slot cavity and dimples are asked for on their own as well, in the half with the slot.
   const dimples = snaps ? snapDimpleProbe(runtime, options, snaps.angle, created) : null;
+  const slotBody = snaps ? snapSlotBodyProbe(runtime, options, snaps.angle, created) : null;
   const fits = (framed: ManifoldSolid, upward: boolean, spots: ReadonlyArray<readonly [number, number]>) => {
     if (!spots.length) return [];
     if (!reaches(framed, upward)) return spots.map(() => false);
@@ -544,7 +545,15 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       const kept = inside.intersect(each);
       created.push(kept);
       if (kept.volume() < PROBE_INSIDE * each.volume()) return false;
-      if (!dimples || !upward) return true;
+      if (!upward) return true;
+      if (slotBody) {
+        const body = slotBody.translate([spots[index][0], spots[index][1], position]);
+        created.push(body);
+        const heldBody = framed.intersect(body);
+        created.push(heldBody);
+        if (body.volume() - heldBody.volume() > SNAP_SLOT_OUTSIDE_MAX) return false;
+      }
+      if (!dimples) return true;
       const room = dimples.translate([spots[index][0], spots[index][1], position]);
       created.push(room);
       const held = framed.intersect(room);
@@ -675,6 +684,24 @@ function snapDimpleProbe(runtime: ManifoldToplevel, options: SplitConnectorOptio
 
 /** The share of a dimple's room that must lie in the half (snapDimpleProbe). */
 const SNAP_DIMPLE_INSIDE = 0.999;
+
+/** Most of a snap's actual slot cavity that may lie outside the half (mm³): prevents a deep tapered tip from breaching a channel or wall within snapSlotProbe's 1 % volume tolerance. */
+const SNAP_SLOT_OUTSIDE_MAX = 1e-3;
+
+/** The actual slot cavity above the cut face (SECTION_STEP to slotDepth), checked on its own so no channel or stepped wall behind the tip can be breached by snapSlotCutter. */
+function snapSlotBodyProbe(runtime: ManifoldToplevel, options: SplitConnectorOptions, angle: number, created: Disposable[]) {
+  const measures = snapFinMeasures(options);
+  const halfT = measures.slotWidth / 2;
+  const mouth = measures.slotLength / 2;
+  const startS = mouth - SECTION_STEP;
+  const floor = mouth - measures.slotDepth;
+  const body = runtime.Manifold.hull([halfT, -halfT].flatMap((t) => [
+    snapPoint(angle, startS, t, SECTION_STEP), snapPoint(angle, -startS, t, SECTION_STEP),
+    snapPoint(angle, floor, t, measures.slotDepth), snapPoint(angle, -floor, t, measures.slotDepth),
+  ]));
+  created.push(body);
+  return body;
+}
 
 /**
  * One snap's two fins about the origin, standing up from z 0 with their foot in the half below: each a trapezoid along
