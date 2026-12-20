@@ -6,7 +6,7 @@ import { expandBundles } from "@/lib/editorBooleans";
 import { numberLocale, t } from "@/lib/i18n";
 import { OVERHANG_PLATE_TOLERANCE, overhangArea, overhangAreaFlat } from "@/lib/overhang";
 import { displayShapeName } from "@/lib/shapeCatalog";
-import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { isNonSolidShape, mirroredAxisCount } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What "Show overhangs" finds on one body: the area that needs supports and its steepest overhang. */
@@ -69,7 +69,7 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
   const parts: CoveringPart[] = [];
   for (const shape of overhangBodies(shapes)) {
     for (const { part, key } of partKeys(shape)) {
-      const flat = part.importedMesh ? importedMeshWorldPositions(part) : null;
+      const flat = part.importedMesh ? mirroredWinding(part, importedMeshWorldPositions(part)) : null;
       if (flat) {
         if (flat.length < 9) continue;
         let minX = Infinity, minY = Infinity, minZ = Infinity;
@@ -212,7 +212,7 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     if (cached?.vertices && cached.faces) {
       return { vertices: cached.vertices, faces: cached.faces, box: { min: cached.min, max: cached.max }, footMm, owners: [{ from: 0, key }] };
     }
-    const flat = part.importedMesh ? importedMeshWorldPositions(part) : null;
+    const flat = part.importedMesh ? mirroredWinding(part, importedMeshWorldPositions(part)) : null;
     if (flat) return { flatPositions: flat, footMm, owners: [{ from: 0, key }] };
     const mesh = meshForShape(part);
     return { vertices: mesh.vertices, faces: mesh.faces, footMm, owners: [{ from: 0, key }] };
@@ -409,4 +409,21 @@ export function overhangFiguresText(figures: OverhangFigures) {
   const degrees = Math.floor(steepest.degrees);
   if (areaMm2 <= 0) return t("overhang.figuresBelow", { angle: degrees, name: steepest.name, limit: angle });
   return t("overhang.figures", { angle: degrees, name: steepest.name, area: squareCentimetres(areaMm2), limit: angle });
+}
+
+/**
+ * importedMeshWorldPositions keeps the stored winding, while meshForShape turns every triangle round when the body is
+ * mirrored on an odd number of axes. Open or damaged imports are oriented by their winding, so the flat path turns the
+ * corners round the same way to give the same overhang figures as before.
+ */
+function mirroredWinding(shape: WorkplaneShape, flat: Float64Array | null): Float64Array | null {
+  if (!flat || mirroredAxisCount(shape) % 2 === 0) return flat;
+  for (let i = 0; i + 8 < flat.length; i += 9) {
+    for (let k = 0; k < 3; k += 1) {
+      const b = flat[i + 3 + k];
+      flat[i + 3 + k] = flat[i + 6 + k];
+      flat[i + 6 + k] = b;
+    }
+  }
+  return flat;
 }

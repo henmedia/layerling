@@ -117,4 +117,22 @@ describe("gp19-47 flat orientation and overhang figures", () => {
     expect(alone.steepest?.name).toBe("Imported Sphere");
     expect(covered.areaMm2).toBeLessThan(alone.areaMm2);
   });
+
+  it("turns the corners of a mirrored open import round as meshForShape does", () => {
+    // An open dome, the same on both sides of x = 0: mirrored on x it stands in the same place, and meshForShape turns
+    // its triangles round so its winding is the same as unmirrored.
+    const dome = new THREE.SphereGeometry(12, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    dome.translate(0, 12, 0);
+    const soup = geoToSoup(dome);
+    dome.dispose();
+    const shape = (mirrorX: boolean): WorkplaneShape => ({
+      id: "dome", name: "Dome", kind: "mesh", color: "#64748b", x: 0, z: 0, elevation: 6, size: 24, width: 24, depth: 24, height: 12,
+      rotation: 0, rotationX: 0, rotationZ: 0, locked: false, hidden: false, mirrorX,
+      importedMesh: { positions: soup, baseWidth: 24, baseDepth: 24, baseHeight: 12, triangleCount: soup.length / 9 },
+    });
+    const plain = overhangFigures([shape(false)], 45);
+    const mirrored = overhangFigures([shape(true)], 45);
+    expect(mirrored.areaMm2).toBeCloseTo(plain.areaMm2, 6);
+  });
 });
+
