@@ -2066,11 +2066,11 @@ export function syncShapeObjectAppearance(
 
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   if (!surface) return;
-  const keepsOwnMaterial = Boolean(shape.hole) || shape.kind === "ruler" || (shape.kind === "box" && Boolean(shape.imagePlate));
+  const keepsOwnMaterial = keepsMaterialAcrossSelection(shape);
   if (updateSurfaceMaterial === true || (updateSurfaceMaterial === "selection" && !keepsOwnMaterial)) {
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
-    const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole, selected);
+    const material = sharedShapeMaterial(mergedGroupLook(shape), Boolean(surface.geometry.getAttribute("color")) && !shape.hole, selected && !keepsOwnMaterial);
     // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
     // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = shape.kind === "box" && shape.imagePlate && !shape.hole
@@ -2594,7 +2594,7 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -3,
-        polygonOffsetUnits: -3,
+        polygonOffsetUnits: -5,
         clippingPlanes: state.sectionPlane ? [state.sectionPlane] : null,
       }),
     );
@@ -2671,7 +2671,7 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetUnits: -4,
     }),
   );
   mesh.layers.set(RENDER_LAYER_PREVIEWS);
@@ -2880,15 +2880,34 @@ function gridfinityMaterials(shape: WorkplaneShape, material: THREE.MeshStandard
   return letterColor ? [material, sharedShapeMaterial({ ...shape, color: letterColor }, false, selected)] : material;
 }
 
+/** Holes, rulers and picture plates: one material whether chosen or not (see syncShapeObjectAppearance). */
+function keepsMaterialAcrossSelection(shape: WorkplaneShape) {
+  return Boolean(shape.hole) || shape.kind === "ruler" || (shape.kind === "box" && Boolean(shape.imagePlate));
+}
+
+/**
+ * A group drawn as one merged mesh is see-through when all its shown parts are, unless it says otherwise. Used where
+ * the mesh is made and where its material is chosen again, or a click on such a group turned it solid (Antigravity).
+ */
+function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
+  if (!shape.groupedShapes?.length || shape.transparent !== undefined || shape.hole) return shape;
+  // A bundle and a hull are no merged mesh of their parts (createShapeObject).
+  if (shape.groupOperation === "bundle" || shape.groupOperation === "hull") return shape;
+  const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
+  return visibleParts.length > 0 && visibleParts.every((part) => part.transparent) ? { ...shape, transparent: true } : shape;
+}
+
 /**
  * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, and selected solids gently
- * lead unselected solids, so flush overlaps stop Z-fighting without extra render passes or losing Early-Z. Both stay
- * behind edge lines and overlays (-2 / -3) and behind the tints drawn on a face or the plate at -1 / -1 (the history
- * pick, the plate's grid bands and label): a hole at -1 units tied with them when looked at square on.
+ * lead unselected solids, so flush overlaps stop Z-fighting without extra render passes or losing Early-Z.
+ * The units are whole steps: Chrome and Edge on Windows (ANGLE on Direct3D 11) cut them to whole numbers, so -0.5 was 0
+ * and faces looked at square on still tied (Antigravity). Everything drawn on a face comes after them: the tints at -3
+ * (the history pick, the plate's grid bands and label, the layer view), lines, section caps and marks at -4, the
+ * marks on top at -5. The plate stays behind at +16.
  */
 export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean) {
-  if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -0.75 };
-  if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -0.5 };
+  if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -2 };
+  if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
   return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
 }
 
@@ -3080,10 +3099,8 @@ export function createShapeObject(
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
       const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
-        const allPartsTransparent = visibleParts.length > 0 && visibleParts.every((part) => part.transparent);
         return createShapeObject({
-          ...shape,
-          transparent: shape.transparent ?? (allPartsTransparent ? true : undefined),
+          ...mergedGroupLook(shape),
           importedMesh: displayMesh,
           // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
           // as one colour.
@@ -3129,7 +3146,8 @@ export function createShapeObject(
     return group;
   }
 
-  const material = sharedShapeMaterial(shape, false, showEdges);
+  // A ruler or picture plate keeps one material whether chosen or not: a change of choice alone does not draw it anew.
+  const material = sharedShapeMaterial(shape, false, showEdges && !keepsMaterialAcrossSelection(shape));
 
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);

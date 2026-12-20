@@ -22,7 +22,7 @@ function makeBox(id: string, hole = false): WorkplaneShape {
 }
 
 describe("coplanar surface polygonOffset depth bias", () => {
-  it("orders holes ahead of selected solids and selected solids ahead of unselected solids, all behind -2/-3 overlays", () => {
+  it("orders holes ahead of selected solids and selected solids ahead of unselected solids, all behind the tints, lines and marks", () => {
     const unselected = shapeSurfacePolygonOffset(false, false);
     const selected = shapeSurfacePolygonOffset(false, true);
     const hole = shapeSurfacePolygonOffset(true, false);
@@ -38,12 +38,14 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(hole.polygonOffsetUnits).toBeLessThan(selected.polygonOffsetUnits);
     expect(selected.polygonOffsetUnits).toBeLessThan(unselected.polygonOffsetUnits);
 
-    // Stay strictly behind edge lines / overlays (-2 / -3).
+    // Stay strictly behind edge lines and overlays (-4 / -5).
     expect(hole.polygonOffsetFactor).toBeGreaterThan(-2);
-    expect(hole.polygonOffsetUnits).toBeGreaterThan(-2);
-    // And behind the -1 / -1 tints (history pick, grid bands, plate label), which must win square on as well.
+    expect(hole.polygonOffsetUnits).toBeGreaterThan(-4);
+    // Whole steps: ANGLE on Direct3D 11 cuts the units to whole numbers, so square on only whole steps part the faces.
+    for (const bias of [unselected, selected, hole]) expect(Number.isInteger(bias.polygonOffsetUnits)).toBe(true);
+    // And behind the tints at -3 (history pick, grid bands, plate label, layer view), which must win square on as well.
     expect(hole.polygonOffsetFactor).toBeGreaterThan(-1);
-    expect(hole.polygonOffsetUnits).toBeGreaterThan(-1);
+    expect(hole.polygonOffsetUnits).toBeGreaterThan(-3);
   });
 
   it("caches selected and unselected solid materials separately and keeps hole materials stable across selection", () => {
@@ -55,7 +57,7 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(matUnselected.polygonOffset).toBe(false);
     expect(matSelected.polygonOffset).toBe(true);
     expect(matSelected.polygonOffsetFactor).toBe(-0.4);
-    expect(matSelected.polygonOffsetUnits).toBe(-0.5);
+    expect(matSelected.polygonOffsetUnits).toBe(-1);
 
     const hole = makeBox("hole-1", true);
     const holeUnselected = sharedShapeMaterial(hole, false, false);
@@ -63,7 +65,7 @@ describe("coplanar surface polygonOffset depth bias", () => {
     expect(holeSelected).toBe(holeUnselected);
     expect(holeUnselected.polygonOffset).toBe(true);
     expect(holeUnselected.polygonOffsetFactor).toBe(-0.75);
-    expect(holeUnselected.polygonOffsetUnits).toBe(-0.75);
+    expect(holeUnselected.polygonOffsetUnits).toBe(-2);
   });
 
   it("a change of choice alone gives a solid, also inside a group, the biased material, and leaves rulers and holes as they are", () => {
@@ -100,5 +102,29 @@ describe("coplanar surface polygonOffset depth bias", () => {
     });
     expect(after.length).toBeGreaterThan(0);
     expect(after).toEqual(before);
+  });
+
+  it("a ruler made while chosen keeps no bias, and a merged group of see-through parts stays see-through after a click", () => {
+    const surfaceOf = (object: THREE.Object3D) => {
+      let found: THREE.Mesh | undefined;
+      object.traverse((child) => {
+        if (!found && child instanceof THREE.Mesh && child.userData.shapeSurface) found = child;
+      });
+      return found!;
+    };
+    const ruler = { ...makeBox("ruler-2"), kind: "ruler", width: 120, depth: 20, height: 3, size: 120 } as WorkplaneShape;
+    const rulerObject = createShapeObject(ruler, true, () => undefined);
+    const materials = surfaceOf(rulerObject).material as THREE.Material[];
+    expect(materials.every((material) => !material.polygonOffset)).toBe(true);
+
+    const group = { ...makeBox("group-2"), kind: "group", groupedShapes: [{ ...makeBox("a"), transparent: true }, { ...makeBox("b"), x: 30, transparent: true }] } as WorkplaneShape;
+    const groupObject = createShapeObject(group, false, () => undefined);
+    const surface = surfaceOf(groupObject);
+    const before = surface.material as THREE.MeshStandardMaterial;
+    syncShapeObjectAppearance(groupObject, group, true, "selection");
+    const after = surface.material as THREE.MeshStandardMaterial;
+    expect(before.transparent).toBe(true);
+    expect(after.transparent).toBe(true);
+    expect(after.depthWrite).toBe(before.depthWrite);
   });
 });

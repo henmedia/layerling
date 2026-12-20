@@ -636,7 +636,7 @@ export function syncWorkplaneHoverPreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -732,7 +732,7 @@ export function syncShapeWorkplanePreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -931,7 +931,7 @@ export function createWorkplaneLabel(
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetUnits: -3,
     }),
   );
   label.name = "WorkplaneLabel";
@@ -1080,7 +1080,7 @@ export function bandsFromSegments(segments: Array<[number, number, number, numbe
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+    polygonOffsetUnits: -3,
   }));
   bands.renderOrder = crossings?.order ?? 1;
   return bands;
