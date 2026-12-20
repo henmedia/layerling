@@ -2606,7 +2606,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.copiedOne": "1 forme copiée",
   "status.copiedMany": "{count} formes copiées",
   "status.alignAnchor": "Aligner l'ancre : {name} (verrouillé)",
-  "status.measured": "{value} mesuré mm",
+  "status.measured": "Mesuré : {value} mm",
   "status.preparingEdges": "Préparation des arêtes {kind} dans le travailleur CAO",
   "status.removedFeature": "{label} supprimé",
   "status.editingFeature": "{label} repris : les bords et la valeur sont à nouveau définis. Changez-les et appliquez-le à nouveau.",
