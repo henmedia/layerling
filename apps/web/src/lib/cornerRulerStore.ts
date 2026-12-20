@@ -25,8 +25,10 @@ export type SavedCornerRuler = {
 };
 
 const CORNER_RULERS_STORAGE_PREFIX = "layerling.cornerRulers.";
-const START_WITH_CORNER_RULER_STORAGE_KEY = "layerling.editor.startWithCornerRuler";
-const START_CORNER_RULER_PLACE_STORAGE_KEY = "layerling.editor.startCornerRulerPlace";
+export const START_WITH_CORNER_RULER_STORAGE_KEY = "layerling.editor.startWithCornerRuler";
+export const START_CORNER_RULER_PLACE_STORAGE_KEY = "layerling.editor.startCornerRulerPlace";
+/** Fired on the window when the browser's start framing square settings change in this tab. */
+export const START_CORNER_RULER_EVENT = "layerling:start-corner-ruler";
 const DEFAULT_ARM_X = 100;
 const DEFAULT_ARM_Z = 80;
 const MODES: readonly CornerRulerMode[] = ["endpoint", "midpoint"];
@@ -155,6 +157,9 @@ export function writeStartWithCornerRuler(on: boolean) {
   } catch {
     // Without storage new designs start without one, as before.
   }
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(START_CORNER_RULER_EVENT));
+  }
 }
 
 /**
@@ -177,6 +182,9 @@ export function writeStartCornerRulerPlace(place: StartCornerRulerPlace) {
     else window.localStorage.removeItem(START_CORNER_RULER_PLACE_STORAGE_KEY);
   } catch {
     // Without storage the square starts at the origin.
+  }
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(START_CORNER_RULER_EVENT));
   }
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
-import { readStartView, writeStartView } from "@/lib/designView";
+import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import {
+  EDITOR_VIEW_PREFERENCE_EVENT,
   MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
   ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY,
   START_IN_PERSPECTIVE_STORAGE_KEY,
@@ -35,6 +36,33 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(readOriginDimensionsEnabled);
   const [startInPerspective, setStartInPerspective] = useState(readStartInPerspective);
   const [hasStartView, setHasStartView] = useState(() => readStartView() !== null);
+  useEffect(() => {
+    const syncViewPrefs = () => {
+      setMoveDimensionsEnabled(readMoveDimensionsEnabled());
+      setOriginDimensionsEnabled(readOriginDimensionsEnabled());
+      setStartInPerspective(readStartInPerspective());
+    };
+    const syncStartView = () => setHasStartView(readStartView() !== null);
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === null
+        || event.key === MOVE_DIMENSIONS_ENABLED_STORAGE_KEY
+        || event.key === ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY
+        || event.key === START_IN_PERSPECTIVE_STORAGE_KEY
+      ) {
+        syncViewPrefs();
+      }
+      if (event.key === null || event.key === START_VIEW_STORAGE_KEY) syncStartView();
+    };
+    window.addEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
+    window.addEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
+      window.removeEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
   return (
     <WorkspaceSettingsModal
       forNewDesigns

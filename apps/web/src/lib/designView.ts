@@ -98,7 +98,9 @@ export function writeSavedViews(projectId: string | null | undefined, views: Sav
  * per browser, like whether the editor starts in perspective, so the projection is not part of it:
  * the view is kept as the normal camera would see it.
  */
-const START_VIEW_STORAGE_KEY = "layerling.editor.startView";
+export const START_VIEW_STORAGE_KEY = "layerling.editor.startView";
+/** Fired on the window when the browser's start view changes in this tab. */
+export const START_VIEW_CHANGED_EVENT = "layerling:start-view-changed";
 
 export function readStartView(): DesignView | null {
   if (typeof window === "undefined") return null;
@@ -111,12 +113,15 @@ export function readStartView(): DesignView | null {
 }
 
 export function writeStartView(view: DesignView | null) {
+  const kept = normalizeDesignView(view);
   try {
-    const kept = normalizeDesignView(view);
     if (kept) window.localStorage.setItem(START_VIEW_STORAGE_KEY, JSON.stringify(kept));
     else window.localStorage.removeItem(START_VIEW_STORAGE_KEY);
   } catch {
     // Without storage new designs keep opening in the standard view.
+  }
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(START_VIEW_CHANGED_EVENT, { detail: kept }));
   }
 }
 
