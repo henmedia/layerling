@@ -1,0 +1,177 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { HolePatternPanel } from "@/components/workplane/HolePatternPanel";
+import { SupportRibPanel } from "@/components/workplane/SupportRibPanel";
+import { normalizeHolePattern } from "@/lib/holePattern";
+import { setLanguage, t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { DEFAULT_SUPPORT_RIB } from "@/lib/supportRib";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+
+const MM_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 };
+const INCH_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)", accuracy: 2, inchFormat: "fraction" };
+const CM_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Metric (Default)", scale: "1:10 (centimeters)", accuracy: 2 };
+const STUD_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Bricks", scale: "1:1 (studs)", accuracy: 2 };
+
+describe("Audit gp19-52: lengths in status and hint texts follow workspace units", () => {
+  it("HolePatternPanel formats round wall, edgeCut, boltCircle, topLayerNote, and rack texts in workspace units", () => {
+    setLanguage("en");
+    const noop = () => {};
+    const baseProps = {
+      targetName: "Box",
+      step: "ready" as const,
+      holeCount: 8,
+      tooMany: false,
+      thickness: 10,
+      busy: false,
+      customChoices: [],
+      customIsHole: true,
+      onChange: noop,
+      onRepick: noop,
+      onApply: noop,
+      onCancel: noop,
+    };
+
+    // 1. Round wall closed
+    const roundSettings = normalizeHolePattern({ form: "round", size: 4, spacing: 12.7, margin: 3, arrangement: "grid" });
+    const roundWall = { closed: true, diameter: 50.8, columns: 12, spacing: 12.7 };
+    const roundMm = renderToStaticMarkup(createElement(HolePatternPanel, { ...baseProps, settings: roundSettings, workspace: MM_WS, wall: roundWall }));
+    expect(roundMm).toContain("Ø 50.8 mm");
+    expect(roundMm).toContain("12.7 mm apart");
+    const roundIn = renderToStaticMarkup(createElement(HolePatternPanel, { ...baseProps, settings: roundSettings, workspace: INCH_WS, wall: roundWall }));
+    expect(roundIn).toContain("Ø 2 in");
+    expect(roundIn).toContain("½ in apart");
+    expect(roundIn).not.toContain(" mm");
+
+    // 2. Edge cut border + thin strip + topLayerNote
+    const cutSettings = normalizeHolePattern({ form: "round", size: 4, spacing: 8, margin: 0, edgeBorder: 6.35, topLayer: true, topLayerThickness: 0.8 });
+    const cutMm = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: cutSettings,
+      workspace: MM_WS,
+      edgeCut: { thin: 2, wall: 4, border: 6.35 },
+    }));
+    expect(cutMm).toContain("6.3 mm wide");
+    expect(cutMm).toContain("(4 mm)");
+    expect(cutMm).toContain("top 0.8 mm");
+    const cutInSettings = normalizeHolePattern({ form: "round", size: 4, spacing: 8, margin: 0, edgeBorder: 6.35, topLayer: true, topLayerThickness: 3.175 });
+    const cutIn = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: cutInSettings,
+      workspace: INCH_WS,
+      edgeCut: { thin: 2, wall: 6.35, border: 6.35 },
+    }));
+    expect(cutIn).toContain("¼ in wide");
+    expect(cutIn).toContain("(¼ in)");
+    expect(cutIn).toContain("top ⅛ in");
+    expect(cutIn).not.toContain(" mm");
+
+    // 3. Mounting bolt circle
+    const mountSettings = normalizeHolePattern({ arrangement: "corners", size: 4, margin: 5 });
+    const mountMm = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: mountSettings,
+      workspace: MM_WS,
+      roundFace: true,
+      boltCircle: 50.8,
+    }));
+    expect(mountMm).toContain("Ø 50.8 mm");
+    const mountCm = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: mountSettings,
+      workspace: CM_WS,
+      roundFace: true,
+      boltCircle: 50,
+    }));
+    expect(mountCm).toContain("Ø 5 cm");
+    expect(mountCm).not.toContain(" mm");
+
+    // 4. Rack notes (placed + notStandard)
+    const rackSettings = normalizeHolePattern({ arrangement: "corners", rack: true, rackUnits: 1 });
+    const rackFit = { ok: true, width: 482.6, height: 50.8, spacing: 31.75, edge: 9.525, space: 2, units: 1, standardHeight: 43.65, angle: 0 };
+    const rackMm = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: rackSettings,
+      workspace: MM_WS,
+      rack: rackFit,
+    }));
+    expect(rackMm).toContain("10.3 × 6.8 mm");
+    expect(rackMm).toContain("465.1 mm");
+    expect(rackMm).toContain("482.6 × 43.65 mm");
+    const rackIn = renderToStaticMarkup(createElement(HolePatternPanel, {
+      ...baseProps,
+      settings: rackSettings,
+      workspace: INCH_WS,
+      rack: rackFit,
+    }));
+    expect(rackIn).toContain("1¼ in apart");
+    expect(rackIn).toContain("2 in high");
+    expect(rackIn).not.toContain(" mm");
+  });
+
+  it("SupportRibPanel formats rib height and bridge spacing in workspace units", () => {
+    setLanguage("en");
+    const noop = () => {};
+    const plan = { height: 25.4, bridges: [1, 2, 3] } as unknown as Parameters<typeof SupportRibPanel>[0]["plan"];
+    const settings = { ...DEFAULT_SUPPORT_RIB, layerHeight: 0.2, bridgeSpacing: 6.4 };
+    const htmlMm = renderToStaticMarkup(createElement(SupportRibPanel, {
+      targetName: "Part",
+      step: "ready",
+      settings,
+      workspace: MM_WS,
+      face: null,
+      plan,
+      problem: null,
+      busy: false,
+      onChange: noop,
+      onRepick: noop,
+      onApply: noop,
+      onCancel: noop,
+    }));
+    expect(htmlMm).toContain("25.4 mm high");
+    expect(htmlMm).toContain("every 6.4 mm");
+
+    const htmlIn = renderToStaticMarkup(createElement(SupportRibPanel, {
+      targetName: "Part",
+      step: "ready",
+      settings,
+      workspace: INCH_WS,
+      face: null,
+      plan,
+      problem: null,
+      busy: false,
+      onChange: noop,
+      onRepick: noop,
+      onApply: noop,
+      onCancel: noop,
+    }));
+    expect(htmlIn).toContain("1 in high");
+    expect(htmlIn).toContain("every ¼ in");
+    expect(htmlIn).not.toContain(" mm");
+
+    const htmlStud = renderToStaticMarkup(createElement(SupportRibPanel, {
+      targetName: "Part",
+      step: "ready",
+      settings: { ...settings, bridgeSpacing: 8 },
+      workspace: STUD_WS,
+      face: null,
+      plan: { height: 16, bridges: [1, 2] } as unknown as Parameters<typeof SupportRibPanel>[0]["plan"],
+      problem: null,
+      busy: false,
+      onChange: noop,
+      onRepick: noop,
+      onApply: noop,
+      onCancel: noop,
+    }));
+    expect(htmlStud).toContain("2 stud high");
+    expect(htmlStud).toContain("every 1 stud");
+  });
+
+  it("status.referenceImageCalibrated formats without duplicate unit", () => {
+    setLanguage("en");
+    expect(t("status.referenceImageCalibrated", { mm: formatLengthWithUnit(50, MM_WS) })).toBe("Reference image calibrated to 50 mm.");
+    expect(t("status.referenceImageCalibrated", { mm: formatLengthWithUnit(25.4, INCH_WS) })).toBe("Reference image calibrated to 1 in.");
+  });
+});

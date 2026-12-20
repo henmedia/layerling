@@ -354,7 +354,7 @@ import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
 import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
-import { formatLengthMm, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
@@ -20010,7 +20010,7 @@ export function LayerlingEditor({
         commitShapes(
           shapesRef.current.map((shape) => (shape.id === image.id ? canonicalizeShape({ ...shape, ...patch }) : shape)),
           [image.id],
-          t("status.referenceImageCalibrated", { mm: distance }),
+          t("status.referenceImageCalibrated", { mm: formatLengthWithUnit(distance, workspaceSettingsRef.current) }),
         );
       },
       onCancelCalibration: () => {
