@@ -79,6 +79,8 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
+  // Remember what held focus before the menu opened (captured during initial render, before useLayoutEffect moves focus inside).
+  const [before] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
   useLayoutEffect(() => {
     const element = menuRef.current;
@@ -121,6 +123,16 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       window.removeEventListener("blur", onClose);
     };
   }, [onClose]);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    return () => {
+      const now = document.activeElement;
+      if (before?.isConnected && (!now || now === document.body || menu?.contains(now))) {
+        before.focus({ preventScroll: true });
+      }
+    };
+  }, [before]);
 
   const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
