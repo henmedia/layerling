@@ -9762,6 +9762,7 @@ export function LayerlingEditor({
     placementWorkplaneRef.current = resolved.placementWorkplane;
     placementElevationRef.current = resolved.placementElevation;
     setHistoryIndex(resolved.index);
+    setMateTool(null);
     setShapes(resolved.shapes);
     setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
     setNotes(resolved.notes);
@@ -15272,8 +15273,9 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!mateTool) return;
     const live = shapes.find((shape) => shape.id === mateTool.sourceId);
+    const liveTarget = mateTool.target ? shapes.find((shape) => shape.id === mateTool.target!.shapeId) : null;
     // Moving and turning is all it does, so a part of locked shape may still go; a locked or hidden one closes it.
-    if (selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden) setMateTool(null);
+    if (selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden || (mateTool.target && (!liveTarget || liveTarget.hidden))) setMateTool(null);
   }, [mateTool, selectedIds, shapes]);
 
   // The thread insert tool (PR #1828): a hole for a heat-set insert, with a check of the wall and the depth.
