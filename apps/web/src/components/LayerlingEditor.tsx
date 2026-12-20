@@ -372,7 +372,7 @@ import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS, type GratingPlatformFields } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { BRICK_KEYS, type BrickFields } from "@/lib/brick";
-import { brickUpdatePatch } from "@/lib/brickEdit";
+import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -20939,6 +20939,8 @@ export function LayerlingEditor({
           if (shape.kind === "rib" && shape.ribFoot === true && params.depth === undefined && params.size === undefined) {
             shape = { ...shape, ...mcpRibFootPatch({ ...shape, ribFoot: undefined }, shape, params) };
           }
+          // A building brick asked for at a size takes the whole studs and plates nearest to it, never stretched.
+          if (shape.kind === "brick") shape = { ...shape, ...brickCreatePatch(shape, { width: requestedWidth, depth: requestedDepth, height: requestedHeight }) };
           if (shape.kind === "pipeClamp") {
             const clamp = pipeClampPlan(shape);
             shape = { ...shape, width: clamp.width, depth: clamp.depth, height: clamp.height, size: resizedShapeSize(clamp.width, clamp.depth) };
@@ -21493,9 +21495,9 @@ export function LayerlingEditor({
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
-        if (target.kind === "brick" && BRICK_KEYS.some((key) => params[key] !== undefined)) {
-          // A building brick: its settings are brought within their limits and its box follows them, as in the panel, unless
-          // a size is asked for as well (then the part is stretched as asked and stays where it is).
+        if (target.kind === "brick" && (BRICK_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+          // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
+          // asked for becomes the whole studs and plates nearest to it, so the part is never stretched.
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
         if (target.kind === "vase" && params.vase !== undefined) {

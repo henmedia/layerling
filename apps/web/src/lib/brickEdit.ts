@@ -1,5 +1,6 @@
 import { transformMesh } from "@/lib/editorMeshCore";
 import { BRICK_KEYS, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { brickFromSize } from "@/lib/brickResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -39,17 +40,35 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
 
 /**
  * An update of a building brick through MCP (update_object), as the panel makes it: the settings asked for are brought
- * within their limits and the box follows them, the middle of the underside staying in place. When a size is asked for
- * as well, that size is what the part gets: the box and the place are left as asked and the part is stretched to it.
+ * within their limits and the box follows them, the middle of the underside staying in place. A size asked for as well
+ * (width, depth, height, or size for the footprint) is taken as the whole studs and plates nearest to it, as a dragged
+ * handle takes it: the part is never stretched. A place asked for is kept as asked.
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
-  const fitted = brickSettingsPatch(shape, change);
-  const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
-  const out: Partial<WorkplaneShape> = { ...patch };
-  for (const [key, value] of Object.entries(fitted)) {
-    if ((BRICK_KEYS as string[]).includes(key)) Object.assign(out, { [key]: value });
-    else if (!sizeAsked && !(key in patch)) Object.assign(out, { [key]: value });
-  }
+  const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
+    ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
+    : null;
+  const wanted = {
+    width: patch.width ?? (footprint ? shapeWidth(shape) * footprint : undefined),
+    depth: patch.depth ?? (footprint ? shapeDepth(shape) * footprint : undefined),
+    height: patch.height,
+  };
+  const fromSize = brickFromSize({ ...shape, ...change }, wanted);
+  // From the part as it is built, so a box stretched before does not stretch the new one.
+  const own = brickNaturalSize(shape);
+  const fitted = brickSettingsPatch({ ...shape, width: own.width, depth: own.depth, height: own.height, size: Math.max(own.width, own.depth) }, { ...change, ...fromSize });
+  const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
+  for (const key of ["x", "z", "elevation"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
   return out;
+}
+
+/**
+ * A building brick made through MCP (create_shape): its settings, with a size asked for taken as the whole studs and
+ * plates nearest to it, and the box the part they make. Without a size the box is the settings' own.
+ */
+export function brickCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
+  const settings = brickSettings({ ...shape, ...brickFromSize(shape, wanted) });
+  const box = brickNaturalSize(settings);
+  return { ...settings, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
 }
