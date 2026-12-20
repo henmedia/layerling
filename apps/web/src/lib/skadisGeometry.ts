@@ -2007,7 +2007,7 @@ function skadisPatternOpenings(
     options: SkadisGeometryOptions;
     keep: Keep;
   },
-): Section | null {
+): { section: Section; pieces: Section[] } | null {
   const { CrossSection } = runtime;
   const { width, height, outline, layout, split, slotRing, options, keep } = board;
   const pattern = normalizeSkadisBoardPattern(options.skadisBoardPattern);
@@ -2042,7 +2042,7 @@ function skadisPatternOpenings(
   const pieces = open.decompose().map((piece) => keep(piece));
   const kept = pieces.filter((piece) => piece.area() >= SKADIS_PATTERN_MIN_OPENING);
   if (kept.length === 0) return null;
-  return kept.length === pieces.length ? open : keep(CrossSection.compose(kept));
+  return { section: kept.length === pieces.length ? open : keep(CrossSection.compose(kept)), pieces: kept };
 }
 
 function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: Keep): Solid {
@@ -2100,7 +2100,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
     const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
     const slotRing = (x: number, y: number, grow = 0) => roundedRectangle(x - slotWidth / 2 - grow, y - slotHeight / 2 - grow, x + slotWidth / 2 + grow, y + slotHeight / 2 + grow, [slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow]);
-    const slots = layout.slots.length > 0 ? keep(new CrossSection(layout.slots.map(({ x, y }) => slotRing(x, y)), "Positive")) : null;
+    const slots = split.pieces.length === 1 && layout.slots.length > 0 ? keep(new CrossSection(layout.slots.map(({ x, y }) => slotRing(x, y)), "Positive")) : null;
     // The chamfer round a slot's front edge: the slot at its own size `chamfer` behind the front, widening at 45° to
     // `chamfer` more all round at the front, and on at that size beyond it. Made once and moved to every slot.
     const chamferCutter = chamfer > 0
@@ -2115,6 +2115,15 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const back = front - board - spacer;
     const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
     const openings = skadisPatternOpenings(runtime, { width, height, outline, layout, split, slotRing, options, keep });
+    // On split boards, index the decomposed opening CrossSections by bounds so each piece only subtracts overlapping
+    // openings via CrossSection.compose (no JS polygon round-trip or extra union).
+    const splitOpeningBoxes = split.pieces.length > 1 && openings
+      ? openings.pieces.map((part) => {
+        const b = part.bounds();
+        return { part, minX: b.min[0], minY: b.min[1], maxX: b.max[0], maxY: b.max[1] };
+      })
+      : null;
+    const piecePad = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY + 2;
     // The board's own far edges, also when it is cut along one direction only (else that far edge lost the play, Antigravity round 1).
     const lastX = width / 2;
     const lastY = height;
@@ -2141,9 +2150,24 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         }
         region = keep(region.offset(-SKADIS_JOINT_PLAY, "Miter", 2));
         section = keep(outline.intersect(region));
+        const nearSlots = layout.slots.filter((slot) => inside(slot, piece, slotHeight + piecePad));
+        if (nearSlots.length > 0) section = keep(section.subtract(keep(new CrossSection(nearSlots.map(({ x, y }) => slotRing(x, y)), "Positive"))));
+        if (splitOpeningBoxes) {
+          const x0 = piece.x0 - piecePad;
+          const x1 = piece.x1 + piecePad;
+          const y0 = piece.y0 - piecePad;
+          const y1 = piece.y1 + piecePad;
+          const nearOpenings: Section[] = [];
+          for (let i = 0; i < splitOpeningBoxes.length; i += 1) {
+            const box = splitOpeningBoxes[i];
+            if (box.maxX >= x0 && box.minX <= x1 && box.maxY >= y0 && box.minY <= y1) nearOpenings.push(box.part);
+          }
+          if (nearOpenings.length > 0) section = keep(section.subtract(keep(CrossSection.compose(nearOpenings))));
+        }
+      } else {
+        if (slots) section = keep(section.subtract(slots));
+        if (openings) section = keep(section.subtract(openings.section));
       }
-      if (slots) section = keep(section.subtract(slots));
-      if (openings) section = keep(section.subtract(openings));
       let body = keep(keep(Manifold.extrude(section, board)).translate([0, 0, front - board]));
       if (chamferCutter) {
         const near = layout.slots.filter((slot) => inside(slot, piece, slotHeight));
@@ -2700,13 +2724,22 @@ function skadisEdgeJoinerSolid(runtime: ManifoldToplevel, width: number, height:
 
 function geometryFromSolid(solid: Solid) {
   const mesh = solid.getMesh();
-  const positions: number[] = [];
-  for (let t = 0; t < mesh.triVerts.length; t += 1) {
-    const i = mesh.triVerts[t] * mesh.numProp;
-    positions.push(mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]);
+  const vertCount = mesh.numVert;
+  let positions: Float32Array;
+  if (mesh.numProp === 3) {
+    positions = new Float32Array(mesh.vertProperties);
+  } else {
+    positions = new Float32Array(vertCount * 3);
+    for (let v = 0; v < vertCount; v += 1) {
+      const src = v * mesh.numProp;
+      positions[v * 3] = mesh.vertProperties[src];
+      positions[v * 3 + 1] = mesh.vertProperties[src + 1];
+      positions[v * 3 + 2] = mesh.vertProperties[src + 2];
+    }
   }
   const raw = new THREE.BufferGeometry();
-  raw.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  raw.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  raw.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.triVerts), 1));
   return raw;
 }
 

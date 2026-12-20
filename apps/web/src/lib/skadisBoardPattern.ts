@@ -97,13 +97,28 @@ function wobble(i: number, j: number, salt: number) {
 
 /** A convex ring cut to the half-plane where (p - point) · normal <= 0, counter-clockwise as it was. */
 function clipHalfPlane(ring: Ring, point: [number, number], normal: [number, number]): Ring {
-  const side = ([x, y]: [number, number]) => (x - point[0]) * normal[0] + (y - point[1]) * normal[1];
+  const n = ring.length;
+  if (n === 0) return [];
+  const px = point[0];
+  const py = point[1];
+  const nx = normal[0];
+  const ny = normal[1];
+  let allInside = true;
+  let allOutside = true;
+  for (let index = 0; index < n; index += 1) {
+    const p = ring[index];
+    const s = (p[0] - px) * nx + (p[1] - py) * ny;
+    if (s > 0) allInside = false;
+    else allOutside = false;
+  }
+  if (allInside) return ring;
+  if (allOutside) return [];
   const out: Ring = [];
-  for (let index = 0; index < ring.length; index += 1) {
+  for (let index = 0; index < n; index += 1) {
     const a = ring[index];
-    const b = ring[(index + 1) % ring.length];
-    const sa = side(a);
-    const sb = side(b);
+    const b = ring[(index + 1) % n];
+    const sa = (a[0] - px) * nx + (a[1] - py) * ny;
+    const sb = (b[0] - px) * nx + (b[1] - py) * ny;
     if (sa <= 0) out.push(a);
     if ((sa < 0 && sb > 0) || (sa > 0 && sb < 0)) {
       const t = sa / (sa - sb);
@@ -189,18 +204,44 @@ export function skadisPatternCells(input: SkadisPatternInput): Ring[] {
  * the plane nearer to it than to any other place, less half a rib towards each neighbour.
  */
 function voronoiCells(places: ReadonlyArray<{ x: number; y: number; i: number; j: number }>, half: number): Ring[] {
-  const seeds = places.map(({ x, y, i, j }) => ({ x: x + SKADIS_VORONOI_JITTER * wobble(i, j, 1), y: y + SKADIS_VORONOI_JITTER * wobble(i, j, 2), i, j }));
-  // The seeds by their place on the grid, to find the neighbours that can share a side without searching them all.
-  const byPlace = new Map<string, { x: number; y: number }>();
-  for (const seed of seeds) byPlace.set(`${seed.i}:${seed.j}`, seed);
+  if (places.length === 0) return [];
+  let iMin = Number.POSITIVE_INFINITY;
+  let iMax = Number.NEGATIVE_INFINITY;
+  let jMin = Number.POSITIVE_INFINITY;
+  let jMax = Number.NEGATIVE_INFINITY;
+  const seeds = places.map(({ x, y, i, j }) => {
+    if (i < iMin) iMin = i;
+    if (i > iMax) iMax = i;
+    if (j < jMin) jMin = j;
+    if (j > jMax) jMax = j;
+    return { x: x + SKADIS_VORONOI_JITTER * wobble(i, j, 1), y: y + SKADIS_VORONOI_JITTER * wobble(i, j, 2), i, j };
+  });
+  // Flat grid indexed by (i, j) so neighbour lookup avoids string-key allocations across thousands of checks.
+  const iSpan = iMax - iMin + 1;
+  const jSpan = jMax - jMin + 1;
+  const grid = new Array<{ x: number; y: number } | undefined>(iSpan * jSpan);
+  for (let k = 0; k < seeds.length; k += 1) {
+    const seed = seeds[k];
+    grid[(seed.j - jMin) * iSpan + (seed.i - iMin)] = seed;
+  }
   const box = STEP * 2;
   const cells: Ring[] = [];
-  for (const seed of seeds) {
+  const planePoint: [number, number] = [0, 0];
+  const planeNormal: [number, number] = [0, 0];
+  for (let k = 0; k < seeds.length; k += 1) {
+    const seed = seeds[k];
     let cell: Ring = [[seed.x - box, seed.y - box], [seed.x + box, seed.y - box], [seed.x + box, seed.y + box], [seed.x - box, seed.y + box]];
-    for (let dj = -3; dj <= 3 && cell.length >= 3; dj += 1) {
-      for (let di = -3; di <= 3 && cell.length >= 3; di += 1) {
+    const baseI = seed.i - iMin;
+    const baseJ = seed.j - jMin;
+    const djFrom = Math.max(-3, -baseJ);
+    const djTo = Math.min(3, jSpan - 1 - baseJ);
+    const diFrom = Math.max(-3, -baseI);
+    const diTo = Math.min(3, iSpan - 1 - baseI);
+    for (let dj = djFrom; dj <= djTo && cell.length >= 3; dj += 1) {
+      const rowOffset = (baseJ + dj) * iSpan;
+      for (let di = diFrom; di <= diTo && cell.length >= 3; di += 1) {
         if (di === 0 && dj === 0) continue;
-        const other = byPlace.get(`${seed.i + di}:${seed.j + dj}`);
+        const other = grid[rowOffset + baseI + di];
         if (!other) continue;
         const nx = other.x - seed.x;
         const ny = other.y - seed.y;
@@ -210,7 +251,11 @@ function voronoiCells(places: ReadonlyArray<{ x: number; y: number; i: number; j
         const uy = ny / length;
         // The side halfway between the two places, moved half a rib back towards this one.
         const at = length / 2 - half;
-        cell = clipHalfPlane(cell, [seed.x + ux * at, seed.y + uy * at], [ux, uy]);
+        planePoint[0] = seed.x + ux * at;
+        planePoint[1] = seed.y + uy * at;
+        planeNormal[0] = ux;
+        planeNormal[1] = uy;
+        cell = clipHalfPlane(cell, planePoint, planeNormal);
       }
     }
     if (cell.length >= 3 && ringArea(cell) > 1e-6) cells.push(cell);
