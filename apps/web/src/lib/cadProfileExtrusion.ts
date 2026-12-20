@@ -3327,10 +3327,7 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
   let extent = 0;
   for (let i = 0; i < vertices.length; i += 1) {
     const v = vertices[i];
-    const ax = Math.abs(v[0]), ay = Math.abs(v[1]), az = Math.abs(v[2]);
-    if (ax > extent) extent = ax;
-    if (ay > extent) extent = ay;
-    if (az > extent) extent = az;
+    extent = Math.max(extent, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2]));
   }
   const quantum = Math.max(1e-9, extent * 1e-7);
   // Numbers, not text keys: the print estimate of a 300,000-triangle import spent over a second on them.
@@ -3359,8 +3356,7 @@ export function closedMeshFaceOrientationFlat(positions: ArrayLike<number>) {
   const coordCount = faceCount * 9;
   let extent = 0;
   for (let i = 0; i < coordCount; i += 1) {
-    const a = Math.abs(positions[i]);
-    if (a > extent) extent = a;
+    extent = Math.max(extent, Math.abs(positions[i]));
   }
   const quantum = Math.max(1e-9, extent * 1e-7);
   const { ids } = weldFlatOnGrid(positions, quantum);
