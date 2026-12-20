@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-third pass, part 3 (camera reach):** Scenes wider or taller than about 3.6 m, such as many 600 or 1000 mm build plates side by side, can be framed and zoomed out in full without far plates being cut off, also in the flat view, the second window, with a 3D mouse and after a held view (normal scenes keep exactly the camera they had); and the AI bridge drops a rib width on a Wall-System board whose pattern is set to solid.
+
 - **Whole-project check, twenty-third pass, part 10 (guide):** The grip fins of Split are described in all 27 languages of the guide, the bearing is listed under Mechanics in chapter 3, the captions of the tool insert and scale by percent pictures use the names the editor shows, and the Portuguese (Brazil) help link for resizing a group opens the right section.
 
 - **Whole-project check, twenty-third pass, part 4 (tool panels):** Face and punch tools no longer open and close again at once while another body tool is still working, support rib, paint, thread insert, delete face, cut out and offset close the other body tools like the rest, and two storage checks close a late database connection.
