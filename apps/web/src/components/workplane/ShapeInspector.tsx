@@ -244,7 +244,7 @@ import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, washerAsset } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
-import { copiedSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
+import { copiedSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
@@ -13060,6 +13060,24 @@ export function SurfaceTextureCard({
   const [copiedNote, setCopiedNote] = useState(false);
   // A texture copied with Alt+C or from the menu at the pointer (Discussion #2333) is ready to paste here at once.
   useEffect(() => onSurfaceTextureRemembered(() => setCopied(copiedSurfaceTexture())), []);
+  // The user's own default texture (Discussion #2676): the pattern and settings shown, kept in this browser, so every
+  // body without a texture starts with them, after a reload as well. The faces picked and the region drawn stay behind.
+  const [savedDefault, setSavedDefault] = useState(() => savedSurfaceTextureDefault());
+  const [defaultNote, setDefaultNote] = useState<"saved" | "notKept" | "reset" | null>(null);
+  const placeless = (layer: SurfaceTextureSettings) => JSON.stringify(normalizeSurfaceTexture({ ...layer, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] }));
+  const sameAsDefault = savedDefault !== null && placeless(settings) === placeless(savedDefault);
+  const saveDefault = () => {
+    const kept = saveSurfaceTextureDefault(settings);
+    setSavedDefault(savedSurfaceTextureDefault());
+    setCopied(copiedSurfaceTexture());
+    setDefaultNote(kept ? "saved" : "notKept");
+  };
+  const resetDefault = () => {
+    resetSurfaceTextureDefault();
+    setSavedDefault(null);
+    setCopied(copiedSurfaceTexture());
+    setDefaultNote("reset");
+  };
   /** Remembers the texture this body carries (its first layer, as made, not what the card shows unapplied) for the next body. */
   const copyTexture = () => {
     if (!applied) return;
@@ -13091,6 +13109,7 @@ export function SurfaceTextureCard({
   if (shape.id !== copiedNoteShape) {
     setCopiedNoteShape(shape.id);
     setCopiedNote(false);
+    setDefaultNote(null);
     setCopied(copiedSurfaceTexture());
   }
   return (
@@ -13818,6 +13837,19 @@ export function SurfaceTextureCard({
                 </div>
               ) : null}
               {applied && copiedNote && copied ? <p className="cylinder-wrap-hint" role="status">{t("inspector.surfaceCopied", { pattern: surfacePatternLabel(copied.pattern) })}</p> : null}
+              <div className="property-defaults-actions surface-texture-defaults">
+                <button type="button" disabled={disabled || busy || sameAsDefault} title={t("inspector.surfaceSaveDefaultHint")} onClick={saveDefault}>
+                  {t("inspector.saveDefaults")}
+                </button>
+                <button type="button" disabled={busy || !savedDefault} title={t("inspector.surfaceResetDefaultHint")} onClick={resetDefault}>
+                  {t("inspector.resetDefaults")}
+                </button>
+              </div>
+              {defaultNote ? (
+                <p className="cylinder-wrap-hint" role="status">
+                  {defaultNote === "reset" ? t("inspector.surfaceDefaultReset") : t(defaultNote === "saved" ? "inspector.surfaceDefaultSaved" : "inspector.surfaceDefaultNotKept", { pattern: surfacePatternLabel(settings.pattern) })}
+                </p>
+              ) : null}
             </>
           )}
         </div>

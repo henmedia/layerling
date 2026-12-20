@@ -61,9 +61,59 @@ export function surfaceTexturePasteLayers(body: { surfaceTexture?: SurfaceTextur
   return [pastedSurfaceTexture(normalizeSurfaceTexture(body.surfaceTexture), copied), ...(body.surfaceTextureLayers ?? []).map((layer) => normalizeSurfaceTexture(layer))];
 }
 
-/** The settings a body without a texture starts with: the texture made last, else the defaults. */
+/**
+ * The texture saved as the user's own default with "Save as default" on the texture card (Discussion #2676), in this
+ * browser: unlike the texture made last it outlasts a reload, so every new design starts with the same bricks.
+ */
+const DEFAULT_STORAGE_KEY = "layerling.editor.surfaceTextureDefault";
+
+/** The texture saved as the user's own default, or null when none is saved or it cannot be read. */
+export function savedSurfaceTextureDefault(): SurfaceTextureSettings | null {
+  try {
+    const stored = window.localStorage.getItem(DEFAULT_STORAGE_KEY);
+    if (!stored) return null;
+    const parsed: unknown = JSON.parse(stored);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? normalizeSurfaceTexture(parsed as Partial<SurfaceTextureSettings>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Saves `settings` as the texture every body without one starts with, from now on and after a reload. As with the texture
+ * made last, the faces picked, the region drawn and the helper bodies stay behind. It is remembered at once as well, so
+ * the next body starts with it in this session too. Returns false when the browser would not keep it (storage full or
+ * blocked); the texture is then still remembered until the editor is closed.
+ */
+export function saveSurfaceTextureDefault(settings: SurfaceTextureSettings): boolean {
+  const kept = normalizeSurfaceTexture({ ...settings, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] });
+  rememberSurfaceTexture(kept);
+  try {
+    window.localStorage.setItem(DEFAULT_STORAGE_KEY, JSON.stringify(kept));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Forgets the saved default (the card's "Reset default"): a body without a texture starts with the usual settings again.
+ * When the texture remembered in this session is the saved one, it goes too, as it would otherwise still bring the
+ * default back until a reload; a texture made or copied since stays, ready to paste.
+ */
+export function resetSurfaceTextureDefault(): void {
+  const saved = savedSurfaceTextureDefault();
+  try {
+    window.localStorage.removeItem(DEFAULT_STORAGE_KEY);
+  } catch {
+    // Nothing kept that could be removed.
+  }
+  if (remembered && saved && JSON.stringify(remembered) === JSON.stringify(saved)) forgetSurfaceTexture();
+}
+
+/** The settings a body without a texture starts with: the texture made last, else the saved default, else the defaults. */
 export function surfaceTextureStart(): SurfaceTextureSettings {
-  return normalizeSurfaceTexture(remembered ?? {});
+  return normalizeSurfaceTexture(remembered ?? savedSurfaceTextureDefault() ?? {});
 }
 
 /** Forgets the texture made last, as a reload does (for tests). */
