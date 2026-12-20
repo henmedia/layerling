@@ -202,9 +202,9 @@ export type HelpResult = {
 const SUMMARY_LENGTH = 260;
 
 /** The sentence of a section that mentions the name, or the section's first words. */
-export function helpSummary(entry: GuideSearchEntry, name: string): string {
+export function helpSummary(entry: GuideSearchEntry, name: string, foldedText?: string, foldedName?: string): string {
   const text = entry.t;
-  const at = guideFold(text).indexOf(guideFold(name));
+  const at = (foldedText ?? guideFold(text)).indexOf(foldedName ?? guideFold(name));
   if (at < 0) return text.length > SUMMARY_LENGTH ? `${text.slice(0, SUMMARY_LENGTH).replace(/\s+\S*$/, "")} ...` : text;
   // A section's text runs sentence into sentence; start at the one the name is in.
   const before = Math.max(text.lastIndexOf(". ", at), text.lastIndexOf("! ", at), text.lastIndexOf("? ", at));
@@ -235,12 +235,12 @@ export function lookupHelp(prepared: GuidePrepared[], name: string, language: La
     .map((hit) => {
       let score = hit.score;
       if (guideFold(hit.entry.h) === foldedName) score += HEADING_IS_NAME;
-      if (guideFold(hit.entry.t).includes(quoted)) score += QUOTED_NAME;
+      if (hit.folded.includes(quoted)) score += QUOTED_NAME;
       if (!hit.entry.h) score -= 0.5;
       return { hit, score };
     })
     .sort((a, b) => b.score - a.score);
-  const matches = ranked.map(({ hit }) => ({ entry: hit.entry, summary: helpSummary(hit.entry, name) }));
+  const matches = ranked.slice(0, 3).map(({ hit }) => ({ entry: hit.entry, summary: helpSummary(hit.entry, name, hit.folded, foldedName) }));
   return { name, best: matches[0] ?? null, more: matches.slice(1, 3) };
 }
 
