@@ -15,30 +15,40 @@ type ProjectRecord = {
   skfPackage?: ArrayBuffer | Uint8Array;
 };
 
+const SAFE_MODE_DB_OPEN_TIMEOUT_MS = 5000;
+
 /** The design as it was last saved in the browser, as a .lyl file's bytes; null when there is none. */
 async function storedProjectPackage(projectId: string): Promise<Uint8Array | null> {
-  if (typeof window === "undefined" || !window.indexedDB) return null;
   try {
+    if (typeof window === "undefined" || !window.indexedDB) return null;
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME);
       let settled = false;
+      const finish = (done: () => void) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        done();
+      };
+      const timer = setTimeout(() => {
+        finish(() => reject(new Error("Project shape storage did not answer")));
+      }, SAFE_MODE_DB_OPEN_TIMEOUT_MS);
+      request.onupgradeneeded = () => {
+        // Without a version, opening a missing database would create an empty v1 database; abort instead.
+        request.transaction?.abort();
+      };
       request.onsuccess = () => {
         if (settled) {
           request.result.close();
           return;
         }
-        settled = true;
-        resolve(request.result);
+        finish(() => resolve(request.result));
       };
       request.onerror = () => {
-        if (settled) return;
-        settled = true;
-        reject(request.error ?? new Error("Could not open project shape storage"));
+        finish(() => reject(request.error ?? new Error("Could not open project shape storage")));
       };
       request.onblocked = () => {
-        if (settled) return;
-        settled = true;
-        reject(new Error("Project shape storage is busy in another tab"));
+        finish(() => reject(new Error("Project shape storage is busy in another tab")));
       };
     });
     try {
@@ -98,11 +108,15 @@ export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard,
   const downloadBackup = async () => {
     if (!projectId) return;
     setBackup("busy");
-    const bytes = await storedProjectPackage(projectId);
-    if (bytes && bytes.byteLength > 0) {
-      saveBytes(bytes, projectName || "layerling");
-      setBackup("idle");
-    } else {
+    try {
+      const bytes = await storedProjectPackage(projectId);
+      if (bytes && bytes.byteLength > 0) {
+        saveBytes(bytes, projectName || "layerling");
+        setBackup("idle");
+      } else {
+        setBackup("missing");
+      }
+    } catch {
       setBackup("missing");
     }
   };
