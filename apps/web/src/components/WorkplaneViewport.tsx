@@ -13368,10 +13368,11 @@ export function WorkplaneViewport({
           onUpdateShapes={onSelectionUpdateShapes}
           onResizeParts={onSelectionUpdateShapes ? (parts) => {
             clearMoveDimensions();
-            // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned.
+            // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned. The card has no
+            // switches for keeping proportions or growing from the middle, so the ones a single part last had on stay out (#2893).
             onSelectionUpdateShapes(parts.flatMap((part) => {
               const shape = shapes.find((entry) => entry.id === part.id);
-              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null, placementWorkplaneRef.current, growFromCenterRef.current) }] : [];
+              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, false, null, placementWorkplaneRef.current, false) }] : [];
             }));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}
