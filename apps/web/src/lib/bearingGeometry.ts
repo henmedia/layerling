@@ -234,6 +234,7 @@ export function bearingFromSize(
     width: resolved.outerDiameter,
     depth: resolved.outerDiameter,
     height: resolved.width,
+    size: resolved.outerDiameter,
   };
 }
 

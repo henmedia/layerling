@@ -402,7 +402,12 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
 export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (target.kind === "bearing") {
     const { width, depth, height, size: _size, ...rest } = patch;
-    if (width === undefined && depth === undefined && height === undefined) return {};
+    const hasBearingField = rest.bearingBore !== undefined
+      || rest.bearingOuterDiameter !== undefined
+      || rest.bearingWidth !== undefined
+      || rest.bearingClearance !== undefined
+      || rest.bearingRidgeDepth !== undefined;
+    if (width === undefined && depth === undefined && height === undefined && !hasBearingField) return {};
     const diameterAsked = rest.bearingOuterDiameter !== undefined;
     const widthAsked = rest.bearingWidth !== undefined;
     const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
@@ -410,7 +415,7 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
       depth: diameterAsked ? undefined : depth,
       height: widthAsked ? undefined : height,
     });
-    const out: Partial<WorkplaneShape> = { width: sized.width, depth: sized.depth, height: sized.height };
+    const out: Partial<WorkplaneShape> = { width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
     if (sized.bearingOuterDiameter !== undefined) out.bearingOuterDiameter = sized.bearingOuterDiameter;
     if (sized.bearingWidth !== undefined) out.bearingWidth = sized.bearingWidth;
     if (sized.bearingBore !== undefined) out.bearingBore = sized.bearingBore;

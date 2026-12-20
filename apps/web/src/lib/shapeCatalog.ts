@@ -2185,7 +2185,7 @@ export function makeShapeFromAsset(
   const bearingFields = asset.kind === "bearing" ? (() => {
     const resolved = bearingMeasures({
       bearingBore: customization.bearingBore,
-      bearingOuterDiameter: customization.bearingOuterDiameter ?? customization.width,
+      bearingOuterDiameter: customization.bearingOuterDiameter ?? customization.width ?? customization.depth,
       bearingWidth: customization.bearingWidth ?? customization.height,
       bearingClearance: customization.bearingClearance,
       bearingRidgeDepth: customization.bearingRidgeDepth,

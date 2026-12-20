@@ -901,7 +901,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
   // A print-in-place bearing (Discussion #2894): outer diameter and axial width set its box.
-  if (shape.kind === "bearing") Object.assign(next, bearingFootprint(next));
+  if (shape.kind === "bearing") {
+    const box = bearingFootprint(next);
+    Object.assign(next, box, { size: box.width });
+  }
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
   if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
     const clamp = pipeClampPlan(next);
