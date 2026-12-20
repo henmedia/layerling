@@ -64,10 +64,17 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
       if (message.kind === "hello") announce("here");
     };
     const leave = () => post({ kind: "bye", tabId: tabIdRef.current });
+    const resume = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setPeers(new Map());
+      announce("hello");
+    };
     window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", resume);
     announce("hello");
     return () => {
       window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", resume);
       leave();
       channel.close();
       channelRef.current = null;
