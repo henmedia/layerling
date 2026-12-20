@@ -170,6 +170,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Command search: "Lego" finds the building bricks (forum):** Typing lego, duplo, Baustein or Klemmbaustein into Ctrl+K (or the shapes search) now lists the building bricks and all their types.
 
+- **Presentation and History view: a plain left drag turns the view in every mouse scheme (Issue #2876, @jwv2d7r4kn-star):** With a mouse scheme that turns the view with another button, such as Bambu Studio, a left drag did nothing in the presentation (Ctrl+Alt+F) and in the History view; only Shift with the right button turned it. In both views a plain left drag now turns the view, whatever scheme you chose. In the view for picking only, the release the camera guard makes up when the pointer leaves is no longer counted as a pick.
+
+- **Shape card: more room around Solid and Hole (Issue #2874, @math-GH):** The background that shows when you move over the Solid and Hole buttons sat tight against them. They now have more padding; the card keeps its height, because the row under the buttons rises into the new space, and the part colour list under it keeps its old distance.
+
+- **Arabic (PR #2882, @sevagjb):** The release-note cards of 1.201.0 to 1.208.0 in Arabic, with corrections to the interface texts and the guide.
+
 ## 1.208.0
 
 > [!IMPORTANT]
