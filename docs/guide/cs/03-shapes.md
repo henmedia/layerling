@@ -469,4 +469,4 @@ Pasuje na čepy kostek LEGO®, které už máš. LEGO je ochranná známka skupi
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu.
 - {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
 
-Rámeček se řídí nastavením. Tažením za rámeček se díl jen roztáhne a pak už na jiné kostky nepasuje. Kostky tiskni výstupky nahoru, bez podpěr.
+Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskni výstupky nahoru, bez podpěr.

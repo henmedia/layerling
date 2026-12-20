@@ -6,6 +6,7 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -625,6 +626,13 @@ function resizeShapeFromFrameHandleBox(
       uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
     }
   }
+  // A building brick is whole studs (it is never stretched): the sides are rounded to them before the middle is placed,
+  // so the side that is not dragged stays where it is. A round one has one diameter, so a side takes the other along.
+  if (!lying && shape.kind === "brick" && (signs.x || signs.z)) {
+    const fitted = brickSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+    nextWidth = fitted.width ?? nextWidth;
+    nextDepth = fitted.depth ?? nextDepth;
+  }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
   if (!lying && shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
@@ -974,6 +982,11 @@ export function resizeShapeAlongFrameNormal(
   // A GT2 pulley (Discussion #1319) standing up takes its height as the belt width, rounded to what it allows.
   if (shape.kind === "pulley" && !shape.rotationX && !shape.rotationZ) {
     const height = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
+    return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+  }
+  // A building brick standing up is whole plates high: the height is rounded before the fixed face is kept.
+  if (shape.kind === "brick" && !shape.rotationX && !shape.rotationZ) {
+    const height = brickSizeAlong(shape, "height", Math.abs(nextFrameHeight));
     return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
   }
   return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));

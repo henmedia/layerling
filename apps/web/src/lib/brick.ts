@@ -13,7 +13,7 @@
  *
  * The part stands as it prints: the studs up, its length (studs along) on x and its width (studs across) on z, the
  * bottom at y = 0. A sloped side falls towards the front (+z). The box follows the settings (brickNaturalSize); a box
- * drawn larger only stretches the part, which then no longer fits other bricks.
+ * dragged, scaled or typed takes the nearest whole studs and plates (brickResize.ts), so the part is not stretched.
  *
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
