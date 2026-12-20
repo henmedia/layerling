@@ -37,7 +37,9 @@ const SHAPE_DEFAULT_FIELDS = [
   // A text's spacing, letter width, column, full circle, stretch and letter edge; dropped until Antigravity round 37.
   "textSpacing", "textLetterWidth", "textVertical", "textFullCircle", "textStretch", "textEdge",
   // A flare at the foot or top (#2486).
-  "flareBottom", "flareTop", "flareChamfer"
+  "flareBottom", "flareTop", "flareChamfer",
+  // Print-in-place plain bearing (Discussion #2894).
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth"
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -92,11 +94,12 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   take("color", normalizeHexColor(shape.color), normalizeHexColor(app.color));
   // A VESA plate's size follows its pattern (95 or 120 mm to begin with): the card of the other pattern would take the wrong one.
   // A latch's box follows its part, width, grip and spacing (Discussion #2063): saving its box would lock an old "pins" box onto new latches.
-  if (shape.kind !== "vesaPlate" && shape.kind !== "latch" && !onPath) {
+  // A bearing's box follows its own outer diameter and width (Discussion #2894), which SHAPE_DEFAULT_FIELDS already stores.
+  if (shape.kind !== "vesaPlate" && shape.kind !== "latch" && shape.kind !== "bearing" && !onPath) {
     take("width", shapeWidth(shape), shapeWidth(app));
     take("depth", shapeDepth(shape), shapeDepth(app));
   }
-  if (shape.kind !== "latch") take("height", shape.height, app.height);
+  if (shape.kind !== "latch" && shape.kind !== "bearing") take("height", shape.height, app.height);
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
