@@ -929,6 +929,7 @@ async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntr
     entry.historyIndex,
     (history, historyIndex) => packProjectEntry(projectId, entry, context, history, historyIndex),
     superseded ? retryQuotaWrite(write, superseded, reportBugReportError) : write,
+    superseded,
   );
 }
 
@@ -1002,11 +1003,28 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
         save();
         return;
       }
+      let started = false;
+      let idleId: number | null = null;
+      let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
+      const runNow = () => {
+        if (started) return;
+        started = true;
+        if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+        if (timerId !== null) globalThis.clearTimeout(timerId);
+        document.removeEventListener("visibilitychange", onLeave);
+        window.removeEventListener("pagehide", runNow);
+        save();
+      };
+      const onLeave = () => {
+        if (document.visibilityState === "hidden") runNow();
+      };
+      document.addEventListener("visibilitychange", onLeave);
+      window.addEventListener("pagehide", runNow);
       if ("requestIdleCallback" in window) {
-        window.requestIdleCallback(save, { timeout: 1200 });
+        idleId = window.requestIdleCallback(runNow, { timeout: 1200 });
         return;
       }
-      globalThis.setTimeout(save, 32);
+      timerId = globalThis.setTimeout(runNow, 32);
     });
   });
 }

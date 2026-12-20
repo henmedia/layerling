@@ -88,16 +88,18 @@ export function storageWriteRefused(probe: StorageProbe): boolean {
   return probe.usage / probe.quota < 0.5 && probe.quota - probe.usage > 100 * 1024 * 1024;
 }
 
-// A hidden tab can be frozen before a timer fires. Finish the wait as soon as it leaves the foreground.
+// A hidden tab can be frozen before a timer fires. Finish the wait as soon as it leaves the foreground or unloads.
 function waitForRetry() {
   return new Promise<void>((resolve) => {
     const finish = () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", finish);
+      if (typeof window !== "undefined") window.removeEventListener("pagehide", finish);
       resolve();
     };
     const timer = setTimeout(finish, 350);
     document.addEventListener("visibilitychange", finish);
+    if (typeof window !== "undefined") window.addEventListener("pagehide", finish);
   });
 }
 

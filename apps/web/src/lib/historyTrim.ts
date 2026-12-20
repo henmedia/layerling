@@ -90,28 +90,33 @@ export async function saveWithLessHistoryIfNeeded<T, P>(
   historyIndex: number,
   pack: (history: T[], historyIndex: number) => Promise<P>,
   write: (pack: P) => Promise<void>,
+  superseded?: () => boolean,
 ): Promise<{ historyTrimmed?: { kept: number; total: number } }> {
   const shrinks = (error: unknown, writing: boolean) => (writing ? isStorageFullError(error) || isOutOfMemoryError(error) : isRetriedWithLessHistory(error));
+  if (superseded?.()) throw new Error("Save superseded");
   let firstError: unknown;
   let writing = false;
   try {
     const packed = await pack([...history], historyIndex);
+    if (superseded?.()) throw new Error("Save superseded");
     writing = true;
     await write(packed);
     return {};
   } catch (error) {
-    if (!shrinks(error, writing) || history.length <= 1) throw error;
+    if (superseded?.() || !shrinks(error, writing) || history.length <= 1) throw error;
     firstError = error;
   }
   const tryWindow = async (entries: T[], index: number) => {
+    if (superseded?.()) throw new Error("Save superseded");
     writing = false;
     try {
       const packed = await pack(entries, index);
+      if (superseded?.()) throw new Error("Save superseded");
       writing = true;
       await write(packed);
       return { historyTrimmed: { kept: entries.length, total: history.length } };
     } catch (error) {
-      if (!shrinks(error, writing)) throw error;
+      if (superseded?.() || !shrinks(error, writing)) throw error;
       return null;
     }
   };
