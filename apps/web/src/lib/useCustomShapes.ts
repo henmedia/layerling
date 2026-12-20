@@ -42,7 +42,7 @@ import {
 } from "@/lib/myShapes";
 import type { PlacementPoint, PlacementWorkplane } from "@/lib/placementWorkplane";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
-import { mcpResolveObjectIds } from "@/lib/layerlingMcpProtocol";
+import { mcpCheckFiniteNumbers, mcpResolveObjectIds } from "@/lib/layerlingMcpProtocol";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { loadProgramPart } from "@/lib/lazyPanel";
@@ -510,6 +510,9 @@ export function useCustomShapes(options: CustomShapesOptions) {
   const folderIdForMcp = useCallback(async (path: string | undefined, location: CustomShapeLocation) => {
     const names = (path ?? "").split(FOLDER_PATH_SEPARATOR).map((name) => name.trim()).filter(Boolean);
     if (names.length > CUSTOM_SHAPE_FOLDER_DEPTH) throw new Error(`"${path}" is ${names.length} folders deep; folders go ${CUSTOM_SHAPE_FOLDER_DEPTH} levels deep`);
+    for (const name of names) {
+      if (storeFolderNameProblem(name, []) !== null) throw new Error(`"${name}" cannot be a folder name: no leading dot, no slashes, quotation marks or < > : | ? *, at most 80 characters`);
+    }
     let parentId: string | null = null;
     for (const name of names) {
       const existing = location === "server"
@@ -519,7 +522,6 @@ export function useCustomShapes(options: CustomShapesOptions) {
         parentId = location === "server" ? serverFolderId(existing) : existing;
         continue;
       }
-      if (storeFolderNameProblem(name, []) !== null) throw new Error(`"${name}" cannot be a folder name: no leading dot, no slashes, quotation marks or < > : | ? *, at most 80 characters`);
       parentId = await createShapeFolder(name, location, parentId);
     }
     return parentId;
@@ -541,6 +543,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       const servers = await refreshServerShapes();
       if (params.location === "server" && !servers) throw new Error("This installation keeps nothing on the server; save to the browser instead");
       const location: CustomShapeLocation = params.location === "browser" || params.location === "server" ? params.location : servers ? "server" : "browser";
+      if (location === "browser") await refreshMyShapes();
       const fallback = parts.length === 1 ? displayShapeName(parts[0]) : t("myShapes.defaultName");
       const name = myShapeNameFromFile(text(params.name), fallback);
       const folderId = await folderIdForMcp(text(params.folder) || undefined, location);
@@ -559,6 +562,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       await deleteMyShapeEntry(entry.id);
       return { deleted: entry.id };
     }
+    mcpCheckFiniteNumbers(params, ["x", "z"]);
     // A coordinate left out stays where a shape put in without a spot lands, as with create_shape, not at 0
     // (Antigravity round 35).
     const base = options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin;
@@ -567,7 +571,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       : undefined;
     const inserted = await insertMyShape(entry.id, point);
     return { objects: inserted.map(mcpShapeSummary) };
-  }, [deleteMyShapeEntry, folderIdForMcp, insertMyShape, listCustomShapesForMcp, refreshServerShapes, saveSelectionAsMyShape]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [deleteMyShapeEntry, folderIdForMcp, insertMyShape, listCustomShapesForMcp, refreshMyShapes, refreshServerShapes, saveSelectionAsMyShape]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     customShapeEntries,

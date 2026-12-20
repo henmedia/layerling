@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getLanguage, setLanguage, t } from "@/lib/i18n";
+import { createMyShapeFolder, listMyShapeFolders } from "@/lib/myShapes";
 import { useCustomShapes, type CustomShapesOptions } from "@/lib/useCustomShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
@@ -162,5 +163,52 @@ describe("audit gp20-05: custom shapes and folder store", () => {
     await expect(getApi().renameMyShapeEntry(staleId, "NewName")).rejects.toThrow(t("status.myShapeGone"));
     await expect(getApi().moveMyShapeToFolder(staleId, null)).rejects.toThrow(t("status.myShapeGone"));
     expect(options.setNotice).not.toHaveBeenCalledWith(expect.stringContaining(staleId));
+  });
+
+  it("validates all MCP folder path segments before creating any parent folder", async () => {
+    installFakeIndexedDb();
+    const box: WorkplaneShape = { id: "box-1", name: "Clip", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 10, height: 6, rotation: 0, locked: false, hidden: false };
+    const { getApi } = mountHook({ shapesRef: { current: [box] }, selectedIdsRef: { current: ["box-1"] } });
+    await act(async () => {
+      await getApi().refreshMyShapes();
+    });
+    await expect(getApi().runCustomShapeMcp("save_custom_shape", { ids: ["box-1"], name: "Clip", location: "browser", folder: "OrphanParent/.hidden" }))
+      .rejects.toThrow(/cannot be a folder name/);
+    expect(await listMyShapeFolders()).toEqual([]);
+  });
+
+  it("refreshes browser folders before MCP save_custom_shape so an existing folder is reused instead of duplicated", async () => {
+    installFakeIndexedDb();
+    const box: WorkplaneShape = { id: "box-1", name: "Clip", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 10, height: 6, rotation: 0, locked: false, hidden: false };
+    const { getApi } = mountHook({ shapesRef: { current: [box] }, selectedIdsRef: { current: ["box-1"] } });
+    await act(async () => {
+      await getApi().refreshMyShapes();
+    });
+    // Simulate another tab creating "Brackets" directly in IndexedDB after initial mount.
+    await createMyShapeFolder("Brackets", null);
+    await act(async () => {
+      await getApi().runCustomShapeMcp("save_custom_shape", { ids: ["box-1"], name: "Clip", location: "browser", folder: "Brackets" });
+    });
+    const folders = await listMyShapeFolders();
+    expect(folders.filter((f) => f.name === "Brackets")).toHaveLength(1);
+  });
+
+  it("rejects non-finite x/z coordinates in MCP insert_custom_shape while keeping valid plate 2+ coordinates", async () => {
+    installFakeIndexedDb();
+    const box: WorkplaneShape = { id: "box-1", name: "Clip", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 10, height: 6, rotation: 0, locked: false, hidden: false };
+    const { getApi } = mountHook({
+      shapesRef: { current: [box] },
+      selectedIdsRef: { current: ["box-1"] },
+      newShapeOrigin: () => ({ x: 260, y: 0, z: 40 }),
+    });
+    await act(async () => {
+      await getApi().runCustomShapeMcp("save_custom_shape", { ids: ["box-1"], name: "Clip", location: "browser" });
+    });
+    await expect(getApi().runCustomShapeMcp("insert_custom_shape", { name: "Clip", x: "not-a-number" }))
+      .rejects.toThrow("x must be a finite number");
+    await expect(getApi().runCustomShapeMcp("insert_custom_shape", { name: "Clip", z: Number.NaN }))
+      .rejects.toThrow("z must be a finite number");
+    const placed = await getApi().runCustomShapeMcp("insert_custom_shape", { name: "Clip", x: 280 }) as { objects: Array<{ position: { x: number; z: number } }> };
+    expect(placed.objects[0].position).toMatchObject({ x: 280, z: 40 });
   });
 });
