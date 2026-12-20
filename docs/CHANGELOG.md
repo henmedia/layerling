@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 55 (keyboard):** Keyboard: Tab now walks the toolbar from top to bottom, the edge slider is named for screen readers, the body and snap menus give focus back when closed, the safe mode screen keeps Tab inside it, and four inputs show a focus ring.
+
 - **Whole-project check, nineteenth pass, part 53 (arrays):** Arrays: the copy count shown for a row of copies now matches the copies made when the count is outside 2 to 100, also after switching back from a one-column grid.
 
 - **Whole-project check, nineteenth pass, part 52 (units in messages):** Units: about 70 status lines, hints and history labels (hole patterns, support ribs, reference images, edge history, cable channels, shells, offsets, cut-outs, splits and connectors, layer check, flexi joints, folding handles) now show lengths in the workspace's unit instead of always in mm, in all 27 languages.
