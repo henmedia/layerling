@@ -522,16 +522,23 @@ export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceS
 }
 
 /** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
-export function currentZeroThresholdMm(accuracy: number) {
-  const unit = lengthDisplayUnit(lengthUnit);
-  const displayZero = unit.label === "in" && showsInchFractions(lengthUnit) ? 0.5 / 64 : 0.5 * 10 ** -accuracy;
+export function currentZeroThresholdMm(
+  accuracy: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = lengthUnit,
+) {
+  const unit = lengthDisplayUnit(workspace);
+  const displayZero = unit.label === "in" && showsInchFractions(workspace) ? 0.5 / 64 : 0.5 * 10 ** -accuracy;
   return displayZero * unit.millimetersPerUnit;
 }
 
 /** Millimetres printed in the workspace unit; inches as fractions (1⅝) like similar tools, or as decimals. */
-export function formatLengthMm(value: number, accuracy: number) {
-  const shown = millimetersToDisplay(value, lengthUnit);
-  if (lengthDisplayUnit(lengthUnit).label === "in" && showsInchFractions(lengthUnit)) return formatFractionalInches(shown);
+export function formatLengthMm(
+  value: number,
+  accuracy: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = lengthUnit,
+) {
+  const shown = millimetersToDisplay(value, workspace);
+  if (lengthDisplayUnit(workspace).label === "in" && showsInchFractions(workspace)) return formatFractionalInches(shown);
   const zeroThreshold = 0.5 * 10 ** -accuracy;
   const normalized = Math.abs(shown) < zeroThreshold ? 0 : shown;
   return normalized.toFixed(accuracy);

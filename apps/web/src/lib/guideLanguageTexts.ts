@@ -125,7 +125,7 @@ export const GUIDE_LANGUAGE_TEXTS: Readonly<Record<Language, GuideStrings>> = {
     searchNothing: "ไม่พบรายการที่ตรงกัน",
     printAll: "คู่มือทั้งหมด สำหรับพิมพ์",
     printAllTitle: "คู่มือทั้งหมดในหน้าเดียว",
-    printAllLead: "ทุกบทต่อกัน สำหรับพิมพ์หรือบันทึกเป็น PDF: กด Ctrl+P แล้วปิด \"Headers and footers\" ในการตั้งค่าการพิมพ์ หากต้องการพิมพ์เพียงบางส่วน ให้เลือกหมายเลขหน้าที่นั่น",
+    printAllLead: "ทุกบทต่อกัน สำหรับพิมพ์หรือบันทึกเป็น PDF: กด Ctrl+P แล้วปิด \"หัวกระดาษและท้ายกระดาษ\" ในการตั้งค่าการพิมพ์ หากต้องการพิมพ์เพียงบางส่วน ให้เลือกหมายเลขหน้าที่นั่น",
     printContents: "สารบัญ",
     printButton: "พิมพ์",
   },

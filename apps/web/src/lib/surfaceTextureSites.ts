@@ -69,22 +69,33 @@ function mulberry32(seed: number) {
 
 type Grid = Pick<SurfaceSites, "size" | "origin" | "dims" | "start" | "items">;
 
-function gridOver(points: Float64Array, count: number, size: number, min: number[], max: number[]): Grid {
+type GridBuffers = { start: Uint32Array; cellOf: Uint32Array; fill: Uint32Array; items: Uint32Array };
+
+function gridOver(points: Float64Array, count: number, size: number, min: number[], max: number[], reuse?: GridBuffers): Grid {
   const origin: [number, number, number] = [min[0], min[1], min[2]];
-  const dims: [number, number, number] = [0, 1, 2].map((k) => Math.max(1, Math.floor((max[k] - min[k]) / size) + 1)) as [number, number, number];
+  const dims: [number, number, number] = [
+    Math.max(1, Math.floor((max[0] - min[0]) / size) + 1),
+    Math.max(1, Math.floor((max[1] - min[1]) / size) + 1),
+    Math.max(1, Math.floor((max[2] - min[2]) / size) + 1),
+  ];
   const cells = dims[0] * dims[1] * dims[2];
-  const start = new Uint32Array(cells + 1);
-  const cellOf = new Uint32Array(count);
+  const start = reuse ? reuse.start : new Uint32Array(cells + 1);
+  if (reuse) start.fill(0);
+  const cellOf = reuse ? reuse.cellOf : new Uint32Array(count);
+  const d0 = dims[0], d1 = dims[1], d2 = dims[2];
+  const o0 = origin[0], o1 = origin[1], o2 = origin[2];
   for (let i = 0; i < count; i += 1) {
-    const ci = Math.min(dims[0] - 1, Math.max(0, Math.floor((points[i * 3] - origin[0]) / size)));
-    const cj = Math.min(dims[1] - 1, Math.max(0, Math.floor((points[i * 3 + 1] - origin[1]) / size)));
-    const ck = Math.min(dims[2] - 1, Math.max(0, Math.floor((points[i * 3 + 2] - origin[2]) / size)));
-    cellOf[i] = (ck * dims[1] + cj) * dims[0] + ci;
-    start[cellOf[i] + 1] += 1;
+    const ci = Math.min(d0 - 1, Math.max(0, Math.floor((points[i * 3] - o0) / size)));
+    const cj = Math.min(d1 - 1, Math.max(0, Math.floor((points[i * 3 + 1] - o1) / size)));
+    const ck = Math.min(d2 - 1, Math.max(0, Math.floor((points[i * 3 + 2] - o2) / size)));
+    const c = (ck * d1 + cj) * d0 + ci;
+    cellOf[i] = c;
+    start[c + 1] += 1;
   }
   for (let c = 0; c < cells; c += 1) start[c + 1] += start[c];
-  const fill = start.slice(0, cells);
-  const items = new Uint32Array(count);
+  const fill = reuse ? reuse.fill : new Uint32Array(cells);
+  fill.set(start.subarray(0, cells));
+  const items = reuse ? reuse.items : new Uint32Array(count);
   for (let i = 0; i < count; i += 1) items[fill[cellOf[i]]++] = i;
   return { size, origin, dims, start, items };
 }
@@ -105,54 +116,77 @@ function cellGap(f: number, c: number, dims: number) {
  * The point nearest to (x, y, z) among those facing the way (nx, ny, nz) does, -1 when none lies within `within` mm.
  * Searched cell ring by cell ring, so far only as the nearest one found yet could still be beaten.
  */
-function nearestIn(grid: Grid, points: Float64Array, normals: Float64Array, x: number, y: number, z: number, nx: number, ny: number, nz: number, within: number) {
+function nearestIn(grid: Grid, points: Float64Array, normals: Float64Array, x: number, y: number, z: number, nx: number, ny: number, nz: number, within: number, bestDInit?: number) {
   const { size, origin, dims, start, items } = grid;
+  const d0 = dims[0], d1 = dims[1], d2 = dims[2];
   const fi = (x - origin[0]) / size, fj = (y - origin[1]) / size, fk = (z - origin[2]) / size;
   const ci = Math.floor(fi), cj = Math.floor(fj), ck = Math.floor(fk);
-  let best = -1, bestD = within * within;
-  const rings = Math.ceil(within / size);
+  const within2 = within * within;
   // When the place lies inside the grid, a point in ring `ring` lies at least (ring - 1) cells plus the way to the
   // nearest wall of this cell away (the cells on the grid's rim hold the points beyond it, but those lie further out).
   // A hair less, as a point's cell is worked out by rounding too.
-  const inside = ci >= 0 && ci < dims[0] && cj >= 0 && cj < dims[1] && ck >= 0 && ck < dims[2];
+  const inside = ci >= 0 && ci < d0 && cj >= 0 && cj < d1 && ck >= 0 && ck < d2;
+  // The hint only narrows the search where those bounds hold: outside the grid the rim cells could hide a nearer point.
+  let best = -1, bestD = inside && bestDInit !== undefined && bestDInit < within2 ? bestDInit : within2;
+  const rings = Math.ceil(within / size);
   const minWall = inside ? Math.max(0, Math.min(fi - ci, ci + 1 - fi, fj - cj, cj + 1 - fj, fk - ck, ck + 1 - fk) - GAP_SLACK) : 0;
   // bestD in cells squared, for the gaps.
   const size2 = size * size;
   let limit = bestD / size2;
-  for (let ring = 0; ring <= rings; ring += 1) {
+  let ringStart = 0;
+  if (inside) {
+    const c = (ck * d1 + cj) * d0 + ci;
+    const q1 = start[c + 1];
+    for (let q = start[c]; q < q1; q += 1) {
+      const idx = items[q];
+      const s = idx * 3;
+      const dx = points[s] - x, dy = points[s + 1] - y, dz = points[s + 2] - z;
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d >= bestD) continue;
+      if (normals[s] * nx + normals[s + 1] * ny + normals[s + 2] * nz <= FACING) continue;
+      bestD = d;
+      limit = bestD / size2;
+      best = idx;
+    }
+    ringStart = 1;
+  }
+  for (let ring = ringStart; ring <= rings; ring += 1) {
     if (ring > 1 && ((ring - 1) * size) ** 2 > bestD) break;
     if (ring > 0 && (ring - 1 + minWall) ** 2 > limit) break;
-    const k0 = Math.max(0, ck - ring), k1 = Math.min(dims[2] - 1, ck + ring);
-    const j0 = Math.max(0, cj - ring), j1 = Math.min(dims[1] - 1, cj + ring);
-    const i0 = Math.max(0, ci - ring), i1 = Math.min(dims[0] - 1, ci + ring);
+    const k0 = Math.max(0, ck - ring), k1 = Math.min(d2 - 1, ck + ring);
+    const j0 = Math.max(0, cj - ring), j1 = Math.min(d1 - 1, cj + ring);
+    const i0 = Math.max(0, ci - ring), i1 = Math.min(d0 - 1, ci + ring);
     for (let k = k0; k <= k1; k += 1) {
       const kEdge = Math.abs(k - ck) === ring;
       // How far the place lies from this cell, in cells: no point in it can be nearer (see cellGap).
-      const gk = cellGap(fk, k, dims[2]);
+      const gk = cellGap(fk, k, d2);
       const dk = gk * gk;
       if (dk > limit) continue;
+      const kBase = k * d1;
       for (let j = j0; j <= j1; j += 1) {
         const jEdge = kEdge || Math.abs(j - cj) === ring;
-        const gj = cellGap(fj, j, dims[1]);
+        const gj = cellGap(fj, j, d1);
         const dkj = dk + gj * gj;
         if (dkj > limit) continue;
+        const kjBase = (kBase + j) * d0;
         for (let i = i0; i <= i1; i += 1) {
           if (!jEdge && Math.abs(i - ci) !== ring) continue;
-          const c = (k * dims[1] + j) * dims[0] + i;
+          const c = kjBase + i;
           const q1 = start[c + 1];
           let q = start[c];
           if (q === q1) continue;
-          const gi = cellGap(fi, i, dims[0]);
+          const gi = cellGap(fi, i, d0);
           if (dkj + gi * gi > limit) continue;
           for (; q < q1; q += 1) {
-            const s = items[q] * 3;
+            const idx = items[q];
+            const s = idx * 3;
             const dx = points[s] - x, dy = points[s + 1] - y, dz = points[s + 2] - z;
             const d = dx * dx + dy * dy + dz * dz;
             if (d >= bestD) continue;
             if (normals[s] * nx + normals[s + 1] * ny + normals[s + 2] * nz <= FACING) continue;
             bestD = d;
             limit = bestD / size2;
-            best = items[q];
+            best = idx;
           }
         }
       }
@@ -273,7 +307,7 @@ function ballDivision(f: number, centres: boolean) {
  * points (see ballDivision), each moved from the body's middle out onto its surface - the plane of the triangle of the
  * scattered point that lies most nearly that way. Null for any other body: a cup, a box, a ring.
  */
-function ballStart(cand: number[], candFace: number[], faceNormal: Float64Array, wanted: number) {
+function ballStart(cand: Float64Array, candFace: Uint32Array, faceNormal: Float64Array, wanted: number) {
   const M = candFace.length;
   let ox = 0, oy = 0, oz = 0;
   for (let c = 0; c < M; c += 1) {
@@ -381,13 +415,28 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
   // Scattered over the triangles by their area.
   const scatter = Math.min(SCATTER_MAX, Math.max(64, wanted * (options.relax > 0 ? SCATTER_RELAXED : SCATTER)));
   const perArea = scatter / total;
-  const cand: number[] = [];
-  const candFace: number[] = [];
+  let cap = Math.max(256, Math.ceil(scatter * 1.05) + 64);
+  let candBuf = new Float64Array(cap * 3);
+  let candFaceBuf = new Uint32Array(cap);
+  let M = 0;
   for (let t = 0; t < T; t += 1) {
     if (!(faceArea[t] > 0)) continue;
     const share = faceArea[t] * perArea;
     const count = Math.floor(share) + (random() < share - Math.floor(share) ? 1 : 0);
+    if (count === 0) continue;
+    if (M + count > cap) {
+      while (M + count > cap) cap *= 2;
+      const nextCand = new Float64Array(cap * 3);
+      nextCand.set(candBuf.subarray(0, M * 3));
+      candBuf = nextCand;
+      const nextFace = new Uint32Array(cap);
+      nextFace.set(candFaceBuf.subarray(0, M));
+      candFaceBuf = nextFace;
+    }
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+    const ax = v[a], ay = v[a + 1], az = v[a + 2];
+    const bx = v[b], by = v[b + 1], bz = v[b + 2];
+    const cx = v[c], cy = v[c + 1], cz = v[c + 2];
     for (let m = 0; m < count; m += 1) {
       let r1 = random(), r2 = random();
       if (r1 + r2 > 1) {
@@ -395,12 +444,17 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
         r2 = 1 - r2;
       }
       const r0 = 1 - r1 - r2;
-      cand.push(r0 * v[a] + r1 * v[b] + r2 * v[c], r0 * v[a + 1] + r1 * v[b + 1] + r2 * v[c + 1], r0 * v[a + 2] + r1 * v[b + 2] + r2 * v[c + 2]);
-      candFace.push(t);
+      const o = M * 3;
+      candBuf[o] = r0 * ax + r1 * bx + r2 * cx;
+      candBuf[o + 1] = r0 * ay + r1 * by + r2 * cy;
+      candBuf[o + 2] = r0 * az + r1 * bz + r2 * cz;
+      candFaceBuf[M] = t;
+      M += 1;
     }
   }
-  const M = candFace.length;
   if (M === 0) return empty();
+  const cand = candBuf.subarray(0, M * 3);
+  const candFace = candFaceBuf.subarray(0, M);
   const order = new Uint32Array(M);
   for (let i = 0; i < M; i += 1) order[i] = i;
   for (let i = M - 1; i > 0; i -= 1) {
@@ -424,50 +478,92 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
     // Taken when none taken before lies closer; the distance goes down until there are enough.
     const taken = new Uint8Array(M);
     const dartSize = spacing;
-    const dims = [0, 1, 2].map((k) => Math.max(1, Math.min(GRID_MAX * 4, Math.floor((max[k] - min[k]) / dartSize) + 1)));
-    const dartCell = [0, 1, 2].map((k) => (max[k] - min[k]) / dims[k] || 1);
-    const buckets = new Map<number, number[]>();
-    const bucketOf = (x: number, y: number, z: number) => {
-      const ci = Math.min(dims[0] - 1, Math.max(0, Math.floor((x - min[0]) / dartCell[0])));
-      const cj = Math.min(dims[1] - 1, Math.max(0, Math.floor((y - min[1]) / dartCell[1])));
-      const ck = Math.min(dims[2] - 1, Math.max(0, Math.floor((z - min[2]) / dartCell[2])));
-      return [ci, cj, ck];
-    };
-    const free = (x: number, y: number, z: number, nx: number, ny: number, nz: number, r: number) => {
-      const [ci, cj, ck] = bucketOf(x, y, z);
-      const ri = Math.ceil(r / dartCell[0]), rj = Math.ceil(r / dartCell[1]), rk = Math.ceil(r / dartCell[2]);
-      const r2 = r * r;
-      for (let k = Math.max(0, ck - rk); k <= Math.min(dims[2] - 1, ck + rk); k += 1) {
-        for (let j = Math.max(0, cj - rj); j <= Math.min(dims[1] - 1, cj + rj); j += 1) {
-          for (let i = Math.max(0, ci - ri); i <= Math.min(dims[0] - 1, ci + ri); i += 1) {
-            const list = buckets.get((k * dims[1] + j) * dims[0] + i);
-            if (!list) continue;
-            for (const s of list) {
-              const dx = points[s * 3] - x, dy = points[s * 3 + 1] - y, dz = points[s * 3 + 2] - z;
-              if (dx * dx + dy * dy + dz * dz >= r2) continue;
-              if (normals[s * 3] * nx + normals[s * 3 + 1] * ny + normals[s * 3 + 2] * nz > FACING) return false;
-            }
-          }
-        }
-      }
-      return true;
-    };
+    const d0 = Math.max(1, Math.min(GRID_MAX * 4, Math.floor((max[0] - min[0]) / dartSize) + 1));
+    const d1 = Math.max(1, Math.min(GRID_MAX * 4, Math.floor((max[1] - min[1]) / dartSize) + 1));
+    const d2 = Math.max(1, Math.min(GRID_MAX * 4, Math.floor((max[2] - min[2]) / dartSize) + 1));
+    const c0 = (max[0] - min[0]) / d0 || 1;
+    const c1 = (max[1] - min[1]) / d1 || 1;
+    const c2 = (max[2] - min[2]) / d2 || 1;
+    const m0 = min[0], m1 = min[1], m2 = min[2];
+    const totalCells = d0 * d1 * d2;
+    const useFlat = totalCells <= 262_144;
+    const head = useFlat ? new Int32Array(totalCells).fill(-1) : null;
+    const next = useFlat ? new Int32Array(count).fill(-1) : null;
+    const buckets = useFlat ? null : new Map<number, number[]>();
     // A honeycomb's points lie 1.07 times the root of a cell's area apart; scattered at random, about 0.9 of it at first.
     for (let r = 0.92 * spacing; n < count && r > 0.05 * spacing; r *= 0.94) {
+      const ri = Math.ceil(r / c0), rj = Math.ceil(r / c1), rk = Math.ceil(r / c2);
+      const r2 = r * r;
       for (let o = 0; o < M && n < count; o += 1) {
         const c = order[o];
         if (taken[c]) continue;
         const f = candFace[c] * 3;
         const x = cand[c * 3], y = cand[c * 3 + 1], z = cand[c * 3 + 2];
-        if (!free(x, y, z, faceNormal[f], faceNormal[f + 1], faceNormal[f + 2], r)) continue;
+        const nx = faceNormal[f], ny = faceNormal[f + 1], nz = faceNormal[f + 2];
+        const ci = Math.min(d0 - 1, Math.max(0, Math.floor((x - m0) / c0)));
+        const cj = Math.min(d1 - 1, Math.max(0, Math.floor((y - m1) / c1)));
+        const ck = Math.min(d2 - 1, Math.max(0, Math.floor((z - m2) / c2)));
+        const k0 = Math.max(0, ck - rk), k1 = Math.min(d2 - 1, ck + rk);
+        const j0 = Math.max(0, cj - rj), j1 = Math.min(d1 - 1, cj + rj);
+        const i0 = Math.max(0, ci - ri), i1 = Math.min(d0 - 1, ci + ri);
+        let ok = true;
+        if (head && next) {
+          outerFlat: for (let k = k0; k <= k1; k += 1) {
+            const kBase = k * d1;
+            for (let j = j0; j <= j1; j += 1) {
+              const kjBase = (kBase + j) * d0;
+              for (let i = i0; i <= i1; i += 1) {
+                for (let s = head[kjBase + i]; s >= 0; s = next[s]) {
+                  const p = s * 3;
+                  const dx = points[p] - x, dy = points[p + 1] - y, dz = points[p + 2] - z;
+                  if (dx * dx + dy * dy + dz * dz >= r2) continue;
+                  if (normals[p] * nx + normals[p + 1] * ny + normals[p + 2] * nz > FACING) {
+                    ok = false;
+                    break outerFlat;
+                  }
+                }
+              }
+            }
+          }
+        } else if (buckets) {
+          outerMap: for (let k = k0; k <= k1; k += 1) {
+            const kBase = k * d1;
+            for (let j = j0; j <= j1; j += 1) {
+              const kjBase = (kBase + j) * d0;
+              for (let i = i0; i <= i1; i += 1) {
+                const list = buckets.get(kjBase + i);
+                if (!list) continue;
+                for (let li = 0; li < list.length; li += 1) {
+                  const p = list[li] * 3;
+                  const dx = points[p] - x, dy = points[p + 1] - y, dz = points[p + 2] - z;
+                  if (dx * dx + dy * dy + dz * dz >= r2) continue;
+                  if (normals[p] * nx + normals[p + 1] * ny + normals[p + 2] * nz > FACING) {
+                    ok = false;
+                    break outerMap;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (!ok) continue;
         taken[c] = 1;
-        points.set([x, y, z], n * 3);
-        normals.set([faceNormal[f], faceNormal[f + 1], faceNormal[f + 2]], n * 3);
-        const [ci, cj, ck] = bucketOf(x, y, z);
-        const key = (ck * dims[1] + cj) * dims[0] + ci;
-        const list = buckets.get(key);
-        if (list) list.push(n);
-        else buckets.set(key, [n]);
+        const p = n * 3;
+        points[p] = x;
+        points[p + 1] = y;
+        points[p + 2] = z;
+        normals[p] = nx;
+        normals[p + 1] = ny;
+        normals[p + 2] = nz;
+        const key = (ck * d1 + cj) * d0 + ci;
+        if (head && next) {
+          next[n] = head[key];
+          head[key] = n;
+        } else if (buckets) {
+          const list = buckets.get(key);
+          if (list) list.push(n);
+          else buckets.set(key, [n]);
+        }
         n += 1;
       }
     }
@@ -489,16 +585,40 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
     const owner = new Int32Array(M);
     const near = new Int32Array(n);
     const nearD = new Float64Array(n);
+    const cells = grid.dims[0] * grid.dims[1] * grid.dims[2];
+    const gridBuf: GridBuffers = {
+      start: grid.start,
+      cellOf: new Uint32Array(n),
+      fill: new Uint32Array(cells),
+      items: grid.items,
+    };
+    const within = 4 * size;
+    const within2 = within * within;
     for (let round = 0; round < rounds; round += 1) {
       sum.fill(0);
       for (let c = 0; c < M; c += 1) {
         const f = candFace[c] * 3;
-        const s = nearestIn(grid, sitePoints, siteNormals, cand[c * 3], cand[c * 3 + 1], cand[c * 3 + 2], faceNormal[f], faceNormal[f + 1], faceNormal[f + 2], 4 * size);
+        const x = cand[c * 3], y = cand[c * 3 + 1], z = cand[c * 3 + 2];
+        const nx = faceNormal[f], ny = faceNormal[f + 1], nz = faceNormal[f + 2];
+        let hintD: number | undefined;
+        if (round > 0) {
+          const prev = owner[c];
+          if (prev >= 0) {
+            const p = prev * 3;
+            if (siteNormals[p] * nx + siteNormals[p + 1] * ny + siteNormals[p + 2] * nz > FACING) {
+              const dx = sitePoints[p] - x, dy = sitePoints[p + 1] - y, dz = sitePoints[p + 2] - z;
+              const d = dx * dx + dy * dy + dz * dz;
+              // Slightly above prev's distance so any site at d <= prevD is still visited in original cell order.
+              if (d < within2) hintD = d + Math.max(1e-12, d * 1e-14);
+            }
+          }
+        }
+        const s = nearestIn(grid, sitePoints, siteNormals, x, y, z, nx, ny, nz, within, hintD);
         owner[c] = s;
         if (s < 0) continue;
-        sum[s * 4] += cand[c * 3];
-        sum[s * 4 + 1] += cand[c * 3 + 1];
-        sum[s * 4 + 2] += cand[c * 3 + 2];
+        sum[s * 4] += x;
+        sum[s * 4 + 1] += y;
+        sum[s * 4 + 2] += z;
         sum[s * 4 + 3] += 1;
       }
       near.fill(-1);
@@ -528,7 +648,7 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
         siteNormals[s * 3 + 1] = faceNormal[f + 1];
         siteNormals[s * 3 + 2] = faceNormal[f + 2];
       }
-      grid = gridOver(sitePoints, n, size, min, max);
+      grid = gridOver(sitePoints, n, size, min, max, gridBuf);
     }
   }
 

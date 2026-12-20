@@ -316,17 +316,26 @@ function isJapaneseFont(path) {
 }
 
 async function fontFirst(request, path) {
-  const cache = await caches.open(FONT_CACHE);
-  const stored = await cache.match(path);
-  if (stored) return stored;
+  let cache = null;
+  try {
+    cache = await caches.open(FONT_CACHE);
+    const stored = await cache.match(path);
+    if (stored) return stored;
+  } catch {
+    cache = null;
+  }
   const response = await fetch(request);
-  if (response.ok) {
-    const folder = path.slice(0, path.lastIndexOf("/") + 1);
-    for (const key of await cache.keys()) {
-      const other = new URL(key.url).pathname;
-      if (!other.startsWith(folder)) await cache.delete(key);
+  if (response.ok && cache) {
+    try {
+      const folder = path.slice(0, path.lastIndexOf("/") + 1);
+      for (const key of await cache.keys()) {
+        const other = new URL(key.url).pathname;
+        if (!other.startsWith(folder)) await cache.delete(key);
+      }
+      await cache.put(path, response.clone());
+    } catch {
+      // Storage full or unavailable: still deliver the fetched font without caching it.
     }
-    await cache.put(path, response.clone());
   }
   return response;
 }

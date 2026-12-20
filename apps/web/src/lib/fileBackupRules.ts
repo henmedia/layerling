@@ -84,10 +84,10 @@ export function backupsKeptFor(kind: FileBackupKind) {
 export function backupsToDrop(records: readonly FileBackupMeta[], added: FileBackupMeta, limitBytes = BACKUP_STORE_LIMIT_BYTES): string[] {
   const drop = new Set<string>();
   const keep = Math.max(1, backupsKeptFor(added.kind));
-  const group = records
-    .filter((record) => record.groupKey === added.groupKey && record.kind === added.kind)
+  const othersInGroup = records
+    .filter((record) => record.groupKey === added.groupKey && record.kind === added.kind && record.id !== added.id)
     .sort((a, b) => b.createdAt - a.createdAt);
-  group.slice(keep).forEach((record) => { if (record.id !== added.id) drop.add(record.id); });
+  othersInGroup.slice(keep - 1).forEach((record) => drop.add(record.id));
   let total = records.reduce((sum, record) => (drop.has(record.id) ? sum : sum + record.size), 0);
   if (total <= limitBytes) return [...drop];
   const oldestFirst = records

@@ -194,7 +194,7 @@ export function textFont(name: string | undefined): Font {
   if (name === JAPANESE_FONT) {
     if (japaneseFont) return japaneseFont;
     // Chosen before it arrived: Multilanguage meanwhile, and the text is drawn again when it is here.
-    void loadJapaneseTypeface();
+    loadJapaneseTypeface().catch(() => undefined);
   }
   return loadedFonts[name ?? "Multilanguage"] ?? loadedFonts.Multilanguage;
 }
@@ -349,10 +349,11 @@ export function loadChineseFile(file: ChineseFile): Promise<void> {
 }
 
 /** Waits for every file a text needs - the Japanese face, its level-2 kanji, the Chinese files - for code that draws once and cannot draw again. */
-export async function loadGlyphsForText(text: string): Promise<void> {
-  if (!textNeedsJapanese(text)) return;
+export async function loadGlyphsForText(text: string, font?: string): Promise<void> {
+  if (font !== JAPANESE_FONT && !textNeedsJapanese(text)) return;
   const ignore = () => undefined;
   await loadJapaneseTypeface().catch(ignore);
+  if (!textNeedsJapanese(text)) return;
   const waits: Promise<void>[] = [];
   if (textNeedsJapaneseLevel2(text)) waits.push(loadJapaneseLevel2().catch(ignore));
   for (const file of chineseFilesFor(text)) waits.push(loadChineseFile(file).catch(ignore));

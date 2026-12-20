@@ -78,11 +78,11 @@ Suunnitelman nimi ({{ui:confirm.projectName}}) on aivan ylhäällä. Napsauta si
 
 ### Kohdistusruudukko
 
-Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
+Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in | stud** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
 
-### Yksikkö: millimetrit tai tuumat
+### Yksikkö ja mittakaava
 
-Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
+Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in | stud** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
 
 ### Alatunniste
 

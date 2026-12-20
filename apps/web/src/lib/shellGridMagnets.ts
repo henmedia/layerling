@@ -1,7 +1,7 @@
-import { GRIDFINITY_GRID, MAX_GRIDFINITY_LARGE_PLATE_UNITS, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_GRID, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
 import type { LidShapeMagnets } from "@/lib/lidTool";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
-import { MAX_SHELL_GRID_CELLS, SHELL_GRID_PLAY } from "@/lib/shellGridLimits";
+import { MAX_SHELL_GRID_CELLS, MAX_SHELL_GRID_UNITS, SHELL_GRID_PLAY } from "@/lib/shellGridLimits";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -26,7 +26,7 @@ export function shellGridOf(shape: WorkplaneShape) {
 export function shellGridCellsOf(width: number, depth: number, wall: number, most: number): Point[] {
   const hx = width / 2 - wall, hz = depth / 2 - wall;
   if (hx <= 0 || hz <= 0) return [];
-  const all = gridfinityOutlineCells([{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }], MAX_GRIDFINITY_LARGE_PLATE_UNITS);
+  const all = gridfinityOutlineCells([{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }], MAX_SHELL_GRID_UNITS);
   const distance = (c: Point) => Math.hypot(c.x, c.z);
   return [...all].sort((p, q) => distance(p) - distance(q) || p.z - q.z || p.x - q.x).slice(0, Math.max(1, Math.min(most, MAX_SHELL_GRID_CELLS)));
 }

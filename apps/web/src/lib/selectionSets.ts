@@ -88,3 +88,33 @@ export function selectionSetIds(set: SelectionSet, shapes: readonly { id: string
   const bases = new Set(set.ids.map(localIdBase));
   return shapes.filter((shape) => exact.has(shape.id) || (bases.has(localIdBase(shape.id)) && !shape.id.includes("-bore-"))).map((shape) => shape.id);
 }
+
+/**
+ * Count of matching shapes for each set, indexing `shapes` once so rendering up to MAX_SELECTION_SETS rows
+ * scales linearly with the number of shapes instead of O(sets * shapes).
+ */
+export function selectionSetCounts(sets: readonly SelectionSet[], shapes: readonly { id: string }[]): number[] {
+  if (sets.length === 0) return [];
+  const exactIds = new Set<string>();
+  const byBase = new Map<string, string[]>();
+  for (const shape of shapes) {
+    exactIds.add(shape.id);
+    if (!shape.id.includes("-bore-")) {
+      const base = localIdBase(shape.id);
+      const bucket = byBase.get(base);
+      if (bucket) bucket.push(shape.id);
+      else byBase.set(base, [shape.id]);
+    }
+  }
+  return sets.map((set) => {
+    const matched = new Set<string>();
+    for (const id of set.ids) {
+      if (exactIds.has(id)) matched.add(id);
+      const bucket = byBase.get(localIdBase(id));
+      if (bucket) {
+        for (const shapeId of bucket) matched.add(shapeId);
+      }
+    }
+    return matched.size;
+  });
+}

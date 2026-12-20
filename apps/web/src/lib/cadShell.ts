@@ -1065,7 +1065,8 @@ export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): Pulley
   // spend seconds finding that out (twelfth pass).
   if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
   // A slot back is a plate hardly thicker than its slots are deep: the kernel finds no wall that clears them, after
-  // seconds of trying, so the editor says so at once.
+  // seconds of trying, so the editor says so at once. The slot peg is a ring round its screw hole, under 5 mm thick
+  // at its neck, with no room for a cavity either.
   if (!part.hole && part.enclosure?.kind === "skadis" && "part" in part.enclosure.fields) return { kind: "refuse" };
   const profile = part.profile;
   const pulley = profile?.pulley;
@@ -1367,22 +1368,37 @@ const OFFSET_PARTS_BUDGET_MS = 25_000;
  */
 export function offsetPartsJoined(cad: OcctKernel, whole: ShapeHandle, parts: ShapeHandle[], distance: number, sideways: boolean, grow: (part: ShapeHandle) => ShapeHandle, join: (a: ShapeHandle, b: ShapeHandle) => ShapeHandle) {
   const deadline = performance.now() + OFFSET_PARTS_BUDGET_MS;
+  const owned = new Set<ShapeHandle>();
+  let result: ShapeHandle | null = null;
   try {
     let joined: ShapeHandle | null = null;
     for (const part of parts) {
       if (performance.now() > deadline) return null;
       const grown = grow(part);
+      owned.add(grown);
       joined = joined === null ? grown : join(joined, grown);
+      owned.add(joined);
     }
     if (joined === null || !isClosedSolid(cad, joined)) return null;
     const bounds = cad.getBoundingBox(joined, false);
     const base = cad.getBoundingBox(whole, false);
     // Sideways the height stays, so only the four sides have to move.
     const reach = sideways ? { ...bounds, ymin: base.ymin - distance, ymax: base.ymax + distance } : bounds;
-    return reachesOffsetBounds(reach, base, distance, false) && cad.getVolume(joined) > cad.getVolume(whole) ? joined : null;
-  } catch (error) {
-    if (mustSurface(error)) throw error;
+    if (reachesOffsetBounds(reach, base, distance, false) && cad.getVolume(joined) > cad.getVolume(whole)) {
+      result = joined;
+      return result;
+    }
     return null;
+  } catch (error) {
+    if (mustSurface(error)) {
+      owned.clear();
+      throw error;
+    }
+    return null;
+  } finally {
+    const toRelease: ShapeHandle[] = [];
+    for (const handle of owned) if (handle !== result) toRelease.push(handle);
+    releaseAll(cad, toRelease);
   }
 }
 

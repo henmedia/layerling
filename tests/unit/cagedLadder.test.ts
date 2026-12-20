@@ -4,7 +4,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { CAGED_LADDER_DEFAULTS, CAGED_LADDER_KEYS, cagedLadderLayout, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
 import { cagedLadderTriangles } from "@/lib/cagedLadderGeometry";
-import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { cagedLadderSettingsPatch, cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { meshForShape, transformMesh } from "@/lib/editorMeshCore";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -146,6 +146,16 @@ describe("the caged ladder in the editor", () => {
     expect(after.depth).toBeCloseTo(9.65 + 5, 9);
     const foot = (s: WorkplaneShape) => transformMesh({ name: "p", vertices: [[0, 0, -s.depth! / 2]], faces: [] }, s).vertices[0];
     foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(before)[i], 6));
+  });
+
+  it("keeps a footprint asked for through MCP together with a setting as it is asked, and fits the box to a setting alone", () => {
+    const before = { ...shape(), x: 10, z: 5, rotation: 90 } as WorkplaneShape;
+    // A width and a setting: the depth and the size are not fitted over the width asked for, and the place stays.
+    expect(cagedLadderUpdatePatch(before, { width: 30, ladderCageDepth: 12 })).toEqual({ width: 30, ladderCageDepth: 12 });
+    expect(cagedLadderUpdatePatch(before, { size: 30, width: 30, depth: 30, ladderCageDepth: 12 })).toEqual({ size: 30, width: 30, depth: 30, ladderCageDepth: 12 });
+    // A setting alone, or with the height (the box's own): the footprint and the place follow it, as in the panel.
+    expect(cagedLadderUpdatePatch(before, { ladderCageDepth: 12 })).toEqual(cagedLadderSettingsPatch(before, { ladderCageDepth: 12 }));
+    expect(cagedLadderUpdatePatch(before, { ladderCageDepth: 12, height: 60 })).toEqual({ ...cagedLadderSettingsPatch(before, { ladderCageDepth: 12 }), height: 60 });
   });
 
   it("is told apart, read by an AI, saved and refused with nonsense", async () => {

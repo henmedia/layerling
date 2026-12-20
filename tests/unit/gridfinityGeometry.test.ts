@@ -3160,9 +3160,9 @@ describe("gridfinity baseplate fitted to a drawer", () => {
     expect(gridfinityDrawerSize(fitted)).toEqual({ width: 292.1, depth: 260.6 });
   });
 
-  // A whole unit of the drawer in the padding (Discussion #2663): a drawer 546.5 mm deep is 546 mm inside, 13 units of 42 mm,
-  // of which a large plate takes 12, 504 mm, and the other 42 mm go 21 mm to the back and 21 mm to the front.
-  const large = plate({ width: 504, depth: 504, gridfinityLargePlate: true });
+  // A whole unit of the drawer in the padding (Discussion #2663): a drawer 714.5 mm deep is 714 mm inside, 17 units of 42 mm,
+  // of which a large plate takes 16, 672 mm, and the other 42 mm go 21 mm to the back and 21 mm to the front.
+  const large = plate({ width: 672, depth: 672, gridfinityLargePlate: true });
   const filled = (shape: ReturnType<typeof plate>, axis: "x" | "z", drawer: number) => ({ ...shape, ...gridfinityDrawerPatch(shape, axis, drawer) });
   const largePlate = (shape: ReturnType<typeof plate>, on: boolean) => ({ ...shape, ...gridfinityShapePatch(shape, { largePlate: on }) });
   // The units the drawer has room for, the most the plate takes, the two paddings, whether the drawer may hold more and the
@@ -3170,48 +3170,53 @@ describe("gridfinity baseplate fitted to a drawer", () => {
   const room = (units: number, takes: number, first: number, second: number, atLeast = false) => ({ units, takes, first, second, atLeast, drawer: takes * 42 + 0.5 });
 
   it("tells of a whole unit of the drawer in the padding with the units the drawer has room for, the most the plate takes and the two paddings", () => {
-    const deep = filled(large, "z", 546.5);
-    expect(deep).toMatchObject({ gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, depth: 546 });
-    expect(gridfinityDrawerRoom(deep)).toEqual({ x: null, z: room(13, 12, 21, 21) });
+    const deep = filled(large, "z", 714.5);
+    expect(deep).toMatchObject({ gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, depth: 714 });
+    expect(gridfinityDrawerRoom(deep)).toEqual({ x: null, z: room(17, 16, 21, 21) });
     // Padding split unevenly: still one unit.
-    expect(gridfinityDrawerRoom(plate({ width: 548, depth: 504, gridfinityLargePlate: true, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 41 })).x).toEqual(room(13, 12, 3, 41));
+    expect(gridfinityDrawerRoom(plate({ width: 716, depth: 672, gridfinityLargePlate: true, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 41 })).x).toEqual(room(17, 16, 3, 41));
+    // jOethebuilder's drawer, 9 x 13 units, fits one large plate with no padding, so there is nothing to say.
+    const drawer = filled(filled(large, "x", 378.5), "z", 546.5);
+    expect(gridfinityUnits(drawer)).toEqual({ x: 9, z: 13, y: 1 });
+    expect(gridfinityDrawerRoom(drawer)).toEqual({ x: null, z: null });
   });
 
   it("says at least where the drawer may be larger than the plate shows: with 41 mm on both sides, or on a plate of 6 units", () => {
-    // 400 mm and 546.5 mm, larger than the row allows with Large plate off: 6 units and 41 mm a side, a drawer of 334.5 mm.
-    for (const drawer of [400, 546.5]) {
+    // 400 mm and 714.5 mm, larger than the row allows with Large plate off: 6 units and 41 mm a side, a drawer of 334.5 mm.
+    for (const drawer of [400, 714.5]) {
       const kept = filled(plate(), "x", drawer);
       expect(kept, String(drawer)).toMatchObject({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41, width: 334 });
       expect(gridfinityDrawerRoom(kept).x, String(drawer)).toEqual(room(7, 6, 41, 41, true));
       const on = largePlate(kept, true);
-      expect(gridfinityDrawerRoom(on).x, String(drawer)).toEqual(room(7, 12, 41, 41, true));
+      expect(gridfinityDrawerRoom(on).x, String(drawer)).toEqual(room(7, 16, 41, 41, true));
       // Filling the drawer shown gives only 7 units, so the note asks for the drawer's full size again.
       expect(gridfinityUnits(filled(on, "x", gridfinityDrawerSize(on).width)).x, String(drawer)).toBe(7);
     }
-    expect(gridfinityDrawerRoom(filled(large, "x", 600)).x).toEqual(room(13, 12, 41, 41, true));
-    // 13 units on a large plate, Large plate then switched off: 6 units and the padding kept, as on any full plate without it.
-    const off = largePlate(filled(large, "x", 546.5), false);
+    // 800 mm: 16 units, and 41 mm a side of the 127.5 mm left.
+    expect(gridfinityDrawerRoom(filled(large, "x", 800)).x).toEqual(room(17, 16, 41, 41, true));
+    // 17 units on a large plate, Large plate then switched off: 6 units and the padding kept, as on any full plate without it.
+    const off = largePlate(filled(large, "x", 714.5), false);
     expect(gridfinityDrawerRoom(off).x).toEqual(room(7, 6, 21, 21, true));
     // Switched on again, still 6 units: filling the drawer shown gives only 7 units, so the drawer may be larger.
     const again = largePlate(off, true);
-    expect(gridfinityDrawerRoom(again).x).toEqual(room(7, 12, 21, 21, true));
+    expect(gridfinityDrawerRoom(again).x).toEqual(room(7, 16, 21, 21, true));
     expect(gridfinityUnits(filled(again, "x", gridfinityDrawerSize(again).width)).x).toBe(7);
     // A drawer of 7 units filled with Large plate off and then switched on is a plate of 6 units too.
-    expect(gridfinityDrawerRoom(largePlate(filled(plate(), "x", 294.5), true)).x).toEqual(room(7, 12, 21, 21, true));
+    expect(gridfinityDrawerRoom(largePlate(filled(plate(), "x", 294.5), true)).x).toEqual(room(7, 16, 21, 21, true));
     expect(gridfinityDrawerRoom(filled(plate(), "x", 294.5))).toEqual({ x: room(7, 6, 21, 21, true), z: null });
     expect(gridfinityDrawerRoom(plate({ width: 296, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 41 })).x).toEqual(room(7, 6, 3, 41, true));
     // On a large plate, 41 mm on one side and less on the other leaves the drawer the plate shows.
-    expect(gridfinityDrawerRoom(plate({ width: 585.99, gridfinityLargePlate: true, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 40.99 })).x).toEqual(room(13, 12, 41, 40.99));
+    expect(gridfinityDrawerRoom(plate({ width: 753.99, gridfinityLargePlate: true, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 40.99 })).x).toEqual(room(17, 16, 41, 40.99));
   });
 
   it("tells of a unit in the padding the plate could take, as after taking a unit off, until the drawer is filled", () => {
     const wide = filled(plate(), "x", 294.5);
     const five = { ...wide, ...gridfinityShapePatch(wide, { x: 5 }) };
     expect(gridfinityDrawerRoom(five).x).toEqual(room(6, 6, 21, 21));
-    // 13 units on a large plate less five: 8 units and the padding kept.
-    const deep = filled(large, "z", 546.5);
+    // A 16-unit plate in a 17-unit drawer, cut to 8 units: the padding kept, so the drawer is now 9 units.
+    const deep = filled(large, "z", 714.5);
     const eight = { ...deep, ...gridfinityShapePatch(deep, { z: 8 }) };
-    expect(gridfinityDrawerRoom(eight).z).toEqual(room(9, 12, 21, 21));
+    expect(gridfinityDrawerRoom(eight).z).toEqual(room(9, 16, 21, 21));
     expect(gridfinityDrawerRoom(filled(eight, "z", gridfinityDrawerSize(eight).depth)).z).toBeNull();
     // 5 units and 41 mm a side: room for at least 6, as many as the plate takes.
     expect(gridfinityDrawerRoom(plate({ width: 292, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 })).x).toEqual(room(6, 6, 41, 41, true));
@@ -3220,9 +3225,9 @@ describe("gridfinity baseplate fitted to a drawer", () => {
 
   it("has nothing to say where the padding holds less than a unit", () => {
     for (const shape of [
-      filled(large, "z", 504.5),
-      // A hundredth short of 13 units: 41.99 mm of padding, typed in as a drawer or as the two sides.
-      filled(large, "z", 546.49),
+      filled(large, "z", 672.5),
+      // A hundredth short of 17 units: 41.99 mm of padding, typed in as a drawer or as the two sides.
+      filled(large, "z", 714.49),
       plate({ width: 293.99, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 20.99 }),
       plate({ width: 293, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 20 }),
       // All the padding on one side, 41 mm, is less than a unit.
@@ -4232,21 +4237,21 @@ describe("gridfinity large plate", () => {
   const large = (fields: Record<string, unknown> = {}) => wide({ gridfinityLargePlate: true, ...fields });
   const plateShape = (fields: Record<string, unknown> = {}) => binShape(wide(fields));
 
-  it("lets a baseplate have up to 12 units with the switch on, 6 without, and keeps a bin at 6", () => {
+  it("lets a baseplate have up to 16 units with the switch on, 6 without, and keeps a bin at 6", () => {
     expect(gridfinityMaxUnits(wide())).toBe(6);
-    expect(gridfinityMaxUnits(large())).toBe(12);
+    expect(gridfinityMaxUnits(large())).toBe(16);
     expect(gridfinityMaxUnits({ gridfinityType: "bin", gridfinityLargePlate: true })).toBe(6);
   });
 
-  it("reads a plate's box as up to 12 units with the switch, the padding outside them", () => {
+  it("reads a plate's box as up to 16 units with the switch, the padding outside them", () => {
     expect(gridfinityFootprintPatch(wide({ width: 1000, depth: 1000 }))).toMatchObject({ width: 252, depth: 252 });
-    expect(gridfinityFootprintPatch(large({ width: 1000, depth: 1000 }))).toEqual({ width: 504, depth: 504, height: 5 });
-    // (1000 - 82) / 42 is more than 12: 12 units and the 82 mm of padding.
-    expect(gridfinityFootprintPatch(large({ width: 1000, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 }))).toMatchObject({ width: 586 });
+    expect(gridfinityFootprintPatch(large({ width: 1000, depth: 1000 }))).toEqual({ width: 672, depth: 672, height: 5 });
+    // (1000 - 82) / 42 is more than 16: 16 units and the 82 mm of padding.
+    expect(gridfinityFootprintPatch(large({ width: 1000, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 }))).toMatchObject({ width: 754 });
   });
 
   it("clamps the units to the switch, and switching it off brings a large plate back to 6 units, its padding kept", () => {
-    expect(gridfinityShapePatch(large(), { x: 13 })).toMatchObject({ width: 504 });
+    expect(gridfinityShapePatch(large(), { x: 17 })).toMatchObject({ width: 672 });
     expect(gridfinityShapePatch(large(), { x: 7 })).toMatchObject({ width: 294 });
     expect(gridfinityShapePatch(wide(), { largePlate: true })).toEqual({ gridfinityType: "baseplate", gridfinityLip: true, gridfinityLargePlate: true, width: 252, depth: 252, height: 5 });
     // 10 x 8 units and 5 mm and 3 mm of padding a side.
@@ -4258,27 +4263,29 @@ describe("gridfinity large plate", () => {
     expect(asBin).not.toHaveProperty("gridfinityLargePlate");
   });
 
-  it("fits a large plate to a drawer of up to 12 units and 41 mm a side", () => {
+  it("fits a large plate to a drawer of up to 16 units and 41 mm a side", () => {
     expect(gridfinityDrawerMax(wide())).toBe(334.5);
-    expect(gridfinityDrawerMax(large())).toBe(586.5);
-    expect(gridfinityDrawerPatch(large(), "x", 586.5)).toEqual({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41, width: 586, depth: 252 });
-    expect(gridfinityDrawerPatch(large(), "x", 546.5)).toEqual({ gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, width: 546, depth: 252 });
-    expect(gridfinityDrawerPatch(large(), "x", 560)).toEqual({ gridfinityPaddingLeft: 27.75, gridfinityPaddingRight: 27.75, width: 559.5, depth: 252 });
+    // 16 x 42 + 2 x 41 + 0.5.
+    expect(gridfinityDrawerMax(large())).toBe(754.5);
+    expect(gridfinityDrawerPatch(large(), "x", 754.5)).toEqual({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41, width: 754, depth: 252 });
+    expect(gridfinityDrawerPatch(large(), "x", 714.5)).toEqual({ gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, width: 714, depth: 252 });
+    // 730 mm: 16 units, 672 mm, and 57.5 mm of padding, 28.75 a side.
+    expect(gridfinityDrawerPatch(large(), "x", 730)).toEqual({ gridfinityPaddingLeft: 28.75, gridfinityPaddingRight: 28.75, width: 729.5, depth: 252 });
     expect(gridfinityDrawerPatch(wide(), "x", 700)).toEqual({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41, width: 334, depth: 252 });
   });
 
-  it("builds a 12 x 12 plate: 144 sockets, closed, wound outwards and one piece, the editor's mesh as wide", () => {
-    const part = large({ width: 504, depth: 504 });
+  it("builds a 16 x 16 plate: 256 sockets, closed, wound outwards and one piece, the editor's mesh as wide", () => {
+    const part = large({ width: 672, depth: 672 });
     const plan = gridfinityPlan(part);
-    expect(plan.count).toMatchObject({ x: 12, z: 12 });
+    expect(plan.count).toMatchObject({ x: 16, z: 16 });
     const triangles = gridfinityTriangles(part);
     expect(edgeProblems(triangles)).toBe(0);
     expect(signedVolume(triangles)).toBeGreaterThan(0);
     expect(components(triangles)).toBe(1);
-    const mesh = meshForShape(canonicalizeShape(plateShape({ gridfinityLargePlate: true, width: 504, depth: 504 })));
+    const mesh = meshForShape(canonicalizeShape(plateShape({ gridfinityLargePlate: true, width: 672, depth: 672 })));
     const xs = mesh.vertices.reduce((range, [x]) => ({ min: Math.min(range.min, x), max: Math.max(range.max, x) }), { min: Infinity, max: -Infinity });
-    expect(xs.min).toBeCloseTo(-252, 6);
-    expect(xs.max).toBeCloseTo(252, 6);
+    expect(xs.min).toBeCloseTo(-336, 6);
+    expect(xs.max).toBeCloseTo(336, 6);
   });
 
   it("carries the switch to every place that builds or keeps the plate", async () => {
@@ -4304,6 +4311,9 @@ describe("gridfinity large plate", () => {
     const save = (shapes: WorkplaneShape[]) => exportLylProject({ projectId: "large-plate", projectName: "Large plate", createdAt: 1, modifiedAt: 2, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0 });
     const [loaded] = (await importLylProject(await save([shape]))).shapes;
     expect(loaded).toMatchObject({ width: 420, depth: 420, gridfinityLargePlate: true });
+    // The largest plate opens at its size too (Discussion #2663).
+    const [largest] = (await importLylProject(await save([{ ...shape, width: 672, depth: 672, size: 672 }]))).shapes;
+    expect(largest).toMatchObject({ width: 672, depth: 672, gridfinityLargePlate: true });
     // The same file without the switch opens as a plate of 6 units.
     const [plain] = (await importLylProject(await save([{ ...shape, gridfinityLargePlate: undefined }]))).shapes;
     expect(plain).toMatchObject({ width: 252, depth: 252 });
@@ -4491,9 +4501,10 @@ describe("gridfinity outline", () => {
   it("fits a plate to an outline: centred on its box, which is the outline's, and no larger than one plate takes", () => {
     const fit = gridfinityOutlineFit({ gridfinityType: "baseplate" }, rectangle(100, 50).map((p) => ({ x: p.x + 60, z: p.z + 25 })));
     expect(fit).toEqual({ patch: { gridfinityOutline: rectangle(100, 50), width: 100, depth: 50 }, centre: { x: 60, z: 25 } });
-    expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, rectangle(400, 50))).toEqual({ error: "size", limit: 334, large: 586 });
-    expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, rectangle(600, 50))).toEqual({ error: "size", limit: 334 });
-    expect(gridfinityOutlineFit({ gridfinityType: "baseplate", gridfinityLargePlate: true }, rectangle(600, 50))).toEqual({ error: "size", limit: 586 });
+    expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, rectangle(400, 50))).toEqual({ error: "size", limit: 334, large: 754 });
+    expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, rectangle(800, 50))).toEqual({ error: "size", limit: 334 });
+    expect(gridfinityOutlineFit({ gridfinityType: "baseplate", gridfinityLargePlate: true }, rectangle(600, 50))).toMatchObject({ patch: { width: 600, depth: 50 } });
+    expect(gridfinityOutlineFit({ gridfinityType: "baseplate", gridfinityLargePlate: true }, rectangle(800, 50))).toEqual({ error: "size", limit: 754 });
     // An outline crossing itself encloses no one area.
     expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, [{ x: 0, z: 0 }, { x: 100, z: 60 }, { x: 100, z: 0 }, { x: 0, z: 40 }])).toEqual({ error: "points" });
     expect(gridfinityOutlineFit({ gridfinityType: "baseplate" }, [{ x: 0, z: 0 }, { x: 1, z: 0 }])).toEqual({ error: "points" });
@@ -4613,7 +4624,7 @@ describe("gridfinity outline", () => {
     expect(removed).toHaveProperty("gridfinityOutline", undefined);
     expect(removed).toMatchObject({ width: 300, depth: 100, gridfinityPaddingLeft: 24 });
     expect(mcpGridfinityOutlinePatch(base, {})).toEqual({});
-    expect(() => mcpGridfinityOutlinePatch(base, { gridfinityOutline: rectangle(400, 50) })).toThrow("at most 334 mm across and deep, or 586 mm with gridfinityLargePlate");
+    expect(() => mcpGridfinityOutlinePatch(base, { gridfinityOutline: rectangle(400, 50) })).toThrow("at most 334 mm across and deep, or 754 mm with gridfinityLargePlate");
     expect(() => mcpGridfinityOutlinePatch(base, { gridfinityOutline: [{ x: 0, z: 0 }] })).toThrow("gridfinityOutline");
     expect(() => mcpGridfinityOutlinePatch(base, { gridfinityOutline: rectangle(100, 5) })).toThrow("at least 10 mm");
     expect(() => mcpGridfinityOutlinePatch(base, { gridfinityOutline: circle(100, 1001) })).toThrow("too many points: at most 1000");
@@ -4624,10 +4635,13 @@ describe("gridfinity outline", () => {
     expect(mcpGridfinityOutlinePatch(binShape(outlined(rectangle(168, 84), { gridfinityType: "bin" })), { gridfinityType: "bin" })).toHaveProperty("gridfinityOutline", undefined);
   });
 
-  it("takes the Large plate switch: an outline of up to 586 mm and 12 cells a row, kept on while the outline needs it", () => {
-    expect(gridfinityOutlineLimit({ gridfinityType: "baseplate", gridfinityLargePlate: true })).toBe(586);
-    expect(gridfinityPlan(outlined(rectangle(504, 504), { gridfinityLargePlate: true })).cells).toHaveLength(144);
-    expect(gridfinityPlan(outlined(rectangle(504, 504))).size).toMatchObject({ width: 334, depth: 334 });
+  it("takes the Large plate switch: an outline of up to 754 mm and 16 cells a row, kept on while the outline needs it", () => {
+    expect(gridfinityOutlineLimit({ gridfinityType: "baseplate", gridfinityLargePlate: true })).toBe(754);
+    // A 586 mm outline has room for 13 cells a row.
+    expect(gridfinityPlan(outlined(rectangle(586, 586), { gridfinityLargePlate: true })).cells).toHaveLength(169);
+    // 754 mm holds 17 cells, of which a row keeps 16.
+    expect(gridfinityPlan(outlined(rectangle(754, 754), { gridfinityLargePlate: true })).cells).toHaveLength(256);
+    expect(gridfinityPlan(outlined(rectangle(672, 672))).size).toMatchObject({ width: 334, depth: 334 });
     expect(gridfinityShapePatch(outlined(rectangle(300, 100)), { largePlate: true })).toMatchObject({ gridfinityLargePlate: true, width: 300, depth: 100 });
     expect(() => mcpGridfinityOutlinePatch(binShape(outlined(rectangle(500, 100), { gridfinityLargePlate: true })), { gridfinityLargePlate: false })).toThrow("334 mm");
     expect(mcpGridfinityOutlinePatch(binShape(outlined(rectangle(300, 100), { gridfinityLargePlate: true })), { gridfinityLargePlate: false })).toEqual({});
@@ -4931,6 +4945,10 @@ describe("gridfinity baseplate split to fit the printer", () => {
     const square = piecesOf(plateShape({ width: 504, depth: 252 }), { width: 260, depth: 260 });
     expect(square.map((piece) => [piece.width, piece.depth])).toEqual([[252, 252], [252, 252]]);
     square.forEach((piece) => expect(piece).toHaveProperty("gridfinityLargePlate", undefined));
+    // 16 x 16 units on a bed of 700 x 400 mm: two plates of 16 x 8 units, 672 x 336 mm, which keep all 16.
+    const long = piecesOf(plateShape({ width: 672, depth: 672 }), { width: 700, depth: 400 });
+    expect(long.map((piece) => [piece.width, piece.depth, piece.gridfinityLargePlate])).toEqual([[672, 336, true], [672, 336, true]]);
+    expect(long.map((piece) => canonicalizeShape(piece).width)).toEqual([672, 672]);
   });
 
   it("gives a cell left over to the piece with the least padding, so that the fewest pieces fit", () => {
@@ -5863,9 +5881,9 @@ describe("how large a bin or tray the printer's bed takes (#1917)", () => {
     expect(gridfinityMaxUnits(bin(), { width: 293.5, depth: 200 })).toBe(7);
     expect(gridfinityMaxUnits(bin(), { width: 293.4, depth: 200 })).toBe(6);
     expect(gridfinityMaxUnits(bin(), "any")).toBe(12);
-    // A baseplate keeps its 6 units, or 12 on a large plate, and is split for a smaller bed instead (#1388).
+    // A baseplate keeps its 6 units, or 16 on a large plate, and is split for a smaller bed instead (#1388).
     expect(gridfinityMaxUnits(plate(), bed)).toBe(6);
-    expect(gridfinityMaxUnits(plate({ gridfinityLargePlate: true }), bed)).toBe(12);
+    expect(gridfinityMaxUnits(plate({ gridfinityLargePlate: true }), bed)).toBe(16);
   });
 
   it("builds a bin of 7 units with its feet and keeps it", () => {

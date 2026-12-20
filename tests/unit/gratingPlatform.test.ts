@@ -5,7 +5,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { GRATING_PLATFORM_KEYS, GRATING_PLATFORM_MAX_BARS, gratingPlatformLayout, gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
 import { gratingPlatformTriangles } from "@/lib/gratingPlatformGeometry";
-import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
+import { gratingPlatformSettingsPatch, gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { meshForShape, transformMesh } from "@/lib/editorMeshCore";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -208,6 +208,17 @@ describe("the grating platform in the editor", () => {
     expect(after.height).toBeCloseTo(0.8, 9);
     const foot = (s: WorkplaneShape) => transformMesh({ name: "p", vertices: [[0, 0, 0]], faces: [] }, s).vertices[0];
     foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(before)[i], 6));
+  });
+
+  it("keeps a size asked for through MCP together with a setting as it is asked, and fits the box to a setting alone", () => {
+    const before = { ...shape(), x: 10, z: 5, elevation: 3, rotation: 90 } as WorkplaneShape;
+    // A height and a setting: the setting is taken, the width, depth, size and place stay as they were.
+    expect(gratingPlatformUpdatePatch(before, { height: 4, platformLength: 20 })).toEqual({ height: 4, platformLength: 20 });
+    // A depth and a setting: the width and the size are not fitted over the depth asked for.
+    expect(gratingPlatformUpdatePatch(before, { depth: 30, platformLength: 20 })).toEqual({ depth: 30, platformLength: 20 });
+    // A setting alone: the box and the place follow it, as in the panel; a place asked for is kept.
+    expect(gratingPlatformUpdatePatch(before, { platformLength: 20 })).toEqual(gratingPlatformSettingsPatch(before, { platformLength: 20 }));
+    expect(gratingPlatformUpdatePatch(before, { platformLength: 20, elevation: 7 })).toMatchObject({ ...gratingPlatformSettingsPatch(before, { platformLength: 20 }), elevation: 7 });
   });
 
   it("is told apart, read by an AI, saved and refused with nonsense", async () => {

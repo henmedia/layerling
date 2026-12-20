@@ -1,14 +1,18 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE } from "@/lib/lidTool";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { threadDriveRadius, threadSettings } from "@/lib/threadGeometry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+
+type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
+const DEFAULT_BOLT_SPLIT_WORKSPACE: LengthWorkspace = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 2 };
 
 /*
  * A screw or a threaded rod split lengthwise for printing: a thread printed standing breaks along its layers, one printed
@@ -298,13 +302,24 @@ export type BoltSplitShapeResult =
  * What the status line says after the split. With filament: the lengths to cut, across the head first; where no piece
  * goes across the head, also that the halves' ends are pushed flush, as the channel lines them up across only.
  */
-export function boltSplitStatus(name: string, result: Pick<Extract<BoltSplitShapeResult, { parts: WorkplaneShape[] }>, "pins" | "pinDiameter" | "pinLength" | "placed" | "filament">, askedForPins: boolean) {
-  const mm = (value: number) => value.toLocaleString(numberLocale());
+export function boltSplitStatus(
+  name: string,
+  result: Pick<Extract<BoltSplitShapeResult, { parts: WorkplaneShape[] }>, "pins" | "pinDiameter" | "pinLength" | "placed" | "filament">,
+  askedForPins: boolean,
+  workspace: LengthWorkspace = DEFAULT_BOLT_SPLIT_WORKSPACE,
+) {
+  const effectiveWorkspace: LengthWorkspace = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+  const withUnit = (value: number) => formatLengthWithUnit(value, effectiveWorkspace);
+  const unitSuffix = ` ${lengthDisplayUnit(effectiveWorkspace).label}`;
+  const withoutUnit = (value: number) => {
+    const text = withUnit(value);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
   if (result.filament.length) {
-    const pieces = result.filament.map((length) => `${mm(length)} mm`).join(", ");
+    const pieces = result.filament.map((length) => withUnit(length)).join(", ");
     return t(result.placed.head ? "status.boltSplitFilament" : "status.boltSplitFilamentFlush", { name, pieces });
   }
-  if (result.pins) return t("status.boltSplitPins", { name, count: result.pins, diameter: mm(result.pinDiameter), length: mm(result.pinLength) });
+  if (result.pins) return t("status.boltSplitPins", { name, count: result.pins, diameter: withoutUnit(result.pinDiameter), length: withUnit(result.pinLength) });
   return askedForPins ? t("status.boltSplitNoPins", { name }) : t("status.boltSplit", { name });
 }
 

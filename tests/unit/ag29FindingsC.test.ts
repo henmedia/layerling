@@ -67,7 +67,7 @@ describe("finding 6: the back text", () => {
     vi.mocked(textFonts.loadGlyphsForText).mockRejectedValueOnce(new Error("letters first"));
     await expect(layeredIconShape({ points, segments }, ICON_TAG_LAYERS, { x: 0, z: 0, elevation: 0, rotation: 0, rotationX: 0, rotationZ: 0 }, [], "keep", {}, null, null, { text: "東京", size: 4, depth: 0.8 }))
       .rejects.toThrow("letters first");
-    expect(textFonts.loadGlyphsForText).toHaveBeenCalledWith("東京");
+    expect(textFonts.loadGlyphsForText).toHaveBeenCalledWith("東京", undefined);
   });
 
   it("the font preview shapes right-to-left text too", () => {

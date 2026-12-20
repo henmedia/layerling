@@ -2,6 +2,7 @@ import { revolveBuildProfile } from "@/lib/editorSketchCad";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { noteAnchorWorld } from "@/lib/noteAnchoring";
 import { revolveAxisOffset } from "@/lib/revolveAxis";
+import { turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { sketchBodyAnchor, type SketchAnchor } from "@/lib/sketchPlacement";
 import { normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -114,6 +115,43 @@ export function sketchNoteSpot(normalized: readonly [number, number, number], fr
   }
   const turn = ((angle - frame.angle) % 360 + 540) % 360 - 180;
   return Math.abs(turn) > 0.01 ? { x, z, offPlane: frame.angle + turn } : { x, z };
+}
+
+/**
+ * Notes loaded when opening or restoring a sketch. Normal opens read pinned notes from the body in
+ * body coordinates (to be turned into plate view by the caller). Restoring a draft preserves its
+ * already-plate-space `notes` (including edits/additions/deletions), and for legacy drafts without
+ * `notes` reads the body's notes in body frame and turns them once into plate coordinates.
+ */
+export function resolvedInitialSketchNotes({
+  body,
+  drawn,
+  notes,
+  operation,
+  revolveSettings,
+  noteScale,
+  keepDraftNotes,
+  draftTurn,
+}: {
+  body: WorkplaneShape | undefined;
+  drawn: SketchProfile;
+  notes: readonly WorkplaneNote[];
+  operation: SketchOperation;
+  revolveSettings?: Partial<SketchRevolveSettings>;
+  noteScale?: Size;
+  keepDraftNotes?: boolean;
+  draftTurn?: SketchEditTurn | null;
+}): SketchNote[] {
+  if (body?.textPath) return [];
+  if (keepDraftNotes && Array.isArray(drawn.notes)) return drawn.notes;
+  const frameProfile = keepDraftNotes && draftTurn && body?.sketchProfile ? body.sketchProfile : drawn;
+  const extracted = body
+    ? sketchNotesFromBody(notes, body, sketchNoteFrame(body, operation, frameProfile, revolveSettings, noteScale))
+    : drawn.notes ?? [];
+  if (keepDraftNotes && draftTurn && extracted.length > 0) {
+    return turnedSketchProfile({ points: [], segments: [], notes: extracted }, draftTurn, "toPlate").notes ?? extracted;
+  }
+  return extracted;
 }
 
 /** The notes pinned to the sketch body, as the open sketch shows them. */

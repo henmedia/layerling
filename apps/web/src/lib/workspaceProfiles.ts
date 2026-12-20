@@ -32,7 +32,7 @@ export function normalizeWorkspaceProfiles(value: unknown): WorkspaceProfile[] {
     if (!entry || typeof entry !== "object") continue;
     const raw = entry as { name?: unknown; workspace?: unknown; snap?: unknown };
     const name = normalizeWorkspaceProfileName(raw.name);
-    if (!name || !raw.workspace || typeof raw.workspace !== "object" || profiles.some((profile) => profile.name === name)) continue;
+    if (!name || !raw.workspace || typeof raw.workspace !== "object" || Array.isArray(raw.workspace) || profiles.some((profile) => profile.name === name)) continue;
     profiles.push({ name, workspace: ownSettings(raw.workspace), snap: normalizeSnapGrid(raw.snap, DEFAULT_SNAP_GRID) });
   }
   return profiles;
@@ -50,7 +50,8 @@ export function readWorkspaceProfiles(storage: Pick<Storage, "getItem"> | null):
 export function writeWorkspaceProfiles(profiles: WorkspaceProfile[], storage: Pick<Storage, "setItem" | "removeItem"> | null): boolean {
   if (!storage) return false;
   try {
-    if (profiles.length) storage.setItem(WORKSPACE_PROFILES_STORAGE_KEY, JSON.stringify(normalizeWorkspaceProfiles(profiles)));
+    const normalized = normalizeWorkspaceProfiles(profiles);
+    if (normalized.length) storage.setItem(WORKSPACE_PROFILES_STORAGE_KEY, JSON.stringify(normalized));
     else storage.removeItem(WORKSPACE_PROFILES_STORAGE_KEY);
     if (typeof window !== "undefined") window.dispatchEvent(new Event(WORKSPACE_PROFILES_CHANGED_EVENT));
     return true;

@@ -163,8 +163,8 @@ export function arrayWithRingRadius<T extends ArraySettings>(settings: T, pieces
 
 /** How many pieces the pattern makes, the original included: a grid's columns times its rows, a circle's rings. */
 export function arrayPieceCount(settings: ArrayCountSettings) {
-  if (settings.mode === "row") return settings.count;
-  if (settings.mode !== "grid") return (settings.mode === "circle" ? ringsTotal(settings) : settings.count) * arrayLayerCount(settings);
+  if (settings.mode === "row") return clampArrayCount(settings.count);
+  if (settings.mode !== "grid") return (settings.mode === "circle" ? ringsTotal(settings) : clampArrayCount(settings.count)) * arrayLayerCount(settings);
   const { columns, rows } = arrayGridSize(settings);
   return columns * rows * arrayLayerCount(settings);
 }

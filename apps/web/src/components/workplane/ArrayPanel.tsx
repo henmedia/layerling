@@ -6,7 +6,7 @@ import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
+import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const ARRAY_MODES: readonly ArrayMode[] = ["row", "grid", "circle"];
@@ -158,7 +158,7 @@ export function ArrayPanel({
       {grid ? null : (
         <EdgeModifierSlider
           label={t("array.count")}
-          value={settings.count}
+          value={clampArrayCount(settings.count)}
           min={ARRAY_MIN_COUNT}
           max={ARRAY_MAX_COUNT}
           step={1}

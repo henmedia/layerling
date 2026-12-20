@@ -78,11 +78,11 @@ Der Name des Entwurfs ({{ui:confirm.projectName}}) steht ganz oben. Klicke ihn a
 
 ### Raster
 
-{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
+{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in | stud** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
 
-### Einheit: Millimeter oder Zoll
+### Einheit und Maßstab
 
-Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf.
+Der Schalter **mm | in | stud** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. **stud** ist für Bausteine. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
 
 ### Die Fußzeile
 

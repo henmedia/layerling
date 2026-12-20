@@ -43,3 +43,80 @@ export function wheelNextValue(current: number, notches: number, baseStep: numbe
   const next = current + notches * (coarse ? shiftStep : baseStep * wheelValueFactor(keys));
   return Math.round(next * 1e6) / 1e6;
 }
+
+/** A wheel notch while dragging: 0.01 mm, so the exact measure is easy to hit; Shift makes it 0.1 mm. */
+export const DEFAULT_WHEEL_DRAG_STEP = 0.01;
+/** A wheel notch while turning, in degrees. */
+export const DEFAULT_WHEEL_TURN_STEP = 0.1;
+const MIN_WHEEL_STEP = 0.0001;
+const MAX_WHEEL_STEP = 1000;
+
+/** A saved wheel step: a positive number within reason, or 0 (Auto) where that is allowed. */
+export function normalizeWheelStep(value: unknown, fallback: number, allowAuto = false): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  if (allowAuto && value <= 0) return 0;
+  return Math.min(MAX_WHEEL_STEP, Math.max(MIN_WHEEL_STEP, value));
+}
+
+/**
+ * The step of one notch in a length field: the step set in the workspace settings, in the field's unit
+ * (`millimetersPerUnit` millimetres each), or the field's own when that setting is Auto (0).
+ */
+export function wheelLengthFieldStep(autoStep: number, settingMm: number, millimetersPerUnit = 1): number {
+  if (!(settingMm > 0)) return autoStep;
+  return settingMm / (millimetersPerUnit > 0 ? millimetersPerUnit : 1);
+}
+
+export type WheelSettings = {
+  /** Length fields, in millimetres; 0 is Auto. */
+  fieldStep: number;
+  /** Dragging and drawing, in millimetres. */
+  dragStep: number;
+  /** Turning, in degrees. */
+  turnStep: number;
+  /** Millimetres in one unit the fields show. */
+  millimetersPerUnit: number;
+};
+
+// The workspace's steps, kept here like the length unit is, so every field and drag reads the same ones.
+let wheelSettings: WheelSettings = { fieldStep: 0, dragStep: DEFAULT_WHEEL_DRAG_STEP, turnStep: DEFAULT_WHEEL_TURN_STEP, millimetersPerUnit: 1 };
+
+export function setWheelSettings(next: WheelSettings) {
+  wheelSettings = next;
+}
+
+export function currentWheelSettings(): WheelSettings {
+  return wheelSettings;
+}
+
+/** The step of one notch in a length field shown in the workspace unit: the set step, or `autoStep` on Auto. */
+export function lengthFieldWheelStep(autoStep: number): number {
+  return wheelLengthFieldStep(autoStep, wheelSettings.fieldStep, wheelSettings.millimetersPerUnit);
+}
+
+/** What the wheel has added to a drag after one more notch (up adds, down takes away), scaled by the keys as in a field. */
+export function wheelNudgeAfterTurn(nudge: number, turn: number, step: number, keys: { shift?: boolean; ctrl?: boolean; alt?: boolean }): number {
+  if (turn === 0) return nudge;
+  return wheelNextValue(nudge, turn < 0 ? 1 : -1, step, keys);
+}
+
+type PlanePoint = { x: number; z: number };
+
+/** `point` carried `amount` further along the way from `origin` to it; standing on `origin`, along X. */
+export function pointCarriedAlong(origin: PlanePoint, point: PlanePoint, amount: number): PlanePoint {
+  if (amount === 0) return point;
+  const dx = point.x - origin.x;
+  const dz = point.z - origin.z;
+  const length = Math.hypot(dx, dz);
+  const ux = length > 1e-9 ? dx / length : 1;
+  const uz = length > 1e-9 ? dz / length : 0;
+  return { x: point.x + ux * amount, z: point.z + uz * amount };
+}
+
+/** Which way a frame handle pushes its edges out: east and south are plus, west and north minus. */
+export function frameHandleOutward(handle: string): PlanePoint {
+  return {
+    x: handle.includes("e") ? 1 : handle.includes("w") ? -1 : 0,
+    z: handle.includes("s") ? 1 : handle.includes("n") ? -1 : 0,
+  };
+}

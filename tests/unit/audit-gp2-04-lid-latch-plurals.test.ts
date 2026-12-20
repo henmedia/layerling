@@ -19,10 +19,10 @@ describe("audit gp2-04: lidLatches, lidSliders and lidDrawLatches singular/plura
 
   it("picks clean singular and plural forms in English and German without latch(es) or slash forms", async () => {
     await setLanguage("en", false);
-    expect(tPlural(1, "status.lidLatchesOne", "status.lidLatches", { pin: "3" })).toBe(
+    expect(tPlural(1, "status.lidLatchesOne", "status.lidLatches", { pin: "3 mm" })).toBe(
       "1 latch with a clip beside the lid, pins 3 mm.",
     );
-    expect(tPlural(2, "status.lidLatchesOne", "status.lidLatches", { pin: "3" })).toBe(
+    expect(tPlural(2, "status.lidLatchesOne", "status.lidLatches", { pin: "3 mm" })).toBe(
       "2 latches with clips beside the lid, pins 3 mm.",
     );
     expect(tPlural(1, "status.lidSlidersOne", "status.lidSliders", { travel: "6" })).toContain("1 slide latch:");
@@ -31,10 +31,10 @@ describe("audit gp2-04: lidLatches, lidSliders and lidDrawLatches singular/plura
     expect(tPlural(2, "status.lidDrawLatchesOne", "status.lidDrawLatches", { clamp: "2" })).toContain("2 draw latches,");
 
     await setLanguage("de", false);
-    expect(tPlural(1, "status.lidLatchesOne", "status.lidLatches", { pin: "3" })).toBe(
+    expect(tPlural(1, "status.lidLatchesOne", "status.lidLatches", { pin: "3 mm" })).toBe(
       "1 Verschluss mit Clip neben dem Deckel, Stifte 3 mm.",
     );
-    expect(tPlural(2, "status.lidLatchesOne", "status.lidLatches", { pin: "3" })).toBe(
+    expect(tPlural(2, "status.lidLatchesOne", "status.lidLatches", { pin: "3 mm" })).toBe(
       "2 Verschlüsse mit Clips neben dem Deckel, Stifte 3 mm.",
     );
     expect(tPlural(1, "status.lidDrawLatchesOne", "status.lidDrawLatches", { clamp: "2" })).toContain("1 Spannverschluss,");

@@ -252,9 +252,19 @@ export function dispatchLayerlingMcpCommand({
 }) {
   prune();
   const state = store();
-  const editor =
-    (editorId ? state.editors.get(editorId) : null) ??
-    (typeof editorNumber === "number" ? [...state.editors.values()].find((candidate) => candidate.editorNumber === editorNumber) : null);
+  const byId = editorId ? state.editors.get(editorId) ?? null : null;
+  const byNumber = typeof editorNumber === "number"
+    ? [...state.editors.values()].find((candidate) => candidate.editorNumber === editorNumber) ?? null
+    : null;
+  if (editorId && typeof editorNumber === "number" && (!byId || !byNumber || byId.editorId !== byNumber.editorId)) {
+    return Promise.resolve({
+      commandId: "",
+      ok: false,
+      error: `editorId ${editorId} and editorNumber ${editorNumber} do not match the same open Layerling editor`,
+      completedAt: Date.now(),
+    } satisfies LayerlingMcpCommandResult);
+  }
+  const editor = editorId ? byId : byNumber;
   if (!editor) {
     return Promise.resolve({
       commandId: "",

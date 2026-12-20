@@ -120,7 +120,7 @@ Lagi: [Bar paparan](chapter:view-and-workplane#the-view-bar)
 
 ### Tetikus 3D saya tidak dikesan atau berpusing ke arah yang salah. Apa yang boleh saya lakukan?
 
-Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan.
+Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan. Dalam Firefox dan Safari, atau dengan 3DxWare, pemacu 3Dconnexion, tandakan {{ui:workspace.spaceMouse3dx}} sebagai gantinya: 3DxWare kemudian menggerakkan paparan dalam setiap pelayar, dan butang tetikus boleh menjalankan arahan layerling yang ditetapkan dalam tetapan 3DxWare.
 
 Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
 

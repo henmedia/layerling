@@ -314,11 +314,46 @@ export function historyWithPlateLayoutWritten(
   return result ?? entries;
 }
 
+function shapeHasCompactResource(shape: WorkplaneShape): boolean {
+  if (
+    (shape.cadDisplayEdges !== undefined && shape.cadDisplayEdges !== null)
+    || (shape.edgeTreatmentHistory !== undefined && shape.edgeTreatmentHistory !== null)
+    || (shape.imagePlate !== undefined && shape.imagePlate !== null)
+    || (shape.importedMesh !== undefined && shape.importedMesh !== null)
+    || (shape.sketchProfile !== undefined && shape.sketchProfile !== null)
+    || (typeof shape.cadBrep === "string" && shape.cadBrep.length > 0)
+  ) {
+    return true;
+  }
+  const children = shape.groupedShapes;
+  if (children) {
+    for (let i = 0; i < children.length; i += 1) {
+      if (shapeHasCompactResource(children[i])) return true;
+    }
+  }
+  return false;
+}
+
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
+  const canonical = canonicalShapeList(shapes);
+  let anyCompact = false;
+  for (let i = 0; i < canonical.length; i += 1) {
+    if (shapeHasCompactResource(canonical[i])) {
+      anyCompact = true;
+      break;
+    }
+  }
+  if (!anyCompact) {
+    const signature = signatureFromSerialized(JSON.stringify(canonical));
+    return {
+      fingerprint: signature.fingerprint,
+      estimatedBytes: signature.estimatedBytes,
+    };
+  }
   const countedObjects = new Set<object>();
   const countedStrings = new Set<string>();
   let resourceBytes = 0;
-  const serialized = JSON.stringify(canonicalShapeList(shapes), (key, value: unknown) => {
+  const replacer = (key: string, value: unknown) => {
     if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
       const signature = objectResourceSignature(value);
       if (!countedObjects.has(value)) {
@@ -336,7 +371,13 @@ export function serializedSceneSignature(shapes: WorkplaneShape[]) {
       return { $resource: key, fingerprint: signature.fingerprint };
     }
     return value;
-  });
+  };
+  const parts = new Array<string>(canonical.length);
+  for (let i = 0; i < canonical.length; i += 1) {
+    const shape = canonical[i];
+    parts[i] = shapeHasCompactResource(shape) ? JSON.stringify(shape, replacer) : JSON.stringify(shape);
+  }
+  const serialized = `[${parts.join(",")}]`;
   const signature = signatureFromSerialized(serialized);
   return {
     fingerprint: signature.fingerprint,

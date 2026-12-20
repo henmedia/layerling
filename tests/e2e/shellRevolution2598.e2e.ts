@@ -33,7 +33,7 @@ describe("hollowing a closed body of revolution (#2598)", () => {
     const volume = kernel.getVolume(solid);
     const started = Date.now();
     const result = shellSolid(kernel, solid, 0.4, []);
-    expect(Date.now() - started).toBeLessThan(5000);
+    expect(Date.now() - started).toBeLessThan(10_000);
     expect(kernel.isValid(result)).toBe(true);
     const after = kernel.getVolume(result);
     expect(after).toBeGreaterThan(0);

@@ -11,7 +11,7 @@ import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
 import { pictureFrameSolid } from "@/lib/pictureFrame/frameSolid";
 import { pattiesSolid } from "@/lib/pattiesSolid";
-import { skadisHookSolid, skadisRailSolid } from "@/lib/skadisSolid";
+import { skadisPartSolid } from "@/lib/skadisSolid";
 import { archPartSolid } from "@/lib/archPartSolid";
 import { brickSolid } from "@/lib/brickSolid";
 
@@ -53,7 +53,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   cagedLadder: "caged ladder",
   pictureFrame: "picture frame",
   patties: "pattern plate",
-  skadis: "wall hook or slot back",
+  skadis: "wall hook, slot back or slot peg",
   archPart: "building part",
   brick: "building brick",
 };
@@ -72,7 +72,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "cagedLadder": solid = cagedLadderSolid(cad, part.fields); break;
     case "pictureFrame": solid = pictureFrameSolid(cad, part.fields); break;
     case "patties": solid = pattiesSolid(cad, part.fields); break;
-    case "skadis": solid = "part" in part.fields ? skadisRailSolid(cad, part.fields) : skadisHookSolid(cad, part.fields); break;
+    case "skadis": solid = skadisPartSolid(cad, part.fields); break;
     case "archPart": solid = archPartSolid(cad, part.fields); break;
     case "brick": solid = brickSolid(cad, part.fields); break;
   }

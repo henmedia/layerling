@@ -304,6 +304,16 @@ export function splitSessionWithMode<Session extends { mode: string; picking: bo
 }
 
 /**
+ * How many pieces Fit printer makes of these points: 1 when they fit the plate whole, as they lie or turned; null when
+ * it finds no plan (no room left by the margin and the connector, or more pieces than it cuts at once). The picture
+ * frame's panel says this before Split is opened.
+ */
+export function splitFitPieceCount(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): number | null {
+  const plan = splitFitPlan(points, bed, margin, overhang);
+  return plan?.status === "ready" ? plan.total : plan?.status === "fits" ? 1 : null;
+}
+
+/**
  * The name of a piece: a part cut in one direction counts its pieces as Split's pieces do, "Box (2/3)"; cut in more,
  * each piece says where it lies, "Box (X2 Y1)", with the axes named as the panel names them and only those that are cut.
  */

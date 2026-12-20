@@ -78,11 +78,11 @@ Navnet på designet ({{ui:confirm.projectName}}) står helt øverst. Klikk på d
 
 ### Fest til rutenett
 
-{{ui:inspector.snapGrid}}, nederst i egenskapene, er trinnet som flytting og størrelsesendring fester seg til. Ved siden av endrer den lille bryteren **mm | in** enheten. Mer i [Visning og arbeidsplan](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, nederst i egenskapene, er trinnet som flytting og størrelsesendring fester seg til. Ved siden av endrer den lille bryteren **mm | in | stud** enheten. Mer i [Visning og arbeidsplan](chapter:view-and-workplane).
 
-### Enhet: millimeter eller tommer
+### Enhet og målestokk
 
-Bryteren **mm | in** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rutenettet på platen og festetrinnet for dette designet.
+Bryteren **mm | in | stud** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rutenettet på platen og festetrinnet for dette designet.
 
 ### Bunnteksten
 

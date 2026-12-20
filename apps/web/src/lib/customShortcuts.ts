@@ -198,7 +198,7 @@ export function isBindableCommandId(id: string) {
  * The keys the shortcut list names in its own lines and the two lists above do not hold. The list loads with its window,
  * so an import checks against these; a test keeps them in step with the list.
  */
-const LISTED_ONLY_KEYS: readonly string[] = ["Alt+C", "Alt+D", "Alt+V", "Alt+X", "Ctrl+Shift+F", "Ctrl+Alt+P", "Ctrl+Alt+F"];
+const LISTED_ONLY_KEYS: readonly string[] = ["Alt+C", "Alt+D", "Alt+V", "Alt+X", "Ctrl+Shift+F", "Ctrl+Alt+P", "Ctrl+Alt+F", "X", "Y", "Z"];
 
 let refusedKeys: ReadonlySet<string> | null = null;
 

@@ -26,6 +26,8 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
+Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
+Forgasd az egérgörgőt, hogy a vonal kicsit hosszabb vagy rövidebb legyen: kattanásonként 0,01 mm, a [[Shift]] billentyűvel 0,1 mm. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, inkább nagyít.
 => Az új vonal hossza és szöge a mutatónál látszik.
 Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szamokkal).
 > Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
@@ -114,6 +116,8 @@ Tartsd nyomva a [[Shift]] billentyűt és kattints egy pontra, vonalra vagy zár
 Húzz egy vonalat, hogy a két végénél fogva mozgasd, vagy az egész kijelölést, ha annak része.
 A nyílbillentyűk egy rácslépéssel mozgatják a kijelölést, [[Shift]] billentyűvel együtt nagyobbal.
 Húzás közben nyomva tartott [[Shift]] billentyűvel a mozgás egy tengelyen marad.
+Húzás közben koppints az [[X]] vagy az [[Y]] billentyűre, hogy a mozgás elengedésig azon a tengelyen maradjon; ugyanaz a billentyű újra felold.
+Húzás közben forgasd az egérgörgőt, hogy a húzott elem egy lépéssel tovább haladjon a húzás irányában; amit a görgő hozzáad, megmarad, amíg el nem engeded.
 :::
 
 ::: A kijelölés körüli keret
@@ -124,6 +128,7 @@ Húzd a sarkokon túli ívelt nyilakat, hogy a közepe körül forgasd az egész
 => A mutató fölötti szám a szöget mutatja; nyomva tartott [[Shift]] billentyűvel 15°-os lépésekben mozog.
 => Forgatás közben megjelenik egy gyűrű: ha a mutató benne van, a forgatás 22,5°-os lépésekben illeszkedik, kívüle egész fokokban halad, a rácstól függetlenül.
 Az [[R]] minden lenyomásra 45°-kal forgat el egy egész zárt körvonalat.
+Forgasd az egérgörgőt, miközben egy fogantyút tartasz, hogy a kijelölés egy lépéssel nagyobb vagy kisebb legyen, vagy egy lépéssel tovább forduljon.
 :::
 
 ::: A vázlat feletti sáv
@@ -228,6 +233,8 @@ Jelölj ki egy egyenes vonalat, és kattints a megjelenő sávon a {{ui:sketch.c
 A pont az alakjával mutatja a fajtáját: a **kör** sima pont, a **négyzet** olyan pont, amelynek fogantyúi külön mozognak (osztott fogantyúk), a **rombusz** fogantyú nélküli sarok.
 
 A {{ui:sketch.select}} eszközzel az [[Alt]] és egy kattintás egy ponton a sarkot simított ponttá, a simított vagy szétválasztott pontot pedig ismét sarokká alakítja. Ha egy fogantyú megfogásakor lenyomva tartod az [[Alt]] billentyűt, a két fogantyú szétválik, és csak az az oldal mozog. A [[8]] a kijelölt simított pontok fogantyúit választja szét.
+
+A {{ui:sketch.select}} eszközzel tartsd lenyomva az [[Alt]] billentyűt, és húzz egy vonalat bárhol, hogy egy egyenes oldalt közvetlenül görbévé hajlíts vagy egy meglévő görbét élő előnézettel átformálj; a végpontok helyben maradnak, a fogantyúk automatikusan igazodnak (a simított pontokon egy egyenesben maradnak). Elengedéskor egyetlen visszavonási lépésként mentődik, az [[Esc]] megszakítja, a sima húzás pedig továbbra is mozgatja a vonalat.
 
 Az értékek be is írhatók. Egy kijelölt pont a sávban {{ui:sketch.selectionX}} és {{ui:sketch.selectionY}} mezőt mutat: hol van, mm-ben a vázlat origójától, az Y felfelé nő. Kattints egy fogantyúra, és a sáv helyette {{ui:sketch.handleX}} és {{ui:sketch.handleY}} mezőt mutat: hol van a fogantyú a saját pontjától. Sima pontnál a szemközti fogantyú vele fordul. Add a másik oldalon a megfelelő fogantyúnak ugyanazt az Y-t és ellentétes előjelű X-et, és a görbe pontosan tükrözve jön ki; a {{ui:sketch.mirror}} egy egész felet tükröz egyszerre.
 
@@ -380,7 +387,9 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Ctrl]]+[[A]] | minden pont és vonal kijelölése |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
-| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat |
+| [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
+| egérgörgő | rajzolás vagy húzás közben: kicsit hosszabb vagy rövidebb; nyomva tartott [[Z]] mellett: nagyítás |
+| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat, vonal húzása görbévé hajlítja |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |
 | [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása; [[8]] a kijelölt simított pontok fogantyúit választja szét |

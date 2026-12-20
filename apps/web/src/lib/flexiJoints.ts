@@ -1,12 +1,16 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
-import { paddedCutterShape, shapeToManifoldSolid, disposeManifold } from "@/lib/editorBooleans";
+import { disposeManifold, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+
+export type FlexiLengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
+const DEFAULT_FLEXI_WORKSPACE: FlexiLengthWorkspace = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 };
 
 /**
  * Flexi joints: a body lying flat on the plate is cut across its length into links, and every cut gets a joint printed
@@ -718,28 +722,24 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
   }
 }
 
-/** A size in mm as the interface's language writes it, to one decimal. */
-function millimetres(value = 0) {
-  return value.toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
 /** The message for why the joints could not be made. */
-export function flexiErrorMessage(error: FlexiError) {
+export function flexiErrorMessage(error: FlexiError, workspace: FlexiLengthWorkspace = DEFAULT_FLEXI_WORKSPACE) {
+  const length = (value = 0) => formatLengthWithUnit(value, workspace);
   switch (error.code) {
     case "notClosed":
       return t("flexi.error.notClosed");
     case "tooShort":
       return t("flexi.error.tooShort");
     case "tooThin":
-      return t("flexi.error.tooThin", { joint: error.joint, size: millimetres(error.value) });
+      return t("flexi.error.tooThin", { joint: error.joint, size: length(error.value) });
     case "foldTooThin":
-      return t("flexi.error.foldTooThin", { joint: error.joint, size: millimetres(error.value), need: millimetres(error.need) });
+      return t("flexi.error.foldTooThin", { joint: error.joint, size: length(error.value), need: length(error.need) });
     case "foldTwoParts":
       return t("flexi.error.foldTwoParts", { joint: error.joint });
     case "tooFlat":
-      return t("flexi.error.tooFlat", { joint: error.joint, size: millimetres(error.value) });
+      return t("flexi.error.tooFlat", { joint: error.joint, size: length(error.value) });
     case "tooClose":
-      return t("flexi.error.tooClose", { joint: error.joint, size: millimetres(error.value) });
+      return t("flexi.error.tooClose", { joint: error.joint, size: length(error.value) });
     case "empty":
       return t("flexi.error.empty", { link: error.joint });
     default:
@@ -764,34 +764,21 @@ export type FlexiShapesResult =
  * The selected bodies made into links: the solids joined, the holes among them cut away, then cut into links with joints
  * between them. The links are meshes named after the first body and keep its colour.
  */
-export async function articulateShapes(targets: readonly WorkplaneShape[], given: FlexiOptions): Promise<FlexiShapesResult> {
+export async function articulateShapes(targets: readonly WorkplaneShape[], given: FlexiOptions, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
   // A hidden body is left out, as the export leaves it out; holes stick out a hair, as the mould and the lid cut them
   // (Antigravity, rounds 34 and 35), so one flush with a face leaves no skin over it.
   const shown = targets.filter((shape) => !shape.hidden);
   const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
   if (!solids.length) return { links: null, error: t("flexi.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
-    const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
-    const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    const parts = builtParts.filter(closed);
-    const cutters = builtCutters.filter(closed);
-    if (parts.length !== builtParts.length || cutters.length !== builtCutters.length) {
-      return { links: null, error: flexiErrorMessage({ code: "notClosed" }) };
-    }
-    let body = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts);
-    created.push(body);
-    if (cutters.length) {
-      const cut = runtime.Manifold.union(cutters);
-      created.push(cut);
-      body = body.subtract(cut);
-      created.push(body);
+    const body = targetsToManifoldSolid(runtime, shown, created);
+    if (!body) {
+      return { links: null, error: flexiErrorMessage({ code: "notClosed" }, workspace) };
     }
     const result = articulateSolid(runtime, body, given);
-    if ("error" in result) return { links: null, error: flexiErrorMessage(result.error) };
+    if ("error" in result) return { links: null, error: flexiErrorMessage(result.error, workspace) };
     created.push(...result.links);
     const source = solids[0];
     const links: WorkplaneShape[] = [];
