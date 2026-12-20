@@ -352,6 +352,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框條的尺寸，{{ui:pictureFrame.relief}} 是其形狀的深度，{{ui:pictureFrame.edgeBreak}} 讓兩條可見的稜邊不再鋒利。
 - {{ui:pictureFrame.edge}}：{{ui:pictureFrame.edge.plain}}、{{ui:pictureFrame.edge.waves}}、{{ui:pictureFrame.edge.scallops}}、{{ui:pictureFrame.edge.pearls}} 或 {{ui:pictureFrame.edge.zigzag}}，並可設定 {{ui:pictureFrame.edgeAmplitude}} 和 {{ui:pictureFrame.edgePitch}}。花邊的間距會自動調整，使它繞相框一圈均勻閉合。
 - {{ui:pictureFrame.hangers}}：選 {{ui:pictureFrame.hangers.center}} 或 {{ui:pictureFrame.hangers.two}}，會在上邊框背面開鑰匙孔形槽。在牆上釘一顆釘頭不超過 8 mm 的釘子或螺絲，把釘頭穿過圓孔，再讓相框向下滑。槽口朝向列印平台，所以相框仍然不需支撐即可列印。
+- {{ui:pictureFrame.turnButtons}}：選 {{ui:pictureFrame.turnButtons.one}} 或 {{ui:pictureFrame.turnButtons.two}}，背面會有固定背板的小旋轉扣，背板不必再黏。旋轉扣與邊框在原位一起列印，各自躺在止口旁的凹槽裡。放入玻璃、照片和背板後，把每個旋轉扣轉四分之一圈，讓它壓在背板上；要取出照片時再轉回去。
 
 設定下方的一行說明玻璃、卡紙和背板最大能有多大、圖片能露出多少，以及裁口有多深。如果裁口需要的空間比框條多，框條會做得更高或更寬，這一行也會說明。
 
