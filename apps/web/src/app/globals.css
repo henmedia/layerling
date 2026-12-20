@@ -16505,6 +16505,42 @@ html[data-theme="dark"] .workspace-reset-row button {
   }
 }
 
+/* On short or zoomed viewports (e.g. 1280x720 at 150 % zoom = 480 px height),
+   the pinned profiles bar and footer inside Workspace Settings left ~25 px for
+   the settings body. Let the right pane scroll as one column instead. */
+@media (max-height: 640px) {
+  .workspace-modal {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .workspace-modal-header {
+    height: 44px;
+  }
+
+  .workspace-modal-layout {
+    height: calc(100% - 44px);
+  }
+
+  .workspace-modal-layout .workspace-modal-content {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .workspace-modal-layout .workspace-modal-body {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 14px 18px;
+  }
+
+  .workspace-modal-layout .workspace-profiles,
+  .workspace-modal-layout .workspace-modal-footer {
+    flex: 0 0 auto;
+    padding: 10px 18px;
+  }
+}
+
 html[data-theme="dark"] {
   --background: #1f1912;
   --foreground: #f5f0e8;
@@ -16769,7 +16805,7 @@ html[data-theme="dark"] .install-app-hint-later:hover {
 }
 
 html[data-theme="dark"] .dashboard-legal-dot {
-  color: #6f5c48;
+  color: #8d7862;
 }
 
 html[data-theme="dark"] .dashboard-legal a.dashboard-legal-sponsor {
@@ -17731,6 +17767,12 @@ html[data-theme="dark"] .workspace-modal-footer {
 html[data-theme="dark"] .workspace-settings-nav {
   background: #231a11;
   border-color: #544434;
+}
+
+html[data-theme="dark"] .workspace-row,
+html[data-theme="dark"] .workspace-toggle,
+html[data-theme="dark"] .workspace-printer-info {
+  color: #d5c5b2;
 }
 
 html[data-theme="dark"] .workspace-settings-nav button,
