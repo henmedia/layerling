@@ -30852,6 +30852,7 @@ export function LayerlingEditor({
           appliedFeatureCount={selectedEdgeFeatureCount}
           reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
           historyOptions={selectedEdgeHistoryOptions}
+          workspace={workspaceSettings}
           onRemoveFeature={removeEdgeTreatment}
           onClear={() => setDeleteFaceTool((current) => current && !current.busy ? { ...current, selectedFaceIds: [], error: null } : current)}
           onApply={applyDeleteFaceTool}

@@ -53,12 +53,14 @@ export function EdgeFeatureHistory({
   appliedFeatureCount,
   reversibleFeatureCount,
   historyOptions,
+  workspace,
   onRemoveFeature,
   onEditFeature,
 }: {
   appliedFeatureCount: number;
   reversibleFeatureCount: number;
   historyOptions: EdgeHistoryOption[];
+  workspace?: WorkplaneWorkspaceSettings;
   onRemoveFeature: (id: string) => void;
   onEditFeature?: (id: string) => void;
 }) {
@@ -92,7 +94,7 @@ export function EdgeFeatureHistory({
               <button className="edge-modifier-history-item" type="button" onClick={() => onRemoveFeature(option.id)}>
                 <RotateCcw size={14} />
                 <span>
-                  <strong>{`${t("edge.revertAction")}: ${edgeHistoryLabel(option)}`}</strong>
+                  <strong>{`${t("edge.revertAction")}: ${edgeHistoryLabel(option, workspace)}`}</strong>
                   <small>{option.targetName}</small>
                   {option.removesNewerCount > 0 ? (
                     <small className="edge-modifier-history-warning">{t("edge.alsoRemovesNewer", { count: option.removesNewerCount })}</small>
@@ -517,6 +519,7 @@ export function EdgeModifierPanel({
         appliedFeatureCount={appliedFeatureCount}
         reversibleFeatureCount={reversibleFeatureCount}
         historyOptions={historyOptions}
+        workspace={workspace}
         onRemoveFeature={onRemoveFeature}
         onEditFeature={onEditFeature}
       />

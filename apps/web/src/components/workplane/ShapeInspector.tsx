@@ -8980,7 +8980,7 @@ export function ShapeInspector({
     const first = shape.edgeTreatmentHistory![0].feature;
     return {
       shape: shapeKindLabel(before),
-      feature: edgeHistoryLabel({ kind: first.kind, amount: first.amount, endAmount: first.endAmount, concave: first.concave, edgeCount: first.edgeCount, faceCount: first.faceCount }),
+      feature: edgeHistoryLabel({ kind: first.kind, amount: first.amount, endAmount: first.endAmount, concave: first.concave, outward: first.outward, edgeCount: first.edgeCount, faceCount: first.faceCount }, workspace),
     };
   })();
   // What each value would be on a shape of this kind made new, with the saved defaults: the

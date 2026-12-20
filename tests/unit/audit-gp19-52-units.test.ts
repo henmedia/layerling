@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HolePatternPanel } from "@/components/workplane/HolePatternPanel";
 import { SupportRibPanel } from "@/components/workplane/SupportRibPanel";
+import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { normalizeHolePattern } from "@/lib/holePattern";
 import { setLanguage, t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
@@ -173,5 +174,26 @@ describe("Audit gp19-52: lengths in status and hint texts follow workspace units
     setLanguage("en");
     expect(t("status.referenceImageCalibrated", { mm: formatLengthWithUnit(50, MM_WS) })).toBe("Reference image calibrated to 50 mm.");
     expect(t("status.referenceImageCalibrated", { mm: formatLengthWithUnit(25.4, INCH_WS) })).toBe("Reference image calibrated to 1 in.");
+  });
+
+  it("edgeHistoryLabel formats fillet, chamfer, concave, outward, variable, shell, offset, and surfaceTexture in workspace units", () => {
+    setLanguage("en");
+    // mm workspace reads identically to before
+    expect(edgeHistoryLabel({ kind: "fillet", amount: 2, edgeCount: 4 }, MM_WS)).toBe("Fillet (2 mm, 4 edges)");
+    expect(edgeHistoryLabel({ kind: "fillet", amount: 2, endAmount: 5, edgeCount: 1 }, MM_WS)).toBe("Fillet (2–5 mm, 1 edge)");
+    expect(edgeHistoryLabel({ kind: "chamfer", amount: 1.5, outward: true, edgeCount: 1 }, MM_WS)).toBe("Chamfer (-1.5 mm, 1 edge)");
+    expect(edgeHistoryLabel({ kind: "shell", amount: 2.5, edgeCount: 0 }, MM_WS)).toBe("Hollowing (2.5 mm walls)");
+    expect(edgeHistoryLabel({ kind: "offset", amount: 1.25, edgeCount: 0 }, MM_WS)).toBe("Offset (1.25 mm)");
+    expect(edgeHistoryLabel({ kind: "surfaceTexture", amount: 0.8, edgeCount: 0 }, MM_WS)).toBe("Surface texture (0.8 mm deep)");
+
+    // inch workspace converts and uses "in"
+    expect(edgeHistoryLabel({ kind: "fillet", amount: 6.35, edgeCount: 4 }, INCH_WS)).toBe("Fillet (¼ in, 4 edges)");
+    expect(edgeHistoryLabel({ kind: "fillet", amount: 6.35, endAmount: 12.7, edgeCount: 1 }, INCH_WS)).toBe("Fillet (¼–½ in, 1 edge)");
+    expect(edgeHistoryLabel({ kind: "chamfer", amount: 3.175, outward: true, edgeCount: 1 }, INCH_WS)).toBe("Chamfer (-⅛ in, 1 edge)");
+    expect(edgeHistoryLabel({ kind: "fillet", amount: 6.35, concave: true, edgeCount: 2 }, INCH_WS)).toBe("Concave fillet (¼ in, 2 edges)");
+    expect(edgeHistoryLabel({ kind: "shell", amount: 3.175, edgeCount: 0 }, INCH_WS)).toBe("Hollowing (⅛ in walls)");
+    expect(edgeHistoryLabel({ kind: "offset", amount: 6.35, edgeCount: 0 }, INCH_WS)).toBe("Offset (¼ in)");
+    expect(edgeHistoryLabel({ kind: "surfaceTexture", amount: 3.175, edgeCount: 0 }, INCH_WS)).toBe("Surface texture (⅛ in deep)");
+    expect(edgeHistoryLabel({ kind: "chamfillet", amount: 10, edgeCount: 3 }, CM_WS)).toBe("Chamfillet (1 cm, 3 edges)");
   });
 });
