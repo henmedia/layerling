@@ -459,6 +459,8 @@ Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel î
 
 În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. Fiecare intrare este un punct de plecare; din proprietăți faci din ea orice mărime. Piesele se construiesc după măsurile pe care sistemul le folosește de zeci de ani: 8 mm de la nop la nop, o placă înaltă de 3,2 mm și o cărămidă înaltă cât trei plăci. Se fac doar piese simple, fără litere pe nopi și fără nume de producător.
 
+![O piesă de construcție 2 × 4 pe o placă cu crampoane și setările piesei: tip, mărime uzuală, lungime și lățime în crampoane, înălțime în plăci.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axul, știftul, roata dințată și roata se potrivesc în găurile pentru știfturi și în găurile în cruce ale celorlalte piese; o roată dințată are 8 dinți pe buton din mărimea ei, astfel încât roțile pe găuri aflate la un număr întreg de butoni se angrenează. Tipărește roțile dințate și roțile culcate, știftul în picioare și axul pe o parte.
 

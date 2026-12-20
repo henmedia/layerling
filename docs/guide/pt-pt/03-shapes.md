@@ -459,6 +459,8 @@ Visto de cima, a ranhura aponta para longe de si: rode a forma para que aponte p
 
 Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que já tem: placas, blocos, placas lisas, placas de base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Cada entrada é um ponto de partida; nas propriedades faz-se dela qualquer tamanho. As peças são feitas nas medidas que o sistema usa há décadas: 8 mm de pino a pino, uma placa com 3,2 mm de altura e um bloco com a altura de três placas. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante.
 
+![Uma peça de construção 2 × 4 sobre uma placa com pinos e as definições da peça: tipo, tamanho comum, comprimento e largura em pinos, altura em placas.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} O eixo, o pino, a engrenagem e a roda encaixam nos furos e nos furos em cruz das outras peças; uma engrenagem tem 8 dentes por pino do seu tamanho, pelo que engrenagens em furos afastados por pinos inteiros engrenam. Imprima engrenagens e rodas deitadas, o pino em pé e o eixo de lado.
 

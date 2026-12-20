@@ -459,6 +459,8 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 {{ui:library.section.bricks}} bölümünde kütüphane, elinizdeki blokların çıkıntılarına oturan geçmeli bloklar sunar: plakalar, bloklar, düz plakalar, taban plakaları, eğimli bloklar, yuvarlak bloklar, koniler, köşe plakaları, kemerler ve delikli bloklar. Her giriş bir başlangıç noktasıdır; özelliklerden onu istediğiniz boyuta getirirsiniz. Parçalar, sistemin onlarca yıldır kullandığı ölçülerle yapılır: çıkıntıdan çıkıntıya 8 mm, 3,2 mm yüksekliğinde bir plaka ve üç plaka yüksekliğinde bir blok. Yalnızca basit parçalar yapılır; çıkıntılarda yazı ve üretici adı yoktur.
 
+![Çıkıntılı bir plaka üzerinde 2 × 4 yapı bloğu ve bloğun ayarları: tür, olağan boyut, çıkıntı cinsinden uzunluk ve genişlik, plaka cinsinden yükseklik.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aks, pim, dişli ve tekerlek pim deliklerine ve diğer parçaların artı deliklerine oturur; bir dişlinin boyutunun her çıkıntısı için 8 dişi vardır, böylece tam sayıda çıkıntı aralıklı deliklerdeki dişliler birbirine geçer. Dişlileri ve tekerlekleri yatık, pimi dik, aksı yan yatırarak bas.
 

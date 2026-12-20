@@ -459,6 +459,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:library.section.bricks}}에는 이미 가진 블록의 돌기에 끼워지는 블록이 있습니다: 플레이트, 블록, 타일, 베이스판, 경사 블록, 원형 블록, 원뿔, 코너 플레이트, 아치, 구멍 블록. 각 항목은 출발점이며, 속성에서 어떤 크기로든 만들 수 있습니다. 부품은 이 시스템이 수십 년간 써 온 치수로 만들어집니다. 돌기에서 돌기까지 8 mm, 플레이트 높이 3.2 mm, 블록 높이는 플레이트 세 장입니다. 돌기에 글자나 제조사 이름이 없는 단순한 부품만 만듭니다.
 
+![스터드가 있는 플레이트 위의 2 × 4 블록과 그 설정: 종류, 일반 크기, 스터드 수로 센 길이와 너비, 플레이트 수로 센 높이.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 축, 핀, 기어, 바퀴는 핀 구멍과 다른 부품의 십자 구멍에 맞습니다. 기어는 크기 1스터드당 이가 8개라서, 스터드 정수 간격의 핀 구멍에 꽂은 기어끼리 맞물립니다. 기어와 바퀴는 눕혀서, 핀은 세워서, 축은 옆으로 눕혀 출력하세요.
 

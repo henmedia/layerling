@@ -459,6 +459,8 @@ Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, et
 
 Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka sopivat jo omistamiesi palikoiden nuppeihin: levyjä, palikoita, sileitä levyjä, pohjalevyjä, kattopalikoita, pyöreitä palikoita, kartioita, kulmalevyjä, kaaria ja reiällisiä palikoita. Jokainen kohde on lähtökohta; ominaisuuksilla siitä saa minkä tahansa kokoisen. Palikat tehdään mitoilla, joita järjestelmä on käyttänyt vuosikymmeniä: 8 mm nupista nuppiin, levy 3,2 mm korkea ja palikka kolmen levyn korkuinen. Syntyy vain yksinkertaisia osia ilman tekstejä nupeissa ja ilman valmistajan nimeä.
 
+![2 × 4 -rakennuspalikka nystylevyn päällä ja palikan asetukset: tyyppi, yleinen koko, pituus ja leveys nystyinä, korkeus levyinä.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Akseli, tappi, hammaspyörä ja pyörä sopivat tappireikiin ja toistensa ristireikiin; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevissa rei'issä hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen, tappi pystyyn ja akseli kyljelleen.
 

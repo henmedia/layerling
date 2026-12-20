@@ -459,6 +459,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。各項目は出発点で、プロパティからどんなサイズにもできます。パーツは、このシステムが数十年使ってきた寸法で作られます。ポッチ間隔は 8 mm、プレートの高さは 3.2 mm、ブロックの高さはプレート 3 枚分です。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。
 
+![スタッド付きプレートの上の 2 × 4 ブロックと、その設定：タイプ、よく使うサイズ、スタッド数で数える長さと幅、プレート数で数える高さ。](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
 

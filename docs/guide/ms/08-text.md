@@ -213,6 +213,8 @@ Selagi teks dipilih, bulatan biru nipis menunjukkan bulatan yang diikuti garis d
 
 Adakah tulisan perlu mengikut ombak atau garis luar sesuatu bahagian, bukannya bulatan? Hidupkan {{ui:prop.textPath}} dalam tetapan teks. Pada mulanya teks mengikut ombak yang lembut. Klik {{ui:inspector.editTextPath}}, atau dwiklik teks, dan garisan dibuka dalam paparan lakaran dengan jasad lain di sekelilingnya. Lukis mengikut kehendak anda, dengan garis lurus, lengkok atau lengkung, kemudian selesaikan lakaran.
 
+![Teks yang mengikut garisan beralunnya sendiri, dilihat dari atas, dengan suis Pada lengkung sendiri dihidupkan dalam tetapan.](shot:text-path)
+
 - Ia mesti satu garisan sahaja, terbuka atau tertutup.
 - Teks berada di tengah garisan dan dibaca dari kiri ke kanan. Pada garisan tertutup, teks bergerak ikut arah jam di bahagian luar, dengan bahagian tengahnya di atas.
 - **{{ui:prop.textPathUpright}}:** Huruf kekal tegak dan tidak condong mengikut garisan.

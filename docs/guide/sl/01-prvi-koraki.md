@@ -97,6 +97,8 @@ Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenujete, ne da bi zap
 
 Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta v urejevalniku 3D, ne v skici. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi.
 
+![Način predogleda: ostanejo samo delovna ravnina z mrežo, kocka pogleda in model, zgoraj desno pa gumb Zapusti predogled.](shot:preview-mode)
+
 ## Tvoj prvi del
 
 Za primer zgradimo kocko z izvrtino.

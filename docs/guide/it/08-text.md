@@ -213,6 +213,8 @@ Finché il testo è selezionato, un sottile cerchio azzurro mostra la circonfere
 
 La scritta deve seguire un'onda o il contorno di un pezzo invece di un cerchio? Attiva {{ui:prop.textPath}} nelle impostazioni del testo. All'inizio il testo segue un'onda dolce. Fai clic su {{ui:inspector.editTextPath}} o doppio clic sul testo: la linea si apre nella vista schizzo, con gli altri corpi intorno. Disegnala come vuoi, con rette, archi o curve, e termina lo schizzo.
 
+![Un testo che segue una propria linea ondulata, visto dall'alto, con l'interruttore Su una curva propria attivato nelle impostazioni.](shot:text-path)
+
 - Deve essere una sola linea, aperta o chiusa.
 - Il testo è centrato sulla linea e si legge da sinistra a destra. Su una linea chiusa corre all'esterno in senso orario, con il centro in alto.
 - **{{ui:prop.textPathUpright}}:** Le lettere restano diritte invece di inclinarsi con la linea.

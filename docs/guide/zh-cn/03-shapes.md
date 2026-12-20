@@ -459,6 +459,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:library.section.bricks}} 里有能扣在你已有积木凸点上的积木：薄板、砖、光面板、底板、斜坡、圆砖、圆锥、转角板、拱和带孔砖。每个条目都是一个起点，在属性中可以做出任意尺寸。零件按该系统沿用数十年的尺寸制作：凸点之间 8 mm，一块薄板高 3.2 mm，一块砖高三块薄板。只生成简单的零件，凸点上没有文字，也没有厂商名称。
 
+![带凸点底板上的 2 × 4 积木块及其设置：类型、常用尺寸、以凸点数计的长和宽、以板数计的高度。](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 轴、销、齿轮和车轮可插入销孔和其他零件的十字孔;齿轮每颗凸点大小有 8 个齿,所以装在相隔整数颗凸点的销孔上的齿轮能互相啮合。齿轮和车轮平放打印,销竖着打印,轴侧放打印。
 

@@ -97,6 +97,8 @@ Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul
 
 Ca să privești modelul fără editorul din jur, [[Ctrl]]+[[Alt]]+[[P]] pornește {{ui:viewMode.preview}}: dispar panglica, rândul de titlu, subsolul, lista de obiecte, proprietățile și bara camerei, iar planul de lucru cu grila lui și cubul de vizualizare rămân. [[Ctrl]]+[[Alt]]+[[F]] pornește {{ui:viewMode.presentation}}: rămâne doar modelul, fără plan de lucru și selecție, iar browserul umple ecranul, pentru a arăta un proiect sau pentru o captură de ecran curată. Aceeași tastă, [[Esc]] sau butonul din dreapta sus readuce totul cum era; ambele sunt și în căutarea comenzilor. Funcționează în editorul 3D, nu într-o schiță. În prezentare, [[T]] sau butonul {{ui:viewMode.turntable}} rotește vederea încet în jurul modelului, pentru a-l arăta sau pentru un scurt video al ecranului; tragerea cu mouse-ul o oprește.
 
+![Modul de previzualizare: rămân doar planul de lucru cu grila, cubul de vizualizare și modelul, iar sus în dreapta butonul Ieși din previzualizare.](shot:preview-mode)
+
 ## Prima ta piesă
 
 Ca exemplu, construim un cub cu o gaură.

@@ -97,6 +97,8 @@ Lišta ukazuje také název projektu; kliknutím na něj projekt přejmenujete, 
 
 Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás karet, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a krychle pohledu zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují ve 3D editoru, ne ve skice. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví.
 
+![Režim náhledu: zůstane jen pracovní rovina s mřížkou, pohledová kostka a model, vpravo nahoře tlačítko pro opuštění náhledu.](shot:preview-mode)
+
 ## První díl
 
 Jako příklad vytvoříme kvádr s otvorem.

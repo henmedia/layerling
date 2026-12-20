@@ -459,6 +459,8 @@ Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az
 
 A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. Minden elem kiindulópont; a tulajdonságokkal bármilyen méretet készíthetsz belőle. Az elemek azokkal a méretekkel készülnek, amelyeket a rendszer évtizedek óta használ: 8 mm bütyöktől bütyökig, egy lap 3,2 mm magas, egy kocka pedig három lap magas. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül.
 
+![Egy 2 × 4-es építőkocka egy bütykös lapon és a kocka beállításai: típus, szokásos méret, hossz és szélesség bütykökben, magasság lapokban.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} A tengely, a csap, a fogaskerék és a kerék illik a csaplyukakba és egymás kereszt alakú lyukaiba; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő lyukakon a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve, a csapot állva, a tengelyt az oldalán nyomtasd.
 

@@ -459,6 +459,8 @@ Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'e
 
 Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Chaque entrée est un point de départ ; les propriétés en font n'importe quelle taille. Les pièces sont construites aux mesures que le système utilise depuis des décennies : 8 mm d'un tenon à l'autre, une plaque haute de 3,2 mm et une brique haute de trois plaques. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant.
 
+![Une brique de construction 2 × 4 sur une plaque à tenons et les réglages de la brique : type, taille courante, longueur et largeur en tenons, hauteur en plaques.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} L'axe, la goupille, l'engrenage et la roue s'emboîtent dans les trous et dans les trous en croix des autres pièces ; un engrenage a 8 dents par tenon de sa taille, de sorte que des engrenages sur des trous espacés d'un nombre entier de tenons s'engrènent. Imprimez engrenages et roues à plat, la goupille debout et l'axe sur le côté.
 

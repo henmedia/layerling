@@ -1032,3 +1032,37 @@ scenes["command-search"] = async (ctx) => {
   await ctx.wait(1500);
   await ctx.shot("command-search");
 };
+
+// New in December: a building brick with its settings, the preview mode, and text on its own curve.
+scenes["building-bricks"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "brick", x: 0, z: 14, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 1, color: GREEN });
+  const brick = await create(ctx, { kind: "brick", x: 0, z: -6, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 3, color: ORANGE });
+  await select(ctx, [brick]);
+  await ctx.wait(2000);
+  await quiet(ctx, 1500);
+  await ctx.shot("building-bricks");
+};
+
+scenes["preview-mode"] = async (ctx) => {
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await select(ctx, []);
+  await ctx.key("p", 3);
+  await ctx.wait(2500);
+  await ctx.shot("preview-mode");
+  await ctx.key("Escape");
+  await ctx.wait(800);
+};
+
+scenes["text-path"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 3, text: "layerling", color: ORANGE });
+  await ctx.mcp("update_object", { id: text, textPath: { points: [[-40, 0], [-20, 10], [0, 0], [20, -10], [40, 0]] } });
+  await select(ctx, [text]);
+  await ctx.click(ctx.t("view.top"));
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.textPath"));
+  await quiet(ctx, 1500);
+  await ctx.shot("text-path");
+};

@@ -213,6 +213,8 @@ Så länge texten är markerad visar en tunn blå cirkel den cirkel som baslinje
 
 Ska texten följa en våg eller konturen av en del i stället för en cirkel? Slå på {{ui:prop.textPath}} i textens inställningar. Texten följer först en mjuk våg. Klicka på {{ui:inspector.editTextPath}} eller dubbelklicka på texten, så öppnas linjen i skissvyn med de andra kropparna runt omkring. Rita den som du vill, med raka linjer, bågar eller kurvor, och avsluta skissen.
 
+![En text som följer sin egen vågiga linje, sedd uppifrån, med omkopplaren På egen kurva påslagen i inställningarna.](shot:text-path)
+
 - Det måste vara en enda linje, öppen eller sluten.
 - Texten står mitt på linjen och läses från vänster till höger. På en sluten linje löper den medurs längs utsidan, med mitten överst.
 - **{{ui:prop.textPathUpright}}:** Bokstäverna står upprätt i stället för att luta med linjen.

@@ -213,6 +213,8 @@ Dopóki tekst jest zaznaczony, cienkie niebieskie koło pokazuje okrąg, po któ
 
 Napis ma biec po fali albo po obrysie części zamiast po okręgu? Włącz {{ui:prop.textPath}} w ustawieniach tekstu. Najpierw tekst biegnie po łagodnej fali. Kliknij {{ui:inspector.editTextPath}} albo kliknij dwukrotnie tekst, a linia otworzy się w widoku szkicu, z pozostałymi bryłami dookoła. Narysuj ją, jak chcesz, z odcinków, łuków lub krzywych, i zakończ szkic.
 
+![Tekst biegnący wzdłuż własnej falistej linii, widok z góry, z włączonym w ustawieniach przełącznikiem Na własnej krzywej.](shot:text-path)
+
 - Musi to być jedna linia, otwarta lub zamknięta.
 - Tekst stoi na środku linii i czyta się go od lewej do prawej. Na zamkniętej linii biegnie na zewnątrz zgodnie z ruchem wskazówek zegara, ze środkiem u góry.
 - **{{ui:prop.textPathUpright}}:** Litery stoją pionowo, zamiast pochylać się wraz z linią.

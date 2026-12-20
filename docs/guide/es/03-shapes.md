@@ -459,6 +459,8 @@ Visto desde arriba, la ranura apunta lejos de ti: gira la forma para que apunte 
 
 En {{ui:library.section.bricks}} la biblioteca ofrece bloques que encajan en las espigas de los bloques que ya tienes: placas, bloques, placas lisas, placas base, inclinados, bloques redondos, conos, placas de esquina, arcos y bloques con agujeros. Cada entrada es un punto de partida; con las propiedades haces de ella cualquier tamaño. Las piezas se construyen con las medidas que el sistema usa desde hace décadas: 8 mm de espiga a espiga, una placa de 3,2 mm de alto y un bloque de tres placas de alto. Solo se crean piezas sencillas, sin letras en las espigas ni nombre de fabricante.
 
+![Una pieza de construcción de 2 × 4 sobre una placa con tetones y los ajustes de la pieza: tipo, tamaño habitual, largo y ancho en tetones, alto en placas.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} El eje, el pasador, el engranaje y la rueda encajan en los agujeros y en los agujeros en cruz de las otras piezas; un engranaje tiene 8 dientes por tetón de su tamaño, así que los engranajes en agujeros separados por tetones enteros engranan. Imprime engranajes y ruedas tumbados, el pasador de pie y el eje de lado.
 

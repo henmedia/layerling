@@ -97,6 +97,8 @@ Listen visar också designens namn; klicka på det för att byta namn utan att l
 
 För att titta på modellen utan redigeraren runt omkring slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: menyfliksområdet, titelraden, sidfoten, objektlistan, egenskaperna och kamerafältet försvinner, och arbetsplanet med rutnätet och vykuben blir kvar. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bara modellen blir kvar, utan arbetsplan och markering, och webbläsaren fyller skärmen, för att visa upp en design eller för en ren skärmbild. Samma tangent, [[Esc]] eller knappen uppe till höger ger tillbaka allt som det var; båda finns också i kommandosökningen. De fungerar i 3D-redigeraren, inte i en skiss. I presentationen snurrar [[T]] eller knappen {{ui:viewMode.turntable}} vyn långsamt runt modellen, för att visa den eller för en kort skärmvideo; att dra med musen håller den.
 
+![Förhandsgranskningsläget: bara arbetsplanet med rutnät, vykuben och modellen finns kvar, och knappen Lämna förhandsgranskning uppe till höger.](shot:preview-mode)
+
 ## Din första del
 
 Som exempel bygger vi en kub med ett hål.

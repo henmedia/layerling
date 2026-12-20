@@ -459,6 +459,8 @@ Vista dall'alto, la fessura punta lontano da te: ruota la forma in modo che punt
 
 In {{ui:library.section.bricks}} la libreria offre mattoncini a incastro che si montano sui bottoncini dei mattoncini che hai già: piastre, mattoncini, piastrelle, piastre di base, spioventi, mattoncini tondi, coni, piastre ad angolo, archi e mattoncini con fori. Ogni voce è un punto di partenza; con le proprietà ne ricavi qualsiasi misura. I pezzi sono costruiti sulle misure che il sistema usa da decenni: 8 mm da bottoncino a bottoncino, una piastra alta 3,2 mm e un mattoncino alto tre piastre. Si creano solo pezzi semplici, senza scritte sui bottoncini né nomi di produttori.
 
+![Un mattoncino 2 × 4 su una piastra con bottoncini e le impostazioni del mattoncino: tipo, misura comune, lunghezza e larghezza in bottoncini, altezza in piastre.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Asse, perno, ingranaggio e ruota si inseriscono nei fori e nei fori a croce degli altri pezzi; un ingranaggio ha 8 denti per bottoncino della sua dimensione, così ingranaggi su fori distanti un numero intero di bottoncini ingranano. Stampa ingranaggi e ruote distesi, il perno in piedi e l'asse sul fianco.
 

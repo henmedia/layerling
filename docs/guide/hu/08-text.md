@@ -213,6 +213,8 @@ Amíg a szöveg ki van jelölve, egy vékony kék kör mutatja azt a kört, amel
 
 A felirat kör helyett egy hullámot vagy egy alkatrész körvonalát kövesse? Kapcsold be a szöveg beállításaiban: {{ui:prop.textPath}}. A szöveg először egy enyhe hullámot követ. Kattints erre: {{ui:inspector.editTextPath}}, vagy kattints duplán a szövegre, és a vonal megnyílik a vázlatnézetben, körülötte a többi testtel. Rajzold meg tetszés szerint egyenesekből, ívekből vagy görbékből, majd fejezd be a vázlatot.
 
+![Egy saját hullámvonalat követő szöveg felülnézetben, a beállításokban bekapcsolt Saját görbén kapcsolóval.](shot:text-path)
+
 - Egyetlen vonalnak kell lennie, nyitottnak vagy zártnak.
 - A szöveg a vonal közepén áll, és balról jobbra olvasható. Zárt vonalon kívül fut az óramutató járásával megegyezően, a közepe felül van.
 - **{{ui:prop.textPathUpright}}:** A betűk állva maradnak, nem dőlnek a vonallal.

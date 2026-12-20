@@ -213,6 +213,8 @@ Enquanto o texto está selecionado, um círculo azul fino mostra a circunferênc
 
 O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? Ative {{ui:prop.textPath}} nas configurações do texto. No início, o texto segue uma onda suave. Clique em {{ui:inspector.editTextPath}} ou dê um clique duplo no texto, e a linha abre na vista do esboço, com os outros corpos ao redor. Desenhe como quiser, com retas, arcos ou curvas, e conclua o esboço.
 
+![Um texto que segue a sua própria linha ondulada, visto de cima, com a chave Em uma curva própria ligada nos ajustes.](shot:text-path)
+
 - Precisa ser uma única linha, aberta ou fechada.
 - O texto fica centralizado na linha e é lido da esquerda para a direita. Em uma linha fechada, ele corre por fora no sentido horário, com o meio em cima.
 - **{{ui:prop.textPathUpright}}:** As letras ficam na vertical em vez de se inclinar com a linha.

@@ -459,6 +459,8 @@ Sett ovenfra peker sporet bort fra deg: drei formen så den peker mot toppen av 
 
 Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på knottene på klossene du allerede har: plater, klosser, fliser, grunnplater, takstein, runde klosser, kjegler, hjørneplater, buer og klosser med hull. Hver oppføring er et utgangspunkt; i egenskapene lager du hvilken som helst størrelse av den. Delene bygges etter målene systemet har brukt i flere tiår: 8 mm fra knott til knott, en plate 3,2 mm høy og en kloss tre plater høy. Bare enkle deler lages, uten tekst på knottene og uten merkenavn.
 
+![En byggekloss på 2 × 4 på en plate med knotter og klossens innstillinger: type, vanlig størrelse, lengde og bredde i knotter, høyde i plater.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tannhjul og hjul passer i stifthullene og i de andre delenes krysshull; et tannhjul har 8 tenner per knott av størrelsen sin, så tannhjul på hull med et helt antall knotter imellom griper i hverandre. Skriv ut tannhjul og hjul liggende, stiften stående og akselen på siden.
 

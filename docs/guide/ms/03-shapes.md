@@ -459,6 +459,8 @@ Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia mengh
 
 Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Setiap entri ialah titik permulaan; dalam sifat anda boleh menjadikannya apa-apa saiz. Bahagian dibina mengikut ukuran yang telah digunakan sistem ini sejak beberapa dekad: 8 mm dari tonjolan ke tonjolan, plat setinggi 3.2 mm dan blok setinggi tiga plat. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar.
 
+![Satu blok binaan 2 × 4 di atas plat bertonjol dan tetapan blok itu: jenis, saiz lazim, panjang dan lebar dalam tonjolan, ketinggian dalam plat.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gandar, pin, gear dan roda muat dalam lubang pin dan lubang silang bahagian lain; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada lubang yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar, pin secara tegak, gandar pada sisinya.
 

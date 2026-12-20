@@ -459,6 +459,8 @@ Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazyw
 
 W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na wypustki klocków, które już masz: płytki, klocki, gładkie płytki, płyty konstrukcyjne, skosy, klocki okrągłe, stożki, płytki narożne, łuki i klocki z otworami. Każdy wpis to punkt wyjścia; we właściwościach zrobisz z niego dowolny rozmiar. Części powstają według wymiarów, których system używa od dziesięcioleci: 8 mm od wypustki do wypustki, płytka wysoka na 3,2 mm i klocek wysoki na trzy płytki. Powstają tylko proste części, bez napisów na wypustkach i bez nazwy producenta.
 
+![Klocek 2 × 4 na płytce z wypustkami i ustawienia klocka: typ, typowy rozmiar, długość i szerokość w wypustkach, wysokość w płytkach.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Oś, kołek, koło zębate i koło pasują do otworów na kołki i do krzyżowych otworów innych części; koło zębate ma 8 zębów na wypustkę swojego rozmiaru, więc koła na otworach oddalonych o całe wypustki zazębiają się. Koła zębate i koła drukuj na leżąco, kołek na stojąco, oś na boku.
 

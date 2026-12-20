@@ -461,6 +461,8 @@ Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af
 
 Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. Hver post er et udgangspunkt; i egenskaberne laver du enhver størrelse ud af den. Klodserne bygges efter de mål, systemet har haft i årtier: 8 mm fra knop til knop, en plade 3,2 mm høj og en klods tre plader høj. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn.
 
+![En byggeklods på 2 × 4 på en plade med knopper og klodsens indstillinger: type, almindelig størrelse, længde og bredde i knopper, højde i plader.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.
 

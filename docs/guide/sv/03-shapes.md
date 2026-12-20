@@ -459,6 +459,8 @@ Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot d
 
 Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. Varje post är en startpunkt; i egenskaperna gör du vilken storlek som helst av den. Delarna byggs efter de mått som systemet använt i decennier: 8 mm från knopp till knopp, en platta 3,2 mm hög och en kloss tre plattor hög. Bara enkla delar görs, utan text på knopparna och utan märkesnamn.
 
+![En byggkloss på 2 × 4 på en platta med knoppar och klossens inställningar: typ, vanlig storlek, längd och bredd i knoppar, höjd i plattor.](shot:building-bricks)
+
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.
 

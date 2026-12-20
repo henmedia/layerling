@@ -213,6 +213,8 @@ While the text is selected, a thin blue circle shows the circle the baseline run
 
 Should the lettering follow a wave or the outline of a part instead of a circle? Switch on {{ui:prop.textPath}} in the text's settings. The text first follows a gentle wave. Click {{ui:inspector.editTextPath}}, or double-click the text, and the line opens in the sketch view with the other bodies around it. Draw it as you like, with straight lines, arcs or curves, and finish the sketch.
 
+![A text that follows its own wavy line, seen from above, with the switch On your own curve turned on in the settings.](shot:text-path)
+
 - It must be a single line, open or closed.
 - The text is centred on the line and reads from left to right. On a closed line it runs clockwise round the outside, its middle at the top.
 - **{{ui:prop.textPathUpright}}:** The letters stay upright instead of leaning along the line.
