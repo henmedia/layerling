@@ -1,4 +1,5 @@
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
+import { viewHabitsIn } from "@/lib/viewHabits";
 import {
   DEFAULT_SNAP_GRID,
   normalizeSnapGrid,
@@ -71,7 +72,8 @@ export async function syncWorkspaceDefaultWithServer(storage: Storage | null | u
     try {
       // Written straight, not through saveWorkspaceDefault: that would send it back to where it came from.
       storage.setItem(WORKSPACE_DEFAULT_STORAGE_KEY, JSON.stringify({
-        workspace: normalizeWorkspaceSettings(server.workspace),
+        // What the store says, not what this browser had chosen before it was asked (#2902).
+        workspace: { ...normalizeWorkspaceSettings(server.workspace), ...viewHabitsIn(server.workspace) },
         snap: normalizeSnapGrid(server.snap, DEFAULT_SNAP_GRID),
       }));
       return "pulled";

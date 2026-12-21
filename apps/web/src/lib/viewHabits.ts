@@ -40,6 +40,8 @@ function parsed(text: string | null): unknown {
 }
 
 let memo: { key: string; habits: ViewHabits } | null = null;
+/** What could not be written (storage full or read-only): it holds for as long as the page is open. */
+let unsaved: ViewHabits = {};
 
 /** What this browser has chosen; empty until it has, and then each design shows its own values. */
 export function readViewHabits(storage: Store | null = browserStorage()): ViewHabits {
@@ -48,7 +50,7 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
     const own = storage.getItem(VIEW_HABITS_STORAGE_KEY);
     const saved = storage.getItem(SAVED_DEFAULT_KEY);
     const key = `${own}\n${saved}`;
-    if (memo?.key === key) return memo.habits;
+    if (memo?.key === key) return { ...memo.habits, ...unsaved };
     // A saved default holds both values whether or not anyone chose them, so only one that differs from how the
     // app starts counts as chosen.
     const before = viewHabitsIn((parsed(saved) as { workspace?: unknown } | null)?.workspace);
@@ -56,9 +58,9 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
     if (before.viewCubeLocksSideView === true) delete before.viewCubeLocksSideView;
     const habits = { ...before, ...viewHabitsIn(parsed(own)) };
     memo = { key, habits };
-    return habits;
+    return { ...habits, ...unsaved };
   } catch {
-    return {};
+    return { ...unsaved };
   }
 }
 
@@ -67,8 +69,9 @@ export function storeViewHabits(patch: unknown, storage: Store | null = browserS
   const chosen = viewHabitsIn(patch);
   if (!storage || Object.keys(chosen).length === 0) return;
   try {
-    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...viewHabitsIn(parsed(storage.getItem(VIEW_HABITS_STORAGE_KEY))), ...chosen }));
+    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...viewHabitsIn(parsed(storage.getItem(VIEW_HABITS_STORAGE_KEY))), ...unsaved, ...chosen }));
+    unsaved = {};
   } catch {
-    // Blocked storage: the choice stays with the open design.
+    unsaved = { ...unsaved, ...chosen };
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { readViewHabits, VIEW_HABITS_STORAGE_KEY } from "@/lib/viewHabits";
 import { useEffect, useRef, useState } from "react";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
@@ -53,6 +54,10 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         syncViewPrefs();
       }
       if (event.key === null || event.key === START_VIEW_STORAGE_KEY) syncStartView();
+      if (event.key === null || event.key === VIEW_HABITS_STORAGE_KEY) {
+        latest.current = { ...latest.current, workspace: { ...latest.current.workspace, ...readViewHabits() } };
+        setWorkspace(latest.current.workspace);
+      }
     };
     window.addEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
     window.addEventListener(START_VIEW_CHANGED_EVENT, syncStartView);

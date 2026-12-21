@@ -49,6 +49,15 @@ describe("view habits", () => {
     expect(readViewHabits()).toEqual({ flushFaces: "calm", viewCubeLocksSideView: false });
   });
 
+  it("keeps the newer choice for the open page when it cannot be written", () => {
+    storeViewHabits({ flushFaces: "calm" });
+    const full = { getItem: (key: string) => window.localStorage.getItem(key), setItem: () => { throw new Error("quota"); } };
+    storeViewHabits({ flushFaces: "flicker" }, full);
+    expect(readViewHabits().flushFaces).toBe("flicker");
+    storeViewHabits({ flushFaces: "hatch" });
+    expect(readViewHabits().flushFaces).toBe("hatch");
+  });
+
   it("survives broken stored text", () => {
     window.localStorage.setItem(VIEW_HABITS_STORAGE_KEY, "{broken");
     expect(readViewHabits()).toEqual({});
