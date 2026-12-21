@@ -633,10 +633,13 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
 
 /**
  * Hollow or concave parametric kinds whose inner walls shift inwards under box-scaling around the origin,
- * leaving flush-copy skins unless widened along their surface normals (GP26-04 / GP27-03).
+ * leaving flush-copy skins unless widened along their surface normals (GP26-04 / GP27-03 / GP28-01).
  */
 const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new Set([
   "tube",
+  "ring",
+  "counterbore",
+  "doubleCountersink",
   "pictureFrame",
   "windowFrame",
   "gratingPlatform",
@@ -661,15 +664,15 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
 
 /**
  * A shape of its own outline - not an imported mesh, a sketch body, a text, a group of parts, a hollow or concave
- * parametric kind, or a tapered/flared box - or a convex imported mesh whose AABB centre lies strictly inside it,
- * such as a box with a fillet. A filleted hole flush with a wall got no widening and left a skin of no thickness
- * on that wall (#928).
+ * parametric kind, or a tapered/flared parametric shape - or a convex imported mesh whose AABB centre lies strictly
+ * inside it, such as a box with a fillet. A filleted hole flush with a wall got no widening and left a skin of no
+ * thickness on that wall (#928).
  */
 function widensEvenlyWhenScaled(shape: WorkplaneShape) {
   if (shape.groupedShapes?.length || shape.kind === "text") return false;
   if (!shape.importedMesh && !shape.sketchProfile) {
     if (WALL_WIDENED_PARAMETRIC_KINDS.has(shape.kind)) return false;
-    if (shape.kind === "box" && (shapeHasTaper(shape) || Boolean(shapeFlare(shape)))) return false;
+    if (shapeHasTaper(shape) || Boolean(shapeFlare(shape))) return false;
     return true;
   }
   return !!shape.importedMesh && meshConvexContainsBoxCenter(shape.importedMesh.positions);
