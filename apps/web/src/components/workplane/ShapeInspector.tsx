@@ -6218,7 +6218,11 @@ function getShapePropertiesWithAppLimits(
         value: shape.topRadius ?? 0,
         min: 0,
         max: 40,
-        onChange: (topRadius) => onUpdate({ topRadius }),
+        onChange: (topRadius) => onUpdate(
+          shape.baseRadius === 0 && topRadius > 0
+            ? { topRadius, width: topRadius * 2, depth: topRadius * 2, size: resizedShapeSize(topRadius * 2, topRadius * 2) }
+            : { topRadius },
+        ),
         // Width and length are the base circle's; a top wider than the base reaches past them (#1477).
         ...((shape.topRadius ?? 0) > (shape.baseRadius ?? baseWidth / 2) ? { hint: t("prop.coneTopRadiusHint") } : {}),
       },
