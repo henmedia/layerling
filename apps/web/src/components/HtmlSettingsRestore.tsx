@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
+import { chosenLanguage, detectLanguage, LANGUAGE_INFO } from "@/lib/i18n";
 import { applyShapeColors, getShapeColors } from "@/lib/shapeColors";
 import { applySimpleMode, getSimpleMode } from "@/lib/simpleMode";
 import { applyToolbarSize, getToolbarSize } from "@/lib/toolbarSize";
@@ -14,6 +15,7 @@ import { applyViewCubePosition, getViewCubePosition } from "@/lib/viewCubePositi
  */
 export function HtmlSettingsRestore() {
   useLayoutEffect(() => {
+    document.documentElement.lang = LANGUAGE_INFO[chosenLanguage() ?? detectLanguage()].htmlLang;
     applyToolbarSize(getToolbarSize());
     applySimpleMode(getSimpleMode());
     applyShapeColors(getShapeColors());
