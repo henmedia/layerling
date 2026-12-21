@@ -244,8 +244,28 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
   // cutter is scaled as a whole, so both walls of a strip far from its middle move the same way: a copy set to hole
   // then left a thin wall of the part standing (#607). Those keep their width and depth exactly.
   const lateral = widensEvenlyWhenScaled(shape) ? CUTTER_LATERAL_PADDING : 0;
-  const width = shapeWidth(shape) + lateral * 2;
-  const depth = shapeDepth(shape) + lateral * 2;
+  const baseWidth = shapeWidth(shape);
+  const baseDepth = shapeDepth(shape);
+  const width = baseWidth + lateral * 2;
+  const depth = baseDepth + lateral * 2;
+  const safeHeight = Math.max(MIN_SHAPE_DIMENSION, shape.height);
+  const coneBase = shape.baseRadius ?? baseWidth / 2;
+  const coneTopRadius = shape.kind === "cone" && lateral > 0 && (shape.topRadius ?? 0) > coneBase
+    ? (() => {
+      // Extending `height` by +/-CUTTER_PADDING shifts an inverted cone's top rim inward along its slope unless
+      // `topRadius` also grows by `slope * CUTTER_PADDING + lateral` (and preserves Z clearance on oval cones).
+      const paddedTop = shape.topRadius! + lateral + ((shape.topRadius! - coneBase) / safeHeight) * CUTTER_PADDING;
+      const zScale = baseDepth / Math.max(0.001, baseWidth);
+      const paddedTopZ = shape.topRadius! * zScale + lateral + (((shape.topRadius! - coneBase) * zScale) / safeHeight) * CUTTER_PADDING;
+      return Math.max(paddedTop, paddedTopZ * (width / Math.max(0.001, depth)));
+    })()
+    : shape.topRadius;
+  const pyramidTopWidth = shape.kind === "pyramid" && lateral > 0 && (shape.topWidth ?? 0) > baseWidth
+    ? shape.topWidth! + lateral * 2 + ((shape.topWidth! - baseWidth) / safeHeight) * CUTTER_PADDING
+    : shape.topWidth;
+  const pyramidTopDepth = shape.kind === "pyramid" && lateral > 0 && (shape.topDepth ?? 0) > baseDepth
+    ? shape.topDepth! + lateral * 2 + ((shape.topDepth! - baseDepth) / safeHeight) * CUTTER_PADDING
+    : shape.topDepth;
   return {
     ...shape,
     width,
@@ -254,6 +274,9 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
     size: Math.max(width, depth),
     elevation: (shape.elevation ?? 0) - CUTTER_PADDING,
     baseRadius: shape.baseRadius ? shape.baseRadius + lateral : shape.baseRadius,
+    ...(shape.kind === "cone" && coneTopRadius !== shape.topRadius ? { topRadius: coneTopRadius } : {}),
+    ...(shape.kind === "pyramid" && pyramidTopWidth !== shape.topWidth ? { topWidth: pyramidTopWidth } : {}),
+    ...(shape.kind === "pyramid" && pyramidTopDepth !== shape.topDepth ? { topDepth: pyramidTopDepth } : {}),
   };
 }
 
