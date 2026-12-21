@@ -4649,21 +4649,26 @@ function sharedSolidFinish(shapes: readonly WorkplaneShape[]): ShapeFinish | und
 
 /**
  * The finish a rebuilt group keeps: an explicit finish set on the group itself (differing from what its parts shared,
- * or on a bundle/loft whose rebuild does not derive one) stays, while an inherited finish follows the rebuilt parts.
+ * or on a bundle/loft whose rebuild does not derive one) stays; an explicit reset to standard (`undefined`) on a group
+ * whose own surface finish governed its look stays standard as long as its parts still share the same finish; otherwise
+ * an inherited finish follows the rebuilt parts.
  */
 export function rebuiltGroupFinish(
   original: WorkplaneShape,
   rebuilt: WorkplaneShape,
   operation: "group" | "intersection" | "hull" | "bundle" | "loft",
 ): ShapeFinish | undefined {
-  const ownFinish = Boolean(
-    original.finish
-    && (operation === "bundle"
-      || operation === "loft"
-      || !original.groupedShapes?.length
-      || sharedSolidFinish(original.groupedShapes) !== original.finish),
-  );
-  return ownFinish ? original.finish : rebuilt.finish;
+  if (operation === "bundle" || operation === "loft") return original.finish ?? rebuilt.finish;
+  const originalShared = original.groupedShapes?.length ? sharedSolidFinish(original.groupedShapes) : undefined;
+  if (original.finish) {
+    const ownFinish = !original.groupedShapes?.length || originalShared !== original.finish;
+    return ownFinish ? original.finish : rebuilt.finish;
+  }
+  const usesGroupFinish = original.multicolor === false || Boolean(original.importedMesh) || groupDisplayMergeable(original);
+  if (!original.hole && usesGroupFinish && originalShared !== undefined && originalShared === rebuilt.finish) {
+    return undefined;
+  }
+  return rebuilt.finish;
 }
 
 /**
