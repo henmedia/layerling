@@ -209,6 +209,14 @@ export type BrailleEncoded = {
   skipped: string[];
 };
 
+function isAsciiDigit(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "0" && ch <= "9";
+}
+
+function isAsciiLetter(ch: string | undefined): boolean {
+  return ch !== undefined && ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z"));
+}
+
 /** Encodes multi-line text into Grade 1 English braille cells. Unknown characters are omitted and reported in `skipped`. */
 export function encodeBraille(text: string): BrailleEncoded {
   const normalized = text.replace(/\r\n?/g, "\n");
@@ -218,9 +226,20 @@ export function encodeBraille(text: string): BrailleEncoded {
   const skippedSeen = new Set<string>();
 
   for (const rawLine of rawLines) {
+    let cleanLine = "";
+    for (const ch of rawLine) {
+      if (isAsciiDigit(ch) || isAsciiLetter(ch) || ch in BRAILLE_PUNCTUATION) {
+        cleanLine += ch;
+      } else if (!skippedSeen.has(ch)) {
+        skippedSeen.add(ch);
+        skipped.push(ch);
+      }
+    }
+
     const cells: BrailleCell[] = [];
     let inNumber = false;
-    for (const ch of rawLine) {
+    for (let i = 0; i < cleanLine.length; i += 1) {
+      const ch = cleanLine[i];
       if (ch >= "0" && ch <= "9") {
         if (!inNumber) {
           cells.push(BRAILLE_NUMBER_SIGN);
@@ -229,26 +248,28 @@ export function encodeBraille(text: string): BrailleEncoded {
         cells.push(BRAILLE_DIGITS[ch]);
       } else if (ch >= "a" && ch <= "z") {
         if (inNumber) {
+          // UEB 6.5.2: lowercase a-j immediately following a digit, period or comma in numeric mode needs dots 56.
           if (ch <= "j") cells.push(BRAILLE_LETTER_SIGN);
           inNumber = false;
         }
         cells.push(BRAILLE_LETTERS[ch]);
       } else if (ch >= "A" && ch <= "Z") {
-        const lower = ch.toLowerCase();
-        if (inNumber) {
-          if (lower <= "j") cells.push(BRAILLE_LETTER_SIGN);
-          inNumber = false;
-        }
-        cells.push(BRAILLE_CAPITAL_SIGN);
-        cells.push(BRAILLE_LETTERS[lower]);
-      } else if (ch in BRAILLE_PUNCTUATION) {
+        // UEB 6.3.1 & 6.5.2: capital indicator (dot 6) terminates numeric mode; no grade-1 indicator precedes A-J.
         inNumber = false;
+        cells.push(BRAILLE_CAPITAL_SIGN);
+        cells.push(BRAILLE_LETTERS[ch.toLowerCase()]);
+      } else if (inNumber && (ch === "." || ch === ",")) {
+        // UEB 6.2.1: full stop (decimal point) and comma continue numeric mode.
+        cells.push(BRAILLE_PUNCTUATION[ch]);
+      } else if (!inNumber && ch === "." && isAsciiDigit(cleanLine[i + 1]) && !isAsciiLetter(cleanLine[i - 1]) && cleanLine[i - 1] !== ".") {
+        // UEB 6.2.1 / 6.7: leading decimal point before a digit starts numeric mode before dots 256.
+        cells.push(BRAILLE_NUMBER_SIGN);
+        inNumber = true;
         cells.push(BRAILLE_PUNCTUATION[ch]);
       } else {
-        if (!skippedSeen.has(ch)) {
-          skippedSeen.add(ch);
-          skipped.push(ch);
-        }
+        // UEB 6.3.1: spaces, colons, hyphens and other punctuation terminate numeric mode.
+        inNumber = false;
+        cells.push(BRAILLE_PUNCTUATION[ch]);
       }
     }
     lines.push(cells);

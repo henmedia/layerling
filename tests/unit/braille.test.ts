@@ -103,8 +103,8 @@ describe("Grade 1 English braille letter table (one by one)", () => {
     expect(encodeBraille("4a").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1, 4, 5], BRAILLE_LETTER_SIGN, [1]]]);
     // 5j: number sign, 5, letter sign, j
     expect(encodeBraille("5j").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1, 5], BRAILLE_LETTER_SIGN, [2, 4, 5]]]);
-    // 5A: number sign, 5, letter sign, capital sign, a
-    expect(encodeBraille("5A").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1, 5], BRAILLE_LETTER_SIGN, BRAILLE_CAPITAL_SIGN, [1]]]);
+    // 5A: capital sign [6] terminates numeric mode (UEB 6.3.1 & 6.5.2), so no grade-1 indicator precedes A
+    expect(encodeBraille("5A").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1, 5], BRAILLE_CAPITAL_SIGN, [1]]]);
     // 5k: k is past j, so no letter sign needed
     expect(encodeBraille("5k").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1, 5], [1, 3]]]);
     // 1 a: space ends numeric mode, so no letter sign needed
