@@ -3,8 +3,10 @@ import path from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createShapeObject, updateShapeObjectTransform } from "@/components/workplane/viewportShapeObjects";
+import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { tapeCentresNear, tapePathCache } from "@/components/workplane/viewportTape";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { planarFaceCentre } from "@/lib/faceCentre";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const SIZE = 800;
@@ -76,6 +78,100 @@ function plateWithHoleShape(
     rotationX: opts.rotX ?? 0,
     rotationZ: opts.rotZ ?? 0,
     importedMesh: { positions, baseWidth: size, baseDepth: size, baseHeight: thickness, triangleCount: positions.length / 9, sourceFormat: "json" },
+  } as WorkplaneShape;
+}
+
+function cupShape(
+  id: string,
+  opts: { outerR?: number; innerR?: number; floorY?: number; height?: number } = {},
+): WorkplaneShape {
+  const outerR = opts.outerR ?? 20;
+  const innerR = opts.innerR ?? 16;
+  const floorY = opts.floorY ?? 2;
+  const height = opts.height ?? 30;
+  const profile = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(outerR, 0),
+    new THREE.Vector2(outerR, height),
+    new THREE.Vector2(innerR, height),
+    new THREE.Vector2(innerR, floorY),
+    new THREE.Vector2(0, floorY),
+  ];
+  const indexed = new THREE.LatheGeometry(profile, 32);
+  const geom = indexed.toNonIndexed();
+  indexed.dispose();
+  const positions = Array.from(geom.getAttribute("position").array);
+  geom.dispose();
+  const size = outerR * 2;
+  return {
+    id,
+    name: id,
+    kind: "mesh",
+    color: "#1a73e8",
+    x: 0,
+    z: 0,
+    elevation: 0,
+    size,
+    width: size,
+    depth: size,
+    height,
+    rotation: 0,
+    importedMesh: { positions, baseWidth: size, baseDepth: size, baseHeight: height, triangleCount: positions.length / 9, sourceFormat: "json" },
+  } as WorkplaneShape;
+}
+
+function squarePocketShape(
+  id: string,
+  opts: { outerHalf?: number; innerHalf?: number; floorY?: number; height?: number } = {},
+): WorkplaneShape {
+  const outerHalf = opts.outerHalf ?? 22;
+  const innerHalf = opts.innerHalf ?? 16;
+  const floorY = opts.floorY ?? 2;
+  const height = opts.height ?? 30;
+  const wallOutline = new THREE.Shape([
+    new THREE.Vector2(-outerHalf, -outerHalf),
+    new THREE.Vector2(outerHalf, -outerHalf),
+    new THREE.Vector2(outerHalf, outerHalf),
+    new THREE.Vector2(-outerHalf, outerHalf),
+  ]);
+  const cavity = new THREE.Path([
+    new THREE.Vector2(-innerHalf, -innerHalf),
+    new THREE.Vector2(-innerHalf, innerHalf),
+    new THREE.Vector2(innerHalf, innerHalf),
+    new THREE.Vector2(innerHalf, -innerHalf),
+  ]);
+  wallOutline.holes.push(cavity);
+  const walls = new THREE.ExtrudeGeometry(wallOutline, { depth: height - floorY, bevelEnabled: false })
+    .rotateX(-Math.PI / 2)
+    .translate(0, floorY, 0);
+  const baseOutline = new THREE.Shape([
+    new THREE.Vector2(-outerHalf, -outerHalf),
+    new THREE.Vector2(outerHalf, -outerHalf),
+    new THREE.Vector2(outerHalf, outerHalf),
+    new THREE.Vector2(-outerHalf, outerHalf),
+  ]);
+  const base = new THREE.ExtrudeGeometry(baseOutline, { depth: floorY, bevelEnabled: false }).rotateX(-Math.PI / 2);
+  const positions = [
+    ...Array.from(walls.getAttribute("position").array),
+    ...Array.from(base.getAttribute("position").array),
+  ];
+  walls.dispose();
+  base.dispose();
+  const size = outerHalf * 2;
+  return {
+    id,
+    name: id,
+    kind: "mesh",
+    color: "#1a73e8",
+    x: 0,
+    z: 0,
+    elevation: 0,
+    size,
+    width: size,
+    depth: size,
+    height,
+    rotation: 0,
+    importedMesh: { positions, baseWidth: size, baseDepth: size, baseHeight: height, triangleCount: positions.length / 9, sourceFormat: "json" },
   } as WorkplaneShape;
 }
 
@@ -363,6 +459,57 @@ describe("Audit gp26-01: hole-centre placement snap (#2926)", () => {
     const keptSide = screenOf(stateSec, new THREE.Vector3(-8, 6, 0));
     expect(tapeCentresNear(stateSec, ["plate"], cutSide.x, cutSide.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
     expect(tapeCentresNear(stateSec, ["plate"], keptSide.x, keptSide.y, true, true, { holesOnly: true, insideOpening: true }).snap?.candidate.y).toBeCloseTo(6, 4);
+  });
+
+  it("does not snap insideOpening to a blind cup or square pocket mouth, so drops on the floor land on the floor (while keeping 14 px mouth reach)", () => {
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+    camera.position.set(0, 140, 60);
+    camera.lookAt(0, 15, 0);
+
+    // 1. Round cup: floor at y=2, mouth at y=30.
+    const cup = cupShape("cup", { outerR: 20, innerR: 16, floorY: 2, height: 30 });
+    const cupState = makeState([cup], camera);
+    const mouthScreen = screenOf(cupState, new THREE.Vector3(0, 30, 0));
+    const floorCenterScreen = screenOf(cupState, new THREE.Vector3(0, 2, 0));
+    const floorOffCenterScreen = screenOf(cupState, new THREE.Vector3(6, 2, 0));
+    // Verify the test geometry separates floor from mouth well beyond 14 px.
+    expect(Math.hypot(floorCenterScreen.x - mouthScreen.x, floorCenterScreen.y - mouthScreen.y)).toBeGreaterThan(25);
+
+    // Drop on the cup floor centre: must NOT snap to mouth at y=30; fallback surface hit lands on the floor at y=2.
+    expect(tapeCentresNear(cupState, ["cup"], floorCenterScreen.x, floorCenterScreen.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+    aimPickRay(cupState, floorCenterScreen.x, floorCenterScreen.y, RENDER_LAYER_SHAPES);
+    const centerHit = firstShapeHit(cupState, { needsFace: true });
+    expect(centerHit?.point.y).toBeCloseTo(2, 3);
+    const centerMesh = centerHit!.object as THREE.Mesh<THREE.BufferGeometry>;
+    const centerPos = centerMesh.geometry.getAttribute("position");
+    const floorFace = planarFaceCentre(centerPos.array, centerMesh.geometry.index?.array ?? null, centerHit!.faceIndex!, 200_000);
+    expect(floorFace).not.toBeNull();
+    const floorCentreWorld = new THREE.Vector3(...floorFace!.centre).applyMatrix4(centerMesh.matrixWorld);
+    expect(floorCentreWorld.y).toBeCloseTo(2, 3);
+    expect(Math.hypot(floorCentreWorld.x, floorCentreWorld.z)).toBeLessThan(0.1);
+
+    // Drop off-centre on the cup floor: must NOT snap to mouth at y=30; fallback hit lands on the floor at y=2.
+    expect(tapeCentresNear(cupState, ["cup"], floorOffCenterScreen.x, floorOffCenterScreen.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+    aimPickRay(cupState, floorOffCenterScreen.x, floorOffCenterScreen.y, RENDER_LAYER_SHAPES);
+    const offHit = firstShapeHit(cupState, { needsFace: true });
+    expect(offHit?.point.y).toBeCloseTo(2, 3);
+
+    // Drop within 14 px of the cup mouth centre: keeps the 14 px reach as on main.
+    const nearMouth = tapeCentresNear(cupState, ["cup"], mouthScreen.x + 5, mouthScreen.y, true, true, { holesOnly: true, insideOpening: true }).snap?.candidate;
+    expect(nearMouth?.centre).toBe("hole");
+    expect(nearMouth?.y).toBeCloseTo(30, 4);
+
+    // 2. Blind square pocket: floor at y=2, mouth at y=30.
+    const pocket = squarePocketShape("pocket", { outerHalf: 22, innerHalf: 16, floorY: 2, height: 30 });
+    const pocketState = makeState([pocket], camera);
+    const pocketMouth = screenOf(pocketState, new THREE.Vector3(0, 30, 0));
+    const pocketFloorCenter = screenOf(pocketState, new THREE.Vector3(0, 2, 0));
+    const pocketFloorOff = screenOf(pocketState, new THREE.Vector3(6, 2, 0));
+    expect(tapeCentresNear(pocketState, ["pocket"], pocketFloorCenter.x, pocketFloorCenter.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+    expect(tapeCentresNear(pocketState, ["pocket"], pocketFloorOff.x, pocketFloorOff.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+    const nearPocketMouth = tapeCentresNear(pocketState, ["pocket"], pocketMouth.x + 5, pocketMouth.y, true, true, { holesOnly: true, insideOpening: true }).snap?.candidate;
+    expect(nearPocketMouth?.centre).toBe("hole");
+    expect(nearPocketMouth?.y).toBeCloseTo(30, 4);
   });
 
   it("wires insideOpening for faceCentre === 'always' and refreshes cruise ghost when Alt toggles with pointer still", () => {

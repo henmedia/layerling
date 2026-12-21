@@ -316,11 +316,12 @@ export function tapeMeshFaces(mesh: THREE.Mesh) {
 }
 
 /**
- * A closed round edge in the room: the rim of a hole, of a cylinder, of a boss. `open` is worked out when it is first
- * offered. `inner`: a regular polygon's rim, such as a hexagon hole's, reaches in to the middle of its sides, this far
- * from its middle; `radius` is then the distance to its corners (Discussion #2464).
+ * A closed round edge in the room: the rim of a hole, of a cylinder, of a boss. `open` and `through` are worked out
+ * when it is first offered (`through` means no face of the same body lies behind the opening along its axis, unlike a
+ * blind pocket or cup). `inner`: a regular polygon's rim, such as a hexagon hole's, reaches in to the middle of its
+ * sides, this far from its middle; `radius` is then the distance to its corners (Discussion #2464).
  */
-export type TapeRim = { center: THREE.Vector3; radius: number; normal: THREE.Vector3; open?: boolean; inner?: number };
+export type TapeRim = { center: THREE.Vector3; radius: number; normal: THREE.Vector3; open?: boolean; through?: boolean; inner?: number };
 
 const tapeRimCache = new WeakMap<THREE.Vector3[][], TapeRim[]>();
 const tapeCadEdgeRimCache = new WeakMap<THREE.Object3D, {
@@ -590,13 +591,7 @@ export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], c
   return found;
 }
 
-/**
- * Whether the middle of a round edge is open, as in a hole, or filled, as on the top of a cylinder or at the foot of
- * a boss standing on a plate: a face across the middle fills it, and so does the body itself when the middle lies
- * inside it, behind an odd number of its faces along the axis. The faces are counted once where the ray meets
- * several at one spot (the middle of a fan of triangles).
- */
-export function tapeRimOpen(body: THREE.Object3D, rim: TapeRim) {
+function tapeRimPass(body: THREE.Object3D, rim: TapeRim): { open: boolean; through: boolean } {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(RENDER_LAYER_SHAPES);
   const distances = (origin: THREE.Vector3, direction: THREE.Vector3) => {
@@ -604,19 +599,32 @@ export function tapeRimOpen(body: THREE.Object3D, rim: TapeRim) {
     const found = raycaster.intersectObject(body, true).filter((entry) => entry.object instanceof THREE.Mesh).map((entry) => entry.distance).sort((a, b) => a - b);
     return found.filter((distance, index) => index === 0 || distance - found[index - 1] > 1e-4);
   };
+  let through = true;
   const openAt = (point: THREE.Vector3) => {
     const along = distances(point.clone().addScaledVector(rim.normal, -0.05), rim.normal);
     const back = distances(point.clone().addScaledVector(rim.normal, 0.05), rim.normal.clone().negate());
     if ((along[0] ?? Infinity) <= 0.1 || (back[0] ?? Infinity) <= 0.1) return false;
+    if (along.length > 0 || back.length > 0) through = false;
     return along.length % 2 === 0;
   };
-  if (!openAt(rim.center)) return false;
+  if (!openAt(rim.center)) return { open: false, through: false };
   // Open all the way out to near the rim, too: round a smaller hole in its middle, the face of a nut or of a plate
   // with a square hole is filled, though its middle is open (Discussion #2464).
   const across = new THREE.Vector3(1, 0, 0).cross(rim.normal);
   if (across.lengthSq() < 1e-6) across.set(0, 1, 0).cross(rim.normal);
   across.normalize().multiplyScalar((rim.inner ?? rim.radius) * 0.85);
-  return [0, 1, 2].every((step) => openAt(rim.center.clone().add(across.clone().applyAxisAngle(rim.normal, (step * 2 * Math.PI) / 3))));
+  const open = [0, 1, 2].every((step) => openAt(rim.center.clone().add(across.clone().applyAxisAngle(rim.normal, (step * 2 * Math.PI) / 3))));
+  return { open, through: open && through };
+}
+
+/**
+ * Whether the middle of a round edge is open, as in a hole, or filled, as on the top of a cylinder or at the foot of
+ * a boss standing on a plate: a face across the middle fills it, and so does the body itself when the middle lies
+ * inside it, behind an odd number of its faces along the axis. The faces are counted once where the ray meets
+ * several at one spot (the middle of a fan of triangles).
+ */
+export function tapeRimOpen(body: THREE.Object3D, rim: TapeRim) {
+  return tapeRimPass(body, rim).open;
 }
 
 /**
@@ -685,7 +693,7 @@ export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "ce
 export type TapeCentresOptions = {
   /** Only open rims (holes, tube bores) count, skipping solid cylinder/boss caps and edge-on rims (#2926). */
   holesOnly?: boolean;
-  /** Also snap when the pointer ray passes anywhere inside an open hole's opening (drag-and-drop "always" mode). */
+  /** Also snap when the pointer ray passes anywhere inside a through-hole's opening (drag-and-drop "always" mode). */
   insideOpening?: boolean;
   /** Caller reads only `snap.candidate` (not `offers` or `snap.rim.screenRadius`), allowing tight reach culling. */
   snapOnly?: boolean;
@@ -842,6 +850,13 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // With holesOnly, solid cylinder/boss caps are left out too so flat faces keep their own placement snap (#2926).
   // Walk past hidden or closed rims instead of truncating at 4, stopping once no coaxial front rim can still be within 2 px.
   const needsOpen = (rim: TapeRim) => holesOnly || rim.inner !== undefined;
+  const checkRim = (target: THREE.Object3D, rim: TapeRim) => {
+    if (rim.open === undefined || rim.through === undefined) {
+      const pass = tapeRimPass(target, rim);
+      rim.open = pass.open;
+      rim.through = pass.through;
+    }
+  };
   let first: (typeof rims)[number] | undefined;
   let chosen: (typeof rims)[number] | undefined;
   for (const entry of rims) {
@@ -849,7 +864,10 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     if (first && (entry.target !== first.target || !coaxial(first.rim, entry.rim) || Math.abs(entry.distance - first.distance) > 2 || entry.depth >= chosen!.depth)) continue;
     if (needsOpen(entry.rim) && entry.rim.open === false) continue;
     if (worldPointHidden(entry.rim.center, state, undefined, surfaces())) continue;
-    if (needsOpen(entry.rim) && !(entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))) continue;
+    if (needsOpen(entry.rim)) {
+      checkRim(entry.target, entry.rim);
+      if (!entry.rim.open) continue;
+    }
     if (!first) first = entry;
     chosen = entry;
   }
@@ -858,16 +876,17 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     insideRims.sort((a, b) => a.t - b.t || a.entry.rim.radius - b.entry.rim.radius);
     for (const candidate of insideRims) {
       const { entry, hit } = candidate;
-      if (needsOpen(entry.rim) && entry.rim.open === false) continue;
+      if (entry.rim.open === false || entry.rim.through === false) continue;
       if (worldPointHidden(entry.rim.center, state, undefined, surfaces()) || worldPointHidden(hit, state, undefined, surfaces())) continue;
-      if (needsOpen(entry.rim) && !(entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))) continue;
+      checkRim(entry.target, entry.rim);
+      if (!entry.rim.open || !entry.rim.through) continue;
       chosen = entry;
       insideSnap = true;
       break;
     }
   }
   for (const entry of chosen ? [chosen] : []) {
-    entry.rim.open ??= tapeRimOpen(entry.target, entry.rim);
+    checkRim(entry.target, entry.rim);
     rimFound = {
       point: entry.rim.center,
       kind: entry.rim.open ? "hole" : "circle",
