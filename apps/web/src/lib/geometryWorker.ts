@@ -103,8 +103,8 @@ function settle(requestId: number) {
 function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   return new Promise<T>((resolve, reject) => {
-    Promise.resolve().then(fallback).then(
-      (value) => { if (!signal?.aborted) resolve(value); },
+    Promise.resolve().then(() => (signal?.aborted ? undefined : fallback())).then(
+      (value) => { if (!signal?.aborted) resolve(value as T); },
       (error) => { if (!signal?.aborted) reject(error); },
     );
   });
@@ -336,8 +336,10 @@ export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], 
  * the same as part by part. A preview the signal calls off never answers.
  */
 export async function previewStretchOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, length: number, signal: AbortSignal, stretchOptions?: StretchOptions): Promise<WorkplaneShape[] | null> {
+  if (signal.aborted) return new Promise<WorkplaneShape[] | null>(() => {});
   if (containsText([...targets])) return null;
   const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch, options) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true, options), undefined, length, undefined, stretchOptions);
+  if (signal.aborted || outcome.status === "cancelled") return new Promise<WorkplaneShape[] | null>(() => {});
   if (outcome.status !== "done" || outcome.splitCount === 0) return null;
   return [...outcome.replacements.values()].flat();
 }
@@ -459,7 +461,7 @@ export async function analyseMoldOffThread(targets: readonly WorkplaneShape[], o
   if (!("missing" in first)) return first;
   // The worker started anew in between and keeps nothing: once more, with the shapes.
   const second = await ask(true);
-  return "missing" in second ? onPage() : second;
+  return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
 /** The master kept for the mold panel is let go, here and in the worker. */
@@ -659,7 +661,7 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   if (!("missing" in first)) return first;
   // The worker started anew in between and keeps nothing: once more, with the mesh.
   const second = await ask(true);
-  return "missing" in second ? onPage() : second;
+  return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
 /** The mesh kept for the simplify panel is let go, here and in the worker. */
@@ -774,17 +776,20 @@ export function createFaceReadKeeper(onRead: (fingerprint: string, positions: Fl
     async forClick(shape: WorkplaneShape, fingerprint: string, signal: AbortSignal, unchanged: () => boolean): Promise<Float64Array> {
       if (!faceReadInWorker(shape)) return faceReadPositionsOffThread(shape, signal);
       const never = () => new Promise<never>(() => undefined);
+      if (signal.aborted) return never();
       const ahead = kept?.fingerprint === fingerprint ? kept : null;
       if (ahead) {
         const positions = await showBusyWhile(raceAbort(ahead.read, signal));
+        if (signal.aborted) return never();
         if (positions) return positions;
-        if (signal.aborted || (ahead.abort.signal.aborted && !unchanged())) return never();
+        if (ahead.abort.signal.aborted && !unchanged()) return never();
         // A quiet read that failed, or one dropped while the body stayed as it is: the click reads for itself.
       }
       const own = keep(shape, fingerprint, false);
       const positions = await raceAbort(own.read, signal);
+      if (signal.aborted) return never();
       if (positions) return positions;
-      if (!signal.aborted && own.failure !== undefined) throw own.failure;
+      if (own.failure !== undefined) throw own.failure;
       return never();
     },
     drop(closing = false) {
