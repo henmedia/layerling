@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fourth pass, part 10 (builder speed):** Faster with the same results: recognising round surfaces of an imported mesh (Make exact) about a third faster, hollow cone bricks up to 1.3 times, Gridfinity bins with compartments up to 1.3 times, and helical gears up to 2 times faster to build, with the same edges and triangles as before.
+
 - **Whole-project check, twenty-fourth pass, part 11 (interactions):** Hatching of flush faces no longer appears on preview ghosts, rulers and reference images, nor in clean image exports and design pictures; switching a Wall-System board to another part through the AI bridge no longer keeps the board's pattern settings.
 
 - **Whole-project check, twenty-fourth pass, part 12 (flush hatch speed):** Faster hatching of flush faces: large or round bodies lying flush on each other are compared many times faster (up to 60 times on spheres), and an unchanged scene is no longer recomputed on every view update.
