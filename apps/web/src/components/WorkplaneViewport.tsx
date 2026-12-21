@@ -8628,12 +8628,14 @@ export function WorkplaneViewport({
     // wall or looking through it, so this comes before the face under the pointer.
     if (faceCentre) {
       const ids = shapesRef.current.filter((shape) => !shape.hidden && !shape.previewOnly && !passed?.has(shape.id)).map((shape) => shape.id);
+      const previews = shapesRef.current.filter((shape) => shape.previewOnly).map((shape) => shape.id);
+      const ignoreOcclusion = previews.length ? new Set([...(passed ?? []), ...previews]) : passed;
       // true: a body that shows no edge lines offers the rims of its holes all the same.
-      const spot = tapeCentresNear(state, ids, clientX, clientY, true, true).snap?.candidate;
+      const spot = tapeCentresNear(state, ids, clientX, clientY, true, true, { holesOnly: true, ignoreOcclusion }).snap?.candidate;
       // The search looks at the rims to see whether a body hides them; the ray goes back under the pointer.
       aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-      // The middle of a round edge counts, a hole or the ring of a tube; flat faces have their own snap below.
-      if (spot && spot.centre !== "face" && spot.surfaceNormal) {
+      // Only open rims (holes or a tube's bore) snap here; flat faces and solid caps have their own snap below.
+      if (spot && spot.centre === "hole" && spot.surfaceNormal) {
         const axis = new THREE.Vector3(...spot.surfaceNormal).normalize();
         // A rim does not say which way it faces: towards the one looking at it. In perspective that is the line from
         // the camera to the rim, not the direction the camera points.

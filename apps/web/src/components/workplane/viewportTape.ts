@@ -486,10 +486,24 @@ export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "ce
  * centre to another moves the body centre to centre. A hole cut into a group counts as the group's, whose edges are
  * the ones drawn.
  */
-export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number, allEdges = false, rimsOnly = false): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
+export type TapeCentresOptions = {
+  /** Only open rims (holes, tube bores) count, skipping solid cylinder/boss caps and edge-on rims (#2926). */
+  holesOnly?: boolean;
+  /** Shapes ignored when testing whether a surface hides a rim (reference images, previews). */
+  ignoreOcclusion?: ReadonlySet<string>;
+};
+
+/** A hole viewed closer to edge-on than this (~2.9°) is an invisible sliver with an ambiguous normal side. */
+const HOLE_EDGE_ON_SINE = 0.05;
+
+export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number, allEdges = false, rimsOnly = false, options?: TapeCentresOptions): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
+  const holesOnly = options?.holesOnly === true;
+  const ignoreOcclusion = options?.ignoreOcclusion;
   // The surfaces that can hide a rim or a face's middle, gathered once for the whole pick.
   let opaque: THREE.Mesh[] | undefined;
-  const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
+  const surfaces = () => (opaque ??= ignoreOcclusion?.size
+    ? opaqueShapeSurfaces(state).filter((mesh) => !ignoreOcclusion.has(mesh.userData.shapeId as string))
+    : opaqueShapeSurfaces(state));
   const rect = state.renderer.domElement.getBoundingClientRect();
   const pointerX = clientX - rect.left;
   const pointerY = clientY - rect.top;
@@ -515,6 +529,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   type Found = { point: THREE.Vector3; kind: TapeCentreKind; shapeId: string; normal: THREE.Vector3 | null; distance: number; depth: number; rim?: TapeCentreRim };
 
   // The rims around or near the pointer, the nearest first; of two the same distance away, the one in front.
+  const isPerspective = state.camera instanceof THREE.PerspectiveCamera;
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
   const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number; screenRadius: number }> = [];
   targets.forEach((target) => {
@@ -523,6 +538,10 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
       if (!position || position.count < 4) return;
       tapePathRims(tapeWorldPaths(child, position)).forEach((rim) => {
         if (!rim || !notClipped(rim.center)) return;
+        if (holesOnly) {
+          const sight = isPerspective ? rim.center.clone().sub(cameraPosition).normalize() : viewDirection;
+          if (Math.abs(rim.normal.dot(sight)) < HOLE_EDGE_ON_SINE) return;
+        }
         const centre = screenOf(rim.center);
         const side = screenOf(rim.center.clone().addScaledVector(cameraRight, rim.radius));
         if (!centre || !side) return;
@@ -544,8 +563,9 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   };
   let rimFound: Found | null = null;
   // A polygon only as the rim of a hole: the top of a box or a prism has the middle of its face already.
+  // With holesOnly, solid cylinder/boss caps are left out too so flat faces keep their own placement snap (#2926).
   const seen = rims.slice(0, 4).filter((entry) => !worldPointHidden(entry.rim.center, state, undefined, surfaces())
-    && (entry.rim.inner === undefined || (entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))));
+    && ((!holesOnly && entry.rim.inner === undefined) || (entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))));
   const first = seen[0];
   // Of the rims seen, the first; or a rim of the same hole in front of it, about as near the pointer.
   const chosen = first ? seen.reduce((best, entry) => (entry.target === first.target && coaxial(first.rim, entry.rim)
