@@ -59,13 +59,23 @@ export type FlushHatchOptions = {
   planeCache?: FlushHatchPlaneCache;
 };
 
+/** Near-side renderOrder for same-facing coplanar flush faces (after holes/transparent bodies at 0, before selected edges at 2). */
+export const FLUSH_HATCH_SAME_FACING_RENDER_ORDER = 1;
+
+/** Near-side renderOrder for opposite-facing contact faces (before holes/transparent bodies at 0 so a hole in front blends over the contact hatch instead of occluding it). */
+export const FLUSH_HATCH_CONTACT_RENDER_ORDER = -1;
+
 export type FlushHatchResult = {
-  /** Flat world-space triangle positions [x0,y0,z0, ...]. */
+  /** Flat world-space triangle positions [x0,y0,z0, ...] (same-facing triangles first, then opposite-facing contact triangles). */
   positions: Float32Array;
   /** Flat 2D plane-space UVs [u0,v0, ...] in millimetres (scaled by hatch spacing when rendering). */
   uvs: Float32Array;
-  /** Number of output triangles. */
+  /** Total number of output triangles (`sameFacingTriangleCount + oppositeFacingTriangleCount`). */
   triangleCount: number;
+  /** Number of leading triangles from same-facing coplanar pairs (e.g. two tops at the same height). */
+  sameFacingTriangleCount: number;
+  /** Number of trailing triangles from opposite-facing contact pairs (e.g. a body resting face-to-face on another). */
+  oppositeFacingTriangleCount: number;
   /** Total overlapping flush area in mm^2. */
   overlapArea: number;
   /** Number of distinct coplanar face pairs that produced an overlap. */
@@ -207,12 +217,11 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
 
   const findInNeighborhood = (
     nx: number, ny: number, nz: number, d: number,
-    snx: number, sny: number, snz: number, sd: number,
   ): PlanarFaceGroup | undefined => {
-    const vx = snx * normalBucketScale;
-    const vy = sny * normalBucketScale;
-    const vz = snz * normalBucketScale;
-    const vd = sd / distBucketSize;
+    const vx = nx * normalBucketScale;
+    const vy = ny * normalBucketScale;
+    const vz = nz * normalBucketScale;
+    const vd = d / distBucketSize;
 
     const qx0 = Math.round(vx);
     const qy0 = Math.round(vy);
@@ -242,9 +251,6 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
               if (dot >= FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d - d) <= distTol) {
                 return g;
               }
-              if (dot <= -FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(g.d + d) <= distTol) {
-                return g;
-              }
             }
           }
         }
@@ -264,6 +270,10 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
     const index = geometry.getIndex();
     const triCount = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
     if (triCount === 0) continue;
+
+    // A negatively scaled (mirrored) transform reverses triangle winding; flip the cross product back so outward
+    // normals stay outward and same-facing vs opposite-facing contact classification remains exact.
+    const windingSign = matrixWorld.determinant() < 0 ? -1 : 1;
 
     const e = matrixWorld.elements;
     const isAffine = e[3] === 0 && e[7] === 0 && e[11] === 0 && e[15] === 1;
@@ -356,40 +366,13 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
       const lenSq = cx * cx + cy * cy + cz * cz;
       if (lenSq < 1e-12) continue;
 
-      const invLen = 1 / Math.sqrt(lenSq);
-      const rawNx = cx * invLen;
-      const rawNy = cy * invLen;
-      const rawNz = cz * invLen;
-      const rawD = rawNx * v0x + rawNy * v0y + rawNz * v0z;
+      const invLen = windingSign / Math.sqrt(lenSq);
+      const nx = cx * invLen;
+      const ny = cy * invLen;
+      const nz = cz * invLen;
+      const d = nx * v0x + ny * v0y + nz * v0z;
 
-      const flip = canonicalizeShouldFlip(rawNx, rawNy, rawNz);
-      const nx = flip ? -rawNx : rawNx;
-      const ny = flip ? -rawNy : rawNy;
-      const nz = flip ? -rawNz : rawNz;
-      const d = flip ? -rawD : rawD;
-
-      let target = findInNeighborhood(nx, ny, nz, d, nx, ny, nz, d);
-      if (!target) {
-        const ax = Math.abs(nx);
-        const ay = Math.abs(ny);
-        const az = Math.abs(nz);
-        let max1 = ax;
-        let max2 = ay;
-        if (max2 > max1) {
-          max1 = ay;
-          max2 = ax;
-        }
-        if (az > max1) {
-          max2 = max1;
-          max1 = az;
-        } else if (az > max2) {
-          max2 = az;
-        }
-        // Near a dominant-axis tie (45-deg seam), coplanar triangles may canonicalize to opposite signs.
-        if (max1 - max2 <= 0.04) {
-          target = findInNeighborhood(nx, ny, nz, d, -nx, -ny, -nz, -d);
-        }
-      }
+      const target = findInNeighborhood(nx, ny, nz, d);
 
       if (target) {
         if (target.coords.length < maxGroupCoords) {
@@ -1104,6 +1087,8 @@ export function computeFlushHatch(
     positions: new Float32Array(0),
     uvs: new Float32Array(0),
     triangleCount: 0,
+    sameFacingTriangleCount: 0,
+    oppositeFacingTriangleCount: 0,
     overlapArea: 0,
     flushPlanePairCount: 0,
     testedBodyPairs: 0,
@@ -1174,7 +1159,13 @@ export function computeFlushHatch(
     return { ...empty, skippedBodyIds };
   }
 
-  const out: HatchOutputBuffer = {
+  const sameOut: HatchOutputBuffer = {
+    positions: new Float32Array(0),
+    posLen: 0,
+    uvs: new Float32Array(0),
+    uvLen: 0,
+  };
+  const oppositeOut: HatchOutputBuffer = {
     positions: new Float32Array(0),
     posLen: 0,
     uvs: new Float32Array(0),
@@ -1260,11 +1251,12 @@ export function computeFlushHatch(
         return;
       }
 
+      const targetOut = sign > 0 ? sameOut : oppositeOut;
       const planeOverlapArea = clipSharedPlaneTriangles(
         projA, projB, edgeEps,
         nx, ny, nz, planeD,
         ux, uy, uz, vx, vy, vz,
-        bufA, bufB, out,
+        bufA, bufB, targetOut,
       );
 
       if (planeOverlapArea >= FLUSH_HATCH_MIN_OVERLAP_AREA) {
@@ -1292,10 +1284,37 @@ export function computeFlushHatch(
     }
   }
 
+  const sameFacingTriangleCount = sameOut.posLen / 9;
+  const oppositeFacingTriangleCount = oppositeOut.posLen / 9;
+  const totalPosLen = sameOut.posLen + oppositeOut.posLen;
+  const totalUvLen = sameOut.uvLen + oppositeOut.uvLen;
+
+  let positions: Float32Array;
+  let uvs: Float32Array;
+  if (totalPosLen === 0) {
+    positions = new Float32Array(0);
+    uvs = new Float32Array(0);
+  } else if (oppositeOut.posLen === 0) {
+    positions = sameOut.positions.slice(0, sameOut.posLen);
+    uvs = sameOut.uvs.slice(0, sameOut.uvLen);
+  } else if (sameOut.posLen === 0) {
+    positions = oppositeOut.positions.slice(0, oppositeOut.posLen);
+    uvs = oppositeOut.uvs.slice(0, oppositeOut.uvLen);
+  } else {
+    positions = new Float32Array(totalPosLen);
+    positions.set(sameOut.positions.subarray(0, sameOut.posLen), 0);
+    positions.set(oppositeOut.positions.subarray(0, oppositeOut.posLen), sameOut.posLen);
+    uvs = new Float32Array(totalUvLen);
+    uvs.set(sameOut.uvs.subarray(0, sameOut.uvLen), 0);
+    uvs.set(oppositeOut.uvs.subarray(0, oppositeOut.uvLen), sameOut.uvLen);
+  }
+
   return {
-    positions: out.posLen === 0 ? new Float32Array(0) : out.positions.slice(0, out.posLen),
-    uvs: out.uvLen === 0 ? new Float32Array(0) : out.uvs.slice(0, out.uvLen),
-    triangleCount: out.posLen / 9,
+    positions,
+    uvs,
+    triangleCount: sameFacingTriangleCount + oppositeFacingTriangleCount,
+    sameFacingTriangleCount,
+    oppositeFacingTriangleCount,
     overlapArea: totalArea,
     flushPlanePairCount,
     testedBodyPairs: pairs.length,
@@ -1395,12 +1414,13 @@ export function collectShapeSurfaceMeshes(object: THREE.Object3D): FlushHatchMes
   return meshes;
 }
 
-function buildScaledFlushHatchUvs(result: FlushHatchResult): Float32Array {
-  const spacing = flushHatchSpacing(result.positions);
-  const scaledUvs = new Float32Array(result.uvs.length);
-  const invSpacing = 1 / spacing;
-  for (let i = 0; i < result.uvs.length; i += 1) {
-    scaledUvs[i] = result.uvs[i] * invSpacing;
+const FLUSH_HATCH_SAME_FACING_NAME = "FlushHatchSameFacing";
+const FLUSH_HATCH_CONTACT_NAME = "FlushHatchContact";
+
+function scaleFlushHatchUvs(uvs: Float32Array, invSpacing: number): Float32Array {
+  const scaledUvs = new Float32Array(uvs.length);
+  for (let i = 0; i < uvs.length; i += 1) {
+    scaledUvs[i] = uvs[i] * invSpacing;
   }
   return scaledUvs;
 }
@@ -1426,51 +1446,16 @@ function syncMaterialClippingPlanes(material: THREE.Material, clippingPlanes: TH
   return true;
 }
 
-/**
- * Updates an existing FlushHatchOverlay mesh in place so the material (and any per-material
- * plate-split clones in renderFrame.ts) stays alive across drag and selection updates.
- * Returns true if the geometry or clipping planes changed and a redraw is needed.
- */
-export function updateFlushHatchMesh(
-  mesh: THREE.Mesh,
-  result: FlushHatchResult,
-  clippingPlanes: THREE.Plane[] | null = null,
-): boolean {
-  const scaledUvs = buildScaledFlushHatchUvs(result);
-  const prevGeo = mesh.geometry;
-  const prevPos = prevGeo.getAttribute("position")?.array as Float32Array | undefined;
-  const prevUv = prevGeo.getAttribute("uv")?.array as Float32Array | undefined;
-  let changed = false;
-
-  if (!sameFloat32Contents(prevPos, result.positions) || !sameFloat32Contents(prevUv, scaledUvs)) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(result.positions, 3));
-    geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
-    mesh.geometry = geometry;
-    prevGeo.dispose();
-    changed = true;
-  }
-
-  if (!Array.isArray(mesh.material) && syncMaterialClippingPlanes(mesh.material, clippingPlanes)) {
-    changed = true;
-  }
-  return changed;
-}
-
-/**
- * Builds a single Three.js overlay Mesh for a FlushHatchResult, ready to sit above faces
- * (-3 polygonOffset), after holes and transparent solids (renderOrder 1, depthWrite false),
- * and behind selected edge lines (renderOrder 2) and helper lines.
- */
-export function buildFlushHatchMesh(
-  result: FlushHatchResult,
-  clippingPlanes: THREE.Plane[] | null = null,
-): THREE.Mesh | null {
-  if (result.triangleCount === 0) return null;
-  const scaledUvs = buildScaledFlushHatchUvs(result);
-
+function createFlushHatchSubMesh(
+  name: string,
+  orientation: "same" | "opposite",
+  renderOrder: number,
+  positions: Float32Array,
+  scaledUvs: Float32Array,
+  clippingPlanes: THREE.Plane[] | null,
+): THREE.Mesh {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(result.positions, 3));
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
 
   const material = new THREE.MeshBasicMaterial({
@@ -1486,8 +1471,136 @@ export function buildFlushHatchMesh(
   });
 
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = "FlushHatchOverlay";
-  mesh.renderOrder = 1;
+  mesh.name = name;
+  mesh.renderOrder = renderOrder;
+  mesh.userData.flushHatchOrientation = orientation;
   mesh.raycast = () => undefined;
   return mesh;
+}
+
+function syncFlushHatchSubMesh(
+  overlay: THREE.Group,
+  name: string,
+  orientation: "same" | "opposite",
+  renderOrder: number,
+  posSlice: Float32Array,
+  uvSlice: Float32Array,
+  invSpacing: number,
+  clippingPlanes: THREE.Plane[] | null,
+): boolean {
+  const existing = overlay.children.find((child) => child instanceof THREE.Mesh && child.name === name) as THREE.Mesh | undefined;
+  if (posSlice.length === 0) {
+    if (!existing) return false;
+    let changed = false;
+    if (existing.visible) {
+      existing.visible = false;
+      changed = true;
+    }
+    const prevGeo = existing.geometry;
+    const prevPos = prevGeo.getAttribute("position");
+    if (prevPos && prevPos.count > 0) {
+      existing.geometry = new THREE.BufferGeometry();
+      prevGeo.dispose();
+      changed = true;
+    }
+    if (!Array.isArray(existing.material) && syncMaterialClippingPlanes(existing.material, clippingPlanes)) {
+      changed = true;
+    }
+    return changed;
+  }
+
+  const scaledUvs = scaleFlushHatchUvs(uvSlice, invSpacing);
+  if (!existing) {
+    const ownedPos = posSlice.byteOffset === 0 && posSlice.length === posSlice.buffer.byteLength / 4
+      ? posSlice
+      : posSlice.slice();
+    const mesh = createFlushHatchSubMesh(name, orientation, renderOrder, ownedPos, scaledUvs, clippingPlanes);
+    mesh.layers.mask = overlay.layers.mask;
+    overlay.add(mesh);
+    return true;
+  }
+
+  let changed = false;
+  if (!existing.visible) {
+    existing.visible = true;
+    changed = true;
+  }
+  const prevGeo = existing.geometry;
+  const prevPos = prevGeo.getAttribute("position")?.array as Float32Array | undefined;
+  const prevUv = prevGeo.getAttribute("uv")?.array as Float32Array | undefined;
+  if (!sameFloat32Contents(prevPos, posSlice) || !sameFloat32Contents(prevUv, scaledUvs)) {
+    const ownedPos = posSlice.byteOffset === 0 && posSlice.length === posSlice.buffer.byteLength / 4
+      ? posSlice
+      : posSlice.slice();
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(ownedPos, 3));
+    geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
+    existing.geometry = geometry;
+    prevGeo.dispose();
+    changed = true;
+  }
+  if (!Array.isArray(existing.material) && syncMaterialClippingPlanes(existing.material, clippingPlanes)) {
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * Updates an existing FlushHatchOverlay group in place so its per-orientation materials (and any
+ * per-material plate-split clones in renderFrame.ts) stay alive across drag and selection updates.
+ * Returns true if any geometry, visibility, or clipping plane changed and a redraw is needed.
+ */
+export function updateFlushHatchMesh(
+  overlay: THREE.Group,
+  result: FlushHatchResult,
+  clippingPlanes: THREE.Plane[] | null = null,
+): boolean {
+  const invSpacing = 1 / flushHatchSpacing(result.positions);
+  const samePosEnd = result.sameFacingTriangleCount * 9;
+  const sameUvEnd = result.sameFacingTriangleCount * 6;
+  const samePos = result.positions.subarray(0, samePosEnd);
+  const sameUv = result.uvs.subarray(0, sameUvEnd);
+  const oppPos = result.positions.subarray(samePosEnd);
+  const oppUv = result.uvs.subarray(sameUvEnd);
+
+  const sameChanged = syncFlushHatchSubMesh(
+    overlay,
+    FLUSH_HATCH_SAME_FACING_NAME,
+    "same",
+    FLUSH_HATCH_SAME_FACING_RENDER_ORDER,
+    samePos,
+    sameUv,
+    invSpacing,
+    clippingPlanes,
+  );
+  const oppChanged = syncFlushHatchSubMesh(
+    overlay,
+    FLUSH_HATCH_CONTACT_NAME,
+    "opposite",
+    FLUSH_HATCH_CONTACT_RENDER_ORDER,
+    oppPos,
+    oppUv,
+    invSpacing,
+    clippingPlanes,
+  );
+  return sameChanged || oppChanged;
+}
+
+/**
+ * Builds a Three.js overlay Group for a FlushHatchResult split by face orientation:
+ * - Same-facing coplanar faces draw at renderOrder 1 (after holes/transparent solids at 0, before selected edges at 2).
+ * - Opposite-facing contact faces draw at renderOrder -1 (before holes/transparent solids at 0 so a hole in front
+ *   blends over the contact hatch instead of occluding it with depthWrite).
+ * Each orientation gets its own MeshBasicMaterial so per-mesh plate clipping in renderFrame.ts stays independent.
+ */
+export function buildFlushHatchMesh(
+  result: FlushHatchResult,
+  clippingPlanes: THREE.Plane[] | null = null,
+): THREE.Group | null {
+  if (result.triangleCount === 0) return null;
+  const overlay = new THREE.Group();
+  overlay.name = "FlushHatchOverlay";
+  overlay.raycast = () => undefined;
+  updateFlushHatchMesh(overlay, result, clippingPlanes);
+  return overlay;
 }

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildFlushHatchMesh, collectShapeSurfaceMeshes, computeFlushHatch } from "@/lib/flushHatch";
 import { RENDER_LAYER_PREVIEWS } from "@/components/workplane/viewportPicking";
+import { setObjectRenderLayer } from "@/components/workplane/ViewportOverlays";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import {
   renderFrame,
@@ -79,10 +80,11 @@ function makeScene(shapes: WorkplaneShape[], selectedIds: string[], withHatch: b
     }));
     const result = computeFlushHatch(bodies, selectedIds);
     expect(result.triangleCount).toBeGreaterThan(0);
-    hatchMesh = buildFlushHatchMesh(result);
-    expect(hatchMesh).not.toBeNull();
-    hatchMesh!.layers.set(RENDER_LAYER_PREVIEWS);
-    flushHatchLayer.add(hatchMesh!);
+    const hatchOverlay = buildFlushHatchMesh(result);
+    expect(hatchOverlay).not.toBeNull();
+    setObjectRenderLayer(hatchOverlay!, RENDER_LAYER_PREVIEWS);
+    flushHatchLayer.add(hatchOverlay!);
+    hatchMesh = hatchOverlay!.children[0] as THREE.Mesh;
   }
 
   scene.updateMatrixWorld(true);

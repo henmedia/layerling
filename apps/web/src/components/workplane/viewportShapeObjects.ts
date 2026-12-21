@@ -2220,7 +2220,11 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
-  state.flushHatchLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.flushHatchLayer?.traverse((child) => {
+    if (child instanceof THREE.Mesh && !Array.isArray(child.material)) {
+      setPlanes(child.material);
+    }
+  });
   state.scene.getObjectByName("FaceMarks")?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
 
   state.needsRender = true;
@@ -2254,7 +2258,7 @@ type FlushHatchOverlayCache = {
   bodyOrder: string[];
   selectedIds: string[];
   sectionPlane: THREE.Plane | null;
-  mesh: THREE.Mesh | null;
+  overlay: THREE.Group | null;
   totalCachedPlaneTriangles: number;
 };
 
@@ -2344,7 +2348,7 @@ export function syncFlushHatchOverlay(
     if ((state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_DRAG_BUDGET_MS) {
       const prev = flushHatchOverlayCaches.get(state);
       if (prev) {
-        prev.mesh = null;
+        prev.overlay = null;
         prev.bodyOrder = [];
       }
       if (state.flushHatchLayer.children.length > 0) {
@@ -2393,8 +2397,8 @@ export function syncFlushHatchOverlay(
 
   const layerChildren = state.flushHatchLayer.children;
   const layerIntact = prevCache
-    ? prevCache.mesh
-      ? layerChildren.length === 1 && layerChildren[0] === prevCache.mesh
+    ? prevCache.overlay
+      ? layerChildren.length === 1 && layerChildren[0] === prevCache.overlay
       : layerChildren.length === 0
     : false;
 
@@ -2409,13 +2413,19 @@ export function syncFlushHatchOverlay(
     prevCache.totalCachedPlaneTriangles = totalCachedPlaneTriangles;
     if (prevCache.sectionPlane !== state.sectionPlane) {
       prevCache.sectionPlane = state.sectionPlane;
-      if (prevCache.mesh && !Array.isArray(prevCache.mesh.material)) {
-        const mat = prevCache.mesh.material;
+      if (prevCache.overlay) {
         const planes = state.sectionPlane ? [state.sectionPlane] : null;
-        const changed = Boolean(mat.clippingPlanes?.length) !== Boolean(planes?.length);
-        mat.clippingPlanes = planes;
-        if (changed) mat.needsUpdate = true;
-        state.needsRender = true;
+        let updated = false;
+        prevCache.overlay.traverse((child) => {
+          if (child instanceof THREE.Mesh && !Array.isArray(child.material)) {
+            const mat = child.material;
+            const changed = Boolean(mat.clippingPlanes?.length) !== Boolean(planes?.length);
+            mat.clippingPlanes = planes;
+            if (changed) mat.needsUpdate = true;
+            updated = true;
+          }
+        });
+        if (updated) state.needsRender = true;
       }
     }
     state.flushHatchLastSyncMs = start;
@@ -2463,7 +2473,7 @@ export function syncFlushHatchOverlay(
   state.flushHatchLastDurationMs = elapsed;
 
   const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
-  let activeMesh: THREE.Mesh | null = null;
+  let activeOverlay: THREE.Group | null = null;
   if (result.triangleCount === 0) {
     if (state.flushHatchLayer.children.length > 0) {
       disposeChildren(state.flushHatchLayer);
@@ -2472,22 +2482,22 @@ export function syncFlushHatchOverlay(
   } else {
     const existing =
       state.flushHatchLayer.children.length === 1 &&
-      state.flushHatchLayer.children[0] instanceof THREE.Mesh &&
+      state.flushHatchLayer.children[0] instanceof THREE.Group &&
       state.flushHatchLayer.children[0].name === "FlushHatchOverlay"
-        ? (state.flushHatchLayer.children[0] as THREE.Mesh)
+        ? (state.flushHatchLayer.children[0] as THREE.Group)
         : null;
     if (existing) {
       if (updateFlushHatchMesh(existing, result, clippingPlanes)) {
         state.needsRender = true;
       }
-      activeMesh = existing;
+      activeOverlay = existing;
     } else {
       disposeChildren(state.flushHatchLayer);
-      const mesh = buildFlushHatchMesh(result, clippingPlanes);
-      if (mesh) {
-        setObjectRenderLayer(mesh, RENDER_LAYER_PREVIEWS);
-        state.flushHatchLayer.add(mesh);
-        activeMesh = mesh;
+      const overlay = buildFlushHatchMesh(result, clippingPlanes);
+      if (overlay) {
+        setObjectRenderLayer(overlay, RENDER_LAYER_PREVIEWS);
+        state.flushHatchLayer.add(overlay);
+        activeOverlay = overlay;
       }
       state.needsRender = true;
     }
@@ -2498,7 +2508,7 @@ export function syncFlushHatchOverlay(
     bodyOrder: nextBodyOrder,
     selectedIds: [...selectedIds],
     sectionPlane: state.sectionPlane,
-    mesh: activeMesh,
+    overlay: activeOverlay,
     totalCachedPlaneTriangles,
   });
 }
