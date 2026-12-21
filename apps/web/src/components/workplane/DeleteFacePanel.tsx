@@ -61,7 +61,7 @@ export function DeleteFacePanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="deleteFace" />
-          <button type="button" aria-label={t("deleteFace.cancel")} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("deleteFace.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -86,7 +86,7 @@ export function DeleteFacePanel({
 
       {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy || preparing || faceCount === 0} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("deleteFace.working") : t("deleteFace.apply")}
