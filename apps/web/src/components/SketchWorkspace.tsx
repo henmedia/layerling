@@ -4832,7 +4832,7 @@ export function SketchWorkspace({
             }
           }}
           onClose={() => onSelectMany([], [], [])}
-          onUpdate={(patch, message) => onUpdateImage(selectedImage.id, patch, message)}
+          onUpdate={(patch, message, keyRunKey) => onUpdateImage(selectedImage.id, patch, message, keyRunKey)}
           onDelete={() => onDeleteImage(selectedImage.id)}
           trace={onTraceImage ? (tracing ? imageTrace : null) : undefined}
           onTrace={(on) => {
@@ -5164,7 +5164,7 @@ function SketchImageInspector({
   calibration: { points: Array<{ x: number; z: number }> } | null;
   onCalibrate: (step: ImageCalibrationStep) => void;
   onClose: () => void;
-  onUpdate: (patch: Partial<SketchImage>, message?: string) => void;
+  onUpdate: (patch: Partial<SketchImage>, message?: string, keyRunKey?: string) => void;
   onDelete: () => void;
   /** Trace: its state while it is on, null while it is off; left out where the sketch cannot take traced outlines. */
   trace?: SketchImageTraceState | null;
@@ -5182,14 +5182,15 @@ function SketchImageInspector({
   };
   const aspect = image.width / Math.max(0.5, image.depth);
   const sizeLimits = sketchImageSizeLimits(plate, image);
-  const updateWidth = (width: number) => onUpdate({
+  const sliderKey = (field: string, run?: number) => (run !== undefined ? `image-slider:${image.id}:${field}:${run}` : undefined);
+  const updateWidth = (width: number, run?: number) => onUpdate({
     width,
     ...(image.lockAspect !== false ? { depth: Math.max(0.5, width / aspect) } : {}),
-  }, t("sketch.imageWidthUpdated"));
-  const updateDepth = (depth: number) => onUpdate({
+  }, t("sketch.imageWidthUpdated"), sliderKey("width", run));
+  const updateDepth = (depth: number, run?: number) => onUpdate({
     depth,
     ...(image.lockAspect !== false ? { width: Math.max(0.5, depth * aspect) } : {}),
-  }, t("sketch.imageHeightUpdated"));
+  }, t("sketch.imageHeightUpdated"), sliderKey("depth", run));
 
   // Verdecken die Einstellungen das Bild, das man gerade nachzeichnet, zieht
   // man sie an der Titelleiste weg - wie die Einstellungen im 3D-Editor.
@@ -5270,9 +5271,9 @@ function SketchImageInspector({
         <div className="property-list">
           <SketchImageRange label={t("sketch.imageWidth")} value={image.width} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateWidth} />
           <SketchImageRange label={t("sketch.imageHeight")} value={image.depth} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateDepth} />
-          <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} onChange={(opacity) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"))} />
-          <SketchImageRange label={t("sketch.imageBrightness")} value={imageTone(image).brightness * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(brightness) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"))} />
-          <SketchImageRange label={t("sketch.imageContrast")} value={imageTone(image).contrast * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(contrast) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"))} />
+          <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} onChange={(opacity, run) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"), sliderKey("opacity", run))} />
+          <SketchImageRange label={t("sketch.imageBrightness")} value={imageTone(image).brightness * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(brightness, run) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"), sliderKey("brightness", run))} />
+          <SketchImageRange label={t("sketch.imageContrast")} value={imageTone(image).contrast * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(contrast, run) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"), sliderKey("contrast", run))} />
           <SketchImagePositionField label={t("sketch.imagePositionX")} value={image.x} accuracy={accuracy} disabled={image.locked} onChange={(x) => onUpdate({ x }, t("sketch.imageMoved"))} />
           <SketchImagePositionField label={t("sketch.imagePositionY")} value={displayY(image.z)} accuracy={accuracy} disabled={image.locked} onChange={(y) => onUpdate({ z: insideZ(y) }, t("sketch.imageMoved"))} />
           <button className={`sketch-image-aspect-toggle ${image.lockAspect !== false ? "active" : ""}`} type="button" disabled={image.locked} onClick={() => onUpdate({ lockAspect: image.lockAspect === false }, t("sketch.imageAspectUpdated"))}>
@@ -5284,7 +5285,7 @@ function SketchImageInspector({
       <div className="property-card">
         <div className="property-card-header static"><span>{t("sketch.imageAlign")}</span></div>
         <div className="property-list sketch-image-align">
-          <SketchImageRange label={t("sketch.imageRotation")} value={image.rotation ?? 0} min={-180} max={180} accuracy={1} suffix="°" disabled={image.locked} onChange={(rotation) => onUpdate({ rotation: normalizeImageRotation(rotation) }, t("sketch.imageRotated"))} />
+          <SketchImageRange label={t("sketch.imageRotation")} value={image.rotation ?? 0} min={-180} max={180} accuracy={1} suffix="°" disabled={image.locked} onChange={(rotation, run) => onUpdate({ rotation: normalizeImageRotation(rotation) }, t("sketch.imageRotated"), sliderKey("rotation", run))} />
           <div className="sketch-image-action-row">
             <button className="sketch-image-aspect-toggle" type="button" disabled={image.locked} title={revolve ? t("sketch.centreImageAxisHint") : undefined} onClick={() => onUpdate(centreImage("x"), t("sketch.imageCentred"))}>
               <AlignCenterVertical size={17} />
@@ -5642,7 +5643,7 @@ export function SketchImageRange({
   disabled?: boolean;
   /** A count: whole numbers only, in steps of one. */
   whole?: boolean;
-  onChange: (value: number) => void;
+  onChange: (value: number, sliderRun?: number) => void;
 }) {
   const shownValue = clamp(Number.isFinite(value) ? value : min, min, Math.max(max, typedMax));
   const safeValue = clamp(shownValue, min, max);
@@ -5654,6 +5655,8 @@ export function SketchImageRange({
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  // Each slider drag gets its own run id so all steps of one drag coalesce into a single undo entry (#2914).
+  const sliderRunRef = useRef(0);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -5711,7 +5714,16 @@ export function SketchImageRange({
         />
         <span>{isLength ? currentLengthUnitLabel() : suffix}</span>
       </div>
-      <input type="range" min={min} max={max} step={whole ? 1 : accuracy === 1 ? 0.1 : 0.01} value={safeValue} disabled={disabled} onChange={(event) => onChange(Number(event.currentTarget.value))} />
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={whole ? 1 : accuracy === 1 ? 0.1 : 0.01}
+        value={safeValue}
+        disabled={disabled}
+        onPointerDown={() => { sliderRunRef.current += 1; }}
+        onChange={(event) => onChange(Number(event.currentTarget.value), sliderRunRef.current)}
+      />
     </label>
   );
 }
