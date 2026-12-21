@@ -759,8 +759,8 @@ export function flushHatchSpacing(positions: Float32Array): number {
 export function collectShapeSurfaceMeshes(object: THREE.Object3D): FlushHatchMeshInput[] {
   object.updateMatrixWorld(true);
   const meshes: FlushHatchMeshInput[] = [];
-  object.traverse((child) => {
-    if (child instanceof THREE.Mesh && child.userData.shapeSurface && child.visible && child.geometry) {
+  object.traverseVisible((child) => {
+    if (child instanceof THREE.Mesh && child.userData.shapeSurface && child.geometry) {
       meshes.push({ geometry: child.geometry, matrixWorld: child.matrixWorld });
     }
   });

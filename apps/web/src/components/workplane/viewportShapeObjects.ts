@@ -2289,6 +2289,9 @@ export function rebuildShapes(
 
   if (useOfficialModifierRendering) {
     disposeChildren(state.shapeLayer);
+    if (state.flushHatchLayer?.children.length) {
+      disposeChildren(state.flushHatchLayer);
+    }
     state.shapeRecords.clear();
     state.officialShapeLayerActive = true;
     state.officialShapes = visibleShapes;
@@ -2307,7 +2310,8 @@ export function rebuildShapes(
     return;
   }
 
-  if (state.officialShapeLayerActive) {
+  const wasOfficial = state.officialShapeLayerActive;
+  if (wasOfficial) {
     disposeChildren(state.shapeLayer);
     state.shapeRecords.clear();
     state.officialShapeLayerActive = false;
@@ -2396,6 +2400,9 @@ export function rebuildShapes(
   rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
   if (state.sectionPlane) {
     applySectionClipping(state, state.sectionPlane);
+  }
+  if (wasOfficial) {
+    syncFlushHatchOverlay(state, flushFaces === "hatch", selectedIds);
   }
   state.needsRender = true;
 }
