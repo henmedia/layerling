@@ -236,7 +236,9 @@ describe("latches that clip the lid onto the body (real Manifold kernel)", () =>
         const touching = near.intersect(flat.lid);
         created.push(near, touching);
         expect(touching.volume()).toBeLessThan(1e-6);
-        for (const clip of flat.latch!.clips.decompose()) {
+        const clips = flat.latch!.clips.decompose();
+        expect(clips).toHaveLength(1);
+        for (const clip of clips) {
           created.push(clip);
           expect(clip.genus()).toBe(1);
         }
