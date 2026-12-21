@@ -1,0 +1,86 @@
+import { transformMesh } from "@/lib/editorMeshCore";
+import { BRAILLE_KEYS, brailleNaturalSize, brailleSettings, normalizeBrailleNumber, type BrailleFields } from "@/lib/braille";
+import { brailleFromSize } from "@/lib/brailleResize";
+import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
+  return transformMesh({ name: "point", vertices: [point], faces: [] }, shape).vertices[0];
+}
+
+function marginResetPatch(shape: BrailleFields, change: BrailleFields): BrailleFields {
+  if (!("brailleMargin" in change)) return {};
+  if (Math.abs(normalizeBrailleNumber("brailleMargin", change.brailleMargin) - brailleSettings(shape).brailleMargin) <= 1e-6) return {};
+  return {
+    ...("braillePlateWidth" in change ? {} : { braillePlateWidth: undefined }),
+    ...("braillePlateDepth" in change ? {} : { braillePlateDepth: undefined }),
+  };
+}
+
+/**
+ * Applies a change to a braille shape's settings and updates its box to the exact layout size,
+ * keeping the centre of the underside (0, 0, 0) in place in world space even when tilted or turned.
+ * Changing `brailleMargin` resets explicit plate width/depth overrides to automatic unless given alongside it;
+ * changing the text or dot spacing keeps explicit plate sizes (growing to fit if the grid exceeds them).
+ */
+export function brailleSettingsPatch(shape: WorkplaneShape, change: BrailleFields): Partial<WorkplaneShape> {
+  const settings = brailleSettings({ ...shape, ...marginResetPatch(shape, change), ...change });
+  const after = brailleNaturalSize(settings);
+  const sized = {
+    ...shape,
+    ...settings,
+    width: after.width,
+    depth: after.depth,
+    height: after.height,
+    size: resizedShapeSize(after.width, after.depth),
+  };
+  const was = placedPoint(shape, [0, 0, 0]);
+  const now = placedPoint(sized, [0, 0, 0]);
+  return {
+    ...settings,
+    width: after.width,
+    depth: after.depth,
+    height: after.height,
+    size: sized.size,
+    x: shape.x + was[0] - now[0],
+    z: shape.z + was[2] - now[2],
+    elevation: (shape.elevation ?? 0) + was[1] - now[1],
+  };
+}
+
+/** MCP `update_object` patch for a braille shape: normalizes settings, maps optional size requests to independent plate width/depth/thickness, keeps explicit placement. */
+export function brailleUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "braille" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
+  const change = Object.fromEntries(BRAILLE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrailleFields;
+  const reset = marginResetPatch(shape, change);
+  const baseFields: BrailleFields = { ...shape, ...reset, ...change };
+  const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
+    ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
+    : null;
+  const wanted = {
+    width: "braillePlateWidth" in change ? undefined : (patch.width ?? (footprint ? shapeWidth(shape) * footprint : undefined)),
+    depth: "braillePlateDepth" in change ? undefined : (patch.depth ?? (footprint ? shapeDepth(shape) * footprint : undefined)),
+    height: "braillePlateThickness" in change ? undefined : patch.height,
+  };
+  const fromSize = brailleFromSize(baseFields, wanted);
+  const own = brailleNaturalSize(shape);
+  const fitted = brailleSettingsPatch(
+    { ...shape, width: own.width, depth: own.depth, height: own.height, size: Math.max(own.width, own.depth) },
+    { ...reset, ...change, ...fromSize },
+  );
+  const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
+  for (const key of ["x", "z", "elevation"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
+  return out;
+}
+
+/** MCP `create_shape` patch for a braille shape: applies settings and maps optional size requests to independent plate width/depth/thickness. */
+export function brailleCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
+  const effectiveWanted = {
+    width: shape.braillePlateWidth !== undefined ? undefined : wanted.width,
+    depth: shape.braillePlateDepth !== undefined ? undefined : wanted.depth,
+    height: wanted.height,
+  };
+  const settings = brailleSettings({ ...shape, ...brailleFromSize(shape, effectiveWanted) });
+  const box = brailleNaturalSize(settings);
+  return { ...settings, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+}

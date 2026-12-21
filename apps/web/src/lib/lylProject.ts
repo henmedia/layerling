@@ -2,6 +2,7 @@ import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, type BrickNumberKey } from "@/lib/brick";
+import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -108,7 +109,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -480,8 +481,10 @@ function finiteNumber(value: unknown, label: string) {
   return value;
 }
 
+const MAX_DATE_MS = 8.64e15;
+
 function safeTimestamp(value: number, fallback: number) {
-  return Number.isFinite(value) && value > 0 ? value : fallback;
+  return Number.isFinite(value) && value > 0 && value <= MAX_DATE_MS ? value : fallback;
 }
 
 function safeIsoTimestamp(value: number, fallback: number) {
@@ -718,12 +721,18 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
 }
 
 function decodeDataUrl(dataUrl: string) {
+  if (typeof dataUrl !== "string") throw new Error("Embedded image has an invalid data URL");
   const match = dataUrl.match(/^data:([^;,]+)?((?:;[^;,]+)*),([\s\S]*)$/);
   if (!match) throw new Error("Embedded image has an invalid data URL");
   const mediaType = match[1] || "application/octet-stream";
   const params = match[2] ?? "";
   if (/(?:^|;)base64$/i.test(params)) {
-    const binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    let binary: string;
+    try {
+      binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    } catch {
+      throw new Error("Embedded image has an invalid data URL");
+    }
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return { mediaType, bytes };
@@ -1596,7 +1605,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       stateId,
       selectedObjectIds: [...entry.selectedIds],
       ...(entry.placementWorkplane ? { workplane: entry.placementWorkplane } : {}),
-      ...(typeof entry.at === "number" && Number.isFinite(entry.at) ? { recordedAt: new Date(entry.at).toISOString() } : {}),
+      ...(typeof entry.at === "number" && Number.isFinite(entry.at) && Math.abs(entry.at) <= MAX_DATE_MS ? { recordedAt: new Date(entry.at).toISOString() } : {}),
       ...(entry.plateChange ? { plates: entry.plateChange } : {}),
     });
   }
@@ -1860,6 +1869,31 @@ function validateSketchProfile(value: unknown, label: string) {
   // A line that ends at a point the sketch does not have (#2259: the editor once saved such lines)
   // never drew anything. It is left out here, so the project opens instead of being refused whole.
   if (dangling.size) profile.segments = profile.segments.filter((segment) => !dangling.has(segment));
+  if (profile.images !== undefined) {
+    if (!Array.isArray(profile.images)) throw new Error(`${label}.images must be a list`);
+    const imageIds = new Set<string>();
+    profile.images.forEach((rawImage, index) => {
+      const imageLabel = `${label}.images[${index}]`;
+      const image = objectRecord(rawImage, imageLabel);
+      const id = stringValue(image.id, `${imageLabel}.id`);
+      if (imageIds.has(id)) throw new Error(`${label} contains duplicate image ID '${id}'`);
+      imageIds.add(id);
+      if (image.name !== undefined && typeof image.name !== "string") throw new Error(`${imageLabel}.name must be a string`);
+      if (image.mimeType !== undefined && typeof image.mimeType !== "string") throw new Error(`${imageLabel}.mimeType must be a string`);
+      finiteNumber(image.x, `${imageLabel}.x`);
+      finiteNumber(image.z, `${imageLabel}.z`);
+      if (finiteNumber(image.width, `${imageLabel}.width`) <= 0 || finiteNumber(image.depth, `${imageLabel}.depth`) <= 0) {
+        throw new Error(`${imageLabel} has non-positive dimensions`);
+      }
+      // A picture without its own pixel size (an SVG reports 0 x 0) is drawn as 1 x 1 pixels everywhere: it stays readable.
+      if (finiteNumber(image.pixelWidth, `${imageLabel}.pixelWidth`) < 0 || finiteNumber(image.pixelHeight, `${imageLabel}.pixelHeight`) < 0) {
+        throw new Error(`${imageLabel} has negative pixel dimensions`);
+      }
+      if (image.lockAspect !== undefined && typeof image.lockAspect !== "boolean") throw new Error(`${imageLabel}.lockAspect must be true or false`);
+      if (image.locked !== undefined && typeof image.locked !== "boolean") throw new Error(`${imageLabel}.locked must be true or false`);
+      if (image.opacity !== undefined) finiteNumber(image.opacity, `${imageLabel}.opacity`);
+    });
+  }
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.
@@ -2135,6 +2169,23 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) {
         throw new Error(`${label}.foldingHandle.${key} is outside the supported range`);
       }
+    }
+  }
+  // An energy chain's settings: a known size, a whole number of links, and two switches.
+  if (definition.energyChain !== undefined) {
+    const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
+    if (!chain || typeof chain !== "object" || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
+    if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
+    if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
+    const pinPlay = (chain as { pinPlay?: unknown }).pinPlay;
+    if (pinPlay !== undefined && !(typeof pinPlay === "number" && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
+  }
+  // A chain piece's note of what it is and where it lay, for its exact body.
+  if (definition.energyChainPart !== undefined) {
+    const part = definition.energyChainPart as { piece?: unknown; origin?: unknown; place?: unknown; settings?: unknown } | null;
+    const numbers = (value: unknown, count: number) => Array.isArray(value) && value.length === count && value.every((item) => typeof item === "number" && Number.isFinite(item));
+    if (!part || typeof part !== "object" || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !part.place || typeof part.place !== "object" || !part.settings || typeof part.settings !== "object") {
+      throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
   }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
@@ -2834,6 +2885,28 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       throw new Error(`${label}.brickV2 must be true or false`);
     }
   }
+  if (kind === "braille") {
+    for (const key of BRAILLE_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (key === "brailleText") {
+        if (typeof value !== "string") throw new Error(`${label}.brailleText must be a string`);
+      } else if (key === "braillePlate") {
+        if (typeof value !== "boolean") throw new Error(`${label}.braillePlate must be a boolean`);
+      } else if (key === "braillePlateWidth" || key === "braillePlateDepth") {
+        const number = finiteNumber(value, `${label}.${key}`);
+        if (number < 0 || number > BRAILLE_PLATE_MAX_SIZE) {
+          throw new Error(`${label}.${key} must be between 0 and ${BRAILLE_PLATE_MAX_SIZE}`);
+        }
+      } else {
+        const number = finiteNumber(value, `${label}.${key}`);
+        const limits = BRAILLE_LIMITS[key as BrailleNumberKey];
+        if (number < limits.min || number > limits.max) {
+          throw new Error(`${label}.${key} must be between ${limits.min} and ${limits.max}`);
+        }
+      }
+    }
+  }
   if (kind === "pipeClamp") {
     for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
@@ -3470,19 +3543,19 @@ async function restoreShapeFromNode(
   if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
   // A text's own curve too: points written as [x, z] are read as such, but the layout only knows { x, z } (Discussion #1853).
   if (definition.textPath !== undefined) definition.textPath = normalizeTextPath(definition.textPath);
-  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
-  if (serializedPlate?.assetId) {
-    const record = assetById.get(serializedPlate.assetId);
+  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: unknown }) | undefined;
+  if (serializedPlate) {
+    const record = typeof serializedPlate.assetId === "string" ? assetById.get(serializedPlate.assetId) : undefined;
     if (!record || record.kind !== "image") throw new Error(`Object '${node.objectId}' has a missing image asset`);
     const { assetId: _assetId, ...plate } = serializedPlate;
     definition.imagePlate = { ...plate, dataUrl: archiveDataUrl(files, record) };
   }
-  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: string }> }) | undefined;
+  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: unknown }> }) | undefined;
   if (serializedProfile?.images) {
     definition.sketchProfile = {
       ...serializedProfile,
       images: serializedProfile.images.map((image) => {
-        const record = image.assetId ? assetById.get(image.assetId) : undefined;
+        const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
         if (!record || record.kind !== "image") throw new Error(`Sketch '${node.objectId}' has a missing image asset`);
         const { assetId: _assetId, ...rest } = image;
         return { ...rest, dataUrl: archiveDataUrl(files, record) };

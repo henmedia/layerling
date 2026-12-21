@@ -1054,7 +1054,7 @@ export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): Pulley
   const [part] = parts;
   if (!part.hole && part.enclosure?.kind === "pictureFrame") {
     const s = normalizePictureFrameSettings(part.enclosure.fields.settings);
-    if (s.hangers !== "none" || s.outline !== "rect") return { kind: "refuse" };
+    if (s.hangers !== "none" || s.turnButtons !== "none" || s.outline !== "rect") return { kind: "refuse" };
     if (s.profile === "flat" && s.edgeBreak === 0) return null;
     return { kind: "frame", frame: part.enclosure };
   }

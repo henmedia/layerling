@@ -238,7 +238,7 @@ export function scaleShapesByPercent(
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing") {
+    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "brick" || shape.kind === "braille"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

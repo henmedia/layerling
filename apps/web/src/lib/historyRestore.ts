@@ -79,8 +79,9 @@ export function historyStatePartsTree(shape: WorkplaneShape): { parts?: HistoryS
 export function historyStateClockLabel(at: number | undefined, language: string, now: number = Date.now()): string | null {
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   const when = new Date(at);
+  if (Number.isNaN(when.getTime())) return null;
   const today = new Date(now);
-  const sameDay = when.getFullYear() === today.getFullYear() && when.getMonth() === today.getMonth() && when.getDate() === today.getDate();
+  const sameDay = !Number.isNaN(today.getTime()) && when.getFullYear() === today.getFullYear() && when.getMonth() === today.getMonth() && when.getDate() === today.getDate();
   try {
     return new Intl.DateTimeFormat(language, sameDay ? { timeStyle: "short" } : { dateStyle: "short", timeStyle: "short" }).format(when);
   } catch {

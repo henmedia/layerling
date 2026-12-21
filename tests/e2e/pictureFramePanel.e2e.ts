@@ -114,6 +114,20 @@ describe("The picture frame in the settings panel", () => {
     expect(text(narrow)).toContain("No room for hangers: make the moulding wider or higher.");
   });
 
+  it("offers turn buttons that hold the backing, says how many and how far they reach, and when there is no room (Discussion #2883)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame(), (patch) => patches.push(patch));
+    const buttons = selectWith(panel, "one")!;
+    expect([...buttons.options].map((option) => option.textContent)).toEqual(["None", "One on each side", "Two on each side"]);
+    expect(buttons.value).toBe("none");
+    choose(buttons, "one");
+    expect(patches.at(-1)?.pictureFrame?.turnButtons).toBe("one");
+    const one = mount(frame({ turnButtons: "one" }));
+    expect(text(one)).toMatch(/4 turn buttons print in place in pockets on the back\..*it reaches [\d.]+ mm over the backing and holds it\./);
+    const narrow = mount(frame({ turnButtons: "one", profileWidth: 12 }));
+    expect(text(narrow)).toContain("No room for turn buttons: make the moulding wider or higher.");
+  });
+
   it("offers Split to fit the printer and says whether the frame fits whole or how many pieces it takes", () => {
     let opened = 0;
     const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=picture-frame-split]");

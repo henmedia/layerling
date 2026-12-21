@@ -1351,8 +1351,8 @@ export function updateSectionPlaneHelper(
     });
     const quad = new THREE.Mesh(quadGeom, quadMat);
     quad.name = "SectionPlaneQuad";
-    // Always after the see-through bodies, so its tint does not change with the view.
-    quad.renderOrder = 2;
+    // Always after see-through bodies (0), FlushHatch (1), and selected edges (2), so its tint does not flip with the view.
+    quad.renderOrder = 3;
 
     const borderGeom = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-0.5, -0.5, 0),
@@ -1368,7 +1368,7 @@ export function updateSectionPlaneHelper(
       depthWrite: false,
     });
     const border = new THREE.LineLoop(borderGeom, borderMat);
-    border.renderOrder = 3;
+    border.renderOrder = 4;
     border.name = "SectionPlaneBorder";
 
     helper.add(quad);

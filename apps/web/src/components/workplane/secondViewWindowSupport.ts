@@ -31,13 +31,14 @@ export function openSecondViewWindow(): Window | null {
   } catch {
     return null;
   }
-  if (!popup) return null;
+  if (!popup || popup.closed) return null;
   try {
     if (popup.location.pathname !== VIEW_PAGE) popup.location.replace(VIEW_PAGE);
   } catch {
     // The window went to another site, whose address cannot be read: send it back by name.
     try {
-      return window.open(VIEW_PAGE, WINDOW_NAME);
+      const reopened = window.open(VIEW_PAGE, WINDOW_NAME);
+      return reopened && !reopened.closed ? reopened : null;
     } catch {
       return null;
     }

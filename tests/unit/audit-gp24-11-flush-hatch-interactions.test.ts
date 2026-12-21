@@ -180,7 +180,7 @@ describe("Audit gp24-11: flush hatch skips previewOnly ghosts and non-solid guid
       ["hole", hole, createShapeObject(hole, false)],
     ], plane);
     syncFlushHatchOverlay(stateSec, true, ["solid"], false);
-    const mat = (stateSec.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.Material;
+    const mat = (stateSec.flushHatchLayer.children[0].children[0] as THREE.Mesh).material as THREE.Material;
     expect(mat.clippingPlanes).toEqual([plane]);
     applySectionClipping(stateSec, null);
     expect(mat.clippingPlanes).toBeNull();

@@ -354,6 +354,8 @@ Væggene hælder nu udvendig og indvendig. {{ui:inspector.taper}} skalerer hele 
 
 Med {{ui:sketch.addImage}} lægger du et foto eller en tegning under skitsen og spor den. Du kan sætte dens størrelse, gennemsigtighed og position. Når billedet sidder rigtigt, lås det med [[Ctrl]]+[[L]] så du ikke flytter det ved et uheld mens du tegner. Et låst billede er ude af vejen: klik går igennem det, så du kan vælge linjer og punkter oven på det og trække en ramme over dem. Et klik på hængelåsen i dets hjørne låser det op; [[Alt]]+klik vælger det uden at låse det op. Dækker dets indstillinger i højre kant billedet, så træk dem væk i deres titellinje; et dobbeltklik på den docker dem igen.
 
+{{ui:sketch.imageBrightness}} og {{ui:sketch.imageContrast}} gør det lettere at tegne et udvasket eller mørkt foto op i hånden. De ændrer kun visningen, ikke selve billedet eller det, automatisk optegning læser.
+
 Under {{ui:sketch.imageAlign}} justerer du et foto der ikke blev taget lige:
 
 - **{{ui:sketch.imageRotation}}:** Drej billedet omkring dets midte, med de buede pile ved dets hjørner eller som et tal i grader. Med [[Shift]] snapper pilene i 15°-trin. Inden for ringen, der vises under drejningen, snapper de i trin på 22,5°, uden for i hele grader.

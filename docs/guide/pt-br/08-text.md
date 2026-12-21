@@ -222,3 +222,15 @@ O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? A
 - Um texto longo demais para a linha recebe letras menores. Em curvas fechadas, as letras podem se tocar ou se sobrepor; uma curva mais aberta ou mais {{ui:prop.textSpacing}} ajuda.
 
 A linha fica no lugar quando você muda as palavras ou o tamanho das letras. Ela só aparece enquanto o texto está selecionado e nunca faz parte do modelo.
+
+## Braille
+
+{{ui:shape.braille}} transforma texto em cúpulas em relevo de braille inglês grau 1 seguindo a norma ISO 17049. Digite uma ou mais linhas em {{ui:braille.text}}: sinais de maiúscula, número, letra após dígitos e pontuação comum são gerados automaticamente, e caracteres fora da tabela são omitidos e listados logo abaixo do campo.
+
+Os padrões seguem a ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} e 10,0 mm de {{ui:braille.lineSpacing}}. Valores fora da faixa ISO 17049 exibem um aviso discreto sem bloquear, e {{ui:braille.resetIso}} restaura os cinco valores.
+
+Com {{ui:braille.plate}} ligada (padrão), os pontos ficam sobre uma placa plana (2 mm de espessura e 3 mm de margem) para encaixar em um modelo como última etapa. Desligue {{ui:braille.plate}} para ter apenas os pontos sobre o plano de trabalho, prontos para unir a uma superfície.
+
+Para proteger o padrão braille, as alças de tamanho nunca distorcem os pontos: com {{ui:braille.plate}} ligada, arrastar ou digitar largura ou profundidade altera apenas a placa naquele eixo (nunca menor que a grade de pontos, mantendo os pontos centralizados) e a alça de altura altera apenas {{ui:braille.plateThickness}}. Editar {{ui:braille.text}} mantém o tamanho personalizado da placa enquanto os pontos couberem e aumenta se necessário; alterar {{ui:braille.margin}} restaura uma borda uniforme nos quatro lados. Com {{ui:braille.plate}} desligada, nenhuma alça de tamanho é exibida. O corpo é um sólido CAD exato com cúpulas esféricas, permitindo exportação STEP e ferramentas de arestas diretamente.
+
+> **Dica:** Imprima com bico de 0,4 mm e a placa deitada na mesa com os pontos voltados para cima para obter cúpulas mais limpas e legíveis ao tato.

@@ -17,7 +17,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 シェイプを 1 つ選んでみましょう。シェイプがマウスポインターについてきて、クリックした場所に置かれます。ほかのボディの上へ動かすと、かたむいた面でもポインターの下の面にぴたりと寝かせて置かれます（Tinkercad の Cruise と同じ動きです）。何もないプレートの上なら作業平面に置かれます。[[Esc]] で置くのをやめられます。メジャー、角定規、メモ、{{ui:camera.placeWorkplane}}、{{ui:editor.tool.layFlat}}、エッジを加工するツールなど、クリックを待っているツールがあるときは、シェイプを選んだときにそのツールがオフになり、クリックでシェイプを置けるようになります。逆に、そうしたツールをオンにすると、持っていたシェイプは下ろされます。クリックで置くのではなく、最初からプレートの真ん中にシェイプを出したい場合は、設定でオフにできます（{{ui:workspace.controls}}のところにある{{ui:workspace.cruise}}スイッチです）。
 
-面の上では、角やエッジと同じように、ポインターが面の真ん中に近づくとそこにスナップします。[[Alt]]を押しながらクリックすると好きな場所に置けます。ライブラリから面の上へ直接ドラッグしたときは、いつも面の真ん中に置かれます（[[Alt]]を押しながらなら、離した場所に置かれます）。
+面の上では、角やエッジと同じように、ポインターが面の真ん中に近づくとそこにスナップします。[[Alt]]を押しながらクリックすると好きな場所に置けます。ライブラリから面の上へ直接ドラッグしたときは、いつも面の真ん中に置かれます（[[Alt]]を押しながらなら、離した場所に置かれます）。穴の中心にも同じようにスナップします。
 
 ライブラリにあるシェイプは次のとおりです。
 
@@ -29,7 +29,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
+- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
@@ -94,7 +94,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ### 色を選ぶ
 
-ボディのプロパティにある{{ui:inspector.solid}}をクリックすると、{{ui:inspector.shapeColor}}というタイトルの色カードが開きます。いちばん上に、いまそのボディについている色の 16 進数コードが表示されています。ここをクリックして「#5EBDDB」（「5ebddb」や短い「#5bd」でもかまいません）のようなカラーコードを打ち込むか貼り付けて [[Enter]] を押すと、ボディがその色になります。複数のボディを選んでいるときは、すべてその色になります。[[Esc]] を押すともとの色のままになります。その下にはすぐ使えるパレットの色が並んでおり、どれかをクリックするとその色になってカードが閉じます。
+ボディのプロパティにある{{ui:inspector.solid}}をクリックすると、{{ui:inspector.shapeColor}}というタイトルの色カードが開きます。いちばん上に、いまそのボディについている色の 16 進数コードが表示されています。ここをクリックして「#5EBDDB」（「5ebddb」や短い「#5bd」でもかまいません）のようなカラーコードを打ち込むか貼り付けて [[Enter]] を押すと、ボディがその色になります。複数のボディを選んでいるときは、すべてその色になります。[[Esc]] を押すともとの色のままになります。その下にはすぐ使えるパレットの色が並んでおり、どれかをクリックするとその色になってカードが閉じます。パレットや保存済み・最近使った色の見本にポインターを合わせると、クリックするまでボディを変更せずにビュー上でその色をプレビューできます。
 
 {{ui:inspector.custom}}を押すとブラウザーのカラーピッカーが開き、好きな色を作れます。どんな機能があるかはブラウザーによってちがいますが、Chrome や Edge では色を選ぶ四角い画面、色相のスライダー、画面のどこからでも色を拾えるスポイト、そして HEX・RGB・HSL をとなりの矢印で切り替えられる数値らんが使えます。カラーピッカーを閉じるか、その外側をクリックするとその色が決まります。
 
@@ -229,6 +229,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 カードは最後に作ったテクスチャを覚えています。次のボディを選んだときも同じ模様とすべての設定から始まるので、{{ui:inspector.surfaceApply}}を 1 回クリックするだけで同じテクスチャを付けられます。ただし、選んだ面、描いた範囲、補助ボディはそのボディ専用のものなので引き継がれません。この記憶はエディターを閉じるか読みこみ直すまで続き、そのあとはまたふつうの初期設定にもどります。
 
+テクスチャをずっと使いたいとき、たとえば 1:87 の建物にいつも使うレンガなどは、カードで設定してその下の {{ui:inspector.saveDefaults}} をクリックします。以後、テクスチャのないボディはすべてそのパターンとすべての設定で始まります。新しいデザインでも、再読み込み後も同じで、このブラウザーに保存されます。途中で作ったテクスチャは、エディターを閉じるまでそちらが優先です。{{ui:inspector.resetDefaults}} で通常の設定に戻ります。
+
 すでにテクスチャのあるボディに別のボディのテクスチャを付けるには、書式のコピーと同じように、欲しいテクスチャのボディを選んで{{ui:inspector.surfaceCopy}}をクリックし、次に別のボディを選んで{{ui:inspector.surfacePaste}}をクリックします。そのテクスチャはコピーした模様とすべての設定ですぐに作り直され、元のテクスチャがあった面や領域に付きます。ほかのテクスチャグループはそのまま残ります。テクスチャのないボディは貼り付け不要です。コピーしたテクスチャで始まり、{{ui:inspector.surfaceApply}}で作れます。元に戻すと貼り付けたテクスチャは取り消されます。
 
 カードを使わずにもっと早く：テクスチャを使いたいボディを選んで [[Alt+C]] を押し、次にほかのボディを1つ以上選んで [[Alt+V]] を押します。それぞれにコピーしたテクスチャが付きます。テクスチャのあるボディは元のテクスチャの場所を保ち、テクスチャのないボディには全体に付きます。どちらも右クリックメニューとコマンド検索にもあり、コマンド検索では自分のキーに割り当てられます。元に戻すを1回押すと貼り付け全体が戻ります。[[Alt+X]] は、カードの **テクスチャを外す** と同じく、選択したボディからテクスチャを外します。右クリックメニューにもあります。
@@ -268,6 +270,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ボディの一部だけなめらかなまま残したり、一部だけにテクスチャを付けたりしたいときは、補助ボディを使います。その場所に直方体や円柱や球を置いて選び、{{ui:inspector.surfaceMask}}で{{ui:surfaceTexture.maskExclude}}か{{ui:surfaceTexture.maskOnly}}を選びます。すると半透明になり、別のボディにテクスチャを付けるときに（かくしているあいだも）効果を発揮します。プリントする前にかくすか削除してください。ほかのどんなソリッドの物体もマスクにできます。パイプやリングも使えます。その穴はマスクに含まれないので、中空の円柱にかぶせたパイプは外壁だけに模様を付け、内側と壁の厚さはそのまま残ります。
 
 できあがりは読みこんだモデルと同じメッシュになりますが、もとのボディはそのまま中に残っています。あとから（保存したあとでも）選び直すと、カードには作ったときの設定がそのまま出ます。そこを変えて{{ui:inspector.surfaceChange}}をクリックすると、いまテクスチャ付きボディがある場所と大きさに合わせて、もとのボディにテクスチャを作り直します。{{ui:inspector.surfaceRemove}}を押すと、もとのつるっとしたボディにもどります。テクスチャを変え直すときにはマスク用のボディもまた使われるので、あとで直すかもしれないときは削除せずにかくしておいてください。これらの操作も「元に戻す」で 1 つずつもどせます。{{ui:inspector.surfaceChange}}を押したあとも、カードは作業していた模様グループを開いたままになり、設定をスクロールしているあいだもボタンはパネルの下に見えたまま残ります。白いボディでは模様が見えにくいので、{{ui:inspector.surfaceLook}}を使うとボディを無地の灰色で見やすく表示できます。これも見え方だけで、ボディそのものや色、エクスポートするファイルは変わりません。
+テクスチャ付きの形状は、その下の形状の傾斜と先細りを保ちます。{{ui:inspector.slope}} と {{ui:inspector.narrow}} のカードはそれらをグレーで表示します。変更するには {{ui:inspector.surfaceRemove}} をクリックして変更し、テクスチャを付け直してください。
 
 どの模様でも、{{ui:inspector.surfacePatternPart}}をオンにすると 2 色でプリントできるようになります。模様が別のパーツになり、{{ui:inspector.surfacePatternColor}}で色を決められます（最初はボディと引き立つ色が選ばれ、次からは前回選んだ色になります）。外側へ出す設定なら出っ張った部分だけが別パーツになってボディはもとのまま残り、内側へ入れる設定ならボディに模様がほられて、ひびの金のうめもののように表面まで別パーツでうまります。2 つはバンドルにまとまるのでいっしょに動き、それぞれの色を保ったまま、3MF ではスライサー用の 2 つのパーツとして書き出されます。テクスチャを変えたり外したりすると、模様のパーツもいっしょに変わります。模様グループがいくつもあるときは、すべて「外側へ」か「内側へ」の同じ向きにする必要があります。両方にまたがる模様はボディと 1 つのままになります。
 
@@ -356,10 +359,13 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}}、{{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}}と{{ui:pictureFrame.profileHeight}}は枠の大きさ、{{ui:pictureFrame.relief}}は形の深さです。{{ui:pictureFrame.edgeBreak}}は見えている2本の角のとがりを取ります。
 - {{ui:pictureFrame.edge}}：{{ui:pictureFrame.edge.plain}}、{{ui:pictureFrame.edge.waves}}、{{ui:pictureFrame.edge.scallops}}、{{ui:pictureFrame.edge.pearls}}、{{ui:pictureFrame.edge.zigzag}}。{{ui:pictureFrame.edgeAmplitude}}と{{ui:pictureFrame.edgePitch}}も設定できます。模様はフレームを一周してきれいにつながるように間隔が調整されます。
 - {{ui:pictureFrame.hangers}}：{{ui:pictureFrame.hangers.center}} または {{ui:pictureFrame.hangers.two}} で、上辺の裏に鍵穴形の溝を彫ります。頭が 8 mm までの釘やねじを壁に打ち、頭を丸い穴に通して額を下へすべらせます。溝はプリントベッド側に開くので、額は引き続きサポートなしで印刷できます。
+- {{ui:pictureFrame.turnButtons}}：{{ui:pictureFrame.turnButtons.one}} または {{ui:pictureFrame.turnButtons.two}} を選ぶと、裏板を接着せずに押さえる小さな回転留め具が裏面に付きます。留め具は枠と一緒にその場で印刷され、それぞれ段差の横のくぼみに収まっています。ガラス、写真、裏板を入れたら各留め具を 90 度回して裏板にかけます。写真を取り出すときは戻します。
 
 設定の下の行には、ガラス・マット・裏板の最大サイズ、写真の見える範囲、欠き込みの深さが表示されます。欠き込みに枠より大きな場所が必要なときは、枠が高く、または広く作られ、そのこともこの行に表示されます。
 
 造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
+
+上辺の中央にハンガーが1つある場合、ベッドに余裕があれば切断位置が鍵穴スロットの少し横にずれるため、両方のピースにコネクタが付き、スロットも切られずに残ります。
 
 ## 模型の家のための建物パーツ
 
@@ -479,4 +485,4 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。
 
-枠は設定に従います。枠をドラッグするとパーツが引き伸ばされるだけで、他のブロックにははまらなくなります。ブロックはポッチを上にして、サポートなしで印刷してください。
+枠は設定に従います。枠をドラッグしたりサイズを入力したりすると、最も近い整数個のポッチとプレートに合うため、パーツは決して引き伸ばされず他のブロックにもそのままはまります。ブロックはポッチを上にして、サポートなしで印刷してください。

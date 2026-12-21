@@ -41,9 +41,13 @@ const commandListeners = new Set<(id: string) => void>();
 const commandSets = new Map<string, NavlibActionSet>();
 let activeSet: string | null = null;
 let sentCommands = "";
+// The last look found no 3DxWare: a later look (on the window's focus) keeps the page reading the mouse itself meanwhile.
+let missing = false;
 
 function setStatus(patch: Partial<SpaceMouseDriverStatus>) {
   status = { ...status, ...patch };
+  if (patch.state === "notFound") missing = true;
+  else if (patch.state === "connected" || patch.state === "off") missing = false;
   statusListeners.forEach((listener) => listener());
 }
 
@@ -103,7 +107,12 @@ function closeConnection() {
 }
 
 async function connect() {
-  if (connecting || !currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (!currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (connecting) {
+    // Unticked and ticked again while the look before is still out: that look answers for this one too.
+    if (status.state === "off") setStatus({ state: "searching", error: null });
+    return;
+  }
   connecting = true;
   try {
     await openConnection();
@@ -260,10 +269,25 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
   }
 }
 
+/** Calls the listener whenever "Through 3DxWare" is ticked or unticked; returns the way to stop. */
+export function onSpaceMouseDriverSettingsChange(listener: () => void): () => void {
+  settingsListeners.add(listener);
+  return () => { settingsListeners.delete(listener); };
+}
+
+/**
+ * Whether 3DxWare has the 3D mouse to itself: "Through 3DxWare" is ticked and 3DxWare is connected, or the first look for
+ * it is still under way. Then the page does not read the mouse itself at all, over WebHID or as a game controller: nobody
+ * steers with a game controller and a 3D mouse at once, and a second reader beside 3DxWare could move the view twice for
+ * one push of the cap (Issue #2257). Ticked but not found (not installed, not running, its certificate not trusted yet),
+ * the page reads the mouse itself, as unticked: Firefox and Safari have the box ticked from the start, and a mouse there
+ * without 3DxWare must still work. A later look while it is missing does not take the mouse away again until 3DxWare answers.
+ */
+export function spaceMouseDriverClaimsMouse(): boolean {
+  if (!currentSpaceMouseDriverSettings().enabled) return false;
+  return status.state === "connected" || (status.state === "searching" && !missing);
+}
+
 export function useSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
-  return useSyncExternalStore(
-    (listener) => { settingsListeners.add(listener); return () => { settingsListeners.delete(listener); }; },
-    currentSpaceMouseDriverSettings,
-    () => OFF_SETTINGS,
-  );
+  return useSyncExternalStore(onSpaceMouseDriverSettingsChange, currentSpaceMouseDriverSettings, () => OFF_SETTINGS);
 }

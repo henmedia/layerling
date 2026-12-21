@@ -4,22 +4,21 @@ import { brickFromSize } from "@/lib/brickResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
+/** Settings that change a brick's own size (studs, plates or grid scale); changing one un-stretches a legacy stretched brick. */
+const BRICK_SIZE_KEYS = ["brickLength", "brickWidth", "brickPlates", "brickScale"] as const;
+
 /** Where a shape's point (in its own frame, before it is placed) stands in the design. */
 function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
   return transformMesh({ name: "point", vertices: [point], faces: [] }, shape).vertices[0];
 }
 
-/**
- * A change to a building brick's settings (brick.ts) with its box made to fit: every setting brought within its limits
- * (so the panel, the file and MCP read the part as it is built), the width, depth and height they give, stretched as much
- * as the old box stretched the old part, and moved so that the middle of the part's underside stays where it was, also
- * when it is turned or tilted. So a brick set on top of another stays there when it grows a stud longer or a plate higher.
- */
-export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): Partial<WorkplaneShape> {
-  const before = brickNaturalSize(shape);
+function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boolean): Partial<WorkplaneShape> {
+  const prev = brickSettings(shape);
+  const before = brickNaturalSize(prev);
   const settings = brickSettings({ ...shape, ...change });
   const after = brickNaturalSize(settings);
-  const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
+  const sizeChanged = unstretch || BRICK_SIZE_KEYS.some((key) => key in change && settings[key] !== prev[key]);
+  const ratio = (box: number, own: number) => (!sizeChanged && Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const width = after.width * ratio(shapeWidth(shape), before.width);
   const depth = after.depth * ratio(shapeDepth(shape), before.depth);
   const height = after.height * ratio(shape.height, before.height);
@@ -39,12 +38,25 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
 }
 
 /**
+ * A change to a building brick's settings (brick.ts) with its box made to fit: every setting brought within its limits
+ * (so the panel, the file and MCP read the part as it is built), and moved so that the middle of the part's underside
+ * stays where it was, also when it is turned or tilted. So a brick set on top of another stays there when it grows a stud
+ * longer or a plate higher. A legacy stretched brick keeps its stretch on unrelated setting edits (studs, hollow, fit,
+ * type, corner arm) and snaps to whole studs and plates once a size setting changes.
+ */
+export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): Partial<WorkplaneShape> {
+  return brickPatch(shape, change, false);
+}
+
+/**
  * An update of a building brick through MCP (update_object), as the panel makes it: the settings asked for are brought
  * within their limits and the box follows them, the middle of the underside staying in place. A size asked for as well
  * (width, depth, height, or size for the footprint) is taken as the whole studs and plates nearest to it, as a dragged
- * handle takes it: the part is never stretched. A place asked for is kept as asked.
+ * handle takes it: the part is never stretched. Unrelated setting edits keep a legacy stretched brick's size. A place
+ * asked for is kept as asked.
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "brick" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
@@ -54,10 +66,12 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
     depth: patch.depth ?? (footprint ? shapeDepth(shape) * footprint : undefined),
     height: patch.height,
   };
-  const fromSize = brickFromSize({ ...shape, ...change }, wanted);
-  // From the part as it is built, so a box stretched before does not stretch the new one.
-  const own = brickNaturalSize(shape);
-  const fitted = brickSettingsPatch({ ...shape, width: own.width, depth: own.depth, height: own.height, size: Math.max(own.width, own.depth) }, { ...change, ...fromSize });
+  const hasBoxSize =
+    (typeof wanted.width === "number" && Number.isFinite(wanted.width) && wanted.width > 0) ||
+    (typeof wanted.depth === "number" && Number.isFinite(wanted.depth) && wanted.depth > 0) ||
+    (typeof wanted.height === "number" && Number.isFinite(wanted.height) && wanted.height > 0);
+  const fromSize = hasBoxSize ? brickFromSize({ ...shape, ...change }, wanted) : {};
+  const fitted = brickPatch(shape, { ...change, ...fromSize }, hasBoxSize);
   const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
   for (const key of ["x", "z", "elevation"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
   return out;

@@ -69,16 +69,14 @@ describe("the blank head as an exact body", () => {
     ["narrow neck", { headJaw: 0.4, headNeck: 0.25, headCrown: 0.6 }],
   ];
 
-  it("has the volume of its turned section and matches its display mesh, round and oval", () => {
-    for (const [label, extra] of styles) {
-      const source = head(extra);
-      const { solid, expected } = body(source);
-      expect(cad.getVolume(solid) / sectionVolume(source), label).toBeCloseTo(1, 3);
-      expect(cadProfileSolidMismatch(cad, solid, expected), label).toBeNull();
-      const round = head({ ...extra, depth: 150 });
-      const roundBody = body(round);
-      expect(cadProfileSolidMismatch(cad, roundBody.solid, roundBody.expected), `round ${label}`).toBeNull();
-    }
+  it.each(styles)("has the volume of its turned section and matches its display mesh, round and oval (%s)", (label, extra) => {
+    const source = head(extra);
+    const { solid, expected } = body(source);
+    expect(cad.getVolume(solid) / sectionVolume(source), label).toBeCloseTo(1, 3);
+    expect(cadProfileSolidMismatch(cad, solid, expected), label).toBeNull();
+    const round = head({ ...extra, depth: 150 });
+    const roundBody = body(round);
+    expect(cadProfileSolidMismatch(cad, roundBody.solid, roundBody.expected), `round ${label}`).toBeNull();
   });
 
   it("stands from the bottom to its height and is as wide and long as asked", () => {
@@ -91,34 +89,40 @@ describe("the blank head as an exact body", () => {
     expect(box.zmax - box.zmin).toBeCloseTo(190, 1);
   });
 
-  it("can be hollowed out, open at the neck", () => {
-    for (const [label, extra] of styles) {
-      const { solid } = body(head(extra));
-      let shelled: ShapeHandle | null = null;
-      try { shelled = shellSolid(cad, solid, 3, "bottom"); } catch (error) { throw new Error(`${label}: ${(error as Error).message}`); }
-      expect(shelled, label).not.toBeNull();
-      expect(cad.isValid(shelled as ShapeHandle), label).toBe(true);
-      expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.5);
-    }
+  it.each(styles)("can be hollowed out, open at the neck (%s)", (label, extra) => {
+    const { solid } = body(head(extra));
+    let shelled: ShapeHandle | null = null;
+    try { shelled = shellSolid(cad, solid, 3, "bottom"); } catch (error) { throw new Error(`${label}: ${(error as Error).message}`); }
+    expect(shelled, label).not.toBeNull();
+    expect(cad.isValid(shelled as ShapeHandle), label).toBe(true);
+    expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.5);
   });
 
-  it("also hollows and offsets as an oval, which is a loft through ellipses", () => {
+  it("also hollows as an oval, which is a loft through ellipses", () => {
     const { solid } = body(head());
     const shelled = shellSolid(cad, solid, 3, "bottom");
     expect(shelled).not.toBeNull();
     expect(cad.isValid(shelled as ShapeHandle)).toBe(true);
     expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.2);
+  });
+
+  it("also offsets as an oval, which is a loft through ellipses", () => {
+    const { solid } = body(head());
     const inner = offsetSolid(cad, solid, 3, true);
     expect(cad.isValid(inner)).toBe(true);
     expect(cad.getVolume(inner)).toBeLessThan(cad.getVolume(solid));
   });
 
-  it("hollows and offsets as a round head too, which is turned", () => {
+  it("hollows as a round head too, which is turned", () => {
     const { solid } = body(head({ depth: 150 }));
     const shelled = shellSolid(cad, solid, 3, "bottom");
     expect(shelled).not.toBeNull();
     expect(cad.isValid(shelled as ShapeHandle)).toBe(true);
     expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.2);
+  });
+
+  it("offsets as a round head too, which is turned", () => {
+    const { solid } = body(head({ depth: 150 }));
     const inner = offsetSolid(cad, solid, 3, true);
     expect(cad.isValid(inner)).toBe(true);
     expect(cad.getVolume(inner)).toBeLessThan(cad.getVolume(solid));

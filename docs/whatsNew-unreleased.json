@@ -1,33 +1,119 @@
 [
   {
     "title": {
-      "en": "The height handles snap too",
-      "de": "Auch die Höhengriffe rasten ein"
+      "en": "Slip mold: the base plate prints without supports",
+      "da": "Støbeform: bundpladen printes uden støtter",
+      "de": "Schlickergussform: Bodenplatte druckt ohne Stützen"
     },
     "body": {
-      "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
-      "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
-    },
-    "topic": {
-      "en": "Editing and measuring",
-      "de": "Bearbeiten und Messen"
+      "en": "With keys on the seams and a separate base piece, \"Thicken base plate (no supports)\" makes the plate thick enough to hold the full keys, so it lies flat on the printer. The wider clips for that joint come in a row of their own. It is on for new molds; saved molds stay as they were.",
+      "da": "Med styreknopper på sømmene og en separat bunddel gør indstillingen \"Gør bundpladen tykkere (uden støtter)\" bundpladen tyk nok til at holde de fulde styreknopper, så den ligger fladt på printeren. De bredere klemmer til den samling kommer i en række af deres egen. Det er slået til for nye støbeformer; gemte støbeformer bliver som de var.",
+      "de": "Mit Noppen an den Nähten und eigenem Bodenteil macht „Bodenplatte verstärken (ohne Stützen)“ die Platte so dick, dass die vollen Noppen hineinpassen, und sie liegt flach auf dem Drucker. Die breiteren Clips für diese Fuge kommen in einer eigenen Reihe. Für neue Formen ist es an, gespeicherte bleiben, wie sie waren."
     },
     "guide": {
-      "section": "gridAndSnapping"
+      "section": "mold"
     }
   },
   {
     "title": {
-      "en": "Flush faces: calm, classic flicker or diagonal hatching",
-      "de": "Bündige Flächen: ruhig, wie früher oder mit Schraffur"
+      "en": "Energy chain: a cable chain printed in one piece",
+      "da": "Kabelkæde: en kabelkæde printet i ét stykke",
+      "de": "Energiekette: eine Kabelkette in einem Stück gedruckt"
     },
     "body": {
-      "en": "Unselected bodies lying flush on each other now stay calm without flickering too — including inside bundles and groups. Under Appearance in the workspace settings, Flush faces defaults to Hatching, which highlights overlapping flat faces of selected bodies against all other visible bodies with calm diagonal stripes (very fine meshes over 20,000 triangles are skipped). Choose Calm if you prefer no marks at all, or As before for the classic flicker (varying by graphics card and browser). Beside the snap grid, the stud unit button now appears only when you work with building bricks or already use stud units.",
-      "de": "Ungewählte Körper, die bündig aufeinanderliegen, bleiben jetzt ebenfalls ruhig ohne Flackern — auch in Bündeln und Gruppen. Unter Darstellung in den Einstellungen steht „Bündige Flächen“ standardmäßig auf Schraffur: Überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt Ruhig; für das frühere Flackern gibt es Wie früher (je nach Grafikkarte und Browser unterschiedlich). Neben dem Rastermaß erscheint der Knopf „stud“ jetzt nur noch, wenn im Entwurf Bausteine liegen oder stud aktiv ist."
+      "en": "Under Systems in the shape library: closed links lying on their side in a spiral, 10 × 15 or 15 × 20, that print in one piece and come apart and go together again like a bought chain. A beak on each link holds it straight and lets it bend one way only. The card sets the length (one link at a time, or in mm), the pin play, side windows for a lighter chain, and end pieces with screw holes and sliding doors, and says how to print it.",
+      "da": "Under Systemer og skabeloner i formbiblioteket: lukkede led, der ligger på siden i en spiral, 10 × 15 eller 15 × 20, printet i ét stykke og skilles ad og samles igen ligesom en købt kæde. Et næb på hvert led holder den lige og lader den kun bøje én vej. Kortet indstiller længden (ét led ad gangen, eller i mm), tapspillet, vinduer i sidevæggene til en lettere kæde og endestykker med skruehuller og skydelåger, og fortæller, hvordan den printes.",
+      "de": "Unter Systeme in der Formenbibliothek: geschlossene Glieder auf der Seite liegend in einer Spirale, 10 × 15 oder 15 × 20, in einem Stück gedruckt, die sich wie bei einer gekauften Kette trennen und wieder zusammenstecken lassen. Ein Schnabel an jedem Glied hält sie gerade und lässt sie nur in eine Richtung biegen. Die Karte stellt die Länge ein (gliedweise oder in mm), das Bolzenspiel, Seitenfenster für eine leichtere Kette und Endstücke mit Schraubenlöchern und Schiebetüren, und sagt, wie man sie druckt."
     },
-    "topic": {
-      "en": "View",
-      "de": "Ansicht"
+    "guide": {
+      "section": "energyChain"
+    }
+  },
+  {
+    "title": {
+      "en": "Choose once for every design: flush faces and view cube",
+      "da": "Vælg én gang for alle designs: flugtende flader og visningskube",
+      "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
+    },
+    "body": {
+      "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
+      "da": "\"Flugtende flader\" og \"Sider på visningsterningen låser visningen\" gælder nu for alle designs i denne browser, også ældre. Lav dem om én gang i indstillingerne; designs og filer har ikke længere deres egne værdier.",
+      "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
+    },
+    "guide": {
+      "section": "settingsAppearance"
+    }
+  },
+  {
+    "title": {
+      "en": "Preview a colour before clicking",
+      "da": "Forhåndsvis en farve, før du klikker",
+      "de": "Farbvorschau beim Überfahren"
+    },
+    "body": {
+      "en": "Point at a swatch in the colour card — from the palette, your kept colours or your recent colours — and the selected body (or every selected body) shows that colour live in the 3D view. Move the pointer away and the old look is back, with no undo step and no change to the design until you click.",
+      "da": "Peg på et farvefelt i farvekortet — fra paletten, dine gemte farver eller dine seneste farver — så viser det valgte legeme (eller alle valgte) farven med det samme som forhåndsvisning i 3D-visningen. Flytter du markøren væk, er det gamle udseende tilbage, uden at du skal fortryde noget og uden ændring af designet, indtil du klikker.",
+      "de": "Fährst du in der Farbkarte mit der Maus über ein Farbfeld — aus der Palette, den gemerkten oder den zuletzt benutzten Farben — zeigt der ausgewählte Körper (oder alle ausgewählten) die Farbe direkt in der 3D-Ansicht. Nimmst du den Zeiger wieder weg, ist das alte Aussehen sofort zurück, ohne Rückgängig-Schritt und ohne Änderung am Entwurf, bis du klickst."
+    },
+    "guide": {
+      "section": "colorCard"
+    }
+  },
+  {
+    "title": {
+      "en": "New shapes snap to the middle of a hole",
+      "da": "Nye former snapser til midten af et hul",
+      "de": "Neue Formen rasten auf der Lochmitte ein"
+    },
+    "body": {
+      "en": "Bring a new shape near the middle of a hole and it lands exactly there, upright in the direction of the hole. Hold Alt to set it down anywhere.",
+      "da": "Bring en ny form tæt på midten af et hul, så lander den præcis der, oprejst i hullets retning. Hold Alt nede for at sætte den hvor som helst.",
+      "de": "Führe eine neue Form in die Nähe der Mitte eines Lochs, und sie landet genau dort, in Richtung des Lochs ausgerichtet. Mit Alt setzt du sie frei ab."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "title": {
+      "en": "Pattern: spacing comes first",
+      "da": "Mønster: afstanden kommer først",
+      "de": "Muster: Abstände stehen oben"
+    },
+    "body": {
+      "en": "In a row, Spacing X, Y and Z now stand above Spread over a body. For a column set Spacing X to 0 and Spacing Y to the step: a selected row of four then becomes 4 × 4.",
+      "da": "I en række står X-afstand, Y-afstand og Z-afstand nu over Fordel over et legeme. En kolonne er en række med X-afstand på 0 og Y-afstand sat til trinnet: fire dele i en række bliver til 4 × 4.",
+      "de": "Bei einer Reihe stehen Abstand X, Y und Z jetzt über „Über einen Körper verteilen“. Für eine Spalte Abstand X auf 0 und Abstand Y auf das Schrittmaß setzen: Aus einer ausgewählten Viererreihe wird so 4 × 4."
+    },
+    "guide": {
+      "section": "pattern"
+    }
+  },
+  {
+    "title": {
+      "en": "Favourites can leave the ribbon",
+      "da": "Favoritter kan forlade båndet",
+      "de": "Favoriten aus dem Menüband nehmen"
+    },
+    "body": {
+      "en": "Settings → Ribbon → Favourites has a new tick, Show this group. Without it the favourite shapes stay in the shape library only.",
+      "da": "Indstillinger → Bånd → Favoritter har et nyt flueben, \"Vis denne gruppe\". Uden fluebenet bliver favoritterne kun i formbiblioteket.",
+      "de": "Einstellungen → Menüband → Favoriten hat einen neuen Haken, „Diese Gruppe zeigen“. Ohne ihn stehen die Lieblingsformen nur noch in der Formenbibliothek."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
+      "en": "The view centres on the open area",
+      "da": "Visningen centrerer på det frie område",
+      "de": "Die Ansicht zentriert sich auf den freien Bereich"
+    },
+    "body": {
+      "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. Selecting a part moves nothing: the panel's room is kept free all along. Switch it off under Settings → Appearance: Centre the view on the open area.",
+      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Intet flytter sig, når du markerer: pladsen til panelet holdes fri hele tiden. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
+      "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Beim Auswählen wandert nichts: Der Platz für das Feld bleibt die ganze Zeit frei. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
     },
     "guide": {
       "section": "settingsAppearance"

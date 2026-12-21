@@ -143,20 +143,25 @@ describe("a hinged lid with a stacking top, printed upright (real Manifold kerne
       // above the flare. Checked as: the lid's part behind the box, cut at each height, never reaches farther out than
       // the height above the flare's top.
       const plateLow = body.boundingBox().max[1] + WALL + OPTIONS.gap;
+      let checkedBehind = 0;
       for (let y = lidBox.min[1] + 0.05; y < lidBox.max[1]; y += 0.25) {
         const slab = kernel.Manifold.cube([WIDTH + 20, 0.02, 40]).translate([-WIDTH / 2 - 10, y, -DEPTH / 2 - 30]);
         const behind = lid.intersect(slab);
         created.push(slab, behind);
         if (behind.isEmpty()) continue;
+        checkedBehind += 1;
         const reach = -DEPTH / 2 - behind.boundingBox().min[2];
         expect(reach, `at ${y.toFixed(2)}`).toBeLessThanOrEqual(Math.max(0, y - plateLow) + 0.15);
       }
+      expect(checkedBehind).toBeGreaterThan(0);
       // The body's knuckles stand on the back wall with a strong root: just over the rim each is at least 3 mm thick.
       const top = body.boundingBox().max[1];
       const slice = kernel.Manifold.cube([WIDTH + 20, 0.02, 30]).translate([-WIDTH / 2 - 10, top + 1, -DEPTH / 2 - 20]);
       const arms = knuckles.intersect(slice);
       created.push(slice, arms);
-      for (const arm of arms.decompose()) {
+      const armPieces = arms.decompose();
+      expect(armPieces.length).toBeGreaterThan(0);
+      for (const arm of armPieces) {
         created.push(arm);
         const box = arm.boundingBox();
         expect(box.max[2] - box.min[2], "an arm just over the rim").toBeGreaterThan(3);

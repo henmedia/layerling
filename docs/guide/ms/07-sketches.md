@@ -354,6 +354,8 @@ Dinding kini condong di luar dan di dalam. Tirus menskalakan keseluruhan garisan
 
 Dengan {{ui:sketch.addImage}}, anda meletakkan foto atau lukisan di bawah lakaran dan menyurihnya pada bila-bila masa, termasuk sebelum garisan pertama. Anda boleh menetapkan saiz, kelegapan dan kedudukannya. Apabila gambar sudah terletak dengan betul, kuncinya dengan [[Ctrl]]+[[L]] supaya anda tidak menggerakkannya secara tidak sengaja semasa melukis. Imej yang dikunci tidak akan menghalang: klik akan menembusinya, jadi anda boleh memilih garisan dan titik di atasnya serta menyeret bingkai pilihan merangkuminya. Ikon mangga di bucunya membuka kunci dengan satu klik; [[Alt]]+klik memilihnya tanpa membuka kunci. Jika tetapannya di tepi kanan menutupi gambar, seret tetapan itu ke tepi melalui bar tajuknya; klik dua kali pada bar tajuk tersebut untuk melabuhkannya semula.
 
+{{ui:sketch.imageBrightness}} dan {{ui:sketch.imageContrast}} memudahkan anda menjejak foto yang pudar atau gelap dengan tangan. Kedua-duanya hanya mengubah paparan, bukan gambar itu sendiri atau apa yang dibaca oleh jejakan automatik.
+
 Di bawah {{ui:sketch.imageAlign}}, anda menjajarkan foto yang tidak diambil secara lurus:
 
 - **{{ui:sketch.imageRotation}}:** Putar gambar mengelilingi pusatnya, menggunakan anak panah melengkung di luar bucunya atau sebagai nombor dalam darjah. Dengan [[Shift]], anak panah melekat dalam langkah 15°. Di dalam gelang yang muncul semasa memutar, ia melekat pada 22.5°, manakala di luarnya pada darjah bulat.

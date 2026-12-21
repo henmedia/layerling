@@ -354,6 +354,8 @@ Les murs sont désormais inclinés vers l'extérieur et l'intérieur. Taper met 
 
 Avec {{ui:sketch.addImage}} vous mettez une photo ou un dessin sous le croquis et vous le tracez. Vous pouvez définir sa taille, son opacité et sa position. Une fois l'image bien placée, verrouillez-la avec [[Ctrl]]+[[L]] afin de ne pas la déplacer accidentellement pendant le dessin. Une image verrouillée n'est pas gênante : les clics la traversent, vous pouvez donc sélectionner des lignes et des points dessus et faire glisser un cadre dessus. Un clic sur le cadenas dans son coin le déverrouille ; [[Alt]]+clic le sélectionne sans le déverrouiller. Si ses paramètres sur le bord droit couvrent l'image, faites-les glisser par leur barre de titre ; un double-clic dessus les ancre à nouveau.
 
+{{ui:sketch.imageBrightness}} et {{ui:sketch.imageContrast}} facilitent le tracé à la main sur une photo délavée ou sombre. Ils ne changent que l'affichage, ni l'image elle-même ni ce que lit la vectorisation automatique.
+
 Sous {{ui:sketch.imageAlign}} vous alignez une photo qui n'a pas été prise directement :
 
 - **{{ui:sketch.imageRotation}} :** Tournez l'image autour de son centre, avec les flèches courbes à ses coins ou sous forme de nombre en degrés. Avec [[Shift]], les flèches s'enclenchent par pas de 15°. Dans l'anneau qui apparaît pendant la rotation, elles s'enclenchent par pas de 22,5°, à l'extérieur par degrés entiers.

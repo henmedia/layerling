@@ -222,3 +222,15 @@ Napis ma biec po fali albo po obrysie części zamiast po okręgu? Włącz {{ui:
 - Tekst za długi dla linii dostaje mniejsze litery. Na ciasnych zakrętach litery mogą się stykać lub nachodzić na siebie; pomaga łagodniejszy zakręt albo większy {{ui:prop.textSpacing}}.
 
 Linia zostaje na miejscu, gdy zmieniasz słowa lub wielkość liter. Widać ją tylko, gdy tekst jest zaznaczony, i nigdy nie jest częścią modelu.
+
+## Pismo Braille’a
+
+{{ui:shape.braille}} zamienia tekst na wypukłe kopułki angielskiego pisma Braille’a (stopień 1) zgodne z normą ISO 17049. Wpisz jeden lub więcej wierszy w polu {{ui:braille.text}}: znaki wielkiej litery, cyfr, liter po cyfrach oraz podstawowa interpunkcja są dodawane automatycznie, a znaki spoza tabeli są pomijane i wypisywane pod polem.
+
+Domyślne wymiary odpowiadają normie ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} oraz 10,0 mm {{ui:braille.lineSpacing}}. Wartość spoza zakresu ISO 17049 wyświetla delikatną wskazówkę bez blokowania, a przycisk {{ui:braille.resetIso}} przywraca wszystkie pięć wartości.
+
+Z włączoną opcją {{ui:braille.plate}} (domyślnie) punkty spoczywają na płaskiej płytce (grubość 2 mm, margines 3 mm), którą można położyć na modelu jako ostatni krok. Wyłącz {{ui:braille.plate}}, aby uzyskać same punkty na płaszczyźnie roboczej i zgrupować je bezpośrednio z powierzchnią.
+
+Aby chronić normę pisma Braille'a, uchwyty rozmiaru nigdy nie rozciągają punktów: przy włączonej opcji {{ui:braille.plate}} przeciąganie lub wpisywanie szerokości albo głębokości zmienia tylko płytkę wzdłuż danej osi (nigdy poniżej siatki punktów, a punkty pozostają wyśrodkowane), a uchwyt wysokości zmienia tylko {{ui:braille.plateThickness}}. Edycja {{ui:braille.text}} zachowuje własny rozmiar płytki, dopóki punkty się mieszczą, i w razie potrzeby go powiększa; zmiana {{ui:braille.margin}} przywraca równą ramkę ze wszystkich czterech stron. Bez płytki uchwyty rozmiaru nie są wyświetlane. Bryła jest dokładnym obiektem CAD z kulistymi kopułkami, więc eksport STEP i narzędzia krawędzi działają na niej bezpośrednio.
+
+> **Wskazówka:** Drukuj dyszą 0,4 mm z płytką ułożoną płasko, punktami do góry — zapewnia to najgładsze i najbardziej czytelne kopułki.
