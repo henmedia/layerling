@@ -172,6 +172,10 @@ function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
+function round6(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
 export function normalizeBrailleText(value: unknown): string {
   if (typeof value !== "string") return BRAILLE_DEFAULTS.brailleText;
   return value.replace(/\r\n?/g, "\n").slice(0, BRAILLE_MAX_TEXT_LENGTH);
@@ -351,7 +355,7 @@ export function brailleLayout(fields?: BrailleFields | null): BrailleLayout {
     const autoDepth = round3(gridDepth + 2 * settings.brailleMargin);
     width = settings.braillePlateWidth !== undefined ? round3(Math.max(gridWidth, settings.braillePlateWidth)) : autoWidth;
     depth = settings.braillePlateDepth !== undefined ? round3(Math.max(gridDepth, settings.braillePlateDepth)) : autoDepth;
-    height = round3(settings.braillePlateThickness + h);
+    height = round3(settings.braillePlateThickness + (rawDots.length > 0 ? h : 0));
     baseY = settings.braillePlateThickness;
     shiftU = gridSpanU / 2;
     shiftV = gridSpanV / 2;
@@ -382,8 +386,8 @@ export function brailleLayout(fields?: BrailleFields | null): BrailleLayout {
   }
 
   const dots: BrailleDotPoint[] = rawDots.map((d) => ({
-    x: round3(d.u - shiftU),
-    z: round3(d.v - shiftV),
+    x: round6(d.u - shiftU),
+    z: round6(d.v - shiftV),
   }));
 
   // Check if any two domes could touch or overlap (minimum horizontal separation vs 2 * dotOuterRadius).

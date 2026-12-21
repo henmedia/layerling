@@ -47,7 +47,7 @@ export function brailleFromSize(fields: BrailleFields, wanted: Partial<BrailleBo
   }
 
   if (hChanged) {
-    const rawThickness = (wanted.height as number) - layout.settings.brailleDotHeight;
+    const rawThickness = (wanted.height as number) - (layout.dots.length > 0 ? layout.settings.brailleDotHeight : 0);
     out.braillePlateThickness = normalizeBrailleNumber(
       "braillePlateThickness",
       Math.min(BRAILLE_LIMITS.braillePlateThickness.max, Math.max(BRAILLE_LIMITS.braillePlateThickness.min, rawThickness)),
