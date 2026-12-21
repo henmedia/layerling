@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-sixth pass, part 3 (view habits):** View habits: an older settings file or server default keeps its flush face mode, saving the default keeps the chosen habits, open tabs and the start page follow a habit change at once, blocked storage keeps the choice for the open page, and Shift+1 to 6 frames from the end of the turn when the view cube lock is off.
+
 - **Whole-project check, twenty-sixth pass, part 5 (sketch picture tone and textured inspector):** Sketch pictures: brightness and contrast now show on pictures whose name holds spaces or brackets and only inside a crop, and one slider drag is one undo step; the inspector of a textured body no longer rebuilds the body under the texture at every redraw.
 
 - **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
