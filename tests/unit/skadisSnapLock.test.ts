@@ -253,9 +253,9 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
   it("is switched on and off over MCP, on the hook only", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
     const target = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "hook", skadisSnapLock: true } as WorkplaneShape;
-    expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: false }, { skadisSnapLock: false })).toEqual({ skadisSnapLock: undefined });
-    expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: true }, { skadisSnapLock: true })).toEqual({});
+    expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: false }, { skadisSnapLock: false })).toStrictEqual({ skadisSnapLock: undefined });
+    expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({});
     const bin = { ...target, skadisPart: "bin", skadisSnapLock: undefined } as WorkplaneShape;
-    expect(mcpSkadisUpdatePatch(bin, { skadisSnapLock: true }, { skadisSnapLock: true })).toEqual({ skadisSnapLock: undefined });
+    expect(mcpSkadisUpdatePatch(bin, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({ skadisSnapLock: undefined });
   });
 });

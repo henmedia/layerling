@@ -25,7 +25,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
 /**
@@ -938,6 +938,22 @@ export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<Workp
     }
   }
   return out;
+}
+
+/**
+ * A Nordic Hook with its snap lock is built no smaller than the tongue needs (Discussion #2921): the sizes that have to
+ * grow go into the patch, so that a turned hook keeps its lowest point where it was, as with a height typed in.
+ */
+export function mcpSkadisSnapLockPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const next = { ...target, ...patch };
+  if (next.kind !== "skadis" || !skadisHasSnapLock(next) || next.importedMesh || next.cadBrep || next.groupedShapes?.length) return {};
+  const width = shapeWidth(next);
+  const depth = shapeDepth(next);
+  const least = skadisSnapLockBox({ ...next, width, depth });
+  return {
+    ...(least.height > next.height + 1e-9 ? { height: least.height } : {}),
+    ...(least.width > width + 1e-9 || least.depth > depth + 1e-9 ? { width: least.width, depth: least.depth, size: resizedShapeSize(least.width, least.depth) } : {}),
+  };
 }
 
 const SKADIS_BOARD_SWITCH_KEYS = ["skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "skadisScrewSize", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;

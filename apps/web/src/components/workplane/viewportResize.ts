@@ -19,7 +19,7 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } 
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth, skadisHasSnapLock } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { keepsProportionsOnAxis } from "@/lib/keepProportions";
 import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
@@ -42,11 +42,12 @@ function isParametricJoiner(shape: WorkplaneShape) {
 }
 
 /**
- * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551). A handle
- * that pulls it smaller stops there, or the middle moved for a size that was put back and the joiner slid or rose off
- * the plate (Antigravity round 33).
+ * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551) and the
+ * Nordic Hook with its snap lock (Discussion #2921). A handle that pulls it smaller stops there, or the middle moved for
+ * a size that was put back and the joiner slid or rose off the plate (Antigravity round 33).
  */
 function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
+  if (skadisHasSnapLock(shape) && isParametricClampedSkadis(shape)) return skadisSnapLockBox({ ...shape, width: 0, height: 0, depth: 0 });
   if (!isParametricJoiner(shape)) return null;
   if (normalizeSkadisPart(shape.skadisPart) === "edgeJoiner") {
     return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT, depth: skadisEdgeJoinerDepth(MIN_SKADIS_JOINER_PLATE, shape.skadisBoard, shape.skadisClearance) };
