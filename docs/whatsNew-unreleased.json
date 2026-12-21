@@ -1,6 +1,19 @@
 [
   {
     "title": {
+      "en": "Slip mold: the base plate prints without supports",
+      "de": "Schlickergussform: Bodenplatte druckt ohne Stützen"
+    },
+    "body": {
+      "en": "With keys on the seams and a separate base piece, \"Thicken base plate (no supports)\" makes the plate thick enough to hold the full keys, so it lies flat on the printer. The wider clips for that joint come in a row of their own. It is on for new molds; saved molds stay as they were.",
+      "de": "Mit Noppen an den Nähten und eigenem Bodenteil macht „Bodenplatte verstärken (ohne Stützen)“ die Platte so dick, dass die vollen Noppen hineinpassen, und sie liegt flach auf dem Drucker. Die breiteren Clips für diese Fuge kommen in einer eigenen Reihe. Für neue Formen ist es an, gespeicherte bleiben, wie sie waren."
+    },
+    "guide": {
+      "section": "mold"
+    }
+  },
+  {
+    "title": {
       "en": "Energy chain: a cable chain printed in one piece",
       "de": "Energiekette: eine Kabelkette in einem Stück gedruckt"
     },
