@@ -32,6 +32,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-ninth pass, part 4 (3D mouse through 3DxWare):** A 3D mouse whose 3DxWare never answers no longer stays dead: after a few seconds the page reads the mouse itself again. Ticking or unticking "Through 3DxWare" no longer opens and closes the mouse at once, the box follows a change made in another tab, and a mouse plugged in during the search is not opened twice.
+
 - **Whole-project check, twenty-eighth pass, part 1 (Ring, counterbore and tapered shapes as flush holes):** Ring, counterbore and double countersink copies placed flush as holes leave no thin skin on the wall any more, and neither do tapered or flared cylinders, rounded boxes, slots, ellipses, polygons, stars, hearts, sectors and cones (the opening grows only by the usual 0.002 mm hole padding).
 
 - **Whole-project check, twenty-seventh pass, part 4 (STEP fallback for exact holes):** STEP export: when an exact hole cut fails or leaves a broken body, it is tried again with a slightly tolerant cut, so the hole is cut and the body comes out sound; exports that worked before are written exactly as before.
