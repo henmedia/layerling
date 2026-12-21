@@ -8,6 +8,12 @@ describe("newImageSides (#2930)", () => {
     expect(newImageSides(800, 1600)).toEqual({ width: 50, depth: 100 });
   });
 
+  it("keeps the proportions of a very long, thin picture", () => {
+    expect(newImageSides(2000, 10)).toEqual({ width: 200, depth: 1 });
+    expect(newImageSides(10, 2000)).toEqual({ width: 1, depth: 200 });
+    expect(newImageSides(100, 1000, 500)).toEqual({ width: 200, depth: 2000 });
+  });
+
   it("is the size a reference image starts with", () => {
     const image = { dataUrl: "data:image/png;base64,AA==", mimeType: "image/png", pixelWidth: 800, pixelHeight: 600 };
     const shape = referenceImageShape(image, "a", "b");

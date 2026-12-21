@@ -70,8 +70,12 @@ export function newImageSides(pixelWidth: number, pixelHeight: number, width?: n
   const down = Number.isFinite(pixelHeight) ? Math.max(1, pixelHeight) : 1;
   const aspect = across / down;
   const wide = width ?? (aspect >= 1 ? NEW_IMAGE_SIZE : NEW_IMAGE_SIZE * aspect);
-  const side = (value: number) => Math.round(Math.min(MAX_IMAGE_SIDE, Math.max(MIN_IMAGE_SIDE, value)) * 1000) / 1000;
-  return { width: side(wide), depth: side(wide / aspect) };
+  const deep = wide / aspect;
+  // Both sides grow or shrink together, so a very long, thin picture keeps its shape.
+  let factor = Math.max(1, MIN_IMAGE_SIDE / Math.min(wide, deep));
+  if (Math.max(wide, deep) * factor > MAX_IMAGE_SIDE) factor = MAX_IMAGE_SIDE / Math.max(wide, deep);
+  const side = (value: number) => Math.round(Math.min(MAX_IMAGE_SIDE, Math.max(MIN_IMAGE_SIDE, value * factor)) * 1000) / 1000;
+  return { width: side(wide), depth: side(deep) };
 }
 
 /**
