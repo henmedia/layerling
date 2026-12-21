@@ -8617,14 +8617,20 @@ export function WorkplaneViewport({
     // A new shape snaps to the middle of a hole too (Discussion #2926). The pointer is inside the hole there, on its
     // wall or looking through it, so this comes before the face under the pointer.
     if (faceCentre) {
-      const ids = shapesRef.current.filter((shape) => !shape.hidden && !passed?.has(shape.id)).map((shape) => shape.id);
+      const ids = shapesRef.current.filter((shape) => !shape.hidden && !shape.previewOnly && !passed?.has(shape.id)).map((shape) => shape.id);
       // true: a body that shows no edge lines offers the rims of its holes all the same.
-      const spot = tapeCentresNear(state, ids, clientX, clientY, true).snap?.candidate;
+      const spot = tapeCentresNear(state, ids, clientX, clientY, true, true).snap?.candidate;
+      // The search looks at the rims to see whether a body hides them; the ray goes back under the pointer.
+      aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
       // The middle of a round edge counts, a hole or the ring of a tube; flat faces have their own snap below.
       if (spot && spot.centre !== "face" && spot.surfaceNormal) {
         const axis = new THREE.Vector3(...spot.surfaceNormal).normalize();
-        // A rim does not say which way it faces: towards the one looking at it.
-        if (axis.dot(state.camera.getWorldDirection(new THREE.Vector3())) > 0) axis.negate();
+        // A rim does not say which way it faces: towards the one looking at it. In perspective that is the line from
+        // the camera to the rim, not the direction the camera points.
+        const sight = state.camera instanceof THREE.PerspectiveCamera
+          ? new THREE.Vector3(spot.x, spot.y, spot.z).sub(state.camera.getWorldPosition(new THREE.Vector3()))
+          : state.camera.getWorldDirection(new THREE.Vector3());
+        if (axis.dot(sight) > 0) axis.negate();
         const along = new THREE.Vector3(1, 0, 0).projectOnPlane(axis);
         if (along.lengthSq() < 1e-8) along.set(0, 0, 1).projectOnPlane(axis);
         const middle = { x: spot.x, y: spot.y, z: spot.z };

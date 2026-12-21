@@ -486,7 +486,7 @@ export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "ce
  * centre to another moves the body centre to centre. A hole cut into a group counts as the group's, whose edges are
  * the ones drawn.
  */
-export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number, allEdges = false): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
+export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number, allEdges = false, rimsOnly = false): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
   // The surfaces that can hide a rim or a face's middle, gathered once for the whole pick.
   let opaque: THREE.Mesh[] | undefined;
   const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
@@ -566,7 +566,8 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // The flat face under the pointer.
   let faceFound: Found | null = null;
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
+  // Placing a shape asks for rims only: it has a face snap of its own, and finding a big mesh's faces takes time.
+  const hit = rimsOnly ? undefined : intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
   if (hit && hit.faceIndex !== undefined && hit.faceIndex !== null) {
     const mesh = hit.object as THREE.Mesh;
     const face = tapeMeshFaces(mesh)?.faceOf(hit.faceIndex);
