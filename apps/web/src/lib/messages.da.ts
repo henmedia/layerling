@@ -6129,7 +6129,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "under U-beslagets øverste væg",
   "energyChain.tip.pin": "nedenunder, rundt om tappen",
   "energyChain.tip.settings": "Support",
-  "energyChain.tooBig": "Kæden fylder {width} × {depth} mm, mere end byggepladen ({plateWidth} × {plateDepth} mm). Gør den kortere.",
+  "energyChain.tooBig": "Kæden fylder {width} × {depth} {unit}, mere end byggepladen ({plateWidth} × {plateDepth} {unit}). Gør den kortere.",
   "energyChain.building": "Laver kabelkæden…",
   "energyChain.failed": "Kabelkæden kunne ikke laves.",
   "energyChain.name": "Kabelkæde {size}",

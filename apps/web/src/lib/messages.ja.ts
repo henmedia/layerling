@@ -6361,7 +6361,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "U字ブラケットの上壁の下",
   "energyChain.tip.pin": "下側、ピンの周り",
   "energyChain.tip.settings": "サポート",
-  "energyChain.tooBig": "チェーンは {width} × {depth} mm で、ビルドプレート({plateWidth} × {plateDepth} mm)より大きくなります。短くしてください。",
+  "energyChain.tooBig": "チェーンは {width} × {depth} {unit} で、ビルドプレート({plateWidth} × {plateDepth} {unit})より大きくなります。短くしてください。",
   "energyChain.building": "ケーブルチェーンを作成中…",
   "energyChain.failed": "ケーブルチェーンを作成できませんでした。",
   "energyChain.name": "ケーブルチェーン {size}",

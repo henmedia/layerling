@@ -6353,7 +6353,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "U자 브래킷 윗벽 아래",
   "energyChain.tip.pin": "아래쪽, 핀 둘레",
   "energyChain.tip.settings": "서포트",
-  "energyChain.tooBig": "체인이 {width} × {depth} mm로 빌드 플레이트({plateWidth} × {plateDepth} mm)보다 큽니다. 짧게 하세요.",
+  "energyChain.tooBig": "체인이 {width} × {depth} {unit}로 빌드 플레이트({plateWidth} × {plateDepth} {unit})보다 큽니다. 짧게 하세요.",
   "energyChain.building": "케이블 체인을 만드는 중…",
   "energyChain.failed": "케이블 체인을 만들 수 없습니다.",
   "energyChain.name": "케이블 체인 {size}",

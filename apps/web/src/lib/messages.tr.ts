@@ -6353,7 +6353,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "U braketin üst duvarının altına",
   "energyChain.tip.pin": "alta, pimin çevresine",
   "energyChain.tip.settings": "Destek",
-  "energyChain.tooBig": "Zincir {width} × {depth} mm yer kaplıyor, baskı tablasından ({plateWidth} × {plateDepth} mm) fazla. Kısalt.",
+  "energyChain.tooBig": "Zincir {width} × {depth} {unit} yer kaplıyor, baskı tablasından ({plateWidth} × {plateDepth} {unit}) fazla. Kısalt.",
   "energyChain.building": "Kablo zinciri oluşturuluyor…",
   "energyChain.failed": "Kablo zinciri oluşturulamadı.",
   "energyChain.name": "Kablo zinciri {size}",

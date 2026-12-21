@@ -6442,7 +6442,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "under U-fästets övre vägg",
   "energyChain.tip.pin": "undertill, runt tappen",
   "energyChain.tip.settings": "Stöd",
-  "energyChain.tooBig": "Kedjan tar {width} × {depth} mm, mer än byggplattan ({plateWidth} × {plateDepth} mm). Gör den kortare.",
+  "energyChain.tooBig": "Kedjan tar {width} × {depth} {unit}, mer än byggplattan ({plateWidth} × {plateDepth} {unit}). Gör den kortare.",
   "energyChain.building": "Skapar kabelkedjan…",
   "energyChain.failed": "Kabelkedjan kunde inte skapas.",
   "energyChain.name": "Kabelkedja {size}",

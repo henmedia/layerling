@@ -6605,7 +6605,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "energyChain.tip.wall": "pod horní stěnu držáku U",
   "energyChain.tip.pin": "zespodu, kolem čepu",
   "energyChain.tip.settings": "Podpěry",
-  "energyChain.tooBig": "Řetěz zabírá {width} × {depth} mm, víc než podložka ({plateWidth} × {plateDepth} mm). Zkrať ho.",
+  "energyChain.tooBig": "Řetěz zabírá {width} × {depth} {unit}, víc než podložka ({plateWidth} × {plateDepth} {unit}). Zkrať ho.",
   "energyChain.building": "Vytváří se energetický řetěz…",
   "energyChain.failed": "Energetický řetěz se nepodařilo vytvořit.",
   "energyChain.name": "Energetický řetěz {size}",

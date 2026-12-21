@@ -6353,7 +6353,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "di bawah dinding atas pendakap U",
   "energyChain.tip.pin": "di bawah, sekeliling pin",
   "energyChain.tip.settings": "Sokongan",
-  "energyChain.tooBig": "Rantai mengambil {width} × {depth} mm, lebih daripada plat binaan ({plateWidth} × {plateDepth} mm). Pendekkan.",
+  "energyChain.tooBig": "Rantai mengambil {width} × {depth} {unit}, lebih daripada plat binaan ({plateWidth} × {plateDepth} {unit}). Pendekkan.",
   "energyChain.building": "Membuat rantai kabel…",
   "energyChain.failed": "Rantai kabel tidak dapat dibuat.",
   "energyChain.name": "Rantai kabel {size}",

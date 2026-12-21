@@ -6370,7 +6370,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "energyChain.tip.wall": "onder de bovenwand van de U-beugel",
   "energyChain.tip.pin": "onderaan, rond de pen",
   "energyChain.tip.settings": "Support",
-  "energyChain.tooBig": "De rups neemt {width} × {depth} mm in, meer dan de bouwplaat ({plateWidth} × {plateDepth} mm). Maak hem korter.",
+  "energyChain.tooBig": "De rups neemt {width} × {depth} {unit} in, meer dan de bouwplaat ({plateWidth} × {plateDepth} {unit}). Maak hem korter.",
   "energyChain.building": "Kabelrups maken…",
   "energyChain.failed": "De kabelrups kon niet gemaakt worden.",
   "energyChain.name": "Kabelrups {size}",

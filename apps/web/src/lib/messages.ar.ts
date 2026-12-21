@@ -6505,7 +6505,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "تحت الجدار العلوي للحامل على شكل U",
   "energyChain.tip.pin": "من الأسفل، حول المسمار",
   "energyChain.tip.settings": "الدعامات",
-  "energyChain.tooBig": "تشغل السلسلة {width} × {depth} مم، أكثر من لوح الطباعة ({plateWidth} × {plateDepth} مم). اجعلها أقصر.",
+  "energyChain.tooBig": "تشغل السلسلة {width} × {depth} {unit}، أكثر من لوح الطباعة ({plateWidth} × {plateDepth} {unit}). اجعلها أقصر.",
   "energyChain.building": "جارٍ صنع سلسلة الكابلات…",
   "energyChain.failed": "تعذّر صنع سلسلة الكابلات.",
   "energyChain.name": "سلسلة كابلات {size}",

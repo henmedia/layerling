@@ -240,7 +240,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { displayStepFromMillimeters, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
@@ -12518,7 +12518,13 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
           {busy ? <p className="name-tag-hint">{t("energyChain.building")}</p> : null}
           {tooBig && !busy ? (
             <p className="name-tag-hint icon-tag-card-error" role="alert">
-              {t("energyChain.tooBig", { width: Math.round(controls.footprint.width), depth: Math.round(controls.footprint.depth), plateWidth: Math.round(controls.plate.width), plateDepth: Math.round(controls.plate.depth) })}
+              {t("energyChain.tooBig", {
+                width: formatLengthShort(controls.footprint.width, workspace),
+                depth: formatLengthShort(controls.footprint.depth, workspace),
+                plateWidth: formatLengthShort(controls.plate.width, workspace),
+                plateDepth: formatLengthShort(controls.plate.depth, workspace),
+                unit: lengthDisplayUnit(workspace).label,
+              })}
             </p>
           ) : null}
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}

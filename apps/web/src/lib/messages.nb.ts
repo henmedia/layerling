@@ -6353,7 +6353,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "under U-brakettens øvre vegg",
   "energyChain.tip.pin": "under, rundt tappen",
   "energyChain.tip.settings": "Støtte",
-  "energyChain.tooBig": "Kjeden tar {width} × {depth} mm, mer enn byggeplaten ({plateWidth} × {plateDepth} mm). Gjør den kortere.",
+  "energyChain.tooBig": "Kjeden tar {width} × {depth} {unit}, mer enn byggeplaten ({plateWidth} × {plateDepth} {unit}). Gjør den kortere.",
   "energyChain.building": "Lager kabelkjeden…",
   "energyChain.failed": "Kabelkjeden kunne ikke lages.",
   "energyChain.name": "Kabelkjede {size}",

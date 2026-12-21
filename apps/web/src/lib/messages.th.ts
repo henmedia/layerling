@@ -6353,7 +6353,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "ใต้ผนังบนของขายึดรูปตัว U",
   "energyChain.tip.pin": "ด้านล่าง รอบสลัก",
   "energyChain.tip.settings": "ซัพพอร์ต",
-  "energyChain.tooBig": "รางใช้พื้นที่ {width} × {depth} มม. มากกว่าแผ่นพิมพ์ ({plateWidth} × {plateDepth} มม.) ทำให้สั้นลง",
+  "energyChain.tooBig": "รางใช้พื้นที่ {width} × {depth} {unit} มากกว่าแผ่นพิมพ์ ({plateWidth} × {plateDepth} {unit}) ทำให้สั้นลง",
   "energyChain.building": "กำลังสร้างรางลากสาย…",
   "energyChain.failed": "ไม่สามารถสร้างรางลากสายได้",
   "energyChain.name": "รางลากสาย {size}",

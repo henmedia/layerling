@@ -6531,7 +6531,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "sub peretele de sus al suportului în U",
   "energyChain.tip.pin": "dedesubt, în jurul bolțului",
   "energyChain.tip.settings": "Suporturi",
-  "energyChain.tooBig": "Lanțul ocupă {width} × {depth} mm, mai mult decât placa ({plateWidth} × {plateDepth} mm). Fă-l mai scurt.",
+  "energyChain.tooBig": "Lanțul ocupă {width} × {depth} {unit}, mai mult decât placa ({plateWidth} × {plateDepth} {unit}). Fă-l mai scurt.",
   "energyChain.building": "Se creează lanțul portcablu…",
   "energyChain.failed": "Lanțul portcablu nu a putut fi creat.",
   "energyChain.name": "Lanț portcablu {size}",

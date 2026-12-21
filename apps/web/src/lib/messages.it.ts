@@ -6435,7 +6435,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "sotto la parete superiore della staffa a U",
   "energyChain.tip.pin": "sotto, attorno al perno",
   "energyChain.tip.settings": "Supporti",
-  "energyChain.tooBig": "La catena occupa {width} × {depth} mm, più del piatto ({plateWidth} × {plateDepth} mm). Accorciala.",
+  "energyChain.tooBig": "La catena occupa {width} × {depth} {unit}, più del piatto ({plateWidth} × {plateDepth} {unit}). Accorciala.",
   "energyChain.building": "Creazione della catena portacavi…",
   "energyChain.failed": "Non è stato possibile creare la catena portacavi.",
   "energyChain.name": "Catena portacavi {size}",

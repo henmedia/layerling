@@ -6450,7 +6450,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "bajo la pared superior del soporte en U",
   "energyChain.tip.pin": "por debajo, alrededor del pasador",
   "energyChain.tip.settings": "Soportes",
-  "energyChain.tooBig": "La cadena ocupa {width} × {depth} mm, más que la placa ({plateWidth} × {plateDepth} mm). Hazla más corta.",
+  "energyChain.tooBig": "La cadena ocupa {width} × {depth} {unit}, más que la placa ({plateWidth} × {plateDepth} {unit}). Hazla más corta.",
   "energyChain.building": "Creando la cadena portacables…",
   "energyChain.failed": "No se pudo crear la cadena portacables.",
   "energyChain.name": "Cadena portacables {size}",

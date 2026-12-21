@@ -5256,7 +5256,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "pod zgornjo steno nosilca U",
   "energyChain.tip.pin": "spodaj, okoli zatiča",
   "energyChain.tip.settings": "Podpore",
-  "energyChain.tooBig": "Veriga zavzame {width} × {depth} mm, več kot tiskalna plošča ({plateWidth} × {plateDepth} mm). Skrajšaj jo.",
+  "energyChain.tooBig": "Veriga zavzame {width} × {depth} {unit}, več kot tiskalna plošča ({plateWidth} × {plateDepth} {unit}). Skrajšaj jo.",
   "energyChain.building": "Izdelujem energijsko verigo…",
   "energyChain.failed": "Energijske verige ni bilo mogoče izdelati.",
   "energyChain.name": "Energijska veriga {size}",
