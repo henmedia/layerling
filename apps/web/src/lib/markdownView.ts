@@ -60,6 +60,13 @@ export type MarkdownBlock =
 /** How deep quotes, lists and emphasis may nest before the rest is taken as plain text. */
 export const MAX_DEPTH = 12;
 
+/**
+ * Total table cells parsed in one document before further rows fall back to plain text: a wide header
+ * followed by short "|" rows pads every row to the header's width, so a few kilobytes would otherwise
+ * expand into millions of cells and DOM nodes.
+ */
+export const MAX_TABLE_CELLS = 50_000;
+
 // ---------------------------------------------------------------------------------------------
 // Links
 // ---------------------------------------------------------------------------------------------
@@ -218,7 +225,7 @@ const SPECIAL = /[\\`![<*_~]/g;
  * The text of one block as inline pieces. It walks the text once; at each special character it
  * looks for the end of what that character starts, and when there is none the character is text.
  */
-export function parseMarkdownInline(text: string, depth = 0): MarkdownInline[] {
+export function parseMarkdownInline(text: string, depth = 0, inLink = false): MarkdownInline[] {
   const out: MarkdownInline[] = [];
   if (depth >= MAX_DEPTH) {
     pushText(out, text);
@@ -259,17 +266,17 @@ export function parseMarkdownInline(text: string, depth = 0): MarkdownInline[] {
       }
     }
 
-    if (char === "[") {
+    if (char === "[" && !inLink) {
       const close = scan.brackets.get(index);
       const target = close !== undefined ? linkTarget(scan, close + 1) : null;
       if (close !== undefined && target) {
-        out.push({ type: "link", href: safeMarkdownHref(target.url), children: parseMarkdownInline(text.slice(index + 1, close), depth + 1) });
+        out.push({ type: "link", href: safeMarkdownHref(target.url), children: parseMarkdownInline(text.slice(index + 1, close), depth + 1, true) });
         index = target.end;
         continue;
       }
     }
 
-    if (char === "<") {
+    if (char === "<" && !inLink) {
       AUTOLINK.lastIndex = index;
       const autolink = AUTOLINK.exec(text);
       if (autolink) {
@@ -289,7 +296,7 @@ export function parseMarkdownInline(text: string, depth = 0): MarkdownInline[] {
       const opens = !insideWord && /\S/.test(text[index + marker.length] ?? "");
       const close = opens ? findClosing(scan, marker, index + marker.length) : -1;
       if (close > 0) {
-        out.push({ type, children: parseMarkdownInline(text.slice(index + marker.length, close), depth + 1) });
+        out.push({ type, children: parseMarkdownInline(text.slice(index + marker.length, close), depth + 1, inLink) });
         index = close + marker.length;
         continue;
       }
@@ -384,11 +391,13 @@ function startsBlock(line: string) {
   return HEADING.test(line) || FENCE.test(line) || RULE.test(line) || QUOTE.test(line) || LIST_ITEM.test(line);
 }
 
+type ParseBudget = { tableCells: number };
+
 /**
  * A whole file as blocks. Line endings of any system are accepted; a tab counts as four spaces for
  * the indentation of lists.
  */
-export function parseMarkdown(source: string, depth = 0): MarkdownBlock[] {
+export function parseMarkdown(source: string, depth = 0, budget: ParseBudget = { tableCells: 0 }): MarkdownBlock[] {
   const lines = source.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
   const blocks: MarkdownBlock[] = [];
   let index = 0;
@@ -430,33 +439,35 @@ export function parseMarkdown(source: string, depth = 0): MarkdownBlock[] {
     if (QUOTE.test(line)) {
       const quoted: string[] = [];
       while (index < lines.length && lines[index].trim() && QUOTE.test(lines[index])) { quoted.push(lines[index].replace(QUOTE, "")); index += 1; }
-      blocks.push({ type: "quote", children: parseMarkdown(quoted.join("\n"), depth + 1) });
+      blocks.push({ type: "quote", children: parseMarkdown(quoted.join("\n"), depth + 1, budget) });
       continue;
     }
 
     // A table: a line with "|" whose next line is a divider with as many cells.
     const head = line.includes("|") ? tableCells(line) : null;
-    if (head && isTableDivider(lines[index + 1], head.length)) {
+    if (head && budget.tableCells + head.length <= MAX_TABLE_CELLS && isTableDivider(lines[index + 1], head.length)) {
       const align = tableCells(lines[index + 1]).map((cell) => {
         const left = cell.startsWith(":");
         const right = cell.endsWith(":");
         return left && right ? "center" : right ? "right" : left ? "left" : null;
       });
+      budget.tableCells += head.length;
       index += 2;
       const rows: MarkdownInline[][][] = [];
-      while (index < lines.length && lines[index].trim() && lines[index].includes("|")) {
+      while (index < lines.length && lines[index].trim() && lines[index].includes("|") && budget.tableCells + head.length <= MAX_TABLE_CELLS) {
         const cells = tableCells(lines[index]);
+        budget.tableCells += head.length;
         // Every row has as many cells as the head: missing ones are empty, extra ones are dropped.
-        rows.push(head.map((_, column) => parseMarkdownInline(cells[column] ?? "", depth)));
+        rows.push(head.map((_, column) => (cells[column] ? parseMarkdownInline(cells[column], depth) : [])));
         index += 1;
       }
-      blocks.push({ type: "table", align: head.map((_, column) => align[column] ?? null), head: head.map((cell) => parseMarkdownInline(cell, depth)), rows });
+      blocks.push({ type: "table", align: head.map((_, column) => align[column] ?? null), head: head.map((cell) => (cell ? parseMarkdownInline(cell, depth) : [])), rows });
       continue;
     }
 
     const item = LIST_ITEM.exec(line);
     if (item) {
-      index = parseList(lines, index, depth, blocks);
+      index = parseList(lines, index, depth, blocks, budget);
       continue;
     }
 
@@ -475,7 +486,7 @@ export function parseMarkdown(source: string, depth = 0): MarkdownBlock[] {
  * an empty line inside the list is kept when the list goes on after it. The items' content is read
  * again as blocks, one level deeper.
  */
-function parseList(lines: string[], start: number, depth: number, blocks: MarkdownBlock[]) {
+function parseList(lines: string[], start: number, depth: number, blocks: MarkdownBlock[], budget: ParseBudget) {
   const first = LIST_ITEM.exec(lines[start])!;
   const ordered = first[3] !== undefined;
   const items: MarkdownListItem[] = [];
@@ -509,7 +520,7 @@ function parseList(lines: string[], start: number, depth: number, blocks: Markdo
     // "[ ] " or "[x] " at the start makes the item a task.
     const task = /^\[([ xX])\][ \t]+/.exec(body[0]);
     if (task) body[0] = body[0].slice(task[0].length);
-    items.push({ checked: task ? task[1] !== " " : null, children: parseMarkdown(body.join("\n"), depth + 1) });
+    items.push({ checked: task ? task[1] !== " " : null, children: parseMarkdown(body.join("\n"), depth + 1, budget) });
   }
   blocks.push({ type: "list", ordered, start: ordered ? Number(first[3]) : 1, items });
   return index;
