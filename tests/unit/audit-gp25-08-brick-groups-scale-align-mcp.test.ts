@@ -35,7 +35,7 @@ function unstretched(shape: WorkplaneShape) {
 }
 
 describe("Audit gp25-08: bricks in resized groups, scale by percent, Align Size, MCP size, undo/redo, and 1.209.0 compatibility", () => {
-  it("snaps bricks inside resized groups when ungrouped, marks resized brick groups closed for groupOpensAsDrawn, and keeps unresized 1.209.0 groups intact", () => {
+  it("keeps a brick in a resized group stretched as drawn, as 1.209.0 does, so saved resized groups open the same (GP25-08 review)", () => {
     const brick = makeAsset("brick", { id: "brick-child" }); // 31.8 x 15.8 x 11.4
     const box = makeAsset("box", { id: "box-child", x: 30, z: 0, width: 10, depth: 10, height: 10, elevation: 0 });
     const baseGroup: WorkplaneShape = canonicalizeShape({
@@ -57,7 +57,8 @@ describe("Audit gp25-08: bricks in resized groups, scale by percent, Align Size,
       ],
     } as WorkplaneShape);
 
-    // Resized group (1.4x width, 1.3x height): ungrouping must snap the brick to whole studs/plates, never stretching it.
+    // A resized group (1.4x width, 1.3x height) opens as drawn: the brick comes back stretched, as in 1.209.0, so saved
+    // designs keep their exact parts, edge ids and look (snapping it here would change them).
     const resizedGroup: WorkplaneShape = {
       ...baseGroup,
       width: baseGroup.width * 1.4,
@@ -65,23 +66,13 @@ describe("Audit gp25-08: bricks in resized groups, scale by percent, Align Size,
       height: baseGroup.height * 1.3,
       size: baseGroup.width * 1.4,
     };
-    expect(groupOpensAsDrawn(resizedGroup)).toBe(false);
+    expect(groupOpensAsDrawn(resizedGroup)).toBe(true);
     const restored = restoreGroupedChildren(resizedGroup);
     const restoredBrick = restored.find((c) => c.kind === "brick")!;
     expect(restoredBrick).toBeDefined();
-    unstretched(restoredBrick);
-    expect(restoredBrick.brickLength).toBe(6); // 31.8 * 1.4 = 44.52 -> 6 studs (47.8) or 5 (39.8): |44.52-47.8|=3.28 < |44.52-39.8|=4.72
-    expect(restoredBrick.brickPlates).toBe(4); // 11.4 * 1.3 = 14.82 -> 4 plates (14.6)
-
-    // Even when a group stretches a brick by ~2x (nearly matching 8 studs box), stud geometry differs so groupOpensAsDrawn is false.
-    const doubledGroup: WorkplaneShape = {
-      ...baseGroup,
-      width: baseGroup.width * (63.8 / 31.8),
-      depth: shapeDepth(baseGroup),
-      height: baseGroup.height,
-      size: baseGroup.width * (63.8 / 31.8),
-    };
-    expect(groupOpensAsDrawn(doubledGroup)).toBe(false);
+    expect(shapeWidth(restoredBrick)).toBeCloseTo(31.8 * 1.4, 6);
+    expect(restoredBrick.height).toBeCloseTo(11.4 * 1.3, 6);
+    expect(restoredBrick.brickLength).toBe(4);
 
     // Unresized saved 1.209.0 group holding a pre-PR-2906 stretched brick keeps its exact stored dimensions.
     const legacyStretched: WorkplaneShape = { ...brick, id: "legacy-brick", width: 45, size: 45, x: 0, z: 0, elevation: 0 };

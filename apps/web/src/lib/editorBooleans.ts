@@ -4966,11 +4966,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     // would come back as a circle of the larger size: an ellipse keeps both (#844).
     const asEllipse = Math.abs(width - depth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
-    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), braille adjusts only plate
-    // width/depth/thickness, and a building brick in a resized group takes whole studs and plates instead of stretching.
-    const brickResized = child.kind === "brick"
-      && (Math.abs(partScale.width - 1) > 1e-6 || Math.abs(partScale.depth - 1) > 1e-6 || Math.abs(partScale.height - 1) > 1e-6);
-    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "hinge" || child.kind === "braille" || brickResized ? pulleySizedPatch(child, { width, depth, height }) : null;
+    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
+    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
     const finalHeight = parametricSizePatch?.height ?? height;
     const restored: WorkplaneShape = {
       ...child,
@@ -5068,9 +5065,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     const resized = !even(partScale.width, 1) || !even(partScale.depth, 1) || !even(partScale.height, 1);
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
-    // braille keeps its ISO 17049 dot spacing, and a building brick snaps to whole studs and plates, so a group
-    // that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "braille" || child.kind === "brick") && !child.importedMesh && !child.cadBrep) return false;
+    // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
+    if ((child.kind === "bearing" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
     // Any single-level parametric leaf whose restored box diverges from the stretched box (clamped
     // Wall-System parts, snapped thread/Gridfinity/pipeClamp sizes, or round-only shapes such as
     // involute gear/star/knurl/hirth/sliced cylinder stretched unevenly) cannot open as drawn.
