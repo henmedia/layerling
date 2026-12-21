@@ -22,6 +22,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-seventh pass, part 8 (speed of holes and hole centres):** Speed: widening loose holes for export runs two to five times faster on large meshes, and the first mouse move over a large design to find hole centres takes 66 ms instead of 3 s (measured on the released sample designs).
+
 - **Whole-project check, twenty-seventh pass, part 6 (Braille rules):** Braille: numbers with a decimal point or comma, words and passages in capitals, mixed abbreviations such as MHz, the slash and brackets now follow Unified English Braille, and an empty Braille text without a plate makes nothing instead of a placeholder block.
 
 - **Whole-project check, twenty-seventh pass, part 3 (hollow shapes as flush holes):** Holes: hollow and concave shapes such as tubes, frames, vases, arch parts and bricks, tapered or flared boxes, and imported bodies off their box centre leave no skin when used as a flush hole copy.
