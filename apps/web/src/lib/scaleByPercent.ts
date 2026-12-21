@@ -7,6 +7,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
+import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -126,11 +127,12 @@ function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: num
 }
 
 /**
- * Wall-System (Skadis) boards and parts clamp to their minimum sizes (e.g. 30 x 30 mm board, board thickness floor)
- * in canonicalizeShape: returning the canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or
- * tilted board neither sinks under the plate nor floats above it when scaling reaches a limit.
+ * Wall-System (Skadis), Gridfinity and Thread parts clamp or snap their box in canonicalizeShape (e.g. 30 x 30 mm
+ * Skadis board minimum, 42 mm Gridfinity grid units / baseplate height, 1..160 mm thread diameter): returning the
+ * canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or tilted part neither sinks under the
+ * plate nor floats above it when scaling hits a limit or snaps.
  */
-function skadisScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
+function canonicalScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
   const next = canonicalizeShape({ ...shape, ...patch });
   const width = shapeWidth(next);
   const depth = shapeDepth(next);
@@ -140,7 +142,13 @@ function skadisScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>
     && Math.abs(depth - (patch.depth ?? shapeDepth(shape))) <= 1e-9
     && Math.abs(height - (patch.height ?? shape.height)) <= 1e-9
   ) return null;
-  return { width, depth, height, size: resizedShapeSize(width, depth) };
+  return {
+    ...(shape.kind === "thread" ? threadFootprintPatch(next) : {}),
+    width,
+    depth,
+    height,
+    size: resizedShapeSize(width, depth),
+  };
 }
 
 /** The corners of a body's own box in the world, turned as the body is. */
@@ -228,7 +236,7 @@ export function scaleShapesByPercent(
     const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
-        : plain && shape.kind === "skadis" ? skadisScaledPatch(shape, patch)
+        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
     if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing") {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
