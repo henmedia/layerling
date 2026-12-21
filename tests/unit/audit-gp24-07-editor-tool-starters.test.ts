@@ -23,108 +23,95 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
     const beforeRefuse = startEdge.slice(0, edgeRefuseIdx);
     expect(beforeRefuse).not.toContain("setShellTool(null)");
     expect(beforeRefuse).not.toContain("setAlignFramePickMode(false)");
-    expect(startEdge).toContain("anyBusyBodyPanel");
+    expect(startEdge).toContain("if (!startOptions?.allowBusy && busyBodyPanel)");
     expect(startEdge).toContain('closeConflictingTools("edgeModifier")');
+
+    // The #227 reopen effect must never refuse after a treatment has already been taken back or applied.
+    const editEffect = sliceBetween(src, '// The body is back after an "Edit" (#227):', "const prepareCadModifierForMcp = useCallback(");
+    expect(editEffect).toContain("startEdgeModifier(request.preset.kind, { allowBusy: true })");
 
     const startLid = sliceBetween(src, "const startLidTool = useCallback(", "const applyLidTool = useCallback(");
     expect(startLid).not.toContain("setMoldTool(null)");
-    expect(startLid).toContain("anyBusyBodyPanel");
+    expect(startLid).toContain("busyBodyPanel");
+    expect(startLid).toContain("busyBodyPanelRef.current");
     expect(startLid).toContain('closeConflictingTools("lid")');
   });
 
-  it("refuses busy panels and closes conflicting tools in all remaining body, panel, and mode starters", () => {
+  it("refuses only busy body/deleteFace panels where needed and leaves pivot, align, and mirror unblocked", () => {
     const src = editorSource();
 
-    const starters: Array<{ name: string; start: string; end: string; mustContain: string[]; mustNotContain?: string[] }> = [
+    const busyStarters: Array<{ name: string; start: string; end: string; mustContain: string[]; mustNotContain?: string[] }> = [
       {
         name: "startShellTool",
         start: "const startShellTool = useCallback(",
         end: "const startOffsetTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("shell")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("shell")'],
       },
       {
         name: "startOffsetTool",
         start: "const startOffsetTool = useCallback(",
         end: "const cutOutShape = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("shell")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("shell")'],
       },
       {
         name: "startFlexiTool",
         start: "const startFlexiTool = useCallback(",
         end: "const applyFlexiTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("flexi")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("flexi")'],
       },
       {
         name: "startMoldTool",
         start: "const startMoldTool = useCallback(",
         end: "const applyMoldTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("mold")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("mold")'],
       },
       {
         name: "startCableTool",
         start: "const startCableTool = useCallback(",
         end: "const pickCableEnd = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("cable")'],
+        mustContain: ["busyBodyPanel", "holePatternTool?.busy", "faceTool?.busy", "supportRibTool?.busy", 'closeConflictingTools("cable")'],
       },
       {
         name: "startCookieCutterTool",
         start: "const startCookieCutterTool = useCallback(",
         end: "const applyCookieCutterTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("cookie")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("cookie")'],
       },
       {
         name: "openSplit",
         start: "const openSplit = useCallback(",
         end: "const toggleSplitMode = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("split")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("split")'],
         mustNotContain: ["setShellTool(null)"],
       },
       {
         name: "toggleAlignFrameToFace",
         start: "const toggleAlignFrameToFace = useCallback(",
         end: "const alignFrameOnFace = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("alignFrame")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("alignFrame")'],
         mustNotContain: ["setShellTool(null)"],
       },
       {
         name: "startSimplifyTool",
         start: "const startSimplifyTool = useCallback(",
         end: "const [makeExactBusy",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("simplify")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("simplify")'],
       },
       {
         name: "toggleArrayTool",
         start: "const toggleArrayTool = useCallback(",
         end: "const arrayPivotX =",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("array")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("array")'],
       },
       {
         name: "toggleScalePercentTool",
         start: "const toggleScalePercentTool = useCallback(",
         end: "const applyScalePercentTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("scalePercent")'],
-      },
-      {
-        name: "toggleAlignMode",
-        start: "const toggleAlignMode = useCallback(",
-        end: "const chooseAlignAnchor = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("align")'],
-      },
-      {
-        name: "toggleMirrorMode",
-        start: "const toggleMirrorMode = useCallback(",
-        end: "const chooseMirrorAnchor = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("mirror")'],
-      },
-      {
-        name: "toggleRotationPivot",
-        start: "const toggleRotationPivot = useCallback(",
-        end: "const toggleArrayTool = useCallback(",
-        mustContain: ["anyBusyBodyPanel", 'closeConflictingTools("pivot")'],
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("scalePercent")'],
       },
     ];
 
-    for (const entry of starters) {
+    for (const entry of busyStarters) {
       const body = sliceBetween(src, entry.start, entry.end);
       for (const token of entry.mustContain) {
         expect(body, `${entry.name} missing ${token}`).toContain(token);
@@ -133,12 +120,65 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         expect(body, `${entry.name} still contains ${forbidden}`).not.toContain(forbidden);
       }
     }
+
+    // Lightweight mode toggles without an otherToolOpen self-close guard stay openable while body panels are busy.
+    const unblockedModes: Array<{ name: string; start: string; end: string; closeArg: string }> = [
+      {
+        name: "toggleAlignMode",
+        start: "const toggleAlignMode = useCallback(",
+        end: "const chooseAlignAnchor = useCallback(",
+        closeArg: 'closeConflictingTools("align")',
+      },
+      {
+        name: "toggleMirrorMode",
+        start: "const toggleMirrorMode = useCallback(",
+        end: "const chooseMirrorAnchor = useCallback(",
+        closeArg: 'closeConflictingTools("mirror")',
+      },
+      {
+        name: "toggleRotationPivot",
+        start: "const toggleRotationPivot = useCallback(",
+        end: "const toggleArrayTool = useCallback(",
+        closeArg: 'closeConflictingTools("pivot")',
+      },
+    ];
+
+    for (const entry of unblockedModes) {
+      const body = sliceBetween(src, entry.start, entry.end);
+      expect(body, `${entry.name} missing ${entry.closeArg}`).toContain(entry.closeArg);
+      expect(body, `${entry.name} should not refuse busyBodyPanel`).not.toContain("busyBodyPanel");
+    }
   });
 
-  it("adds mutual-exclusion close guards to shell, flexi, mold, lid, cable, cookieCutter, simplify, array, and scalePercent panels", () => {
+  it("checks busyBodyPanelRef before taking back treatments in editEdgeTreatment and closes conflicting tools on direct openers", () => {
     const src = editorSource();
 
-    const busyHelper = sliceBetween(src, "const anyBusyBodyPanel =", "const closeConflictingTools = useCallback(");
+    const editEdge = sliceBetween(src, "const editEdgeTreatment = useCallback(", "const sketchKeyRunRef = useRef");
+    const restoreIdx = editEdge.indexOf("await restoreEdgeTreatmentInShape(");
+    const commitIdx = editEdge.indexOf("if (!commitShapes(");
+    expect(restoreIdx).toBeGreaterThan(-1);
+    expect(commitIdx).toBeGreaterThan(restoreIdx);
+    // Busy check both before async restore and again right before commitShapes (never after taking back the treatment).
+    expect(editEdge.slice(0, restoreIdx)).toContain("if (busyBodyPanelRef.current)");
+    expect(editEdge.slice(restoreIdx, commitIdx)).toContain("if (busyBodyPanelRef.current)");
+    // Both shell and offset reopen branches must close conflicting tools so shellTool's guard does not shut it at once.
+    const afterCommit = editEdge.slice(commitIdx);
+    const shellBranch = sliceBetween(afterCommit, 'if (feature.kind === "shell") {', '} else if (feature.kind === "offset") {');
+    const offsetBranch = sliceBetween(afterCommit, '} else if (feature.kind === "offset") {', '} else if (feature.kind !== "surfaceTexture") {');
+    expect(shellBranch).toContain('closeConflictingTools("shell")');
+    expect(offsetBranch).toContain('closeConflictingTools("shell")');
+
+    // "Simplify now" action in the large-mesh notice must check busyBodyPanelRef and close conflicting tools first.
+    const simplifyNow = sliceBetween(src, 'label: t("status.largeMeshesSimplify")', "also: guide,");
+    expect(simplifyNow).toContain("if (busyBodyPanelRef.current)");
+    expect(simplifyNow).toContain('closeConflictingTools("simplify")');
+    expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(heaviest.id)"));
+  });
+
+  it("scopes busyBodyPanel to the 9 GP23-04 busy-preserving panels and guards all 9 newly excluded panels", () => {
+    const src = editorSource();
+
+    const busyHelper = sliceBetween(src, "const busyBodyPanel =", "const closeConflictingTools = useCallback(");
     for (const busy of [
       "shellTool?.busy",
       "lidTool?.busy",
@@ -149,13 +189,17 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "cutOutTool?.busy",
       "punchTool?.busy",
       "deleteFaceTool?.busy",
+    ]) {
+      expect(busyHelper, `busyBodyPanel missing ${busy}`).toContain(busy);
+    }
+    for (const faceBusy of [
       "holePatternTool?.busy",
       "faceTool?.busy",
       "supportRibTool?.busy",
       "stencilBridgeTool?.busy",
       "threadInsertTool?.busy",
     ]) {
-      expect(busyHelper, `anyBusyBodyPanel missing ${busy}`).toContain(busy);
+      expect(busyHelper, `busyBodyPanel should not include ${faceBusy}`).not.toContain(faceBusy);
     }
 
     const closeHelper = sliceBetween(src, "const closeConflictingTools = useCallback(", "const modifierAvailableEdgeIds");
@@ -178,12 +222,12 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setLayFlatPickMode(false)",
       "setAlignFramePickMode(false)",
       "setMateTool(null)",
-      "setHolePatternTool(",
-      "setFaceTool(",
-      "setSupportRibTool(",
-      "setStencilBridgeTool(",
+      "setHolePatternTool(null)",
+      "setFaceTool(null)",
+      "setSupportRibTool(null)",
+      "setStencilBridgeTool(null)",
       "setPaintTool(null)",
-      "setThreadInsertTool(",
+      "setThreadInsertTool(null)",
       "invalidateCadModifierSession()",
       "closeSplit()",
     ]) {
@@ -192,7 +236,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
     // Picking a pivot while Array is open must keep Array open (#638).
     expect(closeHelper).toContain('except !== "array" && except !== "pivot"');
 
-    const guards: Array<{ name: string; start: string; end: string; mustCheck: string[]; mustNotCheck?: string[] }> = [
+    const guards: Array<{ name: string; start: string; end: string; mustCheck: string[] }> = [
       {
         name: "flexiTool",
         start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(\n      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool\n      || splitSession || edgeModifier || simplifyToolId || shellTool || lidTool || moldTool || cableTool || cookieCutterTool",

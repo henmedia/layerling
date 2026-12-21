@@ -5353,13 +5353,14 @@ export function LayerlingEditor({
     setSketchCruisePrimitive(null);
     setNotice("");
   }, [setNotice]);
-  // Any body, delete-face, or face-action panel currently running an off-thread build: other starters refuse instead
-  // of opening a second panel on top of it or silently killing its in-flight work (Audit gp24-07).
-  const anyBusyBodyPanel = Boolean(
+  // Any body or delete-face panel currently running an off-thread build: starters whose own close guard or
+  // panel would collide with it refuse instead of flashing shut or killing in-flight work (GP23-04 / Audit gp24-07).
+  const busyBodyPanel = Boolean(
     shellTool?.busy || lidTool?.busy || moldTool?.busy || flexiTool?.busy || cableTool?.busy
-    || cookieCutterTool?.busy || cutOutTool?.busy || punchTool?.busy || deleteFaceTool?.busy
-    || holePatternTool?.busy || faceTool?.busy || supportRibTool?.busy || stencilBridgeTool?.busy || threadInsertTool?.busy,
+    || cookieCutterTool?.busy || cutOutTool?.busy || punchTool?.busy || deleteFaceTool?.busy,
   );
+  const busyBodyPanelRef = useRef(busyBodyPanel);
+  busyBodyPanelRef.current = busyBodyPanel;
   // Closes every conflicting idle tool before starting `except`, so two floating panels cannot stay open at once
   // and no panel's mutual-exclusion guard closes a tool right after it opens (Audit gp24-07).
   const closeConflictingTools = useCallback((
@@ -5398,28 +5399,16 @@ export function LayerlingEditor({
     setLayFlatPickMode(false);
     if (except !== "alignFrame") setAlignFramePickMode(false);
     setMateTool(null);
-    setHolePatternTool((current) => {
-      if (!current || current.busy) return current;
-      holePatternPickRunRef.current += 1;
-      return null;
-    });
-    setFaceTool((current) => {
-      if (!current || current.busy) return current;
-      faceToolPickRunRef.current += 1;
-      return null;
-    });
-    setSupportRibTool((current) => {
-      if (!current || current.busy) return current;
-      supportRibPickRunRef.current += 1;
-      return null;
-    });
-    setStencilBridgeTool((current) => (current && !current.busy ? null : current));
+    holePatternPickRunRef.current += 1;
+    setHolePatternTool(null);
+    faceToolPickRunRef.current += 1;
+    setFaceTool(null);
+    supportRibPickRunRef.current += 1;
+    setSupportRibTool(null);
+    setStencilBridgeTool(null);
     setPaintTool(null);
-    setThreadInsertTool((current) => {
-      if (!current || current.busy) return current;
-      threadInsertRunRef.current += 1;
-      return null;
-    });
+    threadInsertRunRef.current += 1;
+    setThreadInsertTool(null);
   }, [closeSplit, invalidateCadModifierSession, stopCruise]);
   const modifierAvailableEdgeIds = useMemo(
     () => edgeModifier ? edgeModifier.edges.filter((edge) => selectableCadModifierEdge(edge, edgeModifier.sharpAngle)).map((edge) => edge.id) : [],
@@ -6129,14 +6118,10 @@ export function LayerlingEditor({
       return;
     }
     if (refuseLockedSelection()) return;
-    if (anyBusyBodyPanel) {
-      setNotice(t("status.faceToolOtherTool"));
-      return;
-    }
     closeConflictingTools("pivot");
     setPivotPickMode(true);
     setNotice(t("status.pivotPickStart"));
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, pivotPickMode]);
+  }, [closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, pivotPickMode]);
 
   // A pattern belongs to the selection it was opened for, and so does scaling by percent.
   useEffect(() => {
@@ -6173,7 +6158,7 @@ export function LayerlingEditor({
       return;
     }
     if (refuseLockedSelection()) return;
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -6203,7 +6188,7 @@ export function LayerlingEditor({
       ringsSameCount: false,
     });
     setNotice(t("status.arrayStart"));
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, activeRotationPivot, arrayTool, selectedShapes]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, activeRotationPivot, arrayTool, selectedShapes]);
 
   // The circle's centre follows the pivot while the pattern is open: a pivot dragged to a new place moves the
   // preview with it (#638). A centre typed in the panel stays until the pivot moves again.
@@ -7109,6 +7094,10 @@ export function LayerlingEditor({
       setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
+    if (busyBodyPanelRef.current) {
+      setNotice(t("status.faceToolOtherTool"));
+      return;
+    }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const restored = await restoreEdgeTreatmentInShape(selectedShape, option.path, option.entryId, workspaceSettingsRef.current.booleanTriangleLimit);
@@ -7142,6 +7131,10 @@ export function LayerlingEditor({
         return;
       }
     }
+    if (busyBodyPanelRef.current) {
+      setNotice(t("status.faceToolOtherTool"));
+      return;
+    }
     invalidateCadModifierSession();
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
@@ -7150,8 +7143,10 @@ export function LayerlingEditor({
     // The newer fillets and chamfers come back once the changed one is applied (Discussion #175).
     const relay = feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet" ? newerEdgeTreatmentsToRelay(selectedShape, entry.id) : null;
     if (feature.kind === "shell") {
+      closeConflictingTools("shell");
       setShellTool({ thickness: feature.amount, openings: feature.openings ?? "top", edges: feature.shellEdges ?? "round", ...(feature.shellOutward ? { outward: true } : {}), ...(feature.shellStack ? { stack: feature.shellStack } : {}), ...(feature.shellStackFoot ? { stackFoot: feature.shellStackFoot } : {}), ...(feature.shellGrid ? { gridCells: feature.shellGrid.cells, gridFit: feature.shellGrid.fit === true, gridMagnets: feature.shellGrid.magnets === true, gridScrews: feature.shellGrid.screws === true } : {}), ...(feature.shellDividers ? { dividers: feature.shellDividers } : {}), ...(feature.shellShelf ? { shelf: feature.shellShelf, shelfHeight: feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(feature.shellShelfSlope ? { shelfSlope: true } : {}), ...(feature.shellShelfCount ? { shelfCount: feature.shellShelfCount, shelfSpacing: feature.shellShelfSpacing } : {}) } : {}), ...(feature.shellFloor ? { floor: feature.shellFloor } : {}), busy: false, error: null });
     } else if (feature.kind === "offset") {
+      closeConflictingTools("shell");
       setShellTool({ mode: "offset", thickness: feature.amount, shrink: feature.offsetShrink === true, sideways: feature.offsetSideways === true, keepCopy: false, copyAs: "hole", openings: "none", edges: feature.shellEdges ?? "round", busy: false, error: null });
     } else if (feature.kind !== "surfaceTexture") {
       edgeEditRequestRef.current = {
@@ -7163,7 +7158,7 @@ export function LayerlingEditor({
       setEdgeEditRound((round) => round + 1);
     }
     setNotice(relay ? t("status.editingFeatureKeepsNewer", { label: restored.label, count: relay.length }) : t("status.editingFeature", { label: restored.label }));
-  }, [commitShapes, invalidateCadModifierSession, selectedEdgeFeatureCount, selectedEdgeHistoryOptions, selectedShape]);
+  }, [closeConflictingTools, commitShapes, invalidateCadModifierSession, selectedEdgeFeatureCount, selectedEdgeHistoryOptions, selectedShape]);
 
   /** The arrow keys' last step in the sketch; a run of presses is one step of its history (#370). */
   const sketchKeyRunRef = useRef<KeyRun | null>(null);
@@ -9580,14 +9575,14 @@ export function LayerlingEditor({
       return;
     }
     if (refuseBodyLockedSelection()) return;
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
     closeConflictingTools("scalePercent");
     setScalePercentError(null);
     setScalePercentTool({ ...DEFAULT_SCALE_PERCENT_SETTINGS, ...lastModelScaleRef.current });
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, scalePercentTool, selectedShapes.length, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, scalePercentTool, selectedShapes.length, refuseBodyLockedSelection]);
 
   const applyScalePercentTool = useCallback((percent?: number) => {
     if (!scalePercentTool) return;
@@ -10265,15 +10260,11 @@ export function LayerlingEditor({
       setNotice(t("status.selectTwoToAlign"));
       return;
     }
-    if (anyBusyBodyPanel) {
-      setNotice(t("status.faceToolOtherTool"));
-      return;
-    }
     setAlignPreview(null);
     closeConflictingTools("align");
     setAlignMode(true);
     setNotice(t("status.alignStart"));
-  }, [alignMode, anyBusyBodyPanel, closeConflictingTools, selectedShapes]);
+  }, [alignMode, closeConflictingTools, selectedShapes]);
 
   const chooseAlignAnchor = useCallback(
     (id: string) => {
@@ -10379,16 +10370,12 @@ export function LayerlingEditor({
     if (selectedShapes.every(bodyLocked)) {
       if (refuseBodyLockedSelection()) return;
     }
-    if (anyBusyBodyPanel) {
-      setNotice(t("status.faceToolOtherTool"));
-      return;
-    }
     setMirrorPreviewAxis(null);
     setMirrorAnchorId(null);
     closeConflictingTools("mirror");
     setMirrorMode(true);
     setNotice(t("status.mirrorStart"));
-  }, [anyBusyBodyPanel, closeConflictingTools, hasSelection, mirrorMode, refuseBodyLockedSelection, selectedShapes]);
+  }, [closeConflictingTools, hasSelection, mirrorMode, refuseBodyLockedSelection, selectedShapes]);
 
   const chooseMirrorAnchor = useCallback(
     (id: string) => {
@@ -10474,7 +10461,7 @@ export function LayerlingEditor({
       setNotice(t("status.splitSelectSolids"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -10515,7 +10502,7 @@ export function LayerlingEditor({
       colorFit: true,
     });
     setNotice(t("status.splitReady"));
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, cancelSplit, canSplitSelection, selectedShapes, splitSession, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, cancelSplit, canSplitSelection, selectedShapes, splitSession, refuseBodyLockedSelection]);
   const toggleSplitMode = useCallback(() => openSplit("split"), [openSplit]);
 
   const changeSplitAxis = useCallback((axis: AlignAxis) => {
@@ -11045,7 +11032,7 @@ export function LayerlingEditor({
     if (current?.prepared) rememberEdgeModifierSetting(current.kind, patch);
   }, []);
 
-  const startEdgeModifier = useCallback((kind: CadModifierKind) => {
+  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
     const kindLabel = t(kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
@@ -11056,7 +11043,7 @@ export function LayerlingEditor({
       setNotice(t("status.bundleNotOneBody"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (!startOptions?.allowBusy && busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -11227,7 +11214,7 @@ export function LayerlingEditor({
     }
     cadModifierPrepareRef.current = prepareRequestId;
     armCadModifierWatchdog(prepareRequestId, "prepare", prepareTimeoutMs);
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, armCadModifierWatchdog, invalidateCadModifierSession, postCadModifierRequest, selectedShape, selectedShapes.length, stopCruise, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, armCadModifierWatchdog, invalidateCadModifierSession, postCadModifierRequest, selectedShape, selectedShapes.length, stopCruise, refuseBodyLockedSelection]);
 
   // The body is back after an "Edit" (#227): open the tool on it with the value and the edges it had.
   useEffect(() => {
@@ -11236,7 +11223,7 @@ export function LayerlingEditor({
     if ((selectedShape.edgeTreatmentHistory?.length ?? 0) !== request.historyLength) return;
     edgeEditRequestRef.current = null;
     edgeModifierPresetRef.current = request.preset;
-    startEdgeModifier(request.preset.kind);
+    startEdgeModifier(request.preset.kind, { allowBusy: true });
     // After the start, which forgets what an earlier "Edit" left.
     edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay, poseTarget: request.relayPoseTarget } : null;
   }, [edgeEditRound, selectedShape, startEdgeModifier]);
@@ -11956,7 +11943,7 @@ export function LayerlingEditor({
       setNotice(t("status.bundleNotOneBody"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -11984,7 +11971,7 @@ export function LayerlingEditor({
       return;
     }
     setShellTool({ thickness: Math.max(0.2, Math.min(2, Number((smallest / 5).toFixed(1)))), openings: "top", edges: "round", busy: false, error: null });
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, closeOtherBodyTools, selectedShape, selectedShapes.length, shellBody, shellTool, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, closeOtherBodyTools, selectedShape, selectedShapes.length, shellBody, shellTool, refuseBodyLockedSelection]);
 
   const startOffsetTool = useCallback(() => {
     if (shellTool?.mode === "offset") {
@@ -12006,14 +11993,14 @@ export function LayerlingEditor({
       }
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
     closeConflictingTools("shell");
     closeOtherBodyTools("shell");
     setShellTool({ mode: "offset", shrink: false, keepCopy: false, copyAs: "hole", thickness: 0.2, openings: "none", edges: "round", busy: false, error: null });
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseLockedSelection, closeOtherBodyTools, selectedShape, selectedShapes, shellTool, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, closeOtherBodyTools, selectedShape, selectedShapes, shellTool, refuseBodyLockedSelection]);
 
   /**
    * Cut out (#927): a copy of `part`, grown by `clearance`, is kept as a hole and grouped with `host`, so `host`
@@ -12337,7 +12324,7 @@ export function LayerlingEditor({
       setNotice(t("flexi.error.needsBody"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -12360,7 +12347,7 @@ export function LayerlingEditor({
       busy: false,
       error: null,
     });
-  }, [anyBusyBodyPanel, closeConflictingTools, closeOtherBodyTools, flexiExtent, flexiTool, refuseLockedSelection, selectedShapes, refuseBodyLockedSelection]);
+  }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, flexiExtent, flexiTool, refuseLockedSelection, selectedShapes, refuseBodyLockedSelection]);
 
   const applyFlexiTool = useCallback(() => {
     if (!flexiTool || flexiTool.busy) return;
@@ -13071,7 +13058,7 @@ export function LayerlingEditor({
       setNotice(t("lid.error.needsBody"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -13079,6 +13066,10 @@ export function LayerlingEditor({
     // A body that has a lid starts from that lid's settings: Apply changes it (changeLid). A new lid moves the box to the
     // middle of the plate as the last one was asked to (Discussion #2308).
     const open = () => {
+      if (busyBodyPanelRef.current) {
+        setNotice(t("status.faceToolOtherTool"));
+        return;
+      }
       const has = targets.length === 1 ? lidOnTop(shapesRef.current, targets[0]) : undefined;
       const start = { ...lidDefaults(getPrinterPlay()), centreOnPlate: readLidCentreOnPlate() };
       closeConflictingTools("lid");
@@ -13095,7 +13086,7 @@ export function LayerlingEditor({
       return;
     }
     open();
-  }, [anyBusyBodyPanel, closeConflictingTools, closeOtherBodyTools, lidTool, selectedShapes]);
+  }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, lidTool, selectedShapes]);
 
   const applyLidTool = useCallback(() => {
     if (!lidTool || lidTool.busy) return;
@@ -13263,7 +13254,7 @@ export function LayerlingEditor({
         setNotice(t("mold.error.masterGone"));
         return;
       }
-      if (anyBusyBodyPanel) {
+      if (busyBodyPanel) {
         setNotice(t("status.faceToolOtherTool"));
         return;
       }
@@ -13278,7 +13269,7 @@ export function LayerlingEditor({
       setNotice(t("mold.error.needsBody"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -13287,7 +13278,7 @@ export function LayerlingEditor({
     const remembered = readMoldSettings();
     // "Assembled" left from a two-part mold would act unseen on another kind, whose panel does not show it.
     setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
-  }, [anyBusyBodyPanel, closeConflictingTools, closeOtherBodyTools, moldTool, selectedShapes]);
+  }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, moldTool, selectedShapes]);
 
   const applyMoldTool = useCallback(() => {
     if (!moldTool || moldTool.busy) return;
@@ -13506,7 +13497,7 @@ export function LayerlingEditor({
       return;
     }
     // A tool at work on its face is not pulled away; one only picking gives way, as the others do for this one.
-    if (anyBusyBodyPanel || holePatternTool?.busy || faceTool?.busy || supportRibTool?.busy) {
+    if (busyBodyPanel || holePatternTool?.busy || faceTool?.busy || supportRibTool?.busy) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
@@ -13516,7 +13507,7 @@ export function LayerlingEditor({
     closeOtherBodyTools("cable");
     setCableSearch(null);
     setCableTool({ ...CABLE_DEFAULTS, targetId: target.id, entry: null, exit: null, picking: "entry", busy: false, error: null });
-  }, [anyBusyBodyPanel, cableTool, closeConflictingTools, closeOtherBodyTools, faceTool?.busy, holePatternTool?.busy, selectedShapes, supportRibTool?.busy]);
+  }, [busyBodyPanel, cableTool, closeConflictingTools, closeOtherBodyTools, faceTool?.busy, holePatternTool?.busy, selectedShapes, supportRibTool?.busy]);
 
   /** A click while an end waits for it: on the body it sets that end (the entry first, then the exit). */
   const pickCableEnd = useCallback((pick: LayFlatPick | null) => {
@@ -18442,14 +18433,14 @@ export function LayerlingEditor({
       setNotice(t("status.cookieCutterNeedsShape"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
     closeConflictingTools("cookie");
     closeOtherBodyTools("cookie");
     setCookieCutterTool({ ...storedCookieCutterSettings(), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
-  }, [anyBusyBodyPanel, closeConflictingTools, closeOtherBodyTools, cookieCutterTool, refuseBodyLockedSelection, selectedShapes, storedCookieCutterSettings]);
+  }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, cookieCutterTool, refuseBodyLockedSelection, selectedShapes, storedCookieCutterSettings]);
 
   const applyCookieCutterTool = useCallback(() => {
     if (!cookieCutterTool || cookieCutterTool.busy) return;
@@ -19249,14 +19240,14 @@ export function LayerlingEditor({
       setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
     closeConflictingTools("alignFrame");
     setAlignFramePickMode(true);
     setNotice(t("status.alignFrameStart"));
-  }, [alignFramePickMode, anyBusyBodyPanel, closeConflictingTools, selectedShape, selectedShapes.length]);
+  }, [alignFramePickMode, busyBodyPanel, closeConflictingTools, selectedShape, selectedShapes.length]);
 
   const alignFrameOnFace = useCallback(async (pick: LayFlatPick | null) => {
     setAlignFramePickMode(false);
@@ -20521,13 +20512,13 @@ export function LayerlingEditor({
       setNotice(t("status.selectOneMeshToSimplify"));
       return;
     }
-    if (anyBusyBodyPanel) {
+    if (busyBodyPanel) {
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
     closeConflictingTools("simplify");
     setSimplifyToolId(selectedShape.id);
-  }, [anyBusyBodyPanel, closeConflictingTools, refuseBodyLockedSelection, selectedShape, selectedShapes.length, simplifyToolShape]);
+  }, [busyBodyPanel, closeConflictingTools, refuseBodyLockedSelection, selectedShape, selectedShapes.length, simplifyToolShape]);
 
   const [makeExactBusy, setMakeExactBusy] = useState(false);
   // Make exact at work, from the offer or MCP (the ref) or from the tool (the state, as last drawn): one runs at a time,
@@ -28624,6 +28615,11 @@ export function LayerlingEditor({
             // The body as it is by now: gone, locked or too small since, or the History view is open, and nothing opens.
             const current = shapesRef.current.find((shape) => shape.id === heaviest.id);
             if (!current || !offersMeshSimplify(current) || bodyLocked(current) || historyViewStateRef.current) return;
+            if (busyBodyPanelRef.current) {
+              setNotice(t("status.faceToolOtherTool"));
+              return;
+            }
+            closeConflictingTools("simplify");
             selectedIdsRef.current = [heaviest.id];
             setSelectedIds([heaviest.id]);
             setSimplifyToolId(heaviest.id);
@@ -28636,7 +28632,7 @@ export function LayerlingEditor({
       if (committed) void offerExactAfterImport(committed);
     }
     return { importedIds: importedShapes.map((shape) => shape.id), failures, warning };
-  }, [askHeightColours, commitShapes, offerExactAfterImport, onOpenLylProjectFile, ontoActivePlate]);
+  }, [askHeightColours, closeConflictingTools, commitShapes, offerExactAfterImport, onOpenLylProjectFile, ontoActivePlate]);
   importFilesRef.current = importFiles;
 
   const selectFiles = useCallback(
