@@ -83,6 +83,7 @@ describe("the slip cast mold's panel", () => {
     act(() => box!.click());
     expect(changes).toEqual([{ slipThickBase: false }]);
     expect([...mount({ keys: true, slipBase: false }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
+    expect([...mount({ keys: true, slipBase: true, slipMake: "plaster" }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
     expect([...mount({ keys: false, slipBase: true }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
   });
 });

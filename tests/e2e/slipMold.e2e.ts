@@ -319,6 +319,10 @@ describe("slip cast mold", () => {
     expect(heightOf(bossedPlate)).toBeGreaterThan(heightOf(noKeyPlate) + 5);
     expect(bedArea(bossedPlate)).toBeLessThan(bedArea(noKeyPlate) * 0.25);
     expect(bossed.slip!.cases!.pair).toBeCloseTo(8, 4);
+
+    // Keys that just reach the plate's face still get their boss when it is not thickened: no hole, no thin skin.
+    const small = runLaidOut({ slipSides: 3, slipBase: true, keys: true, keySize: 8, wall: 4, slipMake: "cases", slipClips: "printed", slipThickBase: false });
+    expect(heightOf(plateOf(small))).toBeGreaterThan(heightOf(noKeyPlate) + 1);
   }, 120000);
   it("prints a frame with no level ceiling: its flange for the floor lies on the bed", async () => {
     for (const slipSides of [2, 3]) for (const frame of await vaseCases({ slipSides, slipBase: true })) {

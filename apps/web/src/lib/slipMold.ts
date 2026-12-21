@@ -1352,7 +1352,8 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         const normal = plateOnTop ? [0, 0, 1] : [0, 0, -1];
         const offset = plateOnTop ? joint : -joint;
         plateCut.push(trim(key.knob, normal, offset - 0.01));
-        const b = boss(key.knob, normal, offset + plateW);
+        // A thickened plate holds the whole key; without it, the boss as always, or a small key leaves a hole or a skin.
+        const b = boss(key.knob, normal, offset + (input.thickBase ? plateW : 0.1));
         if (b) plateAdd.push(b);
       } else if (socketsOf === 0) {
         // The one piece side's sockets for them: knobs on its plate make them.
@@ -1467,8 +1468,10 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     if (basePairs > 0) {
       const { solid, outerHalf } = clipOf(maxPair);
       const startY = standardCount > 0 ? nextY + 4 + outerHalf : 0;
+      // One row, broken where it would run past the printer's plate.
+      const columns = Math.max(1, Math.floor((input.plate[0] + 4) / (length + 4)));
       for (let k = 0; k < basePairs; k += 1) {
-        clips.push(keep(created, solid.translate([k * (length + 4), startY, 0])));
+        clips.push(keep(created, solid.translate([(k % columns) * (length + 4), startY + Math.floor(k / columns) * (2 * outerHalf + 4), 0])));
       }
     }
     parts.push({ name: "clips", number: pairs, solid: union(clips), row: input.sides + (input.basePiece ? 1 : 0) + 1 });

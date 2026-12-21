@@ -431,7 +431,7 @@ export function MoldPanel({
           {settings.keys ? (<>
             {slider("keySize", 0.5)}
             {slider("keyFit", 0.05)}
-            {settings.slipBase ? (<>
+            {settings.slipBase && settings.slipMake === "cases" ? (<>
               <label className="edge-modifier-field offset-copy">
                 <input type="checkbox" checked={settings.slipThickBase} disabled={busy} onChange={(event) => onChange({ slipThickBase: event.target.checked })} />
                 <span>{t("mold.slipThickBase")}</span>
