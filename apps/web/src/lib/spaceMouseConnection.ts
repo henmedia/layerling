@@ -41,9 +41,13 @@ const commandListeners = new Set<(id: string) => void>();
 const commandSets = new Map<string, NavlibActionSet>();
 let activeSet: string | null = null;
 let sentCommands = "";
+// The last look found no 3DxWare: a later look (on the window's focus) keeps the page reading the mouse itself meanwhile.
+let missing = false;
 
 function setStatus(patch: Partial<SpaceMouseDriverStatus>) {
   status = { ...status, ...patch };
+  if (patch.state === "notFound") missing = true;
+  else if (patch.state === "connected" || patch.state === "off") missing = false;
   statusListeners.forEach((listener) => listener());
 }
 
@@ -267,13 +271,16 @@ export function onSpaceMouseDriverSettingsChange(listener: () => void): () => vo
 }
 
 /**
- * Whether "Through 3DxWare" is ticked. Then the page does not read the 3D mouse itself at all, over WebHID or as a game
- * controller, whether 3DxWare is connected yet or not: nobody steers with a game controller and a 3D mouse at once, and
- * a second reader beside 3DxWare could move the view twice for one push of the cap (Issue #2257). Unticked, the page
- * reads the mouse itself again.
+ * Whether 3DxWare has the 3D mouse to itself: "Through 3DxWare" is ticked and 3DxWare is connected, or the first look for
+ * it is still under way. Then the page does not read the mouse itself at all, over WebHID or as a game controller: nobody
+ * steers with a game controller and a 3D mouse at once, and a second reader beside 3DxWare could move the view twice for
+ * one push of the cap (Issue #2257). Ticked but not found (not installed, not running, its certificate not trusted yet),
+ * the page reads the mouse itself, as unticked: Firefox and Safari have the box ticked from the start, and a mouse there
+ * without 3DxWare must still work. A later look while it is missing does not take the mouse away again until 3DxWare answers.
  */
-export function spaceMouseDriverEnabled(): boolean {
-  return currentSpaceMouseDriverSettings().enabled;
+export function spaceMouseDriverClaimsMouse(): boolean {
+  if (!currentSpaceMouseDriverSettings().enabled) return false;
+  return status.state === "connected" || (status.state === "searching" && !missing);
 }
 
 export function useSpaceMouseDriverSettings(): SpaceMouseDriverSettings {

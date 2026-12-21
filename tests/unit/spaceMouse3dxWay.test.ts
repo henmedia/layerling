@@ -15,7 +15,7 @@ vi.mock("@/lib/spaceMouseConnection", async (importOriginal) => {
   return {
     ...actual,
     spaceMouseDriverActive: () => driver.active,
-    spaceMouseDriverEnabled: () => driver.enabled,
+    spaceMouseDriverClaimsMouse: () => driver.enabled,
     onSpaceMouseDriverSettingsChange: (listener: () => void) => {
       driver.listeners.add(listener);
       return () => { driver.listeners.delete(listener); };
@@ -23,7 +23,7 @@ vi.mock("@/lib/spaceMouseConnection", async (importOriginal) => {
   };
 });
 
-/** "Through 3DxWare" ticked or unticked in the settings, without looking for a real server. */
+/** 3DxWare takes the mouse (ticked, and found or still looked for) or lets it go, without a real server. */
 async function tick3dx(enabled: boolean) {
   driver.enabled = enabled;
   await act(async () => {
@@ -102,7 +102,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
     expect(await spaceMouseWay()).toBe("3dx");
   });
 
-  it("reads the mouse no other way while Through 3DxWare is ticked, before 3DxWare is connected too (Issue #2257)", async () => {
+  it("reads the mouse no other way while 3DxWare has it, during the first look for it too (Issue #2257)", async () => {
     await tick3dx(true);
     expect(device.close).toHaveBeenCalled();
     push();
@@ -110,7 +110,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
     expect(await spaceMouseWay()).toBe("3dx");
   });
 
-  it("does not poll the game controller while Through 3DxWare is ticked (Issue #2257)", async () => {
+  it("does not poll the game controller while 3DxWare has the mouse (Issue #2257)", async () => {
     const pad = { id: "SpaceMouse Compact (Vendor: 256f Product: c635)", index: 0, connected: true, mapping: "", axes: [0, -1, 0, 0, 0, 0], buttons: [] };
     Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
     await tick3dx(true);
@@ -125,7 +125,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("reads the mouse over WebHID again once Through 3DxWare is unticked", async () => {
+  it("reads the mouse over WebHID again once 3DxWare lets it go (unticked, or not found)", async () => {
     await tick3dx(true);
     await tick3dx(false);
     push();
