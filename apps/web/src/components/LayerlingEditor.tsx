@@ -21807,7 +21807,7 @@ export function LayerlingEditor({
         if (target.kind === "pulley") {
           if (params.pulleyGroove === "gt2") patch.pulleyGroove = undefined;
           if (params.pulleyThrustRing === false) patch.pulleyThrustRing = undefined;
-          if (params.pulleyBearing === "none") patch.pulleyBearing = undefined;
+          if (params.pulleyBearing === "none") { patch.pulleyBearing = undefined; patch.pulleyBearingCount = undefined; }
           if (params.pulleyBearingCount === 1) patch.pulleyBearingCount = undefined;
         }
         // A wall without its label (Discussion #2509) is kept as "not set" too, so "none" takes the label off here.

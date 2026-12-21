@@ -2131,8 +2131,11 @@ export function makeShapeFromAsset(
   const gearRim = asset.kind === "gear" ? normalizeGearRim(customization.gearRim ?? DEFAULT_GEAR_RIM) : undefined;
   // A ring gear and a rack (#201) have no straight teeth: "simple" counts as involute there.
   const gearProfile = asset.kind === "gear" ? gearToothProfile({ gearType, gearProfile: customization.gearProfile ?? "involute" }) : undefined;
-  // Its size follows module 2 and the teeth unless a width was asked for; a new rack keeps a 3 mm bar behind its teeth.
-  const gearSize = asset.kind === "gear" && gearUsesModule(gearProfile) && customization.width === undefined
+  // Its size follows module 2 and the teeth unless a width (or depth on a round modular gear) was asked for; a new rack keeps a 3 mm bar behind its teeth.
+  const gearWidthAsked = asset.kind === "gear" && gearType !== "rack" && gearUsesModule(gearProfile)
+    ? (customization.width ?? customization.depth)
+    : customization.width;
+  const gearSize = asset.kind === "gear" && gearUsesModule(gearProfile) && gearWidthAsked === undefined
     ? gearSizeForModule(DEFAULT_GEAR_MODULE, {
       gearType,
       gearProfile,
@@ -2172,7 +2175,8 @@ export function makeShapeFromAsset(
       pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
     };
-    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? customization.width : undefined) : (customization.pulleyDiameter === undefined ? customization.width : undefined);
+    const acrossAsked = customization.width ?? customization.depth;
+    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
     const heightAsked = groove === "gt2"
       ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
       : groove === "v"
@@ -2204,7 +2208,7 @@ export function makeShapeFromAsset(
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const naturalWidth = washerStart?.width ?? bearingFields?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? coneDiameter ?? defaults.width;
+  const naturalWidth = washerStart?.width ?? bearingFields?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;

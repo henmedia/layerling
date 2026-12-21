@@ -5,7 +5,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
-import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
@@ -20,7 +20,7 @@ import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENS
 import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
 import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
-import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearRim, normalizeGearTeeth, normalizeGearType, normalizeWormDiameterFactor, normalizeWormStarts, normalizeWormThroated, rackToothHeight } from "@/lib/gearGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, gearTypeIsRingOrRack, gearTypeIsWorm, gearUsesModule, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearRim, normalizeGearTeeth, normalizeGearType, normalizeWormDiameterFactor, normalizeWormStarts, normalizeWormThroated, rackToothHeight } from "@/lib/gearGeometry";
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
@@ -425,9 +425,21 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
   }
   if (target.kind !== "pulley") return {};
   const { width, depth, height, size: _size, ...rest } = patch;
-  if (width === undefined && depth === undefined && height === undefined) return {};
-  const diameterAsked = rest.teeth !== undefined || rest.pulleyDiameter !== undefined;
-  const bandAsked = rest.pulleyBeltWidth !== undefined || rest.pulleyGrooveWidth !== undefined || rest.pulleyRopeDiameter !== undefined;
+  const hasPulleyField = "pulleyGroove" in rest || "teeth" in rest || "pulleyDiameter" in rest
+    || "pulleyGrooveAngle" in rest || "pulleyGrooveDepth" in rest || "pulleyGrooveWidth" in rest
+    || "pulleyRopeDiameter" in rest || "pulleyThrustRing" in rest || "pulleyThrustRingHeight" in rest
+    || "pulleyThrustRingDiameter" in rest || "pulleyBearing" in rest || "pulleyBearingCount" in rest
+    || "pulleyBeltWidth" in rest || "pulleyFlange" in rest || "pulleyFlangeRise" in rest
+    || "pulleyHubHeight" in rest || "pulleyHubDiameter" in rest || "centerHoleSize" in rest
+    || "boreClearance" in rest;
+  if (width === undefined && depth === undefined && height === undefined && !hasPulleyField) return {};
+  const nextGroove = normalizePulleyGroove("pulleyGroove" in rest ? rest.pulleyGroove : target.pulleyGroove);
+  const diameterAsked = nextGroove === "gt2" ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;
+  const bandAsked = nextGroove === "gt2"
+    ? rest.pulleyBeltWidth !== undefined
+    : nextGroove === "v"
+      ? rest.pulleyGrooveWidth !== undefined
+      : rest.pulleyRopeDiameter !== undefined;
   const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
     width: diameterAsked ? undefined : width,
     depth: diameterAsked ? undefined : depth,
@@ -439,6 +451,9 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
   if (sized.pulleyDiameter !== undefined) out.pulleyDiameter = sized.pulleyDiameter;
   if (sized.pulleyGrooveWidth !== undefined) out.pulleyGrooveWidth = sized.pulleyGrooveWidth;
   if (sized.pulleyRopeDiameter !== undefined) out.pulleyRopeDiameter = sized.pulleyRopeDiameter;
+  if ("pulleyBearing" in rest && rest.pulleyBearing === undefined && (target.pulleyBearingCount !== undefined || rest.pulleyBearingCount !== undefined)) {
+    out.pulleyBearingCount = undefined;
+  }
   return out;
 }
 
@@ -780,10 +795,6 @@ export function mcpFinishingWasherPatch(target: WorkplaneShape, patch: Partial<W
 export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   if (target.kind === "gear") {
     const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
-    if (sizeGiven) return {};
-    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined
-      || params.wormDiameterFactor !== undefined || params.wormStarts !== undefined || params.wormThroated !== undefined || params.gearRim !== undefined;
-    if (!changed) return {};
     const oldWidth = shapeWidth(target);
     const oldDepth = shapeDepth(target);
     const oldTeeth = target.teeth ?? DEFAULT_GEAR_TEETH;
@@ -792,8 +803,48 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     const oldType = normalizeGearType(target.gearType);
     const nextType = normalizeGearType(nextShape.gearType);
     const nextProfile = gearToothProfile(nextShape);
-    if (nextType === "ratchet" || nextProfile === "simple") return {};
     const nextTeeth = normalizeGearTeeth(patch.teeth ?? oldTeeth);
+    const cleanup: Partial<WorkplaneShape> = {};
+    const clearIfPresent = (key: keyof WorkplaneShape) => {
+      if (key in patch || target[key] !== undefined) Object.assign(cleanup, { [key]: undefined });
+    };
+    if (!gearTypeIsWorm(nextType)) {
+      clearIfPresent("wormStarts");
+      clearIfPresent("wormDiameterFactor");
+      clearIfPresent("wormHand");
+      clearIfPresent("wormThroated");
+    } else if (nextType !== "wormWheel") {
+      clearIfPresent("wormThroated");
+    }
+    if (nextType !== "ratchet") {
+      clearIfPresent("ratchetToothDepth");
+      clearIfPresent("ratchetDirection");
+    }
+    if (nextType !== "bevel" || params.bevelHelixAngle === 0) clearIfPresent("bevelHelixAngle");
+    if (!gearTypeIsRingOrRack(nextType) || params.ringRackHelixAngle === 0) {
+      clearIfPresent("ringRackHelixAngle");
+      clearIfPresent("ringRackHerringbone");
+    } else if (params.ringRackHerringbone === false) {
+      clearIfPresent("ringRackHerringbone");
+    }
+    if (nextProfile !== "involute") clearIfPresent("gearPressureAngle");
+    if (!gearUsesModule(nextProfile)) clearIfPresent("gearBacklash");
+
+    const clampHoleIfOversized = (w: number, d: number): Partial<WorkplaneShape> => {
+      if (params.centerHoleSize !== undefined || target.centerHoleSize === undefined) return {};
+      const clamped = normalizeGearCenterHoleSize(target.centerHoleSize, w, d, patch.toothSize ?? target.toothSize, { ...nextShape, ...cleanup, teeth: nextTeeth });
+      return Math.abs(clamped - target.centerHoleSize) > 1e-9 ? { centerHoleSize: clamped } : {};
+    };
+    if (sizeGiven) {
+      const nextW = patch.width ?? oldWidth;
+      const nextD = patch.depth ?? oldDepth;
+      return { ...cleanup, ...clampHoleIfOversized(nextW, nextD) };
+    }
+    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined
+      || params.wormDiameterFactor !== undefined || params.wormStarts !== undefined || params.wormThroated !== undefined || params.gearRim !== undefined;
+    if (!changed || nextType === "ratchet" || nextProfile === "simple") {
+      return { ...cleanup, ...clampHoleIfOversized(oldWidth, oldDepth) };
+    }
     const oldFactor = normalizeWormDiameterFactor(target.wormDiameterFactor, normalizeWormStarts(target.wormStarts));
     const nextFactor = normalizeWormDiameterFactor(nextShape.wormDiameterFactor, normalizeWormStarts(nextShape.wormStarts));
     const rimChanged = nextType === "internal" && normalizeGearRim(nextShape.gearRim) !== normalizeGearRim(target.gearRim);
@@ -801,7 +852,9 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     const factorChanged = nextType === "worm" && nextFactor !== oldFactor;
     // The same values sent again leave a gear resized by hand as it is.
     if (nextType === oldType && nextProfile === oldProfile && nextTeeth === normalizeGearTeeth(oldTeeth)
-      && !factorChanged && !rimChanged && !throatedChanged) return {};
+      && !factorChanged && !rimChanged && !throatedChanged) {
+      return { ...cleanup, ...clampHoleIfOversized(oldWidth, oldDepth) };
+    }
     const mod = oldProfile !== "simple"
       ? gearModuleOf({ ...target, width: oldWidth, depth: oldDepth })
       : Math.max(0.1, Math.round(involuteGearModule(oldWidth, oldDepth, oldTeeth, nextProfile) * 10) / 10);
@@ -809,12 +862,13 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     const next = gearSizeForModule(mod, { ...nextShape, width: oldWidth, depth: rackDepth }, nextTeeth);
     const wormStartsBump = nextType === "worm" && params.wormStarts !== undefined && nextFactor !== oldFactor && params.wormDiameterFactor === undefined;
     return {
+      ...cleanup,
       width: next.width,
       depth: next.depth,
       size: Math.max(next.width, next.depth),
       ...(wormStartsBump ? { wormDiameterFactor: nextFactor } : {}),
       ...(params.centerHoleSize === undefined && target.centerHoleSize !== undefined
-        ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, target.toothSize, { ...nextShape, teeth: nextTeeth }) }
+        ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, patch.toothSize ?? target.toothSize, { ...nextShape, ...cleanup, teeth: nextTeeth }) }
         : {}),
     };
   }
