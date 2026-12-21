@@ -457,8 +457,10 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
   const created: ManifoldSolid[] = [];
   try {
     const data = meshForShape(original);
-    const plain = manifoldFromMeshData(runtime, data);
-    created.push(plain);
+    // A building part from the body the kernel joined, as the part itself is cut (archPartManifold), so both agree.
+    const joined = original.kind === "archPart" ? archPartManifold(runtime, original, created) : null;
+    const plain = joined ?? manifoldFromMeshData(runtime, data);
+    if (!joined) created.push(plain);
     if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
     const mesh = plain.getMesh();
     let wide: MeshData;
@@ -1437,8 +1439,10 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
   }
 
   // A building part is taken as the kernel joined it, its triangles still sharing their points: built again from its
-  // triangles, a dormer grouped with its roof got a stray triangle across a pane of its window (#2899).
+  // triangles, a dormer grouped with its roof got a stray triangle across a pane of its window (#2899). As a cutter it
+  // takes its mesh, whose walls are widened by a hair, or a copy set to hole would leave a skin of the part (GP27-03).
   if (shape.kind === "archPart") {
+    if (wallWidenedCutters.has(shape)) return null;
     return archPartManifold(runtime, shape, created);
   }
 
@@ -3095,7 +3099,8 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
   // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
   const runtime = await manifoldRuntimeIfAny();
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
+  const paintedMeshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined));
+  const meshes = solids.map((shape, index) => paintedMeshes[index] ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
@@ -3193,7 +3198,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
         let body: ManifoldSolid | null = null;
         if (runtime) {
           try {
-            body = normalizedMeshManifold(runtime, mesh, created);
+            // A building part from the body the kernel joined, as its cutter is (widenedCutter), or a skin was left (#2899).
+            body = (solids[index].kind === "archPart" && !paintedMeshes[index] ? archPartManifold(runtime, solids[index], created) : null)
+              ?? normalizedMeshManifold(runtime, mesh, created);
           } catch {
             body = null;
           }
