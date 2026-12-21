@@ -1,5 +1,5 @@
 import { isLetterPressed } from "@/lib/keyPressed";
-import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 
 /**
  * The surface texture made last (Discussion #2281): its pattern and all its settings, so that the card of the next body
@@ -19,11 +19,30 @@ export function onSurfaceTextureRemembered(listener: () => void): () => void {
 }
 
 /**
+ * A surface texture stripped of what belongs only to one body or one render: picked faces, drawn regions, helper
+ * masks, computed glyph outlines (always rebuilt on apply) and a custom height image when the pattern does not use it.
+ */
+export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>): SurfaceTextureSettings {
+  const normalized = normalizeSurfaceTexture({
+    ...settings,
+    faces: [],
+    exceptFaces: [],
+    region: null,
+    exceptRegions: [],
+    masks: [],
+    textOutline: [],
+  });
+  return normalized.pattern === "image" && normalized.image === "own"
+    ? normalized
+    : { ...normalized, imageOwn: null };
+}
+
+/**
  * Remembers the settings of a texture just made. What belongs to the body it was made on stays behind: the faces picked,
  * the region drawn and the helper bodies are of no use on another body, so the next one starts on all its faces.
  */
 export function rememberSurfaceTexture(settings: SurfaceTextureSettings): void {
-  remembered = normalizeSurfaceTexture({ ...settings, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] });
+  remembered = portableSurfaceTexture(settings);
   for (const listener of listeners) listener();
 }
 
@@ -73,7 +92,10 @@ export function savedSurfaceTextureDefault(): SurfaceTextureSettings | null {
     const stored = window.localStorage.getItem(DEFAULT_STORAGE_KEY);
     if (!stored) return null;
     const parsed: unknown = JSON.parse(stored);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? normalizeSurfaceTexture(parsed as Partial<SurfaceTextureSettings>) : null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const pattern = (parsed as { pattern?: unknown }).pattern;
+    if (typeof pattern !== "string" || !(SURFACE_TEXTURE_PATTERNS as readonly string[]).includes(pattern)) return null;
+    return portableSurfaceTexture(parsed as Partial<SurfaceTextureSettings>);
   } catch {
     return null;
   }
@@ -86,7 +108,7 @@ export function savedSurfaceTextureDefault(): SurfaceTextureSettings | null {
  * blocked); the texture is then still remembered until the editor is closed.
  */
 export function saveSurfaceTextureDefault(settings: SurfaceTextureSettings): boolean {
-  const kept = normalizeSurfaceTexture({ ...settings, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] });
+  const kept = portableSurfaceTexture(settings);
   rememberSurfaceTexture(kept);
   try {
     window.localStorage.setItem(DEFAULT_STORAGE_KEY, JSON.stringify(kept));
