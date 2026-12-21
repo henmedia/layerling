@@ -21,4 +21,15 @@ describe("Import panel on a low window (#2909)", () => {
   it("keeps each card as tall as its text when the panel is cut to the room left", () => {
     expect(rule(".top-action-body")).toContain("grid-auto-rows: max-content");
   });
+
+  it("moved, keeps its title bar whole and lets the panel's own limit count", () => {
+    expect(rule(".top-action-panel header")).toContain("flex-shrink: 0");
+    expect(rule(".top-action-panel.floating > .export-dialog-body,\n.top-action-panel.floating > .top-action-body")).toContain("max-height: none");
+  });
+
+  it("ends higher below the focus bar and in the preview", () => {
+    const focus = readFileSync(new URL("../../apps/web/src/app/focusMode.css", import.meta.url), "utf8");
+    expect(focus).toContain('html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {\n  max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);');
+    expect(focus).toContain('html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action-body {\n  max-height: calc(100dvh - 140px);');
+  });
 });

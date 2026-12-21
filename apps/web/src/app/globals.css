@@ -6389,6 +6389,8 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .top-action-panel header {
   display: flex;
+  /* Kept whole when a moved panel is cut to the room left: the column flex squeezed it to the close button (#2909). */
+  flex-shrink: 0;
   height: 48px;
   align-items: center;
   justify-content: space-between;
@@ -6446,6 +6448,8 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .top-action-panel.floating > .export-dialog-body,
 .top-action-panel.floating > .top-action-body {
+  /* The panel's own limit from where it was dropped is the one that counts, not the docked body's (#2909). */
+  max-height: none;
   min-height: 0;
   overflow-y: auto;
 }
@@ -17745,22 +17749,26 @@ html[data-theme="dark"] .workspace-modal-footer {
 }
 
 html[data-theme="dark"] .workspace-modal-body,
-html[data-theme="dark"] .export-dialog-body {
+html[data-theme="dark"] .export-dialog-body,
+html[data-theme="dark"] .import-action-panel .top-action-body {
   scrollbar-color: #796652 #2a2015;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar {
   width: 10px;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar-track,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-track {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-track,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar-track {
   background: #2a2015;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar-thumb,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-thumb {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar-thumb {
   background: #796652;
   border: 2px solid #2a2015;
   border-radius: 999px;
