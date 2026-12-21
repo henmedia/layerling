@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fifth pass, part 8 (building brick resize):** Building bricks: every resize, handle, typed size, scale by percent, Align Size and the AI bridge now lands on whole studs and plates without tipping under the plate or drifting, slopes and ridges change height, the guide says so in all languages, and size calculations are much faster.
+
 - **Whole-project check, twenty-fifth pass, part 5 (faster Gridfinity baseplates):** Gridfinity: large baseplates build their exact body two to four times faster (16 x 16 from about 50 s to 16 s) and bin feet join faster, with the same body face by face and edge by edge.
 
 - **Whole-project check, twenty-fifth pass, part 10 (picture frame cuts and turn buttons):** Picture frames: Fit printer cuts on round beds keep every piece on the bed, dovetail, lip and teeth connectors keep clear of keyhole hangers, upright frames, frames used as holes and turn buttons are no longer cut through, one turn button gets the singular text, and frames with turn buttons build several times faster.
