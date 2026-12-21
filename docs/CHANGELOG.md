@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fourth pass, part 11 (interactions):** Hatching of flush faces no longer appears on preview ghosts, rulers and reference images, nor in clean image exports and design pictures; switching a Wall-System board to another part through the AI bridge no longer keeps the board's pattern settings.
+
 - **Whole-project check, twenty-fourth pass, part 12 (flush hatch speed):** Faster hatching of flush faces: large or round bodies lying flush on each other are compared many times faster (up to 60 times on spheres), and an unchanged scene is no longer recomputed on every view update.
 
 - **Whole-project check, twenty-fourth pass, part 15 (guide and texts):** Guide and texts brought up to date in all languages: the stud button that only appears when needed, snapping when lifting and with the height handle, the sort field on the start page, and the export hint when the browser storage is broken.
