@@ -788,18 +788,28 @@ describe("a slide-in lid for a box filled solid round shaped pockets (real Manif
       expect(lid.status()).toBe("NoError");
       expect(lid.decompose().length).toBe(1);
       expect(cut.decompose().length).toBe(1);
-      // The lid lies turned over on its top: through its plate it fills the box round it, nothing cut off a corner or
-      // slanted, but for corners rounded as the box's are.
-      // Turned so the scene's up is Manifold's z, which it slices along.
-      const upright = lid.rotate([90, 0, 0]);
-      const plate = upright.slice(upright.boundingBox().min[2] + 0.3);
+      // Closed, the lid touches nothing and slides out: the lid's end, which takes the box's rounded front corners in, and
+      // the plain plate behind it go together.
+      const closed = closing(body, lid, "front", created);
+      expect(shared(closed, cut, created)).toBeLessThan(1e-6);
+      for (const out of [1, 5, 20, 45]) expect(shared(moved(closed, [0, 0, out], created), cut, created), `${out} mm out`).toBeLessThan(1e-6);
+      const outside = body.hull();
+      created.push(outside);
+      expect(closed.subtract(outside).volume()).toBeLessThan(1e-6);
+      // Seen from above behind its end, the plate fills the box round it, nothing cut off a corner or slanted, but for
+      // corners rounded as the box's are. Turned so the scene's up is Manifold's z, which it slices along: the front is
+      // where y is least then.
+      const upright = closed.rotate([90, 0, 0]);
+      const whole = upright.slice(upright.boundingBox().max[2] - 0.3);
+      const behind = kernel.CrossSection.square([100, 100]).translate([-50, -14]);
+      const plate = whole.intersect(behind);
       const bounds = plate.bounds();
-      created.push(upright, plate);
+      created.push(upright, whole, behind, plate);
       const width = bounds.max[0] - bounds.min[0];
       const depth = bounds.max[1] - bounds.min[1];
-      // The pockets from 26 mm left to 26 mm right, the gap less each side; from the box's front to the back pocket.
+      // The pockets from 26 mm left to 26 mm right, the gap less each side; back to the back pocket's end, 16 mm.
       expect(width).toBeCloseTo(52 - 2 * 0.2, 3);
-      expect(depth).toBeGreaterThan(35.5);
+      expect(bounds.max[1]).toBeCloseTo(16 - 0.2, 3);
       expect(plate.area()).toBeGreaterThan(0.98 * width * depth);
       // The filling is cut down under the lid where no pocket is, at the left back corner as well as between the pockets.
       expect(within(kernel, cut, [-25, 29, -14], [-24, 30, -13], created)).toBeLessThan(1e-6);
