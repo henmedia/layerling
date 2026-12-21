@@ -109,9 +109,7 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
       prism(stadium(hole.x, hole.y, head, hole.travel), hole.lip, hole.lip + hole.chamber),
     ];
   };
-  // A frustum about the vertical through (x, y), from radius r0 at z0 to r1 at z1.
   const sides = 48;
-  const frustum = (x: number, y: number, z0: number, z1: number, r0: number, r1: number) => keep(keep(runtime.Manifold.cylinder(z1 - z0, r0, r1, sides)).translate([x, y, z0]));
   const h = turn.heights;
   const k = PICTURE_FRAME_TURN;
   try {
@@ -119,27 +117,58 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
     source.merge();
     let body = keep(new runtime.Manifold(source));
     for (const hole of keyholes) for (const cutter of cutters(hole)) body = keep(body.subtract(cutter));
-    for (const button of turn.buttons) {
-      const { x, y } = button;
-      // The pocket the bar turns in, the pin's hole through the neck, the chamber for its head, and the four grooves
-      // its bump rests in. Each starts a little inside the one below it, so no face of a cut lies on another.
-      body = keep(body.subtract(frustum(x, y, -1, h.ceiling, button.half + k.pocketPlay, button.half + k.pocketPlay)));
-      body = keep(body.subtract(frustum(x, y, h.ceiling - 0.01, h.neckTop + 0.01, h.hole, h.hole)));
-      body = keep(body.subtract(frustum(x, y, h.neckTop, h.chamberTop, h.hole, h.chamberRadius)));
-      for (const [dx, dy] of pictureFrameTurnStops(button)) {
-        const groove = pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play);
-        body = keep(body.subtract(prism(groove, h.ceiling - 0.01, h.grooveTop)));
-      }
-    }
-    for (const button of turn.buttons) {
-      const { x, y } = button;
-      const [tx, ty] = pictureFrameTurnAlong(button);
-      // The bar on the bed along the wall, its pin and head, and the bump on its top pointing along it.
-      let part = prism(pictureFrameTurnBar(x, y, tx, ty, button.half, k.width), 0, h.barTop);
-      part = keep(part.add(frustum(x, y, h.barTop - 0.01, h.headStart + 0.01, k.pin, k.pin)));
-      part = keep(part.add(frustum(x, y, h.headStart, h.headTop, k.pin, k.pin + (h.headTop - h.headStart))));
-      part = keep(part.add(prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop)));
-      body = keep(body.add(part));
+    if (turn.buttons.length) {
+      // One revolved pocket+neck+chamber cavity per unique bar half, combined with each button's 4 grooves,
+      // then subtracted from the frame in a single batch instead of 7 sequential full-frame booleans per button.
+      const revolveAtOrigin = (profile: [number, number][]) => keep(keep(new runtime.CrossSection([profile])).revolve(sides));
+      const cavitiesByHalf = new Map<number, ReturnType<typeof revolveAtOrigin>>();
+      const cavityFor = (half: number) => {
+        let base = cavitiesByHalf.get(half);
+        if (!base) {
+          const pocket = half + k.pocketPlay;
+          base = revolveAtOrigin([
+            [0, -1],
+            [pocket, -1],
+            [pocket, h.ceiling],
+            [h.hole, h.ceiling],
+            [h.hole, h.neckTop],
+            [h.chamberRadius, h.chamberTop],
+            [0, h.chamberTop],
+          ]);
+          cavitiesByHalf.set(half, base);
+        }
+        return base;
+      };
+      const buttonCutters = turn.buttons.map((button) => {
+        const { x, y } = button;
+        const cavity = keep(cavityFor(button.half).translate([x, y, 0]));
+        const grooves = pictureFrameTurnStops(button).map(([dx, dy]) =>
+          prism(pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play), h.ceiling - 0.01, h.grooveTop),
+        );
+        return keep(runtime.Manifold.union([cavity, ...grooves]));
+      });
+      // Pockets keep >= k.wall apart (frameHolders.ts), so the per-button cutters are mutually disjoint.
+      const allCutters = buttonCutters.length === 1 ? buttonCutters[0] : keep(runtime.Manifold.compose(buttonCutters));
+      body = keep(body.subtract(allCutters));
+      const r1 = k.pin + (h.headTop - h.headStart);
+      const basePin = revolveAtOrigin([
+        [0, h.barTop - 0.01],
+        [k.pin, h.barTop - 0.01],
+        [k.pin, h.headStart],
+        [r1, h.headTop],
+        [0, h.headTop],
+      ]);
+      const parts = turn.buttons.map((button) => {
+        const { x, y } = button;
+        const [tx, ty] = pictureFrameTurnAlong(button);
+        // The bar on the bed along the wall, its pin and head, and the bump on its top pointing along it.
+        const bar = prism(pictureFrameTurnBar(x, y, tx, ty, button.half, k.width), 0, h.barTop);
+        const pin = keep(basePin.translate([x, y, 0]));
+        const bump = prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop);
+        return keep(runtime.Manifold.union([bar, pin, bump]));
+      });
+      // Each button clears the frame by >= TURN_PLAY and every other button by >= k.wall, so compose is exact.
+      body = keep(runtime.Manifold.compose([body, ...parts]));
     }
     const out = body.getMesh();
     const positions = new Float32Array(out.numVert * 3);

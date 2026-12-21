@@ -170,12 +170,6 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
 function turnButtons(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, buttons: PictureFrameTurnButton[], h: ReturnType<typeof pictureFrameTurnLayout>["heights"]) {
   const k = PICTURE_FRAME_TURN;
   const at = (x: number, y: number, z: number) => ({ x, y: z, z: -y });
-  // A solid of revolution about the vertical through (x, y): a frustum from radius r0 at z0 to r1 at z1.
-  const frustum = (x: number, y: number, z0: number, z1: number, r0: number, r1: number) => {
-    const points = [at(x, y, z0), at(x + r0, y, z0), at(x + r1, y, z1), at(x, y, z1)];
-    const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
-    return own(cad.revolve(own(cad.makeFace(wire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI));
-  };
   const prism = (outline: [number, number][], z0: number, z1: number) => {
     const points = outline.map(([x, y]) => at(x, y, z0));
     const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
@@ -195,27 +189,37 @@ function turnButtons(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, buttons
     ]));
     return own(cad.extrude(own(cad.makeFace(rim)), 0, h.barTop, 0));
   };
-  let body = frame;
+  // Pocket, neck and head chamber revolved as one solid per button and fused with its 4 grooves, then cut in one pass.
+  const cutters: ShapeHandle[] = [];
   const parts: ShapeHandle[] = [];
+  const r1 = k.pin + (h.headTop - h.headStart);
   for (const button of buttons) {
     const { x, y } = button;
     const pocket = button.half + k.pocketPlay;
-    body = own(cad.cut(body, frustum(x, y, -1, h.ceiling, pocket, pocket)));
-    body = own(cad.cut(body, frustum(x, y, h.ceiling - 0.01, h.neckTop + 0.01, h.hole, h.hole)));
-    body = own(cad.cut(body, frustum(x, y, h.neckTop, h.chamberTop, h.hole, h.chamberRadius)));
-    for (const [dx, dy] of pictureFrameTurnStops(button)) {
-      const groove = pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play);
-      body = own(cad.cut(body, prism(groove, h.ceiling - 0.01, h.grooveTop)));
-    }
+    const cavityPoints = [
+      at(x, y, -1),
+      at(x + pocket, y, -1),
+      at(x + pocket, y, h.ceiling),
+      at(x + h.hole, y, h.ceiling),
+      at(x + h.hole, y, h.neckTop),
+      at(x + h.chamberRadius, y, h.chamberTop),
+      at(x, y, h.chamberTop),
+    ];
+    const cavityWire = own(cad.makeWire(cavityPoints.map((point, index) => own(cad.makeLineEdge(point, cavityPoints[(index + 1) % cavityPoints.length])))));
+    const cavity = own(cad.revolve(own(cad.makeFace(cavityWire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI));
+    const grooves = pictureFrameTurnStops(button).map(([dx, dy]) =>
+      prism(pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play), h.ceiling - 0.01, h.grooveTop),
+    );
+    cutters.push(own(cad.fuse(cavity, own(cad.makeCompound(grooves)))));
     const [tx, ty] = pictureFrameTurnAlong(button);
-    let part = bar(button);
+    const partBase = bar(button);
     // The pin's shaft and head in one turn: up from inside the bar, out at 45 degrees, flat on top.
-    const r1 = k.pin + (h.headTop - h.headStart);
     const points = [at(x, y, h.barTop - 0.01), at(x + k.pin, y, h.barTop - 0.01), at(x + k.pin, y, h.headStart), at(x + r1, y, h.headTop), at(x, y, h.headTop)];
     const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
-    part = own(cad.fuse(part, own(cad.revolve(own(cad.makeFace(wire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI))));
-    part = own(cad.fuse(part, prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop)));
-    parts.push(own(cad.unifySameDomain(part)));
+    const pin = own(cad.revolve(own(cad.makeFace(wire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI));
+    const bump = prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop);
+    parts.push(own(cad.unifySameDomain(own(cad.fuse(partBase, own(cad.makeCompound([pin, bump])))))));
   }
+  const body = own(cad.cut(frame, cutters.length === 1 ? cutters[0] : own(cad.makeCompound(cutters))));
   return own(cad.makeCompound([own(cad.unifySameDomain(body)), ...parts]));
 }
