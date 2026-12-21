@@ -121,7 +121,11 @@ export async function knownSpaceMice(): Promise<string[]> {
 const closingDevices = new WeakMap<HidDevice, Promise<void>>();
 
 function closeDevice(device: HidDevice) {
-  closingDevices.set(device, device.close().catch(() => {}));
+  const closing = device.close().catch(() => {});
+  closingDevices.set(device, closing);
+  void closing.finally(() => {
+    if (closingDevices.get(device) === closing) closingDevices.delete(device);
+  });
 }
 
 /**
@@ -158,6 +162,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     let last = 0;
     let disposed = false;
     const devices = new Set<HidDevice>();
+    const attaching = new Set<HidDevice>();
     const step = (now: number) => {
       frame = 0;
       const seconds = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -197,33 +202,42 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       }
     };
     const attach = async (device: HidDevice) => {
-      if (disposed || devices.has(device) || !isSpaceMouse(device) || leftToDriver()) return;
-      const closing = closingDevices.get(device);
-      if (closing) {
-        await closing;
-        closingDevices.delete(device);
-        if (disposed || devices.has(device) || leftToDriver()) return;
-      }
-      const openingHere = !device.opened;
+      if (disposed || devices.has(device) || attaching.has(device) || !isSpaceMouse(device) || leftToDriver()) return;
+      attaching.add(device);
       try {
-        if (openingHere) await device.open();
-      } catch {
-        // Held by another program, or unplugged meanwhile: the next scan tries again.
-        return;
+        while (closingDevices.has(device)) {
+          await closingDevices.get(device);
+          if (disposed || devices.has(device) || leftToDriver()) return;
+        }
+        const openingHere = !device.opened;
+        try {
+          if (openingHere) await device.open();
+        } catch {
+          // Held by another program, or unplugged meanwhile: the next scan tries again.
+          return;
+        }
+        // Gone while it opened, or 3DxWare was ticked meanwhile: closed again, as the clean-up would have done, unless it
+        // was open before.
+        if (disposed || leftToDriver()) {
+          if (openingHere) closeDevice(device);
+          return;
+        }
+        if (!devices.size) {
+          // WebHID takes over from the game controller: drop any deflection left over from the stopped poll loop.
+          axes = SPACE_MOUSE_REST;
+          smoothed = SPACE_MOUSE_REST;
+          cancelAnimationFrame(frame);
+          frame = 0;
+          cancelAnimationFrame(padFrame);
+          padFrame = 0;
+        }
+        devices.add(device);
+        way = "hid";
+        device.addEventListener("inputreport", onReport);
+        window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
+      } finally {
+        attaching.delete(device);
       }
-      // Gone while it opened, or 3DxWare was ticked meanwhile: closed again, as the clean-up would have done, unless it
-      // was open before.
-      if (disposed || leftToDriver()) {
-        if (openingHere) closeDevice(device);
-        return;
-      }
-      devices.add(device);
-      // WebHID has the mouse now: the game controller's frame loop has nothing left to read.
-      cancelAnimationFrame(padFrame);
-      padFrame = 0;
-      way = "hid";
-      device.addEventListener("inputreport", onReport);
-      window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
     };
     const scan = () => {
       if (disposed || leftToDriver()) return;
