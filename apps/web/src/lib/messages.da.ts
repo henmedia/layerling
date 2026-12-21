@@ -8623,6 +8623,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Indløbskanal på originalens top",
   "mold.natches": "Styreknopper i hjørnerne",
   "mold.slipSeamKeys": "Styreknopper på samlingerne mellem delene",
+  "mold.slipThickBase": "Gør bundpladen tykkere (uden støtter)",
+  "mold.slipThickBaseHint": "Beholder de fulde styreknopper på bundsamlingen og gør bundkassens plade (og dens flange) tykkere, så den udskrives fladt uden støtter. Der laves bredere udskrevne klemmer, der passer til bundsamlingen.",
   "mold.castMaterial.wax": "Voks",
   "mold.castMaterial.soap": "Sæbe",
   "mold.castMaterial.concrete": "Beton",

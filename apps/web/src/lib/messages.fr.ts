@@ -8625,6 +8625,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Canal de coulée sur le dessus du modèle maître",
   "mold.natches": "Plots de centrage dans les coins",
   "mold.slipSeamKeys": "Plots de centrage sur les joints entre les pièces",
+  "mold.slipThickBase": "Épaissir la plaque de base (sans supports)",
+  "mold.slipThickBaseHint": "Conserve les plots de centrage complets du joint de base et épaissit la plaque du coffrage de base (et sa bride) pour une impression à plat sans supports. Des pinces imprimées plus larges sont générées pour le joint de base.",
   "mold.castMaterial.wax": "Cire",
   "mold.castMaterial.soap": "Savon",
   "mold.castMaterial.concrete": "Béton",

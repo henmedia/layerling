@@ -8628,6 +8628,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Canal de vazamento no topo do modelo mestre",
   "mold.natches": "Chaves de encaixe nos cantos",
   "mold.slipSeamKeys": "Chaves de encaixe nas juntas entre as peças",
+  "mold.slipThickBase": "Engrossar a placa da base (sem suportes)",
+  "mold.slipThickBaseHint": "Mantém as chaves completas da junta da base e engrossa a placa da caixa da base (e sua aba) para imprimir plana sem suportes. Grampos impressos mais largos são gerados para a junta da base.",
   "mold.castMaterial.wax": "Cera",
   "mold.castMaterial.soap": "Sabão",
   "mold.castMaterial.concrete": "Concreto",

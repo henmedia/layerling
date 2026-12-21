@@ -9084,6 +9084,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "Kanał wlewowy na wierzchu wzorca",
   "mold.natches": "Wypustki centrujące w rogach",
   "mold.slipSeamKeys": "Wypustki centrujące na łączeniach między częściami",
+  "mold.slipThickBase": "Pogrub płytę podstawy (bez podpór)",
+  "mold.slipThickBaseHint": "Zachowuje pełne wypustki centrujące na łączeniu podstawy i pogrubia płytę skrzynki podstawy (oraz jej kołnierz), aby drukowała się płasko bez podpór. Dla łączenia podstawy generowane są szersze drukowane klamry.",
   "mold.castMaterial.wax": "Wosk",
   "mold.castMaterial.soap": "Mydło",
   "mold.castMaterial.concrete": "Beton",

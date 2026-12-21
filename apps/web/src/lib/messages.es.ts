@@ -8651,6 +8651,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Canal de colada en la parte superior del modelo maestro",
   "mold.natches": "Llaves de encaje en las esquinas",
   "mold.slipSeamKeys": "Llaves de encaje en las juntas entre las piezas",
+  "mold.slipThickBase": "Engrosar la placa base (sin soportes)",
+  "mold.slipThickBaseHint": "Mantiene completas las llaves de la junta de la base y engrosa la placa del molde base (y su brida) para imprimirla plana sin soportes. Se generan pinzas impresas más anchas para la junta de la base.",
   "mold.castMaterial.wax": "Cera",
   "mold.castMaterial.soap": "Jabón",
   "mold.castMaterial.concrete": "Hormigón",

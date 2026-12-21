@@ -8867,6 +8867,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "mold.spare": "Vtokový kanál na vršku vzoru",
   "mold.natches": "Středicí výstupky v rozích",
   "mold.slipSeamKeys": "Středicí výstupky na spárách mezi díly",
+  "mold.slipThickBase": "Zesílit desku základny (bez podpěr)",
+  "mold.slipThickBaseHint": "Zachová plné výstupky na spáře základny a zesílí desku základny (i její přírubu), aby se tiskla naplocho bez podpěr. Pro spoj základny se vytvoří širší tištěné spony.",
   "mold.castMaterial.wax": "Vosk",
   "mold.castMaterial.soap": "Mýdlo",
   "mold.castMaterial.concrete": "Beton",

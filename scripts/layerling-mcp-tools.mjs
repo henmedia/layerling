@@ -1726,6 +1726,7 @@ export const tools = [
         slipPlay: { type: "number", minimum: 0.05, maximum: 1, description: "slip, cases: play all round each tongue in its groove, mm (default 0.25; 0.4 to 0.5 for PETG or ASA)." },
         slipStraps: { type: "boolean", description: "slip: grooves round the outside of the side pieces for 25 mm straps (default true)." },
         slipSpout: { type: "boolean", description: "slip: a printed pour spout on the rim instead of the cast-in spare (default false)." },
+        slipThickBase: { type: "boolean", description: "slip: thicken the base case plate and its flange so full base-seam keys fit inside it and it prints flat without supports (default true). Matching wider printed clips are generated for the base joint." },
         ownOpenings: { type: "boolean", description: "twoPart: true makes exactly the `openings` given instead of the sprue at the highest point and the vents found by the analysis (sprue, vents, ventsOff and the sprue's shift are then not looked at). Default false." },
         openings: {
           type: "array",

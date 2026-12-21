@@ -8868,6 +8868,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "Canal de turnare în partea de sus a modelului-matcă",
   "mold.natches": "Crestături de potrivire în colțuri",
   "mold.slipSeamKeys": "Chei de potrivire pe îmbinările dintre piese",
+  "mold.slipThickBase": "Îngroașă placa de bază (fără suporturi)",
+  "mold.slipThickBaseHint": "Păstrează cheile complete ale îmbinării de bază și îngroașă placa cofrajului de bază (și flanșa acesteia) pentru a se imprima plat fără suporturi. Pentru îmbinarea de bază se generează cleme imprimate mai late.",
   "mold.castMaterial.wax": "Ceară",
   "mold.castMaterial.soap": "Săpun",
   "mold.castMaterial.concrete": "Beton",

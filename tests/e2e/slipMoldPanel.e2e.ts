@@ -75,4 +75,14 @@ describe("the slip cast mold's panel", () => {
     expect(panel.textContent).toContain("Keys on the seams between the pieces");
     expect(panel.textContent).not.toContain("Natches in the corners");
   });
+  it("offers thickening the base plate when keys and a base piece are enabled", () => {
+    const { panel, changes } = mount({ keys: true, slipBase: true, slipThickBase: true });
+    const box = [...panel.querySelectorAll("label")].find((node) => node.textContent?.includes("Thicken base plate"))?.querySelector("input") ?? null;
+    expect(box).not.toBeNull();
+    expect(box!.checked).toBe(true);
+    act(() => box!.click());
+    expect(changes).toEqual([{ slipThickBase: false }]);
+    expect([...mount({ keys: true, slipBase: false }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
+    expect([...mount({ keys: false, slipBase: true }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
+  });
 });

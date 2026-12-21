@@ -8622,6 +8622,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "mold.spare": "원형 상단 주입 통로",
   "mold.natches": "모서리 맞춤 홈",
   "mold.slipSeamKeys": "조각 사이 이음매의 맞춤 키",
+  "mold.slipThickBase": "바닥판 두껍게 (서포트 없음)",
+  "mold.slipThickBaseHint": "바닥 이음매의 맞춤 키를 원래 크기로 유지하고 바닥 케이스 판(및 플랜지)을 두껍게 하여 서포트 없이 평평하게 출력할 수 있게 합니다. 바닥 접합부용으로 더 넓은 출력 클립이 함께 생성됩니다.",
   "mold.castMaterial.wax": "왁스",
   "mold.castMaterial.soap": "비누",
   "mold.castMaterial.concrete": "콘크리트",

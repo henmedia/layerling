@@ -8649,6 +8649,8 @@ export const MESSAGES_EN = {
   "mold.spare": "Pour channel on the master's top",
   "mold.natches": "Natches in the corners",
   "mold.slipSeamKeys": "Keys on the seams between the pieces",
+  "mold.slipThickBase": "Thicken base plate (no supports)",
+  "mold.slipThickBaseHint": "Keeps the full base-seam keys and thickens the base case plate (and its flange) so it prints flat without supports. Matching wider printed clips are generated for the base joint.",
   "mold.castMaterial.wax": "Wax",
   "mold.castMaterial.soap": "Soap",
   "mold.castMaterial.concrete": "Concrete",

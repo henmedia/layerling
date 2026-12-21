@@ -8622,6 +8622,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Støpekanal på toppen av modellen",
   "mold.natches": "Styreknotter i hjørnene",
   "mold.slipSeamKeys": "Styreknotter på skjøtene mellom delene",
+  "mold.slipThickBase": "Gjør bunnplaten tykkere (uten støtter)",
+  "mold.slipThickBaseHint": "Beholder de fulle styreknottene på bunnskjøten og gjør bunnkassens plate (og flens) tykkere, slik at den skrives ut flatt uten støtter. Det lages bredere utskrevne klemmer som passer til bunnskjøten.",
   "mold.castMaterial.wax": "Voks",
   "mold.castMaterial.soap": "Såpe",
   "mold.castMaterial.concrete": "Betong",

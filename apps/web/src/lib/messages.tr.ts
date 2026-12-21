@@ -8622,6 +8622,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Ana modelin üstünde döküm kanalı",
   "mold.natches": "Köşelerde hizalama kilitleri",
   "mold.slipSeamKeys": "Parçalar arasındaki birleşim yerlerinde hizalama kilitleri",
+  "mold.slipThickBase": "Taban plakasını kalınlaştır (desteksiz)",
+  "mold.slipThickBaseHint": "Taban ekindeki tam hizalama kilitlerini korur ve taban kasası plakasını (ve flanşını) desteksiz düz basılacak şekilde kalınlaştırır. Taban eki için daha geniş baskılı klipsler oluşturulur.",
   "mold.castMaterial.wax": "Mum",
   "mold.castMaterial.soap": "Sabun",
   "mold.castMaterial.concrete": "Beton",
