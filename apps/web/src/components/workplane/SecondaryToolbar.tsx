@@ -952,6 +952,8 @@ export function SecondaryToolbar({
   const ribbonHidden = useRibbonHidden();
   // Favourites (Discussion #2327): tools of any group, gathered in a group of their own or in a bar over the view.
   const favorites = useFavoriteTools();
+  // Taken out like any group (Discussion #2809), in the ribbon and as a floating bar; the shape library keeps its favourites.
+  const favoritesGroupShown = ribbonGroupShown("favorites", ribbonHidden);
   const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
   const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
   /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
@@ -1885,7 +1887,7 @@ export function SecondaryToolbar({
   return (
     <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
       {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
-      {favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
+      {favoritesGroupShown && favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
       <div className="toolbar-title-row">
         {/* The brand, in the same corner as on the start page. Not a link:
@@ -2229,7 +2231,7 @@ export function SecondaryToolbar({
         </div>
       </div>
       ) : null}
-      {!favorites.floating && favoriteItems.length > 0 ? (
+      {favoritesGroupShown && !favorites.floating && favoriteItems.length > 0 ? (
         <FavoritesRibbonGroup
           items={favoriteItems}
           foldBox={collapseBox(t("favorites.title"), StarIcon)}

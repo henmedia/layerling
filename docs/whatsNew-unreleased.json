@@ -50,5 +50,18 @@
     "guide": {
       "section": "pattern"
     }
+  },
+  {
+    "title": {
+      "en": "Favourites can leave the ribbon",
+      "de": "Favoriten aus dem Menüband nehmen"
+    },
+    "body": {
+      "en": "Settings → Ribbon → Favourites has a new tick, Show this group. Without it the favourite shapes stay in the shape library only.",
+      "de": "Einstellungen → Menüband → Favoriten hat einen neuen Haken, „Diese Gruppe zeigen“. Ohne ihn stehen die Lieblingsformen nur noch in der Formenbibliothek."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
   }
 ]
