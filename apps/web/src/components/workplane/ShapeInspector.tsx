@@ -12377,6 +12377,8 @@ function EnergyChainTipText({ text }: { text: string }) {
       {parts.map((part, index) => {
         if (index % 2 === 0) return part;
         const tip = ENERGY_CHAIN_TIPS[part];
+        // The settings picture shows Bambu Studio in Hungarian: other languages get the plain word.
+        if (part === "settings" && getLanguage() !== "hu") return <span key={index}>{t(tip.label)}</span>;
         return (
           <span
             key={index}
