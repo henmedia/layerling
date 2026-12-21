@@ -4326,6 +4326,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Felső sugár",
   "prop.baseRadius": "Alsó sugár",
   "prop.coneTopRadiusHint": "A szélesség és a hossz az alapkörre vonatkozik. Felül szélesebb kúphoz a nagyobb sugarat állítsd be Alsó sugárnak, és fordítsd meg a kúpot.",
+  "prop.coneTopRadiusTipDownHint": "Ha a kúp a csúcsán áll, a szélesség és a hossz a felső kört követi.",
   "prop.curvedConeTop": "Felső átmérő",
   "prop.curvedConeTopHint": "A lapos tető átmérője, legfeljebb az alj szélessége; 0-nál csúcsba fut. Átméretezéskor megtartja az aljhoz viszonyított arányát.",
   "prop.curvedConeBend": "Hajlás",

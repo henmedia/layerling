@@ -4320,6 +4320,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Raio do topo",
   "prop.baseRadius": "Raio da base",
   "prop.coneTopRadiusHint": "A largura e o comprimento correspondem ao círculo da base. Para um cone mais largo no topo, define o raio maior como Raio da base e vira o cone ao contrário.",
+  "prop.coneTopRadiusTipDownHint": "Com a ponta para baixo, a largura e o comprimento seguem o círculo superior.",
   "prop.curvedConeTop": "Diâmetro do topo",
   "prop.curvedConeTopHint": "Diâmetro do topo plano, limitado à largura da base; 0 termina numa ponta. Mantém a proporção em relação à base quando o cone é redimensionado.",
   "prop.curvedConeBend": "Curvatura",

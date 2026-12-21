@@ -3642,6 +3642,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "Zgornji polmer",
   "prop.baseRadius": "Spodnji polmer",
   "prop.coneTopRadiusHint": "Širina in dolžina štejeta spodnji krog. Za stožec, ki je zgoraj širši, vpiši večji polmer kot spodnji polmer in stožec obrni.",
+  "prop.coneTopRadiusTipDownHint": "Ko stožec stoji na konici, širina in dolžina sledita zgornjemu krogu.",
   "prop.curvedConeTop": "Premer zgoraj",
   "prop.curvedConeTopHint": "Čez ravni vrh, največ širina spodnjega dela; 0 se konča v konici. Pri spreminjanju velikosti ohrani razmerje do spodnjega dela.",
   "prop.curvedConeBend": "Ukrivljenost",

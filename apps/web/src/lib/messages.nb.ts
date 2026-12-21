@@ -4320,6 +4320,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Toppradius",
   "prop.baseRadius": "Bunnradius",
   "prop.coneTopRadiusHint": "Bredde og lengde gjelder bunnsirkelen. Vil du ha en kjegle som er bredere øverst, setter du den største radiusen som bunnradius og snur kjeglen opp ned.",
+  "prop.coneTopRadiusTipDownHint": "Når kjeglen står på spissen, følger bredde og lengde den øverste sirkelen.",
   "prop.curvedConeTop": "Toppdiameter",
   "prop.curvedConeTopHint": "Tvers over den flate toppen, høyst like bred som bunnen; 0 gir en spiss. Den beholder forholdet til bunnen når kjeglen endrer størrelse.",
   "prop.curvedConeBend": "Krumning",

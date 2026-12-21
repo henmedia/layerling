@@ -4328,6 +4328,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "上面の半径",
   "prop.baseRadius": "底面の半径",
   "prop.coneTopRadiusHint": "幅と長さは底面の円で数えます。上が広い円錐にするには、大きいほうの半径を「底面の半径」にして、円錐をひっくり返してください。",
+  "prop.coneTopRadiusTipDownHint": "先端が下向きのときは、幅と長さは上面の円に合わせます。",
   "prop.curvedConeTop": "上面の直径",
   "prop.curvedConeTopHint": "平らな上面の直径で、最大でも底面の幅まで。0 にすると先がとがります。サイズを変えても底面との比率は保たれます。",
   "prop.curvedConeBend": "曲がり",

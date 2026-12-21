@@ -4320,6 +4320,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Yläsäde",
   "prop.baseRadius": "Pohjasäde",
   "prop.coneTopRadiusHint": "Leveys ja pituus lasketaan pohjaympyrästä. Jos haluat ylhäältä leveämmän kartion, aseta suurempi säde pohjasäteeksi ja käännä kartio ympäri.",
+  "prop.coneTopRadiusTipDownHint": "Kun kartio seisoo kärjellään, leveys ja pituus määräytyvät yläympyrän mukaan.",
   "prop.curvedConeTop": "Yläpään halkaisija",
   "prop.curvedConeTopHint": "Tasaisen yläpään halkaisija, enintään pohjan leveyden verran; 0 kaventuu kärjeksi. Se säilyttää osuutensa pohjasta, kun kartion kokoa muutetaan.",
   "prop.curvedConeBend": "Kaarevuus",

@@ -4320,6 +4320,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "상단 반지름",
   "prop.baseRadius": "하단 반지름",
   "prop.coneTopRadiusHint": "너비와 길이는 밑면 원의 치수입니다. 위쪽이 더 넓은 원뿔을 만들려면 더 큰 반지름을 하단 반지름으로 설정한 뒤 원뿔을 뒤집으세요.",
+  "prop.coneTopRadiusTipDownHint": "꼭짓점이 아래로 향하면 너비와 길이는 윗면 원을 따릅니다.",
   "prop.curvedConeTop": "상단 지름",
   "prop.curvedConeTopHint": "평평한 윗면의 지름으로 최대 밑면 너비까지 설정할 수 있으며, 0이면 끝이 뾰족해집니다. 원뿔 크기를 조절해도 밑면에 대한 비율이 유지됩니다.",
   "prop.curvedConeBend": "휘어짐",

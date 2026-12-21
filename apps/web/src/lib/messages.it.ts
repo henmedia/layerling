@@ -4402,6 +4402,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Raggio superiore",
   "prop.baseRadius": "Raggio inferiore",
   "prop.coneTopRadiusHint": "Larghezza e lunghezza contano il cerchio inferiore. Per un cono più largo in alto, imposta il raggio maggiore come raggio inferiore e capovolgi il cono.",
+  "prop.coneTopRadiusTipDownHint": "Con la punta in basso, larghezza e lunghezza seguono il cerchio superiore.",
   "prop.curvedConeTop": "Diametro superiore",
   "prop.curvedConeTopHint": "Attraverso la sommità piatta, al massimo la larghezza della base; 0 finisce a punta. Mantiene la sua proporzione con la base quando il cono viene ridimensionato.",
   "prop.curvedConeBend": "Curvatura",

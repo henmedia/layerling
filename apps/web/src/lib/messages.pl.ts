@@ -4583,6 +4583,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "Promień górny",
   "prop.baseRadius": "Promień dolny",
   "prop.coneTopRadiusHint": "Szerokość i długość liczą się według dolnego koła. Dla stożka szerszego u góry ustaw większy promień jako promień dolny i odwróć stożek.",
+  "prop.coneTopRadiusTipDownHint": "Gdy stożek stoi na czubku, szerokość i długość wynikają z górnego koła.",
   "prop.curvedConeTop": "Średnica góry",
   "prop.curvedConeTopHint": "W poprzek płaskiej góry, najwyżej szerokość podstawy; 0 kończy się szpicem. Przy zmianie rozmiaru zachowuje swój stosunek do podstawy.",
   "prop.curvedConeBend": "Wygięcie",

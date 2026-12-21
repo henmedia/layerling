@@ -4595,6 +4595,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.topRadius": "Horní poloměr",
   "prop.baseRadius": "Spodní poloměr",
   "prop.coneTopRadiusHint": "Šířka a délka se počítají podle spodního kruhu. Pro kužel, který je nahoře širší, zadej větší poloměr jako spodní poloměr a kužel otoč.",
+  "prop.coneTopRadiusTipDownHint": "Když kužel stojí na špičce, řídí se šířka a délka horním kruhem.",
   "prop.curvedConeTop": "Horní průměr",
   "prop.curvedConeTopHint": "Přes plochý vršek, nejvýše šířka spodku; 0 končí špičkou. Při změně velikosti si zachová poměr ke spodku.",
   "prop.curvedConeBend": "Prohnutí",

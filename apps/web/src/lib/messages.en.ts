@@ -4337,6 +4337,7 @@ export const MESSAGES_EN = {
   "prop.topRadius": "Top Radius",
   "prop.baseRadius": "Bottom Radius",
   "prop.coneTopRadiusHint": "Width and length count the bottom circle. For a cone wider at the top, set the larger radius as Bottom Radius and turn the cone over.",
+  "prop.coneTopRadiusTipDownHint": "With the tip at the bottom, width and length follow the top circle.",
   "prop.curvedConeTop": "Top diameter",
   "prop.curvedConeTopHint": "Across the flat top, at most the bottom's width; 0 runs to a point. It keeps its share of the bottom when the cone is resized.",
   "prop.curvedConeBend": "Bend",

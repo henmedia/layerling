@@ -4409,6 +4409,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Toppradie",
   "prop.baseRadius": "Bottenradie",
   "prop.coneTopRadiusHint": "Bredd och längd avser bottencirkeln. För en kon som är bredare upptill ställer du in den större radien som Bottenradie och vänder konen upp och ner.",
+  "prop.coneTopRadiusTipDownHint": "När konen står på spetsen följer bredd och längd den övre cirkeln.",
   "prop.curvedConeTop": "Toppdiameter",
   "prop.curvedConeTopHint": "Tvärs över den platta toppen, högst lika bred som botten; 0 löper ut i en spets. Den behåller sin andel av botten när konen ändrar storlek.",
   "prop.curvedConeBend": "Böjning",
