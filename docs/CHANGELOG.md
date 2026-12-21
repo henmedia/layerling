@@ -20,6 +20,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fifth pass, part 4 (camera bar and singular text):** The camera bar folds again once a tool that held it open closes, and the notice about a design without content uses the singular for one design in all languages.
+
 - **Whole-project check, twenty-fourth pass, part 9 (e2e checks part 1):** Stricter automated checks for shell walls, cut splinters, the STEP export cache and lids, so future mistakes in these areas are caught earlier.
 
 - **Whole-project check, twenty-fourth pass, part 14 (hole cutters):** Holes made from bearings, pulleys, Gridfinity parts and Wall-System parts now cut cleanly through flush faces without leaving a hair-thin skin, and a Wall-System board used as a hole no longer splits into more pieces than drawn.
