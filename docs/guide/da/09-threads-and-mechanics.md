@@ -330,6 +330,10 @@ Hvis samlerens tappe ville optage slidser, du vil bruge, samler {{ui:shape.skadi
 
 Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:prop.tClipSeatWall}} til delens tykkelse dér, sæt sædet på plads med bagsiden flugtende med delens bagside, og gruppér de to én gang. Sædet skærer så selv sit runde hul gennem delen, og der skal ikke laves et hul først.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
+
 ## VESA-plade
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flad plade med de fire huller i VESA MIS-D (FDMI)-hulmønsteret, som skærme har på bagsiden: 75 × 75 mm eller 100 × 100 mm, målt fra midte til midte, til M4-skruer. En ny plade starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i indstillingerne skifter til 100, og pladen vokser eller krymper med forskellen, så kanten omkring hullerne bevares. Pladen ligger fladt, ligesom den printes.

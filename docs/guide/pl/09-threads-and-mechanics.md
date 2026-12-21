@@ -330,6 +330,10 @@ Jeśli kołki łącznika zajęłyby otwory, których chcesz używać, {{ui:shape
 
 Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:prop.tClipSeatWall}} na grubość części w tym miejscu, umieść gniazdo tyłem równo z tyłem części i zgrupuj oba raz. Gniazdo samo wytnie wtedy okrągły otwór przez część i nie trzeba robić otworu wcześniej.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} to pojedynczy kołek do wieszania rzeczy, który zatrzaskuje się w szczelinie. Dzięki temu zostaje w tablicy, gdy coś z niego zdejmujesz. Drukuj go na leżąco, tak jak jest wstawiany; nie potrzebuje podpór. Wciśnij go w szczelinę noskiem w dół, aż kliknie: cienka sprężyna u góry dociska kołek w dół, a nosek opada za tablicę. Aby go zdjąć, mocno go unieś, pokonując sprężynę, i wyciągnij. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} określają ramię. Zmierz tablicę dla pola {{ui:prop.skadisBoard}}, a {{ui:prop.skadisClearance}} zmniejsz, gdy kołek się chwieje, lub zwiększ, gdy trudno go wcisnąć.
+
 ## Płytka VESA
 
 {{ui:shape.vesaPlate}} (biblioteka kształtów, w {{ui:library.section.systems}}) to płaska płytka z czterema otworami w układzie montażowym VESA MIS-D (FDMI), który mają z tyłu monitory i wyświetlacze: 75 × 75 mm lub 100 × 100 mm, mierzone od środka do środka, pod śruby M4. Nowa płytka zaczyna od układu 75 mm; {{ui:vesaPlate.pattern}} w ustawieniach przełącza na 100, a płytka rośnie lub kurczy się o tę różnicę, aby margines wokół otworów pozostał taki sam. Płytka leży płasko, tak jak jest drukowana.

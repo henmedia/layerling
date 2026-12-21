@@ -330,6 +330,10 @@ Birleştiricinin pimleri kullanmak istediğiniz yuvaları işgal edecekse, {{ui:
 
 Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.tClipSeatWall}} değerini parçanın oradaki kalınlığına ayarlayın, yuvayı arkası parçanın arkasıyla aynı hizada yerleştirin ve ikisini bir kez gruplayın. Yuva yuvarlak deliğini parçanın içinden kendisi keser, önceden delik açmak gerekmez.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}}, eşya asmak için tek bir askıdır ve yuvaya tık diye oturur; böylece üzerinden bir şey aldığınızda panoda kalır. Eklendiği gibi yatık olarak basın; destek gerekmez. Çıkıntısı aşağıda olacak şekilde tık sesi gelene kadar yuvaya itin: üstteki ince yay askıyı aşağı bastırır ve çıkıntı panonun arkasına iner. Çıkarmak için yaya karşı kuvvetlice kaldırıp çekin. Kolu {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} belirler. {{ui:prop.skadisBoard}} için panonuzu ölçün; askı sallanıyorsa {{ui:prop.skadisClearance}} değerini küçültün, zor giriyorsa büyütün.
+
 ## VESA plakası
 
 {{ui:shape.vesaPlate}} (şekil kütüphanesi, {{ui:library.section.systems}} altında), monitörlerin ve ekranların arkasında bulunan VESA MIS-D (FDMI) montaj deseninin dört deliğine sahip düz bir plakadır: M4 vidalar için merkezden merkeze 75 × 75 mm veya 100 × 100 mm. Yeni bir plaka 75 mm deseniyle başlar; ayarlardaki {{ui:vesaPlate.pattern}} bunu 100'e geçirir ve deliklerin etrafındaki kenar payı korunacak şekilde plaka aradaki fark kadar büyür veya küçülür. Plaka, basılacağı gibi düz durur.

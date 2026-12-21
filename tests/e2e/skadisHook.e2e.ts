@@ -282,6 +282,23 @@ describe("a Nordic Edge Joiner in the editor's kernel (Discussion #2533)", () =>
   });
 });
 
+describe("a Nordic Snap Peg in the editor's kernel (Discussion #2921)", () => {
+  it("is one closed body the kernel takes in whole, with the slits round its spring left open", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisSnapPeg")!;
+    const peg = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "peg", elevation: 0 } as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 200, z: 0, elevation: 0, size: 4, width: 4, depth: 4, height: 4, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([peg, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(meshPartCount(meshForShape(result.group!), 0.0005)).toBe(1);
+    // The block (29 x 15 mm) and the arm (30 x 8 mm) make up most of it; the block's slits take less than a quarter away.
+    const whole = volume(result.group!);
+    expect(whole).toBeGreaterThan((29 * 15 * 0.75 + 30 * 8) * 4.6);
+    expect(whole).toBeLessThan((29 * 15 + 30 * 8 + 14 * 8) * 4.6);
+  });
+});
+
 describe("the Nordic Board's screw size in the editor's kernel (Discussion #2674)", () => {
   it("cuts larger holes for a larger screw and stays one closed body", async () => {
     const { meshForShape } = await import("@/lib/editorMeshCore");

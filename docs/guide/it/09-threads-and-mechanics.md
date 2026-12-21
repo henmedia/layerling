@@ -331,6 +331,10 @@ Il {{ui:shape.skadisTClip}} e la {{ui:shape.skadisTClipSeat}} tengono un pezzo s
 
 È più semplice con {{ui:prop.tClipSeatHole}} nelle proprietà della sede: imposta {{ui:prop.tClipSeatWall}} sullo spessore del pezzo in quel punto, metti la sede con il retro a filo del retro del pezzo e raggruppa i due una volta. La sede taglia allora da sé il suo foro tondo attraverso il pezzo, senza dover fare prima un foro.
 
+### Snap Peg
+
+Il {{ui:shape.skadisSnapPeg}} è un singolo piolo per appendere oggetti che scatta in una fessura, così resta nel pannello quando ne stacchi qualcosa. Stampalo sdraiato, così come viene inserito; non servono supporti. Spingilo nella fessura con il nasello in basso finché scatta: la molla sottile in alto preme il piolo verso il basso e il nasello scende dietro il pannello. Per toglierlo, sollevalo con forza contro la molla e sfilalo. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definiscono il braccio. Misura il tuo pannello per {{ui:prop.skadisBoard}}, e riduci {{ui:prop.skadisClearance}} se il piolo balla o aumentalo se entra a fatica.
+
 ## Piastra VESA
 
 La {{ui:shape.vesaPlate}} (libreria delle forme, sotto {{ui:library.section.systems}}) è una piastra piatta con i quattro fori dello schema di montaggio VESA MIS-D (FDMI) presente sul retro di monitor e schermi: 75 × 75 mm o 100 × 100 mm, misurati da centro a centro, per viti M4. Una nuova piastra parte dallo schema 75 mm; {{ui:vesaPlate.pattern}} nelle impostazioni passa a 100, e la piastra si ingrandisce o si rimpicciolisce della differenza così da mantenere il margine intorno ai fori. La piastra giace piatta, così come si stampa.

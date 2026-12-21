@@ -330,6 +330,10 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 更簡單的做法是使用底座屬性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 設為零件在該處的厚度，將底座背面與零件背面齊平放好，再把兩者群組一次。底座會自行在零件上切出圓孔，無需事先開孔。
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} 是一個單獨的掛釘，可卡入槽孔，因此從上面取下東西時它仍留在板上。按插入時的樣子平放列印，無需支撐。讓凸鉤朝下推入槽孔，直到喀嗒一聲：上方的細彈片把掛釘向下壓，凸鉤便落到板後。取下時，頂著彈片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 決定掛臂。請依你的洞洞板測量 {{ui:prop.skadisBoard}}；掛釘晃動就把 {{ui:prop.skadisClearance}} 調小，難推進去就調大。
+
 ## VESA 板
 
 {{ui:shape.vesaPlate}}（形狀庫中位於 {{ui:library.section.systems}} 下）是一塊帶四個孔的平板，對應螢幕背面常見的 VESA MIS-D（FDMI）安裝孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），適用於 M4 螺絲。新建板預設採用 75 mm 孔距；在設定中透過 {{ui:vesaPlate.pattern}} 切換為 100 時，板會依差值放大或縮小，讓孔周圍的邊距保持不變。板平放著，與列印時的擺放方式一致。

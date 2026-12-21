@@ -330,6 +330,10 @@ El {{ui:shape.skadisTClip}} y el {{ui:shape.skadisTClipSeat}} sujetan una pieza 
 
 Es más fácil con {{ui:prop.tClipSeatHole}} en las propiedades del asiento: ajusta {{ui:prop.tClipSeatWall}} al grosor de tu pieza en ese punto, coloca el asiento con su parte trasera enrasada con la de la pieza y agrupa ambos una vez. El asiento corta entonces por sí solo su orificio redondo a través de la pieza, sin tener que hacer antes un orificio.
 
+### Snap Peg
+
+El {{ui:shape.skadisSnapPeg}} es un gancho suelto para colgar cosas que encaja con un clic en una ranura, así que se queda en el tablero cuando descuelgas algo. Imprímelo tumbado, tal como se inserta; no necesita soportes. Empújalo en la ranura con el saliente hacia abajo hasta que haga clic: el resorte fino de arriba empuja el gancho hacia abajo y el saliente baja detrás del tablero. Para quitarlo, levántalo con fuerza contra el resorte y tira de él. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} y {{ui:prop.skadisTip}} definen el brazo. Mide tu tablero para {{ui:prop.skadisBoard}}, y reduce {{ui:prop.skadisClearance}} si el gancho baila o auméntalo si cuesta meterlo.
+
 ## Placa VESA
 
 La {{ui:shape.vesaPlate}} (biblioteca de formas, en {{ui:library.section.systems}}) es una placa plana con los cuatro agujeros del patrón de montaje VESA MIS-D (FDMI) que llevan detrás los monitores y pantallas: 75 × 75 mm o 100 × 100 mm, medidos de centro a centro, para tornillos M4. Una placa nueva empieza con el patrón de 75 mm; {{ui:vesaPlate.pattern}} en los ajustes cambia a 100, y la placa crece o encoge esa diferencia para mantener el margen alrededor de los agujeros. La placa queda tumbada, tal como se imprime.

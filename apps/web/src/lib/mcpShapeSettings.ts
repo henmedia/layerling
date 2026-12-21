@@ -973,7 +973,7 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
       if (part !== "bin") SKADIS_BIN_SWITCH_KEYS.forEach(clearIfPresent);
       if (part !== "bin" && part !== "cup") SKADIS_HOLDER_SWITCH_KEYS.forEach(clearIfPresent);
       if (part !== "bin" && part !== "board") clearIfPresent("skadisCornerRadius");
-      if (part !== "board" && part !== "joiner" && part !== "edgeJoiner") clearIfPresent("skadisBoard");
+      if (part !== "board" && part !== "joiner" && part !== "edgeJoiner" && part !== "snapPeg") clearIfPresent("skadisBoard");
     }
   }
   if (part === "board") {

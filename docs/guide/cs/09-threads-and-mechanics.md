@@ -330,6 +330,10 @@ Pokud by čepy spojky zabraly otvory, které chcete používat, {{ui:shape.skadi
 
 Snazší je {{ui:prop.tClipSeatHole}} ve vlastnostech sedla: nastav {{ui:prop.tClipSeatWall}} na tloušťku dílu v tom místě, vlož sedlo zadní stranou zarovnanou se zadní stranou dílu a obojí jednou seskup. Sedlo si pak samo vyřízne kulatý otvor skrz díl a žádný otvor předem není potřeba.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} je samostatný kolík na zavěšení věcí, který zacvakne do štěrbiny. Zůstane tak v desce, i když z něj něco sundáte. Tiskněte ho naležato, tak jak se vloží; podpěry nepotřebuje. Zatlačte ho nosem dolů do štěrbiny, až cvakne: tenká pružina nahoře tlačí kolík dolů a nos zapadne za desku. Sundáte ho tak, že ho pevně nadzvednete proti pružině a vytáhnete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} určují rameno. Pro {{ui:prop.skadisBoard}} změřte svou desku a {{ui:prop.skadisClearance}} zmenšete, pokud se kolík viklá, nebo zvětšete, pokud jde ztěžka dovnitř.
+
 ## Deska VESA
 
 {{ui:shape.vesaPlate}} (knihovna tvarů, sekce {{ui:library.section.systems}}) je plochá deska se čtyřmi otvory upevňovacího vzoru VESA MIS-D (FDMI), který mají monitory a displeje na zadní straně: 75 × 75 mm nebo 100 × 100 mm od středu ke středu, pro šrouby M4. Nová deska začíná se vzorem 75 mm; {{ui:vesaPlate.pattern}} v nastavení přepne na 100 a deska se zvětší či zmenší o rozdíl, takže okraj kolem otvorů zůstane. Deska leží naplocho, tak jak se tiskne.

@@ -330,6 +330,10 @@ A {{ui:shape.skadisTClip}} és a {{ui:shape.skadisTClipSeat}} kampók nélkül t
 
 Egyszerűbb az ülék tulajdonságaiban a(z) {{ui:prop.tClipSeatHole}} kapcsolóval: állítsd a(z) {{ui:prop.tClipSeatWall}} értéket az alkatrész ottani vastagságára, tedd a helyére az üléket a hátoldalával az alkatrész hátoldalával egy síkban, és csoportosítsd a kettőt egyszer. Az ülék ekkor maga vágja ki kerek lyukát az alkatrészen át, előtte nem kell lyukat készíteni.
 
+### Snap Peg
+
+A {{ui:shape.skadisSnapPeg}} egyetlen akasztó, amely bepattan egy résbe, így a táblában marad, amikor leveszel róla valamit. Fektetve nyomtasd, ahogy bekerül a tervbe; nem kell hozzá támasz. Az orrával lefelé nyomd a résbe, amíg kattan: a felső vékony rugó lefelé nyomja az akasztót, és az orr a tábla mögé csúszik. Levételhez emeld meg erősen a rugó ellenében, és húzd ki. A kart a következők adják meg: {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} és {{ui:prop.skadisTip}}. Mérd meg a tábládat ehhez: {{ui:prop.skadisBoard}}. Ha az akasztó lötyög, legyen kisebb a {{ui:prop.skadisClearance}}, ha nehezen megy be, nagyobb.
+
 ## VESA-lap
 
 A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alatt) egy lapos lemez a monitorok és kijelzők hátulján található VESA MIS-D (FDMI) rögzítési minta négy furatával: 75 × 75 mm vagy 100 × 100 mm, középponttól középpontig mérve, M4-es csavarokhoz. Egy új lap a 75 mm-es mintával indul; a beállításokban a {{ui:vesaPlate.pattern}} 100-ra vált, és a lap a különbséggel nő vagy csökken, hogy a furatok körüli perem megmaradjon. A lap laposan fekszik, úgy, ahogy kinyomtatod.

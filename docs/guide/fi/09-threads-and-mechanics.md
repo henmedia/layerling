@@ -330,6 +330,10 @@ Jos liittimen tapit veisivät rakoja, joita haluat käyttää, {{ui:shape.skadis
 
 Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: aseta {{ui:prop.tClipSeatWall}} osan paksuudeksi siinä kohdassa, aseta istukka takapinta osan takapinnan tasalle ja ryhmitä ne kerran. Istukka leikkaa silloin itse pyöreän reikänsä osan läpi, eikä reikää tarvitse tehdä ensin.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} on yksittäinen ripustustappi, joka napsahtaa rakoon. Siksi se pysyy levyssä, kun otat siitä jotain pois. Tulosta se makaavana, niin kuin se lisätään; se ei tarvitse tukia. Työnnä se rakoon nokka alaspäin, kunnes se napsahtaa: ylhäällä oleva ohut jousi painaa tappia alas, ja nokka putoaa levyn taakse. Irrota se nostamalla napakasti jousta vasten ja vetämällä ulos. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} määräävät varren. Mittaa levysi kohtaan {{ui:prop.skadisBoard}} ja pienennä arvoa {{ui:prop.skadisClearance}}, jos tappi heiluu, tai suurenna, jos se menee vaikeasti sisään.
+
 ## VESA-levy
 
 {{ui:shape.vesaPlate}} (muotokirjasto, kohdassa {{ui:library.section.systems}}) on litteä levy, jossa on näyttöjen takapuolella käytettävän VESA MIS-D (FDMI) -kiinnityksen neljä reikää: 75 × 75 mm tai 100 × 100 mm keskipisteestä keskipisteeseen M4-ruuveille. Uusi levy alkaa 75 mm:n kuviolla; asetusten {{ui:vesaPlate.pattern}} vaihtaa sen 100:aan, ja levy kasvaa tai kutistuu erotuksen verran, jotta reuna reikien ympärillä säilyy. Levy makaa litteänä niin kuin se tulostetaan.

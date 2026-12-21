@@ -330,6 +330,10 @@ Hvis skjøtens tapper ville ta opp spalter du vil bruke, skjøter {{ui:shape.ska
 
 Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop.tClipSeatWall}} til hvor tykk delen er der, sett setet på plass med baksiden i flukt med delens bakside, og grupper de to én gang. Setet skjærer da selv sitt runde hull gjennom delen, og det trengs ikke noe hull først.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} er en enkelt pinne til å henge ting på, som klikker fast i en spalte. Da blir den sittende i platen når du tar noe av den. Skriv den ut liggende, slik den settes inn; den trenger ingen støtte. Trykk den inn i spalten med nesen ned til den klikker: den tynne fjæren øverst presser pinnen ned, og nesen faller ned bak platen. Ta den av ved å løfte den bestemt mot fjæren og trekke den ut. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål platen din for {{ui:prop.skadisBoard}}, og gjør {{ui:prop.skadisClearance}} mindre hvis pinnen vakler, større hvis den er tung å trykke inn.
+
 ## VESA-plate
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flat plate med de fire hullene i VESA MIS-D (FDMI)-festemønsteret som skjermer har på baksiden: 75 × 75 mm eller 100 × 100 mm, målt fra senter til senter, for M4-skruer. En ny plate starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i innstillingene bytter til 100, og platen vokser eller krymper med forskjellen slik at kanten rundt hullene beholdes. Platen ligger flatt, slik den skrives ut.

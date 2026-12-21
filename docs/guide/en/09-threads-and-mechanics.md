@@ -330,6 +330,10 @@ The {{ui:shape.skadisTClip}} and the {{ui:shape.skadisTClipSeat}} hold a part on
 
 It is easier with {{ui:prop.tClipSeatHole}} in the seat's properties: set {{ui:prop.tClipSeatWall}} to how thick your part is there, put the seat in place with its back flush with the part's back, and group the two once. The seat then cuts its round hole through the part by itself, and no hole has to be made first.
 
+### Snap Peg
+
+The {{ui:shape.skadisSnapPeg}} is a single peg to hang things on that clicks into a slot, so it stays in the board when you lift something off it. Print it lying flat, as it comes in; it needs no supports. Push it into the slot with the nose down until it clicks: the thin spring at the top presses the peg down, and the nose drops behind the board. To take it off, lift it firmly against the spring and pull it out. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} and {{ui:prop.skadisTip}} set the arm. Measure your board for {{ui:prop.skadisBoard}}, and make {{ui:prop.skadisClearance}} smaller if the peg wobbles, larger if it is hard to push in.
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

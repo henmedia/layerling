@@ -330,6 +330,10 @@ Za povezavo plošč, ki so že končane, na primer dveh plošč IKEA ali dveh lo
 
 Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:prop.tClipSeatWall}} na debelino dela na tem mestu, postavi sedež s hrbtom poravnanim s hrbtom dela in ju enkrat združi. Sedež nato sam izreže okroglo luknjo skozi del, prej luknje ni treba narediti.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} je posamezen zatič za obešanje stvari, ki se zaskoči v režo. Tako ostane v plošči, ko z njega kaj snamete. Natisnite ga leže, tako kot se vstavi; podpor ne potrebuje. Potisnite ga v režo z noskom navzdol, da klikne: tanka vzmet zgoraj potisne zatič navzdol in nosek zdrsne za ploščo. Snamete ga tako, da ga močno dvignete proti vzmeti in izvlečete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} določajo roko. Za {{ui:prop.skadisBoard}} izmerite svojo ploščo, {{ui:prop.skadisClearance}} pa zmanjšajte, če se zatič maje, in povečajte, če gre težko noter.
+
 ## Plošča VESA
 
 {{ui:shape.vesaPlate}} (knjižnica oblik, pod {{ui:library.section.systems}}) je ploščata plošča s štirimi luknjami pritrditve VESA MIS-D (FDMI), ki jo imajo monitorji in zasloni zadaj: 75 × 75 mm ali 100 × 100 mm od središča do središča, za vijake M4. Nova plošča se začne z razmikom 75 mm; {{ui:vesaPlate.pattern}} v nastavitvah preklopi na 100, plošča pa se poveča ali zmanjša za razliko, tako da rob okoli lukenj ostane. Plošča leži ravno, kot se tiska.

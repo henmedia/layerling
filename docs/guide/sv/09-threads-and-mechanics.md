@@ -330,6 +330,10 @@ Om skarvens tappar skulle ta upp slitsar du vill använda fogar {{ui:shape.skadi
 
 Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{ui:prop.tClipSeatWall}} på hur tjock delen är där, placera sätet med baksidan i jämnhöjd med delens baksida och gruppera de två en gång. Sätet skär då själv sitt runda hål genom delen, och inget hål behöver göras först.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} är en enskild pinne att hänga saker på som klickar fast i en slits. Därför sitter den kvar i tavlan när du tar något från den. Skriv ut den liggande, som den infogas; den behöver inget stöd. Tryck in den i slitsen med näsan nedåt tills den klickar: den tunna fjädern upptill pressar pinnen nedåt, och näsan faller ner bakom tavlan. Ta loss den genom att lyfta den bestämt mot fjädern och dra ut den. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} bestämmer armen. Mät din tavla för {{ui:prop.skadisBoard}}, och gör {{ui:prop.skadisClearance}} mindre om pinnen vickar, större om den är svår att trycka in.
+
 ## VESA-platta
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) är en platt platta med de fyra hålen i VESA MIS-D-fästet (FDMI) som bildskärmar har på baksidan: 75 × 75 mm eller 100 × 100 mm från mitt till mitt, för M4-skruvar. En ny platta börjar med mönstret 75 mm; {{ui:vesaPlate.pattern}} i inställningarna växlar till 100 och plattan blir större eller mindre med skillnaden, så att kanten runt hålen bevaras. Plattan ligger platt, som den skrivs ut.

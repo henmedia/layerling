@@ -330,6 +330,10 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 시트 속성의 {{ui:prop.tClipSeatHole}}를 쓰면 더 쉽습니다. {{ui:prop.tClipSeatWall}}를 그 위치의 부품 두께로 맞추고, 시트 뒷면을 부품 뒷면과 맞춰 놓은 뒤 둘을 한 번 그룹화하세요. 시트가 둥근 구멍을 부품에 스스로 뚫으므로 먼저 구멍을 만들 필요가 없습니다.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}}: 물건을 거는 낱개 걸이입니다. 슬롯에 딸깍 끼워지므로 걸어 둔 물건을 들어내도 보드에서 빠지지 않습니다. 삽입된 그대로 눕혀서 출력하세요. 서포트는 필요 없습니다. 돌기를 아래로 하여 딸깍 소리가 날 때까지 슬롯에 밀어 넣으세요. 위쪽의 얇은 스프링이 걸이를 아래로 누르고 돌기가 보드 뒤로 내려갑니다. 뺄 때는 스프링을 거슬러 세게 들어 올려 당기세요. 팔은 {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}}, {{ui:prop.skadisTip}}로 정합니다. {{ui:prop.skadisBoard}}에는 보드를 잰 값을 넣고, {{ui:prop.skadisClearance}}: 걸이가 흔들리면 작게, 밀어 넣기 어려우면 크게 하세요.
+
 ## VESA 플레이트
 
 {{ui:shape.vesaPlate}}(도형 라이브러리의 {{ui:library.section.systems}} 아래)는 모니터와 디스플레이 뒷면의 VESA MIS-D(FDMI) 마운트 패턴에 맞는 네 개의 구멍이 뚫린 평평한 판입니다. 구멍 중심 간격은 75 × 75 mm 또는 100 × 100 mm이며 M4 나사용입니다. 새 플레이트는 75 mm 패턴으로 시작하고, 설정의 {{ui:vesaPlate.pattern}}으로 100으로 바꾸면 구멍 주변 여백이 유지되도록 그 차이만큼 플레이트가 커지거나 작아집니다. 플레이트는 출력할 때 그대로 평평하게 놓입니다.

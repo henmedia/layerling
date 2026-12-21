@@ -330,6 +330,10 @@ Der {{ui:shape.skadisOpenGridConnector}} verbindet zwei Platten an der Kante. Dr
 
 Einfacher geht es mit {{ui:prop.tClipSeatHole}} in den Eigenschaften des Sitzes: {{ui:prop.tClipSeatWall}} auf die Dicke deines Teils an dieser Stelle setzen, den Sitz mit der Rückseite bündig zur Rückseite des Teils hineinsetzen und beide einmal gruppieren. Der Sitz schneidet sein rundes Loch dann selbst durch das Teil, ein eigenes Loch braucht es vorher nicht.
 
+### Snap Peg
+
+Der {{ui:shape.skadisSnapPeg}} ist ein einzelner Stift zum Aufhängen, der in einen Schlitz einrastet. So bleibt er in der Lochwand, wenn du etwas von ihm abnimmst. Drucke ihn liegend, so wie er eingefügt wird; er braucht keine Stützen. Drücke ihn mit der Nase nach unten in den Schlitz, bis es klickt: Die dünne Feder oben drückt den Stift nach unten, und die Nase rutscht hinter die Lochwand. Zum Abnehmen hebst du ihn kräftig gegen die Feder an und ziehst ihn heraus. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} und {{ui:prop.skadisTip}} bestimmen den Arm. Miss deine Lochwand für {{ui:prop.skadisBoard}} und mache {{ui:prop.skadisClearance}} kleiner, wenn der Stift wackelt, größer, wenn er schwer hineingeht.
+
 ## VESA-Platte
 
 Die {{ui:shape.vesaPlate}} (Formenbibliothek, unter {{ui:library.section.systems}}) ist eine flache Platte mit den vier Löchern des VESA-MIS-D-Lochbilds (FDMI), das Monitore und Displays auf der Rückseite tragen: 75 × 75 mm oder 100 × 100 mm, von Mitte zu Mitte gemessen, für M4-Schrauben. Eine neue Platte beginnt mit dem Lochbild 75 mm; {{ui:vesaPlate.pattern}} in den Einstellungen schaltet auf 100 um, und die Platte wächst oder schrumpft um den Unterschied, damit der Rand um die Löcher bleibt. Die Platte liegt flach, so wie sie gedruckt wird.

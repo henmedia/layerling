@@ -330,6 +330,10 @@ Jika pasak penyambung akan mengambil slot yang anda mahu guna, {{ui:shape.skadis
 
 Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:prop.tClipSeatWall}} kepada ketebalan bahagian anda di situ, letakkan tapak dengan belakangnya rata dengan belakang bahagian, dan gabungkan kedua-duanya sekali. Tapak kemudian memotong sendiri lubang bulatnya menembusi bahagian, tanpa perlu membuat lubang dahulu.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} ialah sebatang pasak untuk menggantung barang yang mengunci dengan klik ke dalam slot, jadi ia kekal pada papan apabila anda mengambil sesuatu daripadanya. Cetak berbaring, seperti ia dimasukkan; ia tidak memerlukan sokongan. Tolak ke dalam slot dengan hidungnya ke bawah hingga berbunyi klik: spring nipis di atas menekan pasak ke bawah, dan hidungnya turun di belakang papan. Untuk menanggalkannya, angkat dengan kuat melawan spring dan tarik keluar. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} dan {{ui:prop.skadisTip}} menentukan lengan. Ukur papan anda untuk {{ui:prop.skadisBoard}}, dan kecilkan {{ui:prop.skadisClearance}} jika pasak goyang, besarkan jika sukar ditolak masuk.
+
 ## Plat VESA
 
 {{ui:shape.vesaPlate}} (pustaka bentuk, di bawah {{ui:library.section.systems}}) ialah plat rata dengan empat lubang mengikut corak pemasangan VESA MIS-D (FDMI) di belakang monitor dan paparan: 75 × 75 mm atau 100 × 100 mm, diukur dari pusat ke pusat, untuk skru M4. Plat baharu bermula dengan corak 75 mm; {{ui:vesaPlate.pattern}} dalam tetapan menukarnya kepada 100, dan plat membesar atau mengecil mengikut perbezaannya supaya jidar di sekeliling lubang kekal. Plat terletak rata seperti mana ia dicetak.

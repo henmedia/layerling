@@ -330,6 +330,10 @@ O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça no
 
 É mais fácil com {{ui:prop.tClipSeatHole}} nas propriedades do assento: ajuste {{ui:prop.tClipSeatWall}} para a espessura da peça nesse ponto, coloque o assento com a traseira rente à traseira da peça e agrupe os dois uma vez. O assento corta então sozinho o furo redondo através da peça, sem precisar fazer um furo antes.
 
+### Snap Peg
+
+O {{ui:shape.skadisSnapPeg}} é um pino avulso para pendurar coisas que se encaixa com um clique em uma fenda, então ele fica no painel quando você tira algo dele. Imprima-o deitado, como ele é inserido; não precisa de suportes. Empurre-o na fenda com o ressalto para baixo até ouvir o clique: a mola fina em cima pressiona o pino para baixo, e o ressalto desce atrás do painel. Para tirar, levante-o com firmeza contra a mola e puxe. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definem o braço. Meça o seu painel para {{ui:prop.skadisBoard}}, e diminua {{ui:prop.skadisClearance}} se o pino balançar ou aumente se for difícil encaixar.
+
 ## Placa VESA
 
 A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}}) é uma placa plana com os quatro furos do padrão de montagem VESA MIS-D (FDMI) que monitores e telas trazem na traseira: 75 × 75 mm ou 100 × 100 mm, medidos de centro a centro, para parafusos M4. Uma placa nova começa com o padrão de 75 mm; {{ui:vesaPlate.pattern}} nas configurações muda para 100, e a placa cresce ou diminui pela diferença para manter a margem ao redor dos furos. A placa fica deitada, do jeito que é impressa.

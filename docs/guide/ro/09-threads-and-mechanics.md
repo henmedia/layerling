@@ -330,6 +330,10 @@ Dacă știfturile conectorului ar ocupa fante pe care vreți să le folosiți, {
 
 Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile scaunului: setează {{ui:prop.tClipSeatWall}} la grosimea piesei în acel loc, pune scaunul cu spatele la nivel cu spatele piesei și grupează-le o dată. Scaunul își taie atunci singur gaura rotundă prin piesă, fără să mai faci o gaură înainte.
 
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} este un cârlig de sine stătător pentru agățat lucruri, care se fixează cu un clic într-o fantă, așa că rămâne în panou când iei ceva de pe el. Imprimă-l culcat, așa cum este inserat; nu are nevoie de suporturi. Împinge-l în fantă cu ciocul în jos până face clic: arcul subțire de sus apasă cârligul în jos, iar ciocul coboară în spatele panoului. Ca să-l scoți, ridică-l ferm împotriva arcului și trage-l afară. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} și {{ui:prop.skadisTip}} stabilesc brațul. Măsoară-ți panoul pentru {{ui:prop.skadisBoard}} și micșorează {{ui:prop.skadisClearance}} dacă se clatină sau mărește dacă intră greu.
+
 ## Placă VESA
 
 {{ui:shape.vesaPlate}} (biblioteca de forme, sub {{ui:library.section.systems}}) este o placă plată cu cele patru găuri ale modelului de montare VESA MIS-D (FDMI) de pe spatele monitoarelor și ecranelor: 75 × 75 mm sau 100 × 100 mm, măsurate din centru în centru, pentru șuruburi M4. O placă nouă începe cu modelul de 75 mm; {{ui:vesaPlate.pattern}} din setări comută la 100, iar placa crește sau se micșorează cu diferența, astfel încât marginea din jurul găurilor rămâne aceeași. Placa stă întinsă, așa cum se printează.

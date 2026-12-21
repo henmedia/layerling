@@ -330,6 +330,10 @@ Le {{ui:shape.skadisTClip}} et le {{ui:shape.skadisTClipSeat}} tiennent une piè
 
 C'est plus simple avec {{ui:prop.tClipSeatHole}} dans les propriétés du siège : règle {{ui:prop.tClipSeatWall}} sur l'épaisseur de ta pièce à cet endroit, place le siège, son dos au ras du dos de la pièce, et groupe les deux une seule fois. Le siège découpe alors lui-même son trou rond à travers la pièce, sans trou à faire avant.
 
+### Snap Peg
+
+Le {{ui:shape.skadisSnapPeg}} est un crochet simple qui s'enclenche dans une fente : il reste dans le panneau quand vous en décrochez quelque chose. Imprimez-le à plat, comme il est inséré ; il n'a pas besoin de supports. Enfoncez-le dans la fente, l'ergot vers le bas, jusqu'au clic : le fin ressort du haut pousse le crochet vers le bas et l'ergot descend derrière le panneau. Pour le retirer, soulevez-le fermement contre le ressort et tirez. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} et {{ui:prop.skadisTip}} règlent le bras. Mesurez votre panneau pour {{ui:prop.skadisBoard}}, et réduisez {{ui:prop.skadisClearance}} si le crochet a du jeu, augmentez-le s'il entre difficilement.
+
 ## Plaque VESA
 
 La {{ui:shape.vesaPlate}} (bibliothèque de formes, sous {{ui:library.section.systems}}) est une plaque plate avec les quatre trous de la fixation VESA MIS-D (FDMI) que portent les moniteurs et écrans à l'arrière : 75 × 75 mm ou 100 × 100 mm d'axe en axe, pour des vis M4. Une nouvelle plaque commence avec l'entraxe de 75 mm ; {{ui:vesaPlate.pattern}} dans les réglages passe à 100 et la plaque s'agrandit ou rétrécit de la différence, de sorte que la marge autour des trous reste. La plaque est à plat, comme elle s'imprime.
