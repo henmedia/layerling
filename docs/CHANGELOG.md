@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.
+
 - **A picture starts the same size in the sketch as on the plate (Discussion #2930, PabloJonesUK):** the same file came in 72 mm on its longer side as a sketch template picture and 100 mm as a reference image. Both now start at 100 mm; pictures already in a design keep their size.
 
 - **3D mouse: through 3DxWare, the page leaves the mouse alone (#2928, Discussion #2257, quadcom):** With **Through 3DxWare** ticked and 3DxWare answering, the page no longer reads the mouse itself, over WebHID or as a game controller, so one push of the cap cannot move the view twice. Ticked but 3DxWare not found, the mouse is read as before.

@@ -111,7 +111,7 @@ import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/edito
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
 import { energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
-import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, normalizeEnergyChain } from "@/lib/energyChain";
+import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, MAX_CHAIN_TOTAL_MM, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
@@ -24029,34 +24029,6 @@ export function LayerlingEditor({
         return { object: mcpShapeSummary(shape) };
       }
 
-      if (command.action === "create_energy_chain") {
-        if (params.size !== undefined && !(ENERGY_CHAIN_SIZES as readonly string[]).includes(params.size as string)) throw new Error(`size must be one of ${ENERGY_CHAIN_SIZES.join(", ")}`);
-        for (const key of ["windows", "ends"] as const) {
-          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
-        }
-        if (params.lengthMm !== undefined && (typeof params.lengthMm !== "number" || !Number.isFinite(params.lengthMm))) throw new Error("lengthMm must be a number");
-        const size = (params.size as EnergyChainSettings["size"] | undefined) ?? DEFAULT_ENERGY_CHAIN.size;
-        const ends = (params.ends as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.ends;
-        const settings = normalizeEnergyChain({
-          ...DEFAULT_ENERGY_CHAIN,
-          size,
-          ends,
-          windows: (params.windows as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.windows,
-          pinPlay: typeof params.pinPlay === "number" ? chainPinPlay(params.pinPlay) : (getPrinterPlay() === null ? DEFAULT_ENERGY_CHAIN.pinPlay : chainPinPlay(getPrinterPlay())),
-          ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
-        })!;
-        const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
-        const shape = canonicalizeShape({
-          ...built,
-          ...(typeof params.x === "number" ? { x: params.x } : {}),
-          ...(typeof params.z === "number" ? { z: params.z } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
-        });
-        commitShapes([...currentShapes(), shape], shape.id, t("status.energyChainAdded", { name: displayShapeName(shape) }));
-        const spec = energyChainSpec(settings);
-        return { object: mcpShapeSummary(shape), links: settings.links, lengthMm: Math.round(energyChainLength(spec, settings.links, settings.ends) * 10) / 10, bendRadius: spec.bendRadius, pitch: spec.P };
-      }
-
       if (command.action === "create_fan") {
         const sourceProjectId = projectInfoRef.current.projectId;
         const fan = params.fan ?? DEFAULT_FAN;
@@ -24116,6 +24088,43 @@ export function LayerlingEditor({
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape), settings };
+      }
+
+      if (command.action === "create_energy_chain") {
+        // An energy chain as the library places it: every setting optional, each within its limits.
+        const sourceProjectId = projectInfoRef.current.projectId;
+        if (params.size !== undefined && !(ENERGY_CHAIN_SIZES as readonly string[]).includes(params.size as string)) throw new Error(`size must be one of ${ENERGY_CHAIN_SIZES.join(", ")}`);
+        for (const key of ["windows", "ends"] as const) {
+          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
+        }
+        if (params.lengthMm !== undefined && (typeof params.lengthMm !== "number" || !Number.isFinite(params.lengthMm) || params.lengthMm < 0 || params.lengthMm > MAX_CHAIN_TOTAL_MM)) throw new Error(`lengthMm must be 0 to ${MAX_CHAIN_TOTAL_MM} mm`);
+        if (params.pinPlay !== undefined && (typeof params.pinPlay !== "number" || !Number.isFinite(params.pinPlay) || params.pinPlay < MIN_CHAIN_PIN_PLAY || params.pinPlay > MAX_CHAIN_PIN_PLAY)) throw new Error(`pinPlay must be ${MIN_CHAIN_PIN_PLAY} to ${MAX_CHAIN_PIN_PLAY} mm`);
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const size = (params.size as EnergyChainSettings["size"] | undefined) ?? DEFAULT_ENERGY_CHAIN.size;
+        const ends = (params.ends as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.ends;
+        const play = typeof params.pinPlay === "number" ? params.pinPlay : getPrinterPlay();
+        const settings = normalizeEnergyChain({
+          ...DEFAULT_ENERGY_CHAIN,
+          size,
+          ends,
+          windows: (params.windows as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.windows,
+          ...(play === null ? {} : { pinPlay: chainPinPlay(play) }),
+          ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
+        }) ?? DEFAULT_ENERGY_CHAIN;
+        const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the energy chain");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.energyChainAdded", { name: displayShapeName(shape) }));
+        const spec = energyChainSpec(settings);
+        return { object: mcpShapeSummary(shape), settings, lengthMm: Math.round(energyChainLength(spec, settings.links, settings.ends) * 10) / 10, bendRadius: spec.bendRadius, pitch: spec.P };
       }
 
       if (command.action === "printer_play") {

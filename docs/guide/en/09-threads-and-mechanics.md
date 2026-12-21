@@ -379,6 +379,10 @@ On its card you pick the {{ui:energyChain.size}} and the {{ui:energyChain.length
 
 Print it in PETG: in PLA the links' plates break off when you take them apart. The links print without supports. For clean bridges in Bambu Studio, Process → Quality → Advanced: Bridge flow 1.6 (1.5 to 1.8), and Process → Speed: Bridge 10 mm/s; these are values tried with PETG, fine-tune them with a test piece on your printer. The end pieces need supports painted on by hand in the slicer, under the top wall of the U bracket on both of them. Without end pieces the chain's last (outermost) link needs them instead, underneath, round the pin. Use Support → Top Z distance 0.1 mm and Base pattern Grid. The doors print standing on their end, without supports.
 
+![Sliced with painted supports: left, the chain's last link without end pieces (supports underneath, round the pin); right, an end piece (supports under the top wall of the U bracket).](still:energy-chain-end-supports)
+
+![Where to paint the supports: left, round the pin under the last link; right, under the top wall of an end piece's U bracket.](still:energy-chain-support-paint)
+
 ## Flexi joints
 
 {{ui:editor.tool.flexi}} turns a flat body into a figure that moves, such as a fish, a snake or a dragon, printed in one piece (print in place). You draw or build the body yourself, for instance from a sketch or an SVG you extrude. The tool cuts it across its length into links and puts a joint at every cut: one link carries an upright knuckle that is thicker in the middle than at its ends, the next one wraps round it with clearance. So the joint holds without fusing, and every slope is at 45°, so it prints without support. Between the links a wedge stays open, as wide as the links should swing to the side.

@@ -6,6 +6,8 @@ import { energyChainLayout, energyChainPieces, placedChainPiece, type ChainPiece
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import type { EnergyChainPartRef, EnergyChainSettings, WorkplaneShape } from "@/types/layerling";
 
 // A bright orange, as the common bought chains are often orange; the end pieces and doors grey.
@@ -85,18 +87,27 @@ export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings:
   const built = await energyChainShape(settings, plate);
   const previous = energyChainOf(old);
   const ownName = previous ? old.name !== energyChainName(previous) : true;
-  return canonicalizeShape({
+  // The group's own colour, finish and the rest of what the person set on it stay, as on the folding handle.
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
+    color: old.color,
+    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
     x: old.x,
     z: old.z,
     elevation: old.elevation ?? 0,
     rotation: old.rotation,
     rotationX: old.rotationX,
     rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
-  });
+    pinnedSizes: old.pinnedSizes,
+    pinnedSelections: old.pinnedSelections,
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+  })));
 }

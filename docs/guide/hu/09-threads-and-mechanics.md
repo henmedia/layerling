@@ -382,8 +382,6 @@ PETG-ből nyomtasd: PLA-ból a szemek fülei szétszedéskor letörnek. A láncs
 
 A végelemekhez támasz kell, ezt a szeletelőben kézzel kell rájuk festeni: mindkét végelemen a U alakú tartó felső fala alá. Végelemek nélkül a lánc utolsó (legkülső) szeme alá kell támasz: alulra, a csap köré. A támasz beállításai: Z távolság 0,1 mm, Alap mintázata: Vonalrács. Az ajtók a végükre állítva, támasz nélkül nyomtatódnak.
 
-![A támasz beállításai a Bambu Studióban: Z távolság 0,1 mm, Alap mintázata: Vonalrács.](still:energy-chain-support-settings)
-
 ![Felszeletelve, a festett támaszokkal: balra a lánc utolsó szeme végelem nélkül (támasz alul, a csap körül), jobbra egy végelem (támasz a U tartó felső fala alatt).](still:energy-chain-end-supports)
 
 ![Hová kell a támaszt festeni: balra az utolsó szemnél alul a csap köré, jobbra a végelemnél a U tartó felső fala alá.](still:energy-chain-support-paint)
