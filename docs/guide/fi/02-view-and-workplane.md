@@ -283,7 +283,7 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 {{ui:workspace.viewCubeKeepsTurn}}: näkymäkuution Ylhäältä- tai Alhaalta-kohdan napsautus tai näppäimet 5 ja 6 katsovat suoraan alas tai ylös ja pitävät näkymän käännettynä nykyiseen suuntaansa pyöristettynä lähimpään neljänneskierrokseen. Jos katsoit alustaa oikealta, oikea puoli pysyy alareunassa. Pois päältä, kuten oletuksena, etupuoli on aina alareunassa.
 
-{{ui:workspace.viewCubeLocksSideView}}: oletuksena pois päältä. Käytössä ollessaan näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, lukosta tai samalta sivulta uudelleen. Pois päältä näkymä kääntyy kyseiselle sivulle ja sitä voi kääntää heti vapaasti. Koskee kaikkia tämän selaimen malleja.
+{{ui:workspace.viewCubeLocksSideView}}: oletuksena pois päältä. Kun se on käytössä, näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, lukosta tai samalta sivulta uudelleen. Pois päältä näkymä kääntyy kyseiselle sivulle ja sitä voi kääntää heti vapaasti. Koskee kaikkia tämän selaimen malleja.
 
 {{ui:workspace.startView}} määrittää kulman, jossa uusi suunnitelma avautuu ja johon {{ui:camera.home}} palaa. Käännä ja zoomaa näkymä haluamaksesi ja napsauta sitten {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} palauttaa tavanomaisen näkymän edestä oikealta. Se koskee kaikkia suunnitelmia tässä selaimessa. Aiemmin avaamasi suunnitelma avautuu edelleen sellaisena kuin sen jätit.
 
