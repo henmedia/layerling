@@ -145,7 +145,7 @@ Combining and cutting
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (inward or `outward` walls, stacking foot, dividers up to 30 each way, `dividerInsert` tray/drawer with `insertKnob`/`insertKnobSize`, shelf ledges, Gridfinity floor, `openWall` Voronoi with `openWallSupportFree`), `make_lid` (plug, cap, screw with `gripNotches`, screw-in/`openThrough`, bayonet, slide/`slideOver`, `split`/`splitCounts`, `clickBumpsOn`, `labelTurn`/`labelSize`/`labelSpacing`, hinges/`hingeSnap`, latches, `notches`, magnets/screws, `centreOnPlate`), `list_faces` / `delete_faces`.
+- `hollow_object` (inward or `outward` walls, stacking foot, dividers up to 30 each way, `dividerInsert` tray/drawer with `insertKnob`/`insertKnobSize`, shelf ledges, Gridfinity floor, `openWall` Voronoi with `openWallSupportFree`), `make_lid` (plug, cap, screw with `gripNotches`, screw-in/`openThrough`, bayonet, slide/`slideOver`, `split`/`splitCounts`/`doors`, `clickBumpsOn`, `labelTurn`/`labelSize`/`labelSpacing`, hinges/`hingeSnap`, latches, `notches`, magnets/screws, `centreOnPlate`), `list_faces` / `delete_faces`.
 - `push_face` (`targetFaces` for several), `perforate_face` (`perRow`/`rows`, `random` with `count`/`seed`), `thread_insert`, `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (reliefs, `squares` with `tileChecker` checkerboard, `auto` uses `even` on domes, `projection: "even"` with `topFree: 0`), `wrap_around_cylinder` (`fullCircle: true`, `standing: true`).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).

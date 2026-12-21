@@ -326,7 +326,11 @@ export type LidOptions = {
    * forum): `none` one lid over the whole opening, `each` one lid for each compartment of the row, `custom` as many lids
    * as `splitCounts` has numbers, each over that many compartments of the row. The row runs along the side with the
    * hinge (left to right with the hinge at the back or the front, or without one; from the back to the front with it on
-   * the left or the right); see `splitLidForStandingSolid`.
+   * the left or the right); see `splitLidForStandingSolid`. `doors` splits it in two in the middle, as double doors
+   * (Discussion #2907): each half has its own hinge on its outer side - on the left and the right with `hingeSide` left
+   * or right, at the back and the front with it at the back or the front - so they open to both sides, and they meet in
+   * the middle, over a divider there if the box has one near it. Magnets in the two corners each half opens at
+   * (`twoCorners`) keep them shut; see `lidDoorsCut`.
    */
   split: LidSplit;
   /** With `split` `custom`: how many compartments of the row each lid goes over, in the row's order, e.g. [2, 1]. */
@@ -342,8 +346,13 @@ const DIVIDER_STEP = 0.2;
 const DIVIDER_LOOKS = [1.5, 3, 5];
 
 /** How a lid is split over the compartments of a box (see `LidOptions.split`). */
-export type LidSplit = "none" | "each" | "custom";
-export const LID_SPLITS: readonly LidSplit[] = ["none", "each", "custom"];
+export type LidSplit = "none" | "each" | "custom" | "doors";
+export const LID_SPLITS: readonly LidSplit[] = ["none", "each", "custom", "doors"];
+/**
+ * How far from the box's middle a divider may be for double doors to meet over it rather than over the open middle, as a
+ * share of the box's length across the doors (`lidDoorsCut`).
+ */
+export const LID_DOORS_DIVIDER_REACH = 0.15;
 /** How thick the seam is that closes a split lid's piece along its cut, in mm (`splitLidForStandingSolid`). */
 const SPLIT_SEAM = 0.05;
 
@@ -1491,8 +1500,28 @@ export function lidSplitFits(options: Pick<LidOptions, "type" | "stackTop">) {
  * back or the front, and without a hinge. With it on the left or the right, the row runs from the back to the front, so
  * every lid has its share of that side for its own hinge.
  */
-export function lidSplitAlongX(options: Pick<LidOptions, "hinge" | "hingeSide">) {
+export function lidSplitAlongX(options: Pick<LidOptions, "hinge" | "hingeSide"> & { split?: LidSplit }) {
+  // Double doors are hinged on the two sides across from each other, so they are cut the other way: along the hinge.
+  if (options.split === "doors") return options.hingeSide === "left" || options.hingeSide === "right";
   return !options.hinge || options.hingeSide === "back" || options.hingeSide === "front";
+}
+
+/**
+ * Where double doors meet (`LidOptions.split` `doors`), along the row (`lidSplitAlongX`) from `low` to `high`, the
+ * box's outline's ends: in the middle of the divider nearest the middle, as long as it is within
+ * LID_DOORS_DIVIDER_REACH of the box's length from it, so each door rests on its half of it; otherwise in the middle of
+ * the box, over the open compartment. `columns` are the compartments' stretches along the row (`lidSplitColumns`), in
+ * any order.
+ */
+export function lidDoorsCut(columns: readonly (readonly [number, number])[], low: number, high: number): number {
+  const middle = (low + high) / 2;
+  const sorted = [...columns].sort((a, b) => a[0] - b[0]);
+  let best: number | null = null;
+  for (let index = 1; index < sorted.length; index += 1) {
+    const divider = (sorted[index - 1][1] + sorted[index][0]) / 2;
+    if (best === null || Math.abs(divider - middle) < Math.abs(best - middle)) best = divider;
+  }
+  return best !== null && Math.abs(best - middle) <= LID_DOORS_DIVIDER_REACH * (high - low) ? best : middle;
 }
 
 /**
@@ -2210,7 +2239,7 @@ export type LidError =
   | { code: "magnetsThinLid"; thickness: number }
   | { code: "latchLidType" | "latchHandle" | "latchSideShort" | "sliderStackTop" }
   | { code: "latchBodyLow"; height: number }
-  | { code: "splitType" | "splitHingeStyle" | "splitSides" }
+  | { code: "splitType" | "splitHingeStyle" | "splitSides" | "splitDoorsHinge" | "splitDoorsSides" | "splitDoorsCap" }
   | { code: "splitCounts"; columns: number; given: number }
   | { code: "kernel"; message?: string };
 
@@ -4249,7 +4278,14 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
   const options = normalizeLidOptions(given);
   if (options.split === "none") return lidForStandingSolid(runtime, body, given);
   if (!lidSplitFits(options)) return { error: { code: "splitType" } };
+  // Double doors swing open on their own hinges, one on each outer side, and meet in the middle, where there is no wall
+  // for a latch or a finger notch on the side they open at: magnets keep them shut.
+  const doors = options.split === "doors";
+  if (doors && !options.hinge) return { error: { code: "splitDoorsHinge" } };
   if (options.hinge && options.hingeStyle !== "outside") return { error: { code: "splitHingeStyle" } };
+  if (doors && (options.latches > 0 || options.handle !== "none")) return { error: { code: "splitDoorsSides" } };
+  // A cap's rim would hang down on both sides of where the doors meet, into each other.
+  if (doors && options.type === "cap") return { error: { code: "splitDoorsCap" } };
   const alongX = lidSplitAlongX(options);
   // Without a hinge the lids are cut from the left to the right: latches on the left and right sides, and finger notches
   // on every side, would go into a divider.
@@ -4268,6 +4304,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     if (opening.area() < MIN_OPENING_AREA) return lidForStandingSolid(runtime, body, given);
     const rooms = lidRooms(opening.toPolygons() as Point[][]);
     const columns = lidSplitColumns(rooms, alongX);
+    if (doors) return doorLidsForStandingSolid(runtime, body, up, outline, opening, rooms, columns, options, alongX);
     const counts = lidSplitCounts(options, columns.length);
     const given_ = counts.reduce((sum, count) => sum + count, 0);
     if (given_ !== columns.length) return { error: { code: "splitCounts", columns: columns.length, given: given_ } };
@@ -4342,6 +4379,74 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
   }
 }
 
+/**
+ * Double doors (`LidOptions.split` `doors`, Discussion #2907) for the box `body` (in the scene's frame), handed the box
+ * turned up (`up`), its outline and opening at the rim, its compartments and their columns along the row as
+ * `splitLidForStandingSolid` found them. The box is cut in two where `lidDoorsCut` says, the doors MIN_LID_SPLIT_GAP
+ * (or twice the gap) apart, and each half gets its lid as a box of its own would, with the hinge on its outer side: the
+ * left and the right, or the back and the front. Each door keeps its own pin, as the two hinges are not in one line.
+ */
+function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, up: ManifoldSolid, outline: CrossSection, opening: CrossSection, rooms: ReturnType<typeof lidRooms>, columns: [number, number][], options: LidOptions, alongX: boolean): LidResult {
+  const created: { delete?: () => void }[] = [];
+  const results: Exclude<LidResult, { error: LidError }>[] = [];
+  try {
+    const box = up.boundingBox();
+    const top = box.max[2];
+    const rim = lidRimHeight(top, top - box.min[2]);
+    const axis = alongX ? 0 : 1;
+    const bounds = outline.bounds();
+    const cut = lidDoorsCut(columns, bounds.min[axis], bounds.max[axis]);
+    const room = Math.max(MIN_LID_SPLIT_GAP, 2 * options.gap);
+    const far = Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1]) + 10;
+    // The left door hinged on the left and the right one on the right; seen from above y runs to the back, so the
+    // door with the smaller y is the front one, hinged at the front.
+    const halves: { low: number; high: number; side: LidHingeSide }[] = [
+      { low: box.min[axis] - far, high: cut - room / 2, side: alongX ? "left" : "front" },
+      { low: cut + room / 2, high: box.max[axis] + far, side: alongX ? "right" : "back" },
+    ];
+    const labelled = options.labelSide !== "none" && options.labels.some(Boolean) && lidLabelsFit(options);
+    const outlineMiddle: Point = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
+    const owners: number[][] = [];
+    for (const { low, high, side } of halves) {
+      const min: [number, number, number] = [box.min[0] - 1, box.min[1] - 1, box.min[2] - 1];
+      const max: [number, number, number] = [box.max[0] + 1, box.max[1] + 1, box.max[2] + 1];
+      min[axis] = Math.max(min[axis], low);
+      max[axis] = Math.min(max[axis], high);
+      const cutter = keep(created, keep(created, runtime.Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]])).translate(min));
+      let half = keep(created, up.intersect(cutter));
+      // Its rim is closed along the cut by a seam, as a split lid's piece is (`splitLidForStandingSolid`): over the open
+      // middle it is all the piece has there, so the door's lip runs along the middle too.
+      const at = side === "left" || side === "front" ? high : low;
+      const from = side === "left" || side === "front" ? at - SPLIT_SEAM : at;
+      const across = alongX ? [box.min[1] - 1, box.max[1] + 1] : [box.min[0] - 1, box.max[0] + 1];
+      const strip = alongX
+        ? keep(created, keep(created, runtime.CrossSection.square([SPLIT_SEAM, across[1] - across[0]])).translate([from, across[0]]))
+        : keep(created, keep(created, runtime.CrossSection.square([across[1] - across[0], SPLIT_SEAM])).translate([across[0], from]));
+      const seam = keep(created, keep(created, keep(created, strip.intersect(outline)).extrude(top - rim + 1)).translate([0, 0, rim - 1]));
+      half = keep(created, half.add(seam));
+      const piece = keep(created, half.transform(UP_TO_SCENE));
+      const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
+      let owner: number[] = [];
+      let labels: string[] = [];
+      if (labelled) {
+        const own = lidRooms(keep(created, opening.intersect(footprint)).toPolygons() as Point[][]);
+        owner = own.map((part) => rooms.findIndex((whole) => insideOutline([part.points], whole.centre) || insideOutline([whole.points], part.centre)));
+        labels = owner.map((index) => (index >= 0 ? options.labels[index] ?? "" : ""));
+      }
+      owners.push(owner);
+      const beyond = keep(created, opening.subtract(footprint));
+      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], hingeSide: side, labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
+      if ("error" in result) return result;
+      results.push(result);
+    }
+    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true);
+  } finally {
+    // What the pieces' lids handed back is joined into new solids: none of it is handed on.
+    results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
+    Array.from(new Set(created)).forEach((value) => value.delete?.());
+  }
+}
+
 /** Every solid a lid's result hands back, to be let go of once it has been joined into others. */
 function lidResultSolids(result: Exclude<LidResult, { error: LidError }>): ManifoldSolid[] {
   return [
@@ -4360,7 +4465,7 @@ function lidResultSolids(result: Exclude<LidResult, { error: LidError }>): Manif
  * compartments the box's compartment (its labels' numbers), `rooms` the box's compartments' middles for a labelled lid.
  * Nothing handed in is handed back: the caller lets go of the pieces' results.
  */
-function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][]): LidResult {
+function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][], doors = false): LidResult {
   const created: { delete?: () => void }[] = [];
   const handed = new Set<unknown>();
   const joined = (solids: readonly (ManifoldSolid | null | undefined)[]): ManifoldSolid | null => {
@@ -4430,7 +4535,22 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
       // One pin through the knuckles of all the lids: as long as the row of hinges, less a millimetre as the lid's own.
       let pin: ManifoldSolid | null = null;
       const sample = hinged.find((result) => result.hinge!.pin)?.hinge!.pin ?? null;
-      if (sample) {
+      if (sample && doors) {
+        // Double doors' hinges are on sides across from each other: each keeps its own pin, the two lying side by side
+        // in front of the lids and everything lying beside them.
+        const laid = results.flatMap((result, index) => movable(result).map((solid) => moved(solid, index).boundingBox()));
+        const front = Math.max(...laid.map((part) => part.max[2]));
+        let left = Math.min(...laid.map((part) => part.min[0]));
+        const pins: ManifoldSolid[] = [];
+        for (const result of hinged) {
+          const own = result.hinge!.pin;
+          if (!own) continue;
+          const ownBox = own.boundingBox();
+          pins.push(keep(created, own.translate([left - ownBox.min[0], 0, front + PIN_SPACING - ownBox.min[2]])));
+          left += ownBox.max[0] - ownBox.min[0] + PIN_SPACING;
+        }
+        pin = hand(joined(pins));
+      } else if (sample) {
         const knuckleBox = knuckles.boundingBox();
         const axis = alongX ? 0 : 2;
         const length = knuckleBox.max[axis] - knuckleBox.min[axis] - 1;
@@ -6654,6 +6774,12 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
       return t("lid.error.splitHingeStyle");
     case "splitSides":
       return t("lid.error.splitSides");
+    case "splitDoorsHinge":
+      return t("lid.error.splitDoorsHinge");
+    case "splitDoorsSides":
+      return t("lid.error.splitDoorsSides");
+    case "splitDoorsCap":
+      return t("lid.error.splitDoorsCap");
     case "splitCounts":
       return t("lid.error.splitCounts", { columns: error.columns, given: error.given });
     case "handleNotchNoRoom":

@@ -248,7 +248,7 @@ export function LidPanel({
   // A cap's hinge is always outside, below its rim: it has no style to pick.
   const hingeStyle = lidHingeStyle(settings);
   // What the split goes by: the hinge as Make lid applies it (a kind with no hinge has none), not the raw setting left over from another kind.
-  const splitHinge = { hinge: settings.hinge && hingeFits, hingeSide: settings.hingeSide };
+  const splitHinge = { hinge: settings.hinge && hingeFits, hingeSide: settings.hingeSide, split: settings.split };
   // Click bumps stand on a lip or a rim; a pivot lid has neither, nor an edge for a tab or a finger.
   const bumpsFit = lidClickBumpsFit(settings);
   const handleFits = lidHandleFits(settings);
@@ -1225,7 +1225,16 @@ export function LidPanel({
               </button>
             ))}
           </div>
-          {settings.split !== "none" ? (<>
+          {settings.split === "doors" ? (
+            // Double doors (Discussion #2907): two halves hinged on the sides across from each other, meeting in the middle.
+            <span className="shell-openings-summary" role="status" data-testid="lid-split-status">
+              {!splitHinge.hinge ? t("lid.error.splitDoorsHinge")
+                : hingeStyle !== "outside" ? t("lid.error.splitHingeStyle")
+                : settings.type === "cap" ? t("lid.error.splitDoorsCap")
+                : settings.latches > 0 || (handleFits && settings.handle !== "none") ? t("lid.error.splitDoorsSides")
+                : t(lidSplitAlongX(splitHinge) ? "lid.splitDoors" : "lid.splitDoorsBack")}
+            </span>
+          ) : settings.split !== "none" ? (<>
             {settings.split === "custom" ? <LidSplitCountsField counts={settings.splitCounts} busy={busy} onChange={(splitCounts) => onChange({ splitCounts })} /> : null}
             {(() => {
               // The row's compartments as Make lid counts them: undefined while they are measured.
