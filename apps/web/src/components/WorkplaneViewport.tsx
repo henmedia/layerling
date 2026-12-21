@@ -5039,6 +5039,10 @@ export function WorkplaneViewport({
       // here: the view is put back before the browser draws again.
       try {
         if (turned.length) turnTagsShown(state, []);
+        if (state.flushHatchLayer.visible) {
+          state.flushHatchLayer.visible = false;
+          leftOut.push(state.flushHatchLayer);
+        }
         if (only) {
           state.shapeRecords.forEach((record, id) => {
             if (only.has(id) || !record.object.visible) return;
@@ -5145,6 +5149,7 @@ export function WorkplaneViewport({
         state.layFlatHoverLayer ?? null,
         state.bentTubeSegmentLayer ?? null,
         state.cadFaceLayer ?? null,
+        state.flushHatchLayer,
         state.helperLayer,
         state.transformGuideLayer,
         state.moveDimensionLayer,
