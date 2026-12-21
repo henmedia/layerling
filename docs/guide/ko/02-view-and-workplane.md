@@ -198,6 +198,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 {{ui:workspace.viewCubePosition}} 설정은 작업 평면에서 뷰 큐브의 위치를 바꿉니다: {{ui:workspace.viewCubePositionTopLeft}}(기본값), {{ui:workspace.viewCubePositionTopRight}}, {{ui:workspace.viewCubePositionBottomLeft}}, {{ui:workspace.viewCubePositionBottomRight}}. 왼쪽 위가 아닌 다른 모서리를 선택하면 보기 막대가 왼쪽 위의 빈자리로 올라갑니다. 오른쪽 아래를 선택하면 뷰 큐브가 {{ui:inspector.snapGrid}} 컨트롤 바로 위에 자리합니다. 오른쪽에 도형 속성 패널이 열려 있는 동안에는 오른쪽에 있는 뷰 큐브가 패널 왼쪽으로 비켜섭니다. 위치 설정은 이 브라우저에 저장되어 모든 디자인에 적용됩니다. 스마트폰처럼 화면 폭이 좁은 창에서는 이 설정이 숨겨지고 뷰 큐브가 왼쪽 위에 고정됩니다.
 
+{{ui:workspace.viewCentredOnOpenArea}}(처음부터 켜짐)는 3D 보기의 중심을 오른쪽 속성 패널이 가리지 않는 부분의 가운데에 맞춥니다. 전체 너비를 기준으로 하면 모델이 가운데보다 왼쪽에 놓이고 선이 패널 뒤의 한 점으로 향해, 보기를 기울이지 않았는데도 수평선이 기울어 보일 수 있습니다. 패널을 열거나 닫거나 최소화하거나 떼어 내면 보기도 부드럽게 따라 움직입니다. 이 선택은 이 브라우저의 모든 디자인에 적용됩니다.
+
 ### 리본: 크기 및 버튼
 
 {{ui:workspace.toolbarSize}} 설정은 상단 리본 메뉴와 도형 메뉴, 왼쪽 보기 막대, 오른쪽 속성 패널의 버튼 크기를 {{ui:workspace.toolbarSizeSmall}}, {{ui:workspace.toolbarSizeMedium}}(기본값), {{ui:workspace.toolbarSizeLarge}} 중에서 조절합니다. 작은 크기는 노트북 화면에서 작업 평면 공간을 더 넓게 쓰게 해 주며, 큰 크기는 큰 화면이나 손가락 터치로 누르기 편합니다. 큰 버튼을 선택했을 때 창 너비가 좁으면 리본 그룹이 두 줄로 배치됩니다. 크기 설정은 설정 창의 {{ui:workspace.ribbon}} 탭에 있으며 이 브라우저에 저장되어 모든 디자인에 적용됩니다.

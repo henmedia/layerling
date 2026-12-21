@@ -198,6 +198,8 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 {{ui:workspace.viewCubePosition}}はビューキューブを作業平面の別の角に置きます：{{ui:workspace.viewCubePositionTopLeft}}（これまでの場所）、{{ui:workspace.viewCubePositionTopRight}}、{{ui:workspace.viewCubePositionBottomLeft}}、{{ui:workspace.viewCubePositionBottomRight}} から選べます。左上以外の角にしたときは、キューブが空けた場所にビューバーが上にずれて入ります。右下に置いたときは、{{ui:inspector.snapGrid}}のすぐ上にキューブが立ちます。右側でシェイプのプロパティを開いているあいだは、右にあるキューブはその左側にどきます。どの角にするかはこのブラウザーに保存され、すべてのデザインに効きます。スマートフォンのように幅がせまいウィンドウでは、この設定はかくれ、キューブは左上のままになります。
 
+{{ui:workspace.viewCentredOnOpenArea}}（最初からオン）は、3D ビューの中心を右側のプロパティパネルに覆われていない部分の中央に合わせます。画面全体の幅で中央を取ると、モデルは中央より左に寄り、線がパネルの裏の一点へ向かうため、ビューを傾けていないのに水平線が傾いて見えることがあります。パネルを開く・閉じる・最小化する・切り離すと、ビューもなめらかに移動します。この設定はこのブラウザのすべてのデザインに適用されます。
+
 ### リボン：サイズとボタン
 
 {{ui:workspace.toolbarSize}}は上のリボンのボタン、そのシェイプメニュー、左のビューバー、右のプロパティパネルを小さくしたり大きくしたりします：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（これまでのサイズ）、{{ui:workspace.toolbarSizeLarge}} の 3 つです。小はノートパソコンで作業平面を広く使いたいときに、大は大きな画面や指でタップしたいときに押しやすくなります。大にすると、ウィンドウがせまいときにリボンのグループが 2 段目に並びます。このサイズは設定の{{ui:workspace.ribbon}}タブにあり、このブラウザーに保存されてすべてのデザインに効きます。

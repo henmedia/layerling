@@ -6947,6 +6947,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeKeepsTurnHint": "A nézetkocka Felül vagy Alul lapjára kattintás, vagy az 5 és 6 billentyű, egyenesen lefelé vagy felfelé néz, de a nézetet úgy elforgatva hagyja, ahogy áll, a legközelebbi negyedfordulatra kerekítve. Kikapcsolva az eleje mindig alul van.",
   "workspace.viewCubeLocksSideView": "A nézetkocka oldalai rögzítik a nézetet",
   "workspace.viewCubeLocksSideViewHint": "A nézetkocka egy oldalára kattintva, vagy az 1–6 billentyűkkel, a nézet laposan rögzítve marad azon az oldalon, amíg az Esc gombbal, a lakattal vagy ugyanazzal az oldallal fel nem oldod. Kikapcsolva a nézet azonnal szabadon forgatható. A böngésző minden tervére érvényes.",
+  "workspace.viewCentredOnOpenArea": "Nézet középre igazítása a szabad területre",
+  "workspace.viewCentredOnOpenAreaHint": "A 3D nézet arra a részre igazodik, amelyet a tulajdonságpanel szabadon hagy: a modell a látott terület közepén van, és vonalai egyenesen előre futnak ahelyett, hogy a panel mögé tartanának. A nézet finoman elcsúszik, amikor a panel megnyílik, bezárul vagy elmozdul. A böngésző minden tervére érvényes.",
   "workspace.startView": "Indulási nézet",
   "workspace.startViewHint": "Az a szög, amelyben az új tervek megnyílnak, és ahová a Kezdőnézet visszatér. Forgasd a nézetet tetszés szerint, majd vedd át az aktuális nézetet. Minden tervre érvényes ebben a böngészőben.",
   "workspace.startViewUseCurrent": "Aktuális nézet használata",

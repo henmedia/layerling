@@ -9,6 +9,7 @@ import { readStartView, type DesignView } from "@/lib/designView";
 import { zoomDistanceScale } from "@/lib/workplaneSettings";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+import { applyViewCentre, cameraRightInset } from "@/components/workplane/viewCentre";
 
 /**
  * The camera of a 3D view and the moves it makes: home, a face of the view cube, a zoom step,
@@ -269,9 +270,9 @@ export function updateCameraViewport(
   } else {
     const halfHeight = Math.max(0.001, (camera.top - camera.bottom) / 2);
     updateOrthographicFrustum(camera, aspect, halfHeight);
-    return;
   }
-  camera.updateProjectionMatrix();
+  // The lens shift for a covered strip (viewCentre.ts) is measured in pixels of this size: taken along to the new one.
+  applyViewCentre(camera, width, height, cameraRightInset(camera));
 }
 
 export function updateOrthographicFrustum(camera: THREE.OrthographicCamera, aspect: number, halfHeight: number) {
@@ -327,7 +328,8 @@ export function toggleCameraProjection(state: CameraRig) {
   next.up.copy(current.up);
   next.layers.mask = current.layers.mask;
   next.lookAt(target);
-  next.updateProjectionMatrix();
+  // The flat view and the normal one look at the same open part of the view (viewCentre.ts).
+  applyViewCentre(next, canvas.clientWidth, canvas.clientHeight, cameraRightInset(current));
   fitCameraDepthRange(next, target, cameraSceneSpanOf(state));
   // What rides on the camera (the "Soft light" light, #812, viewportScene.ts) moves to the new one, and the new one
   // takes the old one's place in the scene: left behind, the light stayed frozen where the old camera last looked.

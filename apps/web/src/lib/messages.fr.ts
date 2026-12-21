@@ -6944,6 +6944,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeKeepsTurnHint": "Un clic sur Haut ou Bas du cube de vue, ou les touches 5 et 6, regarde droit vers le bas ou vers le haut mais garde la vue tournée comme elle est, arrondie au quart de tour le plus proche. Désactivé, l'avant est toujours en bas.",
   "workspace.viewCubeLocksSideView": "Les faces du cube de vue verrouillent la vue",
   "workspace.viewCubeLocksSideViewHint": "Un clic sur une face du cube de vue, ou les touches 1 à 6, maintient la vue à plat sur ce côté jusqu'à ce que vous la libériez avec Échap, le cadenas ou la même face. Désactivé, la vue tourne vers ce côté et reste libre immédiatement. Vaut pour tous les projets de ce navigateur.",
+  "workspace.viewCentredOnOpenArea": "Centrer la vue sur la zone libre",
+  "workspace.viewCentredOnOpenAreaHint": "La vue 3D se centre sur la partie que le panneau des propriétés laisse libre : le modèle est au milieu de ce que vous voyez et ses lignes filent droit devant au lieu de partir derrière le panneau. La vue glisse quand le panneau s'ouvre, se ferme ou est déplacé. Vaut pour tous les projets de ce navigateur.",
   "workspace.startView": "Vue de départ",
   "workspace.startViewHint": "L’angle dans lequel s’ouvrent les nouveaux designs et auquel revient Accueil. Tournez la vue comme vous l’aimez, puis prenez la vue actuelle. Vaut pour tous les designs de ce navigateur.",
   "workspace.startViewUseCurrent": "Prendre la vue actuelle",

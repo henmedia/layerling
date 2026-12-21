@@ -1,6 +1,6 @@
 /*
- * How someone likes to work, not part of a model (Discussion #2902): how flush faces are drawn and whether a side
- * of the view cube locks the view. Chosen once, they hold for every design in this browser, old ones included,
+ * How someone likes to work, not part of a model (Discussion #2902): how flush faces are drawn, whether a side
+ * of the view cube locks the view and whether the view centres on the part the properties panel leaves open. Chosen once, they hold for every design in this browser, old ones included,
  * and a design or file does not change them.
  */
 import type { FlushFacesMode } from "@/types/layerling";
@@ -11,7 +11,7 @@ export const VIEW_HABITS_CHANGED_EVENT = "layerling:view-habits-changed";
 /** The saved default workplane (workplaneSettings.ts), read for what was chosen there before this store existed. */
 const SAVED_DEFAULT_KEY = "layerling.workspaceDefault.global";
 
-export type ViewHabits = { flushFaces?: FlushFacesMode; viewCubeLocksSideView?: boolean };
+export type ViewHabits = { flushFaces?: FlushFacesMode; viewCubeLocksSideView?: boolean; viewCentredOnOpenArea?: boolean };
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -23,7 +23,7 @@ function browserStorage(): Store | null {
   }
 }
 
-/** The two values as a settings object states them (including legacy flushHatch/flushFlicker); anything else is left out. */
+/** The values as a settings object states them (including legacy flushHatch/flushFlicker); anything else is left out. */
 export function viewHabitsIn(value: unknown): ViewHabits {
   const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const habits: ViewHabits = {};
@@ -32,6 +32,7 @@ export function viewHabitsIn(value: unknown): ViewHabits {
   else if (source.flushHatch === true) habits.flushFaces = "hatch";
   else if (source.flushFlicker === true) habits.flushFaces = "flicker";
   if (typeof source.viewCubeLocksSideView === "boolean") habits.viewCubeLocksSideView = source.viewCubeLocksSideView;
+  if (typeof source.viewCentredOnOpenArea === "boolean") habits.viewCentredOnOpenArea = source.viewCentredOnOpenArea;
   return habits;
 }
 
@@ -60,11 +61,12 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
     }
     const saved = storage.getItem(SAVED_DEFAULT_KEY);
     if (memo && memo.own === own && memo.saved === saved) return { ...memo.habits, ...unsaved };
-    // A saved default holds both values whether or not anyone chose them, so only one that differs from how the
+    // A saved default holds these values whether or not anyone chose them, so only one that differs from how the
     // app starts counts as chosen.
     const before = viewHabitsIn((parsed(saved) as { workspace?: unknown } | null)?.workspace);
     if (before.flushFaces === "hatch") delete before.flushFaces;
     if (before.viewCubeLocksSideView === true) delete before.viewCubeLocksSideView;
+    if (before.viewCentredOnOpenArea === true) delete before.viewCentredOnOpenArea;
     const habits = { ...before, ...viewHabitsIn(parsed(own)) };
     memo = { own, saved, habits };
     return { ...habits, ...unsaved };
@@ -73,7 +75,7 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
   }
 }
 
-/** Keeps whichever of the two values the patch names; a patch without them changes nothing. */
+/** Keeps whichever of these values the patch names; a patch without them changes nothing. */
 export function storeViewHabits(patch: unknown, storage: Store | null = browserStorage()) {
   const chosen = viewHabitsIn(patch);
   if (Object.keys(chosen).length === 0) return;

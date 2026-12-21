@@ -84,6 +84,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
+import { applyViewCentre, glideInset, lensMayGlide, watchViewCover, withLensCentred } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
@@ -5067,11 +5068,18 @@ export function WorkplaneViewport({
     threeRef.current = state;
     rebuildWorkplane(state, workspaceAtDetail(workspaceRef.current, detailRef.current), resolvedThemeRef.current, drawnWorkplane(), projectNameRef.current, (index) => plateLabel(workspaceRef.current, index));
     showWorkplanePlates(state.workplaneLayer, !workplaneLayerHiddenRef.current);
-    window.layerlingCaptureCanvas = () => withColorPreviewSuspended(state, () => {
+    // A picture has no panel over it, so it is drawn with the lens in the middle (viewCentre.ts); the screen is drawn
+    // again with its shift on the next frame.
+    const centredPicture = <T,>(work: () => T): T => {
+      const canvas = state.renderer.domElement;
+      state.needsRender = true;
+      return withLensCentred(state.camera, canvas.clientWidth, canvas.clientHeight, work);
+    };
+    window.layerlingCaptureCanvas = () => centredPicture(() => withColorPreviewSuspended(state, () => {
       state.camera.updateMatrixWorld();
       renderFrame(state);
       return state.renderer.domElement.toDataURL("image/png");
-    });
+    }));
     // The preview of a design (the cards of the overview, the server copy) shows all its bodies, framed, from the side
     // the view looks from: not the screen as it stands, which is a close-up or a speck on the plate, depending on how far
     // in or out the work was done. The camera is put back at once; the screen is not shown in between.
@@ -5103,7 +5111,7 @@ export function WorkplaneViewport({
       let framed = false;
       // Whatever fails while the graphics card is in trouble, the view goes back to how it was. Nothing is waited for in
       // here: the view is put back before the browser draws again.
-      return withColorPreviewSuspended(state, () => {
+      return centredPicture(() => withColorPreviewSuspended(state, () => {
         try {
           if (turned.length) turnTagsShown(state, []);
           if (state.flushHatchLayer.visible) {
@@ -5152,7 +5160,7 @@ export function WorkplaneViewport({
           }
           if (turned.length) turnTagsShown(state, turned);
         }
-      });
+      }));
     };
     // A picture that came out black or failed is taken once more a moment later; without one the card keeps what it had.
     window.layerlingCaptureCanvasAsync = async (onlyIds) => {
@@ -5193,11 +5201,11 @@ export function WorkplaneViewport({
       }
       syncViewCube(state, viewCubeRef.current);
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-      return withColorPreviewSuspended(state, () => {
+      return centredPicture(() => withColorPreviewSuspended(state, () => {
         state.camera.updateMatrixWorld();
         renderFrame(state);
         return state.renderer.domElement.toDataURL("image/png");
-      });
+      }));
     };
     /*
      * Ein sauberes Bild der Ansicht, wie man es in einen Forenbeitrag stellt:
@@ -5241,7 +5249,7 @@ export function WorkplaneViewport({
         state.scene.background = null;
         state.renderer.setClearColor(0x000000, 0);
       }
-      return withColorPreviewSuspended(state, () => {
+      return centredPicture(() => withColorPreviewSuspended(state, () => {
         try {
           fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
           state.camera.updateMatrixWorld();
@@ -5284,12 +5292,25 @@ export function WorkplaneViewport({
           if (helpersWereOn) state.camera.layers.enable(RENDER_LAYER_HELPERS);
           state.needsRender = true;
         }
-      });
+      }));
     };
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
     syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current, splitStretchFlippedRef.current);
+
+    // The view centred on its open part (viewCentre.ts): the width the properties panel covers on the right, which the
+    // frame loop glides the lens to.
+    let coverTarget = 0;
+    let coverShown = 0;
+    let pointerReleasedAt = -Infinity;
+    const notePointerRelease = () => { pointerReleasedAt = performance.now(); };
+    window.addEventListener("pointerup", notePointerRelease, true);
+    window.addEventListener("pointercancel", notePointerRelease, true);
+    const stage = host.closest("main.workplane-stage");
+    const stopWatchingCover = stage instanceof HTMLElement
+      ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.needsRender = true; })
+      : () => {};
 
     // A 3D mouse through 3DxWare moves this view (spaceMouseConnection.ts): 3DxWare reads the camera and hands back the
     // next one. It follows the same rules as the other ways of the 3D mouse (useSpaceMouse): not while a drag of the
@@ -5391,6 +5412,16 @@ export function WorkplaneViewport({
         spaceMousePivot.scale.setScalar(Math.max(1e-4, size));
       }
       const now = performance.now();
+      // The lens glides to the open part's middle as the panel comes, goes or changes width ("Centre the view on the
+      // open area", viewCentre.ts); switched off, it glides back to the middle of the whole view.
+      const wantedCover = workspaceRef.current.viewCentredOnOpenArea === false ? 0 : coverTarget;
+      // It waits while a pointer is down and a moment after: a drag measures from the lens it began with.
+      if (pointersHeldRef.current.size > 0) pointerReleasedAt = now;
+      if (coverShown !== wantedCover && lensMayGlide(pointersHeldRef.current.size, pointerReleasedAt, now)) {
+        coverShown = glideInset(coverShown, wantedCover, Math.min(0.1, (now - lastFrameAt) / 1000));
+        applyViewCentre(state.camera, host.clientWidth, host.clientHeight, coverShown);
+        state.needsRender = true;
+      }
       const turning = stepCameraTurn(state, now);
       // The turntable goes by the time since the last frame, so it keeps its pace on a slow screen; it waits while the
       // view still slides to the middle, and while a hand turns the view itself.
@@ -5502,6 +5533,9 @@ export function WorkplaneViewport({
     return () => {
       rememberCameraView(projectIdRef.current, state);
       unregisterSpaceMouse();
+      stopWatchingCover();
+      window.removeEventListener("pointerup", notePointerRelease, true);
+      window.removeEventListener("pointercancel", notePointerRelease, true);
       state.renderer.domElement.removeEventListener("pointermove", trackSpaceMousePointer);
       state.renderer.domElement.removeEventListener("pointerleave", forgetSpaceMousePointer);
       state.scene.remove(spaceMousePivot);

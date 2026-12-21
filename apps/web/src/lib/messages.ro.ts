@@ -7122,6 +7122,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.viewCubeKeepsTurnHint": "Un clic pe Sus sau Jos pe cubul de vizualizare, sau tastele 5 și 6, privește drept în jos sau în sus, dar păstrează vederea rotită așa cum e, rotunjită la cel mai apropiat sfert de rotire. Oprit, fața din față e mereu jos.",
   "workspace.viewCubeLocksSideView": "Fețele cubului de vizualizare blochează vederea",
   "workspace.viewCubeLocksSideViewHint": "Un clic pe o față a cubului de vizualizare, sau tastele 1–6, menține vederea plană pe acea latură până o eliberezi cu Esc, lacătul sau aceeași față din nou. Oprit, vederea se întoarce spre acea latură și rămâne liberă imediat. Se aplică tuturor proiectelor din acest browser.",
+  "workspace.viewCentredOnOpenArea": "Centrează vederea pe zona liberă",
+  "workspace.viewCentredOnOpenAreaHint": "Vederea 3D se centrează pe partea lăsată liberă de panoul de proprietăți, astfel încât modelul stă în mijlocul a ceea ce vezi, iar liniile lui merg drept înainte în loc să fugă în spatele panoului. Vederea alunecă atunci când panoul se deschide, se închide sau este mutat. Se aplică tuturor proiectelor din acest browser.",
   "workspace.startView": "Vedere de start",
   "workspace.startViewHint": "Unghiul în care se deschid proiectele noi și la care revine Acasă. Rotește vederea cum îți place, apoi folosește vederea curentă. Se aplică tuturor proiectelor din acest browser.",
   "workspace.startViewUseCurrent": "Folosește vederea curentă",
