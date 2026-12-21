@@ -120,6 +120,139 @@ export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   return padded;
 }
 
+function nextHashCapacity(count: number): number {
+  let cap = 16;
+  const target = count * 2;
+  while (cap < target) cap *= 2;
+  return cap;
+}
+
+/**
+ * Welds vertex positions on the 1e-5 grid using a flat open-addressing hash table, matching the
+ * `${Math.round(x*1e5)},${Math.round(y*1e5)},${Math.round(z*1e5)}` key order without string allocations.
+ * Returns null if any quantized coordinate is non-finite so the caller can fall back to string keys.
+ */
+function buildWeldedSlots(verts: readonly Vec3[]): { slot: Int32Array; uniqueCount: number } | null {
+  const count = verts.length;
+  const slot = new Int32Array(count);
+  if (count === 0) return { slot, uniqueCount: 0 };
+  const cap = nextHashCapacity(count);
+  const mask = cap - 1;
+  const buckets = new Int32Array(cap);
+  buckets.fill(-1);
+  const qxArr = new Float64Array(count);
+  const qyArr = new Float64Array(count);
+  const qzArr = new Float64Array(count);
+  let uniqueCount = 0;
+  for (let i = 0; i < count; i += 1) {
+    const v = verts[i];
+    // `+ 0` folds -0 to +0, matching JS template stringification (`${-0}` === "0").
+    const qx = Math.round(v[0] * 1e5) + 0;
+    const qy = Math.round(v[1] * 1e5) + 0;
+    const qz = Math.round(v[2] * 1e5) + 0;
+    if (!Number.isFinite(qx) || !Number.isFinite(qy) || !Number.isFinite(qz)) return null;
+    let h = (Math.imul(qx | 0, 73856093) ^ Math.imul(qy | 0, 19349663) ^ Math.imul(qz | 0, 83492791)) & mask;
+    let id = -1;
+    for (;;) {
+      const existing = buckets[h];
+      if (existing === -1) {
+        id = uniqueCount;
+        uniqueCount += 1;
+        qxArr[id] = qx;
+        qyArr[id] = qy;
+        qzArr[id] = qz;
+        buckets[h] = id;
+        break;
+      }
+      if (qxArr[existing] === qx && qyArr[existing] === qy && qzArr[existing] === qz) {
+        id = existing;
+        break;
+      }
+      h = (h + 1) & mask;
+    }
+    slot[i] = id;
+  }
+  return { slot, uniqueCount };
+}
+
+function buildWeldedSlotsStringFallback(verts: readonly Vec3[]): { slot: Int32Array; uniqueCount: number } {
+  const count = verts.length;
+  const welded = new Map<string, number>();
+  const slot = new Int32Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const v = verts[i];
+    const key = `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
+    let id = welded.get(key);
+    if (id === undefined) {
+      id = welded.size;
+      welded.set(key, id);
+    }
+    slot[i] = id;
+  }
+  return { slot, uniqueCount: welded.size };
+}
+
+function addUniqueSlotNormal(slotUniqueNormals: Map<number, Vec3[]>, slotId: number, ux: number, uy: number, uz: number) {
+  let uniq = slotUniqueNormals.get(slotId);
+  if (!uniq) {
+    uniq = [[ux, uy, uz]];
+    slotUniqueNormals.set(slotId, uniq);
+    return;
+  }
+  for (let k = 0; k < uniq.length; k += 1) {
+    const n = uniq[k];
+    if (n[0] * ux + n[1] * uy + n[2] * uz > 1 - 1e-7) return;
+  }
+  uniq.push([ux, uy, uz]);
+}
+
+function resolveAcuteCornerNormals(slotUniqueNormals: Map<number, Vec3[]>, normals: Float64Array) {
+  for (const [s, uniq] of slotUniqueNormals) {
+    if (uniq.length < 2) continue;
+    let dx = 0, dy = 0, dz = 0;
+    for (let k = 0; k < uniq.length; k += 1) {
+      const u = uniq[k];
+      dx += u[0]; dy += u[1]; dz += u[2];
+    }
+    let dlen = Math.hypot(dx, dy, dz);
+    if (dlen > 1e-12) { dx /= dlen; dy /= dlen; dz /= dlen; }
+    for (let iter = 0; iter < 64; iter += 1) {
+      let minDot = Number.POSITIVE_INFINITY;
+      let worst = -1;
+      for (let k = 0; k < uniq.length; k += 1) {
+        const u = uniq[k];
+        const dot = dx * u[0] + dy * u[1] + dz * u[2];
+        if (dot < minDot) { minDot = dot; worst = k; }
+      }
+      if (minDot > 1e-4) break;
+      const step = 0.5 / (1 + iter * 0.1);
+      const w = uniq[worst];
+      dx += step * w[0];
+      dy += step * w[1];
+      dz += step * w[2];
+      dlen = Math.hypot(dx, dy, dz);
+      if (dlen < 1e-12) break;
+      dx /= dlen; dy /= dlen; dz /= dlen;
+    }
+    let minFinal = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < uniq.length; k += 1) {
+      const u = uniq[k];
+      const dot = dx * u[0] + dy * u[1] + dz * u[2];
+      if (dot < minFinal) minFinal = dot;
+    }
+    const off = s * 3;
+    if (minFinal > 1e-6) {
+      normals[off] = dx;
+      normals[off + 1] = dy;
+      normals[off + 2] = dz;
+    } else {
+      normals[off] = 0;
+      normals[off + 1] = 0;
+      normals[off + 2] = 0;
+    }
+  }
+}
+
 /**
  * The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces'
  * normals, weighted by angle). When `weldByPosition` is false, the mesh's own vertex indices are used directly — e.g.
@@ -127,34 +260,32 @@ export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
  * pinch edge distinct so opposite normals do not cancel out.
  */
 export function widenedCutterMesh(data: MeshData, distance: number, weldByPosition = true): MeshData {
-  const vertCount = data.vertices.length;
+  const verts = data.vertices;
+  const vertCount = verts.length;
   let slot: Int32Array | null = null;
   let slotCount = vertCount;
   if (weldByPosition) {
-    const welded = new Map<string, number>();
-    slot = new Int32Array(vertCount);
-    for (let i = 0; i < vertCount; i += 1) {
-      const v = data.vertices[i];
-      const key = `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
-      let id = welded.get(key);
-      if (id === undefined) { id = welded.size; welded.set(key, id); }
-      slot[i] = id;
-    }
-    slotCount = welded.size;
+    const welded = buildWeldedSlots(verts) ?? buildWeldedSlotsStringFallback(verts);
+    slot = welded.slot;
+    slotCount = welded.uniqueCount;
   }
-  const faceCount = data.faces.length;
+  const faces = data.faces;
+  const faceCount = faces.length;
   const normals = new Float64Array(slotCount * 3);
   const faceNormals = new Float64Array(faceCount * 3);
   for (let f = 0; f < faceCount; f += 1) {
-    const face = data.faces[f];
+    const face = faces[f];
     const i0 = face[0];
     const i1 = face[1];
     const i2 = face[2];
-    const a = data.vertices[i0];
-    const b = data.vertices[i1];
-    const c = data.vertices[i2];
-    const ab0 = b[0] - a[0], ab1 = b[1] - a[1], ab2 = b[2] - a[2];
-    const ac0 = c[0] - a[0], ac1 = c[1] - a[1], ac2 = c[2] - a[2];
+    const a = verts[i0];
+    const b = verts[i1];
+    const c = verts[i2];
+    const ax = a[0], ay = a[1], az = a[2];
+    const bx = b[0], by = b[1], bz = b[2];
+    const cx0 = c[0], cy0 = c[1], cz0 = c[2];
+    const ab0 = bx - ax, ab1 = by - ay, ab2 = bz - az;
+    const ac0 = cx0 - ax, ac1 = cy0 - ay, ac2 = cz0 - az;
     const cx = ab1 * ac2 - ab2 * ac1;
     const cy = ab2 * ac0 - ab0 * ac2;
     const cz = ab0 * ac1 - ab1 * ac0;
@@ -166,35 +297,30 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
     faceNormals[fOff + 1] = uy;
     faceNormals[fOff + 2] = uz;
 
+    const bc0 = cx0 - bx, bc1 = cy0 - by, bc2 = cz0 - bz;
+    const lab = Math.hypot(ab0, ab1, ab2);
+    const lac = Math.hypot(ac0, ac1, ac2);
+    const lbc = Math.hypot(bc0, bc1, bc2);
+
     // Corner 0 (p = a, e1 = b, e2 = c): u = ab, w = ac
-    const l01 = Math.hypot(ab0, ab1, ab2);
-    const l02 = Math.hypot(ac0, ac1, ac2);
-    if (l01 >= 1e-12 && l02 >= 1e-12) {
-      const angle = Math.acos(Math.max(-1, Math.min(1, (ab0 * ac0 + ab1 * ac1 + ab2 * ac2) / (l01 * l02))));
+    if (lab >= 1e-12 && lac >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (ab0 * ac0 + ab1 * ac1 + ab2 * ac2) / (lab * lac))));
       const off = (slot ? slot[i0] : i0) * 3;
       normals[off] += ux * angle;
       normals[off + 1] += uy * angle;
       normals[off + 2] += uz * angle;
     }
     // Corner 1 (p = b, e1 = c, e2 = a): u = c - b, w = a - b
-    const bc0 = c[0] - b[0], bc1 = c[1] - b[1], bc2 = c[2] - b[2];
-    const ba0 = a[0] - b[0], ba1 = a[1] - b[1], ba2 = a[2] - b[2];
-    const l11 = Math.hypot(bc0, bc1, bc2);
-    const l12 = Math.hypot(ba0, ba1, ba2);
-    if (l11 >= 1e-12 && l12 >= 1e-12) {
-      const angle = Math.acos(Math.max(-1, Math.min(1, (bc0 * ba0 + bc1 * ba1 + bc2 * ba2) / (l11 * l12))));
+    if (lbc >= 1e-12 && lab >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (bc0 * (ax - bx) + bc1 * (ay - by) + bc2 * (az - bz)) / (lbc * lab))));
       const off = (slot ? slot[i1] : i1) * 3;
       normals[off] += ux * angle;
       normals[off + 1] += uy * angle;
       normals[off + 2] += uz * angle;
     }
     // Corner 2 (p = c, e1 = a, e2 = b): u = a - c, w = b - c
-    const ca0 = a[0] - c[0], ca1 = a[1] - c[1], ca2 = a[2] - c[2];
-    const cb0 = b[0] - c[0], cb1 = b[1] - c[1], cb2 = b[2] - c[2];
-    const l21 = Math.hypot(ca0, ca1, ca2);
-    const l22 = Math.hypot(cb0, cb1, cb2);
-    if (l21 >= 1e-12 && l22 >= 1e-12) {
-      const angle = Math.acos(Math.max(-1, Math.min(1, (ca0 * cb0 + ca1 * cb1 + ca2 * cb2) / (l21 * l22))));
+    if (lac >= 1e-12 && lbc >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, ((ax - cx0) * (bx - cx0) + (ay - cy0) * (by - cy0) + (az - cz0) * (bz - cz0)) / (lac * lbc))));
       const off = (slot ? slot[i2] : i2) * 3;
       normals[off] += ux * angle;
       normals[off + 1] += uy * angle;
@@ -221,19 +347,60 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
   // those rare slots, find a unit direction in the positive cone of its unique incident face normals (or leave the
   // vertex fixed if opposite faces make an outward direction impossible). Normal slots stay bit-identical.
   let badSlots: Uint8Array | null = null;
-  for (let f = 0; f < faceCount; f += 1) {
-    const fOff = f * 3;
-    const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
-    if (ux === 0 && uy === 0 && uz === 0) continue;
-    const face = data.faces[f];
-    for (let c = 0; c < 3; c += 1) {
-      const s = slot ? slot[face[c]] : face[c];
-      const off = s * 3;
-      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
-      if (dx === 0 && dy === 0 && dz === 0) continue;
-      if (dx * ux + dy * uy + dz * uz <= 0) {
+  if (slot) {
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = faces[f];
+      const s0 = slot[face[0]];
+      const o0 = s0 * 3;
+      const d0x = normals[o0], d0y = normals[o0 + 1], d0z = normals[o0 + 2];
+      if ((d0x !== 0 || d0y !== 0 || d0z !== 0) && d0x * ux + d0y * uy + d0z * uz <= 0) {
         if (!badSlots) badSlots = new Uint8Array(slotCount);
-        badSlots[s] = 1;
+        badSlots[s0] = 1;
+      }
+      const s1 = slot[face[1]];
+      const o1 = s1 * 3;
+      const d1x = normals[o1], d1y = normals[o1 + 1], d1z = normals[o1 + 2];
+      if ((d1x !== 0 || d1y !== 0 || d1z !== 0) && d1x * ux + d1y * uy + d1z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s1] = 1;
+      }
+      const s2 = slot[face[2]];
+      const o2 = s2 * 3;
+      const d2x = normals[o2], d2y = normals[o2 + 1], d2z = normals[o2 + 2];
+      if ((d2x !== 0 || d2y !== 0 || d2z !== 0) && d2x * ux + d2y * uy + d2z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s2] = 1;
+      }
+    }
+  } else {
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = faces[f];
+      const s0 = face[0];
+      const o0 = s0 * 3;
+      const d0x = normals[o0], d0y = normals[o0 + 1], d0z = normals[o0 + 2];
+      if ((d0x !== 0 || d0y !== 0 || d0z !== 0) && d0x * ux + d0y * uy + d0z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s0] = 1;
+      }
+      const s1 = face[1];
+      const o1 = s1 * 3;
+      const d1x = normals[o1], d1y = normals[o1 + 1], d1z = normals[o1 + 2];
+      if ((d1x !== 0 || d1y !== 0 || d1z !== 0) && d1x * ux + d1y * uy + d1z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s1] = 1;
+      }
+      const s2 = face[2];
+      const o2 = s2 * 3;
+      const d2x = normals[o2], d2y = normals[o2 + 1], d2z = normals[o2 + 2];
+      if ((d2x !== 0 || d2y !== 0 || d2z !== 0) && d2x * ux + d2y * uy + d2z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s2] = 1;
       }
     }
   }
@@ -243,69 +410,35 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
       const fOff = f * 3;
       const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
       if (ux === 0 && uy === 0 && uz === 0) continue;
-      const face = data.faces[f];
-      for (let c = 0; c < 3; c += 1) {
-        const s = slot ? slot[face[c]] : face[c];
-        if (!badSlots[s]) continue;
-        let uniq = slotUniqueNormals.get(s);
-        if (!uniq) {
-          uniq = [];
-          slotUniqueNormals.set(s, uniq);
-        }
-        if (!uniq.some(([nx, ny, nz]) => nx * ux + ny * uy + nz * uz > 1 - 1e-7)) {
-          uniq.push([ux, uy, uz]);
-        }
-      }
+      const face = faces[f];
+      const s0 = slot ? slot[face[0]] : face[0];
+      if (badSlots[s0]) addUniqueSlotNormal(slotUniqueNormals, s0, ux, uy, uz);
+      const s1 = slot ? slot[face[1]] : face[1];
+      if (badSlots[s1]) addUniqueSlotNormal(slotUniqueNormals, s1, ux, uy, uz);
+      const s2 = slot ? slot[face[2]] : face[2];
+      if (badSlots[s2]) addUniqueSlotNormal(slotUniqueNormals, s2, ux, uy, uz);
     }
-    for (const [s, uniq] of slotUniqueNormals) {
-      if (uniq.length < 2) continue;
-      let dx = 0, dy = 0, dz = 0;
-      for (const [nx, ny, nz] of uniq) {
-        dx += nx; dy += ny; dz += nz;
-      }
-      let dlen = Math.hypot(dx, dy, dz);
-      if (dlen > 1e-12) { dx /= dlen; dy /= dlen; dz /= dlen; }
-      for (let iter = 0; iter < 64; iter += 1) {
-        let minDot = Number.POSITIVE_INFINITY;
-        let worst = -1;
-        for (let k = 0; k < uniq.length; k += 1) {
-          const dot = dx * uniq[k][0] + dy * uniq[k][1] + dz * uniq[k][2];
-          if (dot < minDot) { minDot = dot; worst = k; }
-        }
-        if (minDot > 1e-4) break;
-        const step = 0.5 / (1 + iter * 0.1);
-        dx += step * uniq[worst][0];
-        dy += step * uniq[worst][1];
-        dz += step * uniq[worst][2];
-        dlen = Math.hypot(dx, dy, dz);
-        if (dlen < 1e-12) break;
-        dx /= dlen; dy /= dlen; dz /= dlen;
-      }
-      let minFinal = Number.POSITIVE_INFINITY;
-      for (const [nx, ny, nz] of uniq) {
-        const dot = dx * nx + dy * ny + dz * nz;
-        if (dot < minFinal) minFinal = dot;
-      }
-      const off = s * 3;
-      if (minFinal > 1e-6) {
-        normals[off] = dx;
-        normals[off + 1] = dy;
-        normals[off + 2] = dz;
-      } else {
-        normals[off] = 0;
-        normals[off + 1] = 0;
-        normals[off + 2] = 0;
-      }
-    }
+    resolveAcuteCornerNormals(slotUniqueNormals, normals);
   }
   const vertices: Vec3[] = new Array(vertCount);
-  for (let index = 0; index < vertCount; index += 1) {
-    const v = data.vertices[index];
-    const off = (slot ? slot[index] : index) * 3;
-    const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
-    vertices[index] = dx === 0 && dy === 0 && dz === 0
-      ? v
-      : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
+  if (slot) {
+    for (let index = 0; index < vertCount; index += 1) {
+      const v = verts[index];
+      const off = slot[index] * 3;
+      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+      vertices[index] = dx === 0 && dy === 0 && dz === 0
+        ? v
+        : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
+    }
+  } else {
+    for (let index = 0; index < vertCount; index += 1) {
+      const v = verts[index];
+      const off = index * 3;
+      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+      vertices[index] = dx === 0 && dy === 0 && dz === 0
+        ? v
+        : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
+    }
   }
   return { ...data, vertices };
 }
