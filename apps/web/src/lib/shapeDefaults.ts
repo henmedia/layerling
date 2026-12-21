@@ -1,6 +1,7 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
+import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "@/types/layerling";
@@ -94,12 +95,20 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   take("color", normalizeHexColor(shape.color), normalizeHexColor(app.color));
   // A VESA plate's size follows its pattern (95 or 120 mm to begin with): the card of the other pattern would take the wrong one.
   // A latch's box follows its part, width, grip and spacing (Discussion #2063): saving its box would lock an old "pins" box onto new latches.
+  // A pulley's box follows its teeth/groove, belt/rope width, flanges and hub (Discussions #1319, #2603): saving its box would corrupt Rope Pulleys
+  // and leave hidden width/depth/height overriding settings edited in WorkspaceSettingsModal.
   // A bearing's box follows its own outer diameter and width (Discussion #2894), which SHAPE_DEFAULT_FIELDS already stores.
-  if (shape.kind !== "vesaPlate" && shape.kind !== "latch" && shape.kind !== "bearing" && !onPath) {
+  // A bent tube's box follows its profile and segments; a thread's and loft's width/depth follow their diameter/ends (matching WorkspaceSettingsModal).
+  // Non-hook Wall-System parts (boards, bins, cups, T-Clip seats) have their own library boxes, which must not overwrite the Nordic Hook card's box;
+  // a hook with a holder style carries the arm reach inside depth while the style itself is not stored.
+  const skadisOtherPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook";
+  const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
+  const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "bentTube" || skadisOtherPart;
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
     take("width", shapeWidth(shape), shapeWidth(app));
-    take("depth", shapeDepth(shape), shapeDepth(app));
+    if (!skadisWithHolder) take("depth", shapeDepth(shape), shapeDepth(app));
   }
-  if (shape.kind !== "latch" && shape.kind !== "bearing") take("height", shape.height, app.height);
+  if (!boxFollowsSettings) take("height", shape.height, app.height);
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
