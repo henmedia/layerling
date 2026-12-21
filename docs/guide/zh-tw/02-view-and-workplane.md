@@ -27,6 +27,8 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 **3D 滑鼠。** SpaceMouse 或其他 3D 滑鼠可以轉動、平移和縮放 3D 檢視：把帽往前推即可放大，滑動它平移檢視，傾斜它傾斜檢視，扭轉它轉動檢視。在設定的 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}}，並在瀏覽器開啟的視窗中選擇裝置；瀏覽器會記住這個選擇，所以只需做一次。這在能存取此類裝置的 Chrome 與 Edge 中可用；Firefox 與 Safari 不行。如果某個方向的操作反了，請在按鈕下方勾選它：左右平移、上下平移、縮放、傾斜或扭轉。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到；這時只要你一動球帽，layerling 就會自動使用它，重新啟動後不必再按{{ui:workspace.spaceMouseConnect}}。當作遊戲控制器使用的滑鼠，其勾選的方向與按下{{ui:workspace.spaceMouseConnect}}後使用的方向分開儲存，因為有些裝置在這種方式下方向相反；核取方塊下方會有一行文字說明滑鼠正以這種方式讀取。它移動視圖的速度用核取方塊下方的滑桿 {{ui:workspace.spaceMouseSpeed}} 設定；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用於一般滑鼠。
 
+**透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上，並為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。
+
 在平板或手機上，兩根手指可縮放（張開與捏合）並平移檢視（併攏滑動）。一根手指在空白處會轉動檢視，在那裡輕點則清除選取；落在形狀或控制點上時，則如同滑鼠左鍵般操作設計。若要讓從形狀上開始的手指也能轉動檢視，請開啟檢視列中的 {{ui:camera.touchRotate}}。這個開關只會在具有觸控螢幕的裝置上顯示。
 
 搭配筆的繪圖板用起來像滑鼠：筆尖是左鍵，筆身側鍵是右鍵，可用來轉動檢視與開啟選單。繪圖板的快速鍵可在其驅動程式中設為 layerling 的[鍵盤快速鍵](chapter:shortcuts)。
@@ -40,6 +42,8 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 左上角的立方體顯示你正看向何處。點擊它的任一面，就會跳到從上、下、前、後、左或右觀看的正視圖。點擊立方體的角，會從該角斜向觀看模型；點擊邊附近，則從該邊觀看，位於兩個面之間；指標停在上面時，該處會亮起。數字鍵 [[1]] 到 [[6]] 也能切換到正視圖。同時按住 [[Shift]]，檢視還會縮放至選取項目，就像 [[Shift]]+[[F]] 一樣。
 
 拖曳立方體可以轉動檢視，就像按住右鍵拖曳一樣。沒有選取任何東西時，方向鍵也會轉動檢視：每按一次 15°，搭配 [[Shift]] 則為 90°。它們會依所指的方向轉動模型——[[→]] 將模型正面轉向右側，[[↑]] 將正面向上抬起。按住 [[Ctrl]] 時，方向鍵改為在螢幕上平移檢視：每按一次移動畫面的十分之一，同時按 [[Shift]] 則為一半。模型會依所指的方向移動。如果選取了東西，方向鍵會移動它；請先點擊空白處再轉動檢視。在觸控螢幕上，用一根手指即可，不必開啟 {{ui:camera.touchRotate}}。
+
+點擊立方體的某一面，或按 [[1]] 到 [[6]] 其中一個鍵，也會把視圖鎖定在這一面，方便對齊零件：該面以無透視的平面方式顯示，視圖不再旋轉；平移與縮放照常可用。立方體角落的鎖形圖示表示已鎖定。[[Esc]]、點擊鎖形圖示或再次選擇同一面，會回到之前的視圖。{{ui:camera.home}}、點擊立方體的角或邊、拖曳立方體以及方向鍵也會解除鎖定，但不會回到之前的視圖。
 
 ### 檢視列
 
@@ -236,6 +240,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 下方的{{ui:workspace.holeOpacity}}設定孔繪製得有多實，範圍為 10% 到 90%。數值越低，越容易看出孔與實體相接的位置。預設為自動：52%，開啟{{ui:workspace.strongHoles}}時為 72%；按兩下滑桿即可恢復。
 
+{{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesHatch}}（預設）在保持畫面穩定的同時，以斜向剖面線標記所選物體與所有其他可見物體重疊的平面；曲面以及超過 20,000 個三角形的非常精細的網格會被略過。{{ui:workspace.flushFacesCalm}} 使用同樣細微的深度偏移，讓孔洞、所選物體與未選物體的共面表面在沒有任何標記的情況下保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面像以前一樣閃爍（效果因顯示卡與瀏覽器而異）。
+
 ### 外觀：光線與陰影
 
 {{ui:workspace.showShadows}} 開啟或關閉投射陰影。兩個滑桿設定實體的受光方式。{{ui:workspace.shadowStrength}} 決定投射陰影的深淺，{{ui:workspace.shadeContrast}} 則將光線從均勻的環境光轉向主光源：偏向「強烈」時，背光面會更暗、陰影更明顯；偏向「柔和」時，整體會更平坦。對比拉到最高時會非常強烈，背光面與陰影會變得非常暗。{{ui:workspace.shadowSoftness}} 讓陰影邊緣變得柔和而不是銳利。{{ui:workspace.lightAzimuth}} 讓主光源繞著平台旋轉（0° 從前方，90° 從右方），{{ui:workspace.lightElevation}} 則將它抬高；在 90° 時它會像 Tinkercad 那樣位於平台正上方，陰影正好落在實體下方。{{ui:workspace.softLighting}} 讓大部分光線來自你觀察的方向，並隨檢視轉動：沒有哪個面會留在暗處，朝上的深色面也不再被照得發白。主光源仍保留一點用於陰影，對比度滑桿依然有效。如果光線放低後仍能看到明亮的反光，把 {{ui:workspace.lightElevation}} 抬到 90°：這時看起來就像 Tinkercad。{{ui:workspace.lightReset}} 會還原所有設定。
@@ -285,7 +291,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 在 {{ui:workspace.measurement}} 下，你可以設定 {{ui:workspace.units}}，也就是量測顯示所用的單位（{{ui:workspace.scale}}：公制為公釐、公分或公尺，英制為英吋或英尺）、數字顯示的小數位數（{{ui:workspace.accuracy}}）、移動與調整尺寸時吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下你自己的吸附步距。
 
-在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in**：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
+在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in | stud**：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
 
 在 {{ui:workspace.customSnapGrids}} 下可以新增自己的吸附步距：一個名稱與一個以公釐為單位的大小，例如「Pin pitch 2.54 mm」代表 DIP 晶片、排針與洞洞板孔的間距，或用 19.05 mm 的「MX Key Unit」代表鍵盤按鍵的間距。吸附步距選單接著會提供該尺寸的整份、一半與四分之一（1 ×、½ × 與 ¼ ×），因此形狀可以按一個間距、半個間距或四分之一個間距移動。如果你只想要該尺寸本身，取消勾選旁邊的 {{ui:workspace.customSnapGridParts}}；選單就只會有這一個步距。自訂步距會隨設計儲存，也會跟著 {{ui:workspace.makeDefault}} 一起儲存。選單會在標準步距之後依清單順序列出它們：拖曳前方的把手來移動某個步距，用把手旁的箭頭上下移動，或用 {{ui:workspace.customSnapGridSort}} 一次依從小到大排列。
 

@@ -120,7 +120,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
 
-在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。
+在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驅動程式 3DxWare 時，請改為勾選 {{ui:workspace.spaceMouse3dx}}：這樣 3DxWare 會在所有瀏覽器中移動視圖，滑鼠按鍵也可以執行在 3DxWare 設定中指定的 layerling 命令。
 
 更多：[移動檢視](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 頂面總是把檢視轉到列印板正面朝下的方向。如果你之前是從後面或側面看的，設計就會為此轉過來。要讓檢視保持目前的旋轉，請開啟設定，在{{ui:workspace.appearance}}下開啟{{ui:workspace.viewCubeKeepsTurn}}：之後頂面和底面以及 [[5]] 和 [[6]] 鍵會正對下方或上方，並保留旋轉，取整到最近的四分之一圈。
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
+
+### 為什麼兩個共面表面會閃爍，或者如何看出兩個面位於同一平面？
+
+開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesHatch}}，既可防止共面表面閃爍，又會以平穩的斜向剖面線標示所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的非常精細的網格會被略過）。若希望畫面穩定且不顯示任何標記，請選擇 {{ui:workspace.flushFacesCalm}}；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
+
+更多： [外觀：座標軸箭頭與邊線](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### 尺寸或控制點擋住了我的小零件，要怎麼隱藏？
 
@@ -208,7 +214,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
+這表示瀏覽器替 layerling.com 保留的儲存空間可能已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +455,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 任何長度欄位都支援在數字後加上單位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）並自動換算為該欄位的單位，也支援英吋分數（`1 5/8 in`）、多單位組合（`1 ft 2 in`）與加減算式（`1 in + 3 mm`）。百分比會套用在目前數值上：`50%` 減半、`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 這樣含百分比符號的加法不會被套用，因為它可能代表 10.1 或 11——請改輸入 `110%` 或 `10*1.1`。
 
 更多：[形狀](chapter:shapes#the-shape-s-settings)
+
+### 如何把文字平齊地嵌入另一個零件?
+
+放好文字,讓它伸入零件的深度等於你想要的嵌入深度,並使它的頂面與表面齊平。選取文字和零件,按一下{{ui:editor.tool.cutOut}},讓{{ui:cutOut.clearance}}維持為 0,再按一下{{ui:cutOut.apply}}:零件上會出現一個字形的凹槽,文字作為獨立的實體平齊地留在其中,你可以為它換一種顏色,或用另一種線材列印。標誌或任何其他實心體也是同樣的做法。
+
+更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## 列印與匯出
 

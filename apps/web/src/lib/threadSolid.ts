@@ -430,6 +430,19 @@ function outsideThreadBound(cad: OcctKernel, own: OwnShape, part: CadModifierThr
   const cTop = majorTop - chamfer + height;
   const rBottom = Math.min(clear, hasLow ? majorLow - chamferLow : clear, hasTop ? cTop - bottom : clear);
   const rTop = Math.min(clear, hasTop ? majorTop - chamfer : clear, hasLow ? height + cLow : clear);
+  const minRadius = 0.05;
+  if (rBottom < minRadius || rTop < minRadius) {
+    // Match the display mesh (`threadGeometry.ts`), which floors the chamfer cone at 0.05 mm on tapered ends.
+    const radiusAt = (z: number) => Math.min(clear, Math.max(minRadius, Math.min(hasLow ? z + cLow : Infinity, hasTop ? cTop - z : Infinity)));
+    const stops = [bottom, height];
+    if (hasLow) stops.push(minRadius - cLow, clear - cLow);
+    if (hasTop) stops.push(cTop - minRadius, cTop - clear);
+    if (hasLow && hasTop) stops.push((cTop - cLow) / 2);
+    const heights = [bottom, ...stops.filter((z) => z > bottom + 1e-9 && z < height - 1e-9).sort((a, b) => a - b), height]
+      .filter((z, index, all) => index === 0 || z - all[index - 1] > 1e-9);
+    const outline: Point[] = [[0, bottom], ...heights.map((z): Point => [radiusAt(z), z]), [0, height]];
+    return revolved(cad, own, outline);
+  }
   const zLow = clear - cLow;
   const zHigh = cTop - clear;
   const outline: Point[] = [[0, bottom], [rBottom, bottom]];

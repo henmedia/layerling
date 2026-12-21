@@ -129,6 +129,20 @@ function settleRequest(requestId: number, settle: (entry: { key: string; resolve
   }
 }
 
+/** Terminates the vase worker and clears cached vase bodies when no build is active or queued. */
+export function releaseIdleVaseWorker() {
+  if (building || pending.size > 0 || waiting.size > 0) return false;
+  let released = false;
+  if (worker) {
+    worker.terminate();
+    worker = null;
+    released = true;
+  }
+  builtCache.clear();
+  latestForShape.clear();
+  return released;
+}
+
 /**
  * The worker is gone or stuck: what it was building is built here instead, and the next change gets a new worker.
  * Changes still waiting for their turn stay in line and go to that new worker.
@@ -461,7 +475,7 @@ export function vaseDrawingPatch(shape: { vase?: unknown }, drawing: VaseSetting
 /** The vase's own settings from the drawing boards' ones (height and diameter kept as stored) and the frame's height. */
 function vaseDrawingTarget(shape: { vase?: unknown }, drawing: VaseSettings) {
   const stored = normalizeVaseSettings(shape.vase);
-  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter });
+  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter, ...(stored.vaseV2 === true ? { vaseV2: true } : { vaseV2: undefined }) });
   const body = Math.max(1, drawing.height);
   return { vase, height: vase.legMode === "angeformt" ? body + vase.legHeight : body };
 }

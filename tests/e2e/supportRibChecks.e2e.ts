@@ -91,6 +91,7 @@ describe("the support rib in the checks (#1385)", () => {
     expect(ribPlaces(marked)).toEqual([]);
     expect(marked.overhang.areaMm2).toBeLessThan(unmarked.overhang.areaMm2);
     // The rib still holds the cube: one piece on the plate, nothing floating.
+    expect(marked.pieces).toHaveLength(1);
     expect(marked.pieces.every((piece) => !piece.floating)).toBe(true);
   });
 });

@@ -56,7 +56,7 @@ Quando trascini una forma sul piano di lavoro, questa si aggancia alle altre for
 
 Anche il ridimensionamento si aggancia: quando trascini una maniglia laterale, quel lato si ferma sugli spigoli e sui centri delle altre forme e alla parete che incontra, anche la parete interna di una scatola, di un corpo svuotato o di un involucro importato, e la linea rosa mostra dove. Quella misura resta esatta, fuori dalla griglia. Così un pezzo riempie un involucro da parete a parete: appoggialo a una parete e trascina l'altro lato fino a quella opposta. Con [[Alt]] la forma cresce dal centro e il lato trascinato si aggancia allo stesso modo; con [[Shift]] mantiene le proporzioni e non si aggancia. Funziona sul piano di lavoro piatto, per le forme in piedi con i lati lungo X e Y, e {{ui:workspace.objectSnap}} lo disattiva insieme all'aggancio durante lo spostamento. Una maniglia d'angolo si aggancia allo stesso modo con entrambi i lati, così un pezzo riempie l'angolo di un involucro in un solo trascinamento; un corpo rotondo, una filettatura, un contenitore Gridfinity, una base a griglia senza contorno o un testo su arco o non adattato alla cornice, se è l'unico selezionato, non si aggancia all'angolo: lì mantiene un solo diametro, unità intere o una cornice attorno alle lettere.
 
-Tieni premuto [[Shift]] mentre trascini per vincolare lo spostamento a un asse: la forma segue la direzione in cui ti sei spostato di più, X oppure Y, e non si muove lungo l’altro asse. È preferibile premere [[Shift]] dopo aver iniziato a trascinare; se la forma non è ancora selezionata, un clic con [[Shift]] la aggiunge soltanto alla selezione.
+Tieni premuto [[Shift]] mentre trascini per vincolare lo spostamento a un asse: la forma segue la direzione in cui ti sei spostato di più, X oppure Y, e non si muove lungo l’altro asse. È preferibile premere [[Shift]] dopo aver iniziato a trascinare; se la forma non è ancora selezionata, un clic con [[Shift]] la aggiunge soltanto alla selezione. Per scegliere tu l’asse, tocca [[X]] o [[Y]] mentre trascini; lo stesso tasto di nuovo lo sblocca.
 
 Oppure tira la freccia rossa o verde in cima alla selezione: sposta solo lungo X o solo lungo Y, e la forma segue il mouse su quella linea anche in una vista bassa, dove un trascinamento libero scappa lontano. Le frecce si agganciano come quando trascini, [[Alt]] le libera, e dopo puoi fare clic sulla distanza percorsa e digitare il valore esatto.
 
@@ -219,6 +219,8 @@ Ogni sede è un foro normale raggruppato con il suo pezzo; {{ui:editor.tool.ungr
 
 Per ispessire una parete, aggiungere una sporgenza su una faccia o ricavarvi una cavità, lo strumento {{ui:faceTool.title}} agisce su una singola faccia piatta, o su più facce di uno stesso corpo insieme. Funziona anche con un file STL importato, che non contiene schizzi modificabili. Seleziona esattamente un corpo e fai clic su {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}} della barra degli strumenti, accanto allo schema di fori. Puoi anche fare clic destro sul corpo o cercare lo strumento con [[Ctrl]]+[[K]].
 
+![La finestra dello strumento Faccia dopo aver scelto una faccia di una scatola: direzione verso l'esterno o l'interno, rientro, raggio degli angoli, profondità e il pulsante Crea.](shot:face-tool)
+
 1. Fai clic su una faccia piatta del corpo. Come per lo schema di fori, viene considerata l’intera faccia piatta intorno al punto; le facce curve qui non sono supportate, nemmeno una parete tonda. Su un gruppo o un pacchetto la faccia prosegue tra le parti che si toccano, come per lo schema di fori. La selezione resta aperta: un clic su un’altra faccia del corpo la aggiunge, e un clic su una faccia già scelta, o sulla parte che si vede uscire da essa, la rimuove. Basta una sola faccia.
 2. Nella finestra, per tutte le facce scelte insieme:
    - **{{ui:faceTool.direction}}:** scegli {{ui:faceTool.direction.out}} per aggiungere materiale sulla faccia o {{ui:faceTool.direction.in}} per ricavare una cavità. La cavità non può essere più profonda del corpo dietro la faccia; in un corpo cavo può comunque raggiungere la cavità interna. Con più facce, tutte le cavità hanno la stessa profondità, quindi il limite è dato dalla faccia che ha meno corpo dietro di sé.
@@ -242,6 +244,8 @@ Se tutte le parti selezionate sono dello stesso tipo, per esempio più cilindri 
 ## Ridimensionare in percentuale
 
 Per ingrandire o rimpicciolire una o più parti della stessa percentuale, per esempio tutte le parti di un file di stampa del 20%, usa {{ui:scalePercent.title}}. Seleziona le parti, fai clic destro e scegli {{ui:scalePercent.title}}, oppure cercalo con [[Ctrl]]+[[K]].
+
+![La finestra Ridimensiona in percentuale con due parti selezionate: Percentuale o Scala, la nuova dimensione e Insieme o Ognuna nella propria posizione.](shot:scale-percent)
 
 In {{ui:scalePercent.percent}} digita la nuova dimensione come percentuale di quella attuale: 120% è un quinto in più, 50% è la metà. Larghezza, profondità e altezza cambiano nella stessa proporzione, mantenendo la forma. La base resta nella posizione iniziale, così l’oggetto non sprofonda nella piastra.
 

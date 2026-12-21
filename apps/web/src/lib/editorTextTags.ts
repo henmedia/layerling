@@ -231,12 +231,12 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   // Where the fill stands against the icon's middle, whether the text was made smaller to fit and whether letters past
   // the outline were cut off all the same (the card says so).
   // Kana or kanji on the back: the CAD body below is baked once, so its letters must be here first, or "?" stays in it for good.
-  if (backSunk) await loadGlyphsForText(backSunk.text);
+  if (backSunk) await loadGlyphsForText(backSunk.text, backSunk.font);
   const backInfo = backSunk ? sketchBackInfo(await getManifoldRuntime(), iconLayerProfile(area, layers[bottomIndex], holes[bottomIndex], undefined, backSunk)) : null;
   const backText = backSunk ? { ...backSunk, ...(backInfo?.clipped ? { clipped: true } : {}), ...(backInfo?.size !== undefined ? { fitted: backInfo.size } : {}) } : undefined;
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:
   // text typed on the back then builds the bottom layer only.
-  const before = new Map(previous.map((part) => [part.id, part]));
+  const before = new Map(previous.filter((part) => !part.sketchProfile?.backFill).map((part) => [localIdBase(part.id), part]));
   const parts = await Promise.all(layers.map(async (layer, index) => {
     const height = heightOf(index);
     const profile = iconLayerProfile(area, layer, holes[index], flushes[index], index === bottomIndex ? backText : undefined);
@@ -247,13 +247,14 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, below[index] + height / 2);
     const elevation = Math.round((middle.y - height / 2) * 1000) / 1000;
-    const old = ids[index] ? before.get(ids[index]!) : undefined;
+    const old = ids[index] ? before.get(localIdBase(ids[index]!)) : undefined;
     const same = (a: number, b: number | undefined) => Math.abs(a - (b ?? 0)) < 1e-6;
     if (old?.sketchProfile && !old.edgeTreatments?.length && !old.edgeTreatmentHistory?.length && !isSurfacePatternBundle(old)
+      && !old.mirrorX && !old.mirrorY && !old.mirrorZ && !old.surfaceTexture && !old.paint?.length && !profile.back
       && old.height === height && same(middle.x, old.x) && same(middle.z, old.z) && same(elevation, old.elevation)
       && same(place.rotation, old.rotation) && same(place.rotationX, old.rotationX) && same(place.rotationZ, old.rotationZ)
       && JSON.stringify(cloneSketchProfile(profile)) === JSON.stringify(old.sketchProfile)) {
-      return canonicalizeShape({ ...old, hidden: false, locked: false, name: layers.length > 1 ? `${name} ${index + 1}` : name, color: layer.color, hole: false });
+      return canonicalizeShape({ ...old, id: ids[index] ?? old.id, hidden: false, locked: false, name: layers.length > 1 ? `${name} ${index + 1}` : name, color: layer.color, hole: false });
     }
     const built = await cadShapeFromSketchProfile(profile, height);
     return canonicalizeShape({
@@ -270,7 +271,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotationZ: place.rotationZ,
     });
   }));
-  if (backText?.fill) {
+  if (backText?.fill && backText.depth > 0 && backInfo && !backInfo.empty) {
     // The fill: the back text alone in its own colour, from the underside up as deep as the text is sunk in. Its
     // body is the letters' block, which is centred on the icon's middle, so it stands on the place itself.
     const height = backText.depth;
@@ -282,7 +283,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       .addScaledVector(up, height / 2);
     parts.push(canonicalizeShape({
       ...built,
-      id: `${parts[bottomIndex].id}-back`,
+      id: `${localIdBase(parts[bottomIndex].id)}-back`,
       name: `${name} back`,
       color: backText.fill,
       hole: false,
@@ -311,8 +312,8 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
 export function recoloredTagLayers(tag: WorkplaneShape, ids: readonly string[], layers: readonly TextLayer[]): WorkplaneShape {
   const colorOf = new Map(ids.map((id, index) => [localIdBase(id), layers[index]?.color]));
   const paint = (part: WorkplaneShape): WorkplaneShape => {
-    // The logo's part has the logo's colour, not a layer's.
-    if (part.textLogo?.draw === "only") return part;
+    // The logo's part has the logo's colour, and back text fills have their own, not a layer's.
+    if (part.textLogo?.draw === "only" || part.textBackFill || part.sketchProfile?.backFill) return part;
     const color = colorOf.get(localIdBase(part.id));
     if (!color || color === part.color) return part;
     if (isSurfacePatternBundle(part)) {

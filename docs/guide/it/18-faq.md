@@ -120,7 +120,7 @@ Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-
 
 ### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
 
-In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati.
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare.
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,12 @@ Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-ar
 Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se prima guardavi da dietro o di lato, il progetto ruota per arrivarci. Per lasciare la vista ruotata com'è, apri le impostazioni e in {{ui:workspace.appearance}} attiva {{ui:workspace.viewCubeKeepsTurn}}: Alto e Basso, e i tasti [[5]] e [[6]], guardano allora dritto in basso o in alto e mantengono la rotazione, arrotondata al quarto di giro più vicino.
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
+
+### Perché due facce a filo sfarfallano, o come faccio a vedere che due facce sono a filo?
+
+Apri le impostazioni e cerca {{ui:workspace.flushFaces}} sotto {{ui:workspace.appearance}}. Per impostazione predefinita è su {{ui:workspace.flushFacesHatch}}, che evita lo sfarfallio delle facce a filo ed evidenzia con un tratteggio diagonale calmo le facce piane sovrapposte dei corpi selezionati rispetto a tutti gli altri corpi visibili (le mesh molto fitte oltre 20.000 triangoli vengono saltate). Scegli {{ui:workspace.flushFacesCalm}} se preferisci una vista stabile senza alcun segno, oppure {{ui:workspace.flushFacesFlicker}} per riattivare lo sfarfallio precedente (che varia in base alla scheda grafica e al browser).
+
+Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### Le quote o le maniglie coprono il mio pezzo piccolo. Come le nascondo?
 
@@ -208,7 +214,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
+Allora lo spazio di archiviazione del browser per layerling.com è probabilmente danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -449,6 +455,12 @@ Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-o
 Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). Una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
 
 Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
+
+### Come incasso un testo a filo in un altro pezzo?
+
+Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la faccia superiore a filo della superficie. Seleziona il testo e il pezzo, fai clic su {{ui:editor.tool.cutOut}}, lascia {{ui:cutOut.clearance}} a 0 e fai clic su {{ui:cutOut.apply}}: il pezzo riceve una tasca a forma di lettere e il testo vi resta a filo, come corpo a sé che puoi colorare diversamente o stampare con un altro filamento. Un logo o qualsiasi altro solido funziona allo stesso modo.
+
+Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Stampa ed esportazione
 

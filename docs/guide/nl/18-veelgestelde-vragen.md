@@ -120,7 +120,7 @@ Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
 ### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
 
-Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt.
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt. In Firefox en Safari, of met 3DxWare, het stuurprogramma van 3Dconnexion, vink je in plaats daarvan {{ui:workspace.spaceMouse3dx}} aan: 3DxWare beweegt dan de weergave in elke browser, en de knoppen van de muis kunnen opdrachten van layerling uitvoeren, ingesteld in de instellingen van 3DxWare.
 
 Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
 
@@ -129,6 +129,12 @@ Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
 Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. Keek je eerst van achteren of van opzij, dan zwaait het ontwerp daarvoor rond. Wil je de weergave gedraaid houden zoals ze staat, open dan de instellingen en zet onder {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} aan: Boven en Onder, en de toetsen [[5]] en [[6]], kijken dan recht omlaag of omhoog en houden de draaiing, afgerond op de dichtstbijzijnde kwartslag.
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
+
+### Waarom flikkeren twee gelijke vlakken, of hoe zie ik dat twee vlakken precies gelijk liggen?
+
+Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesHatch}}, waardoor gelijke vlakken niet flikkeren en overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen rustig diagonaal worden gearceerd (zeer fijne meshes boven 20.000 driehoeken worden overgeslagen). Kies {{ui:workspace.flushFacesCalm}} als je liever een rustig beeld zonder markeringen wilt, of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).
+
+Meer: [Weergave: aspijlen en randlijnen](chapter:weergave-en-werkvlak#weergave-aspijlen-en-randlijnen)
 
 ### Maten of hendels bedekken mijn kleine onderdeel. Hoe verberg ik ze?
 
@@ -208,7 +214,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
+Dan is de opslag van de browser voor layerling.com waarschijnlijk beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -449,6 +455,12 @@ Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
 Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Een percentage geldt van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
 
 Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
+
+### Hoe zet ik een tekst vlak in een ander onderdeel?
+
+Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inleggen, met de bovenkant gelijk aan het oppervlak. Selecteer de tekst en het onderdeel, klik op {{ui:editor.tool.cutOut}}, laat {{ui:cutOut.clearance}} op 0 staan en klik op {{ui:cutOut.apply}}: het onderdeel krijgt een uitsparing in de vorm van de letters en de tekst blijft er vlak in staan, als een eigen lichaam dat je een andere kleur kunt geven of in een ander filament kunt printen. Een logo of elk ander massief lichaam werkt hetzelfde.
+
+Meer: [Het ene lichaam uit het andere snijden](chapter:lichamen-en-gaten#het-ene-lichaam-uit-het-andere-snijden)
 
 ## Printen en exporteren
 

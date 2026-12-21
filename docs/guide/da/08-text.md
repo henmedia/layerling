@@ -213,6 +213,8 @@ Så længe teksten er valgt, viser en tynd blå cirkel den cirkel, som grundlinj
 
 Skal teksten følge en bølge eller omridset af en del i stedet for en cirkel? Slå {{ui:prop.textPath}} til i tekstens indstillinger. Teksten følger først en blød bølge. Klik på {{ui:inspector.editTextPath}}, eller dobbeltklik på teksten, så åbner linjen i skitsevisningen med de andre legemer omkring. Tegn den, som du vil, med lige linjer, buer eller kurver, og afslut skitsen.
 
+![En tekst, der følger sin egen bølgede linje, set ovenfra, med kontakten På egen kurve slået til i indstillingerne.](shot:text-path)
+
 - Det skal være én enkelt linje, åben eller lukket.
 - Teksten står midt på linjen og læses fra venstre mod højre. På en lukket linje løber den med uret langs ydersiden med midten øverst.
 - **{{ui:prop.textPathUpright}}:** Bogstaverne står oprejst i stedet for at hælde med linjen.

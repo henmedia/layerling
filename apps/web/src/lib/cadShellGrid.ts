@@ -1,7 +1,7 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { block, rimFaces, tracking } from "@/lib/cadLid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, MAX_GRIDFINITY_LARGE_PLATE_UNITS, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
 import {
   DIVIDERS_FAILED_MESSAGE,
   DIVIDERS_NEEDS_TOP_MESSAGE,
@@ -19,6 +19,7 @@ import {
   SHELL_GRID_SCREW_SINK,
   SHELL_GRID_MIN_DEPTH,
   SHELL_GRID_PLAY,
+  MAX_SHELL_GRID_UNITS,
   type ShellDividers,
   type ShellGrid,
 } from "@/lib/shellGridLimits";
@@ -139,7 +140,7 @@ function bounds(points: readonly Cell[]) {
 
 /** The cells the inside holds, the `count` nearest its middle: the grid of the existing baseplate fitted to the outline. */
 export function shellGridCells(polygon: readonly Cell[], count: number): Cell[] {
-  const all = gridfinityOutlineCells(polygon, MAX_GRIDFINITY_LARGE_PLATE_UNITS);
+  const all = gridfinityOutlineCells(polygon, MAX_SHELL_GRID_UNITS);
   if (all.length === 0) throw new Error(GRID_NO_CELL_MESSAGE);
   const b = bounds(polygon);
   const middle = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };

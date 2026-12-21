@@ -213,6 +213,8 @@ Metin seçiliyken, ince mavi bir daire taban çizgisinin üzerinde yürüdüğü
 
 Yazı bir çember yerine bir dalgayı ya da bir parçanın dış hattını mı izlesin? Metnin ayarlarında {{ui:prop.textPath}} seçeneğini açın. Metin önce yumuşak bir dalgayı izler. {{ui:inspector.editTextPath}} düğmesine tıklayın ya da metne çift tıklayın; çizgi, çevresindeki diğer gövdelerle birlikte eskiz görünümünde açılır. Düz çizgiler, yaylar ya da eğrilerle dilediğiniz gibi çizin ve eskizi bitirin.
 
+![Kendi dalgalı çizgisini izleyen bir metin, yukarıdan görünüş, ayarlarda Kendi eğrin üzerinde anahtarı açık.](shot:text-path)
+
 - Açık ya da kapalı, tek bir çizgi olmalıdır.
 - Metin çizginin ortasında durur ve soldan sağa okunur. Kapalı bir çizgide dışarıdan saat yönünde ilerler, ortası üsttedir.
 - **{{ui:prop.textPathUpright}}:** Harfler çizgiyle birlikte eğilmek yerine dik durur.

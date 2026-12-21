@@ -64,7 +64,7 @@ export const BRICK_DEFAULTS = {
   brickArm: 1,
 };
 
-export type BrickSettings = typeof BRICK_DEFAULTS;
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
@@ -181,6 +181,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     brickScale: normalizeBrickScale(fields.brickScale),
     brickPlay: normalizeBrickNumber("brickPlay", fields.brickPlay),
     brickArm: arm,
+    ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
   };
 }
 
@@ -555,6 +556,8 @@ export function brickStudCentres(settings: BrickSettings): { x: number; z: numbe
       return [{ x: 0, z: type === "slope" ? centre(0, 0).z : 0 }];
     }
     if (type === "corner") return [{ x: -halfL + (settings.brickArm * m.pitch) / 2, z: -halfW + (settings.brickArm * m.pitch) / 2 }];
+    // On an even-by-even axle-hole brick, (0, 0) is a cross hole: if the stud fits inside the opening it would float disconnected.
+    if (type === "axleHole" && settings.brickLength % 2 === 0 && settings.brickWidth % 2 === 0 && m.stud <= Math.min(Math.SQRT2 * m.crossArm, m.crossSpan) + 1e-6) return [];
     return [{ x: 0, z: 0 }];
   }
   if (type === "round") {

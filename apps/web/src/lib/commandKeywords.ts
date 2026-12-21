@@ -1,4 +1,5 @@
 import { archPartEntryPartNames } from "@/lib/archPartShape";
+import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
@@ -48,7 +49,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   holePattern: ["hole pattern", "perforate", "perforation", "perforated", "holes", "vent", "ventilation", "grille", "honeycomb", "hexagon holes", "slots", "lochmuster", "lochraster", "perforieren", "locher", "löcher", "loecher", "lüftung", "lueftung", "gitter", "wabe", "langloch", "luftschlitze", "cylinder holes", "round wall", "pen holder", "zylinder löcher", "runde wand", "stiftebecher"],
   faceTool: ["face", "push", "pull", "push pull", "extrude", "pad", "boss", "pocket", "recess", "thicken", "thicker", "wall", "inset", "flaeche", "fläche", "herausziehen", "hineinziehen", "tasche", "vertiefung", "aufdicken", "verdicken", "erhebung"],
   array: ["array", "pattern", "repeat", "muster", "reihe", "kreis", "wiederholen", "vervielfachen", "ring", "concentric", "konzentrisch"],
-  split: ["split", "cut", "slice", "teilen", "schneiden", "trennen", "saegen", "sägen", "ebene", "lip", "sleeve", "spigot", "muffe", "steckmuffe", "dowel", "dowels", "plug", "peg", "pin", "connector", "connectors", "dübel", "duebel", "zapfen", "passstift", "verbinder", "dovetail", "tongue", "groove", "schwalbenschwanz", "teeth", "tooth", "interlocking", "zigzag", "zig-zag", "sawtooth", "finger joint", "crocodile", "zähne", "zaehne", "zahn", "verzahnung", "fingerzinken", "zinken", "sägezahn", "saegezahn", "krokodil", "stretch", "lengthen", "elongate", "longer", "shorten", "strecken", "verlängern", "verlaengern", "länger", "laenger", "kürzen", "kuerzen"],
+  split: ["split", "cut", "slice", "teilen", "schneiden", "trennen", "saegen", "sägen", "ebene", "lip", "sleeve", "spigot", "muffe", "steckmuffe", "dowel", "dowels", "plug", "peg", "pin", "connector", "connectors", "dübel", "duebel", "zapfen", "passstift", "verbinder", "dovetail", "tongue", "groove", "schwalbenschwanz", "teeth", "tooth", "interlocking", "grip fins", "snap fins", "klemmfinnen", "klemvinnen", "zigzag", "zig-zag", "sawtooth", "finger joint", "crocodile", "zähne", "zaehne", "zahn", "verzahnung", "fingerzinken", "zinken", "sägezahn", "saegezahn", "krokodil", "stretch", "lengthen", "elongate", "longer", "shorten", "strecken", "verlängern", "verlaengern", "länger", "laenger", "kürzen", "kuerzen"],
   snap: ["snap", "grid", "raster", "einrasten", "gitter"],
   chamfer: ["chamfer", "chamfillet", "bevel", "fase", "abschraegen", "abschrägen", "kante", "afschuinen", "rand"],
   fillet: ["fillet", "round", "radius", "verrunden", "abrunden", "runden", "kante", "afronden", "rand", "concave", "scoop", "cove", "konkav", "hohlkehle", "auskehlen"],
@@ -118,7 +119,31 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-delete": ["delete", "remove", "loeschen", "löschen", "entfernen", "weg"],
   "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
   "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
+  // View bar commands exposed in the command palette (viewBarHidden.ts).
+  "view-bar-secondView": ["second view", "second window", "popup", "window", "zweite ansicht", "zweites fenster", "fenster"],
+  "view-bar-scrollbars": ["scrollbars", "scroll", "pan", "bildlaufleisten", "scrollbalken", "verschieben"],
+  "view-bar-faceSketch": ["face sketch", "sketch from face", "face outline", "skizze aus flaeche", "skizze aus fläche", "flaechenumriss", "flächenumriss"],
+  "view-bar-outlineSketch": ["outline sketch", "sketch from outline", "silhouette", "skizze aus umriss", "umriss", "silhouette"],
+  "view-bar-workplaneVisible": ["hide face workplane", "show face workplane", "workplane", "arbeitsebene ausblenden", "arbeitsebene einblenden", "arbeitsebene"],
+  "view-bar-section": ["section", "section view", "cross section", "slice", "cutaway", "inside", "schnitt", "schnittansicht", "querschnitt", "aufschneiden", "innen"],
+  "view-bar-tape": ["tape", "tape measure", "measure", "distance", "massband", "maßband", "messen", "abstand", "entfernung"],
+  "view-bar-cornerRuler": ["framing square", "corner ruler", "square", "ruler", "measure", "anschlagwinkel", "winkel", "lineal", "messen"],
+  "view-bar-protractor": ["protractor", "angle", "degrees", "measure", "winkelmesser", "winkel", "grad", "messen"],
+  // Sketch primitive shapes in sketch mode.
+  "sketch-shape-rectangle": ["rectangle", "rect", "square", "box", "rechteck", "quadrat"],
+  "sketch-shape-circle": ["circle", "round", "ring", "kreis", "rund"],
+  "sketch-shape-ellipse": ["ellipse", "oval", "elliptic", "elliptisch"],
+  "sketch-shape-halfCircle": ["half circle", "semicircle", "semi circle", "arch", "halbkreis", "bogen"],
+  "sketch-shape-pieSlice": ["pie slice", "sector", "wedge", "arc", "kreissektor", "tortenstueck", "tortenstück", "sektor"],
+  "sketch-shape-triangle": ["triangle", "dreieck"],
+  "sketch-shape-hexagon": ["hexagon", "hex", "sechseck", "sechskant"],
+  "sketch-shape-polygon": ["polygon", "ngon", "n-gon", "vieleck", "mehrkant"],
+  "sketch-shape-star": ["star", "stern"],
+  "sketch-shape-boltCircle": ["bolt circle", "hole circle", "flange", "holes", "lochkreis", "bohrkreis", "flansch", "loecher", "löcher"],
 };
+
+/** What people type for the building bricks: the toy they know them from, and the German names. */
+const BRICK_SHAPE_KEYWORDS: readonly string[] = ["building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "steckbaustein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "积木", "積木"];
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
@@ -190,6 +215,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
   pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
   ropePulley: ["rope pulley", "pulley", "v pulley", "v-pulley", "sheave", "rope", "cord", "cable", "v belt", "v-belt", "bearing", "seilrolle", "seilscheibe", "seil", "keilriemenscheibe", "riemenscheibe", "kugellager", "flaschenzug", "poulie", "polea", "puleggia", "katrol", "koło pasowe", "kladka", "блок", "滑轮"],
+  bearing: ["bearing", "608", "ball bearing", "plain bearing", "bushing", "print in place", "spool", "roller", "lager", "kugellager", "gleitlager", "wälzlager", "spulenhalter", "roulement", "palier", "rodamiento", "cojinete", "cuscinetto", "lagerblok", "łożysko", "ložisko", "подшипник", "轴承", "軸受", "베어링"],
   wormGearSet: ["worm", "worm gear", "worm wheel", "worm gear set", "schnecke", "schneckenrad", "schneckengetriebe", "vis sans fin", "tornillo sin fin", "vite senza fine", "wormwiel", "ślimak", "šnek", "червяк", "蜗杆", "蜗轮"],
   pictureFrame: ["picture frame", "photo frame", "frame", "rabbet", "mat", "passe-partout", "moulding", "molding", "bilderrahmen", "fotorahmen", "rahmen", "falz", "passepartout", "leiste", "cadre", "marco", "fotolijst", "lijst", "cornice", "ramka", "рамка"],
   patties: [
@@ -239,9 +265,13 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
  * The words of a shape, beyond its name. A building part's tile is also found by the names of the parts in its style
  * (archPartShape.ts, Issue #2510): the tile stands for all of them.
  */
-export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
-);
+export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  ...Object.fromEntries(
+    Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
+  ),
+  // The building bricks: what people type who know them from the toy ("toy brick", "Klemmbaustein").
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, BRICK_SHAPE_KEYWORDS])),
+};
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */
 export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {

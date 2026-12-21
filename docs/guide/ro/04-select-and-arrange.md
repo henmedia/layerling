@@ -56,7 +56,7 @@ Când tragi o formă pe planul de lucru, ea se fixează de alte forme: muchia ei
 
 Și redimensionarea se fixează: când tragi un mâner lateral, acea latură se oprește la muchiile și centrele altor forme și la peretele în care dă, inclusiv peretele interior al unei cutii, al unui corp scobit sau al unei carcase importate, iar linia roz arată unde. Dimensiunea respectivă este păstrată exact, în afara grilei. Astfel o piesă umple o carcasă de la un perete la altul: pune-o lângă un perete și trage cealaltă latură a ei spre peretele opus. Cu [[Alt]] forma crește din mijlocul ei, iar latura trasă se fixează la fel; cu [[Shift]] își păstrează proporțiile și nu se fixează. Aceasta funcționează pe planul de lucru plat, pentru forme în picioare cu laturile pe X și Y, iar {{ui:workspace.objectSnap}} o dezactivează împreună cu fixarea la mutare. Un mâner de colț fixează în același fel ambele laturi ale lui, așa că o piesă umple colțul unei carcase dintr-o singură tragere; selectate singure, un corp rotund, un filet, o casetă Gridfinity, o placă de bază Gridfinity fără contur sau un text curbat ori neîntins pe cadrul lui nu se fixează la colț: păstrează un singur diametru, unități întregi sau un cadru în jurul literelor.
 
-Ține apăsat [[Shift]] în timp ce tragi ca să ții mutarea pe o singură axă: forma urmează direcția, X sau Y, în care ai tras mai departe, și o lasă în pace pe cealaltă. Cel mai bine apasă [[Shift]] când tragi deja; la o formă care nu este încă selectată, un clic cu [[Shift]] doar o adaugă la selecție.
+Ține apăsat [[Shift]] în timp ce tragi ca să ții mutarea pe o singură axă: forma urmează direcția, X sau Y, în care ai tras mai departe, și o lasă în pace pe cealaltă. Cel mai bine apasă [[Shift]] când tragi deja; la o formă care nu este încă selectată, un clic cu [[Shift]] doar o adaugă la selecție. Ca să alegi singur axa, apasă scurt [[X]] sau [[Y]] în timp ce tragi; aceeași tastă din nou o eliberează.
 
 Sau trage de săgeata roșie sau de cea verde din partea de sus a selecției: ea se mută doar pe X sau doar pe Y, iar forma urmează mausul pe acea linie chiar și într-o vedere joasă, unde o tragere liberă o ia razna. Săgețile se fixează ca o tragere, [[Alt]] le eliberează, iar după aceea poți face clic pe distanța parcursă și poți introduce valoarea exactă.
 
@@ -219,6 +219,8 @@ Fiecare buzunar este o gaură obișnuită grupată cu piesa lui, ca gaura inser�
 
 Pentru un perete mai gros, un suport ridicat pe o față sau un buzunar tăiat în ea, unealta {{ui:faceTool.title}} lucrează pe o singură față plană sau pe mai multe ale aceluiași corp deodată. Funcționează și pe un STL importat, unde nu există nicio schiță de modificat. Selectează exact un corp și fă clic pe {{ui:faceTool.title}} în grupul {{ui:editor.section.mirrorPattern}} din panglică, lângă modelul de găuri. Poți face și clic dreapta pe corp sau o poți găsi cu [[Ctrl]]+[[K]].
 
+![Fereastra instrumentului Fațetă după alegerea unei fețe a unei cutii: direcție în afară sau înăuntru, retragere, rază de colț, adâncime și butonul Creează.](shot:face-tool)
+
 1. Fă clic pe o față plană a corpului. Ca la modelul de găuri, contează toată fața plană din jurul clicului tău; o față curbă nu funcționează aici, nici un perete rotund. Pe un grup sau un pachet, fața continuă peste piesele care se ating, ca la modelul de găuri. Alegerea rămâne deschisă: un clic pe altă față a corpului o adaugă, iar un clic pe o față aleasă, sau pe piesa arătată ieșind din ea, o scoate din nou. O față este suficientă.
 2. În fereastră, pentru toate fețele alese deodată:
    - **{{ui:faceTool.direction}}:** alege {{ui:faceTool.direction.out}} pentru material care stă pe față sau {{ui:faceTool.direction.in}} pentru un buzunar tăiat în ea. Un buzunar nu merge mai adânc decât corpul din spatele feței; pe un corp gol poate totuși ajunge în cavitate. Cu mai multe fețe, toate buzunarele au aceeași adâncime, deci fața cu cel mai puțin corp în spate stabilește limita.
@@ -242,6 +244,8 @@ Când toate piesele selectate sunt de același fel, de exemplu mai mulți cilind
 ## Scalare în procente
 
 Pentru a face una sau mai multe piese mai mari sau mai mici cu aceeași parte, de exemplu toate piesele unui fișier de printare cu 20 %, folosește {{ui:scalePercent.title}}. Selectează piesele, fă clic dreapta pe ele și alege {{ui:scalePercent.title}}, sau caută-l cu [[Ctrl]]+[[K]].
+
+![Fereastra Scalare procentuală pentru două piese selectate: Procent sau Scară de machetă, noua mărime și Împreună sau Fiecare pe loc.](shot:scale-percent)
 
 La {{ui:scalePercent.percent}} tastezi noua dimensiune ca procent din cea actuală: 120 % este cu o cincime mai mare, 50 % jumătate din dimensiune. Lățimea, adâncimea și înălțimea se schimbă la fel, deci proporțiile rămân. Partea de jos rămâne unde este, astfel încât nimic nu se scufundă în platformă.
 

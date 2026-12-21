@@ -3,14 +3,15 @@
 import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
-import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
+import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput, showsInchFractions } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t, tPlural } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
+import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
 import {
   MAX_CONNECTOR_CLEARANCE,
@@ -33,6 +34,13 @@ import {
   MIN_DOVETAIL_WIDTH,
   MIN_LIP_WIDTH,
   MIN_TEETH_DEPTH,
+  MAX_SNAP_DEPTH,
+  MAX_SNAP_HOLD,
+  MAX_SNAP_THICKNESS,
+  MIN_SNAP_DEPTH,
+  MIN_SNAP_HOLD,
+  MIN_SNAP_THICKNESS,
+  snapFinMeasures,
   SPLIT_CONNECTOR_KINDS,
   connectorKindTakesSpots,
   connectorSpotsWithout,
@@ -103,6 +111,8 @@ export type SplitConnectorPreviewState =
     teeth?: SplitTeethRibbon[];
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+    /** Grip fins: whether they run up a standing face. */
+    snaps?: { upright: boolean };
     /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
     normals?: Array<[number, number, number]>;
   };
@@ -117,16 +127,18 @@ export function splitConnectorSummary(
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
   asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
   if (preview.state !== "done") return [];
   const { tally, holes } = preview;
   const dovetail = kind === "dovetail";
   const teeth = kind === "teeth";
+  const snaps = kind === "snaps";
   const lipNoDepth = kind === "lip" && tally.faces > 0 && tally.placed === 0 && tally.tooSmall === 0 && tally.tooThin > 0;
   const lines: string[] = [];
   if (tally.faces > 0 && tally.placed === 0) {
-    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : teeth ? "split.teethNoRoom" : "split.connectorsNoRoom"));
+    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : teeth ? "split.teethNoRoom" : snaps ? "split.snapsNoRoom" : "split.connectorsNoRoom"));
     if (filamentTip && kind === "dowels") lines.push(t("split.dowelFilamentTip", { label: t("split.dowelFilament") }));
   } else if (tally.placed > 0) {
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : tPlural(tally.faces, "split.connectorsFitOne", "split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
@@ -135,10 +147,12 @@ export function splitConnectorSummary(
     if (chosen?.upright) lines.push(t("split.dovetailUpright"));
     else if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
-      lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
+      lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
+    // Grip fins on a face that lies or leans: they print standing and break along the layers.
+    if (snaps && preview.snaps && !preview.snaps.upright) lines.push(t("split.snapsLying"));
     if (kind === "lip" && tally.lipDepth !== undefined) {
-      lines.push(t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) }));
+      lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));
     }
     if (tally.tooSmall > 0) {
       lines.push(dovetail
@@ -147,6 +161,8 @@ export function splitConnectorSummary(
           ? tPlural(tally.tooSmall, "split.lipTooSmallOne", "split.lipTooSmallMany")
           : teeth
             ? tPlural(tally.tooSmall, "split.teethTooSmallOne", "split.teethTooSmallMany")
+          : snaps
+            ? tPlural(tally.tooSmall, "split.snapsTooSmallOne", "split.snapsTooSmallMany")
             : tPlural(tally.tooSmall, "split.connectorsTooSmallOne", "split.connectorsTooSmallMany"));
     }
   }
@@ -160,6 +176,23 @@ export function splitConnectorSummary(
   if (spotsWithout > 0) lines.push(t("split.spotsOff", { count: spotsWithout }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
+}
+
+/** Formats a small non-zero clearance (such as the 0.1 mm grip-fin floor) in the workspace unit without rounding it to 0 in inches or feet. */
+function formatSmallClearanceWithUnit(
+  valueMm: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+) {
+  const unit = lengthDisplayUnit(workspace);
+  const shown = valueMm / unit.millimetersPerUnit;
+  if (valueMm !== 0) {
+    const roundsToZeroFraction = unit.label === "in" && showsInchFractions(workspace) && Math.round(Math.abs(shown) * 64) === 0;
+    const minDecimals = Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy);
+    if (roundsToZeroFraction || Math.abs(shown) < 0.5 * 10 ** -minDecimals) {
+      return `${Number(formatMeasurementNumber(shown, workspace.accuracy)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} ${unit.label}`;
+    }
+  }
+  return formatLengthWithUnit(valueMm, workspace);
 }
 
 /** A length for the panel's fields with the sums' last digits dropped: anything within a ten-thousandth of 0 is 0 (#2282). */
@@ -187,20 +220,19 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
   }, [formatted, editing]);
   // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
   const cancelledRef = useRef(false);
-  const openedWithRef = useRef<string | null>(null);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
-      openedWithRef.current = null;
+      editedRef.current = false;
       setEditing(false);
       return;
     }
-    if (openedWithRef.current !== null && draft === openedWithRef.current) {
-      openedWithRef.current = null;
+    if (!editedRef.current) {
       setEditing(false);
       return;
     }
-    openedWithRef.current = null;
+    editedRef.current = false;
     const parsed = parseLengthInput(draft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -217,13 +249,15 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
           title={t("split.fromFaceHint")}
           disabled={disabled}
           onFocus={(event) => {
-            openedWithRef.current = formatted;
+            cancelledRef.current = false;
+            editedRef.current = false;
             setDraft(formatted);
             setEditing(true);
             selectWholeValue(event.currentTarget);
           }}
+          onInput={() => { editedRef.current = true; }}
           onChange={(event) => {
-            openedWithRef.current = null;
+            editedRef.current = true;
             setDraft(event.currentTarget.value);
           }}
           onBlur={commit}
@@ -237,6 +271,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
               event.preventDefault();
               event.stopPropagation();
               markEscapeHandled(event.nativeEvent);
+              editedRef.current = false;
               setDraft(formatted);
               setEditing(false);
               // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
@@ -417,12 +452,14 @@ export function SplitPanel({
   // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
+  const positionEditedRef = useRef(false);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
-    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
+    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
+    positionEditedRef.current = false;
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
@@ -431,15 +468,18 @@ export function SplitPanel({
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
-    if (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current) {
+    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)) {
       positionWheelShownRef.current = null;
+      positionEditedRef.current = false;
       setPositionEditing(false);
       return;
     }
     positionWheelShownRef.current = null;
+    positionEditedRef.current = false;
     const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
@@ -549,13 +589,20 @@ export function SplitPanel({
               aria-describedby="split-position-unit"
               disabled={positionLocked}
               onFocus={(event) => {
-                positionWheelShownRef.current = formattedPosition;
+                positionCancelledRef.current = false;
+                positionWheelShownRef.current = null;
+                positionEditedRef.current = false;
                 setPositionDraft(formattedPosition);
                 setPositionEditing(true);
                 selectWholeValue(event.currentTarget);
               }}
+              onInput={() => {
+                positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
+              }}
               onChange={(event) => {
                 positionWheelShownRef.current = null;
+                positionEditedRef.current = true;
                 setPositionDraft(event.currentTarget.value);
               }}
               onBlur={commitPositionDraft}
@@ -569,6 +616,8 @@ export function SplitPanel({
                   event.preventDefault();
                   event.stopPropagation();
                   markEscapeHandled(event.nativeEvent);
+                  positionWheelShownRef.current = null;
+                  positionEditedRef.current = false;
                   setPositionDraft(formattedPosition);
                   setPositionEditing(false);
                   positionCancelledRef.current = true;
@@ -990,7 +1039,48 @@ export function SplitPanel({
             <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
             <span>{t("magnetPocket.well")}</span>
           </label>
-          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors))}</span>
+          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
+        </>) : connectors.kind === "snaps" ? (<>
+          <EdgeModifierSlider
+            label={t("split.snapDepth")}
+            value={connectors.snapDepth}
+            min={MIN_SNAP_DEPTH}
+            max={MAX_SNAP_DEPTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapDepth: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.snapThickness")}
+            value={connectors.snapThickness}
+            min={MIN_SNAP_THICKNESS}
+            max={MAX_SNAP_THICKNESS}
+            step={0.1}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapThickness: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.snapHold")}
+            value={connectors.snapHold}
+            min={MIN_SNAP_HOLD}
+            max={MAX_SNAP_HOLD}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapHold: value })}
+          />
+          <span className="shell-openings-summary">{t("split.snapHoldHint")}</span>
+          {/* How far the fins bend on the way in, where that is more than PLA takes (snapFit.ts has the same limits). */}
+          {(() => {
+            const strain = snapFinMeasures(connectors).strain;
+            if (strain <= SNAP_FIT_STRAIN_PLA) return null;
+            return <span className="shell-openings-summary">{t(strain > SNAP_FIT_STRAIN_TOUGH ? "split.snapStrainHigh" : "split.snapStrainTough", { strain: (Math.round(strain * 1000) / 10).toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>;
+          })()}
         </>) : (<>
           {connectors.kind === "dowels" ? (
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
@@ -1024,7 +1114,7 @@ export function SplitPanel({
             onChange={(value) => onConnectorsChange({ depth: value })}
           />
           {filamentDowels(connectors) ? (
-            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: String(filamentDowelLength(connectors)) })}</span>
+            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: formatLengthWithUnit(filamentDowelLength(connectors), workspace) })}</span>
           ) : connectors.kind === "dowels" ? (
             // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
             <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
@@ -1045,8 +1135,12 @@ export function SplitPanel({
           onChange={(value) => onConnectorsChange({ clearance: value })}
         />
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        {/* Grip fins keep a least clearance (MIN_SNAP_CLEARANCE): with less set, the one they are made with. */}
+        {connectors.kind === "snaps" && snapFinMeasures(connectors).clearance > connectors.clearance + 1e-9 ? (
+          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatSmallClearanceWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
+        ) : null}
         <div className="split-connector-summary" role="status">
-          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors).map((line) => <span key={line}>{line}</span>)}
+          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
         </div>
       </>)}
       </>)}

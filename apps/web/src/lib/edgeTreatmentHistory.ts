@@ -1,5 +1,7 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
+import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
@@ -227,6 +229,21 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const width = applied ? before.width * stretch.x : before.width;
   const depth = applied ? before.depth * stretch.z : before.depth;
   const height = applied ? before.height * stretch.height : before.height;
+  // A bearing keeps its box from its own parametric settings (bearingOuterDiameter, bearingWidth) while always
+  // preserving the same two-ring revolved edge topology: without updating them on a resize, canonicalizeShape resets
+  // width/depth/height back to the pre-treatment size and breaks hollow rebuilds and undo. Pulleys (tooth count can
+  // change) and hinges (scaled leaf thickness can drop nut pockets) stay out so stored feature.edgeIds keep fitting.
+  const resized = Boolean(applied) && (
+    Math.abs(width - before.width) > 1e-6
+    || Math.abs(depth - before.depth) > 1e-6
+    || Math.abs(height - before.height) > 1e-6
+  );
+  const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
+    ? bearingSizedPatch(before, { width, depth, height })
+    : null;
+  const nextWidth = sized?.width ?? width;
+  const nextDepth = sized?.depth ?? depth;
+  const nextHeight = sized?.height ?? height;
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
@@ -239,6 +256,7 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     : null;
   const restored: WorkplaneShape = {
     ...before,
+    ...sized,
     id: shape.id,
     name: shape.name,
     color: shape.color,
@@ -251,12 +269,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by
     // the bottom a teardrop stood up and hollowed sank 28 mm into the plate when it was made bigger (Discussion #1150).
     elevation: offset
-      ? (shape.elevation ?? 0) + shape.height / 2 + offset.y - height / 2
+      ? (shape.elevation ?? 0) + shape.height / 2 + offset.y - nextHeight / 2
       : before.elevation,
-    width,
-    depth,
-    height,
-    size: Math.max(width, depth),
+    width: nextWidth,
+    depth: nextDepth,
+    height: nextHeight,
+    size: Math.max(nextWidth, nextDepth),
     rotation: applied ? (before.rotation ?? 0) + (shape.rotation ?? 0) - applied.rotation : before.rotation,
     rotationX: applied ? (before.rotationX ?? 0) + (shape.rotationX ?? 0) - applied.rotationX : before.rotationX,
     rotationZ: applied ? (before.rotationZ ?? 0) + (shape.rotationZ ?? 0) - applied.rotationZ : before.rotationZ,
@@ -267,6 +285,15 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   };
   const carried = applied ? poseCarriedSince(before, applied, shape, restored) : null;
   if (carried) Object.assign(restored, carried);
+  // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
+  const pivot = shapePivotWorld(shape);
+  if (pivot) {
+    const nextPivot = shapePivotFromWorld(restored, pivot);
+    if (nextPivot.every(Number.isFinite)) restored.rotationPivot = nextPivot;
+    else delete restored.rotationPivot;
+  } else if (restored.rotationPivot !== undefined) {
+    delete restored.rotationPivot;
+  }
   // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
   // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
   // came apart into holes when it was ungrouped (Antigravity round 35).

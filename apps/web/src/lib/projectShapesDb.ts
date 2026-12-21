@@ -4,7 +4,7 @@ import { PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
 export const PROJECT_SHAPES_STORE_NAME = "projectShapes";
 export const PROJECT_SHAPE_RESOURCES_STORE_NAME = "projectShapeResources";
 
-/** The version this build creates a new database with, and raises an existing one to. */
+/** The version this build raises the database to once the other tabs have been asked. */
 export const PROJECT_SHAPES_DB_VERSION = 4;
 /** The version before the revision index: what tabs of older layerling versions ask for. */
 export const PROJECT_SHAPES_LEGACY_DB_VERSION = 3;
@@ -131,18 +131,22 @@ async function openForUse(factory: IDBFactory): Promise<IDBDatabase> {
  * back to an older build) never locks this tab out. A newer version therefore may only add to it (an index, a store); to
  * change what a record means it has to take a new database name.
  *
- * A new database is created at version 4 at once. An existing one at version 3 is raised only when `gate` allows it,
- * which it does when no tab older than the first tolerant version is open (see RaisePolicy). If the raise fails
+ * Even a new database starts at version 3: an older tab may already be open without having used the storage yet.
+ * The index is added only when `gate` allows it (see RaisePolicy). If the raise fails
  * (full storage, aborted, blocked), this still returns the database as it stands, and the gate is told so that the
  * session does not try again.
  */
 export async function openProjectShapesDatabase(factory: IDBFactory, gate?: RaiseGate): Promise<IDBDatabase> {
-  const existing = await openAsItStands(factory);
-  if (!existing) return openVersion(factory, PROJECT_SHAPES_DB_VERSION);
-  if (existing.version < PROJECT_SHAPES_LEGACY_DB_VERSION) {
-    // An old database that lacks stores: brought to the version before the index, as before.
-    existing.close();
-    return openVersion(factory, PROJECT_SHAPES_LEGACY_DB_VERSION);
+  let existing = await openAsItStands(factory);
+  if (!existing || existing.version < PROJECT_SHAPES_LEGACY_DB_VERSION) {
+    existing?.close();
+    try {
+      existing = await openVersion(factory, PROJECT_SHAPES_LEGACY_DB_VERSION);
+    } catch (error) {
+      // Another tab may have raised it between the two opens.
+      if ((error as { name?: unknown } | null)?.name !== "VersionError") throw error;
+      return openForUse(factory);
+    }
   }
   if (!bothStoresIn(existing)) {
     existing.close();

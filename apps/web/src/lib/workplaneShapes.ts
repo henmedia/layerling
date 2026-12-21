@@ -4,6 +4,7 @@ import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
+import { bearingFootprint } from "@/lib/bearingGeometry";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
@@ -272,7 +273,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -642,11 +643,11 @@ export function shellRebuildEntry(shape: WorkplaneShape) {
   const after = edgeTreatmentsAfterShell(shape);
   const last = after ? history[history.length - 1 - after.length] : undefined;
   if (last?.feature.kind !== "shell" || !last.appliedFrame) return null;
-  // A star, knurl or thread is round by definition; stretched unevenly there is
+  // A star, knurl, thread or bearing is round by definition; stretched unevenly there is
   // nothing to hollow again, so it keeps the bands as before.
   const stretch = hollowStretchSincePicture(shape, shellRebuildReference(shape, last));
   const stretched = Math.abs(stretch.x - stretch.z) > 1e-3;
-  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread")) return null;
+  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread" || last.before.kind === "bearing")) return null;
   return last;
 }
 
@@ -806,7 +807,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
   // Ring gears, worms and worm wheels are drawn involute whatever profile is stored (gearToothProfile), so they stay round too.
   // A ratchet wheel has its own saw teeth whatever is stored, and its outline follows width and depth apart.
   if (shape.kind === "gear") return shape.gearType !== "rack" && shape.gearType !== "ratchet" && (shape.gearProfile === "involute" || shape.gearProfile === "round" || shape.gearType === "internal" || shape.gearType === "worm" || shape.gearType === "wormWheel");
-  return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
+  return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "finishingWasher";
 }
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
@@ -841,6 +842,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
+  }
+  if (next.brickV2 !== undefined) {
+    next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
+  }
+  if (next.platformV2 !== undefined) {
+    next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;
   }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
@@ -893,6 +900,11 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
+  // A print-in-place bearing (Discussion #2894): outer diameter and axial width set its box.
+  if (shape.kind === "bearing") {
+    const box = bearingFootprint(next);
+    Object.assign(next, box, { size: box.width });
+  }
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
   if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
     const clamp = pipeClampPlan(next);
@@ -1100,6 +1112,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boreFlat === b.boreFlat &&
     a.boreTeeth === b.boreTeeth &&
     a.boreClearance === b.boreClearance &&
+    a.boreRotation === b.boreRotation &&
     a.hirthSteepFlank === b.hirthSteepFlank &&
     a.hirthReverse === b.hirthReverse &&
     pattiesSettingsEqual(a.patties, b.patties) &&
@@ -1119,6 +1132,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pulleyFlangeRise === b.pulleyFlangeRise &&
     a.pulleyHubHeight === b.pulleyHubHeight &&
     a.pulleyHubDiameter === b.pulleyHubDiameter &&
+    a.bearingBore === b.bearingBore &&
+    a.bearingOuterDiameter === b.bearingOuterDiameter &&
+    a.bearingWidth === b.bearingWidth &&
+    a.bearingClearance === b.bearingClearance &&
+    a.bearingRidgeDepth === b.bearingRidgeDepth &&
     a.gearType === b.gearType &&
     a.helixAngle === b.helixAngle &&
     a.bevelHelixAngle === b.bevelHelixAngle &&
@@ -1331,6 +1349,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchLeft === b.skadisNotchLeft &&
     a.skadisNotchFront === b.skadisNotchFront &&
     a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisHookEveryRow === b.skadisHookEveryRow &&
     a.skadisNotchWidth === b.skadisNotchWidth &&
     a.skadisNotchDepth === b.skadisNotchDepth &&
     a.skadisSlotChamfer === b.skadisSlotChamfer &&
@@ -1344,6 +1363,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisDividerInsert === b.skadisDividerInsert &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     a.skadisRailSlot === b.skadisRailSlot &&
+    a.skadisBoardPattern === b.skadisBoardPattern &&
+    a.skadisPatternRib === b.skadisPatternRib &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&
@@ -1472,6 +1493,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.platformOpening === b.platformOpening &&
     a.platformOpeningWidth === b.platformOpeningWidth &&
     a.platformOpeningOffset === b.platformOpeningOffset &&
+    a.platformV2 === b.platformV2 &&
     a.brickType === b.brickType &&
     a.brickLength === b.brickLength &&
     a.brickWidth === b.brickWidth &&
@@ -1481,6 +1503,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickScale === b.brickScale &&
     a.brickPlay === b.brickPlay &&
     a.brickArm === b.brickArm &&
+    a.brickV2 === b.brickV2 &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
@@ -1612,7 +1635,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.supportRibFor === b.supportRibFor &&
     Boolean(a.stencilBridge) === Boolean(b.stencilBridge) &&
     Boolean(a.breakawayBase) === Boolean(b.breakawayBase) &&
-    a.rotationPivot === b.rotationPivot &&
+    (a.rotationPivot === b.rotationPivot || (Boolean(a.rotationPivot && b.rotationPivot) && a.rotationPivot![0] === b.rotationPivot![0] && a.rotationPivot![1] === b.rotationPivot![1] && a.rotationPivot![2] === b.rotationPivot![2])) &&
     fieldFormulasEqual(a.formulas, b.formulas) &&
     a.locked === b.locked &&
     Boolean(a.shapeLocked) === Boolean(b.shapeLocked) &&

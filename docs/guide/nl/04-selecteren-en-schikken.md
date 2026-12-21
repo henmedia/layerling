@@ -56,7 +56,7 @@ Als je een vorm over het werkvlak sleept, lijnt hij uit op andere vormen: zijn l
 
 Ook het van grootte veranderen lijnt uit: als je aan een zijgreep trekt, stopt die zijde bij de randen en middelpunten van andere vormen en bij de wand waar hij tegenaan loopt, ook de binnenwand van een doos, een uitgehold lichaam of een geïmporteerde behuizing, en de roze lijn laat zien waar. Die maat blijft precies zo, los van het raster. Zo vult een onderdeel een behuizing van wand tot wand: leg het tegen de ene wand en trek de andere zijde naar de tegenoverliggende. Met [[Alt]] groeit de vorm vanuit het midden en lijnt de gesleepte zijde op dezelfde manier uit; met [[Shift]] houdt hij zijn verhoudingen en lijnt hij niet uit. Dit werkt op het vlakke werkvlak, voor vormen die rechtop staan met hun zijden langs X en Y, en {{ui:workspace.objectSnap}} zet het samen met het uitlijnen bij verplaatsen uit. Een hoekgreep lijnt op dezelfde manier met beide zijden uit, zodat een onderdeel in één keer de hoek van een behuizing vult; als enige geselecteerd lijnen een rond lichaam, een schroefdraad, een Gridfinity-bak, een draagplaat zonder omtrek en tekst op een boog of niet uitgerekt tot het kader bij de hoek niet uit: ze behouden één diameter, hele eenheden of een kader om de letters.
 
-Houd [[Shift]] ingedrukt tijdens het slepen om de verplaatsing op één as te houden: de vorm volgt de richting, X of Y, waarin je het verst hebt gesleept, en laat de andere met rust. Druk [[Shift]] het best pas in als je al aan het slepen bent; bij een vorm die nog niet geselecteerd is, voegt een klik met [[Shift]] hem alleen aan de selectie toe.
+Houd [[Shift]] ingedrukt tijdens het slepen om de verplaatsing op één as te houden: de vorm volgt de richting, X of Y, waarin je het verst hebt gesleept, en laat de andere met rust. Druk [[Shift]] het best pas in als je al aan het slepen bent; bij een vorm die nog niet geselecteerd is, voegt een klik met [[Shift]] hem alleen aan de selectie toe. Wil je de as zelf kiezen, tik dan tijdens het slepen op [[X]] of [[Y]]; dezelfde toets nogmaals laat weer los.
 
 Of trek aan de rode of groene pijl boven op de selectie: die verplaatst alleen langs X of alleen langs Y, en de vorm volgt de muis over die lijn, ook in een lage weergave, waar vrij slepen ver wegloopt. De pijlen lijnen uit zoals bij slepen, [[Alt]] laat los, en daarna klik je op de afgelegde afstand en typ je de exacte waarde.
 
@@ -219,6 +219,8 @@ Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungrou
 
 Voor een dikkere wand, een verhoogd plateau op een vlak of een kamer erin werkt het gereedschap {{ui:faceTool.title}} op één plat vlak, of op meerdere vlakken van één lichaam tegelijk. Het werkt ook op een geïmporteerde STL, waar geen schets is om te veranderen. Selecteer precies één lichaam en klik op {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}} van het lint, naast het gatenpatroon. Je kunt ook met rechts op het lichaam klikken, of het vinden met [[Ctrl]]+[[K]].
 
+![Het venster van het gereedschap Vlak nadat één vlak van een balk is gekozen: richting naar buiten of naar binnen, inspringing, hoekstraal, diepte en de knop Maken.](shot:face-tool)
+
 1. Klik op een plat vlak van het lichaam. Net als bij het gatenpatroon telt het hele platte vlak rond je klik; een gebogen vlak werkt hier niet, ook geen ronde wand. Bij een groep of een bundel loopt het vlak door over onderdelen die elkaar raken, zoals bij het gatenpatroon. Het kiezen blijft open: een klik op een ander vlak van het lichaam voegt het toe, en een klik op een gekozen vlak, of op het deel dat eruit komt, haalt het er weer af. Eén vlak is genoeg.
 2. In het venster, voor alle gekozen vlakken tegelijk:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} voor materiaal op het vlak of {{ui:faceTool.direction.in}} voor een kamer erin. Een kamer gaat niet dieper dan het lichaam achter het vlak; bij een uitgehold lichaam kan ze toch tot in de holte reiken. Bij meerdere vlakken worden alle kamers even diep, dus het vlak met het minste lichaam erachter bepaalt de grens.
@@ -242,6 +244,8 @@ Zijn alle geselecteerde delen van dezelfde soort, zoals meerdere cilinders of me
 ## Schalen in procenten
 
 Om een of meer onderdelen met hetzelfde deel groter of kleiner te maken, zeg alle onderdelen van een printbestand met 20 %, gebruik je {{ui:scalePercent.title}}. Selecteer de onderdelen, klik er met rechts op en kies {{ui:scalePercent.title}}, of zoek het met [[Ctrl]]+[[K]].
+
+![Het venster Schalen in procenten voor twee gekozen onderdelen: Procent of Modelschaal, de nieuwe grootte en Samen of Elk op zijn plek.](shot:scale-percent)
 
 Onder {{ui:scalePercent.percent}} typ je de nieuwe maat als percentage van de huidige: 120 % is een vijfde groter, 50 % half zo groot. Breedte, diepte en hoogte veranderen gelijk, zodat de verhoudingen blijven. De onderkant blijft waar hij is, zodat er niets in de plaat zakt.
 

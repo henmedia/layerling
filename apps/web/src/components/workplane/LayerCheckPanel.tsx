@@ -12,9 +12,10 @@ import { pressedKey } from "@/lib/keyPressed";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { countFindings, filterFindings, type Finding, type FindingKind } from "@/lib/findings";
 import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { capturePointer } from "@/lib/pointerCapture";
 
 /** The settings the panel offers: everything of the check but the printer's volume, which comes from the workspace. */
@@ -399,7 +400,7 @@ export function LayerCheckPanel({
         ) : result && !running && !all.length && !result.unchecked.length ? (
           <p className="layer-check-clear"><CircleCheck size={16} aria-hidden="true" /> {t("layerCheck.noFindingsLong")}</p>
         ) : null}
-        {result?.coarsened ? <span className="shell-openings-summary">{t("layerCheck.coarsened", { mm: formatEstimateNumber(result.layerHeight, 2) })}</span> : null}
+        {result?.coarsened ? <span className="shell-openings-summary">{t("layerCheck.coarsened", { mm: formatLengthWithUnit(result.layerHeight, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy }) })}</span> : null}
       </div>
 
       {result && count ? (

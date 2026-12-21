@@ -145,7 +145,8 @@ export function inListOrder<T extends Pick<WorkplaneShape, "listFolder">>(shapes
 
 /** The first shape behind a folder, apart from the ones moving: in front of it is the folder's end. */
 export function afterListFolder(shapes: readonly WorkplaneShape[], folder: string, moving: readonly string[]): string | null {
-  const left = inListOrder(shapes).filter((shape) => !moving.includes(shape.id));
+  const movingSet = new Set(moving);
+  const left = inListOrder(shapes).filter((shape) => !movingSet.has(shape.id));
   let last = -1;
   left.forEach((shape, index) => {
     if (shape.listFolder === folder) last = index;

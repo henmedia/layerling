@@ -20,7 +20,7 @@ import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENS
 import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
 import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
-import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, DEFAULT_WORM_DIAMETER_FACTOR, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearTeeth, normalizeGearType, rackToothHeight } from "@/lib/gearGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearRim, normalizeGearTeeth, normalizeGearType, normalizeWormDiameterFactor, normalizeWormStarts, normalizeWormThroated, rackToothHeight } from "@/lib/gearGeometry";
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
@@ -50,7 +50,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
-  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
+  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadTaper", "threadDiameter", "threadPitch",
   "threadClearance", "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom",
   "threadHeadChamfer", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDrive", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
@@ -66,7 +66,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
-  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap",
+  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "flareBottom", "flareTop", "flareChamfer", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
@@ -400,6 +400,29 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
  * win over the size they would change.
  */
 export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind === "bearing") {
+    const { width, depth, height, size: _size, ...rest } = patch;
+    const hasBearingField = rest.bearingBore !== undefined
+      || rest.bearingOuterDiameter !== undefined
+      || rest.bearingWidth !== undefined
+      || rest.bearingClearance !== undefined
+      || rest.bearingRidgeDepth !== undefined;
+    if (width === undefined && depth === undefined && height === undefined && !hasBearingField) return {};
+    const diameterAsked = rest.bearingOuterDiameter !== undefined;
+    const widthAsked = rest.bearingWidth !== undefined;
+    const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
+      width: diameterAsked ? undefined : width,
+      depth: diameterAsked ? undefined : depth,
+      height: widthAsked ? undefined : height,
+    });
+    const out: Partial<WorkplaneShape> = { width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
+    if (sized.bearingOuterDiameter !== undefined) out.bearingOuterDiameter = sized.bearingOuterDiameter;
+    if (sized.bearingWidth !== undefined) out.bearingWidth = sized.bearingWidth;
+    if (sized.bearingBore !== undefined) out.bearingBore = sized.bearingBore;
+    if (sized.bearingClearance !== undefined) out.bearingClearance = sized.bearingClearance;
+    if (sized.bearingRidgeDepth !== undefined) out.bearingRidgeDepth = sized.bearingRidgeDepth;
+    return out;
+  }
   if (target.kind !== "pulley") return {};
   const { width, depth, height, size: _size, ...rest } = patch;
   if (width === undefined && depth === undefined && height === undefined) return {};
@@ -758,7 +781,8 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
   if (target.kind === "gear") {
     const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
     if (sizeGiven) return {};
-    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined || params.wormDiameterFactor !== undefined;
+    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined
+      || params.wormDiameterFactor !== undefined || params.wormStarts !== undefined || params.wormThroated !== undefined || params.gearRim !== undefined;
     if (!changed) return {};
     const oldWidth = shapeWidth(target);
     const oldDepth = shapeDepth(target);
@@ -770,18 +794,25 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     const nextProfile = gearToothProfile(nextShape);
     if (nextType === "ratchet" || nextProfile === "simple") return {};
     const nextTeeth = normalizeGearTeeth(patch.teeth ?? oldTeeth);
+    const oldFactor = normalizeWormDiameterFactor(target.wormDiameterFactor, normalizeWormStarts(target.wormStarts));
+    const nextFactor = normalizeWormDiameterFactor(nextShape.wormDiameterFactor, normalizeWormStarts(nextShape.wormStarts));
+    const rimChanged = nextType === "internal" && normalizeGearRim(nextShape.gearRim) !== normalizeGearRim(target.gearRim);
+    const throatedChanged = nextType === "wormWheel" && normalizeWormThroated(nextShape.wormThroated) !== normalizeWormThroated(target.wormThroated);
+    const factorChanged = nextType === "worm" && nextFactor !== oldFactor;
     // The same values sent again leave a gear resized by hand as it is.
     if (nextType === oldType && nextProfile === oldProfile && nextTeeth === normalizeGearTeeth(oldTeeth)
-      && (nextShape.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR) === (target.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR)) return {};
+      && !factorChanged && !rimChanged && !throatedChanged) return {};
     const mod = oldProfile !== "simple"
       ? gearModuleOf({ ...target, width: oldWidth, depth: oldDepth })
       : Math.max(0.1, Math.round(involuteGearModule(oldWidth, oldDepth, oldTeeth, nextProfile) * 10) / 10);
     const rackDepth = nextType === "rack" && oldType !== "rack" ? rackToothHeight(mod, nextProfile) + DEFAULT_GEAR_RIM : oldDepth;
     const next = gearSizeForModule(mod, { ...nextShape, width: oldWidth, depth: rackDepth }, nextTeeth);
+    const wormStartsBump = nextType === "worm" && params.wormStarts !== undefined && nextFactor !== oldFactor && params.wormDiameterFactor === undefined;
     return {
       width: next.width,
       depth: next.depth,
       size: Math.max(next.width, next.depth),
+      ...(wormStartsBump ? { wormDiameterFactor: nextFactor } : {}),
       ...(params.centerHoleSize === undefined && target.centerHoleSize !== undefined
         ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, target.toothSize, { ...nextShape, teeth: nextTeeth }) }
         : {}),

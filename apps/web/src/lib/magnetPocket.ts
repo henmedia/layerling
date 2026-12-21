@@ -1,4 +1,6 @@
 import { numberLocale, t } from "@/lib/i18n";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /*
  * Pockets for round magnets (an idea from the Layerling user group): figure painters set small magnets into the joints
@@ -126,10 +128,52 @@ export function magnetSizeFromId(id: string) {
   return MAGNET_POCKET_SIZES.find((size) => `${size.diameter}x${size.height}` === id) ?? null;
 }
 
+type MagnetWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>;
+
+/**
+ * A magnet's size formatted for status notices: catalogue sizes stay metric ("6 × 2 mm"),
+ * while custom sizes follow the workspace unit ("¼ × ⅛ in", "0.7 × 0.2 cm", or "7 × 2 mm").
+ */
+export function magnetSizeLabel(spec: Pick<MagnetPocketSpec, "diameter" | "height">, workspace?: MagnetWorkspace) {
+  if (magnetSizeId(spec) !== CUSTOM_MAGNET_SIZE) return `${magnetSizeName(spec)} mm`;
+  const ws = {
+    units: workspace?.units ?? ("Metric (Default)" as const),
+    scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
+    accuracy: Math.max(workspace?.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace?.inchFormat,
+  };
+  const suffix = ` ${lengthDisplayUnit(ws).label}`;
+  const diameterText = formatLengthWithUnit(spec.diameter, ws);
+  const diameter = diameterText.endsWith(suffix) ? diameterText.slice(0, -suffix.length) : diameterText;
+  const height = formatLengthWithUnit(spec.height, ws);
+  return `${diameter} × ${height}`;
+}
+
+/** A magnet's size for the hole body's name: catalogue sizes and mm workspaces stay unitless ("6 × 2"), custom sizes in other units include the unit ("¼ × ⅛ in"). */
+export function magnetHoleSizeName(spec: Pick<MagnetPocketSpec, "diameter" | "height">, workspace?: MagnetWorkspace) {
+  if (magnetSizeId(spec) !== CUSTOM_MAGNET_SIZE) return magnetSizeName(spec);
+  const ws = {
+    units: workspace?.units ?? ("Metric (Default)" as const),
+    scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
+    accuracy: Math.max(workspace?.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace?.inchFormat,
+  };
+  return lengthDisplayUnit(ws).label === "mm" ? magnetSizeName(spec) : magnetSizeLabel(spec, ws);
+}
+
 /** What the pocket comes to, in a line for the panels: "Pocket Ø6.2 × 2.2 mm, glue well Ø3 × 1 mm". */
-export function magnetPocketSummary(measures: MagnetPocketMeasures) {
-  const mm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+export function magnetPocketSummary(
+  measures: MagnetPocketMeasures,
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>,
+) {
+  const ws = {
+    units: workspace?.units ?? ("Metric (Default)" as const),
+    scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
+    accuracy: Math.max(workspace?.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace?.inchFormat,
+  };
+  const len = (value: number) => formatLengthWithUnit(value, ws);
   return measures.wellDepth > 0
-    ? t("magnetPocket.summaryWell", { diameter: mm(measures.pocketDiameter), depth: mm(measures.pocketDepth), well: mm(measures.wellDiameter), wellDepth: mm(measures.wellDepth) })
-    : t("magnetPocket.summary", { diameter: mm(measures.pocketDiameter), depth: mm(measures.pocketDepth) });
+    ? t("magnetPocket.summaryWell", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth), well: len(measures.wellDiameter), wellDepth: len(measures.wellDepth) })
+    : t("magnetPocket.summary", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth) });
 }

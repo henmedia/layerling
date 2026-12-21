@@ -120,7 +120,7 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
 
-Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,12 @@ Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du innan bakifrån eller från sidan svänger designen runt för att komma dit. Vill du att vyn ska stå kvar vriden som den är, öppna inställningarna och slå på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Ovan och Under, och tangenterna [[5]] och [[6]], tittar då rakt ned eller upp och behåller vridningen, avrundad till närmaste kvarts varv.
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
+### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
+
+Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrar flimmer på ytor i samma plan och lugnt markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering (mycket fina nät med över 20 000 trianglar hoppas över). Välj {{ui:workspace.flushFacesCalm}} om du föredrar en lugn vy helt utan markeringar, eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
+
+Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
 
@@ -208,7 +214,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -449,6 +455,12 @@ Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
+
+### Hur fäller jag in en text i jämnhöjd i en annan del?
+
+Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
+
+Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Utskrift och export
 

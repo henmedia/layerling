@@ -56,7 +56,7 @@ When you drag a shape across the workplane, it snaps to other shapes: its left, 
 
 Resizing snaps too: when you drag a side handle, that side stops at the edges and centres of other shapes and at the wall it runs into, the inside wall of a box, a hollowed body or an imported case as well, and the pink line shows where. That size is kept exactly, off the grid. So a part fills a case from wall to wall: put it against one wall and drag its other side to the opposite one. With [[Alt]] the shape grows from its middle and the dragged side snaps the same way; with [[Shift]] it keeps its proportions and does not snap. This works on the flat workplane, for shapes standing upright with their sides along X and Y, and {{ui:workspace.objectSnap}} switches it off together with snapping while moving. A corner handle snaps both of its sides the same way, so a part fills the corner of a case in one drag; selected on its own, a round body, a thread, a Gridfinity bin, a Gridfinity baseplate without an outline, or text that is curved or not stretched to its frame does not snap at its corner: it keeps one diameter, whole units or a frame round its letters.
 
-Hold [[Shift]] while dragging to keep the move on one axis: the shape follows whichever direction, X or Y, you have dragged further in, and leaves the other alone. Best press [[Shift]] once you are already dragging; on a shape that is not selected yet, a click with [[Shift]] only adds it to the selection.
+Hold [[Shift]] while dragging to keep the move on one axis: the shape follows whichever direction, X or Y, you have dragged further in, and leaves the other alone. Best press [[Shift]] once you are already dragging; on a shape that is not selected yet, a click with [[Shift]] only adds it to the selection. To choose the axis yourself, tap [[X]] or [[Y]] while dragging; the same key again lets go.
 
 Or pull the red or the green arrow on top of the selection: it moves along X or along Y only, and the shape follows the mouse along that line even in a low view, where a free drag runs off far. The arrows snap as a drag does, [[Alt]] lets go, and afterwards you can click the distance moved and type the exact value.
 
@@ -219,6 +219,8 @@ Each pocket is an ordinary hole grouped with its part, as the thread insert's ho
 
 For a thicker wall, a raised pad on a face or a pocket cut into it, the {{ui:faceTool.title}} tool works on one flat face, or on several of one body at once. It works on an imported STL too, where there is no sketch to change. Select exactly one body and click {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group of the ribbon, next to the hole pattern. You can also right-click the body, or find it with [[Ctrl]]+[[K]].
 
+![The Face tool window after one face of a box is picked: direction out or in, inset, corner radius, depth and the Create button.](shot:face-tool)
+
 1. Click a flat face of the body. As with the hole pattern, the whole flat face around your click counts; a curved face does not work here, a round wall neither. On a group or a bundle the face runs on across parts that meet, as with the hole pattern. Picking stays open: a click on another face of the body adds it, and a click on a picked face, or on the part shown going out of it, takes it off again. One face is enough.
 2. In the window, for all picked faces at once:
    - **{{ui:faceTool.direction}}:** choose {{ui:faceTool.direction.out}} for material standing on the face or {{ui:faceTool.direction.in}} for a pocket cut into it. A pocket goes no deeper than the body behind the face; on a hollow body it can still reach the cavity. With several faces, all pockets are equally deep, so the face with the least body behind it sets the limit.
@@ -242,6 +244,8 @@ When all selected parts are of one kind, such as several cylinders or several sc
 ## Scaling by percent
 
 To make one or several parts larger or smaller by the same share, say all the parts of a print file by 20 %, use {{ui:scalePercent.title}}. Select the parts, right-click them and choose {{ui:scalePercent.title}}, or search for it with [[Ctrl]]+[[K]].
+
+![The Scale by percent window for two selected parts: Percent or Model scale, the new size, and Together or Each in place.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} you type the new size as a percentage of the current one: 120 % is a fifth larger, 50 % half the size. Width, depth and height change alike, so the proportions stay. The bottom stays where it is, so nothing sinks into the plate.
 

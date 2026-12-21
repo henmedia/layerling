@@ -56,7 +56,7 @@ Ziehst du eine Form über die Arbeitsebene, rastet sie an anderen Formen ein: Ih
 
 Auch beim Ändern der Größe rastet es ein: Ziehst du an einem Seitengriff, hält diese Seite an den Kanten und Mitten anderer Formen und an der Wand, auf die sie trifft, auch an der Innenwand eines Kastens, eines ausgehöhlten Körpers oder eines importierten Gehäuses, und die rosa Linie zeigt, wo. Dieses Maß bleibt genau so, abseits vom Raster. So füllt ein Teil ein Gehäuse von Wand zu Wand: Lege es an die eine Wand und ziehe seine andere Seite an die gegenüberliegende. Mit [[Alt]] wächst die Form aus ihrer Mitte, und die gezogene Seite rastet genauso ein; mit [[Umschalt]] behält sie ihre Proportionen und rastet nicht ein. Das gilt auf der flachen Arbeitsebene für Formen, die aufrecht stehen und mit ihren Seiten entlang X und Y liegen, und {{ui:workspace.objectSnap}} schaltet es zusammen mit dem Fangen beim Verschieben aus. Ein Eckgriff rastet ebenso mit beiden Seiten ein. So füllt ein Teil die Ecke eines Gehäuses in einem Zug; allein ausgewählt rasten ein runder Körper, ein Gewinde, ein Gridfinity-Behälter, eine Bodenplatte ohne Umriss und Text, der auf einem Kreisbogen steht oder nicht auf den Rahmen gestreckt ist, an der Ecke nicht ein, denn sie behalten dort einen Durchmesser, ganze Einheiten oder einen Rahmen um die Buchstaben.
 
-Hältst du beim Ziehen [[Umschalt]] gedrückt, bleibt die Bewegung auf einer Achse: Die Form folgt der Richtung, X oder Y, in die du weiter gezogen hast, und lässt die andere unberührt. Drück [[Umschalt]] am besten erst, wenn du schon ziehst; auf einer Form, die noch nicht ausgewählt ist, nimmt ein Klick mit [[Umschalt]] sie nur zur Auswahl dazu.
+Hältst du beim Ziehen [[Umschalt]] gedrückt, bleibt die Bewegung auf einer Achse: Die Form folgt der Richtung, X oder Y, in die du weiter gezogen hast, und lässt die andere unberührt. Drück [[Umschalt]] am besten erst, wenn du schon ziehst; auf einer Form, die noch nicht ausgewählt ist, nimmt ein Klick mit [[Umschalt]] sie nur zur Auswahl dazu. Die Achse selbst wählst du, indem du beim Ziehen [[X]] oder [[Y]] antippst; dieselbe Taste noch einmal gibt sie wieder frei.
 
 Oder du ziehst am roten oder grünen Pfeil oben auf der Auswahl: Er verschiebt nur entlang X oder nur entlang Y, und die Form folgt der Maus auf dieser Linie, auch in einer flachen Ansicht, in der freies Ziehen weit davonläuft. Die Pfeile rasten ein wie beim Ziehen, [[Alt]] lässt los, und danach klickst du den gefahrenen Weg an und tippst den genauen Wert ein.
 
@@ -219,6 +219,8 @@ Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das L
 
 Für eine dickere Wand, eine Erhebung auf einer Fläche oder eine hineingeschnittene Tasche arbeitet das Werkzeug {{ui:faceTool.title}} an einer ebenen Fläche oder an mehreren eines Körpers zugleich. Es geht auch bei einem importierten STL, an dem es keine Skizze zu ändern gibt. Wähle genau einen Körper aus und klicke in der Gruppe {{ui:editor.section.mirrorPattern}} des Menübands auf {{ui:faceTool.title}}, gleich neben dem Lochmuster. Du kannst auch mit der rechten Maustaste auf den Körper klicken oder es mit [[Strg]]+[[K]] suchen.
 
+![Das Fenster des Flächenwerkzeugs, nachdem eine Fläche eines Quaders gewählt ist: Richtung heraus oder hinein, Einzug, Eckenradius, Tiefe und der Knopf Erstellen.](shot:face-tool)
+
 1. Klicke eine ebene Fläche des Körpers an. Wie beim Lochmuster zählt die ganze ebene Fläche um deinen Klick; eine gewölbte Fläche geht hier nicht, auch keine runde Wand. Bei einer Gruppe oder einem Bündel geht die Fläche wie beim Lochmuster über Teile hinweg, die sich berühren. Das Wählen bleibt offen: Ein Klick auf eine weitere Fläche des Körpers nimmt sie dazu, ein Klick auf eine gewählte Fläche, oder auf das Teil, das dort herauskommt, nimmt sie wieder heraus. Eine Fläche genügt.
 2. Im Fenster, für alle gewählten Flächen zugleich:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} für Material auf der Fläche oder {{ui:faceTool.direction.in}} für eine hineingeschnittene Tasche. Eine Tasche geht nicht tiefer als der Körper hinter der Fläche; bei einem ausgehöhlten Körper kann sie trotzdem bis in den Hohlraum reichen. Bei mehreren Flächen werden alle Taschen gleich tief; die Fläche mit dem wenigsten Körper dahinter setzt also die Grenze.
@@ -242,6 +244,8 @@ Sind alle gewählten Teile von derselben Art, etwa mehrere Zylinder oder mehrere
 ## Um Prozent skalieren
 
 Sollen ein oder mehrere Teile um denselben Anteil größer oder kleiner werden, etwa alle Teile einer Druckdatei um 20 %, nimmst du {{ui:scalePercent.title}}. Wähle die Teile aus, klicke mit der rechten Maustaste darauf und wähle {{ui:scalePercent.title}}, oder suche es mit [[Strg]]+[[K]].
+
+![Das Fenster Um Prozent skalieren für zwei gewählte Teile: Prozent oder Maßstab, die neue Größe und Zusammen oder Jedes für sich.](shot:scale-percent)
 
 Bei {{ui:scalePercent.percent}} gibst du die neue Größe in Prozent der jetzigen ein: 120 % ist ein Fünftel größer, 50 % halb so groß. Breite, Tiefe und Höhe ändern sich dabei gleich, die Proportionen bleiben also erhalten. Die Unterseite bleibt, wo sie ist, so dass nichts in die Platte rutscht.
 

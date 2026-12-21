@@ -103,11 +103,16 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
       // The bar's name, so the word the guide and the forum use can be found in the editor (#1080).
       title={`${name}: ${collapsed ? t("camera.showShort") : t("camera.hideShort")} - ${t("camera.moveHint")}`}
       {...move.handleProps}
-      onPointerDownCapture={(event) => { pressRef.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerDownCapture={(event) => {
+        if (event.button !== 0) return;
+        pressRef.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerCancelCapture={() => { pressRef.current = null; }}
       onClick={(event) => {
         const press = pressRef.current;
         pressRef.current = null;
-        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > CLICK_SLOP) return;
+        const keyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0;
+        if (!keyboard && press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > CLICK_SLOP) return;
         onToggle();
       }}
     >

@@ -11,7 +11,7 @@ import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
@@ -21,7 +21,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { pivotKeptAhead, ZOOM_PIVOT_REACH_MM } from "@/lib/zoomPivot";
 import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCutAway, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
+import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, shownShapes, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
 import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
 
@@ -70,7 +70,7 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
   };
   if (!point) { keepAhead(); return; }
   const depth = point.clone().sub(state.camera.position).dot(forward);
-  if (!(depth > 0) || depth > CAMERA_MAX_DISTANCE) { keepAhead(); return; }
+  if (!(depth > 0) || depth > cameraMaxDistanceOf(state)) { keepAhead(); return; }
   const target = state.camera.position.clone().addScaledVector(forward, depth);
   const limits = state.pivotLimits;
   if (limits && (Math.abs(target.x) > limits.halfWidth || Math.abs(target.z) > limits.halfDepth || target.y < limits.minY || target.y > limits.maxY)) { keepAhead(); return; }
@@ -188,7 +188,10 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const modifierLayer = new THREE.Group();
   modifierLayer.name = "EdgeModifier";
   modifierLayer.layers.set(RENDER_LAYER_MODIFIERS);
-  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
+  const flushHatchLayer = new THREE.Group();
+  flushHatchLayer.name = "FlushHatch";
+  flushHatchLayer.layers.set(RENDER_LAYER_PREVIEWS);
+  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, flushHatchLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
 
   const raycaster = new THREE.Raycaster();
   raycaster.params.Line = { threshold: 1.15 };
@@ -233,6 +236,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     originDimensionLayer,
     cornerRulerLayer,
     modifierLayer,
+    flushHatchLayer,
     shapeRecords: new Map<string, ShapeRenderRecord>(),
     officialShapeLayerActive: false,
     raycaster,
@@ -345,9 +349,16 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   controls.addEventListener("change", requestRender);
   // Any camera input (drag, wheel, touch) takes over from a view cube turn that is still running.
   const cancelCameraTurn = () => {
-    state.cameraTurn = null;
+    stopCameraTurn(state);
   };
   controls.addEventListener("start", cancelCameraTurn);
+  // The 3D mouse through 3DxWare may turn the view over the top, upside down (navlibCamera.ts); a turn with the mouse or
+  // a finger sets it upright again first, as their own turn cannot go over the top.
+  const uprightForMouseTurn = () => {
+    const turning = (controls as unknown as { state: number }).state;
+    if (state.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) state.camera.up.set(0, 1, 0);
+  };
+  controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
@@ -368,6 +379,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
+    controls.removeEventListener("start", uprightForMouseTurn);
     cameraDragGuard.dispose();
     ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });
@@ -427,6 +439,7 @@ export function rebuildWorkplane(
   state.needsRender = true;
   state.controls.zoomSpeed = orbitControlsZoomSpeed(workspace.zoomSpeed);
   state.controls.panSpeed = orbitControlsPanSpeed(workspace.panSpeed);
+  applyCameraReach(state, sceneReachSpan(workspace, shownShapes(state), state.focusReach));
   state.mouseScheme = workspace.mouseScheme;
   Object.assign(state.controls.mouseButtons, cameraButtonsFor(workspace.mouseScheme));
 
@@ -628,7 +641,7 @@ export function syncWorkplaneHoverPreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -724,7 +737,7 @@ export function syncShapeWorkplanePreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -923,7 +936,7 @@ export function createWorkplaneLabel(
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetUnits: -3,
     }),
   );
   label.name = "WorkplaneLabel";
@@ -1072,7 +1085,7 @@ export function bandsFromSegments(segments: Array<[number, number, number, numbe
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+    polygonOffsetUnits: -3,
   }));
   bands.renderOrder = crossings?.order ?? 1;
   return bands;
@@ -1261,7 +1274,7 @@ export type SplitConnectorMarks = {
   pin?: { radius: number; above: number; below: number } | null;
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
-  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
+  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number]; pressed?: boolean }>;
   /** Interlocking teeth as 3D wave ribbons along the cut seam. */
   teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
   /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
@@ -1613,7 +1626,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   /*
    * A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a
    * fainter line about it. Each also stands out of the plane as the see-through body it will be, and an arrow at each end
-   * shows the way the halves slide together along it (Discussion #2129).
+   * shows the way the halves slide together along it (Discussion #2129). Grip fins are shown the same way, without the
+   * arrows: their halves are pressed straight together.
    */
   if (connectorMarks?.tongues?.length) {
     const footMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
@@ -1625,7 +1639,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
     const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
     const arrowColor = new THREE.Color("#ffffff");
-    connectorMarks.tongues.forEach(({ foot, top, rise }) => {
+    connectorMarks.tongues.forEach(({ foot, top, rise, pressed }) => {
       const fill = new THREE.BufferGeometry().setFromPoints(corners(foot));
       fill.setIndex([0, 1, 2, 0, 2, 3]);
       // The body: its foot on the plane, its wide top lifted out of it by the tongue's depth.
@@ -1636,7 +1650,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const marksOfTongue: THREE.Object3D[] = [
         new THREE.Mesh(fill, fillMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(foot)), footMaterial),
-        new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial),
+        // Grip fins are pressed straight in: their tip is shown where it is, on the body, not as an outline on the plane.
+        ...(pressed ? [] : [new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial)]),
         new THREE.Mesh(body, bodyMaterial),
         bodyEdges,
       ];
@@ -1644,7 +1659,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const [start, end] = [corners([foot[0], foot[3]]), corners([foot[1], foot[2]])].map(([a, b]) => a.add(b).multiplyScalar(0.5));
       const along = end.clone().sub(start);
       const length = along.length();
-      if (length > 1e-6) {
+      if (length > 1e-6 && !pressed) {
         along.normalize();
         const lift = new THREE.Vector3(rise[0], rise[1], rise[2]).multiplyScalar(0.5);
         const arrowLength = Math.min(20, Math.max(5, length / 4));

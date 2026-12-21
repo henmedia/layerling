@@ -1,349 +1,36 @@
 [
   {
     "title": {
-      "en": "A body's pivot stays visible while not selected",
-      "da": "Et legemes rotationspunkt forbliver synligt uden markering",
-      "de": "Eigener Drehpunkt bleibt auch ohne Auswahl sichtbar"
+      "en": "The height handles snap too",
+      "de": "Auch die Höhengriffe rasten ein"
     },
     "body": {
-      "en": "When a body has its own rotation pivot, a small faint red marker now shows where that pivot sits even while the body is not selected — handy for checking hinges or axes across several parts.\n\nThe faint marker never catches clicks, switches to the full draggable marker once you select the body, and hides together with the reference points.",
-      "da": "Når et legeme har sit eget rotationspunkt, viser en lille svag rød markør nu, hvor punktet ligger, også når legemet ikke er valgt — praktisk til at tjekke hængsler eller akser på tværs af flere dele.\n\nDen svage markør fanger aldrig klik, skifter til den fulde flytbare markør når du vælger legemet, og skjules sammen med referencepunkterne.",
-      "de": "Hat ein Körper einen eigenen Drehpunkt, zeigt nun ein kleiner, blasser roter Punkt an, wo er liegt – auch wenn der Körper gerade nicht gewählt ist. So lassen sich Scharniere oder Achsen auf einen Blick prüfen.\n\nDer blasse Punkt fängt keine Klicks ab, weicht bei Auswahl dem vollen verschiebbaren Drehpunkt und wird zusammen mit den Bezugspunkten ein- und ausgeblendet."
+      "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
+      "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
     },
     "topic": {
-      "en": "Transforming",
-      "da": "Transformering",
-      "de": "Bearbeiten"
+      "en": "Editing and measuring",
+      "de": "Bearbeiten und Messen"
     },
     "guide": {
-      "chapter": "select",
-      "section": "rotating"
+      "section": "gridAndSnapping"
     }
   },
   {
     "title": {
-      "en": "Guide lines along edges: construction geometry that shapes snap to",
-      "da": "Hjælpelinjer langs kanter: konstruktionslinjer som former fanger på",
-      "de": "Hilfslinien an Kanten: Konstruktionslinien zum Einrasten"
+      "en": "Flush faces: calm, classic flicker or diagonal hatching",
+      "de": "Bündige Flächen: ruhig, wie früher oder mit Schraffur"
     },
     "body": {
-      "en": "Right-click a body and choose Guide line along an edge to place dashed construction lines parallel to one or more edges of its top face, with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge). Each line stretches across the active plate, is never printed, and is shown or hidden together with reference points.\n\nDragged and resized shapes snap with their edges and middle onto guide lines, and where two guide lines cross, that crossing acts as a snap point too. Click a line's orange handle to inspect or delete it, or remove all guide lines from the context menu.",
-      "da": "Højreklik på et legeme og vælg Hjælpelinje langs en kant for at lægge stiplede hjælpelinjer parallelt med en eller flere kanter på oversiden med en afstand i mm (positiv = indad, negativ = udad, 0 = på kanten). Hver linje rækker over den aktive byggeplade, printes aldrig og vises eller skjules sammen med referencepunkterne.\n\nFormer, der trækkes eller skaleres, fanger med kanter og midte på hjælpelinjerne, og krydsningspunkter mellem to hjælpelinjer virker også som fangpunkter. Klik på linjens orange håndtag for at se eller slette den, eller slet alle hjælpelinjer i højrekliksmenuen.",
-      "de": "Klicke mit der rechten Maustaste auf einen Körper und wähle Hilfslinie an einer Kante, um gestrichelte Hilfslinien parallel zu einer oder mehreren Kanten seiner Oberseite zu setzen – mit Abstand in mm (positiv = nach innen, negativ = nach außen, 0 = auf der Kante). Jede Linie läuft über die aktive Druckplatte, wird nie gedruckt und zusammen mit den Bezugspunkten ein- oder ausgeblendet.\n\nBeim Verschieben und Skalieren rasten Kanten und Mitte anderer Formen an Hilfslinien ein; Schnittpunkte zweier Hilfslinien dienen ebenfalls als Fangpunkte. Klicke auf den orangefarbenen Griff einer Linie zum Prüfen oder Löschen, oder entferne alle Hilfslinien über das Kontextmenü."
-    },
-    "topic": {
-      "en": "Measuring",
-      "da": "Måling",
-      "de": "Messen"
-    },
-    "guide": {
-      "chapter": "measuring",
-      "section": "referencePoints"
-    }
-  },
-  {
-    "title": {
-      "en": "Please save and reload all open layerling tabs",
-      "da": "Gem og genindlæs alle åbne layerling-faner",
-      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
-    },
-    "body": {
-      "en": "This version changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older cannot cope with the change and may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs from version 1.206.0 on cope with the change.",
-      "da": "Denne version ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan ikke håndtere ændringen og kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner fra og med version 1.206.0 kan håndtere ændringen.",
-      "de": "Diese Version ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kommt mit der Umstellung nicht zurecht und kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs ab Version 1.206.0 kommen mit der Umstellung zurecht."
-    },
-    "topic": {
-      "en": "Saving",
-      "da": "Gemning",
-      "de": "Speichern"
-    }
-  },
-  {
-    "title": {
-      "en": "Preview and presentation: the screen for your model",
-      "da": "Eksempel og præsentation: skærmen til din model",
-      "de": "Vorschau und Präsentation: der Bildschirm für dein Modell"
-    },
-    "body": {
-      "en": "Ctrl+Alt+P switches on the preview: the bars and panels go away, the workplane with its grid and the view cube stay.\n\nCtrl+Alt+F switches on the presentation: only the model is left, in full screen, for showing a design or for a clean screenshot.\n\nThe same key, Esc or the button at the top right brings everything back as it was. Both are in the command search as well.\n\nIn the presentation, T or the Turntable button turns the view slowly round the model.",
-      "da": "Ctrl+Alt+P tænder for eksemplet: bjælker og paneler forsvinder, arbejdsplanet med gitteret og visningsterningen bliver.\n\nCtrl+Alt+F tænder for præsentationen: kun modellen er tilbage, i fuld skærm, til at vise et design frem eller til et rent skærmbillede.\n\nSamme tast, Esc eller knappen øverst til højre bringer alt tilbage, som det var. Begge findes også i kommandosøgningen.\n\nI præsentationen drejer T eller knappen Drejeskive visningen langsomt om modellen.",
-      "de": "Strg+Alt+P schaltet die Vorschau ein: Leisten und Fenster verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben.\n\nStrg+Alt+F schaltet die Präsentation ein: Nur das Modell bleibt, im Vollbild, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto.\n\nDieselbe Taste, Esc oder der Knopf oben rechts stellt alles wieder her, wie es war. Beide stehen auch in der Befehlssuche.\n\nIn der Präsentation dreht T oder der Knopf Drehteller die Ansicht langsam um das Modell."
+      "en": "Unselected bodies lying flush on each other now stay calm without flickering too — including inside bundles and groups. Under Appearance in the workspace settings, Flush faces defaults to Hatching, which highlights overlapping flat faces of selected bodies against all other visible bodies with calm diagonal stripes (very fine meshes over 20,000 triangles are skipped). Choose Calm if you prefer no marks at all, or As before for the classic flicker (varying by graphics card and browser). Beside the snap grid, the stud unit button now appears only when you work with building bricks or already use stud units.",
+      "de": "Ungewählte Körper, die bündig aufeinanderliegen, bleiben jetzt ebenfalls ruhig ohne Flackern — auch in Bündeln und Gruppen. Unter Darstellung in den Einstellungen steht „Bündige Flächen“ standardmäßig auf Schraffur: Überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt Ruhig; für das frühere Flackern gibt es Wie früher (je nach Grafikkarte und Browser unterschiedlich). Neben dem Rastermaß erscheint der Knopf „stud“ jetzt nur noch, wenn im Entwurf Bausteine liegen oder stud aktiv ist."
     },
     "topic": {
       "en": "View",
-      "da": "Visning",
       "de": "Ansicht"
     },
     "guide": {
-      "section": "viewMode"
-    }
-  },
-  {
-    "title": {
-      "en": "Grating platform, entry stairs and caged ladder: exact bodies",
-      "da": "Platform med gitterrist, indgangstrappe og stige med rygbøjler: præcise legemer",
-      "de": "Plattform mit Gitterrost, Eingangstreppe und Steigleiter: exakte Körper"
-    },
-    "body": {
-      "en": "STEP files used to leave these three shapes out without a word. Now they go in, as parts and as holes, with the volume and size the editor shows, and fillets and chamfers work on them directly. The hoops of the ladder's cage are true half ellipses, and a grating with posts every 2 mm along a long railing becomes exact about 4 times faster (3 to 4 s instead of 14 s).",
-      "da": "STEP-filer udelod hidtil disse tre former uden et ord. Nu kommer de med, som dele og som huller, med det volumen og den størrelse, editoren viser, og afrunding og affasning virker direkte på dem. Bøjlerne om stigen er ægte halve ellipser, og en gitterrist med stolper for hver 2 mm langs et langt rækværk bliver præcis cirka 4 gange hurtigere (3 til 4 s i stedet for 14 s).",
-      "de": "STEP-Dateien ließen diese drei Formen bisher ohne Hinweis weg. Jetzt kommen sie hinein, als Körper und als Aussparung, mit dem Volumen und der Größe, die der Editor zeigt, und Abrunden und Fasen wirken direkt auf sie. Die Bügel des Rückenschutzes sind echte Halbellipsen, und ein Gitterrost mit Pfosten alle 2 mm an einem langen Geländer wird etwa 4-mal schneller exakt (3 bis 4 s statt 14 s)."
-    },
-    "guide": {
-      "section": "gratingPlatform"
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Hinge: scaled all round, pin and leaves grow with it",
-      "da": "Hængsel: skaleret ens hele vejen rundt vokser stift og blade med",
-      "de": "Scharnier: rundum skaliert, wachsen Stift und Blätter mit"
-    },
-    "body": {
-      "en": "A hinge made twice as big with Keep proportions kept its 3 mm pin and its old leaf thickness, so the pin sat thin and loose in the bores. Now the pin, the leaf thickness, the cone size, the corner rounding and the knuckle width grow with it, whether you type the sizes, drag a handle with Shift, use Scale by percent or ask the AI. The play stays as you set it, as it belongs to your printer.",
-      "da": "Et hængsel, der blev gjort dobbelt så stort med Bevar proportioner, beholdt sin stift på 3 mm og den gamle bladtykkelse, så stiften sad tynd og løs i boringerne. Nu vokser stiften, bladtykkelsen, keglestørrelsen, hjørneafrundingen og knæbredden med, uanset om du taster målene, trækker i et håndtag med Shift, bruger Skalér med procent eller spørger AI'en. Spillet bliver, som du har sat det, for det hører til din printer.",
-      "de": "Ein mit Proportionen beibehalten doppelt so groß gemachtes Scharnier behielt seinen 3-mm-Stift und die alte Blattstärke, sodass der Stift dünn und lose in den Bohrungen saß. Jetzt wachsen Stift, Blattstärke, Kegelgröße, Eckenrundung und Gelenkbreite mit, ob du die Maße eintippst, einen Griff mit Umschalt ziehst, Um Prozent skalieren nimmst oder die KI fragst. Das Spiel bleibt, wie du es eingestellt hast, denn es gehört zu deinem Drucker."
-    },
-    "guide": {
-      "section": "hinge"
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Hollowing no longer freezes the editor",
-      "da": "Udhuling fryser ikke længere editoren",
-      "de": "Aushöhlen friert den Editor nicht mehr ein"
-    },
-    "body": {
-      "en": "The pulley, patterned tiles, the picture frame, architectural parts, the grating platform, the caged ladder and the old icosahedron could freeze the editor for ten seconds or more when hollowed, or crash the geometry kernel. Now each one hollows or says at once that it cannot. Faster too:\n– a solid pulley hollows in a third of a second\n– a curved cone hollows about 7 times faster (1 s instead of 7 s)",
-      "da": "Remskiven, mønstrede fliser, billedrammen, arkitekturdele, platformen med gitterrist, stigen med rygbøjler og den gamle ikosaeder kunne fryse editoren i ti sekunder eller mere, når de blev udhulet, eller få geometrikernen til at gå ned. Nu bliver hver af dem udhulet eller siger med det samme, at det ikke går. Også hurtigere:\n– en massiv remskive udhules på en tredjedel sekund\n– en buet kegle udhules cirka 7 gange hurtigere (1 s i stedet for 7 s)",
-      "de": "Riemenscheibe, Musterkacheln, Bilderrahmen, Architekturteile, Plattform mit Gitterrost, Steigleiter und das alte Ikosaeder konnten den Editor beim Aushöhlen zehn Sekunden und länger einfrieren oder den Geometriekern abstürzen lassen. Jetzt wird jede dieser Formen ausgehöhlt oder sagt sofort, dass es nicht geht. Dazu schneller:\n– eine volle Riemenscheibe ist in einer Drittelsekunde ausgehöhlt\n– ein gekrümmter Kegel etwa 7-mal schneller (1 s statt 7 s)"
-    },
-    "guide": {
-      "section": "hollowing"
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Picture frame, patties, SKÅDIS hook and model house parts: exact bodies",
-      "da": "Billedramme, patties, SKÅDIS-krog og modelhusdele: præcise legemer",
-      "de": "Bilderrahmen, Patties, SKÅDIS-Haken und Modellhaus-Teile: exakte Körper"
-    },
-    "body": {
-      "en": "Fillets and chamfers on a picture frame are ready about 7 times faster the first time (0.4 s instead of 3 s), on patties about 5 times faster (1.5 s instead of 7 s). STEP files used to leave these four shapes out without a word; now they go in with the volume and size the editor shows, and holes, hollowing and the edge tools work on them directly. Fillets and chamfers laid on them before stay on their edges. Frames with a patterned outer edge, the SKÅDIS accessories and very large patterns stay as they were.",
-      "da": "Afrunding og affasning på en billedramme er klar cirka 7 gange hurtigere første gang (0,4 s i stedet for 3 s), på patties cirka 5 gange hurtigere (1,5 s i stedet for 7 s). STEP-filer udelod hidtil disse fire former uden et ord; nu kommer de med, med det volumen og den størrelse, editoren viser, og huller, udhuling og kantværktøjerne virker direkte på dem. Afrundinger og affasninger, der allerede er lagt på dem, bliver på deres kanter. Rammer med mønstret yderkant, SKÅDIS-tilbehøret og meget store mønstre forbliver som før.",
-      "de": "Abrunden und Fasen an einem Bilderrahmen sind beim ersten Mal etwa 7-mal schneller bereit (0,4 s statt 3 s), an Patties etwa 5-mal schneller (1,5 s statt 7 s). STEP-Dateien ließen diese vier Formen bisher ohne Hinweis weg; jetzt kommen sie hinein, mit dem Volumen und der Größe, die der Editor zeigt, und Aussparungen, Aushöhlen und die Kantenwerkzeuge wirken direkt auf sie. Schon gelegte Rundungen und Fasen bleiben an ihren Kanten. Rahmen mit verziertem Außenrand, das SKÅDIS-Zubehör und sehr große Muster bleiben wie bisher."
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Building bricks: a clamping brick of the common stud system",
-      "da": "Byggeklodser: en klemmeklods i det gængse knopsystem",
-      "de": "Bausteine: ein Klemmbaustein des gängigen Noppensystems"
-    },
-    "body": {
-      "en": "A new library section Building bricks with one parametric brick. Choose plate, brick, tile, jumper plate, baseplate, corner plate, slope, inverted slope, ridge, round brick, cone, arch or a brick with pin holes, and size it in studs and plates. Three scales: normal, large (for small hands) and mini. A Fit setting from -0.3 to 0.5 mm tunes the clamping to your printer, so print a small test brick first. Every brick is an exact CAD body: STEP export, holes and the edge tools work on it.",
-      "da": "Ny biblioteksafdeling Byggeklodser med én parametrisk klods. Vælg plade, klods, flise, jumperplade, grundplade, hjørneplade, skråning, omvendt skråning, tagryg, rund klods, kegle, bue eller en klods med stifthuller, og angiv størrelsen i knopper og plader. Tre størrelser: normal, stor (til små hænder) og mini. Indstillingen Pasform fra -0,3 til 0,5 mm tilpasser klemmen til din printer, så print først en lille testklods. Hver klods er et eksakt CAD-legeme: STEP-eksport, huller og kantværktøjerne virker på den.",
-      "de": "Neuer Bibliotheksabschnitt Bausteine mit einem parametrischen Stein. Wähle Platte, Stein, Fliese, Jumper, Grundplatte, Eckplatte, Schrägstein, umgekehrten Schrägstein, Dachfirst, Rundstein, Kegel, Bogen oder einen Stein mit Stiftlöchern und gib die Größe in Noppen und Platten an. Drei Maßstäbe: normal, groß (für kleine Hände) und mini. Die Passung von -0,3 bis 0,5 mm stimmt die Klemmung auf deinen Drucker ab; drucke am besten zuerst einen kleinen Teststein. Jeder Stein ist ein exakter CAD-Körper: STEP-Export, Löcher und Kantenwerkzeuge gehen damit."
-    },
-    "guide": {
-      "section": "brick"
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Model house parts: model scale and Keep proportions",
-      "da": "Modelhusdele: modelmålestok og Behold proportioner",
-      "de": "Gebäudeteile: Modellmaßstab und Proportionen beibehalten"
-    },
-    "body": {
-      "en": "Building parts get a model scale: O (1:45), H0 (1:87), TT (1:120), N (1:160) or your own, typed as the number behind 1: (10 to 500). Width, height and relief follow the scale. Wall thickness, glue gap and muntin width stay as they are, since they belong to the print. The scale is remembered, so the next part starts in the same scale. Keep proportions now works for Part width and Part height too.",
-      "da": "Bygningsdele får en modelmålestok: O (1:45), H0 (1:87), TT (1:120), N (1:160) eller din egen, skrevet som tallet efter 1: (10 til 500). Bredde, højde og relief følger målestokken. Vægtykkelse, limspalte og sprossebredde forbliver, som de er, da de hører til udskriften. Målestokken huskes, så den næste del starter i samme målestok. Behold proportioner virker nu også for delens bredde og højde.",
-      "de": "Gebäudeteile haben jetzt einen Modellmaßstab: O (1:45), H0 (1:87), TT (1:120), N (1:160) oder einen eigenen, als Zahl hinter 1: (10 bis 500). Breite, Höhe und Relief folgen dem Maßstab. Wanddicke, Klebespalt und Sprossenbreite bleiben, denn sie gehören zum Druck. Der Maßstab wird gemerkt, das nächste Teil beginnt im selben Maßstab. Proportionen beibehalten gilt jetzt auch für Teilbreite und Teilhöhe."
-    },
-    "guide": {
-      "section": "modelHouses"
-    },
-    "topic": {
-      "en": "Shapes",
-      "da": "Former",
-      "de": "Formen"
-    }
-  },
-  {
-    "title": {
-      "en": "Gridfinity: a note for a whole unit in a drawer's padding",
-      "da": "Gridfinity: en note om en hel enhed i en skuffes stribe",
-      "de": "Gridfinity: ein Hinweis auf eine ganze Einheit im Ausgleich einer Schublade"
-    },
-    "body": {
-      "en": "A baseplate fitted to a drawer takes at most 6 units, or 12 with Large plate, and the rest of the drawer, up to 41 mm a side, becomes padding. When a whole unit goes into the padding that way, as in a drawer 13 units deep, a note under Drawer width or Drawer depth now says so, with the padding on each side and the smaller drawer to type in for a second plate. Where the plate could take that unit, Fill the drawer under the note gives it to the plate.",
-      "da": "En bundplade, der tilpasses en skuffe, rummer højst 6 enheder, eller 12 med \"Stor bundplade\", og resten af skuffen, op til 41 mm på hver side, bliver stribe. Havner en hel enhed i striben på den måde, som i en skuffe på 13 enheder i dybden, siger en note under \"Skuffens bredde\" eller \"Skuffens dybde\" det nu, med striben på hver side og den mindre skuffe, du skriver ind til en plade mere. Hvor pladen kan rumme den enhed, giver \"Fyld skuffen\" under noten pladen den enhed.",
-      "de": "Eine Bodenplatte, die du an eine Schublade anpasst, fasst höchstens 6 Einheiten, mit „Große Bodenplatte“ 12, und der Rest der Schublade, bis zu 41 mm je Seite, wird Ausgleich. Landet so eine ganze Einheit im Ausgleich, wie bei einer Schublade von 13 Einheiten Tiefe, sagt das jetzt ein Hinweis unter „Schubladenbreite“ oder „Schubladentiefe“, mit dem Ausgleich auf jeder Seite und der kleineren Schublade, die du für eine zweite Platte eintippst. Könnte die Platte diese Einheit fassen, gibt „Schublade füllen“ unter dem Hinweis der Platte diese Einheit."
-    },
-    "guide": {
-      "section": "gridfinity"
-    },
-    "topic": {
-      "en": "Gridfinity",
-      "da": "Gridfinity",
-      "de": "Gridfinity"
-    }
-  },
-  {
-    "title": {
-      "en": "The view follows the active build plate",
-      "da": "Visningen følger den aktive byggeplade",
-      "de": "Die Ansicht folgt der aktiven Druckplatte"
-    },
-    "body": {
-      "en": "Removing the plate you were looking at used to leave the view where that plate had stood. It now turns to the plate that is active afterwards, also when Undo or Redo takes a plate away. A double click on another plate, or Centre the view here in the right-click menu, now also makes that plate the active one, so new shapes land where you look.",
-      "da": "Når du fjernede den plade, du kiggede på, blev visningen stående, hvor pladen havde været. Nu drejer den til den plade, der er aktiv bagefter, også når Fortryd eller Gentag fjerner en plade. Et dobbeltklik på en anden plade eller Centrér visningen her i højrekliksmenuen gør nu også den plade aktiv, så nye former lander, hvor du kigger.",
-      "de": "Wurde die Platte entfernt, auf die du geschaut hast, blieb die Ansicht dort stehen, wo die Platte gewesen war. Jetzt wendet sie sich der Platte zu, die danach aktiv ist, auch wenn Rückgängig oder Wiederholen eine Platte wegnimmt. Ein Doppelklick auf eine andere Platte oder Ansicht hierher zentrieren im Rechtsklickmenü macht diese Platte jetzt auch zur aktiven, so landen neue Formen dort, wo du hinschaust."
-    },
-    "guide": {
-      "section": "buildPlates"
-    },
-    "topic": {
-      "en": "Build plates",
-      "da": "Byggeplader",
-      "de": "Druckplatten"
-    }
-  },
-  {
-    "title": {
-      "en": "Print check about 2 times faster on very large designs",
-      "da": "Printtjek cirka 2 gange hurtigere på meget store designs",
-      "de": "Druckprüfung bei sehr großen Entwürfen etwa 2-mal schneller"
-    },
-    "body": {
-      "en": "With many separate bodies the print check took far longer than it needed: with 1000 bodies it now takes 6.2 s instead of 11.3 s, with the same result. Sorting the object list by name is about twice as fast too.",
-      "da": "Med mange separate legemer tog printtjekket langt længere tid end nødvendigt: med 1000 legemer tager det nu 6,2 s i stedet for 11,3 s, med samme resultat. Sortering af objektlisten efter navn er også cirka dobbelt så hurtig.",
-      "de": "Bei vielen einzelnen Körpern brauchte die Druckprüfung viel länger als nötig: bei 1000 Körpern dauert sie jetzt 6,2 s statt 11,3 s, mit demselben Ergebnis. Auch das Sortieren der Objektliste nach Namen geht etwa doppelt so schnell."
-    },
-    "topic": {
-      "en": "Speed",
-      "da": "Hastighed",
-      "de": "Tempo"
-    }
-  },
-  {
-    "title": {
-      "en": "Slip cast molds: clean pieces on more vessels",
-      "da": "Støbeforme til støbeler: rene dele på flere emner",
-      "de": "Schlickergussformen: saubere Teile bei mehr Gefäßen"
-    },
-    "body": {
-      "en": "Slip cast molds were checked over 22 vessels, and four things are put right:\n– on a widening or concave vessel with a spare, the side and frame pieces no longer have open edges\n– an upside-down base ring split in two prints both flanges with their brackets instead of one in the air\n– on a small vessel with thin plaster, the piece label no longer cuts through the wall into the cavity\n– a base seam set higher than the vessel stays just under the top instead of giving no mold at all",
-      "da": "Støbeforme til støbeler er afprøvet på 22 emner, og fire ting er rettet:\n– på et emne, der udvider sig eller er indadbuet, med indløbskrave har side- og rammedelene ikke længere åbne kanter\n– en omvendt fodring delt i to printer begge flanger med deres beslag i stedet for én i luften\n– på et lille emne med tynd gips skærer delens mærkat ikke længere gennem væggen ind i hulrummet\n– en bundsøm sat højere end emnet bliver lige under toppen i stedet for slet ikke at give nogen form",
-      "de": "Schlickergussformen wurden an 22 Gefäßen geprüft, vier Dinge sind behoben:\n– an einem sich weitenden oder eingezogenen Gefäß mit Gießrand haben die Seiten- und Rahmenteile keine offenen Kanten mehr\n– ein umgedrehter, zweigeteilter Fußring druckt beide Flansche mit ihren Stützen, statt einen in der Luft\n– an einem kleinen Gefäß mit dünnem Gips schneidet die Teilebeschriftung nicht mehr durch die Wand in den Hohlraum\n– eine Bodennaht über dem Gefäß bleibt knapp unter dem Rand, statt gar keine Form zu ergeben"
-    },
-    "guide": {
-      "section": "mold"
-    },
-    "topic": {
-      "en": "Slip cast molds",
-      "da": "Støbeforme til støbeler",
-      "de": "Schlickergussformen"
-    }
-  },
-  {
-    "title": {
-      "en": "Fonts: safer, and letters with holes drawn right",
-      "da": "Skrifttyper: sikrere, og bogstaver med huller tegnes rigtigt",
-      "de": "Schriften: sicherer, und Buchstaben mit Löchern richtig gezeichnet"
-    },
-    "body": {
-      "en": "A damaged or hostile font file of your own can no longer freeze the tab. Thirteen letters draw their holes right now, among them Φ, å and several Japanese characters. A colour font with very many colour records, such as Segoe UI Emoji, is read again, and a font with a blank name entry takes its name from the next entry instead of the file name.",
-      "da": "En beskadiget eller ondsindet skrifttypefil, du selv har tilføjet, kan ikke længere fryse fanen. Tretten bogstaver tegner nu deres huller rigtigt, blandt dem Φ, å og flere japanske tegn. En farveskrift med rigtig mange farveposter, som Segoe UI Emoji, læses igen, og en skrifttype med en tom navnepost tager sit navn fra den næste post i stedet for fra filnavnet.",
-      "de": "Eine beschädigte oder bösartige eigene Schriftdatei kann den Tab nicht mehr einfrieren. Dreizehn Buchstaben zeichnen ihre Löcher jetzt richtig, darunter Φ, å und mehrere japanische Zeichen. Eine Farbschrift mit sehr vielen Farbeinträgen wie Segoe UI Emoji wird wieder gelesen, und eine Schrift mit leerem Namenseintrag nimmt ihren Namen aus dem nächsten Eintrag statt aus dem Dateinamen."
-    },
-    "guide": {
-      "section": "customFonts"
-    },
-    "topic": {
-      "en": "Text and fonts",
-      "da": "Tekst og skrifttyper",
-      "de": "Text und Schriften"
-    }
-  },
-  {
-    "title": {
-      "en": "Shape names in your language everywhere",
-      "da": "Formnavne på dit sprog overalt",
-      "de": "Formnamen überall in deiner Sprache"
-    },
-    "body": {
-      "en": "Names the editor gives a shape itself, such as Box, Group or Cylinder, now read in the interface language everywhere, as the object list shows them: in the history and its undo and redo messages, in status messages and in the titles of the tool panels. Names you typed stay as typed. Roofs, washers and building parts whose name was cleared show the same name in the object list as in the inspector, so a search for Roof finds them, and the parts offered for a shaped pocket in Hollow body switch language with the interface.",
-      "da": "Navne, som editoren selv giver en form, som Kasse, Gruppe eller Cylinder, står nu overalt på brugerfladens sprog, sådan som objektlisten viser dem: i historikken og dens beskeder om fortryd og gentag, i statusbeskeder og i titlerne på værktøjspanelerne. Navne, du selv har skrevet, forbliver som skrevet. Tage, spændeskiver og bygningsdele, hvis navn er slettet, viser samme navn i objektlisten som i egenskabspanelet, så en søgning efter Tag finder dem, og de dele, der tilbydes til en formet lomme i Hul form, skifter sprog med brugerfladen.",
-      "de": "Namen, die der Editor einer Form selbst gibt, etwa Quader, Gruppe oder Zylinder, stehen jetzt überall in der Sprache der Oberfläche, so wie die Objektliste sie zeigt: im Verlauf und in seinen Meldungen zu Rückgängig und Wiederholen, in Statusmeldungen und in den Titeln der Werkzeugfenster. Namen, die du selbst getippt hast, bleiben, wie du sie getippt hast. Dächer, Unterlegscheiben und Bauteile mit gelöschtem Namen zeigen in der Objektliste denselben Namen wie in den Eigenschaften, so findet eine Suche nach Dach sie, und die Teile, die Körper aushöhlen für eine geformte Tasche anbietet, wechseln mit der Oberfläche die Sprache."
-    },
-    "guide": {
-      "section": "objectList"
-    },
-    "topic": {
-      "en": "Interface",
-      "da": "Brugerflade",
-      "de": "Oberfläche"
-    }
-  },
-  {
-    "title": {
-      "en": "Simple mode, touch and Paint: small gaps closed",
-      "da": "Enkel tilstand, berøring og Mal: små huller lukket",
-      "de": "Einfacher Modus, Touch und Bemalen: kleine Lücken geschlossen"
-    },
-    "body": {
-      "en": "– switching to simple mode or to the sketch tab closes tools that are no longer shown there, so their panels no longer stay open with no way to leave them\n– Esc in the open font list closes the list instead of deselecting the text\n– a long press on a shape tile on a touch screen opens the favourites menu without also adding the shape\n– with a group selected, the greyed-out Paint button now says that only a single body can be painted and that the group has to be ungrouped to paint its parts",
-      "da": "– skifter du til enkel tilstand eller til skitsefanen, lukkes værktøjer, der ikke længere vises der, så deres paneler ikke længere bliver stående åbne uden vej ud\n– Esc i den åbne skrifttypeliste lukker listen i stedet for at fravælge teksten\n– et langt tryk på en formflise på en berøringsskærm åbner favoritmenuen uden også at tilføje formen\n– med en gruppe valgt siger den grå Mal-knap nu, at kun et enkelt legeme kan males, og at gruppen skal opløses for at male dens dele",
-      "de": "– der Wechsel in den einfachen Modus oder in den Skizzen-Reiter schließt Werkzeuge, die dort nicht mehr zu sehen sind, so bleiben ihre Fenster nicht mehr ohne Ausweg offen\n– Esc in der offenen Schriftliste schließt die Liste, statt die Auswahl des Textes aufzuheben\n– langes Drücken auf eine Formkachel auf einem Touchscreen öffnet das Favoritenmenü, ohne die Form auch einzufügen\n– ist eine Gruppe gewählt, sagt der ausgegraute Knopf Bemalen jetzt, dass nur ein einzelner Körper bemalt werden kann und die Gruppe zum Bemalen ihrer Teile aufgelöst werden muss"
-    },
-    "topic": {
-      "en": "Interface",
-      "da": "Brugerflade",
-      "de": "Oberfläche"
-    }
-  },
-  {
-    "title": {
-      "en": "Splitting, pulleys, curved text and SVG put right",
-      "da": "Opdeling, remskiver, buet tekst og SVG rettet",
-      "de": "Teilen, Riemenscheiben, Text auf Kurven und SVG behoben"
-    },
-    "body": {
-      "en": "– split with dovetails on an angled cut (30° or 45°) no longer leaves a paper-thin sheet and open edges where the tongues meet the cut, which slicers could complain about\n– a rope pulley with a round groove scaled to twice its size no longer comes out 20 % too wide, and a pulley in a stretched group keeps its size when the group is opened\n– text along a curve with points very far out can be saved and opened again\n– an SVG outline drawn as a closed stroke keeps its inner holes again, so a ring no longer comes in as a solid disc",
-      "da": "– opdeling med svalehaler på et skråt snit (30° eller 45°) efterlader ikke længere en papirtynd hinde og åbne kanter, hvor tungerne møder snittet, som slicere kunne klage over\n– en tovskive med rund rille, der skaleres til dobbelt størrelse, bliver ikke længere 20 % for bred, og en remskive i en strakt gruppe beholder sin størrelse, når gruppen åbnes\n– tekst langs en kurve med punkter meget langt ude kan gemmes og åbnes igen\n– en SVG-kontur tegnet som en lukket streg beholder igen sine indre huller, så en ring ikke længere kommer ind som en massiv skive",
-      "de": "– Teilen mit Schwalbenschwänzen an einem schrägen Schnitt (30° oder 45°) hinterlässt keine papierdünne Haut und keine offenen Kanten mehr, wo die Zungen auf den Schnitt treffen, worüber Slicer klagen konnten\n– eine Seilrolle mit runder Rille, auf doppelte Größe skaliert, wird nicht mehr 20 % zu breit, und eine Riemenscheibe in einer gestreckten Gruppe behält ihre Größe, wenn die Gruppe geöffnet wird\n– Text auf einer Kurve mit sehr weit außen liegenden Punkten lässt sich speichern und wieder öffnen\n– ein SVG-Umriss, der als geschlossene Linie gezeichnet ist, behält wieder seine inneren Löcher, ein Ring kommt also nicht mehr als volle Scheibe an"
-    },
-    "topic": {
-      "en": "Fixed",
-      "da": "Rettet",
-      "de": "Behoben"
+      "section": "settingsAppearance"
     }
   }
 ]

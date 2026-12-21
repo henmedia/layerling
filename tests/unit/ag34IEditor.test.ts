@@ -67,7 +67,7 @@ describe("locks, tools and the History view (round 34, 14, 21, 23, 25, 27)", () 
   it("the cable channel respects locks and shares the face clicks with the other face tools", () => {
     expect(editor).toContain("canCableChannel={selectedShapes.length === 1 && !bodyLocked(selectedShapes[0])");
     expect(editor).toContain("if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));");
-    expect(editor.match(/gives way \(Antigravity round 34\)\.\n\s+setCableTool\(null\);/g)?.length).toBe(4);
+    expect(editor.match(/gives way \(Antigravity round 34\)\.\n\s+setCableTool\(\(current\) => \(current && !current\.busy \? null : current\)\);/g)?.length).toBe(4);
     expect(editor).toMatch(/const startCableTool = useCallback\([\s\S]{0,1500}setSupportRibTool\(null\);/);
   });
 

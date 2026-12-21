@@ -213,6 +213,8 @@ Tant que le texte est sélectionné, un fin cercle bleu montre le cercle sur leq
 
 Le texte doit suivre une vague ou le contour d'une pièce plutôt qu'un cercle ? Activez {{ui:prop.textPath}} dans les réglages du texte. Le texte suit d'abord une vague douce. Cliquez sur {{ui:inspector.editTextPath}} ou double-cliquez sur le texte : la ligne s'ouvre dans la vue d'esquisse, avec les autres corps autour. Dessinez-la comme vous voulez, avec des droites, des arcs ou des courbes, puis terminez l'esquisse.
 
+![Un texte qui suit sa propre ligne ondulée, vu de dessus, avec l'interrupteur Sur votre propre courbe activé dans les réglages.](shot:text-path)
+
 - Il faut une seule ligne, ouverte ou fermée.
 - Le texte est centré sur la ligne et se lit de gauche à droite. Sur une ligne fermée, il court à l'extérieur dans le sens des aiguilles d'une montre, son milieu en haut.
 - **{{ui:prop.textPathUpright}} :** Les lettres restent droites au lieu de s'incliner avec la ligne.

@@ -58,7 +58,7 @@ Når du trækker en form hen over arbejdsplanet, snapper den til andre former: d
 
 Også når du ændrer størrelse, snapper det: Trækker du i et sidehåndtag, stopper den side ved kanter og centre af andre former og ved den væg, den løber ind i, også indervæggen i en kasse, en udhulet form eller et importeret kabinet, og den lyserøde linje viser hvor. Det mål bevares nøjagtigt, uden for gitteret. Sådan fylder en del et kabinet fra væg til væg: læg den mod den ene væg, og træk dens anden side hen til den modsatte. Med [[Alt]] vokser formen fra midten, og den trukne side snapper på samme måde; med [[Shift]] beholder den sine proportioner og snapper ikke. Det virker på det flade arbejdsplan for former, der står oprejst med siderne langs X og Y, og {{ui:workspace.objectSnap}} slår det fra sammen med snap under flytning. Et hjørnehåndtag snapper på samme måde med begge sine sider, så en del fylder hjørnet af et kabinet i ét træk; valgt alene snapper en rund form, et gevind, en Gridfinity-bakke, en Gridfinity-bundplade uden omrids og tekst på bue eller ikke strakt til rammen ikke ved hjørnet: de beholder der én diameter, hele enheder eller en ramme om bogstaverne.
 
-Hold [[Shift]] mens du trækker for at holde flytningen på én akse: formen følger den retning, X eller Y, du har trukket længst i, og lader den anden være. Bedst at trykke [[Shift]] når du allerede trækker; på en form der ikke er valgt endnu, tilføjer et klik med [[Shift]] den kun til markeringen.
+Hold [[Shift]] mens du trækker for at holde flytningen på én akse: formen følger den retning, X eller Y, du har trukket længst i, og lader den anden være. Bedst at trykke [[Shift]] når du allerede trækker; på en form der ikke er valgt endnu, tilføjer et klik med [[Shift]] den kun til markeringen. Vil du selv vælge aksen, så tryk på [[X]] eller [[Y]], mens du trækker; samme tast igen slipper den.
 
 Eller træk i den røde eller grønne pil oven på markeringen: den flytter kun langs X eller kun langs Y, og formen følger musen langs den linje, også i en lav visning, hvor frit træk løber langt væk. Pilene snapper som ved træk, [[Alt]] slipper, og bagefter kan du klikke på den tilbagelagte afstand og skrive den nøjagtige værdi.
 
@@ -222,6 +222,8 @@ Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup
 
 Til en tykkere væg, et hævet stykke på en flade eller en lomme skåret ind i den arbejder {{ui:faceTool.title}} på én flad flade, eller på flere på samme form på én gang. Det virker også på en importeret STL, hvor der ingen skitse er at ændre. Vælg præcis én form og klik på {{ui:faceTool.title}} i {{ui:editor.section.mirrorPattern}}-gruppen i båndet, ved siden af hulmønsteret. Du kan også højreklikke på formen, eller finde den med [[Ctrl]]+[[K]].
 
+![Vinduet Fladeværktøj efter valg af en flade på en kasse: retning ud eller ind, indrykning, hjørneradius, dybde og knappen Opret.](shot:face-tool)
+
 1. Klik en flad flade af formen. Som med hulmønsteret tæller hele fladen omkring dit klik, ikke kun trekanten under markøren; en krum flade virker ikke her, heller ikke en rund væg. På en gruppe eller et bundt løber fladen videre på tværs af de dele der mødes, som med hulmønsteret. Valget forbliver åbent: et klik på en anden flade af formen føjer den til, og et klik på en valgt flade, eller på den del der vises ud fra den, fjerner den igen. Én flade er nok.
 2. I vinduet, for alle valgte flader på én gang:
    - **{{ui:faceTool.direction}}:** vælg {{ui:faceTool.direction.out}} for materiale der står på fladen, eller {{ui:faceTool.direction.in}} for en lomme skåret ind i den. En lomme går ikke dybere end legemet bag fladen; på en udhulet form kan den stadig nå hulrummet. Med flere flader bliver alle lommer lige dybe, så fladen med mindst legeme bag sig sætter grænsen.
@@ -245,6 +247,8 @@ Er alle valgte dele af samme slags, f.eks. flere cylindre eller flere skruehulle
 ## Skalér med procent
 
 For at gøre en eller flere dele større eller mindre med den samme andel, for eksempel alle dele i en printfil med 20 %, brug {{ui:scalePercent.title}}. Vælg delene, højreklik på dem og vælg {{ui:scalePercent.title}}, eller søg efter den med [[Ctrl]]+[[K]].
+
+![Vinduet Skalér med procent for to valgte dele: Procent eller Modelskala, den nye størrelse og Sammen eller Hver på stedet.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} taster du den nye størrelse som en procent af den aktuelle: 120 % er en femtedel større, 50 % halv størrelse. Bredde, dybde og højde ændres ens, så proportionerne bevares. Bunden bliver hvor den er, så intet synker ned i pladen.
 

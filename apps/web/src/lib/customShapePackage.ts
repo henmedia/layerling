@@ -21,7 +21,7 @@ type PackSettings = Pick<LylProjectExportInput, "workspace" | "snapGrid">;
 
 /** What the library compares to tell two shapes apart: the bodies as they are kept. */
 export function customShapeFingerprint(shapes: WorkplaneShape[]) {
-  return projectShapesFingerprint(shapesForLibrary(shapes, boundsForShapes(shapes)));
+  return projectShapesFingerprint(shapesForLibrary(withoutLinksOutside(shapes), boundsForShapes(shapes)));
 }
 
 /** Bodies packed as a custom shape: centred on the origin, standing on the plate, with a preview and the notes pinned to them. */

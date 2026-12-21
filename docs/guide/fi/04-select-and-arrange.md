@@ -56,7 +56,7 @@ Kun vedät muotoa työtason poikki, se tarttuu muihin muotoihin: sen vasen, oike
 
 Myös koon muuttaminen tarttuu: kun vedät sivukahvaa, kyseinen sivu pysähtyy muiden muotojen reunoihin ja keskipisteisiin sekä vastaantulevaan seinämään – myös laatikon, ontoksi tehdyn kappaleen tai tuodun kotelon sisäseinämään – ja vaaleanpunainen viiva näyttää kohdan. Tämä mitta säilyy tarkasti, ruudukosta riippumatta. Näin osa täyttää kotelon seinämästä seinämään: aseta se yhtä seinämää vasten ja vedä toinen sivu vastakkaiseen seinämään. Näppäimellä [[Alt]] muoto kasvaa keskikohdastaan ja vedetty sivu tarttuu samalla tavalla; näppäimellä [[Shift]] se säilyttää mittasuhteensa eikä tartu. Tämä toimii tasaisella työtasolla muodoille, jotka seisovat pystyssä sivut X- ja Y-suuntaisina, ja asetus {{ui:workspace.objectSnap}} kytkee sen pois käytöstä yhdessä siirtotarttumisen kanssa. Kulmakahva tartuttaa molemmat sivunsa samalla tavalla, joten osa täyttää kotelon kulman yhdellä vedolla; yksinään valittuna pyöreä kappale, kierre, Gridfinity-rasia, ilman ääriviivaa oleva Gridfinity-pohjalevy tai teksti, joka on kaarella tai jota ei ole venytetty kehykseensä, ei tartu kulmastaan: se säilyttää yhden halkaisijan, kokonaiset yksiköt tai kehyksen kirjaintensa ympärillä.
 
-Pidä [[Shift]] pohjassa vetämisen aikana pitääksesi liikkeen yhdellä akselilla: muoto seuraa sitä suuntaa, X tai Y, johon olet vetänyt pidemmälle, ja jättää toisen suunnan ennalleen. On parasta painaa [[Shift]] vasta, kun olet jo aloittanut vetämisen; vielä valitsemattomassa muodossa napsautus näppäimen [[Shift]] kanssa vain lisää sen valintaan.
+Pidä [[Shift]] pohjassa vetämisen aikana pitääksesi liikkeen yhdellä akselilla: muoto seuraa sitä suuntaa, X tai Y, johon olet vetänyt pidemmälle, ja jättää toisen suunnan ennalleen. On parasta painaa [[Shift]] vasta, kun olet jo aloittanut vetämisen; vielä valitsemattomassa muodossa napsautus näppäimen [[Shift]] kanssa vain lisää sen valintaan. Jos haluat valita akselin itse, napauta vetäessäsi [[X]] tai [[Y]]; sama näppäin uudelleen vapauttaa sen.
 
 Tai vedä valinnan päällä olevasta punaisesta tai vihreästä nuolesta: se liikuttaa vain X- tai Y-suunnassa, ja muoto seuraa hiirtä kyseistä linjaa pitkin myös matalasta kulmasta katsottaessa, jossa vapaa veto karkaa helposti kauas. Nuolet tarttuvat samoin kuin vetäminen, [[Alt]] päästää irti, ja jälkikäteen voit napsauttaa siirrettyä matkaa ja kirjoittaa tarkan arvon.
 
@@ -219,6 +219,8 @@ Jokainen tasku on tavallinen reikä ryhmiteltynä osansa kanssa, kuten kierrehol
 
 Paksumpaa seinämää, pinnalle nousevaa koroketta tai siihen leikattavaa taskua varten työkalu {{ui:faceTool.title}} toimii yhdelle tasaiselle pinnalle tai useammalle saman kappaleen pinnalle kerralla. Se toimii myös tuodussa STL-kappaleessa, jossa ei ole muokattavaa luonnosta. Valitse tasan yksi kappale ja napsauta työkalua {{ui:faceTool.title}} valintanauhan ryhmässä {{ui:editor.section.mirrorPattern}} reikäkuvion vieressä. Voit myös napsauttaa kappaletta hiiren oikealla painikkeella tai etsiä sen yhdistelmällä [[Ctrl]]+[[K]].
 
+![Pintatyökalun ikkuna, kun laatikon yksi pinta on valittu: suunta ulos tai sisään, sisennys, kulmasäde, syvyys ja Luo-painike.](shot:face-tool)
+
 1. Napsauta kappaleen tasaista pintaa. Kuten reikäkuviossa, koko napsauttamasi kohdan ympärillä oleva tasopinta lasketaan mukaan; kaareva pinta ei toimi tässä, eikä pyöreä seinämäkään. Ryhmässä tai nipussa pinta jatkuu yhtenäisenä koskettavien osien yli, kuten reikäkuviossa. Valinta pysyy auki: kappaleen toisen pinnan napsautus lisää sen mukaan, ja valitun pinnan – tai siitä ulos työntyvän osan – napsautus poistaa sen jälleen. Yksi pinta riittää.
 2. Ikkunassa kaikille valituille pinnoille kerralla:
    - **{{ui:faceTool.direction}}:** valitse {{ui:faceTool.direction.out}} lisätäksesi materiaalia pinnalle tai {{ui:faceTool.direction.in}} leikataksesi siihen taskun. Tasku ei mene pinnan takana olevaa kappaletta syvemmälle; ontossa kappaleessa se voi silti yltää onteloon saakka. Useammalla pinnalla kaikki taskut ovat yhtä syviä, joten pinta, jonka takana on vähiten kappaletta, määrää rajan.
@@ -242,6 +244,8 @@ Kun kaikki valitut osat ovat samaa lajia, kuten useita sylintereitä tai useita 
 ## Skaalaaminen prosenteilla
 
 Kun haluat suurentaa tai pienentää yhtä tai useampaa osaa samassa suhteessa, vaikkapa kaikkia tulostustiedoston osia 20 %, käytä työkalua {{ui:scalePercent.title}}. Valitse osat, napsauta niitä hiiren oikealla painikkeella ja valitse {{ui:scalePercent.title}}, tai etsi se yhdistelmällä [[Ctrl]]+[[K]].
+
+![Skaalaa prosenteilla -ikkuna kahdelle valitulle osalle: Prosentti tai Pienoismallin mittakaava, uusi koko ja Yhdessä tai Kukin paikallaan.](shot:scale-percent)
 
 Kohtaan {{ui:scalePercent.percent}} kirjoitat uuden koon prosentteina nykyisestä: 120 % on viidenneksen suurempi, 50 % puolet koosta. Leveys, syvyys ja korkeus muuttuvat samassa suhteessa, joten mittasuhteet säilyvät. Pohja pysyy paikallaan, joten mikään ei uppoa tulostusalustaan.
 

@@ -4,7 +4,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { ENTRY_STAIRS_KEYS, entryStairsLayout, entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { entryStairsTriangles } from "@/lib/entryStairsGeometry";
-import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
+import { entryStairsSettingsPatch, entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { meshForShape, transformMesh } from "@/lib/editorMeshCore";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -158,6 +158,17 @@ describe("the entry stairs in the editor", () => {
     expect(after.height).toBeCloseTo(before.height, 9);
     const foot = (s: WorkplaneShape) => transformMesh({ name: "p", vertices: [[0, 0, -s.depth! / 2]], faces: [] }, s).vertices[0];
     foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(before)[i], 6));
+  });
+
+  it("keep a size asked for through MCP together with a setting as it is asked, and fit the box to a setting alone", () => {
+    const before = { ...shape(), x: 10, z: 5, rotation: 90 } as WorkplaneShape;
+    // A height and a setting: the setting is taken, the width, depth, size and place stay as they were.
+    expect(entryStairsUpdatePatch(before, { height: 9, stairsRisers: 5 })).toEqual({ height: 9, stairsRisers: 5 });
+    // A width and a setting: the depth and the size are not fitted over the width asked for.
+    expect(entryStairsUpdatePatch(before, { width: 50, stairsRisers: 5 })).toEqual({ width: 50, stairsRisers: 5 });
+    // A setting alone: the box and the place follow it, as in the panel; a place asked for is kept.
+    expect(entryStairsUpdatePatch(before, { stairsRisers: 5 })).toEqual(entryStairsSettingsPatch(before, { stairsRisers: 5 }));
+    expect(entryStairsUpdatePatch(before, { stairsRisers: 5, x: 3 })).toMatchObject({ ...entryStairsSettingsPatch(before, { stairsRisers: 5 }), x: 3 });
   });
 
   it("are told apart, read by an AI, saved and refused with nonsense", async () => {

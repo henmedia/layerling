@@ -56,7 +56,7 @@ Amikor egy alakzatot a munkasíkon húzol, más alakzatokhoz illeszkedik: a bal,
 
 Átméretezéskor is illeszkedik: ha egy oldalsó fogantyút húzol, az az oldal megáll más alakzatok élein és középpontjain, valamint a falnál, amelybe ütközik, egy doboz, egy kivájt test vagy egy importált ház belső falánál is, és a rózsaszín vonal mutatja, hol. Ez a méret pontosan megmarad, a rácstól függetlenül. Így egy alkatrész faltól falig kitölt egy házat: tedd az egyik falhoz, és húzd a másik oldalát a szemközti falig. [[Alt]] lenyomásával az alakzat a közepéből nő, és a húzott oldal ugyanígy illeszkedik; [[Shift]] lenyomásával megtartja az arányait, és nem illeszkedik. Ez a vízszintes munkasíkon működik, az egyenesen álló alakzatoknál, amelyek oldalai X és Y mentén futnak, és a(z) {{ui:workspace.objectSnap}} a mozgatás közbeni illesztéssel együtt kikapcsolja. A sarokfogantyú ugyanígy mindkét oldalával illeszkedik, így egy alkatrész egyetlen húzással kitölti egy ház sarkát; egy önmagában kijelölt kerek test, menet, Gridfinity-rekesz, körvonal nélküli alapkeret, illetve íven álló vagy a kerethez nem nyújtott szöveg a sarkánál nem illeszkedik: ott egy átmérőt, egész egységeket vagy a betűk körüli keretet tart meg.
 
-Húzás közben tartsd nyomva a [[Shift]] billentyűt, hogy a mozgás egy tengelyen maradjon: az alakzat abba az irányba, X-be vagy Y-ba megy, amerre jobban elhúztad, a másikat pedig békén hagyja. A [[Shift]] billentyűt legjobb akkor megnyomni, amikor már húzod; egy még ki nem jelölt alakzaton a nyomva tartott [[Shift]] billentyűvel végzett kattintás csak a kijelöléshez adja hozzá.
+Húzás közben tartsd nyomva a [[Shift]] billentyűt, hogy a mozgás egy tengelyen maradjon: az alakzat abba az irányba, X-be vagy Y-ba megy, amerre jobban elhúztad, a másikat pedig békén hagyja. A [[Shift]] billentyűt legjobb akkor megnyomni, amikor már húzod; egy még ki nem jelölt alakzaton a nyomva tartott [[Shift]] billentyűvel végzett kattintás csak a kijelöléshez adja hozzá. Ha magad akarod választani a tengelyt, húzás közben koppints az [[X]] vagy az [[Y]] billentyűre; ugyanaz a billentyű újra felold.
 
 Vagy húzd a kijelölés tetején lévő piros vagy zöld nyilat: csak X vagy csak Y mentén mozgat, és az alakzat ezen a vonalon követi az egeret alacsony nézetben is, ahol a szabad húzás messzire elszalad. A nyilak úgy illeszkednek, mint húzáskor, az [[Alt]] ezt kikapcsolja, a megtett távolságra pedig utána rákattinthatsz, és beírhatod a pontos értéket.
 
@@ -219,6 +219,8 @@ Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{u
 
 Vastagabb falhoz, egy lapra emelt párnához vagy egy belevágott zsebhez a {{ui:faceTool.title}} eszköz egyetlen sík lapon dolgozik, vagy egy test több lapján egyszerre. Importált STL-en is működik, ahol nincs módosítható vázlat. Jelölj ki pontosan egy testet, és kattints a szalag {{ui:editor.section.mirrorPattern}} csoportjában a {{ui:faceTool.title}} gombra, a lyukminta mellett. A testre jobb gombbal is kattinthatsz, vagy megkeresheted a [[Ctrl]]+[[K]] billentyűkkel.
 
+![A Lap eszköz ablaka, miután kiválasztották egy doboz egyik lapját: irány kifelé vagy befelé, behúzás, sarokrádiusz, mélység és a Létrehozás gomb.](shot:face-tool)
+
 1. Kattints a test egy sík lapjára. A lyukmintához hasonlóan a kattintás körüli teljes sík lap számít; görbe lap itt nem működik, kerek fal sem. Csoporton vagy kötegen a lap átfut az összeérő részeken, mint a lyukmintánál. A kiválasztás nyitva marad: a test egy másik lapjára kattintva hozzáadod, egy kiválasztott lapra vagy a belőle kiálló részre kattintva pedig újra leveszed. Egy lap is elég.
 2. Az ablakban, az összes kiválasztott lapra egyszerre:
    - **{{ui:faceTool.direction}}:** válaszd a {{ui:faceTool.direction.out}} lehetőséget a lapon álló anyaghoz, vagy a {{ui:faceTool.direction.in}} lehetőséget egy belevágott zsebhez. Egy zseb nem megy mélyebbre, mint a lap mögötti test; üreges testen elérheti az üreget. Több lapnál minden zseb egyforma mély, így az a lap szabja meg a határt, amely mögött a legkevesebb a test.
@@ -242,6 +244,8 @@ Ha minden kijelölt rész azonos fajtájú, például több henger vagy több cs
 ## Méretezés százalékban
 
 Ha egy vagy több részt ugyanannyival nagyobbítanál vagy kisebbítenél, mondjuk egy nyomtatási fájl összes részét 20%-kal, használd a {{ui:scalePercent.title}} parancsot. Jelöld ki a részeket, kattints rájuk jobb gombbal, és válaszd a {{ui:scalePercent.title}} parancsot, vagy keresd meg a [[Ctrl]]+[[K]] billentyűvel.
+
+![A Méretezés százalékban ablak két kijelölt alkatrészhez: Százalék vagy Méretarány, az új méret, valamint Együtt vagy Mindegyik a helyén.](shot:scale-percent)
 
 Az {{ui:scalePercent.percent}} alá a jelenlegi méret százalékában gépeled be az új méretet: 120% egyötöddel nagyobb, 50% fele akkora. A szélesség, a mélység és a magasság egyformán változik, így az arányok megmaradnak. Az alja a helyén marad, így semmi sem süllyed a tárgyasztalba.
 

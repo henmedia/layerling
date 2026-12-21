@@ -26,6 +26,8 @@ Düzenleyici bunun ardından ızgaralı bir sayfa gösterir. Burası sizin çizi
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Noktalara birbiri ardına tıklayın.
 Yeni çizgiyi yatay ve dikey dahil 15° adımlarla hizalamak için [[Shift]] tuşunu basılı tutun.
+[[X]] veya [[Y]] tuşuna dokunmak bunun yerine çizgiyi siz tıklayana kadar tam yatay veya dikey tutar; kesik bir çizgi ve üstte bir not bunu gösterir, aynı tuş yeniden bırakır.
+Çizgiyi biraz uzatmak veya kısaltmak için fare tekerleğini çevirin: çentik başına 0,01 mm, [[Shift]] ile 0,1 mm. Bunun yerine yakınlaştırmak için çevirirken [[Z]] tuşunu basılı tutun.
 => Yeni çizginin uzunluğu ve açısı işaretçinin yanında görünür.
 Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-numbers).
 > Tıkladığınız her nokta {{ui:inspector.snapGrid}} altında ayarlanan yakalama ızgarasına oturur. [[Shift]] basılı tutulduğunda 15° adımı önceliklidir: uzunluk yine ızgara adımlarıyla ilerler ancak uç nokta ızgara çizgilerinin arasında kalabilir.
@@ -114,6 +116,8 @@ Bir noktayı, çizgiyi veya kapalı bir dış hattı seçime eklemek ya da tekra
 Bir çizgiyi iki ucundan taşımak veya bir seçimin parçasıysa seçimin tamamını taşımak için çizgiyi sürükleyin.
 Ok tuşları seçimi bir ızgara adımı, [[Shift]] ile birlikte ise daha büyük bir adım taşır.
 Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basılı tutun.
+Sürüklerken [[X]] veya [[Y]] tuşuna dokunarak hareketi bırakana kadar o eksende tutun; aynı tuş yeniden serbest bırakır.
+Sürüklerken fare tekerleğini çevirerek sürüklediğinizi sürükleme yönünde bir adım daha ilerletin; tekerleğin eklediği, bırakana kadar kalır.
 :::
 
 ::: Seçimin etrafındaki çerçeve
@@ -124,6 +128,7 @@ Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötes
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
 => Döndürürken bir halka görünür: işaretçi halkanın içindeyken dönüş 22,5° adımlara oturur, dışındayken ızgaradan bağımsız olarak tam derecelerle ilerler.
 [[R]] tuşu her basışta kapalı bir dış hattın tamamını 45° döndürür.
+Bir tutamağı tutarken fare tekerleğini çevirerek seçimi bir adım büyütün veya küçültün ya da bir adım daha döndürün.
 :::
 
 ::: Çizimin üstündeki çubuk
@@ -229,6 +234,8 @@ Bir nokta türünü şekliyle gösterir: **daire** yumuşak bir noktadır, **kar
 
 {{ui:sketch.select}} ile [[Alt]] tuşuna basıp bir noktaya tıklamak köşeyi yumuşak noktaya, yumuşak veya ayrılmış noktayı yeniden köşeye dönüştürür. Bir tutamağı yakalarken [[Alt]] tuşunu basılı tutarsanız iki tutamak ayrılır ve yalnızca o taraf hareket eder. [[8]], seçili yumuşak noktaların tutamaklarını ayırır.
 
+{{ui:sketch.select}} ile [[Alt]] tuşunu basılı tutup bir çizgi üzerinde herhangi bir yeri sürükleyerek düz bir kenarı doğrudan eğriye bükebilir veya mevcut bir eğriyi canlı önizlemeyle yeniden şekillendirebilirsiniz; uç noktalar sabit kalır ve tutamaklar otomatik olarak ayarlanır (yumuşak noktalarda karşı tutamaklar hizalı kalır). Bırakmak tek bir geri alma adımı oluşturur, [[Esc]] iptal eder ve düz sürükleme çizgiyi taşımaya devam eder.
+
 Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} ve {{ui:sketch.selectionY}} değerlerini gösterir: Y yukarı doğru sayılmak üzere noktanın çizimin başlangıç noktasından mm cinsinden nerede durduğunu belirtir. Bir tutamaca tıkladığınızda çubuk bunun yerine {{ui:sketch.handleX}} ve {{ui:sketch.handleY}} değerlerini gösterir: tutamacın kendi noktasından ne kadar uzakta durduğunu belirtir. Yumuşak bir noktada karşıdaki tutamaç da birlikte döner. Diğer taraftaki eşleşen tutamaca aynı Y değerini ve ters işaretli X değerini verirseniz eğri tam simetrik çıkar; {{ui:sketch.mirror}} ise bir yarının tamamını tek seferde aynalar.
 
 İki düz çizgiyi hizalamak için dönmesi gerekeni seçip çubukta {{ui:sketch.makeParallel}} veya {{ui:sketch.makePerpendicular}} düğmesine tıklayın, ardından diğer çizgiye tıklayın. Seçili çizgi, açı ne olursa olsun diğerine paralel veya dik konuma gelene kadar uçlarından biri etrafında döner ve uzunluğunu korur; diğer çizgi yerinde kalır. Kapalı bir dış hattın düz bir kenarında, şeklin tamamı biçimini koruyarak o uç etrafında döner. İki çizgi bir köşede buluşuyorsa o köşe etrafında döner. Bu tek seferlik bir adımdır: hiçbir şey birbirine bağlı kalmaz, bu nedenle her iki çizgi de sonradan taşınabilir.
@@ -241,7 +248,7 @@ Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} v
 
 Kilitli bir nokta yerinde kalır ve yazılan bir değer bunun etrafında çalışır: bir uzunluk çizginin serbest ucunu hareket ettirir, bir açı ise uzak ucu serbest olan çizgiyi döndürür. Tek bir nokta da kilitlenebilir: seçin ve [[Ctrl]]+[[L]] tuşlarına basın. Bu şekilde bir dış hattı bir köşeden diğerine hassas biçimde oluşturabilirsiniz: bir köşeyi kilitleyin, sonraki çizginin uzunluğunu ve açısını yazın, ucunu kilitleyin ve devam edin.
 
-Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75.5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
+Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
 
 Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
 
@@ -349,7 +356,7 @@ Artık duvarlar hem dıştan hem içten eğimlidir. Koniklik tüm dış hattı �
 
 {{ui:sketch.imageAlign}} altında düz çekilmemiş bir fotoğrafı hizalayabilirsiniz:
 
-- **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22.5° adımlara, dışında ise tam derecelere kilitlenir.
+- **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22,5° adımlara, dışında ise tam derecelere kilitlenir.
 - **{{ui:sketch.centreImageX}}** ve **{{ui:sketch.centreImageY}}:** Resmin merkezini X = 0 veya Y = 0 üzerine yerleştirir. Döndürme işleminde X = 0 eksen olduğundan resim bu eksene göre simetrik durur.
 - **{{ui:sketch.calibrateImage}}:** Düğmesi üstte, önizlemenin hemen altında yer alır. Resimde aralarındaki mesafeyi bildiğiniz iki noktaya (örneğin bir cetvelin uçlarına veya bilinen bir çapa) tıklayın ve gerçek mesafeyi yazın. Resim, bu mesafe tam doğru olacak şekilde orantılı olarak ölçeklenir; ilk nokta olduğu yerde kalır.
 - **{{ui:sketch.cropImage}}:** Çerçeve üzerindeki tutamaçlar artık resmi ölçeklemek yerine kırpar; kesilip atılan kısımlar saklanır ve {{ui:sketch.uncropImage}} ile veya bir tutamaç yeniden dışarı çekildiğinde geri gelir.
@@ -380,7 +387,9 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | [[Ctrl]]+[[A]] | tüm noktaları ve çizgileri seç |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |
-| [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma; {{ui:sketch.select}} ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar, bir tutamağı sürüklemek tutamakları ayırır |
+| [[X]], [[Y]] | çizerken veya sürüklerken: çizgiyi veya hareketi o eksende tut; aynı tuş yeniden bırakır |
+| fare tekerleği | çizerken veya sürüklerken: biraz daha uzun veya kısa; [[Z]] basılıyken: yakınlaştırma |
+| [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma; {{ui:sketch.select}} ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar, bir tutamağı sürüklemek tutamakları ayırır, bir çizgiyi sürüklemek eğriye büker |
 | rakam, [[<]], [[Tab]], [[Enter]] | çizim sırasında: bir sonraki çizginin uzunluğunu ve açısını yazıp ayarla |
 | [[1]] – [[5]] | çizim yapılmıyorken: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} veya {{ui:sketch.freehand}} aracını seç; {{ui:sketch.select}} ve bir seçimle [[1]]–[[3]] düz/köşe, eğri veya yumuşak yapar |
 | [[6]], [[7]], [[8]] | çizim yapılmıyorken: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini aç/kapat; [[8]], seçili yumuşak noktaların tutamaklarını ayırır |

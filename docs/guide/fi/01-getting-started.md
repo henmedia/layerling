@@ -78,11 +78,11 @@ Suunnitelman nimi ({{ui:confirm.projectName}}) on aivan ylhäällä. Napsauta si
 
 ### Kohdistusruudukko
 
-Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
+Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askeleen, johon siirtäminen ja koon muuttaminen kohdistuvat. Sen vieressä oleva pieni **mm | in | stud** -kytkin vaihtaa yksikön. Lue lisää luvusta [Näkymä ja työtaso](chapter:view-and-workplane).
 
-### Yksikkö: millimetrit tai tuumat
+### Yksikkö ja mittakaava
 
-Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
+Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in | stud** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen.
 
 ### Alatunniste
 
@@ -96,6 +96,8 @@ Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelma
 ### Esikatselu ja esitys
 
 Kun haluat katsoa mallia ilman editoria ympärillä, [[Ctrl]]+[[Alt]]+[[P]] kytkee päälle {{ui:viewMode.preview}}n: valintanauha, otsikkorivi, alatunniste, objektiluettelo, ominaisuudet ja kamerapalkki katoavat, ja työtaso ruudukkoineen sekä näkymäkuutio jäävät. [[Ctrl]]+[[Alt]]+[[F]] kytkee päälle {{ui:viewMode.presentation}}n: vain malli jää, ilman työtasoa ja valintaa, ja selain täyttää näytön, mallin esittelyyn tai siistiä kuvakaappausta varten. Sama näppäin, [[Esc]] tai painike oikeassa yläkulmassa palauttaa kaiken ennalleen; molemmat löytyvät myös komentohausta. Ne toimivat 3D-editorissa, eivät luonnoksessa. Esityksessä [[T]] tai painike {{ui:viewMode.turntable}} kiertää näkymää hitaasti mallin ympäri esittelyä tai lyhyttä näyttövideota varten; hiirellä vetäminen pysäyttää sen.
+
+![Esikatselutila: jäljellä ovat vain työtaso ruudukkoineen, näkymäkuutio ja malli sekä oikeassa yläkulmassa painike Poistu esikatselusta.](shot:preview-mode)
 
 ## Ensimmäinen osasi
 

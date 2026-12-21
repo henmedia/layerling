@@ -10,6 +10,7 @@ import { facetOfCurvedSurface } from "@/lib/protractor";
 import { planarFaceCentroid, planarFaceTriangles, snapsToWalls, type PivotPoint } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
+import { isSyntheticCameraDragRelease } from "@/lib/rightClick";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
@@ -541,14 +542,26 @@ export function usePickOnlyPointer(
   selection: PickOnlySelection | null | undefined,
   pick: (clientX: number, clientY: number, pointerType: string) => string | null,
 ) {
-  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const pressRef = useRef<{ pointerId: number; x: number; y: number; moved: boolean } | null>(null);
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
 
   const onPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     pressRef.current = event.button === 0 && event.isPrimary
-      ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+      ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
       : null;
+  }, []);
+
+  const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    const press = pressRef.current;
+    if (!press || press.pointerId !== event.pointerId || press.moved) return;
+    const samples = typeof event.nativeEvent?.getCoalescedEvents === "function" ? event.nativeEvent.getCoalescedEvents() : [];
+    if (
+      samples.some((sample) => Math.hypot(sample.clientX - press.x, sample.clientY - press.y) >= PICK_ONLY_CLICK_PIXELS)
+      || Math.hypot(event.clientX - press.x, event.clientY - press.y) >= PICK_ONLY_CLICK_PIXELS
+    ) {
+      press.moved = true;
+    }
   }, []);
 
   const onPointerUp = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
@@ -556,7 +569,9 @@ export function usePickOnlyPointer(
     pressRef.current = null;
     const current = selectionRef.current;
     if (!current || !press || press.pointerId !== event.pointerId) return;
-    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) >= PICK_ONLY_CLICK_PIXELS) return;
+    // The release the camera guard makes up when a turn ends off the window is no click (2876).
+    if (isSyntheticCameraDragRelease(event.nativeEvent)) return;
+    if (press.moved || Math.hypot(event.clientX - press.x, event.clientY - press.y) >= PICK_ONLY_CLICK_PIXELS) return;
     current.onPick(pick(event.clientX, event.clientY, event.pointerType), event.shiftKey);
   }, [pick]);
 
@@ -564,5 +579,5 @@ export function usePickOnlyPointer(
     pressRef.current = null;
   }, []);
 
-  return { onPointerDown, onPointerUp, onPointerCancel };
+  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel };
 }

@@ -3,14 +3,16 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import type { ClearanceVec3 } from "@/lib/clearanceCheck";
 import { boxAround, type Finding, type FindingLevel } from "@/lib/findings";
-import { paddedCutterShape, shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
 import { SLIP_CLIPS, SLIP_MAKES, slipMold, type SlipClips, type SlipMake, type SlipPartName, type SlipReport } from "@/lib/slipMold";
 
@@ -2864,9 +2866,12 @@ export function moldErrorMessage(error: "notClosed" | "tooSmall" | "empty" | "ke
 }
 
 /** A warning in words; the one for openings left out says how many (`missed`), the one for a rim cut level by how much (`rimCut`, mm). */
-export function moldWarningText(warning: MoldWarning, missed = 0, rimCut = 0) {
+export function moldWarningText(warning: MoldWarning, missed = 0, rimCut = 0, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE) {
   if (warning === "openingMissed") return t("mold.warning.openingMissed", { count: missed });
-  if (warning === "rimCut") return t("mold.warning.rimCut", { mm: (Math.round(rimCut * 10) / 10).toLocaleString(numberLocale()) });
+  if (warning === "rimCut") {
+    const shown = workspace.units === "Metric (Default)" && workspace.scale === "1:1 (millimeters)" ? Math.round(rimCut * 10) / 10 : rimCut;
+    return t("mold.warning.rimCut", { mm: formatLengthWithUnit(shown, workspace) });
+  }
   return t(`mold.warning.${warning}`);
 }
 
@@ -2887,7 +2892,7 @@ export function moldMixNotes(mix: MoldMix) {
 }
 
 /** The warnings in words, and the volume, as the status line says them. */
-export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind: MoldKind) {
+export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind: MoldKind, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE) {
   const notes: string[] = [];
   // In ml and in US fluid ounces, the unit resin and silicone are sold by in the US.
   if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "slip" ? "mold.note.slip" : kind === "halves" ? "mold.note.poured" : "mold.note.volume", {
@@ -2913,8 +2918,11 @@ export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind:
   if (result.ownOpenings) notes.push(t("mold.note.openings", { sprues: result.sprues, vents: result.vents }));
   else if (result.sprues > 1) notes.push(tPlural(result.sprues, "mold.note.sprues", "mold.note.sprues"));
   if (result.parting !== undefined) notes.push(t(result.partingFound ? "mold.note.partingFound" : "mold.note.parting", { percent: result.parting.toLocaleString(numberLocale()) }));
-  if (result.clearance !== undefined) notes.push(t("mold.note.clearance", { mm: result.clearance.toLocaleString(numberLocale()) }));
-  for (const warning of result.warnings) notes.push(moldWarningText(warning, result.ownOpenings?.missed, result.rimCut));
+  if (result.clearance !== undefined) {
+    const clearanceWs = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+    notes.push(t("mold.note.clearance", { mm: formatLengthWithUnit(result.clearance, clearanceWs) }));
+  }
+  for (const warning of result.warnings) notes.push(moldWarningText(warning, result.ownOpenings?.missed, result.rimCut, workspace));
   return notes;
 }
 
@@ -2922,23 +2930,7 @@ export type MoldShapeResult = { parts: WorkplaneShape[]; notes: string[]; analys
 
 /** The master's solid from the shapes: the bodies joined, the holes among them taken off. */
 function masterOf(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]) {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the master's top left a skin a few
-  // thousandths of a millimetre thin over its cavity, and the mold half above fell apart round a loose core.
-  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
-  const ok = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
-  const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const cutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  if (!built.length || !built.every(ok) || !cutters.every(ok)) return null;
-  let body = built.length === 1 ? built[0] : runtime.Manifold.union(built as ManifoldSolid[]);
-  created.push(body);
-  if (cutters.length) {
-    const together = runtime.Manifold.union(cutters as ManifoldSolid[]);
-    created.push(together);
-    body = body.subtract(together);
-    created.push(body);
-  }
-  return body;
+  return targetsToManifoldSolid(runtime, targets, created);
 }
 
 /** The figures of a mold made: what is poured (a two-part mold's cavity with its sprues), the mix, and the warnings. */
@@ -2973,7 +2965,7 @@ function analyseMoldOfMaster(runtime: ManifoldToplevel, master: ManifoldSolid, o
  * of it but the analysis and the figures.
  */
 export async function analyseMoldForShapes(targets: readonly WorkplaneShape[], given: MoldOptions): Promise<MoldAnalysisResult> {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const solids = targets.filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape));
   if (!solids.length) return { analysis: null, error: t("mold.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {
@@ -3004,7 +2996,7 @@ export async function analyseKeptMoldMaster(key: number, targets: readonly Workp
     if (keptMoldMaster?.key !== key) {
       if (!targets) return { missing: true };
       forgetMoldMaster();
-      if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
+      if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
       const parts: ManifoldSolid[] = [];
       let master: ManifoldSolid | null = null;
       try {
@@ -3032,8 +3024,8 @@ export function forgetMoldMaster() {
 }
 
 /** The mold or die for the selected shapes, as new bodies beside them; the shapes stay as they are. */
-export async function moldForShapes(targets: readonly WorkplaneShape[], given: MoldOptions): Promise<MoldShapeResult> {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+export async function moldForShapes(targets: readonly WorkplaneShape[], given: MoldOptions, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): Promise<MoldShapeResult> {
+  const solids = targets.filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape));
   if (!solids.length) return { parts: null, error: t("mold.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {
@@ -3060,7 +3052,7 @@ export async function moldForShapes(targets: readonly WorkplaneShape[], given: M
       // for the parts of one mold, so all of them are replaced).
       shapes.push(canonicalizeShape({ ...shape, hidden: false, hole: false, locked: false, moldOf: { master: source.id, group, settings: { ...options } } }));
     }
-    return { parts: shapes, notes: moldNotes(result, options.kind), analysis: result.analysis ?? null, figures: options.kind === "die" ? null : moldFigures(result) };
+    return { parts: shapes, notes: moldNotes(result, options.kind, workspace), analysis: result.analysis ?? null, figures: options.kind === "die" ? null : moldFigures(result) };
   } catch (error) {
     return { parts: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {

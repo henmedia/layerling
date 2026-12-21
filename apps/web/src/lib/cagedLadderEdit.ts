@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { cagedLadderNaturalSize, type CagedLadderFields } from "@/lib/cagedLadder";
+import { CAGED_LADDER_KEYS, cagedLadderNaturalSize, type CagedLadderFields } from "@/lib/cagedLadder";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -31,4 +31,16 @@ export function cagedLadderSettingsPatch(shape: WorkplaneShape, change: CagedLad
     z: shape.z + was[2] - now[2],
     elevation: (shape.elevation ?? 0) + was[1] - now[1],
   };
+}
+
+/**
+ * update_object's change to a caged ladder (Discussion #2571): with a setting alone, the width, depth and place follow
+ * the settings as in the panel; with a footprint asked as well (size, width or depth), the settings are taken and the
+ * box and the place stay as asked: a fitted depth or size put over the width asked for would undo it. The height is the
+ * box's own, so a height asked for is kept either way.
+ */
+export function cagedLadderUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if ("width" in patch || "depth" in patch || "size" in patch) return { ...patch };
+  const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
+  return { ...cagedLadderSettingsPatch(shape, change), ...patch };
 }

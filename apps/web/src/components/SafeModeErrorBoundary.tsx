@@ -1,10 +1,11 @@
 "use client";
 
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, Download, Home, PlusCircle } from "lucide-react";
 import { guideHref } from "@/lib/guideLinks";
 import { getLanguage, t } from "@/lib/i18n";
 import { PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { isWebGLContextError } from "@/lib/webglError";
 
@@ -14,15 +15,41 @@ type ProjectRecord = {
   skfPackage?: ArrayBuffer | Uint8Array;
 };
 
+const SAFE_MODE_DB_OPEN_TIMEOUT_MS = 5000;
+
 /** The design as it was last saved in the browser, as a .lyl file's bytes; null when there is none. */
 async function storedProjectPackage(projectId: string): Promise<Uint8Array | null> {
-  if (typeof window === "undefined" || !window.indexedDB) return null;
   try {
+    if (typeof window === "undefined" || !window.indexedDB) return null;
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
-      request.onblocked = () => reject(new Error("Project shape storage is busy in another tab"));
+      let settled = false;
+      const finish = (done: () => void) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        done();
+      };
+      const timer = setTimeout(() => {
+        finish(() => reject(new Error("Project shape storage did not answer")));
+      }, SAFE_MODE_DB_OPEN_TIMEOUT_MS);
+      request.onupgradeneeded = () => {
+        // Without a version, opening a missing database would create an empty v1 database; abort instead.
+        request.transaction?.abort();
+      };
+      request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
+        finish(() => resolve(request.result));
+      };
+      request.onerror = () => {
+        finish(() => reject(request.error ?? new Error("Could not open project shape storage")));
+      };
+      request.onblocked = () => {
+        finish(() => reject(new Error("Project shape storage is busy in another tab")));
+      };
     });
     try {
       if (!db.objectStoreNames.contains("projectShapes")) return null;
@@ -72,29 +99,36 @@ export type SafeModeScreenProps = {
  * what helps on the computer, and leaves out "Start a new design", which would stop the same way.
  */
 export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard, onNewEmptyProject }: SafeModeScreenProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const movable = useMovablePanel<HTMLDivElement>("layerling.safeModePosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const [backup, setBackup] = useState<"idle" | "busy" | "missing">("idle");
   const noWebGL = isWebGLContextError(error);
+  useModalDialog(dialogRef, { focusOnOpen: movable.panelRef });
 
   const downloadBackup = async () => {
     if (!projectId) return;
     setBackup("busy");
-    const bytes = await storedProjectPackage(projectId);
-    if (bytes && bytes.byteLength > 0) {
-      saveBytes(bytes, projectName || "layerling");
-      setBackup("idle");
-    } else {
+    try {
+      const bytes = await storedProjectPackage(projectId);
+      if (bytes && bytes.byteLength > 0) {
+        saveBytes(bytes, projectName || "layerling");
+        setBackup("idle");
+      } else {
+        setBackup("missing");
+      }
+    } catch {
       setBackup("missing");
     }
   };
 
   return (
-    <div className="workspace-modal safe-mode-screen" role="alertdialog" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
+    <div ref={dialogRef} className="workspace-modal safe-mode-screen" role="alertdialog" aria-modal="true" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
       <div className="workspace-modal-backdrop" aria-hidden="true" />
       <div
         className={`workspace-modal-card safe-mode-card ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         ref={movable.panelRef}
         style={movable.style}
+        tabIndex={-1}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="safe-mode-title"><AlertTriangle size={20} aria-hidden="true" />{t(noWebGL ? "crash.webgl.title" : "crash.title")}</strong>

@@ -8,7 +8,8 @@ describe("Audit gp11-01: change_edge_treatment reports outward on changed summar
     const source = readFileSync(editorPath, "utf8");
     const start = source.indexOf("const changeEdgeTreatmentForMcp = useCallback");
     expect(start).toBeGreaterThan(-1);
-    const block = source.slice(start, start + 5000);
+    const end = source.indexOf("const relayNewerEdgeTreatments", start);
+    const block = source.slice(start, end > start ? end : start + 6000);
     const changedLine = block.split("\n").find((line) => line.includes("changed: { index, kind: feature.kind,"));
     expect(changedLine).toBeDefined();
     expect(changedLine!.includes("changedFeature?.outward")).toBe(true);

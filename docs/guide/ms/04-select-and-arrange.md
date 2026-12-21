@@ -56,7 +56,7 @@ Apabila anda menyeret bentuk merentasi satah kerja, ia melekat pada bentuk lain:
 
 Mengubah saiz juga melekat: apabila anda menyeret pemegang sisi, sisi itu berhenti pada tepi dan tengah bentuk lain serta pada dinding yang ditempuhnya, termasuk dinding dalam kotak, jasad berongga atau sarung yang diimport, dan garisan merah jambu menunjukkan tempatnya. Saiz itu dikekalkan tepat, di luar grid. Jadi sesuatu bahagian memenuhi sarung dari dinding ke dinding: letakkannya pada satu dinding dan seret sisinya yang satu lagi ke dinding bertentangan. Dengan [[Alt]] bentuk membesar dari tengahnya dan sisi yang diseret melekat dengan cara yang sama; dengan [[Shift]] ia mengekalkan kadarnya dan tidak melekat. Ini berfungsi pada satah kerja yang rata, untuk bentuk yang berdiri tegak dengan sisinya sejajar dengan X dan Y, dan {{ui:workspace.objectSnap}} mematikannya bersama-sama lekapan semasa menggerakkan. Pemegang bucu melekatkan kedua-dua sisinya dengan cara yang sama, jadi sesuatu bahagian memenuhi bucu sarung dalam satu seretan; apabila dipilih bersendirian, jasad bulat, ulir, tong Gridfinity, plat asas Gridfinity tanpa garis luar, atau teks yang melengkung atau tidak diregangkan ke bingkainya tidak melekat pada bucunya: ia mengekalkan satu diameter, unit penuh atau bingkai di sekeliling hurufnya.
 
-Tahan [[Shift]] semasa menyeret untuk mengekalkan pergerakan pada satu paksi: bentuk mengikut arah mana, X atau Y, yang anda seret lebih jauh, dan membiarkan yang satu lagi. Sebaiknya tekan [[Shift]] setelah anda sedang menyeret; pada bentuk yang belum dipilih, klik dengan [[Shift]] hanya menambahnya ke dalam pilihan.
+Tahan [[Shift]] semasa menyeret untuk mengekalkan pergerakan pada satu paksi: bentuk mengikut arah mana, X atau Y, yang anda seret lebih jauh, dan membiarkan yang satu lagi. Sebaiknya tekan [[Shift]] setelah anda sedang menyeret; pada bentuk yang belum dipilih, klik dengan [[Shift]] hanya menambahnya ke dalam pilihan. Untuk memilih paksi sendiri, ketik [[X]] atau [[Y]] semasa menyeret; kekunci yang sama sekali lagi melepaskannya.
 
 Atau tarik anak panah merah atau hijau di atas pilihan: ia bergerak sepanjang X atau sepanjang Y sahaja, dan bentuk mengikut tetikus di sepanjang garisan itu walaupun dalam paparan rendah, di mana seretan bebas melencong jauh. Anak panah melekat seperti seretan biasa, [[Alt]] melepaskannya, dan selepas itu anda boleh mengklik jarak yang digerakkan dan menaip nilai yang tepat.
 
@@ -219,6 +219,8 @@ Setiap poket ialah lubang biasa yang dikumpulkan bersama bahagiannya, sama seper
 
 Untuk dinding yang lebih tebal, pad timbul pada sesuatu muka atau poket yang dipotong ke dalamnya, alat {{ui:faceTool.title}} berfungsi pada satu muka rata, atau pada beberapa muka daripada satu jasad serentak. Ia juga berfungsi pada STL yang diimport, apabila tiada lakaran untuk diubah. Pilih tepat satu jasad dan klik {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}} pada reben, di sebelah corak lubang. Anda juga boleh klik kanan pada jasad tersebut, atau mencarinya dengan [[Ctrl]]+[[K]].
 
+![Tetingkap alat Permukaan selepas satu permukaan kotak dipilih: arah ke luar atau ke dalam, sorong masuk, jejari penjuru, kedalaman dan butang Cipta.](shot:face-tool)
+
 1. Klik satu muka rata pada jasad. Seperti corak lubang, keseluruhan muka rata di sekeliling klik anda dikira; muka melengkung tidak berfungsi di sini, begitu juga dinding bulat. Pada kumpulan atau himpunan, muka tersebut bersambung merentasi bahagian yang bertemu, seperti corak lubang. Pemilihan kekal terbuka: klik pada muka lain pada jasad akan menambahnya, dan klik pada muka yang sudah dipilih, atau pada bahagian yang ditunjukkan keluar daripadanya, akan mengeluarkannya semula. Satu muka sudah memadai.
 2. Di dalam tetingkap, untuk semua muka yang dipilih serentak:
    - **{{ui:faceTool.direction}}:** pilih {{ui:faceTool.direction.out}} untuk bahan yang menonjol di atas muka atau {{ui:faceTool.direction.in}} untuk poket yang dipotong ke dalamnya. Poket tidak akan pergi lebih dalam daripada jasad di belakang muka itu; pada jasad berongga ia masih boleh menembusi ke rongga. Dengan beberapa muka, semua poket mempunyai kedalaman yang sama, jadi muka dengan jasad paling nipis di belakangnya menentukan had.
@@ -242,6 +244,8 @@ Apabila semua bahagian yang dipilih adalah daripada satu jenis, seperti beberapa
 ## Menskala mengikut peratus
 
 Untuk menjadikan satu atau beberapa bahagian lebih besar atau lebih kecil mengikut kadar yang sama, contohnya semua bahagian fail cetakan sebanyak 20 %, gunakan {{ui:scalePercent.title}}. Pilih bahagian-bahagian tersebut, klik kanan padanya dan pilih {{ui:scalePercent.title}}, atau carinya dengan [[Ctrl]]+[[K]].
+
+![Tetingkap Skala mengikut peratus untuk dua bahagian terpilih: Peratus atau Skala model, saiz baharu dan Bersama-sama atau Setiap bahagian di tempatnya.](shot:scale-percent)
 
 Di bawah {{ui:scalePercent.percent}} anda taip saiz baharu sebagai peratusan daripada saiz semasa: 120 % ialah seperlima lebih besar, 50 % separuh saiz. Lebar, kedalaman dan tinggi berubah secara sekata, jadi perkadaran kekal. Bahagian bawah kekal di tempatnya, supaya tiada apa yang tenggelam ke dalam plat.
 

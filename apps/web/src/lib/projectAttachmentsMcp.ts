@@ -189,10 +189,13 @@ export async function attachmentMcpCommand(action: string, params: Record<string
     const others = attachments.filter((entry) => entry.id !== attachment.id).map((entry) => entry.name);
     const problem = attachmentNameProblem(newName, others);
     if (problem) throw new AttachmentError(problem, newName);
+    if (newName === attachment.name) {
+      return { attachment: summary(attachment), previousName: attachment.name, unchanged: true };
+    }
     // The type goes by the extension, so a new extension has to fit the content as an upload would.
     const renamed = await projectAttachmentFromBytes(newName, attachment.bytes, attachment.id);
     context.setAttachments(withAttachmentReplaced(attachments, attachment.id, renamed));
-    return { attachment: summary(renamed), previousName: attachment.name };
+    return { attachment: summary(renamed), previousName: attachment.name, unchanged: false };
   }
 
   if (action === "remove_attachment") {

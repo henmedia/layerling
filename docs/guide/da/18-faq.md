@@ -120,7 +120,7 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
 
-I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke.
+I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, sætter du i stedet hak i {{ui:workspace.spaceMouse3dx}}: så flytter 3DxWare visningen i alle browsere, og musens knapper kan køre layerlings kommandoer, indstillet i 3DxWares indstillinger.
 
 Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,12 @@ Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
 Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagfra eller fra siden, svinger designet rundt for at komme dertil. Vil du beholde visningen drejet, som den står, så åbn indstillingerne og slå {{ui:workspace.viewCubeKeepsTurn}} til under {{ui:workspace.appearance}}: Top og Bund, og tasterne [[5]] og [[6]], ser så lige ned eller op og beholder drejningen, afrundet til nærmeste kvarte omgang.
 
 Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
+
+### Hvorfor flimrer to flugtende flader, eller hvordan ser jeg, at to flader flugter?
+
+Åbn indstillingerne og find {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som forhindrer flimren på flugtende flader og roligt markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering (meget fine net over 20.000 trekanter springes over). Vælg {{ui:workspace.flushFacesCalm}}, hvis du foretrækker en rolig visning helt uden markeringer, eller {{ui:workspace.flushFacesFlicker}} for at få den tidligere flimren tilbage (varierer efter grafikkort og browser).
+
+Mere: [Udseende: aksepile og kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### Mål eller håndtag dækker min lille del. Hvordan skjuler jeg dem?
 
@@ -208,7 +214,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
+Så er browserens lager for layerling.com sandsynligvis beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -449,6 +455,12 @@ Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
 
 Mere: [Former](chapter:shapes#formens-indstillinger)
+
+### Hvordan lægger jeg en tekst ind i en anden del, så den ligger i plan?
+
+Placér teksten, så den rækker lige så dybt ind i delen, som den skal være indlagt, og dens overside ligger i plan med overfladen. Vælg teksten og delen, klik på {{ui:editor.tool.cutOut}}, lad {{ui:cutOut.clearance}} stå på 0 og klik på {{ui:cutOut.apply}}: Delen får en lomme i bogstavernes form, og teksten bliver stående i den i plan med overfladen som et legeme for sig, du kan give en anden farve eller printe i et andet filament. Et logo eller et hvilket som helst andet massivt legeme fungerer på samme måde.
+
+Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Print og eksport
 

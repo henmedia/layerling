@@ -78,11 +78,11 @@ De naam van het ontwerp ({{ui:confirm.projectName}}) staat helemaal bovenaan. Kl
 
 ### Uitlijnraster
 
-{{ui:inspector.snapGrid}}, onderaan de eigenschappen, is de stap waarop verplaatsen en vergroten vastklikt. Ernaast verandert de kleine schakelaar **mm | in** de eenheid. Meer in [Beeld en werkvlak](chapter:weergave-en-werkvlak).
+{{ui:inspector.snapGrid}}, onderaan de eigenschappen, is de stap waarop verplaatsen en vergroten vastklikt. Ernaast verandert de kleine schakelaar **mm | in | stud** de eenheid. Meer in [Beeld en werkvlak](chapter:weergave-en-werkvlak).
 
-### Eenheid: millimeters of inches
+### Eenheid en schaal
 
-De schakelaar **mm | in** naast {{ui:inspector.snapGrid}} verandert de eenheid, het raster van de plaat en de vangstap, voor dit ontwerp.
+De schakelaar **mm | in | stud** naast {{ui:inspector.snapGrid}} verandert de eenheid, het raster van de plaat en de vangstap, voor dit ontwerp.
 
 ### De voettekst
 
@@ -96,6 +96,8 @@ De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder 
 ### Voorbeeld en presentatie
 
 Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken in de 3D-editor, niet in een schets. In de presentatie draait [[T]] of de knop {{ui:viewMode.turntable}} de weergave langzaam rond het model, om het te laten zien of voor een korte schermvideo; slepen met de muis houdt hem vast.
+
+![De voorbeeldmodus: alleen het werkvlak met raster, de weergavekubus en het model blijven over, en rechtsboven de knop Voorbeeld verlaten.](shot:preview-mode)
 
 ## Je eerste onderdeel
 

@@ -56,7 +56,7 @@ Bir şekli çalışma düzlemi üzerinde sürüklediğinizde diğer şekillere y
 
 Yeniden boyutlandırma da yakalanır: bir yan tutamacı sürüklediğinizde o kenar diğer şekillerin kenarlarında ve merkezlerinde ve karşılaştığı duvarda —bir kutunun, içi boşaltılmış bir gövdenin veya içe aktarılmış bir kasanın iç duvarında da— durur ve pembe çizgi nerede durduğunu gösterir. Bu ölçü ızgara dışında bile tam olarak korunur. Böylece bir parça bir kasayı duvardan duvara doldurur: bir duvara yaslayın ve diğer kenarını karşı duvara sürükleyin. [[Alt]] ile şekil merkezinden büyür ve sürüklenen kenar aynı şekilde yakalanır; [[Shift]] ile oranlarını korur ve yakalanmaz. Bu, düz çalışma düzleminde kenarları X ve Y boyunca dik duran şekiller için çalışır ve {{ui:workspace.objectSnap}} bunu taşırken yakalama ile birlikte kapatır. Bir köşe tutamacı her iki kenarını da aynı şekilde yakalar, böylece bir parça tek sürüklemeyle kasanın köşesini doldurur; tek başına seçiliyken yuvarlak bir gövde, bir vida dişi, bir Gridfinity kutusu, dış çizgisi olmayan bir Gridfinity taban plakası veya kavisli ya da çerçevesine gerilmemiş bir metin köşesinden yakalanmaz: tek bir çapı, tam birimleri veya harflerinin etrafındaki çerçeveyi korur.
 
-Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basılı tutun: şekil X veya Y yönlerinden hangisinde daha uzağa sürüklediyseniz onu izler, diğerine dokunmaz. [[Shift]] tuşuna sürüklemeye başladıktan sonra basmanız en iyisidir; henüz seçili olmayan bir şekil üzerinde [[Shift]] ile tıklamak onu yalnızca seçime ekler.
+Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basılı tutun: şekil X veya Y yönlerinden hangisinde daha uzağa sürüklediyseniz onu izler, diğerine dokunmaz. [[Shift]] tuşuna sürüklemeye başladıktan sonra basmanız en iyisidir; henüz seçili olmayan bir şekil üzerinde [[Shift]] ile tıklamak onu yalnızca seçime ekler. Ekseni kendiniz seçmek için sürüklerken [[X]] veya [[Y]] tuşuna dokunun; aynı tuş yeniden bırakır.
 
 Veya seçimin üzerindeki kırmızı ya da yeşil oku çekin: bu yalnızca X veya Y boyunca hareket eder ve serbest sürüklemenin çok uzağa kaçtığı alçak bir bakış açısında bile şekil o çizgi boyunca fareyi takip eder. Oklar da sürükleme gibi yakalanır, [[Alt]] yakalamayı bırakır ve sonrasında kat edilen mesafeye tıklayıp tam değeri yazabilirsiniz.
 
@@ -219,6 +219,8 @@ Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bi
 
 Daha kalın bir duvar, bir yüzey üzerinde yükseltilmiş bir çıkıntı ya da içine oyulmuş bir cep oluşturmak için {{ui:faceTool.title}} aracı tek bir düz yüzeyde veya aynı gövdenin birden fazla düz yüzeyinde aynı anda çalışır. Değiştirilecek bir eskizi olmayan içe aktarılmış bir STL üzerinde de çalışır. Tam olarak bir gövde seçin ve şeridin {{ui:editor.section.mirrorPattern}} grubunda, delik dizisinin yanındaki {{ui:faceTool.title}} aracına tıklayın. Gövdeye sağ tıklayabilir veya [[Ctrl]]+[[K]] ile de bulabilirsiniz.
 
+![Bir kutunun bir yüzü seçildikten sonra Yüz aracının penceresi: dışa veya içe yön, içeri çekme, köşe yarıçapı, derinlik ve Oluştur düğmesi.](shot:face-tool)
+
 1. Gövdenin düz bir yüzeyine tıklayın. Delik dizisinde olduğu gibi, tıkladığınız yerin etrafındaki tüm düz yüzey geçerli olur; kavisli bir yüzey ya da yuvarlak bir duvar burada çalışmaz. Bir grupta veya bir pakette yüzey, delik dizisinde olduğu gibi birbirine değen parçalar boyunca devam eder. Seçim açık kalır: gövdenin başka bir yüzeyine tıklamak onu ekler; seçilmiş bir yüzeye veya ondan dışarı doğru gösterilen parçaya tıklamak onu yeniden çıkarır. Tek bir yüzey yeterlidir.
 2. Pencerede, seçilen tüm yüzeyler için aynı anda:
    - **{{ui:faceTool.direction}}:** Yüzey üzerinde duran bir malzeme için {{ui:faceTool.direction.out}}, yüzeyin içine oyulmuş bir cep için {{ui:faceTool.direction.in}} seçin. Bir cep, yüzeyin arkasındaki gövdeden daha derine gidemez; içi boş bir gövdede yine de boşluğa ulaşabilir. Birden fazla yüzeyde tüm cepler eşit derinliktedir; bu nedenle arkasında en az gövde bulunan yüzey sınırı belirler.
@@ -242,6 +244,8 @@ Seçilen tüm parçalar aynı türden olduğunda (örneğin birkaç silindir vey
 ## Yüzdeyle ölçekleme
 
 Bir veya birden fazla parçayı aynı oranda büyütmek veya küçültmek için — örneğin bir baskı dosyasındaki tüm parçaları %20 büyütmek için — {{ui:scalePercent.title}} aracını kullanın. Parçaları seçin, üzerlerine sağ tıklayıp {{ui:scalePercent.title}} seçeneğini seçin veya [[Ctrl]]+[[K]] ile arayın.
+
+![İki seçili parça için Yüzdeyle ölçekle penceresi: Yüzde veya Model ölçeği, yeni boyut ve Birlikte veya Her biri yerinde.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} altında yeni boyutu mevcut boyutun yüzdesi olarak yazarsınız: %120 beşte bir daha büyük, %50 ise yarı boyuttadır. Genişlik, derinlik ve yükseklik aynı oranda değişir, böylece oranlar korunur. Alt kenar olduğu yerde kalır, bu nedenle hiçbir şey tablanın içine batmaz.
 

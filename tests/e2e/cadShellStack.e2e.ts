@@ -207,6 +207,7 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
       const level = kernel.getSubShapes(stacked, "face")
         .map((face) => ({ box: kernel.getBoundingBox(face), area: kernel.getSurfaceArea(face) }))
         .filter(({ box }) => Math.abs(box.ymax - box.ymin) < 1e-6);
+      expect(level.length).toBeGreaterThanOrEqual(3);
       expect(level.every(({ area }) => area > 100), JSON.stringify(level.map(({ box, area }) => [box.ymin, area]))).toBe(true);
     }
   });

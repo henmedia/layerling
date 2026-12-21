@@ -213,6 +213,8 @@ Zolang de tekst is geselecteerd, toont een dunne blauwe cirkel de cirkel waarop 
 
 Moet de tekst een golf of de omtrek van een onderdeel volgen in plaats van een cirkel? Zet {{ui:prop.textPath}} aan in de instellingen van de tekst. De tekst volgt eerst een zachte golf. Klik op {{ui:inspector.editTextPath}} of dubbelklik op de tekst en de lijn opent in de schetsweergave, met de andere lichamen eromheen. Teken hem zoals je wilt, met rechte lijnen, bogen of curven, en rond de schets af.
 
+![Een tekst die zijn eigen golflijn volgt, van boven gezien, met de schakelaar Op eigen curve aangezet in de instellingen.](shot:text-path)
+
 - Het moet één enkele lijn zijn, open of gesloten.
 - De tekst staat midden op de lijn en leest van links naar rechts. Op een gesloten lijn loopt hij met de klok mee langs de buitenkant, met zijn midden bovenaan.
 - **{{ui:prop.textPathUpright}}:** De letters blijven rechtop staan in plaats van met de lijn mee te hellen.

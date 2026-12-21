@@ -256,7 +256,7 @@ function VaseDrawingHost({
         send(false);
       },
       tr: (key, params) => t(key as MessageKey, params),
-      note: vaseNote,
+      note: (text) => vaseNote(text),
       locale: numberLocale(),
       readMesh: readMeshTriangles,
       edgeLasso: EDGE_LASSO,

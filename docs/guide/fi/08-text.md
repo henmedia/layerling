@@ -213,6 +213,8 @@ Kun teksti on valittuna, ohut sininen ympyrä näyttää ympyrän, jolla perusli
 
 Pitäisikö tekstin seurata aaltoa tai osan ääriviivaa ympyrän sijaan? Kytke {{ui:prop.textPath}} päälle tekstin asetuksissa. Aluksi teksti seuraa loivaa aaltoa. Napsauta {{ui:inspector.editTextPath}} tai kaksoisnapsauta tekstiä, niin viiva avautuu luonnosnäkymässä muiden kappaleiden keskellä. Piirrä se haluamallasi tavalla suorista, kaarista tai käyristä ja viimeistele luonnos.
 
+![Teksti, joka seuraa omaa aaltoilevaa viivaansa, ylhäältä nähtynä, ja asetuksissa kytkin Omalla käyrällä päällä.](shot:text-path)
+
 - Viivoja saa olla vain yksi, avoin tai suljettu.
 - Teksti on viivan keskellä ja luetaan vasemmalta oikealle. Suljetulla viivalla se kulkee ulkopuolella myötäpäivään, keskikohta ylhäällä.
 - **{{ui:prop.textPathUpright}}:** Kirjaimet pysyvät pystyssä eivätkä kallistu viivan mukana.

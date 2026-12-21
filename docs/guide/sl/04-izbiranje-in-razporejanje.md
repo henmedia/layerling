@@ -56,7 +56,7 @@ Obliko lahko povlečeš čez rob plošče in jo pustiš tam, približno za širi
 
 Pripenjanje deluje tudi pri spreminjanju velikosti: ko vlečeš stranski ročaj, se ta stranica ustavi na robovih in središčih drugih oblik in ob steni, v katero zadene, tudi ob notranji steni škatle, izdolbenega telesa ali uvoženega ohišja, rožnata črta pa pokaže kje. Ta mera ostane natančno taka, zunaj mreže. Tako del zapolni ohišje od stene do stene: prisloni ga k eni steni in njegovo drugo stranico povleci do nasprotne. Z [[Alt]] oblika raste iz sredine in vlečena stranica se pripne enako; s [[Shift]] obdrži razmerja in se ne pripne. To deluje na ravni delovni ravnini za oblike, ki stojijo pokonci s stranicami vzdolž X in Y, {{ui:workspace.objectSnap}} pa to izklopi skupaj s pripenjanjem med premikanjem. Kotni ročaj se enako pripne z obema stranicama, tako da del v enem potegu zapolni kot ohišja; okroglo telo, navoj, posoda Gridfinity, podstavek brez obrisa in besedilo po loku ali ne raztegnjeno na okvir, izbrani sami, se v kotu ne pripnejo: tam ohranijo en premer, cele enote ali okvir okoli črk.
 
-Če pri vlečenju držiš [[Shift]], ostane gibanje na eni osi: oblika sledi smeri, X ali Y, v katero si vlekel dalje, drugo pa pusti nedotaknjeno. Najbolje je, da [[Shift]] pritisneš šele, ko že vlečeš; na obliki, ki še ni izbrana, klik s [[Shift]] samo doda k izboru.
+Če pri vlečenju držiš [[Shift]], ostane gibanje na eni osi: oblika sledi smeri, X ali Y, v katero si vlekel dalje, drugo pa pusti nedotaknjeno. Najbolje je, da [[Shift]] pritisneš šele, ko že vlečeš; na obliki, ki še ni izbrana, klik s [[Shift]] samo doda k izboru. Če želiš os izbrati sam, med vlečenjem tapni [[X]] ali [[Y]]; ista tipka znova jo sprosti.
 
 Ali povleci rdečo ali zeleno puščico na vrhu izbire: premika samo vzdolž X ali samo vzdolž Y, oblika pa sledi miški po tej črti tudi v nizkem pogledu, kjer prosto vlečenje uide daleč. Puščici se pripenjata kot pri vlečenju, [[Alt]] to izklopi, prevoženo razdaljo pa lahko potem klikneš in vpišeš natančno.
 
@@ -219,6 +219,8 @@ Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.u
 
 Za debelejšo steno, dvignjeno ploščico na ploskvi ali vanjo izrezan žep orodje {{ui:faceTool.title}} dela na eni ravni ploskvi ali na več ploskvah enega telesa hkrati. Deluje tudi na uvoženem STL, ki nima skice za spreminjanje. Izberi natanko eno telo in v skupini {{ui:editor.section.mirrorPattern}} orodne vrstice klikni {{ui:faceTool.title}}, tik ob vzorcu lukenj. Lahko tudi z desnim gumbom klikneš na telo ali ga poiščeš s [[Ctrl]]+[[K]].
 
+![Okno orodja Ploskev po izbiri ene ploskve škatle: smer navzven ali navznoter, zamik, polmer vogalov, globina in gumb Ustvari.](shot:face-tool)
+
 1. Klikni ravno ploskev telesa. Tako kot pri vzorcu lukenj šteje cela ravna ploskev okoli tvojega klika; ukrivljena ploskev tu ne gre, tudi okrogla stena ne. Pri skupini ali svežnju se ploskev kot pri vzorcu lukenj razteza čez dele, ki se stikajo. Izbiranje ostane odprto: klik na drugo ploskev telesa jo doda, klik na izbrano ploskev ali na del, ki sega iz nje, pa jo spet odstrani. Dovolj je ena ploskev.
 2. V oknu, za vse izbrane ploskve hkrati:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} za material na ploskvi ali {{ui:faceTool.direction.in}} za žep, izrezan vanjo. Žep ne gre globlje od telesa za ploskvijo; pri izdolbenem telesu lahko vseeno seže do votline. Pri več ploskvah so vsi žepi enako globoki, zato mejo določa ploskev, za katero je telesa najmanj.
@@ -242,6 +244,8 @@ Umetna inteligenca lahko isto naredi prek vmesnika MCP, z `layerling_push_face` 
 ## Povečava v odstotkih
 
 Če naj se en del ali več delov poveča ali zmanjša za isti delež, na primer vsi deli neke tiskalne datoteke za 20 %, uporabi {{ui:scalePercent.title}}. Izberi dele, klikni nanje z desnim gumbom in izberi {{ui:scalePercent.title}}, ali ga poišči s [[Ctrl]]+[[K]].
+
+![Okno Povečaj ali pomanjšaj v odstotkih za dva izbrana dela: Odstotki ali Merilo, nova velikost ter Skupaj ali Vsak na svojem mestu.](shot:scale-percent)
 
 Pri {{ui:scalePercent.percent}} vpišeš novo velikost v odstotkih sedanje: 120 % je petino večje, 50 % pol manjše. Širina, globina in višina se pri tem spremenijo enako, razmerja torej ostanejo. Spodnja stran ostane, kjer je, tako da nič ne zdrsne v ploščo.
 

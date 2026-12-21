@@ -8,7 +8,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
  */
 
 /** The kinds of item that are a body of their own. */
-const BODY_ITEMS = /^(MANIFOLD_SOLID_BREP|BREP_WITH_VOIDS|FACETED_BREP|SHELL_BASED_SURFACE_MODEL)\b/;
+const BODY_ITEMS = /^(MANIFOLD_SOLID_BREP|BREP_WITH_VOIDS|FACETED_BREP|SHELL_BASED_SURFACE_MODEL)\b/i;
 
 /** The few colours a file can name instead of giving their numbers. */
 const NAMED_COLORS: Record<string, string> = {
@@ -56,8 +56,10 @@ function withoutStrings(body: string) {
 }
 
 const COLOUR_RGB = new RegExp(`^COLOUR_RGB\\s*\\(\\s*(?:${STRING}|\\$)\\s*,\\s*([-\\d.E+]+)\\s*,\\s*([-\\d.E+]+)\\s*,\\s*([-\\d.E+]+)\\s*\\)`, "i");
-const PRODUCT = new RegExp(`^PRODUCT\\s*\\(\\s*${STRING}\\s*,\\s*${STRING}`);
-const LINK_KINDS = /^(?:PRODUCT_DEFINITION_FORMATION|PRODUCT_DEFINITION\s*\(|PRODUCT_DEFINITION_SHAPE\s*\(|SHAPE_DEFINITION_REPRESENTATION\s*\(|SHAPE_REPRESENTATION_RELATIONSHIP\s*\()/;
+const PRODUCT = new RegExp(`^PRODUCT\\s*\\(\\s*(?:${STRING}|\\$)\\s*,\\s*${STRING}`, "i");
+const COMPLEX_SRR = /^\([\s\S]*\bSHAPE_REPRESENTATION_RELATIONSHIP\s*\(/i;
+const SRR_KIND = /^(?:SHAPE_REPRESENTATION_RELATIONSHIP\s*\(|\([\s\S]*\bSHAPE_REPRESENTATION_RELATIONSHIP\s*\()/i;
+const LINK_KINDS = /^(?:PRODUCT_DEFINITION_FORMATION|PRODUCT_DEFINITION\s*\(|PRODUCT_DEFINITION_SHAPE\s*\(|SHAPE_DEFINITION_REPRESENTATION\s*\(|SHAPE_REPRESENTATION_RELATIONSHIP\s*\()/i;
 
 function references(body: string) {
   return Array.from(withoutStrings(body).matchAll(/#(\d+)/g), (match) => Number(match[1]));
@@ -75,7 +77,7 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
 
   // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
   // turn strings and statements round for the whole file (including comment stripping).
-  const data = /ENDSEC\s*;\s*DATA\b[^;]*;/i.exec(text);
+  const data = /ENDSEC\s*;(?:\s|\/\*[\s\S]*?\*\/)*DATA\b[^;]*;/i.exec(text);
   const cleaned = withoutComments(data ? text.slice(data.index + data[0].length) : text);
   const entities = new Map<number, string>();
   const styledBodies: string[] = [];
@@ -129,9 +131,9 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     const body = cleaned.slice(bodyStart, cur).trim();
     pos = cur + 1;
     entities.set(id, body);
-    if (/^STYLED_ITEM\s*\(/.test(body)) styledBodies.push(body);
-    else if (/^OVER_RIDING_STYLED_ITEM\s*\(/.test(body)) overridingStyledBodies.push(body);
-    else if (/^PRODUCT\s*\(/.test(body)) products.push([id, body]);
+    if (/^STYLED_ITEM\s*\(/i.test(body)) styledBodies.push(body);
+    else if (/^OVER_RIDING_STYLED_ITEM\s*\(/i.test(body)) overridingStyledBodies.push(body);
+    else if (/^PRODUCT\s*\(/i.test(body)) products.push([id, body]);
   }
 
   // `tried`: how near the top an entity was already looked through without a colour. Nothing more is found in it from as
@@ -169,16 +171,30 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   if (!itemColors.size) return result;
 
   // Who refers to whom for the product-to-representation chain only, skipping geometry entities (>99% of large files).
+  const ownedReps = new Set<number>();
+  const assemblyLinks = new Set<number>();
   const referredBy = new Map<number, number[]>();
   for (const [id, body] of entities) {
-    if (!LINK_KINDS.test(body)) continue;
-    for (const reference of references(body)) {
+    if (/^CONTEXT_DEPENDENT_SHAPE_REPRESENTATION\s*\(/i.test(body)) {
+      const firstRef = references(body)[0];
+      if (firstRef !== undefined) assemblyLinks.add(firstRef);
+      continue;
+    }
+    if (!LINK_KINDS.test(body) && !(body.charCodeAt(0) === 40 && COMPLEX_SRR.test(withoutStrings(body)))) continue;
+    const refs = references(body);
+    if (/^SHAPE_DEFINITION_REPRESENTATION\s*\(/i.test(body) && refs.length) {
+      ownedReps.add(refs[refs.length - 1]);
+    }
+    for (const reference of refs) {
       const list = referredBy.get(reference);
       if (list) list.push(id);
       else referredBy.set(reference, [id]);
     }
   }
-  const referring = (id: number, kind: RegExp) => (referredBy.get(id) ?? []).filter((other) => kind.test(entities.get(other) ?? ""));
+  const referring = (id: number, kind: RegExp) => (referredBy.get(id) ?? []).filter((other) => {
+    const body = entities.get(other) ?? "";
+    return kind.test(kind === SRR_KIND && body.charCodeAt(0) === 40 ? withoutStrings(body) : body);
+  });
 
   for (const [product, body] of products) {
     // A product has an id and a name; the kernel names the entry after either, so the colours go under both.
@@ -187,10 +203,10 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     const name = unquoted(rawName);
     if (!id && !name) continue;
     const representations = new Set<number>();
-    for (const formation of referring(product, /^PRODUCT_DEFINITION_FORMATION/)) {
-      for (const definition of referring(formation, /^PRODUCT_DEFINITION\s*\(/)) {
-        for (const shape of referring(definition, /^PRODUCT_DEFINITION_SHAPE\s*\(/)) {
-          for (const link of referring(shape, /^SHAPE_DEFINITION_REPRESENTATION\s*\(/)) {
+    for (const formation of referring(product, /^PRODUCT_DEFINITION_FORMATION/i)) {
+      for (const definition of referring(formation, /^PRODUCT_DEFINITION\s*\(/i)) {
+        for (const shape of referring(definition, /^PRODUCT_DEFINITION_SHAPE\s*\(/i)) {
+          for (const link of referring(shape, /^SHAPE_DEFINITION_REPRESENTATION\s*\(/i)) {
             const ids = references(entities.get(link)!);
             representations.add(ids[ids.length - 1]);
           }
@@ -198,15 +214,20 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
       }
     }
     // The bodies often sit in a second representation tied to the first without a placement of its own.
+    // Assembly placements (CONTEXT_DEPENDENT_SHAPE_REPRESENTATION) and representations owned by another
+    // product's SHAPE_DEFINITION_REPRESENTATION are never pulled into this product.
     for (const representation of [...representations]) {
-      for (const link of referring(representation, /^SHAPE_REPRESENTATION_RELATIONSHIP\s*\(/)) {
-        references(entities.get(link)!).forEach((other) => representations.add(other));
+      for (const link of referring(representation, SRR_KIND)) {
+        if (assemblyLinks.has(link)) continue;
+        references(entities.get(link)!).forEach((other) => {
+          if (!ownedReps.has(other) && /REPRESENTATION\s*\(/i.test(entities.get(other) ?? "")) representations.add(other);
+        });
       }
     }
     const colors: Array<string | undefined> = [];
     for (const representation of representations) {
       // Quoted texts emptied first: a name with a bracket or an apostrophe in it cut the list of items short.
-      const items = /^[A-Z_]+\s*\(\s*(?:''|\$)\s*,\s*\(([^)]*)\)/.exec(withoutStrings(entities.get(representation) ?? ""))?.[1] ?? "";
+      const items = /^[A-Z_]+\s*\(\s*(?:''|\$)\s*,\s*\(([^)]*)\)/i.exec(withoutStrings(entities.get(representation) ?? ""))?.[1] ?? "";
       for (const item of references(items)) {
         if (BODY_ITEMS.test(entities.get(item) ?? "")) colors.push(itemColors.get(item));
       }

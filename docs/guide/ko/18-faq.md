@@ -120,7 +120,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 ### 3D 마우스가 인식되지 않거나 반대 방향으로 움직입니다. 어떻게 해야 하나요?
 
-Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다.
+Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다. Firefox와 Safari에서, 또는 3Dconnexion의 드라이버인 3DxWare가 있으면 대신 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. 그러면 3DxWare가 모든 브라우저에서 화면을 움직이고, 마우스 버튼으로 3DxWare 설정에서 지정한 layerling 명령을 실행할 수 있습니다.
 
 자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,12 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 위(Top) 보기는 항상 빌드 플레이트의 앞쪽이 화면 아래로 오도록 뷰를 회전시키기 때문입니다. 뒤쪽이나 옆쪽에서 보고 있었다면 그 방향에 맞추기 위해 디자인이 돌아갑니다. 현재 회전 각도를 유지한 채 위에서 보려면 설정을 열고 {{ui:workspace.appearance}} 항목 아래에서 {{ui:workspace.viewCubeKeepsTurn}} 옵션을 켜세요. 그러면 위·아래 보기와 [[5]] 및 [[6]] 키를 눌렀을 때 가장 가까운 90도 회전 각도를 유지한 채 수직 위나 아래로 바라보게 됩니다.
 
 자세히 보기: [모양: 보기](chapter:view-and-workplane#appearance-the-view)
+
+### 맞닿은 두 면이 왜 깜빡이나요? 두 면이 같은 평면에 있는지 어떻게 확인하나요?
+
+설정을 열고 {{ui:workspace.appearance}} 아래의 {{ui:workspace.flushFaces}}를 확인하세요. 기본값은 {{ui:workspace.flushFacesHatch}}이며 맞닿은 면의 깜빡임을 막으면서 선택한 개체와 다른 보이는 개체 사이에 겹치는 평면을 차분한 대각선 빗금으로 표시합니다(삼각형 20,000개 초과 매우 촘촘한 메시는 제외). 표시 없이 차분한 화면을 원하면 {{ui:workspace.flushFacesCalm}}을, 이전과 같은 깜빡임을 다시 보려면 {{ui:workspace.flushFacesFlicker}}(그래픽 카드와 브라우저에 따라 다름)를 선택하세요.
+
+자세히 보기: [모양: 축 화살표와 모서리선](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### 치수나 핸들이 작은 부품을 가립니다. 어떻게 숨기나요?
 
@@ -208,7 +214,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
+layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 높습니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +455,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 모든 길이 입력란은 숫자 뒤에 단위(`mm`, `cm`, `m`, `in` 또는 `"`, `ft` 또는 `'`, `stud`)를 입력하면 해당 입력란의 단위로 자동 변환합니다. 인치 분수(`1 5/8 in`), 여러 단위(`1 ft 2 in`), 덧셈(`1 in + 3 mm`)도 지원합니다. 퍼센트는 현재 값에 적용됩니다. `50%`는 절반, `110%`는 10% 증가이며 `(40+10)%`도 됩니다. `10+10%`처럼 덧셈에 퍼센트 기호가 들어간 식은 10.1인지 11인지 모호하므로 무시됩니다. 대신 `110%` 또는 `10*1.1`을 입력하세요.
 
 자세히 보기: [도형](chapter:shapes#the-shape-s-settings)
+
+### 글자를 다른 부품에 면이 맞게 끼워 넣으려면 어떻게 하나요?
+
+글자를 끼워 넣고 싶은 깊이만큼 부품 안으로 들어가게, 그리고 윗면이 표면과 같은 높이가 되게 놓습니다. 글자와 부품을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭한 뒤, {{ui:cutOut.clearance}}은(는) 0으로 두고 {{ui:cutOut.apply}}을(를) 클릭합니다. 부품에 글자 모양의 포켓이 생기고, 글자는 표면과 같은 높이로 그 안에 남습니다. 글자는 별도의 바디이므로 다른 색을 주거나 다른 필라멘트로 출력할 수 있습니다. 로고나 다른 솔리드도 같은 방법으로 됩니다.
+
+자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## 출력 및 내보내기
 

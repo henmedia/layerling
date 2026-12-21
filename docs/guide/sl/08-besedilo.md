@@ -213,6 +213,8 @@ Dokler je besedilo izbrano, tanek moder krog kaže krožnico, po kateri teče os
 
 Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklopi {{ui:prop.textPath}}. Besedilo najprej sledi blagemu valu. Klikni {{ui:inspector.editTextPath}} ali dvoklikni besedilo in črta se odpre v pogledu skice, z drugimi telesi okoli nje. Nariši jo po želji, z ravnimi črtami, loki ali krivuljami, in zaključi skico.
 
+![Besedilo, ki sledi svoji valoviti črti, pogled od zgoraj, v nastavitvah je vklopljeno stikalo Na lastni krivulji.](shot:text-path)
+
 - Biti mora ena sama črta, odprta ali zaprta.
 - Besedilo stoji na sredini črte in se bere od leve proti desni. Na zaprti črti teče po zunanji strani v smeri urinega kazalca, s sredino zgoraj.
 - **{{ui:prop.textPathUpright}}:** Črke ostanejo pokončne, namesto da bi se nagibale s črto.

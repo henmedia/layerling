@@ -112,6 +112,8 @@ export type CadModifierBoreFlat = {
    * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
    */
   spline?: { teeth: number; tip: number; foot: number };
+  /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  rotation?: number;
 };
 
 export type CadModifierProfileLoop = {
@@ -244,6 +246,11 @@ export type CadModifierProfilePart = {
   };
   /** Revolution only: a flat-sided shaft bore cut after standing a revolved pulley up along +Y (Discussion #2603). */
   pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
+  /**
+   * Revolution only: revolve each loop in `loops` into its own solid and combine them as a compound
+   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts).
+   */
+  separateParts?: boolean;
   /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer

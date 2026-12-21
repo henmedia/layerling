@@ -56,16 +56,23 @@ export function backupNamePrefix(name: string) {
 /** File names for the designs: readable, safe on every system, never twice the same. */
 export function backupEntryNames(projectNames: string[], fallback = "design") {
   const used = new Set<string>();
+  const nextNumber = new Map<string, number>();
   return projectNames.map((projectName) => {
-    const base = projectName
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(/^\.+/, "")
-      .slice(0, 120) || fallback;
+    const base = safeSegment(projectName, fallback);
     let name = `${base}.lyl`;
-    for (let number = 2; used.has(name.toLowerCase()); number += 1) name = `${base} (${number}).lyl`;
-    used.add(name.toLowerCase());
+    let key = name.toLowerCase();
+    if (used.has(key)) {
+      const baseKey = base.toLowerCase();
+      let number = nextNumber.get(baseKey) ?? 2;
+      for (;;) {
+        name = `${base} (${number}).lyl`;
+        key = name.toLowerCase();
+        if (!used.has(key)) break;
+        number += 1;
+      }
+      nextNumber.set(baseKey, number + 1);
+    }
+    used.add(key);
     return name;
   });
 }
@@ -87,12 +94,24 @@ export function safeSegment(name: string, fallback: string) {
  */
 export function backupEntryPaths(designs: ReadonlyArray<{ name: string; folder: readonly string[] }>, fallback = "design", folderFallback = "folder") {
   const used = new Set<string>();
+  const nextNumber = new Map<string, number>();
   return designs.map((design) => {
     const directory = design.folder.length ? `${[DESIGN_FOLDERS_BACKUP_ROOT, ...design.folder.map((part) => safeSegment(part, folderFallback))].join("/")}/` : "";
     const base = safeSegment(design.name, fallback);
     let path = `${directory}${base}.lyl`;
-    for (let number = 2; used.has(path.toLowerCase()); number += 1) path = `${directory}${base} (${number}).lyl`;
-    used.add(path.toLowerCase());
+    let key = path.toLowerCase();
+    if (used.has(key)) {
+      const baseKey = `${directory}${base}`.toLowerCase();
+      let number = nextNumber.get(baseKey) ?? 2;
+      for (;;) {
+        path = `${directory}${base} (${number}).lyl`;
+        key = path.toLowerCase();
+        if (!used.has(key)) break;
+        number += 1;
+      }
+      nextNumber.set(baseKey, number + 1);
+    }
+    used.add(key);
     return path;
   });
 }

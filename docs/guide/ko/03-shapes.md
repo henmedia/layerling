@@ -26,13 +26,14 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}} 및 {{ui:shape.pulley}} 및 {{ui:shape.ropePulley}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), 그리고 {{ui:shape.vesaPlate75}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} 및 {{ui:shape.skadisEdgeJoiner}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
 
@@ -105,6 +106,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 원기둥, 원뿔, 파이프, 타원 또는 구멍 같은 둥근 도형에는 속성에 {{ui:prop.sidesFollowSize}} 스위치와 {{ui:prop.sides}} 슬라이더가 있습니다. {{ui:shape.torus}} 도형에는 링 둘레를 결정하는 {{ui:prop.torusSides}} 슬라이더와 튜브 단면을 결정하는 {{ui:prop.torusSteps}} 슬라이더 두 개가 있습니다. 여기서도 사용자가 직접 값을 고정하기 전까지는 크기에 맞춰 면 수가 따라 변하므로 큰 토러스에서도 각진 면이 보이지 않습니다. 이렇게 작동하는 이유는 화면 표시와 STL, 3MF, OBJ 내보내기에서 layerling이 원을 수많은 작은 직선 변으로 이루어진 다각형으로 그리기 때문입니다. 변(면)이 많을수록 매끄러워지지만 삼각형 개수도 그만큼 늘어납니다.
 
+![두 개의 원기둥: 주황색은 8면뿐이고 파란색은 매끄럽습니다. 설정에 '면 수' 슬라이더가 있습니다.](shot:side-count)
+
 {{ui:prop.torusTube}} 값은 위에서 보았을 때 튜브가 얼마나 굵은지 정합니다. 높이는 튜브를 위아래로 누르거나 늘릴 뿐이므로 납작한 링도 가운데 구멍이 유지되며, 튜브 두께가 전체 크기의 절반이 되면 구멍이 닫힙니다. 그보다 더 두꺼워지면 튜브가 링보다 넓어져 바깥쪽은 둥글게 유지되면서 구멍이 있던 위아래 중앙에 보조개처럼 오목한 자국이 남고, 전체 크기와 같아지면 구 모양이 됩니다. 핸들을 드래그하면 튜브 두께도 함께 비례하여 커집니다. 튜브 두께와 토러스의 높이가 정확히 같은 토러스만 모따기, 모깎기 및 STEP 내보내기가 가능한 정밀 바디로 유지됩니다.
 
 {{ui:prop.torusAngle}}(1~360°)는 파이프의 일부만 남깁니다. 틈은 위에서 열리고 양쪽으로 똑같이 아래로 넓어지므로 180°에서는 윗면이 평평한 아래쪽 절반이 남습니다. 바닥은 항상 남으므로 토러스는 판 위에 놓입니다. {{ui:prop.torusRingAngle}}는 위에서 보았을 때 12시 방향에서 시계 방향으로 링의 일부만 남기며 양 끝은 평평합니다. 두 각도는 함께 쓸 수 있습니다. {{ui:prop.torusHollow}}를 켜면 튜브처럼 파이프 속이 비고, 벽 두께는 {{ui:prop.torusWall}}로 정합니다(처음에는 1 mm, 파이프 속이 차 있으면 회색).
@@ -142,8 +145,11 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **윗면의 빨간색 및 초록색 화살표**는 도형을 X축 또는 Y축 방향으로만 이동시킵니다. 자유 드래그 시 도형이 멀리 튀어나가기 쉬운 낮은 시점에서도 마우스를 따라 지정된 축으로만 정확히 움직입니다. 일반 드래그처럼 다른 도형에 스냅되며, 이동한 후에는 이동 거리 수치를 클릭해 정확한 값을 입력할 수 있습니다. 처음부터 [[Alt]]를 누른 채 끌면 파란색 화살표와 마찬가지로 원래 도형은 제자리에 남고 복제본만 이동하며, [[Alt]]를 누르고 있는 동안에는 스냅도 해제됩니다. 이 화살표들이 거슬린다면 설정에서 {{ui:workspace.showSlideArrows}} 옵션을 끌 수 있습니다.
 - **곡선 화살표**는 도형을 회전시킵니다. 처음부터 [[Alt]] 키를 누른 채 돌리면 원래 도형은 그대로 남고 복사본만 회전하므로, 막대와 90° 돌린 복사본으로 십자 모양을 만들 수 있습니다.
 - 도형 옆에 표시되는 **치수 숫자**를 클릭하면 원하는 값을 직접 입력할 수 있는 입력란이 열립니다. [[Enter]]를 누르면 드래그할 때와 마찬가지로 숫자 반대편 모서리를 기준으로 크기가 변하며, [[Alt]]+[[Enter]]를 누르면 중심을 기준으로 양쪽으로 커지므로 다른 도형과 맞춰 놓은 정렬이 흐트러지지 않습니다. 속성에서 {{ui:inspector.keepProportions}} 옵션을 켰거나 [[Shift]]+[[Enter]]를 누르면 나머지 두 치수도 같은 비율로 따라 변합니다. [[Alt]] 없이는 바닥면이 고정된 채 위로만 높이가 커지지만, [[Alt]]+[[Enter]]를 누르면 위아래로도 중심이 유지되므로 파이프를 관통하는 구멍처럼 옆으로 누운 도형도 중심 위치를 잃지 않습니다. 오른쪽 속성 패널의 입력란은 보조 키 없이도 가로세로 중심을 유지하며, [[Alt]]+[[Enter]] 시 높이 중심까지 유지하고 [[Shift]]+[[Enter]] 시 전체 비율을 함께 조절합니다. 옆으로 눕힌 원기둥, 튜브, 원뿔, 타원 같은 둥근 도형의 지름은 이 칸에서 키 없이도 축을 중심으로 커집니다. 플레이트 위에 놓여 있으면 그대로 플레이트 위에 남습니다. [[Tab]]을 누르면 현재 숫자를 적용하고 다음 치수(너비, 깊이, 높이 순)로 넘어가며, [[Shift]]+[[Tab]]은 이전 치수로 돌아갑니다. 속성 패널의 입력란을 클릭한 상태에서는 마우스 휠로도 값을 바꿀 수 있습니다. 한 눈금마다 기본 1단위씩 변하고, [[Shift]]를 누르면 10배(크기·위치 입력란에서는 스냅 그리드 간격), [[Ctrl]]을 누르면 1/10, [[Alt]]를 누르면 1/100 단위로 변합니다. 입력란을 클릭하지 않은 상태에서는 마우스 휠이 패널 스크롤로 작동합니다.
+- 핸들을 잡고 있는 동안에는 마우스 휠이 확대/축소 대신 도형을 조금 키우거나 줄입니다. 한 눈금에 0.01 mm, [[Shift]]를 누르면 0.1 mm입니다. 곡선 화살표는 한 눈금에 0.1° 회전하고, 드래그 중인 물체는 움직이는 방향으로 한 단계 더 나아갑니다. 휠로 더한 값은 손을 뗄 때까지 유지됩니다. 이 단계는 설정의 {{ui:workspace.measurement}}에서 정할 수 있으며, 길이 입력란에 쓸 고정 단계도 그곳에서 정합니다.
 - 드래그하지 않고 **모서리 핸들을 한 번 클릭**하면 너비와 깊이 입력란이 함께 열립니다. 첫 번째 값을 입력하고 [[Tab]]으로 두 번째 값으로 넘어간 뒤 [[Enter]]를 누르면 둘 다 적용됩니다. [[Esc]]는 취소입니다.
 - 핸들이나 치수 숫자에 마우스를 올리거나 드래그 또는 입력하는 동안 오른쪽 속성 패널에서 그에 해당하는 입력란에 주황색 테두리가 표시되어 어떤 값을 바꾸고 있는지 바로 알 수 있습니다. 해당 입력란이 있는 카드가 접혀 있다면 카드 제목에 테두리가 표시됩니다. 핸들을 잡거나 치수 숫자를 열면 속성 패널이 해당 입력란 위치로 자동 스크롤되지만 키보드 포커스는 여전히 도형에 유지됩니다. 드래그하지 않고 상단 핸들이나 가장자리 핸들, X·Y 화살표를 클릭하면 해당 입력란으로 커서가 들어가 숫자가 선택됩니다. 이때 [[↑]] 및 [[↓]] 방향키로 값을 바꿀 수 있으며 마우스 휠과 마찬가지로 [[Shift]], [[Ctrl]], [[Alt]] 키로 조절 단위를 바꿀 수 있습니다. [[Esc]]를 누르거나 작업 화면 빈 곳을 클릭하면 키보드 제어권이 다시 도형으로 돌아옵니다.
+
+![선택한 상자의 핸들: 모서리와 가장자리, 위쪽 화살표, 윗면의 빨간색·초록색 화살표, 곡선 화살표, 모양 옆의 숫자.](shot:handles)
 
 {{ui:editor.tool.layFlat}} 등으로 도형을 직각(90°) 단위로 회전시켜 옆으로 눕히면, 속성 패널의 입력란 이름도 현재 실제로 뻗어 있는 방향에 맞춰 바뀝니다. 즉 위로 솟은 방향이 {{ui:prop.height}}, X축 방향이 {{ui:prop.width}}, Y축 방향이 {{ui:prop.length}}가 됩니다. 다만 카운터싱크의 머리 지름처럼 고유의 명칭을 가진 항목은 원래 이름을 유지합니다. 따라서 누운 도형의 높이를 입력하면 수직 방향 치수가 바뀌며 바닥면은 빌드 플레이트 위에 그대로 붙어 있습니다. 플레이트나 수평 작업 평면 위에 눕혀진 도형의 핸들 역시 바르게 서서 작동하므로, 위쪽 핸들은 위로 끌어올리고 아래쪽 핸들은 작업 평면을 따라 놓인 치수를 도형 원래 축과 무관하게 조절합니다. 직각이 아닌 다른 각도로 기울어진 도형은 입력란에 도형 자체의 치수를 표시하며 그 아래에 안내 문구가 뜹니다. 그 밑에는 기울어진 도형이 공간에서 실제로 차지하는 전체 높이 등을 읽을 수 있도록 전체 크기(읽기 전용)도 함께 표시됩니다.
 
@@ -353,11 +359,13 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
 
-출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
+출력 베드보다 큰 액자: 액자 설정 아래의 {{ui:pictureFrame.split}}을 누르면 {{ui:editor.tool.split}}가 {{ui:split.modeFit}}로 열려, 베드에 들어가는 조각으로 자르고 커넥터로 잇습니다. 버튼 위의 줄은 액자가 통째로 들어가는지, 몇 조각으로 잘리는지 알려 줍니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 ## 모형 집을 위한 건축 부품
 
 모형 집이나 철도 모형 레이아웃에 쓸 문, 창문, 상점 전면, 지붕창, 굴뚝, 가고일, 간판은 라이브러리의 {{ui:library.section.architecture}} 섹션에 있으며, 스타일마다 타일이 하나씩 있습니다. 타일은 그 스타일의 부품을 하나 넣습니다. 그다음 부품 카드의 {{ui:archPart.model}}에서 62개 부품 중 아무거나 고를 수 있고, {{ui:archPart.style}}이나 {{ui:archPart.search}}에 입력한 단어로 범위를 좁힐 수 있습니다. 부품은 설정에서 만들어지므로 언제든지 모든 것을 바꿀 수 있습니다.
+
+![모형 집용 건축 부품, 조절 가능한 아치 창. 카드에 부품 검색, 스타일, 부품 목록, 절단 버튼이 있습니다.](shot:arch-part)
 
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
 - {{ui:archPart.scale}}은(는) 부품을 만드는 철도 모형 축척을 정합니다. O, H0, TT, N 또는 1:100 같은 다른 축척은 {{ui:archPart.scaleOwn}}(으)로 입력합니다. 카탈로그는 O(1:45)로 그려져 있습니다. 다른 축척에서는 {{ui:archPart.width}}, {{ui:archPart.height}}, {{ui:archPart.relief}}이(가) 함께 작아지거나 커지고, 라이브러리에서 꺼내는 다음 부품도 같은 축척으로 시작합니다. {{ui:inspector.keepProportions}}을(를) 켜면 {{ui:archPart.width}}을(를) 바꿀 때 {{ui:archPart.height}}와(과) {{ui:archPart.relief}}도 함께 바뀌고, 그 반대도 같습니다. 입력란에서 [[Shift]]+[[Enter]]를 누르면 그 한 번의 변경에만 똑같이 적용됩니다.
@@ -455,10 +463,20 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ## 블록
 
-{{ui:library.section.bricks}}에는 이미 가진 블록의 돌기에 끼워지는 블록이 있습니다: 플레이트, 블록, 타일, 베이스판, 경사 블록, 원형 블록, 원뿔, 코너 플레이트, 아치, 구멍 블록. 속성의 {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}}, {{ui:brick.plates}}로 어떤 크기든 만들 수 있고, {{ui:brick.play}}로 프린터에 맞게 맞춤을 조정합니다. 돌기에 글자나 제조사 이름이 없는 단순한 부품만 만듭니다. 블록은 돌기를 위로 하고 서포트 없이 출력하세요.
+{{ui:library.section.bricks}}에는 이미 가진 블록의 돌기에 끼워지는 블록이 있습니다: 플레이트, 블록, 타일, 베이스판, 경사 블록, 원형 블록, 원뿔, 코너 플레이트, 아치, 구멍 블록. 각 항목은 출발점이며, 속성에서 어떤 크기로든 만들 수 있습니다. 부품은 이 시스템이 수십 년간 써 온 치수로 만들어집니다. 돌기에서 돌기까지 8 mm, 플레이트 높이 3.2 mm, 블록 높이는 플레이트 세 장입니다. 돌기에 글자나 제조사 이름이 없는 단순한 부품만 만듭니다.
+
+![스터드가 있는 플레이트 위의 2 × 4 블록과 그 설정: 종류, 일반 크기, 스터드 수로 센 길이와 너비, 플레이트 수로 센 높이.](shot:building-bricks)
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 축, 핀, 기어, 바퀴는 핀 구멍과 다른 부품의 십자 구멍에 맞습니다. 기어는 크기 1스터드당 이가 8개라서, 스터드 정수 간격의 핀 구멍에 꽂은 기어끼리 맞물립니다. 기어와 바퀴는 눕혀서, 핀은 세워서, 축은 옆으로 눕혀 출력하세요.
 
 {{ui:brick.type.beam}}과 {{ui:brick.type.crank}}도 핀과 축을 받습니다. 구멍 빔은 돌기마다 핀 구멍이 있고 높이가 폭과 같아서, 길이 2돌기 핀 하나로 빔 두 개를 고정합니다. 크랭크는 한쪽 끝에 십자 구멍, 다른 끝에 손잡이가 있습니다. {{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
-이미 가지고 있는 LEGO® 블록의 스터드에 맞습니다. LEGO는 LEGO 그룹의 상표이며, LEGO 그룹은 layerling을 후원, 승인 또는 보증하지 않습니다.
+이미 가지고 있는 블록의 스터드에 맞습니다.
+
+- {{ui:brick.type}}은 부품의 종류를 바꿉니다. 플레이트, 블록, 타일, 베이스판은 모두 {{ui:brick.type.block}}이며, 높이, 돌기, 아랫면만 다릅니다.
+- {{ui:brick.commonSize}}는 흔히 쓰는 크기를 바로 고릅니다. {{ui:brick.length}}와 {{ui:brick.width}}는 돌기 수를, {{ui:brick.plates}}는 플레이트 수를 셉니다. 1은 플레이트, 3은 블록입니다. 그 아래 줄에 크기가 mm로, 경사 블록이면 각도도 표시됩니다.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}}은 타일, {{ui:brick.studs.center}}는 어긋난 플레이트가 됩니다. {{ui:brick.hollow}}는 아래 돌기를 잡아 주는 튜브를 만듭니다. 끄면 베이스판처럼 아랫면이 꽉 찹니다.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}}는 모든 것을 2배로, {{ui:brick.scale.mini}}는 절반으로 만듭니다.
+- {{ui:brick.play}}는 프린터에 맞게 맞춤을 조정합니다. 먼저 2 × 2 블록을 출력해 가지고 있는 블록에 끼워 보세요. 너무 꽉 끼면 0.05 올리고, 너무 헐거우면 내립니다.
+
+상자는 설정을 따릅니다. 상자를 끌면 부품이 늘어나기만 하고 다른 블록에는 더 이상 맞지 않습니다. 블록은 돌기가 위로 오게, 서포트 없이 출력하세요.

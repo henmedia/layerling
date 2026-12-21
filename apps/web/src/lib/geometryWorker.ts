@@ -1,10 +1,11 @@
 import type { StretchOptions } from "@/lib/stretchPattern";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
-import { articulateShapes, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
@@ -62,6 +63,7 @@ type Pending = {
    * left on it kept each finished task's arguments - the meshes it worked on - until the editor closed.
    */
   stopListening?: () => void;
+  signal?: AbortSignal;
 };
 
 let worker: Worker | null = null;
@@ -97,6 +99,17 @@ function settle(requestId: number) {
   return entry;
 }
 
+/** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
+function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (signal?.aborted) return new Promise<T>(() => {});
+  return new Promise<T>((resolve, reject) => {
+    Promise.resolve().then(fallback).then(
+      (value) => { if (!signal?.aborted) resolve(value); },
+      (error) => { if (!signal?.aborted) reject(error); },
+    );
+  });
+}
+
 /** The worker is gone: what it still had to do runs on the page. */
 function dropWorker(crashed: boolean) {
   worker?.terminate();
@@ -111,7 +124,7 @@ function dropWorker(crashed: boolean) {
   const orphans = Array.from(pending.keys());
   orphans.forEach((requestId) => {
     const entry = settle(requestId);
-    entry?.fallback().then(entry.resolve, entry.reject);
+    if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
   });
 }
 
@@ -202,17 +215,17 @@ function startWorker(): Promise<Worker | null> {
  */
 async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
-  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return fallback();
+  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
   let ready = await startWorker();
   if (signal?.aborted) return new Promise<T>(() => {});
   // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
   // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
   while (ready && ready !== worker) {
-    if (disabled) return fallback();
+    if (disabled) return runFallback(fallback, signal);
     ready = await startWorker();
     if (signal?.aborted) return new Promise<T>(() => {});
   }
-  if (!ready) return fallback();
+  if (!ready) return runFallback(fallback, signal);
   const requestId = ++requestCounter;
   const packed = packValue(args);
   const request: GeometryWorkerRequest = {
@@ -241,7 +254,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
     };
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
     notifyBusy();
     signal?.addEventListener("abort", onAbort, { once: true });
     try {
@@ -249,9 +262,20 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     } catch {
       // The arguments cannot cross (should not happen with editor shapes): the page does it.
       const entry = settle(requestId);
-      entry?.fallback().then(entry.resolve, entry.reject);
+      if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
     }
   });
+}
+
+/** Terminates the geometry worker when no request is pending so its WASM heap and mesh caches are freed. */
+export function releaseIdleGeometryWorker() {
+  if (pending.size > 0 || !worker) return false;
+  worker.terminate();
+  worker = null;
+  workerReady = null;
+  simplifySourceInWorker = null;
+  moldMasterInWorker = null;
+  return true;
 }
 
 /**
@@ -331,10 +355,10 @@ export function previewSplitConnectorsOffThread(targets: readonly WorkplaneShape
 }
 
 /** articulateShapes (lib/flexiJoints.ts) off the page: the links of a flexi body. */
-export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal): Promise<FlexiShapesResult> {
-  const onPage = () => articulateShapes([...targets], options);
+export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
+  const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**
@@ -446,10 +470,10 @@ export function forgetMoldMasterOffThread() {
 }
 
 /** lidForShapes (lib/lidTool.ts) off the page: the lid for a body open at the top (#1009). */
-export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal): Promise<LidShapeResult> {
-  const onPage = () => lidForShapes([...targets], options);
+export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult> {
+  const onPage = () => lidForShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**
@@ -457,16 +481,16 @@ export function lidForShapesOffThread(targets: readonly WorkplaneShape[], option
  * on. A body with text in it would be worked out on the page, which a preview redone on every change must not hold up:
  * it says so instead. Called off, it never answers.
  */
-export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal): Promise<LidShapeResult | { lid: null; text: true }> {
+export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult | { lid: null; text: true }> {
   if (containsText([...targets])) return Promise.resolve({ lid: null, text: true });
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options }, () => lidForShapes([...targets], options), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */
-export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal): Promise<MoldShapeResult> {
-  const onPage = () => moldForShapes([...targets], options);
+export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<MoldShapeResult> {
+  const onPage = () => moldForShapes([...targets], options, workspace);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options, workspace }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**
@@ -518,10 +542,11 @@ export function importedShapesFromStepOffThread(fileName: string, buffer: ArrayB
  * with a StepExportEmptyError by name. A design with text in it is written on the page, as every other task with text:
  * the fonts are loaded there, and the worker stopped such an export with "fonts are not loaded" (#1337).
  */
-export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[]): Promise<StepExportResult> {
+export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<StepExportResult> {
   if (containsText(shapes)) {
+    if (signal?.aborted) return new Promise<StepExportResult>(() => {});
     const { exportShapesToStep } = await import("@/lib/stepExport");
-    return exportShapesToStep([...shapes]);
+    return runFallback(() => exportShapesToStep([...shapes]), signal);
   }
   const result = await runGeometryTask<{ text: string; exportedCount: number; skipped: StepExportResult["skipped"] }>("stepExport", { shapes: [...shapes] }, async () => {
     const { exportShapesToStep } = await import("@/lib/stepExport");
@@ -529,7 +554,7 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
     return { text: await blob.text(), exportedCount, skipped };
   }, () => {
     throw new Error(t("status.computeTimedOut"));
-  }, undefined, true);
+  }, signal, true);
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
 }
 

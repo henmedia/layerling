@@ -78,11 +78,11 @@ A terv neve ({{ui:confirm.projectName}}) egészen fent áll. Kattints rá, írj,
 
 ### Illesztőrács
 
-{{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
+{{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in | stud** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
 
-### Mértékegység: milliméter vagy hüvelyk
+### Mértékegység és méretarány
 
-A {{ui:inspector.snapGrid}} melletti **mm | in** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél.
+A {{ui:inspector.snapGrid}} melletti **mm | in | stud** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél.
 
 ### Az oldal alja
 
@@ -96,6 +96,8 @@ A sáv a terv nevét is mutatja; rákattintva átnevezheted a tervet anélkül, 
 ### Előnézet és bemutató
 
 Ha a modellt a szerkesztő nélkül szeretnéd nézni, a [[Ctrl]]+[[Alt]]+[[P]] bekapcsolja az {{ui:viewMode.preview}} nézetet: eltűnik a szalag, a címsor, a lábléc, az objektumlista, a tulajdonságok és a kamerasáv, a munkasík a rácsával és a nézetkocka marad. A [[Ctrl]]+[[Alt]]+[[F]] bekapcsolja a {{ui:viewMode.presentation}} nézetet: csak a modell marad, munkasík és kijelölés nélkül, a böngésző pedig kitölti a képernyőt, egy terv bemutatásához vagy tiszta képernyőképhez. Ugyanaz a billentyű, az [[Esc]] vagy a jobb felső gomb mindent visszaállít; mindkettő megtalálható a parancskeresőben is. A 3D-szerkesztőben működnek, vázlatban nem. A bemutatóban a [[T]] vagy a {{ui:viewMode.turntable}} gomb lassan körbeforgatja a nézetet a modell körül, bemutatáshoz vagy rövid képernyővideóhoz; egérrel húzva megáll.
+
+![Az előnézeti mód: csak a rácsos munkasík, a nézetkocka és a modell marad, jobbra fent az Előnézet elhagyása gomb.](shot:preview-mode)
 
 ## Az első alkatrészed
 

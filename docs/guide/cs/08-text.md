@@ -213,6 +213,8 @@ Dokud je text vybraný, ukazuje tenký modrý kruh kružnici, po které běží 
 
 Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{ui:prop.textPath}} v nastavení textu. Text nejprve vede po mírné vlně. Klikněte na {{ui:inspector.editTextPath}} nebo na text poklepejte a čára se otevře v pohledu náčrtu s ostatními tělesy okolo. Nakreslete ji, jak chcete, z úseček, oblouků nebo křivek, a náčrt dokončete.
 
+![Text, který sleduje vlastní vlnitou čáru, pohled shora, se zapnutým přepínačem Na vlastní křivce v nastavení.](shot:text-path)
+
 - Musí to být jediná čára, otevřená nebo uzavřená.
 - Text stojí uprostřed čáry a čte se zleva doprava. Na uzavřené čáře vede po vnější straně ve směru hodinových ručiček, středem nahoře.
 - **{{ui:prop.textPathUpright}}:** Písmena zůstávají svisle, místo aby se nakláněla podle čáry.

@@ -78,11 +78,11 @@ El nombre del diseño ({{ui:confirm.projectName}}) está arriba del todo. Haz cl
 
 ### Cuadrícula de ajuste
 
-{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in | stud** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
 
-### Unidad: milímetros o pulgadas
+### Unidad y escala
 
-El interruptor **mm | in**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste.
+El interruptor **mm | in | stud**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste.
 
 ### El pie de página
 
@@ -96,6 +96,8 @@ La barra también muestra el nombre del diseño; haz clic en él para cambiarlo 
 ### Vista previa y presentación
 
 Para mirar el modelo sin el editor alrededor, [[Ctrl]]+[[Alt]]+[[P]] activa la {{ui:viewMode.preview}}: desaparecen la cinta, la fila del título, el pie, la lista de objetos, las propiedades y la barra de la cámara, y se quedan el plano de trabajo con su rejilla y el cubo de vista. [[Ctrl]]+[[Alt]]+[[F]] activa la {{ui:viewMode.presentation}}: solo queda el modelo, sin plano de trabajo ni selección, y el navegador llena la pantalla, para enseñar un diseño o para una captura de pantalla limpia. La misma tecla, [[Esc]] o el botón de arriba a la derecha lo devuelve todo como estaba; ambas están también en la búsqueda de comandos. Funcionan en el editor 3D, no en un boceto. En la presentación, [[T]] o el botón {{ui:viewMode.turntable}} gira la vista despacio alrededor del modelo, para mostrarlo o para un vídeo corto de pantalla; arrastrar con el ratón la detiene.
+
+![El modo de vista previa: solo quedan el plano de trabajo con su cuadrícula, el cubo de vista y el modelo, y arriba a la derecha el botón Salir de la vista previa.](shot:preview-mode)
 
 ## Tu primera pieza
 

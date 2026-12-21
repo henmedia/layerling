@@ -55,7 +55,7 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
   const full = normalizeVaseSettings(settings);
   const changes: Record<string, unknown> = {};
   (Object.keys(full) as (keyof VaseSettings)[]).forEach((key) => {
-    if (key === "height" || key === "diameter") return;
+    if (key === "height" || key === "diameter" || key === "vaseV2") return;
     // One's own picture is there or not; its grey values are not gone through for that.
     if (key === "patternImage" ? full[key] !== null : JSON.stringify(full[key]) !== JSON.stringify(DEFAULTS[key])) changes[key] = full[key];
   });

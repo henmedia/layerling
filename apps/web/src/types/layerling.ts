@@ -31,6 +31,7 @@ export type ShapeKind =
   | "gear"
   | "hirth"
   | "pulley"
+  | "bearing"
   | "patties"
   | "honeycomb"
   | "hinge"
@@ -235,6 +236,8 @@ export type ShapeCustomization = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -273,6 +276,16 @@ export type ShapeCustomization = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -528,7 +541,7 @@ export type ShapeCustomization = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -733,6 +746,11 @@ export type ShapeCustomization = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -750,6 +768,14 @@ export type ShapeCustomization = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -926,6 +952,8 @@ export type ShapeCustomization = {
 
 export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization>>;
 
+export type FlushFacesMode = "calm" | "flicker" | "hatch";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -977,6 +1005,8 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset), flicker (no depth bias, as before 1.209.0), or hatch (default: calm plus diagonal hatching on the selection's flush faces; #2902). */
+  flushFaces: FlushFacesMode;
   showShadows: boolean;
   /** The camera keeps turning for a moment after you let go, and slows down. */
   cameraInertia: boolean;
@@ -1055,6 +1085,12 @@ export type WorkplaneWorkspaceSettings = {
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
   zoomSpeed: number;
+  /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
+  wheelFieldStep: number;
+  /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */
+  wheelDragStep: number;
+  /** One mouse wheel notch while something is being turned, in degrees. */
+  wheelTurnStep: number;
   /** How fast shifting the 3D view follows the mouse, a slider from 1 to 9; at 5 the grabbed point stays under the cursor (#1553). */
   panSpeed: number;
   /**
@@ -1730,6 +1766,8 @@ export type WorkplaneShape = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -1768,6 +1806,16 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -1953,6 +2001,8 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /** Version gate for grating platforms created since 1.209.0 (2D CrossSection extrusion for fast dense builds); missing on older saved designs so released platforms keep bit-identical meshes and edge order. */
+  platformV2?: true;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
@@ -1966,6 +2016,8 @@ export type WorkplaneShape = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
+  /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
+  brickV2?: true;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2028,7 +2080,7 @@ export type WorkplaneShape = {
   gridfinityMagnets?: boolean;
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
-  /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
+  /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
@@ -2253,6 +2305,11 @@ export type WorkplaneShape = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2270,6 +2327,14 @@ export type WorkplaneShape = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */

@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { describeSaveError, formatBytes, saveFailureKind, storageLooksBroken, storageProbeText } from "@/lib/saveFailureDiagnosis";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
+import { retryQuotaWrite, describeSaveError, formatBytes, saveFailureKind, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
 import { designsSettled, type DesignSaveState } from "@/lib/leaveGuard";
 
 // #1639: a Chrome on a Mac refused every save with an error that carried no text, and the note said only
@@ -67,18 +68,104 @@ describe("Save and reload waits for the save (#1639)", () => {
   });
 });
 
-// Facebook, 12.11.2026, and #1639: Chrome on a Mac refused even a tiny test write at 285 MB of 10 GB. That is broken
-// storage, not a full one, and the note says how to clear it instead of "delete designs".
-describe("storage that looks broken rather than full", () => {
+describe("a refused test write despite estimated free space (#2565)", () => {
   const MB = 1024 * 1024;
   const failed = "failed, QuotaExceededError (DOMException): (no message)";
-  it("is broken when a tiny write fails with most of the room free", () => {
-    expect(storageLooksBroken({ usage: 285 * MB, quota: 10240 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(true);
+  it("flags the case when a tiny write fails with most of the room free", () => {
+    expect(storageWriteRefused({ usage: 285 * MB, quota: 10240 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(true);
   });
-  it("is full, not broken, when the room is nearly used up or the write goes through", () => {
-    expect(storageLooksBroken({ usage: 9800 * MB, quota: 10240 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
-    expect(storageLooksBroken({ usage: 40 * MB, quota: 120 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
-    expect(storageLooksBroken({ usage: 285 * MB, quota: 10240 * MB, indexedDbWrite: "ok", localStorageWrite: "ok" })).toBe(false);
-    expect(storageLooksBroken({ indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
+  it("does not infer a refusal when the room is nearly used up or the write goes through", () => {
+    expect(storageWriteRefused({ usage: 9800 * MB, quota: 10240 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
+    expect(storageWriteRefused({ usage: 40 * MB, quota: 120 * MB, indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
+    expect(storageWriteRefused({ usage: 285 * MB, quota: 10240 * MB, indexedDbWrite: "ok", localStorageWrite: "ok" })).toBe(false);
+    expect(storageWriteRefused({ indexedDbWrite: failed, localStorageWrite: "ok" })).toBe(false);
+  });
+});
+
+describe("one IndexedDB retry per autosave (#2565)", () => {
+  const quota = new DOMException("", "QuotaExceededError");
+  const bytes = new Uint8Array(123);
+  let tab: EventTarget & { visibilityState: string };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    tab = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    vi.stubGlobal("document", tab);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps all undo steps and reuses the same bytes after a transient refusal", async () => {
+    const write = vi.fn(async (_bytes: Uint8Array) => {}).mockRejectedValueOnce(quota);
+    const pack = vi.fn(async () => bytes);
+    const report = vi.fn();
+    const save = saveWithLessHistoryIfNeeded([1, 2], 1, pack, retryQuotaWrite(write, () => false, report));
+    await vi.advanceTimersByTimeAsync(349);
+    expect(write).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await save).toEqual({});
+    expect(pack).toHaveBeenCalledOnce();
+    expect(write.mock.calls[1][0]).toBe(bytes);
+    expect(report).toHaveBeenCalledWith(expect.stringMatching(/123 bytes.*QuotaExceededError.*succeeded/));
+  });
+
+  it("only retries once across smaller histories and propagates persistent failure", async () => {
+    const write = vi.fn(async (_bytes: Uint8Array) => { throw quota; });
+    const report = vi.fn();
+    const save = saveWithLessHistoryIfNeeded([1, 2], 1, async (history) => new Uint8Array(history.length), retryQuotaWrite(write, () => false, report));
+    const result = expect(save).rejects.toBe(quota);
+    await vi.runAllTimersAsync();
+    await result;
+    expect(write.mock.calls.map(([data]) => data.length)).toEqual([2, 2, 1]);
+    expect(report).toHaveBeenCalledOnce();
+    expect(report).toHaveBeenCalledWith(expect.stringContaining("failed: QuotaExceededError"));
+  });
+
+  it("stops a stale save before retrying or cutting history", async () => {
+    let stale = false;
+    const write = vi.fn(async () => { throw quota; });
+    const save = saveWithLessHistoryIfNeeded([1, 2], 1, async () => bytes, retryQuotaWrite(write, () => stale, vi.fn()));
+    const result = expect(save).rejects.toThrow("superseded");
+    await vi.advanceTimersByTimeAsync(1);
+    stale = true;
+    await vi.runAllTimersAsync();
+    await result;
+    expect(write).toHaveBeenCalledOnce();
+  });
+
+  it("stops without packing a smaller history when a newer state comes in during the second try", async () => {
+    let stale = false;
+    const write = vi.fn(async () => { throw quota; }).mockImplementationOnce(async () => { throw quota; })
+      .mockImplementationOnce(async () => { stale = true; throw quota; });
+    const pack = vi.fn(async () => bytes);
+    const report = vi.fn();
+    const save = saveWithLessHistoryIfNeeded([1, 2], 1, pack, retryQuotaWrite(write, () => stale, report));
+    const result = expect(save).rejects.toThrow("superseded");
+    await vi.runAllTimersAsync();
+    await result;
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(pack).toHaveBeenCalledOnce();
+    expect(report).toHaveBeenCalledWith(expect.stringContaining("failed: QuotaExceededError"));
+  });
+
+  it("does not wait for a throttled timer when the tab becomes hidden", async () => {
+    const write = vi.fn(async () => {}).mockRejectedValueOnce(quota);
+    const save = retryQuotaWrite(write, () => false, vi.fn())(bytes);
+    await vi.advanceTimersByTimeAsync(1);
+    tab.visibilityState = "hidden";
+    tab.dispatchEvent(new Event("visibilitychange"));
+    await save;
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("skips the delay and retry for other errors or a tab already hidden", async () => {
+    const write = vi.fn(async () => { throw quota; }).mockRejectedValueOnce(new Error("offline"));
+    const save = retryQuotaWrite(write, () => false, vi.fn());
+    await expect(save(bytes)).rejects.toThrow("offline");
+    tab.visibilityState = "hidden";
+    await expect(save(bytes)).rejects.toBe(quota);
+    expect(write).toHaveBeenCalledTimes(2);
   });
 });

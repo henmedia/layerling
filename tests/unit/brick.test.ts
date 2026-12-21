@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
+import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
 import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -408,5 +409,14 @@ describe("pin holes of a pin-hole brick (review of #2863)", () => {
   it("leaves a two-plate brick without holes, as the wider collar seat would break through the walls", () => {
     expect(holes(2).xs).toEqual([]);
     expect(holes(2, 0.5).xs).toEqual([]);
+  });
+});
+
+describe("exact body of a motion part (review of #2865)", () => {
+  it("counts no tubes or pins for a wheel, an axle or a gear, so a long one still builds exactly", () => {
+    for (const brickType of ["wheel", "axle", "gear"] as const) {
+      expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBeLessThanOrEqual(BRICK_EXACT_MAX_PIECES);
+      expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBe(brickPieceCount({ brickType, brickLength: 48, brickHollow: false }));
+    }
   });
 });

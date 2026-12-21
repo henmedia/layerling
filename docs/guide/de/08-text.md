@@ -213,6 +213,8 @@ Solange der Text ausgewählt ist, zeigt ein dünner blauer Kreis den Kreis, auf 
 
 Soll die Schrift einer Welle oder dem Umriss eines Teils folgen statt einem Kreis? Schalte in den Einstellungen des Textes {{ui:prop.textPath}} ein. Der Text folgt zuerst einer sanften Welle. Klicke auf {{ui:inspector.editTextPath}} oder doppelklicke auf den Text: Die Linie öffnet sich in der Skizzenansicht, mit den anderen Körpern drumherum. Zeichne sie, wie du magst, mit Geraden, Bögen oder Kurven, und schließe die Skizze ab.
 
+![Ein Text, der einer eigenen Wellenlinie folgt, von oben gesehen, mit dem eingeschalteten Schalter Auf eigener Kurve in den Einstellungen.](shot:text-path)
+
 - Es muss eine einzige Linie sein, offen oder geschlossen.
 - Der Text steht mittig auf der Linie und liest sich von links nach rechts. Auf einer geschlossenen Linie läuft er außen im Uhrzeigersinn, mit seiner Mitte oben.
 - **{{ui:prop.textPathUpright}}:** Die Buchstaben bleiben aufrecht, statt sich mit der Linie zu neigen.

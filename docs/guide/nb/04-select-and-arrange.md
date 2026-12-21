@@ -56,7 +56,7 @@ Når du drar en form over arbeidsplanet, fester den seg til andre former: venstr
 
 Endring av størrelse fester seg også: når du drar i et sidehåndtak, stopper den siden ved kanter og midtpunkter på andre former og ved veggen den møter – også innsiden av en boks, et uthulet legeme eller et importert deksel – og den rosa linjen viser hvor. Den størrelsen beholdes nøyaktig, uavhengig av rutenettet. Slik kan en del fylle et deksel fra vegg til vegg: sett den inntil den ene veggen og dra den andre siden til veggen rett overfor. Med [[Alt]] vokser formen fra midten, og siden du drar i, fester seg på samme måte; med [[Shift]] beholder den proporsjonene og fester seg ikke. Dette fungerer på det flate arbeidsplanet for former som står rett opp med sidene langs X og Y, og innstillingen {{ui:workspace.objectSnap}} slår det av sammen med festing ved flytting. Et hjørnehåndtak fester begge sidene sine på samme måte, slik at en del fyller hjørnet i et deksel i ett drag; valgt alene fester ikke et rundt legeme, en gjenge, en Gridfinity-boks, en Gridfinity-bunnplate uten omriss eller tekst som er buet eller ikke strukket til rammen sin, i hjørnet: de beholder én diameter, hele enheter eller en ramme rundt bokstavene.
 
-Hold inne [[Shift]] mens du drar for å holde flyttingen langs én akse: formen følger den retningen, X eller Y, som du har dratt lengst i, og lar den andre være i ro. Det er best å trykke [[Shift]] etter at du allerede har begynt å dra; på en form som ikke er valgt ennå, legger et klikk med [[Shift]] den bare til i utvalget.
+Hold inne [[Shift]] mens du drar for å holde flyttingen langs én akse: formen følger den retningen, X eller Y, som du har dratt lengst i, og lar den andre være i ro. Det er best å trykke [[Shift]] etter at du allerede har begynt å dra; på en form som ikke er valgt ennå, legger et klikk med [[Shift]] den bare til i utvalget. Vil du velge aksen selv, trykker du [[X]] eller [[Y]] mens du drar; samme tast igjen slipper den.
 
 Eller dra i den røde eller den grønne pilen øverst på utvalget: da flyttes det bare langs X eller langs Y, og formen følger musepekeren langs den linjen selv i en lav visning, der et fritt drag lett stikker langt av gårde. Pilene fester seg på samme måte som et vanlig drag, [[Alt]] slipper taket, og etterpå kan du klikke på den flyttede avstanden og skrive inn den nøyaktige verdien.
 
@@ -219,6 +219,8 @@ Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsa
 
 For en tykkere vegg, en opphøyd pute på en flate eller en lomme skåret inn i den, fungerer verktøyet {{ui:faceTool.title}} på én flat flate, eller på flere flater på ett legeme samtidig. Det fungerer også på en importert STL-fil, der det ikke finnes noen skisse å endre. Velg nøyaktig ett legeme og klikk på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktøybåndet, ved siden av hullmønsteret. Du kan også høyreklikke på legemet, eller finne det med [[Ctrl]]+[[K]].
 
+![Vinduet Flateverktøy etter at en flate på en boks er valgt: retning ut eller inn, innrykk, hjørneradius, dybde og knappen Opprett.](shot:face-tool)
+
 1. Klikk på en flat flate på legemet. Som ved hullmønsteret teller hele den flate flaten rundt klikket ditt; en buet flate fungerer ikke her, og heller ikke en rund vegg. På en gruppe eller bunt går flaten videre over deler som møtes, som ved hullmønsteret. Valget forblir åpent: et klikk på en annen flate på legemet legger den til, og et klikk på en allerede valgt flate, eller på delen som vises stikkende ut fra den, tar den bort igjen. Én flate er nok.
 2. I vinduet, for alle valgte flater samtidig:
    - **{{ui:faceTool.direction}}:** Velg {{ui:faceTool.direction.out}} for materiale som bygger ut fra flaten, eller {{ui:faceTool.direction.in}} for en lomme som skjæres inn i den. En lomme går ikke dypere enn legemet bak flaten; på et hult legeme kan den fortsatt nå hulrommet. Når flere flater er valgt, blir alle lommene like dype, så flaten med minst materiale bak seg setter grensen.
@@ -242,6 +244,8 @@ Når alle valgte deler er av samme slag, for eksempel flere sylindere eller fler
 ## Skalere i prosent
 
 For å gjøre én eller flere deler større eller mindre med samme andel, for eksempel alle delene i en utskriftsfil med 20 %, bruker du {{ui:scalePercent.title}}. Velg delene, høyreklikk på dem og velg {{ui:scalePercent.title}}, eller søk det opp med [[Ctrl]]+[[K]].
+
+![Vinduet Skaler i prosent for to valgte deler: Prosent eller Modellmålestokk, den nye størrelsen og Samlet eller Hver på sin plass.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du inn den nye størrelsen som en prosentandel av den nåværende: 120 % er en femdel større, 50 % er halv størrelse. Bredde, dybde og høyde endres likt, slik at proporsjonene bevares. Bunnen blir stående der den er, så ingenting synker ned i utskriftsplaten.
 

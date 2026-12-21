@@ -56,7 +56,7 @@ När du drar en form över arbetsytan fäster den automatiskt mot andra former: 
 
 Även storleksändring fäster: när du drar i ett sidohandtag stannar den sidan vid kanter och mittpunkter på andra former samt mot väggar den stöter emot – även innerväggen i en låda, en urgröpt kropp eller ett importerat hölje – och den rosa linjen visar var. Det måttet behålls exakt, oberoende av rutnätet. Så fyller en del ut insidan av ett skal från vägg till vägg: ställ den intill ena väggen och dra andra sidan mot den motsatta väggen. Med [[Alt]] växer formen från sin mitt medan den dragna sidan fäster på samma sätt; med [[Shift]] behåller den sina proportioner utan fästning. Detta fungerar på den plana arbetsytan för former som står upprätt längs X och Y, och {{ui:workspace.objectSnap}} slår av det ihop med fästning vid flytt. Ett hörnhandtag fäster på samma sätt med båda sina sidor, så att en del fyller hörnet av ett hölje i ett enda drag; markerade ensamma fäster en rund kropp, en gänga, en Gridfinity-låda, en basplatta utan kontur och text på båge eller inte sträckt till ramen inte i hörnet: de behåller där en diameter, hela enheter eller en ram runt bokstäverna.
 
-Håll ned [[Shift]] medan du drar för att låsa rörelsen till en axel: formen följer då bara X eller Y beroende på åt vilket håll du dragit längst, och lämnar den andra riktningen orörd. Tryck helst på [[Shift]] först när du redan börjat dra; på en ännu omarkerad form lägger ett [[Shift]]-klick den bara till markeringen.
+Håll ned [[Shift]] medan du drar för att låsa rörelsen till en axel: formen följer då bara X eller Y beroende på åt vilket håll du dragit längst, och lämnar den andra riktningen orörd. Tryck helst på [[Shift]] först när du redan börjat dra; på en ännu omarkerad form lägger ett [[Shift]]-klick den bara till markeringen. Vill du välja axeln själv trycker du [[X]] eller [[Y]] medan du drar; samma tangent igen släpper den.
 
 Eller dra i den röda eller gröna pilen ovanför markeringen: då flyttas formen bara längs X eller Y, och den följer musen längs linjen även i en låg sidovy där fri dragning annars skenar iväg. Pilarna fäster precis som en vanlig dragning, [[Alt]] släpper fästningen och efteråt kan du klicka på flyttsträckan och skriva in exakt värde.
 
@@ -219,6 +219,8 @@ Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup
 
 För att göra en vägg tjockare, höja en klack på en yta eller fälla in en ficka i den arbetar {{ui:faceTool.title}} på en plan yta, eller på flera ytor på samma kropp samtidigt. Det fungerar även på importerade STL-filer där det inte finns någon skiss att redigera. Markera exakt en kropp och klicka på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktygsfältet bredvid hålmönstret. Du kan också högerklicka på kroppen eller söka med [[Ctrl]]+[[K]].
 
+![Fönstret Ytverktyg efter att en yta på en låda valts: riktning ut eller in, indrag, hörnradie, djup och knappen Skapa.](shot:face-tool)
+
 1. Klicka på en plan yta på kroppen. Precis som för hålmönstret räknas hela den plana ytan runt ditt klick; en krökt yta fungerar inte här, och inte heller en rund vägg. På en grupp eller bunt fortsätter ytan över mötande delar precis som med hålmönstret. Valet förblir öppet: ett klick på en annan yta på kroppen lägger till den, och ett klick på en vald yta, eller på delen som syns gå ut från den, tar bort den igen. Det räcker med en yta.
 2. I fönstret, för alla valda ytor samtidigt:
    - **{{ui:faceTool.direction}}:** välj {{ui:faceTool.direction.out}} för material som växer ut från ytan, eller {{ui:faceTool.direction.in}} för en ficka som skärs in i den. En ficka når aldrig djupare än kroppen bakom ytan; på en ihålig kropp kan den fortfarande öppna in i hålrummet. Med flera ytor blir alla fickor lika djupa, så ytan med minst kropp bakom sig sätter gränsen.
@@ -242,6 +244,8 @@ När flera delar är markerade visar egenskapspanelen till höger hur många de 
 ## Skala i procent
 
 För att göra en eller flera delar större eller mindre i samma proportion, säg alla delar i en utskriftsfil med 20 %, använder du {{ui:scalePercent.title}}. Markera delarna, högerklicka och välj {{ui:scalePercent.title}}, eller sök efter den med [[Ctrl]]+[[K]].
+
+![Fönstret Skala i procent för två valda delar: Procent eller Modellskala, den nya storleken och Tillsammans eller Var och en på plats.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du den nya storleken i procent av den nuvarande: 120 % är en femtedel större, 50 % halva storleken. Bredd, djup och höjd ändras lika mycket så proportionerna består. Undersidan ligger kvar där den stod så att inget sjunker ned i plattan.
 

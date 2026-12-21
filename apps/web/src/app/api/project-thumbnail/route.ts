@@ -124,17 +124,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Thumbnail image is too large" }, { status: 413 });
   }
 
-  let body: { dataUrl?: unknown; projectId?: unknown };
+  let body: { dataUrl?: unknown; projectId?: unknown } | null;
   try {
     const text = await limitedText(request);
     if (text === null) return NextResponse.json({ error: "Thumbnail image is too large" }, { status: 413 });
-    body = JSON.parse(text) as { dataUrl?: unknown; projectId?: unknown };
+    body = JSON.parse(text) as { dataUrl?: unknown; projectId?: unknown } | null;
   } catch {
     return NextResponse.json({ error: "Invalid thumbnail request" }, { status: 400 });
   }
 
   try {
-    if (typeof body.projectId !== "string" || typeof body.dataUrl !== "string") {
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.projectId !== "string" || typeof body.dataUrl !== "string") {
       return NextResponse.json({ error: "Invalid thumbnail request" }, { status: 400 });
     }
 

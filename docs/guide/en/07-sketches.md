@@ -26,6 +26,8 @@ The ribbon in sketch mode is divided into areas. Below, each tool has a card of 
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Click points one after another.
 Hold [[Shift]] to snap the new line in 15° steps, horizontal and vertical included.
+A tap on [[X]] or [[Y]] instead keeps the line exactly level or upright until you click; a dashed line and a note at the top show it, and the same key again lets go.
+Turn the mouse wheel to make the line a little longer or shorter: 0.01 mm a notch, 0.1 mm with [[Shift]]. Hold [[Z]] while you turn it to zoom instead.
 => The length and angle of the new line show at the pointer.
 To type how long it should be, see [Lines by numbers](#lines-by-numbers).
 > Every point you click lands on the snap grid set under {{ui:inspector.snapGrid}}. With [[Shift]] held the 15° step comes first: the length still goes in grid steps, but the end can lie between the grid lines.
@@ -114,6 +116,8 @@ Drag a box over empty space to select everything in it; hold [[Shift]] while dra
 Drag a line to move it by its two ends, or all of the selection if it is part of one.
 The arrow keys move the selection by one grid step, [[Shift]] with them by a larger one.
 Hold [[Shift]] while you drag to keep the move on one axis.
+Tap [[X]] or [[Y]] while you drag to hold the move to that axis until you let go; the same key again frees it.
+Turn the mouse wheel while you drag to carry it a step further along the drag; what the wheel adds stays until you let go.
 :::
 
 ::: The frame round the selection
@@ -124,6 +128,7 @@ Drag the curved arrows beyond the corners to turn the whole selection about its 
 => The figure over the pointer shows the angle; with [[Shift]] held it moves in steps of 15°.
 => While you turn, a ring appears: with the pointer inside it the turn snaps to 22.5°, outside it goes in whole degrees, whatever the grid.
 [[R]] turns a whole closed outline by 45° at each press.
+Turn the mouse wheel while you hold a handle to make the selection a step larger or smaller, or to turn it a step further.
 :::
 
 ::: The bar above the sketch
@@ -228,6 +233,8 @@ Select a straight line and click {{ui:sketch.curveLine}} in the bar that appears
 A point shows its kind in its shape: a **circle** is a smooth point, a **square** is a point whose handles move on their own (split handles), a **diamond** is a corner without handles.
 
 With {{ui:sketch.select}}, [[Alt]] and a click on a point turns a corner into a smooth point and a smooth or split one back into a corner. Hold [[Alt]] as you grab a handle and the two handles split, so only that side moves. [[8]] splits the handles of the selected smooth points.
+
+With {{ui:sketch.select}}, hold [[Alt]] and drag anywhere along a line to bend a straight side directly into a curve or reshape an existing curve with a live preview; the end points stay put and the handles adjust automatically (smooth points keep their opposite handles in line). Releasing commits in one undo step, [[Esc]] cancels the drag, and a plain drag still moves the line.
 
 Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in mm from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
 
@@ -380,7 +387,9 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Ctrl]]+[[A]] | select every point and line |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
-| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles |
+| [[X]], [[Y]] | while drawing or dragging: keep the line or the move on that axis; the same key again lets go |
+| mouse wheel | while drawing or dragging: a little longer or shorter; with [[Z]] held: zoom |
+| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
 | [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |

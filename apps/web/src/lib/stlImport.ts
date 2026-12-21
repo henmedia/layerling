@@ -185,11 +185,16 @@ function hasUppercaseStlKeyword(bytes: Uint8Array, from: number) {
     let end = at + 1;
     while (end < bytes.length && isStlLetter(bytes[end])) end += 1;
     const length = end - start;
-    // The keywords are five, six or eight letters long: most capitals are an exponent's E, a word of one letter.
+    // The keywords are five, six or eight letters long (or "endsolid" run into a name): most capitals are an exponent's E, a word of one letter.
     if (length === 5 || length === 6 || length === 8) for (const word of STL_KEYWORDS) {
       if (word.length !== length) continue;
       let same = true;
       for (let index = 0; index < length && same; index += 1) same = (bytes[start + index] | 0x20) === word[index];
+      if (same) return true;
+    } else if (length > 8 && (bytes[start] | 0x20) === 101) {
+      const endsolid = STL_KEYWORDS[1];
+      let same = true;
+      for (let index = 0; index < endsolid.length && same; index += 1) same = (bytes[start + index] | 0x20) === endsolid[index];
       if (same) return true;
     }
     at = end - 1;

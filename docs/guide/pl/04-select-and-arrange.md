@@ -56,7 +56,7 @@ Gdy przeciągasz kształt po płaszczyźnie roboczej, przyciąga się on do inny
 
 Przy zmianie rozmiaru też działa przyciąganie: gdy ciągniesz za boczny uchwyt, ten bok zatrzymuje się na krawędziach i środkach innych kształtów oraz na ściance, na którą trafi, także na wewnętrznej ściance pudełka, wydrążonej bryły lub zaimportowanej obudowy, a różowa linia pokazuje gdzie. Ten wymiar zostaje dokładnie taki, poza siatką. Tak część wypełnia obudowę od ścianki do ścianki: przyłóż ją do jednej ścianki i przeciągnij jej drugi bok do przeciwległej. Z [[Alt]] kształt rośnie od środka, a przeciągany bok przyciąga się tak samo; z [[Shift]] zachowuje proporcje i się nie przyciąga. Działa to na płaskiej płaszczyźnie roboczej dla kształtów stojących prosto, z bokami wzdłuż X i Y, a {{ui:workspace.objectSnap}} wyłącza to razem z przyciąganiem przy przesuwaniu. Uchwyt narożny przyciąga się tak samo obydwoma bokami, więc część wypełnia róg obudowy jednym ruchem; okrągła bryła, gwint, pojemnik Gridfinity, podstawka bez konturu oraz tekst na łuku lub nierozciągnięty do ramki, zaznaczone osobno, nie przyciągają się w rogu: zachowują tam jedną średnicę, całe jednostki lub ramkę wokół liter.
 
-Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi: kształt podąża w tym kierunku, X albo Y, w którym przeciągnąłeś dalej, a drugiego nie rusza. Najlepiej naciśnij [[Shift]] dopiero w trakcie przeciągania, bo na kształcie, który nie jest jeszcze zaznaczony, kliknięcie z [[Shift]] tylko dodaje go do zaznaczenia.
+Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi: kształt podąża w tym kierunku, X albo Y, w którym przeciągnąłeś dalej, a drugiego nie rusza. Najlepiej naciśnij [[Shift]] dopiero w trakcie przeciągania, bo na kształcie, który nie jest jeszcze zaznaczony, kliknięcie z [[Shift]] tylko dodaje go do zaznaczenia. Aby samemu wybrać oś, stuknij [[X]] lub [[Y]] podczas przeciągania; ten sam klawisz ponownie ją zwalnia.
 
 Albo pociągnij czerwoną lub zieloną strzałkę na górze zaznaczenia: przesuwa tylko wzdłuż X albo tylko wzdłuż Y, a kształt podąża za myszą po tej linii także w niskim widoku, gdzie swobodne przeciąganie ucieka daleko. Strzałki przyciągają jak przy przeciąganiu, [[Alt]] to wyłącza, a przebytą odległość możesz potem kliknąć i wpisać dokładnie.
 
@@ -219,6 +219,8 @@ Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór
 
 Do grubszej ścianki, wypukłej podkładki na ścianie albo wyciętej w niej kieszeni służy narzędzie {{ui:faceTool.title}}, które działa na jednej płaskiej ścianie albo na kilku ścianach jednej bryły naraz. Działa też na zaimportowanym STL, gdzie nie ma szkicu do zmiany. Zaznacz dokładnie jedną bryłę i kliknij {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}} paska narzędzi, obok wzoru otworów. Możesz też kliknąć bryłę prawym przyciskiem albo znaleźć narzędzie przez [[Ctrl]]+[[K]].
 
+![Okno narzędzia Ściana po wybraniu jednej ściany prostopadłościanu: kierunek na zewnątrz lub do wewnątrz, odsunięcie, promień narożników, głębokość i przycisk Utwórz.](shot:face-tool)
+
 1. Kliknij płaską ścianę bryły. Jak przy wzorze otworów liczy się cała płaska ściana wokół kliknięcia, a zakrzywiona ściana, także okrągła ścianka, tu nie działa. Na grupie albo zestawie ściana przechodzi przez stykające się części, jak przy wzorze otworów. Wybieranie pozostaje otwarte: kliknięcie innej ściany bryły ją dodaje, a kliknięcie wybranej ściany albo części, która z niej wychodzi, znowu ją usuwa. Wystarczy jedna ściana.
 2. W oknie, dla wszystkich wybranych ścian naraz:
    - **{{ui:faceTool.direction}}:** wybierz {{ui:faceTool.direction.out}}, aby materiał stał na ścianie, albo {{ui:faceTool.direction.in}}, aby wyciąć w niej kieszeń. Kieszeń nie sięga głębiej niż bryła za ścianą, ale w bryle wydrążonej może dojść do wnęki. Przy kilku ścianach wszystkie kieszenie są równie głębokie, więc granicę wyznacza ściana, za którą jest najmniej bryły.
@@ -242,6 +244,8 @@ Gdy wszystkie zaznaczone części są tego samego rodzaju, na przykład kilka wa
 ## Skalowanie o procent
 
 Aby powiększyć lub zmniejszyć jedną lub kilka części o ten sam odsetek, na przykład wszystkie części pliku do druku o 20 %, użyj {{ui:scalePercent.title}}. Zaznacz części, kliknij je prawym przyciskiem i wybierz {{ui:scalePercent.title}} albo znajdź to przez [[Ctrl]]+[[K]].
+
+![Okno Skaluj o procent dla dwóch zaznaczonych części: Procent lub Skala, nowy rozmiar oraz Razem lub Każda w miejscu.](shot:scale-percent)
 
 W polu {{ui:scalePercent.percent}} wpisujesz nowy rozmiar jako procent obecnego: 120 % to o jedną piątą więcej, 50 % to połowa rozmiaru. Szerokość, głębokość i wysokość zmieniają się jednakowo, więc proporcje zostają. Spód zostaje na miejscu, więc nic nie zapada się w płytę.
 

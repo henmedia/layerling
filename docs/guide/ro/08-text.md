@@ -213,6 +213,8 @@ Cât timp textul este selectat, un cerc albastru subțire arată cercul pe care 
 
 Textul trebuie să urmeze un val sau conturul unei piese în locul unui cerc? Activează {{ui:prop.textPath}} în setările textului. La început textul urmează un val lin. Apasă pe {{ui:inspector.editTextPath}} sau dă dublu clic pe text, iar linia se deschide în vederea schiței, cu celelalte corpuri în jur. Desenează linia cum vrei, cu drepte, arce sau curbe, și încheie schița.
 
+![Un text care urmează propria linie ondulată, văzut de sus, cu comutatorul Pe propria curbă pornit în setări.](shot:text-path)
+
 - Trebuie să fie o singură linie, deschisă sau închisă.
 - Textul stă centrat pe linie și se citește de la stânga la dreapta. Pe o linie închisă merge pe exterior, în sensul acelor de ceasornic, cu mijlocul sus.
 - **{{ui:prop.textPathUpright}}:** Literele rămân drepte în loc să se încline după linie.

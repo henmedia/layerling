@@ -85,7 +85,7 @@ A surface texture or a vase can take its relief from a picture of one's own. The
 
 ## What is preserved
 
-- All current native shape kinds and their editable parameters
+- All current native shape kinds and their editable parameters (including `bearing` with `bearingBore`, `bearingOuterDiameter`, `bearingWidth`, `bearingClearance`, and `bearingRidgeDepth`)
 - Position, rotation, dimensions, mirrors, colour, solid/hole role, visibility, and lock state
 - A body's own pivot point for turning (Discussion #140), `rotationPivot` in its definition: three numbers, the point as fractions of the body's own size from its middle, along its own width, height and depth, so it moves, turns and scales with the body. It is left out when the body has none, is part of the undo history, and a value that is not three numbers is passed over: the body then has no pivot
 - Nested groups, boolean operands, subtraction results, and intersection metadata

@@ -73,6 +73,30 @@ describe("a Skådis bin in the editor's kernel", () => {
   });
 });
 
+describe("a Nordic Box with hooks in every row in the editor's kernel (Discussion #2533)", () => {
+  it("keeps the lips of the lower rows when the kernel cuts it", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const bin = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisHookEveryRow: true }), id: "bin", elevation: 0, height: 120 } as WorkplaneShape;
+    expect(bin.skadisHookEveryRow).toBe(true);
+    const front = bin.depth! / 2;
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front - 1, elevation: 20, size: 10, width: 10, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bin, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const drawnVolume = (shape: WorkplaneShape) => {
+      const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+      let drawn = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+        drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      }
+      return drawn / 6;
+    };
+    // The kernel takes the box with all its lips: more than the same box with pegs below the top row.
+    expect(volume(result.group!)).toBeCloseTo(drawnVolume(bin) - 10 * 10 * 2, 0);
+    expect(drawnVolume(bin)).toBeGreaterThan(drawnVolume({ ...bin, skadisHookEveryRow: undefined }) + 1);
+  });
+});
+
 describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", () => {
   it("is the slotted plate Manifold builds, and a recess in its front takes only the material in front of the slots", async () => {
     const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRail")!;

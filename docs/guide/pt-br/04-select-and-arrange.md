@@ -56,7 +56,7 @@ Quando você arrasta uma forma pelo plano de trabalho, ela se encaixa em outras 
 
 O redimensionamento também encaixa: ao arrastar uma alça lateral, aquele lado para nas bordas e centros de outras formas e na parede em que encosta — inclusive na parede interna de uma caixa, de um corpo vazado ou de uma carcaça importada —, e a linha rosa mostra onde. Esse tamanho é mantido exatamente, fora da grade. Assim, uma peça preenche uma carcaça de parede a parede: encoste-a numa parede e arraste o outro lado até a parede oposta. Com [[Alt]], a forma cresce a partir do centro e o lado arrastado encaixa do mesmo jeito; com [[Shift]], mantém as proporções e não encaixa. Isso funciona no plano de trabalho plano, para formas em pé com os lados ao longo de X e Y, e {{ui:workspace.objectSnap}} desliga isso junto com o encaixe ao mover. Uma alça de canto encaixa os dois lados dela do mesmo jeito, para que uma peça preencha o canto de uma carcaça num só arraste; selecionados sozinhos, um corpo redondo, uma rosca, um recipiente Gridfinity, uma base Gridfinity sem contorno ou um texto curvado ou não esticado até a sua moldura não encaixam pelo canto: eles mantêm um diâmetro único, unidades inteiras ou a moldura em volta das letras.
 
-Segure [[Shift]] ao arrastar para manter o movimento em um só eixo: a forma segue a direção, X ou Y, em que você arrastou mais longe, e deixa a outra quieta. O melhor é pressionar [[Shift]] depois que já estiver arrastando; em uma forma ainda não selecionada, um clique com [[Shift]] apenas a adiciona à seleção.
+Segure [[Shift]] ao arrastar para manter o movimento em um só eixo: a forma segue a direção, X ou Y, em que você arrastou mais longe, e deixa a outra quieta. O melhor é pressionar [[Shift]] depois que já estiver arrastando; em uma forma ainda não selecionada, um clique com [[Shift]] apenas a adiciona à seleção. Para escolher o eixo você mesmo, toque em [[X]] ou [[Y]] enquanto arrasta; a mesma tecla de novo solta.
 
 Ou puxe a seta vermelha ou a verde no topo da seleção: ela move só ao longo de X ou de Y, e a forma acompanha o mouse nessa linha mesmo em uma vista baixa, onde um arraste livre escapa para longe. As setas encaixam como um arraste comum, [[Alt]] solta o encaixe, e depois você pode clicar na distância movida e digitar o valor exato.
 
@@ -219,6 +219,8 @@ Cada alojamento é um buraco comum agrupado com a sua peça, como o furo do inse
 
 Para engrossar uma parede, criar um ressalto sobre uma face ou recortar uma cavidade nela, a ferramenta {{ui:faceTool.title}} atua sobre uma face plana, ou sobre várias de um mesmo corpo ao mesmo tempo. Ela funciona também em um STL importado, onde não há esboço para alterar. Selecione exatamente um corpo e clique em {{ui:faceTool.title}} na área {{ui:editor.section.mirrorPattern}} da barra de opções, ao lado do Padrão de furos. Você também pode clicar com o botão direito no corpo, ou encontrá-la com [[Ctrl]]+[[K]].
 
+![A janela da ferramenta Face depois de escolher uma face de uma caixa: direção para fora ou para dentro, recuo, raio dos cantos, profundidade e o botão Criar.](shot:face-tool)
+
 1. Clique em uma face plana do corpo. Como no padrão de furos, toda a face plana ao redor do seu clique conta; uma face curva não funciona aqui, nem uma parede redonda. Em um grupo de união ou conjunto, a face continua através das peças que se tocam, como no padrão de furos. A escolha continua aberta: um clique em outra face do corpo a adiciona, e um clique em uma face já escolhida, ou na parte mostrada saindo dela, a remove novamente. Uma única face já basta.
 2. Na janela, para todas as faces escolhidas ao mesmo tempo:
    - **{{ui:faceTool.direction}}:** escolha {{ui:faceTool.direction.out}} para material saindo da face ou {{ui:faceTool.direction.in}} para uma cavidade recortada nela. Uma cavidade não vai mais fundo do que o corpo atrás da face; em um corpo vazado, ela ainda pode alcançar o espaço interno. Com várias faces, todas as cavidades têm a mesma profundidade, então a face com menos material atrás dela define o limite.
@@ -242,6 +244,8 @@ Quando todas as peças selecionadas são do mesmo tipo, como vários cilindros o
 ## Redimensionando por porcentagem
 
 Para aumentar ou diminuir uma ou várias peças na mesma proporção, por exemplo todas as peças de um arquivo de impressão em 20 %, use {{ui:scalePercent.title}}. Selecione as peças, clique com o botão direito nelas e escolha {{ui:scalePercent.title}}, ou pesquise com [[Ctrl]]+[[K]].
+
+![A janela Redimensionar por porcentagem com duas peças selecionadas: Porcentagem ou Escala, o novo tamanho e Juntas ou Cada uma no lugar.](shot:scale-percent)
 
 Em {{ui:scalePercent.percent}}, você digita o novo tamanho como porcentagem do atual: 120 % é um quinto maior, 50 % é metade do tamanho. Largura, profundidade e altura mudam por igual, mantendo as proporções. A base fica onde está, para nada afundar na mesa.
 

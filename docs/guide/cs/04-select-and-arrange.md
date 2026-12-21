@@ -56,7 +56,7 @@ Při tažení po pracovní rovině se levý, pravý, přední a zadní okraj i s
 
 Přichytávání funguje i při změně velikosti: když táhneš za boční úchyt, ta strana se zastaví u hran a středů jiných tvarů a u stěny, na kterou narazí, také u vnitřní stěny krabice, dutého tělesa nebo importovaného pouzdra, a růžová čára ukáže kde. Tento rozměr zůstane přesně takový, mimo mřížku. Tak díl vyplní pouzdro od stěny ke stěně: přilož ho k jedné stěně a jeho druhou stranu přetáhni k protější. S [[Alt]] tvar roste od středu a tažená strana se přichytí stejně; s [[Shift]] si zachová proporce a nepřichytává se. Platí to na rovné pracovní rovině pro tvary, které stojí rovně a mají strany podél X a Y, a {{ui:workspace.objectSnap}} to vypne spolu s přichytáváním při posunu. Rohový úchyt se stejně přichytí oběma stranami, takže díl vyplní roh pouzdra jedním tahem; kulaté těleso, závit, krabička Gridfinity, nosná deska bez obrysu a text po oblouku nebo neroztažený na rámeček, vybrané samostatně, se v rohu nepřichytí: drží si tam jeden průměr, celé jednotky nebo rámeček kolem písmen.
 
-[[Shift]] během tažení omezí posun na osu X nebo Y podle toho, v kterém směru jste táhli více. Druhá souřadnice se zachová. Klávesu stiskněte nejlépe až po zahájení pohybu, protože [[Shift]]+klik na nevybraný tvar jej pouze přidá do výběru.
+[[Shift]] během tažení omezí posun na osu X nebo Y podle toho, v kterém směru jste táhli více. Druhá souřadnice se zachová. Klávesu stiskněte nejlépe až po zahájení pohybu, protože [[Shift]]+klik na nevybraný tvar jej pouze přidá do výběru. Osu si zvolíte sami klepnutím na [[X]] nebo [[Y]] během tažení; stejná klávesa znovu ji uvolní.
 
 Nebo táhněte za červenou či zelenou šipku nahoře na výběru: posouvá jen ve směru X nebo jen ve směru Y a tvar sleduje myš po této přímce i v pohledu z nízkého úhlu, kde volné tažení uteče daleko. Šipky se přichytávají jako při tažení, [[Alt]] přichytávání vypne a ujetou vzdálenost pak můžete kliknout a zadat přesně.
 
@@ -219,6 +219,8 @@ Každá kapsa je obyčejný otvor seskupený se svým dílem; {{ui:editor.tool.u
 
 Pro zesílení stěny, vyvýšenou plošku nebo vyříznutou kapsu pracuje nástroj {{ui:faceTool.title}} s jednou rovinnou plochou, nebo s několika plochami jednoho tělesa najednou. Funguje i u importovaného STL, které nemá náčrt ke změně. Vyberte právě jedno těleso a spusťte {{ui:faceTool.title}} v {{ui:editor.section.mirrorPattern}} vedle rastru otvorů, pravým tlačítkem nebo vyhledáváním [[Ctrl]]+[[K]].
 
+![Okno nástroje Plocha po výběru jedné plochy kvádru: směr ven nebo dovnitř, odsazení, poloměr rohů, hloubka a tlačítko Vytvořit.](shot:face-tool)
+
 1. Klikněte na rovinnou plochu tělesa. Stejně jako u rastru otvorů se použije celá souvislá rovinná oblast; oblá plocha tu podporovaná není, ani kulatá stěna. U sloučeného celku nebo skupiny se plocha jako u rastru otvorů táhne přes díly, které se stýkají. Výběr zůstává otevřený: kliknutí na další plochu tělesa ji přidá a kliknutí na vybranou plochu, nebo na díl, který z ní vystupuje, ji zase odebere. Stačí jedna plocha.
 2. V okně, pro všechny vybrané plochy najednou:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} pro materiál na ploše, nebo {{ui:faceTool.direction.in}} pro kapsu vyříznutou do ní. Kapsa nejde hlouběji než těleso za plochou; u dutého tělesa může přesto dosáhnout do dutiny. U několika ploch jsou všechny kapsy stejně hluboké, takže mez určuje plocha, za kterou je tělesa nejméně.
@@ -242,6 +244,8 @@ Jsou-li všechny vybrané díly stejného druhu, například několik válců ne
 ## Změna velikosti o procenta
 
 Pro stejné zvětšení či zmenšení jednoho nebo více dílů použijte {{ui:scalePercent.title}} v pravé nabídce nebo přes [[Ctrl]]+[[K]].
+
+![Okno Změnit rozměry procentem pro dvě vybrané části: Procenta nebo Měřítko, nová velikost a Společně nebo Každý na místě.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} zadává novou velikost v procentech původní. 120 % znamená zvětšení o pětinu, 50 % poloviční velikost. Všechny tři rozměry se mění stejně a zachovají proporce. Spodek zůstává na místě, takže se díl nezanoří do podložky.
 
