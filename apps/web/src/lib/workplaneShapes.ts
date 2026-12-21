@@ -812,8 +812,8 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 }
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
-export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate"> | null | undefined) {
-  if (shape?.kind === "braille" && shape.braillePlate === false) return true;
+export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> | null | undefined) {
+  if (shape?.kind === "braille" && shape.braillePlate === false && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) return true;
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
