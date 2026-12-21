@@ -14,6 +14,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fourth pass, part 7 (groups and tool starters):** Resized groups with threads, Gridfinity parts, pipe clamps, rope pulleys or unevenly stretched round shapes now open with their parts as drawn for edge treatments and STEP export; tools no longer close each other's panels or refuse to open while an unrelated build runs, and wrong dates in old files no longer show up as invalid.
+
 - **Whole-project check, twenty-fourth pass, part 13 (robustness):** More robust handling of unusual or damaged files and requests: importing very large or malformed OBJ, STL, DXF, 3MF and STEP files and showing large Markdown notes no longer hangs, and the local server and the web store reject a few more invalid requests.
 
 - **Whole-project check, twenty-fourth pass, part 10 (builder speed):** Faster with the same results: recognising round surfaces of an imported mesh (Make exact) about a third faster, hollow cone bricks up to 1.3 times, Gridfinity bins with compartments up to 1.3 times, and helical gears up to 2 times faster to build, with the same edges and triangles as before.
