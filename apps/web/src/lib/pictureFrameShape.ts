@@ -198,6 +198,26 @@ export function pictureFrameKeyholeBoxes(shape: FrameFields & Sized): Array<{ mi
   });
 }
 
+/**
+ * The boxes round the frame's turn buttons' pockets and chambers in the shape's own frame, at the size of its box,
+ * as pictureFrameTriangles draws them. Empty without turn buttons.
+ */
+export function pictureFrameTurnBoxes(shape: FrameFields & Sized): Array<{ min: [number, number, number]; max: [number, number, number] }> {
+  const { buttons, heights } = pictureFrameTurnLayout(shape.pictureFrame);
+  if (!buttons.length) return [];
+  const { size: natural, centre } = naturalBuild(shape.pictureFrame);
+  const ratio = (value: number | undefined, own: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  return buttons.map((button) => {
+    const r = button.half + PICTURE_FRAME_TURN.pocketPlay;
+    const xs = [(button.x - r - centre.x) * sx, (button.x + r - centre.x) * sx];
+    const zs = [-(button.y + r - centre.y) * sz, -(button.y - r - centre.y) * sz];
+    return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), heights.chamberTop * sy, Math.max(...zs)] };
+  });
+}
+
 /** The frame as the view draws it, and the mesh the editor's other tools take (editorMeshCore). */
 export function createPictureFrameGeometry(shape: FrameFields & Sized): THREE.BufferGeometry {
   const raw = new THREE.BufferGeometry();

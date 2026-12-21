@@ -170,7 +170,7 @@ export function splitFitPlan(points: ReadonlyArray<readonly [number, number, num
  * a picture frame's keyhole slot with the connectors' reach round it (Discussion #2873). A plane through the slot
  * leaves its cut face no room for a connector, and the nail's head would hang on the joint.
  */
-export type SplitFitKeepClear = { axis: AlignAxis; min: number; max: number };
+export type SplitFitKeepClear = { axis: AlignAxis; min: number; max: number; secondary?: boolean };
 
 /**
  * The positions of one direction moved out of the stretches to keep clear of, each to the nearer side of its stretch
@@ -218,7 +218,10 @@ function splitFitPlanClearOf<Plan extends SplitFitPlan | null>(
       const beside = Math.sqrt(Math.max(0, circle.reach * circle.reach - xPieceWithConnector * xPieceWithConnector)) - (entry.count > 1 ? circle.stand : 0);
       room = Math.min(room, Math.max(0, beside));
     }
-    const positions = splitFitPositionsClearOf(entry.positions, entry.min, entry.max, room, keepClear.filter((span) => span.axis === entry.axis));
+    const axisSpans = keepClear.filter((span) => span.axis === entry.axis);
+    const primary = axisSpans.filter((span) => !span.secondary);
+    let positions = primary.length ? splitFitPositionsClearOf(entry.positions, entry.min, entry.max, room, primary) : [...entry.positions];
+    if (primary.length < axisSpans.length) positions = splitFitPositionsClearOf(positions, entry.min, entry.max, room, axisSpans);
     if (positions.some((position, index) => position !== entry.positions[index])) changed = true;
     if (circle && entry.axis === "x") {
       const ends = [entry.min, ...positions, entry.max];
