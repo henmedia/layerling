@@ -105,7 +105,67 @@ function introducesOpenCutBoundary(resultPositions: number[], sourceMesh: MeshDa
   return resultCutBoundaries > sourceCutBoundaries + Math.max(4, Math.floor(sourceCutBoundaries * 0.25));
 }
 
+/**
+ * Cutters whose walls are not scaled out by paddedCutterShape (a sketch, a mesh, a group, a text): their walls are pushed
+ * out along the surface instead when the solid is built (widenedCutterMesh). A copy of a body set to hole and moved back
+ * flush lay its walls exactly on the body's own, and the two meshes differ in the last digits, so the cut left skins of
+ * no thickness along the old walls (Discussion #2904).
+ */
+const wallWidenedCutters = new WeakSet<WorkplaneShape>();
+
 export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
+  const padded = paddedCutterShapeBase(shape);
+  if (!widensEvenlyWhenScaled(shape)) wallWidenedCutters.add(padded);
+  return padded;
+}
+
+/** The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces' normals, weighted by angle). */
+export function widenedCutterMesh(data: MeshData, distance: number): MeshData {
+  const keyOf = (v: Vec3) => `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
+  const welded = new Map<string, number>();
+  const slot = data.vertices.map((v) => {
+    const key = keyOf(v);
+    let id = welded.get(key);
+    if (id === undefined) { id = welded.size; welded.set(key, id); }
+    return id;
+  });
+  const normals: Vec3[] = Array.from({ length: welded.size }, () => [0, 0, 0] as Vec3);
+  for (const face of data.faces) {
+    const [a, b, c] = face.map((index) => data.vertices[index]);
+    const ab: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const ac: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const cross: Vec3 = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]];
+    const length = Math.hypot(cross[0], cross[1], cross[2]);
+    if (length < 1e-18) continue;
+    const unit: Vec3 = [cross[0] / length, cross[1] / length, cross[2] / length];
+    const corners = [a, b, c];
+    for (let corner = 0; corner < 3; corner += 1) {
+      const p = corners[corner];
+      const e1 = corners[(corner + 1) % 3];
+      const e2 = corners[(corner + 2) % 3];
+      const u: Vec3 = [e1[0] - p[0], e1[1] - p[1], e1[2] - p[2]];
+      const w: Vec3 = [e2[0] - p[0], e2[1] - p[1], e2[2] - p[2]];
+      const lu = Math.hypot(u[0], u[1], u[2]);
+      const lw = Math.hypot(w[0], w[1], w[2]);
+      if (lu < 1e-12 || lw < 1e-12) continue;
+      const angle = Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (lu * lw))));
+      const sum = normals[slot[face[corner]]];
+      sum[0] += unit[0] * angle;
+      sum[1] += unit[1] * angle;
+      sum[2] += unit[2] * angle;
+    }
+  }
+  const vertices = data.vertices.map((v, index) => {
+    const n = normals[slot[index]];
+    const length = Math.hypot(n[0], n[1], n[2]);
+    // A corner whose faces cancel out (a knife edge) stays where it is.
+    if (length < 1e-9) return v;
+    return [v[0] + (n[0] / length) * distance, v[1] + (n[1] / length) * distance, v[2] + (n[2] / length) * distance] as Vec3;
+  });
+  return { ...data, vertices };
+}
+
+function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
   // The hole sticks out a hair at both ends, so one that ends flush with a face leaves no skin.
   const height = shape.height + CUTTER_PADDING * 2;
   // Its width and depth stay as typed but for a thousandth of a millimetre: padding them by 0.05 cut a
@@ -968,7 +1028,8 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return primitive;
   }
 
-  const solid = manifoldFromMeshData(runtime, meshForShape(shape));
+  const meshData = meshForShape(shape);
+  const solid = manifoldFromMeshData(runtime, wallWidenedCutters.has(shape) ? widenedCutterMesh(meshData, CUTTER_LATERAL_PADDING) : meshData);
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
   if (solid.status() !== "NoError") return solid;

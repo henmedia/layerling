@@ -223,6 +223,8 @@ type WorkplaneViewportProps = {
   splitActive?: boolean;
   /** With `splitActive`: objects can still be picked and show the selection outline, but nothing can be edited (History view). */
   pickOnly?: PickOnlySelection | null;
+  /** The empty design's hint when it is not the shape one: the Sketch tab points at Extrude, Revolve and Sweep sketch (#2913). */
+  emptyHintKey?: "editor.emptyHint" | "sketch.emptyHint";
   splitPlane?: ModelSplitPlane | null;
   /** Where the split's connectors would go, as rings of the holes' size on the plane, or a dovetail's tongues as their outlines (Discussion #832). */
   splitConnectorMarks?: SplitConnectorMarks | null;
@@ -2500,6 +2502,7 @@ export function WorkplaneViewport({
   mirrorReferenceShapes,
   splitActive = false,
   pickOnly = null,
+  emptyHintKey = "editor.emptyHint",
   splitPlane = null,
   splitConnectorMarks = null,
   splitStretchLength = null,
@@ -12839,7 +12842,7 @@ export function WorkplaneViewport({
       {/* Scrollbars that slide the view, switched in the view bar (Discussion #1241). */}
       {viewScrollbarsOn && !pickOnly ? <ViewScrollbars threeRef={threeRef} /> : null}
       {/* An empty design says where to start, and that a tool can be found by its name (31.10.2026). */}
-      {shapes.length === 0 && !pickOnly ? <p className="workplane-empty-hint">{t("editor.emptyHint")}</p> : null}
+      {shapes.length === 0 && !pickOnly ? <p className="workplane-empty-hint">{t(emptyHintKey)}</p> : null}
       {secondViewWindow ? <SecondViewWindow popup={secondViewWindow} showHoverHints={workspace.showHoverHints} hoverHintsOffOnWorkplaneOnly={workspace.hoverHintsOffOnWorkplaneOnly} threeRef={threeRef} projectId={projectId} getSelectedIds={getSelectedIds} onClosed={closeSecondView} /> : null}
 
       {viewBars.viewBar ? (

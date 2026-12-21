@@ -7059,6 +7059,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "editor.needs.locked": "Выделение заблокировано: сначала разблокируйте его",
   "editor.needs.historyView": "Сначала закройте историю",
   "editor.emptyHint": "Выберите фигуру на ленте вверху или нажмите Ctrl+K (или лупу в разделе «Справка») и введите, что ищете.",
+  "sketch.emptyHint": "Чтобы начать эскиз, нажмите «Выдавить эскиз», «Вращать эскиз» или «Эскиз по траектории» на ленте вверху. После этого появятся инструменты рисования.",
   "area.ribbon": "Панель инструментов",
   "area.objectList": "Список объектов",
   "area.statusMessage": "Сообщение о состоянии",

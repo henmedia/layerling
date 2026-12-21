@@ -6605,6 +6605,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Seçim kilitli: önce kilidini aç",
   "editor.needs.historyView": "Önce geçmişi kapat",
   "editor.emptyHint": "Yukarıdaki şeritten bir şekil seç ya da Ctrl+K'ye (veya Yardım altındaki büyütece) bas ve aradığını yaz.",
+  "sketch.emptyHint": "Eskiz başlatmak için yukarıdaki şeritte “Eskizi uzat”, “Eskizi döndür” veya “Süpürme eskizi” düğmesine tıkla. Çizim araçları ondan sonra görünür.",
   "area.ribbon": "Şerit",
   "area.objectList": "Nesne listesi",
   "area.statusMessage": "Durum mesajı",

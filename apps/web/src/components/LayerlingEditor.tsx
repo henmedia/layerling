@@ -30375,6 +30375,7 @@ export function LayerlingEditor({
           />
         ) : (
           <WorkplaneViewport
+          emptyHintKey={toolbarMode === "sketch" && !sketchActive ? "sketch.emptyHint" : undefined}
           threadInsertPreview={threadInsertFaceCurrent && threadInsertTool?.face && threadInsertSizeSpec ? {
             origin:threadInsertTool.face.workplane.origin,
             normal:threadInsertTool.face.workplane.normal,

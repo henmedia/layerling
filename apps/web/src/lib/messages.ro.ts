@@ -6784,6 +6784,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "editor.needs.locked": "Selecția este blocată: deblocheaz-o mai întâi",
   "editor.needs.historyView": "Închide mai întâi vederea istoricului",
   "editor.emptyHint": "Alege o formă în panglica de mai sus sau apasă Ctrl+K (ori lupa de sub Ajutor) și scrie ce cauți.",
+  "sketch.emptyHint": "Ca să începi o schiță, apasă „Extrudează schița”, „Rotește schița” sau „Schiță de baleiere” în panglica de mai sus. Apoi apar uneltele de desen.",
   "area.ribbon": "Panglică",
   "area.objectList": "Lista de obiecte",
   "area.statusMessage": "Mesaj de stare",

@@ -6624,6 +6624,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "editor.needs.locked": "De selectie is vergrendeld: ontgrendel die eerst",
   "editor.needs.historyView": "Sluit eerst de geschiedenis",
   "editor.emptyHint": "Kies bovenaan in het lint een vorm, of druk op Ctrl+K (of het vergrootglas onder Help) en typ wat je zoekt.",
+  "sketch.emptyHint": "Om een schets te beginnen, klik je bovenaan in het lint op „Schets extruderen”, „Schets omwentelen” of „Schets langs pad”. Daarna verschijnen de tekengereedschappen.",
   "area.ribbon": "Lint",
   "area.objectList": "Objectenlijst",
   "area.statusMessage": "Statusmelding",

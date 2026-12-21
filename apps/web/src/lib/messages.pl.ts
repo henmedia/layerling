@@ -6857,6 +6857,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "editor.needs.locked": "Zaznaczenie jest zablokowane: najpierw je odblokuj",
   "editor.needs.historyView": "Najpierw zamknij historię",
   "editor.emptyHint": "Wybierz kształt na wstążce u góry albo naciśnij Ctrl+K (lub lupę pod Pomocą) i wpisz, czego szukasz.",
+  "sketch.emptyHint": "Aby zacząć szkic, kliknij „Wyciągnij szkic”, „Obróć szkic” lub „Szkic po krzywych” na wstążce u góry. Potem pojawią się narzędzia rysowania.",
   "sketch.traceLoading": "Wczytuję obraz…",
   "sketch.traceUnreadable": "Nie udało się wczytać obrazu.",
   "sketch.traceDark": "Ciemny kształt",

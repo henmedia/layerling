@@ -6769,6 +6769,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "editor.needs.locked": "הבחירה נעולה: יש לבטל את הנעילה קודם",
   "editor.needs.historyView": "יש לסגור את תצוגת ההיסטוריה קודם",
   "editor.emptyHint": "אפשר לבחור צורה בסרגל הכלים למעלה, או ללחוץ Ctrl+K (או זכוכית המגדלת תחת «עזרה») ולהקליד את מה שמחפשים.",
+  "sketch.emptyHint": "כדי להתחיל סקיצה, לחצו על „שליפת סקיצה”, „סיבוב סקיצה” או „סקיצת הובלה” בסרגל הכלים למעלה. אחר כך יופיעו כלי הציור.",
   "area.ribbon": "סרגל כלים",
   "area.objectList": "רשימת גופים",
   "area.statusMessage": "הודעת מצב",

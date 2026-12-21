@@ -6611,6 +6611,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "A seleção está bloqueada: desbloqueie-a primeiro",
   "editor.needs.historyView": "Feche primeiro o histórico",
   "editor.emptyHint": "Escolha uma forma na faixa de opções acima, ou pressione Ctrl+K (ou a lupa em Ajuda) e digite o que procura.",
+  "sketch.emptyHint": "Para começar um esboço, clique em “Extrusão do esboço”, “Revolução do esboço” ou “Varredura do esboço” na faixa de opções acima. Depois as ferramentas de desenho aparecem.",
   "area.ribbon": "Barra de opções",
   "area.objectList": "Lista de objetos",
   "area.statusMessage": "Mensagem de status",
