@@ -1138,9 +1138,14 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return [part];
-    const cut = overlapping.some((hole) => hole.madeFrom)
-      ? cutWithMeshHoles(brep, part.solid, overlapping, skipped)
-      : cutBodies(brep, part.solid, overlapping.map((hole) => hole.solid));
+    let cut: BrepSolid | null;
+    if (overlapping.some((hole) => hole.madeFrom)) {
+      cut = cutWithMeshHoles(brep, part.solid, overlapping, skipped);
+    } else {
+      const cutters = overlapping.map((hole) => hole.solid);
+      // Retry with checkedCut only when cutBodies returns null, so working STEP exports stay byte-for-byte unchanged.
+      cut = cutBodies(brep, part.solid, cutters) ?? checkedCut(brep, part.solid, cutters);
+    }
     if (cut) {
       // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
       if (brep.getSolids(cut).length === 0) return [];
@@ -1194,7 +1199,7 @@ function cutWithMeshHoles(brep: Brep, body: BrepSolid, cutters: ScopeHole[], ski
     if (!skipped.includes(name)) skipped.push(name);
   }
   const exact = cutters.filter((hole) => !hole.madeFrom).map((hole) => hole.solid);
-  return exact.length > 0 ? cutBodies(brep, body, exact) : body;
+  return exact.length > 0 ? (cutBodies(brep, body, exact) ?? checkedCut(brep, body, exact)) : body;
 }
 
 /** The body less the cutters one after another, each cut checked (checkedHoleCut), or null where one does not come out sound. */
