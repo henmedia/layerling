@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fifth pass, part 11 (shorter AI guide):** AI guide: the MCP guide is a fifth shorter, so an AI spends fewer tokens; how a shape is placed and used now comes from the shape's own settings, and picture frames, pattern plates and building parts are no longer called meshes there.
+
 - **Whole-project check, twenty-fifth pass, part 3 (hatch over holes):** Flush faces: the hatch now stays clearly visible over flush holes and see-through bodies, still shows faded on a contact face seen through a hole, and the section plane no longer makes the selected outline flicker.
 
 - **Whole-project check, twenty-fifth pass, part 8 (building brick resize):** Building bricks: every resize, handle, typed size, scale by percent, Align Size and the AI bridge now lands on whole studs and plates without tipping under the plate or drifting, slopes and ridges change height, the guide says so in all languages, and size calculations are much faster.
