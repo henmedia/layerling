@@ -12468,7 +12468,7 @@ export type EnergyChainControls = {
  * The energy chain card: the size, the length (a slider that adds or takes away one link at a time, and a field for
  * the length in mm, made of whole links), what that makes (links and length), the light chain with windows, the end
  * pieces, and how to print it. Any change makes the chain again where it lies; a change made while one is being made
- * waits for it and goes next, so the last value of a slider is never lost.
+ * waits for it and goes next, so the last value of a slider is never lost while the card stays open (a change still waiting when the chain is deselected is dropped, since the rebuild works on the selected chain).
  */
 function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
   shapeId: string;
