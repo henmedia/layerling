@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.210.0
+
 ### Shapes
 
 - **New shape: Braille (Discussion #2908, wished by @Robotgrouse):** A new `braille` shape under Lettering right after Text generates raised Grade 1 English braille domes following ISO 17049 (defaults: 1.5 mm base diameter, 0.5 mm dot height, 2.5 mm dot spacing, 6.0 mm cell spacing, 10.0 mm line spacing, with an **ISO 17049** reset button and quiet out-of-range hints). Multi-line text automatically emits capital signs, number signs, letter signs after digits and common punctuation, and lists any unsupported characters right in the properties card without guessing. Choose a flat backing plate (2 mm thick, 3 mm margin by default) or switch it off for dots alone standing on the workplane. Size handles never distort the dots: with a plate, width and depth size the plate, each on its own, and height sets its thickness; without a plate, no size handles are shown. Built as an exact OCCT B-Rep solid (revolved spherical domes on a planar plate) for STEP export, `list_faces` and edge tools; saved in `.lyl` projects, shape defaults and the MCP API (`layerling_create_shape`, `layerling_update_object`), with command search keywords, UI texts and guide chapters 3 and 8 in all 27 languages.
