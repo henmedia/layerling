@@ -130,6 +130,18 @@ Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estav
 
 Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Clicar em um lado do cubo de visualização trava a vista. Como girar livremente?
+
+Com {{ui:workspace.viewCubeLocksSideView}} ativado (por padrão fica desativado), clicar em um lado do cubo de visualização ou pressionar [[1]] a [[6]] mantém a vista plana naquele lado até você soltar com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferir girar a vista livremente na hora, abra as configurações e em {{ui:workspace.appearance}} desative {{ui:workspace.viewCubeLocksSideView}}. Vale para todos os projetos neste navegador.
+
+Saiba mais: [Aparência: a vista](chapter:view-and-workplane#appearance-the-view)
+
+### Por que duas faces niveladas cintilam, ou como vejo se duas faces estão niveladas?
+
+Abra as configurações e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por padrão ela fica em {{ui:workspace.flushFacesHatch}}, que evita a cintilação em faces niveladas e destaca com hachura diagonal calma as faces planas sobrepostas de corpos selecionados em relação aos outros corpos visíveis (malhas muito finas acima de 20.000 triângulos são ignoradas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma visualização estável sem nenhuma marca, ou {{ui:workspace.flushFacesFlicker}} para voltar à cintilação anterior (que varia conforme a placa de vídeo e o navegador).
+
+Saiba mais: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### As medidas ou as alças cobrem minha peça pequena. Como ocultá-las?
 
 [[Q]] oculta as medidas e [[Shift+Q]] as alças em volta da seleção; a mesma tecla as traz de volta. As setas e o arrastar continuam funcionando, e segurando [[V]] tudo aparece por um momento. Para esconder mais, como a grade ou as linhas-guia, use {{ui:detail.title}} na barra de visualização.
@@ -208,7 +220,7 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 ### O projeto não é salvo, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido em uma pequena faixa com a seta no canto superior direito e movido pela barra de título.
+Então o armazenamento do navegador para layerling.com provavelmente está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido em uma pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ Saiba mais: [A lista de objetos](chapter:select-and-arrange#the-object-list)
 Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e a converte para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Uma porcentagem se aplica ao valor atual: `50%` reduz à metade, `110%` adiciona um décimo e `(40+10)%` também funciona. Uma soma com sinal de porcentagem como `10+10%` não é aplicada porque poderia significar 10,1 ou 11 — digite `110%` ou `10*1.1`.
 
 Saiba mais: [Formas](chapter:shapes#configuracoes-da-forma)
+
+### Como embuto um texto rente em outra peça?
+
+Posicione o texto de modo que ele entre na peça tão fundo quanto você quer embuti-lo, com a face superior rente à superfície. Selecione o texto e a peça, clique em {{ui:editor.tool.cutOut}}, deixe {{ui:cutOut.clearance}} em 0 e clique em {{ui:cutOut.apply}}: a peça ganha um bolso no formato das letras, e o texto fica nele rente à superfície, como um corpo próprio que você pode colorir de outra cor ou imprimir em outro filamento. Um logotipo ou qualquer outro sólido funciona do mesmo jeito.
+
+Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Impressão e exportação
 

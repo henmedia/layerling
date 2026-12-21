@@ -60,7 +60,7 @@ Pripenjanje deluje tudi pri spreminjanju velikosti: ko vlečeš stranski ročaj,
 
 Ali povleci rdečo ali zeleno puščico na vrhu izbire: premika samo vzdolž X ali samo vzdolž Y, oblika pa sledi miški po tej črti tudi v nizkem pogledu, kjer prosto vlečenje uide daleč. Puščici se pripenjata kot pri vlečenju, [[Alt]] to izklopi, prevoženo razdaljo pa lahko potem klikneš in vpišeš natančno.
 
-Če je [[Alt]] že pritisnjen, ko se vlečenje začne, vlečeš kopijo, kot v Tinkercadu: oblika ostane, kjer je, kopija pa pristane tam, kjer spustiš. Če [[Alt]] pritisneš šele med potjo, se zaskakovanje prekine in oblika sledi samo mreži. Tudi pri vlečenju kopije se zaskoči šele, ko [[Alt]] med potjo spustiš. Zaskakovanje lahko povsem izklopiš v meniju pripenjanja spodaj desno ({{ui:inspector.objectSnap}}) ali v nastavitvah. Na običajni delovni ravnini se zaskočijo premikanje, stranski in kotni ročaji, dviganje in ročaj na zgornji ploskvi pa ne.
+Če je [[Alt]] že pritisnjen, ko se vlečenje začne, vlečeš kopijo, kot v Tinkercadu: oblika ostane, kjer je, kopija pa pristane tam, kjer spustiš. Če [[Alt]] pritisneš šele med potjo, se zaskakovanje prekine in oblika sledi samo mreži. Tudi pri vlečenju kopije se zaskoči šele, ko [[Alt]] med potjo spustiš. Zaskakovanje lahko povsem izklopiš v meniju pripenjanja spodaj desno ({{ui:inspector.objectSnap}}) ali v nastavitvah. Na običajni delovni ravnini se zaskočijo premikanje, stranski in kotni ročaji ter tudi dviganje z modro puščico in višinska ročaja na zgornji in spodnji ploskvi: dviganje in višinska ročaja se po višini zaskočijo na dno, sredino in vrh drugih teles (na tej višini se pokaže obris, pri vklopljenem {{ui:inspector.snapHighlight}} pa še prosojna ploskev); [[Alt]] med dviganjem prekine zaskakovanje, na višinskih ročajih pa ga izklopi {{ui:inspector.keepProportions}}.
 
 ## Poravnava
 
@@ -137,7 +137,7 @@ Za luknjaste mreže, krožne razporeditve lukenj in zobate vence je {{ui:editor.
 
 ![Polje v načinu »Krog«: kopije se najprej pokažejo kot predogled.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Izbor se ponavlja z enakim razmikom. Vrsta teče v vseh treh oseh hkrati, z {{ui:array.spacingX}}, {{ui:array.spacingY}} in {{ui:array.spacingZ}}: ena sama da ravno vrsto, dve ali tri poševno vrsto ali stopnice. Negativen razmik položi vrsto v drugo smer.
+- **{{ui:array.mode.row}}:** Izbor se ponavlja z enakim razmikom. Vrsta teče v vseh treh oseh hkrati, z {{ui:array.spacingX}}, {{ui:array.spacingY}} in {{ui:array.spacingZ}}: ena sama da ravno vrsto, dve ali tri poševno vrsto ali stopnice. Negativen razmik položi vrsto v drugo smer. Stolpec je vrsta z {{ui:array.spacingX}} na 0 in {{ui:array.spacingY}}, nastavljenim na korak. Če najprej izberete celo vrsto, njene kopije zapolnijo polje: iz štirih delov v vrsti nastane 4 × 4.
 - **{{ui:array.fit}}:** Za luknje vzdolž plošče, obešalnik za ključe ali za oblačila. Postavi prvi kos na telo ali vanj, izberi {{ui:array.fit.x}} ali {{ui:array.fit.y}} in nastavi {{ui:array.fitGap}}: original se pomakne toliko navznoter od bližjega konca (od roba do stranice kosa), zadnja kopija pa ohrani enak razmik do drugega konca. Razmik nato sledi vrednosti {{ui:array.count}}: pet lukenj ali devet, ploščo vedno zapolnijo enakomerno.
 - **{{ui:array.mode.grid}}:** Za luknje perforirane plošče ali polje enakih delov. {{ui:array.columns}} in {{ui:array.spacingX}} postavita stolpce drug ob drugega, {{ui:array.rows}} in {{ui:array.spacingY}} vrste od spredaj nazaj. En stolpec ali ena vrsta da eno samo črto. Mreža ima največ 100 kosov; nad tem se vrste skrajšajo in okno to pove.
 - **{{ui:array.layers}}:** Mrežo in krog je mogoče ponoviti v plasteh ena nad drugo, za rešetko ali kup obročev. {{ui:array.layers}} določi število plasti (prva je všteta), {{ui:array.layerSpacing}} višino od plasti do plasti; negativen razmik gradi navzdol. Vse plasti skupaj imajo največ 100 kosov; nad tem se plasti skrajšajo.
@@ -219,6 +219,8 @@ Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.u
 
 Za debelejšo steno, dvignjeno ploščico na ploskvi ali vanjo izrezan žep orodje {{ui:faceTool.title}} dela na eni ravni ploskvi ali na več ploskvah enega telesa hkrati. Deluje tudi na uvoženem STL, ki nima skice za spreminjanje. Izberi natanko eno telo in v skupini {{ui:editor.section.mirrorPattern}} orodne vrstice klikni {{ui:faceTool.title}}, tik ob vzorcu lukenj. Lahko tudi z desnim gumbom klikneš na telo ali ga poiščeš s [[Ctrl]]+[[K]].
 
+![Okno orodja Ploskev po izbiri ene ploskve škatle: smer navzven ali navznoter, zamik, polmer vogalov, globina in gumb Ustvari.](shot:face-tool)
+
 1. Klikni ravno ploskev telesa. Tako kot pri vzorcu lukenj šteje cela ravna ploskev okoli tvojega klika; ukrivljena ploskev tu ne gre, tudi okrogla stena ne. Pri skupini ali svežnju se ploskev kot pri vzorcu lukenj razteza čez dele, ki se stikajo. Izbiranje ostane odprto: klik na drugo ploskev telesa jo doda, klik na izbrano ploskev ali na del, ki sega iz nje, pa jo spet odstrani. Dovolj je ena ploskev.
 2. V oknu, za vse izbrane ploskve hkrati:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} za material na ploskvi ali {{ui:faceTool.direction.in}} za žep, izrezan vanjo. Žep ne gre globlje od telesa za ploskvijo; pri izdolbenem telesu lahko vseeno seže do votline. Pri več ploskvah so vsi žepi enako globoki, zato mejo določa ploskev, za katero je telesa najmanj.
@@ -242,6 +244,8 @@ Umetna inteligenca lahko isto naredi prek vmesnika MCP, z `layerling_push_face` 
 ## Povečava v odstotkih
 
 Če naj se en del ali več delov poveča ali zmanjša za isti delež, na primer vsi deli neke tiskalne datoteke za 20 %, uporabi {{ui:scalePercent.title}}. Izberi dele, klikni nanje z desnim gumbom in izberi {{ui:scalePercent.title}}, ali ga poišči s [[Ctrl]]+[[K]].
+
+![Okno Povečaj ali pomanjšaj v odstotkih za dva izbrana dela: Odstotki ali Merilo, nova velikost ter Skupaj ali Vsak na svojem mestu.](shot:scale-percent)
 
 Pri {{ui:scalePercent.percent}} vpišeš novo velikost v odstotkih sedanje: 120 % je petino večje, 50 % pol manjše. Širina, globina in višina se pri tem spremenijo enako, razmerja torej ostanejo. Spodnja stran ostane, kjer je, tako da nič ne zdrsne v ploščo.
 

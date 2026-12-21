@@ -55,7 +55,6 @@ function cachedWords(text: string): string[] {
 }
 
 const wordsHold = (words: readonly string[], spellings: readonly string[]) => words.some((word) => spellings.some((token) => wordHolds(word, token)));
-const holds = (text: string, spellings: readonly string[]) => wordsHold(cachedWords(text), spellings);
 
 function matchSettingTokens(tokens: readonly (readonly string[])[], text: string, options: readonly string[]): { options: string[] } | null {
   if (tokens.length === 0) return null;

@@ -60,7 +60,7 @@ Când tragi o formă pe planul de lucru, ea se fixează de alte forme: muchia ei
 
 Sau trage de săgeata roșie sau de cea verde din partea de sus a selecției: ea se mută doar pe X sau doar pe Y, iar forma urmează mausul pe acea linie chiar și într-o vedere joasă, unde o tragere liberă o ia razna. Săgețile se fixează ca o tragere, [[Alt]] le eliberează, iar după aceea poți face clic pe distanța parcursă și poți introduce valoarea exactă.
 
-Cu [[Alt]] deja apăsat când începe tragerea, tragi o copie, ca în Tinkercad: forma rămâne unde este, iar copia ajunge unde dai drumul. Dacă apeși [[Alt]] abia pe parcurs, fixarea se întrerupe; forma urmează atunci doar grila. Nici o copie nu se fixează decât după ce dai drumul lui [[Alt]] pe parcurs. Ca să dezactivezi definitiv fixarea, folosește meniul grilei din dreapta jos ({{ui:inspector.objectSnap}}) sau setările. Pe planul de lucru normal se fixează mutarea și mânerele laterale și de colț; ridicarea și mânerul de pe fața de sus nu se fixează.
+Cu [[Alt]] deja apăsat când începe tragerea, tragi o copie, ca în Tinkercad: forma rămâne unde este, iar copia ajunge unde dai drumul. Dacă apeși [[Alt]] abia pe parcurs, fixarea se întrerupe; forma urmează atunci doar grila. Nici o copie nu se fixează decât după ce dai drumul lui [[Alt]] pe parcurs. Ca să dezactivezi definitiv fixarea, folosește meniul grilei din dreapta jos ({{ui:inspector.objectSnap}}) sau setările. Pe planul de lucru normal se fixează mutarea, mânerele laterale și de colț, dar și ridicarea cu săgeata albastră și mânerele de înălțime de pe fața de sus și de dedesubt: ridicarea și mânerele de înălțime se fixează pe înălțime la baza, mijlocul și partea de sus a altor corpuri (cu un contur la acea înălțime și un plan semitransparent când {{ui:inspector.snapHighlight}} este activat); [[Alt]] întrerupe fixarea la ridicare, iar {{ui:inspector.keepProportions}} o dezactivează la mânerele de înălțime.
 
 ## Alinierea
 
@@ -137,7 +137,7 @@ Pentru grile de găuri, cercuri de șuruburi și inele de dinți există {{ui:ed
 
 ![Modelul în modul „Circle”: copiile apar mai întâi ca previzualizare.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Selecția este repetată la distanțe egale. Rândul înaintează pe toate cele trei axe deodată, cu {{ui:array.spacingX}}, {{ui:array.spacingY}} și {{ui:array.spacingZ}}: una dintre ele dă un rând drept, două sau trei un rând diagonal sau o scară. Un spațiu negativ așază rândul în sens invers.
+- **{{ui:array.mode.row}}:** Selecția este repetată la distanțe egale. Rândul înaintează pe toate cele trei axe deodată, cu {{ui:array.spacingX}}, {{ui:array.spacingY}} și {{ui:array.spacingZ}}: una dintre ele dă un rând drept, două sau trei un rând diagonal sau o scară. Un spațiu negativ așază rândul în sens invers. O coloană este un rând cu {{ui:array.spacingX}} la 0 și {{ui:array.spacingY}} egală cu pasul. Selectați mai întâi un rând întreg, iar copiile lui umplu o suprafață: patru piese în rând devin 4 × 4.
 - **{{ui:array.fit}}:** Pentru găuri de-a lungul unei plăci, un suport de chei sau un cuier. Pune prima piesă pe corp sau în el, alege {{ui:array.fit.x}} sau {{ui:array.fit.y}} și setează {{ui:array.fitGap}}: originalul se mută cu atât spre interior față de capătul mai apropiat (de la margine până la latura piesei), iar ultima copie păstrează același spațiu față de capătul îndepărtat. Distanța urmează apoi {{ui:array.count}}: cinci găuri sau nouă, ele umplu întotdeauna uniform placa.
 - **{{ui:array.mode.grid}}:** Pentru găurile unei plăci perforate sau un câmp de piese identice. {{ui:array.columns}} și {{ui:array.spacingX}} așază coloanele una lângă alta, {{ui:array.rows}} și {{ui:array.spacingY}} rândurile din față spre spate. O coloană sau un rând dă o singură linie. O grilă are cel mult 100 de piese; peste atât, rândurile sunt tăiate, iar fereastra spune acest lucru.
 - **{{ui:array.layers}}:** O grilă și un cerc pot fi repetate în straturi unul peste altul, pentru o rețea sau o stivă de inele. {{ui:array.layers}} stabilește câte straturi sunt (primul inclus), {{ui:array.layerSpacing}} înălțimea de la un strat la altul; o distanță negativă construiește în jos. Toate straturile la un loc au cel mult 100 de piese; peste atât, straturile sunt reduse.
@@ -219,6 +219,8 @@ Fiecare buzunar este o gaură obișnuită grupată cu piesa lui, ca gaura inser�
 
 Pentru un perete mai gros, un suport ridicat pe o față sau un buzunar tăiat în ea, unealta {{ui:faceTool.title}} lucrează pe o singură față plană sau pe mai multe ale aceluiași corp deodată. Funcționează și pe un STL importat, unde nu există nicio schiță de modificat. Selectează exact un corp și fă clic pe {{ui:faceTool.title}} în grupul {{ui:editor.section.mirrorPattern}} din panglică, lângă modelul de găuri. Poți face și clic dreapta pe corp sau o poți găsi cu [[Ctrl]]+[[K]].
 
+![Fereastra instrumentului Fațetă după alegerea unei fețe a unei cutii: direcție în afară sau înăuntru, retragere, rază de colț, adâncime și butonul Creează.](shot:face-tool)
+
 1. Fă clic pe o față plană a corpului. Ca la modelul de găuri, contează toată fața plană din jurul clicului tău; o față curbă nu funcționează aici, nici un perete rotund. Pe un grup sau un pachet, fața continuă peste piesele care se ating, ca la modelul de găuri. Alegerea rămâne deschisă: un clic pe altă față a corpului o adaugă, iar un clic pe o față aleasă, sau pe piesa arătată ieșind din ea, o scoate din nou. O față este suficientă.
 2. În fereastră, pentru toate fețele alese deodată:
    - **{{ui:faceTool.direction}}:** alege {{ui:faceTool.direction.out}} pentru material care stă pe față sau {{ui:faceTool.direction.in}} pentru un buzunar tăiat în ea. Un buzunar nu merge mai adânc decât corpul din spatele feței; pe un corp gol poate totuși ajunge în cavitate. Cu mai multe fețe, toate buzunarele au aceeași adâncime, deci fața cu cel mai puțin corp în spate stabilește limita.
@@ -242,6 +244,8 @@ Când toate piesele selectate sunt de același fel, de exemplu mai mulți cilind
 ## Scalare în procente
 
 Pentru a face una sau mai multe piese mai mari sau mai mici cu aceeași parte, de exemplu toate piesele unui fișier de printare cu 20 %, folosește {{ui:scalePercent.title}}. Selectează piesele, fă clic dreapta pe ele și alege {{ui:scalePercent.title}}, sau caută-l cu [[Ctrl]]+[[K]].
+
+![Fereastra Scalare procentuală pentru două piese selectate: Procent sau Scară de machetă, noua mărime și Împreună sau Fiecare pe loc.](shot:scale-percent)
 
 La {{ui:scalePercent.percent}} tastezi noua dimensiune ca procent din cea actuală: 120 % este cu o cincime mai mare, 50 % jumătate din dimensiune. Lățimea, adâncimea și înălțimea se schimbă la fel, deci proporțiile rămân. Partea de jos rămâne unde este, astfel încât nimic nu se scufundă în platformă.
 

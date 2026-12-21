@@ -57,10 +57,22 @@ export const FULL_BACKUP_INTERVAL_MS = 60 * 60 * 1000;
 /** Full backups kept in the backup folder, the oldest replaced first: one broken run never replaces the only good copy. */
 export const FULL_BACKUP_KEEP = 3;
 
+export const FILE_BACKUP_SETTINGS_STORAGE_KEY = "layerling.fileBackups.settings";
 export const DEFAULT_FILE_BACKUP_SETTINGS: FileBackupSettings = { snapshotMinutes: 10, reminderDays: 7 };
 
 function option(value: unknown, options: readonly number[], fallback: number): number {
   return typeof value === "number" && options.includes(value) ? value : fallback;
+}
+
+export function isValidFileBackupSettings(raw: unknown): raw is FileBackupSettings {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const value = raw as Record<string, unknown>;
+  return (
+    typeof value.snapshotMinutes === "number"
+    && (SNAPSHOT_MINUTE_OPTIONS as readonly number[]).includes(value.snapshotMinutes)
+    && typeof value.reminderDays === "number"
+    && (REMINDER_DAY_OPTIONS as readonly number[]).includes(value.reminderDays)
+  );
 }
 
 export function normalizeFileBackupSettings(raw: unknown): FileBackupSettings {

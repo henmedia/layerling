@@ -59,6 +59,7 @@ import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/
 import type { TopPanel } from "./TopActionPanel";
 import { useToolbarCollapse } from "./useToolbarCollapse";
 import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
+import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
@@ -962,6 +963,8 @@ export function SecondaryToolbar({
   const ribbonHidden = useRibbonHidden();
   // Favourites (Discussion #2327): tools of any group, gathered in a group of their own or in a bar over the view.
   const favorites = useFavoriteTools();
+  // Taken out like any group (Discussion #2809), in the ribbon and as a floating bar; the shape library keeps its favourites.
+  const favoritesGroupShown = ribbonGroupShown("favorites", ribbonHidden);
   const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
   const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
   /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
@@ -1396,8 +1399,12 @@ export function SecondaryToolbar({
           }
           event.dataTransfer.effectAllowed = "copy";
           event.dataTransfer.setData("application/x-layerling-shape", JSON.stringify(shape));
+          noteDragStart(event);
         }}
-        onDragEnd={closeShapesAfterPick}
+        onDragEnd={(event) => {
+          clickIfWiggle(event);
+          closeShapesAfterPick();
+        }}
       >
         <span
           className="shape-menu-thumb"
@@ -1893,7 +1900,7 @@ export function SecondaryToolbar({
   return (
     <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
       {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
-      {favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
+      {favoritesGroupShown && favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
       <div className="toolbar-title-row">
         {/* The brand, in the same corner as on the start page. Not a link:
@@ -2238,7 +2245,7 @@ export function SecondaryToolbar({
         </div>
       </div>
       ) : null}
-      {!favorites.floating && favoriteItems.length > 0 ? (
+      {favoritesGroupShown && !favorites.floating && favoriteItems.length > 0 ? (
         <FavoritesRibbonGroup
           items={favoriteItems}
           foldBox={collapseBox(t("favorites.title"), StarIcon)}
@@ -2371,8 +2378,12 @@ export function SecondaryToolbar({
                             onDragStart={(event) => {
                               event.dataTransfer.effectAllowed = "copy";
                               event.dataTransfer.setData("application/x-layerling-sketch-primitive", primitive);
+                              noteDragStart(event);
                             }}
-                            onDragEnd={closeShapesAfterPick}
+                            onDragEnd={(event) => {
+                              clickIfWiggle(event);
+                              closeShapesAfterPick();
+                            }}
                           >
                             <Icon className="sketch-shape-menu-icon" aria-hidden="true" />
                             <span>{t(label)}</span>

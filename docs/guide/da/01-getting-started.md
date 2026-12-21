@@ -79,11 +79,11 @@ Designets navn ({{ui:confirm.projectName}}) står helt øverst. Klik på det, sk
 
 ### Snap til gitter
 
-{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in | stud** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
 
-### Enhed: millimeter eller tommer
+### Enhed og skala
 
-Kontakten **mm | in | stud** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design.
+Kontakten **mm | in** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design. Når designet indeholder byggeklodser eller bruger **stud**-enheder, vises en tredje knap **stud** ved siden af. Knappen for den valgte enhed viser den skala, du valgte i indstillingerne (cm, m eller ft i stedet for mm eller in), og værktøjstippet viser hele skalaen, for eksempel 1:10 (centimeter).
 
 ### Sidefoden
 
@@ -97,6 +97,8 @@ Bjælken viser også designets navn; klik på det for at omdøbe designet uden a
 ### Eksempel og præsentation
 
 For at se modellen uden editoren omkring tænder [[Ctrl]]+[[Alt]]+[[P]] for {{ui:viewMode.preview}}: båndet, titellinjen, sidefoden, objektlisten, egenskaberne og kamerabjælken forsvinder, og arbejdsplanet med gitteret og visningsterningen bliver. [[Ctrl]]+[[Alt]]+[[F]] tænder for {{ui:viewMode.presentation}}: kun modellen er tilbage, uden arbejdsplan og markering, og browseren fylder skærmen, til at vise et design frem eller til et rent skærmbillede. Samme tast, [[Esc]] eller knappen øverst til højre bringer alt tilbage, som det var; begge findes også i kommandosøgningen. De virker i 3D-editoren, ikke i en skitse. I præsentationen drejer [[T]] eller knappen {{ui:viewMode.turntable}} visningen langsomt om modellen, til at vise den frem eller til en kort skærmvideo; træk med musen holder den.
+
+![Forhåndsvisningstilstanden: kun arbejdsplanet med gitter, visningsterningen og modellen er tilbage, og knappen Forlad forhåndsvisning øverst til højre.](shot:preview-mode)
 
 ## Din første del
 

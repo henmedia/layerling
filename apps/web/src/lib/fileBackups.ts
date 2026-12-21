@@ -11,6 +11,7 @@ import {
   BACKUP_STORE_LIMIT_BYTES,
   backupsKeptFor,
   backupsToDrop,
+  FILE_BACKUP_SETTINGS_STORAGE_KEY,
   folderBackupName,
   folderBackupsToRemove,
   fullBackupFolderName,
@@ -37,7 +38,7 @@ const BYTES = "bytes";
 const HANDLES = "handles";
 const FOLDER_KEY = "folder";
 
-const SETTINGS_KEY = "layerling.fileBackups.settings";
+const SETTINGS_KEY = FILE_BACKUP_SETTINGS_STORAGE_KEY;
 /** Fired on the window when the settings changed, so an open editor and the start page follow. */
 export const FILE_BACKUP_SETTINGS_EVENT = "layerling:file-backup-settings";
 /** Fired on the window when a backup was added or deleted, so an open list shows it. */
@@ -63,7 +64,9 @@ export function writeFileBackupSettings(settings: FileBackupSettings) {
   } catch {
     // Without storage the defaults stay; nothing else depends on it.
   }
-  window.dispatchEvent(new CustomEvent(FILE_BACKUP_SETTINGS_EVENT, { detail: normalized }));
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(FILE_BACKUP_SETTINGS_EVENT, { detail: normalized }));
+  }
   return normalized;
 }
 
@@ -77,15 +80,31 @@ function openDatabase(): Promise<IDBDatabase> {
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: "id" });
       if (!db.objectStoreNames.contains(BYTES)) db.createObjectStore(BYTES);
       if (!db.objectStoreNames.contains(HANDLES)) db.createObjectStore(HANDLES);
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open the backups"));
-    request.onblocked = () => reject(new Error("The backups are busy in another tab"));
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error("Could not open the backups"));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The backups are busy in another tab"));
+    };
   });
 }
 
@@ -165,12 +184,16 @@ export async function deleteFileBackups(ids: readonly string[]) {
  * copies in it stay where they are.
  */
 export async function deleteAllFileBackups() {
-  const folder = await storedFolder();
   await transact([META, BYTES, HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(META).clear();
     transaction.objectStore(BYTES).clear();
-    transaction.objectStore(HANDLES).clear();
-    if (folder) transaction.objectStore(HANDLES).put(folder, FOLDER_KEY);
+    const cursorRequest = transaction.objectStore(HANDLES).openCursor();
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result;
+      if (!cursor) return;
+      if (cursor.key !== FOLDER_KEY) cursor.delete();
+      cursor.continue();
+    };
   });
   changed();
 }
@@ -426,11 +449,15 @@ export async function allowBackupFolder(): Promise<boolean> {
   const folder = await storedFolder();
   if (!folder) return false;
   if (!folder.queryPermission) return true;
-  if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
-  const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
-  // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
-  if (granted) changed();
-  return granted;
+  try {
+    if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
+    const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+    // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
+    if (granted) changed();
+    return granted;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -577,10 +604,15 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
     // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
     // keeps no place.
     if (folder.keys) {
-      const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
-      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+      try {
+        const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
+        for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+          if (guard.gaveUp) return "failed";
+          await folder.removeEntry(old).catch(() => undefined);
+        }
+      } catch {
+        // Pruning failed, but the backup itself was already written and verified.
         if (guard.gaveUp) return "failed";
-        await folder.removeEntry(old).catch(() => undefined);
       }
     }
     return "written";
@@ -612,10 +644,15 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
       // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
       // keeps no place.
       if (folder.keys) {
-        const { names, empty } = await folderNames(folder, isFullBackupFolderName);
-        for (const old of fullBackupsToRemove(names, undefined, empty)) {
+        try {
+          const { names, empty } = await folderNames(folder, isFullBackupFolderName);
+          for (const old of fullBackupsToRemove(names, undefined, empty)) {
+            if (guard.gaveUp) return "failed";
+            await folder.removeEntry(old).catch(() => undefined);
+          }
+        } catch {
+          // Pruning failed, but the backup itself was already written and verified.
           if (guard.gaveUp) return "failed";
-          await folder.removeEntry(old).catch(() => undefined);
         }
       }
       return "written";

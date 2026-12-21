@@ -7,7 +7,8 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
-import { cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { threadFootprintPatch } from "@/lib/threadGeometry";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const MIN_SIZE = 0.01;
@@ -125,6 +126,31 @@ function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: num
   return { ...patch, width: plan.width, depth: plan.depth, height: plan.height, size: resizedShapeSize(plan.width, plan.depth) };
 }
 
+/**
+ * Wall-System (Skadis), Gridfinity and Thread parts clamp or snap their box in canonicalizeShape (e.g. 30 x 30 mm
+ * Skadis board minimum, 42 mm Gridfinity grid units / baseplate height, 1..160 mm thread diameter): returning the
+ * canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or tilted part neither sinks under the
+ * plate nor floats above it when scaling hits a limit or snaps.
+ */
+function canonicalScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
+  const next = canonicalizeShape({ ...shape, ...patch });
+  const width = shapeWidth(next);
+  const depth = shapeDepth(next);
+  const height = next.height;
+  if (
+    Math.abs(width - (patch.width ?? shapeWidth(shape))) <= 1e-9
+    && Math.abs(depth - (patch.depth ?? shapeDepth(shape))) <= 1e-9
+    && Math.abs(height - (patch.height ?? shape.height)) <= 1e-9
+  ) return null;
+  return {
+    ...(shape.kind === "thread" ? threadFootprintPatch(next) : {}),
+    width,
+    depth,
+    height,
+    size: resizedShapeSize(width, depth),
+  };
+}
+
 /** The corners of a body's own box in the world, turned as the body is. */
 function worldCorners(shape: WorkplaneShape) {
   const half = new THREE.Vector3(shapeWidth(shape) / 2, shape.height / 2, shapeDepth(shape) / 2);
@@ -210,8 +236,9 @@ export function scaleShapesByPercent(
     const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
-        : null;
-    if (rebuilt || shape.kind === "pulley") {
+        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
+          : null;
+    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "brick" || shape.kind === "braille"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

@@ -60,7 +60,7 @@ Húzás közben tartsd nyomva a [[Shift]] billentyűt, hogy a mozgás egy tengel
 
 Vagy húzd a kijelölés tetején lévő piros vagy zöld nyilat: csak X vagy csak Y mentén mozgat, és az alakzat ezen a vonalon követi az egeret alacsony nézetben is, ahol a szabad húzás messzire elszalad. A nyilak úgy illeszkednek, mint húzáskor, az [[Alt]] ezt kikapcsolja, a megtett távolságra pedig utána rákattinthatsz, és beírhatod a pontos értéket.
 
-Ha az [[Alt]] már a húzás kezdetekor le van nyomva, egy másolatot húzol, mint a Tinkercadben: az alakzat a helyén marad, a másolat pedig oda kerül, ahol elengeded. Ha az [[Alt]] billentyűt csak húzás közben nyomod meg, az szünetelteti az illesztést; az alakzat ilyenkor csak a rácsot követi. A másolat is csak akkor illeszkedik, ha húzás közben elengeded az [[Alt]] billentyűt. Az illesztés végleges kikapcsolásához használd a jobb alsó rácsmenüt ({{ui:inspector.objectSnap}}) vagy a beállításokat. A normál munkasíkon a mozgatás, az oldalsó fogantyúk és a sarokfogantyúk illeszkednek, az emelés és a felső lapon lévő fogantyú nem.
+Ha az [[Alt]] már a húzás kezdetekor le van nyomva, egy másolatot húzol, mint a Tinkercadben: az alakzat a helyén marad, a másolat pedig oda kerül, ahol elengeded. Ha az [[Alt]] billentyűt csak húzás közben nyomod meg, az szünetelteti az illesztést; az alakzat ilyenkor csak a rácsot követi. A másolat is csak akkor illeszkedik, ha húzás közben elengeded az [[Alt]] billentyűt. Az illesztés végleges kikapcsolásához használd a jobb alsó rácsmenüt ({{ui:inspector.objectSnap}}) vagy a beállításokat. A normál munkasíkon a mozgatás, az oldalsó és sarokfogantyúk mellett a kék nyíllal való emelés, valamint a felső és alsó lap magassági fogantyúi is illeszkednek: az emelés és a magassági fogantyúk magasságban más testek aljához, közepéhez és tetejéhez igazodnak (ebben a magasságban körvonal, bekapcsolt {{ui:inspector.snapHighlight}} esetén pedig áttetsző sík jelenik meg); emelés közben az [[Alt]] szünetelteti az illesztést, a magassági fogantyúknál pedig a {{ui:inspector.keepProportions}} kapcsolja ki.
 
 ## Igazítás
 
@@ -137,7 +137,7 @@ Lyukrácsokhoz, furatkörökhöz és foggyűrűkhöz ott van az {{ui:editor.tool
 
 ![Az ismétlés „Kör” módban: a másolatok előbb előnézetként jelennek meg.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** A kijelölés egyenlő távolságonként ismétlődik. A sor egyszerre mindhárom tengely mentén lép, a {{ui:array.spacingX}}, a {{ui:array.spacingY}} és a {{ui:array.spacingZ}} értékkel: ezek közül egy egyenes sort ad, kettő vagy három átlós sort vagy lépcsőt. Negatív távolsággal a sor a másik irányba halad.
+- **{{ui:array.mode.row}}:** A kijelölés egyenlő távolságonként ismétlődik. A sor egyszerre mindhárom tengely mentén lép, a {{ui:array.spacingX}}, a {{ui:array.spacingY}} és a {{ui:array.spacingZ}} értékkel: ezek közül egy egyenes sort ad, kettő vagy három átlós sort vagy lépcsőt. Negatív távolsággal a sor a másik irányba halad. Az oszlop olyan sor, amelyben a(z) {{ui:array.spacingX}} 0, a(z) {{ui:array.spacingY}} pedig a lépésköz. Ha előbb egy egész sort jelöl ki, a másolatai mezőt töltenek ki: négy sorban álló darabból 4 × 4 lesz.
 - **{{ui:array.fit}}:** Lyukakhoz egy lap mentén, kulcstartóhoz vagy fogashoz. Tedd az első darabot a testre vagy bele, válaszd a(z) {{ui:array.fit.x}} vagy {{ui:array.fit.y}} lehetőséget, és állítsd be: {{ui:array.fitGap}}. Az eredeti ennyivel kerül beljebb a közelebbi végtől (a széltől a darab oldaláig), és az utolsó másolat ugyanekkora rést tart a túlsó végig. A távolság ezután a(z) {{ui:array.count}} értéket követi: öt lyuk vagy kilenc, mindig egyenletesen töltik ki a lapot.
 - **{{ui:array.mode.grid}}:** Perforált lemez furataihoz vagy egyforma részek mezőjéhez. A {{ui:array.columns}} és a {{ui:array.spacingX}} egymás mellé teszi az oszlopokat, a {{ui:array.rows}} és a {{ui:array.spacingY}} elölről hátrafelé a sorokat. Egy oszlop vagy egy sor egyetlen vonalat ad. Egy rács legfeljebb 100 darabból áll; fölötte a sorok rövidülnek, és az ablak jelzi ezt.
 - **{{ui:array.layers}}:** A rács és a kör rétegekben, egymás fölé is megismételhető, rácsszerkezethez vagy gyűrűkötegekhez. A(z) {{ui:array.layers}} adja meg a rétegek számát (az elsővel együtt), a(z) {{ui:array.layerSpacing}} a magasságot rétegről rétegre; a negatív távolság lefelé épít. Az összes réteg együtt legfeljebb 100 darabból áll; ezen felül a rétegeket lerövidíti.
@@ -219,6 +219,8 @@ Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{u
 
 Vastagabb falhoz, egy lapra emelt párnához vagy egy belevágott zsebhez a {{ui:faceTool.title}} eszköz egyetlen sík lapon dolgozik, vagy egy test több lapján egyszerre. Importált STL-en is működik, ahol nincs módosítható vázlat. Jelölj ki pontosan egy testet, és kattints a szalag {{ui:editor.section.mirrorPattern}} csoportjában a {{ui:faceTool.title}} gombra, a lyukminta mellett. A testre jobb gombbal is kattinthatsz, vagy megkeresheted a [[Ctrl]]+[[K]] billentyűkkel.
 
+![A Lap eszköz ablaka, miután kiválasztották egy doboz egyik lapját: irány kifelé vagy befelé, behúzás, sarokrádiusz, mélység és a Létrehozás gomb.](shot:face-tool)
+
 1. Kattints a test egy sík lapjára. A lyukmintához hasonlóan a kattintás körüli teljes sík lap számít; görbe lap itt nem működik, kerek fal sem. Csoporton vagy kötegen a lap átfut az összeérő részeken, mint a lyukmintánál. A kiválasztás nyitva marad: a test egy másik lapjára kattintva hozzáadod, egy kiválasztott lapra vagy a belőle kiálló részre kattintva pedig újra leveszed. Egy lap is elég.
 2. Az ablakban, az összes kiválasztott lapra egyszerre:
    - **{{ui:faceTool.direction}}:** válaszd a {{ui:faceTool.direction.out}} lehetőséget a lapon álló anyaghoz, vagy a {{ui:faceTool.direction.in}} lehetőséget egy belevágott zsebhez. Egy zseb nem megy mélyebbre, mint a lap mögötti test; üreges testen elérheti az üreget. Több lapnál minden zseb egyforma mély, így az a lap szabja meg a határt, amely mögött a legkevesebb a test.
@@ -242,6 +244,8 @@ Ha minden kijelölt rész azonos fajtájú, például több henger vagy több cs
 ## Méretezés százalékban
 
 Ha egy vagy több részt ugyanannyival nagyobbítanál vagy kisebbítenél, mondjuk egy nyomtatási fájl összes részét 20%-kal, használd a {{ui:scalePercent.title}} parancsot. Jelöld ki a részeket, kattints rájuk jobb gombbal, és válaszd a {{ui:scalePercent.title}} parancsot, vagy keresd meg a [[Ctrl]]+[[K]] billentyűvel.
+
+![A Méretezés százalékban ablak két kijelölt alkatrészhez: Százalék vagy Méretarány, az új méret, valamint Együtt vagy Mindegyik a helyén.](shot:scale-percent)
 
 Az {{ui:scalePercent.percent}} alá a jelenlegi méret százalékában gépeled be az új méretet: 120% egyötöddel nagyobb, 50% fele akkora. A szélesség, a mélység és a magasság egyformán változik, így az arányok megmaradnak. Az alja a helyén marad, így semmi sem süllyed a tárgyasztalba.
 

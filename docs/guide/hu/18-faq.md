@@ -130,6 +130,18 @@ A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha e
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 
+### A nézetkocka oldalára kattintva rögzül a nézet. Hogyan forgathatom szabadon?
+
+Ha a {{ui:workspace.viewCubeLocksSideView}} be van kapcsolva (alapból nincs), a nézetkocka egy oldalára kattintva vagy az [[1]]–[[6]] billentyűkkel a nézet laposan rögzítve marad azon az oldalon, amíg az [[Esc]] gombbal, a kockán lévő lakattal vagy ugyanazzal az oldallal fel nem oldod. Ha inkább rögtön szabadon forgatnád a nézetet, nyisd meg a beállításokat, és a {{ui:workspace.appearance}} alatt kapcsold ki a {{ui:workspace.viewCubeLocksSideView}} opciót. A böngésző minden tervére érvényes.
+
+Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
+
+### Miért villódzik két egy síkban lévő felület, vagy hogyan látom, hogy két felület egy síkban van?
+
+Nyisd meg a beállításokat, és keresd meg a {{ui:workspace.appearance}} alatt a {{ui:workspace.flushFaces}} lehetőséget. Alapértelmezetten {{ui:workspace.flushFacesHatch}} álláson van, amely megakadályozza az egy síkban lévő felületek villódzását, és nyugodt átlós sraffozással jelöli a kijelölt testek átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti nagyon finom hálók kimaradnak). Válaszd a {{ui:workspace.flushFacesCalm}} módot, ha jelölések nélküli nyugodt nézetet szeretnél, vagy a {{ui:workspace.flushFacesFlicker}} módot a korábbi villódzás visszakapcsolásához (amely videókártyától és böngészőtől függően eltérő).
+
+Bővebben: [Megjelenés: tengelynyilak és élvonalak](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### A méretek vagy a fogantyúk eltakarják a kis alkatrészemet. Hogyan rejthetem el őket?
 
 A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat; ugyanaz a billentyű visszahozza őket. A nyílbillentyűk és a húzás közben is működnek, a [[V]] nyomva tartása pedig egy pillanatra mindent megmutat. Ha többet rejtenél el, például a rácsot vagy a segédvonalakat, használd a nézetsávon a(z) {{ui:detail.title}} menüt.
@@ -208,7 +220,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
 
-Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
+Ilyenkor a böngésző tárhelye a layerling.com számára valószínűleg megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -449,6 +461,12 @@ Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
 Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`, `in` vagy `"`, `ft` vagy `'`, `stud`), és átváltja a mező egységére – hüvelyktörtekkel (`1 5/8 in`), több egységgel (`1 ft 2 in`) és összegekkel (`1 in + 3 mm`) együtt. A százalék az aktuális értékre vonatkozik: a `50%` megfelezi, a `110%` egytizeddel növeli, és a `(40+10)%` is működik. A százalékjelet tartalmazó összeg (például `10+10%`) változatlan marad, mert jelenthet 10,1-et vagy 11-et – írj helyette `110%`-ot vagy `10*1.1`-et.
 
 Bővebben: [Formák](chapter:shapes#az-alakzat-beallitasai)
+
+### Hogyan süllyesztek egy szöveget síkba egy másik alkatrészbe?
+
+Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilyen mélyen be akarod süllyeszteni, a teteje pedig a felülettel egy síkban legyen. Jelöld ki a szöveget és az alkatrészt, kattints a {{ui:editor.tool.cutOut}} gombra, hagyd a {{ui:cutOut.clearance}} értékét 0-n, és kattints a {{ui:cutOut.apply}} gombra: az alkatrész a betűk alakú zsebet kap, a szöveg pedig síkban marad benne, önálló testként, amelyet más színűre festhetsz vagy más filamentből nyomtathatsz. Egy logó vagy bármely más tömör test ugyanígy működik.
+
+Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Nyomtatás és exportálás
 

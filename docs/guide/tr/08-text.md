@@ -213,6 +213,8 @@ Metin seçiliyken, ince mavi bir daire taban çizgisinin üzerinde yürüdüğü
 
 Yazı bir çember yerine bir dalgayı ya da bir parçanın dış hattını mı izlesin? Metnin ayarlarında {{ui:prop.textPath}} seçeneğini açın. Metin önce yumuşak bir dalgayı izler. {{ui:inspector.editTextPath}} düğmesine tıklayın ya da metne çift tıklayın; çizgi, çevresindeki diğer gövdelerle birlikte eskiz görünümünde açılır. Düz çizgiler, yaylar ya da eğrilerle dilediğiniz gibi çizin ve eskizi bitirin.
 
+![Kendi dalgalı çizgisini izleyen bir metin, yukarıdan görünüş, ayarlarda Kendi eğrin üzerinde anahtarı açık.](shot:text-path)
+
 - Açık ya da kapalı, tek bir çizgi olmalıdır.
 - Metin çizginin ortasında durur ve soldan sağa okunur. Kapalı bir çizgide dışarıdan saat yönünde ilerler, ortası üsttedir.
 - **{{ui:prop.textPathUpright}}:** Harfler çizgiyle birlikte eğilmek yerine dik durur.
@@ -220,3 +222,15 @@ Yazı bir çember yerine bir dalgayı ya da bir parçanın dış hattını mı i
 - Çizgiye göre çok uzun olan metnin harfleri küçülür. Dar dönüşlerde harfler birbirine değebilir ya da üst üste binebilir; daha geniş bir dönüş ya da daha fazla {{ui:prop.textSpacing}} yardımcı olur.
 
 Sözcükleri ya da harf boyutunu değiştirdiğinizde çizgi yerinde kalır. Yalnızca metin seçiliyken görünür ve hiçbir zaman modelin parçası değildir.
+
+## Braille
+
+{{ui:shape.braille}}, metni ISO 17049 standardına uygun 1. derece İngilizce Braille kabartma kubbelerine dönüştürür. {{ui:braille.text}} alanına bir veya daha fazla satır yazın: büyük harf, rakam, rakamlardan sonra harf işareti ve temel noktalama işaretleri otomatik eklenir; tabloda olmayan karakterler atlanır ve alanın altında listelenir.
+
+Varsayılan ölçüler ISO 17049 değerleridir: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} ve 10,0 mm {{ui:braille.lineSpacing}}. ISO 17049 aralığının dışındaki bir değer engellemeden sade bir ipucu gösterir ve {{ui:braille.resetIso}} beş değeri de standarda döndürür.
+
+{{ui:braille.plate}} açıkken (varsayılan) noktalar düz bir plaka (2 mm kalınlık, 3 mm kenar boşluğu) üzerinde yer alır ve son adımda modele yerleştirilebilir. Yalnızca çalışma düzlemi üzerinde duran ve dokunduğu yüzeyle birleşen noktalar için {{ui:braille.plate}} seçeneğini kapatın.
+
+Braille standardını korumak için boyut tutamaçları noktaları asla esnetmez: {{ui:braille.plate}} açıkken genişlik veya derinliği sürüklemek ya da yazmak yalnızca o eksendeki plakayı değiştirir (nokta ızgarasından küçük olamaz, noktalar ortada kalır) ve yükseklik tutamacı yalnızca {{ui:braille.plateThickness}} değerini değiştirir. {{ui:braille.text}} düzenlenirken noktalar sığdığı sürece özel plaka boyutu korunur, gerekirse genişler; {{ui:braille.margin}} değiştirildiğinde dört kenarda eşit kenarlığa dönülür. {{ui:braille.plate}} kapalıyken boyut tutamaçları gösterilmez. Gövde küresel kubbeli tam bir CAD katısıdır; bu nedenle STEP dışa aktarımı ve kenar araçları doğrudan çalışır.
+
+> **İpucu:** 0,4 mm nozülle ve plakayı noktalar yukarı bakacak şekilde tablaya düz yatırarak yazdırın — en pürüzsüz ve okunaklı noktaları böyle elde edersiniz.

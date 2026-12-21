@@ -1469,6 +1469,21 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     });
   }
   if (profile.kind === "revolution" && profile.slot && profile.slot.length > 0) return slottedRevolutionSolid(cad, profile, tolerance);
+  if (profile.kind === "revolution" && profile.separateParts) {
+    return withSolidHandles(cad, (own) => {
+      const parts: ShapeHandle[] = [];
+      for (const loop of profile.loops) {
+        const face = own(cad.makeFace(own(loopWire(cad, loop, tolerance))));
+        const turned = own(cad.revolve(face, { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI));
+        const solids = cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid").map(own);
+        if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) {
+          throw new Error("A revolved part of the profile solid is not valid");
+        }
+        parts.push(solids[0]);
+      }
+      return parts.length === 1 ? parts[0] : own(cad.makeCompound(parts));
+    });
+  }
   return withSolidHandles(cad, (own) => {
     const [outer, ...holes] = profile.loops;
     let face = own(cad.makeFace(own(loopWire(cad, outer, tolerance))));
@@ -1490,8 +1505,9 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
         return false;
       }
     };
-    if (!isValid(solid) && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
-    if (!isValid(solid)) {
+    const solidValid = isValid(solid);
+    if (!solidValid && profile.kind !== "extrusion") throw new Error("The turned or swept profile solid is not valid");
+    if (!solidValid) {
       // Some font outlines (the "1" of the Rounded face, for one) come out of
       // the face builder flagged invalid, and the kernel's own repair fixes
       // them. It is only kept when it did not change the body: its volume has to

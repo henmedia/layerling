@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import type { WorkplaneShape } from "@/types/layerling";
 import { groupedShape } from "@/lib/editorBooleans";
 
+const { counter } = vi.hoisted(() => ({ counter: { importStepCalls: 0 } }));
+
 vi.mock("@/lib/brepKernel", async () => {
   const brep = await import("brepjs");
   const { OcctKernel } = await import("occt-wasm");
@@ -18,7 +20,13 @@ vi.mock("@/lib/brepKernel", async () => {
         const kernel = await OcctKernel.init({ wasm });
         raw = kernel;
         brep.registerKernel("occt-wasm", brep.OcctWasmAdapter.fromKernel(kernel));
-        return brep;
+        return {
+          ...brep,
+          importSTEP: (...args: Parameters<typeof brep.importSTEP>) => {
+            counter.importStepCalls += 1;
+            return brep.importSTEP(...args);
+          },
+        };
       })()),
   };
 });
@@ -80,8 +88,13 @@ describe("audit gp19-57: STEP export caches parsed brepStep solids within one ex
     const cachedShapes = configs.map((cfg, i) => makeCopy(`P${i}`, brepStep, cfg));
     const uncachedShapes = configs.map((cfg, i) => makeCopy(`P${i}`, `${brepStep}\n/* copy ${i} */`, cfg));
 
+    counter.importStepCalls = 0;
     const cachedOut = await exportShapesToStep(cachedShapes);
+    expect(counter.importStepCalls).toBe(1);
+
+    counter.importStepCalls = 0;
     const uncachedOut = await exportShapesToStep(uncachedShapes);
+    expect(counter.importStepCalls).toBe(4);
 
     expect(cachedOut.exportedCount).toBe(4);
     expect(cachedOut.skipped).toEqual([]);
@@ -126,8 +139,14 @@ describe("audit gp19-57: STEP export caches parsed brepStep solids within one ex
     const bad1: WorkplaneShape = { ...part("Bad1", 40), importedMesh: { ...part("Bad1", 40).importedMesh!, brepStep: "NOT A STEP FILE" } };
     const bad2: WorkplaneShape = { ...part("Bad2", 60), importedMesh: { ...part("Bad2", 60).importedMesh!, brepStep: "NOT A STEP FILE" } };
 
+    counter.importStepCalls = 0;
     const out = await exportShapesToStep([grp, bad1, bad2]);
+    // Once for the shared valid brepStep (A and B) and once for the shared invalid brepStep (Bad1 and Bad2).
+    expect(counter.importStepCalls).toBe(2);
+
+    counter.importStepCalls = 0;
     const ref = await exportShapesToStep([uncachedGrp]);
+    expect(counter.importStepCalls).toBe(2);
     expect(out.exportedCount).toBe(1);
     expect(out.skipped.length).toBe(2);
     expect(normalizeStepForComparison(await out.blob.text())).toBe(normalizeStepForComparison(await ref.blob.text()));

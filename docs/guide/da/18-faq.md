@@ -130,6 +130,18 @@ Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagf
 
 Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Et klik på en side af visningsterningen låser visningen. Hvordan drejer jeg den frit?
+
+Med {{ui:workspace.viewCubeLocksSideView}} slået til (fra start er den slået fra) holder et klik på en side af visningsterningen eller tasterne [[1]] til [[6]] visningen flad på den side, indtil du slipper den med [[Esc]], låsen på terningen eller samme side igen. Vil du i stedet dreje visningen frit med det samme, så åbn indstillingerne og slå {{ui:workspace.viewCubeLocksSideView}} fra under {{ui:workspace.appearance}}. Gælder for alle designs i denne browser.
+
+Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
+
+### Hvorfor flimrer to flugtende flader, eller hvordan ser jeg, at to flader flugter?
+
+Åbn indstillingerne og find {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som forhindrer flimren på flugtende flader og roligt markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering (meget fine net over 20.000 trekanter springes over). Vælg {{ui:workspace.flushFacesCalm}}, hvis du foretrækker en rolig visning helt uden markeringer, eller {{ui:workspace.flushFacesFlicker}} for at få den tidligere flimren tilbage (varierer efter grafikkort og browser).
+
+Mere: [Udseende: aksepile og kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Mål eller håndtag dækker min lille del. Hvordan skjuler jeg dem?
 
 [[Q]] skjuler målene og [[Shift+Q]] håndtagene omkring markeringen; samme tast henter dem tilbage. Piletasterne og træk virker stadig, og holder du [[V]] nede, ses alt et øjeblik. Skal mere væk, for eksempel gitteret eller hjælpelinjerne, så brug {{ui:detail.title}} i visningslinjen.
@@ -208,7 +220,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
+Så er browserens lager for layerling.com sandsynligvis beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -449,6 +461,12 @@ Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
 
 Mere: [Former](chapter:shapes#formens-indstillinger)
+
+### Hvordan lægger jeg en tekst ind i en anden del, så den ligger i plan?
+
+Placér teksten, så den rækker lige så dybt ind i delen, som den skal være indlagt, og dens overside ligger i plan med overfladen. Vælg teksten og delen, klik på {{ui:editor.tool.cutOut}}, lad {{ui:cutOut.clearance}} stå på 0 og klik på {{ui:cutOut.apply}}: Delen får en lomme i bogstavernes form, og teksten bliver stående i den i plan med overfladen som et legeme for sig, du kan give en anden farve eller printe i et andet filament. Et logo eller et hvilket som helst andet massivt legeme fungerer på samme måde.
+
+Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Print og eksport
 

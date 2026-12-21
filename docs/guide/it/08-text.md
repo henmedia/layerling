@@ -213,6 +213,8 @@ Finché il testo è selezionato, un sottile cerchio azzurro mostra la circonfere
 
 La scritta deve seguire un'onda o il contorno di un pezzo invece di un cerchio? Attiva {{ui:prop.textPath}} nelle impostazioni del testo. All'inizio il testo segue un'onda dolce. Fai clic su {{ui:inspector.editTextPath}} o doppio clic sul testo: la linea si apre nella vista schizzo, con gli altri corpi intorno. Disegnala come vuoi, con rette, archi o curve, e termina lo schizzo.
 
+![Un testo che segue una propria linea ondulata, visto dall'alto, con l'interruttore Su una curva propria attivato nelle impostazioni.](shot:text-path)
+
 - Deve essere una sola linea, aperta o chiusa.
 - Il testo è centrato sulla linea e si legge da sinistra a destra. Su una linea chiusa corre all'esterno in senso orario, con il centro in alto.
 - **{{ui:prop.textPathUpright}}:** Le lettere restano diritte invece di inclinarsi con la linea.
@@ -220,3 +222,15 @@ La scritta deve seguire un'onda o il contorno di un pezzo invece di un cerchio? 
 - Un testo troppo lungo per la linea riceve lettere più piccole. Nelle curve strette le lettere possono toccarsi o sovrapporsi; aiuta una curva più ampia o più {{ui:prop.textSpacing}}.
 
 La linea resta dov'è quando cambi le parole o la dimensione delle lettere. Si vede solo finché il testo è selezionato e non fa mai parte del modello.
+
+## Braille
+
+{{ui:shape.braille}} trasforma il testo in cupole in rilievo di braille inglese di grado 1 secondo la norma ISO 17049. Digita una o più righe in {{ui:braille.text}}: i segni di maiuscola, numero, lettera dopo le cifre e la punteggiatura comune vengono aggiunti automaticamente, mentre i caratteri non presenti nella tabella vengono omessi e indicati sotto il campo.
+
+Le misure partono dai valori predefiniti ISO 17049: 1,5 mm per {{ui:braille.dotDiameter}}, 0,5 mm per {{ui:braille.dotHeight}}, 2,5 mm per {{ui:braille.dotSpacing}}, 6,0 mm per {{ui:braille.cellSpacing}} e 10,0 mm per {{ui:braille.lineSpacing}}. Un valore fuori dall’intervallo ISO 17049 mostra un suggerimento discreto senza bloccare e {{ui:braille.resetIso}} ripristina tutti e cinque i parametri.
+
+Con {{ui:braille.plate}} attiva (predefinita), i punti poggiano su una piastra piana (spessore 2 mm, margine 3 mm) da posizionare sul modello come ultimo passo. Disattiva {{ui:braille.plate}} per avere solo i punti sul piano di lavoro, pronti da unire a una superficie.
+
+Per tutelare lo standard braille, le maniglie di ridimensionamento non deformano mai i punti: con {{ui:braille.plate}} attiva, trascinare o digitare larghezza o profondità modifica solo la piastra lungo quell'asse (mai meno della griglia di punti, con i punti centrati) e la maniglia dell'altezza modifica solo {{ui:braille.plateThickness}}. Modificare {{ui:braille.text}} mantiene la dimensione personalizzata della piastra finché i punti ci stanno e la amplia se necessario; modificare {{ui:braille.margin}} ripristina un bordo uniforme sui quattro lati. Con {{ui:braille.plate}} disattivata non viene mostrata alcuna maniglia di dimensione. Il corpo è un solido CAD esatto con cupole sferiche, quindi l'esportazione STEP e gli strumenti per gli spigoli funzionano direttamente.
+
+> **Consiglio:** Stampa con un ugello da 0,4 mm appoggiando la piastra in piano con i punti rivolti verso l’alto per ottenere cupole lisce e leggibili.

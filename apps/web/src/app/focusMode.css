@@ -69,6 +69,12 @@ html[data-focus-bar="over-panels"] .split-panel {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 70px);
 }
 
+/* Import, Export and Attachments scroll their body: it ends that much higher too, with the docked gap of 34 px (#2909). */
+html[data-focus-bar="over-panels"] .top-action-panel:not(.floating) > .export-dialog-body,
+html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {
+  max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);
+}
+
 .focus-mode-bar-grip {
   display: flex;
   width: 18px;
@@ -244,6 +250,11 @@ html[data-view-mode="preview"] .top-action-panel {
 html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel {
   max-height: calc(100dvh - 66px);
+}
+
+html[data-view-mode="preview"] .top-action-panel:not(.floating) > .export-dialog-body,
+html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action-body {
+  max-height: calc(100dvh - 140px);
 }
 
 /* The presentation keeps the model alone: no view cube, no counter, no status, no panel of a tool. */

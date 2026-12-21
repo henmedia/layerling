@@ -130,6 +130,18 @@ Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Ha
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
+### Ein Klick auf eine Seite des Ansichtswürfels sperrt die Ansicht. Wie drehe ich wieder frei?
+
+Mit eingeschalteter Option {{ui:workspace.viewCubeLocksSideView}} (anfangs ist sie aus) hält ein Klick auf eine Seite des Ansichtswürfels oder die Tasten [[1]] bis [[6]] die Ansicht flach auf dieser Seite fest, bis du sie mit [[Esc]], dem Schloss am Würfel oder derselben Seite wieder löst. Wenn sich die Ansicht stattdessen sofort frei drehen lassen soll, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} die Option {{ui:workspace.viewCubeLocksSideView}} aus. Gilt für alle Entwürfe in diesem Browser.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
+### Warum flackern zwei bündige Flächen, oder wie sehe ich, dass zwei Flächen bündig liegen?
+
+Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesHatch}}: Bündige Flächen flackern nicht, und überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt {{ui:workspace.flushFacesCalm}}; {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).
+
+Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:ansicht-und-arbeitsebene#darstellung-achsenpfeile-und-kantenlinien)
+
 ### Maße oder Griffe verdecken mein kleines Teil. Wie blende ich sie aus?
 
 [[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
@@ -208,7 +220,7 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
+Dann ist der Speicher des Browsers für layerling.com vermutlich beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -449,6 +461,12 @@ Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
 Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
 
 Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
+
+### Wie lasse ich einen Text bündig in ein anderes Teil ein?
+
+Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.
+
+Mehr dazu: [Körper ausschneiden](chapter:koerper-und-aussparungen#koerper-ausschneiden)
 
 ## Drucken und Export
 

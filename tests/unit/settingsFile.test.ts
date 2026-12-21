@@ -47,6 +47,14 @@ describe("settings file (Discussion #1407)", () => {
       ribbonFold: { surface: "always" },
       viewBars: { viewBar: true, measureBar: false },
       favoriteTools: { ids: ["fillet", "shape-box"], floating: true, columns: 2, collapsed: false },
+      moveDimensionsEnabled: true,
+      originDimensionsEnabled: true,
+      startInPerspective: true,
+      startView: null,
+      startWithCornerRuler: false,
+      startCornerRulerPlace: "origin",
+      fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
+      surfaceTextureDefault: null,
     });
     const parsed = parseSettingsFile(settingsFileText(buildSettingsFile(workspace, "2.0 mm", browser, NOW)));
     expect(parsed).not.toBeNull();
@@ -72,6 +80,14 @@ describe("settings file (Discussion #1407)", () => {
       ribbonFold: {},
       viewBars: { viewBar: true, measureBar: false },
       favoriteTools: { ids: [], floating: false, columns: 0, collapsed: false },
+      moveDimensionsEnabled: true,
+      originDimensionsEnabled: true,
+      startInPerspective: true,
+      startView: null,
+      startWithCornerRuler: false,
+      startCornerRulerPlace: "origin",
+      fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
+      surfaceTextureDefault: null,
     });
     expect(readBrowserSettings(null).shapeColors).toBe(true);
   });

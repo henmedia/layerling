@@ -598,7 +598,7 @@ export function TopActionPanel({
             <input
               type="text"
               inputMode="decimal"
-              data-wheel-step="length"
+              data-wheel-step="mm"
               value={svgWidthText}
               placeholder={t("import.svgWidthPlaceholder")}
               data-testid="import-svg-size"

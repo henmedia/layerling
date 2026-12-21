@@ -130,6 +130,18 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Cliquer sur une face du cube de vue verrouille la vue. Comment la tourner librement ?
+
+Avec {{ui:workspace.viewCubeLocksSideView}} activé (désactivé par défaut), un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
+### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
+
+Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesHatch}}, ce qui empêche le scintillement des faces alignées et met en évidence par des hachures diagonales calmes les faces planes superposées des corps sélectionnés par rapport aux autres corps visibles (les maillages très fins de plus de 20 000 triangles sont ignorés). Choisissez {{ui:workspace.flushFacesCalm}} si vous préférez une vue calme sans aucun repère, ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
+
+Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
 
 [[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
@@ -208,7 +220,7 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le stockage du navigateur pour layerling.com est alors endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
+Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -449,6 +461,12 @@ Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-objec
 Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) et la convertit dans l'unité du champ, y compris les fractions de pouce (`1 5/8 in`), plusieurs unités (`1 ft 2 in`) et les sommes (`1 in + 3 mm`). Un pourcentage s'applique à la valeur actuelle : `50%` la divise par deux, `110%` ajoute un dixième et `(40+10)%` fonctionne aussi. Une somme avec un signe pour cent comme `10+10%` n'est pas interprétée car elle pourrait vouloir dire 10,1 ou 11 : saisissez `110%` ou `10*1.1` à la place.
 
 Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
+
+### Comment encastrer un texte à fleur dans une autre pièce ?
+
+Place le texte de façon qu'il pénètre dans la pièce aussi profondément que tu veux l'encastrer, sa face supérieure affleurant la surface. Sélectionne le texte et la pièce, clique sur {{ui:editor.tool.cutOut}}, laisse {{ui:cutOut.clearance}} à 0 et clique sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que tu peux colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
+
+Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Impression et export
 

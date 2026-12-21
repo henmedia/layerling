@@ -130,6 +130,18 @@ Ylä-näkymä kääntää katselusuunnan aina niin, että tulostusalustan etureu
 
 Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
 
+### Näkymäkuution sivun napsauttaminen lukitsee näkymän. Miten käännän sitä vapaasti?
+
+Kun {{ui:workspace.viewCubeLocksSideView}} on käytössä (oletuksena se ei ole), näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, kuution lukosta tai samalta sivulta uudelleen. Jos haluat kääntää näkymää heti vapaasti, avaa asetukset ja poista {{ui:workspace.viewCubeLocksSideView}} käytöstä kohdassa {{ui:workspace.appearance}}. Koskee kaikkia tämän selaimen malleja.
+
+Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
+
+### Miksi kaksi samassa tasossa olevaa pintaa välkkyy, tai miten näen, että ne ovat samassa tasossa?
+
+Avaa asetukset ja etsi kohdasta {{ui:workspace.appearance}} asetus {{ui:workspace.flushFaces}}. Oletuksena se on {{ui:workspace.flushFacesHatch}}, joka estää tasopintojen välkkymisen ja korostaa valittujen kappaleiden sekä muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisella vinoviivoituksella (hyvin tiheät yli 20 000 kolmion verkot ohitetaan). Valitse {{ui:workspace.flushFacesCalm}}, jos haluat rauhallisen näkymän ilman merkintöjä, tai {{ui:workspace.flushFacesFlicker}} palauttaaksesi aiemman välkkymisen (joka vaihtelee näytönohjaimen ja selaimen mukaan).
+
+Lisätietoja: [Ulkoasu: akselinuolet ja reunaviivat](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Mitat tai kahvat peittävät pienen osani. Miten piilotan ne?
 
 [[Q]] piilottaa mitat ja [[Shift+Q]] valinnan ympärillä olevat kahvat; sama näppäin tuo ne takaisin. Nuolinäppäimet ja vetäminen toimivat edelleen, ja [[V]]-näppäintä pitämällä näet hetken kaiken. Jos haluat piilottaa enemmän, kuten ruudukon tai apuviivat, käytä näkymäpalkin valintaa {{ui:detail.title}}.
@@ -208,7 +220,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
+Silloin sivuston layerling.com tallennustila selaimessa on luultavasti vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
 Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
 
 Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
+
+### Miten upotan tekstin tasaisesti toiseen kappaleeseen?
+
+Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen upotettavan ja sen yläpinta on tasan pinnan kanssa. Valitse teksti ja kappale, napsauta {{ui:editor.tool.cutOut}}, jätä {{ui:cutOut.clearance}} arvoon 0 ja napsauta {{ui:cutOut.apply}}: kappaleeseen tulee kirjainten muotoinen tasku, ja teksti jää siihen tasan pinnan kanssa omana kappaleenaan, jolle voit antaa toisen värin tai jonka voit tulostaa toisella filamentilla. Logo tai mikä tahansa muu umpikappale toimii samoin.
+
+Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Tulostaminen ja vienti
 

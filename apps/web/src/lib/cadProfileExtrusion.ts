@@ -11,11 +11,13 @@ import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { brickNaturalSize, brickSettings } from "@/lib/brick";
 import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
+import { brailleNaturalSize, brailleSettings } from "@/lib/braille";
+import { BRAILLE_EXACT_MAX_DOTS, brailleDotCount } from "@/lib/brailleSolid";
 import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import type { WorkplaneShape } from "@/types/layerling";
-import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierEnclosurePart, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierSpringPart, CadModifierSweepPiece, CadModifierThreadPart } from "@/lib/cadModifierTypes";
+import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierEnclosurePart, CadModifierEnergyChainPart, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierSpringPart, CadModifierSweepPiece, CadModifierThreadPart } from "@/lib/cadModifierTypes";
 import { hirthMeasures } from "@/lib/hirthGeometry";
 import { profileArcPoint, profileLoopBounds, TWIST_SECTION_STEP, validateCadProfile } from "@/lib/cadProfileSolid";
 import { cadTransformFromMatrix } from "@/lib/cadBakeMetadata";
@@ -57,6 +59,8 @@ import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
+import { energyChainExactPiece } from "@/lib/energyChainGeometry";
 import { threadBuildPlan, WHITWORTH_PROFILE_CONSTANTS } from "@/lib/threadGeometry";
 import { springBuildPlan, springRingSectionShare } from "@/lib/springGeometry";
 import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
@@ -64,6 +68,7 @@ import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { keyholeMeasures } from "@/lib/keyholeShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
+import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
@@ -80,7 +85,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -632,7 +637,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "ratchetToothDepth" | "ratchetDirection">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -2101,6 +2106,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
+    if (shape.kind === "bearing") return bearingProfile(shape);
     if (shape.kind === "keyhole") return keyholeProfile(shape, width, depth, options.designedRound);
     const profile = cadProfileForShapeKind(shape, options.designedRound);
     if (!profile) return null;
@@ -2540,6 +2546,34 @@ function slantedRingRackPart(shape: WorkplaneShape, options: { anySize?: boolean
 }
 
 /**
+ * A print-in-place plain bearing (Discussion #2894): two concentric half-sections (inner ring and outer ring)
+ * revolved separately around the axis and returned as a two-solid compound so both rings stay separate parts.
+ */
+function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
+  const measures = bearingMeasures(shape);
+  const { inner, outer } = bearingRingProfiles(measures);
+  const toLoop = (points: ReadonlyArray<readonly [number, number]>): CadModifierProfileLoop => {
+    const [startR, startY] = points[0];
+    const segments: CadModifierProfileSegment[] = [];
+    for (let i = 1; i <= points.length; i += 1) {
+      const [r, y] = points[i % points.length];
+      segments.push({ kind: "line", x: r, z: y });
+    }
+    return { x: startR, z: startY, segments };
+  };
+  const uprightMatrix = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
+  const part: CadModifierProfilePart = {
+    kind: "revolution",
+    loops: [toLoop(inner), toLoop(outer)],
+    separateParts: true,
+    height: measures.width,
+    transform: profileTransformForShape(shape, uprightMatrix),
+  };
+  validateCadProfile(part);
+  return part;
+}
+
+/**
  * A pulley (Discussions #1319 and #2603) as the kernel builds it:
  * - GT2: the toothed band's true arcs pushed up between the flanges, the thrust rings, flanges and
  *   hub as discs, the bore or bearing seat cut through all of it.
@@ -2651,6 +2685,32 @@ export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }
 }
 
 /**
+ * A link, end piece or door of an energy chain as the exact body its mesh draws (lib/energyChainGeometry.ts works out
+ * both from the same outlines), or null for one that has to stay its mesh: a size changed since (the mesh
+ * stretched), or a body cut or rounded since (it carries its own BREP).
+ */
+export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
+  const ref = shape.energyChainPart;
+  if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
+  const mesh = shape.importedMesh;
+  const same = (a: number, b: number | undefined) => b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  if (!same(shapeWidth(shape), mesh.baseWidth) || !same(shapeDepth(shape), mesh.baseDepth) || !same(shape.height, mesh.baseHeight)) return null;
+  const settings = normalizeEnergyChain(ref.settings);
+  if (!settings) return null;
+  const spec = energyChainSpec(settings);
+  const exact = energyChainExactPiece(spec, settings.windows, ref.piece);
+  // The piece's own frame (y up) into the print frame, stood on its end for the door, laid as it was, into the mesh's
+  // own frame (y up, its middle at the origin, the bottom at y = 0).
+  const toPrint = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+  const upright = ref.place.upright ? new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, spec.end.doorLength, 0, 0, 0, 1) : new THREE.Matrix4();
+  const laid = new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(ref.place.angle)).setPosition(ref.place.x, ref.place.y, 0);
+  const [ox, oy, oz] = ref.origin;
+  const toMesh = new THREE.Matrix4().set(1, 0, 0, -ox, 0, 0, 1, -oy, 0, -1, 0, oz, 0, 0, 0, 1);
+  const local = toMesh.multiply(laid).multiply(upright).multiply(toPrint);
+  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform: profileTransformForShape(shape, local) };
+}
+
+/**
  * A screw boss, snap-fit or rib (#1246) as the exact body its display mesh draws, or null for one that has to stay its
  * mesh. The shape's fields go to `enclosureSolid.ts`, which builds the body from the same plan as the mesh; a screw
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
@@ -2659,7 +2719,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2757,6 +2817,20 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       ? new THREE.Matrix4().makeScale(sx, sy, sz)
       : undefined;
     return { kind: "brick", fields, transform: profileTransformForShape(shape, local) };
+  }
+  if (shape.kind === "braille") {
+    const fields = brailleSettings(shape);
+    const dotCount = brailleDotCount(fields);
+    if (dotCount > BRAILLE_EXACT_MAX_DOTS) return null;
+    if (!fields.braillePlate && dotCount === 0) return null;
+    const natural = brailleNaturalSize(fields);
+    const sx = width / natural.width;
+    const sy = height / natural.height;
+    const sz = depth / natural.depth;
+    const local = Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6 || Math.abs(sz - 1) > 1e-6
+      ? new THREE.Matrix4().makeScale(sx, sy, sz)
+      : undefined;
+    return { kind: "braille", fields, transform: profileTransformForShape(shape, local) };
   }
   // The grating platform, the entry stairs and the caged ladder: their settings and their box, as their meshes take them.
   if (shape.kind === "gratingPlatform" || shape.kind === "entryStairs" || shape.kind === "cagedLadder") {

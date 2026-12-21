@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { t } from "@/lib/i18n";
 import { HOLE_OVERSHOOT } from "@/lib/holePatternShapes";
-import { magnetPocketMeasures, magnetSizeName, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { magnetHoleSizeName, magnetPocketMeasures, magnetSizeName, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ThreadInsertSpec } from "@/lib/threadInsert";
@@ -40,7 +40,7 @@ export function magnetInsertSpec(spec: MagnetPocketSpec): ThreadInsertSpec {
  * the glue well below (a cylinder without a well), standing a little (HOLE_OVERSHOOT) out of the face as every hole the
  * tools make. Nothing is cut here: grouping it with the part does that.
  */
-export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketSpec): WorkplaneShape {
+export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketSpec, workspace?: Parameters<typeof magnetHoleSizeName>[1]): WorkplaneShape {
   const measures = magnetPocketMeasures(spec);
   const well = measures.wellDepth > 0;
   const asset = toolbarShapeAssets.find((entry) => entry.kind === (well ? "counterbore" : "cylinder"));
@@ -54,7 +54,7 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
   const base = vec3(workplane.origin).addScaledVector(normal, -(measures.totalDepth + sag));
   const height = measures.totalDepth + sag + HOLE_OVERSHOOT;
   const made = makeShapeFromAsset(
-    { ...asset, name: t("magnetPocket.holeName", { size: magnetSizeName(spec) }) },
+    { ...asset, name: t("magnetPocket.holeName", { size: magnetHoleSizeName(spec, workspace) }) },
     { x: 0, z: 0, elevation: 0 },
     { width, depth: width, height, ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + sag + HOLE_OVERSHOOT } : {}) },
   );

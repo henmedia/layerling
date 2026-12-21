@@ -32,7 +32,7 @@ function thinWallMaterial() {
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
+    polygonOffsetUnits: -4,
   });
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(

@@ -172,13 +172,17 @@ describe("the snap menu at the pointer (Discussion #1439)", () => {
     const switched: string[] = [];
     const context = open({ onUnitsChange: (units: string) => switched.push(units) });
     const buttons = [...context.menu.querySelectorAll<HTMLButtonElement>(".snap-menu-title .snap-units button")];
-    expect(buttons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["mm", "true"], ["in", "false"], ["stud", "false"]]);
+    expect(buttons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["mm", "true"], ["in", "false"]]);
     act(() => buttons[1].click());
     expect(switched).toEqual(["Imperial"]);
-    act(() => buttons[2].click());
-    expect(switched).toEqual(["Imperial", "Bricks"]);
     expect(context.closed()).toBe(0);
     expect(context.picked).toEqual([]);
+
+    const brickContext = open({ showStuds: true, onUnitsChange: (units: string) => switched.push(units) });
+    const brickButtons = [...brickContext.menu.querySelectorAll<HTMLButtonElement>(".snap-menu-title .snap-units button")];
+    expect(brickButtons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["mm", "true"], ["in", "false"], ["stud", "false"]]);
+    act(() => brickButtons[2].click());
+    expect(switched).toEqual(["Imperial", "Bricks"]);
   });
 
   it("offers snapping to other shapes in the 3D editor only", () => {

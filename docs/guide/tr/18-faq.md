@@ -130,6 +130,18 @@ Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
 Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
 
+### Görünüm küpünün bir yüzüne tıklayınca görünüm kilitleniyor. Nasıl serbestçe döndürebilirim?
+
+{{ui:workspace.viewCubeLocksSideView}} açıkken (varsayılan olarak kapalıdır) görünüm küpünün bir yüzüne tıklamak veya [[1]]–[[6]] tuşlarına basmak, [[Esc]], küpteki kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Görünümü hemen serbestçe döndürmek için ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.viewCubeLocksSideView}} seçeneğini kapatın. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.
+
+Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
+
+### Aynı düzlemdeki iki yüzey neden titriyor veya iki yüzeyin hizalı olduğunu nasıl görürüm?
+
+Ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.flushFaces}} seçeneğini bulun. Varsayılan olarak {{ui:workspace.flushFacesHatch}} seçilidir; bu, aynı düzlemdeki yüzeylerin titremesini önler ve seçili gövdelerin diğer tüm görünür gövdelerle çakışan düz yüzeylerini sakin çapraz taramayla işaretler (20.000'den fazla üçgene sahip çok ince ağlar atlanır). Hiç işaret olmadan sakin bir görünüm tercih ediyorsanız {{ui:workspace.flushFacesCalm}}, önceki titremeyi geri getirmek için {{ui:workspace.flushFacesFlicker}} seçeneğini seçin (ekran kartına ve tarayıcıya göre değişir).
+
+Ayrıntılar: [Görünüm: eksen okları ve kenar çizgileri](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Ölçüler veya tutamaçlar küçük parçamı kapatıyor. Nasıl gizlerim?
 
 [[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullan.
@@ -208,7 +220,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
+O halde tarayıcının layerling.com için depolama alanı büyük olasılıkla bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
 Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
 
 Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
+
+### Bir yazıyı başka bir parçaya yüzeyle aynı seviyede nasıl gömerim?
+
+Yazıyı, gömülmesini istediğin derinlik kadar parçanın içine girecek ve üst yüzü yüzeyle aynı seviyede olacak şekilde yerleştir. Yazıyı ve parçayı seç, {{ui:editor.tool.cutOut}} düğmesine tıkla, {{ui:cutOut.clearance}} değerini 0'da bırak ve {{ui:cutOut.apply}} düğmesine tıkla: parçada harflerin biçiminde bir cep oluşur, yazı da içinde yüzeyle aynı seviyede, başka bir renk verebileceğin ya da başka bir filamentle basabileceğin ayrı bir gövde olarak kalır. Bir logo ya da başka herhangi bir katı gövde de aynı şekilde çalışır.
+
+Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Yazdırma ve dışa aktarma
 

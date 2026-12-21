@@ -20,7 +20,14 @@ const groups = new WeakMap<ThreeState, THREE.Group>();
 
 /** Draws the cylinder, replacing the one drawn before; null takes it away. */
 export function syncCylinderWrapPreviewOverlay(state: ThreeState, preview: CylinderWrapPreview | null) {
+  const valid = Boolean(
+    preview && preview.radius > 0 && preview.height > 0
+    && [preview.x, preview.z, preview.bottom, preview.height, preview.radius].every(Number.isFinite),
+  );
+  const key = valid && preview ? `${preview.x}:${preview.z}:${preview.bottom}:${preview.height}:${preview.radius}` : null;
   const previous = groups.get(state);
+  if (key === null && !previous) return;
+  if (key !== null && previous && previous.parent === state.scene && previous.userData.key === key) return;
   if (previous) {
     state.scene.remove(previous);
     previous.traverse((child) => {
@@ -30,10 +37,10 @@ export function syncCylinderWrapPreviewOverlay(state: ThreeState, preview: Cylin
     });
     groups.delete(state);
   }
-  if (preview && preview.radius > 0 && preview.height > 0
-    && [preview.x, preview.z, preview.bottom, preview.height, preview.radius].every(Number.isFinite)) {
+  if (valid && preview) {
     const group = new THREE.Group();
     group.name = "CylinderWrapPreview";
+    group.userData.key = key;
     const wall = new THREE.Mesh(
       new THREE.CylinderGeometry(preview.radius, preview.radius, preview.height, 96, 1, true),
       new THREE.MeshBasicMaterial({ color: "#2e9fd6", transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),

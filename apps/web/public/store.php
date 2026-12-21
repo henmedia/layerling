@@ -645,7 +645,7 @@ function read_description(string $folder, string $fileName, array $stat, ?array 
 function carry_description(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false): string
 {
     $found = find_thumbnail($folder, $fileName, $stat, $listings, 'txt');
-    if ($found === null) {
+    if ($found === null || file_size_of($found) > MAX_DESCRIPTION_BYTES) {
         return '';
     }
     $directory = $toFolder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
@@ -1579,6 +1579,9 @@ function handle_save(string $root, string $folder): void
     $description = '';
     $uploaded = isset($_FILES['project']);
     if ($uploaded) {
+        if (!is_int($_FILES['project']['error'] ?? null) || !is_string($_FILES['project']['tmp_name'] ?? null)) {
+            fail('Invalid request parameter', 400);
+        }
         if ($_FILES['project']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['project']['error'];
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
@@ -1591,6 +1594,9 @@ function handle_save(string $root, string $folder): void
         $withPicture = isset($_FILES['thumbnail']);
         if (!$withPicture && $description === '') {
             fail('Shared project upload is missing its thumbnail', 400);
+        }
+        if ($withPicture && (!is_int($_FILES['thumbnail']['error'] ?? null) || !is_string($_FILES['thumbnail']['tmp_name'] ?? null))) {
+            fail('Invalid request parameter', 400);
         }
         if ($withPicture && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['thumbnail']['error'];
@@ -1822,11 +1828,11 @@ function svg_is_plain_drawing(string $svg): bool
     if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
         return false;
     }
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s\/"\'>])on[a-z]+\s*=|href\s*=|url\s*\(/iu', $svg) === 1) {
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
-    if (preg_match_all('/<\s*([A-Za-z_][\w:.\-]*)/', $svg, $tags) === false) {
+    if (preg_match_all('/<\s*+([A-Za-z_][\w:.\-]*+)/', $svg, $tags) === false) {
         return false;
     }
     foreach ($tags[1] as $tag) {
@@ -1851,8 +1857,12 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     if ($fileName === null) {
         fail('That file type cannot be saved on the server', 400);
     }
+    $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
+    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. Stop reading past
+    // the SVG limit right away instead of spooling up to 512 MB into the temporary folder first.
+    $maxBytes = $extension === 'svg' ? MAX_SVG_EXPORT_BYTES : MAX_PROJECT_BYTES;
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    $receivedPath = received_file(null, MAX_PROJECT_BYTES);
+    $receivedPath = received_file(null, $maxBytes);
     $receivedBytes = file_size_of($receivedPath);
     if (exceeds_post_max_size($declaredLength) && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size in php.ini.', 413);
@@ -1860,14 +1870,11 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     if ($receivedBytes === 0) {
         fail('The file was empty', 400);
     }
-    if ($receivedBytes > MAX_PROJECT_BYTES) {
-        fail('The file exceeds the shared storage size limit', 413);
-    }
-    $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
-    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. One too large
-    // to be read within memory_limit gets an answer instead of a failed request.
     if ($extension === 'svg' && $receivedBytes > MAX_SVG_EXPORT_BYTES) {
         fail('The SVG exceeds the 32 MB size limit for drawings', 413);
+    }
+    if ($receivedBytes > MAX_PROJECT_BYTES) {
+        fail('The file exceeds the shared storage size limit', 413);
     }
     $checked = $extension === 'svg' ? (string) file_get_contents($receivedPath) : file_head($receivedPath);
     if (!export_bytes_acceptable($extension, $checked)) {
@@ -2354,6 +2361,27 @@ if (!is_writable($root)) {
                 : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
         ], 500);
     }
+}
+
+if ($method === 'OPTIONS') {
+    header('Allow: GET, POST, DELETE, OPTIONS');
+    http_response_code(204);
+    exit;
+}
+if ($method !== 'GET' && $method !== 'POST' && $method !== 'DELETE') {
+    fail('Unsupported request', 405);
+}
+if ($method === 'DELETE' && !same_origin()) {
+    fail('Shared projects only accept same-origin deletes', 403);
+}
+if ($method === 'POST' && !same_origin()) {
+    $isMutation = (($_GET['folder'] ?? '') !== '')
+        || (($_GET['renameTo'] ?? '') !== '')
+        || isset($_GET['moveFolderTo'])
+        || isset($_GET['moveTo'])
+        || (($_GET['copyTo'] ?? '') !== '')
+        || (($_GET['renameFileTo'] ?? '') !== '');
+    fail($isMutation ? 'Shared projects only accept same-origin changes' : 'Shared projects only accept same-origin saves', 403);
 }
 
 ensure_store_guard($root);

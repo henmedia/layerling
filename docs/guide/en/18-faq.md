@@ -130,6 +130,18 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Clicking a side of the view cube locks the view. How do I turn it freely?
+
+With {{ui:workspace.viewCubeLocksSideView}} switched on (it is off by default), clicking a side of the view cube, or pressing [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under {{ui:workspace.appearance}} switch off {{ui:workspace.viewCubeLocksSideView}}. This holds for every design in this browser.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
+### Why do two flush faces flicker, or how do I see that two faces are flush?
+
+Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesHatch}}, which keeps flush faces from flickering and marks overlapping flat faces of selected bodies against all other visible bodies with calm diagonal hatching (very fine meshes over 20,000 triangles are skipped). Choose {{ui:workspace.flushFacesCalm}} if you prefer a calm view without any marks, or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).
+
+More: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Measurements or handles cover my small part. How do I hide them?
 
 [[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.
@@ -208,7 +220,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
+Then the browser's storage for layerling.com is probably damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ More: [The object list](chapter:select-and-arrange#the-object-list)
 Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
 
 More: [Shapes](chapter:shapes#the-shape-s-settings)
+
+### How do I sink a text flush into another part?
+
+Put the text so that it reaches into the part as deep as you want it inlaid, its top level with the surface. Select the text and the part, click {{ui:editor.tool.cutOut}}, leave {{ui:cutOut.clearance}} at 0 and click {{ui:cutOut.apply}}: the part gets a pocket in the shape of the letters, and the text stays in it, flush, as a body of its own that you can give another colour or print in another filament. A logo or any other solid works the same way.
+
+More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Printing and export
 

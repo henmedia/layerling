@@ -130,6 +130,9 @@ export function authorizeRemoteRequest(request: Request, role: McpRole, settings
   if (origin) {
     try {
       const originUrl = new URL(origin);
+      if (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") {
+        return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
+      }
       // Reverse proxies often forward X-Forwarded-Host: example.com:443 or Host: nas.local:80 while browsers omit default ports in Origin.
       const hostUrl = new URL(`${originUrl.protocol}//${host}`);
       if (

@@ -78,6 +78,7 @@ const DXF_MIN_PIECE = 1e-6;
  */
 export const MAX_DXF_COLLECTED_PIECES = 200_000;
 const MAX_DXF_ENTITY_VISITS = 1_000_000;
+const MAX_DXF_JOIN_CHECKS = 4_000_000;
 /**
  * de Boor steps one SPLINE may take, about a second (measured in Node: degree 2,000 is 16 M steps and 1.2 s). The most
  * pieces of degree 3 need 3.2 M, of degree 7 (four pieces a span) 12.8 M.
@@ -592,32 +593,56 @@ function joinRuns(runs: Piece[][], tolerance: number) {
   const used = new Array(unique.length).fill(false);
   // The runs' ends in a grid of the tolerance, so a run finds the one that goes on without looking at all of them.
   const cell = (p: DxfImportPoint) => [Math.floor(p.x / tolerance), Math.floor(p.y / tolerance)] as const;
-  const grid = new Map<string, Array<{ run: number; atEnd: boolean }>>();
+  const grid = new Map<string, { entries: Array<{ run: number; atEnd: boolean }>; head: number }>();
   unique.forEach((run, index) => {
     for (const [point, atEnd] of [[run[0].start, false], [run[run.length - 1].end, true]] as const) {
       const [cx, cy] = cell(point);
-      const list = grid.get(`${cx},${cy}`) ?? [];
-      list.push({ run: index, atEnd });
-      grid.set(`${cx},${cy}`, list);
+      const bucketKey = `${cx},${cy}`;
+      let bucket = grid.get(bucketKey);
+      if (!bucket) {
+        bucket = { entries: [], head: 0 };
+        grid.set(bucketKey, bucket);
+      }
+      bucket.entries.push({ run: index, atEnd });
     }
   });
   // Of the runs that go on from here, the nearest: where several ends meet within the tolerance (two outlines
   // touching at a corner, a QR code's modules), the one that really goes on starts exactly here.
+  let joinChecks = 0;
   const nextAt = (tail: DxfImportPoint) => {
     const [cx, cy] = cell(tail);
     let best: { run: number; atEnd: boolean } | null = null;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (let dx = -1; dx <= 1; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
-        for (const candidate of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
-          if (used[candidate.run]) continue;
+        const bucket = grid.get(`${cx + dx},${cy + dy}`);
+        if (!bucket) continue;
+        const list = bucket.entries;
+        while (bucket.head < list.length && used[list[bucket.head].run]) bucket.head += 1;
+        if (bucket.head >= list.length) continue;
+        let usedCount = 0;
+        for (let read = bucket.head; read < list.length; read += 1) {
+          const candidate = list[read];
+          if (used[candidate.run]) {
+            usedCount += 1;
+            continue;
+          }
+          if ((joinChecks += 1) > MAX_DXF_JOIN_CHECKS) throw tooComplex();
           const run = unique[candidate.run];
           const point = candidate.atEnd ? run[run.length - 1].end : run[0].start;
           const gap = distance(point, tail);
           if (gap <= tolerance && gap < bestDistance) {
             best = candidate;
             bestDistance = gap;
+            if (gap === 0) return best;
           }
+        }
+        if (usedCount > 32) {
+          let write = bucket.head;
+          for (let read = bucket.head; read < list.length; read += 1) {
+            if (!used[list[read].run]) list[write++] = list[read];
+          }
+          list.length = write;
         }
       }
     }

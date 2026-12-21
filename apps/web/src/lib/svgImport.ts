@@ -490,28 +490,86 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
 
   const rules = hasStyle ? svgCssRules(root) : [];
   if (rules.length) {
-    for (const element of Array.from(root.getElementsByTagName("*"))) {
-      if (element.localName === "style") continue;
-      const classes = new Set((element.getAttribute("class") ?? "").split(/\s+/).filter(Boolean));
-      const id = element.getAttribute("id");
-      const tag = element.localName.toLowerCase();
-      const winners = new Map<string, { value: string; specificity: number; order: number }>();
-      for (const rule of rules) {
-        const { selector } = rule;
-        const matches = selector.tag ? selector.tag === tag : selector.className ? classes.has(selector.className) : selector.id === id;
-        if (!matches) continue;
-        for (const [property, value] of rule.declarations) {
-          const won = winners.get(property);
-          if (!won || rule.specificity > won.specificity || (rule.specificity === won.specificity && rule.order > won.order)) {
-            winners.set(property, { value, specificity: rule.specificity, order: rule.order });
+    // Collapse each selector bucket to at most one entry per property (<= 12 entries per selector) while
+    // preserving first-seen declaration order so matching stays O(rules + elements) with identical output.
+    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number };
+    const byTag = new Map<string, Map<string, BucketDecl>>();
+    const byClass = new Map<string, Map<string, BucketDecl>>();
+    const byId = new Map<string, Map<string, BucketDecl>>();
+    let declOrder = 0;
+    for (const rule of rules) {
+      const { selector } = rule;
+      const index = selector.tag ? byTag : selector.className ? byClass : byId;
+      const key = selector.tag ?? selector.className ?? selector.id!;
+      let bucket = index.get(key);
+      if (!bucket) index.set(key, (bucket = new Map()));
+      for (const [property, value] of rule.declarations) {
+        const orderHere = declOrder++;
+        const existing = bucket.get(property);
+        if (!existing) {
+          bucket.set(property, { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere });
+        } else if (rule.order > existing.order) {
+          existing.value = value;
+          existing.order = rule.order;
+        }
+      }
+    }
+    const applyBucket = (
+      winners: Map<string, BucketDecl>,
+      bucket: Map<string, BucketDecl> | undefined,
+    ) => {
+      if (!bucket) return;
+      for (const [property, entry] of bucket) {
+        const won = winners.get(property);
+        if (!won) {
+          winners.set(property, { ...entry });
+        } else {
+          const firstDeclOrder = Math.min(won.firstDeclOrder, entry.firstDeclOrder);
+          if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
+            winners.set(property, { ...entry, firstDeclOrder });
+          } else {
+            won.firstDeclOrder = firstDeclOrder;
           }
         }
       }
-      winners.forEach(({ value }, property) => {
-        if (element.getAttribute(property) === value) return;
+    };
+    for (const element of Array.from(root.getElementsByTagName("*"))) {
+      if (element.localName === "style") continue;
+      const tag = element.localName.toLowerCase();
+      const classAttr = element.getAttribute("class");
+      const id = element.getAttribute("id");
+      const tagBucket = byTag.get(tag);
+      const idBucket = id ? byId.get(id) : undefined;
+      let winners: Map<string, BucketDecl> | null = null;
+      if (tagBucket) {
+        winners = new Map();
+        applyBucket(winners, tagBucket);
+      }
+      if (classAttr) {
+        const seenClasses = new Set<string>();
+        for (const className of classAttr.split(/\s+/)) {
+          if (!className || seenClasses.has(className)) continue;
+          seenClasses.add(className);
+          const classBucket = byClass.get(className);
+          if (classBucket) {
+            winners ??= new Map();
+            applyBucket(winners, classBucket);
+          }
+        }
+      }
+      if (idBucket) {
+        winners ??= new Map();
+        applyBucket(winners, idBucket);
+      }
+      if (!winners) continue;
+      const ordered = winners.size > 1
+        ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
+        : Array.from(winners.entries());
+      for (const [property, { value }] of ordered) {
+        if (element.getAttribute(property) === value) continue;
         element.setAttribute(property, value);
         changed = true;
-      });
+      }
     }
   }
 

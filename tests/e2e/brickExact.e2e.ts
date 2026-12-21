@@ -102,38 +102,32 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
 ];
 
 describe("exact bodies of building bricks", () => {
-  it("builds each as the mesh the editor draws: one solid, same volume and size", () => {
-    const failures: string[] = [];
-    for (const { name, shape: make } of VARIANTS) {
-      const shape = make();
-      const mark = cad.checkpoint();
-      try {
-        expect(stepSourceForShape(shape), name).toBe("enclosure");
-        const part = cadModifierEnclosureForShape(shape);
-        expect(part, name).not.toBeNull();
-        const t0 = performance.now();
-        const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
-        const ms = Math.round(performance.now() - t0);
-        const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-        const disp = meshMetrics(meshForShape(shape));
-        const vol = cad.getVolume(solid);
-        const box = cad.getBoundingBox(solid, { precise: true });
-        const off = [
-          solids.length !== 1 ? `${solids.length} solids` : "",
-          Math.abs(vol - disp.vol) / disp.vol >= 0.01 ? `volume ${vol.toFixed(1)} vs mesh ${disp.vol.toFixed(1)}` : "",
-          Math.abs(box.xmax - box.xmin - disp.dx) >= 0.05 || Math.abs(box.ymax - box.ymin - disp.dy) >= 0.05 || Math.abs(box.zmax - box.zmin - disp.dz) >= 0.05 ? "size" : "",
-          Math.abs(box.xmin - disp.xmin) >= 0.05 || Math.abs(box.ymin - disp.ymin) >= 0.05 || Math.abs(box.zmin - disp.zmin) >= 0.05 ? "place" : "",
-          ms > 10000 ? `${ms} ms` : "",
-        ].filter(Boolean);
-        if (off.length) failures.push(`${name}: ${off.join(", ")}`);
-      } catch (error) {
-        failures.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
-      } finally {
-        cad.releaseSince(mark);
-      }
+  it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid, same volume and size", ({ name, shape: make }) => {
+    const shape = make();
+    const mark = cad.checkpoint();
+    try {
+      expect(stepSourceForShape(shape), name).toBe("enclosure");
+      const part = cadModifierEnclosureForShape(shape);
+      expect(part, name).not.toBeNull();
+      const t0 = performance.now();
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
+      const ms = Math.round(performance.now() - t0);
+      const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+      const disp = meshMetrics(meshForShape(shape));
+      const vol = cad.getVolume(solid);
+      const box = cad.getBoundingBox(solid, { precise: true });
+      const off = [
+        solids.length !== 1 ? `${solids.length} solids` : "",
+        Math.abs(vol - disp.vol) / disp.vol >= 0.01 ? `volume ${vol.toFixed(1)} vs mesh ${disp.vol.toFixed(1)}` : "",
+        Math.abs(box.xmax - box.xmin - disp.dx) >= 0.05 || Math.abs(box.ymax - box.ymin - disp.dy) >= 0.05 || Math.abs(box.zmax - box.zmin - disp.dz) >= 0.05 ? "size" : "",
+        Math.abs(box.xmin - disp.xmin) >= 0.05 || Math.abs(box.ymin - disp.ymin) >= 0.05 || Math.abs(box.zmin - disp.zmin) >= 0.05 ? "place" : "",
+        ms > 10000 ? `${ms} ms` : "",
+      ].filter(Boolean);
+      expect(off, name).toEqual([]);
+    } finally {
+      cad.releaseSince(mark);
     }
-    expect(failures).toEqual([]);
-  }, 300_000);
+  }, 60_000);
 
   it("leaves a 48 × 48 baseplate to its mesh, and builds a 32 × 32 one in a few seconds", () => {
     expect(cadModifierEnclosureForShape(brick({ brickLength: 48, brickWidth: 48, brickPlates: 1, brickHollow: false }))).toBeNull();
@@ -163,65 +157,73 @@ describe("exact bodies of building bricks", () => {
     }
   });
 
-  it("goes into a STEP file, as a part and as a hole", async () => {
-    for (const fields of [{}, { brickType: "slope", brickLength: 2, brickWidth: 2 }, { brickType: "pinHole", brickLength: 4, brickWidth: 1 }] as BrickFields[]) {
-      const shape = brick(fields);
-      const label = JSON.stringify(fields);
-      const disp = meshMetrics(meshForShape(shape));
-      const res = await exportShapesToStep([shape]);
-      expect(res.skipped, label).toEqual([]);
-      expect(res.exportedCount, label).toBe(1);
-      const back = await brep.importSTEP(res.blob);
-      expect(back.ok, label).toBe(true);
-      if (!back.ok) continue;
-      const volume = brep.measureVolume(back.value);
-      expect(volume.ok, label).toBe(true);
-      if (volume.ok) expect(Math.abs(volume.value - disp.vol) / disp.vol, label).toBeLessThan(0.01);
+  const STEP_CASES: Array<[string, BrickFields]> = [
+    ["default block", {}],
+    ["slope 2 × 2", { brickType: "slope", brickLength: 2, brickWidth: 2 }],
+    ["pin-hole 4 × 1", { brickType: "pinHole", brickLength: 4, brickWidth: 1 }],
+  ];
 
-      const pad = 3;
-      const host = sceneShape({
-        name: "Host", kind: "box", color: "#cccccc",
-        x: (disp.xmin + disp.xmax) / 2, z: (disp.zmin + disp.zmax) / 2, elevation: disp.ymin - pad,
-        width: disp.dx + pad * 2, depth: disp.dz + pad * 2, height: disp.dy + pad * 2,
-      });
-      const hostVolume = (disp.dx + pad * 2) * (disp.dy + pad * 2) * (disp.dz + pad * 2);
-      const cut = await exportShapesToStep([host, { ...shape, hole: true }]);
-      expect(cut.skipped, `${label} as hole`).toEqual([]);
-      const cutBack = await brep.importSTEP(cut.blob);
-      expect(cutBack.ok, `${label} as hole`).toBe(true);
-      if (!cutBack.ok) continue;
-      const left = brep.measureVolume(cutBack.value);
-      expect(left.ok, `${label} as hole`).toBe(true);
-      if (left.ok) expect(Math.abs(hostVolume - left.value - disp.vol) / disp.vol, `${label} as hole`).toBeLessThan(0.01);
-    }
-  }, 120_000);
+  it.each(STEP_CASES)("goes into a STEP file, as a part and as a hole (%s)", async (_name, fields) => {
+    const shape = brick(fields);
+    const label = JSON.stringify(fields);
+    const disp = meshMetrics(meshForShape(shape));
+    const res = await exportShapesToStep([shape]);
+    expect(res.skipped, label).toEqual([]);
+    expect(res.exportedCount, label).toBe(1);
+    const back = await brep.importSTEP(res.blob);
+    expect(back.ok, label).toBe(true);
+    if (!back.ok) return;
+    const volume = brep.measureVolume(back.value);
+    expect(volume.ok, label).toBe(true);
+    if (volume.ok) expect(Math.abs(volume.value - disp.vol) / disp.vol, label).toBeLessThan(0.01);
 
-  it("takes a fillet and a chamfer, and hollowing does not keep the editor waiting", () => {
-    for (const fields of [{}, { brickHollow: false }, { brickType: "round", brickLength: 2, brickWidth: 2 }] as BrickFields[]) {
-      const label = JSON.stringify(fields);
-      const mark = cad.checkpoint();
-      try {
-        const part = cadModifierEnclosureForShape(brick(fields))!;
-        const solid = applyCadTransform(cad, enclosurePartSolid(cad, part), part.transform);
-        const edges = cad.getSubShapes(solid, "edge").sort((a, b) => cad.getLength(b) - cad.getLength(a));
-        let filleted = false;
-        let chamfered = false;
-        for (const edge of edges.slice(0, 40)) {
-          if (!filleted) try { filleted = cadHasSolidBody(cad, cad.fillet(solid, [edge], 0.1)); } catch { /* the next edge */ }
-          if (!chamfered) try { chamfered = cadHasSolidBody(cad, cad.chamfer(solid, [edge], 0.1)); } catch { /* the next edge */ }
-        }
-        expect(filleted, label).toBe(true);
-        expect(chamfered, label).toBe(true);
-        const t0 = performance.now();
-        try {
-          shellSolid(cad, solid, 0.2, "top");
-        } catch {
-          // Refused is an answer too: it must only come soon.
-        }
-        expect(performance.now() - t0, label).toBeLessThan(6000);
-      } finally {
-        cad.releaseSince(mark);
+    const pad = 3;
+    const host = sceneShape({
+      name: "Host", kind: "box", color: "#cccccc",
+      x: (disp.xmin + disp.xmax) / 2, z: (disp.zmin + disp.zmax) / 2, elevation: disp.ymin - pad,
+      width: disp.dx + pad * 2, depth: disp.dz + pad * 2, height: disp.dy + pad * 2,
+    });
+    const hostVolume = (disp.dx + pad * 2) * (disp.dy + pad * 2) * (disp.dz + pad * 2);
+    const cut = await exportShapesToStep([host, { ...shape, hole: true }]);
+    expect(cut.skipped, `${label} as hole`).toEqual([]);
+    const cutBack = await brep.importSTEP(cut.blob);
+    expect(cutBack.ok, `${label} as hole`).toBe(true);
+    if (!cutBack.ok) return;
+    const left = brep.measureVolume(cutBack.value);
+    expect(left.ok, `${label} as hole`).toBe(true);
+    if (left.ok) expect(Math.abs(hostVolume - left.value - disp.vol) / disp.vol, `${label} as hole`).toBeLessThan(0.01);
+  }, 60_000);
+
+  const EDGE_CASES: Array<[string, BrickFields]> = [
+    ["default hollow block", {}],
+    ["solid block", { brickHollow: false }],
+    ["round 2 × 2", { brickType: "round", brickLength: 2, brickWidth: 2 }],
+  ];
+
+  it.each(EDGE_CASES)("takes a fillet and a chamfer, and hollowing does not keep the editor waiting (%s)", (_name, fields) => {
+    const label = JSON.stringify(fields);
+    const mark = cad.checkpoint();
+    try {
+      const part = cadModifierEnclosureForShape(brick(fields))!;
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part), part.transform);
+      const edges = cad.getSubShapes(solid, "edge").sort((a, b) => cad.getLength(b) - cad.getLength(a));
+      let filleted = false;
+      let chamfered = false;
+      for (const edge of edges.slice(0, 40)) {
+        if (!filleted) try { filleted = cadHasSolidBody(cad, cad.fillet(solid, [edge], 0.1)); } catch { /* the next edge */ }
+        if (!chamfered) try { chamfered = cadHasSolidBody(cad, cad.chamfer(solid, [edge], 0.1)); } catch { /* the next edge */ }
       }
+      expect(filleted, label).toBe(true);
+      expect(chamfered, label).toBe(true);
+      const t0 = performance.now();
+      try {
+        shellSolid(cad, solid, 0.2, "top");
+      } catch {
+        // Refused is an answer too: it must only come soon.
+      }
+      expect(performance.now() - t0, label).toBeLessThan(6000);
+    } finally {
+      cad.releaseSince(mark);
     }
-  }, 120_000);
+  }, 60_000);
 });

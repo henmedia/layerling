@@ -1611,7 +1611,8 @@ export function syncLayFlatHover(
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
+      polygonOffsetUnits: -5,
+      clippingPlanes: state.sectionPlane ? [state.sectionPlane] : null,
     }),
   );
   highlight.layers.set(RENDER_LAYER_PREVIEWS);

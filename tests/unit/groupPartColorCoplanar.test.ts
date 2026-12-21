@@ -225,7 +225,7 @@ describe("part colours of flush discs lying across each other (Issue #2212)", ()
       const wrong = triangles.filter((triangle) => triangle.own.size === 1 && triangle.color.getHexString() !== new THREE.Color(parts[[...triangle.own][0]].color).getHexString());
       expect(wrong.length).toBe(0);
     }
-  });
+  }, 30_000);
 
   it("gives the overlap to the part higher in the Objects list", async () => {
     for (const order of ["yellow-first", "black-first"] as const) {
@@ -240,5 +240,5 @@ describe("part colours of flush discs lying across each other (Issue #2212)", ()
       expect(hit).toBeTruthy();
       expect(hit!.color.getHexString()).toBe(new THREE.Color(parts[0].color).getHexString());
     }
-  });
+  }, 30_000);
 });

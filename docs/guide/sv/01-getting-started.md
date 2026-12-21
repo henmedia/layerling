@@ -78,11 +78,11 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 ### Fäst mot rutnät
 
-{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in | stud** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
 
-### Enhet: millimeter eller tum
+### Enhet och skala
 
-Omkopplaren **mm | in | stud** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen.
+Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen. När designen innehåller byggklossar eller använder enheten **stud** visas en tredje knapp **stud** bredvid. Knappen för den valda enheten visar den skala du valt i inställningarna (cm, m eller ft i stället för mm eller in), och verktygstipset visar hela skalan, till exempel 1:10 (centimeter).
 
 ### Sidfoten
 
@@ -96,6 +96,8 @@ Listen visar också designens namn; klicka på det för att byta namn utan att l
 ### Förhandsvisning och presentation
 
 För att titta på modellen utan redigeraren runt omkring slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: menyfliksområdet, titelraden, sidfoten, objektlistan, egenskaperna och kamerafältet försvinner, och arbetsplanet med rutnätet och vykuben blir kvar. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bara modellen blir kvar, utan arbetsplan och markering, och webbläsaren fyller skärmen, för att visa upp en design eller för en ren skärmbild. Samma tangent, [[Esc]] eller knappen uppe till höger ger tillbaka allt som det var; båda finns också i kommandosökningen. De fungerar i 3D-redigeraren, inte i en skiss. I presentationen snurrar [[T]] eller knappen {{ui:viewMode.turntable}} vyn långsamt runt modellen, för att visa den eller för en kort skärmvideo; att dra med musen håller den.
+
+![Förhandsgranskningsläget: bara arbetsplanet med rutnät, vykuben och modellen finns kvar, och knappen Lämna förhandsgranskning uppe till höger.](shot:preview-mode)
 
 ## Din första del
 

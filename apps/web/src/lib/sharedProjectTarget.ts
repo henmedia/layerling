@@ -46,3 +46,22 @@ export function sharedProjectThumbnailUrl(endpoint: string, design: { fileName: 
   if (design.path) query.set("path", design.path);
   return `${endpoint}?${query.toString()}`;
 }
+
+/**
+ * Decides whether a failed listing request to the shared-projects endpoint should keep the server tab visible
+ * and which notice to show (`null` means stay silent, `""` means show the generic load-failed notice).
+ */
+export function sharedListingFailureOutcome(input: {
+  status: number | null;
+  payload: { enabled?: boolean; error?: string } | null;
+  wasEnabled: boolean;
+}): { keepEnabled: boolean; notice: string | null } {
+  if (input.payload?.enabled === false) return { keepEnabled: false, notice: null };
+  // Before the server tab was ever shown, only a store that says it is on may speak up: a host without one answers
+  // with 403, 404, a network error or an HTML page, and the start page must stay quiet then, as it always did.
+  if (!input.wasEnabled && !input.payload?.enabled) return { keepEnabled: false, notice: null };
+  return {
+    keepEnabled: input.wasEnabled || Boolean(input.payload?.enabled),
+    notice: typeof input.payload?.error === "string" ? input.payload.error : "",
+  };
+}

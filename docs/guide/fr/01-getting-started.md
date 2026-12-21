@@ -78,11 +78,11 @@ Le nom de la conception ({{ui:confirm.projectName}}) se trouve tout en haut. Cli
 
 ### Grille d'accrochage
 
-{{ui:inspector.snapGrid}}, en bas des propriétés, est le pas sur lequel le déplacement et le redimensionnement s'accrochent. À côté, le petit commutateur **mm | in | stud** change l'unité. Plus de détails dans [Vue et plan de travail](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, en bas des propriétés, est le pas sur lequel le déplacement et le redimensionnement s'accrochent. À côté, le petit commutateur **mm | in** change l'unité. Plus de détails dans [Vue et plan de travail](chapter:view-and-workplane).
 
-### Unité : millimètres ou pouces
+### Unité et échelle
 
-Le commutateur **mm | in | stud** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception.
+Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception. Lorsque la conception contient des briques de construction ou utilise l'unité **stud**, un troisième bouton **stud** apparaît à côté. Le bouton de l'unité active indique l'échelle choisie dans les paramètres (cm, m ou ft au lieu de mm ou in), et son infobulle affiche l'échelle complète, par exemple 1:10 (centimètres).
 
 ### Le pied de page
 
@@ -96,6 +96,8 @@ La barre affiche aussi le nom du motif ; un clic dessus permet de le renommer sa
 ### Aperçu et présentation
 
 Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent dans l'éditeur 3D, pas dans une esquisse. Dans la présentation, [[T]] ou le bouton {{ui:viewMode.turntable}} fait tourner la vue lentement autour du modèle, pour le montrer ou pour une courte vidéo d'écran ; glisser avec la souris l'arrête.
+
+![Le mode aperçu : il ne reste que le plan de travail avec sa grille, le cube de vue et le modèle, et en haut à droite le bouton Quitter l'aperçu.](shot:preview-mode)
 
 ## Votre première pièce
 

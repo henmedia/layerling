@@ -47,6 +47,7 @@ function mount(shape: WorkplaneShape) {
       onUpdate: (patch: Partial<WorkplaneShape>) => updates.push(patch),
       onSnapChange: () => {},
       onSnapOpenChange: () => {},
+      onWrapAroundCylinder: () => {},
       onSurfaceTexture: () => {},
       onRemoveSurfaceTexture: () => {},
     }));
@@ -97,10 +98,8 @@ describe("the texture mask in the Surface texture card", () => {
     expect(lean).toBeGreaterThanOrEqual(0);
     expect(texture).toBeGreaterThan(lean);
     const wrap = order.indexOf("Wrap around a cylinder");
-    if (wrap >= 0) {
-      expect(wrap).toBeGreaterThan(lean);
-      expect(texture).toBeGreaterThan(wrap);
-    }
+    expect(wrap).toBeGreaterThan(lean);
+    expect(texture).toBeGreaterThan(wrap);
   });
 
   it("says in the folded card that the body is a mask, and drops the note when the mask is off", () => {

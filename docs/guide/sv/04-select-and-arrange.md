@@ -60,7 +60,7 @@ Håll ned [[Shift]] medan du drar för att låsa rörelsen till en axel: formen 
 
 Eller dra i den röda eller gröna pilen ovanför markeringen: då flyttas formen bara längs X eller Y, och den följer musen längs linjen även i en låg sidovy där fri dragning annars skenar iväg. Pilarna fäster precis som en vanlig dragning, [[Alt]] släpper fästningen och efteråt kan du klicka på flyttsträckan och skriva in exakt värde.
 
-Håller du [[Alt]] nere redan när dragningen börjar drar du fram en kopia, som i Tinkercad: ursprungsformen stannar där den är och kopian landar där du släpper. Trycker du [[Alt]] först under färden pausas fästningen tillfälligt så att formen bara följer rutnätet. Även en kopia fäster så fort du släpper [[Alt]] längs vägen. För att slå av fästning helt använder du rutnätsmenyn nere till höger ({{ui:inspector.objectSnap}}) eller inställningarna. På den vanliga arbetsytan fäster flytt, sidohandtagen och hörnhandtagen, inte höjning och handtaget på ovansidan.
+Håller du [[Alt]] nere redan när dragningen börjar drar du fram en kopia, som i Tinkercad: ursprungsformen stannar där den är och kopian landar där du släpper. Trycker du [[Alt]] först under färden pausas fästningen tillfälligt så att formen bara följer rutnätet. Även en kopia fäster så fort du släpper [[Alt]] längs vägen. För att slå av fästning helt använder du rutnätsmenyn nere till höger ({{ui:inspector.objectSnap}}) eller inställningarna. På den vanliga arbetsytan fäster flytt, sido- och hörnhandtagen samt höjning med den blå pilen och höjdhandtagen på ovan- och undersidan: höjning och höjdhandtag fäster i höjdled mot botten, mitten och toppen på andra kroppar (med en kontur på den höjden och ett halvgenomskinligt plan när {{ui:inspector.snapHighlight}} är på); [[Alt]] pausar fästningen vid höjning, och {{ui:inspector.keepProportions}} slår av den på höjdhandtagen.
 
 ## Rikta in
 
@@ -137,7 +137,7 @@ För hålmönster, bultcirklar och kuggkransar finns {{ui:editor.tool.array}}. M
 
 ![Mönsterverktyget i läget ”Cirkel”: kopiorna visas först som förhandsvisning.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Markeringen upprepas med jämna mellanrum. Raden kan stega längs alla tre axlarna samtidigt med {{ui:array.spacingX}}, {{ui:array.spacingY}} och {{ui:array.spacingZ}}: en av dem ger en rak rad, två eller tre ger en diagonal rad eller en trappa. Ett negativt avstånd lägger raden åt motsatt håll.
+- **{{ui:array.mode.row}}:** Markeringen upprepas med jämna mellanrum. Raden kan stega längs alla tre axlarna samtidigt med {{ui:array.spacingX}}, {{ui:array.spacingY}} och {{ui:array.spacingZ}}: en av dem ger en rak rad, två eller tre ger en diagonal rad eller en trappa. Ett negativt avstånd lägger raden åt motsatt håll. En kolumn är en rad med {{ui:array.spacingX}} på 0 och {{ui:array.spacingY}} satt till steget. Markera först en hel rad så fyller kopiorna ett fält: fyra delar i rad blir 4 × 4.
 - **{{ui:array.fit}}:** För hål längs en platta, nyckelhållare eller klädhängare. Sätt första delen på eller i kroppen, välj {{ui:array.fit.x}} eller {{ui:array.fit.y}} och ange {{ui:array.fitGap}}: originalet flyttas in så långt från den närmare änden (från kanten till delens sida), och sista kopian håller samma marginal till den bortre änden. Avståndet räknas sedan ut efter {{ui:array.count}}: fem hål eller nio, de fördelar sig alltid jämnt över plattan.
 - **{{ui:array.mode.grid}}:** För hål i en perforerad platta eller ett fält av likadana delar. {{ui:array.columns}} och {{ui:array.spacingX}} lägger kolumnerna sida vid sida, {{ui:array.rows}} och {{ui:array.spacingY}} raderna framifrån och bakåt. En kolumn eller en rad ger en enkel linje. Ett rutnät rymmer högst 100 delar; över det kapas raderna och fönstret berättar det.
 - **{{ui:array.layers}}:** Ett rutnät och en cirkel kan upprepas i lager ovanpå varandra, för ett galler eller en stapel ringar. {{ui:array.layers}} anger hur många lager det är (det första medräknat), {{ui:array.layerSpacing}} höjden från lager till lager; ett negativt avstånd bygger nedåt. Alla lager tillsammans har högst 100 delar; utöver det kortas lagren.
@@ -219,6 +219,8 @@ Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup
 
 För att göra en vägg tjockare, höja en klack på en yta eller fälla in en ficka i den arbetar {{ui:faceTool.title}} på en plan yta, eller på flera ytor på samma kropp samtidigt. Det fungerar även på importerade STL-filer där det inte finns någon skiss att redigera. Markera exakt en kropp och klicka på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktygsfältet bredvid hålmönstret. Du kan också högerklicka på kroppen eller söka med [[Ctrl]]+[[K]].
 
+![Fönstret Ytverktyg efter att en yta på en låda valts: riktning ut eller in, indrag, hörnradie, djup och knappen Skapa.](shot:face-tool)
+
 1. Klicka på en plan yta på kroppen. Precis som för hålmönstret räknas hela den plana ytan runt ditt klick; en krökt yta fungerar inte här, och inte heller en rund vägg. På en grupp eller bunt fortsätter ytan över mötande delar precis som med hålmönstret. Valet förblir öppet: ett klick på en annan yta på kroppen lägger till den, och ett klick på en vald yta, eller på delen som syns gå ut från den, tar bort den igen. Det räcker med en yta.
 2. I fönstret, för alla valda ytor samtidigt:
    - **{{ui:faceTool.direction}}:** välj {{ui:faceTool.direction.out}} för material som växer ut från ytan, eller {{ui:faceTool.direction.in}} för en ficka som skärs in i den. En ficka når aldrig djupare än kroppen bakom ytan; på en ihålig kropp kan den fortfarande öppna in i hålrummet. Med flera ytor blir alla fickor lika djupa, så ytan med minst kropp bakom sig sätter gränsen.
@@ -242,6 +244,8 @@ När flera delar är markerade visar egenskapspanelen till höger hur många de 
 ## Skala i procent
 
 För att göra en eller flera delar större eller mindre i samma proportion, säg alla delar i en utskriftsfil med 20 %, använder du {{ui:scalePercent.title}}. Markera delarna, högerklicka och välj {{ui:scalePercent.title}}, eller sök efter den med [[Ctrl]]+[[K]].
+
+![Fönstret Skala i procent för två valda delar: Procent eller Modellskala, den nya storleken och Tillsammans eller Var och en på plats.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du den nya storleken i procent av den nuvarande: 120 % är en femtedel större, 50 % halva storleken. Bredd, djup och höjd ändras lika mycket så proportionerna består. Undersidan ligger kvar där den stod så att inget sjunker ned i plattan.
 
