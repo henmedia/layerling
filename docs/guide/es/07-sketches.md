@@ -354,6 +354,8 @@ Ahora las paredes están inclinadas por fuera y por dentro. Esta opción escala 
 
 Con {{ui:sketch.addImage}} pones una foto o un dibujo debajo del boceto y lo calcas. Puedes ajustar su tamaño, su opacidad y su posición. Cuando la imagen esté bien colocada, bloquéala con [[Ctrl]]+[[L]] para no moverla sin querer mientras dibujas. Una imagen bloqueada no estorba: los clics la atraviesan, así que puedes elegir líneas y puntos que estén encima y arrastrar un marco sobre ellos. Un clic en el candado de su esquina la desbloquea; [[Alt]]+clic la selecciona sin desbloquearla. Si sus ajustes, en el borde derecho, tapan la imagen, apártalos arrastrándolos por la barra de título; con un doble clic en ella vuelven a acoplarse.
 
+{{ui:sketch.imageBrightness}} y {{ui:sketch.imageContrast}} facilitan calcar a mano una foto muy clara u oscura. Solo cambian cómo se muestra la imagen, no la imagen en sí ni lo que lee el calco automático.
+
 En {{ui:sketch.imageAlign}} enderezas una foto que salió torcida:
 
 - **{{ui:sketch.imageRotation}}:** Gira la imagen alrededor de su centro, con las flechas curvas junto a sus esquinas o escribiendo los grados. Con [[Mayús]], las flechas se ajustan en pasos de 15°. Dentro del anillo que aparece al girar se ajustan en pasos de 22,5°, fuera en grados enteros.

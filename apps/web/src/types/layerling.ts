@@ -31,6 +31,7 @@ export type ShapeKind =
   | "gear"
   | "hirth"
   | "pulley"
+  | "bearing"
   | "patties"
   | "honeycomb"
   | "hinge"
@@ -64,6 +65,7 @@ export type ShapeKind =
   | "entryStairs"
   | "gratingPlatform"
   | "brick"
+  | "braille"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -241,6 +243,8 @@ export type ShapeCustomization = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -279,6 +283,16 @@ export type ShapeCustomization = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -477,6 +491,18 @@ export type ShapeCustomization = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
+  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  brailleText?: string;
+  brailleDotDiameter?: number;
+  brailleDotHeight?: number;
+  brailleDotSpacing?: number;
+  brailleCellSpacing?: number;
+  brailleLineSpacing?: number;
+  braillePlate?: boolean;
+  braillePlateThickness?: number;
+  brailleMargin?: number;
+  braillePlateWidth?: number;
+  braillePlateDepth?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -761,6 +787,14 @@ export type ShapeCustomization = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -937,6 +971,8 @@ export type ShapeCustomization = {
 
 export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization>>;
 
+export type FlushFacesMode = "calm" | "flicker" | "hatch";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -988,6 +1024,8 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset), flicker (no depth bias, as before 1.209.0), or hatch (default: calm plus diagonal hatching on the selection's flush faces; #2902). */
+  flushFaces: FlushFacesMode;
   showShadows: boolean;
   /** The camera keeps turning for a moment after you let go, and slows down. */
   cameraInertia: boolean;
@@ -1065,6 +1103,10 @@ export type WorkplaneWorkspaceSettings = {
   showStepNotices: boolean;
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
+  /** A click on a side of the view cube (or keys 1 to 6) locks the view flat to that side until released; on by default. */
+  viewCubeSideLock: boolean;
+  /** The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what is seen and its lines run straight ahead (viewCentre.ts); on by default. */
+  viewCentredOnOpenArea: boolean;
   zoomSpeed: number;
   /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
   wheelFieldStep: number;
@@ -1162,6 +1204,10 @@ export type SketchImage = {
   width: number;
   depth: number;
   opacity?: number;
+  /** How the picture is shown, to see it better while drawing over it (#2914): added to each colour before the contrast, -1 to 1, none is 0. */
+  brightness?: number;
+  /** The same, as a factor around mid grey, 0.1 to 4, none is 1. Neither changes the picture or what Trace reads. */
+  contrast?: number;
   lockAspect?: boolean;
   locked?: boolean;
   /** Turned on the plate by this many degrees, counter-clockwise (#216). */
@@ -1753,6 +1799,8 @@ export type WorkplaneShape = {
   boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -1791,6 +1839,16 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
+  bearingBore?: number;
+  /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
+  bearingOuterDiameter?: number;
+  /** Print-in-place bearing: axial width (height along Y) in mm (7 mm for a 608). */
+  bearingWidth?: number;
+  /** Print-in-place bearing: radial clearance between inner and outer rings in mm (0.4 mm or printer play by default). */
+  bearingClearance?: number;
+  /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
+  bearingRidgeDepth?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -1993,6 +2051,18 @@ export type WorkplaneShape = {
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
+  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  brailleText?: string;
+  brailleDotDiameter?: number;
+  brailleDotHeight?: number;
+  brailleDotSpacing?: number;
+  brailleCellSpacing?: number;
+  brailleLineSpacing?: number;
+  braillePlate?: boolean;
+  braillePlateThickness?: number;
+  brailleMargin?: number;
+  braillePlateWidth?: number;
+  braillePlateDepth?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2302,6 +2372,14 @@ export type WorkplaneShape = {
    * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
    */
   skadisRailSlot?: "round" | "octagon";
+  /**
+   * Skådis board: an open pattern through the plate between the slots, for a board that takes far less filament
+   * (skadisBoardPattern.ts): a diamond mesh, octagons or Voronoi cells. Unset is the solid board. Every slot
+   * and screw hole keeps a solid ring and the board a solid frame round its edge.
+   */
+  skadisBoardPattern?: "mesh" | "octagon" | "voronoi";
+  /** Skådis board with a pattern: the rib between two openings, in mm (2 to 8); unset 3. The rings are 1.5 ribs wide. */
+  skadisPatternRib?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2685,6 +2763,17 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
+   * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
+   */
+  energyChain?: EnergyChainSettings;
+  /**
+   * On each link, end piece and door of an energy chain: what it is and where it was laid, so that the CAD kernel builds
+   * it as the exact body its mesh draws (lib/energyChainGeometry.ts). `origin` is where the piece's own frame sat
+   * against the mesh's middle when it was made.
+   */
+  energyChainPart?: EnergyChainPartRef;
+  /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.
@@ -3063,6 +3152,26 @@ export type FanType =
 
 /** Where a folding handle sits (Discussion #1897): its lugs on the face, or in a tray its folded top is flush with. */
 export type FoldingHandleMount = "external" | "recessed";
+
+/** The energy chain's sizes, inner height x inner width in mm. */
+export type EnergyChainSize = "10x15" | "15x20";
+export type EnergyChainPartRef = {
+  settings: EnergyChainSettings;
+  piece: "link" | "start" | "end" | "door";
+  place: { x: number; y: number; angle: number; upright?: boolean };
+  origin: [number, number, number];
+};
+export type EnergyChainSettings = {
+  size: EnergyChainSize;
+  /** How many links. */
+  links: number;
+  /** The light chain: windows in the channel walls. */
+  windows: boolean;
+  /** The two end pieces printed with the chain, and their two doors beside it. */
+  ends: boolean;
+  /** The play round each pin in its hole, per side, in mm on the 10 x 15 (1.5 times it on the 15 x 20). */
+  pinPlay: number;
+};
 
 /** A folding handle's measures in mm (foldingHandle.ts). */
 export type FoldingHandleSettings = {

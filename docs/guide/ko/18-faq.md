@@ -130,6 +130,18 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 
 자세히 보기: [모양: 보기](chapter:view-and-workplane#appearance-the-view)
 
+### 뷰 큐브의 면을 클릭하면 보기가 고정됩니다. 바로 자유롭게 회전하려면 어떻게 하나요?
+
+{{ui:workspace.viewCubeLocksSideView}}을 켜 둔 상태에서는(기본값은 꺼짐) 뷰 큐브의 면을 클릭하거나 [[1]]~[[6]] 키를 누르면 [[Esc]], 큐브의 자물쇠 또는 같은 면을 다시 클릭해 해제할 때까지 해당 면에 평면으로 고정됩니다. 대신 바로 자유롭게 회전하려면 설정을 열고 {{ui:workspace.appearance}}에서 {{ui:workspace.viewCubeLocksSideView}}을 끄세요. 이 브라우저의 모든 디자인에 적용됩니다.
+
+자세히 보기: [모양: 보기](chapter:view-and-workplane#appearance-the-view)
+
+### 맞닿은 두 면이 왜 깜빡이나요? 두 면이 같은 평면에 있는지 어떻게 확인하나요?
+
+설정을 열고 {{ui:workspace.appearance}} 아래의 {{ui:workspace.flushFaces}}를 확인하세요. 기본값은 {{ui:workspace.flushFacesHatch}}이며 맞닿은 면의 깜빡임을 막으면서 선택한 개체와 다른 보이는 개체 사이에 겹치는 평면을 차분한 대각선 빗금으로 표시합니다(삼각형 20,000개 초과 매우 촘촘한 메시는 제외). 표시 없이 차분한 화면을 원하면 {{ui:workspace.flushFacesCalm}}을, 이전과 같은 깜빡임을 다시 보려면 {{ui:workspace.flushFacesFlicker}}(그래픽 카드와 브라우저에 따라 다름)를 선택하세요.
+
+자세히 보기: [모양: 축 화살표와 모서리선](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### 치수나 핸들이 작은 부품을 가립니다. 어떻게 숨기나요?
 
 [[Q]] 키는 치수를, [[Shift+Q]] 키는 선택 항목 주위의 핸들을 숨기며, 같은 키를 다시 누르면 돌아옵니다. 그동안에도 화살표 키와 끌기는 작동하고, [[V]] 키를 누르고 있으면 잠시 모두 표시됩니다. 격자나 안내선처럼 더 많이 숨기려면 보기 막대의 {{ui:detail.title}} 메뉴를 사용하세요.
@@ -208,7 +220,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
+layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 높습니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 모든 길이 입력란은 숫자 뒤에 단위(`mm`, `cm`, `m`, `in` 또는 `"`, `ft` 또는 `'`, `stud`)를 입력하면 해당 입력란의 단위로 자동 변환합니다. 인치 분수(`1 5/8 in`), 여러 단위(`1 ft 2 in`), 덧셈(`1 in + 3 mm`)도 지원합니다. 퍼센트는 현재 값에 적용됩니다. `50%`는 절반, `110%`는 10% 증가이며 `(40+10)%`도 됩니다. `10+10%`처럼 덧셈에 퍼센트 기호가 들어간 식은 10.1인지 11인지 모호하므로 무시됩니다. 대신 `110%` 또는 `10*1.1`을 입력하세요.
 
 자세히 보기: [도형](chapter:shapes#the-shape-s-settings)
+
+### 글자를 다른 부품에 면이 맞게 끼워 넣으려면 어떻게 하나요?
+
+글자를 끼워 넣고 싶은 깊이만큼 부품 안으로 들어가게, 그리고 윗면이 표면과 같은 높이가 되게 놓습니다. 글자와 부품을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭한 뒤, {{ui:cutOut.clearance}}은(는) 0으로 두고 {{ui:cutOut.apply}}을(를) 클릭합니다. 부품에 글자 모양의 포켓이 생기고, 글자는 표면과 같은 높이로 그 안에 남습니다. 글자는 별도의 바디이므로 다른 색을 주거나 다른 필라멘트로 출력할 수 있습니다. 로고나 다른 솔리드도 같은 방법으로 됩니다.
+
+자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## 출력 및 내보내기
 

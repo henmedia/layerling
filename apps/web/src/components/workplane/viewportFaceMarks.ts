@@ -51,7 +51,7 @@ export function syncFaceMarks(state: ThreeState | null, marks: readonly FaceMark
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -3,
-        polygonOffsetUnits: -3,
+        polygonOffsetUnits: -5,
         clippingPlanes: state.sectionPlane ? [state.sectionPlane] : null,
       }),
     );

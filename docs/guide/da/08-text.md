@@ -213,6 +213,8 @@ Så længe teksten er valgt, viser en tynd blå cirkel den cirkel, som grundlinj
 
 Skal teksten følge en bølge eller omridset af en del i stedet for en cirkel? Slå {{ui:prop.textPath}} til i tekstens indstillinger. Teksten følger først en blød bølge. Klik på {{ui:inspector.editTextPath}}, eller dobbeltklik på teksten, så åbner linjen i skitsevisningen med de andre legemer omkring. Tegn den, som du vil, med lige linjer, buer eller kurver, og afslut skitsen.
 
+![En tekst, der følger sin egen bølgede linje, set ovenfra, med kontakten På egen kurve slået til i indstillingerne.](shot:text-path)
+
 - Det skal være én enkelt linje, åben eller lukket.
 - Teksten står midt på linjen og læses fra venstre mod højre. På en lukket linje løber den med uret langs ydersiden med midten øverst.
 - **{{ui:prop.textPathUpright}}:** Bogstaverne står oprejst i stedet for at hælde med linjen.
@@ -220,3 +222,15 @@ Skal teksten følge en bølge eller omridset af en del i stedet for en cirkel? S
 - En tekst, der er for lang til linjen, får mindre bogstaver. I snævre sving kan bogstaver røre eller overlappe hinanden; et blødere sving eller mere {{ui:prop.textSpacing}} hjælper.
 
 Linjen bliver, hvor den er, når du ændrer teksten eller bogstavstørrelsen. Den vises kun, mens teksten er valgt, og er aldrig en del af modellen.
+
+## Punktskrift
+
+{{ui:shape.braille}} omdanner tekst til forhøjede kupler i engelsk punktskrift (grad 1) efter ISO 17049. Skriv en eller flere linjer i {{ui:braille.text}}: stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og almindelige tegnsætningstegn tilføjes automatisk, mens tegn uden for tabellen udelades og nævnes under feltet.
+
+Standardmålene følger ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} og 10,0 mm {{ui:braille.lineSpacing}}. En værdi uden for ISO 17049-området viser et stille tip uden at blokere, og {{ui:braille.resetIso}} nulstiller alle fem til standarden.
+
+Med {{ui:braille.plate}} slået til (standard) sidder punkterne på en flad plade (2 mm tyk, 3 mm margen), som du kan lægge på en model til sidst. Slå {{ui:braille.plate}} fra for kun at få punkterne stående på arbejdsplanet, klar til at blive grupperet med en flade.
+
+For at beskytte punktskriftstandarden strækker størrelseshåndtagene aldrig punkterne: med {{ui:braille.plate}} slået til ændrer træk eller indtastning af bredde eller dybde kun pladen langs den akse (aldrig mindre end punktgitteret, med punkterne centreret), og højdehåndtaget ændrer kun {{ui:braille.plateThickness}}. Redigering af {{ui:braille.text}} bevarer en egen pladestørrelse, så længe punkterne har plads, og udvider den om nødvendigt; ændring af {{ui:braille.margin}} giver igen en ens kant på alle fire sider. Med {{ui:braille.plate}} slået fra vises ingen størrelseshåndtag. Emnet er et eksakt CAD-legeme med sfæriske kupler, så STEP-eksport og kantværktøjer virker direkte på det.
+
+> **Tip:** Print med en 0,4 mm dyse og læg pladen fladt på byggepladen med punkterne opad – det giver de reneste og mest læsbare kupler.

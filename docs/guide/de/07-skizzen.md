@@ -354,6 +354,8 @@ Die Wände sind nun außen und innen schräg. Die Verjüngung skaliert den ganze
 
 Mit {{ui:sketch.addImage}} legst du ein Foto oder eine Zeichnung unter die Skizze und zeichnest sie nach, jederzeit, auch vor der ersten Linie. Du kannst die Größe, die Deckkraft und die Lage einstellen. Sobald das Bild richtig liegt, sperrst du es mit [[Strg]]+[[L]], damit du es beim Zeichnen nicht versehentlich verschiebst. Ein gesperrtes Bild ist aus dem Weg: Klicks gehen durch es hindurch, du wählst also Linien und Punkte darauf an und ziehst einen Rahmen darüber. Ein Klick auf das Schloss in seiner Ecke entsperrt es; mit [[Alt]]+Klick wählst du es aus, ohne es zu entsperren. Verdecken seine Einstellungen am rechten Rand das Bild, ziehst du sie an ihrer Titelleiste weg; ein Doppelklick darauf dockt sie wieder an.
 
+Mit {{ui:sketch.imageBrightness}} und {{ui:sketch.imageContrast}} erkennst du auf einem zu hellen oder dunklen Foto die Kanten besser, wenn du von Hand nachzeichnest. Beide ändern nur die Anzeige, nicht das Bild und nicht, was {{ui:sketch.traceImage}} liest.
+
 Unter {{ui:sketch.imageAlign}} richtest du ein Foto aus, das nicht gerade aufgenommen wurde:
 
 - **{{ui:sketch.imageRotation}}:** Drehe das Bild um seine Mitte, mit den gebogenen Pfeilen an seinen Ecken oder als Zahl in Grad. Mit [[Umschalt]] rasten die Pfeile in 15°-Schritten ein. Im Ring, der beim Drehen erscheint, rasten sie in 22,5°-Schritten ein, außerhalb in ganzen Grad.

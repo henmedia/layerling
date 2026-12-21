@@ -69,7 +69,7 @@ describe("the building brick in the settings panel", () => {
     expect(Number(field(panel, "Length (studs)").value)).toBe(4);
     expect(Number(field(panel, "Width (studs)").value)).toBe(2);
     expect(Number(field(panel, "Height (plates)").value)).toBe(3);
-    expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of LEGO® bricks you already have. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse layerling.");
+    expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
     expect(selectNamed(panel, "Type")!.options).toHaveLength(22);

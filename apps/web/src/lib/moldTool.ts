@@ -244,6 +244,8 @@ export type MoldOptions = {
   slipPlay: number;
   slipStraps: boolean;
   slipSpout: boolean;
+  /** slip: thicken the base case plate (and its flange) so full base-seam keys stay inside it with no bosses or supports. */
+  slipThickBase: boolean;
   /** slip: the printer's plate, width and depth, and how high it prints (0 not known), mm: case panels larger are made in pieces. The editor's own workplane, not a setting. */
   slipPlate: [number, number, number];
 };
@@ -256,7 +258,7 @@ export const MOLD_DEFAULTS: MoldOptions = {
   ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, output: "print", ownOpenings: false, openings: [],
   pieces: "two", pour: "top", wick: false, wickDiameter: 2, seal: false, boxShape: "rect", shellSplit: true, drain: false, drainDiameter: 8, moldMaterial: "silicone",
   allowance: 10, mixA: 100, mixB: 100, price: 0,
-  slipSides: 3, slipBase: true, slipBaseSeam: 8, slipTurn: 0, plasterExpansion: 0.21, spare: 30, slipMake: "cases", slipClips: "printed", slipFitTest: false, slipPlay: 0.25, slipStraps: true, slipSpout: false, slipPlate: [256, 256, 0],
+  slipSides: 3, slipBase: true, slipBaseSeam: 8, slipTurn: 0, plasterExpansion: 0.21, spare: 30, slipMake: "cases", slipClips: "printed", slipFitTest: false, slipPlay: 0.25, slipStraps: true, slipSpout: false, slipThickBase: true, slipPlate: [256, 256, 0],
 };
 
 /** The ranges each setting is kept to, in mm (parting in %). */
@@ -390,6 +392,7 @@ export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, u
     slipFitTest: flag(raw.slipFitTest, defaults.slipFitTest),
     slipStraps: flag(raw.slipStraps, defaults.slipStraps),
     slipSpout: flag(raw.slipSpout, defaults.slipSpout),
+    slipThickBase: flag(raw.slipThickBase, defaults.slipThickBase),
     slipPlate: Array.isArray(raw.slipPlate) && raw.slipPlate.length === 3 && raw.slipPlate.every((v) => typeof v === "number" && Number.isFinite(v))
       ? [Math.max(50, raw.slipPlate[0] as number), Math.max(50, raw.slipPlate[1] as number), Math.max(0, raw.slipPlate[2] as number)]
       : defaults.slipPlate,
@@ -2570,7 +2573,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         clayShrinkage: options.shrinkage, plasterExpansion: options.plasterExpansion, plaster: options.gap, spare: options.spare,
         keys: options.keys, keySize: options.keySize, keyFit: options.keyFit,
         make: options.slipMake, caseWall: options.wall, clips: options.slipClips, fitTest: options.slipFitTest, plate: options.slipPlate,
-        play: options.slipPlay, straps: options.slipStraps, spout: options.slipSpout,
+        play: options.slipPlay, straps: options.slipStraps, spout: options.slipSpout, thickBase: options.slipThickBase,
       });
       const roles: Record<SlipPartName, MoldPartRole> = {
         side: "slipSide", base: "slipBase", frame: "slipFrame", arc: "slipArc", floor: "slipFloor", baseRing: "slipBaseRing", basePlate: "slipBasePlate",

@@ -27,7 +27,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 **3D 滑鼠。** SpaceMouse 或其他 3D 滑鼠可以轉動、平移和縮放 3D 檢視：把帽往前推即可放大，滑動它平移檢視，傾斜它傾斜檢視，扭轉它轉動檢視。在設定的 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}}，並在瀏覽器開啟的視窗中選擇裝置；瀏覽器會記住這個選擇，所以只需做一次。這在能存取此類裝置的 Chrome 與 Edge 中可用；Firefox 與 Safari 不行。如果某個方向的操作反了，請在按鈕下方勾選它：左右平移、上下平移、縮放、傾斜或扭轉。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到；這時只要你一動球帽，layerling 就會自動使用它，重新啟動後不必再按{{ui:workspace.spaceMouseConnect}}。當作遊戲控制器使用的滑鼠，其勾選的方向與按下{{ui:workspace.spaceMouseConnect}}後使用的方向分開儲存，因為有些裝置在這種方式下方向相反；核取方塊下方會有一行文字說明滑鼠正以這種方式讀取。它移動視圖的速度用核取方塊下方的滑桿 {{ui:workspace.spaceMouseSpeed}} 設定；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用於一般滑鼠。
 
-**透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上，並為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。
+**透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上；其中反轉的方向會為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。
 
 在平板或手機上，兩根手指可縮放（張開與捏合）並平移檢視（併攏滑動）。一根手指在空白處會轉動檢視，在那裡輕點則清除選取；落在形狀或控制點上時，則如同滑鼠左鍵般操作設計。若要讓從形狀上開始的手指也能轉動檢視，請開啟檢視列中的 {{ui:camera.touchRotate}}。這個開關只會在具有觸控螢幕的裝置上顯示。
 
@@ -43,7 +43,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 拖曳立方體可以轉動檢視，就像按住右鍵拖曳一樣。沒有選取任何東西時，方向鍵也會轉動檢視：每按一次 15°，搭配 [[Shift]] 則為 90°。它們會依所指的方向轉動模型——[[→]] 將模型正面轉向右側，[[↑]] 將正面向上抬起。按住 [[Ctrl]] 時，方向鍵改為在螢幕上平移檢視：每按一次移動畫面的十分之一，同時按 [[Shift]] 則為一半。模型會依所指的方向移動。如果選取了東西，方向鍵會移動它；請先點擊空白處再轉動檢視。在觸控螢幕上，用一根手指即可，不必開啟 {{ui:camera.touchRotate}}。
 
-點擊立方體的某一面，或按 [[1]] 到 [[6]] 其中一個鍵，也會把視圖鎖定在這一面，方便對齊零件：該面以無透視的平面方式顯示，視圖不再旋轉；平移與縮放照常可用。立方體角落的鎖形圖示表示已鎖定。[[Esc]]、點擊鎖形圖示或再次選擇同一面，會回到之前的視圖。{{ui:camera.home}}、點擊立方體的角或邊、拖曳立方體以及方向鍵也會解除鎖定，但不會回到之前的視圖。
+以下內容適用於在設定中的 {{ui:workspace.appearance}} 下開啟 {{ui:workspace.viewCubeLocksSideView}} 時；預設為關閉。點擊立方體的某一面，或按 [[1]] 到 [[6]] 其中一個鍵，也會把視圖鎖定在這一面，方便對齊零件：該面以無透視的平面方式顯示，視圖不再旋轉；平移與縮放照常可用。立方體角落的鎖形圖示表示已鎖定。[[Esc]]、點擊鎖形圖示或再次選擇同一面，會回到之前的視圖。{{ui:camera.home}}、點擊立方體的角或邊、拖曳立方體以及方向鍵也會解除鎖定，但不會回到之前的視圖。
 
 ### 檢視列
 
@@ -198,6 +198,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.viewCubePosition}} 會將視圖立方體放到工作平面的另一個角：{{ui:workspace.viewCubePositionTopLeft}}（一直以來的位置）、{{ui:workspace.viewCubePositionTopRight}}、{{ui:workspace.viewCubePositionBottomLeft}} 或 {{ui:workspace.viewCubePositionBottomRight}}。除了左上角以外，檢視列都會上移到立方體讓出的位置。在右下角時，立方體會正好位於 {{ui:inspector.snapGrid}} 控制項上方。右側開啟形狀屬性時，位於右側的立方體會讓到屬性面板左邊。這個角會儲存在瀏覽器中，並套用於所有設計。視窗較窄時（例如手機），此設定會隱藏，立方體則留在左上角。
 
+{{ui:workspace.viewCentredOnOpenArea}}（預設開啟）讓 3D 視圖以右側屬性面板未遮擋部分的中心為中心。若以整個寬度為中心，模型會偏在中線左側，線條會匯向面板後方的一點，因此即使視圖沒有傾斜，地平線也可能看起來是歪的。未選取任何物件時也會為面板保留位置，因此選取時視圖保持不動；只有面板最小化、拖離或重新停靠時，視圖才會平順移動。此選擇適用於此瀏覽器中的所有設計。
+
 ### 功能區：大小與按鈕
 
 {{ui:workspace.toolbarSize}} 會讓頂部功能區的按鈕、其形狀選單、左側的檢視列與右側的屬性面板變小或變大：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（一直以來的樣子）或 {{ui:workspace.toolbarSizeLarge}}。小尺寸在筆記型電腦上能為工作平面留出更多空間；大尺寸在大螢幕上或用手點按時更容易命中。使用大按鈕時，若視窗太窄，功能區的各群組會排到第二列。尺寸位於設定的「{{ui:workspace.ribbon}}」分頁，會儲存在這個瀏覽器中，並套用於所有設計。
@@ -210,7 +212,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。 清單頂端的{{ui:workspace.ribbonFoldAll}}一次摺疊所有群組，功能區保持簡短，每個群組在滑鼠移上時開啟；{{ui:workspace.ribbonUnfoldAll}}可復原。
 
-{{ui:favorites.title}} 把你最常用的工具從各個分組集中到一處。右鍵點擊功能區的按鈕或形狀庫中的形狀，選擇 {{ui:favorites.add}}；在平板上則改為按住它片刻。上面清單中按鈕旁的星號也能做到同樣的事。收藏作為單獨的分組位於 {{ui:editor.group.file}} 旁邊。把它的名稱向下拖入視圖，收藏就會像測量列一樣作為工具列浮動在視圖上：第一個按鈕將其摺疊，拖動該按鈕可移動它，在功能區上方放開則回到功能區。右下角的把手決定並排放幾個按鈕，從一欄到一列。把一個收藏拖到另一個上即可改變順序（在平板上先按住它片刻，再移動它），也可以右鍵點擊它。即使把按鈕從它原來的分組中移除，收藏仍然保留。所有內容都保存在此瀏覽器中，並寫入 {{ui:workspace.exportSettings}} 的檔案。
+{{ui:favorites.title}} 把你最常用的工具從各個分組集中到一處。右鍵點擊功能區的按鈕或形狀庫中的形狀，選擇 {{ui:favorites.add}}；在平板上則改為按住它片刻。上面清單中按鈕旁的星號也能做到同樣的事。收藏作為單獨的分組位於 {{ui:editor.group.file}} 旁邊。把它的名稱向下拖入視圖，收藏就會像測量列一樣作為工具列浮動在視圖上：第一個按鈕將其摺疊，拖動該按鈕可移動它，在功能區上方放開則回到功能區。右下角的把手決定並排放幾個按鈕，從一欄到一列。把一個收藏拖到另一個上即可改變順序（在平板上先按住它片刻，再移動它），也可以右鍵點擊它。即使把按鈕從它原來的分組中移除，收藏仍然保留。所有內容都保存在此瀏覽器中，並寫入 {{ui:workspace.exportSettings}} 的檔案。在設定的{{ui:favorites.title}}下取消勾選{{ui:workspace.ribbonGroupShown}}，收藏就會從功能區移除，浮動工具列也會一併隱藏；形狀庫中的收藏仍然保留，已標記的項目也仍列在設定中。
 
 ### 外觀：快速模式
 
@@ -239,6 +241,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 {{ui:workspace.strongHoles}} 會將孔畫成較深的灰色、較不透明，並在周圍加上深色線條。當孔在透明實體中難以找到時很有幫助。與邊線不同，它在快速模式下仍會保持開啟。
 
 下方的{{ui:workspace.holeOpacity}}設定孔繪製得有多實，範圍為 10% 到 90%。數值越低，越容易看出孔與實體相接的位置。預設為自動：52%，開啟{{ui:workspace.strongHoles}}時為 72%；按兩下滑桿即可恢復。
+
+{{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesHatch}}（預設）在保持畫面穩定的同時，以斜向剖面線標記所選物體與所有其他可見物體重疊的平面；曲面以及超過 20,000 個三角形的非常精細的網格會被略過。{{ui:workspace.flushFacesCalm}} 使用同樣細微的深度偏移，讓孔洞、所選物體與未選物體的共面表面在沒有任何標記的情況下保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。適用於此瀏覽器中的所有設計。
 
 ### 外觀：光線與陰影
 
@@ -279,6 +283,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.viewCubeKeepsTurn}}：點擊視圖立方體的頂面或底面，或按 5 和 6 鍵，會正對下方或上方，並保留視圖目前的旋轉，取整到最近的 90°。如果你之前從右側看列印平台，右側會留在下方。關閉時（預設如此），前面總在下方。
 
+{{ui:workspace.viewCubeLocksSideView}}：預設關閉。開啟後，點擊檢視立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊鎖圖示或再次點擊同一側面解除。關閉時，轉向該側面後可立即自由旋轉。適用於此瀏覽器中的所有設計。
+
 {{ui:workspace.startView}} 設定新設計開啟時的角度，也是 {{ui:camera.home}} 返回的角度。把檢視轉動、縮放到你喜歡的樣子，然後點擊 {{ui:workspace.startViewUseCurrent}}；{{ui:workspace.startViewStandard}} 恢復一般的右前方檢視。它對此瀏覽器中的所有設計都有效。再次開啟的設計仍依你離開時的樣子開啟。
 
 {{ui:workspace.overhangAngle}} 是在可見度選單中開啟「顯示懸垂」時，面被視為懸垂的起始角度：這些面會以紅白斜線標示。30° 偏保守，70° 則仰賴良好的列印冷卻；45° 是常用的起點。顯示時，視圖下方的一行會寫出最陡的懸垂，以及有多少 cm² 需要支撐。
@@ -289,7 +295,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 在 {{ui:workspace.measurement}} 下，你可以設定 {{ui:workspace.units}}，也就是量測顯示所用的單位（{{ui:workspace.scale}}：公制為公釐、公分或公尺，英制為英吋或英尺）、數字顯示的小數位數（{{ui:workspace.accuracy}}）、移動與調整尺寸時吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下你自己的吸附步距。
 
-在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in | stud**：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
+在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in**（當設計中包含積木或使用 **stud** 單位時，還會出現第三個按鈕 **stud**）：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
 
 在 {{ui:workspace.customSnapGrids}} 下可以新增自己的吸附步距：一個名稱與一個以公釐為單位的大小，例如「Pin pitch 2.54 mm」代表 DIP 晶片、排針與洞洞板孔的間距，或用 19.05 mm 的「MX Key Unit」代表鍵盤按鍵的間距。吸附步距選單接著會提供該尺寸的整份、一半與四分之一（1 ×、½ × 與 ¼ ×），因此形狀可以按一個間距、半個間距或四分之一個間距移動。如果你只想要該尺寸本身，取消勾選旁邊的 {{ui:workspace.customSnapGridParts}}；選單就只會有這一個步距。自訂步距會隨設計儲存，也會跟著 {{ui:workspace.makeDefault}} 一起儲存。選單會在標準步距之後依清單順序列出它們：拖曳前方的把手來移動某個步距，用把手旁的箭頭上下移動，或用 {{ui:workspace.customSnapGridSort}} 一次依從小到大排列。
 

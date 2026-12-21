@@ -1,8 +1,10 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
+import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
+import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
+import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<EdgeTreatmentHistoryEntry["appliedFrame"]> {
@@ -203,6 +205,28 @@ export function laidTurned(entry: EdgeTreatmentHistoryEntry) {
     || Boolean(frame.mirrorZ) !== Boolean(entry.before.mirrorZ);
 }
 
+function scaledSlopePatch(before: WorkplaneShape, stretch: { x: number; z: number; height: number }): Partial<WorkplaneShape> | null {
+  const patch: Partial<WorkplaneShape> = {};
+  if (typeof before.slopeEnd === "number" && Number.isFinite(before.slopeEnd) && Number.isFinite(stretch.height) && stretch.height > 0) {
+    patch.slopeEnd = before.slopeEnd * stretch.height;
+  }
+  if (typeof before.sideDrop === "number" && Number.isFinite(before.sideDrop) && Number.isFinite(stretch.height) && stretch.height > 0) {
+    patch.sideDrop = before.sideDrop * stretch.height;
+  }
+  if (shapeSupportsNarrow(before) && typeof before.narrowEnd === "number" && Number.isFinite(before.narrowEnd)) {
+    // Narrowing runs along narrowSide (left/right along width, front/back along depth), so narrowEnd is the
+    // cross-section width along the perpendicular axis. A cylinder stays round under canonicalizeShape (depth = width),
+    // so its effective cross-width ratio is always stretch.x.
+    const across = keepsRoundFootprint(before)
+      ? stretch.x
+      : slopeAlongWidth(normalizeSlopeSide(before.kind, before.narrowSide)) ? stretch.z : stretch.x;
+    if (Number.isFinite(across) && across > 0) {
+      patch.narrowEnd = before.narrowEnd * across;
+    }
+  }
+  return Object.keys(patch).length ? patch : null;
+}
+
 export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: EdgeTreatmentHistoryEntry): WorkplaneShape {
   const history = shape.edgeTreatmentHistory ?? [];
   const entryIndex = history.findIndex((candidate) => candidate.id === entry.id);
@@ -228,6 +252,24 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const width = applied ? before.width * stretch.x : before.width;
   const depth = applied ? before.depth * stretch.z : before.depth;
   const height = applied ? before.height * stretch.height : before.height;
+  // A bearing keeps its box from its own parametric settings (bearingOuterDiameter, bearingWidth) while always
+  // preserving the same two-ring revolved edge topology: without updating them on a resize, canonicalizeShape resets
+  // width/depth/height back to the pre-treatment size and breaks hollow rebuilds and undo. Pulleys (tooth count can
+  // change) and hinges (scaled leaf thickness can drop nut pockets) stay out so stored feature.edgeIds keep fitting.
+  const resized = Boolean(applied) && (
+    Math.abs(width - before.width) > 1e-6
+    || Math.abs(depth - before.depth) > 1e-6
+    || Math.abs(height - before.height) > 1e-6
+  );
+  const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
+    ? bearingSizedPatch(before, { width, depth, height })
+    : null;
+  const slopeSized = resized && shapeSupportsSlope(before)
+    ? scaledSlopePatch(before, stretch)
+    : null;
+  const nextWidth = sized?.width ?? width;
+  const nextDepth = sized?.depth ?? depth;
+  const nextHeight = sized?.height ?? height;
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
@@ -240,6 +282,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     : null;
   const restored: WorkplaneShape = {
     ...before,
+    ...sized,
+    ...slopeSized,
     id: shape.id,
     name: shape.name,
     color: shape.color,
@@ -252,12 +296,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by
     // the bottom a teardrop stood up and hollowed sank 28 mm into the plate when it was made bigger (Discussion #1150).
     elevation: offset
-      ? (shape.elevation ?? 0) + shape.height / 2 + offset.y - height / 2
+      ? (shape.elevation ?? 0) + shape.height / 2 + offset.y - nextHeight / 2
       : before.elevation,
-    width,
-    depth,
-    height,
-    size: Math.max(width, depth),
+    width: nextWidth,
+    depth: nextDepth,
+    height: nextHeight,
+    size: Math.max(nextWidth, nextDepth),
     rotation: applied ? (before.rotation ?? 0) + (shape.rotation ?? 0) - applied.rotation : before.rotation,
     rotationX: applied ? (before.rotationX ?? 0) + (shape.rotationX ?? 0) - applied.rotationX : before.rotationX,
     rotationZ: applied ? (before.rotationZ ?? 0) + (shape.rotationZ ?? 0) - applied.rotationZ : before.rotationZ,

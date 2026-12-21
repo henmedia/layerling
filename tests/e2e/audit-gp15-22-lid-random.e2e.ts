@@ -194,6 +194,8 @@ describe("seeded random lid laws (Audit gp15-22)", () => {
   it("preserves closed solids, fit/gap, magnet alignment, hinge pin clearance, plate, undo, and determinism across 24 seeded cases", async () => {
     const rng = mulberry32(20261219);
     let succeeded = 0;
+    const exactLidTypes = new Set<"plug" | "cap">();
+    let plate2Checked = 0;
 
     for (let i = 0; i < 24; i++) {
       const containerKind = CONTAINER_KINDS[i % CONTAINER_KINDS.length];
@@ -324,15 +326,17 @@ describe("seeded random lid laws (Audit gp15-22)", () => {
         } else if (containerKind === "cylinder") {
           body = buildCylinder(w, h, wall, created);
         } else if (containerKind === "hollowed") {
-          const block = cad.translate(cad.makeBox(w, h, d), -w / 2, 0, -d / 2);
-          const upright = cad.getSubShapes(block, "edge").filter((e) => {
-            const eb = cad.getBoundingBox(e);
-            return eb.ymax - eb.ymin > h - 1;
-          });
-          const shelled = shellSolid(cad, cad.fillet(block, upright, 5), wall, "top");
-          if (lidKind === "plug" || lidKind === "cap") {
+          const mark = cad.checkpoint();
+          try {
+            const block = cad.translate(cad.makeBox(w, h, d), -w / 2, 0, -d / 2);
+            const upright = cad.getSubShapes(block, "edge").filter((e) => {
+              const eb = cad.getBoundingBox(e);
+              return eb.ymax - eb.ymin > h - 1;
+            });
+            const shelled = shellSolid(cad, cad.fillet(block, upright, 5), wall, "top");
+            const exactType: "plug" | "cap" = exactLidTypes.has("plug") ? "cap" : "plug";
             const exact = cadLidSolid(cad, shelled, {
-              type: options.type as "plug" | "cap",
+              type: exactType,
               thickness: options.thickness,
               gap: options.gap,
               depth: options.depth,
@@ -340,8 +344,12 @@ describe("seeded random lid laws (Audit gp15-22)", () => {
               pockets: [],
               place: { x: w / 2 + 10, y: 0, z: -d / 2 },
             });
-            expect(exact, `${tag}: exact lid`).not.toBeNull();
-            expect(cad.isValid(exact!), `${tag}: exact lid valid`).toBe(true);
+            expect(exact, `${tag}: exact ${exactType} lid`).not.toBeNull();
+            expect(cad.isValid(exact!), `${tag}: exact ${exactType} lid valid`).toBe(true);
+            expect(cad.getVolume(exact!), `${tag}: exact ${exactType} lid volume`).toBeGreaterThan(0);
+            exactLidTypes.add(exactType);
+          } finally {
+            cad.releaseSince(mark);
           }
           body = buildRoundedBox(w, d, h, wall, 5, created);
         } else if (containerKind === "shellDividers") {
@@ -514,13 +522,15 @@ describe("seeded random lid laws (Audit gp15-22)", () => {
           const snapshot = structuredClone(shapes);
           const fpBefore = projectShapesFingerprint(shapes);
           const shapeRes = await lidForShapes(shapes, options);
-          if (shapeRes.lid) {
-            const beforePlate = plateIndexAt(WORKSPACE, shapes[0].x, shapes[0].z);
-            const move = lidSetToPlateMiddle(WORKSPACE, shapes, [...shapes, shapeRes.lid]);
-            const moved = lidSetMoved([...shapes, shapeRes.lid], new Set([...shapes.map((s) => s.id), shapeRes.lid.id]), move);
-            expect(plateIndexAt(WORKSPACE, moved[moved.length - 1].x, moved[moved.length - 1].z), `${tag}: plate`).toBe(beforePlate);
-            expect(projectShapesFingerprint(structuredClone(snapshot)), `${tag}: undo`).toBe(fpBefore);
-          }
+          expect(shapeRes.lid, `${tag}: plate2 lid (${shapeRes.error ?? "ok"})`).not.toBeNull();
+          const beforePlate = plateIndexAt(WORKSPACE, shapes[0].x, shapes[0].z);
+          const move = lidSetToPlateMiddle(WORKSPACE, shapes, [...shapes, shapeRes.lid!]);
+          const moved = lidSetMoved([...shapes, shapeRes.lid!], new Set([...shapes.map((s) => s.id), shapeRes.lid!.id]), move);
+          expect(plateIndexAt(WORKSPACE, moved[moved.length - 1].x, moved[moved.length - 1].z), `${tag}: plate`).toBe(beforePlate);
+          expect(projectShapesFingerprint(shapes), `${tag}: input unchanged`).toBe(fpBefore);
+          expect(projectShapesFingerprint(moved), `${tag}: scene changed`).not.toBe(fpBefore);
+          expect(projectShapesFingerprint(snapshot), `${tag}: undo`).toBe(fpBefore);
+          plate2Checked += 1;
         }
 
         // Law 7: Determinism
@@ -551,5 +561,7 @@ describe("seeded random lid laws (Audit gp15-22)", () => {
     }
 
     expect(succeeded).toBeGreaterThanOrEqual(18);
+    expect([...exactLidTypes].sort()).toEqual(["cap", "plug"]);
+    expect(plate2Checked).toBeGreaterThanOrEqual(2);
   });
 });

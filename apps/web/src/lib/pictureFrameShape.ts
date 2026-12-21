@@ -3,6 +3,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
+import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
 import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
 /**
@@ -13,13 +14,15 @@ import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictur
  *
  * Keyhole hangers (Discussion #2690) are cut into the back with the mesh kernel (Manifold). Until it has loaded the
  * frame is drawn without them and drawn again once it is there (pictureFrameKernelRevision counts for the caches).
+ * So are the pockets of the turn buttons that hold the backing (Discussion #2883), and the buttons themselves are joined
+ * in as bodies of their own, lying in their pockets as they print.
  */
 
 type Sized = { width?: number; depth?: number; height: number; size?: number };
 type FrameFields = { pictureFrame?: PictureFrameSettings };
 
 const BUILD_CACHE_SIZE = 12;
-const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number } }>();
+const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number }; centre: { x: number; y: number } }>();
 
 /**
  * The frame at its own size in the editor's frame: its triangles, nine numbers each, centred in x and z and standing on
@@ -49,7 +52,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     triangles[k * 3 + 1] = positions[p + 2];
     triangles[k * 3 + 2] = -(positions[p + 1] - cy);
   }
-  const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) } };
+  const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) }, centre: { x: cx, y: cy } };
   buildCache.set(key, build);
   while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
   return build;
@@ -60,7 +63,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
  * to cut, else 0. For cache keys, so a frame drawn without its hangers is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFrameHangerLayout(settings).keyholes.length > 0 ? manifoldRevision() : 0;
+  return pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
@@ -80,12 +83,13 @@ function stadium(x: number, y: number, width: number, length: number): [number, 
 }
 
 /**
- * The frame's mesh with its keyhole slots cut into the back, in the generator's frame. Without hangers, before the
- * kernel has loaded, or if the kernel fails, it is the mesh as it came.
+ * The frame's mesh with its keyhole slots and its turn buttons' pockets cut into the back and the turn buttons in them,
+ * in the generator's frame. Without either, before the kernel has loaded, or if the kernel fails, it is the mesh as it came.
  */
 function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, settings?: PictureFrameSettings | null) {
   const { keyholes } = pictureFrameHangerLayout(settings);
-  if (!keyholes.length) return mesh;
+  const turn = pictureFrameTurnLayout(settings);
+  if (!keyholes.length && !turn.buttons.length) return mesh;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
@@ -105,11 +109,67 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
       prism(stadium(hole.x, hole.y, head, hole.travel), hole.lip, hole.lip + hole.chamber),
     ];
   };
+  const sides = 48;
+  const h = turn.heights;
+  const k = PICTURE_FRAME_TURN;
   try {
     const source = new runtime.Mesh({ numProp: 3, vertProperties: mesh.positions, triVerts: mesh.indices });
     source.merge();
     let body = keep(new runtime.Manifold(source));
     for (const hole of keyholes) for (const cutter of cutters(hole)) body = keep(body.subtract(cutter));
+    if (turn.buttons.length) {
+      // One revolved pocket+neck+chamber cavity per unique bar half, combined with each button's 4 grooves,
+      // then subtracted from the frame in a single batch instead of 7 sequential full-frame booleans per button.
+      const revolveAtOrigin = (profile: [number, number][]) => keep(keep(new runtime.CrossSection([profile])).revolve(sides));
+      const cavitiesByHalf = new Map<number, ReturnType<typeof revolveAtOrigin>>();
+      const cavityFor = (half: number) => {
+        let base = cavitiesByHalf.get(half);
+        if (!base) {
+          const pocket = half + k.pocketPlay;
+          base = revolveAtOrigin([
+            [0, -1],
+            [pocket, -1],
+            [pocket, h.ceiling],
+            [h.hole, h.ceiling],
+            [h.hole, h.neckTop],
+            [h.chamberRadius, h.chamberTop],
+            [0, h.chamberTop],
+          ]);
+          cavitiesByHalf.set(half, base);
+        }
+        return base;
+      };
+      const buttonCutters = turn.buttons.map((button) => {
+        const { x, y } = button;
+        const cavity = keep(cavityFor(button.half).translate([x, y, 0]));
+        const grooves = pictureFrameTurnStops(button).map(([dx, dy]) =>
+          prism(pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play), h.ceiling - 0.01, h.grooveTop),
+        );
+        return keep(runtime.Manifold.union([cavity, ...grooves]));
+      });
+      // Pockets keep >= k.wall apart (frameHolders.ts), so the per-button cutters are mutually disjoint.
+      const allCutters = buttonCutters.length === 1 ? buttonCutters[0] : keep(runtime.Manifold.compose(buttonCutters));
+      body = keep(body.subtract(allCutters));
+      const r1 = k.pin + (h.headTop - h.headStart);
+      const basePin = revolveAtOrigin([
+        [0, h.barTop - 0.01],
+        [k.pin, h.barTop - 0.01],
+        [k.pin, h.headStart],
+        [r1, h.headTop],
+        [0, h.headTop],
+      ]);
+      const parts = turn.buttons.map((button) => {
+        const { x, y } = button;
+        const [tx, ty] = pictureFrameTurnAlong(button);
+        // The bar on the bed along the wall, its pin and head, and the bump on its top pointing along it.
+        const bar = prism(pictureFrameTurnBar(x, y, tx, ty, button.half, k.width), 0, h.barTop);
+        const pin = keep(basePin.translate([x, y, 0]));
+        const bump = prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop);
+        return keep(runtime.Manifold.union([bar, pin, bump]));
+      });
+      // Each button clears the frame by >= TURN_PLAY and every other button by >= k.wall, so compose is exact.
+      body = keep(runtime.Manifold.compose([body, ...parts]));
+    }
     const out = body.getMesh();
     const positions = new Float32Array(out.numVert * 3);
     for (let vertex = 0; vertex < out.numVert; vertex += 1) {
@@ -143,6 +203,48 @@ export function pictureFrameTriangles(shape: FrameFields & Sized): Float32Array 
     out[i + 2] = source[i + 2] * sz;
   }
   return out;
+}
+
+/**
+ * The boxes round the frame's keyhole slots in the shape's own frame (before it is placed and turned), at the size of its
+ * box: x across, y up from the back, z with the picture's top towards -z, as pictureFrameTriangles draws them. Each
+ * holds the round hole, the slot above it and the chamber behind the lip, down to the back. Empty without hangers.
+ */
+export function pictureFrameKeyholeBoxes(shape: FrameFields & Sized): Array<{ min: [number, number, number]; max: [number, number, number] }> {
+  const { keyholes } = pictureFrameHangerLayout(shape.pictureFrame);
+  if (!keyholes.length) return [];
+  const { size: natural, centre } = naturalBuild(shape.pictureFrame);
+  const ratio = (value: number | undefined, own: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  const r = PICTURE_FRAME_KEYHOLE.head / 2;
+  return keyholes.map((hole) => {
+    // The generator's (x, y, height) to the editor's (x, height, -y), as naturalBuild turns the triangles.
+    const xs = [(hole.x - r - centre.x) * sx, (hole.x + r - centre.x) * sx];
+    const zs = [-(hole.y + hole.travel + r - centre.y) * sz, -(hole.y - r - centre.y) * sz];
+    return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), (hole.lip + hole.chamber) * sy, Math.max(...zs)] };
+  });
+}
+
+/**
+ * The boxes round the frame's turn buttons' pockets and chambers in the shape's own frame, at the size of its box,
+ * as pictureFrameTriangles draws them. Empty without turn buttons.
+ */
+export function pictureFrameTurnBoxes(shape: FrameFields & Sized): Array<{ min: [number, number, number]; max: [number, number, number] }> {
+  const { buttons, heights } = pictureFrameTurnLayout(shape.pictureFrame);
+  if (!buttons.length) return [];
+  const { size: natural, centre } = naturalBuild(shape.pictureFrame);
+  const ratio = (value: number | undefined, own: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  return buttons.map((button) => {
+    const r = button.half + PICTURE_FRAME_TURN.pocketPlay;
+    const xs = [(button.x - r - centre.x) * sx, (button.x + r - centre.x) * sx];
+    const zs = [-(button.y + r - centre.y) * sz, -(button.y - r - centre.y) * sz];
+    return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), heights.chamberTop * sy, Math.max(...zs)] };
+  });
 }
 
 /** The frame as the view draws it, and the mesh the editor's other tools take (editorMeshCore). */

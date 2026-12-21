@@ -2,6 +2,7 @@
 
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 
 /**
@@ -62,8 +63,12 @@ export function ProjectNameField({
           commit(event.currentTarget.value);
         }}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") event.currentTarget.blur();
           if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
             cancelRef.current = true;
             event.currentTarget.blur();
           }

@@ -39,8 +39,8 @@ function projectedFace(points: readonly THREE.Vector3[], normal: THREE.Vector3) 
   return points.map((point) => new THREE.Vector2(point.x, point.y));
 }
 
-/** Up to here a face that repeats its points is still cut into triangles in a few seconds. */
-const MAX_REPEATED_FACE_CORNERS = 10_000;
+/** Up to here a face that repeats its points is still cut into triangles quickly; past it, faces repeating few points are dropped. */
+const MAX_REPEATED_FACE_CORNERS = 1_000;
 
 function triangulateFace(points: readonly THREE.Vector3[]) {
   if (points.length === 3) return [[0, 1, 2] as const];
@@ -580,8 +580,13 @@ function parseObjParts(
       const refs = rawRefs.filter((ref, index) => ref.vertexIndex !== rawRefs[(index + rawRefs.length - 1) % rawRefs.length].vertexIndex);
       if (refs.length < 3) return;
       // A damaged face that names the same few points over and over: cutting it into triangles grows with the square of its
-      // corners, minutes at 150,000. Holes joined to the outline name a point twice, never this often. Left out like others.
-      if (refs.length > MAX_REPEATED_FACE_CORNERS && refs.length > 3 * vertexCount) return;
+      // corners, minutes at 150,000. Compare against the distinct points in this face (not the whole file's vertexCount, which
+      // unrelated vertices inflate). Holes joined to the outline name a point twice, never this often. Left out like others.
+      if (refs.length > MAX_REPEATED_FACE_CORNERS) {
+        const distinct = new Set<number>();
+        for (let i = 0; i < refs.length; i += 1) distinct.add(refs[i].vertexIndex);
+        if (refs.length > 3 * distinct.size) return;
+      }
 
       const target = getPart(hasVertexColors ? vertexColors[refs[0].vertexIndex] : undefined, ignoreMaterials ? undefined : material);
       const points = refs.map((ref) => {

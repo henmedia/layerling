@@ -174,6 +174,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
+import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisRailSlot, normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
@@ -250,6 +251,7 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
+import { brailleNaturalSize, brailleSettings } from "@/lib/braille";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SPACER, DEFAULT_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
@@ -257,6 +259,15 @@ import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPa
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
 import { DEFAULT_PATTIES, DEFAULT_PATTIES_DEPTH, DEFAULT_PATTIES_HEIGHT, DEFAULT_PATTIES_WIDTH, normalizePatties } from "@/lib/pattiesPattern";
+import {
+  DEFAULT_BEARING_BORE,
+  DEFAULT_BEARING_CLEARANCE,
+  DEFAULT_BEARING_OUTER_DIAMETER,
+  DEFAULT_BEARING_RIDGE_DEPTH,
+  DEFAULT_BEARING_WIDTH,
+  bearingFootprint,
+  bearingMeasures,
+} from "@/lib/bearingGeometry";
 import {
   DEFAULT_PULLEY_BELT_WIDTH,
   DEFAULT_PULLEY_BORE,
@@ -318,6 +329,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   gratingPlatform: "shape.gratingPlatform",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
+  braille: "shape.braille",
   "brick-plate": "brick.entry.plate",
   "brick-tile": "brick.entry.tile",
   "brick-jumper": "brick.entry.jumper",
@@ -372,6 +384,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
+  energyChain: "shape.energyChain",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
   roundRoof: "shape.roundRoof",
@@ -392,6 +405,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   wormGearSet: "shape.wormGearSet",
   hirth: "shape.hirth",
   pulley: "shape.pulley",
+  bearing: "shape.bearing",
   ropePulley: "shape.ropePulley",
   patties: "shape.patties",
   honeycomb: "shape.honeycomb",
@@ -453,6 +467,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "port", name: "Port opening", src: "assets/editor/shape-icons-gray/port.png", menuIcon: "assets/editor/shape-icons-gray/port.png", kind: "port", color: "#5b7d99", hole: true },
   { id: "keyhole", name: "Keyhole hanger", src: "assets/editor/shape-icons-gray/keyhole.png", menuIcon: "assets/editor/shape-icons-gray/keyhole.png", kind: "keyhole", color: "#8a6f5a", hole: true },
   { id: "text", name: "Text", src: "assets/editor/shape-icons-gray/text.png", menuIcon: "assets/editor/shape-icons-gray/text.png", kind: "text", color: "#cf101b" },
+  { id: "braille", name: "Braille", src: "assets/editor/shape-icons-gray/braille.png", menuIcon: "assets/editor/shape-icons-gray/braille.png", kind: "braille", color: "#2d6ea3" },
   { id: "thread", name: "Thread", src: "assets/editor/shape-icons-gray/thread.png", menuIcon: "assets/editor/shape-icons-gray/thread.png", kind: "thread", color: "#8a98a6" },
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
@@ -462,6 +477,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "gear", name: "Gear", src: "assets/editor/gear-types/spur.png", menuIcon: "assets/editor/gear-types/spur.png", kind: "gear", color: "#6f7f8d" },
   { id: "hirth", name: "Hirth Joint", src: "assets/editor/shape-icons-gray/hirth.png", menuIcon: "assets/editor/shape-icons-gray/hirth.png", kind: "hirth", color: "#7d8f9e" },
   { id: "pulley", name: "GT2 Pulley", src: "assets/editor/shape-icons-gray/pulley.png", menuIcon: "assets/editor/shape-icons-gray/pulley.png", kind: "pulley", color: "#8a96a3" },
+  { id: "bearing", name: "Bearing", src: "assets/editor/shape-icons-gray/bearing.png", menuIcon: "assets/editor/shape-icons-gray/bearing.png", kind: "bearing", color: "#7f8f9e" },
   { id: "knurl", name: "Knurl", src: "assets/editor/shape-icons-gray/knurl.png", menuIcon: "assets/editor/shape-icons-gray/knurl.png", kind: "knurl", color: "#7a8a99" },
   { id: "hinge", name: "Hinge", src: "assets/editor/shape-icons-gray/hinge.png", menuIcon: "assets/editor/shape-icons-gray/hinge.png", kind: "hinge", color: "#3f8f6b" },
   { id: "dovetail", name: "Dovetail", src: "assets/editor/shape-icons-gray/dovetail.png", menuIcon: "assets/editor/shape-icons-gray/dovetail.png", kind: "dovetail", color: "#a0522d" },
@@ -574,6 +590,19 @@ export const foldingHandleAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
+};
+
+/**
+ * The energy chain (cable chain): closed links printed in one piece, lying on their side in a spiral with no supports,
+ * with its end pieces and their doors. The library entry places the default 10 x 15 chain; the kind only names its picture.
+ */
+export const energyChainAsset: ToolbarShapeAsset = {
+  id: "energyChain",
+  name: "Energy chain",
+  src: "assets/editor/shape-icons-gray/energy-chain.png",
+  menuIcon: "assets/editor/shape-icons-gray/energy-chain.png",
+  kind: "box",
+  color: "#ff9a1f",
 };
 
 /**
@@ -878,7 +907,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -984,6 +1013,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // A 2 x 4 brick, studs included.
     return brickNaturalSize({});
   }
+  if (kind === "braille") {
+    return brailleNaturalSize({});
+  }
   if (kind === "pipeClamp") {
     // Default 25 mm pipe clamp with M4 screw and 12 mm width along the pipe (Discussion #2523).
     return pipeClampNaturalSize();
@@ -1086,6 +1118,7 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     const { width, depth, height } = pulleyFootprint({});
     return { width, depth, height };
   }
+  if (kind === "bearing") return bearingFootprint({});
   if (kind === "curvedCone") return { width: 30, depth: 30, height: 30 };
   // A blank head, life size: 150 mm wide, 190 mm long, 230 mm from the neck to the crown.
   if (kind === "head") return { width: 150, depth: 190, height: 230 };
@@ -1287,6 +1320,15 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       pulleyHubDiameter: DEFAULT_PULLEY_HUB_DIAMETER,
     };
   }
+  if (kind === "bearing") {
+    return {
+      bearingBore: DEFAULT_BEARING_BORE,
+      bearingOuterDiameter: DEFAULT_BEARING_OUTER_DIAMETER,
+      bearingWidth: DEFAULT_BEARING_WIDTH,
+      bearingClearance: DEFAULT_BEARING_CLEARANCE,
+      bearingRidgeDepth: DEFAULT_BEARING_RIDGE_DEPTH,
+    };
+  }
   if (kind === "patties") return { patties: { ...DEFAULT_PATTIES } };
   if (kind === "hirth") {
     const teeth = DEFAULT_HIRTH_TEETH;
@@ -1422,6 +1464,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     boreFlat: shape.boreFlat,
     boreTeeth: shape.boreTeeth,
     boreClearance: shape.boreClearance,
+    boreRotation: shape.boreRotation,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
@@ -1441,6 +1484,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    bearingBore: shape.bearingBore,
+    bearingOuterDiameter: shape.bearingOuterDiameter,
+    bearingWidth: shape.bearingWidth,
+    bearingClearance: shape.bearingClearance,
+    bearingRidgeDepth: shape.bearingRidgeDepth,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -1599,6 +1647,17 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     brickPlay: shape.brickPlay,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2 === true ? true : undefined,
+    brailleText: shape.brailleText,
+    brailleDotDiameter: shape.brailleDotDiameter,
+    brailleDotHeight: shape.brailleDotHeight,
+    brailleDotSpacing: shape.brailleDotSpacing,
+    brailleCellSpacing: shape.brailleCellSpacing,
+    brailleLineSpacing: shape.brailleLineSpacing,
+    braillePlate: shape.braillePlate,
+    braillePlateThickness: shape.braillePlateThickness,
+    brailleMargin: shape.brailleMargin,
+    braillePlateWidth: shape.braillePlateWidth,
+    braillePlateDepth: shape.braillePlateDepth,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1752,6 +1811,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
     skadisRailSlot: shape.skadisRailSlot,
+    skadisBoardPattern: shape.skadisBoardPattern,
+    skadisPatternRib: shape.skadisPatternRib,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1908,10 +1969,10 @@ export function clipboardShape(entry: unknown): WorkplaneShape | null {
 const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   box: true, roundedBox: true, cylinder: true, slot: true, ellipse: true, sphere: true, sketch: true, scribble: true, cone: true, pyramid: true, trapezohedron: true,
   roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, head: true, torus: true, tube: true, bentTube: true,
-  star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
+  star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -1976,6 +2037,8 @@ export function makeShapeFromAsset(
           : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
+          // Braille starts at the exact ISO 17049 layout box for its text and settings.
+          : asset.kind === "braille" ? brailleNaturalSize(brailleSettings(customization))
           // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
           : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
           : shapeAssetDefaultDimensions(asset.kind);
@@ -2102,8 +2165,11 @@ export function makeShapeFromAsset(
   const gearRim = asset.kind === "gear" ? normalizeGearRim(customization.gearRim ?? DEFAULT_GEAR_RIM) : undefined;
   // A ring gear and a rack (#201) have no straight teeth: "simple" counts as involute there.
   const gearProfile = asset.kind === "gear" ? gearToothProfile({ gearType, gearProfile: customization.gearProfile ?? "involute" }) : undefined;
-  // Its size follows module 2 and the teeth unless a width was asked for; a new rack keeps a 3 mm bar behind its teeth.
-  const gearSize = asset.kind === "gear" && gearUsesModule(gearProfile) && customization.width === undefined
+  // Its size follows module 2 and the teeth unless a width (or depth on a round modular gear) was asked for; a new rack keeps a 3 mm bar behind its teeth.
+  const gearWidthAsked = asset.kind === "gear" && gearType !== "rack" && gearUsesModule(gearProfile)
+    ? (customization.width ?? customization.depth)
+    : customization.width;
+  const gearSize = asset.kind === "gear" && gearUsesModule(gearProfile) && gearWidthAsked === undefined
     ? gearSizeForModule(DEFAULT_GEAR_MODULE, {
       gearType,
       gearProfile,
@@ -2143,7 +2209,8 @@ export function makeShapeFromAsset(
       pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
     };
-    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? customization.width : undefined) : (customization.pulleyDiameter === undefined ? customization.width : undefined);
+    const acrossAsked = customization.width ?? customization.depth;
+    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
     const heightAsked = groove === "gt2"
       ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
       : groove === "v"
@@ -2152,10 +2219,30 @@ export function makeShapeFromAsset(
     const sized = { ...fields, ...pulleyFromSize(fields, { width: widthAsked, height: heightAsked }) };
     return { ...sized, ...pulleyFootprint(sized) };
   })() : null;
+  // A print-in-place bearing (Discussion #2894): outer diameter and axial width set its box.
+  const bearingFields = asset.kind === "bearing" ? (() => {
+    const resolved = bearingMeasures({
+      bearingBore: customization.bearingBore,
+      bearingOuterDiameter: customization.bearingOuterDiameter ?? customization.width ?? customization.depth,
+      bearingWidth: customization.bearingWidth ?? customization.height,
+      bearingClearance: customization.bearingClearance,
+      bearingRidgeDepth: customization.bearingRidgeDepth,
+    });
+    return {
+      bearingBore: resolved.bore,
+      bearingOuterDiameter: resolved.outerDiameter,
+      bearingWidth: resolved.width,
+      bearingClearance: resolved.clearance,
+      bearingRidgeDepth: resolved.ridgeDepth,
+      width: resolved.outerDiameter,
+      depth: resolved.outerDiameter,
+      height: resolved.width,
+    };
+  })() : null;
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const naturalWidth = washerStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? coneDiameter ?? defaults.width;
+  const naturalWidth = washerStart?.width ?? bearingFields?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -2171,8 +2258,8 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
-  const height = washerStart?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? bearingFields?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
+  const height = washerStart?.height ?? bearingFields?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
@@ -2325,6 +2412,11 @@ export function makeShapeFromAsset(
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,
     pulleyHubHeight: pulleyFields?.pulleyHubHeight,
     pulleyHubDiameter: pulleyFields?.pulleyHubDiameter,
+    bearingBore: bearingFields?.bearingBore,
+    bearingOuterDiameter: bearingFields?.bearingOuterDiameter,
+    bearingWidth: bearingFields?.bearingWidth,
+    bearingClearance: bearingFields?.bearingClearance,
+    bearingRidgeDepth: bearingFields?.bearingRidgeDepth,
     hirthSteepFlank: asset.kind === "hirth" ? normalizeHirthSteepFlank(customization.hirthSteepFlank) : undefined,
     hirthReverse: asset.kind === "hirth" && normalizeHirthSteepFlank(customization.hirthSteepFlank) !== undefined && customization.hirthReverse === true ? true : undefined,
     // A pattern plate carries all its settings, each within its range, so every reader finds them whole.
@@ -2423,6 +2515,8 @@ export function makeShapeFromAsset(
     // And a building brick, as its library entry starts it.
     ...(asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : {}),
     brickV2: asset.kind === "brick" ? true : undefined,
+    // Grade 1 English Braille (ISO 17049, lib/braille.ts).
+    ...(asset.kind === "braille" ? brailleSettings(customization) : {}),
     gridfinityType: asset.kind === "gridfinity" ? normalizeGridfinityType(customization.gridfinityType) : undefined,
     gridfinityLip: asset.kind === "gridfinity" ? customization.gridfinityLip ?? DEFAULT_GRIDFINITY_LIP : undefined,
     gridfinityMagnets: asset.kind === "gridfinity" ? customization.gridfinityMagnets ?? DEFAULT_GRIDFINITY_MAGNETS : undefined,
@@ -2588,6 +2682,13 @@ export function makeShapeFromAsset(
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
+    // The board's open pattern, solid unless asked for, and its rib only with a pattern and only where it is not the usual one.
+    ...(skadisPart === "board" && normalizeSkadisBoardPattern(customization.skadisBoardPattern) !== "solid"
+      ? {
+        skadisBoardPattern: normalizeSkadisBoardPattern(customization.skadisBoardPattern) as Exclude<SkadisBoardPattern, "solid">,
+        skadisPatternRib: normalizeSkadisPatternRib(customization.skadisPatternRib) !== DEFAULT_SKADIS_PATTERN_RIB ? normalizeSkadisPatternRib(customization.skadisPatternRib) : undefined,
+      }
+      : {}),
     // The slot back's eight-sided slots (Discussion #2844); the round ones are left out.
     skadisRailSlot: skadisPart === "rail" && normalizeSkadisRailSlot(customization.skadisRailSlot) !== "round" ? normalizeSkadisRailSlot(customization.skadisRailSlot) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)

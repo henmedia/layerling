@@ -60,7 +60,7 @@ Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi: ksz
 
 Albo pociągnij czerwoną lub zieloną strzałkę na górze zaznaczenia: przesuwa tylko wzdłuż X albo tylko wzdłuż Y, a kształt podąża za myszą po tej linii także w niskim widoku, gdzie swobodne przeciąganie ucieka daleko. Strzałki przyciągają jak przy przeciąganiu, [[Alt]] to wyłącza, a przebytą odległość możesz potem kliknąć i wpisać dokładnie.
 
-Jeśli [[Alt]] jest wciśnięty już na początku przeciągania, przeciągasz kopię, jak w Tinkercadzie: kształt zostaje na miejscu, a kopia ląduje tam, gdzie ją puścisz. Naciśnięcie [[Alt]] dopiero w trakcie wstrzymuje przyciąganie i kształt podąża wtedy tylko za siatką. Także kopia przyciąga się dopiero wtedy, gdy w trakcie puścisz [[Alt]]. Aby wyłączyć przyciąganie na stałe, użyj menu siatki w prawym dolnym rogu ({{ui:inspector.objectSnap}}) albo ustawień. Na zwykłej płaszczyźnie roboczej przyciągają przesuwanie, boczne uchwyty i uchwyty narożne, a nie podnoszenie i uchwyt na górnej ścianie.
+Jeśli [[Alt]] jest wciśnięty już na początku przeciągania, przeciągasz kopię, jak w Tinkercadzie: kształt zostaje na miejscu, a kopia ląduje tam, gdzie ją puścisz. Naciśnięcie [[Alt]] dopiero w trakcie wstrzymuje przyciąganie i kształt podąża wtedy tylko za siatką. Także kopia przyciąga się dopiero wtedy, gdy w trakcie puścisz [[Alt]]. Aby wyłączyć przyciąganie na stałe, użyj menu siatki w prawym dolnym rogu ({{ui:inspector.objectSnap}}) albo ustawień. Na zwykłej płaszczyźnie roboczej przyciągają przesuwanie, uchwyty boczne i narożne, a także podnoszenie niebieską strzałką oraz uchwyty wysokości na górnej i dolnej ścianie: podnoszenie i uchwyty wysokości przyciągają na wysokość do spodu, środka i wierzchu innych brył (na tej wysokości pojawia się obrys, a przy włączonym {{ui:inspector.snapHighlight}} także półprzezroczysta płaszczyzna); [[Alt]] wstrzymuje przyciąganie podczas podnoszenia, a {{ui:inspector.keepProportions}} wyłącza je na uchwytach wysokości.
 
 ## Wyrównywanie
 
@@ -137,7 +137,7 @@ Do siatek otworów, okręgów otworów pod śruby i wieńców zębów służy {{
 
 ![Szyk w trybie „Okrąg”: kopie pojawiają się najpierw jako podgląd.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** zaznaczenie powtarza się w równych odstępach. Rząd postępuje wzdłuż wszystkich trzech osi naraz, z wartościami {{ui:array.spacingX}}, {{ui:array.spacingY}} i {{ui:array.spacingZ}}: jedna z nich daje prosty rząd, dwie lub trzy rząd po skosie albo schody. Ujemny odstęp układa rząd w przeciwną stronę.
+- **{{ui:array.mode.row}}:** zaznaczenie powtarza się w równych odstępach. Rząd postępuje wzdłuż wszystkich trzech osi naraz, z wartościami {{ui:array.spacingX}}, {{ui:array.spacingY}} i {{ui:array.spacingZ}}: jedna z nich daje prosty rząd, dwie lub trzy rząd po skosie albo schody. Ujemny odstęp układa rząd w przeciwną stronę. Kolumna to rząd z {{ui:array.spacingX}} równym 0 i {{ui:array.spacingY}} ustawionym na krok. Po zaznaczeniu najpierw całego rzędu jego kopie wypełniają pole: z czterech części w rzędzie powstaje 4 × 4.
 - **{{ui:array.fit}}:** Do otworów wzdłuż płyty, wieszaka na klucze lub na ubrania. Połóż pierwszy element na bryle lub w niej, wybierz {{ui:array.fit.x}} albo {{ui:array.fit.y}} i ustaw {{ui:array.fitGap}}: oryginał przesunie się o tyle do środka od bliższego końca (od krawędzi do boku elementu), a ostatnia kopia zachowa taki sam odstęp od drugiego końca. Rozstaw wynika wtedy z wartości {{ui:array.count}}: pięć otworów czy dziewięć, zawsze wypełniają płytę równomiernie.
 - **{{ui:array.mode.grid}}:** na otwory blachy perforowanej albo pole jednakowych części. {{ui:array.columns}} i {{ui:array.spacingX}} układają kolumny obok siebie, {{ui:array.rows}} i {{ui:array.spacingY}} rzędy od przodu do tyłu. Jedna kolumna lub jeden rząd daje pojedynczą linię. Siatka ma najwyżej 100 części; powyżej rzędy są skracane, a okno o tym mówi.
 - **{{ui:array.layers}}:** Siatkę i okrąg można powtórzyć w warstwach jedna nad drugą, na kratownicę albo stos pierścieni. {{ui:array.layers}} ustala liczbę warstw (z pierwszą), {{ui:array.layerSpacing}} wysokość od warstwy do warstwy; ujemny odstęp buduje w dół. Wszystkie warstwy razem mają najwyżej 100 elementów; powyżej warstwy są skracane.
@@ -219,6 +219,8 @@ Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór
 
 Do grubszej ścianki, wypukłej podkładki na ścianie albo wyciętej w niej kieszeni służy narzędzie {{ui:faceTool.title}}, które działa na jednej płaskiej ścianie albo na kilku ścianach jednej bryły naraz. Działa też na zaimportowanym STL, gdzie nie ma szkicu do zmiany. Zaznacz dokładnie jedną bryłę i kliknij {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}} paska narzędzi, obok wzoru otworów. Możesz też kliknąć bryłę prawym przyciskiem albo znaleźć narzędzie przez [[Ctrl]]+[[K]].
 
+![Okno narzędzia Ściana po wybraniu jednej ściany prostopadłościanu: kierunek na zewnątrz lub do wewnątrz, odsunięcie, promień narożników, głębokość i przycisk Utwórz.](shot:face-tool)
+
 1. Kliknij płaską ścianę bryły. Jak przy wzorze otworów liczy się cała płaska ściana wokół kliknięcia, a zakrzywiona ściana, także okrągła ścianka, tu nie działa. Na grupie albo zestawie ściana przechodzi przez stykające się części, jak przy wzorze otworów. Wybieranie pozostaje otwarte: kliknięcie innej ściany bryły ją dodaje, a kliknięcie wybranej ściany albo części, która z niej wychodzi, znowu ją usuwa. Wystarczy jedna ściana.
 2. W oknie, dla wszystkich wybranych ścian naraz:
    - **{{ui:faceTool.direction}}:** wybierz {{ui:faceTool.direction.out}}, aby materiał stał na ścianie, albo {{ui:faceTool.direction.in}}, aby wyciąć w niej kieszeń. Kieszeń nie sięga głębiej niż bryła za ścianą, ale w bryle wydrążonej może dojść do wnęki. Przy kilku ścianach wszystkie kieszenie są równie głębokie, więc granicę wyznacza ściana, za którą jest najmniej bryły.
@@ -242,6 +244,8 @@ Gdy wszystkie zaznaczone części są tego samego rodzaju, na przykład kilka wa
 ## Skalowanie o procent
 
 Aby powiększyć lub zmniejszyć jedną lub kilka części o ten sam odsetek, na przykład wszystkie części pliku do druku o 20 %, użyj {{ui:scalePercent.title}}. Zaznacz części, kliknij je prawym przyciskiem i wybierz {{ui:scalePercent.title}} albo znajdź to przez [[Ctrl]]+[[K]].
+
+![Okno Skaluj o procent dla dwóch zaznaczonych części: Procent lub Skala, nowy rozmiar oraz Razem lub Każda w miejscu.](shot:scale-percent)
 
 W polu {{ui:scalePercent.percent}} wpisujesz nowy rozmiar jako procent obecnego: 120 % to o jedną piątą więcej, 50 % to połowa rozmiaru. Szerokość, głębokość i wysokość zmieniają się jednakowo, więc proporcje zostają. Spód zostaje na miejscu, więc nic nie zapada się w płytę.
 

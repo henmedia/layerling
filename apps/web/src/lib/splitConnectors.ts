@@ -16,6 +16,9 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * - magnets: a round pocket for a magnet in each half, face to face across the cut, with a narrower well below it for
  *   the glue (an inverted top hat, as figure painters set magnets into the joints of a multi-part figure), so the halves
  *   hold together and still come apart (magnetPocket.ts).
+ * - grip fins: two thin fins side by side that stand on one half and go into a slot in the other. They bend towards each
+ *   other on the way in, and a small bump on each snaps into a dimple in the slot's wall, so the halves hold without glue
+ *   and the fit does not hang on the printer's play (see "The grip fins" below).
  * None, the default, splits as the tool always did.
  *
  * What is worked out here is plain arithmetic, the same on the page and in the worker: the settings and their limits,
@@ -31,9 +34,9 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * The tongues of a dovetail are laid out across the piece instead, see placeDovetailsOnPiece.
  */
 
-export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets";
+export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets" | "snaps";
 
-export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets"];
+export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets", "snaps"];
 
 /** Shape of interlocking teeth along the cut seam (Discussion #2800): sawtooth triangles or square finger joints. */
 export type SplitTeethShape = "triangle" | "square";
@@ -57,7 +60,9 @@ export type SplitTeethShape = "triangle" | "square";
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
  * `spots` are places set by hand (Discussion #2695), world points on or near the plane: a piece of the cut face with a
  * spot on it gets its dowels, plugs, magnets or dovetail tongues there instead of spread by `count` (placeConnectorsAtSpots,
- * placeSplitDovetails); a piece without one keeps them spread. A lip has none.
+ * placeSplitDovetails); a piece without one keeps them spread. A lip has none. Grip fins take `count`, `clearance`,
+ * `spots` and their own measures (snapFinMeasures): `snapDepth` how far the fins stand out of the cut face,
+ * `snapThickness` how thick each fin is, and `snapHold` how far each bump catches behind the slot's wall, all in mm.
  */
 /** Which end of a dovetail's tongues is closed: the one towards the plus or the minus side of the world axis they run most along. */
 export type DovetailStopEnd = "plus" | "minus";
@@ -87,6 +92,9 @@ export type SplitConnectorOptions = {
   teethTurn: number;
   /** Straight, toothless stretch at each end of the tooth row in mm; 0 = automatic (Discussion #2800). */
   teethEdge: number;
+  snapDepth: number;
+  snapThickness: number;
+  snapHold: number;
   spots: Vec3[];
 };
 
@@ -114,8 +122,20 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   teethDepth: 4,
   teethTurn: 0,
   teethEdge: 0,
+  snapDepth: 8,
+  snapThickness: 1.2,
+  snapHold: 0.3,
   spots: [],
 };
+/** How far grip fins stand out of the cut face, in mm: shorter ones are too stiff to bend, longer ones too limp to hold. */
+export const MIN_SNAP_DEPTH = 7;
+export const MAX_SNAP_DEPTH = 14;
+/** A fin's thickness, in mm: from two lines of a 0.4 mm nozzle. */
+export const MIN_SNAP_THICKNESS = 0.8;
+export const MAX_SNAP_THICKNESS = 1.6;
+/** How far a fin's bump catches behind the slot's wall, in mm. */
+export const MIN_SNAP_HOLD = 0.2;
+export const MAX_SNAP_HOLD = 0.5;
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
 export const MIN_LIP_WIDTH = 0.8;
 export const MAX_LIP_WIDTH = 10;
@@ -291,13 +311,19 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (teethTurn !== null) result.teethTurn = clamp(teethTurn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   const teethEdge = finiteNumber(value?.teethEdge);
   if (teethEdge !== null) result.teethEdge = teethEdge <= 0 ? 0 : clamp(teethEdge, 0.5, MAX_TEETH_EDGE);
+  const snapDepth = finiteNumber(value?.snapDepth);
+  if (snapDepth !== null) result.snapDepth = clamp(snapDepth, MIN_SNAP_DEPTH, MAX_SNAP_DEPTH);
+  const snapThickness = finiteNumber(value?.snapThickness);
+  if (snapThickness !== null) result.snapThickness = clamp(snapThickness, MIN_SNAP_THICKNESS, MAX_SNAP_THICKNESS);
+  const snapHold = finiteNumber(value?.snapHold);
+  if (snapHold !== null) result.snapHold = clamp(snapHold, MIN_SNAP_HOLD, MAX_SNAP_HOLD);
   if (Array.isArray(value?.spots)) result.spots = normalizeConnectorSpots(value.spots);
   return result;
 }
 
 /** The connectors that can be set by hand (Discussion #2695): a lip and interlocking teeth run along the whole cut. */
 export function connectorKindTakesSpots(kind: SplitConnectorKind) {
-  return kind === "dowels" || kind === "plugs" || kind === "dovetail" || kind === "magnets";
+  return kind === "dowels" || kind === "plugs" || kind === "dovetail" || kind === "magnets" || kind === "snaps";
 }
 
 /**
@@ -364,8 +390,15 @@ export function splitMagnetPocket(options: Pick<SplitConnectorOptions, "magnetDi
  * The diameter connectors are spread by on the cut face: a pin's or peg's, or - magnets - the pocket's, so each pocket
  * keeps its wall to the edges and to the next one.
  */
-export function connectorFootprint(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament">>) {
+export function connectorFootprint(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament" | "snapDepth" | "snapThickness" | "snapHold">>) {
   if (filamentDowels(options)) return DOWEL_FILAMENT_DIAMETER;
+  // Grip fins: the slot's width across the fins, what a click on a spot's cross is measured by.
+  if (options.kind === "snaps") return snapFinMeasures({
+    snapDepth: options.snapDepth ?? SPLIT_CONNECTOR_DEFAULTS.snapDepth,
+    snapThickness: options.snapThickness ?? SPLIT_CONNECTOR_DEFAULTS.snapThickness,
+    snapHold: options.snapHold ?? SPLIT_CONNECTOR_DEFAULTS.snapHold,
+    clearance: options.clearance,
+  }).mouthWidth;
   return options.kind === "magnets" ? splitMagnetPocket(options).pocketDiameter : options.diameter;
 }
 
@@ -657,66 +690,130 @@ const round3 = (value: number) => {
  * The shares: `count` middles that divide the points into as many groups of equal weight as well as they can, each the
  * middle of the points nearest it (Lloyd's rounds, begun from points as far from one another as the piece allows, the
  * deepest first). Ties go to the first, so the answer is always the same.
+ *
+ * State built once for one set of points so trying several counts (placeConnectorsOnPiece, placeSnapsOnPiece)
+ * reuses the flat coordinate arrays and the prefix of farthest-point initial middles.
  */
-function shareMiddles(points: readonly Candidate[], count: number) {
-  if (!points.length) return [];
-  const deepest = points.reduce((best, point) => (point.depth > best.depth ? point : best), points[0]);
-  const middles = [{ x: deepest.x, y: deepest.y }];
-  const nearestMiddle = points.map((point) => squaredDistance(point, middles[0]));
-  while (middles.length < count) {
-    let farthest = 0;
-    for (let index = 1; index < points.length; index += 1) {
-      if (nearestMiddle[index] > nearestMiddle[farthest]) farthest = index;
+function createShareMiddlesState(points: readonly Candidate[]) {
+  const n = points.length;
+  const px = new Float64Array(n);
+  const py = new Float64Array(n);
+  let deepestIndex = 0;
+  let deepestDepth = n > 0 ? points[0].depth : 0;
+  for (let i = 0; i < n; i += 1) {
+    const point = points[i];
+    px[i] = point.x;
+    py[i] = point.y;
+    if (point.depth > deepestDepth) {
+      deepestDepth = point.depth;
+      deepestIndex = i;
     }
-    if (!(nearestMiddle[farthest] > 0)) break;
-    const next = { x: points[farthest].x, y: points[farthest].y };
-    middles.push(next);
-    points.forEach((point, index) => {
-      nearestMiddle[index] = Math.min(nearestMiddle[index], squaredDistance(point, next));
-    });
   }
-  const owner = new Int32Array(points.length).fill(-1);
-  for (let round = 0; round < SHARE_ROUNDS; round += 1) {
-    let moved = false;
-    points.forEach((point, index) => {
-      let best = 0;
-      let bestDistance = squaredDistance(point, middles[0]);
-      for (let middle = 1; middle < middles.length; middle += 1) {
-        const distance = squaredDistance(point, middles[middle]);
-        if (distance < bestDistance) {
-          best = middle;
-          bestDistance = distance;
+  const seedX: number[] = n > 0 ? [px[deepestIndex]] : [];
+  const seedY: number[] = n > 0 ? [py[deepestIndex]] : [];
+  let seedsExhausted = n === 0;
+  const nearestMiddle = new Float64Array(n);
+  if (n > 0) {
+    const sx = seedX[0];
+    const sy = seedY[0];
+    for (let i = 0; i < n; i += 1) {
+      const dx = px[i] - sx;
+      const dy = py[i] - sy;
+      nearestMiddle[i] = dx * dx + dy * dy;
+    }
+  }
+  const owner = new Int32Array(n);
+
+  return (count: number) => {
+    if (!n) return [];
+    while (!seedsExhausted && seedX.length < count) {
+      let farthest = 0;
+      let farthestDist = nearestMiddle[0];
+      for (let i = 1; i < n; i += 1) {
+        if (nearestMiddle[i] > farthestDist) {
+          farthest = i;
+          farthestDist = nearestMiddle[i];
         }
       }
-      if (owner[index] !== best) {
-        owner[index] = best;
-        moved = true;
+      if (!(farthestDist > 0)) {
+        seedsExhausted = true;
+        break;
       }
-    });
-    if (!moved) break;
-    const sums = middles.map(() => ({ x: 0, y: 0, weight: 0 }));
-    points.forEach((point, index) => {
-      const sum = sums[owner[index]];
-      sum.x += point.x;
-      sum.y += point.y;
-      sum.weight += 1;
-    });
-    sums.forEach((sum, middle) => {
-      if (sum.weight > 0) middles[middle] = { x: sum.x / sum.weight, y: sum.y / sum.weight };
-    });
-  }
-  return middles;
+      const nx = px[farthest];
+      const ny = py[farthest];
+      seedX.push(nx);
+      seedY.push(ny);
+      for (let i = 0; i < n; i += 1) {
+        const dx = px[i] - nx;
+        const dy = py[i] - ny;
+        const d = dx * dx + dy * dy;
+        if (d < nearestMiddle[i]) nearestMiddle[i] = d;
+      }
+    }
+    const mCount = Math.min(count, seedX.length);
+    const mx = new Float64Array(mCount);
+    const my = new Float64Array(mCount);
+    for (let m = 0; m < mCount; m += 1) {
+      mx[m] = seedX[m];
+      my[m] = seedY[m];
+    }
+    const sumX = new Float64Array(mCount);
+    const sumY = new Float64Array(mCount);
+    const sumW = new Int32Array(mCount);
+    owner.fill(-1);
+    for (let round = 0; round < SHARE_ROUNDS; round += 1) {
+      let moved = false;
+      sumX.fill(0);
+      sumY.fill(0);
+      sumW.fill(0);
+      const m0x = mx[0];
+      const m0y = my[0];
+      for (let i = 0; i < n; i += 1) {
+        const x = px[i];
+        const y = py[i];
+        let best = 0;
+        let dx = x - m0x;
+        let dy = y - m0y;
+        let bestDistance = dx * dx + dy * dy;
+        for (let m = 1; m < mCount; m += 1) {
+          dx = x - mx[m];
+          dy = y - my[m];
+          const distance = dx * dx + dy * dy;
+          if (distance < bestDistance) {
+            best = m;
+            bestDistance = distance;
+          }
+        }
+        if (owner[i] !== best) {
+          owner[i] = best;
+          moved = true;
+        }
+        sumX[best] += x;
+        sumY[best] += y;
+        sumW[best] += 1;
+      }
+      if (!moved) break;
+      for (let m = 0; m < mCount; m += 1) {
+        const weight = sumW[m];
+        if (weight > 0) {
+          mx[m] = sumX[m] / weight;
+          my[m] = sumY[m] / weight;
+        }
+      }
+    }
+    const middles: Array<{ x: number; y: number }> = new Array(mCount);
+    for (let m = 0; m < mCount; m += 1) middles[m] = { x: mx[m], y: my[m] };
+    return middles;
+  };
 }
 
 /**
- * Where the connectors go on one piece of the cut face, given by its outside and its holes in the plane's frame: up to
- * `count` points (0: as many as its size suits), each its diameter and a wall from every edge and twice that from the
- * others - or `edgeMargin` from every edge where one is given. An empty list when the piece has no room for one. When
- * fewer than asked fit, they are spread out for that many, not crowded into one end.
+ * Prepares the grid, edge-distance finder, valid room points and memoized count tries for one piece so callers that
+ * try several counts on the same piece (placeSnapsOnPiece) build the grid once and never recompute a count twice.
  */
-export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: ConnectorPlacement): Vec2[] {
+function prepareConnectorPlacer(rings: readonly SectionRing[], options: ConnectorPlacement): ((wanted: number) => Vec2[]) | null {
   const usable = rings.filter((ring) => ring.length >= 3);
-  if (!usable.length || !(options.diameter > 0)) return [];
+  if (!usable.length || !(options.diameter > 0)) return null;
   const margin = options.edgeMargin !== undefined && options.edgeMargin > 0 ? options.edgeMargin : connectorEdgeMargin(options.diameter);
   const edgeCount = usable.reduce((sum, ring) => sum + ring.length, 0);
   const edges = new Float64Array(edgeCount * 4);
@@ -726,20 +823,24 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   let maxY = Number.NEGATIVE_INFINITY;
   let offset = 0;
   for (const ring of usable) {
-    ring.forEach(([x, y], index) => {
+    for (let index = 0; index < ring.length; index += 1) {
+      const [x, y] = ring[index];
       const [nextX, nextY] = ring[(index + 1) % ring.length];
-      edges.set([x, y, nextX, nextY], offset);
+      edges[offset] = x;
+      edges[offset + 1] = y;
+      edges[offset + 2] = nextX;
+      edges[offset + 3] = nextY;
       offset += 4;
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x);
-      maxY = Math.max(maxY, y);
-    });
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
   }
   const width = maxX - minX;
   const height = maxY - minY;
   // Too narrow for a connector across one way or the other: no grid is needed to see it.
-  if (!(width > 2 * margin) || !(height > 2 * margin)) return [];
+  if (!(width > 2 * margin) || !(height > 2 * margin)) return null;
   const area = sectionArea(usable);
 
   // A grid of points over the piece, each in the middle of its cell, so a piece the same on both sides gets a grid that is too.
@@ -784,20 +885,21 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const open = inside.filter((point) => !blocked(point));
     inside.length = 0;
     inside.push(...open);
-    if (!inside.length) return [];
+    if (!inside.length) return null;
   }
   // The middle of the area as well: on a small round piece the only spot with room may fall between the grid's points.
   let centreX = 0;
   let centreY = 0;
   let signedArea = 0;
   for (const ring of usable) {
-    ring.forEach(([x0, y0], index) => {
+    for (let index = 0; index < ring.length; index += 1) {
+      const [x0, y0] = ring[index];
       const [x1, y1] = ring[(index + 1) % ring.length];
       const cross = x0 * y1 - x1 * y0;
       signedArea += cross;
       centreX += (x0 + x1) * cross;
       centreY += (y0 + y1) * cross;
-    });
+    }
   }
   const room = inside.filter((point) => point.depth >= margin);
   if (Math.abs(signedArea) > 1e-9) {
@@ -806,14 +908,43 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const depth = insideRings(usable, x, y) ? depthAt(x, y) : -1;
     if (depth >= margin && !blocked({ x, y })) room.push({ x, y, depth });
   }
-  if (!room.length) return [];
+  if (!room.length) return null;
 
   const spacing = 2 * margin;
-  const wanted = options.count > 0 ? Math.round(options.count) : autoConnectorCount(area, options.diameter);
-  for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
+  const spacing2 = spacing * spacing - 1e-9;
+  // Every chosen connector lies inside the piece at depth >= margin (hence within [minX+margin, maxX-margin] x
+  // [minY+margin, maxY-margin]) and >= spacing from the others, so pairwise-disjoint disks of radius sqrt(spacing2)/2
+  // around them lie wholly inside the bounding box. Counts above this (or above the 1D strip bound when narrow)
+  // can never fit, regardless of ring count or winding.
+  const diskArea = Math.PI * (Math.max(0, spacing2) / 4);
+  let maxPossible = diskArea > 0 ? Math.floor((width * height) / diskArea + 1e-6) : Number.POSITIVE_INFINITY;
+  const availW = width - 2 * margin;
+  const availH = height - 2 * margin;
+  if (availH * availH < spacing2) {
+    const minDx = Math.sqrt(spacing2 - availH * availH);
+    if (minDx > 0) maxPossible = Math.min(maxPossible, 1 + Math.floor(availW / minDx + 1e-6));
+  }
+  if (availW * availW < spacing2) {
+    const minDy = Math.sqrt(spacing2 - availW * availW);
+    if (minDy > 0) maxPossible = Math.min(maxPossible, 1 + Math.floor(availH / minDy + 1e-6));
+  }
+  const shareMiddles = createShareMiddlesState(inside.length ? inside : room);
+  const tried = new Map<number, Vec2[] | null>();
+
+  const tryExactCount = (count: number): Vec2[] | null => {
+    if (count > maxPossible) return null;
+    const cached = tried.get(count);
+    if (cached !== undefined) return cached;
     const chosen: Candidate[] = [];
-    const clear = (point: { x: number; y: number }) => chosen.every((other) => squaredDistance(point, other) >= spacing * spacing - 1e-9);
-    for (const middle of shareMiddles(inside.length ? inside : room, count)) {
+    const clear = (point: { x: number; y: number }) => {
+      for (let i = 0; i < chosen.length; i += 1) {
+        const dx = point.x - chosen[i].x;
+        const dy = point.y - chosen[i].y;
+        if (!(dx * dx + dy * dy >= spacing2)) return false;
+      }
+      return true;
+    };
+    for (const middle of shareMiddles(count)) {
       // The middle of its share where it has room, otherwise the nearest spot that has.
       const own = insideRings(usable, middle.x, middle.y) ? depthAt(middle.x, middle.y) : -1;
       if (own >= margin && clear(middle) && !blocked(middle)) {
@@ -822,8 +953,11 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
       }
       let best: Candidate | null = null;
       let bestDistance = Number.POSITIVE_INFINITY;
-      for (const point of room) {
-        const distance = squaredDistance(point, middle);
+      for (let i = 0; i < room.length; i += 1) {
+        const point = room[i];
+        const dx = point.x - middle.x;
+        const dy = point.y - middle.y;
+        const distance = dx * dx + dy * dy;
         if (distance < bestDistance && clear(point)) {
           best = point;
           bestDistance = distance;
@@ -831,13 +965,33 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
       }
       if (best) chosen.push(best);
     }
-    if (chosen.length === count) {
-      return chosen
+    const result = chosen.length === count
+      ? chosen
         .map((point): Vec2 => [round3(point.x), round3(point.y)])
-        .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+      : null;
+    tried.set(count, result);
+    return result;
+  };
+
+  return (requestedCount: number): Vec2[] => {
+    const wanted = requestedCount > 0 ? Math.round(requestedCount) : autoConnectorCount(area, options.diameter);
+    for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
+      const hit = tryExactCount(count);
+      if (hit) return hit;
     }
-  }
-  return [];
+    return [];
+  };
+}
+
+/**
+ * Where the connectors go on one piece of the cut face, given by its outside and its holes in the plane's frame: up to
+ * `count` points (0: as many as its size suits), each its diameter and a wall from every edge and twice that from the
+ * others - or `edgeMargin` from every edge where one is given. An empty list when the piece has no room for one. When
+ * fewer than asked fit, they are spread out for that many, not crowded into one end.
+ */
+export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: ConnectorPlacement): Vec2[] {
+  return prepareConnectorPlacer(rings, options)?.(options.count) ?? [];
 }
 
 /**
@@ -863,10 +1017,11 @@ export function splitSpotsOnPlane(spots: readonly (readonly [number, number, num
  * draws them, each on the plane nearest it (connectorSpotsOnPlanes): a spot set before the plane was moved is still taken
  * away by a click on its cross (Antigravity round 1).
  */
-export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
+export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament"> & Partial<Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold">>, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
   if (!point.every(Number.isFinite)) return null;
   const radius = options.kind === "dovetail" ? options.dovetailWidth / 2 : connectorFootprint(options) / 2;
-  const reach = Math.max(2, radius + 1);
+  // A snap is long along its fins, and which way they run is not known here: a click within its tip's reach takes it away.
+  const reach = Math.max(2, radius + 1, options.kind === "snaps" ? SNAP_TIP + 2 : 0);
   let nearest = -1;
   let nearestDistance = Number.POSITIVE_INFINITY;
   const shown = planes.length ? connectorSpotsOnPlanes(options.spots, planes) : options.spots;
@@ -1512,9 +1667,10 @@ export function tongueStopSide(frame: SplitPlaneFrame, angle: number, end: Dovet
 /**
  * The outline of a tongue's stretch on the plane, in the world: its foot, as wide as it leaves the cut face, and its wide
  * top above it, both drawn on the plane; `rise` is how far and which way the top stands out of the plane, into the other
- * half, so the preview can show the tongue as the body it is.
+ * half, so the preview can show the tongue as the body it is. `pressed` marks one that is pressed straight in (snap
+ * fins): the view then leaves out the arrows that show which way a dovetail slides.
  */
-export type SplitTongueOutline = { foot: Vec3[]; top: Vec3[]; rise: Vec3 };
+export type SplitTongueOutline = { foot: Vec3[]; top: Vec3[]; rise: Vec3; pressed?: boolean };
 
 /** The outlines a tongue's stretches leave on the plane, for the preview: each as its foot and its wide top, four corners each. */
 export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue: SplitTongue, options: DovetailMeasures): SplitTongueOutline[] {
@@ -1526,6 +1682,472 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
     top: corners(start, end, dovetailTopWidth(options) / 2),
     rise,
   }));
+}
+
+/*
+ * The grip fins. Two thin fins stand side by side on the half on the minus side of the plane, a gap between them, and go
+ * into one slot in the other half. Seen from the side a fin is a trapezoid: as long as the slot at the cut face and
+ * narrowing at 45 degrees to a short tip, so on a standing cut face - the fins then run up the face - neither the fin
+ * nor the slot's roof needs supports. Each fin carries a low round bump on its outer side, and the slot's walls have a
+ * dimple for it: on the way in the fins bend towards each other, into the gap, and the bumps snap into the dimples.
+ *
+ * A dimple lies a little deeper in the slot than its bump (`seat`), so a bump comes to rest on the dimple's edge towards
+ * the mouth with its fin still bent by a good half of its hold (SNAP_PRELOAD): the two fins press outwards against the
+ * slot, which centres them across it and leaves the halves no play. That press, not the clearance, is what makes the
+ * fit: a printer that runs a tenth tight or loose bends the fins a little more or less, and they still press. The slope
+ * a bump rests on is flat, so the press holds the cut faces where they were pushed shut more than it pulls them there.
+ * The bumps hold the halves together without glue; pulled hard, they let go again.
+ *
+ * The fins run the way up a cut face that stands or leans (uprightTongueAngle), and the long way of one that lies
+ * (cutFaceLongWay). Only within about 10 degrees of upright do they print as drawn (snapUprightAngle).
+ * Each snap needs its slot's mouth, its dimples and a wall round them on the cut face (snapFitsPiece); the snaps are
+ * spread as the dowels are, on the face seen with the fins' long way pressed together until a snap's room is as long as
+ * it is wide (placeSnapsOnPiece).
+ */
+
+/** The flat tip of a grip fin along it, in mm. */
+export const SNAP_TIP = 2;
+/** How far from a fin's tip its bump's middle lies, in mm: near the tip, where the fin bends most for the least strain at its root. */
+const SNAP_BUMP_FROM_TIP = 1.6;
+/**
+ * The radius of a bump's foot on its fin, in mm: 2.5 times its height, within these bounds. Up to a height of 0.6 mm its
+ * slope at the foot so stays under 45 degrees; a higher bump - a deep hold with a wide clearance - is steeper there, up
+ * to 67 degrees, as its foot may not reach the fin's tip.
+ */
+const SNAP_BUMP_RADIUS_MIN = 1.2;
+const SNAP_BUMP_RADIUS_MAX = 1.5;
+const SNAP_BUMP_SLOPE = 2.5;
+/** A dimple's ball is larger than its bump's by this, in mm. */
+export const SNAP_DIMPLE_PLAY = 0.05;
+/**
+ * How far a fin stays bent once its bump is seated, as a share of its hold: 0.18 mm of the 0.3 it starts with. More than
+ * a printer is off by, so the press is still there when a bump comes out a tenth low.
+ */
+export const SNAP_PRELOAD = 0.6;
+/** The least clearance grip fins are made with, in mm: at none the fins would fill their slot on every side and the bumps press as well. */
+export const MIN_SNAP_CLEARANCE = 0.1;
+/** The chamfer round the slot's mouth across the fins, and the gusset at each fin's root that lies in it, in mm. */
+export const SNAP_MOUTH_CHAMFER = 0.5;
+export const SNAP_ROOT_GUSSET = 0.4;
+/** The room between the two fins beyond what both tips bend into it, in mm: for bumps that print a tenth too high. */
+const SNAP_GAP_SPARE = 0.4;
+/** Area of the cut face per snap, in mm², when the number is left to its size; at least two, so the halves cannot turn. */
+const AREA_PER_SNAP = 1500;
+/** The most snaps a piece gets when the number is left to its size: every one must be pressed in at the same moment. */
+const MAX_AUTO_SNAPS = 4;
+/**
+ * How far a cut face's normal may lean from level for grip fins to print as drawn: about 10 degrees. The fins' 45 degree
+ * slopes lie in the plane the face leans in, so the lean comes straight off them; past this the panel says so.
+ */
+const SNAP_STANDING_LEAN = 0.17;
+/** The most rows and columns of snap rooms tried on a piece (snapGrids). */
+const SNAP_GRID_MOST = 32;
+
+type SnapMeasureOptions = Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold" | "clearance">;
+
+/**
+ * The measures of one snap, in mm, from its settings. s runs along the fins, t across them, z out of the cut face.
+ * `width` is across both fins and the `gap` between them, `foot` a fin's length at the cut face. A bump stands
+ * `bumpHeight` out of its fin - the clearance to the slot's wall and the hold behind it - with its middle `bumpAt` from
+ * the cut face; `bumpRadius` is its foot's on the fin and `bumpSphere` that of the ball it is a cap of. A fin's tip lies
+ * past its bump and bends further, by `tipBend` while the bump passes the wall: the gap takes that of both fins.
+ * The slot is `slotWidth` across, `slotLength` long at the cut face and `slotDepth` deep; `mouthWidth` is its chamfered
+ * mouth across. A dimple is the cap of a ball of `dimpleSphere`, its middle `seat` deeper in the slot than the bump's;
+ * it is `dimpleEdge` wide to each side where it opens into the slot's wall and reaches `dimpleReach` past the wall, so
+ * the slot takes `roomWidth` across in its half. Seated, a fin stays bent by `preload`. `faceLength` is how long a cut
+ * face must be along the fins for one snap, walls included. `clearance` is the one used, never under MIN_SNAP_CLEARANCE.
+ * `strain` is what a fin's root takes while the bump passes the wall, about 1.5 * thickness * hold / bumpAt² (a
+ * cantilever of even thickness, as snapFit.ts reckons): PLA takes about 2 %, PETG and ABS about 4 %.
+ */
+export function snapFinMeasures(options: SnapMeasureOptions) {
+  const depth = options.snapDepth;
+  const thickness = options.snapThickness;
+  const hold = options.snapHold;
+  const clearance = Math.max(options.clearance, MIN_SNAP_CLEARANCE);
+  const bumpHeight = clearance + hold;
+  const bumpAt = depth - SNAP_BUMP_FROM_TIP;
+  const bumpRadius = clamp(SNAP_BUMP_SLOPE * bumpHeight, SNAP_BUMP_RADIUS_MIN, SNAP_BUMP_RADIUS_MAX);
+  const bumpSphere = (bumpRadius * bumpRadius + bumpHeight * bumpHeight) / (2 * bumpHeight);
+  // The tip, past the bump, swings further than the bump is pushed: by the fin's slope there, about 1.5 / bumpAt for a
+  // fin of even width and more for one that narrows, so twice the way to the tip is reckoned with.
+  const tipBend = hold * (1 + (2 * SNAP_BUMP_FROM_TIP) / bumpAt);
+  const gap = Math.max(thickness, 2 * tipBend + SNAP_GAP_SPARE);
+  const width = 2 * thickness + gap;
+  const foot = 2 * depth + SNAP_TIP;
+  const endPlay = connectorEndPlay(clearance);
+  const slotWidth = width + 2 * clearance;
+  const slotLength = foot + 2 * endPlay;
+  const slotDepth = depth + endPlay;
+  const mouthWidth = slotWidth + 2 * SNAP_MOUTH_CHAMFER;
+  // The dimple: where the slot's wall cuts the bump's ball, `toWall` from its middle, the dimple's edge towards the mouth
+  // lies where the bump's own would with the fin bent by the preload - as far as the slot's floor leaves room for it.
+  const dimpleSphere = bumpSphere + SNAP_DIMPLE_PLAY;
+  const toWall = bumpSphere - hold;
+  const dimpleEdge = Math.sqrt(dimpleSphere * dimpleSphere - toWall * toWall);
+  const bumpEdge = (bent: number) => Math.sqrt(Math.max(0, bumpSphere * bumpSphere - (toWall + bent) * (toWall + bent)));
+  const seat = Math.max(0, Math.min(dimpleEdge - bumpEdge(SNAP_PRELOAD * hold), slotDepth - bumpAt - dimpleEdge));
+  const preload = Math.max(0, Math.sqrt(Math.max(0, bumpSphere * bumpSphere - (dimpleEdge - seat) * (dimpleEdge - seat))) - toWall);
+  const dimpleReach = hold + SNAP_DIMPLE_PLAY;
+  const roomWidth = Math.max(mouthWidth, slotWidth + 2 * dimpleReach);
+  const faceLength = slotLength + 2 * CONNECTOR_WALL;
+  const strain = (1.5 * thickness * hold) / (bumpAt * bumpAt);
+  return { depth, thickness, hold, clearance, gap, width, foot, bumpHeight, bumpAt, bumpRadius, bumpSphere, tipBend, endPlay, slotWidth, slotLength, slotDepth, mouthWidth, dimpleSphere, dimpleEdge, seat, preload, dimpleReach, roomWidth, faceLength, strain };
+}
+
+export type SnapFinMeasures = ReturnType<typeof snapFinMeasures>;
+
+/** How far a snap's middle stays from the face's edges along the fins and across them, in mm: half its slot's room and a wall. */
+export function snapEdgeMargins(measures: Pick<SnapFinMeasures, "slotLength" | "roomWidth">) {
+  return { along: measures.slotLength / 2 + CONNECTOR_WALL, across: measures.roomWidth / 2 + CONNECTOR_WALL };
+}
+
+/** How many snaps a piece of the cut face of this area (mm²) gets when the number is left to its size. */
+export function autoSnapCount(area: number) {
+  if (!(area > 0)) return 0;
+  return Math.round(clamp(area / AREA_PER_SNAP, 2, MAX_AUTO_SNAPS));
+}
+
+/**
+ * The way up a cut face, in degrees from u towards v, when the face stands within about 10 degrees of upright, where
+ * grip fins print as drawn; null otherwise.
+ */
+export function snapUprightAngle(frame: SplitPlaneFrame): number | null {
+  return Math.abs(frame.n[1]) > SNAP_STANDING_LEAN ? null : uprightTongueAngle(frame);
+}
+
+/**
+ * The way grip fins run on a cut face, in degrees from u towards v: up a face that stands or leans, as a dovetail's
+ * tongues do (uprightTongueAngle, within 30 degrees of upright), and the long way of one that lies. On a leaning face
+ * running up is still the better way: one edge of the fins or the slot's roof then hangs over by 45 degrees and the
+ * lean, while fins across it would lie nearly flat in the air.
+ */
+export function snapFinAngle(frame: SplitPlaneFrame, pieces: ReadonlyArray<readonly SectionRing[]>) {
+  return uprightTongueAngle(frame) ?? cutFaceLongWay(pieces);
+}
+
+/** The piece as the snaps are spread on it: seen along the fins, their long way pressed together by `squeeze`. */
+function squeezedAlong(rings: readonly SectionRing[], angle: number, squeeze: number): SectionRing[] {
+  return rings.map((ring) => ring.map((point) => {
+    const [s, t] = alongTongues(angle, point);
+    return [s * squeeze, t] as const;
+  }));
+}
+
+/** Slack in the room a snap is checked for, in mm: a snap set exactly a wall from the edge still counts as fitting. */
+const SNAP_ROOM_SLACK = 0.01;
+
+/**
+ * Whether a snap at `middle` fits the piece: the room of its slot and a wall round it - a rectangle along the fins -
+ * lies wholly on the piece. Its middle lies inside and no edge of the piece, a hole's included, touches the rectangle.
+ */
+export function snapFitsPiece(rings: readonly SectionRing[], angle: number, middle: Vec2, measures: Pick<SnapFinMeasures, "slotLength" | "roomWidth">) {
+  const margins = snapEdgeMargins(measures);
+  const halfS = margins.along - SNAP_ROOM_SLACK;
+  const halfT = margins.across - SNAP_ROOM_SLACK;
+  if (!insideRings(rings, middle[0], middle[1])) return false;
+  const [cos, sin] = turnOf(angle);
+  const s0 = middle[0] * cos + middle[1] * sin;
+  const t0 = middle[1] * cos - middle[0] * sin;
+  for (const ring of rings) {
+    const last = ring[ring.length - 1];
+    let fromS = last[0] * cos + last[1] * sin;
+    let fromT = last[1] * cos - last[0] * sin;
+    for (let i = 0; i < ring.length; i += 1) {
+      const point = ring[i];
+      const toS = point[0] * cos + point[1] * sin;
+      const toT = point[1] * cos - point[0] * sin;
+      if (segmentMeetsBox(fromS - s0, fromT - t0, toS - s0, toT - t0, halfS, halfT)) return false;
+      fromS = toS;
+      fromT = toT;
+    }
+  }
+  return true;
+}
+
+/** Whether the stretch from (ax, ay) to (bx, by) touches the box of half sizes `halfX`, `halfY` about the origin. */
+function segmentMeetsBox(ax: number, ay: number, bx: number, by: number, halfX: number, halfY: number) {
+  if (halfX >= 0 && ((ax < -halfX && bx < -halfX) || (ax > halfX && bx > halfX))) return false;
+  if (halfY >= 0 && ((ay < -halfY && by < -halfY) || (ay > halfY && by > halfY))) return false;
+  let enter = 0;
+  let leave = 1;
+  const dx = bx - ax;
+  if (Math.abs(dx) < 1e-12) {
+    if (Math.abs(ax) > halfX) return false;
+  } else {
+    const first = (-halfX - ax) / dx;
+    const second = (halfX - ax) / dx;
+    enter = Math.max(enter, Math.min(first, second));
+    leave = Math.min(leave, Math.max(first, second));
+    if (enter > leave) return false;
+  }
+  const dy = by - ay;
+  if (Math.abs(dy) < 1e-12) {
+    if (Math.abs(ay) > halfY) return false;
+  } else {
+    const first = (-halfY - ay) / dy;
+    const second = (halfY - ay) / dy;
+    enter = Math.max(enter, Math.min(first, second));
+    leave = Math.min(leave, Math.max(first, second));
+    if (enter > leave) return false;
+  }
+  return true;
+}
+
+/** Pre-rotated piece edges and bounds in the fins' (s, t) frame so many candidates are checked without re-rotating every vertex. */
+function prepareSnapPiece(rings: readonly SectionRing[], angle: number, margins: ReturnType<typeof snapEdgeMargins>) {
+  const [cos, sin] = turnOf(angle);
+  let edgeCount = 0;
+  for (let r = 0; r < rings.length; r += 1) edgeCount += rings[r].length;
+  const rotEdges = new Float64Array(edgeCount * 4);
+  let minS = Number.POSITIVE_INFINITY;
+  let maxS = Number.NEGATIVE_INFINITY;
+  let minT = Number.POSITIVE_INFINITY;
+  let maxT = Number.NEGATIVE_INFINITY;
+  let offset = 0;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    const last = ring[ring.length - 1];
+    let fromS = last[0] * cos + last[1] * sin;
+    let fromT = last[1] * cos - last[0] * sin;
+    for (let i = 0; i < ring.length; i += 1) {
+      const point = ring[i];
+      const toS = point[0] * cos + point[1] * sin;
+      const toT = point[1] * cos - point[0] * sin;
+      if (toS < minS) minS = toS;
+      if (toS > maxS) maxS = toS;
+      if (toT < minT) minT = toT;
+      if (toT > maxT) maxT = toT;
+      rotEdges[offset] = fromS;
+      rotEdges[offset + 1] = fromT;
+      rotEdges[offset + 2] = toS;
+      rotEdges[offset + 3] = toT;
+      offset += 4;
+      fromS = toS;
+      fromT = toT;
+    }
+  }
+  const halfS = margins.along - SNAP_ROOM_SLACK;
+  const halfT = margins.across - SNAP_ROOM_SLACK;
+  const fitsAt = (x: number, y: number, s0: number, t0: number) => {
+    if (!insideRings(rings, x, y)) return false;
+    for (let i = 0; i < rotEdges.length; i += 4) {
+      if (segmentMeetsBox(rotEdges[i] - s0, rotEdges[i + 1] - t0, rotEdges[i + 2] - s0, rotEdges[i + 3] - t0, halfS, halfT)) return false;
+    }
+    return true;
+  };
+  return { cos, sin, minS, maxS, minT, maxT, fitsAt };
+}
+
+export type SnapPlacement = Pick<SplitConnectorOptions, "count"> & SnapMeasureOptions & {
+  /** Spots where a snap was tried and its slot did not fit the other half: none is put near them again. */
+  avoid?: ReadonlyArray<Readonly<{ x: number; y: number }>>;
+};
+
+/**
+ * Where the snaps go on one piece of the cut face, fins running `angle` degrees from u towards v: up to `count` middles
+ * (0: as many as its size suits), each with its slot's room and a wall inside the piece and clear of the others'. An
+ * empty list when the piece has no room for one. The piece is pressed together along the fins until a snap's room is as
+ * long as it is wide, and the snaps are spread on that as round connectors are (placeConnectorsOnPiece). That spreads
+ * them well but answers for a round room, not the snap's long one, so each spot is then checked as the rectangle it is.
+ * Where the number asked does not come out whole, rows and columns of rooms are tried (snapGrids) and a few other
+ * numbers are spread; of the try that fits the most, the snaps furthest apart are kept, up to the number asked. So a face with
+ * room for one gets one, and asking for more never gives fewer.
+ */
+export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPlacement, angle: number): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length) return [];
+  const measures = snapFinMeasures(options);
+  const margins = snapEdgeMargins(measures);
+  const piece = prepareSnapPiece(usable, angle, margins);
+  // No room for one snap's rectangle in the piece's own box along and across the fins: nothing to spread.
+  const grids = snapGridsFromBounds(piece.minS, piece.maxS, piece.minT, piece.maxT, piece.cos, piece.sin, margins);
+  if (!grids.length) return [];
+
+  const squeeze = margins.across / margins.along;
+  const asked = Math.max(1, options.count > 0 ? Math.round(options.count) : autoSnapCount(sectionArea(usable)));
+  const minApartS = 2 * margins.along - 1e-9;
+  const minApartT = 2 * margins.across - 1e-9;
+  const { cos, sin } = piece;
+  const avoidST = options.avoid?.map(({ x, y }): Vec2 => [x * cos + y * sin, y * cos - x * sin]);
+  const avoidedST = (s0: number, t0: number) => {
+    if (!avoidST) return false;
+    for (let i = 0; i < avoidST.length; i += 1) {
+      if (!(Math.abs(s0 - avoidST[i][0]) >= minApartS || Math.abs(t0 - avoidST[i][1]) >= minApartT)) return true;
+    }
+    return false;
+  };
+  const fitting = (middles: readonly Vec2[]) => {
+    const kept: Vec2[] = [];
+    const keptS: number[] = [];
+    const keptT: number[] = [];
+    for (let i = 0; i < middles.length; i += 1) {
+      const middle = middles[i];
+      const s0 = middle[0] * cos + middle[1] * sin;
+      const t0 = middle[1] * cos - middle[0] * sin;
+      if (avoidedST(s0, t0)) continue;
+      if (!piece.fitsAt(middle[0], middle[1], s0, t0)) continue;
+      let apart = true;
+      for (let k = 0; k < kept.length; k += 1) {
+        if (!(Math.abs(s0 - keptS[k]) >= minApartS || Math.abs(t0 - keptT[k]) >= minApartT)) {
+          apart = false;
+          break;
+        }
+      }
+      if (apart) {
+        kept.push(middle);
+        keptS.push(s0);
+        keptT.push(t0);
+      }
+    }
+    return kept;
+  };
+
+  const squeezedAvoid = avoidST?.map(([s, t]) => ({ x: s * squeeze, y: t }));
+  const squeezed = squeezedAlong(usable, angle, squeeze);
+  const placer = prepareConnectorPlacer(squeezed, {
+    diameter: measures.roomWidth,
+    count: asked,
+    edgeMargin: margins.across,
+    ...(squeezedAvoid?.length ? { avoid: squeezedAvoid, avoidRadius: 2 * margins.across } : {}),
+  });
+  const fittedByRaw = new Map<Vec2[], Vec2[]>();
+  const spread = (count: number) => {
+    if (!placer) return [];
+    const raw = placer(count);
+    const cached = fittedByRaw.get(raw);
+    if (cached) return cached;
+    const unsqueezed = raw.map(([x, y]): Vec2 => {
+      const s = x / squeeze;
+      return [s * cos - y * sin, s * sin + y * cos];
+    });
+    const kept = fitting(unsqueezed);
+    fittedByRaw.set(raw, kept);
+    return kept;
+  };
+
+  let best = spread(asked);
+  if (best.length < asked) {
+    for (const grid of grids) {
+      const kept = fitting(grid);
+      if (kept.length > best.length) best = kept;
+    }
+    // A few more than asked - a spread of four may fit where one of three did not - then fewer, while that could still
+    // gain. Where nothing fitted at all, in rows and columns either, no more is tried: the face has no room for one.
+    const counts = best.length ? [asked + 1, asked + 2, asked + 3, ...Array.from({ length: asked - 1 }, (_, index) => asked - 1 - index)] : [];
+    for (const count of counts) {
+      if (best.length >= asked || (count < asked && count <= best.length)) break;
+      const kept = spread(count);
+      if (kept.length > best.length) best = kept;
+    }
+  }
+  return furthestApart(best, asked).map(([a, b]): Vec2 => [round3(a), round3(b)]);
+}
+
+/**
+ * Rows and columns of snap rooms over the piece, as many as its box along and across the fins takes, laid out two ways:
+ * spread evenly over the box, which fills a face with straight sides, and packed room against room about the box's
+ * middle, which fits a round face where the spread ones reach over its rim. No list when the box takes no room at all.
+ */
+function snapGridsFromBounds(minS: number, maxS: number, minT: number, maxT: number, cos: number, sin: number, margins: ReturnType<typeof snapEdgeMargins>): Vec2[][] {
+  const rows = Math.min(SNAP_GRID_MOST, Math.floor((maxS - minS + 2 * SNAP_ROOM_SLACK) / (2 * margins.along)));
+  const columns = Math.min(SNAP_GRID_MOST, Math.floor((maxT - minT + 2 * SNAP_ROOM_SLACK) / (2 * margins.across)));
+  if (rows < 1 || columns < 1) return [];
+  const midS = (minS + maxS) / 2;
+  const midT = (minT + maxT) / 2;
+  const laid = (inRows: number, inColumns: number, pitchS: number, pitchT: number) => {
+    const middles: Vec2[] = [];
+    for (let row = 0; row < inRows; row += 1) {
+      const s = midS + (row - (inRows - 1) / 2) * pitchS;
+      for (let column = 0; column < inColumns; column += 1) {
+        const t = midT + (column - (inColumns - 1) / 2) * pitchT;
+        middles.push([s * cos - t * sin, s * sin + t * cos]);
+      }
+    }
+    return middles;
+  };
+  const grids = [laid(rows, columns, (maxS - minS) / rows, (maxT - minT) / columns)];
+  // Packed, with all the rows and columns the box takes and with one fewer of each: a round face is narrower than its
+  // box where the outermost would lie.
+  for (const inRows of new Set([rows, Math.max(1, rows - 1)])) for (const inColumns of new Set([columns, Math.max(1, columns - 1)])) {
+    grids.push(laid(inRows, inColumns, 2 * margins.along, 2 * margins.across));
+  }
+  return grids;
+}
+
+/** `count` of these points, chosen to lie as far from each other as can be: the first, then each time the one furthest from those taken. */
+function furthestApart(points: readonly Vec2[], count: number): Vec2[] {
+  if (points.length <= count) return [...points];
+  const taken: Vec2[] = [points[0]];
+  const left = points.slice(1);
+  while (taken.length < count && left.length) {
+    let pick = 0;
+    let far = -1;
+    left.forEach((point, index) => {
+      const near = Math.min(...taken.map((other) => Math.hypot(point[0] - other[0], point[1] - other[1])));
+      if (near > far) {
+        far = near;
+        pick = index;
+      }
+    });
+    taken.push(left.splice(pick, 1)[0]);
+  }
+  return taken;
+}
+
+/**
+ * Where the snaps go on a piece when their spots are set by hand (Discussion #2695): at each spot whose slot's room and
+ * wall lie inside the piece and clear of the spots kept before, in the order the spots were set. A spot without that
+ * room is left out, never moved.
+ */
+export function placeSnapsAtSpots(rings: readonly SectionRing[], spots: readonly Vec2[], options: SnapMeasureOptions, angle: number): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length) return [];
+  const measures = snapFinMeasures(options);
+  const margins = snapEdgeMargins(measures);
+  const piece = prepareSnapPiece(usable, angle, margins);
+  const minApartS = 2 * margins.along - 1e-9;
+  const minApartT = 2 * margins.across - 1e-9;
+  const { cos, sin } = piece;
+  const kept: Vec2[] = [];
+  const keptS: number[] = [];
+  const keptT: number[] = [];
+  for (const spot of spots) {
+    const middle: Vec2 = [round3(spot[0]), round3(spot[1])];
+    const s0 = middle[0] * cos + middle[1] * sin;
+    const t0 = middle[1] * cos - middle[0] * sin;
+    if (!piece.fitsAt(middle[0], middle[1], s0, t0)) continue;
+    let apart = true;
+    for (let k = 0; k < kept.length; k += 1) {
+      if (!(Math.abs(s0 - keptS[k]) >= minApartS || Math.abs(t0 - keptT[k]) >= minApartT)) {
+        apart = false;
+        break;
+      }
+    }
+    if (apart) {
+      kept.push(middle);
+      keptS.push(s0);
+      keptT.push(t0);
+    }
+  }
+  return kept;
+}
+
+/**
+ * The outline of a snap on the plane, in the world, for the preview, as a dovetail's tongue is shown (tongueOutlines):
+ * the fins' foot at the cut face and their tip above it, `rise` how far and which way they stand out of the plane.
+ * `pressed` tells the view that the halves are pressed straight together, not slid along the outline.
+ */
+export function snapOutlines(frame: SplitPlaneFrame, position: number, middle: readonly [number, number], angle: number, options: SnapMeasureOptions): SplitTongueOutline {
+  const measures = snapFinMeasures(options);
+  const [s0, t0] = alongTongues(angle, middle);
+  const corners = (halfS: number) => ([[-halfS, -measures.width / 2], [halfS, -measures.width / 2], [halfS, measures.width / 2], [-halfS, measures.width / 2]] as const)
+    .map(([s, t]) => splitFramePoint(frame, fromTongues(angle, s0 + s, t0 + t), position));
+  return {
+    foot: corners(measures.foot / 2),
+    top: corners(SNAP_TIP / 2),
+    rise: [frame.n[0] * measures.depth, frame.n[1] * measures.depth, frame.n[2] * measures.depth],
+    pressed: true,
+  };
 }
 
 /*

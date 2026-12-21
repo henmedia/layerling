@@ -213,6 +213,8 @@ Mientras el texto está seleccionado, un círculo azul fino muestra la circunfer
 
 ¿El texto debe seguir una onda o el contorno de una pieza en lugar de un círculo? Activa {{ui:prop.textPath}} en los ajustes del texto. Al principio el texto sigue una onda suave. Haz clic en {{ui:inspector.editTextPath}} o doble clic en el texto y la línea se abre en la vista de boceto, con los demás cuerpos alrededor. Dibújala como quieras, con rectas, arcos o curvas, y termina el boceto.
 
+![Un texto que sigue su propia línea ondulada, visto desde arriba, con el interruptor En una curva propia activado en los ajustes.](shot:text-path)
+
 - Debe ser una sola línea, abierta o cerrada.
 - El texto queda centrado en la línea y se lee de izquierda a derecha. En una línea cerrada corre por fuera en el sentido de las agujas del reloj, con su centro arriba.
 - **{{ui:prop.textPathUpright}}:** Las letras se mantienen verticales en lugar de inclinarse con la línea.
@@ -220,3 +222,15 @@ Mientras el texto está seleccionado, un círculo azul fino muestra la circunfer
 - Un texto demasiado largo para la línea recibe letras más pequeñas. En curvas cerradas las letras pueden tocarse o solaparse; ayuda una curva más amplia o más {{ui:prop.textSpacing}}.
 
 La línea se queda en su sitio cuando cambias las palabras o el tamaño de letra. Solo se ve mientras el texto está seleccionado y nunca forma parte del modelo.
+
+## Braille
+
+{{ui:shape.braille}} convierte el texto en cúpulas en relieve de braille inglés de grado 1 según la norma ISO 17049. Escribe una o varias líneas en {{ui:braille.text}}: los signos de mayúscula, número, letra tras cifras y la puntuación habitual se añaden automáticamente, y los caracteres fuera de la tabla se omiten y se muestran debajo del campo.
+
+Los valores iniciales siguen la norma ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} y 10,0 mm de {{ui:braille.lineSpacing}}. Si un valor sale del rango ISO 17049 aparece un aviso discreto sin bloquear, y {{ui:braille.resetIso}} restablece los cinco valores a la norma.
+
+Con {{ui:braille.plate}} activada (por defecto), los puntos descansan sobre una placa plana (2 mm de grosor y 3 mm de margen) lista para añadir a un modelo al final. Desactiva {{ui:braille.plate}} para obtener solo los puntos apoyados en el plano de trabajo y unirlos a cualquier superficie.
+
+Para proteger la norma braille, los tiradores de tamaño nunca estiran los puntos: con {{ui:braille.plate}} activada, arrastrar o escribir el ancho o la profundidad cambia solo la placa a lo largo de ese eje (nunca menos que la cuadrícula de puntos, con los puntos centrados) y el tirador de altura cambia solo {{ui:braille.plateThickness}}. Al editar {{ui:braille.text}} se mantiene el tamaño personalizado de la placa mientras quepan los puntos y se amplía si hace falta; cambiar {{ui:braille.margin}} vuelve a un borde uniforme en los cuatro lados. Con {{ui:braille.plate}} desactivada no se muestran tiradores de tamaño. El cuerpo es un sólido CAD exacto con cúpulas esféricas, así que la exportación STEP y las herramientas de aristas funcionan directamente.
+
+> **Consejo:** Imprime con una boquilla de 0,4 mm y la placa plana con los puntos hacia arriba para obtener las cúpulas más limpias y legibles al tacto.

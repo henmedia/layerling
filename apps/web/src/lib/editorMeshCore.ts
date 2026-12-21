@@ -13,6 +13,7 @@ import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, t
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
+import { createBearingGeometry } from "@/lib/bearingGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
@@ -29,6 +30,7 @@ import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
+import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -832,6 +834,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisDividerInsert: shape.skadisDividerInsert,
         skadisOpenEdges: shape.skadisOpenEdges,
         skadisRailSlot: shape.skadisRailSlot,
+        skadisBoardPattern: shape.skadisBoardPattern,
+        skadisPatternRib: shape.skadisPatternRib,
         tClipSeatCut: shape.tClipSeatCut,
       });
       break;
@@ -848,6 +852,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         boreFlat: shape.boreFlat,
         boreTeeth: shape.boreTeeth,
         boreClearance: shape.boreClearance,
+        boreRotation: shape.boreRotation,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
@@ -874,6 +879,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "pulley":
       geometry = createPulleyGeometry(shape);
+      break;
+    case "bearing":
+      geometry = createBearingGeometry(shape);
       break;
     case "honeycomb":
       geometry = createHoneycombGeometry({
@@ -997,6 +1005,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "brick":
       geometry = createBrickGeometry({ ...shape, width, depth, height });
       break;
+    case "braille":
+      geometry = createBrailleGeometry({ ...shape, width, depth, height });
+      break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
       break;
@@ -1064,6 +1075,48 @@ export function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: rea
   });
 }
 
+const cutterMeshPads = new WeakMap<WorkplaneShape, { y: number; z: number }>();
+
+/**
+ * Marks a padded cutter copy so `meshForShape` pads its built local mesh symmetrically along local Y (and
+ * optionally local Z) instead of mutating generator dimensions before building the mesh.
+ */
+export function markCutterMeshPad(shape: WorkplaneShape, y: number, z = 0): WorkplaneShape {
+  cutterMeshPads.set(shape, { y, z });
+  return shape;
+}
+
+function padCutterLocalMesh(mesh: MeshData, shape: WorkplaneShape): MeshData {
+  const pad = cutterMeshPads.get(shape);
+  if (!pad || mesh.vertices.length === 0) return mesh;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < mesh.vertices.length; i += 1) {
+    const [, y, z] = mesh.vertices[i];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  const padY = pad.y > 0 && maxY - minY > 1e-6 ? pad.y : 0;
+  const padZ = pad.z > 0 && maxZ - minZ > 1e-6 ? pad.z : 0;
+  if (padY === 0 && padZ === 0) return mesh;
+  const eps = 1e-5;
+  // Push only the extreme end faces out by +/-pad so interior sloped features (bearing V-ridge, pulley grooves,
+  // Gridfinity socket chamfers, SKÅDIS slots) keep their exact drawn geometry and the padded cutter strictly encloses
+  // the original solid without shifting sloped faces inward.
+  return {
+    ...mesh,
+    vertices: mesh.vertices.map(([x, y, z]): Vec3 => [
+      x,
+      padY === 0 ? y : y <= minY + eps ? y - padY : y >= maxY - eps ? y + padY : y,
+      padZ === 0 ? z : z <= minZ + eps ? z - padZ : z >= maxZ - eps ? z + padZ : z,
+    ]),
+  };
+}
+
 export function meshForShape(shape: WorkplaneShape): MeshData {
   if (shape.kind === "mesh" && shape.importedMesh) {
     return importedMeshForShape(shape);
@@ -1080,7 +1133,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   const cached = cachedUnplacedMesh(shape);
   if (cached) {
-    return transformMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape);
+    return transformMesh(padCutterLocalMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape), shape);
   }
   const raw =
     geometryMeshForShape(shape) ??
@@ -1094,7 +1147,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
   rememberUnplacedMesh(shape, raw);
-  return transformMesh(raw, shape);
+  return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 
 /**
@@ -1240,6 +1293,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
   // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.
   if (shape.kind === "brick" && !loadedManifoldRuntime()) return;
+  // And a braille plate: before Manifold loads, dots sit on the plate box without a boolean union.
+  if (shape.kind === "braille" && !loadedManifoldRuntime()) return;
   // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;

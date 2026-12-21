@@ -60,7 +60,7 @@ Mantén pulsado [[Mayús]] mientras arrastras para que el movimiento siga un sol
 
 O tira de la flecha roja o verde de arriba de la selección: mueve solo a lo largo de X o de Y, y la forma sigue al ratón por esa línea incluso en una vista baja, donde un arrastre libre se va lejos. Las flechas se ajustan como al arrastrar, [[Alt]] las suelta, y después puedes hacer clic en la distancia recorrida y escribir el valor exacto.
 
-Si ya tienes pulsado [[Alt]] al empezar a arrastrar, arrastras una copia, como en Tinkercad: la forma se queda donde está y la copia cae donde sueltes. Si pulsas [[Alt]] cuando ya vas arrastrando, el ajuste se detiene y la forma solo sigue la cuadrícula. Con una copia pasa lo mismo: solo se ajusta cuando sueltas [[Alt]] durante el arrastre. Para desactivar el ajuste del todo, usa el menú de la cuadrícula de abajo a la derecha ({{ui:inspector.objectSnap}}) o la ventana de ajustes. En el plano de trabajo normal se ajustan el movimiento y los tiradores laterales y de esquina, no la elevación ni el tirador de la cara superior.
+Si ya tienes pulsado [[Alt]] al empezar a arrastrar, arrastras una copia, como en Tinkercad: la forma se queda donde está y la copia cae donde sueltes. Si pulsas [[Alt]] cuando ya vas arrastrando, el ajuste se detiene y la forma solo sigue la cuadrícula. Con una copia pasa lo mismo: solo se ajusta cuando sueltas [[Alt]] durante el arrastre. Para desactivar el ajuste del todo, usa el menú de la cuadrícula de abajo a la derecha ({{ui:inspector.objectSnap}}) o la ventana de ajustes. En el plano de trabajo normal se ajustan el movimiento, los tiradores laterales y de esquina, la elevación con la flecha azul y los tiradores de altura de la cara superior e inferior: la elevación y los tiradores de altura se ajustan en altura a la base, el centro y la parte superior de otros cuerpos (con un contorno a esa altura y un plano translúcido cuando {{ui:inspector.snapHighlight}} está activado); [[Alt]] pausa el ajuste al elevar, y {{ui:inspector.keepProportions}} lo desactiva en los tiradores de altura.
 
 ## Alinear
 
@@ -137,7 +137,7 @@ Para rejillas y círculos de orificios, o para coronas de dientes, está el {{ui
 
 ![El patrón en modo «Círculo»: las copias aparecen primero como vista previa.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** la selección se repite a distancias iguales. La fila avanza por los tres ejes a la vez, con {{ui:array.spacingX}}, {{ui:array.spacingY}} y {{ui:array.spacingZ}}: con uno de ellos sale una fila recta, y con dos o tres, una fila en diagonal o una escalera. Una separación negativa coloca la fila hacia el otro lado.
+- **{{ui:array.mode.row}}:** la selección se repite a distancias iguales. La fila avanza por los tres ejes a la vez, con {{ui:array.spacingX}}, {{ui:array.spacingY}} y {{ui:array.spacingZ}}: con uno de ellos sale una fila recta, y con dos o tres, una fila en diagonal o una escalera. Una separación negativa coloca la fila hacia el otro lado. Una columna es una fila con {{ui:array.spacingX}} en 0 y {{ui:array.spacingY}} con el paso. Si antes seleccionas una fila entera, sus copias llenan una superficie: cuatro piezas en fila pasan a ser 4 × 4.
 - **{{ui:array.fit}}:** Para orificios a lo largo de una placa, un colgador de llaves o un perchero. Pon la primera pieza sobre o dentro del cuerpo, elige {{ui:array.fit.x}} o {{ui:array.fit.y}} y ajusta el {{ui:array.fitGap}}: el original se mete esa distancia desde el extremo más cercano (del borde al lado de la pieza), y la última copia deja el mismo hueco hasta el otro extremo. La separación sigue entonces a {{ui:array.count}}: cinco orificios o nueve, siempre llenan la placa por igual.
 - **{{ui:array.mode.grid}}:** para los orificios de una placa perforada o un campo de piezas iguales. {{ui:array.columns}} y {{ui:array.spacingX}} colocan las columnas una junto a otra, {{ui:array.rows}} y {{ui:array.spacingY}} las filas de delante hacia atrás. Una columna o una fila da una sola línea. Una cuadrícula tiene como máximo 100 piezas; por encima se recortan las filas y la ventana lo indica.
 - **{{ui:array.layers}}:** Una cuadrícula y un círculo se pueden repetir en capas una sobre otra, para una retícula o una pila de anillos. {{ui:array.layers}} fija cuántas capas hay (la primera incluida), {{ui:array.layerSpacing}} la altura de una capa a otra; una separación negativa construye hacia abajo. Todas las capas juntas tienen como máximo 100 piezas; más allá se recortan las capas.
@@ -219,6 +219,8 @@ Cada alojamiento es un agujero normal agrupado con su pieza; {{ui:editor.tool.un
 
 Para engrosar una pared, poner un resalte sobre una cara o abrir un hueco en ella, la herramienta {{ui:faceTool.title}} trabaja sobre una cara plana, o sobre varias de un mismo cuerpo a la vez. También funciona con un STL importado, donde no hay ningún boceto que cambiar. Selecciona exactamente un cuerpo y haz clic en {{ui:faceTool.title}}, en el grupo {{ui:editor.section.mirrorPattern}} de la cinta, junto al patrón de orificios. También puedes hacer clic derecho en el cuerpo o buscarla con [[Ctrl]]+[[K]].
 
+![La ventana de la herramienta Cara tras elegir una cara de una caja: dirección hacia fuera o hacia dentro, retranqueo, radio de esquina, profundidad y el botón Crear.](shot:face-tool)
+
 1. Haz clic en una cara plana del cuerpo. Igual que con el patrón de orificios, cuenta toda la cara plana alrededor de tu clic; una cara curva no sirve aquí, tampoco una pared redonda. En un grupo o un conjunto, la cara continúa por las piezas que se tocan, igual que con el patrón de orificios. La selección sigue abierta: un clic en otra cara del cuerpo la añade, y un clic en una cara elegida, o en la parte que se ve salir de ella, la vuelve a quitar. Basta con una cara.
 2. En la ventana, para todas las caras elegidas a la vez:
    - **{{ui:faceTool.direction}}:** elige {{ui:faceTool.direction.out}} para añadir material que sobresalga de la cara o {{ui:faceTool.direction.in}} para abrir un hueco en ella. Un hueco no llega más hondo que el cuerpo que hay detrás de la cara; en un cuerpo vaciado, aun así, puede llegar a la cavidad. Con varias caras, todos los huecos son igual de hondos, así que el límite lo marca la cara que menos cuerpo tiene detrás.
@@ -242,6 +244,8 @@ Si todas las piezas seleccionadas son del mismo tipo, como varios cilindros o va
 ## Escalar en porcentaje
 
 Para hacer una o varias piezas más grandes o más pequeñas en la misma proporción, por ejemplo todas las piezas de un archivo de impresión un 20 %, usa {{ui:scalePercent.title}}. Selecciona las piezas, haz clic derecho sobre ellas y elige {{ui:scalePercent.title}}, o búscalo con [[Ctrl]]+[[K]].
+
+![La ventana Escalar en porcentaje con dos piezas seleccionadas: Porcentaje o Escala, el nuevo tamaño y Juntas o Cada una en su sitio.](shot:scale-percent)
 
 En {{ui:scalePercent.percent}} escribes el tamaño nuevo como porcentaje del actual: 120 % es una quinta parte más grande y 50 %, la mitad. La anchura, la profundidad y la altura cambian igual, así que se mantienen las proporciones. La base se queda donde está, así que nada se hunde en la placa.
 

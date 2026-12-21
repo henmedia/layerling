@@ -78,11 +78,11 @@ Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri göst
 
 ### Hizalama ızgarası
 
-Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in | stud** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
+Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
 
 ### Birim ve ölçek
 
-{{ui:inspector.snapGrid}} yanındaki **mm | in | stud** anahtarı bu tasarım için birimi, tablanın ızgarasını ve hizalama adımını değiştirir.
+{{ui:inspector.snapGrid}} yanındaki **mm | in** anahtarı bu tasarım için birimi, tablanın ızgarasını ve hizalama adımını değiştirir. Tasarımda yapı taşları varsa veya **stud** birimi kullanılıyorsa yanlarında üçüncü bir **stud** düğmesi belirir. Etkin birimin düğmesi ayarlarda seçtiğiniz ölçeği gösterir (mm veya in yerine cm, m ya da ft) ve ipucu tam ölçeği verir, örneğin 1:10 (santimetre).
 
 ### Alt bilgi
 
@@ -96,6 +96,8 @@ Küçük bir ekranda {{ui:focusMode.enter}}, başlık satırını ve alt bilgiyi
 ### Önizleme ve sunum
 
 Modele çevresindeki düzenleyici olmadan bakmak için [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}} görünümünü açar: şerit, başlık satırı, alt bilgi, nesne listesi, özellikler ve kamera çubuğu kaybolur; ızgarasıyla çalışma düzlemi ve görünüm küpü kalır. [[Ctrl]]+[[Alt]]+[[F]] {{ui:viewMode.presentation}} görünümünü açar: yalnızca model kalır, çalışma düzlemi ve seçim olmadan, tarayıcı da ekranı doldurur; bir tasarımı göstermek veya temiz bir ekran görüntüsü için. Aynı tuş, [[Esc]] ya da sağ üstteki düğme her şeyi eski haline getirir; ikisi de komut aramasında da var. 3B düzenleyicide çalışırlar, çizimde çalışmazlar. Sunumda [[T]] veya {{ui:viewMode.turntable}} düğmesi görünümü modelin etrafında yavaşça döndürür; göstermek ya da kısa bir ekran videosu için. Fareyle sürüklemek onu tutar.
+
+![Önizleme kipi: yalnızca ızgaralı çalışma düzlemi, görünüm küpü ve model kalır; sağ üstte Önizlemeden çık düğmesi vardır.](shot:preview-mode)
 
 ## İlk parçanız
 

@@ -27,3 +27,35 @@ describe("height snap (forum, Kanal-Nautiker)", () => {
     expect(guides[0]).toMatchObject({ value: 10, minX: 0, maxX: 50 });
   });
 });
+
+describe("height handle snap (forum, Kanal-Nautiker)", () => {
+  it("pulls a single dragged face onto the top of another body", () => {
+    const result = heightSnapOffset(box(10.4, 10.4), [box(0, 10)], 1);
+    expect(result.dy).toBeCloseTo(-0.4);
+    expect(result.guides[0]).toMatchObject({ value: 10, face: true });
+  });
+
+  it("pulls a dragged face onto a middle, softer than a face", () => {
+    const result = heightSnapOffset(box(5.3, 5.3), [box(0, 10)], 1);
+    expect(result.dy).toBeCloseTo(-0.3);
+    expect(result.guides).toHaveLength(1);
+    expect(result.guides[0]).toMatchObject({ value: 5, face: false });
+  });
+
+  it("leaves a face alone that is far from every height", () => {
+    expect(heightSnapOffset(box(30, 30), [box(0, 10)], 1)).toEqual({ dy: null, guides: [] });
+  });
+
+  it("is wired into the height handle: standing selections on the flat workplane, not with Keep proportions, off the grid when snapped", async () => {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
+    const start = source.indexOf('const resizingFromBottom = transform.handleKey === "bottom-height"');
+    const body = source.slice(start, start + 6500);
+    expect(body).toContain("workspaceRef.current.objectSnap && !proportionLockRef.current");
+    expect(body).toContain("isWorldHorizontalWorkplane(placementWorkplaneRef.current)");
+    expect(body).toContain("heightSnapOffset(");
+    expect(body).toContain("heightSnapped\n          ? rawFrameHeight");
+    expect(body).toContain("Math.abs(nextFrameHeight - landedHeight) < 1e-6");
+    expect(source).toContain('if ((transform.resizeSnap || transform.kind === "lift" || transform.kind === "height") && threeRef.current)');
+  });
+});

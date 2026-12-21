@@ -78,11 +78,11 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpi�
 
 ### Mreža pripenjanja
 
-{{ui:inspector.snapGrid}} spodaj v lastnostih je korak, na katerega se pripenjata premikanje in spreminjanje velikosti. Ob njem majhno stikalo **mm | in | stud** spremeni enoto. Več v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
+{{ui:inspector.snapGrid}} spodaj v lastnostih je korak, na katerega se pripenjata premikanje in spreminjanje velikosti. Ob njem majhno stikalo **mm | in** spremeni enoto. Več v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
 
 ### Enota in merilo
 
-Stikalo **mm | in | stud** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt.
+Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt. Kadar načrt vsebuje kocke ali uporablja enoto **stud**, se ob njima pojavi tretji gumb **stud**. Gumb izbrane enote prikazuje merilo iz nastavitev (cm, m ali ft namesto mm ali in), njegov namig pa celotno merilo, na primer 1:10 (centimetri).
 
 ### Noga okna
 
@@ -96,6 +96,8 @@ Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenujete, ne da bi zap
 ### Predogled in predstavitev
 
 Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta v urejevalniku 3D, ne v skici. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi.
+
+![Način predogleda: ostanejo samo delovna ravnina z mrežo, kocka pogleda in model, zgoraj desno pa gumb Zapusti predogled.](shot:preview-mode)
 
 ## Tvoj prvi del
 

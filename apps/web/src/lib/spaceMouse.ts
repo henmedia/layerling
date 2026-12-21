@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { orthographicZoomRange } from "@/components/workplane/cameraRig";
+import { CAMERA_MAX_DISTANCE, orthographicZoomRange } from "@/components/workplane/cameraRig";
 
 /**
  * A 3D mouse (3Dconnexion SpaceMouse and its kin, #1013) read straight from the browser over WebHID, which Chrome and Edge
@@ -212,6 +212,7 @@ export function moveCameraBySpaceMouse(
   seconds: number,
   invert: SpaceMouseInvert = SPACE_MOUSE_NO_INVERT,
   speed = 1,
+  maxDistance = CAMERA_MAX_DISTANCE,
 ): boolean {
   const way = (turned: boolean) => (turned ? -1 : 1);
   // First reports from a real device (Ciwa, 04.11.2026): the four shifts and turns below ran the wrong way round, zoom was right.
@@ -244,7 +245,7 @@ export function moveCameraBySpaceMouse(
   const factor = Math.exp(-push * ZOOM_PER_SECOND * seconds);
   if (camera instanceof THREE.OrthographicCamera) {
     // The flat view's zoom keeps to the range the wheel and the switch of views keep to (Antigravity, round 28).
-    const range = orthographicZoomRange(camera);
+    const range = orthographicZoomRange(camera, maxDistance);
     camera.zoom = THREE.MathUtils.clamp(camera.zoom / factor, range.min, range.max);
     camera.updateProjectionMatrix();
   } else {

@@ -354,10 +354,12 @@ async function carrySharedDescription(
   copy = false,
 ) {
   const found = await findSharedThumbnail(from.folder, from.fileName, from.stat, undefined, "txt");
-  if (!found) return "";
-  await fs.mkdir(path.join(to.folder, SHARED_THUMBNAILS_DIR), { recursive: true });
+  if (!found || found.imageStat.size > MAX_DESCRIPTION_BYTES) return "";
+  const madeDir = await fs.mkdir(path.join(to.folder, SHARED_THUMBNAILS_DIR), { recursive: true }).then(() => true, () => false);
+  if (!madeDir) return "";
   const target = sharedDescriptionPath(to.folder, to.fileName, to.revision);
-  await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).catch(() => undefined);
+  const carried = await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).then(() => true, () => false);
+  if (!carried) return "";
   return normalizeDesignDescription(await fs.readFile(target, "utf8").catch(() => ""));
 }
 

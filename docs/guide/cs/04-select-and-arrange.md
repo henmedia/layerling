@@ -60,7 +60,7 @@ Přichytávání funguje i při změně velikosti: když táhneš za boční úc
 
 Nebo táhněte za červenou či zelenou šipku nahoře na výběru: posouvá jen ve směru X nebo jen ve směru Y a tvar sleduje myš po této přímce i v pohledu z nízkého úhlu, kde volné tažení uteče daleko. Šipky se přichytávají jako při tažení, [[Alt]] přichytávání vypne a ujetou vzdálenost pak můžete kliknout a zadat přesně.
 
-Přidržíte-li [[Alt]] už před zahájením tažení, přesouváte kopii jako v Tinkercadu. Originál zůstane a kopie dopadne na místo uvolnění. Stisknutí [[Alt]] až během tažení pozastaví přichytávání k objektům, zůstane jen krok mřížky. I kopie se začne přichytávat po uvolnění [[Alt]] během pohybu. Trvale přichytávání vypnete přes {{ui:inspector.objectSnap}} v nabídce mřížky vpravo dole nebo v nastavení. Na běžné pracovní rovině se přichytávají posouvání, boční a rohové úchyty; zvedání a úchyt na horní stěně ne.
+Přidržíte-li [[Alt]] už před zahájením tažení, přesouváte kopii jako v Tinkercadu. Originál zůstane a kopie dopadne na místo uvolnění. Stisknutí [[Alt]] až během tažení pozastaví přichytávání k objektům, zůstane jen krok mřížky. I kopie se začne přichytávat po uvolnění [[Alt]] během pohybu. Trvale přichytávání vypnete přes {{ui:inspector.objectSnap}} v nabídce mřížky vpravo dole nebo v nastavení. Na běžné pracovní rovině se přichytávají posouvání, boční a rohové úchyty i zvedání modrou šipkou a výškové úchyty nahoře a zespodu: zvedání a výškové úchyty se výškově přichytávají ke spodní straně, středu a horní straně ostatních těles (v této výšce se zobrazí obrys a při zapnutém {{ui:inspector.snapHighlight}} i průsvitná plocha); při zvedání přichytávání pozastaví [[Alt]], u výškových úchytů ho vypíná {{ui:inspector.keepProportions}}.
 
 ## Zarovnání
 
@@ -137,7 +137,7 @@ Pro přiložení dvou dílů vyberte pohyblivý díl, spusťte {{ui:editor.tool.
 
 ![Opakování po kružnici nejprve zobrazuje náhled kopií.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** stejné rozestupy podél X, Y a Z přes {{ui:array.spacingX}}, {{ui:array.spacingY}} a {{ui:array.spacingZ}}. Jedna nenulová osa tvoří přímou řadu, více os šikmou řadu nebo schodiště. Záporný rozestup obrátí směr.
+- **{{ui:array.mode.row}}:** stejné rozestupy podél X, Y a Z přes {{ui:array.spacingX}}, {{ui:array.spacingY}} a {{ui:array.spacingZ}}. Jedna nenulová osa tvoří přímou řadu, více os šikmou řadu nebo schodiště. Záporný rozestup obrátí směr. Sloupec je řada s {{ui:array.spacingX}} na 0 a {{ui:array.spacingY}} nastavenou na krok. Vyberete-li nejprve celou řadu, její kopie zaplní plochu: ze čtyř dílů v řadě vznikne 4 × 4.
 - **{{ui:array.fit}}:** Pro díry podél desky, věšák na klíče nebo na oblečení. Polož první kus na těleso nebo do něj, zvol {{ui:array.fit.x}} nebo {{ui:array.fit.y}} a nastav {{ui:array.fitGap}}: originál se posune o tolik dovnitř od bližšího konce (od okraje k boku kusu) a poslední kopie si drží stejnou mezeru ke vzdálenému konci. Rozestup se pak řídí hodnotou {{ui:array.count}}: pět děr nebo devět, vždy desku vyplní rovnoměrně.
 - **{{ui:array.mode.grid}}:** pro otvory děrované desky nebo pole stejných dílů. {{ui:array.columns}} a {{ui:array.spacingX}} kladou sloupce vedle sebe, {{ui:array.rows}} a {{ui:array.spacingY}} řady zepředu dozadu. Jeden sloupec nebo jedna řada dá jedinou linii. Mřížka má nejvýše 100 dílů; nad tím se řady zkrátí a okno to oznámí.
 - **{{ui:array.layers}}:** Mřížku a kruh lze opakovat ve vrstvách nad sebou, pro mříž nebo hromadu prstenců. {{ui:array.layers}} určuje počet vrstev (včetně první), {{ui:array.layerSpacing}} výšku od vrstvy k vrstvě; záporný rozestup staví dolů. Všechny vrstvy dohromady mají nejvýše 100 kusů; nad to se vrstvy zkrátí.
@@ -219,6 +219,8 @@ Každá kapsa je obyčejný otvor seskupený se svým dílem; {{ui:editor.tool.u
 
 Pro zesílení stěny, vyvýšenou plošku nebo vyříznutou kapsu pracuje nástroj {{ui:faceTool.title}} s jednou rovinnou plochou, nebo s několika plochami jednoho tělesa najednou. Funguje i u importovaného STL, které nemá náčrt ke změně. Vyberte právě jedno těleso a spusťte {{ui:faceTool.title}} v {{ui:editor.section.mirrorPattern}} vedle rastru otvorů, pravým tlačítkem nebo vyhledáváním [[Ctrl]]+[[K]].
 
+![Okno nástroje Plocha po výběru jedné plochy kvádru: směr ven nebo dovnitř, odsazení, poloměr rohů, hloubka a tlačítko Vytvořit.](shot:face-tool)
+
 1. Klikněte na rovinnou plochu tělesa. Stejně jako u rastru otvorů se použije celá souvislá rovinná oblast; oblá plocha tu podporovaná není, ani kulatá stěna. U sloučeného celku nebo skupiny se plocha jako u rastru otvorů táhne přes díly, které se stýkají. Výběr zůstává otevřený: kliknutí na další plochu tělesa ji přidá a kliknutí na vybranou plochu, nebo na díl, který z ní vystupuje, ji zase odebere. Stačí jedna plocha.
 2. V okně, pro všechny vybrané plochy najednou:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} pro materiál na ploše, nebo {{ui:faceTool.direction.in}} pro kapsu vyříznutou do ní. Kapsa nejde hlouběji než těleso za plochou; u dutého tělesa může přesto dosáhnout do dutiny. U několika ploch jsou všechny kapsy stejně hluboké, takže mez určuje plocha, za kterou je tělesa nejméně.
@@ -242,6 +244,8 @@ Jsou-li všechny vybrané díly stejného druhu, například několik válců ne
 ## Změna velikosti o procenta
 
 Pro stejné zvětšení či zmenšení jednoho nebo více dílů použijte {{ui:scalePercent.title}} v pravé nabídce nebo přes [[Ctrl]]+[[K]].
+
+![Okno Změnit rozměry procentem pro dvě vybrané části: Procenta nebo Měřítko, nová velikost a Společně nebo Každý na místě.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} zadává novou velikost v procentech původní. 120 % znamená zvětšení o pětinu, 50 % poloviční velikost. Všechny tři rozměry se mění stejně a zachovají proporce. Spodek zůstává na místě, takže se díl nezanoří do podložky.
 

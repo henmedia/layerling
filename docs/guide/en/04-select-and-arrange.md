@@ -60,7 +60,7 @@ Hold [[Shift]] while dragging to keep the move on one axis: the shape follows wh
 
 Or pull the red or the green arrow on top of the selection: it moves along X or along Y only, and the shape follows the mouse along that line even in a low view, where a free drag runs off far. The arrows snap as a drag does, [[Alt]] lets go, and afterwards you can click the distance moved and type the exact value.
 
-With [[Alt]] already held when the drag begins, you drag a copy, as in Tinkercad: the shape stays where it is and the copy lands where you let go. Pressing [[Alt]] only on the way pauses snapping; the shape then follows the grid only. A copy, too, snaps only once you let go of [[Alt]] on the way. To switch snapping off for good, use the grid menu in the bottom right ({{ui:inspector.objectSnap}}) or the settings. On the normal workplane, moving and the side and corner handles snap; lifting and the handle on the top face do not.
+With [[Alt]] already held when the drag begins, you drag a copy, as in Tinkercad: the shape stays where it is and the copy lands where you let go. Pressing [[Alt]] only on the way pauses snapping; the shape then follows the grid only. A copy, too, snaps only once you let go of [[Alt]] on the way. To switch snapping off for good, use the grid menu in the bottom right ({{ui:inspector.objectSnap}}) or the settings. On the normal workplane, moving, the side and corner handles, lifting with the blue arrow and the height handles on the top and underside all snap: lifting and height handles snap in height to the bottom, middle and top of other bodies (with an outline at that height, and a see-through pane when {{ui:inspector.snapHighlight}} is on); [[Alt]] pauses snapping while lifting, and {{ui:inspector.keepProportions}} turns it off on the height handles.
 
 ## Aligning
 
@@ -137,7 +137,7 @@ For hole grids, bolt circles and rings of teeth there is the {{ui:editor.tool.ar
 
 ![The pattern in "Circle" mode: the copies first appear as a preview.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** The selection is repeated at equal distances. The row steps along all three axes at once, with {{ui:array.spacingX}}, {{ui:array.spacingY}} and {{ui:array.spacingZ}}: one of them gives a straight row, two or three a diagonal row or a staircase. A negative spacing lays the row the other way.
+- **{{ui:array.mode.row}}:** The selection is repeated at equal distances. The row steps along all three axes at once, with {{ui:array.spacingX}}, {{ui:array.spacingY}} and {{ui:array.spacingZ}}: one of them gives a straight row, two or three a diagonal row or a staircase. A negative spacing lays the row the other way. A column is a row with {{ui:array.spacingX}} at 0 and {{ui:array.spacingY}} set to the step. Select a whole row first and its copies fill a field: four parts in a row become 4 × 4.
 - **{{ui:array.fit}}:** For holes along a plate, a key holder or a coat rack. Put the first piece on or into the body, choose {{ui:array.fit.x}} or {{ui:array.fit.y}} and set the {{ui:array.fitGap}}: the original moves that far in from the nearer end (from the edge to the piece's side), and the last copy keeps the same gap to the far end. The spacing then follows the {{ui:array.count}}: five holes or nine, they always fill the plate evenly.
 - **{{ui:array.mode.grid}}:** For the holes of a perforated plate or a field of equal pieces. {{ui:array.columns}} and {{ui:array.spacingX}} lay the columns side by side, {{ui:array.rows}} and {{ui:array.spacingY}} the rows from front to back. One column or one row gives a single line. A grid has at most 100 pieces; past that the rows are cut back, and the window says so.
 - **{{ui:array.layers}}:** A grid and a circle can be repeated in layers one above the other, for a lattice or a stack of rings. {{ui:array.layers}} sets how many layers there are (the first included), {{ui:array.layerSpacing}} the height from layer to layer; a negative spacing builds downwards. All layers together have at most 100 pieces; past that the layers are cut back.
@@ -219,6 +219,8 @@ Each pocket is an ordinary hole grouped with its part, as the thread insert's ho
 
 For a thicker wall, a raised pad on a face or a pocket cut into it, the {{ui:faceTool.title}} tool works on one flat face, or on several of one body at once. It works on an imported STL too, where there is no sketch to change. Select exactly one body and click {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group of the ribbon, next to the hole pattern. You can also right-click the body, or find it with [[Ctrl]]+[[K]].
 
+![The Face tool window after one face of a box is picked: direction out or in, inset, corner radius, depth and the Create button.](shot:face-tool)
+
 1. Click a flat face of the body. As with the hole pattern, the whole flat face around your click counts; a curved face does not work here, a round wall neither. On a group or a bundle the face runs on across parts that meet, as with the hole pattern. Picking stays open: a click on another face of the body adds it, and a click on a picked face, or on the part shown going out of it, takes it off again. One face is enough.
 2. In the window, for all picked faces at once:
    - **{{ui:faceTool.direction}}:** choose {{ui:faceTool.direction.out}} for material standing on the face or {{ui:faceTool.direction.in}} for a pocket cut into it. A pocket goes no deeper than the body behind the face; on a hollow body it can still reach the cavity. With several faces, all pockets are equally deep, so the face with the least body behind it sets the limit.
@@ -242,6 +244,8 @@ When all selected parts are of one kind, such as several cylinders or several sc
 ## Scaling by percent
 
 To make one or several parts larger or smaller by the same share, say all the parts of a print file by 20 %, use {{ui:scalePercent.title}}. Select the parts, right-click them and choose {{ui:scalePercent.title}}, or search for it with [[Ctrl]]+[[K]].
+
+![The Scale by percent window for two selected parts: Percent or Model scale, the new size, and Together or Each in place.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} you type the new size as a percentage of the current one: 120 % is a fifth larger, 50 % half the size. Width, depth and height change alike, so the proportions stay. The bottom stays where it is, so nothing sinks into the plate.
 

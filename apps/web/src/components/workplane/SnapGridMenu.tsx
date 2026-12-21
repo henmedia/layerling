@@ -69,12 +69,14 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
  * has the same millimetre/inch switch as the snap field (Discussion #1933): switching keeps the menu open with the
  * steps of the other unit.
  */
-export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange, ...menu }: SnapGridMenuProps & {
+export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange, showStuds, ...menu }: SnapGridMenuProps & {
   x: number;
   y: number;
   onSnapChange: Dispatch<SetStateAction<GridSize>>;
-  /** Switches between millimetres and inches, as the switch beside the snap field does (#422). */
+  /** Switches between millimetres and inches (and stud when working with bricks), as the switch beside the snap field does (#422). */
   onUnitsChange?: (units: string) => void;
+  /** Whether to offer the "stud" button (in addition to when `units === "Bricks"`). */
+  showStuds?: boolean;
   onClose: () => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -160,7 +162,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       <div className="snap-menu-title">
         <span>{t("inspector.snapGrid")}</span>
         {onUnitsChange ? (
-          <UnitsSwitch units={menu.units} scale={menu.scale} onUnitsChange={onUnitsChange} />
+          <UnitsSwitch units={menu.units} scale={menu.scale} showStuds={showStuds} onUnitsChange={onUnitsChange} />
         ) : null}
         <GuideHelpLink section="gridAndSnapping" iconSize={14} />
       </div>

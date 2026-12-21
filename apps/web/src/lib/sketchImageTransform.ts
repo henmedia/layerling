@@ -259,3 +259,20 @@ export function calibrateImage(image: SketchImage, first: Vec2, second: Vec2, le
 export function centreImage(axis: "x" | "z" | "both"): { x?: number; z?: number } {
   return axis === "x" ? { x: 0 } : axis === "z" ? { z: 0 } : { x: 0, z: 0 };
 }
+
+/** A sketch picture's brightness and contrast as shown and set: a value from a file that is no number counts as unchanged. */
+export function imageTone(image: Pick<SketchImage, "brightness" | "contrast">) {
+  const within = (value: unknown, min: number, max: number, unset: number) => (typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : unset);
+  return { brightness: within(image.brightness, -1, 1, 0), contrast: within(image.contrast, 0.1, 4, 1) };
+}
+
+/**
+ * The straight line a sketch picture's colours are shown through (#2914): out = slope * in + intercept, with
+ * brightness added first and contrast then turning around mid grey,
+ * so that lowering the brightness of a washed-out photo brings its pale edges into the range contrast can pull apart. Null when the picture is shown as it is.
+ */
+export function imageToneCurve(image: Pick<SketchImage, "brightness" | "contrast">): { slope: number; intercept: number } | null {
+  const { brightness, contrast: slope } = imageTone(image);
+  if (brightness === 0 && slope === 1) return null;
+  return { slope, intercept: 0.5 + slope * (brightness - 0.5) };
+}

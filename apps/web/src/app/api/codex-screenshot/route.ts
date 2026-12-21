@@ -57,10 +57,14 @@ export async function POST(request: NextRequest) {
     }
     chunks.push(next.value);
   }
-  let body: { dataUrl?: unknown; name?: unknown };
+  let body: { dataUrl?: unknown; name?: unknown } | null;
   try {
-    body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dataUrl?: unknown; name?: unknown };
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dataUrl?: unknown; name?: unknown } | null;
   } catch {
+    return NextResponse.json({ error: "Invalid screenshot request." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid screenshot request." }, { status: 400 });
   }
 

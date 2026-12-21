@@ -371,8 +371,12 @@ function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[]
     lastShellCount = shells.length;
     if (shells.length !== 1) continue;
     let solid = own(cad.makeSolid(shells[0]));
-    if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
-    if (cad.isValid(solid) && cad.getVolume(solid) > 0) return solid;
+    let volume = cad.getVolume(solid);
+    if (!(volume > 0)) {
+      solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+      volume = cad.getVolume(solid);
+    }
+    if (cad.isValid(solid) && volume > 0) return solid;
   }
   if (lastShellCount !== 1) throw new Error(`The thread's turns sewed into ${lastShellCount} shells`);
   throw new Error("The thread's turns did not close into a valid solid");

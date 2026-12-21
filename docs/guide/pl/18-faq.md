@@ -130,6 +130,18 @@ Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześni
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
+### Kliknięcie ściany kostki widoku blokuje widok. Jak obracać go swobodnie?
+
+Przy włączonej opcji {{ui:workspace.viewCubeLocksSideView}} (domyślnie jest wyłączona) kliknięcie ściany kostki widoku lub naciśnięcie [[1]]–[[6]] utrzymuje widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem [[Esc]], kłódką na kostce lub ponownym kliknięciem tej samej ściany. Aby od razu swobodnie obracać widok, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} wyłącz {{ui:workspace.viewCubeLocksSideView}}. Obowiązuje dla wszystkich projektów w tej przeglądarce.
+
+Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
+
+### Dlaczego dwie zlicowane ściany migoczą lub jak sprawdzić, czy leżą w jednej płaszczyźnie?
+
+Otwórz ustawienia i w sekcji {{ui:workspace.appearance}} znajdź {{ui:workspace.flushFaces}}. Domyślnie wybrane jest {{ui:workspace.flushFacesHatch}}, co zapobiega migotaniu zlicowanych ścian i spokojnym ukośnym kreskowaniem oznacza nakładające się płaskie ściany wybranych brył względem pozostałych widocznych brył (bardzo gęste siatki powyżej 20 000 trójkątów są pomijane). Wybierz {{ui:workspace.flushFacesCalm}}, jeśli wolisz spokojny widok bez żadnych oznaczeń, albo {{ui:workspace.flushFacesFlicker}}, aby przywrócić dawne migotanie (zależne od karty graficznej i przeglądarki).
+
+Więcej: [Wygląd: strzałki osi i krawędzie](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Wymiary albo uchwyty zasłaniają mój mały element. Jak je ukryć?
 
 [[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.
@@ -208,7 +220,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
 
-Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
+Wtedy pamięć przeglądarki dla layerling.com jest prawdopodobnie uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -449,6 +461,12 @@ Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
 Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). Procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
 
 Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
+
+### Jak wpuścić tekst równo w inną część?
+
+Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpuszczony, a jego górna powierzchnia leżała równo z powierzchnią. Zaznacz tekst i część, kliknij {{ui:editor.tool.cutOut}}, zostaw {{ui:cutOut.clearance}} na 0 i kliknij {{ui:cutOut.apply}}: część dostaje kieszeń w kształcie liter, a tekst zostaje w niej równo z powierzchnią jako osobna bryła, której możesz nadać inny kolor albo wydrukować z innego filamentu. Logo lub dowolna inna bryła pełna działa tak samo.
+
+Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Druk i eksport
 

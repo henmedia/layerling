@@ -354,6 +354,8 @@ Veggene skråner nå både utvendig og innvendig. Koning skalerer hele omrisset,
 
 Med {{ui:sketch.addImage}} legger du et bilde eller en tegning under skissen og tegner etter det, når som helst, også før den første linjen. Du kan stille inn størrelse, gjennomsiktighet og posisjon. Når bildet ligger riktig, låser du det med [[Ctrl]]+[[L]] slik at du ikke flytter det ved et uhell mens du tegner. Et låst bilde er ikke i veien: klikk går rett gjennom det, slik at du kan velge linjer og punkter oppå det og dra en ramme over dem. Hengelåsen i hjørnet låser det opp med ett klikk; [[Alt]]+klikk velger det uten å låse det opp. Hvis innstillingene langs høyre kant dekker bildet, drar du dem bort i tittellinjen; et dobbeltklikk på den fester dem igjen.
 
+{{ui:sketch.imageBrightness}} og {{ui:sketch.imageContrast}} gjør det lettere å tegne opp et utvasket eller mørkt bilde for hånd. De endrer bare visningen, ikke selve bildet eller det den automatiske opptegningen leser.
+
 Under {{ui:sketch.imageAlign}} retter du opp et bilde som ikke ble tatt rett på:
 
 - **{{ui:sketch.imageRotation}}:** Drei bildet rundt midten, med de buede pilene utenfor hjørnene eller som et tall i grader. Med [[Shift]] fester pilene seg i trinn på 15°. Inni ringen som vises mens du roterer, fester de seg til 22,5°, og utenfor den til hele grader.

@@ -115,9 +115,11 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 {{ui:prop.pulleyGroove}}에서 {{ui:prop.pulleyGrooveGt2}}, {{ui:prop.pulleyGrooveV}}(V벨트와 로프용: 홈 바닥 {{ui:prop.pulleyDiameter}}, {{ui:prop.pulleyGrooveAngle}} 20°–60°, {{ui:prop.pulleyGrooveDepth}}, {{ui:prop.pulleyGrooveWidth}}), {{ui:prop.pulleyGrooveRound}}({{ui:prop.pulleyRopeDiameter}} d에 대해 반지름 d/2 + 약간의 여유를 둔 반원 홈과 양쪽 플랜지; 라이브러리에서 {{ui:shape.ropePulley}}로도 바로 추가 가능) 사이를 전환할 수 있습니다. 마찰을 줄이기 위해 세 종류 모두 양쪽 끝면의 {{ui:prop.pulleyThrustRing}} 또는 축 구멍 대신 아래쪽 또는 양쪽에서 끼우는 {{ui:prop.pulleyBearing}}(623, 625, 688, 608, 6001, 사이에 걸림턱 포함)을 지원합니다. V홈과 둥근 로프 풀리는 모서리 도구와 STEP 내보내기를 지원하는 정확한 회전체 CAD 솔리드입니다.
 
-기어, 허스 커플링, 풀리는 평면이 있는 모터 축에 맞출 수 있습니다. {{ui:prop.centerHole}} 아래의 {{ui:prop.boreShaft}}로 NEMA 17·14·11(5 mm D컷), NEMA 23(6.35 mm D컷), 28BYJ-48(5 mm 양면 D컷)의 구멍을 채웁니다. 다른 축은 {{ui:prop.boreForm}}을 {{ui:prop.boreFormD}} 또는 {{ui:prop.boreFormDoubleD}}로 하고 데이터시트의 {{ui:prop.boreFlatD}} 또는 {{ui:prop.boreFlatDoubleD}}를 입력합니다. 평면은 처음 만든 상태의 도형 오른쪽(+X)에 있습니다. {{ui:prop.boreClearance}}는 평면을 포함해 각 면에 여유를 더합니다. 0이면 구멍이 축과 같은 크기라 보통 너무 빡빡하게 출력되고, 0.1~0.2 mm면 밀어 끼울 수 있습니다. 서보의 톱니 축을 위해 {{ui:prop.boreForm}}에는 {{ui:prop.boreFormSpline}}도 있으며 {{ui:prop.boreTeeth}}와 {{ui:prop.boreFlatSpline}}을 설정합니다. {{ui:prop.boreShaft}}는 25개(Futaba), 24개(Hitec), 21개(SG90)의 값을 채웁니다. 서보는 제조사마다 조금씩 다르고 이가 매우 가늘므로, 축을 재고 먼저 얇은 시험 조각을 출력하세요.
+기어, 허스 커플링, 풀리는 평면이 있는 모터 축에 맞출 수 있습니다. {{ui:prop.centerHole}} 아래의 {{ui:prop.boreShaft}}로 NEMA 17·14·11(5 mm D컷), NEMA 23(6.35 mm D컷), 28BYJ-48(5 mm 양면 D컷)의 구멍을 채웁니다. 다른 축은 {{ui:prop.boreForm}}을 {{ui:prop.boreFormD}} 또는 {{ui:prop.boreFormDoubleD}}로 하고 데이터시트의 {{ui:prop.boreFlatD}} 또는 {{ui:prop.boreFlatDoubleD}}를 입력합니다. 평면은 처음 만든 상태의 도형 오른쪽(+X)에 있습니다. {{ui:prop.boreClearance}}는 평면을 포함해 각 면에 여유를 더합니다. 0이면 구멍이 축과 같은 크기라 보통 너무 빡빡하게 출력되고, 0.1~0.2 mm면 밀어 끼울 수 있습니다. 서보의 톱니 축을 위해 {{ui:prop.boreForm}}에는 {{ui:prop.boreFormSpline}}도 있으며 {{ui:prop.boreTeeth}}와 {{ui:prop.boreFlatSpline}}을 설정합니다. {{ui:prop.boreShaft}}는 25개(Futaba), 24개(Hitec), 21개(SG90)의 값을 채웁니다. 서보는 제조사마다 조금씩 다르고 이가 매우 가늘므로, 축을 재고 먼저 얇은 시험 조각을 출력하세요. {{ui:prop.boreRotation}}은 이빨을 움직이지 않고 D형, 더블 D형 또는 스플라인 축 구멍을 축 주위로 각도만큼 회전하며, 기어에서는 옆 버튼으로 반 치 오프셋(360° ÷ (2 × 잇수))을 한 번에 설정할 수 있습니다.
 
 ![모터 축을 NEMA 17로 설정한 GT2 풀리: 구멍 모양 D와 평면까지의 치수가 채워져 있습니다.](shot:motor-shaft-bore)
+
+{{ui:library.section.mechanics}}의 {{ui:shape.bearing}}은 서포트 없이 바닥에 평평하게 한 번에 출력할 수 있는 분리된 동심 내륜·외륜 미끄럼 베어링을 만듭니다. 기본값은 표준 608 규격({{ui:prop.bearingBore}} 8 mm, {{ui:prop.bearingOuterDiameter}} 22 mm, {{ui:prop.bearingWidth}} 7 mm)이며 {{ui:prop.bearingPreset}} 선택과 모든 치수의 자유로운 조정이 가능합니다. 내륜의 45° V자 돌기가 외륜의 홈에 맞물려({{ui:prop.bearingRidgeDepth}}) 축 방향으로 빠지지 않으면서 반경 방향 {{ui:prop.bearingClearance}}(프린터 간극 또는 0.4 mm)으로 자유롭게 회전합니다. 두 링은 정밀 CAD 본체, STEP 내보내기 및 간격 검사({{ui:clearance.splitParts}})에서도 분리된 부품으로 유지됩니다.
 
 ## 스프링
 
@@ -231,6 +233,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 도형 라이브러리에서 {{ui:shape.gridfinity}} 옆에 있는 {{ui:shape.toolInsert}} 도형은 공구마다 포켓이 하나씩 있는 트레이를 만듭니다. 포켓은 공구 자체의 윤곽에 맞춰지며, 트레이는 공구함, 서랍 또는 Gridfinity 베이스플레이트에 넣어 쓸 수 있습니다. 윤곽은 사진이나 SVG 도면에서 가져오며, {{ui:toolInsert.browse}} 버튼으로 둘 다 열 수 있습니다.
 
+![공구 트레이 창: 사진 또는 SVG 파일 선택, 공구 아래의 종이 크기, 둘레의 여유 간격.](shot:tool-insert)
+
 사진을 쓰려면 종이보다 어두운 탁자 위에 종이 한 장을 깔고, 트레이에 놓일 모습 그대로 공구를 올려놓은 뒤 종이 전체가 나오도록 바로 위에서 찍으세요. 종이가 크기의 기준이 됩니다. {{ui:toolInsert.paper}} 항목에서 종이 크기를 고르세요 - A3~A6과 B5, 북미 규격인 Letter, Legal, Tabloid, Half Letter, Executive 중에서 고르거나, {{ui:toolInsert.paper.custom}} 항목에서 두 변의 길이를 mm로 입력합니다. 종이를 세로로 두든 가로로 두든 상관없습니다. layerling이 종이를 찾아 사진을 반듯하게 펴고 종이에 맞춰 잘라 내므로, 조금 비스듬히 찍은 사진으로도 올바른 치수가 나옵니다. 다음 몇 가지를 지키면 결과가 더 좋아집니다:
 
 - 최대한 높은 곳에서 찍고, 필요하면 줌을 쓰세요. 종이 위에 평평하게 놓인 부분만 실제 크기와 맞습니다. 가까이에서 찍으면 두꺼운 공구가 실제보다 크게 보이고 옆면까지 보입니다.
@@ -266,6 +270,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:shape.skadis}} 도형(도형 라이브러리 {{ui:library.section.wallSystem}} 분류 아래)은 타공판에 물건을 거는 부품을 만듭니다. 벽에 걸리는 방향 그대로 세워져 생성되며, 판 뒷면에는 두께 약 5 mm의 타공판에 40 mm 간격으로 뚫린 5 × 15 mm 슬롯에 들어가는 고리가 달려 있습니다. 너비와 높이는 판의 크기입니다. 위쪽 끝을 따라 40 mm 간격으로 너비에 들어가는 만큼 고리 줄이 배치됩니다(30 mm면 고리 1개, 80 mm면 2개). 아래로 40 mm 내려갈 때마다 판이 앞으로 기울어지지 않게 받쳐 주는 고정 페그 줄이 추가됩니다. {{ui:prop.skadisPlate}} 값은 판 두께를, {{ui:prop.skadisClearance}} 값은 슬롯 안쪽 면당 여유 공간(기본 0.2 mm)을 설정하므로 걸기 빡빡하면 키우고 흔들리면 줄이세요.
 
+![타공판용 Nordic Hook 모양: 고리 판과 오른쪽의 설정(부품, 고리 스타일, 너비와 높이).](shot:skadis)
+
 {{ui:prop.skadisFillet}}은(는) 각 고리와 핀이 판에서 나오는 부분의 위쪽 안쪽 모서리를 둥글게 하여, 판에 걸리는 하중이 날카로운 노치를 당기지 않게 합니다. 새 고리는 1 mm입니다. 위쪽만 둥글게 합니다. 아래쪽은 슬롯 가장자리에 얹히고 걸쇠는 보드 뒷면에 닿으므로 각진 채로 둡니다. 둥근 부분은 고리와 함께 슬롯에 들어가므로 최대 2 mm이고, 여유가 적으면 더 작아집니다. 예를 들어 여유 0.1 mm에서는 1 mm입니다.
 
 {{ui:prop.skadisRound}}은 고리의 바깥 모서리만 둥글게 하며, 바꾸지 않으면 0 mm입니다. 슬롯에 들어가는 고리, 걸림턱, 핀의 모서리와 꼭짓점, 그리고 고리 형태의 팔이 대상이며, 판, 박스, 컵의 모서리는 그대로입니다. 재료를 깎기만 하므로 고리는 계속 슬롯을 통과하고, 최대 1.5 mm(3 mm 두께 걸림턱의 절반)라서 모든 고리에 기댈 평평한 면이 남습니다. 두 가지 둥글림 모두 박스와 컵에서도 쓸 수 있습니다.
@@ -293,6 +299,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 큰 보드에서는 {{ui:prop.skadisScrewSpacing}}로 네 모서리 외에 나사 구멍을 더 넣을 수 있습니다. 가로와 세로로 대략 그 mm 간격이며, 바깥쪽 열과 행 사이에 고르게 배치됩니다. 각 구멍은 모서리처럼 그 열에 슬롯이 없는 자리에 있어 슬롯을 막지 않습니다. 0이면 네 모서리만 남습니다. 아래 줄에 나사 구멍 수가 표시됩니다.
 
 {{ui:prop.skadisScrewSize}}에서 구멍에 맞출 목재 나사의 지름을 3~6 mm 중에서 고릅니다(바꾸지 않으면 4 mm). 구멍과 접시머리 자리가 따라 바뀌어 머리가 평평하게 들어갑니다. 큰 보드나 무거운 물건에는 더 굵은 나사를 쓰세요.
+
+{{ui:prop.skadisBoardPattern}}로 보드를 훨씬 가볍게 만들 수 있습니다. {{ui:skadis.patternMesh}}와 {{ui:skadis.patternVoronoi}}는 필라멘트를 약 절반, {{ui:skadis.patternOctagon}}은 약 3분의 1 절약합니다. 각 슬롯과 나사 구멍 둘레에는 단단한 링이, 보드 가장자리에는 단단한 테두리가 남으며 그 너비는 {{ui:prop.skadisPatternRib}}의 1.5배(바꾸지 않으면 3 mm)라서 고리와 나사가 솔리드 보드처럼 단단히 고정됩니다. 패턴은 슬롯과 나사 구멍을 따르므로 크기나 나사 구멍을 바꾸면 저절로 다시 배치됩니다.
 
 {{ui:prop.skadisSlotChamfer}}은 슬롯 앞쪽 모서리에 45° 모따기를 넣습니다. 최대 1.5 mm, 보드 두께의 절반까지입니다. 앞면을 아래로 출력하면 첫 레이어가 슬롯 안으로 눌려 들어가지 않고 후크도 더 쉽게 들어갑니다. 프린터 베드보다 큰 보드는 여기서 바로 나눌 수도 있습니다. {{ui:prop.skadisSplit}}을 켜고 {{ui:prop.skadisSplitBed}}에 베드 크기를 넣으세요. 처음에는 256 mm입니다. 보드는 혀까지 포함해 각각 베드에 맞는 조각으로 나뉩니다. 모든 절단선은 슬롯 열이나 줄 두 개의 한가운데를 지나므로 잘리는 슬롯이 없습니다. 조각은 보드 평면 안의 도브테일로 퍼즐처럼 이어지며, 유격은 0.2 mm이고 절단선 60 mm마다 대략 하나, 두 조각 사이에 적어도 하나가 있습니다. 아래 줄에 조각 수와 가장 큰 조각의 크기가 나옵니다. 조각은 제자리에 있어 보드가 한 장처럼 보이며, {{ui:inspector.separateParts}}로 출력용으로 따로 놓습니다. 평평하게 눕혀 앞쪽에서 끼우세요.
 
@@ -364,6 +372,18 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:foldingHandle.mount}} 설정에서 {{ui:foldingHandle.mount.external}} 옵션을 선택하면 손잡이가 놓인 면 위에 러그만 올라가므로, 본체와 그룹화하면 러그는 본체에 합쳐지고 손잡이만 움직일 수 있게 남습니다. {{ui:foldingHandle.mount.recessed}} 옵션을 선택하면 손잡이 전용 함몰 트레이가 생겨, 바닥판과 테두리가 있는 포켓 안에 손잡이가 접혀 들어가고 윗면이 테두리와 나란히 맞춰지며 막대 앞쪽에는 손가락을 넣을 공간이 남습니다. 카드에 트레이의 전체 치수가 표시되므로 그 두께만큼 벽 안쪽으로 파묻거나 상자 구멍으로 그 크기만큼 개구부를 뚫어 트레이를 끼워 넣으세요. 치수를 바꿀 때마다 핀 축 위치를 기준으로 손잡이가 다시 생성되므로 제자리가 유지됩니다.
 
+## 케이블 체인
+
+{{ui:library.section.systems}}의 {{ui:shape.energyChain}}은 옆으로 누운 나선 모양으로 한 번에 출력하는 케이블 체인으로, 링크는 첫 레이어부터 핀 위에서 돕니다. 각 링크 아래쪽 안쪽 판의 부리가 다음 링크의 바닥에 얹혀 체인을 곧게 잡아 줍니다. 반대쪽으로 처지지 않도록 일직선보다 조금 더 지나서 멈추고, 한 방향으로만 최소 반경(10 × 15는 R18, 15 × 20은 R27)까지 굽습니다. 15 × 20은 10 × 15를 키운 것으로, 옆에서 보이는 치수는 모두 1.5배, 폭 방향은 20/15배입니다.
+
+카드에서 {{ui:energyChain.size}}와 {{ui:energyChain.length}}를 고릅니다. 슬라이더는 링크를 하나씩 더하거나 빼고, 입력칸에는 선택한 단위의 길이를 넣으면 링크 단위로 맞춥니다. 그 아래에 링크 수와 체인 길이가 나옵니다. {{ui:energyChain.ends}}가 있으면 끝 부품 바깥 가장자리부터 다른 쪽까지, 없으면 끝에서 끝까지이며 최대 1500 mm입니다. {{ui:energyChain.pinPlay}}는 구멍 안 각 핀 둘레의 틈입니다. 구멍은 그대로이고 핀이 가늘거나 굵어지며 직선 스토퍼도 따라 바뀌어, 어떤 유격에서도 체인이 곧습니다. {{ui:energyChain.windows}}는 채널 옆벽에 창을 내어 체인을 가볍게 합니다. {{ui:energyChain.ends}}를 켜면 나선 양 끝에 접시머리 나사 구멍 4개가 있는 U자 브래킷(M3, 15 × 20은 M4) 끝 부품이 붙고, 두 개의 슬라이드 문이 체인 옆에 섭니다. 그곳에 자리가 없으면 빌드 플레이트의 빈 모서리로 가고, 체인 전체가 플레이트에 들어가지 않으면 카드가 알려 줍니다.
+
+PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집니다. 링크는 서포트 없이 출력됩니다. Bambu Studio에서 깔끔한 브리지를 위해: 프로세스 → 품질 → 고급에서 Bridge flow 1.6(1.5~1.8), 프로세스 → 속도에서 Bridge 10 mm/s. PETG로 시험한 값이니 프린터에서 시험 출력으로 조정하세요. 끝 부품에는 슬라이서에서 손으로 칠한 서포트가 필요하며, 둘 다 U자 브래킷 윗벽 아래입니다. 끝 부품이 없으면 대신 체인의 마지막(가장 바깥) 링크 아래쪽, 핀 둘레에 필요합니다. 서포트 → Top Z distance 0.1 mm, Base pattern Grid를 쓰세요. 문은 끝을 바닥에 세워 서포트 없이 출력합니다.
+
+![서포트를 칠해 슬라이스한 모습: 왼쪽은 끝 부품 없는 체인의 마지막 링크(아래쪽 핀 둘레에 서포트), 오른쪽은 끝 부품(U자 브래킷 윗벽 아래에 서포트).](still:energy-chain-end-supports)
+
+![서포트를 칠할 곳: 왼쪽은 마지막 링크 아래 핀 둘레, 오른쪽은 끝 부품의 U자 브래킷 윗벽 아래.](still:energy-chain-support-paint)
+
 ## 플렉시 관절
 
 {{ui:editor.tool.flexi}} 도구는 납작한 바디를 물고기, 뱀, 드래곤처럼 한 번에 통째로 출력해 움직이는(print-in-place) 관절 피규어로 바꿔 줍니다. 스케치나 SVG를 돌출하는 등 원하는 바디를 직접 만든 뒤 사용하세요. 이 도구는 바디를 길이 방향으로 여러 마디로 자르고 절단면마다 관절을 삽입합니다. 한쪽 마디에는 가운데가 양 끝보다 두꺼운 수직 너클이 달리고, 다음 마디가 그 너클을 유격을 두고 감쌉니다. 따라서 서로 녹아 붙지 않으면서 빠지지 않고, 모든 경사면이 45°로 설계되어 서포트 없이 출력됩니다. 마디와 마디 사이에는 좌우로 휘어질 각도만큼 V자 모양의 틈이 열려 있습니다.
@@ -400,6 +420,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 전자제품용 케이스에는 케이블이 드나드는 구멍이 필요합니다. {{ui:shape.port}} 도형은 모서리가 둥글고 옆으로 누운 형태의 포트용 구멍입니다. {{ui:prop.portPreset}} 목록에서 {{ui:port.usbC}}, {{ui:port.microUsb}} 또는 {{ui:port.usbA}} 같은 단자를 선택하면 해당 단자 규격에 사방 약 0.25 mm 여유를 더한 크기로 자동 설정됩니다. {{ui:port.usbCPlug}} 옵션은 커넥터가 케이스 벽 안쪽에 깊숙이 있어 플러그의 손잡이 하우징까지 벽 안으로 들어가야 할 때 사용합니다. 너비, 높이, {{ui:prop.portCorner}} 반지름은 수동으로 바꿀 수 있으며, 값을 바꾸면 목록이 {{ui:port.custom}} 항목으로 바뀝니다. {{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}}, {{ui:port.miniDisplayPort}} 단자는 실제 단자처럼 아래쪽 모서리가 비스듬히 잘려 있으며(DisplayPort는 왼쪽 아래만), {{ui:port.rj45}} 단자는 네트워크 잭에 맞습니다. 이 치수들은 제조사의 권장 패널 컷아웃 및 VESA 도면을 기준으로 합니다. {{ui:prop.portClearance}} 값을 주면 이 기본 치수에 사방으로 여유 공간을 더 추가하며(목록 이름은 선택한 단자 그대로 유지됨), 출력한 케이스에서 보드를 쉽게 밀어 넣으려면 0.2~0.5 mm가 적당합니다.
 
+![옆으로 누운 구멍 형태의 포트 개구부. 설정에 소켓 목록(여기서는 USB-C)과 치수가 있습니다.](shot:port)
+
 모형용 배터리와 모터 커넥터를 위해 목록에는 {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}}, {{ui:port.mpx}}도 포함되어 있으며, 누운 자세로 플러그보다 사방 약 0.25 mm 넓게 설정되어 플러그가 통과할 수 있습니다(치수는 Amass 및 Multiplex 도면 기준). {{ui:port.dsub9}} 프리셋은 시리얼 포트(RS-232 또는 RS-485) 플러그용 패널 컷아웃으로 양 옆면이 플러그처럼 기울어져 있습니다. 개구부 중간 높이에 24.99 mm 간격으로 지름 3.18 mm 나사 구멍 2개가 함께 따라옵니다. 개구부와 두 나사 구멍이 하나의 그룹으로 묶여 있어 함께 이동하고 회전하며, 벽과 그룹화하면 세 구멍이 한 번에 뚫립니다.
 
 Anderson Powerpole(PP15, PP30, PP45) 커넥터를 위해 목록에는 극 수에 따른 {{ui:port.powerpole1}}부터 {{ui:port.powerpole4}}까지 제공됩니다. 하우징을 나란히 쌓은 규격으로 극당 7.9 mm에 도브테일 혀 여유분과 사방 약 0.25 mm를 더한 치수입니다(Anderson 도면 기준).
@@ -417,6 +439,8 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 ## 카운터보어 및 카운터싱크
 
 나사 머리가 부품 표면 위로 튀어나오지 않게 묻어야 할 때가 많습니다. {{ui:shape.counterbore}} 도형은 소켓 헤드 볼트(렌치 볼트, DIN 912)용 원통형 턱 구멍을, {{ui:shape.countersink}} 도형은 접시머리 나사(DIN 7991)용 원뿔형 구멍을 뚫습니다. 두 도형 모두 머리 쪽이 위를 향하며, {{ui:prop.screwHoleHead}} 값은 머리 자리(턱 또는 원뿔)의 지름, {{ui:prop.screwHoleShaft}} 값은 아래쪽 축 구멍 지름, {{ui:prop.screwHoleLength}} 값은 전체 길이를 정합니다. 카운터보어에서는 {{ui:prop.screwHoleHeadDepth}} 값을, 카운터싱크에서는 {{ui:prop.screwHoleAngle}}(접시머리 나사는 90° 적합) 값을 설정합니다. 기본값은 M3 나사에 맞춰져 있습니다.
+
+![구멍 모양의 카운터보어: 머리와 축이 한 물체이며 설정에 나사 크기, 머리 지름, 축 지름, 머리 깊이가 있습니다.](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} 도형은 앞뒤 양면이 모두 깔끔하게 보이도록 양쪽 면을 모따기한 구멍입니다. 도형 라이브러리에는 별도 항목이 없으므로 {{ui:shape.countersink}} 도형을 꺼낸 뒤 속성에서 {{ui:prop.screwHoleBothSides}} 스위치를 켜세요(이미 양면 카운터싱크인 개체를 선택하면 스위치가 켜진 상태로 보입니다). 그러면 양쪽 끝이 {{ui:prop.screwHoleHead}} 지름으로 열리는 원뿔 모양이 되고, 그 사이를 {{ui:prop.screwHoleShaft}} 축 구멍이 잇습니다. {{ui:prop.screwHoleAngle}} 값과 {{ui:prop.screwHoleLength}} 값은 기존과 같이 설정합니다. 구멍 전체 길이가 양쪽 원뿔을 다 담기에는 너무 짧으면 설정한 각도로 중간에서 두 원뿔이 만나 축 지름이 설정값보다 넓게 남습니다(예: 머리 10 mm, 축 6 mm, 90°, 길이 2 mm이면 10 mm에서 8 mm까지만 줄어드는 두 원뿔이 만남). 다른 구멍처럼 부품에 밀어 넣어 사용합니다.
 

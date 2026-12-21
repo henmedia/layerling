@@ -81,7 +81,8 @@ export type PrinterPlaySettingId =
   | "vase.fitClearance"
   | "vase.lidClearance"
   | "split.connectorClearance"
-  | "shaftBore.clearance";
+  | "shaftBore.clearance"
+  | "bearing.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -147,6 +148,9 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // The bore of a pulley, gear or Hirth joint round a bought motor shaft (Discussion #2436): a steel shaft, not a printed
   // pin, so the play the fit test measures does not fit it. It starts at 0, the room is the person's, as in Cut out.
   { id: "shaftBore.clearance", takes: null },
+  // Print-in-place plain bearing (Discussion #2894): radial clearance between inner and outer rings starts from the
+  // printer's play when measured (per side), falling back to 0.4 mm when not measured.
+  { id: "bearing.clearance", takes: "perSide", shape: { kind: "bearing", key: "bearingClearance", property: "bearingClearance" } },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

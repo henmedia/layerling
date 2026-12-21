@@ -60,7 +60,7 @@ Houd [[Shift]] ingedrukt tijdens het slepen om de verplaatsing op één as te ho
 
 Of trek aan de rode of groene pijl boven op de selectie: die verplaatst alleen langs X of alleen langs Y, en de vorm volgt de muis over die lijn, ook in een lage weergave, waar vrij slepen ver wegloopt. De pijlen lijnen uit zoals bij slepen, [[Alt]] laat los, en daarna klik je op de afgelegde afstand en typ je de exacte waarde.
 
-Heb je [[Alt]] al ingedrukt als het slepen begint, dan sleep je een kopie, zoals in Tinkercad: de vorm blijft waar hij is en de kopie komt waar je loslaat. Druk je [[Alt]] pas onderweg in, dan pauzeert het uitlijnen; de vorm volgt dan alleen het raster. Ook een kopie lijnt pas uit als je [[Alt]] onderweg loslaat. Om het uitlijnen voorgoed uit te zetten, gebruik je het rastermenu rechtsonder ({{ui:inspector.objectSnap}}) of de instellingen. Op het normale werkvlak lijnen verplaatsen, de zijgrepen en de hoekgrepen uit; optillen en de greep op het bovenvlak niet.
+Heb je [[Alt]] al ingedrukt als het slepen begint, dan sleep je een kopie, zoals in Tinkercad: de vorm blijft waar hij is en de kopie komt waar je loslaat. Druk je [[Alt]] pas onderweg in, dan pauzeert het uitlijnen; de vorm volgt dan alleen het raster. Ook een kopie lijnt pas uit als je [[Alt]] onderweg loslaat. Om het uitlijnen voorgoed uit te zetten, gebruik je het rastermenu rechtsonder ({{ui:inspector.objectSnap}}) of de instellingen. Op het normale werkvlak lijnen verplaatsen, de zij- en hoekgrepen, optillen met de blauwe pijl en de hoogtegrepen op het boven- en ondervlak allemaal uit: optillen en de hoogtegrepen klikken in hoogte vast op de onderkant, het midden en de bovenkant van andere lichamen (met een omtrek op die hoogte en een doorschijnend vlak als {{ui:inspector.snapHighlight}} aanstaat); [[Alt]] pauzeert het uitlijnen tijdens het optillen en {{ui:inspector.keepProportions}} zet het uit bij de hoogtegrepen.
 
 ## Uitlijnen
 
@@ -137,7 +137,7 @@ Voor gatenrasters, boutcirkels en getande ringen is er het {{ui:editor.tool.arra
 
 ![Het patroon in de modus "Cirkel": de kopieën verschijnen eerst als voorbeeld.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** De selectie wordt op gelijke afstanden herhaald. De rij stapt langs alle drie de assen tegelijk, met {{ui:array.spacingX}}, {{ui:array.spacingY}} en {{ui:array.spacingZ}}: één ervan geeft een rechte rij, twee of drie een diagonale rij of een trap. Een negatieve afstand legt de rij de andere kant op.
+- **{{ui:array.mode.row}}:** De selectie wordt op gelijke afstanden herhaald. De rij stapt langs alle drie de assen tegelijk, met {{ui:array.spacingX}}, {{ui:array.spacingY}} en {{ui:array.spacingZ}}: één ervan geeft een rechte rij, twee of drie een diagonale rij of een trap. Een negatieve afstand legt de rij de andere kant op. Een kolom is een rij met {{ui:array.spacingX}} op 0 en {{ui:array.spacingY}} op de stapgrootte. Selecteer eerst een hele rij en de kopieën vullen een vlak: vier delen op een rij worden 4 × 4.
 - **{{ui:array.fit}}:** Voor gaten langs een plaat, een sleutelrek of een kapstok. Zet het eerste stuk op of in het lichaam, kies {{ui:array.fit.x}} of {{ui:array.fit.y}} en stel de {{ui:array.fitGap}} in: het origineel schuift zover in vanaf het dichtstbijzijnde eind (van de rand tot de zijkant van het stuk), en de laatste kopie houdt dezelfde ruimte tot het andere eind. De afstand volgt dan het {{ui:array.count}}: vijf gaten of negen, ze vullen de plaat altijd gelijkmatig.
 - **{{ui:array.mode.grid}}:** Voor de gaten van een geperforeerde plaat of een veld gelijke onderdelen. {{ui:array.columns}} en {{ui:array.spacingX}} zetten de kolommen naast elkaar, {{ui:array.rows}} en {{ui:array.spacingY}} de rijen van voor naar achter. Eén kolom of één rij geeft een enkele lijn. Een raster heeft hoogstens 100 stuks; daarboven worden de rijen ingekort en het venster meldt dat.
 - **{{ui:array.layers}}:** Een raster en een cirkel kunnen in lagen boven elkaar worden herhaald, voor een rooster of een stapel ringen. {{ui:array.layers}} bepaalt hoeveel lagen er zijn (de eerste meegeteld), {{ui:array.layerSpacing}} de hoogte van laag tot laag; een negatieve afstand bouwt naar beneden. Alle lagen samen hebben hoogstens 100 stuks; daarboven worden de lagen ingekort.
@@ -219,6 +219,8 @@ Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungrou
 
 Voor een dikkere wand, een verhoogd plateau op een vlak of een kamer erin werkt het gereedschap {{ui:faceTool.title}} op één plat vlak, of op meerdere vlakken van één lichaam tegelijk. Het werkt ook op een geïmporteerde STL, waar geen schets is om te veranderen. Selecteer precies één lichaam en klik op {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}} van het lint, naast het gatenpatroon. Je kunt ook met rechts op het lichaam klikken, of het vinden met [[Ctrl]]+[[K]].
 
+![Het venster van het gereedschap Vlak nadat één vlak van een balk is gekozen: richting naar buiten of naar binnen, inspringing, hoekstraal, diepte en de knop Maken.](shot:face-tool)
+
 1. Klik op een plat vlak van het lichaam. Net als bij het gatenpatroon telt het hele platte vlak rond je klik; een gebogen vlak werkt hier niet, ook geen ronde wand. Bij een groep of een bundel loopt het vlak door over onderdelen die elkaar raken, zoals bij het gatenpatroon. Het kiezen blijft open: een klik op een ander vlak van het lichaam voegt het toe, en een klik op een gekozen vlak, of op het deel dat eruit komt, haalt het er weer af. Eén vlak is genoeg.
 2. In het venster, voor alle gekozen vlakken tegelijk:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} voor materiaal op het vlak of {{ui:faceTool.direction.in}} voor een kamer erin. Een kamer gaat niet dieper dan het lichaam achter het vlak; bij een uitgehold lichaam kan ze toch tot in de holte reiken. Bij meerdere vlakken worden alle kamers even diep, dus het vlak met het minste lichaam erachter bepaalt de grens.
@@ -242,6 +244,8 @@ Zijn alle geselecteerde delen van dezelfde soort, zoals meerdere cilinders of me
 ## Schalen in procenten
 
 Om een of meer onderdelen met hetzelfde deel groter of kleiner te maken, zeg alle onderdelen van een printbestand met 20 %, gebruik je {{ui:scalePercent.title}}. Selecteer de onderdelen, klik er met rechts op en kies {{ui:scalePercent.title}}, of zoek het met [[Ctrl]]+[[K]].
+
+![Het venster Schalen in procenten voor twee gekozen onderdelen: Procent of Modelschaal, de nieuwe grootte en Samen of Elk op zijn plek.](shot:scale-percent)
 
 Onder {{ui:scalePercent.percent}} typ je de nieuwe maat als percentage van de huidige: 120 % is een vijfde groter, 50 % half zo groot. Breedte, diepte en hoogte veranderen gelijk, zodat de verhoudingen blijven. De onderkant blijft waar hij is, zodat er niets in de plaat zakt.
 

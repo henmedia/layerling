@@ -460,9 +460,12 @@ function roundBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: B
   const cavity = own(cad.translate(Math.abs(r0 - r1) > TINY ? own(cad.makeCone(r0, r1, top + 1)) : own(cad.makeCylinder(r0, top + 1)), 0, 0, -1));
   let body = own(cad.cut(outer, cavity));
   if (settings.brickV2 && settings.brickType === "cone") {
-    // Leave out tubes strictly outside the cone cavity before fuseAll; glue-fuse interior and cavity-clipped boundary tubes.
-    const minCavityR = Math.min(r0, r1);
-    const maxCavityR = Math.max(r0, r1);
+    // Over z in [0, top] the cavity radius spans between z = 0 (rAtZero) and z = top (r1); leave out tubes strictly
+    // outside that range, clip each boundary tube individually against the cavity, and pass them as one compound so
+    // fuseGlue receives the same operands and preserves edge order and tessellation byte for byte.
+    const rAtZero = Math.abs(r0 - r1) > TINY ? r0 + (r1 - r0) * (1 / (top + 1)) : r0;
+    const minCavityR = Math.min(rAtZero, r1);
+    const maxCavityR = Math.max(rAtZero, r1);
     const inside: ShapeHandle[] = [];
     const boundary: ShapeHandle[] = [];
     const rTube = m.tubeOuter / 2;
@@ -476,7 +479,7 @@ function roundBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: B
       else boundary.push(tube);
     }
     if (boundary.length) {
-      const clipped = own(cad.common(own(cad.fuseAll(boundary)), cavity));
+      const clipped = own(cad.common(boundary.length === 1 ? boundary[0] : own(cad.makeCompound(boundary)), cavity));
       if (cad.getSubShapes(clipped, "solid").length) inside.push(clipped);
     }
     if (inside.length) body = fuseGlue(cad, own, body, inside);

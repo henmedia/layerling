@@ -213,6 +213,8 @@ Cât timp textul este selectat, un cerc albastru subțire arată cercul pe care 
 
 Textul trebuie să urmeze un val sau conturul unei piese în locul unui cerc? Activează {{ui:prop.textPath}} în setările textului. La început textul urmează un val lin. Apasă pe {{ui:inspector.editTextPath}} sau dă dublu clic pe text, iar linia se deschide în vederea schiței, cu celelalte corpuri în jur. Desenează linia cum vrei, cu drepte, arce sau curbe, și încheie schița.
 
+![Un text care urmează propria linie ondulată, văzut de sus, cu comutatorul Pe propria curbă pornit în setări.](shot:text-path)
+
 - Trebuie să fie o singură linie, deschisă sau închisă.
 - Textul stă centrat pe linie și se citește de la stânga la dreapta. Pe o linie închisă merge pe exterior, în sensul acelor de ceasornic, cu mijlocul sus.
 - **{{ui:prop.textPathUpright}}:** Literele rămân drepte în loc să se încline după linie.
@@ -220,3 +222,15 @@ Textul trebuie să urmeze un val sau conturul unei piese în locul unui cerc? Ac
 - Un text prea lung pentru linie primește litere mai mici. În curbe strânse literele se pot atinge sau suprapune; ajută o curbă mai largă sau mai mult {{ui:prop.textSpacing}}.
 
 Linia rămâne pe loc când schimbi cuvintele sau mărimea literelor. Se vede doar cât timp textul este selectat și nu face niciodată parte din model.
+
+## Braille
+
+{{ui:shape.braille}} transformă textul în cupole în relief de braille englez de gradul 1 conform standardului ISO 17049. Tastează unul sau mai multe rânduri în {{ui:braille.text}}: semnele de majusculă, cifră, literă după cifre și punctuația uzuală sunt adăugate automat, iar caracterele din afara tabelului sunt omise și afișate sub câmp.
+
+Valorile implicite respectă ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} și 10,0 mm {{ui:braille.lineSpacing}}. O valoare în afara intervalului ISO 17049 afișează un indiciu discret fără a bloca, iar {{ui:braille.resetIso}} readuce toate cele cinci valori la standard.
+
+Cu {{ui:braille.plate}} activată (implicit), punctele stau pe o placă plană (grosime 2 mm, margine 3 mm) pe care o poți așeza pe un model ca ultim pas. Dezactivează {{ui:braille.plate}} pentru a obține doar punctele pe planul de lucru, gata de grupat cu o suprafață.
+
+Pentru a proteja standardul braille, mânerele de dimensiune nu întind niciodată punctele: cu {{ui:braille.plate}} activată, tragerea sau introducerea lățimii ori adâncimii modifică doar placa pe acea axă (niciodată mai mică decât grila de puncte, punctele rămânând centrate), iar mânerul de înălțime modifică doar {{ui:braille.plateThickness}}. Editarea {{ui:braille.text}} păstrează dimensiunea personalizată a plăcii cât timp punctele încap și o mărește la nevoie; modificarea {{ui:braille.margin}} revine la o bordură uniformă pe toate cele patru laturi. Cu {{ui:braille.plate}} dezactivată, nu se afișează mânere de dimensiune. Corpul este un solid CAD exact cu cupole sferice, astfel încât exportul STEP și uneltele pentru muchii funcționează direct.
+
+> **Sfat:** Imprimă cu o duză de 0,4 mm și așază placa plat pe patul de imprimare cu punctele în sus — așa ies cele mai fine și mai ușor de citit cupole.
