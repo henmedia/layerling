@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
+
 - **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
 
 - **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
