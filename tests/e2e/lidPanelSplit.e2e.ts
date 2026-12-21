@@ -119,6 +119,8 @@ describe("the lid's panel splitting the lid over the compartments", () => {
     expect(find(mount({ split: "doors", hinge: true, latches: 1 }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsSides"));
     act(() => root?.unmount());
     expect(find(mount({ split: "doors", hinge: true, type: "cap" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsCap"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, type: "both" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsCap"));
   });
 
   it("warns that a split lid needs the outside hinge", () => {

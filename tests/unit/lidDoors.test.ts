@@ -113,5 +113,7 @@ describe("double doors", () => {
     expect(error({ split: "doors", hinge: true, handle: "notch" })).toBe("splitDoorsSides");
     expect(error({ split: "doors", hinge: true, hingeStyle: "flush" })).toBe("splitHingeStyle");
     expect(error({ split: "doors", hinge: true, type: "cap" })).toBe("splitDoorsCap");
+    expect(error({ split: "doors", hinge: true, type: "both" })).toBe("splitDoorsCap");
+    expect(error({ split: "doors", type: "both" })).toBe("splitDoorsCap");
   });
 });

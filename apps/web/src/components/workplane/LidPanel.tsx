@@ -1228,9 +1228,9 @@ export function LidPanel({
           {settings.split === "doors" ? (
             // Double doors (Discussion #2907): two halves hinged on the sides across from each other, meeting in the middle.
             <span className="shell-openings-summary" role="status" data-testid="lid-split-status">
-              {!splitHinge.hinge ? t("lid.error.splitDoorsHinge")
+              {settings.type === "cap" || settings.type === "both" ? t("lid.error.splitDoorsCap")
+                : !splitHinge.hinge ? t("lid.error.splitDoorsHinge")
                 : hingeStyle !== "outside" ? t("lid.error.splitHingeStyle")
-                : settings.type === "cap" ? t("lid.error.splitDoorsCap")
                 : settings.latches > 0 || (handleFits && settings.handle !== "none") ? t("lid.error.splitDoorsSides")
                 : t(lidSplitAlongX(splitHinge) ? "lid.splitDoors" : "lid.splitDoorsBack")}
             </span>

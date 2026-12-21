@@ -4281,11 +4281,11 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
   // Double doors swing open on their own hinges, one on each outer side, and meet in the middle, where there is no wall
   // for a latch or a finger notch on the side they open at: magnets keep them shut.
   const doors = options.split === "doors";
+  // A cap's rim (alone or with a lip) would hang down on both sides of where the doors meet, into each other.
+  if (doors && (options.type === "cap" || options.type === "both")) return { error: { code: "splitDoorsCap" } };
   if (doors && !options.hinge) return { error: { code: "splitDoorsHinge" } };
   if (options.hinge && options.hingeStyle !== "outside") return { error: { code: "splitHingeStyle" } };
   if (doors && (options.latches > 0 || options.handle !== "none")) return { error: { code: "splitDoorsSides" } };
-  // A cap's rim would hang down on both sides of where the doors meet, into each other.
-  if (doors && options.type === "cap") return { error: { code: "splitDoorsCap" } };
   const alongX = lidSplitAlongX(options);
   // Without a hinge the lids are cut from the left to the right: latches on the left and right sides, and finger notches
   // on every side, would go into a divider.
