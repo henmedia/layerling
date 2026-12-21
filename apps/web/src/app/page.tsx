@@ -920,15 +920,28 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
 /** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
 type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true };
 
-async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, superseded?: () => boolean): Promise<ProjectShapesSaveResult> {
+async function saveProjectShapes(
+  projectId: string,
+  entry: ProjectShapeCacheEntry,
+  context: ProjectShapeSaveContext,
+  options?: { superseded?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void },
+): Promise<ProjectShapesSaveResult> {
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
+  const superseded = options?.superseded;
   const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes);
   return saveWithLessHistoryIfNeeded(
     entry.history,
     entry.historyIndex,
     (history, historyIndex) => packProjectEntry(projectId, entry, context, history, historyIndex),
-    superseded ? retryQuotaWrite(write, superseded, reportBugReportError) : write,
+    options?.retryQuota === false
+      ? write
+      : retryQuotaWrite(
+          write,
+          superseded ?? (() => false),
+          reportBugReportError,
+          options?.onQuotaRetryFailed ? { onRetryFailed: options.onQuotaRetryFailed } : undefined,
+        ),
     superseded,
   );
 }
@@ -980,7 +993,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
         resolve({ skipped: true });
         return;
       }
-      void saveProjectShapes(projectId, entry, context, superseded).then(resolve, (error) => {
+      void saveProjectShapes(projectId, entry, context, { superseded }).then(resolve, (error) => {
         if (superseded()) resolve({ skipped: true });
         else reject(error);
       });
@@ -4328,6 +4341,15 @@ export default function Home() {
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
     };
+    // Retry a transient QuotaExceededError once in a batch restore; once a retry still fails, stop waiting 350 ms on
+    // every further design that hits full or refused storage.
+    let allowQuotaRetry = true;
+    const restoreSaveOptions = () => ({
+      retryQuota: allowQuotaRetry,
+      onQuotaRetryFailed: () => {
+        allowQuotaRetry = false;
+      },
+    });
     for (let index = 0; index < entries.length; index += 1) {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
       try {
@@ -4367,7 +4389,7 @@ export default function Home() {
             // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
-            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
             if (activeProjectId === refilled.id) setActiveProjectId(null);
             setProjectShapesById((current) => {
               const next = { ...current };
@@ -4432,7 +4454,7 @@ export default function Home() {
         if (restored.description) writeDesignDescription(local.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
-        await saveProjectShapes(local.id, entry, projectShapeSaveContext(local));
+        await saveProjectShapes(local.id, entry, projectShapeSaveContext(local), restoreSaveOptions());
         let project = local;
         // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
         const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
@@ -4494,7 +4516,7 @@ export default function Home() {
           // after the backup (a saved view, a named selection, a measurement) goes with the version it belonged to.
           writeDesignView(taken.id, restored.view ?? null);
           writeReplacedSidecars(taken.id, restored);
-          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
+          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
             void deleteDesignThumbnail(taken.id);
