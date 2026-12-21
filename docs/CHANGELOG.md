@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fifth pass, part 10 (picture frame cuts and turn buttons):** Picture frames: Fit printer cuts on round beds keep every piece on the bed, dovetail, lip and teeth connectors keep clear of keyhole hangers, upright frames, frames used as holes and turn buttons are no longer cut through, one turn button gets the singular text, and frames with turn buttons build several times faster.
+
 - **Whole-project check, twenty-fifth pass, part 6 (split long checks):** The slowest automated checks run as many small cases instead of a few long ones, so a slow case shows by name and none comes near its time limit.
 
 - **Whole-project check, twenty-fifth pass, part 9 (own default texture):** Own default surface texture: it stores only what a new body needs, the note names the pattern actually saved, layer 2 and up keep their part and colour, other tabs see a change at once, and settings files and full backups now carry it.
