@@ -22084,6 +22084,9 @@ export function LayerlingEditor({
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
         if (target.kind === "braille" && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+          // braillePlateWidth/Depth 0 resets that axis back to automatic (grid + 2 * brailleMargin); normalizeShapeCustomizations maps 0 to undefined and omits it above.
+          if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
+          if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;
           // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
           Object.assign(patch, brailleUpdatePatch(target, patch));
         }
