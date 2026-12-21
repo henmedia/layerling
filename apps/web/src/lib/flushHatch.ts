@@ -41,6 +41,13 @@ export type FlushHatchBodyInput = {
   bounds?: THREE.Box3;
 };
 
+export type FlushHatchPreparedPlanes = readonly PlanarFaceGroup[];
+
+export type FlushHatchPlaneCache = {
+  get: (bodyId: string, distTol: number) => FlushHatchPreparedPlanes | null | undefined;
+  set: (bodyId: string, distTol: number, planes: FlushHatchPreparedPlanes, triangleCount: number) => void;
+};
+
 export type FlushHatchOptions = {
   /** Which body pairs to test: selected against all others (default) or all visible bodies against each other. */
   mode?: "selected" | "all";
@@ -48,6 +55,8 @@ export type FlushHatchOptions = {
   maxTrianglesPerBody?: number;
   /** Override minimum distance tolerance in mm. */
   minDistanceTolerance?: number;
+  /** Optional caller-managed plane cache keyed by body ID and distance tolerance. */
+  planeCache?: FlushHatchPlaneCache;
 };
 
 export type FlushHatchResult = {
@@ -78,7 +87,7 @@ type PreparedBody = {
   id: string;
   bounds: THREE.Box3;
   triangleCount: number;
-  planes: PlanarFaceGroup[] | null;
+  planes: FlushHatchPreparedPlanes | null;
 };
 
 type ProjectedTriangle2D = {
@@ -104,18 +113,22 @@ export function bodyTriangleCount(body: FlushHatchBodyInput): number {
   return total;
 }
 
-function computeBodyWorldBounds(body: FlushHatchBodyInput): THREE.Box3 {
-  if (body.bounds && !body.bounds.isEmpty()) return body.bounds.clone();
+export function computeFlushHatchBodyBounds(meshes: readonly FlushHatchMeshInput[]): THREE.Box3 {
   const box = new THREE.Box3();
   const meshBox = new THREE.Box3();
-  for (let i = 0; i < body.meshes.length; i += 1) {
-    const { geometry, matrixWorld } = body.meshes[i];
+  for (let i = 0; i < meshes.length; i += 1) {
+    const { geometry, matrixWorld } = meshes[i];
     if (!geometry.boundingBox) geometry.computeBoundingBox();
     if (!geometry.boundingBox || geometry.boundingBox.isEmpty()) continue;
     meshBox.copy(geometry.boundingBox).applyMatrix4(matrixWorld);
     box.union(meshBox);
   }
   return box;
+}
+
+function computeBodyWorldBounds(body: FlushHatchBodyInput): THREE.Box3 {
+  if (body.bounds && !body.bounds.isEmpty()) return body.bounds;
+  return computeFlushHatchBodyBounds(body.meshes);
 }
 
 /**
@@ -1174,15 +1187,31 @@ export function computeFlushHatch(
   let scratchProjA: Float64Array | undefined;
   let scratchProjB: Float64Array | undefined;
 
+  const planeCache = options.planeCache;
   for (let p = 0; p < pairs.length; p += 1) {
     const [entryA, entryB, distTol] = pairs[p];
     if (!entryA.prepared.planes) {
+      // Each body's planes use its own tolerance (gp24-01), so the cache key is that tolerance, not the pair's.
       const ownTolA = flushDistanceTolerance(entryA.prepared.bounds, entryA.prepared.bounds, minDistTol);
-      entryA.prepared.planes = extractBodyPlanes(entryA.input, ownTolA);
+      const cachedA = planeCache?.get(entryA.prepared.id, ownTolA);
+      if (cachedA) {
+        entryA.prepared.planes = cachedA;
+      } else {
+        const extractedA = extractBodyPlanes(entryA.input, ownTolA);
+        entryA.prepared.planes = extractedA;
+        planeCache?.set(entryA.prepared.id, ownTolA, extractedA, entryA.prepared.triangleCount);
+      }
     }
     if (!entryB.prepared.planes) {
       const ownTolB = flushDistanceTolerance(entryB.prepared.bounds, entryB.prepared.bounds, minDistTol);
-      entryB.prepared.planes = extractBodyPlanes(entryB.input, ownTolB);
+      const cachedB = planeCache?.get(entryB.prepared.id, ownTolB);
+      if (cachedB) {
+        entryB.prepared.planes = cachedB;
+      } else {
+        const extractedB = extractBodyPlanes(entryB.input, ownTolB);
+        entryB.prepared.planes = extractedB;
+        planeCache?.set(entryB.prepared.id, ownTolB, extractedB, entryB.prepared.triangleCount);
+      }
     }
 
     const planesA = entryA.prepared.planes;
@@ -1366,6 +1395,68 @@ export function collectShapeSurfaceMeshes(object: THREE.Object3D): FlushHatchMes
   return meshes;
 }
 
+function buildScaledFlushHatchUvs(result: FlushHatchResult): Float32Array {
+  const spacing = flushHatchSpacing(result.positions);
+  const scaledUvs = new Float32Array(result.uvs.length);
+  const invSpacing = 1 / spacing;
+  for (let i = 0; i < result.uvs.length; i += 1) {
+    scaledUvs[i] = result.uvs[i] * invSpacing;
+  }
+  return scaledUvs;
+}
+
+function sameFloat32Contents(a: ArrayLike<number> | undefined, b: Float32Array): boolean {
+  if (!a || a.length !== b.length) return false;
+  for (let i = 0; i < b.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function syncMaterialClippingPlanes(material: THREE.Material, clippingPlanes: THREE.Plane[] | null): boolean {
+  const prev = material.clippingPlanes;
+  const hadPlanes = Boolean(prev?.length);
+  const hasPlanes = Boolean(clippingPlanes?.length);
+  const sameRef =
+    (!hadPlanes && !hasPlanes) ||
+    (hadPlanes && hasPlanes && prev!.length === clippingPlanes!.length && prev!.every((p, i) => p === clippingPlanes![i]));
+  if (sameRef) return false;
+  material.clippingPlanes = clippingPlanes;
+  if (hadPlanes !== hasPlanes) material.needsUpdate = true;
+  return true;
+}
+
+/**
+ * Updates an existing FlushHatchOverlay mesh in place so the material (and any per-material
+ * plate-split clones in renderFrame.ts) stays alive across drag and selection updates.
+ * Returns true if the geometry or clipping planes changed and a redraw is needed.
+ */
+export function updateFlushHatchMesh(
+  mesh: THREE.Mesh,
+  result: FlushHatchResult,
+  clippingPlanes: THREE.Plane[] | null = null,
+): boolean {
+  const scaledUvs = buildScaledFlushHatchUvs(result);
+  const prevGeo = mesh.geometry;
+  const prevPos = prevGeo.getAttribute("position")?.array as Float32Array | undefined;
+  const prevUv = prevGeo.getAttribute("uv")?.array as Float32Array | undefined;
+  let changed = false;
+
+  if (!sameFloat32Contents(prevPos, result.positions) || !sameFloat32Contents(prevUv, scaledUvs)) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(result.positions, 3));
+    geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
+    mesh.geometry = geometry;
+    prevGeo.dispose();
+    changed = true;
+  }
+
+  if (!Array.isArray(mesh.material) && syncMaterialClippingPlanes(mesh.material, clippingPlanes)) {
+    changed = true;
+  }
+  return changed;
+}
+
 /**
  * Builds a single Three.js overlay Mesh for a FlushHatchResult, ready to sit above faces
  * (-3 polygonOffset) and behind edge lines and helper lines (renderOrder -1, depthWrite false).
@@ -1375,12 +1466,7 @@ export function buildFlushHatchMesh(
   clippingPlanes: THREE.Plane[] | null = null,
 ): THREE.Mesh | null {
   if (result.triangleCount === 0) return null;
-  const spacing = flushHatchSpacing(result.positions);
-  const scaledUvs = new Float32Array(result.uvs.length);
-  const invSpacing = 1 / spacing;
-  for (let i = 0; i < result.uvs.length; i += 1) {
-    scaledUvs[i] = result.uvs[i] * invSpacing;
-  }
+  const scaledUvs = buildScaledFlushHatchUvs(result);
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(result.positions, 3));

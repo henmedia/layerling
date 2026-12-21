@@ -104,7 +104,17 @@ import { cadFaceHighlightColor, cadFaceHighlightPositions, type CadFacePick } fr
 import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { buildFlushHatchMesh, collectShapeSurfaceMeshes, computeFlushHatch, type FlushHatchBodyInput } from "@/lib/flushHatch";
+import {
+  buildFlushHatchMesh,
+  collectShapeSurfaceMeshes,
+  computeFlushHatch,
+  computeFlushHatchBodyBounds,
+  updateFlushHatchMesh,
+  type FlushHatchBodyInput,
+  type FlushHatchMeshInput,
+  type FlushHatchPlaneCache,
+  type FlushHatchPreparedPlanes,
+} from "@/lib/flushHatch";
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
@@ -2193,6 +2203,92 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
 
 const FLUSH_HATCH_DRAG_THROTTLE_MS = 90;
 const FLUSH_HATCH_DRAG_BUDGET_MS = 12;
+const FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES = 200_000;
+
+type FlushHatchMeshStamp = {
+  geometry: THREE.BufferGeometry;
+  pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  posVersion: number;
+  posCount: number;
+  index: THREE.BufferAttribute | null;
+  indexVersion: number;
+  indexCount: number;
+  matrix: Float64Array;
+};
+
+type FlushHatchCachedBody = {
+  stamps: FlushHatchMeshStamp[];
+  bounds: THREE.Box3;
+  planes: FlushHatchPreparedPlanes | null;
+  planesDistTol: number;
+  planesTriangleCount: number;
+};
+
+type FlushHatchOverlayCache = {
+  bodies: Map<string, FlushHatchCachedBody>;
+  bodyOrder: string[];
+  selectedIds: string[];
+  sectionPlane: THREE.Plane | null;
+  mesh: THREE.Mesh | null;
+  totalCachedPlaneTriangles: number;
+};
+
+const flushHatchOverlayCaches = new WeakMap<ThreeState, FlushHatchOverlayCache>();
+
+function attributeVersion(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null | undefined): number {
+  if (!attr) return -1;
+  return "data" in attr ? attr.data.version : attr.version;
+}
+
+function meshStampsMatch(stamps: readonly FlushHatchMeshStamp[], meshes: readonly FlushHatchMeshInput[]): boolean {
+  if (stamps.length !== meshes.length) return false;
+  for (let i = 0; i < meshes.length; i += 1) {
+    const s = stamps[i];
+    const m = meshes[i];
+    if (s.geometry !== m.geometry) return false;
+    const pos = m.geometry.getAttribute("position");
+    if (s.pos !== pos || s.posVersion !== attributeVersion(pos) || s.posCount !== (pos?.count ?? 0)) return false;
+    const idx = m.geometry.getIndex();
+    if (s.index !== idx || s.indexVersion !== attributeVersion(idx) || s.indexCount !== (idx?.count ?? 0)) return false;
+    const e = m.matrixWorld.elements;
+    const sm = s.matrix;
+    for (let k = 0; k < 16; k += 1) {
+      if (sm[k] !== e[k]) return false;
+    }
+  }
+  return true;
+}
+
+function captureMeshStamps(meshes: readonly FlushHatchMeshInput[]): FlushHatchMeshStamp[] {
+  const stamps = new Array<FlushHatchMeshStamp>(meshes.length);
+  for (let i = 0; i < meshes.length; i += 1) {
+    const { geometry, matrixWorld } = meshes[i];
+    const pos = geometry.getAttribute("position");
+    const idx = geometry.getIndex();
+    const matrix = new Float64Array(16);
+    const e = matrixWorld.elements;
+    for (let k = 0; k < 16; k += 1) matrix[k] = e[k];
+    stamps[i] = {
+      geometry,
+      pos,
+      posVersion: attributeVersion(pos),
+      posCount: pos?.count ?? 0,
+      index: idx,
+      indexVersion: attributeVersion(idx),
+      indexCount: idx?.count ?? 0,
+      matrix,
+    };
+  }
+  return stamps;
+}
+
+function stringArraysEqual(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
 
 /**
  * Recomputes and updates the flush-face hatch overlay for the current selection (#2902).
@@ -2210,6 +2306,7 @@ export function syncFlushHatchOverlay(
   if (!state?.flushHatchLayer) return;
   state.flushHatchSelectedIds = [...selectedIds];
   if (!enabled || selectedIds.length === 0 || state.officialShapeLayerActive || state.shapeRecords.size < 2) {
+    flushHatchOverlayCaches.delete(state);
     if (state.flushHatchLayer.children.length > 0) {
       disposeChildren(state.flushHatchLayer);
       state.needsRender = true;
@@ -2220,6 +2317,11 @@ export function syncFlushHatchOverlay(
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
   if (throttled) {
     if ((state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_DRAG_BUDGET_MS) {
+      const prev = flushHatchOverlayCaches.get(state);
+      if (prev) {
+        prev.mesh = null;
+        prev.bodyOrder = [];
+      }
       if (state.flushHatchLayer.children.length > 0) {
         disposeChildren(state.flushHatchLayer);
         state.needsRender = true;
@@ -2232,27 +2334,147 @@ export function syncFlushHatchOverlay(
   }
 
   const start = now;
+  const prevCache = flushHatchOverlayCaches.get(state);
+  const nextBodies = new Map<string, FlushHatchCachedBody>();
+  const nextBodyOrder: string[] = [];
   const bodies: FlushHatchBodyInput[] = [];
+  let anyBodyChanged = !prevCache;
+  let totalCachedPlaneTriangles = 0;
+
   state.shapeRecords.forEach((record, id) => {
     if (record.shape.hidden || !record.object.visible) return;
     const meshes = collectShapeSurfaceMeshes(record.object);
     if (meshes.length === 0) return;
-    bodies.push({ id, meshes });
+
+    const prevBody = prevCache?.bodies.get(id);
+    let entry: FlushHatchCachedBody;
+    if (prevBody && meshStampsMatch(prevBody.stamps, meshes)) {
+      entry = prevBody;
+      totalCachedPlaneTriangles += entry.planesTriangleCount;
+    } else {
+      anyBodyChanged = true;
+      entry = {
+        stamps: captureMeshStamps(meshes),
+        bounds: computeFlushHatchBodyBounds(meshes),
+        planes: null,
+        planesDistTol: 0,
+        planesTriangleCount: 0,
+      };
+    }
+    nextBodies.set(id, entry);
+    nextBodyOrder.push(id);
+    bodies.push({ id, meshes, bounds: entry.bounds });
   });
 
-  const result = computeFlushHatch(bodies, selectedIds);
+  const layerChildren = state.flushHatchLayer.children;
+  const layerIntact = prevCache
+    ? prevCache.mesh
+      ? layerChildren.length === 1 && layerChildren[0] === prevCache.mesh
+      : layerChildren.length === 0
+    : false;
+
+  if (
+    prevCache &&
+    !anyBodyChanged &&
+    layerIntact &&
+    stringArraysEqual(prevCache.bodyOrder, nextBodyOrder) &&
+    stringArraysEqual(prevCache.selectedIds, selectedIds)
+  ) {
+    prevCache.bodies = nextBodies;
+    prevCache.totalCachedPlaneTriangles = totalCachedPlaneTriangles;
+    if (prevCache.sectionPlane !== state.sectionPlane) {
+      prevCache.sectionPlane = state.sectionPlane;
+      if (prevCache.mesh && !Array.isArray(prevCache.mesh.material)) {
+        const mat = prevCache.mesh.material;
+        const planes = state.sectionPlane ? [state.sectionPlane] : null;
+        const changed = Boolean(mat.clippingPlanes?.length) !== Boolean(planes?.length);
+        mat.clippingPlanes = planes;
+        if (changed) mat.needsUpdate = true;
+        state.needsRender = true;
+      }
+    }
+    state.flushHatchLastSyncMs = start;
+    state.flushHatchLastDurationMs = 0;
+    return;
+  }
+
+  const planeCache: FlushHatchPlaneCache = {
+    get(bodyId, distTol) {
+      const entry = nextBodies.get(bodyId);
+      if (entry && entry.planes && entry.planesDistTol === distTol) return entry.planes;
+      return null;
+    },
+    set(bodyId, distTol, planes, triangleCount) {
+      const entry = nextBodies.get(bodyId);
+      if (!entry) return;
+      totalCachedPlaneTriangles -= entry.planesTriangleCount;
+      if (triangleCount > FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES) {
+        entry.planes = null;
+        entry.planesDistTol = 0;
+        entry.planesTriangleCount = 0;
+        return;
+      }
+      if (totalCachedPlaneTriangles + triangleCount > FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES) {
+        for (const [otherId, other] of nextBodies) {
+          if (otherId === bodyId || !other.planes) continue;
+          totalCachedPlaneTriangles -= other.planesTriangleCount;
+          other.planes = null;
+          other.planesDistTol = 0;
+          other.planesTriangleCount = 0;
+          if (totalCachedPlaneTriangles + triangleCount <= FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES) break;
+        }
+      }
+      entry.planes = planes;
+      entry.planesDistTol = distTol;
+      entry.planesTriangleCount = triangleCount;
+      totalCachedPlaneTriangles += triangleCount;
+    },
+  };
+
+  const result = computeFlushHatch(bodies, selectedIds, { planeCache });
   const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - start;
   state.flushHatchLastSyncMs = start;
   state.flushHatchLastDurationMs = elapsed;
 
-  disposeChildren(state.flushHatchLayer);
   const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
-  const mesh = buildFlushHatchMesh(result, clippingPlanes);
-  if (mesh) {
-    setObjectRenderLayer(mesh, RENDER_LAYER_PREVIEWS);
-    state.flushHatchLayer.add(mesh);
+  let activeMesh: THREE.Mesh | null = null;
+  if (result.triangleCount === 0) {
+    if (state.flushHatchLayer.children.length > 0) {
+      disposeChildren(state.flushHatchLayer);
+      state.needsRender = true;
+    }
+  } else {
+    const existing =
+      state.flushHatchLayer.children.length === 1 &&
+      state.flushHatchLayer.children[0] instanceof THREE.Mesh &&
+      state.flushHatchLayer.children[0].name === "FlushHatchOverlay"
+        ? (state.flushHatchLayer.children[0] as THREE.Mesh)
+        : null;
+    if (existing) {
+      if (updateFlushHatchMesh(existing, result, clippingPlanes)) {
+        state.needsRender = true;
+      }
+      activeMesh = existing;
+    } else {
+      disposeChildren(state.flushHatchLayer);
+      const mesh = buildFlushHatchMesh(result, clippingPlanes);
+      if (mesh) {
+        setObjectRenderLayer(mesh, RENDER_LAYER_PREVIEWS);
+        state.flushHatchLayer.add(mesh);
+        activeMesh = mesh;
+      }
+      state.needsRender = true;
+    }
   }
-  state.needsRender = true;
+
+  flushHatchOverlayCaches.set(state, {
+    bodies: nextBodies,
+    bodyOrder: nextBodyOrder,
+    selectedIds: [...selectedIds],
+    sectionPlane: state.sectionPlane,
+    mesh: activeMesh,
+    totalCachedPlaneTriangles,
+  });
 }
 
 /** The bodies the view shows now, also while the edge tools draw them on their own (#2234). */
