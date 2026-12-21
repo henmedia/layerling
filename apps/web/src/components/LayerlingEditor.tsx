@@ -21793,8 +21793,8 @@ export function LayerlingEditor({
           }
         });
         // size on its own is the footprint, as in create_shape: without it a catalogue shape, which keeps a width and
-        // a depth, worked the size out of those again and nothing changed. A thread and a bent tube read size themselves.
-        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube") {
+        // a depth, worked the size out of those again and nothing changed. A thread, bent tube and building brick read size themselves.
+        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube" && target.kind !== "brick") {
           // A profiled tube's size is across flats: a hexagon is wider than deep (#2556).
           const box = (target.kind === "tube" || target.kind === "ring") && patch.width === undefined && patch.depth === undefined
             ? tubeProfileFootprint(tubeProfilesOf({ bentTubeProfile: (params.bentTubeProfile ?? target.bentTubeProfile) as WorkplaneShape["bentTubeProfile"] }).profile, patch.size)
