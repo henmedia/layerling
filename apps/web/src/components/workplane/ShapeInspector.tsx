@@ -12343,16 +12343,33 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
 
 /** The folding handle card's wiring (Discussion #1897): the mount and measures it was made with, and making it again with others. */
 /** The pictures the marked words of the energy chain's print hint show in a bubble. */
-const ENERGY_CHAIN_TIPS: Record<string, { label: MessageKey; picture: string }> = {
-  wall: { label: "energyChain.tip.wall", picture: "assets/editor/energy-chain/support-end-piece.webp" },
-  pin: { label: "energyChain.tip.pin", picture: "assets/editor/energy-chain/support-last-link.webp" },
-  settings: { label: "energyChain.tip.settings", picture: "assets/editor/energy-chain/support-settings-hu.webp" },
+const ENERGY_CHAIN_TIPS: Record<string, { label: MessageKey; pictures: string[] }> = {
+  // Where to paint the support, and the piece sliced with it.
+  wall: { label: "energyChain.tip.wall", pictures: ["assets/editor/energy-chain/support-end-piece.webp", "assets/editor/energy-chain/sliced-end-piece.webp"] },
+  pin: { label: "energyChain.tip.pin", pictures: ["assets/editor/energy-chain/support-last-link.webp", "assets/editor/energy-chain/sliced-last-link.webp"] },
+  settings: { label: "energyChain.tip.settings", pictures: ["assets/editor/energy-chain/support-settings-hu.webp"] },
 };
 
 /**
  * A print hint whose {wall}, {pin} and {settings} stand for words drawn in another colour, underlined with dots: pointed
  * at, or tapped, they show their picture in a bubble. A language whose text leaves one out shows no picture for it.
  */
+function openTipFor(word: HTMLElement, pictures: number) {
+  // Room above the word inside the panel, against the bubble's height (shown by now on hover or focus; guessed while its pictures load).
+  word.removeAttribute("data-below");
+  // The top of the nearest box that scrolls (the panel) clips the bubble, not the window's.
+  let panelTop = 0;
+  for (let box = word.parentElement; box; box = box.parentElement) {
+    const overflow = getComputedStyle(box).overflowY;
+    if (overflow !== "visible") panelTop = Math.max(panelTop, box.getBoundingClientRect().top);
+  }
+  // The bubble stands on the hint's paragraph, not on the word.
+  const room = (word.closest(".energy-chain-print-hint") ?? word).getBoundingClientRect().top - Math.max(panelTop, 0);
+  const shown = word.querySelector(".energy-chain-tip-bubble")?.getBoundingClientRect().height ?? 0;
+  const height = shown > 40 ? shown : 190 * pictures + 40;
+  word.toggleAttribute("data-below", room < height + 12);
+}
+
 function EnergyChainTipText({ text }: { text: string }) {
   const parts = text.split(/\{(wall|pin|settings)\}/);
   return (
@@ -12361,10 +12378,17 @@ function EnergyChainTipText({ text }: { text: string }) {
         if (index % 2 === 0) return part;
         const tip = ENERGY_CHAIN_TIPS[part];
         return (
-          <span key={index} className="energy-chain-tip" tabIndex={0}>
+          <span
+            key={index}
+            className="energy-chain-tip"
+            tabIndex={0}
+            // The bubble opens above the text, or below it where there is no room above in the window.
+            onMouseEnter={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
+            onFocus={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
+          >
             {t(tip.label)}
             <span className={`energy-chain-tip-bubble energy-chain-tip-${part}`} role="tooltip">
-              <img src={tip.picture} alt={t(tip.label)} />
+              {tip.pictures.map((picture) => <img key={picture} src={picture} alt={t(tip.label)} />)}
             </span>
           </span>
         );

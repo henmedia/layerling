@@ -23009,6 +23009,10 @@ html[data-theme="dark"] .name-tag-logo-header {
   background: #fffaf3;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(192, 106, 10, 0.5);
 }
+.shape-inspector .energy-chain-tip[data-below] .energy-chain-tip-bubble {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
 .shape-inspector .energy-chain-tip:hover .energy-chain-tip-bubble,
 .shape-inspector .energy-chain-tip:focus .energy-chain-tip-bubble {
   display: block;
@@ -23018,6 +23022,9 @@ html[data-theme="dark"] .name-tag-logo-header {
   width: 100%;
   height: auto;
   border-radius: 4px;
+}
+.shape-inspector .energy-chain-tip-bubble img + img {
+  margin-top: 6px;
 }
 .shape-inspector .energy-chain-tip-settings img {
   width: auto;
