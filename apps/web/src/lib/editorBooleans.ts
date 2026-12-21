@@ -4938,17 +4938,25 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // so a group that stretches it does not draw what restoreGroupedChildren produces.
     if (child.kind === "bearing" && !child.importedMesh && !child.cadBrep) return false;
-    // A Wall-System (Skadis) part whose minimum dimensions clamp in canonicalizeShape cannot open at its stretched box.
-    if (child.kind === "skadis" && !child.importedMesh && !child.cadBrep) {
+    // Any single-level parametric leaf whose canonicalized restored box diverges from the stretched box
+    // (clamped Wall-System parts, snapped thread/Gridfinity/pipeClamp/pulley sizes, or round-only shapes
+    // such as involute gear/star/knurl/hirth stretched unevenly) cannot open as drawn.
+    if (!child.groupedShapes?.length && !child.importedMesh && !child.cadBrep) {
       const wantedWidth = shapeWidth(child) * partScale.width;
       const wantedDepth = shapeDepth(child) * partScale.depth;
       const wantedHeight = child.height * partScale.height;
+      const asEllipse = Math.abs(wantedWidth - wantedDepth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
+      const parametricSizePatch = child.kind === "pulley" || child.kind === "hinge"
+        ? pulleySizedPatch(child, { width: wantedWidth, depth: wantedDepth, height: wantedHeight })
+        : null;
       const clamped = canonicalizeShape({
         ...child,
+        ...asEllipse,
         width: wantedWidth,
         depth: wantedDepth,
         height: wantedHeight,
         size: resizedShapeSize(wantedWidth, wantedDepth),
+        ...(parametricSizePatch ?? {}),
       });
       const close = (a: number, b: number) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(a), Math.abs(b));
       if (!close(shapeWidth(clamped), wantedWidth) || !close(shapeDepth(clamped), wantedDepth) || !close(clamped.height, wantedHeight)) return false;
