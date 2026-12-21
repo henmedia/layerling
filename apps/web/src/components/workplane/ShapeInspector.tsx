@@ -12342,6 +12342,37 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
 }
 
 /** The folding handle card's wiring (Discussion #1897): the mount and measures it was made with, and making it again with others. */
+/** The pictures the marked words of the energy chain's print hint show in a bubble. */
+const ENERGY_CHAIN_TIPS: Record<string, { label: MessageKey; picture: string }> = {
+  wall: { label: "energyChain.tip.wall", picture: "assets/editor/energy-chain/support-end-piece.webp" },
+  pin: { label: "energyChain.tip.pin", picture: "assets/editor/energy-chain/support-last-link.webp" },
+  settings: { label: "energyChain.tip.settings", picture: "assets/editor/energy-chain/support-settings-hu.webp" },
+};
+
+/**
+ * A print hint whose {wall}, {pin} and {settings} stand for words drawn in another colour, underlined with dots: pointed
+ * at, or tapped, they show their picture in a bubble. A language whose text leaves one out shows no picture for it.
+ */
+function EnergyChainTipText({ text }: { text: string }) {
+  const parts = text.split(/\{(wall|pin|settings)\}/);
+  return (
+    <span>
+      {parts.map((part, index) => {
+        if (index % 2 === 0) return part;
+        const tip = ENERGY_CHAIN_TIPS[part];
+        return (
+          <span key={index} className="energy-chain-tip" tabIndex={0}>
+            {t(tip.label)}
+            <span className={`energy-chain-tip-bubble energy-chain-tip-${part}`} role="tooltip">
+              <img src={tip.picture} alt={t(tip.label)} />
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export type EnergyChainControls = {
   settings: EnergyChainSettings;
   /** The chain's box on the plate and the build plate's, in mm: a chain bigger than the plate says so. */
@@ -12451,7 +12482,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
           <ToggleProperty label={t("energyChain.windows")} value={settings.windows} disabled={disabled} onChange={(windows) => regenerate({ windows })} />
           <ToggleProperty label={t("energyChain.ends")} value={settings.ends} disabled={disabled} onChange={(ends) => regenerate({ ends, links: linksForLength(settings.size, ends, length) })} />
           <p className="name-tag-hint">{t("energyChain.printHint")}</p>
-          <p className="name-tag-hint">{t(settings.ends ? "energyChain.endsPrintHint" : "energyChain.noEndsPrintHint")}</p>
+          <p className="name-tag-hint energy-chain-print-hint"><EnergyChainTipText text={t(settings.ends ? "energyChain.endsPrintHint" : "energyChain.noEndsPrintHint")} /></p>
           {busy ? <p className="name-tag-hint">{t("energyChain.building")}</p> : null}
           {tooBig && !busy ? (
             <p className="name-tag-hint icon-tag-card-error" role="alert">
