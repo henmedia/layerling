@@ -111,11 +111,11 @@ function introducesOpenCutBoundary(resultPositions: number[], sourceMesh: MeshDa
  * flush lay its walls exactly on the body's own, and the two meshes differ in the last digits, so the cut left skins of
  * no thickness along the old walls (Discussion #2904).
  */
-const wallWidenedCutters = new WeakSet<WorkplaneShape>();
+const wallWidenedCutters = new WeakMap<WorkplaneShape, WorkplaneShape>();
 
 export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   const padded = paddedCutterShapeBase(shape);
-  if (!widensEvenlyWhenScaled(shape)) wallWidenedCutters.add(padded);
+  if (!widensEvenlyWhenScaled(shape)) wallWidenedCutters.set(padded, shape);
   return padded;
 }
 
@@ -166,36 +166,52 @@ export function widenedCutterMesh(data: MeshData, distance: number): MeshData {
 }
 
 /**
- * The mesh of a padded cutter. One whose walls were not scaled out (see wallWidenedCutters) is built as a solid first,
- * which joins the corners the mesh shares, and its walls are pushed out on that: joining by position here would tear a
- * mesh whose corners differ in the last digits. A mesh the kernel refuses widened stays as it was.
+ * A cutter whose walls were not scaled out (see wallWidenedCutters), built as a solid and pushed out along its walls. It
+ * is built as a solid first, which joins the corners the mesh shares, and widened on that: joining by position would tear
+ * a mesh whose corners differ in the last digits. It is the shape as it was, without the vertical padding, that is
+ * widened: the walls moving out already do that at its ends, and both together would stand a hair too far proud for the
+ * kernel to fold the step away again (#1133). Null where it does not apply or the kernel refuses the widened mesh; the
+ * caller owns the solid.
  */
-function cutterMeshData(runtime: ManifoldToplevel | null, padded: WorkplaneShape): MeshData {
-  const data = meshForShape(padded);
-  if (!runtime || !wallWidenedCutters.has(padded)) return data;
+function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape): { data: MeshData; solid: ManifoldSolid } | null {
+  const original = wallWidenedCutters.get(padded);
+  if (!runtime || !original) return null;
   const created: ManifoldSolid[] = [];
   try {
+    const data = meshForShape(original);
     const plain = manifoldFromMeshData(runtime, data);
     created.push(plain);
-    if (plain.status() !== "NoError" || plain.numTri() < 1) return data;
+    if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
     const mesh = plain.getMesh();
+    let wide: MeshData;
     try {
       const vertices: Vec3[] = [];
       for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) vertices.push([mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]]);
       const faces: [number, number, number][] = [];
       for (let i = 0; i + 2 < mesh.triVerts.length; i += 3) faces.push([mesh.triVerts[i], mesh.triVerts[i + 1], mesh.triVerts[i + 2]]);
-      const wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING);
-      const check = manifoldFromMeshData(runtime, wide);
-      created.push(check);
-      return check.status() === "NoError" && check.numTri() > 0 ? wide : data;
+      wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING);
     } finally {
       disposeManifold(mesh);
     }
+    const solid = manifoldFromMeshData(runtime, wide);
+    if (solid.status() !== "NoError" || solid.numTri() < 1) {
+      disposeManifold(solid);
+      return null;
+    }
+    return { data: wide, solid };
   } catch {
-    return data;
+    return null;
   } finally {
     created.forEach(disposeManifold);
   }
+}
+
+/** The mesh of a padded cutter: widened where widenedCutter applies, else as the padded shape gives it. */
+function cutterMeshData(runtime: ManifoldToplevel | null, padded: WorkplaneShape): MeshData {
+  const wide = widenedCutter(runtime, padded);
+  if (!wide) return meshForShape(padded);
+  disposeManifold(wide.solid);
+  return wide.data;
 }
 
 function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
@@ -1061,7 +1077,7 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return primitive;
   }
 
-  const solid = manifoldFromMeshData(runtime, cutterMeshData(runtime, shape));
+  const solid = widenedCutter(runtime, shape)?.solid ?? manifoldFromMeshData(runtime, meshForShape(shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
   if (solid.status() !== "NoError") return solid;
@@ -3657,8 +3673,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
  * rests on a face inside the body - a hole on the top of a plate, to take a peg off it - it cut that thousandth into the
  * face too, and the step round the hole showed as a line on the plate (#1133). The kernel folds walls that thin away.
  */
-// A hole that is not scaled out is pushed out along its walls too (cutterMeshData), so its end can stand a little more than one padding proud.
-const CUT_STEP_TOLERANCE = CUTTER_PADDING * 3.5;
+const CUT_STEP_TOLERANCE = CUTTER_PADDING * 2;
 
 /**
  * Whether folding thin walls away left the solid's shape alone. Folding a step a few thousandths high moves next to no
