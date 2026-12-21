@@ -14,6 +14,8 @@ import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, sp
 /** The name 3DxWare lists the page under in its own settings, where its buttons are set. */
 const APP_NAME = "Layerling";
 const RETRY_GAP_MS = 30_000;
+const INFO_TIMEOUT_MS = 3_000;
+const HANDSHAKE_TIMEOUT_MS = 5_000;
 
 export type SpaceMouseDriverState = "off" | "searching" | "connected" | "notFound";
 
@@ -36,6 +38,9 @@ let socket: WebSocket | null = null;
 let session: NavlibSession | null = null;
 let lastAttempt = -Infinity;
 let connecting = false;
+let connectGeneration = 0;
+let fetchAbort: AbortController | null = null;
+let handshakeTimer: ReturnType<typeof setTimeout> | null = null;
 const models: NavlibModel[] = [];
 const commandListeners = new Set<(id: string) => void>();
 const commandSets = new Map<string, NavlibActionSet>();
@@ -79,12 +84,15 @@ function sendFocus() {
 
 /** Sends the button panel's commands when they changed since the last time this connection sent them. */
 function sendCommands() {
-  if (!session?.ready || !commandSets.size) return;
+  const current = session;
+  if (!current?.ready || !commandSets.size) return;
   const sets = [...commandSets.values()];
   const signature = JSON.stringify([sets, activeSet]);
   if (signature === sentCommands) return;
   sentCommands = signature;
-  session.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => { sentCommands = ""; });
+  current.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => {
+    if (session === current) sentCommands = "";
+  });
 }
 
 /** Takes back what 3DxWare switched on in a view (the pivot ball, the paused turntable) when it can no longer switch it off. */
@@ -94,12 +102,58 @@ function releaseView(model: NavlibModel | null) {
   model.write("motion", false);
 }
 
+function clearHandshakeTimer() {
+  if (handshakeTimer !== null) {
+    clearTimeout(handshakeTimer);
+    handshakeTimer = null;
+  }
+}
+
+async function fetchNavlibInfo(controller: AbortController | null, timeoutMs: number): Promise<ReturnType<typeof parseNavlibInfo>> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let onAbort: (() => void) | null = null;
+  const stopped = new Promise<null>((resolve) => {
+    onAbort = () => resolve(null);
+    controller?.signal.addEventListener("abort", onAbort, { once: true });
+    timer = setTimeout(() => {
+      controller?.abort();
+      resolve(null);
+    }, timeoutMs);
+  });
+  const request = (async () => {
+    try {
+      const response = await fetch(NAVLIB_INFO_URL, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      return response.ok ? parseNavlibInfo(await response.text()) : null;
+    } catch {
+      return null;
+    }
+  })();
+  try {
+    return await Promise.race([request, stopped]);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    if (onAbort) controller?.signal.removeEventListener("abort", onAbort);
+  }
+}
+
 function closeConnection() {
+  connectGeneration += 1;
+  connecting = false;
+  const pendingFetch = fetchAbort;
+  fetchAbort = null;
+  pendingFetch?.abort();
+  clearHandshakeTimer();
   releaseView(models[models.length - 1] ?? null);
-  session?.close();
+  const currentSession = session;
   session = null;
+  currentSession?.close();
   sentCommands = "";
   if (socket) {
+    socket.onmessage = null;
     socket.onclose = null;
     socket.close();
   }
@@ -113,48 +167,69 @@ async function connect() {
     if (status.state === "off") setStatus({ state: "searching", error: null });
     return;
   }
+  const generation = ++connectGeneration;
   connecting = true;
   try {
-    await openConnection();
+    await openConnection(generation);
   } finally {
-    connecting = false;
+    if (connectGeneration === generation) connecting = false;
   }
 }
 
-async function openConnection() {
+async function openConnection(generation: number) {
   lastAttempt = performance.now();
   setStatus({ state: "searching", error: null });
-  let info: ReturnType<typeof parseNavlibInfo> = null;
-  try {
-    const response = await fetch(NAVLIB_INFO_URL, { cache: "no-store", headers: { Accept: "application/json" } });
-    info = response.ok ? parseNavlibInfo(await response.text()) : null;
-  } catch {
-    info = null;
-  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  fetchAbort = controller;
+  const info = await fetchNavlibInfo(controller, INFO_TIMEOUT_MS);
+  if (fetchAbort === controller) fetchAbort = null;
+  if (connectGeneration !== generation) return;
   if (!info || !currentSpaceMouseDriverSettings().enabled || socket) {
     if (!socket) setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
     return;
   }
   setStatus({ serverVersion: info.version });
-  const opened = new WebSocket(navlibSocketUrl(info.port), ["wamp"]);
+  if (connectGeneration !== generation || !currentSpaceMouseDriverSettings().enabled || socket) return;
+  let opened: WebSocket;
+  try {
+    opened = new WebSocket(navlibSocketUrl(info.port), ["wamp"]);
+  } catch {
+    setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+    return;
+  }
   socket = opened;
-  session = new NavlibSession(APP_NAME, window.location.href, {
-    send: (message) => { if (opened.readyState === WebSocket.OPEN) opened.send(JSON.stringify(message)); },
+  let current: NavlibSession | null = null;
+  current = new NavlibSession(APP_NAME, window.location.href, {
+    send: (message) => { if (socket === opened && opened.readyState === WebSocket.OPEN) opened.send(JSON.stringify(message)); },
     model: () => models[models.length - 1] ?? null,
     ready: () => {
+      if (session !== current) return;
+      clearHandshakeTimer();
       setStatus({ state: "connected", error: null });
       sendFocus();
       sendCommands();
     },
-    command: (id) => commandListeners.forEach((listener) => listener(id)),
+    command: (id) => {
+      if (session !== current) return;
+      commandListeners.forEach((listener) => listener(id));
+    },
     failed: (reason) => {
+      if (session !== current) return;
       setStatus({ error: reason });
       closeConnection();
-      setStatus({ state: "notFound" });
+      setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
     },
   });
-  const current = session;
-  opened.onmessage = (event) => current.handle(String(event.data));
+  session = current;
+  handshakeTimer = setTimeout(() => {
+    if (session !== current || current.ready) return;
+    closeConnection();
+    setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+  }, HANDSHAKE_TIMEOUT_MS);
+  opened.onmessage = (event) => {
+    if (socket !== opened || session !== current) return;
+    current.handle(String(event.data));
+  };
   opened.onclose = () => {
     if (socket !== opened) return;
     closeConnection();
