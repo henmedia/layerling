@@ -1,22 +1,22 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { normalizeSkadisBoardPattern, normalizeSkadisPatternRib, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { mcpSkadisUpdatePatch } from "@/lib/mcpShapeSettings";
+import type { WorkplaneShape } from "@/types/layerling";
 
 describe("Audit gp24-11: MCP update_object clears board-only Wall-System fields when skadisPart leaves board", () => {
   it("clears skadisBoardPattern, skadisPatternRib, chamfer, split, screw spacing/size, and open edges when skadisPart changes away from board", () => {
-    const source = readFileSync(resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    const startAnchor = 'if (target.kind === "skadis" && params.skadisBoardPattern !== undefined)';
-    const endAnchor = "if (settings.cornerFillet !== undefined && target.cornerFillets)";
-    const start = source.indexOf(startAnchor);
-    expect(start).toBeGreaterThan(-1);
-    const end = source.indexOf(endAnchor, start);
-    expect(end).toBeGreaterThan(start);
-    const block = source.slice(start, end);
-
-    // Must clear board-only fields when the resulting skadisPart is not "board" (matching ShapeInspector.tsx).
-    expect(block).toMatch(/normalizeSkadisPart\(patch\.skadisPart \?\? target\.skadisPart\)\s*!==\s*"board"/);
+    // Since gp24-06 the MCP update path does this in mcpSkadisUpdatePatch, clearing what ShapeInspector clears on a part switch.
+    const boardAsset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const board = {
+      ...makeShapeFromAsset(boardAsset, { x: 0, z: 0 }, { skadisBoardPattern: "voronoi", skadisPatternRib: 4 }),
+      skadisSlotChamfer: 0.6,
+      skadisSplitBed: 256,
+      skadisScrewSpacing: 120,
+      skadisScrewSize: 4,
+      skadisOpenEdges: true,
+    } as WorkplaneShape;
+    const out = mcpSkadisUpdatePatch(board, { skadisPart: "bin" }, { skadisPart: "bin" });
     for (const key of [
       "skadisBoardPattern",
       "skadisPatternRib",
@@ -25,12 +25,13 @@ describe("Audit gp24-11: MCP update_object clears board-only Wall-System fields 
       "skadisScrewSpacing",
       "skadisScrewSize",
       "skadisOpenEdges",
-    ]) {
-      expect(block, `missing clear for ${key}`).toContain(`"${key}"`);
+    ] as const) {
+      expect(key in out, `missing clear for ${key}`).toBe(true);
+      expect(out[key], key).toBeUndefined();
     }
-    // Keeps gp23-03 solid-board rib guard intact as well.
-    expect(block).toContain('normalizeSkadisBoardPattern(target.skadisBoardPattern) === "solid"');
-    expect(block).toContain("delete patch.skadisPatternRib;");
+    // A plain move of the board keeps them.
+    const move = mcpSkadisUpdatePatch(board, { x: 5 }, { x: 5 });
+    expect("skadisBoardPattern" in move).toBe(false);
   });
 
   it("keeps create-from-asset defaults and pattern normalization idempotent", () => {
