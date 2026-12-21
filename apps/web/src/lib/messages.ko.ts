@@ -6605,7 +6605,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "선택한 항목이 잠겨 있습니다. 먼저 잠금을 해제하세요.",
   "editor.needs.historyView": "먼저 작업 내역 보기를 닫으세요.",
   "editor.emptyHint": "위 리본 메뉴에서 도형을 선택하거나 Ctrl+K(또는 도움말 아래의 돋보기)를 눌러 원하는 기능을 입력해 보세요.",
-  "sketch.emptyHint": "스케치를 시작하려면 위 리본에서 “스케치 돌출”, “스케치 회전” 또는 “스케치 스윕”를 클릭하세요. 그러면 그리기 도구가 나타납니다.",
+  "sketch.emptyHint": "스케치를 시작하려면 위 리본에서 “스케치 돌출”, “스케치 회전” 또는 “스케치 스윕”을 클릭하세요. 그러면 그리기 도구가 나타납니다.",
   "area.ribbon": "리본 메뉴",
   "area.objectList": "개체 목록",
   "area.statusMessage": "상태 메시지",
