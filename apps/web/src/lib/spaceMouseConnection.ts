@@ -15,7 +15,8 @@ import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, sp
 const APP_NAME = "Layerling";
 const RETRY_GAP_MS = 30_000;
 const INFO_TIMEOUT_MS = 3_000;
-const HANDSHAKE_TIMEOUT_MS = 5_000;
+// The info answer proves 3DxWare runs, so its handshake gets more time: a first start or a busy PC may take several seconds.
+const HANDSHAKE_TIMEOUT_MS = 15_000;
 
 export type SpaceMouseDriverState = "off" | "searching" | "connected" | "notFound";
 

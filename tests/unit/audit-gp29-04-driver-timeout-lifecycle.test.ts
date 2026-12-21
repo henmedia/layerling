@@ -188,7 +188,7 @@ describe("Audit gp29-04: 3DxWare fetch/handshake timeouts and stale session fail
 
     // Server never completes WAMP handshake; after handshake timeout, socket closes and fallback takes over.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
+      await vi.advanceTimersByTimeAsync(16_000);
     });
 
     expect(FakeWebSocket.instances[0].closed).toBe(true);
