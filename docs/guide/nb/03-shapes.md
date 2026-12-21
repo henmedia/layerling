@@ -353,6 +353,7 @@ En mønsterplate er en eksakt kropp: den tar avrundinger, faser og hull og blir 
 
 ![En bilderamme som ligger på ryggen med forsiden opp, slik den skrives ut.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} eller {{ui:pictureFrame.pictures.hinge}}, til to bilder i samme størrelse. Ved siden av hverandre deler de én list i midten, og rammen henger på veggen som én. Med hengsel er det to rammer som står på en hylle som en åpen bok: {{ui:inspector.separateParts}} tar dem fra hverandre, så hver kan skrives ut for seg, på ryggen. Skyv deretter en bit filament på 1,75 mm gjennom hvert hengsel som pinne; linjen under innstillingen sier hvor lang. Hengselet trenger en rett side, så en oval får den felles listen.
 - {{ui:pictureFrame.format}}: en vanlig størrelse som 13 × 18 cm eller A4, eller {{ui:pictureFrame.formatOwn}} med {{ui:pictureFrame.artWidth}} og {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} er hvor langt rammen når inn over bildets kant foran.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} og {{ui:pictureFrame.backerThickness}} bestemmer hvor dyp falsen er. Med {{ui:pictureFrame.mat}} ligger det en passepartout foran fotoet; {{ui:pictureFrame.matBorder}} er hvor bred den synes rundt fotoet, og rammen vokser like mye.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (med {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} eller {{ui:pictureFrame.outline.oval}}.

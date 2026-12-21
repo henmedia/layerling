@@ -5,6 +5,7 @@ import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
 import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { pictureFrameKnuckleOutline, pictureFramePair } from "@/lib/pictureFrame/framePair";
 
 /**
  * The picture frame as a shape of the editor (Discussion #2448). The frame lies on its back: the sight opening in the
@@ -15,7 +16,8 @@ import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictur
  * Keyhole hangers (Discussion #2690) are cut into the back with the mesh kernel (Manifold). Until it has loaded the
  * frame is drawn without them and drawn again once it is there (pictureFrameKernelRevision counts for the caches).
  * So are the pockets of the turn buttons that hold the backing (Discussion #2883), and the buttons themselves are joined
- * in as bodies of their own, lying in their pockets as they print.
+ * in as bodies of their own, lying in their pockets as they print. A frame for two pictures (framePair.ts) is put together
+ * from the frame of one by the same kernel; until it has loaded, the two frames are drawn whole beside each other.
  */
 
 type Sized = { width?: number; depth?: number; height: number; size?: number };
@@ -33,7 +35,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
   const key = `${pictureFrameSettingsKey(settings)}|kernel:${pictureFrameKernelRevision(settings)}`;
   const cached = buildCache.get(key);
   if (cached) return cached;
-  const { positions, indices } = withHangers(pictureFrameMesh(settings), settings);
+  const { positions, indices } = withHangers(settings);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxH = 0;
   for (let i = 0; i < positions.length; i += 3) {
     minX = Math.min(minX, positions[i]);
@@ -60,10 +62,10 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
 
 /**
  * Whether the frame's drawing depends on the mesh kernel having loaded: 1 once it is there and the frame has hangers
- * to cut, else 0. For cache keys, so a frame drawn without its hangers is drawn again with them.
+ * to cut, turn buttons or two pictures, else 0. For cache keys, so a frame drawn without them is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
+  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
@@ -83,17 +85,37 @@ function stadium(x: number, y: number, width: number, length: number): [number, 
 }
 
 /**
- * The frame's mesh with its keyhole slots and its turn buttons' pockets cut into the back and the turn buttons in them,
- * in the generator's frame. Without either, before the kernel has loaded, or if the kernel fails, it is the mesh as it came.
+ * Two frames for two pictures as they are drawn before the kernel has loaded: whole, side by side, in one list. Their box
+ * is the finished frame's.
  */
-function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, settings?: PictureFrameSettings | null) {
+function besideEachOther(mesh: { positions: Float32Array; indices: Uint32Array }, shift: number) {
+  const points = mesh.positions.length;
+  const positions = new Float32Array(2 * points);
+  for (let i = 0; i < points; i += 1) {
+    positions[i] = mesh.positions[i] - (i % 3 ? 0 : shift);
+    positions[points + i] = mesh.positions[i] + (i % 3 ? 0 : shift);
+  }
+  const indices = new Uint32Array(2 * mesh.indices.length);
+  indices.set(mesh.indices);
+  for (let i = 0; i < mesh.indices.length; i += 1) indices[mesh.indices.length + i] = mesh.indices[i] + points / 3;
+  return { positions, indices };
+}
+
+/**
+ * The frame's mesh, put together for two pictures, with its keyhole slots and its turn buttons' pockets cut into the back
+ * and the turn buttons in them, in the generator's frame. With none of these, before the kernel has loaded, or if the
+ * kernel fails, it is the plain mesh.
+ */
+function withHangers(settings?: PictureFrameSettings | null): { positions: Float32Array; indices: Uint32Array } {
+  const single = pictureFrameMesh(settings);
+  const pair = pictureFramePair(settings);
   const { keyholes } = pictureFrameHangerLayout(settings);
   const turn = pictureFrameTurnLayout(settings);
-  if (!keyholes.length && !turn.buttons.length) return mesh;
+  if (pair.kind === "one" && !keyholes.length && !turn.buttons.length) return single;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
-    return mesh;
+    return pair.kind === "one" ? single : besideEachOther(single, pair.shift);
   }
   const made: Array<{ delete?: () => void }> = [];
   const keep = <T extends { delete?: () => void }>(value: T) => (made.push(value), value);
@@ -113,9 +135,37 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
   const h = turn.heights;
   const k = PICTURE_FRAME_TURN;
   try {
-    const source = new runtime.Mesh({ numProp: 3, vertProperties: mesh.positions, triVerts: mesh.indices });
+    const source = new runtime.Mesh({ numProp: 3, vertProperties: single.positions, triVerts: single.indices });
     source.merge();
     let body = keep(new runtime.Manifold(source));
+    if (pair.kind !== "one") {
+      let left = keep(body.translate([-pair.shift, 0, 0]));
+      if (pair.kind === "joined") left = keep(left.trimByPlane([-1, 0, 0], 0));
+      let right = keep(left.mirror([1, 0, 0]));
+      if (pair.hinge) {
+        const { hinge } = pair;
+        // The outline's (x, height) runs along the axis: a quarter turn lays the extrusion along y, from `from` to `to`.
+        const along = (outline: [number, number][], from: number, to: number) =>
+          keep(keep(keep(keep(new runtime.CrossSection([outline])).extrude(to - from)).rotate([90, 0, 0])).translate([0, to, 0]));
+        const round = (radius: number) => Array.from({ length: 32 }, (_, i): [number, number] => {
+          const a = (2 * Math.PI * (i + 0.5)) / 32;
+          return [radius * Math.cos(a), hinge.axis + radius * Math.sin(a)];
+        });
+        const outline = pictureFrameKnuckleOutline(hinge).points;
+        const mirrored = outline.map(([x, z]): [number, number] => [-x, z]).reverse();
+        for (const side of ["left", "right"] as const) {
+          const own = hinge.knuckles.filter((knuckle) => knuckle.side === side);
+          const knuckles = own.map(({ from, to }) => along(side === "right" ? outline : mirrored, from, to));
+          const bores = own.map(({ from, to }) => along(round(side === "right" ? hinge.loose : hinge.tight), from - 1, to + 1));
+          const frame = side === "right" ? right : left;
+          const whole = keep(keep(runtime.Manifold.union([frame, ...knuckles])).subtract(keep(runtime.Manifold.union(bores))));
+          if (side === "right") right = whole;
+          else left = whole;
+        }
+      }
+      // The halves meet on one plane with the same points on both sides, the hinged frames keep apart.
+      body = keep(pair.kind === "joined" ? left.add(right) : runtime.Manifold.compose([left, right]));
+    }
     for (const hole of keyholes) for (const cutter of cutters(hole)) body = keep(body.subtract(cutter));
     if (turn.buttons.length) {
       // One revolved pocket+neck+chamber cavity per unique bar half, combined with each button's 4 grooves,
@@ -177,7 +227,7 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
     }
     return { positions, indices: Uint32Array.from(out.triVerts) };
   } catch {
-    return mesh;
+    return pair.kind === "one" ? single : besideEachOther(single, pair.shift);
   } finally {
     for (const value of made) value.delete?.();
   }
@@ -245,6 +295,24 @@ export function pictureFrameTurnBoxes(shape: FrameFields & Sized): Array<{ min: 
     const zs = [-(button.y + r - centre.y) * sz, -(button.y - r - centre.y) * sz];
     return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), heights.chamberTop * sy, Math.max(...zs)] };
   });
+}
+
+/**
+ * The boxes round the knuckles of the hinge between two pictures, in the shape's own frame and at the size of its box, as
+ * pictureFrameTriangles draws them. Empty without a hinge.
+ */
+export function pictureFrameHingeBoxes(shape: FrameFields & Sized): Array<{ min: [number, number, number]; max: [number, number, number] }> {
+  const { hinge } = pictureFramePair(shape.pictureFrame);
+  if (!hinge) return [];
+  const { size: natural, centre } = naturalBuild(shape.pictureFrame);
+  const ratio = (value: number | undefined, own: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  return hinge.pins.map(({ from, to }) => ({
+    min: [-hinge.wall * sx, 0, -(to - centre.y) * sz],
+    max: [hinge.wall * sx, (hinge.axis + hinge.radius) * sy, -(from - centre.y) * sz],
+  }));
 }
 
 /** The frame as the view draws it, and the mesh the editor's other tools take (editorMeshCore). */

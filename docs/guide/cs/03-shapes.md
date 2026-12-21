@@ -353,6 +353,7 @@ Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a 
 
 ![Rámeček ležící na zádech přední stranou nahoru, přesně tak, jak se tiskne.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} nebo {{ui:pictureFrame.pictures.hinge}}, pro dva obrázky stejné velikosti. Vedle sebe sdílejí jednu lištu uprostřed a rámeček visí na zdi jako celek. S pantem jsou to dva rámečky, které stojí na polici jako otevřená kniha: {{ui:inspector.separateParts}} je oddělí, takže každý lze vytisknout zvlášť, na zádech. Pak do každého pantu zasuňte jako čep kousek filamentu 1,75 mm; jak dlouhý, říká řádek pod nastavením. Pant potřebuje rovnou stranu, ovál proto dostane společnou lištu.
 - {{ui:pictureFrame.format}}: běžná velikost jako 13 × 18 cm nebo A4, nebo {{ui:pictureFrame.formatOwn}} s hodnotami {{ui:pictureFrame.artWidth}} a {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} udává, jak daleko rámeček vpředu zasahuje přes okraj obrázku.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} a {{ui:pictureFrame.backerThickness}} určují, jak hluboká je polodrážka. S volbou {{ui:pictureFrame.mat}} leží před fotografií pasparta; {{ui:pictureFrame.matBorder}} je šířka, ve které je vidět kolem fotografie, a o tolik se rámeček zvětší.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (s hodnotou {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} nebo {{ui:pictureFrame.outline.oval}}.

@@ -353,6 +353,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![إطار صورة مستلقٍ على ظهره ووجهه إلى الأعلى، كما يُطبع.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}} أو {{ui:pictureFrame.pictures.joined}} أو {{ui:pictureFrame.pictures.hinge}}، لصورتين بالمقاس نفسه. عند وضعهما متجاورتين تتشاركان ضلعًا واحدًا في الوسط ويُعلَّق الإطار على الجدار قطعة واحدة. ومع المفصلة يكونان إطارين يقفان على الرف مثل كتاب مفتوح: يفصلهما {{ui:inspector.separateParts}} فيُطبع كل إطار وحده على ظهره. ثم أدخل قطعة من خيط الطباعة بقطر 1.75 مم في كل مفصلة لتكون محورها؛ والسطر أسفل الإعداد يذكر طولها. تحتاج المفصلة إلى جانب مستقيم، لذلك يحصل الشكل البيضوي على الضلع المشترك.
 - {{ui:pictureFrame.format}}: مقاس شائع مثل 13 × 18 سم أو A4، أو {{ui:pictureFrame.formatOwn}} مع {{ui:pictureFrame.artWidth}} و{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} هو المسافة التي يغطي بها الإطار حافة الصورة من الأمام.
 - {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع إطار داخلي أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} أو {{ui:pictureFrame.outline.rounded}} (مع {{ui:pictureFrame.cornerRadius}}) أو {{ui:pictureFrame.outline.arch}} أو {{ui:pictureFrame.outline.oval}}.

@@ -282,7 +282,8 @@ import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
-import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -1970,7 +1971,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       onChange: (next: number) => set({ [key]: Math.min(max, Math.max(min, next)) }),
     };
   };
-  const select = <T extends string>(key: "outline" | "profile" | "edge" | "glass" | "hangers" | "turnButtons", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
+  const select = <T extends string>(key: "pictures" | "outline" | "profile" | "edge" | "glass" | "hangers" | "turnButtons", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
     type: "select",
     id: `pictureFrame.${key}`,
     label,
@@ -2002,6 +2003,16 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     : turn.noRoom
       ? t("pictureFrame.turnButtonsNoRoom")
       : tPlural(turn.buttons.length, "pictureFrame.turnButtonsHintOne", "pictureFrame.turnButtonsHint", { reach: formatInspectorLength(Math.round(turn.buttons[0].reach * 10) / 10, workspace) });
+  // Two pictures (Discussion #2883): how the hinge is printed and pinned, or that the outline has no straight side for one.
+  const pair = pictureFramePair(settings);
+  const picturesHint = pair.hinge
+    ? t("pictureFrame.hingeHint", {
+      length: formatInspectorLength(Math.floor(pair.hinge.pins[0].to - pair.hinge.pins[0].from), workspace),
+      pin: formatInspectorLength(PICTURE_FRAME_PAIR.pin, workspace),
+    })
+    : pair.noRoom
+      ? t("pictureFrame.hingeNoRoom")
+      : pair.kind === "joined" ? t("pictureFrame.joinedHint") : undefined;
   const hangerHint = settings.hangers === "none"
     ? undefined
     : hangers.noRoom
@@ -2011,6 +2022,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
         hangers.spacing > 0 ? t("pictureFrame.hangersSpacing", { spacing: formatInspectorLength(Math.round(hangers.spacing), workspace) }) : "",
       ].filter(Boolean).join(" ");
   return [
+    select("pictures", t("pictureFrame.pictures"), PICTURE_FRAME_PICTURES, picturesHint),
     {
       type: "select",
       id: "pictureFrame.format",

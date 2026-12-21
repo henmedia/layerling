@@ -3,6 +3,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { pictureFrameAcrossSamples, pictureFrameProfileBreaks, pictureFrameCornerRadius, pictureFrameCrossSection } from "./frameGeometry";
 import { normalizePictureFrameSettings, pictureFrameDims, type PictureFrameSettings } from "./frameSettings";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "./frameHangers";
+import { pictureFrameKnuckleOutline, pictureFramePair, type PictureFrameHinge } from "./framePair";
 import { pictureFrameTurnAlong, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN, type PictureFrameTurnButton } from "./frameHolders";
 
 export type FrameSolidFields = { settings?: PictureFrameSettings; width: number; height: number; depth: number };
@@ -129,6 +130,21 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
   let body = own(cad.makeSolid(shells[0]));
   if (cad.getVolume(body) < 0) body = own(cad.reverseShape(body));
   body = own(cad.unifySameDomain(body));
+  const pair = pictureFramePair(s);
+  if (pair.kind !== "one") {
+    let left = own(cad.translate(body, -pair.shift, 0, 0));
+    if (pair.kind === "joined") {
+      // Cut through the shared bar's middle; the right half is the left one's mirror image and meets it there.
+      const beyond = { x: pair.outerWidth, y: d.height + 1, z: d.outerHeight };
+      left = own(cad.cut(left, own(cad.makeBoxFromCorners({ x: 0, y: -1, z: -beyond.z }, beyond))));
+    }
+    let right = own(cad.mirror(left, { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }));
+    if (pair.hinge) {
+      left = withKnuckles(cad, own, left, pair.hinge, "left");
+      right = withKnuckles(cad, own, right, pair.hinge, "right");
+    }
+    body = pair.kind === "joined" ? own(cad.unifySameDomain(own(cad.fuse(left, right)))) : own(cad.makeCompound([left, right]));
+  }
   // The head and the shank enter from below. Behind the lip the head can travel the full length.
   const { head, shank } = PICTURE_FRAME_KEYHOLE;
   for (const hole of pictureFrameHangerLayout(s).keyholes) {
@@ -154,12 +170,31 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
   const turn = pictureFrameTurnLayout(s);
   if (turn.buttons.length) body = turnButtons(cad, own, body, turn.buttons, turn.heights);
   const top = Math.max(...runs.flat().map((p) => p[1]));
-  const sx = fields.width / d.outerWidth,
+  const sx = fields.width / pair.outerWidth,
     sy = fields.height / top,
     sz = fields.depth / d.outerHeight;
   return Math.max(Math.abs(sx - 1), Math.abs(sy - 1), Math.abs(sz - 1)) < 1e-6
     ? body
     : own(cad.generalTransform(body, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0]));
+}
+
+/** One frame of two with its knuckles of the hinge between them (Discussion #2883, framePair.ts), bored for the pin. */
+function withKnuckles(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, hinge: PictureFrameHinge, side: "left" | "right") {
+  const sign = side === "right" ? 1 : -1;
+  const { points, arc } = pictureFrameKnuckleOutline(hinge);
+  const mine = hinge.knuckles.filter((knuckle) => knuckle.side === side);
+  const knuckles = mine.map(({ from, to }) => {
+    const p = ([x, y]: [number, number]) => ({ x: sign * x, y, z: -from });
+    const edges = [own(cad.makeArcEdge(p(points[arc[0]]), p(points[arc[1] / 2]), p(points[arc[1]])))];
+    for (let i = arc[1]; i < points.length; i += 1) edges.push(own(cad.makeLineEdge(p(points[i]), p(points[(i + 1) % points.length]))));
+    return own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, from - to));
+  });
+  const bores = mine.map(({ from, to }) => {
+    const rim = own(cad.makeCircleEdge({ x: 0, y: hinge.axis, z: 1 - from }, { x: 0, y: 0, z: 1 }, side === "right" ? hinge.loose : hinge.tight));
+    return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([rim])))), 0, 0, from - to - 2));
+  });
+  const joined = own(cad.fuse(frame, own(cad.makeCompound(knuckles))));
+  return own(cad.unifySameDomain(own(cad.cut(joined, own(cad.makeCompound(bores))))));
 }
 
 /**

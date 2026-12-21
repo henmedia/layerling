@@ -7,6 +7,7 @@ import { shellSolid, shellFrame } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
+import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { pictureFrameTurnLayout, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
@@ -37,6 +38,14 @@ describe("Picture frame as a CAD body", () => {
     // Turn buttons that hold the backing (Discussion #2883): the frame and its buttons as one compound.
     { turnButtons: "one" },
     { outline: "oval", turnButtons: "two", hangers: "two" },
+    // Two pictures (Discussion #2883): side by side with a shared bar, and two frames with a hinge.
+    ...PICTURE_FRAME_OUTLINES.map((outline) => ({ outline, pictures: "joined" as const })),
+    ...PICTURE_FRAME_PROFILES.map((profile) => ({ profile, pictures: "joined" as const })),
+    { pictures: "joined", hangers: "center", turnButtons: "one" },
+    { pictures: "hinge" },
+    { pictures: "hinge", outline: "arch", profile: "bead" },
+    { pictures: "hinge", outline: "rounded", hangers: "center", turnButtons: "one" },
+    { pictures: "hinge", profileHeight: 5, glass: "none", artThickness: 0, backerThickness: 1.2 },
   ])("matches the mesh for %j", (settings) => {
     const mark = cad.checkpoint();
     try {
@@ -80,6 +89,34 @@ describe("Picture frame as a CAD body", () => {
     expect(inside(PICTURE_FRAME_TURN.pin + 0.6, heights.ceiling + 0.5)).toBe(true);
     expect(inside(0, heights.headTop - 0.1)).toBe(true);
     expect(inside(0, heights.chamberTop - 0.1)).toBe(false);
+  });
+
+  it("is one body side by side and two with a hinge, bored through for the pin (Discussion #2883)", () => {
+    const joined = exact(frame({ pictures: "joined" }));
+    expect(cad.getSubShapes(joined, "solid").length).toBe(1);
+    // The halves are one: the shared bar's middle has no seam, so the back and the outer sides stay whole faces.
+    expect(cad.getSubShapes(joined, "face").length).toBeLessThan(2 * cad.getSubShapes(exact(frame()), "face").length);
+    const shape = frame({ pictures: "hinge" });
+    const solid = exact(shape);
+    expect(cad.getSubShapes(solid, "solid").length).toBe(2);
+    const hinge = pictureFramePair(shape.pictureFrame).hinge!;
+    for (const { from, to, side } of hinge.knuckles) {
+      const inside = (x: number, y: number) => cad.containsPoint(solid, { x, y: hinge.axis + y, z: -(from + to) / 2 });
+      const bore = side === "left" ? hinge.tight : hinge.loose;
+      expect(inside(0, 0)).toBe(false);
+      expect(inside(0, bore - 0.05)).toBe(false);
+      expect(inside(0, bore + 0.05)).toBe(true);
+      // Joined to its own frame, clear of the other one.
+      expect(inside(side === "left" ? -hinge.wall : hinge.wall, 0)).toBe(true);
+      expect(inside(side === "left" ? hinge.radius + 0.2 : -hinge.radius - 0.2, 0)).toBe(false);
+    }
+  });
+
+  it("carries two pictures through STEP", async () => {
+    for (const pictures of ["joined", "hinge"] as const) {
+      const shape = frame({ pictures });
+      metricsMatch(await stepBody([shape]), shape, true);
+    }
   });
 
   it("keeps its requested wall on the default moulding, including the rabbet", () => {

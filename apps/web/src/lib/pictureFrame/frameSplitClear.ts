@@ -5,13 +5,14 @@
  * hangers the middle is solid and both pieces had theirs.
  *
  * The plane moves beside the slot, by as far as the connectors reach into the piece and a wall more, where the plate
- * still has room for the longer piece (splitFitPositionsClearOf). Nothing changes for a frame without hangers.
+ * still has room for the longer piece (splitFitPositionsClearOf). The knuckles of the hinge between two pictures
+ * (Discussion #2883) are kept whole the same way. Nothing changes for a frame without either.
  */
 
 import { shapePlacementOf } from "@/lib/editorMeshCore";
 import { PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
-import { pictureFrameKeyholeBoxes, pictureFrameTurnBoxes } from "@/lib/pictureFrameShape";
+import { pictureFrameHingeBoxes, pictureFrameKeyholeBoxes, pictureFrameTurnBoxes } from "@/lib/pictureFrameShape";
 import type { SplitFitKeepClear } from "@/lib/splitFit";
 import type { AlignAxis, WorkplaneShape } from "@/types/layerling";
 
@@ -46,6 +47,7 @@ export function pictureFrameSplitKeepClear(shapes: readonly WorkplaneShape[], re
     const { place } = shapePlacementOf(shape);
     return [
       ...pictureFrameKeyholeBoxes(shape).flatMap((box) => spansOf(place, box, clear + PICTURE_FRAME_KEYHOLE.wall, false)),
+      ...pictureFrameHingeBoxes(shape).flatMap((box) => spansOf(place, box, clear, false)),
       ...pictureFrameTurnBoxes(shape).flatMap((box) => spansOf(place, box, clear + PICTURE_FRAME_TURN.wall, true)),
     ];
   });

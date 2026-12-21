@@ -353,6 +353,7 @@ Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, faz
 
 ![Ramka na zdjęcie leżąca na plecach, przodem do góry, tak jak się drukuje.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} lub {{ui:pictureFrame.pictures.hinge}}, na dwa zdjęcia tej samej wielkości. Obok siebie mają wspólną listwę pośrodku, a ramka wisi na ścianie jako całość. Z zawiasem to dwie ramki, które stoją na półce jak otwarta książka: {{ui:inspector.separateParts}} rozdziela je, więc każdą można wydrukować osobno, na plecach. Potem wsuń w każdy zawias jako sworzeń kawałek filamentu 1,75 mm; jak długi, mówi wiersz pod ustawieniem. Zawias potrzebuje prostego boku, dlatego owal dostaje wspólną listwę.
 - {{ui:pictureFrame.format}}: typowy rozmiar, np. 13 × 18 cm lub A4, albo {{ui:pictureFrame.formatOwn}} z polami {{ui:pictureFrame.artWidth}} i {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} mówi, jak daleko ramka zachodzi z przodu na krawędź obrazka.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} i {{ui:pictureFrame.backerThickness}} ustalają głębokość wrębu. Z opcją {{ui:pictureFrame.mat}} przed zdjęciem leży passe-partout; {{ui:pictureFrame.matBorder}} to szerokość, na jaką jest widoczne wokół zdjęcia, i o tyle ramka rośnie.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (z polem {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} lub {{ui:pictureFrame.outline.oval}}.

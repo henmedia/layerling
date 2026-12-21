@@ -353,6 +353,7 @@ En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål o
 
 ![En tavelram som ligger på rygg med framsidan uppåt, så som den skrivs ut.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} eller {{ui:pictureFrame.pictures.hinge}}, för två bilder i samma storlek. Bredvid varandra delar de en list i mitten, och ramen hänger på väggen som en enda. Med gångjärn är det två ramar som står på en hylla som en öppen bok: {{ui:inspector.separateParts}} tar isär dem, så att var och en kan skrivas ut för sig, på ryggen. Skjut sedan en bit filament på 1,75 mm genom varje gångjärn som sprint; raden under inställningen säger hur lång. Gångjärnet behöver en rak sida, så en oval får den gemensamma listen.
 - {{ui:pictureFrame.format}}: en vanlig storlek som 13 × 18 cm eller A4, eller {{ui:pictureFrame.formatOwn}} med {{ui:pictureFrame.artWidth}} och {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} är hur långt ramen når in över bildens kant framtill.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} och {{ui:pictureFrame.backerThickness}} bestämmer hur djup falsen är. Med {{ui:pictureFrame.mat}} ligger en passepartout framför fotot; {{ui:pictureFrame.matBorder}} är hur bred den syns runt fotot, och ramen växer lika mycket.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (med {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} eller {{ui:pictureFrame.outline.oval}}.

@@ -16,6 +16,10 @@
  * backing in: the room the rabbet keeps behind the backing for its holders (PICTURE_FRAME_BUILD.holderRoom) and its
  * play are the bar's thickness.
  *
+ * A frame for two pictures side by side (framePair.ts) shares the buttons on the bar between them: each sits in its middle
+ * and, turned across, holds both backings at once. Where that bar is too wide for one button to reach both, and too narrow
+ * for one on each side, the other three sides hold the backing. With a hinge each frame has the buttons of its own.
+ *
  * Numbers in the generator's frame (frameGeometry.ts): the outline in (x, y) with the picture's top towards +y, the
  * height z from the back (0) towards the face. Plain data and arithmetic here; pictureFrameShape.ts builds the mesh,
  * frameSolid.ts the exact body.
@@ -23,6 +27,7 @@
 
 import { pictureFrameFaceHeight, pictureFrameOutline } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
+import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings, pictureFrameDims, PICTURE_FRAME_BUILD, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
 /** The play round the pin, over the bar and off the head, mm. */
@@ -146,6 +151,18 @@ function leave(points: readonly [number, number][], from: [number, number], dir:
   return best;
 }
 
+/** How far a point is from a closed line. */
+function distanceTo(points: readonly [number, number][], [x, y]: [number, number]) {
+  let nearest = Infinity;
+  points.forEach(([ax, ay], i) => {
+    const [bx, by] = points[(i + 1) % points.length];
+    const ex = bx - ax, ey = by - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
+    nearest = Math.min(nearest, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+  });
+  return nearest;
+}
+
 /** Where the turn buttons of these settings go, or why they cannot. */
 export function pictureFrameTurnLayout(input?: PictureFrameSettings | null): PictureFrameTurnLayout {
   const settings = normalizePictureFrameSettings(input);
@@ -172,10 +189,15 @@ export function pictureFrameTurnLayout(input?: PictureFrameSettings | null): Pic
     }
   }
   if (lowest < heights.chamberTop + k.wall) return { ...none, noRoom: true };
-  const keyholes = pictureFrameHangerLayout(settings).keyholes;
+  const pair = pictureFramePair(settings);
+  // Everything below is worked out on the left picture of a frame for two, about its own middle; the right one mirrors it.
+  const keyholes = pictureFrameHangerLayout(settings).keyholes.map((hole) => ({ ...hole, x: hole.x + pair.shift }));
   const reachOfKeyhole = PICTURE_FRAME_KEYHOLE.head / 2 + PICTURE_FRAME_KEYHOLE.travel / 2 + PICTURE_FRAME_KEYHOLE.wall;
   const placed: PictureFrameTurnButton[] = [];
+  // A button of the left picture's own keeps its pocket a wall short of the shared bar's middle.
+  const middle = dims.sightWidth / 2 + pair.half;
   const fits = (button: PictureFrameTurnButton) =>
+    (button.x === pair.shift || button.x + radius + k.wall <= middle) &&
     keyholes.every((hole) => Math.hypot(hole.x - button.x, hole.y + hole.travel / 2 - button.y) >= radius + reachOfKeyhole) &&
     placed.every((other) => Math.hypot(other.x - button.x, other.y - button.y) >= 2 * radius + k.wall);
   // A button at a share of a side's length from its middle: found by a ray from the opening's middle line.
@@ -196,12 +218,28 @@ export function pictureFrameTurnLayout(input?: PictureFrameSettings | null): Pic
       reach: half - out,
     };
   };
+  // The button both pictures share, in the middle of the bar between them, at a share of the side's length.
+  const shared = (share: number): PictureFrameTurnButton | null => {
+    const y = share * dims.sightHeight;
+    const hit = leave(outline.points, [0, y], [1, 0]);
+    if (!hit) return null;
+    const out = middle - hit.point[0] - dims.lipU;
+    if (out < k.width / 2 + k.edgeGap || half - out < k.minReach) return null;
+    // On a round outline the bar between the pictures ends sooner: the pocket keeps a wall to its outer edge.
+    for (const end of [y - radius, y + radius]) if (distanceTo(outline.points, [middle, end]) > dims.faceWidth - k.wall) return null;
+    for (let i = 0; i <= 24; i += 1) {
+      const u = pair.half - (heights.chamberRadius * i) / 24;
+      if (pictureFrameFaceHeight(settings, dims, 1 - u / dims.faceWidth, dims.faceWidth) < heights.chamberTop + k.wall) return null;
+    }
+    return { x: pair.shift, y, nx: 1, ny: 0, half, reach: half - out };
+  };
   // One button in the middle of each side, or two a quarter of the side's length either side of it. Where a keyhole
   // hanger is in the way (the middle of the top bar) the side takes the other choice, and failing that none.
   const choices = settings.turnButtons === "two" ? [[-0.25, 0.25], [0]] : [[0], [-0.25, 0.25]];
   for (const side of ["bottom", "top", "left", "right"] as const) {
     for (const shares of choices) {
-      const candidates = shares.map((share) => at(side, share));
+      let candidates = shares.map((share) => at(side, share));
+      if (pair.kind === "joined" && side === "right" && !candidates.every((candidate) => candidate && fits(candidate))) candidates = shares.map(shared);
       if (candidates.some((candidate) => !candidate)) continue;
       const kept = placed.length;
       let ok = true;
@@ -217,7 +255,12 @@ export function pictureFrameTurnLayout(input?: PictureFrameSettings | null): Pic
     }
   }
   if (!placed.length) return { ...none, noRoom: true };
-  return { buttons: placed, heights, noRoom: false };
+  if (pair.kind === "one") return { buttons: placed, heights, noRoom: false };
+  const buttons = placed.flatMap((button) => {
+    if (button.x === pair.shift) return [{ ...button, x: 0 }];
+    return [{ ...button, x: button.x - pair.shift }, { ...button, x: pair.shift - button.x, nx: -button.nx }];
+  });
+  return { buttons, heights, noRoom: false };
 }
 
 /** A closed outline of a stadium round (x, y): `half` from the middle to each round end along (tx, ty), `width` wide. */
