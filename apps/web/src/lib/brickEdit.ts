@@ -45,6 +45,7 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
  * handle takes it: the part is never stretched. A place asked for is kept as asked.
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "brick" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))

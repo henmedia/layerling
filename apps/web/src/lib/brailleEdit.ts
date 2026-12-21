@@ -50,6 +50,7 @@ export function brailleSettingsPatch(shape: WorkplaneShape, change: BrailleField
 
 /** MCP `update_object` patch for a braille shape: normalizes settings, maps optional size requests to independent plate width/depth/thickness, keeps explicit placement. */
 export function brailleUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "braille" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   const change = Object.fromEntries(BRAILLE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrailleFields;
   const reset = marginResetPatch(shape, change);
   const baseFields: BrailleFields = { ...shape, ...reset, ...change };
