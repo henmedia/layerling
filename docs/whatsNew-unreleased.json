@@ -37,5 +37,18 @@
     "guide": {
       "section": "addShape"
     }
+  },
+  {
+    "title": {
+      "en": "Pattern: spacing comes first",
+      "de": "Muster: Abstände stehen oben"
+    },
+    "body": {
+      "en": "In a row, Spacing X, Y and Z now stand above Spread over a body. For a column set Spacing X to 0 and Spacing Y to the step: a selected row of four then becomes 4 × 4.",
+      "de": "Bei einer Reihe stehen Abstand X, Y und Z jetzt über „Über einen Körper verteilen“. Für eine Spalte Abstand X auf 0 und Abstand Y auf das Schrittmaß setzen: Aus einer ausgewählten Viererreihe wird so 4 × 4."
+    },
+    "guide": {
+      "section": "pattern"
+    }
   }
 ]

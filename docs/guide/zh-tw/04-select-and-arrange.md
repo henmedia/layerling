@@ -137,7 +137,7 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
 
 ![圓周模式下的陣列：副本首先以預覽形式出現。](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}：** 選取範圍會以相等間距重複。直線陣列可同時沿三個軸逐步排列，使用 {{ui:array.spacingX}}、{{ui:array.spacingY}} 和 {{ui:array.spacingZ}}：其中一個給出直線排列，兩個或三個則給出斜線或階梯排列。負間距會讓排列朝相反方向。
+- **{{ui:array.mode.row}}：** 選取範圍會以相等間距重複。直線陣列可同時沿三個軸逐步排列，使用 {{ui:array.spacingX}}、{{ui:array.spacingY}} 和 {{ui:array.spacingZ}}：其中一個給出直線排列，兩個或三個則給出斜線或階梯排列。負間距會讓排列朝相反方向。直欄就是把 {{ui:array.spacingX}} 設為 0、{{ui:array.spacingY}} 設為步距的直線陣列。先選取一整列，複本就會鋪成一個面：一列 4 個零件變成 4 × 4。
 - **{{ui:array.fit}}：** 用於沿一塊板排一排孔，例如鑰匙掛板或衣帽架。把第一件放在實體上或裡面，選擇{{ui:array.fit.x}}或{{ui:array.fit.y}}，再設定{{ui:array.fitGap}}：原件會從較近的一端向內移動這麼多（從邊緣到這一件的側面），最後一件副本到另一端也保持相同的間隙。間距隨後跟隨{{ui:array.count}}：五個孔也好九個也好，總能均勻地鋪滿整塊板。
 - **{{ui:array.mode.grid}}：** 用於沖孔板上的孔或一片相同的零件。{{ui:array.columns}} 和 {{ui:array.spacingX}} 讓各欄並排，{{ui:array.rows}} 和 {{ui:array.spacingY}} 讓各列由前往後排。只有一欄或一列時就是一條直線。網格最多 100 件；超過時列數會被刪減，視窗會提示。
 - **{{ui:array.layers}}：** 網格和圓可以依層上下重複，用來做格架或一疊圓環。{{ui:array.layers}} 設定層數（含第一層），{{ui:array.layerSpacing}} 是層與層之間的高度；負的間距向下堆疊。所有層加起來最多 100 件，超出時層數會被削減。
