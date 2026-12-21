@@ -59,7 +59,7 @@ export function brailleFromSize(fields: BrailleFields, wanted: Partial<BrailleBo
 
 /** Converts a resize patch on a braille shape into independent plate width/depth/thickness updates so the dots never distort. */
 export function brailleSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (shape.kind !== "braille") return patch;
+  if (shape.kind !== "braille" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   if (patch.width === undefined && patch.depth === undefined && patch.height === undefined) return patch;
   const merged = { ...shape, ...patch };
   const derived = brailleFromSize(merged, { width: patch.width, depth: patch.depth, height: patch.height });
