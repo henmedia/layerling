@@ -83,6 +83,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
+import { applyViewCentre, glideInset, watchViewCover } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
@@ -5242,6 +5243,15 @@ export function WorkplaneViewport({
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
     syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current, splitStretchFlippedRef.current);
 
+    // The view centred on its open part (viewCentre.ts): the width the properties panel covers on the right, which the
+    // frame loop glides the lens to.
+    let coverTarget = 0;
+    let coverShown = 0;
+    const stage = host.closest("main.workplane-stage");
+    const stopWatchingCover = stage instanceof HTMLElement
+      ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.needsRender = true; })
+      : () => {};
+
     // A 3D mouse through 3DxWare moves this view (spaceMouseConnection.ts): 3DxWare reads the camera and hands back the
     // next one. It follows the same rules as the other ways of the 3D mouse (useSpaceMouse): not while a drag of the
     // mouse holds the view, a dialog is in front or the tab is hidden, and it takes over from a turn of the view cube.
@@ -5342,6 +5352,14 @@ export function WorkplaneViewport({
         spaceMousePivot.scale.setScalar(Math.max(1e-4, size));
       }
       const now = performance.now();
+      // The lens glides to the open part's middle as the panel comes, goes or changes width ("Centre the view on the
+      // open area", viewCentre.ts); switched off, it glides back to the middle of the whole view.
+      const wantedCover = workspaceRef.current.viewCentredOnOpenArea === false ? 0 : coverTarget;
+      if (coverShown !== wantedCover) {
+        coverShown = glideInset(coverShown, wantedCover, Math.min(0.1, (now - lastFrameAt) / 1000));
+        applyViewCentre(state.camera, host.clientWidth, host.clientHeight, coverShown);
+        state.needsRender = true;
+      }
       const turning = stepCameraTurn(state, now);
       // The turntable goes by the time since the last frame, so it keeps its pace on a slow screen; it waits while the
       // view still slides to the middle, and while a hand turns the view itself.
@@ -5453,6 +5471,7 @@ export function WorkplaneViewport({
     return () => {
       rememberCameraView(projectIdRef.current, state);
       unregisterSpaceMouse();
+      stopWatchingCover();
       state.renderer.domElement.removeEventListener("pointermove", trackSpaceMousePointer);
       state.renderer.domElement.removeEventListener("pointerleave", forgetSpaceMousePointer);
       state.scene.remove(spaceMousePivot);

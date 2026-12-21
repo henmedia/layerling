@@ -7022,6 +7022,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeKeepsTurnHint": "Un clic su Alto o Basso del cubo di vista, o i tasti 5 e 6, guarda dritto in basso o in alto ma lascia la vista ruotata com'è, arrotondata al quarto di giro più vicino. Disattivato, il fronte è sempre in basso.",
   "workspace.viewCubeLocksSideView": "Le facce del cubo della vista bloccano la vista",
   "workspace.viewCubeLocksSideViewHint": "Un clic su una faccia del cubo della vista, o i tasti da 1 a 6, mantiene la vista piatta su quel lato finché non la liberi con Esc, il lucchetto o la stessa faccia. Disattivato, la vista si gira su quel lato e resta subito libera di ruotare. Vale per tutti i progetti di questo browser.",
+  "workspace.viewCentredOnOpenArea": "Centra la vista sull'area libera",
+  "workspace.viewCentredOnOpenAreaHint": "La vista 3D si centra sulla parte lasciata libera dal pannello delle proprietà, così il modello sta al centro di ciò che vedi e le sue linee vanno dritte avanti invece di sparire dietro il pannello. La vista scorre quando il pannello si apre, si chiude o viene spostato. Vale per tutti i progetti di questo browser.",
   "workspace.startView": "Vista di avvio",
   "workspace.startViewHint": "L’angolazione in cui si aprono i nuovi progetti e a cui torna Vista iniziale. Ruota la vista come preferisci, poi usa la vista attuale. Vale per tutti i progetti in questo browser.",
   "workspace.startViewUseCurrent": "Usa la vista attuale",

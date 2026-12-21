@@ -6948,6 +6948,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeKeepsTurnHint": "点击视图立方体的顶面或底面，或按 5 和 6 键，会正对下方或上方，但保留视图当前的旋转，取整到最近的 90°。关闭时前面总在下方。",
   "workspace.viewCubeLocksSideView": "视图立方体侧面锁定视图",
   "workspace.viewCubeLocksSideViewHint": "点击视图立方体的侧面或按 1 到 6 键，会将视图以平面锁定在该侧面，直到按 Esc、点击锁图标或再次点击同一侧面解除。关闭时，转向该侧面后可立即自由旋转。适用于此浏览器中的所有设计。",
+  "workspace.viewCentredOnOpenArea": "视图居中于未遮挡区域",
+  "workspace.viewCentredOnOpenAreaHint": "3D 视图以属性面板未遮挡部分的中心为中心，让模型位于可见区域的正中，线条笔直向前延伸，而不是偏向面板后方。面板打开、关闭或移动时，视图会平滑跟随。适用于此浏览器中的所有设计。",
   "workspace.startView": "起始视图",
   "workspace.startViewHint": "新设计打开时的角度，也是“复位”返回的角度。先把视图转到你喜欢的样子，再使用当前视图。适用于此浏览器中的所有设计。",
   "workspace.startViewUseCurrent": "使用当前视图",

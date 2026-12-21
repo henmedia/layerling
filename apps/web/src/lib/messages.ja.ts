@@ -6948,6 +6948,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeKeepsTurnHint": "ビューキューブの「上」や「下」をクリックするか 5・6 キーを押したとき、真上・真下から見つつ、いまの向きに近い90度ごとの回転を保ちます。オフにすると、いつでも前が下になります。",
   "workspace.viewCubeLocksSideView": "ビューキューブの面でビューを固定",
   "workspace.viewCubeLocksSideViewHint": "ビューキューブの面をクリックするか 1〜6 キーを押すと、Esc や鍵アイコン、同じ面の再クリックで解除するまでその面に平行投影で固定します。オフにすると、その面に向いたあとすぐに自由に回転できます。このブラウザのすべてのデザインに適用されます。",
+  "workspace.viewCentredOnOpenArea": "ビューを空いている領域の中央に合わせる",
+  "workspace.viewCentredOnOpenAreaHint": "3D ビューの中心を、プロパティパネルに覆われていない部分の中央に合わせます。モデルが見えている範囲の真ん中に来て、線がパネルの裏ではなくまっすぐ奥へ伸びます。パネルを開く・閉じる・動かすとビューもなめらかに移動します。このブラウザのすべてのデザインに適用されます。",
   "workspace.startView": "開始ビュー",
   "workspace.startViewHint": "新しいデザインを開くときの角度で、ホームでもどる角度です。好みの向きにビューを回してから、現在のビューを使ってください。このブラウザーのすべてのデザインに適用されます。",
   "workspace.startViewUseCurrent": "現在のビューを使う",

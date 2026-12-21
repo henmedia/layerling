@@ -1099,6 +1099,8 @@ export type WorkplaneWorkspaceSettings = {
   viewCubeKeepsTurn: boolean;
   /** A click on a side of the view cube (or keys 1 to 6) locks the view flat to that side until released; on by default. */
   viewCubeLocksSideView: boolean;
+  /** The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what is seen and its lines run straight ahead (viewCentre.ts); on by default. */
+  viewCentredOnOpenArea: boolean;
   zoomSpeed: number;
   /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
   wheelFieldStep: number;

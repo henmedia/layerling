@@ -1395,6 +1395,12 @@ export function WorkspaceSettingsModal({
                     checked={workspace.viewCubeLocksSideView}
                     onChange={(viewCubeLocksSideView) => patchWorkspace({ viewCubeLocksSideView })}
                   />
+                  <WorkspaceToggle
+                    label={t("workspace.viewCentredOnOpenArea")}
+                    description={t("workspace.viewCentredOnOpenAreaHint")}
+                    checked={workspace.viewCentredOnOpenArea}
+                    onChange={(viewCentredOnOpenArea) => patchWorkspace({ viewCentredOnOpenArea })}
+                  />
                   <div className="workspace-reset-row" data-help={t("workspace.startViewHint")}>
                     <span>{t("workspace.startView")}</span>
                     <div className="property-defaults-actions">

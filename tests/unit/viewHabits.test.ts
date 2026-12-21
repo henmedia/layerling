@@ -46,7 +46,8 @@ describe("view habits", () => {
     }));
     expect(file.workspace.flushFaces).toBe("calm");
     applySettingsFile(file);
-    expect(readViewHabits()).toEqual({ flushFaces: "calm", viewCubeLocksSideView: false });
+    // The file's workspace is read whole, so the view centring it leaves out comes with its default.
+    expect(readViewHabits()).toEqual({ flushFaces: "calm", viewCubeLocksSideView: false, viewCentredOnOpenArea: true });
   });
 
   it("keeps the newer choice for the open page when it cannot be written", () => {
