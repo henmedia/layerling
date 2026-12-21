@@ -51,6 +51,8 @@ function applyHingeMcp(target: WorkplaneShape, params: Record<string, unknown>) 
 function applySkadisMcp(target: WorkplaneShape, params: Record<string, unknown>) {
   const settings = normalizeShapeCustomizations({ skadis: params }).skadis ?? {};
   const patch: Partial<WorkplaneShape> = { ...settings };
+  if (typeof params.x === "number") patch.x = params.x;
+  if ("skadisPart" in params) patch.skadisPart = params.skadisPart as WorkplaneShape["skadisPart"];
   Object.assign(patch, mcpSkadisUpdatePatch(target, patch, params));
   return canonicalizeShape({ ...target, ...patch } as WorkplaneShape);
 }
@@ -127,7 +129,7 @@ describe("Audit gp24-06: MCP update_object for hinge and skadis (plus bearing/br
     expect(sameCone.hingeLeafThickness).toBe(6);
   });
 
-  it("syncs board screw holes/depth and drops stale or wrong-part Wall-System fields on MCP updates", () => {
+  it("syncs board screw holes/depth and dividers, preserves stored fields on same-part updates, and matches ShapeInspector on part switches", () => {
     // Turning off screw holes on a board clears skadisScrewSpacing/skadisScrewSize and shrinks depth to board thickness.
     const board = makeBoard({ skadisScrewSpacing: 120, skadisScrewSize: 5 });
     expect(shapeDepth(board)).toBeCloseTo(5 + DEFAULT_SKADIS_SPACER, 5);
@@ -155,18 +157,101 @@ describe("Audit gp24-06: MCP update_object for hinge and skadis (plus bearing/br
     expect(noDividers.skadisDividerThickness).toBeUndefined();
     expect(noDividers.skadisDividerInsert).toBeUndefined();
 
-    // Passing wrong-part fields onto a hook or board does not store them.
-    const hook = canonicalizeShape({ ...makeShapeFromAsset(hookAsset, { x: 0, z: 0 }), id: "hook-1" } as WorkplaneShape);
-    const hookUpdated = applySkadisMcp(hook, { skadisBoard: 8, skadisOpenEdges: "left", skadisSplitBed: 256, skadisDividersX: 2 });
-    expect(hookUpdated.skadisBoard).toBeUndefined();
-    expect(hookUpdated.skadisOpenEdges).toBeUndefined();
-    expect(hookUpdated.skadisSplitBed).toBeUndefined();
-    expect(hookUpdated.skadisDividersX).toBeUndefined();
+    // Moving a part whose other-part fields were kept by ShapeInspector's part switch must not drop them.
+    const boardAfterHookSwitch = canonicalizeShape({
+      ...makeBoard(),
+      skadisFillet: 1.5,
+      skadisRound: 0.4,
+      skadisArm: 50,
+      skadisArmThickness: 6,
+      skadisTip: 12,
+      skadisOpening: 18,
+      skadisForkGap: 14,
+    });
+    const movedBoard = applySkadisMcp(boardAfterHookSwitch, { x: 5 });
+    expect(movedBoard.x).toBe(5);
+    expect(movedBoard.skadisFillet).toBe(1.5);
+    expect(movedBoard.skadisRound).toBe(0.4);
+    expect(movedBoard.skadisArm).toBe(50);
+    expect(movedBoard.skadisArmThickness).toBe(6);
+    expect(movedBoard.skadisTip).toBe(12);
+    expect(movedBoard.skadisOpening).toBe(18);
+    expect(movedBoard.skadisForkGap).toBe(14);
 
-    const boardUpdated = applySkadisMcp(board, { skadisArm: 50, skadisLabel: true, skadisWall: 4 });
-    expect(boardUpdated.skadisArm).toBeUndefined();
-    expect(boardUpdated.skadisLabel).toBeUndefined();
-    expect(boardUpdated.skadisWall).toBeUndefined();
+    // A bin switched to a hook in the inspector keeps label/dividers/notches/hookEveryRow/screwHoles; MCP move keeps them.
+    const hookAfterBinSwitch = canonicalizeShape({
+      ...makeShapeFromAsset(hookAsset, { x: 0, z: 0 }),
+      id: "hook-1",
+      skadisLabel: true,
+      skadisDividersX: 2,
+      skadisDividerThickness: 3,
+      skadisNotchLeft: true,
+      skadisHookEveryRow: true,
+      skadisScrewHoles: false,
+    } as WorkplaneShape);
+    const movedHook = applySkadisMcp(hookAfterBinSwitch, { x: 5 });
+    expect(movedHook.x).toBe(5);
+    expect(movedHook.skadisLabel).toBe(true);
+    expect(movedHook.skadisDividersX).toBe(2);
+    expect(movedHook.skadisDividerThickness).toBe(3);
+    expect(movedHook.skadisNotchLeft).toBe(true);
+    expect(movedHook.skadisHookEveryRow).toBe(true);
+    expect(movedHook.skadisScrewHoles).toBe(false);
+
+    // A hook switched to a bin keeps hook arm fields and fillet; MCP move keeps them.
+    const binAfterHookSwitch = canonicalizeShape({
+      ...makeBin(),
+      skadisFillet: 1.5,
+      skadisArm: 50,
+      skadisTip: 10,
+      skadisScrewHoles: false,
+    });
+    const movedBin = applySkadisMcp(binAfterHookSwitch, { x: 5 });
+    expect(movedBin.skadisFillet).toBe(1.5);
+    expect(movedBin.skadisArm).toBe(50);
+    expect(movedBin.skadisTip).toBe(10);
+    expect(movedBin.skadisScrewHoles).toBe(false);
+
+    // Switching part clears exactly what ShapeInspector's skadisPartChoice clears, and keeps everything else.
+    const richBin = canonicalizeShape({
+      ...makeBin({ skadisDividersX: 2, skadisDividerThickness: 3, skadisLabel: true, skadisNotchLeft: true, skadisHookEveryRow: true }),
+      skadisFillet: 1.5,
+      skadisRound: 0.4,
+      skadisArm: 50,
+      skadisScrewHoles: false,
+      skadisSlotChamfer: 0.5,
+      skadisRailSlot: "octagon",
+      tubeBoreHole: true,
+      tClipSeatWall: 4,
+    });
+    const switchedToBoard = applySkadisMcp(richBin, { skadisPart: "board" });
+    expect(switchedToBoard.skadisLabel).toBeUndefined();
+    expect(switchedToBoard.skadisDividersX).toBeUndefined();
+    expect(switchedToBoard.skadisDividerThickness).toBeUndefined();
+    expect(switchedToBoard.skadisNotchLeft).toBeUndefined();
+    expect(switchedToBoard.skadisHookEveryRow).toBeUndefined();
+    expect(switchedToBoard.skadisWall).toBeUndefined();
+    expect(switchedToBoard.skadisFloor).toBeUndefined();
+    expect(switchedToBoard.skadisRailSlot).toBeUndefined();
+    expect(switchedToBoard.tubeBoreHole).toBeUndefined();
+    expect(switchedToBoard.tClipSeatWall).toBeUndefined();
+    expect(switchedToBoard.skadisFillet).toBe(1.5);
+    expect(switchedToBoard.skadisRound).toBe(0.4);
+    expect(switchedToBoard.skadisArm).toBe(50);
+    expect(switchedToBoard.skadisScrewHoles).toBe(false);
+    expect(switchedToBoard.skadisSlotChamfer).toBe(0.5);
+
+    const switchedToHook = applySkadisMcp(richBin, { skadisPart: undefined });
+    expect(switchedToHook.skadisSlotChamfer).toBeUndefined();
+    expect(switchedToHook.skadisRailSlot).toBeUndefined();
+    expect(switchedToHook.tubeBoreHole).toBeUndefined();
+    expect(switchedToHook.tClipSeatWall).toBeUndefined();
+    expect(switchedToHook.skadisLabel).toBe(true);
+    expect(switchedToHook.skadisDividersX).toBe(2);
+    expect(switchedToHook.skadisNotchLeft).toBe(true);
+    expect(switchedToHook.skadisHookEveryRow).toBe(true);
+    expect(switchedToHook.skadisFillet).toBe(1.5);
+    expect(switchedToHook.skadisScrewHoles).toBe(false);
   });
 
   it("wires mcpHingeUpdatePatch and mcpSkadisUpdatePatch in LayerlingEditor update_object", () => {

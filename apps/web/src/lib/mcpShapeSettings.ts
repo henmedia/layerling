@@ -25,7 +25,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisPartWithoutHooks } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed } from "@/lib/skadisGeometry";
 
 /**
  * Die formeigenen Werte, die eine Zusammenfassung sonst verschweigt: Ohne sie
@@ -938,31 +938,41 @@ export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<Workp
   return out;
 }
 
-const SKADIS_HOOK_ONLY_KEYS = ["skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap"] as const;
-const SKADIS_BOARD_ONLY_KEYS = ["skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;
-const SKADIS_BIN_ONLY_KEYS = ["skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert"] as const;
-const SKADIS_BIN_CUP_KEYS = ["skadisWall", "skadisFloor", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisNotchWidth", "skadisNotchDepth", "skadisHookEveryRow"] as const;
+const SKADIS_BOARD_SWITCH_KEYS = ["skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "skadisScrewSize", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;
+const SKADIS_BIN_SWITCH_KEYS = ["skadisLabel", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert"] as const;
+const SKADIS_HOLDER_SWITCH_KEYS = ["skadisWall", "skadisFloor", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow"] as const;
 
 /**
- * Keeps Wall-System (Skadis) fields clean on MCP update_object: drops fields belonging to another part,
- * syncs board screw holes/spacer depth with ShapeInspector, and clears stale screw/divider/zero defaults.
+ * Keeps Wall-System (Skadis) fields aligned with ShapeInspector on MCP update_object: on part switches, clears only
+ * the fields ShapeInspector.skadisPartChoice clears (leaving kept fields intact on same-part updates), syncs board
+ * screw holes/spacer depth, and clears stale screw/divider/zero defaults.
  */
 export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   if (target.kind !== "skadis") return {};
-  const part = normalizeSkadisPart(patch.skadisPart ?? target.skadisPart);
+  const prevPart = normalizeSkadisPart(target.skadisPart);
+  const requestedPart = "skadisPart" in patch
+    ? patch.skadisPart
+    : typeof params.skadisPart === "string"
+      ? params.skadisPart
+      : target.skadisPart;
+  const part = normalizeSkadisPart(requestedPart);
   const out: Partial<WorkplaneShape> = {};
   const clearIfPresent = (key: keyof WorkplaneShape) => {
     if (key in patch || target[key] !== undefined) Object.assign(out, { [key]: undefined });
   };
-  if (part !== "hook") SKADIS_HOOK_ONLY_KEYS.forEach(clearIfPresent);
-  if (part !== "board") SKADIS_BOARD_ONLY_KEYS.forEach(clearIfPresent);
-  if (part !== "bin") SKADIS_BIN_ONLY_KEYS.forEach(clearIfPresent);
-  if (part !== "bin" && part !== "cup") SKADIS_BIN_CUP_KEYS.forEach(clearIfPresent);
-  if (part !== "board" && part !== "joiner" && part !== "edgeJoiner") clearIfPresent("skadisBoard");
-  if (part !== "bin" && part !== "board") clearIfPresent("skadisCornerRadius");
-  if (skadisPartWithoutHooks(part)) {
-    clearIfPresent("skadisFillet");
-    clearIfPresent("skadisRound");
+  if (part !== prevPart) {
+    if (part !== "board") SKADIS_BOARD_SWITCH_KEYS.forEach(clearIfPresent);
+    if (part !== "rail") clearIfPresent("skadisRailSlot");
+    if (part !== "tClipSeat") {
+      clearIfPresent("tubeBoreHole");
+      clearIfPresent("tClipSeatWall");
+    }
+    if (part !== "hook") {
+      if (part !== "bin") SKADIS_BIN_SWITCH_KEYS.forEach(clearIfPresent);
+      if (part !== "bin" && part !== "cup") SKADIS_HOLDER_SWITCH_KEYS.forEach(clearIfPresent);
+      if (part !== "bin" && part !== "board") clearIfPresent("skadisCornerRadius");
+      if (part !== "board" && part !== "joiner" && part !== "edgeJoiner") clearIfPresent("skadisBoard");
+    }
   }
   if (part === "board") {
     const wasScrews = target.skadisScrewHoles !== false;
@@ -977,8 +987,8 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
       }
     }
     if (!nextScrews) {
-      clearIfPresent("skadisScrewSpacing");
-      clearIfPresent("skadisScrewSize");
+      if (params.skadisScrewHoles === false || "skadisScrewSpacing" in patch) clearIfPresent("skadisScrewSpacing");
+      if (params.skadisScrewHoles === false || "skadisScrewSize" in patch) clearIfPresent("skadisScrewSize");
     } else {
       if ("skadisScrewSpacing" in patch && normalizeSkadisScrewSpacing(patch.skadisScrewSpacing) === 0) out.skadisScrewSpacing = undefined;
       if ("skadisScrewSize" in patch && normalizeSkadisScrewSize(patch.skadisScrewSize) === DEFAULT_SKADIS_SCREW_SIZE) out.skadisScrewSize = undefined;
