@@ -2569,19 +2569,26 @@ function applySectionClippingToObject(object: THREE.Object3D, plane: THREE.Plane
 export function setShapeColorPreview(state: ThreeState | null, preview: ColorPreview | null, allShapes?: readonly WorkplaneShape[]) {
   if (!state) return;
   const previous = previewedColorIds.get(state);
-  const nextIds = new Set<string>();
+  const nextShown = new Map<string, WorkplaneShape>();
   const checkedShapes = allShapes ?? Array.from(state.shapeRecords.values(), (record) => record.shape);
   const canApply = Boolean(preview && !state.officialShapeLayerActive && canPreviewColorOnShapes(checkedShapes, preview.ids));
   if (canApply && preview) {
     preview.ids.forEach((id) => {
-      if (state.shapeRecords.has(id)) nextIds.add(id);
+      const record = state.shapeRecords.get(id);
+      if (!record) return;
+      const shown = shapeWithPreviewColor(record.shape, preview.color);
+      // Holes and non-solid guides (rulers, reference images) never change colour on click: leave their
+      // materials and textures untouched instead of rebuilding them on every swatch hover.
+      if (shown === record.shape) return;
+      nextShown.set(id, shown);
     });
   }
-  activeColorPreview.set(state, canApply ? preview : null);
+  if (nextShown.size > 0 && preview) activeColorPreview.set(state, preview);
+  else activeColorPreview.delete(state);
   let touched = false;
   if (previous) {
     previous.forEach((id) => {
-      if (nextIds.has(id)) return;
+      if (nextShown.has(id)) return;
       const record = state.shapeRecords.get(id);
       if (!record) return;
       syncShapeObjectAppearance(record.object, record.shape, record.selected, true, () => {
@@ -2591,20 +2598,20 @@ export function setShapeColorPreview(state: ThreeState | null, preview: ColorPre
       touched = true;
     });
   }
-  if (canApply && preview) {
-    nextIds.forEach((id) => {
+  if (nextShown.size > 0) {
+    nextShown.forEach((shown, id) => {
       const record = state.shapeRecords.get(id);
       if (!record) return;
-      const shown = shapeWithPreviewColor(record.shape, preview.color);
       syncShapeObjectAppearance(record.object, shown, record.selected, true, () => {
         state.needsRender = true;
       }, undefined, recordDepthRank.get(record) ?? 0, true);
       if (state.sectionPlane) applySectionClippingToObject(record.object, state.sectionPlane);
       touched = true;
     });
+    previewedColorIds.set(state, new Set(nextShown.keys()));
+  } else {
+    previewedColorIds.delete(state);
   }
-  if (nextIds.size > 0) previewedColorIds.set(state, nextIds);
-  else previewedColorIds.delete(state);
   if (touched) state.needsRender = true;
 }
 
@@ -2653,10 +2660,6 @@ export function rebuildShapes(
       }, false, undefined, depthRank);
       state.shapeLayer.add(object);
     });
-    const colorPreview = activeColorPreview.get(state);
-    if (colorPreview) {
-      setShapeColorPreview(state, colorPreview, shapes);
-    }
 
     rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
     if (state.sectionPlane) {
