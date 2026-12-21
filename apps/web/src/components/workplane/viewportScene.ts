@@ -13,11 +13,11 @@ import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
 import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { printerPresetById, shapeVerticalExtent } from "@/lib/printBed";
+import { printerPresetById } from "@/lib/printBed";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orbitControlsZoomSpeed, orbitControlsPanSpeed } from "@/lib/workplaneSettings";
 import { axisCrossWidth, mmPerScreenPixel, worldLengthForScreenPixels, workplaneGridBandWidths, AXIS_ARROW_COLORS, axisArrowLayout, fillLightPosition, keyLightPosition, sceneLightLevels, shadowBlurRadius, softSceneLightLevels, workplaneGridLayout, workplaneGridLines, workplaneGridPalette, workplaneLabelLayout, workplaneThemePalette, WORKPLANE_LABEL_ASPECT, WORKPLANE_LINE_ELEVATION, type WorkplaneGridLayout } from "@/lib/workplaneGrid";
-import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { pivotKeptAhead, ZOOM_PIVOT_REACH_MM } from "@/lib/zoomPivot";
 import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCutAway, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
@@ -35,8 +35,7 @@ const DEFAULT_SHADOW_NEAR = 0.5;
 const DEFAULT_SHADOW_FAR = 500;
 const DEFAULT_SHADOW_DISTANCE = 165;
 const DEFAULT_SHADOW_MAP_SIZE = 2048;
-const MID_SHADOW_MAP_SIZE = 3072;
-const MAX_SHADOW_MAP_SIZE = 4096;
+const LARGE_SHADOW_MAP_SIZE = 3072;
 const BASELINE_SHADOW_TEXEL_MM = (DEFAULT_SHADOW_HALF_EXTENT * 2) / DEFAULT_SHADOW_MAP_SIZE;
 const DEFAULT_SHADOW_BIAS = -0.00008;
 const DEFAULT_SHADOW_NORMAL_BIAS = 0.045;
@@ -55,39 +54,29 @@ export type KeyLightShadowLayout = {
   normalBias: number;
 };
 
-function shadowCasterMaxY(shapes: Iterable<WorkplaneShape>): number {
-  let maxY = 0;
-  for (const shape of shapes) {
-    if (shape.hidden) continue;
-    const extent = shapeVerticalExtent(shape);
-    if (Number.isFinite(extent.maxY) && extent.maxY > maxY) maxY = extent.maxY;
-  }
-  return maxY;
-}
-
 /**
  * Fits the directional key light's shadow frustum, map size, bias and light offset to the build plates.
  * Plates fitting inside the original ±130 mm square (every single plate up to 260 × 260 mm)
  * keep the exact original frustum, 2048 map size, light position, target and bias so they render bit-identically.
- * Larger beds and multi-plate layouts centre the light target on the plates' union, tightly bound the plates'
- * footprint up to the actual shown bodies' height in the light's view frame, and step the shadow map up to 4096
- * (capped by WebGL maxTextureSize) so texel density stays close to a 260 mm bed without softening shadows.
+ * Larger beds and multi-plate layouts centre the light target on the plates' union, tightly bound all plates
+ * up to the bed build height in the light's view frame, and step the shadow map once from 2048 to 3072
+ * (capped by WebGL maxTextureSize) independent of light angle or bodies.
  */
 export function keyLightShadowLayout(
   workspace: Pick<WorkspaceSettings, "width" | "depth" | "plates" | "platesPerRow" | "printer" | "lightAzimuth" | "lightElevation">,
-  shapes: Iterable<WorkplaneShape> = [],
-  maxTextureSize = MAX_SHADOW_MAP_SIZE,
+  maxTextureSize = LARGE_SHADOW_MAP_SIZE,
 ): KeyLightShadowLayout {
   const extentX = platesExtentX(workspace);
   const extentZ = platesExtentZ(workspace);
-  const fitsDefault = Number.isFinite(extentX.minX)
+  const validExtents = Number.isFinite(extentX.minX)
     && Number.isFinite(extentX.maxX)
     && Number.isFinite(extentZ.minZ)
-    && Number.isFinite(extentZ.maxZ)
-    && extentX.minX >= -DEFAULT_SHADOW_HALF_EXTENT
-    && extentX.maxX <= DEFAULT_SHADOW_HALF_EXTENT
-    && extentZ.minZ >= -DEFAULT_SHADOW_HALF_EXTENT
-    && extentZ.maxZ <= DEFAULT_SHADOW_HALF_EXTENT;
+    && Number.isFinite(extentZ.maxZ);
+  const fitsDefault = !validExtents
+    || (extentX.minX >= -DEFAULT_SHADOW_HALF_EXTENT
+      && extentX.maxX <= DEFAULT_SHADOW_HALF_EXTENT
+      && extentZ.minZ >= -DEFAULT_SHADOW_HALF_EXTENT
+      && extentZ.maxZ <= DEFAULT_SHADOW_HALF_EXTENT);
   if (fitsDefault) {
     return {
       position: keyLightPosition(workspace.lightAzimuth, workspace.lightElevation),
@@ -106,7 +95,13 @@ export function keyLightShadowLayout(
 
   const centerX = (extentX.minX + extentX.maxX) / 2;
   const centerZ = (extentZ.minZ + extentZ.maxZ) / 2;
-  const maxY = shadowCasterMaxY(shapes);
+  const printer = printerPresetById(workspace.printer);
+  const maxY = Math.max(
+    0,
+    printer && printer.width === workspace.width && printer.depth === workspace.depth
+      ? printer.height
+      : Math.max(workspace.width, workspace.depth),
+  );
   // Unit vector from target toward the key light, and the exact right/up basis that THREE.Object3D.lookAt builds.
   const dir = keyLightPosition(workspace.lightAzimuth, workspace.lightElevation, 1);
   const horiz = Math.hypot(dir.x, dir.z);
@@ -149,20 +144,10 @@ export function keyLightShadowLayout(
   const distance = Math.max(DEFAULT_SHADOW_DISTANCE, maxDot + depthMargin);
   const near = Math.max(DEFAULT_SHADOW_NEAR, distance - maxDot - depthMargin * 0.5);
   const far = distance - minDot + depthMargin;
+  const mapSize = Number.isFinite(maxTextureSize) && maxTextureSize > 0
+    ? Math.min(LARGE_SHADOW_MAP_SIZE, Math.floor(maxTextureSize))
+    : LARGE_SHADOW_MAP_SIZE;
   const span = Math.max(right - left, top - bottom);
-  // Step map size (2048 -> 3072 -> 4096) from the rotation-invariant plate diagonal (and tall body span),
-  // so dragging the light angle slider never reallocates the shadow render target mid-drag.
-  const plateDiag = Math.hypot(extentX.maxX - extentX.minX, extentZ.maxZ - extentZ.minZ);
-  const mapDemandSpan = Math.max(plateDiag + Math.max(8, plateDiag * 0.02), span);
-  const desiredMapSize = mapDemandSpan <= DEFAULT_SHADOW_HALF_EXTENT * 2
-    ? DEFAULT_SHADOW_MAP_SIZE
-    : mapDemandSpan <= BASELINE_SHADOW_TEXEL_MM * MID_SHADOW_MAP_SIZE
-      ? MID_SHADOW_MAP_SIZE
-      : MAX_SHADOW_MAP_SIZE;
-  const textureCap = Number.isFinite(maxTextureSize) && maxTextureSize > 0
-    ? Math.min(MAX_SHADOW_MAP_SIZE, Math.floor(maxTextureSize))
-    : MAX_SHADOW_MAP_SIZE;
-  const mapSize = Math.min(desiredMapSize, textureCap);
   const texelSize = span / mapSize;
   const texelScale = Math.max(1, texelSize / BASELINE_SHADOW_TEXEL_MM);
 
@@ -183,67 +168,6 @@ export function keyLightShadowLayout(
     bias: DEFAULT_SHADOW_BIAS,
     normalBias: DEFAULT_SHADOW_NORMAL_BIAS * texelScale,
   };
-}
-
-/**
- * Updates the directional key light's shadow frustum and map size from the active workspace and shown bodies.
- * Cheap no-op whenever nothing changed; only disposes and recreates the GPU shadow map when mapSize steps up or down.
- */
-export function syncKeyLightShadow(
-  state: ThreeState | null,
-  workspace?: WorkspaceSettings,
-  shapes?: Iterable<WorkplaneShape>,
-): boolean {
-  if (!state) return false;
-  const activeWorkspace = workspace ?? lastWorkspaceByState.get(state);
-  if (!activeWorkspace) return false;
-  const maxTextureSize = state.renderer?.capabilities?.maxTextureSize ?? MAX_SHADOW_MAP_SIZE;
-  const layout = keyLightShadowLayout(activeWorkspace, shapes ?? shownShapes(state), maxTextureSize);
-  const key = state.lights.key;
-  const camera = key.shadow.camera;
-  const mapSizeChanged = key.shadow.mapSize.x !== layout.mapSize || key.shadow.mapSize.y !== layout.mapSize;
-  const frustumChanged =
-    camera.left !== layout.left
-    || camera.right !== layout.right
-    || camera.top !== layout.top
-    || camera.bottom !== layout.bottom
-    || camera.near !== layout.near
-    || camera.far !== layout.far;
-  const lightChanged =
-    key.position.x !== layout.position.x
-    || key.position.y !== layout.position.y
-    || key.position.z !== layout.position.z
-    || key.target.position.x !== layout.target.x
-    || key.target.position.y !== layout.target.y
-    || key.target.position.z !== layout.target.z
-    || !key.target.parent;
-  const biasChanged = key.shadow.bias !== layout.bias || key.shadow.normalBias !== layout.normalBias;
-  if (!mapSizeChanged && !frustumChanged && !lightChanged && !biasChanged) return false;
-
-  key.position.set(layout.position.x, layout.position.y, layout.position.z);
-  key.target.position.set(layout.target.x, layout.target.y, layout.target.z);
-  if (!key.target.parent) state.scene.add(key.target);
-  key.target.updateMatrixWorld();
-  if (frustumChanged) {
-    camera.left = layout.left;
-    camera.right = layout.right;
-    camera.top = layout.top;
-    camera.bottom = layout.bottom;
-    camera.near = layout.near;
-    camera.far = layout.far;
-    camera.updateProjectionMatrix();
-  }
-  if (mapSizeChanged) {
-    key.shadow.mapSize.set(layout.mapSize, layout.mapSize);
-    if (key.shadow.map) {
-      key.shadow.map.depthTexture?.dispose();
-      key.shadow.map.dispose();
-      key.shadow.map = null;
-    }
-  }
-  key.shadow.bias = layout.bias;
-  key.shadow.normalBias = layout.normalBias;
-  return true;
 }
 
 /**
@@ -650,7 +574,39 @@ export function rebuildWorkplane(
   const key = state.lights.key;
   key.shadow.intensity = workspace.shadowStrength / 100;
   key.shadow.radius = shadowBlurRadius(workspace.shadowSoftness);
-  syncKeyLightShadow(state, workspace, shownShapes(state));
+  const maxTextureSize = state.renderer?.capabilities?.maxTextureSize ?? LARGE_SHADOW_MAP_SIZE;
+  const shadowLayout = keyLightShadowLayout(workspace, maxTextureSize);
+  key.position.set(shadowLayout.position.x, shadowLayout.position.y, shadowLayout.position.z);
+  key.target.position.set(shadowLayout.target.x, shadowLayout.target.y, shadowLayout.target.z);
+  if (!key.target.parent) state.scene.add(key.target);
+  key.target.updateMatrixWorld();
+  const shadowCamera = key.shadow.camera;
+  if (
+    shadowCamera.left !== shadowLayout.left
+    || shadowCamera.right !== shadowLayout.right
+    || shadowCamera.top !== shadowLayout.top
+    || shadowCamera.bottom !== shadowLayout.bottom
+    || shadowCamera.near !== shadowLayout.near
+    || shadowCamera.far !== shadowLayout.far
+  ) {
+    shadowCamera.left = shadowLayout.left;
+    shadowCamera.right = shadowLayout.right;
+    shadowCamera.top = shadowLayout.top;
+    shadowCamera.bottom = shadowLayout.bottom;
+    shadowCamera.near = shadowLayout.near;
+    shadowCamera.far = shadowLayout.far;
+    shadowCamera.updateProjectionMatrix();
+  }
+  if (key.shadow.mapSize.x !== shadowLayout.mapSize || key.shadow.mapSize.y !== shadowLayout.mapSize) {
+    key.shadow.mapSize.set(shadowLayout.mapSize, shadowLayout.mapSize);
+    if (key.shadow.map) {
+      key.shadow.map.depthTexture?.dispose();
+      key.shadow.map.dispose();
+      key.shadow.map = null;
+    }
+  }
+  key.shadow.bias = shadowLayout.bias;
+  key.shadow.normalBias = shadowLayout.normalBias;
   // The fill light stays opposite the main light, so the side facing away is not left black.
   const fillPosition = fillLightPosition(workspace.lightAzimuth);
   state.lights.fill.position.set(fillPosition.x, fillPosition.y, fillPosition.z);
