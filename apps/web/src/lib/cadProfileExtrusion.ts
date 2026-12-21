@@ -2691,7 +2691,7 @@ export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }
  */
 export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
   const ref = shape.energyChainPart;
-  if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
+  if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
   if (ref.piece !== "link" && ref.piece !== "start" && ref.piece !== "end" && ref.piece !== "door") return null;
   if (!ref.place || ![ref.place.x, ref.place.y, ref.place.angle].every((value) => typeof value === "number" && Number.isFinite(value))) return null;
   if (!Array.isArray(ref.origin) || ref.origin.length !== 3 || !ref.origin.every((value) => typeof value === "number" && Number.isFinite(value))) return null;
@@ -2703,6 +2703,8 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
   const unscaled = same(width, mesh.baseWidth) && same(depth, mesh.baseDepth) && same(shape.height, mesh.baseHeight);
   let uniformScale: number | null = null;
   if (!unscaled) {
+    // A scaled piece with edge treatments got its edge ids from its mesh before scaled pieces had an exact body: keep it there.
+    if (shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length) return null;
     const sx = width / mesh.baseWidth;
     const sy = shape.height / mesh.baseHeight;
     const sz = depth / mesh.baseDepth;
