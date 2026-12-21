@@ -16,6 +16,7 @@ import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
+import { normalizeTorusAngle } from "@/lib/torusShape";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
@@ -263,6 +264,10 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
  */
 function widensEvenlyWhenScaled(shape: WorkplaneShape) {
   if (shape.groupedShapes?.length || shape.kind === "text") return false;
+  // A torus section of at most 180 deg fills at most half of `shape.height` with a curved lower bowl and flat top,
+  // so box scaling shifts its top downward (up to -0.001 mm) and leaves a top skin on flush cuts; normal-widening
+  // pushes the flat top up and both curved walls outward cleanly.
+  if (shape.kind === "torus" && normalizeTorusAngle(shape.torusAngle) <= 180) return false;
   if (!shape.importedMesh && !shape.sketchProfile) return true;
   return !!shape.importedMesh && meshIsConvex(shape.importedMesh.positions);
 }
