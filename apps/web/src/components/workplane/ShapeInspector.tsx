@@ -299,10 +299,7 @@ import {
   MAX_SKADIS_SPACER,
   MAX_SKADIS_WALL,
   MIN_SKADIS_BOARD,
-  MIN_SKADIS_HEIGHT,
-  MIN_SKADIS_PLATE,
   MIN_SKADIS_WALL,
-  MIN_SKADIS_WIDTH,
   normalizeSkadisBoard,
   normalizeSkadisSlotChamfer,
   normalizeSkadisSplitBed,
@@ -364,6 +361,8 @@ import {
   skadisDepthForHolder,
   skadisDepthForPlate,
   skadisHolderDepth,
+  skadisHasSnapLock,
+  skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
   skadisMaxFillet,
@@ -2108,6 +2107,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisNotchRight: holds ? shape.skadisNotchRight : undefined,
         // Hooks in every row are the bin's and the cup's too (Discussion #2533).
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
+        // The snap lock is the hook's (Discussion #2921).
+        skadisSnapLock: undefined,
         // The dividers are the bin's (Discussion #2751).
         skadisDividersX: next === "bin" ? shape.skadisDividersX : undefined,
         skadisDividersZ: next === "bin" ? shape.skadisDividersZ : undefined,
@@ -5905,8 +5906,11 @@ function getShapePropertiesWithAppLimits(
     const clearance = normalizeSkadisClearance(shape.skadisClearance);
     const style = normalizeSkadisHookStyle(shape.skadisHookStyle);
     const reach = skadisArmReach(shape);
-    const plate = skadisPlateThickness(depth, clearance, reach);
-    const layout = skadisLayout(width, shape.height, clearance);
+    // With the snap lock (Discussion #2921) the plate is large enough for its tongue, and the hooks sit lower on it.
+    const snapLock = skadisHasSnapLock(shape);
+    const minimum = skadisHookMinimum(snapLock);
+    const plate = skadisPlateThickness(depth, clearance, reach, snapLock);
+    const layout = skadisLayout(width, shape.height, clearance, snapLock);
     const hint = t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
     const styleLabels: Record<SkadisHookStyle, MessageKey> = {
       standard: "skadis.styleStandard",
@@ -5932,9 +5936,9 @@ function getShapePropertiesWithAppLimits(
           onUpdate({ skadisHookStyle: next === "standard" ? undefined : next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_WIDTH, max: 400, hint, onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_HEIGHT, max: 400, onChange: setHeight },
-      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: MIN_SKADIS_PLATE, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach) }) },
+      { id: "width", label: t("prop.width"), value: width, min: minimum.width, max: 400, hint, onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: minimum.height, max: 400, onChange: setHeight },
+      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: minimum.plate, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach, snapLock) }) },
     ];
     if (style !== "standard") {
       // The arm's length (the pins') is part of the depth; the plate keeps its thickness.
@@ -6009,6 +6013,20 @@ function getShapePropertiesWithAppLimits(
         onChange: (value) => {
           const next = normalizeSkadisClearance(value);
           onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next, reach) });
+        },
+      },
+      {
+        type: "toggle",
+        id: "skadisSnapLock",
+        label: t("prop.skadisSnapLock"),
+        value: snapLock,
+        hint: t("skadis.snapLockHint"),
+        onChange: (value) => {
+          // A plate too small for the tongue grows with it (skadisHookMinimum); switched off, it keeps its size.
+          const least = skadisHookMinimum(value);
+          const nextWidth = Math.max(least.width, width);
+          const nextDepth = skadisDepthForPlate(plate, clearance, reach, value);
+          onUpdate({ skadisSnapLock: value ? true : undefined, ...(value ? { width: nextWidth, height: Math.max(least.height, shape.height), depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) } : {}) });
         },
       },
       ...skadisRoundingRows(shape, onUpdate, workspace),

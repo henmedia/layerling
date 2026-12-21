@@ -807,6 +807,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisTip: shape.skadisTip,
         skadisOpening: shape.skadisOpening,
         skadisForkGap: shape.skadisForkGap,
+        skadisSnapLock: shape.skadisSnapLock,
         skadisPart: shape.skadisPart,
         skadisWall: shape.skadisWall,
         skadisFloor: shape.skadisFloor,

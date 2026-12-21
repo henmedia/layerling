@@ -278,6 +278,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.skadisHookStyle}} 在同樣的掛鉤上給板前方加一個自帶的支架：{{ui:skadis.styleStandard}} 和以前一樣只有板，{{ui:skadis.styleJ}} 是向上彎起的臂（帶 {{ui:prop.skadisOpening}}，掛耳機或線材），{{ui:skadis.styleDouble}} 是兩根末端翹起的直臂，{{ui:skadis.styleFork}} 是兩根齒，中間留出 {{ui:prop.skadisForkGap}}，放鉗子或螺絲起子，{{ui:skadis.styleShelf}} 是前緣翹起的小托板，{{ui:skadis.stylePins}} 是一排帶圓頭的掛釘，掛鑰匙；{{ui:prop.skadisArm}}（計入深度，板厚不變）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的寬度和高度範圍內把它們調大，掛更占空間的東西。
 
+{{ui:prop.skadisSnapLock}} 讓掛鉤在你取下東西時仍留在洞洞板上，預設關閉。掛板背面在頂排每個掛鉤上方切出一片彈性舌片，掛鉤落到位時，舌片的凸起會喀嗒一聲卡入槽孔的上端。取下掛鉤時，先朝自己方向拉，再用力向上抬。此時掛板會蓋住整個槽孔，因此掛鉤在板上低 9 mm，掛板至少寬 11 mm、高 26 mm、厚 4 mm。這種掛鉤請按懸掛時的樣子立著列印，只在掛鉤下方加支撐：如果正面朝下平放，舌片就會懸空列印。如需單獨的卡入式掛釘，請用 {{ui:shape.skadisSnapPeg}}。
+
 把要承載的東西——杯子、小擱板、盒子——貼在板的正面，並把兩者組合成一個零件。掛上時，把掛鉤直直插入槽中，讓零件向下落；向上抬起即可取下。列印時正面朝下平放，掛鉤朝上，並為伸到洞洞板後面的鉤唇加支撐。
 
 ### 收納盒、杯子和洞洞板

@@ -353,6 +353,7 @@ export const settingKinds = {
   skadisTip: ["skadis"],
   skadisOpening: ["skadis"],
   skadisForkGap: ["skadis"],
+  skadisSnapLock: ["skadis"],
   skadisPart: ["skadis"],
   skadisWall: ["skadis"],
   skadisFloor: ["skadis"],
