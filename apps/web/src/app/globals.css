@@ -3386,8 +3386,9 @@ html[data-theme="dark"] .dashboard-description-hint {
 /* A menu that hangs from the toolbar - a folded group's tools, the visibility menu, the Shapes panel - lies over the
    status message beside the view cube (#1849): the message (z-index 50) covered the menu just opened, and the pointer
    on the message keeps it there. The menus' own z-index counts inside the toolbar only, so the toolbar itself rises
-   above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. */
-.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector)) {
+   above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. The colour
+   scheme and language menus too: a tool window (z-index 46, the print analysis) covered all but three languages (#2922). */
+.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
   z-index: 51;
 }
 
