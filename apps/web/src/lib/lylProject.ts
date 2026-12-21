@@ -1885,8 +1885,9 @@ function validateSketchProfile(value: unknown, label: string) {
       if (finiteNumber(image.width, `${imageLabel}.width`) <= 0 || finiteNumber(image.depth, `${imageLabel}.depth`) <= 0) {
         throw new Error(`${imageLabel} has non-positive dimensions`);
       }
-      if (finiteNumber(image.pixelWidth, `${imageLabel}.pixelWidth`) <= 0 || finiteNumber(image.pixelHeight, `${imageLabel}.pixelHeight`) <= 0) {
-        throw new Error(`${imageLabel} has non-positive pixel dimensions`);
+      // A picture without its own pixel size (an SVG reports 0 x 0) is drawn as 1 x 1 pixels everywhere: it stays readable.
+      if (finiteNumber(image.pixelWidth, `${imageLabel}.pixelWidth`) < 0 || finiteNumber(image.pixelHeight, `${imageLabel}.pixelHeight`) < 0) {
+        throw new Error(`${imageLabel} has negative pixel dimensions`);
       }
       if (image.lockAspect !== undefined && typeof image.lockAspect !== "boolean") throw new Error(`${imageLabel}.lockAspect must be true or false`);
       if (image.locked !== undefined && typeof image.locked !== "boolean") throw new Error(`${imageLabel}.locked must be true or false`);

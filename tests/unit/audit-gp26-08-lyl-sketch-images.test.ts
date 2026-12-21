@@ -118,9 +118,16 @@ describe("Audit gp26-08: malformed .lyl sketch pictures and packaged imagePlate 
     await expect(importLylProject(badWidth)).rejects.toThrow(/has non-positive dimensions/);
 
     const badPixel = await mutatedPackage([sketchWithImage()], (doc) => mutateSketchProfile(doc, (sp) => {
-      (sp.images as Array<Record<string, unknown>>)[0].pixelWidth = 0;
+      (sp.images as Array<Record<string, unknown>>)[0].pixelWidth = -1;
     }));
-    await expect(importLylProject(badPixel)).rejects.toThrow(/has non-positive pixel dimensions/);
+    await expect(importLylProject(badPixel)).rejects.toThrow(/has negative pixel dimensions/);
+
+    // An SVG picture reports 0 x 0 pixels; such a sketch was saved and opened before and must still open.
+    const svgSized = await mutatedPackage([sketchWithImage()], (doc) => mutateSketchProfile(doc, (sp) => {
+      (sp.images as Array<Record<string, unknown>>)[0].pixelWidth = 0;
+      (sp.images as Array<Record<string, unknown>>)[0].pixelHeight = 0;
+    }));
+    await expect(importLylProject(svgSized)).resolves.toBeTruthy();
 
     const badLocked = await mutatedPackage([sketchWithImage()], (doc) => mutateSketchProfile(doc, (sp) => {
       (sp.images as Array<Record<string, unknown>>)[0].locked = "yes";
