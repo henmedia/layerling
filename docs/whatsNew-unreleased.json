@@ -2,10 +2,12 @@
   {
     "title": {
       "en": "View cube: the side lock is now off at first",
+      "da": "Visningskuben: sidelåsen er nu slået fra fra start",
       "de": "Ansichtswürfel: Die Seitensperre ist jetzt anfangs aus"
     },
     "body": {
       "en": "A click on a side of the view cube, or the keys 1 to 6, turns the view there and you can orbit on right away. To hold a side view flat instead, switch on \"View cube sides lock the view\" under Settings, Appearance.",
+      "da": "Et klik på en side af visningsterningen, eller tasterne 1 til 6, drejer visningen dertil, og du kan dreje frit med det samme. Vil du i stedet holde en sidevisning flad, så slå \"Sider på visningsterningen låser visningen\" til under Indstillinger, Udseende.",
       "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 dreht die Ansicht dorthin, und du kannst gleich weiterdrehen. Soll die Seitenansicht flach festgehalten werden, schalte unter Einstellungen, Darstellung „Seiten im Ansichtswürfel halten die Ansicht fest“ ein."
     },
     "guide": {
@@ -75,7 +77,7 @@
   {
     "title": {
       "en": "New shapes snap to the middle of a hole",
-      "da": "Nye former snapser til midten af et hul",
+      "da": "Nye former snapper til midten af et hul",
       "de": "Neue Formen rasten auf der Lochmitte ein"
     },
     "body": {

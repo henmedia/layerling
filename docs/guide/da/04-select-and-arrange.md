@@ -148,7 +148,7 @@ Til hulgitre, boltecirkler og ringe af tænder er der {{ui:editor.tool.array}}. 
 
 Tip: sæt først rotationspunktet på en flade med {{ui:editor.tool.rotationPivot}}, så ligger cirklens centrum præcis der. Uden rotationspunkt er centrum midten af pladen ({{ui:array.centerX}} og {{ui:array.centerY}} på 0), så en del uden for midten får en stor cirkel; sæt begge felter til delens egen position, så bliver ringen tæt.
 
-Bagefter beholder stykkerne cirklens centrum som deres rotationspunkt, også når de er grupperet. Det er der, en anden del hører hjemme, en bold midt i tre ben for eksempel: midten af den kasse, stykkerne fylder, er ikke centrum, fordi tre ben fylder den bredere den ene vej end den anden. Højreklik på stykkerne og vælg {{ui:contextMenu.markPivot}}, så snapser midten af den del, du trækker, til det.
+Bagefter beholder stykkerne cirklens centrum som deres rotationspunkt, også når de er grupperet. Det er der, en anden del hører hjemme, en bold midt i tre ben for eksempel: midten af den kasse, stykkerne fylder, er ikke centrum, fordi tre ben fylder den bredere den ene vej end den anden. Højreklik på stykkerne og vælg {{ui:contextMenu.markPivot}}, så snapper midten af den del, du trækker, til det.
 
 ![Mønsteret i "Cirkel"-tilstand med stigning og radiusændring pr. kopi: kopierne klatrer op og bliver bredere som en spiral.](shot:pattern-spiral)
 
