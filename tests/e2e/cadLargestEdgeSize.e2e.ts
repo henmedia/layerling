@@ -75,7 +75,8 @@ describe("the largest chamfer or fillet that fits", () => {
     const rim = await topRim(2);
     const variable = await ask({ type: "largest", kind: "fillet", edgeIds: [rim[0]], amount: 4, endAmount: 6, chamferAngle: 45 });
     if (variable.type !== "largest") throw new Error("no size");
-    if (variable.amount !== null) expect(variable.endAmount).toBeCloseTo(variable.amount * 1.5, 6);
+    expect(variable.amount).not.toBeNull();
+    expect(variable.endAmount).toBeCloseTo(variable.amount! * 1.5, 6);
 
     // Below the smallest step nothing is tried, and nothing is found.
     const tiny = await ask({ type: "largest", kind: "fillet", edgeIds: rim, amount: 0.001, chamferAngle: 45 });

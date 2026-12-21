@@ -130,6 +130,12 @@ Ylä-näkymä kääntää katselusuunnan aina niin, että tulostusalustan etureu
 
 Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
 
+### Näkymäkuution sivun napsauttaminen lukitsee näkymän. Miten käännän sitä vapaasti?
+
+Oletuksena näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, kuution lukosta tai samalta sivulta uudelleen. Jos haluat kääntää näkymää heti vapaasti, avaa asetukset ja poista {{ui:workspace.viewCubeLocksSideView}} käytöstä kohdassa {{ui:workspace.appearance}}. Koskee kaikkia tämän selaimen malleja.
+
+Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
+
 ### Miksi kaksi samassa tasossa olevaa pintaa välkkyy, tai miten näen, että ne ovat samassa tasossa?
 
 Avaa asetukset ja etsi kohdasta {{ui:workspace.appearance}} asetus {{ui:workspace.flushFaces}}. Oletuksena se on {{ui:workspace.flushFacesHatch}}, joka estää tasopintojen välkkymisen ja korostaa valittujen kappaleiden sekä muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisella vinoviivoituksella (hyvin tiheät yli 20 000 kolmion verkot ohitetaan). Valitse {{ui:workspace.flushFacesCalm}}, jos haluat rauhallisen näkymän ilman merkintöjä, tai {{ui:workspace.flushFacesFlicker}} palauttaaksesi aiemman välkkymisen (joka vaihtelee näytönohjaimen ja selaimen mukaan).

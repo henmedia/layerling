@@ -50,7 +50,9 @@ export function rememberBugReportEvent(list: BugReportEvent[], text: string, at 
 }
 
 function clock(at: number) {
-  return new Date(at).toISOString().replace("T", " ").slice(0, 19);
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return "unknown";
+  return date.toISOString().replace("T", " ").slice(0, 19);
 }
 
 /** Der Text der Berichtsdatei, auf Englisch, damit ihn auch ein Mitwirkender von GitHub liest. */

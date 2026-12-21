@@ -43,7 +43,9 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
 
     syncFlushHatchOverlay(state, true, ["a"], false);
     expect(state.flushHatchLayer.children).toHaveLength(1);
-    const firstMesh = state.flushHatchLayer.children[0] as THREE.Mesh;
+    const firstOverlay = state.flushHatchLayer.children[0] as THREE.Group;
+    expect(firstOverlay.children).toHaveLength(1);
+    const firstMesh = firstOverlay.children[0] as THREE.Mesh;
     const firstGeo = firstMesh.geometry;
     const firstMat = firstMesh.material;
 
@@ -53,9 +55,10 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
       // Unchanged sync (e.g. theme/color/workspace change or duplicate React effect)
       state.needsRender = false;
       syncFlushHatchOverlay(state, true, ["a"], false);
-      expect(state.flushHatchLayer.children[0]).toBe(firstMesh);
-      expect((state.flushHatchLayer.children[0] as THREE.Mesh).geometry).toBe(firstGeo);
-      expect((state.flushHatchLayer.children[0] as THREE.Mesh).material).toBe(firstMat);
+      expect(state.flushHatchLayer.children[0]).toBe(firstOverlay);
+      expect(firstOverlay.children[0]).toBe(firstMesh);
+      expect((firstOverlay.children[0] as THREE.Mesh).geometry).toBe(firstGeo);
+      expect((firstOverlay.children[0] as THREE.Mesh).material).toBe(firstMat);
       expect(geoDisposeSpy).not.toHaveBeenCalled();
       expect(matDisposeSpy).not.toHaveBeenCalled();
       expect(state.needsRender).toBe(false);
@@ -69,12 +72,13 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
       expect(matDisposeSpy).not.toHaveBeenCalled();
       expect(state.needsRender).toBe(true);
 
-      // Moving body B still overlaps -> swaps geometry in place while reusing mesh & material
+      // Moving body B still overlaps -> swaps geometry in place while reusing overlay, mesh & material
       state.shapeRecords.get("b")!.object.position.x = 5;
       syncFlushHatchOverlay(state, true, ["a"], false);
-      expect(state.flushHatchLayer.children[0]).toBe(firstMesh);
-      expect((state.flushHatchLayer.children[0] as THREE.Mesh).material).toBe(firstMat);
-      expect((state.flushHatchLayer.children[0] as THREE.Mesh).geometry).not.toBe(firstGeo);
+      expect(state.flushHatchLayer.children[0]).toBe(firstOverlay);
+      expect(firstOverlay.children[0]).toBe(firstMesh);
+      expect((firstOverlay.children[0] as THREE.Mesh).material).toBe(firstMat);
+      expect((firstOverlay.children[0] as THREE.Mesh).geometry).not.toBe(firstGeo);
       expect(geoDisposeSpy).toHaveBeenCalledTimes(1);
       expect(matDisposeSpy).not.toHaveBeenCalled();
     } finally {
@@ -163,11 +167,12 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
           syncFlushHatchOverlay(state, true, selected, false);
         }
 
-        for (const child of state.flushHatchLayer.children) {
-          const m = child as THREE.Mesh;
-          liveHatchGeos.add(m.geometry);
-          if (!Array.isArray(m.material)) liveHatchMats.add(m.material);
-        }
+        state.flushHatchLayer.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            liveHatchGeos.add(child.geometry);
+            if (!Array.isArray(child.material)) liveHatchMats.add(child.material);
+          }
+        });
 
         // Spot-check bit-identity against uncached computeFlushHatch every 15 steps
         if (step % 15 === 0) {
@@ -177,24 +182,36 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
             const meshes = collectShapeSurfaceMeshes(rec.object);
             if (meshes.length > 0) bodies.push({ id, meshes });
           });
-          const refMesh = buildFlushHatchMesh(computeFlushHatch(bodies, selected));
-          if (!refMesh) {
+          const refOverlay = buildFlushHatchMesh(computeFlushHatch(bodies, selected));
+          if (!refOverlay) {
             expect(state.flushHatchLayer.children).toHaveLength(0);
           } else {
             expect(state.flushHatchLayer.children).toHaveLength(1);
-            const cur = state.flushHatchLayer.children[0] as THREE.Mesh;
-            expect(cur.geometry.getAttribute("position").array).toEqual(refMesh.geometry.getAttribute("position").array);
-            expect(cur.geometry.getAttribute("uv").array).toEqual(refMesh.geometry.getAttribute("uv").array);
-            refMesh.geometry.dispose();
-            (refMesh.material as THREE.Material).dispose();
+            const curVisible = new Map<string, THREE.Mesh>();
+            state.flushHatchLayer.traverseVisible((child) => {
+              if (child instanceof THREE.Mesh) curVisible.set(child.name, child);
+            });
+            const refVisible = new Map<string, THREE.Mesh>();
+            refOverlay.traverseVisible((child) => {
+              if (child instanceof THREE.Mesh) refVisible.set(child.name, child);
+            });
+            expect([...curVisible.keys()].sort()).toEqual([...refVisible.keys()].sort());
+            for (const [name, refMesh] of refVisible) {
+              const cur = curVisible.get(name)!;
+              expect(cur.renderOrder).toBe(refMesh.renderOrder);
+              expect(cur.geometry.getAttribute("position").array).toEqual(refMesh.geometry.getAttribute("position").array);
+              expect(cur.geometry.getAttribute("uv").array).toEqual(refMesh.geometry.getAttribute("uv").array);
+              refMesh.geometry.dispose();
+              (refMesh.material as THREE.Material).dispose();
+            }
           }
         }
       }
 
-      // Material was reused throughout the continuous 300-step session
+      // Per-orientation materials were reused throughout the continuous 300-step session
       expect(matDisposals).toBe(0);
-      expect(liveHatchGeos.size).toBe(1);
-      expect(liveHatchMats.size).toBe(1);
+      expect(liveHatchGeos.size).toBeLessThanOrEqual(2);
+      expect(liveHatchMats.size).toBeLessThanOrEqual(2);
 
       // Disabling hatch disposes the remaining geometry and material cleanly
       syncFlushHatchOverlay(state, false, selected, false);

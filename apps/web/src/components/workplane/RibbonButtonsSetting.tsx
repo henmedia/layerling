@@ -198,6 +198,8 @@ export function RibbonButtonsSetting() {
  */
 function FavoritesSetting() {
   const favorites = useFavoriteTools();
+  const hidden = useRibbonHidden();
+  const groupShown = !hidden.has(ribbonGroupKey("favorites"));
   return (
     <div className="ribbon-favorites-setting" data-help={t("favorites.title")}>
       <div className="workspace-toggle ribbon-buttons-head">
@@ -215,9 +217,15 @@ function FavoritesSetting() {
       </div>
       <label className="workspace-toggle ribbon-buttons-row">
         <span className="workspace-toggle-copy">
+          <span>{t("workspace.ribbonGroupShown")}</span>
+        </span>
+        <input type="checkbox" checked={groupShown} onChange={(event) => setRibbonEntryShown(ribbonGroupKey("favorites"), event.currentTarget.checked)} />
+      </label>
+      <label className={`workspace-toggle ribbon-buttons-row${groupShown ? "" : " is-disabled"}`}>
+        <span className="workspace-toggle-copy">
           <span>{t("favorites.float")}</span>
         </span>
-        <input type="checkbox" checked={favorites.floating} onChange={(event) => setFavoritesFloating(event.currentTarget.checked)} />
+        <input type="checkbox" disabled={!groupShown} checked={favorites.floating} onChange={(event) => setFavoritesFloating(event.currentTarget.checked)} />
       </label>
       {favorites.ids.length === 0 ? (
         <p className="ribbon-favorites-empty">{t("favorites.empty")}</p>

@@ -56,7 +56,9 @@ describe("a Gridfinity bin's lip stoppers in its settings", () => {
     expect(rowNamed(panel, "Lip chamfer")!.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(toggle.compareDocumentPosition(toggleNamed(panel, "Magnet holes")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const text = panel.textContent ?? "";
-    expect(text.indexOf("Lip stoppers")).toBeGreaterThan(text.indexOf("Lip, magnets and corners"));
+    const section = text.indexOf("Lip, magnets and corners");
+    expect(section).toBeGreaterThan(-1);
+    expect(text.indexOf("Lip stoppers")).toBeGreaterThan(section);
   });
 
   it("shows the switch a bin has on", () => {

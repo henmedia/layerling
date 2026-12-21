@@ -1,4 +1,4 @@
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 

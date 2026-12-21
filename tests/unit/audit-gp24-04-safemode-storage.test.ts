@@ -103,7 +103,8 @@ describe("Audit gp24-04: SafeModeScreen backup download under refused, hung, or 
     });
 
     expect(button.disabled).toBe(false);
-    expect(host.textContent).toContain(MESSAGES_EN["crash.backupMissing"]);
+    expect(host.textContent).toContain(MESSAGES_EN["crash.backupUnanswered"]);
+    expect(host.textContent).not.toContain(MESSAGES_EN["crash.backupMissing"]);
 
     // A late open that succeeds after the timeout must be closed immediately.
     pendingReq!.onsuccess?.();

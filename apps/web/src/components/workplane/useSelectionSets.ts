@@ -7,6 +7,7 @@ import {
   readSelectionSets,
   SELECTION_SETS_EVENT,
   selectionSetIds,
+  selectionSetsStorageKey,
   withRenamedSelectionSet,
   withSelectionSet,
   writeSelectionSets,
@@ -37,8 +38,9 @@ export function useSelectionSets({
     const changed = (event: Event) => {
       if ((event as CustomEvent).detail === projectId) read();
     };
+    const storageKey = projectId ? selectionSetsStorageKey(projectId) : null;
     const stored = (event: StorageEvent) => {
-      if (event.key === null || (projectId && event.key.endsWith(projectId))) read();
+      if (event.key === null || (storageKey !== null && event.key === storageKey)) read();
     };
     window.addEventListener(SELECTION_SETS_EVENT, changed);
     window.addEventListener("storage", stored);
@@ -83,7 +85,10 @@ export function useSelectionSets({
   }, [projectId, currentShapes, currentSelection, select, onNotice]);
 
   const rename = useCallback((name: string, next: string) => {
-    writeSelectionSets(projectId, withRenamedSelectionSet(readSelectionSets(projectId), name, next));
+    const kept = readSelectionSets(projectId);
+    const updated = withRenamedSelectionSet(kept, name, next);
+    if (updated.every((set, index) => set === kept[index])) return;
+    writeSelectionSets(projectId, updated);
   }, [projectId]);
 
   const remove = useCallback((name: string): boolean => {

@@ -353,6 +353,8 @@ Le pareti saranno inclinate sia all’esterno sia all’interno. La rastremazion
 
 Con {{ui:sketch.addImage}} puoi inserire una foto o un disegno sotto lo schizzo e ricalcarlo. Puoi modificarne dimensioni, opacità e posizione. Quando l’immagine è nella posizione giusta, bloccarla con [[Ctrl]]+[[L]] evita di spostarla per sbaglio mentre disegni. Un’immagine bloccata non intralcia: i clic la attraversano, così puoi selezionare punti e linee sovrapposti e trascinare un riquadro attorno a essi. Un clic sul lucchetto nel suo angolo la sblocca; un clic tenendo premuto [[Alt]] la seleziona senza sbloccarla. Se le impostazioni sul bordo destro coprono l’immagine, spostale trascinando la barra del titolo; un doppio clic le riancora.
 
+{{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} rendono più facile ricalcare a mano una foto sbiadita o scura. Cambiano solo la visualizzazione, non l'immagine né ciò che legge il ricalco automatico.
+
 In {{ui:sketch.imageAlign}} puoi correggere l’orientamento di una foto non scattata frontalmente:
 
 - **{{ui:sketch.imageRotation}}:** ruota l’immagine attorno al suo centro usando le frecce curve oltre i suoi angoli oppure inserendo un valore in gradi. Con [[Shift]] le frecce si agganciano a incrementi di 15°. Dentro l'anello che compare durante la rotazione si agganciano a incrementi di 22,5°, all'esterno a gradi interi.

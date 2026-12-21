@@ -417,6 +417,7 @@ describe("Audit gp16-01: seeded property checks with real Manifold kernel and sa
     expect(signedVolume(bevelPos)).toBeGreaterThan(1000);
 
     // 10 seeded toolInsertShape builds + save/open
+    let built = 0;
     for (let i = 0; i < 10; i += 1) {
       const raw: Partial<ToolInsertSettings> = {
         ...TOOL_INSERT_DEFAULTS,
@@ -440,11 +441,13 @@ describe("Audit gp16-01: seeded property checks with real Manifold kernel and sa
       if (plan.problem) continue;
       const insert = await toolInsertShape(outline, norm, 250_000);
       expect(signedVolume(insert.importedMesh!.positions)).toBeGreaterThan(0);
+      built += 1;
       if (i < 3) {
         const restored = await roundTripLyl([insert], `ti-${i}`);
         expect(restored.shapes).toHaveLength(1);
         expect(restored.shapes[0].groupedShapes?.length).toBe(insert.groupedShapes?.length);
       }
     }
+    expect(built).toBeGreaterThanOrEqual(8);
   });
 });

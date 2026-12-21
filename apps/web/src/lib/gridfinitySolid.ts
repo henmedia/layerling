@@ -1,4 +1,4 @@
-import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { BooleanGlue, BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { CadModifierGridfinityPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileArea, profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -16,6 +16,7 @@ import {
   GRIDFINITY_LEDGE_INSET,
   GRIDFINITY_MAGNET_DEPTH,
   GRIDFINITY_MAGNET_DIAMETER,
+  GRIDFINITY_SOCKET,
   type GridfinityCompartmentPieces,
   type GridfinityLabelCornerShape,
   type GridfinityLabelPieces,
@@ -205,7 +206,8 @@ function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: 
   const walls = plan.wallRadius !== GRIDFINITY_BIN_RADIUS
     ? own(cad.unifySameDomain(oneSolid(cad, own, own(cad.fuse(prism(cad, own, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, bandTop, 0, 0, square), prism(cad, own, hx, hz, plan.wallRadius, bandTop, wallTop, 0, 0, square))), "bin")))
     : prism(cad, own, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, wallTop, 0, 0, square);
-  let body = feet.length > 0 ? oneSolid(cad, own, own(cad.fuseAll([...feet, walls])), "bin") : walls;
+  // Feet lie below z = plan.base and meet the block only on that flat plane, so Shift gluing skips 3D face-face intersection while preserving exact face and edge order.
+  let body = feet.length > 0 ? oneSolid(cad, own, own(cad.booleanOp(BooleanOp.Fuse, [feet[0]], [...feet.slice(1), walls], { glue: BooleanGlue.Shift }).result), "bin") : walls;
   // The inside, from the floor up: the wall's inner steps in rising order, then out past the top.
   const inside: GridfinityStep[] = wall.slice(2).reverse();
   if (plan.lip) inside.push([0, wallTop], [0, wallTop + PAST]);
@@ -387,10 +389,6 @@ function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
     : prism(cad, own, plan.size.width / 2, plan.size.depth / 2, plan.cornerRadius, 0, plan.size.height, 0, 0, plan.stripJoined ? gridfinityOpenCorners(plan.stripJoined) : undefined);
   // A plate with a floor (Swallowtail's, #1061, or for magnets, Discussion #2236) stands on it: its sockets end on it, its
   // pockets are cut up into it from below, and its magnets' holes down into it from the sockets.
-  const steps = gridfinitySocketSteps(plan.plateFloor, PAST);
-  const sockets = plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
-  // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
-  const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
   const prismOf = ({ outline, y0, y1 }: ReturnType<typeof gridfinitySwallowtailCuts>[number]) => own(cad.extrude(polygonFace(cad, own, outline.map((p) => ({ x: p.x, y: -p.z, z: y0 }))), 0, 0, y1 - y0));
   const pockets = gridfinitySwallowtailCuts(plan, PAST).map(prismOf);
   // A clip notch's two cutters as one, so the notch's sides are single faces without a seam where the two overlap.
@@ -418,9 +416,24 @@ function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
   const body = puzzle.fills.length > 0 ? own(cad.fuseAll([slab, ...puzzle.fills.map((part) => puzzleSolid(part, 0, height))])) : slab;
   const adds = puzzle.adds.map((part) => puzzleSolid(part, -PAST, height + PAST));
   const room = puzzle.cuts.map((part) => own(cad.cutAll(puzzleSolid(part, -PAST, height + PAST), adds)));
-  const holeCylinder = plan.magnetHoles.length > 0 ? own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST)) : null;
+  // Non-outline grid sockets and magnet holes meet the slab and each other only along coincident planar faces
+  // (z = 0, plateFloor, height), with no transverse crossings (outline plates allow 0.01 mm cell overhang, clip notches
+  // cut socket slopes, and puzzle parts cross walls/sockets). Swallowtail pockets sit strictly below sockets and clear
+  // of magnet holes, so cutting them after the Shift-glued grid cut keeps identical face and edge numbering.
+  const canGlueGrid = !plan.outline && notches.length === 0 && room.length === 0 && puzzle.fills.length === 0 && adds.length === 0 && (plan.cells.length > 0 || plan.halfCells.length > 0 || plan.magnetHoles.length > 0);
+  const steps = canGlueGrid ? GRIDFINITY_SOCKET.map(([inset, y]): GridfinityStep => [inset, y + plan.plateFloor]) : gridfinitySocketSteps(plan.plateFloor, PAST);
+  const sockets = plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
+  // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
+  const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
+  const holeCylinder = plan.magnetHoles.length > 0 ? own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, canGlueGrid ? GRIDFINITY_MAGNET_DEPTH : GRIDFINITY_MAGNET_DEPTH + PAST)) : null;
   const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder!, hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH)));
-  const cut = own(cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]));
+  let cut: ShapeHandle;
+  if (canGlueGrid) {
+    cut = own(cad.booleanOp(BooleanOp.Cut, [body], [...sockets, ...halfSockets, ...holes], { glue: BooleanGlue.Shift }).result);
+    if (pockets.length > 0) cut = own(cad.cutAll(cut, pockets));
+  } else {
+    cut = own(cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]));
+  }
   const within = own(cad.makeBoxFromCorners({ x: -plan.size.width / 2, y: -plan.size.depth / 2, z: -1 }, { x: plan.size.width / 2, y: plan.size.depth / 2, z: height + 1 }));
   const out = adds.map((add) => own(cad.cut(own(cad.common(add, own(cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })))), within))).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
   const joined = out.length > 0 ? own(cad.unifySameDomain(own(cad.fuseAll([cut, ...out])))) : cut;

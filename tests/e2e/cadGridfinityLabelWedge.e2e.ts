@@ -41,28 +41,36 @@ function expectBuiltInBox(part: CadModifierGridfinityPart) {
 }
 
 describe("exact Gridfinity bodies with labels on wedges", () => {
-  it("joins the wedges and cuts their channels as one valid solid with the mesh's volume and box", () => {
-    for (const part of [
-      ...[30, 35, 40, 45, 50, 55, 60].map((angle) => wedged({}, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgeAngle: angle })),
-      // The pull stands on the slope below the stop up to 50 degrees and roofs the channel's end from 55; 0.4 mm high its
-      // top meets the slope, and 1.3 mm high at 55 and 60 degrees it meets it just past the stop, its roof running on.
-      ...[30, 35, 40, 45, 50, 55, 60].flatMap((angle) => [0.4, 1.3, 2].map((pull) => wedged({}, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgeAngle: angle, gridfinityLabelWedgePullFront: pull }))),
-      wedged({ width: 83.5, depth: 83.5 }, { gridfinityLabelOutsideBack: "wedge", gridfinityLabelOutsideFront: "wedge", gridfinityLabelOutsideLeft: "wedge", gridfinityLabelOutsideRight: "wedge", gridfinityLabelWedgePullLeft: 2, gridfinityLabelWedgePullRight: 0.7 }),
-      // A pocket in one wall and a wedge on another.
-      wedged({ gridfinityLabelOutsideBack: "wall" }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ height: 28 }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ height: 28 + GRIDFINITY_LIP_HEIGHT, gridfinityLipChamfer: 1 }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ height: 42 + GRIDFINITY_LIP_HEIGHT }, { gridfinityLabelOutsideFront: "wedge" }),
-      // A solid bin, a label shelf on the same wall, and an overhang on another side.
-      wedged({ width: 41.5, gridfinityWallThickness: 20.5 }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ gridfinityLabelFront: true, gridfinityLabelFrontText: "M3", gridfinityLabelSwap: true }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ gridfinityOverhangBack: 10 }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ gridfinityOverhangBack: 10, gridfinityOverhangSolid: true }, { gridfinityLabelOutsideFront: "wedge" }),
-      wedged({ gridfinityMagnets: true, gridfinityScoopFront: true, gridfinityWallThickness: 2 }, { gridfinityLabelOutsideFront: "wedge" }),
-    ]) {
-      expect(gridfinityLabelOutsidePieces(part)?.labelWedges.length, JSON.stringify(part)).toBeGreaterThan(0);
-      expectBuiltInBox(part);
-    }
+  const wedgeCases: Array<[string, CadModifierGridfinityPart]> = [
+    ...[30, 35, 40, 45, 50, 55, 60].map((angle): [string, CadModifierGridfinityPart] => [
+      `front wedge ${angle}°`,
+      wedged({}, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgeAngle: angle }),
+    ]),
+    // The pull stands on the slope below the stop up to 50 degrees and roofs the channel's end from 55; 0.4 mm high its
+    // top meets the slope, and 1.3 mm high at 55 and 60 degrees it meets it just past the stop, its roof running on.
+    ...[30, 35, 40, 45, 50, 55, 60].flatMap((angle) =>
+      [0.4, 1.3, 2].map((pull): [string, CadModifierGridfinityPart] => [
+        `front wedge ${angle}° with pull ${pull} mm`,
+        wedged({}, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgeAngle: angle, gridfinityLabelWedgePullFront: pull }),
+      ]),
+    ),
+    ["four-sided wedges with left/right pulls", wedged({ width: 83.5, depth: 83.5 }, { gridfinityLabelOutsideBack: "wedge", gridfinityLabelOutsideFront: "wedge", gridfinityLabelOutsideLeft: "wedge", gridfinityLabelOutsideRight: "wedge", gridfinityLabelWedgePullLeft: 2, gridfinityLabelWedgePullRight: 0.7 })],
+    // A pocket in one wall and a wedge on another.
+    ["wall pocket back and wedge front", wedged({ gridfinityLabelOutsideBack: "wall" }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["height 28 mm without lip", wedged({ height: 28 }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["height 28 mm + lip with 1 mm lip chamfer", wedged({ height: 28 + GRIDFINITY_LIP_HEIGHT, gridfinityLipChamfer: 1 }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["height 42 mm + lip", wedged({ height: 42 + GRIDFINITY_LIP_HEIGHT }, { gridfinityLabelOutsideFront: "wedge" })],
+    // A solid bin, a label shelf on the same wall, and an overhang on another side.
+    ["solid bin with front wedge", wedged({ width: 41.5, gridfinityWallThickness: 20.5 }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["swappable front label shelf with front wedge", wedged({ gridfinityLabelFront: true, gridfinityLabelFrontText: "M3", gridfinityLabelSwap: true }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["hollow back overhang with front wedge", wedged({ gridfinityOverhangBack: 10 }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["solid back overhang with front wedge", wedged({ gridfinityOverhangBack: 10, gridfinityOverhangSolid: true }, { gridfinityLabelOutsideFront: "wedge" })],
+    ["magnets, front scoop, 2 mm wall with front wedge", wedged({ gridfinityMagnets: true, gridfinityScoopFront: true, gridfinityWallThickness: 2 }, { gridfinityLabelOutsideFront: "wedge" })],
+  ];
+
+  it.each(wedgeCases)("joins the wedges and cuts their channels (%s) as one valid solid with the mesh's volume and box", (_name, part) => {
+    expect(gridfinityLabelOutsidePieces(part)?.labelWedges.length, JSON.stringify(part)).toBeGreaterThan(0);
+    expectBuiltInBox(part);
   });
 
   // Antigravity on #2767: on a short wall the lowest pull is under 1 mm³, which was taken for one the kernel lost.
@@ -86,17 +94,20 @@ describe("exact Gridfinity bodies with labels on wedges", () => {
     }
   });
 
-  it("keeps the wedge beside a solid overhang trimmed under the lip's chamfer", () => {
-    for (const fields of [{ gridfinityLipChamfer: 0.1 }, { height: 28 + GRIDFINITY_LIP_HEIGHT, gridfinityLipChamfer: 1 }]) {
-      for (const pull of [0, 2]) {
-        const part = wedged({ ...fields, gridfinityOverhangBack: 10, gridfinityOverhangSolid: true }, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgePullFront: pull });
-        const context = JSON.stringify(part);
-        const solid = expectBuiltInBox(part);
-        // The wedge's foot reaches the box's front, to the 0.01 mm its reach is rounded up to.
-        const { depth } = gridfinityPlan(part).box;
-        expect(cad.getBoundingBox(solid).zmax, context).toBeGreaterThan(depth / 2 - 0.02);
-      }
-    }
+  const overhangWedgeCases: Array<[string, Partial<CadModifierGridfinityPart>, number]> = ([
+    ["0.1 mm lip chamfer", { gridfinityLipChamfer: 0.1 }],
+    ["height 28 mm + lip, 1 mm lip chamfer", { height: 28 + GRIDFINITY_LIP_HEIGHT, gridfinityLipChamfer: 1 }],
+  ] as Array<[string, Partial<CadModifierGridfinityPart>]>).flatMap(([name, fields]) =>
+    [0, 2].map((pull): [string, Partial<CadModifierGridfinityPart>, number] => [`${name}, pull ${pull} mm`, fields, pull]),
+  );
+
+  it.each(overhangWedgeCases)("keeps the wedge beside a solid overhang trimmed under the lip's chamfer (%s)", (_name, fields, pull) => {
+    const part = wedged({ ...fields, gridfinityOverhangBack: 10, gridfinityOverhangSolid: true }, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgePullFront: pull });
+    const context = JSON.stringify(part);
+    const solid = expectBuiltInBox(part);
+    // The wedge's foot reaches the box's front, to the 0.01 mm its reach is rounded up to.
+    const { depth } = gridfinityPlan(part).box;
+    expect(cad.getBoundingBox(solid).zmax, context).toBeGreaterThan(depth / 2 - 0.02);
   });
 
   it("cuts a wedge in front of a chamfered overhang along the slope as the mesh does, its whole reach", () => {

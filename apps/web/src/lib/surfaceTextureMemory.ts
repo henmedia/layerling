@@ -1,5 +1,9 @@
 import { isLetterPressed } from "@/lib/keyPressed";
-import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import {
+  SURFACE_TEXTURE_DEFAULT_EVENT,
+  SURFACE_TEXTURE_DEFAULT_STORAGE_KEY,
+} from "@/lib/surfaceTextureDefaultStorage";
 
 /**
  * The surface texture made last (Discussion #2281): its pattern and all its settings, so that the card of the next body
@@ -19,11 +23,32 @@ export function onSurfaceTextureRemembered(listener: () => void): () => void {
 }
 
 /**
+ * A surface texture stripped of what belongs only to one body or one render: picked faces, drawn regions, helper
+ * masks, computed glyph outlines (always rebuilt on apply) and a custom height image when the pattern does not use it.
+ */
+export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>, keepUnusedImage = false): SurfaceTextureSettings {
+  const normalized = normalizeSurfaceTexture({
+    ...settings,
+    faces: [],
+    exceptFaces: [],
+    region: null,
+    exceptRegions: [],
+    masks: [],
+    textOutline: [],
+  });
+  // Normalized again without the picture, so a pattern left on "own" falls back as it does on reload and a second
+  // pass gives the same result (GP25-09 review). The remembered texture of this tab keeps the picture, as before.
+  return keepUnusedImage || (normalized.pattern === "image" && normalized.image === "own")
+    ? normalized
+    : normalizeSurfaceTexture({ ...normalized, imageOwn: null });
+}
+
+/**
  * Remembers the settings of a texture just made. What belongs to the body it was made on stays behind: the faces picked,
  * the region drawn and the helper bodies are of no use on another body, so the next one starts on all its faces.
  */
 export function rememberSurfaceTexture(settings: SurfaceTextureSettings): void {
-  remembered = normalizeSurfaceTexture({ ...settings, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] });
+  remembered = portableSurfaceTexture(settings, true);
   for (const listener of listeners) listener();
 }
 
@@ -61,9 +86,115 @@ export function surfaceTexturePasteLayers(body: { surfaceTexture?: SurfaceTextur
   return [pastedSurfaceTexture(normalizeSurfaceTexture(body.surfaceTexture), copied), ...(body.surfaceTextureLayers ?? []).map((layer) => normalizeSurfaceTexture(layer))];
 }
 
-/** The settings a body without a texture starts with: the texture made last, else the defaults. */
+/**
+ * The texture saved as the user's own default with "Save as default" on the texture card (Discussion #2676), in this
+ * browser: unlike the texture made last it outlasts a reload, so every new design starts with the same bricks.
+ */
+const DEFAULT_STORAGE_KEY = SURFACE_TEXTURE_DEFAULT_STORAGE_KEY;
+/** Who wants to know when the saved default texture changes in this tab (settings import, another card) or another tab. */
+const defaultListeners = new Set<() => void>();
+/** Last normalized JSON observed in storage, so a cross-tab `localStorage.clear()` (`oldValue === null`) still knows what was replaced. */
+let lastSavedDefaultJson: string | null = null;
+
+function parseSavedSurfaceTextureDefault(raw: string | null): SurfaceTextureSettings | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const pattern = (parsed as { pattern?: unknown }).pattern;
+    if (typeof pattern !== "string" || !(SURFACE_TEXTURE_PATTERNS as readonly string[]).includes(pattern)) return null;
+    return portableSurfaceTexture(parsed as Partial<SurfaceTextureSettings>);
+  } catch {
+    return null;
+  }
+}
+
+function notifyDefaultListeners(): void {
+  for (const listener of defaultListeners) listener();
+}
+
+function syncDefaultFromExternal(previousRaw: string | null): void {
+  const prevParsed = parseSavedSurfaceTextureDefault(previousRaw);
+  const prevJson = prevParsed ? JSON.stringify(prevParsed) : lastSavedDefaultJson;
+  const next = savedSurfaceTextureDefault();
+  const nextJson = next ? JSON.stringify(next) : null;
+  if (nextJson !== prevJson && remembered && prevJson !== null && JSON.stringify(remembered) === prevJson) {
+    forgetSurfaceTexture();
+  }
+  notifyDefaultListeners();
+}
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key === DEFAULT_STORAGE_KEY || event.key === null) {
+      syncDefaultFromExternal(event.oldValue);
+    }
+  });
+  window.addEventListener(SURFACE_TEXTURE_DEFAULT_EVENT, (event: Event) => {
+    const detail = (event as CustomEvent<{ previousRaw?: string | null }>).detail;
+    syncDefaultFromExternal(detail?.previousRaw ?? null);
+  });
+}
+
+/** Calls `listener` whenever the saved default texture is saved, reset, imported or changed in another tab. */
+export function onSurfaceTextureDefaultChanged(listener: () => void): () => void {
+  defaultListeners.add(listener);
+  return () => {
+    defaultListeners.delete(listener);
+  };
+}
+
+/** The texture saved as the user's own default, or null when none is saved or it cannot be read. */
+export function savedSurfaceTextureDefault(): SurfaceTextureSettings | null {
+  try {
+    const parsed = parseSavedSurfaceTextureDefault(window.localStorage.getItem(DEFAULT_STORAGE_KEY));
+    lastSavedDefaultJson = parsed ? JSON.stringify(parsed) : null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Saves `settings` as the texture every body without one starts with, from now on and after a reload. As with the texture
+ * made last, the faces picked, the region drawn and the helper bodies stay behind. It is remembered at once as well, so
+ * the next body starts with it in this session too. Returns false when the browser would not keep it (storage full or
+ * blocked); the texture is then still remembered until the editor is closed.
+ */
+export function saveSurfaceTextureDefault(settings: SurfaceTextureSettings): boolean {
+  const kept = portableSurfaceTexture(settings);
+  rememberSurfaceTexture(kept);
+  const json = JSON.stringify(kept);
+  try {
+    window.localStorage.setItem(DEFAULT_STORAGE_KEY, json);
+    lastSavedDefaultJson = json;
+    notifyDefaultListeners();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Forgets the saved default (the card's "Reset default"): a body without a texture starts with the usual settings again.
+ * When the texture remembered in this session is the saved one, it goes too, as it would otherwise still bring the
+ * default back until a reload; a texture made or copied since stays, ready to paste.
+ */
+export function resetSurfaceTextureDefault(): void {
+  const saved = savedSurfaceTextureDefault();
+  try {
+    window.localStorage.removeItem(DEFAULT_STORAGE_KEY);
+  } catch {
+    // Nothing kept that could be removed.
+  }
+  lastSavedDefaultJson = null;
+  if (remembered && saved && JSON.stringify(remembered) === JSON.stringify(saved)) forgetSurfaceTexture();
+  notifyDefaultListeners();
+}
+
+/** The settings a body without a texture starts with: the texture made last, else the saved default, else the defaults. */
 export function surfaceTextureStart(): SurfaceTextureSettings {
-  return normalizeSurfaceTexture(remembered ?? {});
+  return normalizeSurfaceTexture(remembered ?? savedSurfaceTextureDefault() ?? {});
 }
 
 /** Forgets the texture made last, as a reload does (for tests). */

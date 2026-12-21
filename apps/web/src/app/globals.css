@@ -3386,8 +3386,9 @@ html[data-theme="dark"] .dashboard-description-hint {
 /* A menu that hangs from the toolbar - a folded group's tools, the visibility menu, the Shapes panel - lies over the
    status message beside the view cube (#1849): the message (z-index 50) covered the menu just opened, and the pointer
    on the message keeps it there. The menus' own z-index counts inside the toolbar only, so the toolbar itself rises
-   above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. */
-.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector)) {
+   above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. The colour
+   scheme and language menus too: a tool window (z-index 46, the print analysis) covered all but three languages (#2922). */
+.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
   z-index: 51;
 }
 
@@ -6389,6 +6390,8 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .top-action-panel header {
   display: flex;
+  /* Kept whole when a moved panel is cut to the room left: the column flex squeezed it to the close button (#2909). */
+  flex-shrink: 0;
   height: 48px;
   align-items: center;
   justify-content: space-between;
@@ -6446,6 +6449,8 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .top-action-panel.floating > .export-dialog-body,
 .top-action-panel.floating > .top-action-body {
+  /* The panel's own limit from where it was dropped is the one that counts, not the docked body's (#2909). */
+  max-height: none;
   min-height: 0;
   overflow-y: auto;
 }
@@ -6466,7 +6471,12 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   background: #fff;
 }
 
+/* Ends above the status bar and scrolls, as the Export panel does: on a low window the colour, width and
+   "keep for the next imports" rows ran off the bottom with no way to reach them (Discussion #2909). */
 .import-action-panel .top-action-body {
+  max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  max-height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  overflow-y: auto;
   padding: 14px;
   background: #fcfaf6;
 }
@@ -7011,6 +7021,9 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .top-action-body {
   display: grid;
+  /* Each row as tall as its content: cut to the room left, the rows shrank to the cards' least height and the
+     texts of the Import cards ran into each other instead of the body scrolling (Discussion #2909). */
+  grid-auto-rows: max-content;
   gap: 10px;
   padding: 13px;
 }
@@ -12886,6 +12899,21 @@ html[data-theme="dark"] .property-defaults-actions button {
   box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
 }
 
+.text-property textarea {
+  width: 100%;
+  min-height: 68px;
+  resize: vertical;
+  padding: 8px 10px;
+  color: #746352;
+  font: 600 14px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  background: #fff;
+  border: 1px solid #daccbe;
+  border-radius: 10px;
+  outline: 0;
+  box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
+}
+
 .select-property select {
   cursor: pointer;
   /*
@@ -14476,15 +14504,23 @@ html[data-theme="dark"] .pattern-picker-empty {
 }
 
 .text-property input:focus,
+.text-property textarea:focus,
 .select-property select:focus {
   border-color: #ea953d;
   box-shadow: 0 0 0 3px rgba(161, 83, 0, 0.14);
 }
 
 .text-property input:disabled,
+.text-property textarea:disabled,
 .select-property select:disabled {
   cursor: default;
   opacity: 0.52;
+}
+
+html[data-theme="dark"] .text-property textarea {
+  border-color: #5a4d3d;
+  background: #2a2520;
+  color: #f1e9dc;
 }
 
 .range-control {
@@ -17737,22 +17773,26 @@ html[data-theme="dark"] .workspace-modal-footer {
 }
 
 html[data-theme="dark"] .workspace-modal-body,
-html[data-theme="dark"] .export-dialog-body {
+html[data-theme="dark"] .export-dialog-body,
+html[data-theme="dark"] .import-action-panel .top-action-body {
   scrollbar-color: #796652 #2a2015;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar {
   width: 10px;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar-track,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-track {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-track,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar-track {
   background: #2a2015;
 }
 
 html[data-theme="dark"] .workspace-modal-body::-webkit-scrollbar-thumb,
-html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-thumb {
+html[data-theme="dark"] .export-dialog-body::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .import-action-panel .top-action-body::-webkit-scrollbar-thumb {
   background: #796652;
   border: 2px solid #2a2015;
   border-radius: 999px;
@@ -22943,4 +22983,58 @@ html[data-theme="dark"] .name-tag-logo-header {
   .outliner-panel {
     animation: none;
   }
+}
+
+/* The energy chain's print hint: marked words show their picture in a bubble when pointed at or tapped. */
+.shape-inspector .energy-chain-print-hint {
+  position: relative;
+}
+.shape-inspector .energy-chain-tip {
+  color: #c06a0a;
+  font-weight: 650;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+  outline: none;
+}
+.shape-inspector .energy-chain-tip-bubble {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  padding: 6px;
+  border-radius: 8px;
+  background: #fffaf3;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(192, 106, 10, 0.5);
+}
+.shape-inspector .energy-chain-tip[data-below] .energy-chain-tip-bubble {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+.shape-inspector .energy-chain-tip:hover .energy-chain-tip-bubble,
+.shape-inspector .energy-chain-tip:focus .energy-chain-tip-bubble {
+  display: block;
+}
+.shape-inspector .energy-chain-tip-bubble img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.shape-inspector .energy-chain-tip-bubble img + img {
+  margin-top: 6px;
+}
+.shape-inspector .energy-chain-tip-settings img {
+  width: auto;
+  max-width: 100%;
+  max-height: 42vh;
+  margin: 0 auto;
+}
+html[data-theme="dark"] .shape-inspector .energy-chain-tip {
+  color: #f2a453;
+}
+html[data-theme="dark"] .shape-inspector .energy-chain-tip-bubble {
+  background: #2b2621;
 }

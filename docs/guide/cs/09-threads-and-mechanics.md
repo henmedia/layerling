@@ -371,6 +371,18 @@ Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší �
 
 V {{ui:foldingHandle.mount}} postaví {{ui:foldingHandle.mount.external}} držáky na plochu, na kterou držadlo pustíš: seskup ho s tělesem a držáky se s ním spojí, zatímco držadlo zůstane volné. {{ui:foldingHandle.mount.recessed}} vloží držadlo do vlastní misky, dna a okraje kolem prohlubně, v níž sklopené držadlo leží, zarovnané s okrajem a s místem pro prsty před třmenem. Karta ukazuje velikost misky: zapusť ji do stejně silné stěny, nebo vyřízni otvor té velikosti kvádrovou dírou a misku vlož. Každá změna vytvoří držadlo znovu kolem čepů, takže zůstane, kde je.
 
+## Energetický řetěz
+
+{{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelový řetěz tištěný v jednom kuse, ležící na boku ve spirále; jeho články se otáčejí na čepech od první vrstvy. Zobák na spodní vnitřní destičce každého článku leží na dně dalšího: drží řetěz rovně, trochu za rovnou polohu, aby se nikdy neprohnul na druhou stranu, a nechá ho ohnout jen jedním směrem, až do nejmenšího poloměru (R18 u 10 × 15, R27 u 15 × 20). 15 × 20 je zvětšený 10 × 15: vše při pohledu z boku 1,5krát, vše do šířky 20/15krát.
+
+Na jeho kartě zvolíš {{ui:energyChain.size}} a {{ui:energyChain.length}}: posuvník přidá nebo ubere vždy jeden článek a pole přijme délku v mm, z celých článků. Pod ním karta uvádí, kolik je to článků a jak dlouhý je řetěz, s {{ui:energyChain.ends}} od vnějšího okraje jednoho koncového dílu ke druhému, bez nich od konce ke konci; nejvýš 1500 mm. {{ui:energyChain.pinPlay}} je mezera kolem čepu v otvoru: otvor zůstává, čep se ztenčí nebo zesílí a rovný doraz se přizpůsobí, takže řetěz zůstane rovný při každé vůli. {{ui:energyChain.windows}} vyřízne okna do bočních stěn kanálu pro lehčí řetěz. S {{ui:energyChain.ends}} dostane každý konec spirály koncový díl, držák U se čtyřmi zahloubenými otvory (M3, u 15 × 20 M4), a jejich dvoje posuvná dvířka stojí vedle řetězu. Když se tam nevejdou, jdou do volných rohů podložky; karta řekne, když se celý řetěz na podložku nevejde.
+
+Tiskni z PETG: z PLA se destičky článků při rozebírání ulomí. Články se tisknou bez podpěr. Pro čisté mosty v Bambu Studiu: Proces → Kvalita → Pokročilé: Bridge flow 1,6 (1,5 až 1,8) a Proces → Rychlost: Bridge 10 mm/s; jsou to hodnoty vyzkoušené s PETG, dolaď je zkušebním kusem na své tiskárně. Koncové díly potřebují ve sliceru ručně namalované podpěry, pod horní stěnou držáku U u obou. Bez koncových dílů je potřebuje poslední (nejvnější) článek, zespodu, kolem čepu. Použij Podpěry → Top Z distance 0,1 mm a Base pattern Grid. Dvířka se tisknou nastojato na svém konci, bez podpěr.
+
+![Naslicováno s namalovanými podpěrami: vlevo poslední článek bez koncových dílů (podpěry zespodu, kolem čepu), vpravo koncový díl (podpěry pod horní stěnou držáku U).](still:energy-chain-end-supports)
+
+![Kam namalovat podpěry: vlevo kolem čepu pod posledním článkem, vpravo pod horní stěnu držáku U koncového dílu.](still:energy-chain-support-paint)
+
 ## Flexi klouby
 
 Nástrojem {{ui:editor.tool.flexi}} uděláš z plochého tělesa pohyblivou figurku, třeba rybu, hada nebo draka, která se vytiskne vcelku (print-in-place). Těleso si nakreslíš nebo postavíš sám, například ze skici nebo z SVG, které vytáhneš. Nástroj ho rozdělí napříč délky na články a do každého řezu vloží kloub: jeden článek nese svislý čep, který je uprostřed silnější než nahoře a dole, další ho obepíná s vůlí. Kloub tak drží a nesroste, a všechny šikminy jsou pod 45°, takže se tiskne bez podpor. Mezi články zůstane otevřený klín, tak široký, jak daleko se mají články natáčet do stran.

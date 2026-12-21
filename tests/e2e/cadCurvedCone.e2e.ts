@@ -57,21 +57,18 @@ describe("the curved cone as an exact body", () => {
   }
 
   const bends = [-1, -0.8, 0, 0.5, 1];
+  const bendTopCases = bends.flatMap((bend) => [0, 0.25, 0.6].map((top): [number, number] => [bend, top]));
 
-  it("has the volume of its turned section and matches its display mesh, round and oval", () => {
-    for (const bend of bends) {
-      for (const top of [0, 0.25, 0.6]) {
-        const source = cone({ curvedConeBend: bend, curvedConeTop: top });
-        const { solid, expected } = body(source);
-        expect(cad.getVolume(solid) / sectionVolume(source), `bend ${bend}, top ${top}`).toBeCloseTo(1, 3);
-        expect(cadProfileSolidMismatch(cad, solid, expected), `bend ${bend}, top ${top}`).toBeNull();
-        const oval = cone({ curvedConeBend: bend, curvedConeTop: top, depth: 20 });
-        const ovalBody = body(oval);
-        expect(cadProfileSolidMismatch(cad, ovalBody.solid, ovalBody.expected), `oval, bend ${bend}, top ${top}`).toBeNull();
-        // Stretched to two thirds along z, the volume is two thirds of the round one's.
-        expect(cad.getVolume(ovalBody.solid) / (sectionVolume(source) * (20 / 30)), `oval, bend ${bend}, top ${top}`).toBeCloseTo(1, 3);
-      }
-    }
+  it.each(bendTopCases)("has the volume of its turned section and matches its display mesh, round and oval (bend %s, top %s)", (bend, top) => {
+    const source = cone({ curvedConeBend: bend, curvedConeTop: top });
+    const { solid, expected } = body(source);
+    expect(cad.getVolume(solid) / sectionVolume(source), `bend ${bend}, top ${top}`).toBeCloseTo(1, 3);
+    expect(cadProfileSolidMismatch(cad, solid, expected), `bend ${bend}, top ${top}`).toBeNull();
+    const oval = cone({ curvedConeBend: bend, curvedConeTop: top, depth: 20 });
+    const ovalBody = body(oval);
+    expect(cadProfileSolidMismatch(cad, ovalBody.solid, ovalBody.expected), `oval, bend ${bend}, top ${top}`).toBeNull();
+    // Stretched to two thirds along z, the volume is two thirds of the round one's.
+    expect(cad.getVolume(ovalBody.solid) / (sectionVolume(source) * (20 / 30)), `oval, bend ${bend}, top ${top}`).toBeCloseTo(1, 3);
   });
 
   it("is a straight cone without a bend", () => {
@@ -80,29 +77,27 @@ describe("the curved cone as an exact body", () => {
     expect(cad.getVolume(solid) / ((Math.PI * 30 * (15 * 15 + 15 * 7.5 + 7.5 * 7.5)) / 3)).toBeCloseTo(1, 4);
   });
 
-  it("takes a fillet and a chamfer on its rims", () => {
+  const rimBends = [...bends, -0.95, 0.95];
+
+  it.each(rimBends)("takes a fillet and a chamfer on its rims (bend %s)", (bend) => {
     const bottom = (edge: ShapeHandle) => cad.getBoundingBox(edge).ymax < 1e-6;
     const top = (edge: ShapeHandle) => cad.getBoundingBox(edge).ymin > 30 - 1e-6;
-    for (const bend of [...bends, -0.95, 0.95]) {
-      const { solid } = body(cone({ curvedConeBend: bend, curvedConeTop: 0.4 }));
-      // Bent all the way, the side runs into the bottom (inward) or the top (outward) without a corner: that rim is
-      // already smooth, and the kernel has nothing to round there.
-      const edges = cad.getSubShapes(solid, "edge").filter((edge) => (bend > -1 && bottom(edge)) || (bend < 1 && top(edge)));
-      expect(edges.length, `bend ${bend}`).toBe(Math.abs(bend) === 1 ? 1 : 2);
-      for (const result of [cad.fillet(solid, edges, 1), cad.chamfer(solid, edges, 1)]) {
-        expect(cad.isValid(result), `bend ${bend}`).toBe(true);
-        expect(cad.getVolume(result)).toBeLessThan(cad.getVolume(solid));
-      }
+    const { solid } = body(cone({ curvedConeBend: bend, curvedConeTop: 0.4 }));
+    // Bent all the way, the side runs into the bottom (inward) or the top (outward) without a corner: that rim is
+    // already smooth, and the kernel has nothing to round there.
+    const edges = cad.getSubShapes(solid, "edge").filter((edge) => (bend > -1 && bottom(edge)) || (bend < 1 && top(edge)));
+    expect(edges.length, `bend ${bend}`).toBe(Math.abs(bend) === 1 ? 1 : 2);
+    for (const result of [cad.fillet(solid, edges, 1), cad.chamfer(solid, edges, 1)]) {
+      expect(cad.isValid(result), `bend ${bend}`).toBe(true);
+      expect(cad.getVolume(result)).toBeLessThan(cad.getVolume(solid));
     }
   });
 
-  it("can be hollowed out, open at the top", () => {
-    for (const bend of bends) {
-      const { solid } = body(cone({ curvedConeBend: bend, curvedConeTop: 0.4 }));
-      const shelled = shellSolid(cad, solid, 1.5, "top");
-      expect(shelled, `bend ${bend}`).not.toBeNull();
-      expect(cad.isValid(shelled as ShapeHandle), `bend ${bend}`).toBe(true);
-      expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.6);
-    }
+  it.each(bends)("can be hollowed out, open at the top (bend %s)", (bend) => {
+    const { solid } = body(cone({ curvedConeBend: bend, curvedConeTop: 0.4 }));
+    const shelled = shellSolid(cad, solid, 1.5, "top");
+    expect(shelled, `bend ${bend}`).not.toBeNull();
+    expect(cad.isValid(shelled as ShapeHandle), `bend ${bend}`).toBe(true);
+    expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.6);
   });
 });
