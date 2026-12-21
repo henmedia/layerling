@@ -365,6 +365,8 @@ Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagpla
 
 En ramme, der er større end printpladen: {{ui:pictureFrame.split}} under rammens indstillinger åbner {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som skærer den i stykker, der passer på pladen og samles med samlestykker. Linjen over knappen siger, om rammen passer hel, eller hvor mange stykker den skæres i. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
+Med én ophængning midt på den øverste liste flytter snittet sig lidt til siden for nøglehulsslidsen, hvor pladen har plads, så begge stykker får deres samlestykker, og slidsen forbliver hel.
+
 ## Bygningsdele til modelhuse
 
 Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 62 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:

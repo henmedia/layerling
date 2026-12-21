@@ -363,6 +363,8 @@ Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy s
 
 Tulostusalustaa suurempi kehys: kehyksen asetuksissa oleva {{ui:pictureFrame.split}} avaa työkalun {{ui:editor.tool.split}} tilassa {{ui:split.modeFit}}, joka leikkaa kehyksen alustalle mahtuviin osiin, jotka liitetään liittimillä. Painikkeen yläpuolella oleva rivi kertoo, mahtuuko kehys kokonaisena vai moneenko osaan se leikataan. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
+Kun yläreunan keskellä on yksi ripustin, leikkaus siirtyy hieman avaimenreiän viereen, jos alustalla on tilaa, joten molemmat palat saavat liittimensä ja reikä pysyy ehjänä.
+
 ## Rakennusosia pienoistaloihin
 
 Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 62 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:

@@ -363,6 +363,8 @@ Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwa
 
 Ein Rahmen, der größer als das Druckbett ist: {{ui:pictureFrame.split}} unter den Einstellungen des Rahmens öffnet {{ui:editor.tool.split}} mit {{ui:split.modeFit}}. Das schneidet ihn in Teile, die aufs Druckbett passen und mit Verbindern zusammengesteckt werden. Die Zeile über dem Knopf sagt, ob der Rahmen im Ganzen passt oder in wie viele Teile er geschnitten wird. Ein Bilderrahmen mit glattem Außenrand ist ein exakter Körper: Er nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Rahmen mit verziertem Außenrand bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
+Mit einem Aufhänger in der Mitte der oberen Leiste rückt der Schnitt ein Stück neben sein Schlüsselloch, wo das Druckbett Platz lässt. So bekommen beide Stücke ihre Verbinder, und das Schlüsselloch bleibt ganz.
+
 ## Bauteile für Modellhäuser
 
 Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ein Modellhaus oder eine Modellbahn: Die Bibliothek hat sie unter {{ui:library.section.architecture}}, eine Kachel für jeden Stil. Eine Kachel setzt ein Bauteil dieses Stils ein; in seiner Karte wählst du unter {{ui:archPart.model}} jedes der 62 Bauteile, eingegrenzt mit {{ui:archPart.style}} oder mit einem Wort unter {{ui:archPart.search}}. Das Bauteil wird aus seinen Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern:

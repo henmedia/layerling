@@ -363,6 +363,8 @@ Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, be
 
 Bingkai yang lebih besar daripada katil cetak: {{ui:pictureFrame.split}}, di bawah tetapan bingkai, membuka {{ui:editor.tool.split}} dalam {{ui:split.modeFit}}, yang memotongnya kepada kepingan yang muat di atas katil dan disambung dengan penyambung. Baris di atas butang memberitahu sama ada bingkai muat secara utuh atau kepada berapa kepingan ia dipotong. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
+Dengan satu penyangkut di tengah palang atas, potongan beralih sedikit ke tepi slot lubang kuncinya jika plat masih ada ruang, jadi kedua-dua kepingan mendapat penyambungnya dan slot itu kekal utuh.
+
 ## Bahagian bangunan untuk rumah model
 
 Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda untuk rumah model atau susun atur kereta api model: pustaka menyimpannya di bawah {{ui:library.section.architecture}}, satu jubin bagi setiap gaya. Jubin memasukkan satu bahagian dalam gayanya; dalam kad bahagian itu anda boleh memilih mana-mana daripada 62 bahagian di bawah {{ui:archPart.model}}, disaring dengan {{ui:archPart.style}} atau dengan satu perkataan dalam {{ui:archPart.search}}. Bahagian dibina daripada tetapannya, jadi semuanya boleh diubah pada bila-bila masa:

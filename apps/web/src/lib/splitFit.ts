@@ -151,14 +151,62 @@ export function splitFitBedRoom(bed: SplitFitBed, axis: AlignAxis, margin: numbe
  * the way that needs fewer pieces is taken (as it lies when both need as many): a part of 120 x 180 mm fits a plate of
  * 200 x 140 turned, whole, and the bed check after the cut takes a piece turned too (splitFitPieceFits).
  */
-export function splitFitPlan(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
+export function splitFitPlan(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number, keepClear: readonly SplitFitKeepClear[] = []): SplitFitPlan | null {
   const straight = splitFitPlanAsLaid(points, bed, margin, overhang);
-  if (bed.round || bed.width === bed.depth) return straight;
+  if (bed.round || bed.width === bed.depth) return splitFitPlanClearOf(points, straight, keepClear);
   const turned = splitFitPlanAsLaid(points, { ...bed, width: bed.depth, depth: bed.width }, margin, overhang);
   const usable = (plan: SplitFitPlan | null) => plan?.status === "ready" || plan?.status === "fits" ? plan : null;
   const [asLaid, across] = [usable(straight), usable(turned)];
-  if (!across || (asLaid && asLaid.total <= across.total)) return straight;
-  return { ...across, turned: true };
+  if (!across || (asLaid && asLaid.total <= across.total)) return splitFitPlanClearOf(points, straight, keepClear);
+  return { ...splitFitPlanClearOf(points, across, keepClear), turned: true };
+}
+
+/**
+ * A stretch along one axis, in the scene's numbers, that a plane of Fit printer keeps out of where the room allows:
+ * a picture frame's keyhole slot with the connectors' reach round it (Discussion #2873). A plane through the slot
+ * leaves its cut face no room for a connector, and the nail's head would hang on the joint.
+ */
+export type SplitFitKeepClear = { axis: AlignAxis; min: number; max: number };
+
+/**
+ * The positions of one direction moved out of the stretches to keep clear of, each to the nearer side of its stretch
+ * that still leaves the pieces on both sides no longer than `room`. A position no side fits stays where it was.
+ */
+export function splitFitPositionsClearOf(positions: readonly number[], min: number, max: number, room: number, spans: ReadonlyArray<{ min: number; max: number }>): number[] {
+  if (!positions.length || !spans.length) return [...positions];
+  // Stretches that overlap are one: the side of one may lie inside the next.
+  const merged: Array<{ min: number; max: number }> = [];
+  for (const span of [...spans].filter((each) => each.max > each.min).sort((a, b) => a.min - b.min)) {
+    const last = merged[merged.length - 1];
+    if (last && span.min <= last.max) last.max = Math.max(last.max, span.max);
+    else merged.push({ ...span });
+  }
+  const moved: number[] = [];
+  positions.forEach((position, index) => {
+    const before = index > 0 ? moved[index - 1] : min;
+    const after = index + 1 < positions.length ? positions[index + 1] : max;
+    const span = merged.find((each) => position > each.min && position < each.max);
+    if (!span) {
+      moved.push(position);
+      return;
+    }
+    const fits = (at: number) => at > before + FIT_TOLERANCE && at < after - FIT_TOLERANCE && at - before <= room + FIT_TOLERANCE && after - at <= room + FIT_TOLERANCE;
+    const sides = [span.min, span.max].sort((a, b) => Math.abs(a - position) - Math.abs(b - position));
+    moved.push(sides.find(fits) ?? position);
+  });
+  return moved;
+}
+
+/** The plan with its planes moved out of the stretches to keep clear of (splitFitPositionsClearOf). */
+function splitFitPlanClearOf<Plan extends SplitFitPlan | null>(points: ReadonlyArray<readonly [number, number, number]>, plan: Plan, keepClear: readonly SplitFitKeepClear[]): Plan {
+  if (plan?.status !== "ready" || !keepClear.length) return plan;
+  let changed = false;
+  const axes = plan.axes.map((entry) => {
+    const positions = splitFitPositionsClearOf(entry.positions, entry.min, entry.max, entry.room, keepClear.filter((span) => span.axis === entry.axis));
+    if (positions.some((position, index) => position !== entry.positions[index])) changed = true;
+    return { ...entry, positions };
+  });
+  return changed ? { ...finishedSplitFitPlan(points, axes), ...(plan.turned ? { turned: true } : {}) } as Plan : plan;
 }
 
 function splitFitPlanAsLaid(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
@@ -261,7 +309,10 @@ function finishedSplitFitPlan(points: ReadonlyArray<readonly [number, number, nu
     .filter((plane): plane is ModelSplitPlane => plane !== null));
   const size = (axis: AlignAxis) => {
     const entry = axes.find((each) => each.axis === axis);
-    return entry ? (entry.max - entry.min) / entry.count : 0;
+    if (!entry) return 0;
+    // Spread evenly, unless a plane was moved clear of a stretch (splitFitPositionsClearOf): then the longest piece.
+    const ends = [entry.min, ...entry.positions, entry.max];
+    return Math.max(...ends.slice(1).map((end, index) => end - ends[index]));
   };
   return { status: total > 1 ? "ready" : "fits", axes, planes, total, pieceSize: { x: size("x"), y: size("z"), z: size("y") } };
 }
@@ -311,6 +362,7 @@ export function splitSessionWithMode<Session extends { mode: string; picking: bo
  * frame's panel says this before Split is opened.
  */
 export function splitFitPieceCount(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): number | null {
+  // Keeping clear of a stretch moves the planes only, never adds a piece: the count is the same without it.
   const plan = splitFitPlan(points, bed, margin, overhang);
   return plan?.status === "ready" ? plan.total : plan?.status === "fits" ? 1 : null;
 }

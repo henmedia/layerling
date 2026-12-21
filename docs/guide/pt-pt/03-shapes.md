@@ -363,6 +363,8 @@ A linha por baixo das definições indica o tamanho máximo do vidro, do passe-p
 
 Uma moldura maior do que a base de impressão: {{ui:pictureFrame.split}}, nas definições da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na base e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
+Com um único gancho a meio da barra de cima, o corte desloca-se um pouco para o lado do rasgo em buraco de fechadura onde a base tem espaço, assim as duas peças recebem os seus conectores e o rasgo fica inteiro.
+
 ## Peças de construção para casas em miniatura
 
 Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma casa em miniatura ou uma maquete ferroviária: a biblioteca tem-nas em {{ui:library.section.architecture}}, um mosaico para cada estilo. Um mosaico insere uma peça do seu estilo; no cartão da peça escolhes depois qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas definições, por isso tudo pode ser alterado a qualquer momento:

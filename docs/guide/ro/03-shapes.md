@@ -363,6 +363,8 @@ Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și
 
 O ramă mai mare decât patul de imprimare: {{ui:pictureFrame.split}}, sub setările ramei, deschide {{ui:editor.tool.split}} în {{ui:split.modeFit}}, care o taie în bucăți ce încap pe pat și se unesc cu conectori. Rândul de deasupra butonului spune dacă rama încape întreagă sau în câte bucăți este tăiată. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
+Cu un singur agățător la mijlocul barei de sus, tăietura se mută puțin lângă fanta în formă de gaură de cheie acolo unde patul are loc, astfel ambele bucăți își primesc conectorii, iar fanta rămâne întreagă.
+
 ## Elemente de construcție pentru case în miniatură
 
 Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 62 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:

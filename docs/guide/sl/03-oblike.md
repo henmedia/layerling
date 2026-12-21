@@ -363,6 +363,8 @@ Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu i
 
 Okvir, ki je večji od tiskalne podlage: {{ui:pictureFrame.split}} v nastavitvah okvirja odpre {{ui:editor.tool.split}} v načinu {{ui:split.modeFit}}, ki ga razreže na kose, ki gredo na podlago in se spojijo s spojkami. Vrstica nad gumbom pove, ali okvir gre na podlago v celoti ali na koliko kosov bo razrezan. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
+Z enim obešalom na sredini zgornje letve se rez nekoliko premakne ob njegovo režo v obliki ključavnice, kjer je na plošči prostor, zato oba kosa dobita svoje spojnike, reža pa ostane cela.
+
 ## Gradbeni deli za modelne hiše
 
 Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 62 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:

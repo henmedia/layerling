@@ -363,6 +363,8 @@ The line under the settings says what size glass, mat and backing may be at most
 
 A frame larger than the print bed: {{ui:pictureFrame.split}}, under the frame's settings, opens {{ui:editor.tool.split}} in {{ui:split.modeFit}}, which cuts it into pieces that fit the bed and are joined with connectors. The line above the button says whether the frame fits whole or into how many pieces it is cut. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
+With one hanger in the middle of the top bar, the cut moves a little to the side of its keyhole slot where the bed has room, so both pieces get their connectors and the slot stays whole.
+
 ## Building parts for model houses
 
 Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model house or a railway layout: the library has them under {{ui:library.section.architecture}}, one tile for each style. A tile puts in a part of its style; in the part's card you pick any of the 62 parts under {{ui:archPart.model}}, narrowed down with {{ui:archPart.style}} or with a word in {{ui:archPart.search}}. The part is built from its settings, so all of it can be changed at any time:

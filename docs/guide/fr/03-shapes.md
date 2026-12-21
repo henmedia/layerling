@@ -363,6 +363,8 @@ La ligne sous les réglages indique la taille maximale de la vitre, du passe-par
 
 Un cadre plus grand que le plateau d'impression : {{ui:pictureFrame.split}}, sous les réglages du cadre, ouvre {{ui:editor.tool.split}} en mode {{ui:split.modeFit}}, qui le coupe en pièces qui tiennent sur le plateau et s'assemblent par des connecteurs. La ligne au-dessus du bouton dit si le cadre tient entier ou en combien de pièces il est coupé. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
+Avec une seule attache au milieu de la traverse du haut, la coupe se décale un peu à côté de sa fente en trou de serrure là où le plateau a de la place : les deux morceaux reçoivent leurs connecteurs et la fente reste entière.
+
 ## Éléments pour maisons miniatures
 
 Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 62 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :

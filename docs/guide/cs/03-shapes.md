@@ -363,6 +363,8 @@ Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a 
 
 Rámeček větší než tisková podložka: {{ui:pictureFrame.split}} v nastavení rámečku otevře {{ui:editor.tool.split}} v režimu {{ui:split.modeFit}}, který ho rozřízne na díly, jež se vejdou na podložku a spojí se spojkami. Řádek nad tlačítkem říká, jestli se rámeček vejde celý, nebo na kolik dílů se rozřízne. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
+S jedním závěsem uprostřed horní lišty se řez posune kousek vedle jeho klíčové dírky, kde na podložce zbývá místo, takže oba kusy dostanou spojky a dírka zůstane celá.
+
 ## Stavební díly pro modely domů
 
 Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro model domu nebo kolejiště: knihovna je má v oddílu {{ui:library.section.architecture}}, jednu dlaždici pro každý styl. Dlaždice vloží díl svého stylu; v kartě dílu pak v poli {{ui:archPart.model}} vybereš kterýkoli z 62 dílů, zúžený přes {{ui:archPart.style}} nebo slovem v poli {{ui:archPart.search}}. Díl se staví ze svého nastavení, takže vše jde kdykoli změnit:
