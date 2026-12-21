@@ -1,6 +1,7 @@
 "use client";
 
 import * as THREE from "three";
+import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } from "@/lib/colorPreviewEvents";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
@@ -2106,10 +2107,15 @@ export function syncShapeObjectAppearance(
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
   depthRank = 0,
+  /** True during a hover colour preview: only swaps surface materials without rebuilding edge decorations. */
+  surfaceMaterialsOnly = false,
 ) {
-  object.userData.showEdges = selected;
+  if (!surfaceMaterialsOnly) {
+    object.userData.showEdges = selected;
+    const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
+    object.userData.selectionOutlineColor = selectionOutlineColor;
+  }
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
-  object.userData.selectionOutlineColor = selectionOutlineColor;
   const groupedContent = object.children.find((child): child is THREE.Group => child instanceof THREE.Group && Boolean(child.userData.groupedShapeContent));
   if (groupedContent && shape.groupedShapes?.length && !shape.importedMesh) {
     shape.groupedShapes
@@ -2119,13 +2125,15 @@ export function syncShapeObjectAppearance(
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
         const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
-        syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank);
+        syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank, surfaceMaterialsOnly);
       });
-    object.traverse((child) => {
-      child.userData.shapeId = shape.id;
-    });
-    setObjectRenderLayer(object, RENDER_LAYER_SHAPES);
-    freezeStaticObjectMatrices(object);
+    if (!surfaceMaterialsOnly) {
+      object.traverse((child) => {
+        child.userData.shapeId = shape.id;
+      });
+      setObjectRenderLayer(object, RENDER_LAYER_SHAPES);
+      freezeStaticObjectMatrices(object);
+    }
     return;
   }
 
@@ -2141,29 +2149,34 @@ export function syncShapeObjectAppearance(
     const effectiveRank = keepsOwnMaterial ? 0 : depthRank;
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
-    const material = sharedShapeMaterial(mergedGroupLook(drawnShape), Boolean(surface.geometry.getAttribute("color")) && !drawnShape.hole, effectiveSelected, effectiveRank);
+    // When Multicolor is switched off (e.g. during a single-colour hover preview), vertex colours are
+    // ignored so the mesh takes the group's colour without rebuilding its geometry.
+    const useVertexColors = Boolean(surface.geometry.getAttribute("color")) && !drawnShape.hole && (!drawnShape.groupedShapes?.length || groupShowsPartColors(drawnShape));
+    const material = sharedShapeMaterial(mergedGroupLook(drawnShape), useVertexColors, effectiveSelected, effectiveRank);
     // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
     // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = drawnShape.kind === "box" && drawnShape.imagePlate && !drawnShape.hole
       ? createImagePlateMaterials(drawnShape, material, onTextureReady)
       : drawnShape.kind === "ruler" ? createRulerMaterials(drawnShape, material)
-        : surface.geometry.userData.paintColors ? paintMaterials(drawnShape, material, surface.geometry, effectiveSelected, effectiveRank)
+        : surface.geometry.userData.paintColors && shapeShowsPaint(drawnShape) ? paintMaterials(drawnShape, material, surface.geometry, effectiveSelected, effectiveRank)
           : drawnShape.kind === "gridfinity" ? gridfinityMaterials(drawnShape, material, surface.geometry, effectiveSelected, effectiveRank) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
-      ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
+      ? Boolean(currentMaterials && nextMaterial.length === currentMaterials.length && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
       : surface.material === nextMaterial;
     if (!sameMaterial) {
       replaceObjectMaterials(surface, nextMaterial);
     }
   }
-  removeShapeDecorations(object);
-  addShapeEdgeDecorations(object, surface, surface.geometry, drawnShape);
-  object.traverse((child) => {
-    child.userData.shapeId = shape.id;
-  });
-  setObjectRenderLayer(object, RENDER_LAYER_SHAPES);
-  freezeStaticObjectMatrices(object);
+  if (!surfaceMaterialsOnly) {
+    removeShapeDecorations(object);
+    addShapeEdgeDecorations(object, surface, surface.geometry, drawnShape);
+    object.traverse((child) => {
+      child.userData.shapeId = shape.id;
+    });
+    setObjectRenderLayer(object, RENDER_LAYER_SHAPES);
+    freezeStaticObjectMatrices(object);
+  }
 }
 
 /**
@@ -2529,6 +2542,83 @@ function drawnSettingsKey() {
 
 const recordDrawnWith = new WeakMap<object, string>();
 const recordDepthRank = new WeakMap<object, number>();
+const activeColorPreview = new WeakMap<ThreeState, ColorPreview | null>();
+const previewedColorIds = new WeakMap<ThreeState, Set<string>>();
+
+function applySectionClippingToObject(object: THREE.Object3D, plane: THREE.Plane) {
+  const planes = [plane];
+  object.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.material) return;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    materials.forEach((mat) => {
+      if (!mat) return;
+      const hadPlanes = Boolean(mat.clippingPlanes && mat.clippingPlanes.length > 0);
+      mat.clippingPlanes = planes;
+      mat.clipShadows = true;
+      if (!hadPlanes) mat.needsUpdate = true;
+    });
+  });
+}
+
+/**
+ * Shows a hovered colour from the properties panel's colour card on the selected shape objects
+ * without mutating `record.shape` or rebuilding any geometry (Discussion #2917).
+ * Passing null restores every previously previewed object to its real shape appearance.
+ */
+export function setShapeColorPreview(state: ThreeState | null, preview: ColorPreview | null, allShapes?: readonly WorkplaneShape[]) {
+  if (!state) return;
+  const previous = previewedColorIds.get(state);
+  const nextIds = new Set<string>();
+  const checkedShapes = allShapes ?? Array.from(state.shapeRecords.values(), (record) => record.shape);
+  const canApply = Boolean(preview && !state.officialShapeLayerActive && canPreviewColorOnShapes(checkedShapes, preview.ids));
+  if (canApply && preview) {
+    preview.ids.forEach((id) => {
+      if (state.shapeRecords.has(id)) nextIds.add(id);
+    });
+  }
+  activeColorPreview.set(state, canApply ? preview : null);
+  let touched = false;
+  if (previous) {
+    previous.forEach((id) => {
+      if (nextIds.has(id)) return;
+      const record = state.shapeRecords.get(id);
+      if (!record) return;
+      syncShapeObjectAppearance(record.object, record.shape, record.selected, true, () => {
+        state.needsRender = true;
+      }, undefined, recordDepthRank.get(record) ?? 0, true);
+      if (state.sectionPlane) applySectionClippingToObject(record.object, state.sectionPlane);
+      touched = true;
+    });
+  }
+  if (canApply && preview) {
+    nextIds.forEach((id) => {
+      const record = state.shapeRecords.get(id);
+      if (!record) return;
+      const shown = shapeWithPreviewColor(record.shape, preview.color);
+      syncShapeObjectAppearance(record.object, shown, record.selected, true, () => {
+        state.needsRender = true;
+      }, undefined, recordDepthRank.get(record) ?? 0, true);
+      if (state.sectionPlane) applySectionClippingToObject(record.object, state.sectionPlane);
+      touched = true;
+    });
+  }
+  if (nextIds.size > 0) previewedColorIds.set(state, nextIds);
+  else previewedColorIds.delete(state);
+  if (touched) state.needsRender = true;
+}
+
+/** Temporarily restores the real appearance while capturing thumbnails, clean images or MCP views. */
+export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () => T): T {
+  const saved = state ? activeColorPreview.get(state) ?? null : null;
+  if (!state || !saved) return run();
+  setShapeColorPreview(state, null);
+  try {
+    return run();
+  } finally {
+    setShapeColorPreview(state, saved);
+  }
+}
 
 export function rebuildShapes(
   state: ThreeState | null,
@@ -2547,6 +2637,8 @@ export function rebuildShapes(
   shapes.forEach((shape, index) => shapeRank.set(shape.id, index % UNSELECTED_DEPTH_BIAS_LEVELS));
 
   if (useOfficialModifierRendering) {
+    activeColorPreview.delete(state);
+    previewedColorIds.delete(state);
     disposeChildren(state.shapeLayer);
     if (state.flushHatchLayer?.children.length) {
       disposeChildren(state.flushHatchLayer);
@@ -2561,6 +2653,11 @@ export function rebuildShapes(
       }, false, undefined, depthRank);
       state.shapeLayer.add(object);
     });
+    const colorPreview = activeColorPreview.get(state);
+    if (colorPreview) {
+      setShapeColorPreview(state, colorPreview, shapes);
+    }
+
     rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
     if (state.sectionPlane) {
       applySectionClipping(state, state.sectionPlane);
@@ -2655,6 +2752,11 @@ export function rebuildShapes(
     recordDepthRank.set(record, depthRank);
   });
 
+
+  const colorPreview = activeColorPreview.get(state);
+  if (colorPreview) {
+    setShapeColorPreview(state, colorPreview, shapes);
+  }
 
   rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
   if (state.sectionPlane) {

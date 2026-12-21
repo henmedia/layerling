@@ -94,7 +94,7 @@ Escrever é mais exato do que arrastar. Todos os campos numéricos aceitam milí
 
 ### Escolher cores
 
-Um clique em {{ui:inspector.solid}} nas propriedades de um corpo abre o cartão de cor, com o título {{ui:inspector.shapeColor}}. No topo mostra o valor hexadecimal da cor que o corpo tem neste momento. Clica nele para escrever ou colar um código de cor como #5EBDDB (5ebddb e a forma curta #5bd também funcionam) e prime [[Enter]]: o corpo assume essa cor e, com vários corpos selecionados, todos eles a assumem. [[Esc]] mantém a cor anterior. Por baixo estão as cores prontas da paleta; um clique numa delas pinta o corpo e fecha o cartão.
+Um clique em {{ui:inspector.solid}} nas propriedades de um corpo abre o cartão de cor, com o título {{ui:inspector.shapeColor}}. No topo mostra o valor hexadecimal da cor que o corpo tem neste momento. Clica nele para escrever ou colar um código de cor como #5EBDDB (5ebddb e a forma curta #5bd também funcionam) e prime [[Enter]]: o corpo assume essa cor e, com vários corpos selecionados, todos eles a assumem. [[Esc]] mantém a cor anterior. Por baixo estão as cores prontas da paleta; um clique numa delas pinta o corpo e fecha o cartão. Passar o ponteiro sobre uma amostra da paleta ou das cores guardadas ou recentes pré-visualiza essa cor no corpo na vista sem o alterar até clicares.
 
 {{ui:inspector.custom}} abre o seletor de cores do teu navegador, para criares uma cor própria. O que ele oferece depende do navegador: no Chrome e no Edge tem um campo de cor, um controlo deslizante para a tonalidade, um conta-gotas que recolhe uma cor de qualquer ponto do ecrã e o valor em HEX, RGB ou HSL, que alternas com as setas ao lado. A cor passa a contar quando fechas o seletor ou clicas fora dele.
 

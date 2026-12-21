@@ -1,7 +1,7 @@
 "use client";
 
 import { Pin } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { KEPT_COLOR_LIMIT } from "@/lib/recentColors";
 import { t } from "@/lib/i18n";
 
@@ -19,6 +19,8 @@ export function ColorKeepRows({
   isSelected,
   onPick,
   onToggleKeep,
+  onPreviewEnter,
+  onPreviewLeave,
 }: {
   recent: readonly string[];
   kept: readonly string[];
@@ -29,6 +31,8 @@ export function ColorKeepRows({
   isSelected: (color: string) => boolean;
   onPick: (color: string) => void;
   onToggleKeep: (color: string) => void;
+  onPreviewEnter?: (color: string, event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPreviewLeave?: (color: string) => void;
 }) {
   const shownRecent = recent.filter((color) => !kept.includes(color));
   const chosen = current?.toLowerCase() ?? null;
@@ -46,6 +50,9 @@ export function ColorKeepRows({
           title={color.toUpperCase()}
           aria-label={t("aria.setColor", { color })}
           disabled={disabled}
+          onPointerEnter={onPreviewEnter ? (event) => onPreviewEnter(color, event) : undefined}
+          onPointerLeave={onPreviewLeave ? () => onPreviewLeave(color) : undefined}
+          onPointerCancel={onPreviewLeave ? () => onPreviewLeave(color) : undefined}
           onClick={() => onPick(color)}
         />
       ))}

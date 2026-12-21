@@ -1,5 +1,6 @@
 "use client";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
+import { previewShapeColor } from "@/lib/colorPreviewEvents";
 import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
@@ -9869,6 +9870,7 @@ export function LayerlingEditor({
   }, [restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
 
   const undo = useCallback(() => {
+    previewShapeColor(null);
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -9898,6 +9900,7 @@ export function LayerlingEditor({
   }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
 
   const redo = useCallback(() => {
+    previewShapeColor(null);
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -15122,6 +15125,7 @@ export function LayerlingEditor({
 
   const setSelectionHoleMode = useCallback(
     (hole: boolean) => {
+      previewShapeColor(null);
       if (!hasSelection) {
         setNotice(t("status.selectShapeFirst"));
         return;

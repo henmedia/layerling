@@ -94,7 +94,7 @@ En konisk eller skråstilt boks, sylinder, ellipse, et polygon, et rør eller en
 
 ### Velge farger
 
-Et klikk på {{ui:inspector.solid}} i egenskapene til et legeme åpner fargekortet med overskriften {{ui:inspector.shapeColor}}. Øverst viser det hex-verdien til fargen legemet har nå. Klikk på den for å skrive inn eller lime inn en fargekode som #5EBDDB (5ebddb og den korte formen #5bd fungerer også) og trykk [[Enter]]: legemet får den fargen, og når flere legemer er valgt, får alle den. [[Esc]] beholder den gamle fargen. Nedenfor ligger de ferdige fargene i paletten; et klikk på en av dem farger legemet og lukker kortet.
+Et klikk på {{ui:inspector.solid}} i egenskapene til et legeme åpner fargekortet med overskriften {{ui:inspector.shapeColor}}. Øverst viser det hex-verdien til fargen legemet har nå. Klikk på den for å skrive inn eller lime inn en fargekode som #5EBDDB (5ebddb og den korte formen #5bd fungerer også) og trykk [[Enter]]: legemet får den fargen, og når flere legemer er valgt, får alle den. [[Esc]] beholder den gamle fargen. Nedenfor ligger de ferdige fargene i paletten; et klikk på en av dem farger legemet og lukker kortet. Peker du på et fargefelt i paletten eller blant lagrede eller nylige farger, forhåndsvises fargen på legemet i visningen uten å endre det før du klikker.
 
 {{ui:inspector.custom}} åpner fargevelgeren i nettleseren din, for en farge du blander selv. Hva den tilbyr avhenger av nettleseren: i Chrome og Edge har den et fargefelt, en glidebryter for fargetonen, en pipette som henter en farge fra hvor som helst på skjermen, og verdien som HEX, RGB eller HSL, som du bytter mellom med pilene ved siden av. Fargen gjelder når du lukker velgeren eller klikker utenfor den.
 

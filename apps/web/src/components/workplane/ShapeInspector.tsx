@@ -440,6 +440,7 @@ import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { previewTextFont } from "@/lib/fontPreviewEvents";
+import { isColorHoverPointer, onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
@@ -795,6 +796,61 @@ const INSPECTOR_PANEL: MovablePanelOptions = {
   floatingStyle: { right: "auto", bottom: "auto" },
   dockedAt: (area, panel) => ({ left: area.width - panel.width, top: focusBarOverPanels() ? FOCUS_BAR_ROOM : 0 }),
 };
+
+/**
+ * Drives the 3D hover preview for a colour card's palette and kept/recent swatches (Discussion #2917).
+ * Clears the preview whenever the card closes, the selection changes, the window blurs, the tab hides
+ * or the panel unmounts, even without a pointerleave event.
+ */
+function useColorCardHoverPreview(active: boolean, ids: readonly string[], key: string) {
+  const hoveredRef = useRef<string | null>(null);
+  const idsRef = useRef(ids);
+  idsRef.current = ids;
+
+  const clear = useCallback(() => {
+    if (hoveredRef.current === null) return;
+    hoveredRef.current = null;
+    previewShapeColor(null);
+  }, []);
+
+  const enter = useCallback((color: string, event: { pointerType?: string; buttons?: number }) => {
+    if (!active || !isColorHoverPointer(event)) return;
+    if (hoveredRef.current === color) return;
+    hoveredRef.current = color;
+    previewShapeColor({ ids: idsRef.current, color });
+  }, [active]);
+
+  const leave = useCallback((color?: string) => {
+    if (hoveredRef.current === null) return;
+    if (color !== undefined && hoveredRef.current !== color) return;
+    hoveredRef.current = null;
+    previewShapeColor(null);
+  }, []);
+
+  useEffect(() => {
+    if (!active) {
+      clear();
+      return;
+    }
+    const onBlur = () => clear();
+    const onVisibility = () => {
+      if (document.hidden) clear();
+    };
+    const offReset = onShapeColorPreview((preview) => {
+      if (preview === null) hoveredRef.current = null;
+    });
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      offReset();
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      clear();
+    };
+  }, [active, key, clear]);
+
+  return { enter, leave, clear };
+}
 
 const MIN_SHAPE_SIZE = 0.01;
 const TEXT_FONT_OPTIONS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
@@ -9750,6 +9806,8 @@ export function ShapeInspector({
   const { colors: recentColors, remember: rememberColor } = useRecentColors(SOLID_COLORS);
   const { colors: keptColors, toggle: toggleKeptColor } = useKeptColors();
   const [minimized, setMinimized] = useState(false);
+  const colorCardOpen = colorOpen && (shape.groupOperation === "bundle" || !isNonSolidShape(shape)) && !shape.hole;
+  const colorHover = useColorCardHoverPreview(colorCardOpen && !minimized && !frozen && !movable.dragging, [shape.id], shape.id);
   // The surface texture card opened from the toolbar is shown, not left in a folded panel.
   useEffect(() => {
     if (surfaceTextureOpen) setMinimized(false);
@@ -9957,14 +10015,21 @@ export function ShapeInspector({
       </div>
       ) : null}
 
-      {colorOpen && (shape.groupOperation === "bundle" || !isNonSolidShape(shape)) && !shape.hole ? (
-        <div className="color-card" aria-label={t("inspector.shapeColor")} data-help-section-all="colorCard">
+      {colorCardOpen ? (
+        <div
+          className="color-card"
+          aria-label={t("inspector.shapeColor")}
+          data-help-section-all="colorCard"
+          onPointerLeave={() => colorHover.clear()}
+          onPointerCancel={() => colorHover.clear()}
+        >
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
             <HexColorField
               color={solidColor}
               disabled={frozen}
               onCommit={(color) => {
+                colorHover.clear();
                 onUpdate({ color, hole: false, ...singleColorPatch });
                 rememberColor(color);
               }}
@@ -9981,7 +10046,11 @@ export function ShapeInspector({
                 title={color.toUpperCase()}
                 aria-label={t("aria.setColor", { color })}
                 disabled={frozen}
+                onPointerEnter={(event) => colorHover.enter(color, event)}
+                onPointerLeave={() => colorHover.leave(color)}
+                onPointerCancel={() => colorHover.leave(color)}
                 onClick={() => {
+                  colorHover.clear();
                   onUpdate({ color, hole: false, ...singleColorPatch });
                   setColorOpen(false);
                 }}
@@ -9992,6 +10061,7 @@ export function ShapeInspector({
                 color={solidColor}
                 disabled={frozen}
                 onCommit={(color) => {
+                  colorHover.clear();
                   onUpdate({ color, hole: false, ...singleColorPatch });
                   rememberColor(color);
                 }}
@@ -10008,11 +10078,14 @@ export function ShapeInspector({
             disabled={frozen}
             isSelected={(color) => solidColor.toLowerCase() === color && !shape.hole}
             onPick={(color) => {
+              colorHover.clear();
               onUpdate({ color, hole: false, ...singleColorPatch });
               if (!keptColors.includes(color)) rememberColor(color);
               setColorOpen(false);
             }}
             onToggleKeep={toggleKeptColor}
+            onPreviewEnter={(color, event) => colorHover.enter(color, event)}
+            onPreviewLeave={(color) => colorHover.leave(color)}
           />
           <FinishRows
             shape={shape}
@@ -16052,9 +16125,14 @@ export function SelectionInspector({
   const solidKinds = shapes.filter((shape) => !isNonSolidShape(shape));
   const allLocked = shapes.length > 0 && shapes.every((shape) => shape.locked);
   const anyLocked = shapes.some((shape) => shape.locked);
+  const anyColorLocked = anyLocked || shapes.some(holdsShapeLock);
   const allHoles = solidKinds.length > 0 && solidKinds.every((shape) => shape.hole);
   const noHoles = solidKinds.every((shape) => !shape.hole);
   const solids = solidKinds.filter((shape) => !shape.hole);
+  const selectionIds = shapes.map((shape) => shape.id);
+  const selectionIdsKey = selectionIds.join(",");
+  const colorCardOpen = colorOpen && solidKinds.length > 0 && noHoles;
+  const colorHover = useColorCardHoverPreview(colorCardOpen && !anyColorLocked && !movable.dragging, selectionIds, selectionIdsKey);
   const sharedColor = solids.length > 0 && solids.every((shape) => shape.color.toLowerCase() === solids[0].color.toLowerCase()) ? solids[0].color : null;
   const swatch = sharedColor ?? solids[0]?.color ?? SOLID_COLORS[0];
   // Two involute gears: where they mesh (#201).
@@ -16078,6 +16156,7 @@ export function SelectionInspector({
   const outlinePlates = shapes.length === 2 ? shapes.filter((shape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) === "baseplate") : [];
   const outlineSource = outlinePlates.length === 1 ? shapes.find((shape) => shape !== outlinePlates[0]) : undefined;
   const pick = (color: string) => {
+    colorHover.clear();
     onSetColor(color);
     rememberColor(color);
     setColorOpen(false);
@@ -16148,8 +16227,14 @@ export function SelectionInspector({
           ) : null}
         </div>
       ) : null}
-      {colorOpen && solidKinds.length > 0 && noHoles ? (
-        <div className="color-card" aria-label={t("inspector.shapeColor")} data-help-section-all="colorCard">
+      {colorCardOpen ? (
+        <div
+          className="color-card"
+          aria-label={t("inspector.shapeColor")}
+          data-help-section-all="colorCard"
+          onPointerLeave={() => colorHover.clear()}
+          onPointerCancel={() => colorHover.clear()}
+        >
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
             <HexColorField
@@ -16157,6 +16242,7 @@ export function SelectionInspector({
               placeholder={t("inspector.selectionMixedColors")}
               disabled={anyLocked}
               onCommit={(color) => {
+                colorHover.clear();
                 onSetColor(color);
                 rememberColor(color);
               }}
@@ -16173,6 +16259,9 @@ export function SelectionInspector({
                 title={color.toUpperCase()}
                 aria-label={t("aria.setColor", { color })}
                 disabled={anyLocked}
+                onPointerEnter={(event) => colorHover.enter(color, event)}
+                onPointerLeave={() => colorHover.leave(color)}
+                onPointerCancel={() => colorHover.leave(color)}
                 onClick={() => pick(color)}
               />
             ))}
@@ -16190,6 +16279,8 @@ export function SelectionInspector({
             isSelected={(color) => sharedColor?.toLowerCase() === color}
             onPick={pick}
             onToggleKeep={toggleKeptColor}
+            onPreviewEnter={(color, event) => colorHover.enter(color, event)}
+            onPreviewLeave={(color) => colorHover.leave(color)}
           />
         </div>
       ) : null}

@@ -94,7 +94,7 @@ Digitar é mais exato do que arrastar. Todos os campos numéricos aceitam milím
 
 ### Escolhendo cores
 
-Um clique em {{ui:inspector.solid}} nas propriedades de um sólido abre o cartão de cores, intitulado {{ui:inspector.shapeColor}}. No alto ele mostra o valor hexadecimal da cor que o sólido tem agora. Clique nele para digitar ou colar um código de cor como #5EBDDB (5ebddb e o curto #5bd também funcionam) e pressione [[Enter]]: o sólido assume essa cor, e com vários sólidos selecionados todos eles assumem. [[Esc]] mantém a cor anterior. Abaixo estão as cores prontas da paleta; um clique em uma delas pinta o sólido e fecha o cartão.
+Um clique em {{ui:inspector.solid}} nas propriedades de um sólido abre o cartão de cores, intitulado {{ui:inspector.shapeColor}}. No alto ele mostra o valor hexadecimal da cor que o sólido tem agora. Clique nele para digitar ou colar um código de cor como #5EBDDB (5ebddb e o curto #5bd também funcionam) e pressione [[Enter]]: o sólido assume essa cor, e com vários sólidos selecionados todos eles assumem. [[Esc]] mantém a cor anterior. Abaixo estão as cores prontas da paleta; um clique em uma delas pinta o sólido e fecha o cartão. Passar o ponteiro sobre uma amostra da paleta ou das cores salvas ou recentes mostra uma prévia dessa cor no sólido na vista sem alterá-lo até você clicar.
 
 {{ui:inspector.custom}} abre o seletor de cores do seu navegador, para uma cor própria. O que ele oferece depende do navegador: no Chrome e no Edge tem um campo de cor, um controle deslizante para o matiz, um conta-gotas que pega uma cor de qualquer lugar da tela e o valor em HEX, RGB ou HSL, que você troca pelas setas ao lado. A cor passa a valer quando você fecha o seletor ou clica fora dele.
 

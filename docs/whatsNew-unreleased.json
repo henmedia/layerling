@@ -11,5 +11,22 @@
     "guide": {
       "section": "settingsAppearance"
     }
+  },
+  {
+    "title": {
+      "en": "Preview a colour before clicking",
+      "de": "Farbvorschau beim Überfahren"
+    },
+    "body": {
+      "en": "Point at a swatch in the colour card — from the palette, your kept colours or your recent colours — and the selected body (or every selected body) shows that colour live in the 3D view. Move the pointer away and the old look is back, with no undo step and no change to the design until you click.",
+      "de": "Fährst du in der Farbkarte mit der Maus über ein Farbfeld — aus der Palette, den gemerkten oder den zuletzt benutzten Farben — zeigt der ausgewählte Körper (oder alle ausgewählten) die Farbe direkt in der 3D-Ansicht. Nimmst du den Zeiger wieder weg, ist das alte Aussehen sofort zurück, ohne Rückgängig-Schritt und ohne Änderung am Entwurf, bis du klickst."
+    },
+    "topic": {
+      "en": "Editing and view",
+      "de": "Bearbeiten und Ansicht"
+    },
+    "guide": {
+      "section": "colorCard"
+    }
   }
 ]
