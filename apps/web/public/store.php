@@ -645,7 +645,7 @@ function read_description(string $folder, string $fileName, array $stat, ?array 
 function carry_description(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false): string
 {
     $found = find_thumbnail($folder, $fileName, $stat, $listings, 'txt');
-    if ($found === null) {
+    if ($found === null || file_size_of($found) > MAX_DESCRIPTION_BYTES) {
         return '';
     }
     $directory = $toFolder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
@@ -1579,6 +1579,9 @@ function handle_save(string $root, string $folder): void
     $description = '';
     $uploaded = isset($_FILES['project']);
     if ($uploaded) {
+        if (!is_int($_FILES['project']['error'] ?? null) || !is_string($_FILES['project']['tmp_name'] ?? null)) {
+            fail('Invalid request parameter', 400);
+        }
         if ($_FILES['project']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['project']['error'];
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
@@ -1591,6 +1594,9 @@ function handle_save(string $root, string $folder): void
         $withPicture = isset($_FILES['thumbnail']);
         if (!$withPicture && $description === '') {
             fail('Shared project upload is missing its thumbnail', 400);
+        }
+        if ($withPicture && (!is_int($_FILES['thumbnail']['error'] ?? null) || !is_string($_FILES['thumbnail']['tmp_name'] ?? null))) {
+            fail('Invalid request parameter', 400);
         }
         if ($withPicture && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['thumbnail']['error'];

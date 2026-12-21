@@ -38,9 +38,11 @@ async function limitedText(request: Request) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+const MAX_PROJECT_ID_LENGTH = 200;
+
 function safeProjectId(projectId: string) {
   const clean = projectId.replace(/[^a-zA-Z0-9_-]/g, "");
-  return clean || null;
+  return clean && clean.length <= MAX_PROJECT_ID_LENGTH ? clean : null;
 }
 
 function thumbnailPath(projectId: string) {
@@ -101,6 +103,10 @@ export async function GET(request: Request) {
   }
 
   try {
+    const stat = await fs.lstat(filePath);
+    if (stat.isSymbolicLink() || !stat.isFile()) {
+      return new NextResponse("Thumbnail not found", { status: 404 });
+    }
     const image = await fs.readFile(filePath);
     return new NextResponse(image, {
       headers: {
@@ -190,6 +196,11 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Invalid project id" }, { status: 400 });
   }
 
-  await fs.rm(filePath, { force: true });
-  return NextResponse.json({ deleted: true });
+  try {
+    await fs.rm(filePath, { force: true });
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("project-thumbnail:", error);
+    return NextResponse.json({ error: "Could not delete thumbnail" }, { status: 500 });
+  }
 }
