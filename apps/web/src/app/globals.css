@@ -2386,7 +2386,7 @@ html[data-theme="dark"] .announcement-body li::marker {
   min-height: 36px;
   align-items: center;
   gap: 7px;
-  padding: 0 9px;
+  padding: 4px 9px;
   color: #6f5840;
   background: #ffffff;
   border: 1px solid #eae2d4;
@@ -2418,6 +2418,8 @@ html[data-theme="dark"] .announcement-body li::marker {
 }
 
 .dashboard-select select {
+  flex-shrink: 0;
+  max-width: 100%;
   min-width: 82px;
   border: 0;
   outline: 0;
