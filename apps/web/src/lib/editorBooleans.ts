@@ -5,7 +5,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
-import { meshIsConvex } from "@/lib/meshConvexity";
+import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
@@ -16,7 +16,6 @@ import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
-import { normalizeTorusAngle } from "@/lib/torusShape";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
@@ -143,8 +142,10 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
     }
     slotCount = welded.size;
   }
+  const faceCount = data.faces.length;
   const normals = new Float64Array(slotCount * 3);
-  for (let f = 0; f < data.faces.length; f += 1) {
+  const faceNormals = new Float64Array(faceCount * 3);
+  for (let f = 0; f < faceCount; f += 1) {
     const face = data.faces[f];
     const i0 = face[0];
     const i1 = face[1];
@@ -160,6 +161,10 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
     const length = Math.hypot(cx, cy, cz);
     if (length < 1e-18) continue;
     const ux = cx / length, uy = cy / length, uz = cz / length;
+    const fOff = f * 3;
+    faceNormals[fOff] = ux;
+    faceNormals[fOff + 1] = uy;
+    faceNormals[fOff + 2] = uz;
 
     // Corner 0 (p = a, e1 = b, e2 = c): u = ab, w = ac
     const l01 = Math.hypot(ab0, ab1, ab2);
@@ -196,16 +201,111 @@ export function widenedCutterMesh(data: MeshData, distance: number, weldByPositi
       normals[off + 2] += uz * angle;
     }
   }
+  for (let s = 0; s < slotCount; s += 1) {
+    const off = s * 3;
+    const nx = normals[off], ny = normals[off + 1], nz = normals[off + 2];
+    const length = Math.hypot(nx, ny, nz);
+    // A corner whose faces cancel out (a knife edge) stays where it is.
+    if (length < 1e-9) {
+      normals[off] = 0;
+      normals[off + 1] = 0;
+      normals[off + 2] = 0;
+    } else {
+      normals[off] = nx / length;
+      normals[off + 1] = ny / length;
+      normals[off + 2] = nz / length;
+    }
+  }
+  // At an acute corner where one wall spans much more angle than its neighbour (e.g. a 270 deg wall meeting a 45 deg
+  // mullion), the angle-weighted mean can point inwards on the smaller face (dot <= 0) and leave a skin. Only for
+  // those rare slots, find a unit direction in the positive cone of its unique incident face normals (or leave the
+  // vertex fixed if opposite faces make an outward direction impossible). Normal slots stay bit-identical.
+  let badSlots: Uint8Array | null = null;
+  for (let f = 0; f < faceCount; f += 1) {
+    const fOff = f * 3;
+    const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+    if (ux === 0 && uy === 0 && uz === 0) continue;
+    const face = data.faces[f];
+    for (let c = 0; c < 3; c += 1) {
+      const s = slot ? slot[face[c]] : face[c];
+      const off = s * 3;
+      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+      if (dx === 0 && dy === 0 && dz === 0) continue;
+      if (dx * ux + dy * uy + dz * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s] = 1;
+      }
+    }
+  }
+  if (badSlots) {
+    const slotUniqueNormals = new Map<number, Vec3[]>();
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = data.faces[f];
+      for (let c = 0; c < 3; c += 1) {
+        const s = slot ? slot[face[c]] : face[c];
+        if (!badSlots[s]) continue;
+        let uniq = slotUniqueNormals.get(s);
+        if (!uniq) {
+          uniq = [];
+          slotUniqueNormals.set(s, uniq);
+        }
+        if (!uniq.some(([nx, ny, nz]) => nx * ux + ny * uy + nz * uz > 1 - 1e-7)) {
+          uniq.push([ux, uy, uz]);
+        }
+      }
+    }
+    for (const [s, uniq] of slotUniqueNormals) {
+      if (uniq.length < 2) continue;
+      let dx = 0, dy = 0, dz = 0;
+      for (const [nx, ny, nz] of uniq) {
+        dx += nx; dy += ny; dz += nz;
+      }
+      let dlen = Math.hypot(dx, dy, dz);
+      if (dlen > 1e-12) { dx /= dlen; dy /= dlen; dz /= dlen; }
+      for (let iter = 0; iter < 64; iter += 1) {
+        let minDot = Number.POSITIVE_INFINITY;
+        let worst = -1;
+        for (let k = 0; k < uniq.length; k += 1) {
+          const dot = dx * uniq[k][0] + dy * uniq[k][1] + dz * uniq[k][2];
+          if (dot < minDot) { minDot = dot; worst = k; }
+        }
+        if (minDot > 1e-4) break;
+        const step = 0.5 / (1 + iter * 0.1);
+        dx += step * uniq[worst][0];
+        dy += step * uniq[worst][1];
+        dz += step * uniq[worst][2];
+        dlen = Math.hypot(dx, dy, dz);
+        if (dlen < 1e-12) break;
+        dx /= dlen; dy /= dlen; dz /= dlen;
+      }
+      let minFinal = Number.POSITIVE_INFINITY;
+      for (const [nx, ny, nz] of uniq) {
+        const dot = dx * nx + dy * ny + dz * nz;
+        if (dot < minFinal) minFinal = dot;
+      }
+      const off = s * 3;
+      if (minFinal > 1e-6) {
+        normals[off] = dx;
+        normals[off + 1] = dy;
+        normals[off + 2] = dz;
+      } else {
+        normals[off] = 0;
+        normals[off + 1] = 0;
+        normals[off + 2] = 0;
+      }
+    }
+  }
   const vertices: Vec3[] = new Array(vertCount);
   for (let index = 0; index < vertCount; index += 1) {
     const v = data.vertices[index];
     const off = (slot ? slot[index] : index) * 3;
-    const nx = normals[off], ny = normals[off + 1], nz = normals[off + 2];
-    const length = Math.hypot(nx, ny, nz);
-    // A corner whose faces cancel out (a knife edge) stays where it is.
-    vertices[index] = length < 1e-9
+    const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+    vertices[index] = dx === 0 && dy === 0 && dz === 0
       ? v
-      : [v[0] + (nx / length) * distance, v[1] + (ny / length) * distance, v[2] + (nz / length) * distance];
+      : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
   }
   return { ...data, vertices };
 }
@@ -399,18 +499,47 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
 }
 
 /**
- * A shape of its own outline - not an imported mesh, a sketch body, a text or a group of parts - or a mesh
- * without any inward bulge, such as a box with a fillet. A filleted hole flush with a wall got no widening
- * and left a skin of no thickness on that wall (#928).
+ * Hollow or concave parametric kinds whose inner walls shift inwards under box-scaling around the origin,
+ * leaving flush-copy skins unless widened along their surface normals (GP26-04 / GP27-03).
+ */
+const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new Set([
+  "tube",
+  "pictureFrame",
+  "windowFrame",
+  "gratingPlatform",
+  "cove",
+  "crescent",
+  "torus",
+  "bentTube",
+  "brick",
+  "archPart",
+  "hinge",
+  "patties",
+  "cagedLadder",
+  "entryStairs",
+  "vase",
+  "spring",
+  "snapFit",
+  "latch",
+  "curvedCone",
+  "thread",
+  "pipeClamp",
+]);
+
+/**
+ * A shape of its own outline - not an imported mesh, a sketch body, a text, a group of parts, a hollow or concave
+ * parametric kind, or a tapered/flared box - or a convex imported mesh whose AABB centre lies strictly inside it,
+ * such as a box with a fillet. A filleted hole flush with a wall got no widening and left a skin of no thickness
+ * on that wall (#928).
  */
 function widensEvenlyWhenScaled(shape: WorkplaneShape) {
   if (shape.groupedShapes?.length || shape.kind === "text") return false;
-  // A torus section of at most 180 deg fills at most half of `shape.height` with a curved lower bowl and flat top,
-  // so box scaling shifts its top downward (up to -0.001 mm) and leaves a top skin on flush cuts; normal-widening
-  // pushes the flat top up and both curved walls outward cleanly.
-  if (shape.kind === "torus" && normalizeTorusAngle(shape.torusAngle) <= 180) return false;
-  if (!shape.importedMesh && !shape.sketchProfile) return true;
-  return !!shape.importedMesh && meshIsConvex(shape.importedMesh.positions);
+  if (!shape.importedMesh && !shape.sketchProfile) {
+    if (WALL_WIDENED_PARAMETRIC_KINDS.has(shape.kind)) return false;
+    if (shape.kind === "box" && (shapeHasTaper(shape) || Boolean(shapeFlare(shape)))) return false;
+    return true;
+  }
+  return !!shape.importedMesh && meshConvexContainsBoxCenter(shape.importedMesh.positions);
 }
 
 function brushFromShape(shape: WorkplaneShape, cutter = false) {

@@ -163,7 +163,7 @@ describe("Audit gp26-04: partial torus (torusAngle <= 180) cutter padding", () =
     expect(hollowSelf.meshes).toHaveLength(0);
   });
 
-  it("keeps full and > 180 deg tori on the existing scaling path (unchanged)", () => {
+  it("routes full and > 180 deg tori through wall-widening without leaving flush-copy skins (gp27-03)", async () => {
     for (const angle of [undefined, 270, 360]) {
       clearUnplacedMeshCache();
       const torus = sceneShape({
@@ -182,15 +182,22 @@ describe("Audit gp26-04: partial torus (torusAngle <= 180) cutter padding", () =
       const padded = paddedCutterShape({ ...torus, hole: true });
       expect(padded.height).toBeCloseTo(8.002, 6);
       expect(padded.elevation).toBeCloseTo(-0.001, 6);
-      expect(padded.width).toBeCloseTo(24.002, 6);
-      // Verify valid Manifold solid is built cleanly.
+      expect(padded.width).toBeCloseTo(24, 6);
+      // Verify valid widened Manifold solid encloses the original cleanly.
       const created: ReturnType<ManifoldToplevel["Manifold"]["cube"]>[] = [];
       try {
+        const sOrig = shapeToManifoldSolid(M, torus, created);
         const solid = shapeToManifoldSolid(M, padded, created);
         expect(solid?.status()).toBe("NoError");
+        const diff = sOrig!.subtract(solid!);
+        created.push(diff);
+        expect(diff.volume()).toBeLessThan(1e-6);
       } finally {
         Array.from(new Set(created)).forEach(disposeManifold);
       }
+      const selfLoose = await exportBodiesWithLooseHoles([torus, { ...torus, id: `t-full-${angle ?? "def"}-h`, hole: true }]);
+      expect(selfLoose.holeCutsFailed).toBe(0);
+      expect(selfLoose.meshes).toHaveLength(0);
     }
   });
 });
