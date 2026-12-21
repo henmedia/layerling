@@ -89,16 +89,43 @@ export function useHeldPointers(held: { current: Set<number> }) {
     const pointers = held.current;
     // Pointers that named a button when they went down: a Mac trackpad's tap-and-drag names none all along (#2838).
     const namedButton = new Set<number>();
+    const touchPointers = new Set<number>();
+    const drop = (pointerId: number) => {
+      pointers.delete(pointerId);
+      heldPointerIds.delete(pointerId);
+      namedButton.delete(pointerId);
+      touchPointers.delete(pointerId);
+    };
     const down = (event: PointerEvent) => {
+      // A primary touch pointerdown guarantees no earlier touch pointer is still down: drop any whose pointerup was lost.
+      if (event.pointerType === "touch" && event.isPrimary) {
+        touchPointers.forEach((id) => {
+          pointers.delete(id);
+          heldPointerIds.delete(id);
+          namedButton.delete(id);
+        });
+        touchPointers.clear();
+      }
       pointers.add(event.pointerId);
       heldPointerIds.add(event.pointerId);
       if (event.buttons) namedButton.add(event.pointerId);
       else namedButton.delete(event.pointerId);
+      if (event.pointerType === "touch") touchPointers.add(event.pointerId);
+      else touchPointers.delete(event.pointerId);
     };
-    const up = (event: PointerEvent) => { pointers.delete(event.pointerId); heldPointerIds.delete(event.pointerId); };
-    const clear = () => { pointers.clear(); heldPointerIds.clear(); };
-    // A release outside the window or under a context menu never arrives: a mouse that moves with no button is let go.
-    const moved = (event: PointerEvent) => { if (event.pointerType === "mouse" && event.buttons === 0 && namedButton.has(event.pointerId)) up(event); };
+    const up = (event: PointerEvent) => drop(event.pointerId);
+    const clear = () => {
+      pointers.clear();
+      heldPointerIds.clear();
+      namedButton.clear();
+      touchPointers.clear();
+    };
+    // A release outside the window or under a context menu never arrives: a mouse or pen that moves with no button is let go.
+    const moved = (event: PointerEvent) => {
+      if ((event.pointerType === "mouse" || event.pointerType === "pen") && event.buttons === 0 && namedButton.has(event.pointerId)) {
+        drop(event.pointerId);
+      }
+    };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
@@ -112,6 +139,9 @@ export function useHeldPointers(held: { current: Set<number> }) {
       // The last view to go lets every pointer go: a release after that would never reach the set.
       heldPointerUsers -= 1;
       if (heldPointerUsers <= 0) { heldPointerUsers = 0; heldPointerIds.clear(); }
+      pointers.clear();
+      namedButton.clear();
+      touchPointers.clear();
       window.removeEventListener("pagehide", clear);
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pointerdown", down, true);
@@ -287,7 +317,11 @@ export function TransformOverlay({
       window.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
-  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current, event.pointerId);
+  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(
+    dragPointerRef.current,
+    event.pointerId,
+    heldPointerUsers > 0 ? (id) => heldPointerIds.has(id) : undefined,
+  );
   const beginTransform = (...[kind, key, event]: Parameters<typeof onBeginTransform>) => {
     onBeginTransform(kind, key, event);
     // The viewport takes the press (and prevents its default) only when a drag begins.
