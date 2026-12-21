@@ -89,3 +89,12 @@ describe("Audit gp24-13: ASCII STL ReDoS, validator bypasses, and trimmed-buffer
     expect(shape.depth).toBeCloseTo(10);
   });
 });
+
+describe("ASCII STL names full of keywords (GP24-13 review)", () => {
+  it("still imports a solid whose name repeats the word solid many times", () => {
+    const name = Array.from({ length: 12 }, (_, i) => `solid${i}`).join(" ");
+    const text = `solid ${name}\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid ${name}\n`;
+    const shape = importedShapeFromStl("names.stl", new TextEncoder().encode(text).buffer as ArrayBuffer);
+    expect(shape.kind).toBe("mesh");
+  });
+});

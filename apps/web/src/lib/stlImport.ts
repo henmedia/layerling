@@ -302,6 +302,10 @@ function stlWordCount(bytes: Uint8Array, start: number, end: number, needle: str
   return count;
 }
 
+// Words containing "solid" or "facet" left open after the last end keyword: a solid name may hold a few,
+// but thousands of unclosed runs make three.js's STL parser crawl.
+const STL_MAX_TRAILING_KEYWORDS = 64;
+
 /**
  * Checks a text STL (its keywords in lower case) before STLLoader reads it: STLLoader takes a facet with a corner
  * missing, one too many or one that is not a number, and every triangle after it is put together wrongly; a last solid
@@ -358,7 +362,7 @@ function validateAsciiStlBytes(bytes: Uint8Array) {
       }
       if (stlWordIs(bytes, start, at, "endsolid", true)) {
         if (inFacet && corners > 0) throw corrupt();
-        if (trailingFacets > 8) throw corrupt();
+        if (trailingFacets > STL_MAX_TRAILING_KEYWORDS) throw corrupt();
         openFacets = 0;
         inFacet = false;
         corners = 0;
@@ -372,7 +376,7 @@ function validateAsciiStlBytes(bytes: Uint8Array) {
       trailingFacets += stlWordCount(bytes, start, at, "facet");
     }
   }
-  if (openFacets > 0 || corners > 0 || trailingSolids > 8 || trailingFacets > 8) throw corrupt();
+  if (openFacets > 0 || corners > 0 || trailingSolids > STL_MAX_TRAILING_KEYWORDS || trailingFacets > STL_MAX_TRAILING_KEYWORDS) throw corrupt();
   if (facets === 0) throw new Error("STL geometry is empty");
   return totalVertices;
 }
