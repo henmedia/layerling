@@ -444,6 +444,8 @@ import { isColorHoverPointer, onShapeColorPreview, previewShapeColor } from "@/l
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
+import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
+import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
@@ -9136,6 +9138,7 @@ export function ShapeInspector({
   sbcBoard,
   fan,
   foldingHandle,
+  energyChain,
   referenceImage,
   onArchPartCutout,
   onInteractionActiveChange,
@@ -9258,6 +9261,8 @@ export function ShapeInspector({
   fan?: FanControls | null;
   /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
   foldingHandle?: FoldingHandleControls | null;
+  /** The energy chain card's wiring, for an energy chain; null for anything else. */
+  energyChain?: EnergyChainControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
@@ -9285,7 +9290,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -9974,6 +9979,7 @@ export function ShapeInspector({
           </div>
         </div>
       ) : null}
+      {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -10020,7 +10026,7 @@ export function ShapeInspector({
           disabled={locked || Boolean(shape.hole)}
           onChange={(transparent) => onUpdate({ transparent: transparent || undefined })}
         />
-        {canToggleGroupColors(shape) ? (
+        {canToggleGroupColors(shape) && !shape.energyChain ? (
           <ToggleProperty
             label={`${t("inspector.multicolor")} (${comboLabel("Shift+M")})`}
             value={groupShowsPartColors(shape)}
@@ -12336,6 +12342,187 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
 }
 
 /** The folding handle card's wiring (Discussion #1897): the mount and measures it was made with, and making it again with others. */
+/** The pictures the marked words of the energy chain's print hint show in a bubble. */
+const ENERGY_CHAIN_TIPS: Record<string, { label: MessageKey; pictures: string[] }> = {
+  // Where to paint the support, and the piece sliced with it.
+  wall: { label: "energyChain.tip.wall", pictures: ["assets/editor/energy-chain/support-end-piece.webp", "assets/editor/energy-chain/sliced-end-piece.webp"] },
+  pin: { label: "energyChain.tip.pin", pictures: ["assets/editor/energy-chain/support-last-link.webp", "assets/editor/energy-chain/sliced-last-link.webp"] },
+  settings: { label: "energyChain.tip.settings", pictures: ["assets/editor/energy-chain/support-settings-hu.webp"] },
+};
+
+/**
+ * A print hint whose {wall}, {pin} and {settings} stand for words drawn in another colour, underlined with dots: pointed
+ * at, or tapped, they show their picture in a bubble. A language whose text leaves one out shows no picture for it.
+ */
+function openTipFor(word: HTMLElement, pictures: number) {
+  // Room above the word inside the panel, against the bubble's height (shown by now on hover or focus; guessed while its pictures load).
+  word.removeAttribute("data-below");
+  // The top of the nearest box that scrolls (the panel) clips the bubble, not the window's.
+  let panelTop = 0;
+  for (let box = word.parentElement; box; box = box.parentElement) {
+    const overflow = getComputedStyle(box).overflowY;
+    if (overflow !== "visible") panelTop = Math.max(panelTop, box.getBoundingClientRect().top);
+  }
+  // The bubble stands on the hint's paragraph, not on the word.
+  const room = (word.closest(".energy-chain-print-hint") ?? word).getBoundingClientRect().top - Math.max(panelTop, 0);
+  const shown = word.querySelector(".energy-chain-tip-bubble")?.getBoundingClientRect().height ?? 0;
+  const height = shown > 40 ? shown : 190 * pictures + 40;
+  word.toggleAttribute("data-below", room < height + 12);
+}
+
+function EnergyChainTipText({ text }: { text: string }) {
+  const parts = text.split(/\{(wall|pin|settings)\}/);
+  return (
+    <span>
+      {parts.map((part, index) => {
+        if (index % 2 === 0) return part;
+        const tip = ENERGY_CHAIN_TIPS[part];
+        // The settings picture shows Bambu Studio in Hungarian: other languages get the plain word.
+        if (part === "settings" && getLanguage() !== "hu") return <span key={index}>{t(tip.label)}</span>;
+        return (
+          <span
+            key={index}
+            className="energy-chain-tip"
+            tabIndex={0}
+            // The bubble opens above the text, or below it where there is no room above in the window.
+            onMouseEnter={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
+            onFocus={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
+          >
+            {t(tip.label)}
+            <span className={`energy-chain-tip-bubble energy-chain-tip-${part}`} role="tooltip">
+              {tip.pictures.map((picture) => <img key={picture} src={picture} alt={t(tip.label)} />)}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export type EnergyChainControls = {
+  settings: EnergyChainSettings;
+  /** The chain's box on the plate and the build plate's, in mm: a chain bigger than the plate says so. */
+  footprint: { width: number; depth: number };
+  plate: { width: number; depth: number };
+  onRegenerate: (settings: EnergyChainSettings) => Promise<void>;
+};
+
+/**
+ * The energy chain card: the size, the length (a slider that adds or takes away one link at a time, and a field for
+ * the length in mm, made of whole links), what that makes (links and length), the light chain with windows, the end
+ * pieces, and how to print it. Any change makes the chain again where it lies; a change made while one is being made
+ * waits for it and goes next, so the last value of a slider is never lost.
+ */
+function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: EnergyChainControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const pending = useRef<EnergyChainSettings | null>(null);
+  const latest = useRef(controls.settings);
+  latest.current = controls.settings;
+  const run = (next: EnergyChainSettings) => {
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => {
+        const queued = pending.current;
+        pending.current = null;
+        if (queued) run(queued);
+        else setBusy(false);
+      });
+  };
+  const regenerate = (patch: Partial<EnergyChainSettings>) => {
+    const base = pending.current ?? latest.current;
+    const next = normalizeEnergyChain({ ...base, ...patch });
+    if (disabled || !next || JSON.stringify(next) === JSON.stringify(normalizeEnergyChain(base))) return;
+    if (busy) {
+      pending.current = next;
+      return;
+    }
+    run(next);
+  };
+  const settings = pending.current ?? controls.settings;
+  const spec = energyChainSpec(settings);
+  const length = energyChainLength(spec, settings.links, settings.ends);
+  const minLength = energyChainLength(spec, MIN_CHAIN_LINKS, settings.ends);
+  const maxLength = energyChainLength(spec, maxChainLinks(settings.size, settings.ends), settings.ends);
+  const tooBig = controls.footprint.width > controls.plate.width + 0.5 || controls.footprint.depth > controls.plate.depth + 0.5;
+  // Lengths as the person's language and unit write them (a decimal comma in Hungarian).
+  const mm = (value: number) => formatLengthWithUnit(Number(value.toFixed(2)), workspace);
+  return (
+    <div className={`property-card name-tag-card energy-chain-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`energy-chain-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("energyChain.title")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? <p className="name-tag-hint">{t("energyChain.cardHint")}</p> : null}
+      {open ? <p className="name-tag-hint energy-chain-material">{t("energyChain.material")}</p> : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`energy-chain-${shapeId}`} data-testid="energy-chain-card">
+          <SelectProperty
+            type="select"
+            label={t("energyChain.size")}
+            value={settings.size}
+            options={ENERGY_CHAIN_SIZES.map((size) => ({ value: size, label: size.replace("x", " × ") }))}
+            disabled={disabled}
+            onChange={(value) => {
+              // The length stays as near as whole links of the other size allow.
+              const size = value as EnergyChainSize;
+              regenerate({ size, links: linksForLength(size, settings.ends, length) });
+            }}
+          />
+          <RangeProperty
+            id="energyChainLength"
+            label={t("energyChain.length")}
+            value={length}
+            min={minLength}
+            max={maxLength}
+            step={spec.P}
+            workspace={workspace}
+            disabled={disabled}
+            onChange={(value) => regenerate({ links: linksForLength(settings.size, settings.ends, value) })}
+            onInteractionActiveChange={onInteractionActiveChange}
+          />
+          <p className="name-tag-hint" data-testid="energy-chain-summary">
+            {t(settings.ends ? "energyChain.countWithEnds" : "energyChain.countWithoutEnds", { links: settings.links, length: mm(length) })}
+          </p>
+          <RangeProperty
+            id="energyChainPinPlay"
+            label={t("energyChain.pinPlay")}
+            value={settings.pinPlay * spec.fp}
+            min={MIN_CHAIN_PIN_PLAY * spec.fp}
+            max={MAX_CHAIN_PIN_PLAY * spec.fp}
+            step={0.05 * spec.fp}
+            workspace={workspace}
+            disabled={disabled}
+            onChange={(value) => regenerate({ pinPlay: value / spec.fp })}
+            onInteractionActiveChange={onInteractionActiveChange}
+          />
+          <p className="name-tag-hint">{t("energyChain.pinPlayHint", { pin: mm(spec.pinD), hole: mm(spec.pinD + 2 * spec.pinPlay) })}</p>
+          <ToggleProperty label={t("energyChain.windows")} value={settings.windows} disabled={disabled} onChange={(windows) => regenerate({ windows })} />
+          <ToggleProperty label={t("energyChain.ends")} value={settings.ends} disabled={disabled} onChange={(ends) => regenerate({ ends, links: linksForLength(settings.size, ends, length) })} />
+          <p className="name-tag-hint">{t("energyChain.printHint")}</p>
+          <p className="name-tag-hint energy-chain-print-hint"><EnergyChainTipText text={t(settings.ends ? "energyChain.endsPrintHint" : "energyChain.noEndsPrintHint")} /></p>
+          {busy ? <p className="name-tag-hint">{t("energyChain.building")}</p> : null}
+          {tooBig && !busy ? (
+            <p className="name-tag-hint icon-tag-card-error" role="alert">
+              {t("energyChain.tooBig", { width: Math.round(controls.footprint.width), depth: Math.round(controls.footprint.depth), plateWidth: Math.round(controls.plate.width), plateDepth: Math.round(controls.plate.depth) })}
+            </p>
+          ) : null}
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export type FoldingHandleControls = {
   settings: FoldingHandleSettings;
   onRegenerate: (settings: FoldingHandleSettings) => Promise<void>;

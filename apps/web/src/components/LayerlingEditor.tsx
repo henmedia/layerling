@@ -110,6 +110,9 @@ import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCod
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
+import { energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
+import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, MAX_CHAIN_TOTAL_MM, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
+import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
@@ -223,7 +226,7 @@ import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/wor
 import { projectShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
-import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
+import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
@@ -297,7 +300,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -396,7 +399,7 @@ import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName,
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
 import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
-import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
+import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierEnergyChainPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { SECTION_CUT_FACES, type SectionCutFace } from "@/lib/sectionCaps";
 import { faceSketchLoops } from "@/lib/faceSketchOutline";
@@ -1016,6 +1019,16 @@ function cadModifierHelicalGearMeshPart(gear: CadModifierHelicalGearPart, mesh: 
   const expected = mesh && mesh.faces.length > 0 ? cadProfileExpectation(mesh.vertices, mesh.faces) : undefined;
   return {
     helicalGear: expected ? { ...gear, expected } : gear,
+    ...(sendMesh && mesh ? meshDataToCadTransfer(mesh) : {}),
+    hole,
+  };
+}
+
+/** An energy chain piece's exact body for the worker, with the display mesh's bounds and volume to check it against and, when it fits, the mesh to fall back on. */
+function cadModifierEnergyChainMeshPart(energyChain: CadModifierEnergyChainPart, mesh: MeshData | undefined, sendMesh: boolean, hole: boolean): CadModifierMeshPart {
+  const expected = mesh && mesh.faces.length > 0 ? cadProfileExpectation(mesh.vertices, mesh.faces) : undefined;
+  return {
+    energyChain: expected ? { ...energyChain, expected } : energyChain,
     ...(sendMesh && mesh ? meshDataToCadTransfer(mesh) : {}),
     hole,
   };
@@ -4307,6 +4320,8 @@ export function LayerlingEditor({
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
+  /** Builds the energy chain from the library, lying on the plate as it is printed. */
+  const placeEnergyChainRef = useRef<((point?: PlacementPoint) => Promise<void>) | null>(null);
   const notesRef = useRef(notes);
   const projectAssetsRef = useRef(projectAssets);
   /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
@@ -5277,7 +5292,7 @@ export function LayerlingEditor({
   // click: the one taken up last wins and puts the other one down.
   const startCruise = useCallback((asset: ShapeAsset) => {
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5312,6 +5327,11 @@ export function LayerlingEditor({
     // The folding handle (Discussion #1897) too.
     if (asset.id === foldingHandleAsset.id) {
       placeFoldingHandleRef.current?.();
+      return;
+    }
+    // The energy chain too, lying on the plate as it is printed.
+    if (asset.id === energyChainAsset.id) {
+      void placeEnergyChainRef.current?.();
       return;
     }
     closeSplit();
@@ -8976,6 +8996,10 @@ export function LayerlingEditor({
         placeFoldingHandleRef.current?.(point, onFace);
         return;
       }
+      if (asset.id === energyChainAsset.id) {
+        void placeEnergyChainRef.current?.(onFace ? undefined : point);
+        return;
+      }
       if (asset.id === wormGearSetAsset.id) {
         const gearAsset = toolbarShapeAssets.find((entry) => entry.id === "gear") ?? asset;
         const workplane = onFace ?? placementWorkplane;
@@ -11041,7 +11065,7 @@ export function LayerlingEditor({
       ? restoreGroupedChildrenForEdges(selectedShape)
       : [{ shape: selectedShape, scope: [] }]).flatMap(({ shape, scope }) => cadModifierSourceParts(shape).map((part) => ({ part, scope: hingePartScope(scope, part) })));
     const sourceParts = sourceEntries.map((entry) => entry.part);
-    const partInputs: Array<{ shape: WorkplaneShape; mesh?: MeshData; brep?: string; step?: string; thread?: CadModifierThreadPart; spring?: CadModifierSpringPart; helicalGear?: CadModifierHelicalGearPart; gridfinity?: CadModifierGridfinityPart; hirth?: CadModifierHirthPart; enclosure?: CadModifierEnclosurePart; brepTransform?: number[]; primitive?: CadModifierPrimitivePart; profile?: CadModifierProfilePart; profileMesh?: MeshData }> = withinExactProfileLimit(sourceParts.map((shape) => {
+    const partInputs: Array<{ shape: WorkplaneShape; mesh?: MeshData; brep?: string; step?: string; thread?: CadModifierThreadPart; spring?: CadModifierSpringPart; helicalGear?: CadModifierHelicalGearPart; gridfinity?: CadModifierGridfinityPart; hirth?: CadModifierHirthPart; energyChain?: CadModifierEnergyChainPart; enclosure?: CadModifierEnclosurePart; brepTransform?: number[]; primitive?: CadModifierPrimitivePart; profile?: CadModifierProfilePart; profileMesh?: MeshData }> = withinExactProfileLimit(sourceParts.map((shape) => {
       const frame = shape.cadBrepFrame;
       const preserveNeedsRetessellation = preservesEdgeTreatmentSize(shape) && Boolean(frame) && (
         Math.abs(shapeWidth(shape) - (frame?.width ?? shapeWidth(shape))) > 1e-6 ||
@@ -11072,6 +11096,9 @@ export function LayerlingEditor({
       // A Hirth joint likewise.
       const exactHirth = cadModifierHirthForShape(shape);
       if (exactHirth) return { shape, hirth: exactHirth, profileMesh: meshForShape(shape) };
+      // A link, end piece or door of an energy chain likewise.
+      const exactEnergyChain = cadModifierEnergyChainForShape(shape);
+      if (exactEnergyChain) return { shape, energyChain: exactEnergyChain, profileMesh: meshForShape(shape) };
       // A screw boss, snap-fit or rib likewise (a boss set as a hole as its pocket).
       const exactEnclosure = cadModifierEnclosureForShape(shape);
       if (exactEnclosure) return { shape, enclosure: exactEnclosure, profileMesh: meshForShape(shape) };
@@ -11086,17 +11113,17 @@ export function LayerlingEditor({
     const profileTriangleCount = partInputs.reduce((total, part) => total + (part.profileMesh?.faces.length ?? 0), 0);
     // An exact body sent as its BREP counts as an exact part too (Discussion #2591): a word of 7 script letters and 14
     // holes, all BREP, had only the 30 s of a mesh-free request and timed out before it was hollowed.
-    const profilePartCount = partInputs.filter((part) => part.profile || part.brep || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.enclosure).length;
+    const profilePartCount = partInputs.filter((part) => part.profile || part.brep || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure).length;
     // An outline plate's slab and a bin's letters count as a profile's segments do (#1061, #1308).
     const profileSegmentCount = partInputs.reduce((total, part) => total + (part.profile ? cadProfileSegmentCount(part.profile) : 0) + cadGridfinitySegmentCount(part.gridfinity), 0);
     const sendProfileMeshes = triangleCount + profileTriangleCount <= CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT;
     // A STEP import's, a thread's, a spring's or a helical gear's mesh went
     // along as the part itself until it had its own body; it still goes along
     // whenever it would have fitted then. A Gridfinity part's goes the same way.
-    const stepTriangleCount = partInputs.reduce((total, part) => total + (part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.enclosure ? part.profileMesh?.faces.length ?? 0 : 0), 0);
+    const stepTriangleCount = partInputs.reduce((total, part) => total + (part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure ? part.profileMesh?.faces.length ?? 0 : 0), 0);
     const sendStepMeshes = sendProfileMeshes || triangleCount + stepTriangleCount <= CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT;
     const prepareTimeoutMs = cadModifierPrepareTimeoutMs(triangleCount + (sendProfileMeshes ? profileTriangleCount : sendStepMeshes ? stepTriangleCount : 0), profilePartCount, profileSegmentCount);
-    if (triangleCount === 0 && partInputs.every((part) => !part.brep && !part.step && !part.thread && !part.spring && !part.helicalGear && !part.gridfinity && !part.hirth && !part.enclosure && !part.primitive && !part.profile)) {
+    if (triangleCount === 0 && partInputs.every((part) => !part.brep && !part.step && !part.thread && !part.spring && !part.helicalGear && !part.gridfinity && !part.hirth && !part.energyChain && !part.enclosure && !part.primitive && !part.profile)) {
       setNotice(t("status.noPrintableSurface"));
       return;
     }
@@ -11176,6 +11203,7 @@ export function LayerlingEditor({
       if (part.helicalGear) return cadModifierHelicalGearMeshPart(part.helicalGear, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.gridfinity) return cadModifierGridfinityMeshPart(part.gridfinity, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.hirth) return cadModifierHirthMeshPart(part.hirth, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
+      if (part.energyChain) return cadModifierEnergyChainMeshPart(part.energyChain, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.enclosure) return cadModifierEnclosureMeshPart(part.enclosure, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.step) return cadModifierImportedStepMeshPart(part.step, part.brepTransform, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.primitive) return { primitive: part.primitive, hole: Boolean(part.shape.hole) };
@@ -11227,7 +11255,7 @@ export function LayerlingEditor({
       ? restoreGroupedChildrenForEdges(shape)
       : [{ shape, scope: [] }]).flatMap((entry) => cadModifierSourceParts(entry.shape).map((part) => ({ part, scope: hingePartScope(entry.scope, part) })));
     const sourceParts = sourceEntries.map((entry) => entry.part);
-    const partInputs: Array<{ shape: WorkplaneShape; mesh?: MeshData; brep?: string; step?: string; thread?: CadModifierThreadPart; spring?: CadModifierSpringPart; helicalGear?: CadModifierHelicalGearPart; gridfinity?: CadModifierGridfinityPart; hirth?: CadModifierHirthPart; enclosure?: CadModifierEnclosurePart; brepTransform?: number[]; primitive?: CadModifierPrimitivePart; profile?: CadModifierProfilePart; profileMesh?: MeshData }> = withinExactProfileLimit(sourceParts.map((partShape) => {
+    const partInputs: Array<{ shape: WorkplaneShape; mesh?: MeshData; brep?: string; step?: string; thread?: CadModifierThreadPart; spring?: CadModifierSpringPart; helicalGear?: CadModifierHelicalGearPart; gridfinity?: CadModifierGridfinityPart; hirth?: CadModifierHirthPart; energyChain?: CadModifierEnergyChainPart; enclosure?: CadModifierEnclosurePart; brepTransform?: number[]; primitive?: CadModifierPrimitivePart; profile?: CadModifierProfilePart; profileMesh?: MeshData }> = withinExactProfileLimit(sourceParts.map((partShape) => {
       const frame = partShape.cadBrepFrame;
       const preserveNeedsRetessellation = preservesEdgeTreatmentSize(partShape) && Boolean(frame) && (
         Math.abs(shapeWidth(partShape) - (frame?.width ?? shapeWidth(partShape))) > 1e-6 ||
@@ -11257,6 +11285,8 @@ export function LayerlingEditor({
       if (exactGridfinity) return { shape: partShape, gridfinity: exactGridfinity, profileMesh: meshForShape(partShape) };
       const exactHirth = cadModifierHirthForShape(partShape);
       if (exactHirth) return { shape: partShape, hirth: exactHirth, profileMesh: meshForShape(partShape) };
+      const exactEnergyChain = cadModifierEnergyChainForShape(partShape);
+      if (exactEnergyChain) return { shape: partShape, energyChain: exactEnergyChain, profileMesh: meshForShape(partShape) };
       // `meshNumbered`: the body as an older stored treatment numbered it, as its mesh (meshNumberedEdgeEntry).
       const exactEnclosure = options.meshNumbered && EXACT_SINCE_MESH_NUMBERED.has(partShape.kind) ? null : cadModifierEnclosureForShape(partShape);
       if (exactEnclosure) return { shape: partShape, enclosure: exactEnclosure, profileMesh: meshForShape(partShape) };
@@ -11271,17 +11301,17 @@ export function LayerlingEditor({
     const profileTriangleCount = partInputs.reduce((total, part) => total + (part.profileMesh?.faces.length ?? 0), 0);
     // An exact body sent as its BREP counts as an exact part too (Discussion #2591): a word of 7 script letters and 14
     // holes, all BREP, had only the 30 s of a mesh-free request and timed out before it was hollowed.
-    const profilePartCount = partInputs.filter((part) => part.profile || part.brep || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.enclosure).length;
+    const profilePartCount = partInputs.filter((part) => part.profile || part.brep || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure).length;
     // An outline plate's slab and a bin's letters count as a profile's segments do (#1061, #1308).
     const profileSegmentCount = partInputs.reduce((total, part) => total + (part.profile ? cadProfileSegmentCount(part.profile) : 0) + cadGridfinitySegmentCount(part.gridfinity), 0);
     const sendProfileMeshes = !options.faces && triangleCount + profileTriangleCount <= CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT;
     // A STEP import's, a thread's, a spring's or a helical gear's mesh went
     // along as the part itself until it had its own body; it still goes along
     // whenever it would have fitted then. A Gridfinity part's goes the same way.
-    const stepTriangleCount = partInputs.reduce((total, part) => total + (part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.enclosure ? part.profileMesh?.faces.length ?? 0 : 0), 0);
+    const stepTriangleCount = partInputs.reduce((total, part) => total + (part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure ? part.profileMesh?.faces.length ?? 0 : 0), 0);
     const sendStepMeshes = !options.faces && (sendProfileMeshes || triangleCount + stepTriangleCount <= CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT);
     const prepareTimeoutMs = cadModifierPrepareTimeoutMs(triangleCount + (sendProfileMeshes ? profileTriangleCount : sendStepMeshes ? stepTriangleCount : 0), profilePartCount, profileSegmentCount);
-    if (triangleCount === 0 && partInputs.every((part) => !part.brep && !part.step && !part.thread && !part.spring && !part.helicalGear && !part.gridfinity && !part.hirth && !part.enclosure && !part.primitive && !part.profile)) {
+    if (triangleCount === 0 && partInputs.every((part) => !part.brep && !part.step && !part.thread && !part.spring && !part.helicalGear && !part.gridfinity && !part.hirth && !part.energyChain && !part.enclosure && !part.primitive && !part.profile)) {
       throw new Error("The selected object has no printable surface");
     }
     // A body revolved before the exact revolve is a mesh; hollowing or rounding it fails in confusing ways.
@@ -11312,6 +11342,7 @@ export function LayerlingEditor({
       if (part.helicalGear) return cadModifierHelicalGearMeshPart(part.helicalGear, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.gridfinity) return cadModifierGridfinityMeshPart(part.gridfinity, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.hirth) return cadModifierHirthMeshPart(part.hirth, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
+      if (part.energyChain) return cadModifierEnergyChainMeshPart(part.energyChain, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.enclosure) return cadModifierEnclosureMeshPart(part.enclosure, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.step) return cadModifierImportedStepMeshPart(part.step, part.brepTransform, part.profileMesh, sendStepMeshes, Boolean(part.shape.hole));
       if (part.primitive) return { primitive: part.primitive, hole: Boolean(part.shape.hole) };
@@ -20240,6 +20271,25 @@ export function LayerlingEditor({
   placeFoldingHandleRef.current = placeFoldingHandle;
 
   /**
+   * The energy chain from the library: the default chain, its links lying in the spiral they are printed in, on the
+   * plate (never on a face: it is printed as it lies), selected.
+   */
+  const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
+    setNotice(t("energyChain.building"), true);
+    try {
+      // The printer's measured play, where there is one, held to the chain's limits.
+      const play = getPrinterPlay();
+      const built = await energyChainShape({ ...DEFAULT_ENERGY_CHAIN, ...(play === null ? {} : { pinPlay: chainPinPlay(play) }) }, { width: workspaceSettings.width, depth: workspaceSettings.depth });
+      const base = horizontalPlacementWorkplane();
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("energyChain.failed"), true);
+    }
+  }, [commitShapes, newShapeOrigin, setNotice, workspaceSettings.depth, workspaceSettings.width]);
+  placeEnergyChainRef.current = placeEnergyChain;
+
+  /**
    * The fit test (fitTest.ts) that measures the printer's play: on the plate new shapes land on, in front of what stands
    * there already when its middle is taken, selected. The settings window's button and the MCP tool place it; it returns
    * the new bundle, or why it could not be made, as the notice says it.
@@ -20307,6 +20357,24 @@ export function LayerlingEditor({
     const next = regeneratedFoldingHandleShape(current, settings);
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.foldingHandleRegenerated", { name: displayShapeName(next) }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  /** The energy chain card: another size, length, windows or ends, made again where the selected chain lies. */
+  const regenerateSelectedEnergyChain = useCallback(async (settings: EnergyChainSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !energyChainOf(current)) return;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettings.width, depth: workspaceSettings.depth });
+    const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (!currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) return;
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.energyChainRegenerated", { name: displayShapeName(next) }));
+  }, [commitShapes, selectedShape, selectedShapes.length, workspaceSettings.depth, workspaceSettings.width]);
+
+  const energyChainControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? energyChainOf(selectedShape) : null;
+    return settings && selectedShape
+      ? { settings, footprint: { width: selectedShape.width, depth: selectedShape.depth }, plate: { width: workspaceSettings.width, depth: workspaceSettings.depth }, onRegenerate: regenerateSelectedEnergyChain }
+      : null;
+  }, [regenerateSelectedEnergyChain, selectedShape, selectedShapes.length, workspaceSettings.depth, workspaceSettings.width]);
 
   const foldingHandleControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? foldingHandleOf(selectedShape) : null;
@@ -24020,6 +24088,43 @@ export function LayerlingEditor({
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape), settings };
+      }
+
+      if (command.action === "create_energy_chain") {
+        // An energy chain as the library places it: every setting optional, each within its limits.
+        const sourceProjectId = projectInfoRef.current.projectId;
+        if (params.size !== undefined && !(ENERGY_CHAIN_SIZES as readonly string[]).includes(params.size as string)) throw new Error(`size must be one of ${ENERGY_CHAIN_SIZES.join(", ")}`);
+        for (const key of ["windows", "ends"] as const) {
+          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
+        }
+        if (params.lengthMm !== undefined && (typeof params.lengthMm !== "number" || !Number.isFinite(params.lengthMm) || params.lengthMm < 0 || params.lengthMm > MAX_CHAIN_TOTAL_MM)) throw new Error(`lengthMm must be 0 to ${MAX_CHAIN_TOTAL_MM} mm`);
+        if (params.pinPlay !== undefined && (typeof params.pinPlay !== "number" || !Number.isFinite(params.pinPlay) || params.pinPlay < MIN_CHAIN_PIN_PLAY || params.pinPlay > MAX_CHAIN_PIN_PLAY)) throw new Error(`pinPlay must be ${MIN_CHAIN_PIN_PLAY} to ${MAX_CHAIN_PIN_PLAY} mm`);
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const size = (params.size as EnergyChainSettings["size"] | undefined) ?? DEFAULT_ENERGY_CHAIN.size;
+        const ends = (params.ends as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.ends;
+        const play = typeof params.pinPlay === "number" ? params.pinPlay : getPrinterPlay();
+        const settings = normalizeEnergyChain({
+          ...DEFAULT_ENERGY_CHAIN,
+          size,
+          ends,
+          windows: (params.windows as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.windows,
+          ...(play === null ? {} : { pinPlay: chainPinPlay(play) }),
+          ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
+        }) ?? DEFAULT_ENERGY_CHAIN;
+        const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the energy chain");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.energyChainAdded", { name: displayShapeName(shape) }));
+        const spec = energyChainSpec(settings);
+        return { object: mcpShapeSummary(shape), settings, lengthMm: Math.round(energyChainLength(spec, settings.links, settings.ends) * 10) / 10, bendRadius: spec.bendRadius, pitch: spec.P };
       }
 
       if (command.action === "printer_play") {
@@ -30542,6 +30647,7 @@ export function LayerlingEditor({
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
+          energyChain={historyViewState ? null : energyChainControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}

@@ -2751,6 +2751,17 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
+   * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
+   */
+  energyChain?: EnergyChainSettings;
+  /**
+   * On each link, end piece and door of an energy chain: what it is and where it was laid, so that the CAD kernel builds
+   * it as the exact body its mesh draws (lib/energyChainGeometry.ts). `origin` is where the piece's own frame sat
+   * against the mesh's middle when it was made.
+   */
+  energyChainPart?: EnergyChainPartRef;
+  /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.
@@ -3129,6 +3140,26 @@ export type FanType =
 
 /** Where a folding handle sits (Discussion #1897): its lugs on the face, or in a tray its folded top is flush with. */
 export type FoldingHandleMount = "external" | "recessed";
+
+/** The energy chain's sizes, inner height x inner width in mm. */
+export type EnergyChainSize = "10x15" | "15x20";
+export type EnergyChainPartRef = {
+  settings: EnergyChainSettings;
+  piece: "link" | "start" | "end" | "door";
+  place: { x: number; y: number; angle: number; upright?: boolean };
+  origin: [number, number, number];
+};
+export type EnergyChainSettings = {
+  size: EnergyChainSize;
+  /** How many links. */
+  links: number;
+  /** The light chain: windows in the channel walls. */
+  windows: boolean;
+  /** The two end pieces printed with the chain, and their two doors beside it. */
+  ends: boolean;
+  /** The play round each pin in its hole, per side, in mm on the 10 x 15 (1.5 times it on the 15 x 20). */
+  pinPlay: number;
+};
 
 /** A folding handle's measures in mm (foldingHandle.ts). */
 export type FoldingHandleSettings = {

@@ -371,6 +371,18 @@ Povečava ali pomanjšava tečaja z vklopljeno možnostjo {{ui:inspector.keepPro
 
 Pod {{ui:foldingHandle.mount}} postavi {{ui:foldingHandle.mount.external}} nosilca na ploskev, na katero spustiš ročaj: združi ga s telesom in nosilca se spojita z njim, ročaj pa ostane prost. {{ui:foldingHandle.mount.recessed}} položi ročaj v lastno korito, dno in rob okoli vdolbine, v kateri leži zloženi ročaj, poravnan z robom in s prostorom za prste pred lokom. Kartica pokaže velikost korita: pogrezni ga v enako debelo steno ali z luknjo kvadra izreži odprtino te velikosti in vstavi korito. Vsaka sprememba naredi ročaj znova okoli zatičev, zato ostane, kjer je.
 
+## Energijska veriga
+
+{{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelska veriga, natisnjena v enem kosu, ležeča na boku v spirali; njeni členi se na zatičih vrtijo že od prve plasti. Kljun na spodnji notranji ploščici vsakega člena leži na dnu naslednjega: verigo drži ravno, malo čez ravno, da se nikoli ne povesi na drugo stran, in jo pusti upogniti le v eno smer, do najmanjšega polmera (R18 pri 10 × 15, R27 pri 15 × 20). 15 × 20 je povečana 10 × 15: vse, kar se vidi s strani, 1,5-krat, vse po širini 20/15-krat.
+
+Na kartici izbereš {{ui:energyChain.size}} in {{ui:energyChain.length}}: drsnik doda ali odvzame po en člen, polje pa sprejme dolžino v mm, iz celih členov. Pod njim kartica pove, koliko členov je to in kako dolga je veriga, z {{ui:energyChain.ends}} od zunanjega roba enega končnika do drugega, brez njih od konca do konca; največ 1500 mm. {{ui:energyChain.pinPlay}} je reža okoli zatiča v luknji: luknja ostane, zatič se stanjša ali odebeli in ravni omejevalnik mu sledi, zato veriga ostane ravna pri vsaki zračnosti. {{ui:energyChain.windows}} izreže okna v stranske stene kanala za lažjo verigo. Z {{ui:energyChain.ends}} vsak konec spirale dobi končnik, nosilec U s štirimi poglobljenimi luknjami (M3, pri 15 × 20 M4), njuna dvoje drsnih vratc pa stojita ob verigi. Če tam ni prostora, gresta v proste kote plošče; kartica pove, ko cela veriga ne gre na ploščo.
+
+Natisni jo iz PETG: iz PLA se ploščice členov pri razstavljanju odlomijo. Členi se tiskajo brez podpor. Za čiste mostove v Bambu Studiu: Proces → Kakovost → Napredno: Bridge flow 1,6 (1,5 do 1,8) in Proces → Hitrost: Bridge 10 mm/s; to so vrednosti, preizkušene s PETG, izpopolni jih s poskusnim kosom na svojem tiskalniku. Končnika potrebujeta podpore, ročno narisane v rezalniku, pod zgornjo steno nosilca U pri obeh. Brez končnikov jih potrebuje zadnji (najbolj zunanji) člen, spodaj, okoli zatiča. Uporabi Podpore → Top Z distance 0,1 mm in Base pattern Grid. Vratca se tiskajo pokonci na svojem koncu, brez podpor.
+
+![Narezano z narisanimi podporami: levo zadnji člen brez končnikov (podpore spodaj, okoli zatiča), desno končnik (podpore pod zgornjo steno nosilca U).](still:energy-chain-end-supports)
+
+![Kam narisati podpore: levo okoli zatiča pod zadnjim členom, desno pod zgornjo steno nosilca U končnika.](still:energy-chain-support-paint)
+
 ## Flexi zgibi
 
 Z orodjem {{ui:editor.tool.flexi}} iz ploščatega telesa narediš gibljivo figuro, na primer ribo, kačo ali zmaja, ki se natisne v enem kosu (print-in-place). Telo narišeš ali zgradiš sam, recimo iz skice ali SVG-ja, ki ga izvlečeš. Orodje ga prečno na dolžino razdeli v člene in pri vsakem rezu doda zgib: en člen nosi pokončen čep, ki je na sredini debelejši kot zgoraj in spodaj, naslednji ga objame z zračnostjo. Tako zgib drži in se ne zraste, vse poševnine pa so pod 45°, zato se tiska brez podpor. Med členi ostane odprt klin, tako širok, kot daleč naj se členi obračajo vstran.

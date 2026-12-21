@@ -1,6 +1,19 @@
 [
   {
     "title": {
+      "en": "Energy chain: a cable chain printed in one piece",
+      "de": "Energiekette: eine Kabelkette in einem Stück gedruckt"
+    },
+    "body": {
+      "en": "Under Systems in the shape library: closed links lying on their side in a spiral, 10 × 15 or 15 × 20, that print in one piece and come apart and go together again like a bought chain. A beak on each link holds it straight and lets it bend one way only. The card sets the length (one link at a time, or in mm), the pin play, side windows for a lighter chain, and end pieces with screw holes and sliding doors, and says how to print it.",
+      "de": "Unter Systeme in der Formenbibliothek: geschlossene Glieder auf der Seite liegend in einer Spirale, 10 × 15 oder 15 × 20, in einem Stück gedruckt, die sich wie bei einer gekauften Kette trennen und wieder zusammenstecken lassen. Ein Schnabel an jedem Glied hält sie gerade und lässt sie nur in eine Richtung biegen. Die Karte stellt die Länge ein (gliedweise oder in mm), das Bolzenspiel, Seitenfenster für eine leichtere Kette und Endstücke mit Schraubenlöchern und Schiebetüren, und sagt, wie man sie druckt."
+    },
+    "guide": {
+      "section": "energyChain"
+    }
+  },
+  {
+    "title": {
       "en": "Choose once for every design: flush faces and view cube",
       "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
     },
