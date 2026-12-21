@@ -139,6 +139,8 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
         } else if (phase === 1) {
           state.shapeRecords.get("s5")!.object.position.x = 20 + (step % 4) * 2;
           state.flushHatchLastSyncMs = 0;
+          // This test is about reuse and memory, not the drag budget: a slow machine must not pause the hatch here.
+          state.flushHatchLastDurationMs = 0;
           syncFlushHatchOverlay(state, true, selected, true);
         } else if (phase === 2) {
           syncFlushHatchOverlay(state, true, selected, false);
@@ -202,5 +204,25 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
       THREE.BufferGeometry.prototype.dispose = origGeoDispose;
       THREE.Material.prototype.dispose = origMatDispose;
     }
+  });
+});
+
+describe("audit gp24-12: a cache hit keeps the drag budget of the last real compute", () => {
+  it("still pauses the hatch on the first drag frame after an unchanged sync when the last compute was slow", () => {
+    const state = makeState([
+      ["a", makeBoxRecord("a", 0, 0, 0)],
+      ["b", makeBoxRecord("b", 10, 0, 0)],
+    ]);
+    syncFlushHatchOverlay(state, true, ["a"], false);
+    expect(state.flushHatchLayer.children).toHaveLength(1);
+    // Pretend the last real compute was slow, then an unchanged sync hits the cache.
+    state.flushHatchLastDurationMs = 50;
+    syncFlushHatchOverlay(state, true, ["a"], false);
+    expect(state.flushHatchLastDurationMs).toBe(50);
+    // The first throttled drag frame pauses the hatch, as an uncached sync would.
+    state.flushHatchLastSyncMs = 0;
+    state.shapeRecords.get("b")!.object.position.x = 5;
+    syncFlushHatchOverlay(state, true, ["a"], true);
+    expect(state.flushHatchLayer.children).toHaveLength(0);
   });
 });

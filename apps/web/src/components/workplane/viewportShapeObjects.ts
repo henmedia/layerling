@@ -2394,7 +2394,8 @@ export function syncFlushHatchOverlay(
       }
     }
     state.flushHatchLastSyncMs = start;
-    state.flushHatchLastDurationMs = 0;
+    // Keep the last real compute time: the drag budget predicts what a recompute costs once a body moves,
+    // and a cache hit says nothing about that (resetting it let the first drag frame run a slow full pass).
     return;
   }
 

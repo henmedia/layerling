@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
-import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { disposeChildren, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { collectShapeSurfaceMeshes, computeFlushHatch } from "@/lib/flushHatch";
 import {
   applySectionClipping,
@@ -204,14 +204,21 @@ describe("audit gp24-01: collectShapeSurfaceMeshes visibility, modifier lifecycl
     expect(initialMat.clippingPlanes).toEqual([plane]);
 
     // Rebuilding the hatch while section clipping is active attaches the active plane immediately.
-    syncFlushHatchOverlay(state, true, ["a"]);
+    // gp24-12 keeps the overlay material across rebuilds (so renderFrame's plate-split clones stay),
+    // so force a real recompute with another selection and check the planes, not the material identity.
+    syncFlushHatchOverlay(state, true, ["a", "b"]);
     const rebuiltMat = (state.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
-    expect(rebuiltMat).not.toBe(initialMat);
     expect(rebuiltMat.clippingPlanes).toEqual([plane]);
+    // A rebuild from scratch (overlay layer cleared, e.g. by the modifier mode) attaches the plane as well.
+    disposeChildren(state.flushHatchLayer);
+    syncFlushHatchOverlay(state, true, ["a"]);
+    const freshMat = (state.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    expect(freshMat).not.toBe(initialMat);
+    expect(freshMat.clippingPlanes).toEqual([plane]);
 
     // Turning section clipping off clears clippingPlanes on the hatch mesh.
     applySectionClipping(state, null);
-    expect(rebuiltMat.clippingPlanes).toBeNull();
+    expect(freshMat.clippingPlanes).toBeNull();
   });
 
   it("round-trips all flushFaces modes and migrates legacy flags through settingsFile and workspaceProfiles", () => {
