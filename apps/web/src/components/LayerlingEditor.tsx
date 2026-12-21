@@ -27472,6 +27472,7 @@ export function LayerlingEditor({
     }
     const invalidSvg = exportable.map(invalidSvgMeshReason).find((reason): reason is string => Boolean(reason));
     if (invalidSvg) {
+      if (plateRun) plateRun.failed = true;
       setNotice(t("status.svgInvalid", { reason: invalidSvg }), true);
       return;
     }
