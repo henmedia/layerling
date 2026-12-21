@@ -20360,7 +20360,8 @@ export function LayerlingEditor({
 
   /** The energy chain card: another size, length, windows or ends, made again where the selected chain lies. */
   const regenerateSelectedEnergyChain = useCallback(async (settings: EnergyChainSettings) => {
-    const current = selectedShapes.length === 1 ? selectedShape : null;
+    // By id from the newest shapes: a change waiting for the one before it calls with a selection from before that commit.
+    const current = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
     if (!current || !energyChainOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettings.width, depth: workspaceSettings.depth });

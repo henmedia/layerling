@@ -60,7 +60,7 @@ import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
-import { energyChainPiecesNow } from "@/lib/energyChainGeometry";
+import { energyChainExactPiece } from "@/lib/energyChainGeometry";
 import { threadBuildPlan, WHITWORTH_PROFILE_CONSTANTS } from "@/lib/threadGeometry";
 import { springBuildPlan, springRingSectionShare } from "@/lib/springGeometry";
 import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
@@ -2686,8 +2686,8 @@ export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }
 
 /**
  * A link, end piece or door of an energy chain as the exact body its mesh draws (lib/energyChainGeometry.ts works out
- * both from the same outlines), or null for one that has to stay its mesh: no 2D kernel loaded yet to work the
- * outlines out, a size changed since (the mesh stretched), or a body cut or rounded since (it carries its own BREP).
+ * both from the same outlines), or null for one that has to stay its mesh: a size changed since (the mesh
+ * stretched), or a body cut or rounded since (it carries its own BREP).
  */
 export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
   const ref = shape.energyChainPart;
@@ -2698,9 +2698,7 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
   const settings = normalizeEnergyChain(ref.settings);
   if (!settings) return null;
   const spec = energyChainSpec(settings);
-  const pieces = energyChainPiecesNow(loadedManifoldRuntime(), spec, settings.windows);
-  if (!pieces) return null;
-  const exact = pieces.exact[ref.piece];
+  const exact = energyChainExactPiece(spec, settings.windows, ref.piece);
   // The piece's own frame (y up) into the print frame, stood on its end for the door, laid as it was, into the mesh's
   // own frame (y up, its middle at the origin, the bottom at y = 0).
   const toPrint = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);

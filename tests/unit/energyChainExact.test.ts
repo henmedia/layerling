@@ -61,4 +61,16 @@ describe("energy chain exact bodies", () => {
       expect([...seen].sort()).toEqual(["door", "end", "link", "start"]);
     }, 300000);
   }
+
+  it("has its exact bodies before the 2D kernel has loaded, as after opening a file", async () => {
+    const chain = await energyChainShape(settings({ links: 2, pinPlay: 0.25 }));
+    // Settings whose pieces were never made here, so nothing comes from the kept ones.
+    const cold = chain.groupedShapes!.map((part) => ({ ...part, energyChainPart: { ...part.energyChainPart!, settings: settings({ links: 2, pinPlay: 0.35 }) } }));
+    rememberManifoldRuntime(null as never);
+    try {
+      for (const part of cold) expect(stepSourceForShape(part), part.energyChainPart!.piece).toBe("energyChain");
+    } finally {
+      rememberManifoldRuntime(manifold.runtime as never);
+    }
+  }, 300000);
 });

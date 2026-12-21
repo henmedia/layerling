@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Antigravity review of #2932 (energy chain):** the pieces have their exact CAD bodies right after a file is opened, a change made on the card while the chain is still rebuilding is no longer dropped, and length and pin play follow the unit (mm or inches).
+
 - **Antigravity review of #2927 and #2928:** Framing (F, the view cube's frame-all) fits a part into what the properties panel leaves open, the zoom buttons aim at the middle of that open part, a mouse released outside the window no longer keeps the view from gliding, and the 3D mouse comes back after **Through 3DxWare** is ticked and unticked in quick succession.
 
 - **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.

@@ -186,22 +186,42 @@ function movedPrim(prim: ChainSolidPrim, dx: number): ChainSolidPrim {
     : { ...prim, base: [prim.base[0] + dx, prim.base[1], prim.base[2]] };
 }
 
+type ChainPiecePlan = { figures?: ChainPieceFigures; pins: ChainPin[]; prims: ReturnType<typeof chainPiecePrims>; dx: number };
+
+/** What each piece is made of: its outlines, pins and primitives, and how far it moves into its own frame. */
+function piecePlans(spec: EnergyChainSpec, windows: boolean): Record<ChainPieceKind, ChainPiecePlan> {
+  const pins: ChainPin[] = [
+    // The lower pin stands on the bed in the next link's hole, the upper one reaches the top.
+    { x: spec.P, r: spec.pinD / 2, z0: 0, z1: spec.z.S2[0] + 0.01, tip: -1 },
+    { x: spec.P, r: spec.pinD / 2, z0: spec.z.S4[1] - 0.01, z1: spec.W, tip: 1 },
+  ];
+  const door = chainPiecePrims(spec, "door");
+  const doorX0 = (door.add[0] as Extract<ChainSolidPrim, { kind: "box" }>).min[0];
+  return {
+    link: { figures: chainPieceFigures(spec, "link", windows), pins, prims: chainPiecePrims(spec, "link"), dx: 0 },
+    start: { figures: chainPieceFigures(spec, "start", false), pins, prims: chainPiecePrims(spec, "start"), dx: -spec.P },
+    end: { figures: chainPieceFigures(spec, "end", false), pins: [], prims: chainPiecePrims(spec, "end"), dx: 0 },
+    door: { pins: [], prims: door, dx: -doorX0 },
+  };
+}
+
+/** One piece for the CAD kernel. It needs no 2D kernel, so the exact body is there before Manifold has loaded. */
+export function energyChainExactPiece(spec: EnergyChainSpec, windows: boolean, piece: ChainPieceKind): ChainPieces["exact"][ChainPieceKind] {
+  const { figures, pins, prims, dx } = piecePlans(spec, windows)[piece];
+  return {
+    layers: figures ? CHAIN_SLABS.map((slab) => ({ y0: spec.z[slab][0], y1: spec.z[slab][1], figure: dx ? movedFigure(figures[slab], dx) : figures[slab] })) : [],
+    pins: pins.map((at) => ({ x: at.x + dx, radius: at.r, y0: at.z0, y1: at.z1, tip: at.tip, tipChamfer: spec.tipChamferR, tipChamferAlong: spec.tipChamferZ, flatDepth: spec.flatDepth, flatAngle: spec.flatAngle })),
+    add: prims.add.map((prim) => movedPrim(prim, dx)),
+    addCut: prims.addCut.map((prim) => movedPrim(prim, dx)),
+    cut: prims.cut.map((prim) => movedPrim(prim, dx)),
+    last: prims.last.map((prim) => movedPrim(prim, dx)),
+  };
+}
+
 function buildPieces(runtime: ManifoldToplevel, spec: EnergyChainSpec, windows: boolean): ChainPieces {
   const scope = new Scope();
   try {
-    const pins: ChainPin[] = [
-      // The lower pin stands on the bed in the next link's hole, the upper one reaches the top.
-      { x: spec.P, r: spec.pinD / 2, z0: 0, z1: spec.z.S2[0] + 0.01, tip: -1 },
-      { x: spec.P, r: spec.pinD / 2, z0: spec.z.S4[1] - 0.01, z1: spec.W, tip: 1 },
-    ];
-    const door = chainPiecePrims(spec, "door");
-    const doorX0 = (door.add[0] as Extract<ChainSolidPrim, { kind: "box" }>).min[0];
-    const plan: Record<ChainPieceKind, { figures?: ChainPieceFigures; pins: ChainPin[]; prims: ReturnType<typeof chainPiecePrims>; dx: number }> = {
-      link: { figures: chainPieceFigures(spec, "link", windows), pins, prims: chainPiecePrims(spec, "link"), dx: 0 },
-      start: { figures: chainPieceFigures(spec, "start", false), pins, prims: chainPiecePrims(spec, "start"), dx: -spec.P },
-      end: { figures: chainPieceFigures(spec, "end", false), pins: [], prims: chainPiecePrims(spec, "end"), dx: 0 },
-      door: { pins: [], prims: door, dx: -doorX0 },
-    };
+    const plan = piecePlans(spec, windows);
     const meshes = {} as Record<ChainPieceKind, Float32Array>;
     const hulls = {} as Record<ChainPieceKind, Array<[number, number]>>;
     const exact = {} as ChainPieces["exact"];
@@ -218,14 +238,7 @@ function buildPieces(runtime: ManifoldToplevel, spec: EnergyChainSpec, windows: 
       if (dx) solid = scope.keep(solid.translate([dx, 0, 0]));
       meshes[piece] = positionsOf(solid);
       hulls[piece] = hullOf(meshes[piece]);
-      exact[piece] = {
-        layers: figures ? CHAIN_SLABS.map((slab) => ({ y0: spec.z[slab][0], y1: spec.z[slab][1], figure: dx ? movedFigure(figures[slab], dx) : figures[slab] })) : [],
-        pins: piecePins.map((at) => ({ x: at.x + dx, radius: at.r, y0: at.z0, y1: at.z1, tip: at.tip, tipChamfer: spec.tipChamferR, tipChamferAlong: spec.tipChamferZ, flatDepth: spec.flatDepth, flatAngle: spec.flatAngle })),
-        add: prims.add.map((prim) => movedPrim(prim, dx)),
-        addCut: prims.addCut.map((prim) => movedPrim(prim, dx)),
-        cut: prims.cut.map((prim) => movedPrim(prim, dx)),
-        last: prims.last.map((prim) => movedPrim(prim, dx)),
-      };
+      exact[piece] = energyChainExactPiece(spec, windows, piece);
     }
     return { meshes, hulls, exact };
   } finally {
