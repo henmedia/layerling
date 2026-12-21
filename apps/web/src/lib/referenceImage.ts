@@ -62,17 +62,24 @@ export function dataUrlByteLength(dataUrl: string) {
 }
 
 /**
+ * The size in mm a new picture starts with, on the plate and in the sketch alike: `width` mm wide
+ * (or its longer side 100 mm), with the picture's proportions.
+ */
+export function newImageSides(pixelWidth: number, pixelHeight: number, width?: number) {
+  const across = Number.isFinite(pixelWidth) ? Math.max(1, pixelWidth) : 1;
+  const down = Number.isFinite(pixelHeight) ? Math.max(1, pixelHeight) : 1;
+  const aspect = across / down;
+  const wide = width ?? (aspect >= 1 ? NEW_IMAGE_SIZE : NEW_IMAGE_SIZE * aspect);
+  const side = (value: number) => Math.round(Math.min(MAX_IMAGE_SIDE, Math.max(MIN_IMAGE_SIDE, value)) * 1000) / 1000;
+  return { width: side(wide), depth: side(wide / aspect) };
+}
+
+/**
  * A new reference image in the middle of its frame, `width` mm wide (or its longer side 100 mm),
  * with the picture's proportions, half see-through. It is put on the workplane by the caller.
  */
 export function referenceImageShape(image: PreparedImage, name: string, id: string, width?: number): WorkplaneShape {
-  const pixelWidth = Number.isFinite(image.pixelWidth) ? Math.max(1, image.pixelWidth) : 1;
-  const pixelHeight = Number.isFinite(image.pixelHeight) ? Math.max(1, image.pixelHeight) : 1;
-  const aspect = pixelWidth / pixelHeight;
-  const wide = width ?? (aspect >= 1 ? NEW_IMAGE_SIZE : NEW_IMAGE_SIZE * aspect);
-  const side = (value: number) => Math.round(Math.min(MAX_IMAGE_SIDE, Math.max(MIN_IMAGE_SIDE, value)) * 1000) / 1000;
-  const imageWidth = side(wide);
-  const imageDepth = side(wide / aspect);
+  const { width: imageWidth, depth: imageDepth } = newImageSides(image.pixelWidth, image.pixelHeight, width);
   return canonicalizeShape({
     id,
     name: name || "Reference image",

@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **A picture starts the same size in the sketch as on the plate (Discussion #2930, PabloJonesUK):** the same file came in 72 mm on its longer side as a sketch template picture and 100 mm as a reference image. Both now start at 100 mm; pictures already in a design keep their size.
+
 - **3D mouse: through 3DxWare, the page leaves the mouse alone (#2928, Discussion #2257, quadcom):** With **Through 3DxWare** ticked and 3DxWare answering, the page no longer reads the mouse itself, over WebHID or as a game controller, so one push of the cap cannot move the view twice. Ticked but 3DxWare not found, the mouse is read as before.
 
 - **The 3D view centres on the open area (#2927, quadcom):** The properties panel lies over the right side of the view, so a model sat left of the middle and its lines ran off behind the panel. The lens now shifts so the middle of the open part is the middle of the picture; **Settings > Appearance: Centre the view on the open area** (on from the start) switches it off. The view waits while a pointer is down and a moment after, so a drag does not throw the body and a double click finds it again; saved pictures, previews and the second view stay centred on the whole width.

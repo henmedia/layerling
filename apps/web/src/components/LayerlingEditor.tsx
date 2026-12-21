@@ -71,7 +71,7 @@ import type { CadLidRequest } from "@/lib/cadLid";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
-import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
+import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
@@ -1850,35 +1850,6 @@ async function prepareImportedImage(file: File) {
     mimeType,
     pixelWidth,
     pixelHeight,
-  };
-}
-
-function imagePlateDimensions(pixelWidth: number, pixelHeight: number) {
-  const aspect = pixelWidth / Math.max(1, pixelHeight);
-  const targetMax = 72;
-  const minVisibleSide = 14;
-  const maxAllowedSide = 110;
-  let width = aspect >= 1 ? targetMax : targetMax * aspect;
-  let depth = aspect >= 1 ? targetMax / aspect : targetMax;
-  const minSide = Math.min(width, depth);
-
-  if (minSide < minVisibleSide) {
-    const boost = minVisibleSide / Math.max(0.001, minSide);
-    width *= boost;
-    depth *= boost;
-  }
-
-  const maxSide = Math.max(width, depth);
-  if (maxSide > maxAllowedSide) {
-    const shrink = maxAllowedSide / maxSide;
-    width *= shrink;
-    depth *= shrink;
-  }
-
-  return {
-    width: Number(width.toFixed(2)),
-    depth: Number(depth.toFixed(2)),
-    height: 1.6,
   };
 }
 
@@ -8059,7 +8030,7 @@ export function LayerlingEditor({
     try {
       const prepared = await prepareImportedImage(file);
       if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
-      const dimensions = imagePlateDimensions(prepared.pixelWidth, prepared.pixelHeight);
+      const dimensions = newImageSides(prepared.pixelWidth, prepared.pixelHeight);
       const image: SketchImage = {
         id: createLocalId("sketch-image"),
         name: file.name.replace(/\.[^.]+$/, "") || "Sketch image",
