@@ -53,7 +53,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -870,6 +870,23 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
   return trackManifold(created, primitive.transform(manifoldTransformFromMatrix(matrix)));
 }
 
+/** A building part's solid from its joined body (archPartBodyAndPlacement); null where there is none, and the mesh is taken. */
+function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
+  const body = archPartBodyAndPlacement(shape);
+  if (!body) return null;
+  // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
+  const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
+  try {
+    const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
+    if (own.status() !== "NoError" || own.numTri() < 1) return null;
+    return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
+  } catch {
+    return null;
+  } finally {
+    disposeManifold(mesh);
+  }
+}
+
 function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
   // Taper, twist and lean are not part of the analytic primitives; the mesh
   // carries them. So does a flare at the foot or top (shapeFlare.ts).
@@ -881,6 +898,12 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
   const height = shape.height;
   if (width <= 0.0001 || depth <= 0.0001 || height <= 0.0001) {
     return null;
+  }
+
+  // A building part is taken as the kernel joined it, its triangles still sharing their points: built again from its
+  // triangles, a dormer grouped with its roof got a stray triangle across a pane of its window (#2899).
+  if (shape.kind === "archPart") {
+    return archPartManifold(runtime, shape, created);
   }
 
   // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
@@ -963,7 +986,12 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
   }
 
-  const primitive = onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
+  // A building part is not set on the 32-bit grid: its points would fold its hair-thin triangles over on the way, and
+  // the kernel would mend them across its window heads (#2899). It is a body of many faces, not a box or a cylinder
+  // whose faces meet a mesh's at a coordinate 32 bits cannot hold (#1334).
+  const primitive = shape.kind === "archPart"
+    ? primitiveManifoldForShape(runtime, shape, created)
+    : onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
   if (primitive) {
     return primitive;
   }
