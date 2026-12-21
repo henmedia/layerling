@@ -8591,6 +8591,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "mold.spare": "ช่องเทบนส่วนบนของต้นแบบ",
   "mold.natches": "ร่องล็อกที่มุม",
   "mold.slipSeamKeys": "เดือยล็อกที่รอยต่อระหว่างชิ้น",
+  "mold.slipThickBase": "เพิ่มความหนาแผ่นฐาน (ไม่ใช้ซัพพอร์ต)",
+  "mold.slipThickBaseHint": "คงขนาดเดือยล็อกที่รอยต่อฐานไว้เต็มขนาด และเพิ่มความหนาแผ่นกล่องฐาน (รวมถึงปีกยึด) เพื่อให้พิมพ์ราบได้โดยไม่ต้องใช้ซัพพอร์ต พร้อมสร้างคลิปพิมพ์ที่กว้างขึ้นให้พอดีกับรอยต่อฐาน",
   "mold.castMaterial.wax": "ขี้ผึ้ง",
   "mold.castMaterial.soap": "สบู่",
   "mold.castMaterial.concrete": "คอนกรีต",

@@ -8591,6 +8591,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Saluran tuangan di bahagian atas model induk",
   "mold.natches": "Takuk penjajaran di penjuru",
   "mold.slipSeamKeys": "Takuk penjajaran pada sambungan antara kepingan",
+  "mold.slipThickBase": "Tebalkan plat tapak (tanpa sokongan)",
+  "mold.slipThickBaseHint": "Mengekalkan takuk penjajaran sambungan tapak yang penuh dan menebalkan plat kotak tapak (dan bebibirnya) supaya dicetak rata tanpa sokongan. Klip bercetak yang lebih lebar turut dijana untuk sambungan tapak.",
   "mold.castMaterial.wax": "Lilin",
   "mold.castMaterial.soap": "Sabun",
   "mold.castMaterial.concrete": "Konkrit",

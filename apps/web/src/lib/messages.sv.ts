@@ -8612,6 +8612,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Ingjutningskanal på originalets ovansida",
   "mold.natches": "Styrknoppar i hörnen",
   "mold.slipSeamKeys": "Styrknoppar på skarvarna mellan delarna",
+  "mold.slipThickBase": "Gör bottenplattan tjockare (utan stöd)",
+  "mold.slipThickBaseHint": "Behåller de fulla styrknopparna på bottenskarven och gör bottenlådans platta (och dess fläns) tjockare så att den skrivs ut platt utan stöd. Bredare utskrivna klämmor skapas för bottenskarven.",
   "mold.castMaterial.wax": "Vax",
   "mold.castMaterial.soap": "Tvål",
   "mold.castMaterial.concrete": "Betong",

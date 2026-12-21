@@ -9257,6 +9257,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "قناة صب على أعلى النموذج",
   "mold.natches": "نتوءات محاذاة في الزوايا",
   "mold.slipSeamKeys": "نتوءات محاذاة على الفواصل بين القطع",
+  "mold.slipThickBase": "زيادة سماكة لوحة القاعدة (بدون دعامات)",
+  "mold.slipThickBaseHint": "يُبقي نتوءات فاصل القاعدة بحجمها الكامل ويزيد سماكة لوحة قالب القاعدة (وشفتها) لتُطبع مسطحة بدون دعامات. يتم إنشاء مشابك مطبوعة أعرض مطابقة لوصلة القاعدة.",
   "mold.castMaterial.wax": "شمع",
   "mold.castMaterial.soap": "صابون",
   "mold.castMaterial.concrete": "خرسانة",

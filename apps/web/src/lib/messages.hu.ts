@@ -8597,6 +8597,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Beöntőcsatorna a mesterminta tetején",
   "mold.natches": "Illesztőbütykök a sarkokban",
   "mold.slipSeamKeys": "Illesztőbütykök a darabok közötti illesztéseken",
+  "mold.slipThickBase": "Alaplemez vastagítása (támaszok nélkül)",
+  "mold.slipThickBaseHint": "Megtartja az alapillesztés teljes illesztőbütykeit, és megvastagítja az alapdoboz lemezét (és peremét), hogy laposan, támaszok nélkül lehessen nyomtatni. Az alapkötéshez illeszkedő, szélesebb nyomtatott kapcsok készülnek.",
   "mold.castMaterial.wax": "Viasz",
   "mold.castMaterial.soap": "Szappan",
   "mold.castMaterial.concrete": "Beton",

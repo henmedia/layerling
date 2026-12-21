@@ -8595,6 +8595,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Canale di colata sulla sommità del master",
   "mold.natches": "Chiavi di centraggio negli angoli",
   "mold.slipSeamKeys": "Chiavi di centraggio sulle giunzioni tra i pezzi",
+  "mold.slipThickBase": "Ispessisci la piastra di base (senza supporti)",
+  "mold.slipThickBaseHint": "Mantiene intere le chiavi della giunzione di base e ispessisce la piastra della cassaforma di base (e la sua flangia) così da stamparla in piano senza supporti. Per la giunzione di base vengono create clip stampate più larghe.",
   "mold.castMaterial.wax": "Cera",
   "mold.castMaterial.soap": "Sapone",
   "mold.castMaterial.concrete": "Calcestruzzo",

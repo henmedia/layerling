@@ -8599,6 +8599,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "mold.spare": "原型の上に湯口の通路",
   "mold.natches": "角の位置合わせダボ",
   "mold.slipSeamKeys": "パーツ間の合わせ目の位置合わせダボ",
+  "mold.slipThickBase": "底板を厚くする（サポートなし）",
+  "mold.slipThickBaseHint": "底の合わせ目のダボをそのままの大きさで残し、底ケースのプレート（とフランジ）を厚くしてサポートなしで平らに印刷できるようにします。底の継ぎ目用に幅の広い印刷クリップも生成されます。",
   "mold.castMaterial.wax": "ろう",
   "mold.castMaterial.soap": "せっけん",
   "mold.castMaterial.concrete": "コンクリート",

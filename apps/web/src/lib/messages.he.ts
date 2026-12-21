@@ -8818,6 +8818,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "תעלת יציקה בחלק העליון של המקור",
   "mold.natches": "מפתחות יישור בפינות",
   "mold.slipSeamKeys": "מפתחות יישור על התפרים שבין החלקים",
+  "mold.slipThickBase": "עיבוי לוח הבסיס (ללא תמיכות)",
+  "mold.slipThickBaseHint": "שומר על מפתחות התפר של הבסיס בגודלם המלא ומעבה את לוח תיבת הבסיס (ואת האוגן שלו) כך שיידפס שטוח ללא תמיכות. עבור חיבור הבסיס נוצרים תפסים מודפסים רחבים יותר בהתאמה.",
   "mold.castMaterial.wax": "שעווה",
   "mold.castMaterial.soap": "סבון",
   "mold.castMaterial.concrete": "בטון",

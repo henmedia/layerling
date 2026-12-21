@@ -8599,6 +8599,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "mold.spare": "原型顶部的浇注通道",
   "mold.natches": "角上的定位凸点",
   "mold.slipSeamKeys": "各块之间接缝上的定位凸点",
+  "mold.slipThickBase": "加厚底板（无需支撑）",
+  "mold.slipThickBaseHint": "保留底部分模线上的完整定位凸点，并加厚底盒托板（及其法兰），使其无需支撑即可平放打印。同时为底部接缝生成相匹配的更宽打印夹子。",
   "mold.castMaterial.wax": "蜡",
   "mold.castMaterial.soap": "肥皂",
   "mold.castMaterial.concrete": "混凝土",

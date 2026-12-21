@@ -9236,6 +9236,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "Литниковый канал на верху модели",
   "mold.natches": "Центрирующие выступы в углах",
   "mold.slipSeamKeys": "Центрирующие выступы на стыках между частями",
+  "mold.slipThickBase": "Утолщить плиту дна (без поддержек)",
+  "mold.slipThickBaseHint": "Сохраняет полные центрирующие выступы стыка дна и утолщает плиту опалубки дна (и её фланец), чтобы она печаталась ровно без поддержек. Для стыка дна создаются более широкие печатные зажимы.",
   "mold.castMaterial.wax": "Воск",
   "mold.castMaterial.soap": "Мыло",
   "mold.castMaterial.concrete": "Бетон",

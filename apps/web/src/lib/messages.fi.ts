@@ -8591,6 +8591,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "mold.spare": "Valukanava mallikappaleen päällä",
   "mold.natches": "Kohdistusnystyrät kulmissa",
   "mold.slipSeamKeys": "Kohdistusnystyrät osien välisissä saumoissa",
+  "mold.slipThickBase": "Paksunna pohjalevyä (ilman tukia)",
+  "mold.slipThickBaseHint": "Säilyttää pohjasauman täydet kohdistusnystyrät ja paksuntaa pohjakotelon levyä (ja sen laippaa), jotta se tulostuu tasaisesti ilman tukia. Pohjaliitokseen tehdään vastaavat leveämmät tulostetut klipsit.",
   "mold.castMaterial.wax": "Vaha",
   "mold.castMaterial.soap": "Saippua",
   "mold.castMaterial.concrete": "Betoni",

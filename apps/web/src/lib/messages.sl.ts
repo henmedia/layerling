@@ -9243,6 +9243,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.spare": "Ulivni kanal na vrhu izvirnika",
   "mold.natches": "Centrirne izbokline v kotih",
   "mold.slipSeamKeys": "Centrirne izbokline na stikih med deli",
+  "mold.slipThickBase": "Odebeli spodnjo ploščo (brez podpor)",
+  "mold.slipThickBaseHint": "Ohrani polne centrirne izbokline spodnjega stika in odebeli ploščo spodnjega opaža (ter njeno prirobnico), da se tiska ravno brez podpor. Za spodnji stik se ustvarijo ustrezno širše natisnjene sponke.",
   "mold.castMaterial.wax": "Vosek",
   "mold.castMaterial.soap": "Milo",
   "mold.castMaterial.concrete": "Beton",
