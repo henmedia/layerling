@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twenty-sixth pass, part 5 (sketch picture tone and textured inspector):** Sketch pictures: brightness and contrast now show on pictures whose name holds spaces or brackets and only inside a crop, and one slider drag is one undo step; the inspector of a textured body no longer rebuilds the body under the texture at every redraw.
+
 - **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
 
 - **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
