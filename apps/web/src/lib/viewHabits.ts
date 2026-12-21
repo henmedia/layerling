@@ -6,6 +6,8 @@
 import type { FlushFacesMode } from "@/types/layerling";
 
 export const VIEW_HABITS_STORAGE_KEY = "layerling.viewHabits";
+/** Fired on window when this browser's view habits changed in this tab. */
+export const VIEW_HABITS_CHANGED_EVENT = "layerling:view-habits-changed";
 /** The saved default workplane (workplaneSettings.ts), read for what was chosen there before this store existed. */
 const SAVED_DEFAULT_KEY = "layerling.workspaceDefault.global";
 
@@ -41,25 +43,30 @@ function parsed(text: string | null): unknown {
   }
 }
 
-let memo: { key: string; habits: ViewHabits } | null = null;
-/** What could not be written (storage full or read-only): it holds for as long as the page is open. */
+let memo: { own: string | null; saved: string | null; habits: ViewHabits } | null = null;
+/** What could not be written (storage full, read-only or blocked): it holds for as long as the page is open. */
 let unsaved: ViewHabits = {};
+/** The stored value of VIEW_HABITS_STORAGE_KEY at the failed write, or "unreadable" when storage could not be read. */
+let unsavedBaseOwn: string | null | "unreadable" | undefined = undefined;
 
 /** What this browser has chosen; empty until it has, and then each design shows its own values. */
 export function readViewHabits(storage: Store | null = browserStorage()): ViewHabits {
-  if (!storage) return {};
+  if (!storage) return typeof window === "undefined" ? {} : { ...unsaved };
   try {
     const own = storage.getItem(VIEW_HABITS_STORAGE_KEY);
+    if (unsavedBaseOwn !== undefined && (unsavedBaseOwn === "unreadable" || own !== unsavedBaseOwn)) {
+      unsaved = {};
+      unsavedBaseOwn = undefined;
+    }
     const saved = storage.getItem(SAVED_DEFAULT_KEY);
-    const key = `${own}\n${saved}`;
-    if (memo?.key === key) return { ...memo.habits, ...unsaved };
+    if (memo && memo.own === own && memo.saved === saved) return { ...memo.habits, ...unsaved };
     // A saved default holds both values whether or not anyone chose them, so only one that differs from how the
     // app starts counts as chosen.
     const before = viewHabitsIn((parsed(saved) as { workspace?: unknown } | null)?.workspace);
     if (before.flushFaces === "hatch") delete before.flushFaces;
     if (before.viewCubeLocksSideView === true) delete before.viewCubeLocksSideView;
     const habits = { ...before, ...viewHabitsIn(parsed(own)) };
-    memo = { key, habits };
+    memo = { own, saved, habits };
     return { ...habits, ...unsaved };
   } catch {
     return { ...unsaved };
@@ -69,11 +76,27 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
 /** Keeps whichever of the two values the patch names; a patch without them changes nothing. */
 export function storeViewHabits(patch: unknown, storage: Store | null = browserStorage()) {
   const chosen = viewHabitsIn(patch);
-  if (!storage || Object.keys(chosen).length === 0) return;
+  if (Object.keys(chosen).length === 0) return;
+  if (!storage) {
+    if (typeof window === "undefined") return;
+    unsaved = { ...unsaved, ...chosen };
+    unsavedBaseOwn = "unreadable";
+    window.dispatchEvent(new Event(VIEW_HABITS_CHANGED_EVENT));
+    return;
+  }
+  let existingOwn: string | null | "unreadable" = "unreadable";
   try {
-    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...viewHabitsIn(parsed(storage.getItem(VIEW_HABITS_STORAGE_KEY))), ...unsaved, ...chosen }));
+    existingOwn = storage.getItem(VIEW_HABITS_STORAGE_KEY);
+    if (unsavedBaseOwn !== undefined && (unsavedBaseOwn === "unreadable" || existingOwn !== unsavedBaseOwn)) {
+      unsaved = {};
+      unsavedBaseOwn = undefined;
+    }
+    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...viewHabitsIn(parsed(existingOwn)), ...unsaved, ...chosen }));
     unsaved = {};
+    unsavedBaseOwn = undefined;
   } catch {
     unsaved = { ...unsaved, ...chosen };
+    unsavedBaseOwn = existingOwn;
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(VIEW_HABITS_CHANGED_EVENT));
 }
