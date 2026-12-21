@@ -478,4 +478,4 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it.
 - {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
 
-The box follows the settings. Dragging the box only stretches the part, and then it no longer fits other bricks. Print bricks with the studs up, without supports.
+The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.

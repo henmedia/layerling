@@ -478,4 +478,4 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
 - {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
 
-Der Rahmen folgt den Einstellungen. Ziehen am Rahmen streckt das Teil nur, dann passt es nicht mehr auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
+Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.

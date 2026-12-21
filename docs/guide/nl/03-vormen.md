@@ -478,4 +478,4 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager.
 
-Het kader volgt de instellingen. Aan het kader trekken rekt het onderdeel alleen uit, en dan past het niet meer op andere stenen. Print stenen met de noppen omhoog, zonder ondersteuning.
+Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
