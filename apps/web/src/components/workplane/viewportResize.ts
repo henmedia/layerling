@@ -1184,6 +1184,8 @@ export function resizeImportedShapeAlongFrameNormal(
     groupedBaseDepth: undefined,
     groupedBaseHeight: undefined,
     groupResize: undefined,
+    energyChain: undefined,
+    energyChainPart: undefined,
   };
 }
 

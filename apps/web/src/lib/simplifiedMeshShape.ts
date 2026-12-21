@@ -45,6 +45,8 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     // whole mesh again in place of the simplified one (Antigravity round 29).
     parametricSource: undefined,
     qrCode: undefined,
+    energyChain: undefined,
+    energyChainPart: undefined,
     edgeTreatments: undefined,
     edgeTreatmentHistory: undefined,
     edgeResizeMode: undefined,
