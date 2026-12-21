@@ -11,26 +11,56 @@ export const WIGGLE_CLICK_MS = 600;
 
 type DragSpot = { clientX: number; clientY: number };
 
-let started: (DragSpot & { at: number; strayed: boolean }) | null = null;
+let started: (DragSpot & { at: number }) | null = null;
+let expireTimer: ReturnType<typeof setTimeout> | null = null;
 
 const far = (from: DragSpot, to: DragSpot) => Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) > WIGGLE_CLICK_PX;
 
+function stopWatching() {
+  if (expireTimer !== null) {
+    clearTimeout(expireTimer);
+    expireTimer = null;
+  }
+  if (typeof window !== "undefined") {
+    window.removeEventListener("dragover", noteDragOver, true);
+    window.removeEventListener("keydown", cancelOnEscape, true);
+    window.removeEventListener("pointerdown", cancelDrag, true);
+    window.removeEventListener("dragend", cancelDrag, false);
+  }
+}
+
+function cancelDrag() {
+  started = null;
+  stopWatching();
+}
+
+function cancelOnEscape(event: { key: string }) {
+  if (event.key === "Escape") cancelDrag();
+}
+
 /** Remembers that the drag left the spot, so that bringing it back is no click. */
 export function noteDragOver({ clientX, clientY }: DragSpot) {
-  if (started && (clientX !== 0 || clientY !== 0) && far(started, { clientX, clientY })) started.strayed = true;
+  if (started && (clientX !== 0 || clientY !== 0) && far(started, { clientX, clientY })) cancelDrag();
 }
 
 export function noteDragStart({ clientX, clientY }: DragSpot, now = performance.now()) {
-  started = { clientX, clientY, at: now, strayed: false };
-  if (typeof window !== "undefined") window.addEventListener("dragover", noteDragOver, true);
+  stopWatching();
+  started = { clientX, clientY, at: now };
+  if (typeof window !== "undefined") {
+    window.addEventListener("dragover", noteDragOver, true);
+    window.addEventListener("keydown", cancelOnEscape, true);
+    window.addEventListener("pointerdown", cancelDrag, true);
+    window.addEventListener("dragend", cancelDrag, false);
+    // Past WIGGLE_CLICK_MS the drag can no longer count as a click: drop the listeners even if the tile unmounted without dragend.
+    expireTimer = setTimeout(cancelDrag, WIGGLE_CLICK_MS + 50);
+  }
 }
 
 /** Whether the drag that ends here barely moved; asked once, at the dragend. */
 export function endedNearStart(end: DragSpot, now = performance.now()) {
   const from = started;
-  started = null;
-  if (typeof window !== "undefined") window.removeEventListener("dragover", noteDragOver, true);
-  if (!from || from.strayed || now - from.at > WIGGLE_CLICK_MS) return false;
+  cancelDrag();
+  if (!from || now - from.at > WIGGLE_CLICK_MS) return false;
   const { clientX, clientY } = end;
   if (clientX === 0 && clientY === 0) return false;
   if (typeof window !== "undefined" && (clientX < 0 || clientY < 0 || clientX > window.innerWidth || clientY > window.innerHeight)) return false;
