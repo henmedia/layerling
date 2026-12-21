@@ -12424,9 +12424,12 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef<EnergyChainSettings | null>(null);
+  // What is being built now: the next change builds on it, not on what the shape still carries.
+  const inFlight = useRef<EnergyChainSettings | null>(null);
   const latest = useRef(controls.settings);
   latest.current = controls.settings;
   const run = (next: EnergyChainSettings) => {
+    inFlight.current = next;
     setBusy(true);
     setError("");
     controls.onRegenerate(next)
@@ -12434,12 +12437,13 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
       .finally(() => {
         const queued = pending.current;
         pending.current = null;
-        if (queued) run(queued);
-        else setBusy(false);
+        if (queued) return run(queued);
+        inFlight.current = null;
+        setBusy(false);
       });
   };
   const regenerate = (patch: Partial<EnergyChainSettings>) => {
-    const base = pending.current ?? latest.current;
+    const base = pending.current ?? inFlight.current ?? latest.current;
     const next = normalizeEnergyChain({ ...base, ...patch });
     if (disabled || !next || JSON.stringify(next) === JSON.stringify(normalizeEnergyChain(base))) return;
     if (busy) {
@@ -12448,7 +12452,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
     }
     run(next);
   };
-  const settings = pending.current ?? controls.settings;
+  const settings = pending.current ?? inFlight.current ?? controls.settings;
   const spec = energyChainSpec(settings);
   const length = energyChainLength(spec, settings.links, settings.ends);
   const minLength = energyChainLength(spec, MIN_CHAIN_LINKS, settings.ends);
