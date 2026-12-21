@@ -53,7 +53,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -214,7 +214,25 @@ function cutterMeshData(runtime: ManifoldToplevel | null, padded: WorkplaneShape
   return wide.data;
 }
 
+/**
+ * Parametric shapes whose geometry ignores or snaps `width`/`depth`/`height` (bearing, pulley, Gridfinity, fixed-height
+ * SKÅDIS parts) or crosses discrete split/slot thresholds on +0.002 mm (SKÅDIS boards/parts). Mutating their box
+ * dimensions before mesh generation either shifts a fixed-height mesh down by -CUTTER_PADDING without growing it
+ * (leaving a 0.001 mm top skin on flush cuts) or flips split piece counts. They are built at their drawn dimensions and
+ * padded symmetrically on their built local mesh instead.
+ */
+function padsByMeshExtent(shape: WorkplaneShape): boolean {
+  return shape.kind === "bearing"
+    || shape.kind === "pulley"
+    || shape.kind === "gridfinity"
+    || shape.kind === "skadis";
+}
+
 function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
+  if (padsByMeshExtent(shape)) {
+    const padZ = shape.kind === "skadis" && (!shape.skadisPart || shape.skadisPart === "board") ? CUTTER_PADDING : 0;
+    return markCutterMeshPad({ ...shape }, CUTTER_PADDING, padZ);
+  }
   // The hole sticks out a hair at both ends, so one that ends flush with a face leaves no skin.
   const height = shape.height + CUTTER_PADDING * 2;
   // Its width and depth stay as typed but for a thousandth of a millimetre: padding them by 0.05 cut a

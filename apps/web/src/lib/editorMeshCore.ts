@@ -1071,6 +1071,48 @@ export function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: rea
   });
 }
 
+const cutterMeshPads = new WeakMap<WorkplaneShape, { y: number; z: number }>();
+
+/**
+ * Marks a padded cutter copy so `meshForShape` pads its built local mesh symmetrically along local Y (and
+ * optionally local Z) instead of mutating generator dimensions before building the mesh.
+ */
+export function markCutterMeshPad(shape: WorkplaneShape, y: number, z = 0): WorkplaneShape {
+  cutterMeshPads.set(shape, { y, z });
+  return shape;
+}
+
+function padCutterLocalMesh(mesh: MeshData, shape: WorkplaneShape): MeshData {
+  const pad = cutterMeshPads.get(shape);
+  if (!pad || mesh.vertices.length === 0) return mesh;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < mesh.vertices.length; i += 1) {
+    const [, y, z] = mesh.vertices[i];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  const padY = pad.y > 0 && maxY - minY > 1e-6 ? pad.y : 0;
+  const padZ = pad.z > 0 && maxZ - minZ > 1e-6 ? pad.z : 0;
+  if (padY === 0 && padZ === 0) return mesh;
+  const eps = 1e-5;
+  // Push only the extreme end faces out by +/-pad so interior sloped features (bearing V-ridge, pulley grooves,
+  // Gridfinity socket chamfers, SKÅDIS slots) keep their exact drawn geometry and the padded cutter strictly encloses
+  // the original solid without shifting sloped faces inward.
+  return {
+    ...mesh,
+    vertices: mesh.vertices.map(([x, y, z]): Vec3 => [
+      x,
+      padY === 0 ? y : y <= minY + eps ? y - padY : y >= maxY - eps ? y + padY : y,
+      padZ === 0 ? z : z <= minZ + eps ? z - padZ : z >= maxZ - eps ? z + padZ : z,
+    ]),
+  };
+}
+
 export function meshForShape(shape: WorkplaneShape): MeshData {
   if (shape.kind === "mesh" && shape.importedMesh) {
     return importedMeshForShape(shape);
@@ -1087,7 +1129,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   const cached = cachedUnplacedMesh(shape);
   if (cached) {
-    return transformMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape);
+    return transformMesh(padCutterLocalMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape), shape);
   }
   const raw =
     geometryMeshForShape(shape) ??
@@ -1101,7 +1143,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
   rememberUnplacedMesh(shape, raw);
-  return transformMesh(raw, shape);
+  return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 
 /**
