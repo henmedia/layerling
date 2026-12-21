@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-sixth pass, part 10 (guide and translations):** Guide and translations: the cone's Bottom Radius is named so in every language and in the AI tools, the view cube side lock is found by the settings search and explained in the guide with a new FAQ entry, and the German, Dutch and Slovenian guides describe the hole-centre snap and the browser-wide flush faces.
+
 - **Whole-project check, twenty-sixth pass, part 2 (colour preview):** Colour preview: hovering a swatch also tints the cut faces of the section view, ends when the card is left by keyboard, Esc, a finish or a pin, makes no new materials for guides and holes, and the colour buttons are off while a locked body is selected.
 
 - **Whole-project check, twenty-sixth pass, part 3 (view habits):** View habits: an older settings file or server default keeps its flush face mode, saving the default keeps the chosen habits, open tabs and the start page follow a habit change at once, blocked storage keeps the choice for the open page, and Shift+1 to 6 frames from the end of the turn when the view cube lock is off.
