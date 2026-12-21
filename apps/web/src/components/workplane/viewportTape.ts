@@ -142,26 +142,55 @@ export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vect
   return paths;
 }
 
-export const tapePathCache = new WeakMap<THREE.Object3D, {
+type TapeLineCacheStamp = {
   geometry: THREE.BufferGeometry;
+  position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
   version: number;
   count: number;
-  matrix: number[];
-  paths: THREE.Vector3[][];
-}>();
+  matrix: Float64Array;
+};
 
-function sameMatrixElements(a: readonly number[], b: readonly number[]) {
+function lineAttributeVersion(position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): number {
+  return (position as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute
+    ? (position as THREE.InterleavedBufferAttribute).data.version
+    : ((position as THREE.BufferAttribute).version ?? 0);
+}
+
+function sameMatrixElements(a: Float64Array, b: readonly number[]) {
   for (let index = 0; index < 16; index += 1) {
     if (a[index] !== b[index]) return false;
   }
   return true;
 }
 
+function copyMatrixElements(elements: readonly number[]): Float64Array {
+  const matrix = new Float64Array(16);
+  for (let i = 0; i < 16; i += 1) matrix[i] = elements[i];
+  return matrix;
+}
+
+function matchesLineStamp(stamp: TapeLineCacheStamp, child: THREE.Line, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): boolean {
+  if (stamp.geometry !== child.geometry || stamp.position !== position) return false;
+  if (stamp.version !== lineAttributeVersion(position) || stamp.count !== position.count) return false;
+  return sameMatrixElements(stamp.matrix, child.matrixWorld.elements);
+}
+
+function captureLineStamp(child: THREE.Line, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): TapeLineCacheStamp {
+  return {
+    geometry: child.geometry,
+    position,
+    version: lineAttributeVersion(position),
+    count: position.count,
+    matrix: copyMatrixElements(child.matrixWorld.elements),
+  };
+}
+
+export const tapePathCache = new WeakMap<THREE.Object3D, TapeLineCacheStamp & { paths: THREE.Vector3[][] }>();
+
 /** The edge paths of a line in world space, chained where they run on; kept while the line and its matrix stay as they are. */
 export function tapeWorldPaths(child: THREE.Line, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): THREE.Vector3[][] {
-  const version = (position as THREE.BufferAttribute).version ?? 0;
   const cached = tapePathCache.get(child);
-  if (cached && cached.geometry === child.geometry && cached.version === version && cached.count === position.count && sameMatrixElements(cached.matrix, child.matrixWorld.elements)) {
+  if (cached && matchesLineStamp(cached, child, position)) {
     return cached.paths;
   }
   const paths: THREE.Vector3[][] = [];
@@ -180,7 +209,7 @@ export function tapeWorldPaths(child: THREE.Line, position: THREE.BufferAttribut
     if ((child as THREE.LineLoop).isLineLoop && path.length > 2) path.push(path[0].clone());
     paths.push(path);
   }
-  tapePathCache.set(child, { geometry: child.geometry, version, count: position.count, matrix: child.matrixWorld.elements.slice(), paths });
+  tapePathCache.set(child, { ...captureLineStamp(child, position), paths });
   return paths;
 }
 
@@ -330,7 +359,7 @@ const tapeCadEdgeRimCache = new WeakMap<THREE.Object3D, {
   firstVersion: number;
   lastGeometry: THREE.BufferGeometry;
   lastVersion: number;
-  matrix: number[];
+  matrix: Float64Array;
   rims: TapeRim[];
 }>();
 
@@ -404,7 +433,7 @@ function tapeCadEdgeRims(parent: THREE.Object3D, lines: readonly THREE.Line[]): 
     firstVersion,
     lastGeometry: last.geometry,
     lastVersion,
-    matrix: first.matrixWorld.elements.slice(),
+    matrix: copyMatrixElements(first.matrixWorld.elements),
     rims,
   });
   return rims;
@@ -425,16 +454,16 @@ function tapePathRims(paths: THREE.Vector3[][]): TapeRim[] {
   return rims;
 }
 
-const tapeGeometryBoxCache = new WeakMap<THREE.BufferGeometry, { position: unknown; version: number; box: THREE.Box3 | null }>();
+const tapeGeometryBoxCache = new WeakMap<THREE.BufferGeometry, { position: unknown; version: number; count: number; box: THREE.Box3 | null }>();
 
 function geometryLocalBox(geometry: THREE.BufferGeometry): THREE.Box3 | null {
   const position = geometry.getAttribute("position") as THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
   if (!position || position.count === 0) return null;
-  const version = (position as THREE.BufferAttribute).version ?? -1;
+  const version = lineAttributeVersion(position);
   const cached = tapeGeometryBoxCache.get(geometry);
-  if (cached && cached.position === position && cached.version === version) return cached.box;
+  if (cached && cached.position === position && cached.version === version && cached.count === position.count) return cached.box;
   let box: THREE.Box3 | null;
-  if (!cached && version === 0 && geometry.boundingBox) {
+  if (!cached && version === 0 && geometry.boundingBox && !geometry.boundingBox.isEmpty()) {
     box = geometry.boundingBox.clone();
   } else if (position instanceof THREE.BufferAttribute && (cached || version !== 0)) {
     box = new THREE.Box3().setFromBufferAttribute(position);
@@ -442,89 +471,143 @@ function geometryLocalBox(geometry: THREE.BufferGeometry): THREE.Box3 | null {
     geometry.computeBoundingBox();
     box = geometry.boundingBox ? geometry.boundingBox.clone() : null;
   }
-  tapeGeometryBoxCache.set(geometry, { position, version, box });
+  tapeGeometryBoxCache.set(geometry, { position, version, count: position.count, box });
   return box;
 }
 
-const cullModelView = new THREE.Matrix4();
-const cullCorner = new THREE.Vector3();
-const IDENTITY_MATRIX = new THREE.Matrix4();
+const rimCullViewProj = new THREE.Matrix4();
 
 /**
- * Conservative 2D screen-space bounding-box test for a geometry in `matrixWorld`: returns false only when
- * no rim inside `localBox` can reach `(pointerX, pointerY)` within `pad` (or `maxScreenRadius + edgeReach`).
- * Skipping far-away bodies before `tapeLinesOf` avoids building edges, paths, and rims for the whole scene.
+ * Conservative 2D screen-space reach test for a world-space AABB: returns false only when every point
+ * in the box lies strictly outside the camera depth range (including completely behind the camera) or
+ * outside `pad` (`fixedPad` for tight snapOnly, else `maxScreenRadius + edgeReach + 2`) of `(pointerX, pointerY)`.
  */
-function localBoxNearPointer(
-  localBox: THREE.Box3,
-  matrixWorld: THREE.Matrix4,
-  camera: THREE.Camera,
-  isPerspective: boolean,
-  rect: DOMRect,
+function worldBoxNearPointer(
+  minX: number, minY: number, minZ: number,
+  maxX: number, maxY: number, maxZ: number,
+  vp: readonly number[],
+  dScreenScale: number,
+  dClipWValid: boolean,
+  rectWidth: number,
+  rectHeight: number,
   pointerX: number,
   pointerY: number,
   fixedPad: number | null,
   edgeReach: number,
 ): boolean {
-  if (rect.width <= 0 || rect.height <= 0) return true;
-  const sx = localBox.max.x - localBox.min.x;
-  const sy = localBox.max.y - localBox.min.y;
-  const sz = localBox.max.z - localBox.min.z;
-  const margin = Math.max(1e-2, Math.hypot(sx, sy, sz) * 0.01);
-  const xs = [localBox.min.x - margin, localBox.max.x + margin];
-  const ys = [localBox.min.y - margin, localBox.max.y + margin];
-  const zs = [localBox.min.z - margin, localBox.max.z + margin];
-  cullModelView.multiplyMatrices(camera.matrixWorldInverse, matrixWorld);
-  let minDepth = Infinity;
-  let vMinX = Infinity, vMaxX = -Infinity;
-  let vMinY = Infinity, vMaxY = -Infinity;
-  let vMinZ = Infinity, vMaxZ = -Infinity;
-  let minPx = Infinity, maxPx = -Infinity;
-  let minPy = Infinity, maxPy = -Infinity;
-  let minNdcZ = Infinity, maxNdcZ = -Infinity;
-  for (let ix = 0; ix < 2; ix += 1) {
-    for (let iy = 0; iy < 2; iy += 1) {
-      for (let iz = 0; iz < 2; iz += 1) {
-        cullCorner.set(xs[ix], ys[iy], zs[iz]).applyMatrix4(cullModelView);
-        if (isPerspective && cullCorner.z >= -1e-4) return true;
-        const depth = -cullCorner.z;
-        if (depth < minDepth) minDepth = depth;
-        if (cullCorner.x < vMinX) vMinX = cullCorner.x;
-        if (cullCorner.x > vMaxX) vMaxX = cullCorner.x;
-        if (cullCorner.y < vMinY) vMinY = cullCorner.y;
-        if (cullCorner.y > vMaxY) vMaxY = cullCorner.y;
-        if (cullCorner.z < vMinZ) vMinZ = cullCorner.z;
-        if (cullCorner.z > vMaxZ) vMaxZ = cullCorner.z;
-        cullCorner.applyMatrix4(camera.projectionMatrix);
-        if (!Number.isFinite(cullCorner.x) || !Number.isFinite(cullCorner.y) || !Number.isFinite(cullCorner.z)) return true;
-        if (cullCorner.z < minNdcZ) minNdcZ = cullCorner.z;
-        if (cullCorner.z > maxNdcZ) maxNdcZ = cullCorner.z;
-        const px = ((cullCorner.x + 1) / 2) * rect.width;
-        const py = ((1 - cullCorner.y) / 2) * rect.height;
-        if (px < minPx) minPx = px;
-        if (px > maxPx) maxPx = px;
-        if (py < minPy) minPy = py;
-        if (py > maxPy) maxPy = py;
-      }
-    }
+  if (rectWidth <= 0 || rectHeight <= 0) return true;
+  if (fixedPad === null && !dClipWValid) return true;
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX)
+    || !Number.isFinite(minY) || !Number.isFinite(maxY)
+    || !Number.isFinite(minZ) || !Number.isFinite(maxZ)) {
+    return true;
   }
-  if (maxNdcZ < -1 || minNdcZ > 1) return false;
+  const dx = maxX - minX;
+  const dy = maxY - minY;
+  const dz = maxZ - minZ;
+  const maxSpan = dx > dy ? (dx > dz ? dx : dz) : (dy > dz ? dy : dz);
+  // sqrt(3) * 0.01 < 0.018, so `maxSpan * 0.018 >= diag * 0.01` without a Math.hypot call on culled boxes.
+  const margin = maxSpan * 0.018 > 1e-2 ? maxSpan * 0.018 : 1e-2;
+  const minX3 = minX - margin;
+  const minY3 = minY - margin;
+  const minZ3 = minZ - margin;
+  const maxX3 = maxX + margin;
+  const maxY3 = maxY + margin;
+  const maxZ3 = maxZ + margin;
+
+  let minSX = Infinity;
+  let maxSX = -Infinity;
+  let minSY = Infinity;
+  let maxSY = -Infinity;
+  let minW = Infinity;
+  let allBehindNear = true;
+  let allBeyondFar = true;
+  let anyNonPositiveW = false;
+  for (let corner = 0; corner < 8; corner += 1) {
+    const x = corner & 1 ? maxX3 : minX3;
+    const y = corner & 2 ? maxY3 : minY3;
+    const z = corner & 4 ? maxZ3 : minZ3;
+    const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    const cz = vp[2] * x + vp[6] * y + vp[10] * z + vp[14];
+    if (!Number.isFinite(w) || !Number.isFinite(cz)) return true;
+    // Linear frustum depth half-spaces (valid for perspective with w = -viewZ and orthographic with w = 1):
+    // cz + w < 0 means strictly in front of the near plane or behind the camera eye; w - cz < 0 means beyond far.
+    if (cz + w >= 0) allBehindNear = false;
+    if (w - cz >= 0) allBeyondFar = false;
+    if (!(w > 1e-4)) {
+      anyNonPositiveW = true;
+      continue;
+    }
+    const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+    const cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+    const invW = 1 / w;
+    const sx = ((cx * invW + 1) * 0.5) * rectWidth;
+    const sy = ((1 - cy * invW) * 0.5) * rectHeight;
+    if (!Number.isFinite(sx) || !Number.isFinite(sy)) return true;
+    if (sx < minSX) minSX = sx;
+    if (sx > maxSX) maxSX = sx;
+    if (sy < minSY) minSY = sy;
+    if (sy > maxSY) maxSY = sy;
+    if (w < minW) minW = w;
+  }
+  if (allBehindNear || allBeyondFar) return false;
+  if (anyNonPositiveW) return true;
   let pad: number;
   if (fixedPad !== null) {
     pad = fixedPad;
   } else {
-    const halfDiag = Math.hypot(vMaxX - vMinX, vMaxY - vMinY, vMaxZ - vMinZ) / 2;
-    const p00 = Math.abs(camera.projectionMatrix.elements[0]);
-    const maxScreenRadius = (rect.width / 2) * p00 * (isPerspective ? halfDiag / Math.max(1e-4, minDepth) : halfDiag);
-    pad = maxScreenRadius + edgeReach + 2;
+    const halfDiag = 0.5 * Math.hypot(maxX3 - minX3, maxY3 - minY3, maxZ3 - minZ3);
+    const maxR = halfDiag * 1.15 + 1e-2;
+    pad = (maxR * dScreenScale) / minW + edgeReach + 2;
   }
-  return pointerX >= minPx - pad && pointerX <= maxPx + pad && pointerY >= minPy - pad && pointerY <= maxPy + pad;
+  return pointerX >= minSX - pad && pointerX <= maxSX + pad && pointerY >= minSY - pad && pointerY <= maxSY + pad;
+}
+
+/**
+ * Arvo's exact affine AABB transform followed by `worldBoxNearPointer`: handles rotations, reflections,
+ * and negative scales in 18 multiplies with zero allocations.
+ */
+function localBoxNearPointer(
+  localBox: THREE.Box3,
+  matrixWorld: THREE.Matrix4,
+  vp: readonly number[],
+  dScreenScale: number,
+  dClipWValid: boolean,
+  rectWidth: number,
+  rectHeight: number,
+  pointerX: number,
+  pointerY: number,
+  fixedPad: number | null,
+  edgeReach: number,
+): boolean {
+  const lx0 = localBox.min.x, ly0 = localBox.min.y, lz0 = localBox.min.z;
+  const lx1 = localBox.max.x, ly1 = localBox.max.y, lz1 = localBox.max.z;
+  const e = matrixWorld.elements;
+  const xa = e[0] * lx0, xb = e[0] * lx1;
+  const ya = e[4] * ly0, yb = e[4] * ly1;
+  const za = e[8] * lz0, zb = e[8] * lz1;
+  const wx0 = (xa < xb ? xa : xb) + (ya < yb ? ya : yb) + (za < zb ? za : zb) + e[12];
+  const wx1 = (xa > xb ? xa : xb) + (ya > yb ? ya : yb) + (za > zb ? za : zb) + e[12];
+
+  const xc = e[1] * lx0, xd = e[1] * lx1;
+  const yc = e[5] * ly0, yd = e[5] * ly1;
+  const zc = e[9] * lz0, zd = e[9] * lz1;
+  const wy0 = (xc < xd ? xc : xd) + (yc < yd ? yc : yd) + (zc < zd ? zc : zd) + e[13];
+  const wy1 = (xc > xd ? xc : xd) + (yc > yd ? yc : yd) + (zc > zd ? zc : zd) + e[13];
+
+  const xe = e[2] * lx0, xf = e[2] * lx1;
+  const ye = e[6] * ly0, yf = e[6] * ly1;
+  const ze = e[10] * lz0, zf = e[10] * lz1;
+  const wz0 = (xe < xf ? xe : xf) + (ye < yf ? ye : yf) + (ze < zf ? ze : zf) + e[14];
+  const wz1 = (xe > xf ? xe : xf) + (ye > yf ? ye : yf) + (ze > zf ? ze : zf) + e[14];
+
+  return worldBoxNearPointer(wx0, wy0, wz0, wx1, wy1, wz1, vp, dScreenScale, dClipWValid, rectWidth, rectHeight, pointerX, pointerY, fixedPad, edgeReach);
 }
 
 /** How far the sides of a round edge may turn for the search for arcs to chain them, a little over ARC_MAX_STEP. */
 const ARC_CHAIN_DEGREES = 47;
 
-const tapeArcCache = new WeakMap<THREE.Object3D, { key: string; arcs: Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }> }>();
+const tapeArcCache = new WeakMap<THREE.Object3D, TapeLineCacheStamp & { arcs: Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }> }>();
 
 /**
  * The round stretches of a line's edges that are no whole circle, in world space, kept while the line and its matrix
@@ -532,9 +615,8 @@ const tapeArcCache = new WeakMap<THREE.Object3D, { key: string; arcs: Array<{ ce
  * capsule of eight or twelve sides is one path too.
  */
 function tapeLineArcs(child: THREE.Line, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
-  const key = `${child.geometry.uuid}:${(position as THREE.BufferAttribute).version ?? 0}:${position.count}:${child.matrixWorld.elements.join(",")}`;
   const cached = tapeArcCache.get(child);
-  if (cached && cached.key === key) return cached.arcs;
+  if (cached && matchesLineStamp(cached, child, position)) return cached.arcs;
   let paths: THREE.Vector3[][];
   if ((child as THREE.LineSegments).isLineSegments) {
     const segments: Array<[THREE.Vector3, THREE.Vector3]> = [];
@@ -549,7 +631,7 @@ function tapeLineArcs(child: THREE.Line, position: THREE.BufferAttribute | THREE
     paths = tapeWorldPaths(child, position);
   }
   const arcs = paths.flatMap((points) => (roundEdgeMeasure(points)?.full ? [] : roundArcsOfEdgePath(points)));
-  tapeArcCache.set(child, { key, arcs });
+  tapeArcCache.set(child, { ...captureLineStamp(child, position), arcs });
   return arcs;
 }
 
@@ -649,18 +731,25 @@ export function tapeCentreOwnRimReach(screenRadius: number, reach: number) {
  * How wide a rim is on the screen where it is narrowest, from its middle: a circle seen at a slant is an ellipse, and
  * near its short axis the rim lies nearer the middle than its radius seen square (Antigravity on Discussion #2464).
  */
+const narrowAcross = new THREE.Vector3();
+const narrowU = new THREE.Vector3();
+const narrowV = new THREE.Vector3();
+const narrowSample = new THREE.Vector3();
+
 export function tapeRimNarrowestOnScreen(
   rim: Pick<TapeRim, "center" | "normal" | "radius">,
   centre: { x: number; y: number },
   screenOf: (point: THREE.Vector3) => { x: number; y: number } | null,
 ) {
-  const across = Math.abs(rim.normal.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-  const u = across.cross(rim.normal).normalize();
-  const v = rim.normal.clone().cross(u).normalize();
+  if (Math.abs(rim.normal.x) < 0.9) narrowAcross.set(1, 0, 0);
+  else narrowAcross.set(0, 1, 0);
+  narrowU.copy(narrowAcross).cross(rim.normal).normalize();
+  narrowV.copy(rim.normal).cross(narrowU).normalize();
   let narrowest = Infinity;
   for (let step = 0; step < 12; step += 1) {
     const angle = (step / 12) * Math.PI;
-    const at = screenOf(rim.center.clone().addScaledVector(u, Math.cos(angle) * rim.radius).addScaledVector(v, Math.sin(angle) * rim.radius));
+    narrowSample.copy(rim.center).addScaledVector(narrowU, Math.cos(angle) * rim.radius).addScaledVector(narrowV, Math.sin(angle) * rim.radius);
+    const at = screenOf(narrowSample);
     if (at) narrowest = Math.min(narrowest, Math.hypot(at.x - centre.x, at.y - centre.y));
   }
   return Number.isFinite(narrowest) ? narrowest : null;
@@ -741,6 +830,17 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // The rims around or near the pointer, the nearest first; of two the same distance away, the one in front.
   const isPerspective = state.camera instanceof THREE.PerspectiveCamera;
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
+  rimCullViewProj.multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
+  const vp = rimCullViewProj.elements;
+  const dClipX = vp[0] * cameraRight.x + vp[4] * cameraRight.y + vp[8] * cameraRight.z;
+  const dClipY = vp[1] * cameraRight.x + vp[5] * cameraRight.y + vp[9] * cameraRight.z;
+  const dClipW = vp[3] * cameraRight.x + vp[7] * cameraRight.y + vp[11] * cameraRight.z;
+  const dClipWValid = Math.abs(dClipW) <= 1e-6;
+  const dScreenScale = Math.hypot(dClipX * rect.width * 0.5, dClipY * rect.height * 0.5);
+  const tmpSight = new THREE.Vector3();
+  const tmpSide = new THREE.Vector3();
+  const tmpDelta = new THREE.Vector3();
+  const tmpRayDelta = new THREE.Vector3();
   let rayOrigin: THREE.Vector3 | null = null;
   let rayDir: THREE.Vector3 | null = null;
   if (insideOpening) {
@@ -752,41 +852,12 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   const insideRims: Array<{ entry: (typeof rims)[number]; t: number; hit: THREE.Vector3 }> = [];
   const tightSnapCull = snapOnly && !insideOpening;
   const fixedPad = tightSnapCull ? reach + 3 : null;
-  const nearObject = (object: THREE.Mesh | THREE.Line) => {
-    const box = geometryLocalBox(object.geometry as THREE.BufferGeometry);
-    return box ? localBoxNearPointer(box, object.matrixWorld, state.camera, isPerspective, rect, pointerX, pointerY, fixedPad, edgeReach) : false;
-  };
-  const targetNearPointer = (target: THREE.Object3D) => {
-    let near = false;
-    let cadUnion: THREE.Box3 | null = null;
-    const worldBox = new THREE.Box3();
-    target.traverseVisible((child) => {
-      if (near) return;
-      if (child instanceof THREE.Line) {
-        if (child.userData.cadDisplayEdge) {
-          const box = geometryLocalBox(child.geometry);
-          if (box) {
-            worldBox.copy(box).applyMatrix4(child.matrixWorld);
-            if (!cadUnion) cadUnion = worldBox.clone();
-            else cadUnion.union(worldBox);
-          }
-          return;
-        }
-        if (nearObject(child)) near = true;
-      } else if (allEdges && child instanceof THREE.Mesh && !child.userData.shapeDecoration) {
-        if (nearObject(child)) near = true;
-      }
-    });
-    if (near) return true;
-    if (cadUnion) {
-      return localBoxNearPointer(cadUnion, IDENTITY_MATRIX, state.camera, isPerspective, rect, pointerX, pointerY, fixedPad, edgeReach);
-    }
-    return false;
-  };
+  const rectWidth = rect.width;
+  const rectHeight = rect.height;
   const considerRim = (rim: TapeRim, target: THREE.Object3D) => {
     if (!notClipped(rim.center)) return;
     if (holesOnly) {
-      const sight = isPerspective ? rim.center.clone().sub(cameraPosition).normalize() : viewDirection;
+      const sight = isPerspective ? tmpSight.copy(rim.center).sub(cameraPosition).normalize() : viewDirection;
       if (Math.abs(rim.normal.dot(sight)) < HOLE_EDGE_ON_SINE) return;
     }
     const centre = screenOf(rim.center);
@@ -794,14 +865,14 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
     // With snapOnly (and not insideOpening), only rims within reach + 2 px can ever snap or beat a coaxial rim.
     if (tightSnapCull && distance > reach + 2) return;
-    const side = screenOf(rim.center.clone().addScaledVector(cameraRight, rim.radius));
+    const side = screenOf(tmpSide.copy(rim.center).addScaledVector(cameraRight, rim.radius));
     if (!side) return;
     const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
     let insideHitPoint: { t: number; hit: THREE.Vector3 } | null = null;
     if (insideOpening && rayOrigin && rayDir) {
       const denom = rim.normal.dot(rayDir);
       if (Math.abs(denom) >= 1e-6) {
-        const t = rim.center.clone().sub(rayOrigin).dot(rim.normal) / denom;
+        const t = tmpRayDelta.copy(rim.center).sub(rayOrigin).dot(rim.normal) / denom;
         if (t > 0) {
           const hit = rayOrigin.clone().addScaledVector(rayDir, t);
           if (hit.distanceTo(rim.center) <= (rim.inner ?? rim.radius) && notClipped(hit)) {
@@ -814,28 +885,127 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     const narrowRadius = snapOnly
       ? screenRadius
       : (tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius);
-    const entry = { rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: narrowRadius };
+    const entry = { rim, target, distance, depth: tmpDelta.copy(rim.center).sub(cameraPosition).dot(viewDirection), screenRadius: narrowRadius };
     if (distance <= screenRadius + edgeReach) rims.push(entry);
     if (insideHitPoint) insideRims.push({ entry, t: insideHitPoint.t, hit: insideHitPoint.hit });
   };
-  targets.forEach((target) => {
-    if (!targetNearPointer(target)) return;
-    const cadByParent = new Map<THREE.Object3D, THREE.Line[]>();
-    tapeLinesOf(target, allEdges, nearObject).forEach((child) => {
-      if (child.userData.cadDisplayEdge && child.parent) {
-        const group = cadByParent.get(child.parent);
-        if (group) group.push(child);
-        else cadByParent.set(child.parent, [child]);
-        return;
+  const hasVisibleSiblingLine = (mesh: THREE.Mesh) => {
+    const siblings = mesh.parent?.children;
+    if (!siblings) return false;
+    for (let i = 0; i < siblings.length; i += 1) {
+      const sibling = siblings[i];
+      if (sibling instanceof THREE.Line && sibling.visible) return true;
+    }
+    return false;
+  };
+  const acceptedLines: THREE.Line[] = [];
+  const acceptedMeshes: THREE.Mesh[] = [];
+  let cadMinX = Infinity, cadMinY = Infinity, cadMinZ = Infinity;
+  let cadMaxX = -Infinity, cadMaxY = -Infinity, cadMaxZ = -Infinity;
+  let cadCount = 0;
+  let cadHasBox = false;
+  let cadHasNonFinite = false;
+  const scanTarget = (node: THREE.Object3D) => {
+    if (!node.visible) return;
+    if (node instanceof THREE.Line) {
+      if (node.userData.cadDisplayEdge && node.parent) {
+        cadCount += 1;
+        const box = geometryLocalBox(node.geometry as THREE.BufferGeometry);
+        if (box && !box.isEmpty()) {
+          const lx0 = box.min.x, ly0 = box.min.y, lz0 = box.min.z;
+          const lx1 = box.max.x, ly1 = box.max.y, lz1 = box.max.z;
+          if (!Number.isFinite(lx0) || !Number.isFinite(lx1)
+            || !Number.isFinite(ly0) || !Number.isFinite(ly1)
+            || !Number.isFinite(lz0) || !Number.isFinite(lz1)) {
+            cadHasNonFinite = true;
+          } else {
+            const e = node.matrixWorld.elements;
+            const xa = e[0] * lx0, xb = e[0] * lx1;
+            const ya = e[4] * ly0, yb = e[4] * ly1;
+            const za = e[8] * lz0, zb = e[8] * lz1;
+            const wx0 = (xa < xb ? xa : xb) + (ya < yb ? ya : yb) + (za < zb ? za : zb) + e[12];
+            const wx1 = (xa > xb ? xa : xb) + (ya > yb ? ya : yb) + (za > zb ? za : zb) + e[12];
+            const xc = e[1] * lx0, xd = e[1] * lx1;
+            const yc = e[5] * ly0, yd = e[5] * ly1;
+            const zc = e[9] * lz0, zd = e[9] * lz1;
+            const wy0 = (xc < xd ? xc : xd) + (yc < yd ? yc : yd) + (zc < zd ? zc : zd) + e[13];
+            const wy1 = (xc > xd ? xc : xd) + (yc > yd ? yc : yd) + (zc > zd ? zc : zd) + e[13];
+            const xe = e[2] * lx0, xf = e[2] * lx1;
+            const ye = e[6] * ly0, yf = e[6] * ly1;
+            const ze = e[10] * lz0, zf = e[10] * lz1;
+            const wz0 = (xe < xf ? xe : xf) + (ye < yf ? ye : yf) + (ze < zf ? ze : zf) + e[14];
+            const wz1 = (xe > xf ? xe : xf) + (ye > yf ? ye : yf) + (ze > zf ? ze : zf) + e[14];
+            if (wx0 < cadMinX) cadMinX = wx0;
+            if (wy0 < cadMinY) cadMinY = wy0;
+            if (wz0 < cadMinZ) cadMinZ = wz0;
+            if (wx1 > cadMaxX) cadMaxX = wx1;
+            if (wy1 > cadMaxY) cadMaxY = wy1;
+            if (wz1 > cadMaxZ) cadMaxZ = wz1;
+            cadHasBox = true;
+          }
+        }
+      } else {
+        const box = geometryLocalBox(node.geometry as THREE.BufferGeometry);
+        if (box && !box.isEmpty() && localBoxNearPointer(box, node.matrixWorld, vp, dScreenScale, dClipWValid, rectWidth, rectHeight, pointerX, pointerY, fixedPad, edgeReach)) {
+          acceptedLines.push(node);
+        }
       }
+    } else if (allEdges && node instanceof THREE.Mesh && !node.userData.shapeDecoration) {
+      if (!hasVisibleSiblingLine(node)) {
+        const box = geometryLocalBox(node.geometry as THREE.BufferGeometry);
+        if (box && !box.isEmpty() && localBoxNearPointer(box, node.matrixWorld, vp, dScreenScale, dClipWValid, rectWidth, rectHeight, pointerX, pointerY, fixedPad, edgeReach)) {
+          acceptedMeshes.push(node);
+        }
+      }
+    }
+    const children = node.children;
+    for (let i = 0; i < children.length; i += 1) {
+      scanTarget(children[i]);
+    }
+  };
+  const collectCadEdges = (node: THREE.Object3D, into: Map<THREE.Object3D, THREE.Line[]>) => {
+    if (!node.visible) return;
+    if (node instanceof THREE.Line && node.userData.cadDisplayEdge && node.parent) {
+      const group = into.get(node.parent);
+      if (group) group.push(node);
+      else into.set(node.parent, [node]);
+    }
+    const children = node.children;
+    for (let i = 0; i < children.length; i += 1) {
+      collectCadEdges(children[i], into);
+    }
+  };
+  for (let tIndex = 0; tIndex < targets.length; tIndex += 1) {
+    const target = targets[tIndex];
+    acceptedLines.length = 0;
+    acceptedMeshes.length = 0;
+    cadCount = 0;
+    cadMinX = Infinity; cadMinY = Infinity; cadMinZ = Infinity;
+    cadMaxX = -Infinity; cadMaxY = -Infinity; cadMaxZ = -Infinity;
+    cadHasBox = false;
+    cadHasNonFinite = false;
+    scanTarget(target);
+    for (let i = 0; i < acceptedLines.length; i += 1) {
+      const child = acceptedLines[i];
       const position = child.geometry.getAttribute("position");
-      if (!position || position.count < 4) return;
+      if (!position || position.count < 4) continue;
       tapePathRims(tapeWorldPaths(child, position)).forEach((rim) => considerRim(rim, target));
-    });
-    cadByParent.forEach((cadLines, parent) => {
-      tapeCadEdgeRims(parent, cadLines).forEach((rim) => considerRim(rim, target));
-    });
-  });
+    }
+    for (let i = 0; i < acceptedMeshes.length; i += 1) {
+      const line = tapeEdgeLineForMesh(acceptedMeshes[i]);
+      if (!line) continue;
+      const position = line.geometry.getAttribute("position");
+      if (!position || position.count < 4) continue;
+      tapePathRims(tapeWorldPaths(line, position)).forEach((rim) => considerRim(rim, target));
+    }
+    if (cadCount > 0 && (cadHasNonFinite || (cadHasBox && worldBoxNearPointer(cadMinX, cadMinY, cadMinZ, cadMaxX, cadMaxY, cadMaxZ, vp, dScreenScale, dClipWValid, rectWidth, rectHeight, pointerX, pointerY, fixedPad, edgeReach)))) {
+      const cadByParent = new Map<THREE.Object3D, THREE.Line[]>();
+      collectCadEdges(target, cadByParent);
+      cadByParent.forEach((cadLines, parent) => {
+        tapeCadEdgeRims(parent, cadLines).forEach((rim) => considerRim(rim, target));
+      });
+    }
+  }
   // Of two round one middle in one plane, the smaller: the hole in a nut, not the nut's own outline.
   rims.sort((a, b) => Math.round(a.distance) - Math.round(b.distance) || a.depth - b.depth || a.rim.radius - b.rim.radius);
   // The rims at the two ends of one hole, seen along it, lie round almost the same pixel: the one in front goes first,
@@ -900,8 +1070,8 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
 
   // The flat face under the pointer.
   let faceFound: Found | null = null;
-  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   // Placing a shape asks for rims only: it has a face snap of its own, and finding a big mesh's faces takes time.
+  if (!rimsOnly) aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const hit = rimsOnly ? undefined : intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
   if (hit && hit.faceIndex !== undefined && hit.faceIndex !== null) {
     const mesh = hit.object as THREE.Mesh;
@@ -1014,39 +1184,44 @@ const TAPE_EDGES_MAX_TRIANGLES = 200_000;
 const tapeMadeEdges = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const tapeMadeLines = new WeakMap<THREE.Mesh, THREE.LineSegments>();
 
+function tapeEdgeLineForMesh(mesh: THREE.Mesh): THREE.LineSegments | null {
+  const geometry = mesh.geometry as THREE.BufferGeometry;
+  const triangles = (geometry.index?.count ?? geometry.getAttribute("position")?.count ?? 0) / 3;
+  if (triangles === 0 || triangles > TAPE_EDGES_MAX_TRIANGLES) return null;
+  let edgeGeometry = tapeMadeEdges.get(geometry);
+  if (!edgeGeometry) {
+    edgeGeometry = fastEdgesGeometry(geometry, 25);
+    tapeMadeEdges.set(geometry, edgeGeometry);
+  }
+  let line = tapeMadeLines.get(mesh);
+  if (!line || line.geometry !== edgeGeometry) {
+    line = new THREE.LineSegments(edgeGeometry);
+    line.matrixAutoUpdate = false;
+    line.matrixWorldAutoUpdate = false;
+    tapeMadeLines.set(mesh, line);
+  }
+  line.matrixWorld.copy(mesh.matrixWorld);
+  return line;
+}
+
 /**
  * The lines the tape measure catches on: the edge lines a body shows. With `allEdges`, a body that shows none - a plain
  * box that is not selected - gets the sharp edges of its mesh, made once, never drawn and never added to the scene.
  */
-function tapeLinesOf(target: THREE.Object3D, allEdges: boolean, accept?: (object: THREE.Mesh | THREE.Line) => boolean): THREE.Line[] {
+function tapeLinesOf(target: THREE.Object3D, allEdges: boolean): THREE.Line[] {
   const lines: THREE.Line[] = [];
   const meshes: THREE.Mesh[] = [];
   target.traverseVisible((child) => {
     if (child instanceof THREE.Line) {
-      if (child.userData.cadDisplayEdge || !accept || accept(child)) lines.push(child);
+      lines.push(child);
     } else if (allEdges && child instanceof THREE.Mesh && !child.userData.shapeDecoration) {
-      if (!accept || accept(child)) meshes.push(child);
+      meshes.push(child);
     }
   });
   for (const mesh of meshes) {
     if (mesh.parent?.children.some((sibling) => sibling instanceof THREE.Line && sibling.visible)) continue;
-    const geometry = mesh.geometry as THREE.BufferGeometry;
-    const triangles = (geometry.index?.count ?? geometry.getAttribute("position")?.count ?? 0) / 3;
-    if (triangles === 0 || triangles > TAPE_EDGES_MAX_TRIANGLES) continue;
-    let edgeGeometry = tapeMadeEdges.get(geometry);
-    if (!edgeGeometry) {
-      edgeGeometry = fastEdgesGeometry(geometry, 25);
-      tapeMadeEdges.set(geometry, edgeGeometry);
-    }
-    let line = tapeMadeLines.get(mesh);
-    if (!line || line.geometry !== edgeGeometry) {
-      line = new THREE.LineSegments(edgeGeometry);
-      line.matrixAutoUpdate = false;
-      line.matrixWorldAutoUpdate = false;
-      tapeMadeLines.set(mesh, line);
-    }
-    line.matrixWorld.copy(mesh.matrixWorld);
-    lines.push(line);
+    const line = tapeEdgeLineForMesh(mesh);
+    if (line) lines.push(line);
   }
   return lines;
 }
