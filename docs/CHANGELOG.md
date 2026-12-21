@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
+
 - **Antigravity review of #2931 (slip mold):** a base plate that is not thickened has its bosses over small base keys again (no holes in saved molds made again), the wider clips break into further rows on a small printer, and the box shows only when the printed cases are made.
 
 - **Slip mold: a base plate that prints without supports (Discussion #2903, geordielad):** with keys on the seams and a separate base piece, **Thicken base plate (no supports)** keeps the full keys and makes the base case's plate and flange thick enough to hold them, so it prints flat; the wider printed clips for that joint come in a row of their own. On for new molds, saved molds stay as they were; `slipThickBase` in `layerling_make_mold`.

@@ -7,7 +7,7 @@
     },
     "body": {
       "en": "With keys on the seams and a separate base piece, \"Thicken base plate (no supports)\" makes the plate thick enough to hold the full keys, so it lies flat on the printer. The wider clips for that joint come in a row of their own. It is on for new molds; saved molds stay as they were.",
-      "da": "Med styrknapper på sømmene og en separat bunddel gør indstillingen \"Gør bundpladen tykkere (uden støtter)\" bundpladen tyk nok til at holde de fulde styrknapper, så den ligger fladt på printeren. De bredere klemmer til den samling kommer i en række af deres egen. Det er slået til for nye støbeformer; gemte støbeformer bliver som de var.",
+      "da": "Med styreknopper på sømmene og en separat bunddel gør indstillingen \"Gør bundpladen tykkere (uden støtter)\" bundpladen tyk nok til at holde de fulde styreknopper, så den ligger fladt på printeren. De bredere klemmer til den samling kommer i en række af deres egen. Det er slået til for nye støbeformer; gemte støbeformer bliver som de var.",
       "de": "Mit Noppen an den Nähten und eigenem Bodenteil macht „Bodenplatte verstärken (ohne Stützen)“ die Platte so dick, dass die vollen Noppen hineinpassen, und sie liegt flach auf dem Drucker. Die breiteren Clips für diese Fuge kommen in einer eigenen Reihe. Für neue Formen ist es an, gespeicherte bleiben, wie sie waren."
     },
     "guide": {
@@ -37,7 +37,7 @@
     },
     "body": {
       "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
-      "da": "Flugtende flader og visningskubens sider låser den visning, der nu gælder for alle designs i denne browser, også ældre. Lav dem om engang i indstillingerne; designs og filer har ikke længere deres egne værdier.",
+      "da": "\"Flugtende flader\" og \"Sider på visningsterningen låser visningen\" gælder nu for alle designs i denne browser, også ældre. Lav dem om én gang i indstillingerne; designs og filer har ikke længere deres egne værdier.",
       "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
     },
     "guide": {
@@ -112,7 +112,7 @@
     },
     "body": {
       "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. It glides along when the panel opens or closes. Switch it off under Settings → Appearance: Centre the view on the open area.",
-      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Visningen glider med, når panelet åbnes eller lukkes. Slå det fra under Indstillinger → Udsende: \"Centrér visningen på det frie område\".",
+      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Visningen glider med, når panelet åbnes eller lukkes. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
       "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Sie gleitet mit, wenn das Feld auf- oder zugeht. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
     },
     "guide": {
