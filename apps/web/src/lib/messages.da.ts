@@ -4676,6 +4676,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Én pr. side",
   "pictureFrame.turnButtons.two": "To pr. side",
   "pictureFrame.turnButtonsHint": "{count} drejelåse printes på plads i lommer på bagsiden. Læg glas, billede og bagplade i, og drej så hver lås en kvart omgang: den når {reach} ind over bagpladen og holder den.",
+  "pictureFrame.turnButtonsHintOne": "1 drejelås printes på plads i en lomme på bagsiden. Læg glas, billede og bagplade i, og drej så låsen en kvart omgang: den når {reach} ind over bagpladen og holder den.",
   "pictureFrame.turnButtonsNoRoom": "Ingen plads til drejelåse: gør listen bredere eller højere.",
   "pictureFrame.split": "Del til printeren",
   "pictureFrame.splitWhole": "Rammen passer hel på pladen.",

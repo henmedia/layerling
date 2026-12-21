@@ -4138,6 +4138,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "各辺に 1 つ",
   "pictureFrame.turnButtons.two": "各辺に 2 つ",
   "pictureFrame.turnButtonsHint": "{count} 個の回転留め具が裏面のくぼみにそのまま一緒に印刷されます。ガラス、写真、裏板を入れたら、各留め具を 90 度回します。裏板に {reach} かかって押さえます。",
+  "pictureFrame.turnButtonsHintOne": "1 個の回転留め具が裏面のくぼみにそのまま一緒に印刷されます。ガラス、写真、裏板を入れたら、留め具を 90 度回します。裏板に {reach} かかって押さえます。",
   "pictureFrame.turnButtonsNoRoom": "回転留め具を置く場所がありません。枠を広くするか高くしてください。",
   "pictureFrame.split": "プリンターに合わせて分割",
   "pictureFrame.splitWhole": "フレームはそのままベッドに収まります。",

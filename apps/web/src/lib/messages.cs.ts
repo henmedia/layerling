@@ -4400,6 +4400,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "pictureFrame.turnButtons.one": "Jedna na každé straně",
   "pictureFrame.turnButtons.two": "Dvě na každé straně",
   "pictureFrame.turnButtonsHint": "{count} otočných západek se tiskne rovnou na místě v kapsách na zadní straně. Vložte sklo, obrázek a zadní desku a pak otočte každou západku o čtvrt otáčky: zasáhne {reach} přes zadní desku a drží ji.",
+  "pictureFrame.turnButtonsHint.few": "{count} otočné západky se tisknou rovnou na místě v kapsách na zadní straně. Vložte sklo, obrázek a zadní desku a pak otočte každou západku o čtvrt otáčky: zasáhne {reach} přes zadní desku a drží ji.",
+  "pictureFrame.turnButtonsHintOne": "1 otočná západka se tiskne rovnou na místě v kapse na zadní straně. Vložte sklo, obrázek a zadní desku a pak otočte západku o čtvrt otáčky: zasáhne {reach} přes zadní desku a drží ji.",
   "pictureFrame.turnButtonsNoRoom": "Na otočné západky není místo: lištu rozšiřte nebo zvyšte.",
   "pictureFrame.split": "Rozdělit na tiskárnu",
   "pictureFrame.splitWhole": "Rám se vejde na podložku celý.",

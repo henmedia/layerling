@@ -4147,6 +4147,7 @@ export const MESSAGES_EN = {
   "pictureFrame.turnButtons.one": "One on each side",
   "pictureFrame.turnButtons.two": "Two on each side",
   "pictureFrame.turnButtonsHint": "{count} turn buttons print in place in pockets on the back. Put in glass, picture and backing, then turn each button a quarter turn: it reaches {reach} over the backing and holds it.",
+  "pictureFrame.turnButtonsHintOne": "1 turn button prints in place in a pocket on the back. Put in glass, picture and backing, then turn the button a quarter turn: it reaches {reach} over the backing and holds it.",
   "pictureFrame.turnButtonsNoRoom": "No room for turn buttons: make the moulding wider or higher.",
   "pictureFrame.split": "Split to fit the printer",
   "pictureFrame.splitWhole": "The frame fits the plate whole.",

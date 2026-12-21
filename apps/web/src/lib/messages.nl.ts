@@ -4147,6 +4147,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "pictureFrame.turnButtons.one": "Eén per zijde",
   "pictureFrame.turnButtons.two": "Twee per zijde",
   "pictureFrame.turnButtonsHint": "{count} draaiknippen worden meteen meegeprint in uitsparingen aan de achterkant. Leg glas, foto en achterwand erin en draai elke knip een kwartslag: hij grijpt {reach} over de achterwand en houdt die vast.",
+  "pictureFrame.turnButtonsHintOne": "1 draaiknip wordt meteen meegeprint in een uitsparing aan de achterkant. Leg glas, foto en achterwand erin en draai de knip een kwartslag: hij grijpt {reach} over de achterwand en houdt die vast.",
   "pictureFrame.turnButtonsNoRoom": "Geen ruimte voor draaiknippen: maak de lijst breder of hoger.",
   "pictureFrame.split": "Splitsen voor de printer",
   "pictureFrame.splitWhole": "De lijst past in zijn geheel op het bed.",

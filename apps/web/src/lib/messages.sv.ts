@@ -4219,6 +4219,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "En per sida",
   "pictureFrame.turnButtons.two": "Två per sida",
   "pictureFrame.turnButtonsHint": "{count} vridspärrar skrivs ut på plats i fickor på baksidan. Lägg i glas, bild och bakstycke och vrid sedan varje spärr ett kvarts varv: den når {reach} över bakstycket och håller det.",
+  "pictureFrame.turnButtonsHintOne": "1 vridspärr skrivs ut på plats i en ficka på baksidan. Lägg i glas, bild och bakstycke och vrid sedan spärren ett kvarts varv: den når {reach} över bakstycket och håller det.",
   "pictureFrame.turnButtonsNoRoom": "Ingen plats för vridspärrar: gör listen bredare eller högre.",
   "pictureFrame.split": "Dela för skrivaren",
   "pictureFrame.splitWhole": "Ramen får plats hel på plattan.",

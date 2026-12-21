@@ -4130,6 +4130,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Her kenarda bir",
   "pictureFrame.turnButtons.two": "Her kenarda iki",
   "pictureFrame.turnButtonsHint": "{count} döner mandal arkadaki yuvalarda yerinde basılır. Camı, resmi ve arkalığı yerleştirin, sonra her mandalı çeyrek tur çevirin: arkalığın {reach} üstüne uzanır ve onu tutar.",
+  "pictureFrame.turnButtonsHintOne": "1 döner mandal arkadaki yuvada yerinde basılır. Camı, resmi ve arkalığı yerleştirin, sonra mandalı çeyrek tur çevirin: arkalığın {reach} üstüne uzanır ve onu tutar.",
   "pictureFrame.turnButtonsNoRoom": "Döner mandallara yer yok: çıtayı daha geniş ya da daha yüksek yapın.",
   "pictureFrame.split": "Yazıcıya göre böl",
   "pictureFrame.splitWhole": "Çerçeve tablaya bütün olarak sığıyor.",

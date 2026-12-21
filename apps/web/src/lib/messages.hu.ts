@@ -4136,6 +4136,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Egy oldalanként",
   "pictureFrame.turnButtons.two": "Kettő oldalanként",
   "pictureFrame.turnButtonsHint": "{count} forgózár a helyén nyomtatódik, a hátoldal zsebeiben. Tegye be az üveget, a képet és a hátlapot, majd fordítsa el mindegyik zárat negyed fordulattal: {reach} mélyen a hátlapra nyúlik, és megtartja.",
+  "pictureFrame.turnButtonsHintOne": "1 forgózár a helyén nyomtatódik, a hátoldal egy zsebében. Tegye be az üveget, a képet és a hátlapot, majd fordítsa el a zárat negyed fordulattal: {reach} mélyen a hátlapra nyúlik, és megtartja.",
   "pictureFrame.turnButtonsNoRoom": "Nincs hely forgózáraknak: tegye szélesebbé vagy magasabbá a lécet.",
   "pictureFrame.split": "Feldarabolás a nyomtatóhoz",
   "pictureFrame.splitWhole": "A keret egyben ráfér a tálcára.",

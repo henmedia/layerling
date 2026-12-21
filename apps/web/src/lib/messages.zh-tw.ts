@@ -4098,6 +4098,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "每邊一個",
   "pictureFrame.turnButtons.two": "每邊兩個",
   "pictureFrame.turnButtonsHint": "{count} 個旋轉扣會在背面的凹槽裡與邊框一起列印。放入玻璃、照片和背板後，把每個旋轉扣轉四分之一圈：它壓住背板 {reach}，把背板固定住。",
+  "pictureFrame.turnButtonsHintOne": "1 個旋轉扣會在背面的凹槽裡與邊框一起列印。放入玻璃、照片和背板後，把旋轉扣轉四分之一圈：它壓住背板 {reach}，把背板固定住。",
   "pictureFrame.turnButtonsNoRoom": "沒有空間放旋轉扣：請把邊框做寬或做高。",
   "pictureFrame.split": "依印表機分割",
   "pictureFrame.splitWhole": "畫框可以整塊放上列印平台。",

@@ -4130,6 +4130,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Um por lado",
   "pictureFrame.turnButtons.two": "Dois por lado",
   "pictureFrame.turnButtonsHint": "{count} travões rotativos são impressos no lugar, em encaixes na parte de trás. Coloque o vidro, a imagem e o fundo e rode cada travão um quarto de volta: avança {reach} sobre o fundo e segura-o.",
+  "pictureFrame.turnButtonsHintOne": "1 travão rotativo é impresso no lugar, num encaixe na parte de trás. Coloque o vidro, a imagem e o fundo e rode o travão um quarto de volta: avança {reach} sobre o fundo e segura-o.",
   "pictureFrame.turnButtonsNoRoom": "Sem espaço para travões rotativos: torne a moldura mais larga ou mais alta.",
   "pictureFrame.split": "Dividir para a impressora",
   "pictureFrame.splitWhole": "A moldura cabe inteira na base.",

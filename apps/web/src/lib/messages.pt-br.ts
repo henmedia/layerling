@@ -4136,6 +4136,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Uma por lado",
   "pictureFrame.turnButtons.two": "Duas por lado",
   "pictureFrame.turnButtonsHint": "{count} travas giratórias são impressas no lugar, em encaixes na parte de trás. Coloque o vidro, a imagem e o fundo e gire cada trava um quarto de volta: ela avança {reach} sobre o fundo e o segura.",
+  "pictureFrame.turnButtonsHintOne": "1 trava giratória é impressa no lugar, em um encaixe na parte de trás. Coloque o vidro, a imagem e o fundo e gire a trava um quarto de volta: ela avança {reach} sobre o fundo e o segura.",
   "pictureFrame.turnButtonsNoRoom": "Sem espaço para travas giratórias: deixe a moldura mais larga ou mais alta.",
   "pictureFrame.split": "Dividir para a impressora",
   "pictureFrame.splitWhole": "A moldura cabe inteira na mesa.",

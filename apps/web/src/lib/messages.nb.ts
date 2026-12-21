@@ -4130,6 +4130,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Én per side",
   "pictureFrame.turnButtons.two": "To per side",
   "pictureFrame.turnButtonsHint": "{count} vrilåser skrives ut på plass i lommer på baksiden. Legg inn glass, bilde og bakplate, og vri så hver lås en kvart omdreining: den når {reach} inn over bakplaten og holder den.",
+  "pictureFrame.turnButtonsHintOne": "1 vrilås skrives ut på plass i en lomme på baksiden. Legg inn glass, bilde og bakplate, og vri så låsen en kvart omdreining: den når {reach} inn over bakplaten og holder den.",
   "pictureFrame.turnButtonsNoRoom": "Ikke plass til vrilåser: gjør listen bredere eller høyere.",
   "pictureFrame.split": "Del til skriveren",
   "pictureFrame.splitWhole": "Rammen får plass hel på platen.",

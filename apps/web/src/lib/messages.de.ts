@@ -4146,6 +4146,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "pictureFrame.turnButtons.one": "Einer je Seite",
   "pictureFrame.turnButtons.two": "Zwei je Seite",
   "pictureFrame.turnButtonsHint": "{count} Drehriegel werden in Taschen auf der Rückseite gleich mitgedruckt. Glas, Bild und Rückwand einlegen, dann jeden Riegel eine Vierteldrehung drehen: Er greift {reach} über die Rückwand und hält sie.",
+  "pictureFrame.turnButtonsHintOne": "1 Drehriegel wird in einer Tasche auf der Rückseite gleich mitgedruckt. Glas, Bild und Rückwand einlegen, dann den Riegel eine Vierteldrehung drehen: Er greift {reach} über die Rückwand und hält sie.",
   "pictureFrame.turnButtonsNoRoom": "Kein Platz für Drehriegel: die Leiste breiter oder höher machen.",
   "pictureFrame.split": "Für den Drucker aufteilen",
   "pictureFrame.splitWhole": "Der Rahmen passt im Ganzen auf die Druckplatte.",

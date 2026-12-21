@@ -4133,6 +4133,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Un par côté",
   "pictureFrame.turnButtons.two": "Deux par côté",
   "pictureFrame.turnButtonsHint": "{count} tourniquets s'impriment en place dans des logements au dos. Posez le verre, l'image et le fond, puis tournez chaque tourniquet d'un quart de tour : il passe de {reach} sur le fond et le maintient.",
+  "pictureFrame.turnButtonsHintOne": "1 tourniquet s'imprime en place dans un logement au dos. Posez le verre, l'image et le fond, puis tournez le tourniquet d'un quart de tour : il passe de {reach} sur le fond et le maintient.",
   "pictureFrame.turnButtonsNoRoom": "Pas de place pour les tourniquets : élargissez ou rehaussez la moulure.",
   "pictureFrame.split": "Diviser pour l’imprimante",
   "pictureFrame.splitWhole": "Le cadre tient entier sur le plateau.",

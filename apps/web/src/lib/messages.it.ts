@@ -4212,6 +4212,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Uno per lato",
   "pictureFrame.turnButtons.two": "Due per lato",
   "pictureFrame.turnButtonsHint": "{count} fermagli girevoli si stampano già al loro posto, in sedi sul retro. Inserisci vetro, immagine e fondo, poi gira ogni fermaglio di un quarto di giro: copre il fondo di {reach} e lo tiene.",
+  "pictureFrame.turnButtonsHintOne": "1 fermaglio girevole si stampa già al suo posto, in una sede sul retro. Inserisci vetro, immagine e fondo, poi gira il fermaglio di un quarto di giro: copre il fondo di {reach} e lo tiene.",
   "pictureFrame.turnButtonsNoRoom": "Non c'è spazio per i fermagli girevoli: rendi la cornice più larga o più alta.",
   "pictureFrame.split": "Dividi per la stampante",
   "pictureFrame.splitWhole": "La cornice sta intera sul piano.",

@@ -4130,6 +4130,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Satu setiap sisi",
   "pictureFrame.turnButtons.two": "Dua setiap sisi",
   "pictureFrame.turnButtonsHint": "{count} selak pusing dicetak terus di tempatnya, dalam poket di bahagian belakang. Masukkan kaca, gambar dan papan belakang, kemudian pusing setiap selak suku pusingan: ia masuk {reach} di atas papan belakang dan menahannya.",
+  "pictureFrame.turnButtonsHintOne": "1 selak pusing dicetak terus di tempatnya, dalam poket di bahagian belakang. Masukkan kaca, gambar dan papan belakang, kemudian pusing selak itu suku pusingan: ia masuk {reach} di atas papan belakang dan menahannya.",
   "pictureFrame.turnButtonsNoRoom": "Tiada ruang untuk selak pusing: jadikan bingkai lebih lebar atau lebih tinggi.",
   "pictureFrame.split": "Pisahkan untuk pencetak",
   "pictureFrame.splitWhole": "Bingkai muat di atas plat secara utuh.",

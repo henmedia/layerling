@@ -4130,6 +4130,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "ด้านละหนึ่งตัว",
   "pictureFrame.turnButtons.two": "ด้านละสองตัว",
   "pictureFrame.turnButtonsHint": "ตัวล็อกหมุน {count} ตัวพิมพ์ไปพร้อมกันในช่องที่ด้านหลัง ใส่กระจก รูป และแผ่นหลัง แล้วหมุนตัวล็อกแต่ละตัวหนึ่งในสี่รอบ ตัวล็อกจะยื่นทับแผ่นหลัง {reach} และยึดไว้",
+  "pictureFrame.turnButtonsHintOne": "ตัวล็อกหมุน 1 ตัวพิมพ์ไปพร้อมกันในช่องที่ด้านหลัง ใส่กระจก รูป และแผ่นหลัง แล้วหมุนตัวล็อกหนึ่งในสี่รอบ ตัวล็อกจะยื่นทับแผ่นหลัง {reach} และยึดไว้",
   "pictureFrame.turnButtonsNoRoom": "ไม่มีที่สำหรับตัวล็อกหมุน: ทำกรอบให้กว้างขึ้นหรือสูงขึ้น",
   "pictureFrame.split": "แบ่งให้พอดีเครื่องพิมพ์",
   "pictureFrame.splitWhole": "กรอบวางบนฐานพิมพ์ได้ทั้งชิ้น",

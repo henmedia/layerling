@@ -4282,6 +4282,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.turnButtons.one": "אחד בכל צד",
   "pictureFrame.turnButtons.two": "שניים בכל צד",
   "pictureFrame.turnButtonsHint": "{count} תפסים מסתובבים מודפסים במקומם, בשקעים בגב. הכניסו זכוכית, תמונה ולוח גב, ואז סובבו כל תפס רבע סיבוב: הוא נכנס {reach} מעל לוח הגב ומחזיק אותו.",
+  "pictureFrame.turnButtonsHint.two": "שני תפסים מסתובבים ({count}) מודפסים במקומם, בשקעים בגב. הכניסו זכוכית, תמונה ולוח גב, ואז סובבו כל תפס רבע סיבוב: הוא נכנס {reach} מעל לוח הגב ומחזיק אותו.",
+  "pictureFrame.turnButtonsHintOne": "תפס מסתובב אחד מודפס במקומו, בשקע בגב. הכניסו זכוכית, תמונה ולוח גב, ואז סובבו את התפס רבע סיבוב: הוא נכנס {reach} מעל לוח הגב ומחזיק אותו.",
   "pictureFrame.turnButtonsNoRoom": "אין מקום לתפסים מסתובבים: הרחיבו או הגביהו את הסרגל.",
   "pictureFrame.split": "פיצול שיתאים למדפסת",
   "pictureFrame.splitWhole": "המסגרת נכנסת למשטח בשלמותה.",

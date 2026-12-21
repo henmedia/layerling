@@ -4130,6 +4130,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "각 변에 1개",
   "pictureFrame.turnButtons.two": "각 변에 2개",
   "pictureFrame.turnButtonsHint": "회전 걸쇠 {count}개가 뒷면의 홈 안에 그대로 함께 출력됩니다. 유리, 사진, 뒤판을 넣은 다음 각 걸쇠를 90도 돌리세요. 뒤판 위로 {reach} 걸쳐 고정합니다.",
+  "pictureFrame.turnButtonsHintOne": "회전 걸쇠 1개가 뒷면의 홈 안에 그대로 함께 출력됩니다. 유리, 사진, 뒤판을 넣은 다음 걸쇠를 90도 돌리세요. 뒤판 위로 {reach} 걸쳐 고정합니다.",
   "pictureFrame.turnButtonsNoRoom": "회전 걸쇠를 둘 자리가 없습니다. 틀을 더 넓거나 높게 만드세요.",
   "pictureFrame.split": "프린터에 맞게 분할",
   "pictureFrame.splitWhole": "액자가 베드에 통째로 들어갑니다.",

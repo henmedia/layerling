@@ -1929,7 +1929,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     ? undefined
     : turn.noRoom
       ? t("pictureFrame.turnButtonsNoRoom")
-      : t("pictureFrame.turnButtonsHint", { count: turn.buttons.length, reach: formatInspectorLength(Math.round(turn.buttons[0].reach * 10) / 10, workspace) });
+      : tPlural(turn.buttons.length, "pictureFrame.turnButtonsHintOne", "pictureFrame.turnButtonsHint", { reach: formatInspectorLength(Math.round(turn.buttons[0].reach * 10) / 10, workspace) });
   const hangerHint = settings.hangers === "none"
     ? undefined
     : hangers.noRoom

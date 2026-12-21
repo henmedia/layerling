@@ -4130,6 +4130,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Yksi kullakin sivulla",
   "pictureFrame.turnButtons.two": "Kaksi kullakin sivulla",
   "pictureFrame.turnButtonsHint": "{count} kääntösalpaa tulostuu paikoilleen taustan taskuihin. Laita lasi, kuva ja taustalevy paikalleen ja käännä jokaista salpaa neljänneskierros: se ulottuu {reach} taustalevyn päälle ja pitää sen.",
+  "pictureFrame.turnButtonsHintOne": "1 kääntösalpa tulostuu paikalleen taustan taskuun. Laita lasi, kuva ja taustalevy paikalleen ja käännä salpaa neljänneskierros: se ulottuu {reach} taustalevyn päälle ja pitää sen.",
   "pictureFrame.turnButtonsNoRoom": "Kääntösalvoille ei ole tilaa: tee listasta leveämpi tai korkeampi.",
   "pictureFrame.split": "Jaa tulostimeen sopivaksi",
   "pictureFrame.splitWhole": "Kehys mahtuu alustalle kokonaisena.",

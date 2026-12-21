@@ -4227,6 +4227,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "pictureFrame.turnButtons.one": "Uno por lado",
   "pictureFrame.turnButtons.two": "Dos por lado",
   "pictureFrame.turnButtonsHint": "{count} pestillos giratorios se imprimen en su sitio, en huecos de la parte trasera. Pon el cristal, la imagen y el fondo, y gira cada pestillo un cuarto de vuelta: entra {reach} sobre el fondo y lo sujeta.",
+  "pictureFrame.turnButtonsHintOne": "1 pestillo giratorio se imprime en su sitio, en un hueco de la parte trasera. Pon el cristal, la imagen y el fondo, y gira el pestillo un cuarto de vuelta: entra {reach} sobre el fondo y lo sujeta.",
   "pictureFrame.turnButtonsNoRoom": "No hay sitio para pestillos giratorios: haz la moldura más ancha o más alta.",
   "pictureFrame.split": "Dividir para la impresora",
   "pictureFrame.splitWhole": "El marco cabe entero en la cama.",
