@@ -57,6 +57,7 @@ import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/
 import type { TopPanel } from "./TopActionPanel";
 import { useToolbarCollapse } from "./useToolbarCollapse";
 import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
+import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
@@ -1383,8 +1384,12 @@ export function SecondaryToolbar({
           }
           event.dataTransfer.effectAllowed = "copy";
           event.dataTransfer.setData("application/x-layerling-shape", JSON.stringify(shape));
+          noteDragStart(event);
         }}
-        onDragEnd={closeShapesAfterPick}
+        onDragEnd={(event) => {
+          clickIfWiggle(event);
+          closeShapesAfterPick();
+        }}
       >
         <span
           className="shape-menu-thumb"
@@ -2357,8 +2362,12 @@ export function SecondaryToolbar({
                             onDragStart={(event) => {
                               event.dataTransfer.effectAllowed = "copy";
                               event.dataTransfer.setData("application/x-layerling-sketch-primitive", primitive);
+                              noteDragStart(event);
                             }}
-                            onDragEnd={closeShapesAfterPick}
+                            onDragEnd={(event) => {
+                              clickIfWiggle(event);
+                              closeShapesAfterPick();
+                            }}
                           >
                             <Icon className="sketch-shape-menu-icon" aria-hidden="true" />
                             <span>{t(label)}</span>
