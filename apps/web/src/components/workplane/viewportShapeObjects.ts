@@ -2208,6 +2208,7 @@ export function syncFlushHatchOverlay(
   throttled = false,
 ) {
   if (!state?.flushHatchLayer) return;
+  state.flushHatchSelectedIds = [...selectedIds];
   if (!enabled || selectedIds.length === 0 || state.officialShapeLayerActive || state.shapeRecords.size < 2) {
     if (state.flushHatchLayer.children.length > 0) {
       disposeChildren(state.flushHatchLayer);
@@ -2402,7 +2403,7 @@ export function rebuildShapes(
     applySectionClipping(state, state.sectionPlane);
   }
   if (wasOfficial) {
-    syncFlushHatchOverlay(state, flushFaces === "hatch", selectedIds);
+    syncFlushHatchOverlay(state, flushFaces === "hatch", state.flushHatchSelectedIds ?? selectedIds);
   }
   state.needsRender = true;
 }

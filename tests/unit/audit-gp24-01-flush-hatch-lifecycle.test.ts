@@ -115,6 +115,36 @@ describe("audit gp24-01: collectShapeSurfaceMeshes visibility, modifier lifecycl
     expect(state.flushHatchLayer.children).toHaveLength(0);
   });
 
+  it("restores FlushHatch on leaving modifier mode using the real selection instead of shapeOutlineIds", () => {
+    const state = makeThreeState();
+    const a = makeBox("a", { width: 20, depth: 20, height: 10, x: 0, z: 0 });
+    const b = makeBox("b", { width: 10, depth: 10, height: 10, x: 0, z: 0 });
+    const isolated = makeBox("isolated", { width: 10, depth: 10, height: 10, x: 80, z: 0 });
+
+    setFlushFaces("hatch");
+    rebuildShapes(state, [a, b, isolated], ["a"], false);
+    syncFlushHatchOverlay(state, true, ["a"]);
+    expect(state.flushHatchLayer.children).toHaveLength(1);
+
+    // Split / workplane mode passes [] as shapeOutlineIds; leaving modifier mode must still sync with real selection ["a"].
+    rebuildShapes(state, [a, b, isolated], [], true);
+    expect(state.flushHatchLayer.children).toHaveLength(0);
+    rebuildShapes(state, [a, b, isolated], [], false);
+    expect(state.flushHatchLayer.children).toHaveLength(1);
+
+    // Pick-only mode passes pick-only ids (["isolated"]) as shapeOutlineIds; leaving modifier mode must still use ["a"].
+    rebuildShapes(state, [a, b, isolated], ["isolated"], true);
+    expect(state.flushHatchLayer.children).toHaveLength(0);
+    rebuildShapes(state, [a, b, isolated], ["isolated"], false);
+    expect(state.flushHatchLayer.children).toHaveLength(1);
+
+    // If the real selection becomes empty during modifier mode, leaving modifier mode must not hatch pick-only ["a"].
+    rebuildShapes(state, [a, b, isolated], ["a"], true);
+    syncFlushHatchOverlay(state, true, []);
+    rebuildShapes(state, [a, b, isolated], ["a"], false);
+    expect(state.flushHatchLayer.children).toHaveLength(0);
+  });
+
   it("detects flush faces accurately on mirrored / negatively scaled shapes (1, 2, and 3 mirrored axes and non-uniform negative scale)", () => {
     const base = makeBox("base", { width: 20, depth: 20, height: 10, x: 0, z: 0 });
     for (const mirror of [

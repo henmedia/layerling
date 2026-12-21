@@ -105,6 +105,8 @@ export type ThreeState = {
   /** Throttling metadata for flush-hatch updates during interactive dragging. */
   flushHatchLastSyncMs?: number;
   flushHatchLastDurationMs?: number;
+  /** Last real selection synced to FlushHatch (distinct from rebuildShapes' shapeOutlineIds). */
+  flushHatchSelectedIds?: readonly string[];
   shapeRecords: Map<string, ShapeRenderRecord>;
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;
