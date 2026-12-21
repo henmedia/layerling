@@ -9512,9 +9512,19 @@ export function ShapeInspector({
    * A textured body is a mesh, so its slope and narrowing can no longer change (Issue #2918): they were simply gone.
    * They are shown greyed instead, read from the body under the texture, with a line on how to change them.
    */
-  // Only a body under the texture that could slope at all is rebuilt (a textured import or group never can).
-  const textureEntry = shapeSupportsSlope(shape) ? null : surfaceTextureEntry(shape);
-  const textureBase = textureEntry && shapeSupportsSlope(textureEntry.before) ? shapeUnderSurfaceTexture(shape) : null;
+  // Only a body under the texture that could slope or narrow and carries a slope, side drop or narrowing value is rebuilt,
+  // and memoized by shape so inspector re-renders (card toggles, typing, hover) do not clone and restore it again.
+  const textureBase = useMemo(() => {
+    if (shapeSupportsSlope(shape)) return null;
+    const entry = surfaceTextureEntry(shape);
+    const before = entry?.before;
+    if (!before || !shapeSupportsSlope(before)) return null;
+    const hasDeformField =
+      (typeof before.slopeEnd === "number" && Number.isFinite(before.slopeEnd))
+      || (typeof before.sideDrop === "number" && Number.isFinite(before.sideDrop) && before.sideDrop > 0)
+      || (typeof before.narrowEnd === "number" && Number.isFinite(before.narrowEnd));
+    return hasDeformField ? shapeUnderSurfaceTexture(shape) : null;
+  }, [shape]);
   const slopeUnderTexture = Boolean(textureBase && (shapeHasSlope(textureBase) || shapeHasSideDrop(textureBase)));
   const narrowUnderTexture = Boolean(textureBase && shapeHasNarrow(textureBase));
   const deformBody = textureBase && (slopeUnderTexture || narrowUnderTexture) ? textureBase : shape;
