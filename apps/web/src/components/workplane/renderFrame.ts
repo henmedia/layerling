@@ -484,9 +484,9 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
 
 const PLATE_NAMES = new Set(["WorkplaneBase", "WorkplaneBaseReference"]);
 
-// Far-side FlushHatch draws just before far-side see-through bodies (-20) and plates (-10),
-// mirroring near-side FlushHatch (-1) before near-side see-through bodies and edge lines (0).
-const FLUSH_HATCH_FAR_RENDER_ORDER = -21;
+// Far-side FlushHatch draws just after far-side see-through bodies (-20) and before plates (-10),
+// mirroring near-side FlushHatch (1) after near-side see-through bodies (0) and before selected edge lines (2).
+const FLUSH_HATCH_FAR_RENDER_ORDER = -19;
 const flushHatchFarMaterials = new WeakMap<THREE.Material, THREE.MeshBasicMaterial[]>();
 const flushHatchFarHalves = new WeakMap<THREE.Mesh, THREE.Mesh[]>();
 const hatchPlateNormal = new THREE.Vector3();

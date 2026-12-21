@@ -184,7 +184,7 @@ describe("flushHatch detection (#2902)", () => {
     const res = computeFlushHatch([a, b], ["a"]);
     const mesh = buildFlushHatchMesh(res);
     expect(mesh).not.toBeNull();
-    expect(mesh!.renderOrder).toBe(-1);
+    expect(mesh!.renderOrder).toBe(1);
     const mat = mesh!.material as THREE.MeshBasicMaterial;
     expect(mat.transparent).toBe(true);
     expect(mat.depthWrite).toBe(false);

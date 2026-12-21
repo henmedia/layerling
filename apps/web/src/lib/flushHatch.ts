@@ -1459,7 +1459,8 @@ export function updateFlushHatchMesh(
 
 /**
  * Builds a single Three.js overlay Mesh for a FlushHatchResult, ready to sit above faces
- * (-3 polygonOffset) and behind edge lines and helper lines (renderOrder -1, depthWrite false).
+ * (-3 polygonOffset), after holes and transparent solids (renderOrder 1, depthWrite false),
+ * and behind selected edge lines (renderOrder 2) and helper lines.
  */
 export function buildFlushHatchMesh(
   result: FlushHatchResult,
@@ -1486,7 +1487,7 @@ export function buildFlushHatchMesh(
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = "FlushHatchOverlay";
-  mesh.renderOrder = -1;
+  mesh.renderOrder = 1;
   mesh.raycast = () => undefined;
   return mesh;
 }
