@@ -3,6 +3,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
+import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
 import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
 /**
@@ -13,6 +14,8 @@ import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictur
  *
  * Keyhole hangers (Discussion #2690) are cut into the back with the mesh kernel (Manifold). Until it has loaded the
  * frame is drawn without them and drawn again once it is there (pictureFrameKernelRevision counts for the caches).
+ * So are the pockets of the turn buttons that hold the backing (Discussion #2883), and the buttons themselves are joined
+ * in as bodies of their own, lying in their pockets as they print.
  */
 
 type Sized = { width?: number; depth?: number; height: number; size?: number };
@@ -60,7 +63,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
  * to cut, else 0. For cache keys, so a frame drawn without its hangers is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFrameHangerLayout(settings).keyholes.length > 0 ? manifoldRevision() : 0;
+  return pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
@@ -80,12 +83,13 @@ function stadium(x: number, y: number, width: number, length: number): [number, 
 }
 
 /**
- * The frame's mesh with its keyhole slots cut into the back, in the generator's frame. Without hangers, before the
- * kernel has loaded, or if the kernel fails, it is the mesh as it came.
+ * The frame's mesh with its keyhole slots and its turn buttons' pockets cut into the back and the turn buttons in them,
+ * in the generator's frame. Without either, before the kernel has loaded, or if the kernel fails, it is the mesh as it came.
  */
 function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, settings?: PictureFrameSettings | null) {
   const { keyholes } = pictureFrameHangerLayout(settings);
-  if (!keyholes.length) return mesh;
+  const turn = pictureFrameTurnLayout(settings);
+  if (!keyholes.length && !turn.buttons.length) return mesh;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
@@ -105,11 +109,38 @@ function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, se
       prism(stadium(hole.x, hole.y, head, hole.travel), hole.lip, hole.lip + hole.chamber),
     ];
   };
+  // A frustum about the vertical through (x, y), from radius r0 at z0 to r1 at z1.
+  const sides = 48;
+  const frustum = (x: number, y: number, z0: number, z1: number, r0: number, r1: number) => keep(keep(runtime.Manifold.cylinder(z1 - z0, r0, r1, sides)).translate([x, y, z0]));
+  const h = turn.heights;
+  const k = PICTURE_FRAME_TURN;
   try {
     const source = new runtime.Mesh({ numProp: 3, vertProperties: mesh.positions, triVerts: mesh.indices });
     source.merge();
     let body = keep(new runtime.Manifold(source));
     for (const hole of keyholes) for (const cutter of cutters(hole)) body = keep(body.subtract(cutter));
+    for (const button of turn.buttons) {
+      const { x, y } = button;
+      // The pocket the bar turns in, the pin's hole through the neck, the chamber for its head, and the four grooves
+      // its bump rests in. Each starts a little inside the one below it, so no face of a cut lies on another.
+      body = keep(body.subtract(frustum(x, y, -1, h.ceiling, button.half + k.pocketPlay, button.half + k.pocketPlay)));
+      body = keep(body.subtract(frustum(x, y, h.ceiling - 0.01, h.neckTop + 0.01, h.hole, h.hole)));
+      body = keep(body.subtract(frustum(x, y, h.neckTop, h.chamberTop, h.hole, h.chamberRadius)));
+      for (const [dx, dy] of pictureFrameTurnStops(button)) {
+        const groove = pictureFrameTurnBox(x + dx * h.detent, y + dy * h.detent, dx, dy, k.bumpLength + 2 * k.play, k.bumpWidth + 2 * k.play);
+        body = keep(body.subtract(prism(groove, h.ceiling - 0.01, h.grooveTop)));
+      }
+    }
+    for (const button of turn.buttons) {
+      const { x, y } = button;
+      const [tx, ty] = pictureFrameTurnAlong(button);
+      // The bar on the bed along the wall, its pin and head, and the bump on its top pointing along it.
+      let part = prism(pictureFrameTurnBar(x, y, tx, ty, button.half, k.width), 0, h.barTop);
+      part = keep(part.add(frustum(x, y, h.barTop - 0.01, h.headStart + 0.01, k.pin, k.pin)));
+      part = keep(part.add(frustum(x, y, h.headStart, h.headTop, k.pin, k.pin + (h.headTop - h.headStart))));
+      part = keep(part.add(prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop)));
+      body = keep(body.add(part));
+    }
     const out = body.getMesh();
     const positions = new Float32Array(out.numVert * 3);
     for (let vertex = 0; vertex < out.numVert; vertex += 1) {

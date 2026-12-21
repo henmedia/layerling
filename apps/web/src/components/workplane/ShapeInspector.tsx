@@ -279,7 +279,8 @@ import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_M
 import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
-import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
+import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -1890,7 +1891,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       onChange: (next: number) => set({ [key]: Math.min(max, Math.max(min, next)) }),
     };
   };
-  const select = <T extends string>(key: "outline" | "profile" | "edge" | "glass" | "hangers", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
+  const select = <T extends string>(key: "outline" | "profile" | "edge" | "glass" | "hangers" | "turnButtons", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
     type: "select",
     id: `pictureFrame.${key}`,
     label,
@@ -1915,6 +1916,13 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     ].filter(Boolean).join(" ");
   // The hangers' line: what fits in the slots and how far apart two are, or that the moulding has no room for them.
   const hangers = pictureFrameHangerLayout(settings);
+  // The turn buttons' line (Discussion #2883): how many the frame got and how to use them, or that there is no room.
+  const turn = pictureFrameTurnLayout(settings);
+  const turnHint = settings.turnButtons === "none"
+    ? undefined
+    : turn.noRoom
+      ? t("pictureFrame.turnButtonsNoRoom")
+      : t("pictureFrame.turnButtonsHint", { count: turn.buttons.length, reach: formatInspectorLength(Math.round(turn.buttons[0].reach * 10) / 10, workspace) });
   const hangerHint = settings.hangers === "none"
     ? undefined
     : hangers.noRoom
@@ -1954,6 +1962,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     select("edge", t("pictureFrame.edge"), PICTURE_FRAME_EDGES),
     ...(settings.edge !== "plain" ? [range("edgeAmplitude", t("pictureFrame.edgeAmplitude")), range("edgePitch", t("pictureFrame.edgePitch"))] : []),
     select("hangers", t("pictureFrame.hangers"), PICTURE_FRAME_HANGERS, hangerHint),
+    select("turnButtons", t("pictureFrame.turnButtons"), PICTURE_FRAME_TURN_BUTTONS, turnHint),
   ];
 }
 
