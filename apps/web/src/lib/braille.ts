@@ -233,18 +233,31 @@ function isAsciiLetter(ch: string | undefined): boolean {
 
 type CapitalisedPassage = { start: number; end: number };
 
+function tokenEndsSentence(line: string, start: number, end: number): boolean {
+  let k = end;
+  while (k >= start && line[k] === ")") k -= 1;
+  if (k < start) return false;
+  const ch = line[k];
+  if (ch === "!" || ch === "?") return true;
+  return ch === "." && !(k > start && line[k - 1] === ".");
+}
+
 /**
- * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.3, 8.6.1, 8.7.1):
+ * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.4, 8.6.1, 8.7.1):
  * maximal spans of 3+ space-delimited all-caps symbols-sequences (allowing neutral numbers/punctuation inside,
- * trimmed to the first and last capital letter) where passage mode does not add extra indicator cells over single signs.
+ * trimmed per UEB 8.5.4 so 1-2 capitalised words closing/opening an adjacent mixed-case sentence stay outside)
+ * where passage mode does not add extra indicator cells over single/word signs (UEB 8.6.2 "I WILL NOT!" ties at 5).
  */
 function findCapitalisedPassages(line: string): CapitalisedPassage[] {
   type Token = {
+    start: number;
+    end: number;
     firstUpper: number;
     lastUpper: number;
     upperCount: number;
     lowerCount: number;
     indicatorCells: number;
+    endsSentence: boolean;
   };
   const tokens: Token[] = [];
   let i = 0;
@@ -253,6 +266,7 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
       i += 1;
       continue;
     }
+    const tokStart = i;
     let firstUpper = -1;
     let lastUpper = -1;
     let upperCount = 0;
@@ -276,7 +290,17 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
       i += 1;
     }
     if (upperRun > 0) indicatorCells += upperRun === 1 ? 1 : 2;
-    tokens.push({ firstUpper, lastUpper, upperCount, lowerCount, indicatorCells });
+    const tokEnd = i - 1;
+    tokens.push({
+      start: tokStart,
+      end: tokEnd,
+      firstUpper,
+      lastUpper,
+      upperCount,
+      lowerCount,
+      indicatorCells,
+      endsSentence: tokenEndsSentence(line, tokStart, tokEnd),
+    });
   }
 
   const passages: CapitalisedPassage[] = [];
@@ -291,6 +315,51 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
     let runEnd = idx - 1;
     while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
     while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+    if (runStart > runEnd) continue;
+
+    // UEB 8.5.4: a 1-2 word all-caps tail closing a preceding mixed-case sentence (e.g.
+    // "He worked for the ABC. A BBC journalist", "Go to point A. BUT NOT YET!", "(See Attachment A). A CSP")
+    // stays outside any following capitalised passage.
+    let prevIdx = runStart - 1;
+    while (
+      prevIdx >= 0 &&
+      tokens[prevIdx].upperCount === 0 &&
+      tokens[prevIdx].lowerCount === 0 &&
+      !tokens[prevIdx].endsSentence
+    ) {
+      prevIdx -= 1;
+    }
+    if (prevIdx >= 0 && tokens[prevIdx].lowerCount > 0 && !tokens[prevIdx].endsSentence) {
+      let wordsBefore = 0;
+      for (let k = runStart; k < runEnd; k += 1) {
+        if (tokens[k].upperCount > 0) wordsBefore += 1;
+        if (wordsBefore > 2) break;
+        if (tokens[k].endsSentence) {
+          runStart = k + 1;
+          while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
+          break;
+        }
+      }
+    }
+
+    // Symmetrically (UEB 8.5.4): a 1-2 word all-caps head opening a following mixed-case sentence
+    // after sentence-ending punctuation stays outside the preceding passage.
+    let nextIdx = runEnd + 1;
+    while (nextIdx < tokens.length && tokens[nextIdx].upperCount === 0 && tokens[nextIdx].lowerCount === 0) {
+      nextIdx += 1;
+    }
+    if (nextIdx < tokens.length && tokens[nextIdx].lowerCount > 0 && !tokens[runEnd].endsSentence) {
+      let wordsAfter = 0;
+      for (let k = runEnd; k > runStart; k -= 1) {
+        if (tokens[k].upperCount > 0) wordsAfter += 1;
+        if (wordsAfter > 2) break;
+        if (tokens[k - 1].endsSentence) {
+          runEnd = k - 1;
+          while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+          break;
+        }
+      }
+    }
     if (runStart > runEnd) continue;
 
     let allCapsWords = 0;

@@ -368,6 +368,44 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
     ]);
   });
 
+  it("matches UEB 8.5.3, 8.5.4, 8.5.6 and 8.5.7 rulebook passage and sentence-boundary examples (Grade 1)", () => {
+    // UEB 8.5.3 (3rd ed. 2024 p. 93): passage examples
+    expect(encodeUnicode("THE BBC AFRICA NEWS")).toBe("⠠⠠⠠⠞⠓⠑ ⠃⠃⠉ ⠁⠋⠗⠊⠉⠁ ⠝⠑⠺⠎⠠⠄");
+    expect(encodeUnicode("FOR SALE: 1975 FIREBIRD")).toBe("⠠⠠⠠⠋⠕⠗ ⠎⠁⠇⠑⠒ ⠼⠁⠊⠛⠑ ⠋⠊⠗⠑⠃⠊⠗⠙⠠⠄");
+    expect(encodeUnicode("A SELF-MADE MAN")).toBe("⠠⠠⠠⠁ ⠎⠑⠇⠋⠤⠍⠁⠙⠑ ⠍⠁⠝⠠⠄");
+    expect(encodeUnicode("BUY FAHRENHEIT 9/11 ON E-BAY")).toBe(
+      "⠠⠠⠠⠃⠥⠽ ⠋⠁⠓⠗⠑⠝⠓⠑⠊⠞ ⠼⠊⠸⠌⠼⠁⠁ ⠕⠝ ⠑⠤⠃⠁⠽⠠⠄",
+    );
+    expect(encodeUnicode("A.A. (ALAN ALEXANDER) MILNE")).toBe(
+      "⠠⠠⠠⠁⠲⠁⠲ ⠐⠣⠁⠇⠁⠝ ⠁⠇⠑⠭⠁⠝⠙⠑⠗⠐⠜ ⠍⠊⠇⠝⠑⠠⠄",
+    );
+    // UEB 8.5.4 (p. 94): adjacent capitals across a sentence boundary stay outside the passage.
+    expect(encodeUnicode("He worked for the ABC. A BBC journalist reported ...")).toBe(
+      "⠠⠓⠑ ⠺⠕⠗⠅⠑⠙ ⠋⠕⠗ ⠞⠓⠑ ⠠⠠⠁⠃⠉⠲ ⠠⠁ ⠠⠠⠃⠃⠉ ⠚⠕⠥⠗⠝⠁⠇⠊⠎⠞ ⠗⠑⠏⠕⠗⠞⠑⠙ ⠲⠲⠲",
+    );
+    expect(encodeUnicode("He worked for the ABC. THE BBC journalist")).toBe(
+      "⠠⠓⠑ ⠺⠕⠗⠅⠑⠙ ⠋⠕⠗ ⠞⠓⠑ ⠠⠠⠁⠃⠉⠲ ⠠⠠⠞⠓⠑ ⠠⠠⠃⠃⠉ ⠚⠕⠥⠗⠝⠁⠇⠊⠎⠞",
+    );
+    expect(encodeUnicode("... (See Attachment A). A CSP (Carriage Service Provider) has ...")).toBe(
+      "⠲⠲⠲ ⠐⠣⠠⠎⠑⠑ ⠠⠁⠞⠞⠁⠉⠓⠍⠑⠝⠞ ⠠⠁⠐⠜⠲ ⠠⠁ ⠠⠠⠉⠎⠏ ⠐⠣⠠⠉⠁⠗⠗⠊⠁⠛⠑ ⠠⠎⠑⠗⠧⠊⠉⠑ ⠠⠏⠗⠕⠧⠊⠙⠑⠗⠐⠜ ⠓⠁⠎ ⠲⠲⠲",
+    );
+    expect(encodeUnicode("Go to point A. BUT NOT YET")).toBe(
+      "⠠⠛⠕ ⠞⠕ ⠏⠕⠊⠝⠞ ⠠⠁⠲ ⠠⠠⠠⠃⠥⠞ ⠝⠕⠞ ⠽⠑⠞⠠⠄",
+    );
+    expect(encodeUnicode("STOP RUNNING NOW. A BBC journalist")).toBe(
+      "⠠⠠⠠⠎⠞⠕⠏ ⠗⠥⠝⠝⠊⠝⠛ ⠝⠕⠺⠠⠄⠲ ⠠⠁ ⠠⠠⠃⠃⠉ ⠚⠕⠥⠗⠝⠁⠇⠊⠎⠞",
+    );
+    // UEB 8.5.6 & 8.5.7 (p. 95-96): headings and standalone passages
+    expect(encodeUnicode("ON HEALTH AND MEDICINE")).toBe("⠠⠠⠠⠕⠝ ⠓⠑⠁⠇⠞⠓ ⠁⠝⠙ ⠍⠑⠙⠊⠉⠊⠝⠑⠠⠄");
+    expect(encodeUnicode("INDIGENOUS TEAS DELAY AGING")).toBe("⠠⠠⠠⠊⠝⠙⠊⠛⠑⠝⠕⠥⠎ ⠞⠑⠁⠎ ⠙⠑⠇⠁⠽ ⠁⠛⠊⠝⠛⠠⠄");
+    expect(encodeUnicode("(READER'S DIGEST: August 1998)")).toBe(
+      "⠐⠣⠠⠠⠗⠑⠁⠙⠑⠗⠄⠠⠎ ⠠⠠⠙⠊⠛⠑⠎⠞⠒ ⠠⠁⠥⠛⠥⠎⠞ ⠼⠁⠊⠊⠓⠐⠜",
+    );
+    expect(encodeUnicode("LIST OF SURVEY RECIPIENTS ORGANISED BY COUNTRY")).toBe(
+      "⠠⠠⠠⠇⠊⠎⠞ ⠕⠋ ⠎⠥⠗⠧⠑⠽ ⠗⠑⠉⠊⠏⠊⠑⠝⠞⠎ ⠕⠗⠛⠁⠝⠊⠎⠑⠙ ⠃⠽ ⠉⠕⠥⠝⠞⠗⠽⠠⠄",
+    );
+  });
+
   it("handles numbers inside and around capitalised passages accurately (UEB 6.2.1, 6.5.2, 8.5.2, 8.7.1)", () => {
     // Decimal number inside a 3-word passage.
     expect(encodeBraille("ROOM 3.5 IS OPEN").lines).toEqual([
