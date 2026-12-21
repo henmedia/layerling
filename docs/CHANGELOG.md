@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fifth pass, part 7 (braille):** Braille: a braille hole cut flush with a face leaves no skin, an empty plate has the right height, dots stay centred at odd spacings, sending the same margin again keeps a custom plate size, 0 resets the plate size through the AI bridge, and proportional resizing stops at the plate's smallest size.
+
 - **Whole-project check, twenty-fifth pass, part 2 (save retry on all paths):** Saving retries on every path, not only autosaves; a second restore while one runs gets a notice; when the browser storage does not answer, the safe-mode screen says so instead of claiming nothing was saved.
 
 - **Whole-project check, twenty-fifth pass, part 1 (height snap upside down):** The height handles also snap to the bottom, middle or top of other bodies when a body lies upside down, such as a lid laid on its top face.
