@@ -12424,18 +12424,35 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const mounted = useRef(true);
   const pending = useRef<EnergyChainSettings | null>(null);
   // What is being built now: the next change builds on it, not on what the shape still carries.
   const inFlight = useRef<EnergyChainSettings | null>(null);
   const latest = useRef(controls.settings);
   latest.current = controls.settings;
+  const onRegenerateRef = useRef(controls.onRegenerate);
+  onRegenerateRef.current = controls.onRegenerate;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      pending.current = null;
+    };
+  }, []);
   const run = (next: EnergyChainSettings) => {
     inFlight.current = next;
     setBusy(true);
     setError("");
-    controls.onRegenerate(next)
-      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+    onRegenerateRef.current(next)
+      .catch((reason) => {
+        if (mounted.current) setError(reason instanceof Error ? localizedError(reason.message) : String(reason));
+      })
       .finally(() => {
+        if (!mounted.current) {
+          inFlight.current = null;
+          pending.current = null;
+          return;
+        }
         const queued = pending.current;
         pending.current = null;
         if (queued) return run(queued);
@@ -12447,7 +12464,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
     const base = pending.current ?? inFlight.current ?? latest.current;
     const next = normalizeEnergyChain({ ...base, ...patch });
     if (disabled || !next || JSON.stringify(next) === JSON.stringify(normalizeEnergyChain(base))) return;
-    if (busy) {
+    if (inFlight.current) {
       pending.current = next;
       return;
     }
