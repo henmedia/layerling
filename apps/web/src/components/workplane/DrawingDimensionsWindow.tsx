@@ -23,6 +23,7 @@ import type { DrawingPoint } from "@/lib/drawingProjection";
 import { t, type MessageKey } from "@/lib/i18n";
 import { pressedKey } from "@/lib/keyPressed";
 import { useLanguage } from "@/lib/useLanguage";
+import { localizedError } from "@/lib/userErrors";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
@@ -164,7 +165,7 @@ export function DrawingDimensionsWindow({
           // The old views no longer say which dimensions fit: they would offer to remove the wrong ones as stale.
           setSource(null);
           setPending(null);
-          setLoadError(error instanceof Error ? error.message : String(error));
+          setLoadError(localizedError(error instanceof Error ? error.message : String(error)));
         },
       );
     }, 30);
@@ -315,6 +316,11 @@ export function DrawingDimensionsWindow({
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
+      // A key of a composition belongs to the field alone: not to this window, nor to the editor behind it.
+      if (event.isComposing || event.keyCode === 229) {
+        event.stopPropagation();
+        return;
+      }
       const current = keys.current;
       const typing = event.target instanceof HTMLElement && event.target.matches("input, select, textarea");
       // Without Alt: Ctrl+Alt is AltGr on many keyboards. By the letter typed, so it follows the keyboard layout.

@@ -1,10 +1,11 @@
 /// <reference lib="webworker" />
 
 import type { StretchOptions } from "@/lib/stretchPattern";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
-import { articulateShapes, type FlexiOptions } from "@/lib/flexiJoints";
+import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
@@ -79,8 +80,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { targets, plane, connectors } = args as { targets: WorkplaneShape[]; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors: SplitConnectorOptions };
       result = await previewSplitConnectors(targets, plane, connectors);
     } else if (request.task === "flexi") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: FlexiOptions };
-      result = await articulateShapes(targets, options);
+      const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
+      result = await articulateShapes(targets, options, workspace);
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);
@@ -100,11 +101,11 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
         },
       });
     } else if (request.task === "lid") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: LidOptions };
-      result = await lidForShapes(targets, options);
+      const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: LidOptions; workspace?: WorkplaneWorkspaceSettings };
+      result = await lidForShapes(targets, options, workspace);
     } else if (request.task === "mold") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: MoldOptions };
-      result = await moldForShapes(targets, options);
+      const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: MoldOptions; workspace?: WorkplaneWorkspaceSettings };
+      result = await moldForShapes(targets, options, workspace);
     } else if (request.task === "moldCheck") {
       const { targets, masterKey, options } = args as { targets?: WorkplaneShape[]; masterKey?: number; options: MoldOptions };
       // The panel's master is built once and kept under its key: the next check comes without the shapes.

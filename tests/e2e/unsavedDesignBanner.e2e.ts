@@ -26,12 +26,13 @@ afterEach(() => {
 });
 
 const tooLarge: UnsavedDesign = { message: "This design is too big to save.", kind: "tooLarge", detail: "QuotaExceededError" };
-const broken: UnsavedDesign = { message: "storage", kind: "storageFull", detail: "QuotaExceededError", broken: true };
+const broken: UnsavedDesign = { message: "storage", kind: "storageFull", detail: "QuotaExceededError", writeRefused: true };
 
-function render(unsaved: UnsavedDesign, onDeleteHistory: () => void = () => {}) {
+function render(unsaved: UnsavedDesign, onDeleteHistory: () => void = () => {}, copy: { onSaveCopy?: () => void; savingCopy?: boolean; historyLength?: number } = {}) {
   container ??= document.body.appendChild(document.createElement("div"));
   root ??= createRoot(container);
-  act(() => root!.render(createElement(UnsavedDesignBanner, { unsaved, historyLength: 5, onDeleteHistory })));
+  const { historyLength = 5, ...rest } = copy;
+  act(() => root!.render(createElement(UnsavedDesignBanner, { unsaved, historyLength, onDeleteHistory, ...rest })));
   return container;
 }
 
@@ -73,6 +74,9 @@ describe("the note 'This design is not saved'", () => {
     render(broken);
     expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
     expect(view.textContent).toContain("Keep this design with Export");
+    // The cure that helped in #1639 and #2565 stays in the note, said as a likely cause, not a certain one.
+    expect(view.textContent).toContain("probably damaged");
+    expect(view.textContent).toContain("delete the site data");
   });
 
   it("does not fold itself when the first reason comes back after another one opened it", () => {
@@ -85,6 +89,20 @@ describe("the note 'This design is not saved'", () => {
     expect(view.textContent).toContain("This design is too big to save.");
   });
 
+  it("puts the rescue copy before diagnostics and waits for the storage probe before offering deletion (#2565)", () => {
+    const onSaveCopy = vi.fn();
+    const view = render({ ...broken, writeRefused: undefined }, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    render(broken, () => {}, { onSaveCopy });
+    const copy = byTestId("unsaved-design-save-copy")!;
+    expect(copy.compareDocumentPosition(view.querySelector(".unsaved-design-detail")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    click(copy);
+    expect(onSaveCopy).toHaveBeenCalledOnce();
+    render({ ...broken, writeRefused: false }, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).not.toBeNull();
+  });
+
   it("still deletes the history after the question", () => {
     const onDeleteHistory = vi.fn();
     render(tooLarge, onDeleteHistory);
@@ -92,5 +110,69 @@ describe("the note 'This design is not saved'", () => {
     expect(onDeleteHistory).not.toHaveBeenCalled();
     click(byTestId("unsaved-design-confirm-delete-history"));
     expect(onDeleteHistory).toHaveBeenCalledTimes(1);
+  });
+
+  // "Save a copy to this computer" (Facebook user group, 16.12.2026): the note said "keep a copy with Export" without a
+  // button for it, and where the browser's storage itself is full, deleting the history freed nothing.
+  it("saves a copy to this computer at one click, without a question", () => {
+    const onSaveCopy = vi.fn();
+    const onDeleteHistory = vi.fn();
+    const view = render(tooLarge, onDeleteHistory, { onSaveCopy });
+    const button = byTestId("unsaved-design-save-copy");
+    expect(button?.textContent).toContain("Save a copy to this computer");
+    expect(view.textContent).toContain("without its undo steps");
+    click(button);
+    expect(onSaveCopy).toHaveBeenCalledTimes(1);
+    expect(onDeleteHistory).not.toHaveBeenCalled();
+  });
+
+  it("puts the copy first and lets Delete history step back beside it", () => {
+    render(tooLarge, () => {}, { onSaveCopy: () => {} });
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>(".unsaved-design-buttons button")];
+    expect(buttons.map((button) => button.dataset.testid)).toEqual(["unsaved-design-save-copy", "unsaved-design-delete-history"]);
+    expect(buttons[0].classList.contains("primary")).toBe(true);
+    expect(buttons[1].classList.contains("secondary")).toBe(true);
+  });
+
+  it("offers the copy where deleting the history cannot help: broken storage, another reason, no earlier steps", () => {
+    const onSaveCopy = vi.fn();
+    render(broken, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    click(byTestId("unsaved-design-save-copy"));
+    render({ message: "Something else", kind: "other", detail: "" }, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    click(byTestId("unsaved-design-save-copy"));
+    render(tooLarge, () => {}, { onSaveCopy, historyLength: 1 });
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    click(byTestId("unsaved-design-save-copy"));
+    expect(onSaveCopy).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits while a save runs", () => {
+    const onSaveCopy = vi.fn();
+    render(tooLarge, () => {}, { onSaveCopy, savingCopy: true });
+    const button = byTestId("unsaved-design-save-copy") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    click(button);
+    expect(onSaveCopy).not.toHaveBeenCalled();
+    render(tooLarge, () => {}, { onSaveCopy, savingCopy: false });
+    expect((byTestId("unsaved-design-save-copy") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("keeps the copy out of the question before the history goes, and brings it back after Cancel", () => {
+    const view = render(tooLarge, () => {}, { onSaveCopy: () => {} });
+    click(byTestId("unsaved-design-delete-history"));
+    expect(byTestId("unsaved-design-save-copy")).toBeNull();
+    expect(view.textContent).not.toContain("without its undo steps");
+    const cancel = [...view.querySelectorAll<HTMLButtonElement>(".unsaved-design-actions button")].find((button) => button.textContent === "Cancel");
+    click(cancel ?? null);
+    expect(byTestId("unsaved-design-save-copy")).not.toBeNull();
+  });
+
+  it("has no copy button where the editor gives none, as before", () => {
+    render(tooLarge);
+    expect(byTestId("unsaved-design-save-copy")).toBeNull();
+    expect(byTestId("unsaved-design-delete-history")?.classList.contains("secondary")).toBe(false);
   });
 });

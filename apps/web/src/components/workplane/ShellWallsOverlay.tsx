@@ -11,6 +11,7 @@ import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
 import type { WorkplaneShape } from "@/types/layerling";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /*
  * Hollow, the dividers and finger scoops edited on the body itself: while the Hollow panel is open on a body with the top
@@ -248,7 +249,7 @@ export function ShellWallsOverlay({
     if (!at) return;
     drag.current = { index, part, x: at.x, z: at.z, wall: walls[index], pointer: event.pointerId, moved: false, grip: event.currentTarget };
     try {
-      event.currentTarget.setPointerCapture(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
     } catch {
       // A pointer the browser no longer knows cannot be held; the drag then ends when it leaves the grip.
     }

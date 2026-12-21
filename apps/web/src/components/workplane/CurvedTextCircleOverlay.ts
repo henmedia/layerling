@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { RENDER_LAYER_HELPERS, quaternionForShape, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { curvedTextCircleInFrame } from "@/lib/textGeometry";
+import { curvedTextCircleInFrame, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
+import { textPathRun } from "@/lib/textPath";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * The circle a selected curved text is laid on (Discussion #2585): a thin ring of the baseline's radius round the centre of
  * the text, with a small cross in the middle, drawn over the letters in the plane of the text's top face. It helps to put the
- * text on a round body and to find the radius that fits. Only a picture for the eye: nothing of it is kept, exported or printed.
+ * text on a round body and to find the radius that fits. A text on a curve of its own (Discussion #1853) shows that curve. Only a picture for the eye: nothing of it is kept, exported or printed.
  */
 
 const groups = new WeakMap<ThreeState, THREE.Group>();
@@ -14,7 +15,7 @@ const SEGMENTS = 128;
 
 /** Whether the shape is a curved text laid on a circle (a column of letters follows the circle at its side, not on it). */
 export function showsCurvedTextCircle(shape: WorkplaneShape | null | undefined): shape is WorkplaneShape {
-  return Boolean(shape && shape.kind === "text" && shape.textCurved && !shape.textVertical && !shape.hidden);
+  return Boolean(shape && shape.kind === "text" && shape.textCurved && (shape.textPath || !shape.textVertical) && !shape.hidden);
 }
 
 /** Draws the circle of the shape, replacing the one drawn before; null takes it away. */
@@ -30,17 +31,21 @@ export function syncCurvedTextCircleOverlay(state: ThreeState, shape: WorkplaneS
     groups.delete(state);
   }
   if (showsCurvedTextCircle(shape)) {
-    const circle = curvedTextCircleInFrame(shape);
+    const own = textPathAsDrawn(shape);
+    const circle = own ? { x: 0, z: 0, radius: 0 } : curvedTextCircleInFrame(shape);
     const radius = circle.radius;
     const group = new THREE.Group();
     group.name = "CurvedTextCircle";
     const material = () => new THREE.LineBasicMaterial({ color: "#1a8fd6", depthTest: false, transparent: true, opacity: 0.9 });
     const ring: number[] = [];
-    for (let step = 0; step < SEGMENTS; step += 1) {
+    if (own) {
+      const middle = textPathMiddle(shape);
+      textPathRun(own.path, false).line.forEach((point) => ring.push((point.x - middle.x) * (shape.mirrorX ? -1 : 1), 0, (point.z - middle.z) * (shape.mirrorZ ? -1 : 1)));
+    } else for (let step = 0; step < SEGMENTS; step += 1) {
       const angle = (step / SEGMENTS) * Math.PI * 2;
       ring.push(radius * Math.sin(angle), 0, radius * Math.cos(angle));
     }
-    const line = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(ring, 3)), material());
+    const line = new (own ? THREE.Line : THREE.LineLoop)(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(ring, 3)), material());
     line.renderOrder = 1003;
     group.add(line);
     const arm = Math.min(radius * 0.08, 3);
@@ -49,6 +54,7 @@ export function syncCurvedTextCircleOverlay(state: ThreeState, shape: WorkplaneS
       material(),
     );
     cross.renderOrder = 1003;
+    cross.visible = !own;
     group.add(cross);
     // Frame of the text: its middle height is the shape's position, the circle lies in its top face (a bevel raises it
     // by its thickness at the top), its centre where the letters' circle has it, which is not always the box's middle.

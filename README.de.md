@@ -44,10 +44,10 @@ Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt, und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, schneiden.
 - **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss oder Riegel, druckfertige Scharniere, Zahnräder (einschließlich Schnecke und gekehltem Schneckenrad), GT2-, Keil- und Seilrollen (mit wahlweisem Anlaufring oder Kugellagersitz), und eine Spielprüfung vor dem Druck.
-- **Fertige Helfer** – über hundert Formen und Werkzeuge: Gridfinity-Boxen und -Grundplatten, Raspberry-Pi-Platinen und Ausschnitte für Buchsen, Lüfter, Federn, Vasen, Lochmuster und Oberflächentexturen, Gussformen, Ausstechformen, Flexi-Figuren, Namensschilder.
+- **Fertige Helfer** – über hundert Formen und Werkzeuge: Gridfinity-Boxen und -Grundplatten, Raspberry-Pi-Platinen und Ausschnitte für Buchsen, Lüfter, Federn, Vasen, Lochmuster und Oberflächentexturen, Gussformen, Ausstechformen, Flexi-Figuren, Namensschilder, Text entlang einer Kurve.
 - **Gut drucken** – über 230 Druckerplatten, mehrere Platten pro Entwurf, markierte Überhänge, eine Druckprüfung, die dünne Wände und schwebende Teile findet, Stützrippen, und Bemalen für den Mehrfarbdruck.
 - **Dateien rein, Dateien raus** – STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren.
-- **Deine Arbeitsweise** – 27 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
+- **Deine Arbeitsweise** – 27 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer oder CAD-Programm, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
 
 **[Alles, was layerling kann](https://layerling.com/anleitung/alles-auf-einen-blick.html)** – die vollständige Liste, mit jeder Möglichkeit, in der Anleitung.
 

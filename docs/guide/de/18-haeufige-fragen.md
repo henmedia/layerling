@@ -96,7 +96,7 @@ Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-insta
 
 ### Läuft layerling ohne Internet?
 
-Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert. Eines wird erst geladen, wenn es zum ersten Mal gebraucht wird: der CAD-Kern für den ersten STEP-Export, rund 22 MB.
+Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung.
 
 Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-installieren)
 
@@ -120,7 +120,7 @@ Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtslei
 
 ### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
 
-Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet. In Firefox und Safari oder mit 3DxWare, dem Treiber von 3Dconnexion, hakst du stattdessen {{ui:workspace.spaceMouse3dx}} an: Dann bewegt 3DxWare die Ansicht in jedem Browser, und die Tasten der Maus können Befehle von layerling ausführen, festgelegt in den Einstellungen von 3DxWare.
 
 Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
 
@@ -129,6 +129,30 @@ Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
 Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Hast du vorher von hinten oder von der Seite geschaut, schwenkt der Entwurf dafür herum. Soll die Ansicht so gedreht bleiben, wie sie steht, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} ein: Oben und Unten, auch die Tasten [[5]] und [[6]], schauen dann gerade hinunter oder hinauf und behalten die Drehung, auf die nächste Vierteldrehung gerundet.
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
+### Ein Klick auf eine Seite des Ansichtswürfels sperrt die Ansicht. Wie drehe ich wieder frei?
+
+Mit eingeschalteter Option {{ui:workspace.viewCubeLocksSideView}} (anfangs ist sie aus) hält ein Klick auf eine Seite des Ansichtswürfels oder die Tasten [[1]] bis [[6]] die Ansicht flach auf dieser Seite fest, bis du sie mit [[Esc]], dem Schloss am Würfel oder derselben Seite wieder löst. Wenn sich die Ansicht stattdessen sofort frei drehen lassen soll, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} die Option {{ui:workspace.viewCubeLocksSideView}} aus. Gilt für alle Entwürfe in diesem Browser.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
+### Warum flackern zwei bündige Flächen, oder wie sehe ich, dass zwei Flächen bündig liegen?
+
+Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesHatch}}: Bündige Flächen flackern nicht, und überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt {{ui:workspace.flushFacesCalm}}; {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).
+
+Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:ansicht-und-arbeitsebene#darstellung-achsenpfeile-und-kantenlinien)
+
+### Maße oder Griffe verdecken mein kleines Teil. Wie blende ich sie aus?
+
+[[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
+
+Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
+
+### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
+
+Nein. Weil layerling im Browser statt als reine Desktop-Anwendung läuft, erlauben Browser es nicht, Bedienfelder aus dem Browserfenster auf einen anderen Bildschirm zu ziehen, und blockieren oder begrenzen Pop-ups und neue Fenster, da diese oft missbraucht werden – zudem verhält sich jeder Browser dabei anders. Interaktive Menüs in eigene Browserfenster auszulagern, würde außerdem das Ziehen von Formen auf die Arbeitsebene stören, den Tastaturfokus von den Kurzbefehlen abziehen und viele browserspezifische Fehler erzeugen. Für zwei Monitore gibt es stattdessen {{ui:camera.secondView}} in der Ansichtsleiste, das eine zweite 3D-Ansicht des Entwurfs in einem eigenen Fenster öffnet; im Hauptfenster lassen sich die Werkzeugfenster frei verschieben oder einklappen, damit die Arbeitsebene frei bleibt.
+
+Mehr dazu: [Eine zweite Ansicht im eigenen Fenster](chapter:ansicht-und-arbeitsebene#eine-zweite-ansicht-im-eigenen-fenster)
 
 ## KI
 
@@ -190,13 +214,13 @@ Mehr dazu: [Gespeicherter Verlauf](chapter:ansicht-und-arbeitsebene#gespeicherte
 
 ### Was tue ich, wenn der Speicher des Browsers voll ist?
 
-Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
+Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Die rote Meldung im Editor hat dafür den Knopf {{ui:notice.designNotSavedSaveCopy}}: Er lädt den Entwurf, wie er jetzt ist, ohne seinen Verlauf herunter, und das klappt auch, wenn der Speicher voll ist. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
+Dann ist der Speicher des Browsers für layerling.com vermutlich beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -258,7 +282,7 @@ Mehr dazu: [Druck prüfen](chapter:drucken#druck-pruefen)
 
 ### Wie importiere ich eine SVG richtig?
 
-Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}.
+Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}. Wandle Text vorher im Zeichenprogramm in Pfade um: Buchstaben, die Text geblieben sind, werden nicht gelesen.
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
@@ -318,7 +342,7 @@ Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:koe
 
 ### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
 
-Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand oder ein gedrehter oder gruppierter lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
+Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
 
 Mehr dazu: [Die Einstellungen der Form](chapter:formen#die-einstellungen-der-form)
 
@@ -368,9 +392,15 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
-{{ui:editor.tool.align}} richtet nach dem Rahmen um eine Form aus. Beim Dreieck ist die Mitte dieses Rahmens nicht der Punkt, der von allen drei Ecken gleich weit entfernt ist, und dort gehört eine Welle oder Schraube hin. Bei einem {{ui:shape.polygon}} mit drei gleich langen Seiten: Zentriere das Loch mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, und verschiebe es dann um {{ui:prop.length}} geteilt durch 6 zu der flachen Seite, die entlang der {{ui:prop.width}} läuft. Tu das, bevor du das Dreieck drehst. Alle drei Seiten sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ist das eine Länge von 25,98 mm, und das Loch wandert 4,33 mm.
+{{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
+
+### Warum sind meine Skizzenlinien dünn und gestrichelt, und warum entsteht daraus kein Körper?
+
+In der Gruppe {{ui:sketch.group.draw}} ist {{ui:sketch.construction}} eingeschaltet: Neue Linien sind dann Hilfslinien. Sie werden dünn und gestrichelt gezeichnet und gehören nie zum Körper. Schalte das mit dem Knopf oder mit [[6]] wieder aus (solange keine Linie gezeichnet wird). Eine schon gezeichnete Linie wird wieder normal, wenn du sie anklickst und {{ui:sketch.makeSolid}} wählst; für mehrere Linien ziehst du vorher mit {{ui:sketch.select}} einen Rahmen darum. Schließe dann den Umriss und klicke auf {{ui:sketch.finishSketch}}.
+
+Mehr dazu: [Hilfslinien](chapter:skizzen#hilfslinien)
 
 ### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
 
@@ -420,11 +450,35 @@ Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach we
 
 Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
+### Ich finde ein Teil nicht mehr. Wo ist es?
+
+Wahrscheinlich liegt es weit neben der Platte. Öffne die Objektliste ({{ui:editor.tool.showOutliner}} oder [[Strg]]+[[Umschalt]]+[[O]]), klicke das Teil an und drücke [[F]]: Die Ansicht springt zu ihm, egal wie weit es weg ist. Um es auf die Platte zurückzuholen, trage in seinen Eigenschaften unter {{ui:inspector.position}} bei {{ui:prop.positionX}} und {{ui:prop.positionY}} eine 0 ein. Ist das Auge neben dem Namen durchgestrichen, ist das Teil nur ausgeblendet; ein Klick auf das Auge zeigt es wieder.
+
+Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
+
+### Wie tippe ich eine Einheit oder Prozent in ein Maßfeld ein?
+
+Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
+
+Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
+
+### Wie lasse ich einen Text bündig in ein anderes Teil ein?
+
+Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.
+
+Mehr dazu: [Körper ausschneiden](chapter:koerper-und-aussparungen#koerper-ausschneiden)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
 
 Für den Drucker 3MF oder STL. 3MF behält jeden Körper als Teil mit Namen und Farbe; STL ist ein einziges Netz in einer Farbe. OBJ trägt ebenfalls Farben. STEP ist für andere CAD-Programme: Es enthält die exakte Geometrie mit Verrundungen und Fasen.
+
+Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
+
+### Warum ist meine STL zehnmal zu groß oder zu klein?
+
+Eine STL-Datei kennt keine Einheit, nur nackte Zahlen. layerling schreibt sie in Millimetern. Ein Programm, das sie als Zentimeter liest, zeigt das Modell zehnmal zu groß. Wähle dort beim Import Millimeter, oder exportiere 3MF, denn darin steht die Einheit. Ist auch das 3MF zu groß, sieh nach der Einheit in layerling: Mit {{ui:scale.centimeters}} unter {{ui:workspace.title}} bedeutet 10 also 100 mm. Liest ein Programm die Zahlen als Zoll, erscheint das Modell 25,4-mal zu groß: Ein Teil von 3,5 Zoll (88,9 mm) Höhe kommt mit etwa 90 Zoll an. Wählen Sie auch dort Millimeter.
 
 Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
@@ -440,7 +494,7 @@ Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehre
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann behält Bambu Studio die Filamente des Projekts und bemalt die bemalten Flächen mit den Nummern der Datei: Ein Pink, das in der Datei Filament 2 ist, kommt auf Filament 2 des Projekts an. Wähle deshalb im Exportfenster für jede Farbe die Nummer des Filaments, auf dem sie in deinem Drucker liegt. Der Entwurf behält diese Nummern; eine Nummer, die keine Farbe hat, wird in der Datei ein ungenutztes Filament, und {{ui:export.colors.renumber}} bringt die Farben wieder in ihre Reihenfolge.
 
-Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF.
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 

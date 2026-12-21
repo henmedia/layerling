@@ -19,7 +19,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ![標示了各區域的編輯器：上方是功能區，左側是視圖立方體，其下是檢視列，旁邊是狀態訊息與物件清單，右側是所選形狀的屬性。](shot:editor-areas)
 
-- **上方**是**功能區**。它依任務分類：{{ui:editor.group.clipboard}}、{{ui:editor.group.history}}、{{ui:editor.group.shapes}}、{{ui:editor.group.visibility}}、{{ui:editor.group.combine}}、{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}、{{ui:editor.group.arrange}} 與 {{ui:editor.group.file}}；{{ui:editor.group.help}} 位於其上方的標題列，分頁旁的小房子圖示可回到起始頁。視窗太窄、放不下所有群組時，最少用的群組會收進一個寫著群組名稱的按鈕，下方掛著一個群組顏色的小箭頭：指向或點按它，它的工具就在下方展開。收起的 {{ui:editor.group.history}} 是例外：它的按鈕就是 {{ui:editor.tool.undo}} 本身，只有下方的箭頭才會開啟 {{ui:editor.tool.redo}} 與其餘工具。{{ui:editor.group.shapes}} 按鈕下也掛著同樣的箭頭：滑鼠在箭頭上停一下，形狀庫就會打開；滑鼠離開後不久它會再關上，除非你點了按鈕、在庫裡操作過或把它釘住。右上角放大鏡左邊的圖釘則讓所有群組保持展開。將滑鼠移到圖示上就能看到名稱，灰色的也一樣；{{ui:interactiveHelp.title}}（{{ui:editor.group.help}} 下的問號，或 Shift+F1）點一下就能解釋任何圖示，並帶你到本指南中對應的小節。凡是看到小問號的地方，例如形狀的設定裡、形狀庫中或工具視窗裡，它都會直接帶你到本指南對應的章節。灰色的圖示還會說明它在等什麼，例如 {{ui:editor.needs.oneBody}} 或 {{ui:editor.needs.locked}}。找不到某個工具？按 [[Ctrl]]+[[K]] 並輸入它的名稱；空白設計會在檢視底部提醒你。
+- **上方**是**功能區**。它依任務分類：{{ui:editor.group.clipboard}}、{{ui:editor.group.history}}、{{ui:editor.group.shapes}}、{{ui:editor.group.visibility}}、{{ui:editor.group.combine}}、{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}、{{ui:editor.group.arrange}}、{{ui:editor.group.print}} 與 {{ui:editor.group.file}}；{{ui:editor.group.help}} 位於其上方的標題列，分頁旁的小房子圖示可回到起始頁。視窗太窄、放不下所有群組時，最少用的群組會收進一個寫著群組名稱的按鈕，下方掛著一個群組顏色的小箭頭：指向或點按它，它的工具就在下方展開。收起的 {{ui:editor.group.history}} 是例外：它的按鈕就是 {{ui:editor.tool.undo}} 本身，只有下方的箭頭才會開啟 {{ui:editor.tool.redo}} 與其餘工具。{{ui:editor.group.shapes}} 按鈕下也掛著同樣的箭頭：滑鼠在箭頭上停一下，形狀庫就會打開；滑鼠離開後不久它會再關上，除非你點了按鈕、在庫裡操作過或把它釘住。右上角放大鏡左邊的圖釘則讓所有群組保持展開。將滑鼠移到圖示上就能看到名稱，灰色的也一樣；{{ui:interactiveHelp.title}}（{{ui:editor.group.help}} 下的問號，或 Shift+F1）點一下就能解釋任何圖示，並帶你到本指南中對應的小節。凡是看到小問號的地方，例如形狀的設定裡、形狀庫中或工具視窗裡，它都會直接帶你到本指南對應的章節。灰色的圖示還會說明它在等什麼，例如 {{ui:editor.needs.oneBody}} 或 {{ui:editor.needs.locked}}。找不到某個工具？按 [[Ctrl]]+[[K]] 並輸入它的名稱；空白設計會在檢視底部提醒你。
 - **中間**是工作平面。你在這裡放置形狀、把它們拉成想要的樣子，並看到結果。
 - **右側**會顯示所選形狀的**屬性**：顏色、尺寸、位置，以及構成該形狀的其他內容。輸入數字比拖曳更精確。
 - **左側**是檢視列，上方是視圖立方體。它們帶你在場景中移動，詳見[視圖與工作平面](chapter:view-and-workplane)。
@@ -80,9 +80,9 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 屬性面板底部的 {{ui:inspector.snapGrid}} 是移動與調整尺寸時吸附的步距。旁邊的小開關 **mm | in** 用來切換單位。詳見[視圖與工作平面](chapter:view-and-workplane)。
 
-### 單位：公釐或英吋
+### 單位與比例
 
-{{ui:inspector.snapGrid}} 旁的開關 **mm | in** 會為這份設計更改單位、平台網格與吸附步距。
+{{ui:inspector.snapGrid}} 旁的開關 **mm | in** 會為這份設計更改單位、平台網格與吸附步距。當設計中包含積木或正在使用 **stud** 單位時，旁邊還會出現第三個按鈕 **stud**。目前單位的按鈕會顯示你在設定中選擇的比例（以 cm、m 或 ft 取代 mm 或 in），其提示文字會列出完整比例，例如 1:10（公分）。
 
 ### 頁尾
 
@@ -92,6 +92,12 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 在小螢幕上，{{ui:focusMode.enter}}把標題列和頁尾讓給工作區：右上角帶兩個向外箭頭的按鈕、[[Ctrl]]+[[Shift]]+[[F]] 或指令搜尋都可以開啟它。功能區上移，檢視一直延伸到視窗邊緣。功能區下方的小工具列保留了返回起始頁的房子圖示、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 分頁、放大鏡、設定以及帶兩個向內箭頭的按鈕（用於退出專注模式）；拖動小工具列的把手可以把它移到別處，雙擊把手可放回原位。layerling 會在此瀏覽器中記住這個選擇；當瀏覽器佔滿整個螢幕（F11）時，會自動進入專注模式。
 該列也會顯示設計的名稱；點一下即可在不離開專注模式的情況下重新命名設計。
+
+### 預覽與簡報
+
+想不受編輯器干擾地檢視模型時，按 [[Ctrl]]+[[Alt]]+[[P]] 開啟{{ui:viewMode.preview}}：功能區、標題列、頁尾、物件清單、屬性和相機列都會隱藏，帶格線的工作平面和視圖方塊保留。按 [[Ctrl]]+[[Alt]]+[[F]] 開啟{{ui:viewMode.presentation}}：只留下模型，沒有工作平面和選取，瀏覽器全螢幕顯示，適合展示設計或擷取乾淨的螢幕畫面。再按同一鍵、[[Esc]] 或右上角的按鈕即可恢復原狀；兩者也都在命令搜尋中。它們只在 3D 編輯器中可用，草圖中不可用。 在簡報中，按 [[T]] 或點選 {{ui:viewMode.turntable}} 按鈕，視圖會繞模型緩慢旋轉，適合展示或錄製簡短的螢幕影片；用滑鼠拖曳可暫停。
+
+![預覽模式：只剩下帶格線的工作平面、視圖立方體與模型，右上角有「離開預覽」按鈕。](shot:preview-mode)
 
 ## 你的第一個零件
 

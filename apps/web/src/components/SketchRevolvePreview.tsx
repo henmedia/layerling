@@ -7,15 +7,20 @@ import { useLanguage } from "@/lib/useLanguage";
 import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { disposeOrbitControls } from "@/components/workplane/viewportScene";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom } from "@/lib/cameraMouseButtons";
 import { wheelZoomDelta } from "@/lib/wheelZoom";
+import type { MouseScheme } from "@/types/layerling";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 /** The window moves by its title, like the object list and the settings: it floats from its corner, dropped near it it docks again. */
 const PREVIEW_PANEL: MovablePanelOptions = { floatingStyle: { right: "auto" } };
 
-export function SketchRevolvePreview({ positions }: { positions: number[] | null }) {
+export function SketchRevolvePreview({ positions, mouseScheme }: { positions: number[] | null; mouseScheme?: MouseScheme }) {
   useLanguage();
+  const mouseSchemeRef = useRef(mouseScheme);
+  mouseSchemeRef.current = mouseScheme;
   const movable = useMovablePanel<HTMLElement>("layerling.sketch.revolvePreviewPosition", PREVIEW_PANEL);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The viewing angle the person turned the preview to, so redrawing the sketch keeps it.
@@ -32,7 +37,12 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
     const canvas = canvasRef.current;
     if (!canvas || !hasShape) return;
     installSafariBufferUploads();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch {
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -54,9 +64,18 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
     scene.add(fill);
 
     const controls = new OrbitControls(camera, canvas);
-    // Left and right drag both turn the shape; the wheel button drags it sideways or up and down (as in Tinkercad).
+    installDragZoom(controls);
+    // A left drag always turns the shape; the other two buttons do what they do in the 3D view.
     controls.enablePan = true;
-    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, ...cameraButtonsFor(mouseSchemeRef.current) };
+    const followScheme = (event: PointerEvent) => {
+      Object.assign(controls.mouseButtons, cameraButtonsFor(mouseSchemeRef.current, event));
+    };
+    const resetScheme = () => {
+      Object.assign(controls.mouseButtons, cameraButtonsFor(mouseSchemeRef.current));
+    };
+    canvas.addEventListener("pointerdown", followScheme, { capture: true });
+    const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetScheme });
     // A wheel counted in lines or pages (Firefox, Windows with "scroll one screen at a time") zooms like any other, as in the main view.
     let lastWheelAt = Number.NEGATIVE_INFINITY;
     let wheelDeltaOverride: number | null = null;
@@ -99,10 +118,12 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
       view.current = null;
       resetView.current = null;
       if (state.framed) savedView.current = { position: camera.position.clone(), target: controls.target.clone() };
+      canvas.removeEventListener("pointerdown", followScheme, { capture: true });
+      cameraDragGuard.dispose();
       canvas.removeEventListener("wheel", countWheel, { capture: true });
       canvas.removeEventListener("wheel", endWheel);
       canvas.removeEventListener("webglcontextrestored", render);
-      controls.dispose();
+      disposeOrbitControls(controls);
       observer.disconnect();
       mesh.geometry.dispose();
       material.dispose();

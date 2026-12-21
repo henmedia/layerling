@@ -1,5 +1,12 @@
+import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+export type {
+  LayerlingMcpSketchCircleInput,
+  LayerlingMcpSketchPointInput,
+  LayerlingMcpSketchProfileInput,
+  LayerlingMcpSketchSegmentInput,
+} from "@/lib/mcpSketchProfile";
 
 export const LAYERLING_MCP_ROUTE = "/api/layerling-mcp";
 export const LAYERLING_MCP_STALE_MS = 15_000;
@@ -79,6 +86,8 @@ export type LayerlingMcpShapeSummary = {
   textKerning?: boolean;
   textLetterWidth?: number;
   textFullCircle?: boolean;
+  /** The curve of its own a text runs along (Discussion #1853); null on a circle or straight. */
+  textPath?: WorkplaneShape["textPath"] | null;
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];
@@ -98,6 +107,7 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
@@ -219,6 +229,9 @@ export type LayerlingMcpCommandName =
   | "add_reference_points"
   | "list_reference_points"
   | "remove_reference_points"
+  | "add_guide_lines"
+  | "list_guide_lines"
+  | "remove_guide_lines"
   | "list_notes"
   | "add_note"
   | "update_note"
@@ -233,6 +246,7 @@ export type LayerlingMcpCommandName =
   | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
+  | "create_energy_chain"
   | "create_folding_handle"
   | "reference_image"
   | "set_section_view"
@@ -245,6 +259,7 @@ export type LayerlingMcpCommandName =
   | "open_project"
   | "show_workplane"
   | "focus_mode"
+  | "view_mode"
   | "detail_level"
   | "saved_view"
   | "build_plates"
@@ -343,6 +358,159 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   const unknownId = ids.find((entry) => !known.has(entry));
   if (unknownId !== undefined) throw new Error(`No object with the id ${unknownId}`);
   return ids;
+}
+
+/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge or the curve off. */
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath"]);
+
+/**
+ * The parameters of create_shape and update_object without those sent as null: some assistants send null for every field
+ * they do not use, and a width of null counted as given, so the body kept its old size beside its new teeth.
+ * A colour given by its name ("red") becomes its "#rrggbb" in every action.
+ */
+export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
+  const color = typeof given.color === "string" ? colorWithoutName(given.color) : given.color;
+  const params = color === given.color ? given : { ...given, color };
+  if (action !== "create_shape" && action !== "update_object") return params;
+  const entries = Object.entries(params);
+  const kept = entries.filter(([key, value]) => value !== null || MCP_NULL_FIELDS.has(key));
+  return kept.length === entries.length ? params : Object.fromEntries(kept);
+}
+
+/**
+ * Refuses non-finite or non-numeric values (such as numbers passed as text, NaN, Infinity) for numeric MCP fields
+ * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
+ * assistants send it for every field they do not use.
+ */
+function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (allowNumericString && typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+export function mcpCheckFiniteNumbers(
+  params: Record<string, unknown>,
+  keys: readonly string[],
+  options?: { allowNumericString?: boolean },
+) {
+  const allowNumericString = options?.allowNumericString === true;
+  for (const key of keys) {
+    const value = params[key];
+    if (value !== undefined && value !== null && mcpReadNumeric(value, allowNumericString) === null) {
+      throw new Error(`${key} must be a finite number`);
+    }
+  }
+}
+
+/**
+ * Refuses non-finite, non-numeric, or out-of-range (<= 0, or < 0 when `allowZero` is true) values for numeric MCP
+ * fields so bad input fails cleanly instead of silently clamping to a minimum or falling back to a default.
+ */
+export function mcpCheckPositiveNumbers(
+  params: Record<string, unknown>,
+  keys: readonly string[],
+  options?: { allowZero?: boolean; allowNumericString?: boolean },
+) {
+  const allowNumericString = options?.allowNumericString === true;
+  mcpCheckFiniteNumbers(params, keys, { allowNumericString });
+  const allowZero = options?.allowZero === true;
+  for (const key of keys) {
+    const value = params[key];
+    if (value === undefined || value === null) continue;
+    const numeric = mcpReadNumeric(value, allowNumericString);
+    if (numeric !== null && (allowZero ? numeric < 0 : numeric <= 0)) {
+      throw new Error(allowZero ? `${key} must be 0 or greater` : `${key} must be greater than 0`);
+    }
+  }
+}
+
+/**
+ * Validates `check_layers` numeric parameters against their documented ranges (`minWall: 0` takes two lines of the nozzle).
+ */
+export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
+  mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan"]);
+  mcpCheckPositiveNumbers(params, ["minWall"], { allowZero: true });
+  mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+}
+
+/**
+ * Validates `make_lid` parameters while preserving `normalizeLidOptions` numeric-string coercion.
+ */
+export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
+  mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
+  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"], { allowNumericString: true });
+  mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
+  mcpCheckFiniteNumbers(
+    params,
+    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
+    { allowNumericString: true },
+  );
+}
+
+/**
+ * Refuses unknown enum values for optional string MCP fields instead of silently falling back to defaults.
+ * Undefined and null count as omitted.
+ */
+export function mcpCheckEnum(
+  value: unknown,
+  allowed: readonly string[],
+  name: string,
+  options?: { caseInsensitive?: boolean },
+) {
+  if (value === undefined || value === null) return;
+  const ok = typeof value === "string" && (options?.caseInsensitive
+    ? allowed.some((entry) => entry.toLowerCase() === value.trim().toLowerCase())
+    : allowed.includes(value));
+  if (!ok) {
+    throw new Error(`${name} must be ${allowed.length === 2 ? `${allowed[0]} or ${allowed[1]}` : `one of ${allowed.join(", ")}`}`);
+  }
+}
+
+/**
+ * Reports whether `change_edge_treatment` asks for the exact same size, direction, chamfer angle, and end radius
+ * already stored on `feature`, so repeating the same call does not rebuild geometry or push a duplicate undo step.
+ */
+export function mcpEdgeTreatmentUnchanged(
+  feature: {
+    kind: string;
+    amount: number;
+    chamferAngle?: number;
+    endAmount?: number;
+    concave?: boolean;
+    outward?: boolean;
+  },
+  params: Record<string, unknown>,
+  minAmount = 0.001,
+): boolean {
+  if (feature.kind !== "fillet" && feature.kind !== "chamfer" && feature.kind !== "chamfillet") return false;
+  if (params.amount === "largest") return false;
+  const rawAmount = params.amount === undefined || params.amount === null
+    ? (feature.outward ? -feature.amount : feature.amount)
+    : params.amount;
+  if (typeof rawAmount !== "number" || !Number.isFinite(rawAmount) || rawAmount === 0) return false;
+  const nextOutward = (feature.kind === "fillet" || feature.kind === "chamfer") && !feature.concave && rawAmount < 0;
+  const nextAmount = Math.max(minAmount, Math.abs(rawAmount));
+  if (Math.abs(nextAmount - feature.amount) > 1e-6 || nextOutward !== Boolean(feature.outward)) return false;
+  if (feature.kind !== "fillet") {
+    const rawAngle = params.chamferAngle === undefined || params.chamferAngle === null
+      ? (feature.chamferAngle ?? 45)
+      : params.chamferAngle;
+    if (typeof rawAngle !== "number" || !Number.isFinite(rawAngle)) return false;
+    const clampedAngle = Math.max(feature.kind === "chamfillet" ? 15 : 5, Math.min(feature.kind === "chamfillet" ? 75 : 85, rawAngle));
+    if (Math.abs(clampedAngle - (feature.chamferAngle ?? 45)) > 1e-6) return false;
+  } else {
+    const clearsEnd = params.endAmount === null || params.endAmount === 0;
+    const rawEnd = clearsEnd ? undefined : (params.endAmount ?? feature.endAmount);
+    if (rawEnd !== undefined && (typeof rawEnd !== "number" || !Number.isFinite(rawEnd))) return false;
+    const nextEnd = !feature.concave && !nextOutward && rawEnd !== undefined ? Math.max(minAmount, rawEnd) : undefined;
+    if (nextEnd === undefined ? feature.endAmount !== undefined : feature.endAmount === undefined || Math.abs(nextEnd - feature.endAmount) > 1e-6) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { block, rimFaces, tracking } from "@/lib/cadLid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, MAX_GRIDFINITY_LARGE_PLATE_UNITS, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
 import {
   DIVIDERS_FAILED_MESSAGE,
   DIVIDERS_NEEDS_TOP_MESSAGE,
@@ -19,6 +19,7 @@ import {
   SHELL_GRID_SCREW_SINK,
   SHELL_GRID_MIN_DEPTH,
   SHELL_GRID_PLAY,
+  MAX_SHELL_GRID_UNITS,
   type ShellDividers,
   type ShellGrid,
 } from "@/lib/shellGridLimits";
@@ -109,6 +110,16 @@ function oneSolid(cad: OcctKernel, shape: ShapeHandle, message: string) {
   return solids[0];
 }
 
+/** Simplifies `shape` when that leaves one valid solid, otherwise keeps the valid unsimplified solid. */
+function simplifiedOneSolid(cad: OcctKernel, shape: ShapeHandle, message: string) {
+  try {
+    return oneSolid(cad, cad.simplify(shape), message);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return oneSolid(cad, shape, message);
+  }
+}
+
 /** The cavity of a box open on top as its outline in the rim's plane (one face with one opening), or throws `message`. */
 function cavityOutline(cad: OcctKernel, body: ShapeHandle, message: string) {
   const box = cad.getBoundingBox(body);
@@ -129,7 +140,7 @@ function bounds(points: readonly Cell[]) {
 
 /** The cells the inside holds, the `count` nearest its middle: the grid of the existing baseplate fitted to the outline. */
 export function shellGridCells(polygon: readonly Cell[], count: number): Cell[] {
-  const all = gridfinityOutlineCells(polygon, MAX_GRIDFINITY_LARGE_PLATE_UNITS);
+  const all = gridfinityOutlineCells(polygon, MAX_SHELL_GRID_UNITS);
   if (all.length === 0) throw new Error(GRID_NO_CELL_MESSAGE);
   const b = bounds(polygon);
   const middle = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };
@@ -315,8 +326,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
     // clipped to what the stacked body really takes up, not to the body before (forum 51057).
     const envelope = stackRoom > 0 ? outlineOfStackedBody(cad, original, body, top) : original;
     const standing = pieces.length > 0 ? cad.common(envelope, cad.fuseAll(pieces)) : null;
-    let joined = standing ? cad.simplify(cad.fuseAll([body, standing])) : body;
-    if (pieces.length > 0) joined = oneSolid(cad, joined, DIVIDERS_FAILED_MESSAGE);
+    let joined = standing ? simplifiedOneSolid(cad, cad.fuseAll([body, standing]), DIVIDERS_FAILED_MESSAGE) : body;
     const scoops = dividers.scoops ?? [];
     if (scoops.length > 0) {
       // The compartments are what the body leaves open of the body before it: each a solid of its own. Worked in the
@@ -373,7 +383,10 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         }
         added.push(cad.common(forth(cad.cut(corner, round)), standing[rooms.indexOf(room)]));
       }
-      if (added.length > 0) joined = oneSolid(cad, cad.simplify(cad.fuseAll([joined, ...added])), SCOOPS_FAILED_MESSAGE);
+      // Scoops that all missed the compartments are an error, as walls that all missed the inside are: left out without a
+      // word, nobody could tell why the box came without them.
+      if (added.length === 0) throw new Error(SCOOPS_FAILED_MESSAGE);
+      joined = simplifiedOneSolid(cad, cad.fuseAll([joined, ...added]), SCOOPS_FAILED_MESSAGE);
     }
     const pockets = dividers.pockets ?? [];
     if (pockets.length > 0) {
@@ -402,7 +415,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         return cad.extrude(face, 0, top - low + 1, 0);
       }).filter((prism): prism is ShapeHandle => prism !== null);
       const cut = prisms.length === 0 ? filling : cad.cut(filling, prisms.length === 1 ? prisms[0] : cad.fuseAll(prisms));
-      joined = oneSolid(cad, cad.simplify(cad.fuseAll([joined, cut])), POCKETS_FAILED_MESSAGE);
+      joined = simplifiedOneSolid(cad, cad.fuseAll([joined, cut]), POCKETS_FAILED_MESSAGE);
     }
     result = joined;
     return result;

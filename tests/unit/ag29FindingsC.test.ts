@@ -67,7 +67,7 @@ describe("finding 6: the back text", () => {
     vi.mocked(textFonts.loadGlyphsForText).mockRejectedValueOnce(new Error("letters first"));
     await expect(layeredIconShape({ points, segments }, ICON_TAG_LAYERS, { x: 0, z: 0, elevation: 0, rotation: 0, rotationX: 0, rotationZ: 0 }, [], "keep", {}, null, null, { text: "東京", size: 4, depth: 0.8 }))
       .rejects.toThrow("letters first");
-    expect(textFonts.loadGlyphsForText).toHaveBeenCalledWith("東京");
+    expect(textFonts.loadGlyphsForText).toHaveBeenCalledWith("東京", undefined);
   });
 
   it("the font preview shapes right-to-left text too", () => {
@@ -114,7 +114,7 @@ describe("finding 8: a font with more characters than are kept", () => {
 });
 
 describe("finding 9: fonts of one's own", () => {
-  const notoPath = join(process.cwd(), "node_modules/three/examples/fonts/ttf/kenpixel.ttf");
+  const notoPath = join(process.cwd(), "apps/web/src/fonts/three/ttf/kenpixel.ttf");
   const fileBytes = (path: string) => {
     const buffer = readFileSync(path);
     return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;

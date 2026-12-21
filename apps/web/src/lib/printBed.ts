@@ -1,6 +1,9 @@
+import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
 import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { manifoldRevision } from "@/lib/manifoldHandle";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -24,8 +27,10 @@ const TWIST_STEP_RADIANS = Math.PI / 90;
  * A slope along only lowers the top, so the box still holds it. A body that does not fill its box stays inside it.
  */
 function shapeBoxCorners(shape: WorkplaneShape): THREE.Vector3[] {
-  const halfWidth = shapeWidth(shape) / 2;
-  const halfDepth = shapeDepth(shape) / 2;
+  // A flare at the foot or top reaches outside the body's box (shapeFlare.ts).
+  const flared = flaredHalfExtents(shape);
+  const halfWidth = flared?.x ?? shapeWidth(shape) / 2;
+  const halfDepth = flared?.z ?? shapeDepth(shape) / 2;
   const halfHeight = shape.height / 2;
   const turn = quaternionForShape(shape);
   const corners: THREE.Vector3[] = [];
@@ -127,17 +132,19 @@ type MeshExtent = { minX: number; maxX: number; minZ: number; maxZ: number; minY
  * vertical, a tilted ball). An imported mesh is read in place; a million triangles took seconds and a gigabyte through
  * meshForShape. Null when there is no mesh to measure, and the box stands.
  */
-function measuredMeshExtent(shape: WorkplaneShape): MeshExtent | null {
+function measuredMeshExtent(shape: WorkplaneShape, originX = 0, originZ = 0): MeshExtent | null {
   const extent: MeshExtent = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, minY: Infinity, maxY: -Infinity, reach: 0 };
   let reachSquared = 0;
   const visit = (x: number, y: number, z: number) => {
-    if (x < extent.minX) extent.minX = x;
-    if (x > extent.maxX) extent.maxX = x;
-    if (z < extent.minZ) extent.minZ = z;
-    if (z > extent.maxZ) extent.maxZ = z;
+    const rx = x - originX;
+    const rz = z - originZ;
+    if (rx < extent.minX) extent.minX = rx;
+    if (rx > extent.maxX) extent.maxX = rx;
+    if (rz < extent.minZ) extent.minZ = rz;
+    if (rz > extent.maxZ) extent.maxZ = rz;
     if (y < extent.minY) extent.minY = y;
     if (y > extent.maxY) extent.maxY = y;
-    const distance = x * x + z * z;
+    const distance = rx * rx + rz * rz;
     if (distance > reachSquared) reachSquared = distance;
   };
   try {
@@ -153,12 +160,21 @@ function measuredMeshExtent(shape: WorkplaneShape): MeshExtent | null {
   return extent;
 }
 
+/** Whether a body's mesh can still change without a new object (e.g. text/labels while a font loads). */
+function shapeCanDependOnFont(shape: WorkplaneShape): boolean {
+  if (shape.kind === "text" || shape.kind === "gridfinity") return true;
+  if (shape.textBack || shape.sketchProfile?.back) return true;
+  if (shape.surfaceTexture?.pattern === "text") return true;
+  if (shape.surfaceTextureLayers?.some((layer) => layer.pattern === "text")) return true;
+  return Boolean(shape.groupedShapes?.some(shapeCanDependOnFont));
+}
+
 /**
- * The extents measured so far, kept per body: the warning is worked out again whenever any body changes, with every
- * step of a drag, and a turned import that hangs over was measured corner by corner each time although it had not
- * moved (Antigravity round 40). A changed body is a new object and is measured anew.
+ * The extents measured so far, kept per body and plate origin: the warning is worked out again whenever any body
+ * changes, with every step of a drag, and a turned body that hangs over was measured corner by corner each time
+ * although it had not moved (Antigravity round 40, gp19-19). A changed body is a new object and is measured anew.
  */
-const measuredExtents = new WeakMap<WorkplaneShape, MeshExtent | null>();
+const measuredExtents = new WeakMap<WorkplaneShape, { ox: number; oz: number; revision: number; extent: MeshExtent | null }>();
 
 /**
  * The box of a turned import where it stands, from the box editorMeshCore keeps per import and turn (meshAabb): the
@@ -166,26 +182,37 @@ const measuredExtents = new WeakMap<WorkplaneShape, MeshExtent | null>();
  * is only moved or lifted is not measured again. Null for a body that box does not serve, which is then measured. It
  * has no reach: only a square plate asks for it.
  */
-function placedImportBox(shape: WorkplaneShape): MeshExtent | null {
+function placedImportBox(shape: WorkplaneShape, originX = 0, originZ = 0): MeshExtent | null {
   const mesh = shape.importedMesh;
   // The bodies meshAabb / boundsForShapesOfVertices take from that box (importedMeshTurnedBox), and no other:
   // a wrapped import uses boundsForShapesOfVertices so it gets the tight vertex box rather than its cylinder box.
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || preservesEdgeTreatmentSize(shape)) return null;
   const box = shape.cylinderWrap ? boundsForShapesOfVertices([shape]) : meshAabb(shape);
-  return { ...box, reach: Number.NaN };
+  return {
+    minX: box.minX - originX,
+    maxX: box.maxX - originX,
+    minZ: box.minZ - originZ,
+    maxZ: box.maxZ - originZ,
+    minY: box.minY,
+    maxY: box.maxY,
+    reach: Number.NaN,
+  };
 }
 
 /** measuredMeshExtent, kept per body; on a square plate an import's box comes from the kept box of its turn. */
-function meshExtentOf(shape: WorkplaneShape, round: boolean): MeshExtent | null {
-  if (measuredExtents.has(shape)) return measuredExtents.get(shape) ?? null;
+function meshExtentOf(shape: WorkplaneShape, round: boolean, originX = 0, originZ = 0): MeshExtent | null {
+  const cached = measuredExtents.get(shape);
+  const revision = manifoldRevision();
+  if (cached && cached.ox === originX && cached.oz === originZ && cached.revision === revision) return cached.extent;
   if (!round) {
-    const box = placedImportBox(shape);
+    const box = placedImportBox(shape, originX, originZ);
     if (box) return box;
   }
-  const extent = measuredMeshExtent(shape);
-  // Only an import is kept: a built body's mesh can still change without a new object (a text while its font loads).
-  if (shape.importedMesh) measuredExtents.set(shape, extent);
+  const extent = measuredMeshExtent(shape, originX, originZ);
+  // Skip bodies whose mesh can still change without a new object (a text while its font loads); a body measured
+  // before the mesh kernel was there (a stand-in, e.g. a clamp for two pipes) is measured again once it is.
+  if (!shapeCanDependOnFont(shape)) measuredExtents.set(shape, { ox: originX, oz: originZ, revision, extent });
   return extent;
 }
 
@@ -199,7 +226,15 @@ function meshExtentOf(shape: WorkplaneShape, round: boolean): MeshExtent | null 
  * is a circle `width` across. The turned box comes first; a body whose box does
  * not fit is measured again on its own mesh (round 30), on a square plate too.
  */
-export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, depth: number, height?: number, round = false): BedOverhang[] {
+export function bedOverhangs(
+  shapes: readonly WorkplaneShape[],
+  width: number,
+  depth: number,
+  height?: number,
+  round = false,
+  originX = 0,
+  originZ = 0,
+): BedOverhang[] {
   const halfWidth = width / 2;
   const halfDepth = depth / 2;
   const printed = shapes.filter((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape));
@@ -220,13 +255,18 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     const extentMinY = centreY + minY;
     const extentMaxY = centreY + maxY;
     boundsByShape.set(shape, {
-      footprint: { minX: shape.x + minX, maxX: shape.x + maxX, minZ: shape.z + minZ, maxZ: shape.z + maxZ },
+      footprint: {
+        minX: shape.x - originX + minX,
+        maxX: shape.x - originX + maxX,
+        minZ: shape.z - originZ + minZ,
+        maxZ: shape.z - originZ + maxZ,
+      },
       minY: extentMinY,
       maxY: extentMaxY,
     });
     if (extentMinY < boxBase) boxBase = extentMinY;
   }
-  const meshOf = (shape: WorkplaneShape) => meshExtentOf(shape, round);
+  const meshOf = (shape: WorkplaneShape) => meshExtentOf(shape, round, originX, originZ);
   // The lowest point really printed, found only when some body's box is too tall: the boxes reach lower than the
   // bodies, so only bodies whose box starts below the lowest mesh found so far are measured.
   let meshBase: number | null = null;
@@ -256,7 +296,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     let top = height ? Math.max(0, shapeBounds.maxY - boxBase - height) : 0;
     // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, a
     // body turned at a slant, a deformed body or a cylinder-wrapped arc can gain from its mesh, which is costly to measure on a large one.
-    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap))) {
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap) || Boolean(shapeFlare(shape)))) {
       const mesh = meshOf(shape);
       if (mesh) {
         if (!round) {
@@ -302,4 +342,21 @@ export function keepDismissedOverhangs(dismissed: ReadonlySet<string>, overhangs
   const outside = new Set(overhangs.map((overhang) => overhang.shape.id));
   const kept = [...dismissed].filter((id) => outside.has(id));
   return kept.length === dismissed.size ? dismissed : new Set(kept);
+}
+
+/**
+ * The bodies the warning's "Move onto the plate" button lays back (Discussion #2622): those reaching past the plate's
+ * side. One that is only too tall would not fit anywhere else either, nor one wider or deeper than the plate (on a round
+ * plate, than the square inside its circle, which the packing uses); a locked body and a loose hole stay put.
+ */
+export function overhangIdsToMoveBack(overhangs: readonly BedOverhang[], plate: { width: number; depth: number }, round = false): string[] {
+  const width = round ? plate.width * Math.SQRT1_2 : plate.width;
+  const depth = round ? plate.width * Math.SQRT1_2 : plate.depth;
+  return overhangs
+    .filter((overhang) => {
+      const footprint = shapeBedFootprint(overhang.shape);
+      return footprint.maxX - footprint.minX <= width + 1e-6 && footprint.maxZ - footprint.minZ <= depth + 1e-6;
+    })
+    .filter((overhang) => !overhang.shape.locked && !overhang.shape.hole && !isNonSolidShape(overhang.shape) && (overhang.left > 0.01 || overhang.right > 0.01 || overhang.back > 0.01 || overhang.front > 0.01 || overhang.edge > 0.01))
+    .map((overhang) => overhang.shape.id);
 }

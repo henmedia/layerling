@@ -5,7 +5,8 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, Dices, X } from "lucide-react";
 import { useRef } from "react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import {
   HOLE_PATTERN_MANY_HOLES,
@@ -58,7 +59,7 @@ import {
 } from "@/lib/holePattern";
 import { holePatternScrewPatch, holePatternScrewSize, holePatternScrewSizes } from "@/lib/holePatternShapes";
 import type { ScrewHoleSize } from "@/lib/screwHoleSizes";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const HOLE_FORMS: readonly HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
 const ARRANGEMENTS: readonly HoleArrangement[] = ["grid", "staggered", "perimeter", "random"];
@@ -77,6 +78,7 @@ export function HolePatternPanel({
   thickness,
   holeCount,
   tooMany,
+  countShort,
   ring,
   roundFace,
   boltCircle,
@@ -100,6 +102,7 @@ export function HolePatternPanel({
   thickness: number;
   holeCount: number;
   tooMany: boolean;
+  countShort?: boolean;
   /** Holes round the edge (#1232): the length of the line they go round on, and whether they sit on its corners. */
   ring?: { length: number; onCorners: boolean };
   /** Mounting holes on a round face (a round box's lid): they go evenly round a circle, any number from three. */
@@ -163,6 +166,8 @@ export function HolePatternPanel({
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
       : holeCount === 0
         ? t("holePattern.none")
+        : countShort && !wall
+        ? t("holePattern.countShort", { count: holeCount })
         : random && holeCount < randomCount
         ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
@@ -181,15 +186,21 @@ export function HolePatternPanel({
   const middleOffered = !wall && holeCenterApplies(settings);
   const middleHole = middleOffered && Boolean(settings.centerHole);
   const middleOwnSize = middleHole && holeCenterTakesOwnSize(settings) && settings.centerHoleSize !== undefined;
-  const millimetres = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
+  const millimetres = (value: number) => formatLengthWithUnit(value, workspace);
   const wallNote = wall
     ? wall.closed && wall.columns
       ? t("holePattern.roundWallClosed", { diameter: millimetres(wall.diameter), columns: wall.columns, spacing: millimetres(wall.spacing ?? settings.spacing) })
       : t(wall.closed ? "holePattern.roundWallRandom" : "holePattern.roundWallPart", { diameter: millimetres(wall.diameter) })
     : null;
-  const millimetres2 = (value: number) => (Math.round(value * 10000) / 10000).toLocaleString(numberLocale(), { maximumFractionDigits: 4 });
+  const rackWorkspace = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
+  const millimetres2 = (value: number) => formatLengthWithUnit(value, rackWorkspace);
+  const unitSuffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const rackNumber = (value: number) => {
+    const text = millimetres2(value);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
   // What the rack's slots came to on this face, or why there are none, in a line under the choice.
-  const rackSlots = t("holePattern.rack.slots", { length: millimetres2(RACK_SLOT_LENGTH), width: millimetres2(RACK_SLOT_WIDTH), across: millimetres2(RACK_HOLE_SPACING) });
+  const rackSlots = t("holePattern.rack.slots", { length: rackNumber(RACK_SLOT_LENGTH), width: millimetres2(RACK_SLOT_WIDTH), across: millimetres2(RACK_HOLE_SPACING) });
   // Why a rack's slots do not fit this face, said in the status line instead of the general "no hole fits".
   const rackMiss = forRack && ready && rack && !rack.ok
     ? rack.reason === "narrow"
@@ -207,7 +218,7 @@ export function HolePatternPanel({
             t("holePattern.rack.placed", { spacing: millimetres2(rack.spacing), edge: millimetres2(rack.edge) }),
             rack.units ? "" : t("holePattern.rack.space", { units: rack.space }),
             rack.units && rack.standardHeight !== undefined && Math.abs(rack.height - rack.standardHeight) > 0.05
-              ? t("holePattern.rack.notStandard", { units: rack.units, height: millimetres2(rack.standardHeight), panel: millimetres2(RACK_PANEL_WIDTH), own: millimetres2(rack.height) })
+              ? t("holePattern.rack.notStandard", { units: rack.units, height: millimetres2(rack.standardHeight), panel: rackNumber(RACK_PANEL_WIDTH), own: millimetres2(rack.height) })
               : "",
           ].filter(Boolean).join(" ");
 
@@ -497,6 +508,26 @@ export function HolePatternPanel({
         </div>
       </div> : null}
 
+      {/* By number (Discussion #2803): holes per row and rows of a flat face's grid or staggered pattern. */}
+      {pattern && !wall && !perimeter && !random ? (
+        <>
+          {([["perRow", settings.perRow], ["rowCount", settings.rowCount]] as const).map(([key, value]) => (
+            <EdgeModifierSlider
+              key={key}
+              label={t(`holePattern.${key}`)}
+              value={value ?? 0}
+              min={0}
+              max={40}
+              step={1}
+              decimals={0}
+              workspace={workspace}
+              onChange={(next) => onChange({ [key]: Math.round(next) })}
+            />
+          ))}
+          <p className="hole-pattern-mounting-note">{t("holePattern.countNote")}</p>
+        </>
+      ) : null}
+
       {/* Round the edge (#1232): by spacing or by number, a hole on every corner, or from a start point along the edge. */}
       {perimeter && !wall ? (
         <>
@@ -773,7 +804,7 @@ export function HolePatternPanel({
       ) : null}
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+        <button type="button" className="secondary" disabled={ready && busy} onClick={ready ? onRepick : onCancel}>
           {ready ? t("holePattern.repick") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!ready || holeCount === 0 || tooMany || busy || customMissing} onClick={onApply}>

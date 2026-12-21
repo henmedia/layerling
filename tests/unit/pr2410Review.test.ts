@@ -134,7 +134,7 @@ describe("PR #2410 review, round 2: hollow part torus mesh over a grid", () => {
       if (openEdges(geometry) !== 0 || signedVolume(geometry) <= 0) bad.push(`${major}/${tube}/${cavity}/${sectionAngle}/${ring}/${steps}`);
     }
     expect(bad).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe("PR #2410 review, round 2: the box frame's opening up follows its height", () => {

@@ -69,6 +69,12 @@ html[data-focus-bar="over-panels"] .split-panel {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 70px);
 }
 
+/* Import, Export and Attachments scroll their body: it ends that much higher too, with the docked gap of 34 px (#2909). */
+html[data-focus-bar="over-panels"] .top-action-panel:not(.floating) > .export-dialog-body,
+html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {
+  max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);
+}
+
 .focus-mode-bar-grip {
   display: flex;
   width: 18px;
@@ -182,5 +188,145 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button {
 }
 
 html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled) {
+  color: #f7f2ea;
+}
+
+/* A phone, or a very narrow window: the settings, the help and the way out of focus mode lay beyond the right edge, where
+   nothing reached them. The name gives way first, then the bar is pushed sideways with the finger. */
+@media (max-width: 560px) {
+  .focus-mode-bar {
+    max-width: calc(100% - 8px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .focus-mode-bar > * {
+    flex-shrink: 0;
+  }
+
+  .focus-mode-bar .focus-mode-bar-name {
+    width: auto;
+    min-width: 72px;
+    flex: 1 1 72px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-tabs button {
+    padding: 0 7px;
+  }
+}
+
+/* Preview and presentation (Discussion #2858). The bars leave the editor and give their heights to the view: the
+   ribbon writes its measured height on the page's root itself, so the variables are set here with !important. */
+html[data-view-mode] {
+  --editor-toolbar-height: 0px !important;
+  --editor-toolbar-title-height: 0px;
+  --editor-footer-height: 0px;
+}
+
+html[data-view-mode] .layerling-editor > .secondary-toolbar,
+html[data-view-mode] .layerling-editor > .dashboard-legal.editor-legal,
+html[data-view-mode] .layerling-editor .outliner-panel,
+html[data-view-mode] .layerling-editor .shape-inspector,
+html[data-view-mode] .workplane-stage > .camera-controls,
+html[data-view-mode] .workplane-stage > .grid-settings,
+html[data-view-mode] .workplane-stage > .workplane-empty-hint,
+html[data-view-mode] .workplane-stage > .shape-menu-home {
+  display: none !important;
+}
+
+/* The panels of a tool, at the top right, start below the way back in the preview, as below the focus mode's bar. */
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .split-panel,
+html[data-view-mode="preview"] .top-action-panel {
+  top: 52px;
+}
+
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .split-panel {
+  max-height: calc(100dvh - 66px);
+}
+
+html[data-view-mode="preview"] .top-action-panel:not(.floating) > .export-dialog-body,
+html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action-body {
+  max-height: calc(100dvh - 140px);
+}
+
+/* The presentation keeps the model alone: no view cube, no counter, no status, no panel of a tool. */
+html[data-view-mode="presentation"] .layerling-editor > :not(.editor-body, .view-mode-exit),
+html[data-view-mode="presentation"] .workplane-stage > :not(.workplane-wrap),
+html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-host) {
+  display: none !important;
+}
+
+/* The way back, in the top right corner; in the presentation the turntable beside it. */
+.view-mode-exit {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 50;
+  display: flex;
+  gap: 6px;
+  transition: opacity 0.4s ease;
+}
+
+.view-mode-exit > button {
+  display: inline-flex;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  align-items: center;
+  gap: 6px;
+  color: #634729;
+  font: inherit;
+  font-size: 13px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(72, 53, 32, 0.16);
+  cursor: pointer;
+}
+
+.view-mode-exit > button:hover,
+.view-mode-exit > button:focus-visible,
+.view-mode-exit > button.active {
+  color: var(--group-help);
+}
+
+.view-mode-exit > button.active svg {
+  animation: view-mode-turntable 2.4s linear infinite;
+}
+
+@keyframes view-mode-turntable {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-mode-exit > button.active svg {
+    animation: none;
+  }
+}
+
+.view-mode-exit.resting {
+  opacity: 0;
+}
+
+.view-mode-exit.resting:hover {
+  opacity: 1;
+}
+
+/* A key brings the group back; a click leaves the focus on its button and still lets it fade. Its own rule, so a
+   browser without :has() keeps the one above. */
+.view-mode-exit.resting:has(:focus-visible) {
+  opacity: 1;
+}
+
+html[data-theme="dark"] .view-mode-exit > button {
+  color: #e3d3c0;
+}
+
+html[data-theme="dark"] .view-mode-exit > button:hover,
+html[data-theme="dark"] .view-mode-exit > button.active {
   color: #f7f2ea;
 }

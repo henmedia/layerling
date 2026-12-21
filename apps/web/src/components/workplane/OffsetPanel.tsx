@@ -97,6 +97,7 @@ export function OffsetPanel({
         appliedFeatureCount={appliedFeatureCount}
         reversibleFeatureCount={reversibleFeatureCount}
         historyOptions={historyOptions}
+        workspace={workspace}
         onRemoveFeature={onRemoveFeature}
         onEditFeature={onEditFeature}
       />

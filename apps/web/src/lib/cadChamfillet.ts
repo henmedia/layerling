@@ -435,7 +435,8 @@ export function chamfilletSolid(
     if (chamfered !== null) {
       try {
         cad.release(chamfered);
-      } catch {
+      } catch (releaseError) {
+        if (isKernelMemoryFault(releaseError)) throw releaseError;
         // already gone
       }
     }

@@ -457,6 +457,29 @@ describe("a ball, a band and filling gaps (Discussion #1778)", () => {
     });
   });
 
+  it("paints a band that ends at a flat face level, not diagonally across the sides", () => {
+    // Half a box painted: the band's top lies in the box's top face, or its bottom in the bottom face. The cut once gave
+    // up there, and the band fell back to whole triangles by their middles, corner to corner over every side.
+    for (const size of [20, 200]) {
+      const box = body("box", { width: size, depth: size, height: size, size });
+      for (const [middle, side] of [[0.75, "top"], [0.25, "bottom"]] as const) {
+        const band = stroke({ mode: "height", size: [size, size, size], point: [0, middle * size, 0], normal: [0, 1, 0], band: size / 2 });
+        const painted = paintMeshWithStrokes(kernel, paintBaseMesh(box), [band], [size, size, size]);
+        expect(meshIsClosed(painted.faces, painted.vertices.length)).toBe(true);
+        // Four half sides and the whole end face.
+        expect(areaOf(painted, (color) => color === RED) / size ** 2, `${size} ${side}`).toBeCloseTo(3, 3);
+        painted.faces.forEach((face, index) => {
+          const red = painted.colors[index] === RED;
+          face.forEach((corner) => {
+            const y = painted.vertices[corner][1];
+            if (red) expect(side === "top" ? y : size - y, `${size} ${side}`).toBeGreaterThan(size / 2 - 1e-3);
+            else expect(side === "top" ? y : size - y, `${size} ${side}`).toBeLessThan(size / 2 + 1e-3);
+          });
+        });
+      }
+    }
+  });
+
   it("makes a band across the print's up from a click on any face, and a ball circle when asked", () => {
     const box = body("box", { rotationX: 90 });
     const made = paintStrokeAt(box, { x: 0, y: 12, z: 10 }, { x: 0, y: 0, z: 1 }, { ...DEFAULT_PAINT_TOOL, mode: "height", band: 3 })!;

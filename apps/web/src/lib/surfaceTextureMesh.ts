@@ -130,9 +130,9 @@ export class EdgeTable {
 
 /**
  * Drop triangles that cannot be worked on before anything is computed: coordinates that are not
- * finite (they would spoil size, axis and bottom) and triangles without area.
+ * finite (they would spoil size, axis and bottom) and triangles without area (these not with `keepFlat`).
  */
-function cleanSoup(soup: ArrayLike<number>) {
+function cleanSoup(soup: ArrayLike<number>, keepFlat = false) {
   const count = Math.floor(soup.length / 9);
   const keep = new Uint8Array(count);
   let invalid = 0;
@@ -148,7 +148,7 @@ function cleanSoup(soup: ArrayLike<number>) {
     const ux = soup[i + 3] - soup[i], uy = soup[i + 4] - soup[i + 1], uz = soup[i + 5] - soup[i + 2];
     const wx = soup[i + 6] - soup[i], wy = soup[i + 7] - soup[i + 1], wz = soup[i + 8] - soup[i + 2];
     const area = Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
-    if (!(area >= SURFACE_MIN_AREA)) {
+    if (!keepFlat && !(area >= SURFACE_MIN_AREA)) {
       degenerate += 1;
       continue;
     }
@@ -190,14 +190,32 @@ function typicalEdge(soup: Float64Array) {
   return lengths[Math.floor(lengths.length / 2)];
 }
 
+/** The points at edges with more than two triangles, null when there are none. */
+function crowdedPoints(indices: Uint32Array, vertexCount: number) {
+  if (surfaceMeshReport(indices, vertexCount, false).nonManifoldEdges === 0) return null;
+  const uses = new EdgeTable(indices.length);
+  const crowded = new Uint8Array(vertexCount);
+  for (let t = 0; t < indices.length; t += 3) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = indices[t + k], b = indices[t + ((k + 1) % 3)];
+      const count = uses.get(a, b, 0) + 1;
+      uses.set(a, b, count);
+      if (count > 2) crowded[a] = crowded[b] = 1;
+    }
+  }
+  return crowded;
+}
+
 /**
  * Points closer than 1/10000 mm become one, and then points closer than the weld tolerance (SURFACE_WELD_TOLERANCE, or
  * a twentieth of the typical edge on a finely meshed body) are taken to the first of them; triangles that collapse to a
- * line on the way are dropped. A body without such points comes out as it went in, point for point.
+ * line on the way are dropped. A body without such points comes out as it went in, point for point. Where taking points
+ * together would lay the mesh onto itself (an edge with more than two triangles), those points stay apart. `scale`: the
+ * grid of the first step, per mm.
  */
-function weld(soup: Float64Array) {
+function weld(soup: Float64Array, scale = 1e4) {
   // Numbered on the grid without a text per corner (373 ms to 51 ms for 300,000 triangles); the numbers are the same.
-  const { ids: idx, first } = weldFlatScaled(soup, 1e4, Math.floor(soup.length / 9) * 3);
+  const { ids: idx, first } = weldFlatScaled(soup, scale, Math.floor(soup.length / 9) * 3);
   const verts = new Float64Array(first.length * 3);
   for (let p = 0; p < first.length; p += 1) {
     const corner = first[p] * 3;
@@ -209,81 +227,105 @@ function weld(soup: Float64Array) {
   // wider than the tolerance); the others keep their place and number in order.
   const tolerance = Math.min(SURFACE_WELD_TOLERANCE, typicalEdge(soup) * SURFACE_WELD_EDGE_SHARE);
   const count = verts.length / 3;
-  const leader = new Uint32Array(count);
-  const renumber = new Int32Array(count).fill(-1);
-  let vertices = verts;
-  if (tolerance > 1e-6) {
-    // The kept points lie in cells of the tolerance, found by the hash of their cell. The lists per cell are chains
-    // through flat tables (`head` and `tail` per bucket, `next` per point) instead of a Map of small lists, which took
-    // most of the time on a large body. A chain is walked from its oldest point on, as the list was, and holds the
-    // points of every cell that lands in its bucket: `cellHash` tells them apart, as the Map's key did.
-    let buckets = 16;
-    while (buckets < count * 2) buckets <<= 1;
-    const mask = buckets - 1;
-    const head = new Int32Array(buckets).fill(-1);
-    const tail = new Int32Array(buckets);
-    const next = new Int32Array(count);
-    const cellHash = new Uint32Array(count);
-    const kept = new Float64Array(verts.length);
+  const merge = (apart: Uint8Array | null) => {
+    const leader = new Uint32Array(count);
+    const renumber = new Int32Array(count).fill(-1);
+    let vertices = verts;
     let keptCount = 0;
-    const cell = (c: number) => Math.floor(c / tolerance);
-    const hash = (a: number, b: number, c: number) => (((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) >>> 0);
-    for (let p = 0; p < count; p += 1) {
-      const x = verts[p * 3], y = verts[p * 3 + 1], z = verts[p * 3 + 2];
-      const cx = cell(x), cy = cell(y), cz = cell(z);
-      let found = -1;
-      search: for (let dx = -1; dx <= 1; dx += 1) {
-        for (let dy = -1; dy <= 1; dy += 1) {
-          for (let dz = -1; dz <= 1; dz += 1) {
-            const h = hash(cx + dx, cy + dy, cz + dz);
-            for (let q = head[h & mask]; q !== -1; q = next[q]) {
-              if (cellHash[q] !== h) continue;
-              if (Math.hypot(verts[q * 3] - x, verts[q * 3 + 1] - y, verts[q * 3 + 2] - z) < tolerance) {
-                found = q;
-                break search;
+    if (tolerance > 1e-6) {
+      // The kept points lie in cells of the tolerance, found by the hash of their cell. The lists per cell are chains
+      // through flat tables (`head` and `tail` per bucket, `next` per point) instead of a Map of small lists, which took
+      // most of the time on a large body. A chain is walked from its oldest point on, as the list was, and holds the
+      // points of every cell that lands in its bucket: `cellHash` tells them apart, as the Map's key did.
+      let buckets = 16;
+      while (buckets < count * 2) buckets <<= 1;
+      const mask = buckets - 1;
+      const head = new Int32Array(buckets).fill(-1);
+      const tail = new Int32Array(buckets);
+      const next = new Int32Array(count);
+      const cellHash = new Uint32Array(count);
+      const kept = new Float64Array(verts.length);
+      const cell = (c: number) => Math.floor(c / tolerance);
+      const hash = (a: number, b: number, c: number) => (((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) >>> 0);
+      for (let p = 0; p < count; p += 1) {
+        const x = verts[p * 3], y = verts[p * 3 + 1], z = verts[p * 3 + 2];
+        const cx = cell(x), cy = cell(y), cz = cell(z);
+        let found = -1;
+        if (!apart?.[p]) search: for (let dx = -1; dx <= 1; dx += 1) {
+          for (let dy = -1; dy <= 1; dy += 1) {
+            for (let dz = -1; dz <= 1; dz += 1) {
+              const h = hash(cx + dx, cy + dy, cz + dz);
+              for (let q = head[h & mask]; q !== -1; q = next[q]) {
+                if (cellHash[q] !== h) continue;
+                if (Math.hypot(verts[q * 3] - x, verts[q * 3 + 1] - y, verts[q * 3 + 2] - z) < tolerance) {
+                  found = q;
+                  break search;
+                }
               }
             }
           }
         }
+        if (found >= 0) {
+          leader[p] = found;
+          continue;
+        }
+        leader[p] = p;
+        renumber[p] = keptCount;
+        kept[keptCount * 3] = x;
+        kept[keptCount * 3 + 1] = y;
+        kept[keptCount * 3 + 2] = z;
+        keptCount += 1;
+        if (apart?.[p]) continue;
+        const h = hash(cx, cy, cz);
+        const bucket = h & mask;
+        cellHash[p] = h;
+        next[p] = -1;
+        if (head[bucket] === -1) head[bucket] = p;
+        else next[tail[bucket]] = p;
+        tail[bucket] = p;
       }
-      if (found >= 0) {
-        leader[p] = found;
-        continue;
+      // A copy of its own length: nothing of the longer list stays behind it.
+      vertices = keptCount === count ? kept : kept.slice(0, keptCount * 3);
+    } else {
+      for (let p = 0; p < count; p += 1) {
+        leader[p] = p;
+        renumber[p] = p;
       }
-      leader[p] = p;
-      renumber[p] = keptCount;
-      kept[keptCount * 3] = x;
-      kept[keptCount * 3 + 1] = y;
-      kept[keptCount * 3 + 2] = z;
-      keptCount += 1;
-      const h = hash(cx, cy, cz);
-      const bucket = h & mask;
-      cellHash[p] = h;
-      next[p] = -1;
-      if (head[bucket] === -1) head[bucket] = p;
-      else next[tail[bucket]] = p;
-      tail[bucket] = p;
+      keptCount = count;
     }
-    // A copy of its own length: nothing of the longer list stays behind it.
-    vertices = keptCount === count ? kept : kept.slice(0, keptCount * 3);
-  } else {
+    const out = new Uint32Array(idx.length);
+    let used = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = renumber[leader[idx[t]]], b = renumber[leader[idx[t + 1]]], c = renumber[leader[idx[t + 2]]];
+      if (a !== b && b !== c && a !== c) {
+        out[used] = a;
+        out[used + 1] = b;
+        out[used + 2] = c;
+        used += 3;
+      }
+    }
+    return { vertices, indices: used === out.length ? out : out.slice(0, used), dropped: soup.length / 9 - used / 3, leader, renumber, merged: keptCount < count };
+  };
+  let result = merge(null);
+  // Every point of a cluster at such an edge is kept apart, and all is laid anew. Again for edges that only then show.
+  let apart: Uint8Array | null = null;
+  for (let round = 0; round < 4 && result.merged; round += 1) {
+    const crowded = crowdedPoints(result.indices, result.vertices.length / 3);
+    if (!crowded) break;
+    const size = new Uint32Array(count);
+    for (let p = 0; p < count; p += 1) size[result.leader[p]] += 1;
+    let more = false;
+    apart ??= new Uint8Array(count);
     for (let p = 0; p < count; p += 1) {
-      leader[p] = p;
-      renumber[p] = p;
+      const leader = result.leader[p];
+      if (apart[p] || size[leader] < 2 || !crowded[result.renumber[leader]]) continue;
+      apart[p] = 1;
+      more = true;
     }
+    if (!more) break;
+    result = merge(apart);
   }
-  const out = new Uint32Array(idx.length);
-  let used = 0;
-  for (let t = 0; t < idx.length; t += 3) {
-    const a = renumber[leader[idx[t]]], b = renumber[leader[idx[t + 1]]], c = renumber[leader[idx[t + 2]]];
-    if (a !== b && b !== c && a !== c) {
-      out[used] = a;
-      out[used + 1] = b;
-      out[used + 2] = c;
-      used += 3;
-    }
-  }
-  return { vertices, indices: used === out.length ? out : out.slice(0, used), dropped: soup.length / 9 - used / 3 };
+  return { vertices: result.vertices, indices: result.indices, dropped: result.dropped };
 }
 
 /**
@@ -416,8 +458,28 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
   const welded = weld(cleaned.soup);
   if (welded.indices.length === 0) throw new Error("The body has no usable triangles");
   const tj = closeTJunctions(welded.vertices, welded.indices);
-  const v = welded.vertices;
-  const I = tj.indices;
+  let v = welded.vertices;
+  let I = tj.indices;
+  let lost = cleaned.degenerate + welded.dropped;
+  let tJoints = tj.closed;
+  // Triangles without area belong to a closed mesh too, and points under 1/10000 mm apart can be two on purpose: after
+  // two layers of texture leaving both out tore the body open (Discussion #2232). Then again with all of them, the flat
+  // triangles folded into their neighbours - taken when that closes the body. Not for a body that came open: one triangle
+  // left out leaves three faulty edges at most, so more of them were there before.
+  const before = lost > 0 ? surfaceMeshReport(I, v.length / 3, false) : null;
+  const faults = before ? before.openEdges + before.nonManifoldEdges : 0;
+  if (before && faults > 0 && faults <= 3 * lost) {
+    const all = cleanSoup(soup, true);
+    const fine = weld(all.soup, 1e7);
+    const closed = closeTJunctions(fine.vertices, dropFins(fixCaps(fine.vertices, fine.indices)));
+    const after = surfaceMeshReport(closed.indices, fine.vertices.length / 3, false);
+    if (closed.indices.length > 0 && after.openEdges === 0 && after.nonManifoldEdges <= before.nonManifoldEdges) {
+      v = fine.vertices;
+      I = closed.indices;
+      lost = Math.max(0, all.soup.length / 9 - I.length / 3);
+      tJoints = closed.closed;
+    }
+  }
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < v.length; i += 3) {
@@ -442,7 +504,7 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
     max,
     size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]],
     area,
-    removed: { invalid: cleaned.invalid, degenerate: cleaned.degenerate + welded.dropped, tJoints: tj.closed },
+    removed: { invalid: cleaned.invalid, degenerate: lost, tJoints },
   };
 }
 
@@ -722,20 +784,24 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
     const start = ring[iLo];
     let l1 = start, l2 = start, i = 0, j = 0;
     // A chain that runs over several cuts of its first edge before the other has left the start: start and those
-    // points lie on a line. They are gathered (`run`) and joined to the next point off the line as a fan.
+    // points lie on a line. They are gathered (`run`) and joined to the next point off the line as a fan. Only points of
+    // that one chain: in a triangle squeezed to a line the other chain's lie on it too, and the fan left holes there.
     let run: number[] | null = null;
+    let runOnFirst = false;
     while (i < chain1.length || j < chain2.length) {
       const first = j >= chain2.length || (i < chain1.length && chain1[i].x <= chain2[j].x);
       const pt = first ? chain1[i++] : chain2[j++];
       if (l1 !== l2) {
         if (run) {
-          if (collinear(run[0], run[run.length - 1], pt.id)) run.push(pt.id);
+          if (first === runOnFirst && collinear(run[0], run[run.length - 1], pt.id)) run.push(pt.id);
           else {
             for (let k = 0; k + 1 < run.length; k += 1) emit(run[k], run[k + 1], pt.id, nx, ny, nz, parent);
             run = null;
           }
-        } else if ((l1 === start || l2 === start) && collinear(l1, l2, pt.id)) run = [start, l1 === start ? l2 : l1, pt.id];
-        else emit(l1, l2, pt.id, nx, ny, nz, parent);
+        } else if ((first ? l2 : l1) === start && collinear(l1, l2, pt.id)) {
+          run = [start, first ? l1 : l2, pt.id];
+          runOnFirst = first;
+        } else emit(l1, l2, pt.id, nx, ny, nz, parent);
       }
       if (first) l1 = pt.id;
       else l2 = pt.id;
@@ -1304,9 +1370,11 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
     }
     if (common !== apex) continue;
     // No triangle may lose its area or tilt by more than 60 degrees on the way (a tiny one next to a steep flank would
-    // fold over the flank): then the short edge rather stays.
+    // fold over the flank): then the short edge rather stays. Two points on the same place always go together: nothing
+    // moves, and read back from its triangles (an export, the next texture) the mesh would lie on itself there.
+    const samePlace = Math.hypot(vertices[a * 3] - vertices[b * 3], vertices[a * 3 + 1] - vertices[b * 3 + 1], vertices[a * 3 + 2] - vertices[b * 3 + 2]) < 1e-7;
     let flat = false;
-    for (let q = count[b]; q < count[b + 1] && !flat; q += 1) {
+    for (let q = count[b]; q < count[b + 1] && !flat && !samePlace; q += 1) {
       const f = incident[q] * 3;
       const r0 = find(indices[f]), r1 = find(indices[f + 1]), r2 = find(indices[f + 2]);
       if (r0 === ra || r1 === ra || r2 === ra) continue;

@@ -39,6 +39,9 @@ function projectedFace(points: readonly THREE.Vector3[], normal: THREE.Vector3) 
   return points.map((point) => new THREE.Vector2(point.x, point.y));
 }
 
+/** Up to here a face that repeats its points is still cut into triangles quickly; past it, faces repeating few points are dropped. */
+const MAX_REPEATED_FACE_CORNERS = 1_000;
+
 function triangulateFace(points: readonly THREE.Vector3[]) {
   if (points.length === 3) return [[0, 1, 2] as const];
 
@@ -57,37 +60,67 @@ function triangulateFace(points: readonly THREE.Vector3[]) {
   });
 }
 
-function orientTriangleToObjNormals(
-  triangle: readonly [number, number, number],
-  refs: readonly ObjFaceVertex[],
-  vertices: readonly THREE.Vector3[],
-  normals: readonly THREE.Vector3[],
-): readonly [number, number, number] {
-  const [aIndex, bIndex, cIndex] = triangle;
-  const aRef = refs[aIndex];
-  const bRef = refs[bIndex];
-  const cRef = refs[cIndex];
-  if (aRef.normalIndex === undefined || bRef.normalIndex === undefined || cRef.normalIndex === undefined) {
-    return triangle;
+function resolveObjIndexRange(source: string, start: number, end: number, count: number, label: string) {
+  let at = start;
+  let negative = false;
+  if (at < end) {
+    const first = source.charCodeAt(at);
+    if (first === 45) {
+      negative = true;
+      at += 1;
+    } else if (first === 43) {
+      at += 1;
+    }
   }
+  let value = 0;
+  let digits = 0;
+  while (at < end) {
+    const code = source.charCodeAt(at);
+    if (code < 48 || code > 57) break;
+    value = value * 10 + (code - 48);
+    digits += 1;
+    at += 1;
+  }
+  if (digits === 0 || value === 0 || value > Number.MAX_SAFE_INTEGER) {
+    return resolveObjIndex(source.slice(start, end), count, label);
+  }
+  const parsed = negative ? -value : value;
+  const index = parsed > 0 ? parsed - 1 : count + parsed;
+  if (index < 0 || index >= count) throw new Error(`OBJ ${label} index is out of range`);
+  return index;
+}
 
-  const a = vertices[aRef.vertexIndex];
-  const b = vertices[bRef.vertexIndex];
-  const c = vertices[cRef.vertexIndex];
-  const geometricNormal = new THREE.Vector3()
-    .subVectors(b, a)
-    .cross(new THREE.Vector3().subVectors(c, a));
-  if (geometricNormal.lengthSq() <= 1e-20) return triangle;
+function isObjSpace(source: string, index: number) {
+  const code = source.charCodeAt(index);
+  if (code === 32 || code === 9 || (code >= 10 && code <= 13)) return true;
+  return code > 127 && /\s/.test(source[index]);
+}
 
-  const objNormal = new THREE.Vector3()
-    .add(normals[aRef.normalIndex])
-    .add(normals[bRef.normalIndex])
-    .add(normals[cRef.normalIndex]);
-  if (objNormal.lengthSq() <= 1e-20) return triangle;
-
-  return geometricNormal.dot(objNormal) < 0
-    ? [aIndex, cIndex, bIndex] as const
-    : triangle;
+function orientTriangleFlat(
+  v0: number,
+  v1: number,
+  v2: number,
+  n0: number,
+  n1: number,
+  n2: number,
+  vertices: readonly number[],
+  normals: readonly number[],
+) {
+  if (n0 < 0 || n1 < 0 || n2 < 0) return false;
+  const ax = vertices[v0 * 3], ay = vertices[v0 * 3 + 1], az = vertices[v0 * 3 + 2];
+  const bx = vertices[v1 * 3], by = vertices[v1 * 3 + 1], bz = vertices[v1 * 3 + 2];
+  const cx = vertices[v2 * 3], cy = vertices[v2 * 3 + 1], cz = vertices[v2 * 3 + 2];
+  const ux = bx - ax, uy = by - ay, uz = bz - az;
+  const vx = cx - ax, vy = cy - ay, vz = cz - az;
+  const gx = uy * vz - uz * vy;
+  const gy = uz * vx - ux * vz;
+  const gz = ux * vy - uy * vx;
+  if (gx * gx + gy * gy + gz * gz <= 1e-20) return false;
+  const ox = normals[n0 * 3] + normals[n1 * 3] + normals[n2 * 3];
+  const oy = normals[n0 * 3 + 1] + normals[n1 * 3 + 1] + normals[n2 * 3 + 1];
+  const oz = normals[n0 * 3 + 2] + normals[n1 * 3 + 2] + normals[n2 * 3 + 2];
+  if (ox * ox + oy * oy + oz * oz <= 1e-20) return false;
+  return gx * ox + gy * oy + gz * oz < 0;
 }
 
 function objShapeName(fileName: string) {
@@ -129,15 +162,15 @@ function importedObjShapeFromTriangles(
   const maxDimension = Math.max(sizeX, sizeY, sizeZ);
   if (!Number.isFinite(maxDimension) || maxDimension <= 0) throw new Error("OBJ geometry is empty");
 
-  const centerX = (minX + maxX) / 2;
-  const centerZ = (minZ + maxZ) / 2;
-  // At its full length from the start: a list that grows is copied over and over on the way.
-  const positions = new Array<number>(rawPositions.length);
+  const centerX = minX / 2 + maxX / 2;
+  const centerZ = minZ / 2 + maxZ / 2;
+  // Re-centred in place on the freshly built list: a second list doubled peak memory for a million-triangle OBJ.
   for (let index = 0; index < rawPositions.length; index += 3) {
-    positions[index] = rawPositions[index] - centerX;
-    positions[index + 1] = rawPositions[index + 1] - minY;
-    positions[index + 2] = rawPositions[index + 2] - centerZ;
+    rawPositions[index] -= centerX;
+    rawPositions[index + 1] -= minY;
+    rawPositions[index + 2] -= centerZ;
   }
+  const positions = rawPositions;
 
   // The file's own normals, when every corner has one. Without them none are kept, as for an STL: the view works
   // out the same flat ones, and three more numbers per corner would only fill the memory and the saved design.
@@ -258,14 +291,69 @@ class ObjObjectOverflow extends Error {}
  * layerling selbst geschriebenen Datei trennt zusaetzlich jede `o`-Zeile die
  * Koerper, damit auch gleichfarbige Koerper getrennt bleiben (#2489).
  */
+/** Joins Wavefront OBJ backslash line continuations on v/vn/f lines when the next line starts with a numeric operand. */
+function joinObjContinuations(source: string) {
+  const chunks: string[] = [];
+  let start = 0;
+  let inComment = false;
+  let atLineStart = true;
+  let canContinue = false;
+  const len = source.length;
+  for (let i = 0; i < len; i += 1) {
+    const code = source.charCodeAt(i);
+    if (code === 10 || code === 13) {
+      inComment = false;
+      atLineStart = true;
+      canContinue = false;
+    } else if (atLineStart) {
+      if (code === 32 || code === 9 || (i === 0 && code === 0xfeff)) continue;
+      atLineStart = false;
+      if (code === 35) {
+        inComment = true;
+      } else if (code === 102) { // "f"
+        const after = source.charCodeAt(i + 1);
+        canContinue = after === 32 || after === 9 || after === 92;
+      } else if (code === 118) { // "v" or "vn"
+        const c1 = source.charCodeAt(i + 1);
+        if (c1 === 32 || c1 === 9 || c1 === 92) {
+          canContinue = true;
+        } else if (c1 === 110) {
+          const c2 = source.charCodeAt(i + 2);
+          canContinue = c2 === 32 || c2 === 9 || c2 === 92;
+        }
+      }
+    } else if (code === 35) {
+      inComment = true;
+    } else if (code === 92 && !inComment && canContinue) {
+      const next = source.charCodeAt(i + 1);
+      if (next === 10 || next === 13) {
+        const nlEnd = next === 13 && source.charCodeAt(i + 2) === 10 ? i + 2 : i + 1;
+        let peek = nlEnd + 1;
+        while (peek < len && (source.charCodeAt(peek) === 32 || source.charCodeAt(peek) === 9)) peek += 1;
+        const nextChar = peek < len ? source.charCodeAt(peek) : -1;
+        const isOperand = (nextChar >= 48 && nextChar <= 57) || nextChar === 43 || nextChar === 45 || nextChar === 46 || nextChar === 92;
+        if (isOperand) {
+          chunks.push(source.slice(start, i), " ");
+          i = nlEnd;
+          start = nlEnd + 1;
+        }
+      }
+    }
+  }
+  if (!chunks.length) return source;
+  chunks.push(source.slice(start));
+  return chunks.join("");
+}
+
 function parseObjParts(
-  source: string,
+  rawSource: string,
   materialColors: ReadonlyMap<string, string>,
   legacyAxes = false,
   ignoreVertexColors = false,
   ignoreMaterials = false,
   ignoreObjects = false,
 ) {
+  const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
   const layerlingObj = isLayerlingObj(header);
   const splitByObject = layerlingObj && !ignoreObjects;
@@ -279,9 +367,14 @@ function parseObjParts(
   // such a file never rebuilds it from the file (see `importedShapesFromObj`), so `legacyAxes`
   // leaves it alone.
   const zUp = layerlingZUpExport || (!legacyAxes && isTinkercadObj(header));
-  const vertices: THREE.Vector3[] = [];
+  // Flat coordinate lists instead of THREE.Vector3 per vertex/normal, and direct index scanning over `source`
+  // instead of per-line slice/regex split/object allocations (millions of short-lived objects on large OBJs).
+  const vertices: number[] = [];
+  let vertexCount = 0;
   const vertexColors: Array<string | undefined> = [];
-  const normals: THREE.Vector3[] = [];
+  let hasVertexColors = false;
+  const normals: number[] = [];
+  let normalCount = 0;
   const parts = new Map<string, ObjPart>();
   const seenVertexColors = new Set<string>();
   const seenMaterials = new Set<string>();
@@ -290,68 +383,11 @@ function parseObjParts(
   let objectName: string | undefined;
   let faceCount = 0;
 
-  // Line by line off the text itself: split into lines first, a file of a million lines was a million texts more
-  // at once, on top of the file.
-  const readLine = (sourceLine: string) => {
-    const comment = sourceLine.indexOf("#");
-    const line = (comment < 0 ? sourceLine : sourceLine.slice(0, comment)).trim();
-    if (!line) return;
-    const fields = line.split(/\s+/);
-    const keyword = fields[0];
+  // Reusable token-span buffer for reading a line without allocating arrays.
+  const tokenStarts: number[] = [];
+  const tokenEnds: number[] = [];
 
-    if (keyword === "v") {
-      if (fields.length < 4) throw new Error("OBJ contains an invalid vertex");
-      const x = Number(fields[1]), y = Number(fields[2]), z = Number(fields[3]);
-      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite vertex");
-      vertices.push(new THREE.Vector3(x, y, z));
-      if (fields.length >= 7 && !ignoreVertexColors) {
-        const r = Number(fields[4]), g = Number(fields[5]), b = Number(fields[6]);
-        vertexColors.push(Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b) ? hexColor(r, g, b) : undefined);
-      } else {
-        vertexColors.push(undefined);
-      }
-      return;
-    }
-
-    if (keyword === "vn") {
-      if (fields.length < 4) throw new Error("OBJ contains an invalid normal");
-      const x = Number(fields[1]), y = Number(fields[2]), z = Number(fields[3]);
-      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite normal");
-      normals.push(new THREE.Vector3(x, y, z).normalize());
-      return;
-    }
-
-    if (keyword === "o") {
-      if (splitByObject) {
-        objectIndex += 1;
-        objectName = fields.slice(1).join(" ") || undefined;
-      }
-      return;
-    }
-
-    if (keyword === "usemtl") {
-      material = fields.slice(1).join(" ") || undefined;
-      return;
-    }
-
-    if (keyword !== "f") return;
-    if (fields.length < 4) throw new Error("OBJ contains a face with fewer than three vertices");
-
-    const refs: ObjFaceVertex[] = fields.slice(1).map((token) => {
-      const indices = token.split("/");
-      const vertexIndex = resolveObjIndex(indices[0], vertices.length, "vertex");
-      const normalIndex = indices.length >= 3 && indices[2]
-        ? resolveObjIndex(indices[2], normals.length, "normal")
-        : undefined;
-      return { vertexIndex, normalIndex };
-    });
-    // A corner named twice in a row, also last and first, is one corner; a face left with fewer than three is skipped.
-    const corners = refs.filter((ref, index) => ref.vertexIndex !== refs[(index + refs.length - 1) % refs.length].vertexIndex);
-    if (corners.length < 3) return;
-    refs.splice(0, refs.length, ...corners);
-
-    const vertexColor = vertexColors[refs[0].vertexIndex];
-    const faceMaterial = ignoreMaterials ? undefined : material;
+  const getPart = (vertexColor: string | undefined, faceMaterial: string | undefined) => {
     const colorKey = vertexColor ? `rgb:${vertexColor}` : faceMaterial !== undefined ? `mtl:${faceMaterial}` : "";
     const key = splitByObject ? `obj:${objectIndex}:${colorKey}` : colorKey;
     let part = parts.get(key);
@@ -376,44 +412,250 @@ function parseObjParts(
       };
       parts.set(key, part);
     }
-    const target = part;
+    return part;
+  };
 
-    const points = refs.map((ref) => vertices[ref.vertexIndex]);
-    triangulateFace(points).forEach((triangle) => {
-      const orientedTriangle = orientTriangleToObjNormals(triangle, refs, vertices, normals);
-      orientedTriangle.forEach((faceIndex) => {
-        const ref = refs[faceIndex];
-        const point = vertices[ref.vertexIndex];
-        // zUpToLayerling (meshCoordinates.ts) for a Z-up file, without a list per corner.
-        if (zUp) target.positions.push(point.x, point.z, -point.y);
-        else target.positions.push(point.x, point.y, point.z);
-        if (ref.normalIndex === undefined) {
-          target.completeNormals = false;
-        } else {
-          const normal = normals[ref.normalIndex];
-          if (zUp) target.normals.push(normal.x, normal.z, -normal.y);
-          else target.normals.push(normal.x, normal.y, normal.z);
+  let parsedVertexIndex = 0;
+  let parsedNormalIndex = -1;
+  const parseFaceVertex = (start: number, end: number) => {
+    let slash1 = -1;
+    let slash2 = -1;
+    let slash3 = -1;
+    for (let i = start; i < end; i += 1) {
+      if (source.charCodeAt(i) === 47) {
+        if (slash1 < 0) slash1 = i;
+        else if (slash2 < 0) slash2 = i;
+        else {
+          slash3 = i;
+          break;
         }
+      }
+    }
+    const vertexEnd = slash1 >= 0 ? slash1 : end;
+    parsedVertexIndex = resolveObjIndexRange(source, start, vertexEnd, vertexCount, "vertex");
+    parsedNormalIndex = -1;
+    if (slash2 >= 0) {
+      const normalEnd = slash3 >= 0 ? slash3 : end;
+      if (normalEnd > slash2 + 1) {
+        parsedNormalIndex = resolveObjIndexRange(source, slash2 + 1, normalEnd, normalCount, "normal");
+      }
+    }
+  };
+
+  // Line by line off the text itself, scanning token spans directly without slicing every line or splitting by regex.
+  const readLineRange = (from: number, lineEnd: number) => {
+    let at = from;
+    while (at < lineEnd && isObjSpace(source, at)) at += 1;
+    if (at >= lineEnd) return;
+
+    const kwStart = at;
+    while (at < lineEnd && !isObjSpace(source, at)) at += 1;
+    const kwLen = at - kwStart;
+    const c0 = source.charCodeAt(kwStart);
+
+    // Fast dispatch on the four keywords we handle: "v", "vn", "f", "o", "usemtl".
+    if (kwLen === 1 && c0 === 118) { // "v"
+      let count = 0;
+      while (at < lineEnd && count < 6) {
+        while (at < lineEnd && isObjSpace(source, at)) at += 1;
+        if (at >= lineEnd) break;
+        const s = at;
+        while (at < lineEnd && !isObjSpace(source, at)) at += 1;
+        tokenStarts[count] = s;
+        tokenEnds[count] = at;
+        count += 1;
+      }
+      if (count < 3) throw new Error("OBJ contains an invalid vertex");
+      const x = Number(source.slice(tokenStarts[0], tokenEnds[0]));
+      const y = Number(source.slice(tokenStarts[1], tokenEnds[1]));
+      const z = Number(source.slice(tokenStarts[2], tokenEnds[2]));
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite vertex");
+      vertices.push(x, y, z);
+      if (count >= 6 && !ignoreVertexColors) {
+        const r = Number(source.slice(tokenStarts[3], tokenEnds[3]));
+        const g = Number(source.slice(tokenStarts[4], tokenEnds[4]));
+        const b = Number(source.slice(tokenStarts[5], tokenEnds[5]));
+        if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+          hasVertexColors = true;
+          vertexColors[vertexCount] = hexColor(r, g, b);
+        }
+      }
+      vertexCount += 1;
+      return;
+    }
+
+    if (kwLen === 2 && c0 === 118 && source.charCodeAt(kwStart + 1) === 110) { // "vn"
+      let count = 0;
+      while (at < lineEnd && count < 3) {
+        while (at < lineEnd && isObjSpace(source, at)) at += 1;
+        if (at >= lineEnd) break;
+        const s = at;
+        while (at < lineEnd && !isObjSpace(source, at)) at += 1;
+        tokenStarts[count] = s;
+        tokenEnds[count] = at;
+        count += 1;
+      }
+      if (count < 3) throw new Error("OBJ contains an invalid normal");
+      const x = Number(source.slice(tokenStarts[0], tokenEnds[0]));
+      const y = Number(source.slice(tokenStarts[1], tokenEnds[1]));
+      const z = Number(source.slice(tokenStarts[2], tokenEnds[2]));
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite normal");
+      // Same arithmetic as THREE.Vector3.normalize(): divideScalar(length || 1) -> multiplyScalar(1 / (length || 1)).
+      const inv = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      normals.push(x * inv, y * inv, z * inv);
+      normalCount += 1;
+      return;
+    }
+
+    if (kwLen === 1 && c0 === 102) { // "f"
+      let count = 0;
+      while (at < lineEnd) {
+        while (at < lineEnd && isObjSpace(source, at)) at += 1;
+        if (at >= lineEnd) break;
+        const s = at;
+        while (at < lineEnd && !isObjSpace(source, at)) at += 1;
+        tokenStarts[count] = s;
+        tokenEnds[count] = at;
+        count += 1;
+      }
+      if (count < 3) throw new Error("OBJ contains a face with fewer than three vertices");
+
+      // Fast path for the common case: a 3-corner triangle without per-face array/Vector3 allocations.
+      if (count === 3) {
+        parseFaceVertex(tokenStarts[0], tokenEnds[0]);
+        const v0 = parsedVertexIndex, n0 = parsedNormalIndex;
+        parseFaceVertex(tokenStarts[1], tokenEnds[1]);
+        let v1 = parsedVertexIndex, n1 = parsedNormalIndex;
+        parseFaceVertex(tokenStarts[2], tokenEnds[2]);
+        let v2 = parsedVertexIndex, n2 = parsedNormalIndex;
+        if (v0 === v1 || v1 === v2 || v2 === v0) return;
+
+        const target = getPart(hasVertexColors ? vertexColors[v0] : undefined, ignoreMaterials ? undefined : material);
+        if (orientTriangleFlat(v0, v1, v2, n0, n1, n2, vertices, normals)) {
+          const tv = v1; v1 = v2; v2 = tv;
+          const tn = n1; n1 = n2; n2 = tn;
+        }
+        const i0 = v0 * 3, i1 = v1 * 3, i2 = v2 * 3;
+        if (zUp) {
+          target.positions.push(
+            vertices[i0], vertices[i0 + 2], -vertices[i0 + 1],
+            vertices[i1], vertices[i1 + 2], -vertices[i1 + 1],
+            vertices[i2], vertices[i2 + 2], -vertices[i2 + 1],
+          );
+        } else {
+          target.positions.push(
+            vertices[i0], vertices[i0 + 1], vertices[i0 + 2],
+            vertices[i1], vertices[i1 + 1], vertices[i1 + 2],
+            vertices[i2], vertices[i2 + 1], vertices[i2 + 2],
+          );
+        }
+        if (n0 < 0 || n1 < 0 || n2 < 0) {
+          target.completeNormals = false;
+        } else if (target.completeNormals) {
+          const ni0 = n0 * 3, ni1 = n1 * 3, ni2 = n2 * 3;
+          if (zUp) {
+            target.normals.push(
+              normals[ni0], normals[ni0 + 2], -normals[ni0 + 1],
+              normals[ni1], normals[ni1 + 2], -normals[ni1 + 1],
+              normals[ni2], normals[ni2 + 2], -normals[ni2 + 1],
+            );
+          } else {
+            target.normals.push(
+              normals[ni0], normals[ni0 + 1], normals[ni0 + 2],
+              normals[ni1], normals[ni1 + 1], normals[ni1 + 2],
+              normals[ni2], normals[ni2 + 1], normals[ni2 + 2],
+            );
+          }
+        }
+        faceCount += 1;
+        return;
+      }
+
+      const rawRefs: ObjFaceVertex[] = new Array(count);
+      for (let i = 0; i < count; i += 1) {
+        parseFaceVertex(tokenStarts[i], tokenEnds[i]);
+        rawRefs[i] = { vertexIndex: parsedVertexIndex, normalIndex: parsedNormalIndex >= 0 ? parsedNormalIndex : undefined };
+      }
+      // A corner named twice in a row, also last and first, is one corner; a face left with fewer than three is skipped.
+      const refs = rawRefs.filter((ref, index) => ref.vertexIndex !== rawRefs[(index + rawRefs.length - 1) % rawRefs.length].vertexIndex);
+      if (refs.length < 3) return;
+      // A damaged face that names the same few points over and over: cutting it into triangles grows with the square of its
+      // corners, minutes at 150,000. Compare against the distinct points in this face (not the whole file's vertexCount, which
+      // unrelated vertices inflate). Holes joined to the outline name a point twice, never this often. Left out like others.
+      if (refs.length > MAX_REPEATED_FACE_CORNERS) {
+        const distinct = new Set<number>();
+        for (let i = 0; i < refs.length; i += 1) distinct.add(refs[i].vertexIndex);
+        if (refs.length > 3 * distinct.size) return;
+      }
+
+      const target = getPart(hasVertexColors ? vertexColors[refs[0].vertexIndex] : undefined, ignoreMaterials ? undefined : material);
+      const points = refs.map((ref) => {
+        const base = ref.vertexIndex * 3;
+        return new THREE.Vector3(vertices[base], vertices[base + 1], vertices[base + 2]);
       });
-      faceCount += 1;
-    });
+      triangulateFace(points).forEach((triangle) => {
+        let [aIndex, bIndex, cIndex] = triangle;
+        const aRef = refs[aIndex], bRef = refs[bIndex], cRef = refs[cIndex];
+        if (orientTriangleFlat(
+          aRef.vertexIndex, bRef.vertexIndex, cRef.vertexIndex,
+          aRef.normalIndex ?? -1, bRef.normalIndex ?? -1, cRef.normalIndex ?? -1,
+          vertices, normals,
+        )) {
+          const tmp = bIndex; bIndex = cIndex; cIndex = tmp;
+        }
+        const cornerIndices = [aIndex, bIndex, cIndex];
+        for (let ci = 0; ci < 3; ci += 1) {
+          const ref = refs[cornerIndices[ci]];
+          const pBase = ref.vertexIndex * 3;
+          // zUpToLayerling (meshCoordinates.ts) for a Z-up file, without a list per corner.
+          if (zUp) target.positions.push(vertices[pBase], vertices[pBase + 2], -vertices[pBase + 1]);
+          else target.positions.push(vertices[pBase], vertices[pBase + 1], vertices[pBase + 2]);
+          if (ref.normalIndex === undefined) {
+            target.completeNormals = false;
+          } else if (target.completeNormals) {
+            const nBase = ref.normalIndex * 3;
+            if (zUp) target.normals.push(normals[nBase], normals[nBase + 2], -normals[nBase + 1]);
+            else target.normals.push(normals[nBase], normals[nBase + 1], normals[nBase + 2]);
+          }
+        }
+        faceCount += 1;
+      });
+      return;
+    }
+
+    if (kwLen === 1 && c0 === 111) { // "o"
+      if (splitByObject) {
+        objectIndex += 1;
+        const rest = source.slice(at, lineEnd).trim();
+        objectName = rest ? rest.split(/\s+/).join(" ") : undefined;
+      }
+      return;
+    }
+
+    if (kwLen === 6 && c0 === 117 && source.startsWith("usemtl", kwStart)) {
+      const rest = source.slice(at, lineEnd).trim();
+      material = rest ? rest.split(/\s+/).join(" ") : undefined;
+      return;
+    }
   };
   let nextNl = source.indexOf("\n");
   let nextCr = source.indexOf("\r");
+  let nextHash = source.indexOf("#");
   for (let from = 0; from <= source.length;) {
     if (nextNl >= 0 && nextNl < from) nextNl = source.indexOf("\n", from);
     if (nextCr >= 0 && nextCr < from) nextCr = source.indexOf("\r", from);
+    if (nextHash >= 0 && nextHash < from) nextHash = source.indexOf("#", from);
     if (nextCr >= 0 && (nextNl < 0 || nextCr < nextNl)) {
-      readLine(source.slice(from, nextCr));
+      readLineRange(from, nextHash >= 0 && nextHash < nextCr ? nextHash : nextCr);
       from = nextCr + 1 === nextNl ? nextNl + 1 : nextCr + 1;
     } else {
       const to = nextNl < 0 ? source.length : nextNl;
-      readLine(source.slice(from, to));
+      readLineRange(from, nextHash >= 0 && nextHash < to ? nextHash : to);
       from = to + 1;
     }
   }
 
-  if (!vertices.length || !faceCount) {
+  if (!vertexCount || !faceCount) {
     throw new Error("OBJ has no readable mesh geometry");
   }
   return [...parts.values()].filter((part) => part.positions.length >= 9);

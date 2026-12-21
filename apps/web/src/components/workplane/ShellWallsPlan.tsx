@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { ShellDividerWall, ShellPocket, ShellScoop } from "@/lib/shellGridLimits";
 import { shellScoopSidesOf, shellWallEnds, shellWallFromEnds, shellWallQuad, type ShellCompartment } from "@/lib/shellWalls";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /*
  * Hollow, the dividers set by hand, drawn from above: the inside of the box with its compartments and walls, the
@@ -69,6 +70,7 @@ export function ShellWallsPlan({
   pockets = [],
   pick,
   disabled,
+  wallsDisabled,
   label,
   wallLabel,
   compartmentLabel,
@@ -88,6 +90,8 @@ export function ShellWallsPlan({
   pockets?: readonly ShellPocket[];
   pick: ShellWallsPick;
   disabled?: boolean;
+  /** Locks wall dragging/focus while keeping compartment picking active (used by ShellScoopsEditor). */
+  wallsDisabled?: boolean;
   /** What the drawing is, for a screen reader. */
   label: string;
   wallLabel: (wall: ShellDividerWall, index: number) => string;
@@ -99,6 +103,7 @@ export function ShellWallsPlan({
   onWallRemove: (index: number) => void;
   onDragActiveChange?: (active: boolean) => void;
 }) {
+  const wallsLocked = wallsDisabled ?? disabled;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const drag = useRef<{ index: number; part: "move" | "from" | "to"; x: number; z: number; wall: ShellDividerWall; pointer: number } | null>(null);
   // Screen pixels per millimetre, so that grips and labels keep their size on the screen whatever the box measures.
@@ -137,12 +142,13 @@ export function ShellWallsPlan({
 
   const begin = (event: ReactPointerEvent<SVGElement>, index: number, part: "move" | "from" | "to") => {
     event.stopPropagation();
+    if (wallsLocked) return;
     onPick({ type: "wall", index });
-    if (disabled || event.button > 0) return;
+    if (event.button > 0) return;
     const at = place(event);
     drag.current = { index, part, x: at.x, z: at.z, wall: walls[index], pointer: event.pointerId };
     try {
-      svgRef.current?.setPointerCapture?.(event.pointerId);
+      capturePointer(svgRef.current, event.pointerId);
     } catch {
       // A pointer the browser no longer knows cannot be held; the drag then ends where the pointer leaves the drawing.
     }
@@ -168,7 +174,7 @@ export function ShellWallsPlan({
     onDragActiveChange?.(false);
   };
   const keys = (event: ReactKeyboardEvent<SVGElement>, index: number) => {
-    if (disabled) return;
+    if (wallsLocked) return;
     if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
       onWallRemove(index);
@@ -208,6 +214,7 @@ export function ShellWallsPlan({
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
+      onLostPointerCapture={end}
     >
       <defs>
         <clipPath id={clipId}><polygon points={points(room.outline)} /></clipPath>
@@ -231,10 +238,11 @@ export function ShellWallsPlan({
               data-testid="shell-walls-compartment"
               onPointerDown={(event) => {
                 event.stopPropagation();
+                if (disabled) return;
                 onPick(chosen ? null : { type: "compartment", index });
               }}
               onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
+                if (disabled || (event.key !== "Enter" && event.key !== " ")) return;
                 event.preventDefault();
                 onPick(chosen ? null : { type: "compartment", index });
               }}
@@ -268,18 +276,18 @@ export function ShellWallsPlan({
           className={`shell-walls-plan-reach ${wall.dir === "x" ? "across" : "along"}`}
           {...box(wall, reach)}
           role="button"
-          tabIndex={disabled ? -1 : 0}
+          tabIndex={wallsLocked ? -1 : 0}
           aria-label={wallLabel(wall, index)}
           aria-pressed={pick?.type === "wall" && pick.index === index}
           data-testid="shell-walls-wall"
           onPointerDown={(event) => begin(event, index, "move")}
           onFocus={() => {
-            if (!drag.current && !(pick?.type === "wall" && pick.index === index)) onPick({ type: "wall", index });
+            if (!wallsLocked && !drag.current && !(pick?.type === "wall" && pick.index === index)) onPick({ type: "wall", index });
           }}
           onKeyDown={(event) => keys(event, index)}
         />
       ))}
-      {picked && pick?.type === "wall" && !disabled ? (["from", "to"] as const).map((part) => {
+      {picked && pick?.type === "wall" && !wallsLocked ? (["from", "to"] as const).map((part) => {
         const end = shellWallEnds(shown(picked))[part === "from" ? 0 : 1];
         return (
           <circle

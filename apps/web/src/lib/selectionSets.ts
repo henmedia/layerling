@@ -10,7 +10,12 @@ export type SelectionSet = { name: string; ids: string[] };
 export const MAX_SELECTION_SETS = 50;
 export const MAX_SELECTION_SET_NAME = 60;
 const MAX_IDS = 20_000;
+const MAX_ID_LENGTH = 200;
 const STORAGE_PREFIX = "layerling.selectionSets.";
+/** Storage key for one design's selection sets in localStorage. */
+export function selectionSetsStorageKey(projectId: string): string {
+  return STORAGE_PREFIX + projectId;
+}
 /** Fired on the window when the sets of a design have changed; `detail` is its project id. */
 export const SELECTION_SETS_EVENT = "layerling:selection-sets";
 
@@ -28,7 +33,7 @@ export function normalizeSelectionSets(value: unknown): SelectionSet[] | null {
     const { name: rawName, ids: rawIds } = entry as { name?: unknown; ids?: unknown };
     const name = normalizeSelectionSetName(rawName);
     if (!name || !Array.isArray(rawIds) || sets.some((set) => set.name === name)) continue;
-    const ids = [...new Set(rawIds.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 200))].slice(0, MAX_IDS);
+    const ids = [...new Set(rawIds.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= MAX_ID_LENGTH))].slice(0, MAX_IDS);
     if (ids.length) sets.push({ name, ids });
   }
   return sets.length ? sets : null;
@@ -67,7 +72,10 @@ export function freeSelectionSetName(sets: readonly SelectionSet[], numbered: (n
 
 /** Keeps `ids` under `name`; a set of that name takes the new objects and stays where it is. */
 export function withSelectionSet(sets: readonly SelectionSet[], name: string, ids: readonly string[]): SelectionSet[] {
-  const set = { name: normalizeSelectionSetName(name), ids: [...new Set(ids)] };
+  const normalizedName = normalizeSelectionSetName(name);
+  const members = [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= MAX_ID_LENGTH))].slice(0, MAX_IDS);
+  if (!normalizedName || members.length === 0) return [...sets];
+  const set = { name: normalizedName, ids: members };
   return sets.some((entry) => entry.name === set.name) ? sets.map((entry) => (entry.name === set.name ? set : entry)) : [...sets, set];
 }
 
@@ -85,6 +93,37 @@ export function withRenamedSelectionSet(sets: readonly SelectionSet[], name: str
  */
 export function selectionSetIds(set: SelectionSet, shapes: readonly { id: string }[]): string[] {
   const exact = new Set(set.ids);
-  const bases = new Set(set.ids.map(localIdBase));
+  const bases = new Set(set.ids.filter((id) => !id.includes("-bore-")).map(localIdBase));
   return shapes.filter((shape) => exact.has(shape.id) || (bases.has(localIdBase(shape.id)) && !shape.id.includes("-bore-"))).map((shape) => shape.id);
+}
+
+/**
+ * Count of matching shapes for each set, indexing `shapes` once so rendering up to MAX_SELECTION_SETS rows
+ * scales linearly with the number of shapes instead of O(sets * shapes).
+ */
+export function selectionSetCounts(sets: readonly SelectionSet[], shapes: readonly { id: string }[]): number[] {
+  if (sets.length === 0) return [];
+  const exactIds = new Set<string>();
+  const byBase = new Map<string, string[]>();
+  for (const shape of shapes) {
+    exactIds.add(shape.id);
+    if (!shape.id.includes("-bore-")) {
+      const base = localIdBase(shape.id);
+      const bucket = byBase.get(base);
+      if (bucket) bucket.push(shape.id);
+      else byBase.set(base, [shape.id]);
+    }
+  }
+  return sets.map((set) => {
+    const matched = new Set<string>();
+    for (const id of set.ids) {
+      if (exactIds.has(id)) matched.add(id);
+      if (id.includes("-bore-")) continue;
+      const bucket = byBase.get(localIdBase(id));
+      if (bucket) {
+        for (const shapeId of bucket) matched.add(shapeId);
+      }
+    }
+    return matched.size;
+  });
 }

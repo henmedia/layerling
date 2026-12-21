@@ -3,12 +3,19 @@ import { setLanguage } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 import { libraryShapeAssets, shapeAssetMenuLabel } from "@/lib/shapeCatalog";
 import {
+  CLOSED_SECTIONS_STORAGE_KEY,
+  HIDDEN_SECTIONS_STORAGE_KEY,
+  MY_SHAPES_COLLAPSED_STORAGE_KEY,
   RECENT_SHAPE_LIMIT,
   SHAPE_LIBRARY_SECTIONS,
   customRecentShapeId,
   customRecentShapeKey,
   normalizeRecentShapes,
+  readClosedSections,
+  readHiddenSections,
+  readMyShapesCollapsed,
   rememberRecentShape,
+  resolveFavoriteShapes,
   resolveRecentShapes,
   searchShapeLibrary,
   shapeLibrarySections,
@@ -57,7 +64,7 @@ describe("the shape library's sections (#1170)", () => {
 describe("searching the shape library (#1170)", () => {
   it("finds the port opening by USB, through the words of the command search", () => {
     setLanguage("en", false);
-    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 6, shapes: [expect.objectContaining({ id: "port" })] })]);
+    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 7, shapes: [expect.objectContaining({ id: "port" })] })]);
   });
 
   it("shows what really matches for a word with several meanings: pipe is the cylinder, the tube and the pipe clamp", () => {
@@ -68,9 +75,15 @@ describe("searching the shape library (#1170)", () => {
   it("finds by the name in the current language, by German words and by the English name in any language", async () => {
     await setLanguage("fr", false);
     // "Charnière", the hinge's French name, typed without its accent; no search word of the command search has it.
-    expect(found("charniere")).toEqual(["hinge"]);
+    // The building bricks' hinge plates are "Plaque charnière" in French.
+    expect(found("charniere")).toEqual(["hinge", "brick-hinge", "brick-hingeWide"]);
     expect(found("ressort")).toEqual(["spring"]);
-    expect(found("gear")).toEqual(["gear", "wormGearSet"]);
+    // The building bricks' gears are found by their English name too.
+    expect(found("gear")).toEqual(["gear", "wormGearSet", "brick-gear", "brick-gearMedium", "brick-gearLarge"]);
+    // The building bricks' beams, crank and gutter by their English names as well.
+    expect(found("beam")).toEqual(["brick-beam", "brick-beamLong"]);
+    expect(found("crank")).toEqual(["brick-crank"]);
+    expect(found("gutter")).toEqual(["brick-gutter"]);
     expect([...found("Gewinde")].sort()).toEqual(["thread", "threadInsert"]); // the thread insert is found by "Gewinde" too, through its keywords
     await setLanguage("en", false);
     expect(found("charniere")).toEqual([]);
@@ -188,5 +201,44 @@ describe("recently used shapes (#1170, #2664)", () => {
     expect(resolveRecentShapes(recentIds, lib, [])).toEqual([
       { kind: "library", key: "box", shape: { id: "box", name: "Box" } },
     ]);
+  });
+});
+
+describe("favorite shapes and section storage (Discussion #2809)", () => {
+  it("resolves favorite library shapes in the favorites bar's order, maps merged ids and drops tools or unknown ids", () => {
+    const resolved = resolveFavoriteShapes(
+      ["fillet", "shape-gear", "export", "shape-unknown", "shape-vesaPlate100", "shape-threadInsert", "shape-magnetPocket", "shape-box", "shape-vesaPlate75"],
+      libraryShapeAssets,
+    );
+    expect(resolved.map((shape) => shape.id)).toEqual(["gear", "vesaPlate75", "box"]);
+  });
+
+  it("keeps recent, favorites and custom in hidden/closed storage across reloads and drops unknown ids", () => {
+    const store = new Map<string, string>();
+    const originalWindow = globalThis.window;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        localStorage: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => { store.set(key, value); },
+        },
+      },
+    });
+    try {
+      store.set(CLOSED_SECTIONS_STORAGE_KEY, JSON.stringify(["recent", "favorites", "holes", "custom", "unknown"]));
+      expect(readClosedSections()).toEqual(["recent", "favorites", "holes"]);
+
+      store.set(HIDDEN_SECTIONS_STORAGE_KEY, JSON.stringify(["custom", "recent", "favorites", "basic", "unknown"]));
+      expect(readHiddenSections()).toEqual(["custom", "recent", "favorites", "basic"]);
+
+      expect(readMyShapesCollapsed()).toBeNull();
+      store.set(MY_SHAPES_COLLAPSED_STORAGE_KEY, "true");
+      expect(readMyShapesCollapsed()).toBe(true);
+      store.set(MY_SHAPES_COLLAPSED_STORAGE_KEY, "false");
+      expect(readMyShapesCollapsed()).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
+    }
   });
 });

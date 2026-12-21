@@ -27,6 +27,8 @@ Un corp care iese peste marginea platformei de printare este marcat. Un mesaj î
 
 Avertismentul nu te oprește din lucru. Este un indiciu, ca să nu afli abia în slicer că piesa este prea mare. O piesă prea mare poate fi adesea împărțită: taie-o în două cu {{ui:editor.tool.split}} și printează cele două jumătăți separat.
 
+Butonul {{ui:status.bedOverhangMove}} din mesaj pune corpurile care depășesc lateral înapoi pe placă, în jurul a tot restului; [[Ctrl+Z]] anulează.
+
 Dacă îți pui piesele intenționat lângă platformă, fă clic pe cruciulița din mesaj. Avertismentul dispare atunci exact pentru aceste corpuri. Dacă unul dintre ele încape din nou și îl muți afară mai târziu, sau dacă iese un alt corp, mesajul revine. Corpurile ascunse nu se iau niciodată în calcul, așa că și ascunderea pieselor parcate funcționează.
 
 ## Așezarea corectă a piesei
@@ -52,13 +54,15 @@ Cât de abrupt reușește imprimanta ta se stabilește în setări, sub {{ui:wor
 
 O piesă printată înclinată pe o muchie, de pildă la 45°, nu are adesea nevoie de suporturi: fețele ei sunt suficient de abrupte. Dar stă pe o muchie subțire și se poate răsturna. {{ui:supportRib.title}} o ține: o nervură subțire stă sub fața ei inferioară, la mică distanță, pe un picior oval, iar punți minuscule țin piesa de ea. Rotește mai întâi piesa pe muchie și lasă-o să stea pe platformă.
 
+![O placă printată înclinată la 45°, ținută de o nervură de sprijin sub fața ei inferioară.](shot:support-rib)
+
 1. Selectează piesa și fă clic pe {{ui:supportRib.title}} în grupul {{ui:editor.section.splitShape}} din panglică, fă clic dreapta pe piesă sau caută-o cu [[Ctrl]]+[[K]].
 2. Fă clic pe fața inferioară unde ar trebui să stea nervura. Fața trebuie să privească în jos, să aibă o pantă între 15° și 75° și să ajungă până la platformă; nervura stă drept în jos de-a lungul feței, pornind de la clicul tău. Dacă muchia de jos a piesei este rotunjită sau teșită, fața se poate opri până la 3 mm deasupra platformei: fă clic pe fața plată de deasupra rotunjirii.
 3. Setează {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} și {{ui:supportRib.firstLayer}} ca în slicerul tău. Nervura are grosimea a două linii ale duzei, distanța până la piesă este o jumătate de linie; fiecare punte are lățimea unei linii și exact un strat înălțime și se află pe un strat al printării, astfel încât slicerul o printează ca o singură linie subțire care se rupe curat. {{ui:supportRib.height}} este cât de sus urcă nervura pe față (la jumătate la început), {{ui:supportRib.bridgeSpacing}} cât de departe sunt punțile una de alta, în straturi întregi.
 4. Sub {{ui:supportRib.more}} se pot seta manual grosimea, distanța, lățimea punților și grosimea piciorului (până atunci ele urmează duza și straturile), la fel ca lățimea piciorului și rotunjirile acolo unde nervura întâlnește piciorul și în vârful ei. Cu {{ui:supportRib.bridgeGap}} peste 0, punțile nu mai pătrund în piesă, ci se opresc la acea distanță înaintea ei, măsurată în strat: slicerul printează atunci fiecare punte ca o traiectorie proprie, care ține piesa prin turtirea liniei sale și se desprinde fără urmă (o jumătate de linie, 0,2 mm pentru o duză de 0,4 mm, este un bun punct de plecare). Mărește odată cu asta {{ui:supportRib.gap}}, ca punțile să treacă totuși peste o parte din ea.
 5. {{ui:supportRib.apply}} adaugă nervura. Cu {{ui:supportRib.bundle}} (activat la început), nervura și piesa sunt grupate într-un pachet: se mișcă împreună și ajung în slicer ca două corpuri alăturate, unite prin punți în timpul printării.
 
-Nervura este un corp de tip plasă (mesh): pentru a o modifica, șterge-o și fă-o din nou. Fiecare clic face o nervură; pentru mai multe, fă clic pe {{ui:supportRib.repick}} sau repetă-o cu {{ui:editor.tool.array}}. Nervura nu trebuie să intre în piesă nicăieri, iar piesa trebuie să stea pe platformă - altfel fereastra spune de ce. Setările tale sunt păstrate în acest browser pentru următoarea nervură.
+Nervura este un corp de tip plasă (mesh): pentru a o modifica, șterge-o și fă-o din nou. Fiecare utilizare face o nervură; pentru a alege altă față înainte de creare, fă clic pe {{ui:supportRib.repick}}, iar pentru mai multe nervuri deschide din nou instrumentul sau repetă nervura cu {{ui:editor.tool.array}}. Nervura nu trebuie să intre în piesă nicăieri, iar piesa trebuie să stea pe platformă - altfel fereastra spune de ce. Setările tale sunt păstrate în acest browser pentru următoarea nervură.
 
 {{ui:clearance.title}} și {{ui:printCheck.title}} cunosc nervura: faptul că punțile ei pătrund în piesă și că nervura și punțile ei sunt subțiri și au un strat înălțime peste distanță este intenționat și nu se raportează. O nervură făcută cu layerling 1.148.0 nu poartă încă acest marcaj; fă-o din nou și verificările o vor omite.
 
@@ -92,7 +96,7 @@ Ce nu poate arăta hârtia este cum deviază imprimanta ta: plasticul se contrac
 
 ## Verificarea printării
 
-{{ui:editor.tool.printCheck}}, lângă {{ui:editor.tool.clearance}} în {{ui:editor.group.combine}}, se uită la obiectele selectate, sau la toate obiectele vizibile când nu este selectat nimic, și spune într-o singură fereastră ce ar merge prost la printare. Fiecare dintre cele cinci linii ale sale este verde când nu a găsit nimic și portocalie, cu ce și unde, când a găsit:
+{{ui:editor.tool.printCheck}}, lângă {{ui:editor.tool.clearance}} în {{ui:editor.group.print}}, se uită la obiectele selectate, sau la toate obiectele vizibile când nu este selectat nimic, și spune într-o singură fereastră ce ar merge prost la printare. Fiecare dintre cele cinci linii ale sale este verde când nu a găsit nimic și portocalie, cu ce și unde, când a găsit:
 
 - **{{ui:printCheck.thin.title}}**: locuri mai subțiri decât două linii ale duzei - 0,8 mm cu o duză de 0,4 mm. Slicerul omite un asemenea perete sau îl printează ca o singură linie slabă. Alege duza sub {{ui:printCheck.nozzle}} în partea de sus a ferestrei (de la 0,2 la 0,8 cu un clic, oricare alta în câmp). Locurile subțiri sunt colorate în roșu cu o grilă deschisă pe corpuri, iar linia numește cel mai subțire loc și cât de multă suprafață este prea subțire. Locurile mai mici de 1 mm² și muchiile ascuțite, cum este muchia unei pene, sunt omise.
 - **{{ui:printCheck.floating.title}}**: un corp, sau o parte separată a unuia, care nu atinge nici platforma, nici o altă piesă (în limita a 0,05 mm). Ar fi printat în aer. O piesă care se sprijină pe o piesă care stă este în regulă.
@@ -107,6 +111,8 @@ Ce nu poate arăta hârtia este cum deviază imprimanta ta: plasticul se contrac
 ### Analiza printării și vederea pe straturi
 
 {{ui:editor.tool.layerCheck}}, lângă {{ui:editor.tool.printCheck}}, merge un pas mai departe: taie obiectele selectate (sau pe toate cele vizibile) în straturile pe care le depune imprimanta ta și compară fiecare strat cu cel de dedesubt, totul dintr-o dată. Nu trebuie să răsfoiești straturile ca să găsești o problemă: fereastra enumeră **constatările** sale, mai întâi problemele (roșu), apoi indiciile (galben), de jos în sus. Fiecare linie spune unde și cât de grav, de exemplu „Stratul 83–97 (16,6–19,4 mm): Surplomb 62°, 1,4 cm²”, și ce ajută. Straturile consecutive cu aceeași problemă în același loc formează o singură constatare.
+
+![Analiza la printare a unei bile.](shot:layer-view)
 
 Înainte de a se uita la straturi, verifică întregul: o piesă care pătrunde în patul de printare ({{ui:finding.kind.inBed}}; straturile de sub planul de lucru nu se numără), o piesă care plutește deasupra lui, o plasă care nu este închisă, o piesă mai mare decât imprimanta aleasă în setări. Apoi, strat cu strat: {{ui:finding.kind.unsupported}} (un loc care începe fără nimic sub el, cum sunt brațele unui T), {{ui:finding.kind.overhang}} (un indiciu de la 45°, o problemă de la 60° față de verticală), {{ui:finding.kind.bridge}} (un indiciu de la o deschidere de 10 mm), {{ui:finding.kind.thinWall}} (sub două linii ale duzei), {{ui:finding.kind.smallIsland}} (un loc separat sub 2 mm² care continuă 2 mm sau mai mult) și {{ui:finding.kind.adhesion}}. Alege {{ui:layerCheck.layerHeight}} și {{ui:layerCheck.nozzle}} în partea de sus; limitele se află sub {{ui:layerCheck.advanced}}. Locurile sub 0,05 mm², cum este un vârf sau ultimul strat, nu sunt evaluate. Verificarea rulează în fundal cu o bară; {{ui:layerCheck.stop}} o oprește imediat.
 

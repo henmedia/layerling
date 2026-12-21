@@ -23,12 +23,28 @@ function openDatabase(): Promise<IDBDatabase> {
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "id" });
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open the font list"));
-    request.onblocked = () => reject(new Error("The font list is busy in another tab"));
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error("Could not open the font list"));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The font list is busy in another tab"));
+    };
   });
 }
 
@@ -129,8 +145,8 @@ async function registerStoredFonts(onlyMissing: boolean) {
 
 /** Keeps a font in this browser and makes it usable at once. */
 export async function storeCustomFont(typeface: CustomTypeface) {
-  registerCustomFont(typeface, true);
   await withStore("readwrite", (store) => store.put({ id: typeface.id, name: typeface.name, addedAt: Date.now(), data: typeface.data } satisfies StoredFont));
+  registerCustomFont(typeface, true);
   announceChange();
 }
 
@@ -146,7 +162,11 @@ export async function deleteStoredCustomFont(id: string) {
 /** Calls back when another tab added or removed a font. */
 export function onStoredCustomFontsChanged(listener: () => void) {
   if (typeof BroadcastChannel === "undefined") return () => undefined;
-  const channel = new BroadcastChannel(CHANGE_CHANNEL);
-  channel.onmessage = () => listener();
-  return () => channel.close();
+  try {
+    const channel = new BroadcastChannel(CHANGE_CHANNEL);
+    channel.onmessage = () => listener();
+    return () => channel.close();
+  } catch {
+    return () => undefined;
+  }
 }

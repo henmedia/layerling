@@ -117,6 +117,22 @@ import {
 
 export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "wrinkle", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
+/**
+ * The patterns as the picker lists them, in groups by what they look like and what they are for (Discussion #2842):
+ * the patterns for a grip, the geometric ones, cloth and rope, nature and materials, the walls and roofs of model
+ * buildings, and what is one's own. Sorted by name they would stand at another place in every language. Every pattern
+ * is in exactly one group. SURFACE_TEXTURE_PATTERNS keeps the order the patterns were built in: that is what the MCP
+ * tool lists, and it must not change.
+ */
+export const SURFACE_TEXTURE_PATTERN_GROUPS = [
+  { id: "grip", patterns: ["grooves", "knurl", "bumps"] },
+  { id: "geometric", patterns: ["honeycomb", "squares", "triangles", "cells", "topographic"] },
+  { id: "fabric", patterns: ["knit", "rope", "weave", "carbon"] },
+  { id: "material", patterns: ["bark", "wood", "grain", "hammered", "wrinkle", "cracks"] },
+  { id: "building", patterns: ["bricks", "stones", "siding", "timber", "roof"] },
+  { id: "own", patterns: ["image", "text"] },
+] as const satisfies readonly { id: string; patterns: readonly SurfaceTexturePattern[] }[];
+export type SurfaceTexturePatternGroup = (typeof SURFACE_TEXTURE_PATTERN_GROUPS)[number]["id"];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
 export const SURFACE_TEXTURE_PROFILES = ["round", "pointed", "flat", "dome"] as const;
@@ -585,6 +601,13 @@ export type SurfaceTextureSettings = {
   tileGap: number;
   /** Squares and triangles: the first row starts right at the bottom edge and reaches down to the first layer (for a brim). */
   tileFromBottom: boolean;
+  /**
+   * Squares as a checkerboard (Discussion #2801): every other square, as the dark ones of a chessboard, only this share
+   * less deep (raised: less high), 0 to 1. 0: all alike; 1: they stay at the surface, and only the others stand out or
+   * are pressed in - with the pattern as a part of its own, the board's second colour. Round a body an even number goes
+   * round, so the board closes at the seam (see fitTiles).
+   */
+  tileChecker: number;
   /** Bark: which tree's (the spacing is the size of its pieces or marks). */
   barkType: SurfaceTextureBarkType;
   /** Wood grain: which wood, and how the piece was cut from the trunk. */
@@ -692,6 +715,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   roofGap: 0.3,
   tileGap: 2,
   tileFromBottom: false,
+  tileChecker: 0,
   barkType: "oak",
   woodType: "oak",
   woodCut: "log",
@@ -751,6 +775,7 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   roofWidth: [0, 200],
   roofGap: [0, 5],
   tileGap: [0.2, 50],
+  tileChecker: [0, 1],
   ringWidth: [0.3, 20],
   woodKnots: [0, 12],
   woodWobble: [0, 1],
@@ -890,6 +915,13 @@ const TILE_SNAP = 1.25 * SURFACE_MIN_EDGE;
  */
 const TILE_COST = 160;
 const TILE_CUT_LIMIT = 2;
+/**
+ * The same for honeycomb, cells and bumps: about how many triangles one of them makes, measured on a box, and
+ * how far beyond the budget the cut may go. Further than for tiles: a pattern of a few thousand cells is cut as ever,
+ * only one that would take minutes and millions of triangles is not (honeycomb 1 mm wide on a 100 mm cube made 4.6 million).
+ */
+const CELL_COST: Partial<Record<SurfaceTexturePattern, number>> = { honeycomb: 140, cells: 110, bumps: 42 };
+const CELL_CUT_LIMIT = 4;
 /** Around a cylinder a whole number of cells, stitches, strands, stakes or tiles goes round. */
 const ROUND_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "cells", "hammered", "topographic", "knit", "rope", "weave", "carbon", "bark", "image"];
 const SQRT3 = Math.sqrt(3);
@@ -2238,7 +2270,17 @@ function tileValue(u: number, v: number, s: SurfaceTextureSettings, layout: Surf
     // A top or bottom all round is seen along z; round a body and flat along the axis.
     ov = t.v[axis >= 3 ? (layout.projection === "allRound" ? 1 : acrossAxes(s.axis)[1]) : layout.projection === "flat" ? acrossAxes(s.axis)[1] : 2];
   }
-  return tileRise(tileInside(u - ou, v - ov, s, t), t, s.profile);
+  const rise = tileRise(tileInside(u - ou, v - ov, s, t), t, s.profile);
+  return s.pattern === "squares" && s.tileChecker > 0 && checkerOdd(u - ou, v - ov, t) ? rise * (1 - s.tileChecker) : rise;
+}
+
+/**
+ * Whether the square a point belongs to, the grid beginning at (0, 0), is one of a checkerboard's other squares. A point
+ * in a gap belongs to the nearer square: the gap's middle divides them, so a wall is as high as the square it bounds.
+ */
+function checkerOdd(x: number, y: number, t: SurfaceTiles) {
+  const half = t.gap / 2;
+  return (Math.floor((x + half) / t.period) + Math.floor((y + half) / t.period)) % 2 !== 0;
 }
 
 function valueNoise(x: number, y: number, z: number) {
@@ -3666,6 +3708,12 @@ function fitTiles(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
     const gapFor = (k: number) => (triangles ? (C / k - s.spacing) / SQRT3 : C / k - s.spacing);
     let k = Math.max(1, Math.round(C / t.period));
     if (k > 1 && gapFor(k) < s.tileGap / 2) k -= 1;
+    // A checkerboard closes at the seam only with an even number round: the nearer even one whose gap still holds.
+    // One round a thin body has no even one below it: it goes up to two where that still holds a gap, else it stays.
+    if (!triangles && s.tileChecker > 0 && k % 2 === 1) {
+      if (C / t.period > k && gapFor(k + 1) >= s.tileGap / 2) k += 1;
+      else if (k > 1) k -= 1;
+    }
     // A body too thin for a single tile and half a gap round it keeps the gap as set, with a seam.
     if (gapFor(k) >= s.tileGap / 2) {
       t = tilesOf(s, gapFor(k));
@@ -4106,7 +4154,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (s.pattern === "carbon") return [s.carbonWeave, s.carbonCross];
   if (s.pattern === "siding") return [s.sidingLap, s.sidingGap, s.direction === "inward", layout.sidingRows ?? null];
   if (s.pattern === "bricks") return [s.brickBond, s.brickJoint, layout.rowHeight ?? s.brickHeight, layout.rowOrigin ?? 0, layout.brickAxes ?? null, layout.capBricks ?? null];
-  if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, layout.tiles ?? null];
+  if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, s.pattern === "squares" ? s.tileChecker : 0, layout.tiles ?? null];
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
   if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null];
@@ -4545,6 +4593,36 @@ const BUMP_RIM_STEPS: Record<SurfaceTextureDetail, number> = { coarse: 1.6, medi
 const BUMP_RING_POINTS: Record<SurfaceTextureDetail, number> = { coarse: 20, medium: 32, fine: 48 };
 const BUMP_RINGS: Record<SurfaceTextureDetail, number> = { coarse: 3, medium: 5, fine: 8 };
 
+/** Whether cutting this many honeycomb cells, cells or bumps goes far beyond the budget (see CELL_COST). */
+function tooManyCells(s: SurfaceTextureSettings, cells: number, maxTriangles: number) {
+  return cells * (CELL_COST[s.pattern] ?? 0) > CELL_CUT_LIMIT * maxTriangles;
+}
+
+/**
+ * What one side of a body may add in triangles when its sides are cut one after the other (see sliceCells): its part of
+ * the budget by its area, so like sides come out alike however many were cut before. `room` is what bumps plan with.
+ */
+type CutShare = { grow: number; room: number };
+
+/** The area of the faces sliceCells would cut. `skipBase` as there. */
+function cutArea(mesh: SurfaceMesh, s: SurfaceTextureSettings, skipBase: Uint8Array) {
+  const ax = AXIS_INDEX[s.axis];
+  let area = 0;
+  for (let f = 0; f < mesh.indices.length / 3; f += 1) {
+    if (skipBase[mesh.parents[f]]) continue;
+    const n = faceCross(mesh.vertices, mesh.indices[f * 3], mesh.indices[f * 3 + 1], mesh.indices[f * 3 + 2]);
+    const l = Math.hypot(n[0], n[1], n[2]);
+    if (!(s.projection === "cylinder" && Math.abs(n[ax]) > 0.8 * l)) area += l / 2;
+  }
+  return area;
+}
+
+/** Whether this area holds far more cells than the budget (see tooManyCells). */
+function tooFineToCut(area: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, maxTriangles: number) {
+  const cellArea = layout.cell * layout.cell * (s.pattern === "cells" || (s.pattern === "bumps" && s.bumpGrid === "straight") ? 1 : SQRT3 / 2);
+  return tooManyCells(s, area / cellArea, maxTriangles);
+}
+
 /**
  * Honeycomb, cells and bumps: cut instead of refining evenly - otherwise the triangles lie at any slant to
  * the joint and their edges look jagged (flat shaded in a slicer even more). Bumps: after the cell
@@ -4561,8 +4639,9 @@ const BUMP_RINGS: Record<SurfaceTextureDetail, number> = { coarse: 3, medium: 5,
  *    down to 2 when the triangles would not fit `maxTriangles` - counted before cutting, since
  *    the cut is the dear part). Every flank gets rows of points exactly on its contour lines.
  * `skipBase`: input triangles that surely stay smooth. Parents point at the input mesh.
+ * `share`: one of several sides, and whether to cut them at all was decided for all of them together.
  */
-function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array): { mesh: SurfaceMesh; reduced: boolean; fixed?: Float32Array | null } {
+function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array, share: CutShare | null = null): { mesh: SurfaceMesh; reduced: boolean; fixed?: Float32Array | null } {
   const ax = AXIS_INDEX[s.axis];
   const [i1, i2] = acrossAxes(s.axis);
   const cyl = s.projection === "cylinder";
@@ -4747,6 +4826,8 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     }
     return { vertices: Float64Array.from(verts), indices: Uint32Array.from(out), parents: Uint32Array.from(outParents), limited: Boolean(mesh.limited) };
   };
+  // Far more cells than the budget holds are not cut at all, as with tiles: the grid stays as it is, coarse.
+  if (!share && tooFineToCut(cutArea(mesh, s, skipBase), s, layout, maxTriangles)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
   // 1. Cell borders: the cut lies on the line halfway between the two cell middles. Twice: an edge across two borders
   // (near a corner of three cells) was cut at the wrong one in the first round; its pieces then lie right.
   const border: CutAt = (rec, a, b, ua, va, ub, vb, shift) => {
@@ -4829,7 +4910,8 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     const skip0 = skipOf(start.vertices, rec0, start.indices, start.parents);
     const cells = new Set<number>();
     for (let f = 0; f < skip0.length; f += 1) if (!skip0[f]) cells.add(rec0[start.indices[f * 3] * REC + 1]);
-    const room = Math.max(0, maxTriangles - 2 * start.indices.length / 3);
+    // The grid left between the bumps counts twice, as its cuts add to it; faces without bumps once.
+    const room = share ? share.room : Math.max(0, maxTriangles - start.indices.length / 3 - skip0.reduce((sum, off) => sum + 1 - off, 0));
     const wanted = s.profile === "pointed" ? 1 : s.profile === "flat" ? 2 : steps;
     let rings = wanted;
     let rimEdge = hw / BUMP_RIM_STEPS[s.detail];
@@ -4866,7 +4948,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
       describe(mu, mv, own, 0);
       return Math.abs(Math.hypot(mu - own[3], mv - own[4]) - hw) < 0.25 * hw;
     };
-    const fine = subdivide(start, rimEdge, maxTriangles, null, null, nearRim);
+    const fine = subdivide(start, rimEdge, share ? start.indices.length / 3 + share.grow : maxTriangles, null, null, nearRim);
     let cur: SurfaceMesh = { vertices: fine.vertices, indices: fine.indices, parents: Uint32Array.from(fine.parents, (f) => start.parents[f]), limited: Boolean(fine.limited) };
     // 2. The rims (chords first, see rim). Cut finely: a rim point snapped onto a grid line flattened the rim
     // there, and the next ring inwards stuck out of it.
@@ -5199,7 +5281,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
   };
   let count = Math.max(2, steps);
   let levels = levelsFor(count);
-  while (s.profile === "round" && count > 2 && estimate(levels) > maxTriangles) levels = levelsFor((count -= 1));
+  while (s.profile === "round" && count > 2 && estimate(levels) > (share ? mesh.indices.length / 3 + share.grow : maxTriangles)) levels = levelsFor((count -= 1));
   let gap = levels[0];
   for (let k = 1; k < levels.length; k += 1) gap = Math.min(gap, levels[k] - levels[k - 1]);
   const snap = Math.min(0.2 * gap, SNAP);
@@ -5271,6 +5353,8 @@ function sitesAreCut(s: SurfaceTextureSettings) {
 function sliceSiteCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array): { mesh: SurfaceMesh; reduced: boolean; fixed: Float32Array | null } {
   const sites = layout.sites;
   if (!sites || sites.count < 2) return { mesh, reduced: false, fixed: null };
+  // Far more cells than the budget holds are not cut at all (see sliceCells).
+  if (tooManyCells(s, sites.count, maxTriangles)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
   const P = sites.points;
   const hw = (layout.cell / 2) * clamp(s.width, 0.02, 1);
   // Per point three numbers: the distance to the joint's middle, its cell (the nearest point, -1 for none) and the cell
@@ -7213,6 +7297,10 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
 
 /** At most this many triangles in a leaf of the tree rays across a body go through (see bodyAcross). */
 const ACROSS_LEAF = 8;
+/** Minimum wall thickness, mm, that an inward texture or sunk text should leave behind (see stats.tooDeep). */
+const SURFACE_MIN_WALL = 0.4;
+/** At most this many inward-moved points are sampled against the body's inner surface when checking wall thickness. */
+const WALL_CHECK_SAMPLES = 256;
 
 /**
  * Whether the body stands across from a point: a ray from it across the axis (direction `d`, nothing along the axis)
@@ -7282,6 +7370,7 @@ function bodyAcross(base: SurfaceBase) {
   };
   // A hit this close is the point's own face (or a neighbour touching it), not a wall across.
   const near = 1e-5 * Math.max(base.size[0], base.size[1], base.size[2], 1e-3);
+  const wallGap = Math.max(near, 1e-3);
   /** Whether the ray from p along d meets triangle t further than `near` (Moller-Trumbore, its edges counted in). */
   const meets = (p: number[], d: [number, number, number], t: number) => {
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
@@ -7299,7 +7388,7 @@ function bodyAcross(base: SurfaceBase) {
     if (w < -1e-9 || u + w > 1 + 1e-9) return false;
     return f * (e2x * qx + e2y * qy + e2z * qz) > near;
   };
-  return (px: number, py: number, pz: number, d: [number, number, number]) => {
+  const across = (px: number, py: number, pz: number, d: [number, number, number]) => {
     if (!count) return false;
     tree ??= build();
     const { box, first, size, order } = tree;
@@ -7326,6 +7415,71 @@ function bodyAcross(base: SurfaceBase) {
     }
     return false;
   };
+  /**
+   * Distance along the inward normal (-nx, -ny, -nz) to the opposite face of a wall on a hollowed body, mm, or
+   * Infinity on a solid body (where the ray leaves the body and never re-enters it, and nothing stands across +n).
+   */
+  const wallAt = (px: number, py: number, pz: number, nx: number, ny: number, nz: number) => {
+    if (!count) return Infinity;
+    const nl = Math.hypot(nx, ny, nz);
+    if (nl < 1e-12) return Infinity;
+    const d: [number, number, number] = [-nx / nl, -ny / nl, -nz / nl];
+    tree ??= build();
+    const { box, first, size, order } = tree;
+    const p = [px, py, pz];
+    const stack = [0];
+    let minExit = Infinity;
+    let maxEnter = -1;
+    while (stack.length) {
+      const node = stack.pop()!;
+      let lo = 0, hi = Infinity;
+      for (let k = 0; k < 3 && lo <= hi; k += 1) {
+        const min = box[node * 6 + k] - near, max = box[node * 6 + k + 3] + near;
+        if (Math.abs(d[k]) < 1e-12) {
+          if (p[k] < min || p[k] > max) hi = -1;
+        } else {
+          const t1 = (min - p[k]) / d[k], t2 = (max - p[k]) / d[k];
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+        }
+      }
+      if (lo > hi) continue;
+      if (size[node]) {
+        for (let i = first[node]; i < first[node] + size[node]; i += 1) {
+          const tri = order[i];
+          const a = I[tri * 3] * 3, b = I[tri * 3 + 1] * 3, c = I[tri * 3 + 2] * 3;
+          const e1x = v[b] - v[a], e1y = v[b + 1] - v[a + 1], e1z = v[b + 2] - v[a + 2];
+          const e2x = v[c] - v[a], e2y = v[c + 1] - v[a + 1], e2z = v[c + 2] - v[a + 2];
+          const hx = d[1] * e2z - d[2] * e2y, hy = d[2] * e2x - d[0] * e2z, hz = d[0] * e2y - d[1] * e2x;
+          const det = e1x * hx + e1y * hy + e1z * hz;
+          if (Math.abs(det) < 1e-12) continue;
+          const f = 1 / det;
+          const sx = px - v[a], sy = py - v[a + 1], sz = pz - v[a + 2];
+          const u = f * (sx * hx + sy * hy + sz * hz);
+          if (u < -1e-9 || u > 1 + 1e-9) continue;
+          const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+          const w = f * (d[0] * qx + d[1] * qy + d[2] * qz);
+          if (w < -1e-9 || u + w > 1 + 1e-9) continue;
+          const dist = f * (e2x * qx + e2y * qy + e2z * qz);
+          if (dist <= wallGap) continue;
+          // det = -dot(d, e1 x e2): negative exits the solid into a cavity or open air, positive enters it again.
+          if (det < 0) {
+            const cnx = e1y * e2z - e1z * e2y, cny = e1z * e2x - e1x * e2z, cnz = e1x * e2y - e1y * e2x;
+            if (-det > 0.1 * Math.hypot(cnx, cny, cnz) && dist < minExit) minExit = dist;
+          } else if (dist > maxEnter) {
+            maxEnter = dist;
+          }
+        }
+      } else stack.push(node * 2 + 1, node * 2 + 2);
+    }
+    if (!Number.isFinite(minExit)) return Infinity;
+    // Outer wall of a hollowed body: exiting into the cavity at minExit is followed by re-entering the opposite wall.
+    if (maxEnter > minExit + wallGap) return minExit;
+    // Inner wall of a hollowed body: the outward normal (+n) looks across the cavity at the opposite inner wall.
+    if (across(px, py, pz, [nx / nl, ny / nl, nz / nl])) return minExit;
+    return Infinity;
+  };
+  return { across, wallAt };
 }
 
 /**
@@ -7335,7 +7489,7 @@ function bodyAcross(base: SurfaceBase) {
  */
 export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   const base = prepareSurfaceBase(insideToScreenPositions(positions));
-  const across = bodyAcross(base);
+  const { across, wallAt } = bodyAcross(base);
   /**
    * Whether a wall facing the axis at (x, y, z), its normal across the axis (h1, h2) along `i1` and `i2`, is an inner
    * one: the body stands across from it (see bodyAcross).
@@ -7810,12 +7964,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const d = U[j] - U[i];
       return d - turn * Math.round(d / turn);
     };
-    const across = WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]);
+    const unique = (places: number[], P: number) => {
+      const eps = Math.min(SURFACE_MIN_EDGE, P / 4);
+      const out: number[] = [];
+      for (const place of places) {
+        const o = ((place % P) + P) % P;
+        if (!out.some((known) => Math.abs(known - o) < eps || Math.abs(known - o) > P - eps)) out.push(o);
+      }
+      return out.sort((a, b) => a - b);
+    };
+    const across = unique(WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]), S);
     const stakes = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
     v = stakes.vertices;
     const V = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + ax]);
     const rows = (places: readonly number[]) => {
-      const along = [0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
+      const along = unique([0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])], rowH);
       return soundOr(stakes, sliceByField(stakes, V, (i, j) => V[j] - V[i], rowH, along, sides(stakes)));
     };
     // Every place within the budget; else the bands' first places alone, as they were cut before; else the stakes alone
@@ -7874,12 +8037,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return u - turn * Math.floor(u / turn);
     };
     const levels: number[] = [];
+    const eps = Math.min(SURFACE_MIN_EDGE, turn / 4);
     for (const c of layout.outline?.corners ?? []) {
       const reach = Math.min(c.reach, Math.max(1, s.depth));
       for (const away of [[c.before[1], -c.before[0]], [-c.after[1], c.after[0]]]) {
-        for (let k = 1; k <= CORNER_STEPS; k += 1) levels.push(around(c.at[0] + ((k * reach) / CORNER_STEPS) * away[0], c.at[1] + ((k * reach) / CORNER_STEPS) * away[1]));
+        for (let k = 1; k <= CORNER_STEPS; k += 1) {
+          const o = around(c.at[0] + ((k * reach) / CORNER_STEPS) * away[0], c.at[1] + ((k * reach) / CORNER_STEPS) * away[1]);
+          if (!levels.some((known) => Math.abs(known - o) < eps || Math.abs(known - o) > turn - eps)) levels.push(o);
+        }
       }
     }
+    levels.sort((a, b) => a - b);
     if (!levels.length) return mesh;
     const v = mesh.vertices;
     const U = Float64Array.from({ length: v.length / 3 }, (_, i) => around(v[i * 3 + i1], v[i * 3 + i2]));
@@ -8450,7 +8618,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     } else {
       // Honeycomb is cut along its joints afterwards and bumps get their flanks refined: they leave half the budget for that.
       // Wrinkle paint's flanks are not refined (see targetEdge): its even grid takes the whole budget.
-      const budget = s.pattern === "wrinkle" ? maxTriangles : Math.floor(maxTriangles / 2);
+      // A body that comes with many triangles (a layer of texture before this one) is past the half already, and its faces
+      // stayed plain: then it gets a quarter of what is left on top of its own.
+      const own = base.indices.length / 3;
+      const budget = s.pattern === "wrinkle" ? maxTriangles : Math.floor(Math.max(maxTriangles / 2, own + (maxTriangles - own) / 4));
       // A flat top or bottom round the axis that is not cut: refined in the plane with flips (see refinePlanar), not
       // by halving the strips CAD gives it in.
       const capFree = caps && !straight ? Uint8Array.from(caps, (k) => (k === 255 ? 0 : 1)) : null;
@@ -8547,6 +8718,27 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       mesh = { ...cut.mesh, limited: Boolean(mesh.limited || cut.mesh.indices.length / 3 > maxTriangles) };
       cellSliced = true;
     }
+    // Honeycomb, cells and bumps: all sides are cut or none, a cylinder's side and its flat ends too. Asked side by side,
+    // one could be cut and the next not, and with the first side over the budget the others were left coarse beside it
+    // (Discussion #2232).
+    const allCells = Boolean(straight) && (s.pattern === "honeycomb" || s.pattern === "cells" || s.pattern === "bumps");
+    let shareOf = (_skip: Uint8Array): CutShare | null => null;
+    if (allCells && !mesh.limited) {
+      const before = mesh, flat = axisSettings(AXIS_INDEX[s.axis]);
+      const area = cutArea(before, flat, Uint8Array.from(smooth.faces, (sm, f) => (sm || (s.projection === "allRound" && straight![f] === 255) ? 1 : 0)));
+      if (tooFineToCut(area, s, layout, maxTriangles)) {
+        mesh = { ...mesh, limited: true };
+        raised = true;
+      } else {
+        const count = before.indices.length / 3;
+        let toCut = 0;
+        for (let f = 0; f < count; f += 1) if (!smooth.faces[before.parents[f]]) toCut += 1;
+        shareOf = (skip) => {
+          const part = cutArea(before, flat, skip) / (area || 1);
+          return { grow: part * Math.max(0, maxTriangles - count), room: part * Math.max(0, maxTriangles - count - toCut) };
+        };
+      }
+    }
     if (cellsAreCut(s) && !mesh.limited) {
       const cut = s.pattern === "bricks"
         ? sliceBricks(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
@@ -8554,10 +8746,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           ? sliceTimber(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
           : tilePattern(s)
           ? sliceTiles(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
-          : sliceCells(mesh, s, layout, cellSteps(), maxTriangles, roundSkip);
+          : sliceCells(mesh, s, layout, cellSteps(), maxTriangles, roundSkip, shareOf(roundSkip));
       if (cut.reduced) raised = true;
       fixed = cut.fixed ?? null;
-      mesh = { ...cut.mesh, limited: Boolean(mesh.limited || cut.mesh.indices.length / 3 > maxTriangles) };
+      mesh = { ...cut.mesh, limited: Boolean(mesh.limited || (straight && cut.mesh.limited) || cut.mesh.indices.length / 3 > maxTriangles) };
       cellSliced = true;
     }
     // All round on straight faces: each axis' faces cut as flat ones. Points keep their numbers from cut to cut, so the
@@ -8583,7 +8775,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
       return cut;
     };
-    if (straight && !mesh.limited) {
+    if (straight && (!mesh.limited || (allCells && cellSliced))) {
       straightCut = true;
       for (let k = 0; k < 3; k += 1) {
         if (!straight.includes(k)) continue;
@@ -8615,7 +8807,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           fixed = merged;
           mesh = cut.mesh;
         } else {
-          const cut = sliceCells(mesh, sk, layout, cellSteps(), maxTriangles, skip);
+          const cut = sliceCells(mesh, sk, layout, cellSteps(), maxTriangles, skip, shareOf(skip));
           if (cut.reduced) raised = true;
           if (cut.fixed) {
             const merged = new Float32Array(cut.fixed.length);
@@ -8625,7 +8817,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           mesh = cut.mesh;
         }
         mesh.limited = mesh.indices.length / 3 > maxTriangles;
-        if (mesh.limited) break;
+        if (mesh.limited && !allCells) break;
       }
     }
     // A border round the rims: cut along it (see beadCuts).
@@ -9238,6 +9430,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // body's colour (Discussion #2683: with every brick a little deeper, the part was a skin over the whole roof).
     const jointShare = s.patternPart && !gold && s.pattern === "bricks" && s.brickVary > 0 && !textValue && !smoothedValue ? new Float64Array(n).fill(1) : null;
     const evenBricks = jointShare ? { ...s, brickVary: 0 } : s;
+    const inwardDepth = s.direction === "inward" ? s.depth : s.direction === "both" ? s.depth / 2 : 0;
+    const smallest = Math.min(...base.size.filter((size) => size > 0));
+    const checkWall = inwardDepth > 0 && 2 * inwardDepth <= smallest;
+    const inwardMoved: number[] = [];
     for (let i = 0; i < n; i += 1) {
       const x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
       const nx = directions[i * 3], ny = directions[i * 3 + 1], nz = directions[i * 3 + 2];
@@ -9256,6 +9452,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
               : surfaceTextureValueAt(x, y, z, nx, ny, nz, s, layout);
         if (textValue && (onceInside ? onceInside[i] : value > 0.5)) lettered += used[i];
         d = wi * moveFor(value);
+        if (checkWall && used[i] && d <= -0.25 * inwardDepth) inwardMoved.push(i);
         if (notch) notch[i] = wi * s.depth * value;
         if (jointShare && value > 1e-9) jointShare[i] = clamp(surfaceTextureValueAt(x, y, z, nx, ny, nz, evenBricks, layout) / value, 0, 1);
       }
@@ -9317,8 +9514,18 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const part = partBody && partBody.indices.length ? { vertices: screenToInsidePositions(partBody.vertices), indices: partBody.indices } : null;
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
-    const inwardDepth = s.direction === "inward" ? s.depth : s.direction === "both" ? s.depth / 2 : 0;
-    const smallest = Math.min(...base.size.filter((size) => size > 0));
+    let tooDeep = 2 * inwardDepth > smallest;
+    if (!tooDeep && inwardMoved.length) {
+      const step = Math.max(1, Math.floor(inwardMoved.length / WALL_CHECK_SAMPLES));
+      for (let k = 0; k < inwardMoved.length; k += step) {
+        const i = inwardMoved[k];
+        const thickness = wallAt(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], directions[i * 3], directions[i * 3 + 1], directions[i * 3 + 2]);
+        if (inwardDepth >= thickness - SURFACE_MIN_WALL) {
+          tooDeep = true;
+          break;
+        }
+      }
+    }
     // Squares and triangles keep their size round a body too; their gap is rounded instead (see stats.tiles).
     // Laid evenly the points come as a whole number over the body's surface: the spacing they have (see sitesFor).
     const spacing = s.projection === "even" && layout.sites ? layout.cell : s.projection === "cylinder" && !tilePattern(s) ? (CELL_PATTERNS.includes(s.pattern) ? layout.cell : layout.period) : s.spacing;
@@ -9333,7 +9540,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         spacingMin: goesRound && layout.around ? (spacing * layout.rMin) / layout.radius : null,
         spacingMax: goesRound && layout.around ? (spacing * layout.rMax) / layout.radius : null,
         nothing: textured === 0,
-        tooDeep: 2 * inwardDepth > smallest,
+        tooDeep,
         bedClamped,
         removed: base.removed,
         cracks: layout.crack ? { lines: layout.crack.lines.length, length: layout.crack.length } : null,

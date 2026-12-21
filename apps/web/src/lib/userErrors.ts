@@ -48,39 +48,48 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /no earlier state to look at/i, key: "error.noEarlierState" },
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
-  { pattern: /could not be restored as a valid solid/i, key: "error.storedBodyRestore" },
-  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
+  { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
+  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook(?:, slot back or slot peg)?|building part|building brick|braille|energy chain piece) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
-  { pattern: /The rounded ends of the box frame are not valid|The bore's flat lies outside it|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
-  { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
+  { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
+  { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
+  // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
+  { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
+  { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids/i, key: "error.solidNotValid" },
+  { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back or slot peg|building brick|braille) is not a valid solid|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
+  // Energy chain exact pieces (energyChainSolid.ts)
+  { pattern: /An energy chain layer has no height/i, key: "error.primitiveDimensions" },
+  { pattern: /The energy chain piece (came out as \d+ solids|is not a valid solid)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
-  { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w ]{1,40} came out as/i, key: "error.solidNotValid" },
-  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft or a sweep path that does not hold together.
-  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length/i, key: "error.primitiveDimensions" },
-  { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|widened text (has no letters|is not a valid solid|does not keep)/i, key: "error.solidNotValid" },
+  { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w -]{1,40} came out as/i, key: "error.solidNotValid" },
+  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft, a sweep path or a polyhedron that does not hold together.
+  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length|The polyhedron needs at least four faces|A polyhedron face (needs at least three corners|has an invalid corner)/i, key: "error.primitiveDimensions" },
+  { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|moved curve of the widened text|widened text(?:'s curves did not keep| (has no letters|is not a valid solid|does not keep))/i, key: "error.solidNotValid" },
   { pattern: /Gridfinity [\w' ]+ came out as|Gridfinity bin's [\w ]+ could not be (cut|joined)/i, key: "error.solidNotValid" },
   { pattern: /thread's \w+ has no tiers|tapered thread narrows to its axis/i, key: "error.measuresOutOfRange" },
   { pattern: /The lid cannot be built as an exact body/i, key: "lid.error.kernelUnknown" },
   { pattern: /Drawing source contains/i, key: "error.drawingNoGeometry" },
-  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), and lofts.
-  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid/i, key: "error.solidNotValid" },
+  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), lofts and polyhedra.
+  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid|The polyhedron faces did not (close into one shell|make a valid solid)/i, key: "error.solidNotValid" },
   // A slotted hole's straight section and a sloped profile's rounded rims (cadProfileSolid.ts).
   { pattern: /A slotted hole's section has no width/i, key: "error.measuresOutOfRange" },
   { pattern: /A slotted hole needs one section of straight lines|The slotted hole (did not become one solid|is not a valid solid)|The sloped profile solid has no edges to round/i, key: "error.solidNotValid" },
+  // A flared shape's foot or top flare (cadFlare.ts).
+  { pattern: /The flared body (.* is not one solid|has no wall at its end to round|is not valid)/i, key: "error.solidNotValid" },
   { pattern: /thread's chamfer reaches its axis/i, key: "error.threadChamferAxis" },
   { pattern: /gear's centre hole reaches its teeth/i, key: "error.gearHoleTeeth" },
   { pattern: /crescent horn rounding does not fit/i, key: "error.crescentRounding" },
   { pattern: /glyph uses a curve the exact outline does not know/i, key: "error.glyphCurve" },
   { pattern: /selected primitive has invalid dimensions/i, key: "error.primitiveDimensions" },
   { pattern: /could not be prepared as a valid CAD solid/i, key: "error.primitiveNotSolid" },
-  { pattern: /selected object has no mesh data/i, key: "error.noMeshData" },
+  { pattern: /selected object has no mesh data|The body has no usable triangles/i, key: "error.noMeshData" },
   { pattern: /selected object has no closed faces/i, key: "error.noClosedFaces" },
-  { pattern: /^Not manifold$/i, key: "error.meshOpen" },
+  { pattern: /^Not ?manifold$/i, key: "error.meshOpen" },
   { pattern: /open or non-manifold\. Repair/i, key: "error.meshOpen" },
   { pattern: /grouped solid could not be repaired/i, key: "error.groupRepair" },
   { pattern: /contains no closed solid components/i, key: "error.noSolidComponents" },
@@ -91,6 +100,32 @@ export const ERROR_RULES: ErrorRule[] = [
   // The browser has no room left for a step on a very large design: the allocation of a big buffer fails (#383).
   { pattern: /Array buffer allocation failed|Invalid array length|Invalid typed array length|Out of memory|Cannot allocate memory|allocation failed|Failed to allocate/i, key: "error.outOfMemory" },
   { pattern: /does not leave a closed solid/i, key: "edge.errorNoSolidResult" },
+  // As the edge panel says them (cadModifierUserErrorMessage), also where the AI bridge passes them on.
+  { pattern: /The time ran out before the round faces of this mesh were found/i, key: "edge.errorMeshTimeUp", values: () => ({ command: t("contextMenu.makeExact") }) },
+  { pattern: /creates invalid or overlapping edge geometry/i, key: "edge.errorOverlappingGeometry" },
+  { pattern: /The kernel lost part of the body at this size/i, key: "edge.errorLostFaces" },
+  { pattern: /A hole of the group could not be cut cleanly/i, key: "edge.errorHoleCut" },
+  { pattern: /The group has no solid body to modify/i, key: "edge.errorNoSolidBody" },
+  { pattern: /Edge preparation timed out/i, key: "edge.errorPrepareTimeout" },
+  { pattern: /The edge preview timed out/i, key: "edge.errorPreviewTimeout" },
+  { pattern: /Select at least one highlighted edge/i, key: "edge.selectAtLeastOne" },
+  { pattern: /A variable radius works on one edge at a time/i, key: "edge.variableOneEdge" },
+  { pattern: /A concave fillet works on straight edges only/i, key: "edge.concaveStraightOnly" },
+  { pattern: /The CAD worker was restarted; try again/i, key: "edge.errorWorkerRestarted" },
+  { pattern: /Timed out waiting for the CAD worker/i, key: "status.computeTimedOut" },
+  { pattern: /The CAD worker could not start|The CAD worker was closed|The CAD worker is not ready|The CAD worker rejected the request|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
+  { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
+  { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
+  { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${Number(m[1])} mm` }) },
+  { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
+  { pattern: /cannot be chamfered together/i, key: "edge.errorChamferTogether" },
+  { pattern: /The CAD kernel could not complete this edge treatment/i, key: "edge.errorKernelFailed" },
+  { pattern: /could not be converted into a closed CAD solid/i, key: "edge.errorMeshNotSolid" },
+  { pattern: /memory fault and reset|incomplete validation function/i, key: "edge.errorKernelMemoryFault" },
+  { pattern: /ran out of room and was restarted/i, key: "edge.errorKernelRestart" },
+  // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
+  { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
+  { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
   // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
   { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
   { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },
@@ -134,7 +169,10 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /is not a watertight manifold/i, key: "error.meshNotWatertight" },
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },
   { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges/i, key: "error.svgProjectionEmpty" },
-  // OBJ, STL, 3MF, STEP import
+  { pattern: /Top view of (.+) has no exportable area/i, key: "error.svgProjectionBodyEmpty", values: (m) => ({ name: m[1] }) },
+  // OBJ, STL, 3MF, STEP export & import
+  { pattern: /(STL|OBJ) export needs at least one body/i, key: "error.meshExportEmpty", values: (m) => ({ format: m[1].toUpperCase() }) },
+  { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
   { pattern: /^STL (has no readable geometry|geometry is empty)/i, key: "error.stlEmpty" },
@@ -148,7 +186,6 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /STEP file has no solid geometry/i, key: "error.stepNoSolid" },
   { pattern: /STEP export failed/i, key: "error.stepExport" },
   { pattern: /STL export exceeds/i, key: "error.stlExportLimit" },
-  { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
   { pattern: /could not be built as one body/i, key: "error.notOneBody" },
   { pattern: /Unsupported project asset type/i, key: "error.projectAssetType" },
   // my shapes and storage
@@ -158,6 +195,14 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /shape library could not be written/i, key: "error.libraryWrite" },
   { pattern: /shape is no longer in the library/i, key: "error.libraryMissing" },
   { pattern: /Could not save the shape on the server/i, key: "error.serverShapeSave" },
+  { pattern: /Could not delete the shape on the server/i, key: "error.serverShapeDelete" },
+  { pattern: /Could not rename the shape on the server/i, key: "error.serverShapeRename" },
+  { pattern: /Could not move the shape on the server/i, key: "error.serverShapeMove" },
+  { pattern: /This shape is no longer on the server/i, key: "status.myShapeGone" },
+  { pattern: /Could not create the (?:custom shapes )?folder on the server/i, key: "notice.folderCreateFailed" },
+  { pattern: /Could not rename the folder on the server/i, key: "notice.folderRenameFailed" },
+  { pattern: /Could not delete the folder on the server/i, key: "notice.folderDeleteFailed" },
+  { pattern: /Could not list the custom shapes on the server/i, key: "notice.sharedLoadFailed" },
   { pattern: /Project shape storage is unavailable|Could not (open|load|save|delete) project shape/i, key: "error.projectStorage" },
   // the server: the shared project store and thumbnails
   { pattern: /^The shared folder ([\s\S]+?) from (\S+) cannot be created \(([\s\S]*)\)\. Mount/, key: "error.storeFolderCreate", values: (m) => ({ folder: m[1], setting: m[2], reason: m[3] }) },
@@ -203,9 +248,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },
   // The picture of a design for the server, taken in the editor and made ready in the overview (Antigravity round 37).
   { pattern: /Could not save (project )?thumbnail|Could not capture the current project preview|Could not prepare the shared project thumbnail/i, key: "error.thumbnailSave" },
-  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadModifierRuntime.ts).
+  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadShellGrid.ts, cadModifierRuntime.ts).
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
+  { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
@@ -226,6 +273,22 @@ const ENGLISH_WORDS = new RegExp(ENGLISH_HINT.source, "gi");
 export function looksEnglish(text: string): boolean {
   if (/[^\x00-\x7F]/.test(text)) return false;
   return new Set((text.match(ENGLISH_WORDS) ?? []).map((word) => word.toLowerCase())).size >= 2;
+}
+
+/**
+ * Translates a known technical error for embedding inside a sentence that already says what failed
+ * (e.g. "The lid could not be made: {message}"), without wrapping an unknown text a second time in
+ * "Something went wrong: ...".
+ */
+export function localizedErrorDetail(raw: string): string {
+  const text = String(raw ?? "").trim();
+  if (!text) return text;
+  for (const rule of ERROR_RULES) {
+    if (rule.key === "error.unknown") continue;
+    const match = text.match(rule.pattern);
+    if (match) return t(rule.key, rule.values?.(match));
+  }
+  return text;
 }
 
 /** A message for a person: known texts come from the message tables, unknown English ones get a sentence around them. */
@@ -251,4 +314,23 @@ export function localizedError(raw: string): string {
     return t("error.unknown", { detail: text });
   }
   return text;
+}
+
+/**
+ * Formats any thrown value for display to the user: preserves `QuotaExceededError` when the browser
+ * omits "quota" from `error.message` (or leaves `message` empty) so `localizedError` still maps it
+ * to `error.storageFull`, and falls back to `error.name` or `fallback` rather than returning "".
+ */
+export function localizedThrownError(error: unknown, fallback?: string): string {
+  if (error instanceof Error || (typeof error === "object" && error !== null && typeof (error as { name?: unknown }).name === "string")) {
+    const name = (error as { name?: string }).name ?? "";
+    const message = typeof (error as { message?: unknown }).message === "string" ? (error as { message: string }).message : "";
+    const raw = name === "QuotaExceededError" && !/quota/i.test(message)
+      ? (message ? `${name}: ${message}` : name)
+      : (message || name);
+    const localized = localizedError(raw);
+    if (localized) return localized;
+  }
+  const text = typeof error === "string" ? localizedError(error) : (fallback ?? localizedError(String(error ?? "")));
+  return text || fallback || "";
 }

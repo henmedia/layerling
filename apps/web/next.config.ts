@@ -69,9 +69,17 @@ const nextConfig: NextConfig = {
         output: "export" as const,
         trailingSlash: true,
       }
-    : isStandalone
-      ? { output: "standalone" as const }
-      : {}),
+    : {
+        ...(isStandalone ? { output: "standalone" as const } : {}),
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+            },
+          ];
+        },
+      }),
   // How many workers the build may start; the release script leaves two threads free with it, so the machine
   // stays usable while it builds. Left out, Next takes all cores but one.
   ...(buildCpus ? { experimental: { cpus: buildCpus } } : {}),

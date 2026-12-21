@@ -62,7 +62,7 @@ function sketchBackRegion(runtime: ManifoldToplevel, keep: (section: CrossSectio
  * which is off the middle where letters were cut off), whether letters were cut off, and the smaller letter height the
  * text was made at to fit (`size`). Null without back text.
  */
-export function sketchBackInfo(runtime: ManifoldToplevel, profile: SketchProfile): { offset: { x: number; z: number }; clipped: boolean; size?: number } | null {
+export function sketchBackInfo(runtime: ManifoldToplevel, profile: SketchProfile): { offset: { x: number; z: number }; clipped: boolean; size?: number; empty?: boolean } | null {
   if (!profile.back) return null;
   const made: CrossSection[] = [];
   const keep = (section: CrossSection) => {
@@ -75,7 +75,7 @@ export function sketchBackInfo(runtime: ManifoldToplevel, profile: SketchProfile
     if (!region) return null;
     const back = sketchBackRegion(runtime, keep, profile, region);
     const fitted = back.size !== undefined ? { size: back.size } : {};
-    if (!back.region) return { offset: { x: 0, z: 0 }, clipped: back.clipped, ...fitted };
+    if (!back.region) return { offset: { x: 0, z: 0 }, clipped: back.clipped, empty: true, ...fitted };
     const { min, max } = back.region.bounds();
     // The offset is read against the middle of the icon's own outline (the sketch points before any widening): the
     // layers are placed so that this middle stands on the place (iconLayerMiddleOffset), and a sharp or cut widening

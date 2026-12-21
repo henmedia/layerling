@@ -3,7 +3,7 @@ import { type ShapeHandle } from "occt-wasm";
 import type { CadModifierGridfinityPart } from "@/lib/cadModifierTypes";
 import { GRIDFINITY_LIP_HEIGHT, gridfinityCompartmentPieces, gridfinityDividerBound, gridfinityPlan, gridfinityTriangles } from "@/lib/gridfinityGeometry";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { cad, bin, meshVolume, trianglesVolume, meshBounds, material, expectBuilt } from "./helpers/gridfinityHarness";
+import { cad, bin, meshVolume, trianglesVolume, meshBounds, material, expectBuilt, floorRounded } from "./helpers/gridfinityHarness";
 
 
 /*
@@ -104,13 +104,14 @@ describe("exact Gridfinity bins with dividers", () => {
   });
 
   it("adds the dividers and every compartment's rounded floor to a bin without the lip, as calculated by hand", () => {
-    // Without a scoop the plain bin's floor is sharp. The dividers: 3224.63 mm² of inside less six compartments of 500.15
-    // mm², 14.2 mm high, 3176.96 mm³; each compartment's 2.8 mm floor rounding, 68.8 mm of straight edge at 1.6825 mm²
-    // and four corners of pi r³ / 12, 138.743 mm³, 832.46 for six. 4009.42 mm³ in all.
+    // The dividers: 3224.63 mm² of inside less six compartments of 500.15 mm², 14.2 mm high, 3176.96 mm³; each
+    // compartment's 2.8 mm floor rounding, 68.8 mm of straight edge at 1.6825 mm² and four corners of pi r³ / 12, 138.743
+    // mm³, 832.46 for six. 4009.42 mm³ in all, less the rounding along the outer walls, which the plain bin has too
+    // (Discussion #2766).
     const plain = gridfinityPartSolid(cad, bin({ gridfinityLip: false, height: 21 }));
     const solid = gridfinityPartSolid(cad, divided({ gridfinityLip: false, height: 21 }));
     expect(cad.isValid(solid)).toBe(true);
-    expect(Math.abs(Math.abs(cad.getVolume(solid)) - Math.abs(cad.getVolume(plain)) - 4009.42)).toBeLessThan(0.05);
+    expect(Math.abs(Math.abs(cad.getVolume(solid)) - Math.abs(cad.getVolume(plain)) - (4009.42 - floorRounded(40.8, 19.8, 2.8)))).toBeLessThan(0.05);
     expect(shortEdges(solid)).toHaveLength(0);
     expectMeshOf(divided({ gridfinityLip: false, height: 21 }), solid);
   });

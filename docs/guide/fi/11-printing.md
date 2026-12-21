@@ -27,6 +27,8 @@ Tulostusalustan reunan yli työntyvä kappale merkitään. Ilmoitus kertoo, milt
 
 Varoitus ei estä sinua jatkamasta työskentelyä. Se on vihje, ettet huomaisi vasta viipalointiohjelmassa osan olevan liian suuri. Liian suuren osan voi usein jakaa: halkaise se kahtia työkalulla {{ui:editor.tool.split}} ja tulosta molemmat puoliskot erikseen.
 
+Ilmoituksen painike {{ui:status.bedOverhangMove}} siirtää reunan yli ulottuvat kappaleet takaisin levylle muiden ympärille; [[Ctrl+Z]] kumoaa.
+
 Jos pysäköit osia alustan viereen tarkoituksella, napsauta ilmoituksen pientä rastia. Varoitus poistuu tällöin juuri näiltä kappaleilta. Heti kun jokin niistä mahtuu jälleen ja siirrät sen myöhemmin ulos, tai jokin toinen kappale työntyy reunan yli, ilmoitus palaa. Piilotettuja kappaleita ei koskaan lasketa mukaan, joten pysäköityjen osien piilottaminen toimii myös.
 
 ## Osan asettaminen oikein päin
@@ -52,13 +54,15 @@ Se, kuinka jyrkän ylityksen tulostimesi selvittää, asetetaan asetuksissa kohd
 
 Reunalleen kallistettuna, esimerkiksi 45°:n kulmassa, tulostettava osa ei usein tarvitse lainkaan tukia: sen pinnat ovat tarpeeksi jyrkkiä. Se seisoo kuitenkin kapealla reunalla ja voi kaatua. Työkalu {{ui:supportRib.title}} pitää sen pystyssä: sen alapinnan alle jää kapean välin päähän ohut ripa soikealla jalalla, ja pienet sillat pitävät osan kiinni rivassa. Käännä osa ensin reunalleen ja anna sen seistä alustalla.
 
+![Pystyssä 45°:n kulmassa tulostettava levy, jota tukiripa pitää pystyssä sen alapinnan alla.](shot:support-rib)
+
 1. Valitse osa ja napsauta valintanauhan ryhmässä {{ui:editor.section.splitShape}} painiketta {{ui:supportRib.title}}, napsauta osaa hiiren oikealla painikkeella tai etsi toiminto näppäinyhdistelmällä [[Ctrl]]+[[K]].
 2. Napsauta alapintaa, jonka alle rivan tulee asettua. Pinnan on osoitettava alaspäin, oltava 15°–75°:n kulmassa ja ulotuttava alas alustaan asti; ripa asettuu suoraan alaspäin napsauttamastasi kohdasta. Jos osan alareuna on pyöristetty tai viistetty, pinta saa päättyä enintään 3 mm alustan yläpuolelle: napsauta pyöristyksen yläpuolella olevaa tasaista pintaa.
 3. Aseta arvot {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} ja {{ui:supportRib.firstLayer}} viipalointiohjelmasi mukaisiksi. Ripa on kahden suuttimen linjan paksuinen ja väli osaan puolen linjan levyinen; kukin silta on yhden linjan levyinen ja tasan yhden kerroksen korkuinen ja osuu tulosteen omaan kerrokseen, joten viipalointiohjelma tulostaa sen yhtenä ohuena linjana, joka napsahtaa siististi irti. Asetus {{ui:supportRib.height}} määrittää, kuinka korkealle pintaa pitkin ripa ulottuu (aluksi puoleenväliin), ja {{ui:supportRib.bridgeSpacing}} määrittää siltojen välisen etäisyyden kokonaisina kerroksina.
 4. Kohdassa {{ui:supportRib.more}} voit asettaa käsin paksuuden, välin, siltojen leveyden ja jalan paksuuden (muuten ne seuraavat suutinta ja kerroksia) sekä jalan leveyden ja pyöristykset rivan ja jalan liitoskohdassa sekä rivan yläreunassa. Kun {{ui:supportRib.bridgeGap}} on yli 0, sillat eivät enää ulotu osan sisään, vaan pysähtyvät tämän matkan päähän ennen osaa kerroksessa mitattuna: viipalointiohjelma tulostaa tällöin kunkin sillan omana polkunaan, joka pitää osan paikallaan linjansa puristumisen varassa ja irtoaa jälkiä jättämättä (puoli linjaa eli 0,2 mm 0,4 mm:n suuttimella on hyvä lähtöarvo). Kasvata samalla asetusta {{ui:supportRib.gap}}, jotta sillat kulkevat edelleen osan matkaa välin yli.
 5. Painike {{ui:supportRib.apply}} lisää rivan. Kun valinta {{ui:supportRib.bundle}} on päällä (oletuksena päällä), ripa ja osa niputetaan yhteen: ne liikkuvat yhdessä ja menevät viipalointiohjelmaan kahtena rinnakkaisena kappaleena, jotka sillat yhdistävät tulosteessa.
 
-Ripa on verkkokappale: jos haluat muuttaa sitä, poista se ja tee se uudelleen. Jokainen napsautus luo yhden rivan; jos tarvitset niitä lisää, napsauta painiketta {{ui:supportRib.repick}} tai toista ripa työkalulla {{ui:editor.tool.array}}. Ripa ei saa osua osaan missään kohdassa, ja osan on seisottava alustalla – muuten ikkuna kertoo syyn. Asetuksesi tallentuvat tähän selaimeen seuraavaa ripaa varten.
+Ripa on verkkokappale: jos haluat muuttaa sitä, poista se ja tee se uudelleen. Jokainen käyttökerta luo yhden rivan; jos haluat vaihtaa pinnan ennen luomista, napsauta painiketta {{ui:supportRib.repick}}, ja jos tarvitset lisää ripoja, avaa työkalu uudelleen tai toista ripa työkalulla {{ui:editor.tool.array}}. Ripa ei saa osua osaan missään kohdassa, ja osan on seisottava alustalla – muuten ikkuna kertoo syyn. Asetuksesi tallentuvat tähän selaimeen seuraavaa ripaa varten.
 
 Työkalut {{ui:clearance.title}} ja {{ui:printCheck.title}} tunnistavat rivan: se, että sen sillat ulottuvat osan sisään ja että ripa siltoineen on ohut sekä kulkee yhden kerroksen korkuisena välin poikki, on tarkoituksellista eikä aiheuta huomautusta. Versiolla layerling 1.148.0 tehdyssä rivassa ei vielä ole tätä merkintää; tee se uudelleen, niin tarkistukset jättävät sen huomiotta.
 
@@ -92,7 +96,7 @@ Paperi ei kuitenkaan näytä sitä, miten tulostimesi poikkeaa mitoista: muovi k
 
 ## Tulostuksen tarkistaminen
 
-Ryhmän {{ui:editor.group.combine}} työkalu {{ui:editor.tool.printCheck}}, joka sijaitsee toiminnon {{ui:editor.tool.clearance}} vieressä, tutkii valitut kohteet – tai kaikki näkyvät kohteet, kun mitään ei ole valittuna – ja kertoo yhdessä ikkunassa, mikä voisi mennä pieleen tulostuksessa. Sen jokainen viidestä rivistä on vihreä, kun mitään ei löytynyt, ja oranssi kertoen mitä ja missä, kun jotakin löytyi:
+Ryhmän {{ui:editor.group.print}} työkalu {{ui:editor.tool.printCheck}}, joka sijaitsee toiminnon {{ui:editor.tool.clearance}} vieressä, tutkii valitut kohteet – tai kaikki näkyvät kohteet, kun mitään ei ole valittuna – ja kertoo yhdessä ikkunassa, mikä voisi mennä pieleen tulostuksessa. Sen jokainen viidestä rivistä on vihreä, kun mitään ei löytynyt, ja oranssi kertoen mitä ja missä, kun jotakin löytyi:
 
 - **{{ui:printCheck.thin.title}}**: kohdat, jotka ovat ohuempia kuin kaksi suuttimen linjaa – 0,8 mm 0,4 mm:n suuttimella. Viipalointiohjelma jättää tällaisen seinämän pois tai tulostaa sen yhtenä heikkona viivana. Valitse suuttimesi ikkunan yläreunan kohdasta {{ui:printCheck.nozzle}} (0,2–0,8 yhdellä napsautuksella, mikä tahansa muu arvo kenttään kirjoittamalla). Ohuet kohdat maalataan kappaleisiin punaisella kevyellä ruudukolla, ja rivi kertoo ohuimman kohdan sekä sen, kuinka paljon pinta-alaa on liian ohutta. Alle 1 mm²:n kohdat ja terävät särmät, kuten kiilan reuna, jätetään huomiotta.
 - **{{ui:printCheck.floating.title}}**: kappale tai sen erillinen osa, joka ei kosketa alustaa eikä toista osaa (0,05 mm:n tarkkuudella). Se tulostuisi ilmaan. Alustalla seisovan osan päällä lepäävä osa on kunnossa.
@@ -107,6 +111,8 @@ Rivillä oleva painike {{ui:printCheck.show}} vie kameran kyseiseen kohtaan; se 
 ### Tulostusanalyysi ja kerrosnäkymä
 
 Työkalu {{ui:editor.tool.layerCheck}}, heti toiminnon {{ui:editor.tool.printCheck}} vieressä, menee askeleen pidemmälle: se leikkaa valitut kohteet (tai kaikki näkyvät) tulostimesi tekemiin kerroksiin ja vertaa jokaista kerrosta alla olevaan yhdellä kertaa. Sinun ei tarvitse selata kerroksia yksitellen löytääksesi ongelman: ikkuna luettelee **havainnot**, ongelmat (punaisella) ensin ja vihjeet (keltaisella) niiden jälkeen, alhaalta ylöspäin. Jokainen rivi kertoo missä ja kuinka vakava, esimerkiksi ”Kerrokset 83–97 (16,6–19,4 mm): Ylitys 62°, 1,4 cm²”, sekä mikä auttaa. Peräkkäiset kerrokset, joissa on sama ongelma samassa kohdassa, muodostavat yhden havainnon.
+
+![Pallon tulostusanalyysi.](shot:layer-view)
 
 Ennen kerrosten tutkimista työkalu tarkistaa kokonaisuuden: osan, joka ulottuu tulostusalustan sisään ({{ui:finding.kind.inBed}}; työtason alapuolella olevia kerroksia ei lasketa), osan, joka leijuu sen yläpuolella, verkon, joka ei ole suljettu, sekä osan, joka on suurempi kuin asetuksissa valittu tulostin. Sen jälkeen kerros kerrokselta: {{ui:finding.kind.unsupported}} (kohta, joka alkaa tyhjän päältä, kuten T-kirjaimen sakarat), {{ui:finding.kind.overhang}} (vihje 45°:sta ja ongelma 60°:sta alkaen pystysuorasta mitattuna), {{ui:finding.kind.bridge}} (vihje 10 mm:n jännevälistä alkaen), {{ui:finding.kind.thinWall}} (alle kaksi suuttimen linjaa), {{ui:finding.kind.smallIsland}} (erillinen alle 2 mm²:n kohta, joka jatkuu vähintään 2 mm) ja {{ui:finding.kind.adhesion}}. Valitse ylhäältä {{ui:layerCheck.layerHeight}} ja {{ui:layerCheck.nozzle}}; raja-arvot löytyvät kohdasta {{ui:layerCheck.advanced}}. Alle 0,05 mm²:n kohtia, kuten kärkeä tai viimeistä kerrosta, ei arvioida. Tarkistus kulkee taustalla edistymispalkin kera; painike {{ui:layerCheck.stop}} pysäyttää sen heti.
 

@@ -111,6 +111,12 @@ async function session(edgePath, language, port) {
       if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? "evaluate failed");
       return response.result?.value;
     };
+    // "Leave this page?" comes up when a scene leaves changes not yet saved, and would hold the next page back for good.
+    socket.addEventListener("message", (event) => {
+      try {
+        if (JSON.parse(String(event.data)).method === "Page.javascriptDialogOpening") void send("Page.handleJavaScriptDialog", { accept: true }).catch(() => undefined);
+      } catch { /* not a message of the protocol */ }
+    });
     await send("Page.enable");
     await send("Emulation.setDeviceMetricsOverride", deviceMetrics(WIDTH, HEIGHT));
     await send("Emulation.setFocusEmulationEnabled", { enabled: true });
@@ -154,7 +160,7 @@ async function run(edgePath, language, port) {
         // this scene's commands: ours is the one whose address carries this load's mark. Once it has reported to the
         // bridge it takes commands, so there is no fixed wait; a busy dev server can take a while to bring it up.
         loads += 1;
-        const mark = `guide=${language}-${loads}`;
+        const mark = `guide=${language}-${process.pid}-${loads}`;
         // The object list starts closed, as for a new reader; the browser would keep it open after a scene that showed it.
         await evaluate(`try { localStorage.removeItem("layerling.editor.objectListOpen"); } catch {} true`);
         await send("Page.navigate", { url: `${BASE}${path}${path.includes("?") ? "&" : "?"}${mark}` });
@@ -165,7 +171,7 @@ async function run(edgePath, language, port) {
           ownEditor =
             (await editorList()).find((editor) => {
               try {
-                return new URL(editor.url ?? "").searchParams.get("guide") === `${language}-${loads}`;
+                return new URL(editor.url ?? "").searchParams.get("guide") === `${language}-${process.pid}-${loads}`;
               } catch {
                 return false;
               }

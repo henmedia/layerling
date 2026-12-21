@@ -7,7 +7,7 @@ import type { MessageKey } from "@/lib/i18n";
 export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> = {
   "workspace.zoomSpeed": ["zoom", "mouse wheel", "scroll wheel", "sensitivity", "mausrad", "scrollrad", "scrollen", "empfindlichkeit"],
   "workspace.panSpeed": ["pan", "move view", "sensitivity", "verschieben", "schwenken", "empfindlichkeit"],
-  "workspace.mouseScheme": ["mouse buttons", "orbit", "rotate view", "pan", "navigation", "maustasten", "ansicht drehen", "slicer", "bambu studio", "orca", "prusa"],
+  "workspace.mouseScheme": ["mouse buttons", "orbit", "rotate view", "pan", "navigation", "maustasten", "ansicht drehen", "slicer", "bambu studio", "orca", "prusa", "fusion", "onshape", "solidworks", "tinkercad", "cad"],
   "workspace.cameraInertia": ["inertia", "momentum", "smooth", "trägheit", "nachlaufen", "schwung"],
   "workspace.spaceMouse": ["3dconnexion", "space mouse", "spacenavigator", "6dof", "3d maus"],
   "workspace.theme": ["dark mode", "light mode", "night", "colours", "colors", "dunkelmodus", "dunkel", "hell", "nachtmodus", "farbschema", "design"],
@@ -17,6 +17,8 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.surfaceColor": ["plate", "bed", "colour", "color", "druckbett", "platte", "farbe"],
   "workspace.edgeLines": ["outline", "wireframe", "contour", "umriss", "konturen"],
   "workspace.holeOpacity": ["transparency", "transparent", "see through", "transparenz", "durchsichtig"],
+  "workspace.flushFaces": ["flicker", "z-fighting", "coplanar", "flush", "hatch", "overlap", "tinkercad", "flackern", "bündig", "schraffur", "überlappung"],
+  "workspace.viewCubeLocksSideView": ["view cube", "lock", "side view", "orbit", "flat", "ansichtswürfel", "sperren", "festhalten", "seitenansicht", "drehen", "flach"],
   "workspace.startInPerspective": ["orthographic", "camera", "orthografisch", "kamera", "perspektive"],
   "workspace.startView": ["home view", "camera", "kamera", "startansicht"],
   "workspace.showShadows": ["shadow", "light", "schatten", "licht"],

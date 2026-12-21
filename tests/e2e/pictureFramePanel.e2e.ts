@@ -36,12 +36,12 @@ function frame(settings: PictureFrameSettings = {}): WorkplaneShape {
   return { ...shape, pictureFrame: { ...shape.pictureFrame, ...settings }, ...pictureFrameNaturalSize({ ...shape.pictureFrame, ...settings }) };
 }
 
-function mount(shape: WorkplaneShape, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+function mount(shape: WorkplaneShape, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, split: { pieces: number | null } | null = null, onSplit?: () => void) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {}, pictureFrameSplit: split, onPictureFrameSplit: onSplit }));
   });
   return container;
 }
@@ -112,5 +112,36 @@ describe("The picture frame in the settings panel", () => {
     expect(text(two)).toMatch(/The two slots are \d+ mm apart\./);
     const narrow = mount(frame({ hangers: "center", profileWidth: 10, overlap: 2 }));
     expect(text(narrow)).toContain("No room for hangers: make the moulding wider or higher.");
+  });
+
+  it("offers turn buttons that hold the backing, says how many and how far they reach, and when there is no room (Discussion #2883)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame(), (patch) => patches.push(patch));
+    const buttons = selectWith(panel, "one")!;
+    expect([...buttons.options].map((option) => option.textContent)).toEqual(["None", "One on each side", "Two on each side"]);
+    expect(buttons.value).toBe("none");
+    choose(buttons, "one");
+    expect(patches.at(-1)?.pictureFrame?.turnButtons).toBe("one");
+    const one = mount(frame({ turnButtons: "one" }));
+    expect(text(one)).toMatch(/4 turn buttons print in place in pockets on the back\..*it reaches [\d.]+ mm over the backing and holds it\./);
+    const narrow = mount(frame({ turnButtons: "one", profileWidth: 12 }));
+    expect(text(narrow)).toContain("No room for turn buttons: make the moulding wider or higher.");
+  });
+
+  it("offers Split to fit the printer and says whether the frame fits whole or how many pieces it takes", () => {
+    let opened = 0;
+    const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=picture-frame-split]");
+    const hint = (panel: HTMLElement) => panel.querySelector("[data-testid=picture-frame-split-hint]")?.textContent;
+    const six = mount(frame(), () => {}, { pieces: 6 }, () => { opened += 1; });
+    expect(button(six)?.textContent).toBe("Split to fit the printer");
+    expect(hint(six)).toBe("Split, in “Fit printer”, cuts the frame into 6 pieces that fit the plate and are joined with connectors.");
+    act(() => button(six)!.click());
+    expect(opened).toBe(1);
+    expect(hint(mount(frame(), () => {}, { pieces: 1 }, () => {}))).toBe("The frame fits the plate whole.");
+    expect(hint(mount(frame(), () => {}, { pieces: null }, () => {}))).toBe("Split, in “Fit printer”, cuts the frame into pieces that fit the plate and are joined with connectors.");
+    // Without the editor's handler (a locked frame, the history view) there is neither line nor button.
+    const none = mount(frame());
+    expect(button(none)).toBeNull();
+    expect(hint(none)).toBeUndefined();
   });
 });

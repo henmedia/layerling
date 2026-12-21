@@ -5,25 +5,24 @@ import * as THREE from "three";
 import { unwatchCachedGeometries, watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
-import { pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
-import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
+import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orbitControlsZoomSpeed, orbitControlsPanSpeed } from "@/lib/workplaneSettings";
 import { axisCrossWidth, mmPerScreenPixel, worldLengthForScreenPixels, workplaneGridBandWidths, AXIS_ARROW_COLORS, axisArrowLayout, fillLightPosition, keyLightPosition, sceneLightLevels, shadowBlurRadius, softSceneLightLevels, workplaneGridLayout, workplaneGridLines, workplaneGridPalette, workplaneLabelLayout, workplaneThemePalette, WORKPLANE_LABEL_ASPECT, WORKPLANE_LINE_ELEVATION, type WorkplaneGridLayout } from "@/lib/workplaneGrid";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { pivotKeptAhead, ZOOM_PIVOT_REACH_MM } from "@/lib/zoomPivot";
 import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCutAway, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
+import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, shownShapes, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
-import { markSyntheticCameraDragRelease } from "@/lib/rightClick";
 import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
 
 export const WORKPLANE_WIDTH = 200;
@@ -31,6 +30,145 @@ export const WORKPLANE_DEPTH = 140;
 export const DEFAULT_WORKSPACE = DEFAULT_WORKPLANE_WORKSPACE;
 /** How many pieces the rim of a round plate is drawn with: smooth at any zoom a plate is looked at. */
 const ROUND_PLATE_SEGMENTS = 192;
+const DEFAULT_SHADOW_HALF_EXTENT = 130;
+const DEFAULT_SHADOW_NEAR = 0.5;
+const DEFAULT_SHADOW_FAR = 500;
+const DEFAULT_SHADOW_DISTANCE = 165;
+const DEFAULT_SHADOW_MAP_SIZE = 2048;
+const LARGE_SHADOW_MAP_SIZE = 3072;
+const BASELINE_SHADOW_TEXEL_MM = (DEFAULT_SHADOW_HALF_EXTENT * 2) / DEFAULT_SHADOW_MAP_SIZE;
+const DEFAULT_SHADOW_BIAS = -0.00008;
+const DEFAULT_SHADOW_NORMAL_BIAS = 0.045;
+
+export type KeyLightShadowLayout = {
+  position: { x: number; y: number; z: number };
+  target: { x: number; y: number; z: number };
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  near: number;
+  far: number;
+  mapSize: number;
+  bias: number;
+  normalBias: number;
+};
+
+/**
+ * Fits the directional key light's shadow frustum, map size, bias and light offset to the build plates.
+ * Plates fitting inside the original ±130 mm square (every single plate up to 260 × 260 mm)
+ * keep the exact original frustum, 2048 map size, light position, target and bias so they render bit-identically.
+ * Larger beds and multi-plate layouts centre the light target on the plates' union, tightly bound all plates
+ * up to the bed build height in the light's view frame, and step the shadow map once from 2048 to 3072
+ * (capped by WebGL maxTextureSize) independent of light angle or bodies.
+ */
+export function keyLightShadowLayout(
+  workspace: Pick<WorkspaceSettings, "width" | "depth" | "plates" | "platesPerRow" | "printer" | "lightAzimuth" | "lightElevation">,
+  maxTextureSize = LARGE_SHADOW_MAP_SIZE,
+): KeyLightShadowLayout {
+  const extentX = platesExtentX(workspace);
+  const extentZ = platesExtentZ(workspace);
+  const validExtents = Number.isFinite(extentX.minX)
+    && Number.isFinite(extentX.maxX)
+    && Number.isFinite(extentZ.minZ)
+    && Number.isFinite(extentZ.maxZ);
+  const fitsDefault = !validExtents
+    || (extentX.minX >= -DEFAULT_SHADOW_HALF_EXTENT
+      && extentX.maxX <= DEFAULT_SHADOW_HALF_EXTENT
+      && extentZ.minZ >= -DEFAULT_SHADOW_HALF_EXTENT
+      && extentZ.maxZ <= DEFAULT_SHADOW_HALF_EXTENT);
+  if (fitsDefault) {
+    return {
+      position: keyLightPosition(workspace.lightAzimuth, workspace.lightElevation),
+      target: { x: 0, y: 0, z: 0 },
+      left: -DEFAULT_SHADOW_HALF_EXTENT,
+      right: DEFAULT_SHADOW_HALF_EXTENT,
+      top: DEFAULT_SHADOW_HALF_EXTENT,
+      bottom: -DEFAULT_SHADOW_HALF_EXTENT,
+      near: DEFAULT_SHADOW_NEAR,
+      far: DEFAULT_SHADOW_FAR,
+      mapSize: DEFAULT_SHADOW_MAP_SIZE,
+      bias: DEFAULT_SHADOW_BIAS,
+      normalBias: DEFAULT_SHADOW_NORMAL_BIAS,
+    };
+  }
+
+  const centerX = (extentX.minX + extentX.maxX) / 2;
+  const centerZ = (extentZ.minZ + extentZ.maxZ) / 2;
+  const printer = printerPresetById(workspace.printer);
+  const maxY = Math.max(
+    0,
+    printer && printer.width === workspace.width && printer.depth === workspace.depth
+      ? printer.height
+      : Math.max(workspace.width, workspace.depth),
+  );
+  // Unit vector from target toward the key light, and the exact right/up basis that THREE.Object3D.lookAt builds.
+  const dir = keyLightPosition(workspace.lightAzimuth, workspace.lightElevation, 1);
+  const horiz = Math.hypot(dir.x, dir.z);
+  const rx = horiz > 1e-9 ? dir.z / horiz : 1;
+  const rz = horiz > 1e-9 ? -dir.x / horiz : 0;
+  const ux = dir.y * rz;
+  const uy = horiz;
+  const uz = -dir.y * rx;
+
+  let minCamX = Infinity;
+  let maxCamX = -Infinity;
+  let minCamY = Infinity;
+  let maxCamY = -Infinity;
+  let minDot = Infinity;
+  let maxDot = -Infinity;
+  for (const x of [extentX.minX, extentX.maxX]) {
+    for (const y of [0, maxY]) {
+      for (const z of [extentZ.minZ, extentZ.maxZ]) {
+        const dx = x - centerX;
+        const dz = z - centerZ;
+        const vx = dx * rx + dz * rz;
+        const vy = dx * ux + y * uy + dz * uz;
+        const dot = dx * dir.x + y * dir.y + dz * dir.z;
+        if (vx < minCamX) minCamX = vx;
+        if (vx > maxCamX) maxCamX = vx;
+        if (vy < minCamY) minCamY = vy;
+        if (vy > maxCamY) maxCamY = vy;
+        if (dot < minDot) minDot = dot;
+        if (dot > maxDot) maxDot = dot;
+      }
+    }
+  }
+
+  const pad = Math.max(4, Math.max(maxCamX - minCamX, maxCamY - minCamY) * 0.01);
+  const left = minCamX - pad;
+  const right = maxCamX + pad;
+  const bottom = minCamY - pad;
+  const top = maxCamY + pad;
+  const depthMargin = Math.max(10, (maxDot - minDot) * 0.05);
+  const distance = Math.max(DEFAULT_SHADOW_DISTANCE, maxDot + depthMargin);
+  const near = Math.max(DEFAULT_SHADOW_NEAR, distance - maxDot - depthMargin * 0.5);
+  const far = distance - minDot + depthMargin;
+  const mapSize = Number.isFinite(maxTextureSize) && maxTextureSize > 0
+    ? Math.min(LARGE_SHADOW_MAP_SIZE, Math.floor(maxTextureSize))
+    : LARGE_SHADOW_MAP_SIZE;
+  const span = Math.max(right - left, top - bottom);
+  const texelSize = span / mapSize;
+  const texelScale = Math.max(1, texelSize / BASELINE_SHADOW_TEXEL_MM);
+
+  return {
+    position: {
+      x: centerX + dir.x * distance,
+      y: dir.y * distance,
+      z: centerZ + dir.z * distance,
+    },
+    target: { x: centerX, y: 0, z: centerZ },
+    left,
+    right,
+    top,
+    bottom,
+    near,
+    far,
+    mapSize,
+    bias: DEFAULT_SHADOW_BIAS,
+    normalBias: DEFAULT_SHADOW_NORMAL_BIAS * texelScale,
+  };
+}
 
 /**
  * The normal view zooms towards its pivot and stops at the closest distance
@@ -71,7 +209,7 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
   };
   if (!point) { keepAhead(); return; }
   const depth = point.clone().sub(state.camera.position).dot(forward);
-  if (!(depth > 0) || depth > CAMERA_MAX_DISTANCE) { keepAhead(); return; }
+  if (!(depth > 0) || depth > cameraMaxDistanceOf(state)) { keepAhead(); return; }
   const target = state.camera.position.clone().addScaledVector(forward, depth);
   const limits = state.pivotLimits;
   if (limits && (Math.abs(target.x) > limits.halfWidth || Math.abs(target.z) > limits.halfDepth || target.y < limits.minY || target.y > limits.maxY)) { keepAhead(); return; }
@@ -109,6 +247,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   camera.layers.enable(RENDER_LAYER_MODIFIERS);
   camera.layers.enable(RENDER_LAYER_PREVIEWS);
   const controls = new OrbitControls(camera, renderer.domElement);
+  installDragZoom(controls);
   controls.enableDamping = true;
   controls.dampingFactor = CAMERA_DAMPING_PER_60HZ_FRAME;
   controls.rotateSpeed = 0.58;
@@ -135,14 +274,17 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const key = new THREE.DirectionalLight("#ffffff", 3.1);
   key.position.set(70, 130, 75);
   key.castShadow = true;
-  key.shadow.camera.left = -130;
-  key.shadow.camera.right = 130;
-  key.shadow.camera.top = 130;
-  key.shadow.camera.bottom = -130;
+  key.shadow.camera.left = -DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.right = DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.top = DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.bottom = -DEFAULT_SHADOW_HALF_EXTENT;
+  key.shadow.camera.near = DEFAULT_SHADOW_NEAR;
+  key.shadow.camera.far = DEFAULT_SHADOW_FAR;
+  key.shadow.camera.updateProjectionMatrix();
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.bias = -0.00008;
-  key.shadow.normalBias = 0.045;
-  scene.add(key);
+  key.shadow.bias = DEFAULT_SHADOW_BIAS;
+  key.shadow.normalBias = DEFAULT_SHADOW_NORMAL_BIAS;
+  scene.add(key, key.target);
 
   const fill = new THREE.DirectionalLight("#c8f4ff", 1.2);
   fill.position.set(-95, 45, -60);
@@ -188,7 +330,10 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const modifierLayer = new THREE.Group();
   modifierLayer.name = "EdgeModifier";
   modifierLayer.layers.set(RENDER_LAYER_MODIFIERS);
-  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
+  const flushHatchLayer = new THREE.Group();
+  flushHatchLayer.name = "FlushHatch";
+  flushHatchLayer.layers.set(RENDER_LAYER_PREVIEWS);
+  scene.add(workplaneLayer, workplanePreviewLayer, shapeLayer, flushHatchLayer, helperLayer, splitLayer, transformGuideLayer, moveDimensionLayer, originDimensionLayer, cornerRulerLayer, modifierLayer);
 
   const raycaster = new THREE.Raycaster();
   raycaster.params.Line = { threshold: 1.15 };
@@ -233,6 +378,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     originDimensionLayer,
     cornerRulerLayer,
     modifierLayer,
+    flushHatchLayer,
     shapeRecords: new Map<string, ShapeRenderRecord>(),
     officialShapeLayerActive: false,
     raycaster,
@@ -254,55 +400,18 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const requestRender = () => {
     state.needsRender = true;
   };
-  /*
-   * Pointers that steer the camera right now. A mouse button let go outside
-   * the window never sends its pointerup on a Mac, and the controls went on
-   * panning or turning with the next move, the plate "hanging" on the mouse
-   * until another middle click (forum). So a move without that button held,
-   * or the window losing focus, ends the drag as the missing pointerup would.
-   */
-  const cameraPointers = new Map<number, PointerEvent>();
-  const endCameraDrag = (pointerId: number) => {
-    const started = cameraPointers.get(pointerId);
-    cameraPointers.delete(pointerId);
-    const PointerEventConstructor = renderer.domElement.ownerDocument.defaultView?.PointerEvent;
-    if (!started || !PointerEventConstructor) return;
-    renderer.domElement.dispatchEvent(markSyntheticCameraDragRelease(new PointerEventConstructor("pointerup", {
-      bubbles: true,
-      cancelable: true,
-      pointerId,
-      pointerType: started.pointerType,
-      isPrimary: started.isPrimary,
-      button: started.button,
-      buttons: 0,
-      clientX: started.clientX,
-      clientY: started.clientY,
-    })));
-  };
-  const releaseLostCameraDrags = (event: PointerEvent) => {
-    cameraPointers.forEach((started, pointerId) => {
-      // `buttons` bit for the button that started it: left 1, right 2, middle 4.
-      const bit = started.button === 1 ? 4 : started.button === 2 ? 2 : 1;
-      if (event.pointerId === pointerId && (event.buttons & bit) === 0) endCameraDrag(pointerId);
-    });
-  };
-  const releaseAllCameraDrags = () => {
-    [...cameraPointers.keys()].forEach(endCameraDrag);
-  };
   const configureLayerlingMouseButtons = (event: PointerEvent) => {
-    // A pen (graphics tablet) steers the camera like a mouse: its barrel button is button 2.
-    if (event.pointerType !== "touch" && (event.button === 1 || event.button === 2 || (event.button === 0 && (event.ctrlKey || event.metaKey)))) {
-      cameraPointers.set(event.pointerId, event);
-    }
     // Ctrl or Cmd with the left button moves the view (#654), see leftButtonCameraAction.
     controls.mouseButtons.LEFT = leftButtonCameraAction(event);
-    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme));
+    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme, event));
+    // A zoom by dragging comes closer to what lies under the pointer, as the wheel does.
+    if (event.button === 1 && controls.mouseButtons.MIDDLE === THREE.MOUSE.DOLLY) pullPivotTo(event);
   };
-  const resetLayerlingMouseButtons = (event?: PointerEvent) => {
-    if (event) cameraPointers.delete(event.pointerId);
+  const resetLayerlingMouseButtons = () => {
     controls.mouseButtons.LEFT = null;
     Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme));
   };
+  const cameraDragGuard = guardOrbitCameraDrags(controls, renderer.domElement, { onReset: resetLayerlingMouseButtons });
   /*
    * A left drag on empty space turns the view in the slicer scheme (#1013). The view only knows the press hit nothing
    * after OrbitControls has seen it with the left button switched off, so the turn is started here by hand: on the
@@ -311,7 +420,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   type OrbitInternals = { _isTrackingPointer: (event: PointerEvent) => boolean; _onPointerDown: (event: PointerEvent) => void; _onMouseDown: (event: PointerEvent) => void };
   const turnWithLeftButton = (event: PointerEvent) => {
     const orbit = controls as unknown as OrbitInternals;
-    cameraPointers.set(event.pointerId, event);
+    cameraDragGuard.track(event);
     controls.enabled = true;
     controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
     if (orbit._isTrackingPointer(event)) orbit._onMouseDown(event);
@@ -358,7 +467,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   const SAFARI_GESTURES = ["gesturestart", "gesturechange", "gestureend"] as const;
   const pullPivotToSurface = (event: WheelEvent) => {
-    if (event.deltaY >= 0) return;
+    if (event.deltaY < 0) pullPivotTo(event);
+  };
+  const pullPivotTo = (event: MouseEvent) => {
     const rect = renderer.domElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     movePivotToDepthUnder(state, ((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
@@ -380,17 +491,23 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   controls.addEventListener("change", requestRender);
   // Any camera input (drag, wheel, touch) takes over from a view cube turn that is still running.
   const cancelCameraTurn = () => {
-    state.cameraTurn = null;
+    stopCameraTurn(state);
   };
   controls.addEventListener("start", cancelCameraTurn);
+  // The 3D mouse through 3DxWare may turn the view over the top, upside down (navlibCamera.ts); a turn with the mouse or
+  // a finger sets it upright again first, as their own turn cannot go over the top.
+  const uprightForMouseTurn = () => {
+    const turning = (controls as unknown as { state: number }).state;
+    if (state.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) state.camera.up.set(0, 1, 0);
+  };
+  controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
-  renderer.domElement.addEventListener("pointerup", resetLayerlingMouseButtons);
-  renderer.domElement.addEventListener("pointercancel", resetLayerlingMouseButtons);
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
   renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
-  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
+  // Counted first: it has to read deltaMode before anything reads deltaY, see wheelZoomDelta.
   renderer.domElement.addEventListener("wheel", countWheelNotch, { passive: true, capture: true });
+  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
   renderer.domElement.addEventListener("wheel", endWheelNotch, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender);
   // A lost context (the GPU reset, the machine slept, a tab put away on an iPad) is kept by three.js itself, which
@@ -398,19 +515,21 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   // stays blank after that until something moves. The restored context asks for a frame.
   renderer.domElement.addEventListener("webglcontextrestored", requestRender);
   const ownWindow = renderer.domElement.ownerDocument.defaultView;
-  ownWindow?.addEventListener("pointermove", releaseLostCameraDrags, { capture: true });
-  ownWindow?.addEventListener("blur", releaseAllCameraDrags);
+  // Over an overlay of the view React gets the wheel first and sends it on from there, see askWheelMode.
+  const askModeBeforeReact = (event: WheelEvent) => {
+    if (event.target instanceof Node && renderer.domElement.closest(".workplane-wrap")?.contains(event.target)) askWheelMode(event);
+  };
+  ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
-    ownWindow?.removeEventListener("pointermove", releaseLostCameraDrags, { capture: true });
-    ownWindow?.removeEventListener("blur", releaseAllCameraDrags);
+    controls.removeEventListener("start", uprightForMouseTurn);
+    cameraDragGuard.dispose();
+    ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });
     renderer.domElement.removeEventListener("wheel", countWheelNotch, { capture: true });
     renderer.domElement.removeEventListener("wheel", endWheelNotch);
     controls.removeEventListener("change", requestRender);
     controls.removeEventListener("start", cancelCameraTurn);
     renderer.domElement.removeEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
-    renderer.domElement.removeEventListener("pointerup", resetLayerlingMouseButtons);
-    renderer.domElement.removeEventListener("pointercancel", resetLayerlingMouseButtons);
     renderer.domElement.removeEventListener("contextmenu", preventContextMenu);
     renderer.domElement.removeEventListener("wheel", requestRender);
     renderer.domElement.removeEventListener("pointerdown", requestRender);
@@ -452,16 +571,49 @@ export function rebuildWorkplane(
   state.lights.key.intensity = lightLevels.key;
   state.lights.fill.intensity = lightLevels.fill;
   state.lights.head.intensity = lightLevels.head;
-  state.lights.key.shadow.intensity = workspace.shadowStrength / 100;
-  state.lights.key.shadow.radius = shadowBlurRadius(workspace.shadowSoftness);
-  const keyPosition = keyLightPosition(workspace.lightAzimuth, workspace.lightElevation);
-  state.lights.key.position.set(keyPosition.x, keyPosition.y, keyPosition.z);
+  const key = state.lights.key;
+  key.shadow.intensity = workspace.shadowStrength / 100;
+  key.shadow.radius = shadowBlurRadius(workspace.shadowSoftness);
+  const maxTextureSize = state.renderer?.capabilities?.maxTextureSize ?? LARGE_SHADOW_MAP_SIZE;
+  const shadowLayout = keyLightShadowLayout(workspace, maxTextureSize);
+  key.position.set(shadowLayout.position.x, shadowLayout.position.y, shadowLayout.position.z);
+  key.target.position.set(shadowLayout.target.x, shadowLayout.target.y, shadowLayout.target.z);
+  if (!key.target.parent) state.scene.add(key.target);
+  key.target.updateMatrixWorld();
+  const shadowCamera = key.shadow.camera;
+  if (
+    shadowCamera.left !== shadowLayout.left
+    || shadowCamera.right !== shadowLayout.right
+    || shadowCamera.top !== shadowLayout.top
+    || shadowCamera.bottom !== shadowLayout.bottom
+    || shadowCamera.near !== shadowLayout.near
+    || shadowCamera.far !== shadowLayout.far
+  ) {
+    shadowCamera.left = shadowLayout.left;
+    shadowCamera.right = shadowLayout.right;
+    shadowCamera.top = shadowLayout.top;
+    shadowCamera.bottom = shadowLayout.bottom;
+    shadowCamera.near = shadowLayout.near;
+    shadowCamera.far = shadowLayout.far;
+    shadowCamera.updateProjectionMatrix();
+  }
+  if (key.shadow.mapSize.x !== shadowLayout.mapSize || key.shadow.mapSize.y !== shadowLayout.mapSize) {
+    key.shadow.mapSize.set(shadowLayout.mapSize, shadowLayout.mapSize);
+    if (key.shadow.map) {
+      key.shadow.map.depthTexture?.dispose();
+      key.shadow.map.dispose();
+      key.shadow.map = null;
+    }
+  }
+  key.shadow.bias = shadowLayout.bias;
+  key.shadow.normalBias = shadowLayout.normalBias;
   // The fill light stays opposite the main light, so the side facing away is not left black.
   const fillPosition = fillLightPosition(workspace.lightAzimuth);
   state.lights.fill.position.set(fillPosition.x, fillPosition.y, fillPosition.z);
   state.needsRender = true;
   state.controls.zoomSpeed = orbitControlsZoomSpeed(workspace.zoomSpeed);
   state.controls.panSpeed = orbitControlsPanSpeed(workspace.panSpeed);
+  applyCameraReach(state, sceneReachSpan(workspace, shownShapes(state), state.focusReach));
   state.mouseScheme = workspace.mouseScheme;
   Object.assign(state.controls.mouseButtons, cameraButtonsFor(workspace.mouseScheme));
 
@@ -663,7 +815,7 @@ export function syncWorkplaneHoverPreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -759,7 +911,7 @@ export function syncShapeWorkplanePreview(
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetUnits: -4,
       }),
     );
     patch.rotation.x = -Math.PI / 2;
@@ -958,7 +1110,7 @@ export function createWorkplaneLabel(
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetUnits: -3,
     }),
   );
   label.name = "WorkplaneLabel";
@@ -1107,7 +1259,7 @@ export function bandsFromSegments(segments: Array<[number, number, number, numbe
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+    polygonOffsetUnits: -3,
   }));
   bands.renderOrder = crossings?.order ?? 1;
   return bands;
@@ -1199,8 +1351,8 @@ export function updateSectionPlaneHelper(
     });
     const quad = new THREE.Mesh(quadGeom, quadMat);
     quad.name = "SectionPlaneQuad";
-    // Always after the see-through bodies, so its tint does not change with the view.
-    quad.renderOrder = 2;
+    // Always after see-through bodies (0), FlushHatch (1), and selected edges (2), so its tint does not flip with the view.
+    quad.renderOrder = 3;
 
     const borderGeom = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-0.5, -0.5, 0),
@@ -1216,7 +1368,7 @@ export function updateSectionPlaneHelper(
       depthWrite: false,
     });
     const border = new THREE.LineLoop(borderGeom, borderMat);
-    border.renderOrder = 3;
+    border.renderOrder = 4;
     border.name = "SectionPlaneBorder";
 
     helper.add(quad);
@@ -1296,7 +1448,11 @@ export type SplitConnectorMarks = {
   pin?: { radius: number; above: number; below: number } | null;
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
-  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
+  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number]; pressed?: boolean }>;
+  /** Interlocking teeth as 3D wave ribbons along the cut seam. */
+  teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
+  /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
+  spots?: ReadonlyArray<readonly [number, number, number]>;
 };
 
 /**
@@ -1366,6 +1522,9 @@ function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, ind
   const own = marks.normals?.[index];
   return new THREE.Vector3(...(own ?? plane.normal)).normalize();
 }
+
+/** Half the length of each arm of the cross that marks a connector spot set by hand, in mm. */
+const SPLIT_SPOT_ARM = 2;
 
 export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
@@ -1578,6 +1737,26 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
+  // The spots set by hand as small crosses on the plane, in the plane's orange, so one that got no connector shows as well.
+  if (connectorMarks?.spots?.length) {
+    const arm = SPLIT_SPOT_ARM;
+    const { u, v } = plane.preview;
+    const cross = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(...u).multiplyScalar(-arm), new THREE.Vector3(...u).multiplyScalar(arm),
+      new THREE.Vector3(...v).multiplyScalar(-arm), new THREE.Vector3(...v).multiplyScalar(arm),
+    ]);
+    const crossMaterial = new THREE.LineBasicMaterial({ color: "#ff8a00", transparent: true, opacity: 1, depthTest: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitSpotMarks";
+    connectorMarks.spots.forEach((point) => {
+      const mark = new THREE.LineSegments(cross, crossMaterial);
+      mark.position.set(point[0], point[1], point[2]);
+      mark.renderOrder = 907;
+      mark.layers.set(RENDER_LAYER_PREVIEWS);
+      marks.add(mark);
+    });
+    state.splitLayer.add(marks);
+  }
   /*
    * Each dowel, piece of filament or peg also lies through the plane as the see-through body it will be, as a dovetail's
    * tongue does (Discussion #2251): on a thin plate the cut face is seen from its edge and the rings on it are all but
@@ -1621,7 +1800,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   /*
    * A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a
    * fainter line about it. Each also stands out of the plane as the see-through body it will be, and an arrow at each end
-   * shows the way the halves slide together along it (Discussion #2129).
+   * shows the way the halves slide together along it (Discussion #2129). Grip fins are shown the same way, without the
+   * arrows: their halves are pressed straight together.
    */
   if (connectorMarks?.tongues?.length) {
     const footMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
@@ -1633,7 +1813,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
     const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
     const arrowColor = new THREE.Color("#ffffff");
-    connectorMarks.tongues.forEach(({ foot, top, rise }) => {
+    connectorMarks.tongues.forEach(({ foot, top, rise, pressed }) => {
       const fill = new THREE.BufferGeometry().setFromPoints(corners(foot));
       fill.setIndex([0, 1, 2, 0, 2, 3]);
       // The body: its foot on the plane, its wide top lifted out of it by the tongue's depth.
@@ -1644,7 +1824,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const marksOfTongue: THREE.Object3D[] = [
         new THREE.Mesh(fill, fillMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(foot)), footMaterial),
-        new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial),
+        // Grip fins are pressed straight in: their tip is shown where it is, on the body, not as an outline on the plane.
+        ...(pressed ? [] : [new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial)]),
         new THREE.Mesh(body, bodyMaterial),
         bodyEdges,
       ];
@@ -1652,7 +1833,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const [start, end] = [corners([foot[0], foot[3]]), corners([foot[1], foot[2]])].map(([a, b]) => a.add(b).multiplyScalar(0.5));
       const along = end.clone().sub(start);
       const length = along.length();
-      if (length > 1e-6) {
+      if (length > 1e-6 && !pressed) {
         along.normalize();
         const lift = new THREE.Vector3(rise[0], rise[1], rise[2]).multiplyScalar(0.5);
         const arrowLength = Math.min(20, Math.max(5, length / 4));
@@ -1683,6 +1864,46 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
+  if (connectorMarks?.teeth?.length) {
+    const edgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95, depthTest: false });
+    const ribMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5, depthTest: false });
+    const surfaceMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitTeethMarks";
+    connectorMarks.teeth.forEach(({ front, back }) => {
+      if (front.length < 2 || front.length !== back.length) return;
+      const frontVecs = front.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const backVecs = back.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const frontLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(frontVecs), edgeMaterial);
+      const backLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(backVecs), edgeMaterial);
+      const ribPoints: THREE.Vector3[] = [];
+      const quadPositions: number[] = [];
+      const quadIndices: number[] = [];
+      for (let index = 0; index < frontVecs.length; index += 1) {
+        ribPoints.push(frontVecs[index], backVecs[index]);
+        quadPositions.push(frontVecs[index].x, frontVecs[index].y, frontVecs[index].z);
+        quadPositions.push(backVecs[index].x, backVecs[index].y, backVecs[index].z);
+        if (index + 1 < frontVecs.length) {
+          const a = index * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          quadIndices.push(a, c, b, b, c, d);
+        }
+      }
+      const ribs = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ribPoints), ribMaterial);
+      const surfaceGeo = new THREE.BufferGeometry();
+      surfaceGeo.setAttribute("position", new THREE.Float32BufferAttribute(quadPositions, 3));
+      surfaceGeo.setIndex(quadIndices);
+      const surface = new THREE.Mesh(surfaceGeo, surfaceMaterial);
+      [surface, frontLine, backLine, ribs].forEach((part) => {
+        part.renderOrder = 906;
+        part.layers.set(RENDER_LAYER_PREVIEWS);
+        marks.add(part);
+      });
+    });
+    state.splitLayer.add(marks);
+  }
   // The layer was rebuilt: its matrices are current at once, or a pointer move before the next frame would pick the arrow at the origin.
   state.splitLayer.updateMatrixWorld(true);
   if (state.camera && state.renderer) {
@@ -1709,4 +1930,24 @@ export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE
   unwatchCachedGeometries(scene);
   renderer.dispose();
   renderer.forceContextLoss();
+}
+
+/**
+ * Three.js OrbitControls.disconnect() removes its capture-phase keydown listener from `domElement.getRootNode()`.
+ * When React runs a useEffect cleanup on unmount, `domElement` has already been detached from the document, so
+ * `getRootNode()` returns the detached subtree root instead of `ownerDocument`, leaking the listener on `document`
+ * and retaining the entire detached viewport/editor DOM tree. Remove from `ownerDocument` as well.
+ */
+export function disposeOrbitControls(controls: OrbitControls) {
+  const dom = controls.domElement as HTMLElement | null;
+  const doc = dom?.ownerDocument ?? null;
+  const internal = controls as unknown as {
+    _interceptControlDown?: EventListener;
+    _interceptControlUp?: EventListener;
+  };
+  controls.dispose();
+  if (doc) {
+    if (internal._interceptControlDown) doc.removeEventListener("keydown", internal._interceptControlDown, { capture: true });
+    if (internal._interceptControlUp) doc.removeEventListener("keyup", internal._interceptControlUp, { capture: true });
+  }
 }

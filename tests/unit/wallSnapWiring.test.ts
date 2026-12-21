@@ -33,7 +33,7 @@ describe("a corner handle snaps both sides, in the viewport", () => {
     expect(viewport).toMatch(/\(!signs\.x && !signs\.z\)\) return undefined;/);
     expect(viewport).toMatch(/signs\.x && signs\.z && moved\.size === 1 \? /);
     expect(viewport).toMatch(/if \(single && !cornerKeepsBothSides\(single\)\) return undefined;/);
-    expect(viewport).toMatch(/const boxes = moveSnapTargets\(shapes, moved, points, workplane, workspace\);/);
+    expect(viewport).toMatch(/const boxes = moveSnapTargets\(shapes, moved, points, workplane, workspace, lines\);/);
     expect(viewport).toMatch(/\.filter\(\(frameAxis\) => signs\[frameAxis\]\)\.map\(\(frameAxis\) => resizeSnapForSide/);
   });
 
@@ -43,6 +43,6 @@ describe("a corner handle snaps both sides, in the viewport", () => {
     expect(viewport).toMatch(/worldPoint = worldPoint\.clone\(\)\.add\(snapped\.shift\);/);
     expect(viewport).toMatch(/freeAxes = snapped\.freeAxes;/);
     expect(viewport).toMatch(/guides = snapped\.guides;/);
-    expect(viewport.match(/maxSize, freeAxes\)/g)).toHaveLength(2);
+    expect(viewport.match(/maxSize, freeAxes, proportionLockRef\.current\)/g)).toHaveLength(2);
   });
 });

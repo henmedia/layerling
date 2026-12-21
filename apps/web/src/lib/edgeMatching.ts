@@ -1,6 +1,44 @@
+import type * as THREE from "three";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 
 type Point = [number, number, number];
+
+/**
+ * The edges of a saved body turned and mirrored by `change` around their bounding box's middle,
+ * so `matchingEdgeIds` compares them against a body that was turned or mirrored since the step was laid
+ * without re-preparing the old body in another pose (keeping its stored `edgeIds` exact).
+ */
+export function edgesCarriedByPose(edges: readonly CadModifierEdge[], change: THREE.Matrix4 | null): CadModifierEdge[] {
+  if (!change || !edges.length) return edges as CadModifierEdge[];
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (const edge of edges) {
+    for (let i = 0; i + 2 < edge.points.length; i += 3) {
+      const x = edge.points[i], y = edge.points[i + 1], z = edge.points[i + 2];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+  }
+  if (!Number.isFinite(minX)) return edges as CadModifierEdge[];
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+  const e = change.elements;
+  return edges.map((edge) => {
+    const points = new Array<number>(edge.points.length);
+    for (let i = 0; i + 2 < edge.points.length; i += 3) {
+      const dx = edge.points[i] - cx;
+      const dy = edge.points[i + 1] - cy;
+      const dz = edge.points[i + 2] - cz;
+      points[i] = cx + e[0] * dx + e[4] * dy + e[8] * dz;
+      points[i + 1] = cy + e[1] * dx + e[5] * dy + e[9] * dz;
+      points[i + 2] = cz + e[2] * dx + e[6] * dy + e[10] * dz;
+    }
+    return { ...edge, points };
+  });
+}
 
 function edgePoints(edge: CadModifierEdge): Point[] {
   const points: Point[] = [];
@@ -25,6 +63,27 @@ function meanNearest(from: readonly Point[], to: readonly Point[]) {
 }
 
 /**
+ * The angle threshold needed so every selectable stored edge in `pickedIds` stays in the candidate set when
+ * rematching or relaying a saved treatment (e.g. a polygon's 19.7 deg edges saved after lowering the threshold below 25 deg).
+ * Uses the same +1e-3 angle tolerance as `selectableCadModifierEdge`, leaves `baseAngle` unchanged when every stored edge
+ * already meets it, and ignores smooth edges below 1 deg.
+ */
+export function sharpAngleForEdges(
+  edges: readonly CadModifierEdge[],
+  pickedIds: readonly number[],
+  baseAngle: number,
+): number {
+  const picked = new Set(pickedIds);
+  let lowest = baseAngle;
+  for (const edge of edges) {
+    if (!picked.has(edge.id) || !edge.selectable || !edge.manifold || edge.boundary || edge.angle + 1e-3 < 1) continue;
+    if (edge.angle + 1e-3 >= baseAngle) continue;
+    if (edge.angle < lowest) lowest = edge.angle;
+  }
+  return lowest < baseAngle ? Math.max(1, Math.floor(lowest)) : baseAngle;
+}
+
+/**
  * The picked edges of a body built anew from its changed sketch, by their numbers (#1804). A corner of the outline
  * dragged elsewhere takes its edges with it, so they do not lie where they lay, and in a frame that has grown the
  * others do not either. But a body built the same way from an outline with as many pieces has as many edges, and the
@@ -42,12 +101,16 @@ export function sameNumberedEdgeIds(
 ): number[] | null {
   if (oldEdges.length !== newEdges.length) return null;
   const straight = (edge: CadModifierEdge) => edge.points.length <= 6;
+  const oldCandidates = new Set(oldCandidateIds);
+  const newCandidates = new Set(candidateIds);
+  const oldById = new Map(oldEdges.map((edge) => [edge.id, edge]));
+  const newById = new Map(newEdges.map((edge) => [edge.id, edge]));
   const matched: number[] = [];
   for (const id of pickedIds) {
-    if (!oldCandidateIds.includes(id)) continue;
-    const before = oldEdges.find((edge) => edge.id === id);
-    const after = newEdges.find((edge) => edge.id === id);
-    if (!before || !after || !candidateIds.includes(id) || straight(before) !== straight(after)) return null;
+    if (!oldCandidates.has(id)) continue;
+    const before = oldById.get(id);
+    const after = newById.get(id);
+    if (!before || !after || !newCandidates.has(id) || straight(before) !== straight(after)) return null;
     matched.push(id);
   }
   return matched.length ? matched : null;
@@ -127,7 +190,9 @@ export function matchingEdgeIds(
   const apart = (from: { points: Point[]; line: Point[] | null }, to: { points: Point[]; line: Point[] | null }) => (
     to.line ? meanToLine(from.points, to.line) : meanNearest(from.points, to.points)
   );
-  const candidates = newEdges.filter((edge) => candidateIds.includes(edge.id)).map((edge) => ({ id: edge.id, ...placed(edge, newPlace) }));
+  const candidateSet = new Set(candidateIds);
+  const candidates = newEdges.filter((edge) => candidateSet.has(edge.id)).map((edge) => ({ id: edge.id, ...placed(edge, newPlace) }));
+  const oldById = new Map(oldEdges.map((edge) => [edge.id, edge]));
   // Every old edge placed once, and only when `along` asks for the others: each picked edge is held against all of them.
   let oldPlaced: Map<number, ReturnType<typeof placed>> | null = null;
   const placedOld = (edge: CadModifierEdge) => {
@@ -138,7 +203,7 @@ export function matchingEdgeIds(
   const taken = new Set<number>();
   const matched: number[] = [];
   for (const id of pickedIds) {
-    const old = oldEdges.find((edge) => edge.id === id);
+    const old = oldById.get(id);
     if (!old) return null;
     const own = placedOld(old);
     let best: { id: number; distance: number } | null = null;

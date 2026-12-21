@@ -27,6 +27,8 @@ Un corpo che sporge oltre il bordo del piatto di stampa viene evidenziato. Un me
 
 L’avviso non impedisce di continuare a lavorare. Serve a evitare che tu scopra solo nello slicer che il pezzo è troppo grande. Spesso puoi dividerlo: taglialo in due con {{ui:editor.tool.split}} e stampa le due metà separatamente.
 
+Il pulsante {{ui:status.bedOverhangMove}} nel messaggio rimette sul piatto i corpi che sporgono di lato, attorno a tutto il resto; [[Ctrl+Z]] annulla.
+
 Se parcheggi intenzionalmente dei pezzi accanto al piatto, fai clic sulla piccola croce nel messaggio per ignorare l’avviso relativo proprio a quei corpi. L’avviso ricompare se uno dei pezzi rientra nel piatto e poi lo sposti di nuovo fuori, oppure se un altro corpo lo oltrepassa. I corpi nascosti non vengono conteggiati: puoi anche nascondere i pezzi parcheggiati.
 
 ## Orientare correttamente il pezzo
@@ -52,13 +54,15 @@ Nelle impostazioni, sotto {{ui:workspace.appearance}}, imposta l’inclinazione 
 
 Un pezzo stampato inclinato su uno spigolo, per esempio a 45°, spesso non ha bisogno di supporti: le sue facce sono abbastanza ripide. Però poggia su uno spigolo sottile e può cadere. La {{ui:supportRib.title}} lo regge: una nervatura sottile sta sotto la sua faccia inferiore a breve distanza, su un piede ovale, e piccoli ponti lo trattengono. Prima ruota il pezzo sul suo spigolo e appoggialo sul piano.
 
+![Una piastra stampata in piedi a 45°, retta da una nervatura di supporto sotto la sua faccia inferiore.](shot:support-rib)
+
 1. Seleziona il pezzo e fai clic su {{ui:supportRib.title}} nel gruppo {{ui:editor.section.splitShape}} della barra, fai clic destro sul pezzo oppure cercala con [[Ctrl]]+[[K]].
 2. Fai clic sulla faccia inferiore dove deve stare la nervatura. La faccia deve guardare in basso, essere inclinata tra 15° e 75° e scendere fino al piano; la nervatura scende dritta lungo la faccia dal punto del clic. Se lo spigolo inferiore del pezzo è arrotondato o smussato, la faccia può finire fino a 3 mm sopra il piano: fai clic sulla faccia piana sopra l'arrotondamento.
 3. Imposta {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} e {{ui:supportRib.firstLayer}} come nel tuo slicer. La nervatura è spessa due linee dell'ugello, la distanza dal pezzo mezza linea; ogni ponte è largo una linea e alto esattamente un layer e poggia su un layer della stampa, così lo slicer lo stampa come una sola linea sottile che si stacca in modo pulito. {{ui:supportRib.height}} dice fin dove la nervatura sale lungo la faccia (a metà all'inizio), {{ui:supportRib.bridgeSpacing}} quanto distano i ponti, in layer interi.
 4. In {{ui:supportRib.more}} si impostano a mano spessore, distanza, larghezza dei ponti e spessore del piede (fino ad allora seguono ugello e layer), oltre alla larghezza del piede e ai raccordi al piede e in alto. Con {{ui:supportRib.bridgeGap}} sopra 0 i ponti non entrano più nel pezzo, ma si fermano a questa distanza prima di esso, misurata nello strato: lo slicer stampa allora ciascuno come un percorso a sé, che tiene il pezzo con lo schiacciamento della linea e si stacca senza segni (mezza linea, 0,2 mm con un ugello da 0,4 mm, è un buon inizio). Aumenta anche {{ui:supportRib.gap}}, perché i ponti ne attraversino ancora una parte.
-5. {{ui:supportRib.apply}} aggiunge la nervatura. Con {{ui:supportRib.bundle}} (attivo all'inizio) nervatura e pezzo sono raggruppati: si muovono insieme e arrivano nello slicer come due corpi affiancati, uniti dai ponti nella stampa.
+5. {{ui:supportRib.apply}} aggiunge la nervatura. Con {{ui:supportRib.bundle}} (attivo all'inizio) nervatura e pezzo formano un insieme: si muovono uniti e arrivano nello slicer come due corpi affiancati, uniti dai ponti nella stampa.
 
-La nervatura è un corpo mesh: per cambiarla, eliminala e rifalla. Ogni clic crea una nervatura; per altre fai clic su {{ui:supportRib.repick}} o ripetila con {{ui:editor.tool.array}}. La nervatura non deve entrare nel pezzo da nessuna parte e il pezzo deve poggiare sul piano, altrimenti la finestra dice perché. Le impostazioni restano in questo browser per la nervatura successiva.
+La nervatura è un corpo mesh: per cambiarla, eliminala e rifalla. Ogni utilizzo crea una nervatura; per scegliere un'altra faccia prima di crearla fai clic su {{ui:supportRib.repick}}, e per altre nervature riapri lo strumento o ripeti la nervatura con {{ui:editor.tool.array}}. La nervatura non deve entrare nel pezzo da nessuna parte e il pezzo deve poggiare sul piano, altrimenti la finestra dice perché. Le impostazioni restano in questo browser per la nervatura successiva.
 
 {{ui:clearance.title}} e {{ui:printCheck.title}} conoscono la nervatura: che i suoi ponti entrino nel pezzo e che nervatura e ponti siano sottili e attraversino la fessura all'altezza di uno strato è voluto e non viene segnalato. Una nervatura fatta con layerling 1.148.0 non porta ancora questo contrassegno; rifalla e i controlli la lasceranno fuori.
 
@@ -92,7 +96,7 @@ La carta non mostra le deviazioni della tua stampante 3D: la plastica si ritira 
 
 ## Controllare la stampa
 
-{{ui:editor.tool.printCheck}}, accanto a {{ui:editor.tool.clearance}} in {{ui:editor.group.combine}}, esamina gli oggetti selezionati, o tutti quelli visibili se non è selezionato nulla, e dice in una finestra cosa andrebbe storto in stampa. Ognuna delle sue cinque righe è verde se non ha trovato nulla, e arancione con cosa e dove se ha trovato qualcosa:
+{{ui:editor.tool.printCheck}}, accanto a {{ui:editor.tool.clearance}} in {{ui:editor.group.print}}, esamina gli oggetti selezionati, o tutti quelli visibili se non è selezionato nulla, e dice in una finestra cosa andrebbe storto in stampa. Ognuna delle sue cinque righe è verde se non ha trovato nulla, e arancione con cosa e dove se ha trovato qualcosa:
 
 - **{{ui:printCheck.thin.title}}**: punti più sottili di due linee dell'ugello, cioè 0,8 mm con un ugello da 0,4 mm. Lo slicer tralascia una parete così o la stampa come un'unica linea debole. In alto nella finestra scegli il tuo ugello in {{ui:printCheck.nozzle}} (da 0,2 a 0,8 con un clic, qualsiasi altro nel campo). I punti sottili vengono dipinti di rosso con una griglia chiara sui corpi, e la riga indica il punto più sottile e quanta superficie è troppo sottile. I punti sotto 1 mm² e gli spigoli vivi, come quello di un cuneo, sono esclusi.
 - **{{ui:printCheck.floating.title}}**: un corpo, o una parte separata di un corpo, che non tocca né il piatto né un'altra parte (entro 0,05 mm). Verrebbe stampato nel vuoto. Una parte appoggiata su una parte che sta in piedi va bene.
@@ -107,6 +111,8 @@ La carta non mostra le deviazioni della tua stampante 3D: la plastica si ritira 
 ### Analisi di stampa e vista degli strati
 
 {{ui:editor.tool.layerCheck}}, accanto a {{ui:editor.tool.printCheck}}, fa un passo in più: taglia gli oggetti selezionati (o tutti quelli visibili) negli strati che la stampante deposita e confronta ogni strato con quello sotto, tutto in una volta. Non devi sfogliare gli strati per trovare un problema: la finestra elenca i suoi **risultati**, prima i problemi (rosso), poi le indicazioni (giallo), dal basso verso l'alto. Ogni riga dice dove e quanto è grave, per esempio "Strati 83–97 (16,6–19,4 mm): Sporgenza 62°, 1,4 cm²", e cosa aiuta. Strati consecutivi con lo stesso problema nello stesso punto formano un solo risultato.
+
+![L'analisi di stampa di una sfera.](shot:layer-view)
 
 Prima di guardare gli strati controlla l'insieme: una parte che entra nel piano di stampa ({{ui:finding.kind.inBed}}; gli strati sotto il piano di lavoro non vengono contati), una parte sospesa sopra di esso, una mesh non chiusa, una parte più grande della stampante scelta nelle impostazioni. Poi, strato per strato: {{ui:finding.kind.unsupported}} (un punto che inizia senza niente sotto, come i bracci di una T), {{ui:finding.kind.overhang}} (un'indicazione da 45°, un problema da 60° dalla verticale), {{ui:finding.kind.bridge}} (un'indicazione da una campata di 10 mm), {{ui:finding.kind.thinWall}} (sotto due linee dell'ugello), {{ui:finding.kind.smallIsland}} (un punto separato sotto 2 mm² che prosegue per 2 mm o più) e {{ui:finding.kind.adhesion}}. Scegli in alto {{ui:layerCheck.layerHeight}} e {{ui:layerCheck.nozzle}}; i limiti sono sotto {{ui:layerCheck.advanced}}. I punti sotto 0,05 mm², come una punta o l'ultimo strato, non vengono valutati. Il controllo gira in background con una barra; {{ui:layerCheck.stop}} lo ferma subito.
 

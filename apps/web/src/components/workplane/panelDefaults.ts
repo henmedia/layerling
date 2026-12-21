@@ -20,3 +20,18 @@ export const DEFAULT_SCALE_PERCENT_SETTINGS: ScalePercentSettings = {
 };
 
 export const COOKIE_CUTTER_SETTINGS_DEFAULTS: CookieCutterSettings = { support: "bridges", plate: 1, fillet: 1, imprint: 0, mirror: true };
+
+/** Brings stored cookie cutter settings into range so corrupted or foreign localStorage values fall back cleanly. */
+export function normalizeCookieCutterSettings(value: unknown): CookieCutterSettings {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ...COOKIE_CUTTER_SETTINGS_DEFAULTS };
+  const raw = value as Record<string, unknown>;
+  const clamped = (candidate: unknown, fallback: number, min: number, max: number) =>
+    typeof candidate === "number" && Number.isFinite(candidate) ? Math.min(max, Math.max(min, candidate)) : fallback;
+  return {
+    support: raw.support === "plate" || raw.support === "bridges" ? raw.support : COOKIE_CUTTER_SETTINGS_DEFAULTS.support,
+    plate: clamped(raw.plate, COOKIE_CUTTER_SETTINGS_DEFAULTS.plate, 0.4, 5),
+    fillet: clamped(raw.fillet, COOKIE_CUTTER_SETTINGS_DEFAULTS.fillet, 0, 3),
+    imprint: clamped(raw.imprint, COOKIE_CUTTER_SETTINGS_DEFAULTS.imprint, 0, 12),
+    mirror: typeof raw.mirror === "boolean" ? raw.mirror : COOKIE_CUTTER_SETTINGS_DEFAULTS.mirror,
+  };
+}

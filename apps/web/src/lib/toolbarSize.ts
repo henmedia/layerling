@@ -53,7 +53,15 @@ export function getToolbarSize(): ToolbarSize {
 
 export function subscribeToToolbarSize(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== TOOLBAR_SIZE_STORAGE_KEY && event.key !== null) return;
+    currentToolbarSize = readStoredToolbarSize();
+    applyToolbarSize(currentToolbarSize);
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }

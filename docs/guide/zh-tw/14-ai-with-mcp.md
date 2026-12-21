@@ -128,7 +128,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_cookie_cutter` | 用物件製作餅乾壓模：沿鏡像後的輪廓加上帶刃口的壁與平邊（餅乾壓模） |
 | `layerling_flexi_joints` | 把扁平實體切成數節，加上一體列印、可左右擺動或上下摺動的可撓關節（可撓關節） |
 | `layerling_make_lid` | 為頂部開口的實體製作蓋子：壓入式、外罩式或平蓋，可選配合度並視需要加上磁鐵（蓋子） |
-| `layerling_make_mold` | 從原型製作模具或沖模：用於澆注的兩半式模具（也可分成四塊、從分模縫澆注並帶燭芯孔）、矽膠澆注框、帶外殼的矽膠皮模、用於容器的帶芯模具、用來澆注模具兩半的兩個外殼、開放式模具，或用於薄片的壓頭與凹模；並回覆所需的調配量（模具與沖模） |
+| `layerling_make_mold` | 從原型製作模具或沖模：用於澆注的兩半式模具（也可分成四塊、從分模縫澆注並帶燭芯孔）、矽膠澆注框、帶外殼的矽膠皮模、用於容器的帶芯模具、用來澆注模具兩半的兩個外殼、帶列印模盒的多塊石膏注漿模、開放式模具，或用於薄片的壓頭與凹模；並回覆所需的調配量（模具與沖模） |
 | `layerling_make_cable_channel` | 在實體中從入口到出口開出一條圓形線材通道，自行以平緩彎角找出路徑（線材通道） |
 | `layerling_loft_sketches` | 把兩個草圖實體放樣連接成從一個輪廓過渡到另一個輪廓的實體（草圖間放樣） |
 | `layerling_separate_parts` | 把形狀分離成各自的鬆散部件；草圖實體則依輪廓拆成每個輪廓一個實體 |
@@ -152,6 +152,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_create_sbc_board` | 放置按實際尺寸的 SBC 主機板，就像形狀庫中的 {{ui:shape.sbcBoard}}——27 款主機板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，帶孔和接頭，可設定邊緣接頭的間隙與位置，也可作為孔來切割外殼 |
 | `layerling_create_fan` | 放置按實際尺寸的風扇，就像形狀庫中的 {{ui:shape.fan}}——16 款離心鼓風機和軸流風扇（如 5015 鼓風機或 30 x 10 軸流風扇）；進風口、出風口和螺絲孔可以向外延伸以切穿牆壁 |
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
+| `layerling_create_energy_chain` | 放置拖鏈,如形狀庫中的 {{ui:shape.energyChain}}:鏈環呈螺旋一體列印,10 × 15 或 15 × 20,可選附端件和門 |
 | `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校準（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體 |
 | `layerling_measure_section` | 在兩點之間的剖切平面上量測，兩點會吸附到輪廓——壁厚、間隙、配合 |
 | `layerling_show_overhangs` | 開啟或關閉懸垂剖面線、設定角度，並回報每個實體需要支撐的面積 |
@@ -164,6 +165,9 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_add_reference_points` | 標記參考點——可落在物件的中心、角落或邊中點，也可指定精確位置——形狀會吸附到這些點 |
 | `layerling_list_reference_points` | 列出參考點及其 id 與位置 |
 | `layerling_remove_reference_points` | 依 id 刪除參考點，或全部刪除 |
+| `layerling_add_guide_lines` | 平行於頂面各邊（可設毫米偏移）或在精確座標之間新增虛線輔助線，供形狀吸附 |
+| `layerling_list_guide_lines` | 列出輔助線及其 ID 與端點 |
+| `layerling_remove_guide_lines` | 依 ID 或全部刪除輔助線 |
 | `layerling_list_notes` | 讀取使用者的備註，包括文字、每則所附著的實體，以及它是否是給 AI 的請求 |
 | `layerling_wait_for_notes` | 等待你在註記上勾選 {{ui:note.forAi}}，並立即轉交該請求 |
 | `layerling_add_note` | 在模型上放一則備註，附著在物件上或自由放在工作板上 |
@@ -182,6 +186,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |
 | `layerling_show_workplane` | 隱藏或顯示帶格線的平台，例如為了拍攝底面（只影響檢視） |
 | `layerling_focus_mode` | 開啟或關閉專注模式：隱藏標題列和頁尾以留出更多空間（只影響編輯器框架） |
+| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕） |
 | `layerling_detail_level` | 讀取或設定編輯器或草圖的細節等級：模型周圍繪製多少輔助顯示（只影響檢視） |
 | `layerling_set_section_view` | 沿平面剖開檢視以查看內部（只影響檢視，不會真的切開任何東西） |
 | `layerling_measurements` | 顯示或隱藏捲尺的量測，並列出它們及其長度，並像 [[Q]] 一樣隱藏或顯示所選物件周圍的尺寸，並可為其中一個量測輸入長度，像點擊其數字一樣移動其一端的物體 |
@@ -192,14 +197,14 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_delete_history_steps` | 永久刪除歷史記錄中的單一狀態（不會刪除目前狀態），與歷史記錄檢視清單中步驟旁的垃圾桶相同；需要 `steps` 和 `confirm: true` |
 | `layerling_list_backups` | 列出目前設計的自動備份（早期版本），使用 `all: true` 時列出此瀏覽器中所有設計的備份 |
 | `layerling_open_backup` | 依 `id` 將備份作為新設計開啟，絕不與原檔案關聯 |
-| `layerling_set_history_view` | 回看專案較早的狀態，就像歷史記錄檢視（實際設計不受影響；會修改設計的工具會等到它關閉） |
+| `layerling_set_history_view` | 回看專案較早的狀態，就像歷史記錄檢視（實際設計不受影響；會修改設計的工具在它關閉前會回傳錯誤） |
 | `layerling_restore_from_history` | 把物件（也包括群組內的部件）從較早的狀態以副本帶回設計，就像歷史記錄檢視的「帶入設計」——復原時一步就能撤回 |
 | `layerling_export_section_svg` | 以 1:1 的 SVG 回傳剖切平面上的輪廓，所用實體與匯出時相同 |
 | `layerling_sketch_from_section` | 用剖切平面上的輪廓建立一個位於切口上的草圖：在編輯器中開啟以便修改，或立即建構為指定高度的實體 |
 | `layerling_sketch_from_face` | 用物件某個平整側面的輪廓（包括其中的孔）建立一個位於該側面上的草圖：在編輯器中開啟以便修改，或立即建構為指定高度的實體 |
 | `layerling_sketch_from_outline` | 用整個物件垂直投影到目前工作平面上的輪廓建立位於該平面上的草圖：在編輯器中開啟以便修改，或直接依給定高度產生實體 |
 | `layerling_export_drawing` | 製作「2D」匯出的工程圖：在 ISO 圖紙上以 1:1 繪出三個視圖，標註整體尺寸並附圓孔表格，可輸出 SVG 文字或 PDF |
-| `layerling_export_mesh` | 寫出匯出視窗的檔案，可為 STL、3MF、OBJ、STEP、SVG（俯視、底面輪廓、可見邊或目前視圖的線條）或用於雷射切割的 DXF，所用實體相同；可寫到這台電腦上的路徑，或以 base64 回傳 |
+| `layerling_export_mesh` | 寫出匯出視窗的檔案，可為 STL、3MF、OBJ、STEP、SVG（俯視、底面輪廓、可見邊或目前視圖的線條）或用於雷射切割的 DXF，所用實體相同；可寫到這台電腦上的路徑，或以 base64 回傳；既有檔案只有在指定 `overwrite` 時才會被取代 |
 | `layerling_save_project` | 把整個可編輯設計儲存成 .lyl 檔，寫到執行 MCP 伺服器的那台電腦上的路徑，不會跳出對話方塊；既有檔案只有在指定 `overwrite` 時才會被取代，寫入時會先經過暫存檔，而編輯器中 Ctrl+S 的目標維持不變 |
 | `layerling_open_project` | 從執行 MCP 伺服器的那台電腦上的路徑開啟已儲存的 .lyl 檔，成為一個新設計，就像你自己開啟該檔案一樣；新設計與檔案沒有關聯，要把修改寫回去，請用 `layerling_save_project` 寫到同一路徑並指定 `overwrite` |
 | `layerling_list_attachments` | 列出附加到設計的檔案（名稱、類型、大小），與「Attachments」面板顯示的一致 |

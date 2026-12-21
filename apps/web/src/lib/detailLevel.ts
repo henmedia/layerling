@@ -121,7 +121,9 @@ function change(view: DetailView, next: Snapshot, store: boolean) {
 }
 
 export function setDetailLevel(view: DetailView, level: DetailLevel) {
-  change(view, snapshotOf(view, { level, own: {} }, detailSnapshot(view).peeking), true);
+  const { state, peeking } = detailSnapshot(view);
+  if (state.level === level && !isOwnDetail(state)) return;
+  change(view, snapshotOf(view, { level, own: {} }, peeking), true);
 }
 
 export function setDetail(view: DetailView, item: DetailItem, shown: boolean) {
@@ -140,10 +142,14 @@ export function subscribeDetail(listener: () => void) {
   listeners.add(listener);
   // Another tab of this browser moved its slider.
   const onStorage = (event: StorageEvent) => {
+    let changed = false;
     (["editor", "sketch"] as const).forEach((view) => {
-      if (event.key === null || event.key === storageKey(view)) current[view] = snapshotOf(view, readStored(view), current[view]?.peeking);
+      if (event.key === null || event.key === storageKey(view)) {
+        current[view] = snapshotOf(view, readStored(view), current[view]?.peeking);
+        changed = true;
+      }
     });
-    listener();
+    if (changed) listener();
   };
   window.addEventListener("storage", onStorage);
   return () => {

@@ -6,6 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { guideHref } from "@/lib/guideLinks";
 import { comboFromKeyPress, commandForCombo, readCustomShortcuts, takenKeys, type KeyOwner } from "@/lib/customShortcuts";
 import { isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -174,9 +175,12 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       if (modalHoldsKeys()) return;
       const { action, quiet } = helpKeyAction(event);
       if (action === "exit") {
+        // An Escape already taken by a menu opened before help started (e.g. language or theme list) closes only that menu.
+        if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
+        markEscapeHandled(event);
         exitRef.current();
         return;
       }

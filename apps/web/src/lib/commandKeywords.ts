@@ -1,4 +1,5 @@
 import { archPartEntryPartNames } from "@/lib/archPartShape";
+import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
@@ -47,8 +48,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   supportRib: ["support rib", "support", "supports", "tilted", "tilt", "45 degrees", "falls over", "tip over", "brim", "stützrippe", "stuetzrippe", "stütze", "stuetze", "schräg drucken", "schraeg drucken", "kippt", "umkippen", "rippe"],
   holePattern: ["hole pattern", "perforate", "perforation", "perforated", "holes", "vent", "ventilation", "grille", "honeycomb", "hexagon holes", "slots", "lochmuster", "lochraster", "perforieren", "locher", "löcher", "loecher", "lüftung", "lueftung", "gitter", "wabe", "langloch", "luftschlitze", "cylinder holes", "round wall", "pen holder", "zylinder löcher", "runde wand", "stiftebecher"],
   faceTool: ["face", "push", "pull", "push pull", "extrude", "pad", "boss", "pocket", "recess", "thicken", "thicker", "wall", "inset", "flaeche", "fläche", "herausziehen", "hineinziehen", "tasche", "vertiefung", "aufdicken", "verdicken", "erhebung"],
-  array: ["array", "pattern", "repeat", "muster", "reihe", "kreis", "wiederholen", "vervielfachen"],
-  split: ["split", "cut", "slice", "teilen", "schneiden", "trennen", "saegen", "sägen", "ebene", "lip", "sleeve", "spigot", "muffe", "steckmuffe", "dowel", "dowels", "plug", "peg", "pin", "connector", "connectors", "dübel", "duebel", "zapfen", "passstift", "verbinder", "dovetail", "tongue", "groove", "schwalbenschwanz", "stretch", "lengthen", "elongate", "longer", "shorten", "strecken", "verlängern", "verlaengern", "länger", "laenger", "kürzen", "kuerzen"],
+  array: ["array", "pattern", "repeat", "muster", "reihe", "kreis", "wiederholen", "vervielfachen", "ring", "concentric", "konzentrisch"],
+  split: ["split", "cut", "slice", "teilen", "schneiden", "trennen", "saegen", "sägen", "ebene", "lip", "sleeve", "spigot", "muffe", "steckmuffe", "dowel", "dowels", "plug", "peg", "pin", "connector", "connectors", "dübel", "duebel", "zapfen", "passstift", "verbinder", "dovetail", "tongue", "groove", "schwalbenschwanz", "teeth", "tooth", "interlocking", "grip fins", "snap fins", "klemmfinnen", "klemvinnen", "zigzag", "zig-zag", "sawtooth", "finger joint", "crocodile", "zähne", "zaehne", "zahn", "verzahnung", "fingerzinken", "zinken", "sägezahn", "saegezahn", "krokodil", "stretch", "lengthen", "elongate", "longer", "shorten", "strecken", "verlängern", "verlaengern", "länger", "laenger", "kürzen", "kuerzen"],
   snap: ["snap", "grid", "raster", "einrasten", "gitter"],
   chamfer: ["chamfer", "chamfillet", "bevel", "fase", "abschraegen", "abschrägen", "kante", "afschuinen", "rand"],
   fillet: ["fillet", "round", "radius", "verrunden", "abrunden", "runden", "kante", "afronden", "rand", "concave", "scoop", "cove", "konkav", "hohlkehle", "auskehlen"],
@@ -58,7 +59,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "surface-texture-copy": ["format painter", "copy texture", "copy pattern", "texture", "pattern", "surface", "oberfläche kopieren", "muster kopieren", "format übertragen", "textur"],
   "surface-texture-paste": ["format painter", "paste texture", "paste pattern", "apply texture", "texture", "pattern", "surface", "oberfläche einfügen", "muster einfügen", "format übertragen", "textur"],
   "surface-texture-remove": ["remove texture", "clear texture", "delete texture", "remove pattern", "plain", "texture", "pattern", "surface", "oberfläche entfernen", "textur entfernen", "muster entfernen", "textur"],
-  surfaceTexture: ["surface", "texture", "relief", "knurl", "knurling", "grip", "honeycomb", "bumps", "grooves", "cracks", "kintsugi", "oberfläche", "oberflaeche", "struktur", "muster", "rändel", "raendel", "waben", "noppen", "rillen", "risse", "griffig", "cells", "voronoi", "bricks", "brick", "wall", "half-timbering", "half timbering", "timber frame", "timber", "beams", "stone wall", "stones", "rubble", "fieldstone", "siding", "clapboard", "weatherboard", "boards", "planks", "cladding", "holzverkleidung", "bretter", "stülpschalung", "verschalung", "fachwerk", "balken", "roof", "roofing", "shingles", "shakes", "slate", "pantiles", "roof tiles", "standing seam", "dach", "dachziegel", "dachpfannen", "schindeln", "schiefer", "biberschwanz", "blechdach", "natursteinmauer", "naturstein", "bruchstein", "feldstein", "steinmauer", "squares", "square", "triangles", "triangle", "tiles", "quadrate", "dreiecke", "kacheln", "fliesen", "knit", "knitting", "rope", "weave", "basket", "carbon", "twill", "fibre", "fiber", "bark", "wood", "tree", "log", "rings", "grain", "image", "heightmap", "zellen", "ziegel", "mauer", "backstein", "strick", "seil", "geflecht", "korb", "köper", "koeper", "kohlefaser", "karbon", "borke", "rinde", "holz", "maserung", "jahresringe", "baum", "stamm", "körnung", "koernung", "wrinkle", "wrinkle paint", "crinkle", "runzellack", "schrumpflack", "kräusellack", "kraeusellack", "bild", "multicolor", "multicolour", "two colors", "two colours", "mehrfarbig", "zweifarbig"],
+  surfaceTexture: ["surface", "texture", "relief", "knurl", "knurling", "grip", "honeycomb", "bumps", "grooves", "cracks", "kintsugi", "oberfläche", "oberflaeche", "struktur", "muster", "rändel", "raendel", "waben", "noppen", "rillen", "risse", "griffig", "cells", "voronoi", "bricks", "brick", "wall", "half-timbering", "half timbering", "timber frame", "timber", "beams", "stone wall", "stones", "rubble", "fieldstone", "siding", "clapboard", "weatherboard", "boards", "planks", "cladding", "holzverkleidung", "bretter", "stülpschalung", "verschalung", "fachwerk", "balken", "roof", "roofing", "shingles", "shakes", "slate", "pantiles", "roof tiles", "standing seam", "dach", "dachziegel", "dachpfannen", "schindeln", "schiefer", "biberschwanz", "blechdach", "natursteinmauer", "naturstein", "bruchstein", "feldstein", "steinmauer", "squares", "square", "checkerboard", "checker", "chessboard", "schachbrett", "schachbrettmuster", "triangles", "triangle", "tiles", "quadrate", "dreiecke", "kacheln", "fliesen", "knit", "knitting", "rope", "weave", "basket", "carbon", "twill", "fibre", "fiber", "bark", "wood", "tree", "log", "rings", "grain", "image", "heightmap", "zellen", "ziegel", "mauer", "backstein", "strick", "seil", "geflecht", "korb", "köper", "koeper", "kohlefaser", "karbon", "borke", "rinde", "holz", "maserung", "jahresringe", "baum", "stamm", "körnung", "koernung", "wrinkle", "wrinkle paint", "crinkle", "runzellack", "schrumpflack", "kräusellack", "kraeusellack", "bild", "multicolor", "multicolour", "two colors", "two colours", "mehrfarbig", "zweifarbig"],
   hollow: ["hollow", "shell", "aushoehlen", "aushöhlen", "wand", "wandstaerke", "wandstärke", "hohl"],
   cutOut: ["cut out", "subtract", "subtract copy", "mating part", "fit", "clearance", "tolerance", "sleeve", "socket", "female", "male", "ausschneiden", "abziehen", "subtrahieren", "gegenstück", "gegenstueck", "passung", "spiel", "aussparung", "hülse", "huelse"],
   punch: ["punch", "stamp", "silhouette", "outline", "project", "projection", "cut through", "shape through", "make hole", "stanzen", "stempel", "silhouette", "umriss", "projizieren", "durchstanzen", "loch machen"],
@@ -73,6 +74,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   import: ["import", "open", "load", "stl", "3mf", "obj", "step", "svg", "oeffnen", "öffnen", "laden"],
   export: ["export", "save", "download", "print", "stl", "3mf", "step", "speichern", "drucken", "lyl", "drawing", "pdf", "zeichnung", "plan"],
   settings: ["settings", "options", "units", "grid", "einstellungen", "optionen", "einheit", "mm", "zoll"],
+  "view-preview": ["preview", "hide interface", "hide ui", "hide panels", "hide toolbar", "clean view", "more room", "vorschau", "oberfläche ausblenden", "leisten ausblenden", "aufgeräumt", "mehr platz"],
+  "view-presentation": ["presentation", "present", "show", "full screen", "fullscreen", "screenshot", "hide everything", "model only", "turntable", "spin", "rotate view", "präsentation", "vorführen", "zeigen", "vollbild", "bildschirmfoto", "nur das modell", "drehteller", "ansicht drehen"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
   "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
@@ -116,14 +119,38 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-delete": ["delete", "remove", "loeschen", "löschen", "entfernen", "weg"],
   "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
   "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
+  // View bar commands exposed in the command palette (viewBarHidden.ts).
+  "view-bar-secondView": ["second view", "second window", "popup", "window", "zweite ansicht", "zweites fenster", "fenster"],
+  "view-bar-scrollbars": ["scrollbars", "scroll", "pan", "bildlaufleisten", "scrollbalken", "verschieben"],
+  "view-bar-faceSketch": ["face sketch", "sketch from face", "face outline", "skizze aus flaeche", "skizze aus fläche", "flaechenumriss", "flächenumriss"],
+  "view-bar-outlineSketch": ["outline sketch", "sketch from outline", "silhouette", "skizze aus umriss", "umriss", "silhouette"],
+  "view-bar-workplaneVisible": ["hide face workplane", "show face workplane", "workplane", "arbeitsebene ausblenden", "arbeitsebene einblenden", "arbeitsebene"],
+  "view-bar-section": ["section", "section view", "cross section", "slice", "cutaway", "inside", "schnitt", "schnittansicht", "querschnitt", "aufschneiden", "innen"],
+  "view-bar-tape": ["tape", "tape measure", "measure", "distance", "massband", "maßband", "messen", "abstand", "entfernung"],
+  "view-bar-cornerRuler": ["framing square", "corner ruler", "square", "ruler", "measure", "anschlagwinkel", "winkel", "lineal", "messen"],
+  "view-bar-protractor": ["protractor", "angle", "degrees", "measure", "winkelmesser", "winkel", "grad", "messen"],
+  // Sketch primitive shapes in sketch mode.
+  "sketch-shape-rectangle": ["rectangle", "rect", "square", "box", "rechteck", "quadrat"],
+  "sketch-shape-circle": ["circle", "round", "ring", "kreis", "rund"],
+  "sketch-shape-ellipse": ["ellipse", "oval", "elliptic", "elliptisch"],
+  "sketch-shape-halfCircle": ["half circle", "semicircle", "semi circle", "arch", "halbkreis", "bogen"],
+  "sketch-shape-pieSlice": ["pie slice", "sector", "wedge", "arc", "kreissektor", "tortenstueck", "tortenstück", "sektor"],
+  "sketch-shape-triangle": ["triangle", "dreieck"],
+  "sketch-shape-hexagon": ["hexagon", "hex", "sechseck", "sechskant"],
+  "sketch-shape-polygon": ["polygon", "ngon", "n-gon", "vieleck", "mehrkant"],
+  "sketch-shape-star": ["star", "stern"],
+  "sketch-shape-boltCircle": ["bolt circle", "hole circle", "flange", "holes", "lochkreis", "bohrkreis", "flansch", "loecher", "löcher"],
 };
+
+/** What people type for the building bricks: the toy they know them from, and the German names. */
+const BRICK_SHAPE_KEYWORDS: readonly string[] = ["building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "steckbaustein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "积木", "積木"];
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "磁铁", "磁鐵"],
-  box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck"],
-  roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader"],
+  box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck", "cubo"],
+  roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader", "cubo arrotondato"],
   cylinder: ["tube", "pipe", "rod", "zylinder", "rohr", "stab", "walze", "drill point", "drilled hole", "blind hole", "bohrerspitze", "bohrspitze", "bohrung", "sackloch"],
   sphere: ["ball", "kugel"],
   // Building parts (archPartShape.ts): what they are for, and the parts each style has.
@@ -176,17 +203,48 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],
   knurl: ["moletage", "moleté", "rändel", "rändelung"],
   teardrop: ["trou de larme", "tropfenbohrung", "larme"],
+  keyhole: ["keyhole", "keyhole slot", "hanger", "wall hanger", "wall mount", "picture hanger", "nail", "screw head", "schlüsselloch", "schluesselloch", "aufhänger", "aufhaenger", "aufhängung", "wandaufhängung", "nagel", "trou de serrure", "accroche"],
   port: ["usb", "usb-c", "usb c", "micro-usb", "hdmi", "mini hdmi", "micro hdmi", "displayport", "mini displayport", "rj45", "ethernet", "lan", "network", "netzwerk", "socket", "connector", "plug", "anschluss", "buchse", "stecker", "connecteur", "prise"],
   cone: ["kegel", "spitze"],
   text: ["font", "letters", "schrift", "buchstaben", "beschriftung"],
+  braille: [
+    "braille", "blind", "tactile", "dots", "iso 17049", "accessible", "accessibility",
+    "blindenschrift", "punktschrift", "brailleschrift", "tastbar", "taktil",
+    "braille", "aveugle", "tactile",
+    "ciego", "ciegos", "táctil", "tactil",
+    "cieco", "tattile",
+    "brailleschrift", "blinden", "voelbaar",
+    "brajla", "niewidomy", "dotykowy",
+    "braillovo", "slepý", "slepy", "hmatový", "hmatovy",
+    "punktskrift", "blindeskrift", "taktil",
+    "pistekirjoitus", "sokeainkirjoitus", "tunto",
+    "punktskrift", "blindeskrift",
+    "punktskrift", "blindskrift",
+    "cego", "tátil", "tactil",
+    "nevăzător", "nevazator", "tactil",
+    "vak", "tapintható", "tapinthato",
+    "braillova", "brajica", "slepi", "tipna",
+    "kabartma", "görme engelli", "dokunsal",
+    "брайль", "брайля", "шрифт брайля", "слепых", "тактильный",
+    "برايل", "مكفوفين", "لمسي",
+    "ברייל", "עיוורים", "מישוש",
+    "点字", "視覚障害", "触覚",
+    "점자", "시각장애", "촉각",
+    "อักษรเบรลล์", "เบรลล์", "ตาบอด", "สัมผัส",
+    "buta", "sentuh",
+    "盲文", "点字", "布莱叶", "触觉",
+    "點字", "盲文", "觸覺",
+  ],
   nameTag: ["name tag", "key ring", "keychain", "multicolour", "multicolor", "layers", "namensschild", "schlüsselanhänger", "schluesselanhaenger", "mehrfarbig", "schichten"],
   sbcBoard: ["sbc", "raspberry", "raspberry pi", "pi 5", "pi 4", "pi zero", "bigtreetech", "btt", "board", "pcb", "single board computer", "platine", "einplatinencomputer"],
+  energyChain: ["energy chain", "cable chain", "drag chain", "cable carrier", "e-chain", "energialánc", "kábellánc", "energiekette", "schleppkette", "kabelschlepp", "chaîne porte-câbles", "porta cavi", "kettingbaan", "łańcuch kablowy", "kabelkedja", "energetický řetěz", "拖链"],
   fan: ["fan", "blower", "5015", "3010", "axial", "radial", "cooling", "part cooling", "ventilator", "lüfter", "luefter", "gebläse", "geblaese", "radiallüfter", "ventilátor", "ventilateur", "turbine"],
   toolInsert: ["tool", "tools", "insert", "tray", "shadow board", "foam", "organizer", "pocket", "photo", "paper", "a4", "gridfinity", "werkzeug", "einlage", "werkzeugeinlage", "schaumstoff", "mulde", "foto", "papier", "outil", "gereedschap"],
   foldingHandle: ["handle", "carry handle", "folding handle", "bail", "bail handle", "grip", "lift handle", "tragegriff", "griff", "klappgriff", "bügelgriff", "buegelgriff", "henkel", "poignée", "poignee", "asa", "maniglia", "handvat", "uchwyt", "rukojeť", "ручка", "把手", "提手"],
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
   pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
   ropePulley: ["rope pulley", "pulley", "v pulley", "v-pulley", "sheave", "rope", "cord", "cable", "v belt", "v-belt", "bearing", "seilrolle", "seilscheibe", "seil", "keilriemenscheibe", "riemenscheibe", "kugellager", "flaschenzug", "poulie", "polea", "puleggia", "katrol", "koło pasowe", "kladka", "блок", "滑轮"],
+  bearing: ["bearing", "608", "ball bearing", "plain bearing", "bushing", "print in place", "spool", "roller", "lager", "kugellager", "gleitlager", "wälzlager", "spulenhalter", "roulement", "palier", "rodamiento", "cojinete", "cuscinetto", "lagerblok", "łożysko", "ložisko", "подшипник", "轴承", "軸受", "베어링"],
   wormGearSet: ["worm", "worm gear", "worm wheel", "worm gear set", "schnecke", "schneckenrad", "schneckengetriebe", "vis sans fin", "tornillo sin fin", "vite senza fine", "wormwiel", "ślimak", "šnek", "червяк", "蜗杆", "蜗轮"],
   pictureFrame: ["picture frame", "photo frame", "frame", "rabbet", "mat", "passe-partout", "moulding", "molding", "bilderrahmen", "fotorahmen", "rahmen", "falz", "passepartout", "leiste", "cadre", "marco", "fotolijst", "lijst", "cornice", "ramka", "рамка"],
   patties: [
@@ -218,6 +276,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   latch: ["latch", "clip latch", "clasp", "toggle", "buckle", "lid clip", "battery box", "box latch", "riegel", "verschluss", "klammer", "spannverschluss", "kistenverschluss", "schnappverschluss"],
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
   head: ["helmet", "mannequin", "skull", "cosplay", "bust", "kopf", "helm", "schaufensterpuppe", "büste", "tête", "casque"],
+  trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
   // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).
@@ -235,9 +294,13 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
  * The words of a shape, beyond its name. A building part's tile is also found by the names of the parts in its style
  * (archPartShape.ts, Issue #2510): the tile stands for all of them.
  */
-export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
-);
+export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  ...Object.fromEntries(
+    Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
+  ),
+  // The building bricks: what people type who know them from the toy ("toy brick", "Klemmbaustein").
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, BRICK_SHAPE_KEYWORDS])),
+};
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */
 export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
@@ -262,6 +325,8 @@ export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
   note: "N",
   "look-onto-workplane": "P",
   "focus-mode": "Ctrl+Shift+F",
+  "view-preview": "Ctrl+Alt+P",
+  "view-presentation": "Ctrl+Alt+F",
   import: "Ctrl+I",
   "interactive-help": "Shift+F1",
   export: "Ctrl+E",

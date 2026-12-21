@@ -51,6 +51,9 @@ describe("flexi links (Antigravity, round 35, 24.1)", () => {
   it("leaves hidden bodies out and cuts holes padded, as the mould and the lid do", () => {
     const source = readFileSync("apps/web/src/lib/flexiJoints.ts", "utf8");
     expect(source).toContain("targets.filter((shape) => !shape.hidden)");
-    expect(source).toContain(".filter((shape) => shape.hole).map(paddedCutterShape)");
+    expect(source).toContain("targetsToManifoldSolid(runtime, shown, created)");
+    // The shared builder pads the holes, as for the mould and the lid (gp19-02).
+    const booleans = readFileSync("apps/web/src/lib/editorBooleans.ts", "utf8");
+    expect(booleans).toContain(".filter((shape) => shape.hole).map(paddedCutterShape)");
   });
 });

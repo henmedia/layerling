@@ -108,9 +108,17 @@ function ensurePaletteStylesheet(id: string, href: string) {
   document.head.appendChild(link);
 }
 
+function browserLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 const themeListeners = new Set<() => void>();
 let currentThemePreference: AppThemePreference =
-  typeof window !== "undefined" ? readStoredAppTheme(window.localStorage) : "system";
+  readStoredAppTheme(browserLocalStorage());
 
 if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -129,8 +137,16 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
 
 export function subscribeToAppTheme(listener: () => void) {
   themeListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== APP_THEME_STORAGE_KEY && event.key !== null) return;
+    currentThemePreference = readStoredAppTheme(browserLocalStorage());
+    applyAppTheme(currentThemePreference);
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     themeListeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -141,7 +157,7 @@ export function getAppThemePreference(): AppThemePreference {
 export function setAppTheme(preference: AppThemePreference, persist = true) {
   currentThemePreference = preference;
   if (persist && typeof window !== "undefined") {
-    storeAppTheme(window.localStorage, preference);
+    storeAppTheme(browserLocalStorage(), preference);
   }
   applyAppTheme(preference);
   themeListeners.forEach((listener) => listener());

@@ -19,7 +19,7 @@ export async function surfaceTextOutline({ content, font, size, vertical = false
   if (!words) return [];
   await loadTextFonts();
   // Kana, kanji and hanzi come from a face of their own, fetched the first time a text needs it.
-  await loadGlyphsForText(words);
+  await loadGlyphsForText(words, font);
   const shape = { text: words, font };
   // Stencil is drawn with straight segments, as the text shape draws it.
   const segments = font === "Stencil" ? 1 : 6;

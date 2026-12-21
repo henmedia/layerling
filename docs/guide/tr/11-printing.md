@@ -27,6 +27,8 @@ Baskı tablasının kenarından taşan bir gövde işaretlenir. Bir mesaj size h
 
 Uyarı çalışmanıza devam etmenizi engellemez. Parçanın çok büyük olduğunu ancak dilimleyicide fark etmemeniz için bir ipucudur. Çok büyük bir parça çoğu zaman bölünebilir: {{ui:editor.tool.split}} ile ikiye kesin ve iki yarıyı ayrı ayrı yazdırın.
 
+Mesajdaki {{ui:status.bedOverhangMove}} düğmesi, yandan taşan gövdeleri diğer her şeyin çevresine, tablaya geri yerleştirir; [[Ctrl+Z]] geri alır.
+
 Parçaları bilerek tablanın yanına park ediyorsanız mesajdaki küçük çarpı simgesine tıklayın. Uyarı yalnızca bu gövdeler için kaybolur. Bunlardan biri tekrar sığdıktan sonra yeniden dışarı taşınırsa ya da başka bir gövde taşarsa mesaj geri döner. Gizlenen gövdeler hiçbir zaman hesaba katılmaz; bu yüzden park edilen parçaları gizlemek de işe yarar.
 
 ## Parçayı doğru yerleştirme
@@ -52,13 +54,15 @@ Yazıcınızın ne kadar dik açıyı kaldırabildiği ayarlarda {{ui:workspace.
 
 Örneğin 45° açıyla tek bir kenarı üzerinde eğik basılan bir parça çoğu zaman destek gerektirmez: yüzleri yeterince diktir. Ancak ince bir kenar üzerinde durduğundan devrilebilir. {{ui:supportRib.title}} parçayı yerinde tutar: oval bir taban üzerinde, alt yüzün küçük bir boşluk uzağında ince bir kaburga durur ve minik köprüler parçayı bu kaburgaya bağlar. Önce parçayı kenarı üzerine çevirin ve tablaya oturtun.
 
+![Alt yüzünün altındaki bir destek nervürüyle tutularak 45° açıyla dik basılan bir plaka.](shot:support-rib)
+
 1. Parçayı seçin ve şeritteki {{ui:editor.section.splitShape}} grubundan {{ui:supportRib.title}} öğesine tıklayın, parçaya sağ tıklayın ya da [[Ctrl]]+[[K]] ile bulun.
 2. Kaburganın duracağı alt yüze tıklayın. Yüz aşağı bakmalı, eğimi 15° ile 75° arasında olmalı ve tablaya kadar ulaşmalıdır; kaburga tıkladığınız noktadan yüz boyunca dik olarak aşağı iner. Parçanın alt kenarı yuvarlatılmış veya pahlıysa yüz tablanın en fazla 3 mm üzerinde bitebilir: yuvarlatmanın üzerindeki düz yüze tıklayın.
 3. {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} ve {{ui:supportRib.firstLayer}} değerlerini dilimleyicinizdeki gibi ayarlayın. Kaburga iki nozul çizgisi kalınlığındadır, parçaya olan boşluğu yarım çizgidir; her köprü bir çizgi genişliğinde ve tam bir katman yüksekliğindedir ve baskının bir katmanı üzerine oturur, böylece dilimleyici onu temizce kırılıp ayrılan tek bir ince çizgi olarak basar. {{ui:supportRib.height}} kaburganın yüz boyunca ne kadar yükseleceğini (varsayılan olarak yarı yol), {{ui:supportRib.bridgeSpacing}} ise tam katman cinsinden köprüler arasındaki mesafeyi belirler.
 4. {{ui:supportRib.more}} altında kalınlık, boşluk, köprü genişliği ve taban kalınlığı (o zamana kadar nozul ve katman ayarlarını izlerler), ayrıca taban genişliği ile kaburganın tabanla birleştiği yerdeki ve üst kısmındaki yuvarlatmalar elle ayarlanabilir. {{ui:supportRib.bridgeGap}} değeri 0'ın üzerine çıkarıldığında köprüler artık parçanın içine uzanmaz, katman içinde ölçülen bu mesafe kadar öncesinde durur: dilimleyici her birini ayrı bir yol olarak basar; bu yol çizginin ezilmesiyle parçayı tutar ve iz bırakmadan çıkar (0,4 mm nozul için yarım çizgi olan 0,2 mm iyi bir başlangıçtır). Köprülerin boşluğun bir kısmını aşmaya devam edebilmesi için bununla birlikte {{ui:supportRib.gap}} değerini de artırın.
-5. {{ui:supportRib.apply}} kaburgayı ekler. {{ui:supportRib.bundle}} açıkken (başlangıçta açıktır) kaburga ve parça gruplanır: birlikte hareket ederler ve dilimleyiciye yan yana iki gövde olarak giderler; baskıda köprülerle birleşirler.
+5. {{ui:supportRib.apply}} kaburgayı ekler. {{ui:supportRib.bundle}} açıkken (başlangıçta açıktır) kaburga ve parça paketlenir: birlikte hareket ederler ve dilimleyiciye yan yana iki gövde olarak giderler; baskıda köprülerle birleşirler.
 
-Kaburga bir ağ gövdesidir: değiştirmek için silip yeniden oluşturun. Her tıklama bir kaburga oluşturur; daha fazlası için {{ui:supportRib.repick}} seçeneğine tıklayın veya {{ui:editor.tool.array}} ile çoğaltın. Kaburga hiçbir yerde parçanın içine girmemeli ve parça tablaya oturuyor olmalıdır; aksi halde pencere nedenini belirtir. Ayarlarınız bir sonraki kaburga için bu tarayıcıda saklanır.
+Kaburga bir ağ gövdesidir: değiştirmek için silip yeniden oluşturun. Her kullanım bir kaburga oluşturur; oluşturmadan önce başka bir yüz seçmek için {{ui:supportRib.repick}} seçeneğine tıklayın, daha fazla kaburga için aracı yeniden açın veya kaburgayı {{ui:editor.tool.array}} ile çoğaltın. Kaburga hiçbir yerde parçanın içine girmemeli ve parça tablaya oturuyor olmalıdır; aksi halde pencere nedenini belirtir. Ayarlarınız bir sonraki kaburga için bu tarayıcıda saklanır.
 
 {{ui:clearance.title}} ve {{ui:printCheck.title}} kaburgayı tanır: köprülerinin parçanın içine girmesi ile kaburganın ve köprülerinin ince olup boşluk boyunca bir katman yüksekliğinde uzanması kasıtlıdır ve sorun olarak bildirilmez. layerling 1.148.0 ile oluşturulmuş bir kaburga henüz bu işareti taşımaz; yeniden oluşturursanız kontroller onu hariç tutar.
 
@@ -92,7 +96,7 @@ Kâğıdın gösteremeyeceği şey yazıcınızın sapmasıdır: plastik biraz �
 
 ## Baskıyı kontrol etme
 
-{{ui:editor.group.combine}} içinde {{ui:editor.tool.clearance}} aracının yanındaki {{ui:editor.tool.printCheck}}, seçili nesnelere (veya hiçbir şey seçili değilse tüm görünür nesnelere) bakar ve baskı sırasında nelerin ters gidebileceğini tek bir pencerede gösterir. Beş satırının her biri bir sorun bulunmadığında yeşil, sorun bulunduğunda ise sorunun ne olduğunu ve nerede olduğunu belirterek turuncu yanar:
+{{ui:editor.group.print}} içinde {{ui:editor.tool.clearance}} aracının yanındaki {{ui:editor.tool.printCheck}}, seçili nesnelere (veya hiçbir şey seçili değilse tüm görünür nesnelere) bakar ve baskı sırasında nelerin ters gidebileceğini tek bir pencerede gösterir. Beş satırının her biri bir sorun bulunmadığında yeşil, sorun bulunduğunda ise sorunun ne olduğunu ve nerede olduğunu belirterek turuncu yanar:
 
 - **{{ui:printCheck.thin.title}}**: İki nozul çizgisinden daha ince yerler — 0,4 mm nozul ile 0,8 mm. Dilimleyici böyle bir duvarı atlar ya da zayıf tek bir çizgi olarak basar. Pencerenin üst kısmındaki {{ui:printCheck.nozzle}} altında nozulunuzu seçin (tek tıklamayla 0,2 ile 0,8 arası, diğerleri için alana yazın). İnce yerler gövdeler üzerinde hafif bir ızgara deseniyle kırmızıya boyanır ve satır en ince yeri ile ne kadar yüzeyin çok ince olduğunu belirtir. 1 mm²'den küçük yerler ve kama kenarı gibi keskin kenarlar hariç tutulur.
 - **{{ui:printCheck.floating.title}}**: Ne tablaya ne de başka bir parçaya (0,05 mm içinde) temas eden bir gövde veya gövdenin ayrı bir parçası. Havada basılmaya çalışılır. Tablaya oturan bir parçanın üzerinde duran parça sorun oluşturmaz.
@@ -107,6 +111,8 @@ Bir satırdaki {{ui:printCheck.show}} kamerayı oraya götürür; havada kalan p
 ### Baskı analizi ve katman görünümü
 
 {{ui:editor.tool.printCheck}} aracının yanındaki {{ui:editor.tool.layerCheck}} bir adım daha ileri gider: seçili nesneleri (veya tüm görünür nesneleri) yazıcınızın sereceği katmanlara böler ve her katmanı bir alttakiyle tek seferde karşılaştırır. Bir sorunu bulmak için katmanlar arasında tek tek gezinmeniz gerekmez: pencere **bulguları** aşağıdan yukarıya doğru, önce sorunlar (kırmızı), ardından ipuçları (sarı) olacak şekilde listeler. Her satır nerede ve ne kadar ciddi olduğunu — örneğin "Katman 83–97 (16,6–19,4 mm): Sarkma 62°, 1,4 cm²" — ve neyin yardımcı olacağını söyler. Aynı yerde aynı soruna sahip ardışık katmanlar tek bir bulgu oluşturur.
+
+![Bir kürenin baskı analizi.](shot:layer-view)
 
 Katmanlara bakmadan önce bütünü kontrol eder: baskı tablasının içine giren bir parça ({{ui:finding.kind.inBed}}; çalışma düzleminin altındaki katmanlar sayılmaz), üzerinde havada duran bir parça, kapalı olmayan bir ağ, ayarlarda seçilen yazıcıdan daha büyük bir parça. Ardından katman katman şunlara bakar: {{ui:finding.kind.unsupported}} (altında hiçbir şey olmadan başlayan bir yer, örneğin T harfinin kolları), {{ui:finding.kind.overhang}} (düşeyden 45° itibarıyla ipucu, 60° itibarıyla sorun), {{ui:finding.kind.bridge}} (10 mm açıklıktan itibaren ipucu), {{ui:finding.kind.thinWall}} (iki nozul çizgisinin altı), {{ui:finding.kind.smallIsland}} (2 mm²'nin altında olup 2 mm veya daha fazla devam eden ayrı bir alan) ve {{ui:finding.kind.adhesion}}. Üstten {{ui:layerCheck.layerHeight}} ve {{ui:layerCheck.nozzle}} değerlerini seçin; sınır değerler {{ui:layerCheck.advanced}} altındadır. Uç noktası veya son katman gibi 0,05 mm²'nin altındaki yerler değerlendirilmez. Kontrol arka planda bir ilerleme çubuğuyla çalışır; {{ui:layerCheck.stop}} işlemi hemen durdurur.
 

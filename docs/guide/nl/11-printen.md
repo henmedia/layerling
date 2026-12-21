@@ -27,6 +27,8 @@ Een lichaam dat over de rand van de printplaat steekt, wordt gemarkeerd. Een mel
 
 De waarschuwing houdt je niet tegen om verder te werken. Het is een hint, zodat je niet pas in de slicer ontdekt dat het onderdeel te groot is. Een onderdeel dat te groot is, kun je vaak splitsen: snijd het in tweeën met {{ui:editor.tool.split}} en print beide helften apart.
 
+De knop {{ui:status.bedOverhangMove}} in de melding zet de objecten die over de zijkant uitsteken terug op de plaat, om al het andere heen; [[Ctrl+Z]] maakt het ongedaan.
+
 Parkeer je opzettelijk onderdelen naast de plaat, klik dan op het kruisje in de melding. De waarschuwing blijft dan weg voor precies deze lichamen. Past een ervan weer en verplaats je het later opnieuw naar buiten, of steekt een ander lichaam uit, dan komt de melding terug. Verborgen lichamen tellen nooit mee, dus de geparkeerde onderdelen verbergen werkt ook.
 
 ## Het onderdeel goed neerleggen
@@ -52,13 +54,15 @@ Hoe steil jouw printer aankan, stel je in bij de instellingen onder {{ui:workspa
 
 Een onderdeel dat schuin op een rand wordt geprint, bijvoorbeeld onder 45°, heeft vaak geen steun nodig: de vlakken zijn steil genoeg. Maar het staat op een smalle rand en kan omvallen. De {{ui:supportRib.title}} houdt het vast: onder het onderste vlak staat op kleine afstand een dunne rib op een ovale voet, en piepkleine bruggen houden het onderdeel vast. Kantel het onderdeel eerst op zijn rand en laat het op de plaat staan.
 
+![Een plaat die onder 45° staand wordt geprint, vastgehouden door een steunrib onder het onderste vlak.](shot:support-rib)
+
 1. Selecteer het onderdeel en klik in het lint in de groep {{ui:editor.section.splitShape}} op {{ui:supportRib.title}}, klik met rechts op het onderdeel of zoek het met [[Ctrl]]+[[K]].
 2. Klik op het onderste vlak waar de rib moet staan. Het vlak moet naar beneden kijken, tussen 15° en 75° hellen en tot op de plaat reiken; de rib staat vanaf je klik recht langs het vlak omlaag. Is de onderrand van het onderdeel afgerond of afgeschuind, dan mag het vlak tot 3 mm boven de plaat eindigen: klik op het platte vlak boven de afronding.
 3. Stel {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} en {{ui:supportRib.firstLayer}} in zoals in je slicer. De rib is twee nozzlebanen dik, de spleet tot het onderdeel een halve baan; elke brug is één baan breed en precies één laag hoog en ligt op een laag van de print, zodat de slicer hem als één dunne baan print die er netjes af breekt. {{ui:supportRib.height}} zegt hoe ver de rib langs het vlak omhoog reikt (eerst tot halverwege), {{ui:supportRib.bridgeSpacing}} hoe ver de bruggen uit elkaar liggen, in hele lagen.
 4. Onder {{ui:supportRib.more}} stel je de dikte, de spleet, de breedte van de bruggen en de dikte van de voet met de hand in (tot dan volgen ze de nozzle en de lagen), en ook de breedte van de voet en de afrondingen aan de voet en bovenaan. Met {{ui:supportRib.bridgeGap}} boven 0 reiken de bruggen niet meer tot in het onderdeel, maar stoppen ze zo ver ervoor, gemeten in de laag: de slicer print dan elke brug als een eigen baan, die het onderdeel vasthoudt met de geplette lijn en zonder spoor loskomt (een halve lijn, 0,2 mm bij een 0,4 mm-nozzle, is een goed begin). Maak {{ui:supportRib.gap}} daarbij breder, zodat de bruggen er nog een stuk van overspannen.
 5. {{ui:supportRib.apply}} voegt de rib toe. Met {{ui:supportRib.bundle}} (eerst aan) zijn rib en onderdeel gebundeld: ze bewegen samen en gaan als twee lichamen naast elkaar naar de slicer, in de print verbonden door de bruggen.
 
-De rib is een meshlichaam: om hem te veranderen verwijder je hem en maak je hem opnieuw. Elke klik maakt één rib; voor meer klik je op {{ui:supportRib.repick}} of herhaal je hem met {{ui:editor.tool.array}}. De rib mag nergens in het onderdeel lopen en het onderdeel moet op de plaat staan - anders zegt het venster waarom. Je instellingen blijven in deze browser bewaard voor de volgende rib.
+De rib is een meshlichaam: om hem te veranderen verwijder je hem en maak je hem opnieuw. Elk gebruik maakt één rib; om voor het aanmaken een ander vlak te kiezen klik je op {{ui:supportRib.repick}}, en voor meer ribben open je het gereedschap opnieuw of herhaal je de rib met {{ui:editor.tool.array}}. De rib mag nergens in het onderdeel lopen en het onderdeel moet op de plaat staan - anders zegt het venster waarom. Je instellingen blijven in deze browser bewaard voor de volgende rib.
 
 {{ui:clearance.title}} en {{ui:printCheck.title}} kennen de rib: dat de bruggen in het onderdeel reiken en dat rib en bruggen dun zijn en één laag hoog over de spleet liggen, is zo bedoeld en wordt niet gemeld. Een rib uit layerling 1.148.0 heeft dit kenmerk nog niet; maak hem opnieuw, dan laten de controles hem weg.
 
@@ -92,7 +96,7 @@ Wat het papier niet laat zien, zijn de afwijkingen van je 3D-printer: het plasti
 
 ## De print controleren
 
-{{ui:editor.tool.printCheck}}, naast {{ui:editor.tool.clearance}} onder {{ui:editor.group.combine}}, bekijkt de geselecteerde objecten, of alle zichtbare als niets geselecteerd is, en zegt in één venster wat er bij het printen mis zou gaan. Elk van de vijf regels is groen als hij niets vond, en oranje met wat en waar als hij wel iets vond:
+{{ui:editor.tool.printCheck}}, naast {{ui:editor.tool.clearance}} onder {{ui:editor.group.print}}, bekijkt de geselecteerde objecten, of alle zichtbare als niets geselecteerd is, en zegt in één venster wat er bij het printen mis zou gaan. Elk van de vijf regels is groen als hij niets vond, en oranje met wat en waar als hij wel iets vond:
 
 - **{{ui:printCheck.thin.title}}**: plekken dunner dan twee lijnen van de nozzle - 0,8 mm bij een nozzle van 0,4 mm. De slicer laat zo'n wand weg of print hem als één zwakke lijn. Kies bovenaan het venster onder {{ui:printCheck.nozzle}} je nozzle (0,2 tot 0,8 met één klik, elke andere in het veld). De dunne plekken worden rood met een licht raster op de lichamen geschilderd, en de regel noemt de dunste plek en hoeveel oppervlak te dun is. Plekken kleiner dan 1 mm² en scherpe randen, zoals die van een wig, tellen niet mee.
 - **{{ui:printCheck.floating.title}}**: een lichaam, of een los deel ervan, dat de plaat noch een ander deel raakt (op 0,05 mm na). Het zou in de lucht geprint worden. Een deel dat op een staand deel ligt, is in orde.
@@ -107,6 +111,8 @@ Wat het papier niet laat zien, zijn de afwijkingen van je 3D-printer: het plasti
 ### Printanalyse en laagweergave
 
 {{ui:editor.tool.layerCheck}}, naast {{ui:editor.tool.printCheck}}, gaat een stap verder: het snijdt de geselecteerde objecten (of alle zichtbare) in de lagen die je printer legt en vergelijkt elke laag met die eronder, in één keer. Je hoeft niet door lagen te bladeren om een probleem te vinden: het venster toont zijn **bevindingen**, eerst de problemen (rood), dan de hints (geel), van onder naar boven. Elke regel zegt waar en hoe erg, bijvoorbeeld "Laag 83–97 (16,6–19,4 mm): Overhang 62°, 1,4 cm²", en wat helpt. Lagen achter elkaar met hetzelfde probleem op dezelfde plek vormen één bevinding.
+
+![De printanalyse van een bol.](shot:layer-view)
 
 Voordat het naar lagen kijkt, controleert het het geheel: een onderdeel dat in het printbed steekt ({{ui:finding.kind.inBed}}; lagen onder het werkvlak tellen niet mee), een onderdeel dat erboven zweeft, een mesh die niet gesloten is, een onderdeel dat groter is dan de printer die in de instellingen is gekozen. Daarna laag voor laag: {{ui:finding.kind.unsupported}} (een plek die begint zonder iets eronder, zoals de armen van een T), {{ui:finding.kind.overhang}} (een hint vanaf 45°, een probleem vanaf 60° van de verticaal), {{ui:finding.kind.bridge}} (een hint vanaf een overspanning van 10 mm), {{ui:finding.kind.thinWall}} (onder twee lijnen van het mondstuk), {{ui:finding.kind.smallIsland}} (een losse plek onder 2 mm² die 2 mm of meer doorloopt) en {{ui:finding.kind.adhesion}}. Kies {{ui:layerCheck.layerHeight}} en {{ui:layerCheck.nozzle}} bovenaan; de grenzen staan onder {{ui:layerCheck.advanced}}. Plekken onder 0,05 mm², zoals een punt of de laatste laag, worden niet beoordeeld. De controle loopt op de achtergrond met een balk; {{ui:layerCheck.stop}} stopt haar meteen.
 

@@ -354,10 +354,12 @@ async function carrySharedDescription(
   copy = false,
 ) {
   const found = await findSharedThumbnail(from.folder, from.fileName, from.stat, undefined, "txt");
-  if (!found) return "";
-  await fs.mkdir(path.join(to.folder, SHARED_THUMBNAILS_DIR), { recursive: true });
+  if (!found || found.imageStat.size > MAX_DESCRIPTION_BYTES) return "";
+  const madeDir = await fs.mkdir(path.join(to.folder, SHARED_THUMBNAILS_DIR), { recursive: true }).then(() => true, () => false);
+  if (!madeDir) return "";
   const target = sharedDescriptionPath(to.folder, to.fileName, to.revision);
-  await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).catch(() => undefined);
+  const carried = await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).then(() => true, () => false);
+  if (!carried) return "";
   return normalizeDesignDescription(await fs.readFile(target, "utf8").catch(() => ""));
 }
 
@@ -614,9 +616,10 @@ export async function GET(request: Request) {
           headers: {
             // A picture found by size only (#1874) may be replaced by the exact one once the sync program has
             // brought it, under the same address - so the browser must not keep that one for a year.
-            "Cache-Control": found.exact ? "public, max-age=31536000, immutable" : "no-store",
+            "Cache-Control": found.exact ? "private, max-age=31536000, immutable" : "no-store",
             "Content-Length": String(imageStat.size),
             "Content-Type": "image/png",
+            "X-Content-Type-Options": "nosniff",
             ETag: `"${revision}"`,
           },
         });
@@ -628,6 +631,7 @@ export async function GET(request: Request) {
           "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
           "Content-Length": String(stat.size),
           "Content-Type": LYL_MEDIA_TYPE,
+          "X-Content-Type-Options": "nosniff",
           ETag: `"${revisionForStat(stat)}"`,
         },
       });
@@ -798,7 +802,12 @@ async function createFolder(root: string, folder: string, name: string) {
   if (await pathExists(target)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
-  await fs.mkdir(target).catch(diskFailure(new RequestFailure("The folder could not be created", 500)));
+  await fs.mkdir(target).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+    diskFailure(new RequestFailure("The folder could not be created", 500))(error);
+  });
   return NextResponse.json({ created: true, path: folderKey(root, target) }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -819,23 +828,30 @@ async function renameFolder(root: string, folder: string, name: string) {
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
-  // A file system that ignores case reports the folder itself as being in the
-  // way when only the spelling of the name changes. That one is allowed. One
-  // that minds case may hold a second folder of exactly that name, which
-  // rename() would replace if it is empty - so the parent's own listing decides.
-  const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
-  if (sameFolderInOtherCase) {
-    if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+  // Lock the hidden target slot so two concurrent renames into the same name never race on rename()
+  // (which returns 500 on Windows or silently replaces an empty directory on POSIX).
+  const targetLock = await acquireLock(path.join(path.dirname(folder), `.${wanted}.dir`));
+  try {
+    // A file system that ignores case reports the folder itself as being in the
+    // way when only the spelling of the name changes. That one is allowed. One
+    // that minds case may hold a second folder of exactly that name, which
+    // rename() would replace if it is empty - so the parent's own listing decides.
+    const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
+    if (sameFolderInOtherCase) {
+      if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+        throw new RequestFailure("A folder of that name is already there", 409);
+      }
+    } else if (await pathExists(target)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
-  } else if (await pathExists(target)) {
-    throw new RequestFailure("A folder of that name is already there", 409);
+    await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
+    return NextResponse.json(
+      { renamed: true, from: folderKey(root, folder), path: folderKey(root, target) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } finally {
+    await releaseLocks(targetLock);
   }
-  await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
-  return NextResponse.json(
-    { renamed: true, from: folderKey(root, folder), path: folderKey(root, target) },
-    { headers: { "Cache-Control": "no-store" } },
-  );
 }
 
 /**
@@ -854,18 +870,23 @@ async function moveFolder(root: string, folder: string, requestedTarget: string)
   }
   const name = path.basename(folder);
   const destination = path.join(target, name);
-  const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-  if (
-    existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
-    || await pathExists(destination)
-  ) {
-    throw new RequestFailure("A folder of that name is already there", 409);
+  const targetLock = await acquireLock(path.join(target, `.${name}.dir`));
+  try {
+    const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+    if (
+      existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
+      || await pathExists(destination)
+    ) {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+    await fs.rename(folder, destination).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+    return NextResponse.json(
+      { moved: true, from: folderKey(root, folder), path: folderKey(root, destination) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } finally {
+    await releaseLocks(targetLock);
   }
-  await fs.rename(folder, destination).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-  return NextResponse.json(
-    { moved: true, from: folderKey(root, folder), path: folderKey(root, destination) },
-    { headers: { "Cache-Control": "no-store" } },
-  );
 }
 
 /**
@@ -1138,15 +1159,22 @@ function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
     case "stp":
       return head.startsWith("ISO-10303-21");
     case "svg":
-      return svgIsPlainDrawing(Buffer.from(bytes).toString("latin1"));
+      return svgIsPlainDrawing(bytes);
     default:
       return head !== "" && head[0] !== "<";
   }
 }
 
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
-function svgIsPlainDrawing(svg: string) {
-  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|\son[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+function svgIsPlainDrawing(bytes: Uint8Array) {
+  let svg: string;
+  try {
+    svg = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return false;
+  }
+  if (svg.includes("\0")) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");
@@ -1464,7 +1492,18 @@ export async function POST(request: Request) {
       await fs.unlink(legacyPath).catch(() => undefined);
       await removeSharedThumbnails(folder, legacyFileName);
     }
-    const savedStat = await fs.stat(filePath).catch(diskFailure(new RequestFailure("The project vanished right after it was written", 500)));
+    let savedStat = await fs.stat(filePath).catch(diskFailure(new RequestFailure("The project vanished right after it was written", 500)));
+    // Two saves of the same byte size within the same filesystem mtime tick keep the identical revision; advance mtime
+    // monotonically so another client's stale If-Match cannot silently overwrite the save that just landed.
+    if (currentStat && savedStat.size === currentStat.size && Math.round(savedStat.mtimeMs * 1000) <= Math.round(currentStat.mtimeMs * 1000)) {
+      for (const bumpMs of [1, 1000]) {
+        const nextMtime = new Date(currentStat.mtimeMs + bumpMs);
+        await fs.utimes(filePath, savedStat.atime, nextMtime).catch(() => undefined);
+        const bumped = await fs.stat(filePath).catch(() => null);
+        if (bumped) savedStat = bumped;
+        if (Math.round(savedStat.mtimeMs * 1000) > Math.round(currentStat.mtimeMs * 1000)) break;
+      }
+    }
     // Only a picture that reached its place is announced, as store.php does.
     const thumbnailWritten = thumbnailPending && !temporaryThumbnailPath;
     const project = projectRecord(fileName, savedStat, thumbnailWritten, folderPath);

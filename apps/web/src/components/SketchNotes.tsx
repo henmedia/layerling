@@ -83,7 +83,7 @@ export function SketchNotes({
   };
   const pointerUp = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
     const drag = dragRef.current;
-    if (!drag || drag.id !== id) return;
+    if (!drag || drag.id !== id || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (dragged?.id !== id) return;

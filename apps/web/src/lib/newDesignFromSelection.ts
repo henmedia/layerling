@@ -81,8 +81,9 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
   const bases = new Set<string>();
   const collect = (shape: WorkplaneShape) => {
     present.add(shape.id);
-    bases.add(localIdBase(shape.id));
+    if (!shape.id.includes("-bore-")) bases.add(localIdBase(shape.id));
     shape.groupedShapes?.forEach(collect);
+    shape.edgeTreatmentHistory?.forEach((entry) => collect(entry.before));
   };
   shapes.forEach(collect);
   const cleaned = (shape: WorkplaneShape): WorkplaneShape => {

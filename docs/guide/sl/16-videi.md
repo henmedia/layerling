@@ -5,7 +5,7 @@ summary: Videoposnetki, ki so jih o programu layerling naredili drugi.
 
 ## Delo drugih
 
-Ti videoposnetki ne izvirajo iz tega projekta. Povezave odprejo YouTube v novem zavihku; od tam se karkoli naloži šele, ko klikneš.
+Ti videoposnetki ne izvirajo iz tega projekta. Povezave odprejo YouTube; od tam se karkoli naloži šele, ko klikneš.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (angleščina). Seznam predvajanja uporabnika Tinkercada, zaenkrat s pogledom na layerling v približno 23 minutah (brezplačen CAD v brskalniku, ki razširja Tinkercad), podrobnejšim pregledom njegovih funkcij in kratko novico o natisnjenih navojih.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (angleščina). Serija o programu layerling, doslej z »Tinkercad alternative / upgrade? Introducing Layerling!«, pregledom za uporabnike Tinkercada, in »Layerling Sketch Tools!« o skicirnih orodjih.

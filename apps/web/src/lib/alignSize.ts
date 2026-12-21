@@ -187,7 +187,8 @@ export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: 
   const scaleX = size === "width" || round ? factor : 1;
   const scaleZ = size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
-  if (shape.kind === "pulley" || round) return sized;
+  // Gridfinity, Skadis, building bricks and Braille snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
+  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;
@@ -223,7 +224,7 @@ function matches(bounds: Cuboid, reference: Reference, axis: AlignAxis, target: 
  * The size is measured on the body itself and set again once or twice, so a part whose outline does not
  * grow exactly with its size (a cylinder whose segments change) still ends up on the line.
  */
-function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, wanted: { min: number; max: number }, axes: AlignAxes | null, start: Cuboid) {
+function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, target: AlignTarget, wanted: { min: number; max: number }, axes: AlignAxes | null, start: Cuboid) {
   const frame = axes ?? WORLD_AXES;
   const wantedSize = wanted.max - wanted.min;
   let current = shape;
@@ -245,7 +246,15 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, want
   for (const along of ALIGN_AXES) {
     const now = range(bounds, along);
     const before = range(start, along);
-    const delta = along === axis ? wanted.min - now.min : (before.min + before.max) / 2 - (now.min + now.max) / 2;
+    // Keep the fixed anchor of the stretch when a part clamps or snaps to discrete sizes (pulley teeth, grid units, min bounds):
+    // max fixes min, min fixes max, center fixes the middle. When unclamped all three give the same shift.
+    const delta = along === axis
+      ? target === "max"
+        ? wanted.min - now.min
+        : target === "min"
+          ? wanted.max - now.max
+          : (wanted.min + wanted.max) / 2 - (now.min + now.max) / 2
+      : (before.min + before.max) / 2 - (now.min + now.max) / 2;
     const direction = frame[along];
     shift.x += direction.x * delta;
     shift.y += direction.y * delta;
@@ -310,7 +319,7 @@ export function sizedShapesForSelection(
       skipped += 1;
       return shape;
     }
-    const next = stretchedTo(shape, size, axis, wanted, axes, bounds);
+    const next = stretchedTo(shape, size, axis, target, wanted, axes, bounds);
     if (!next || [shapeWidth(next), shapeDepth(next), next.height].some((value) => value > maxSize(shape) + 1e-9)) {
       skipped += 1;
       return shape;

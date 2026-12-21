@@ -1,5 +1,9 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { sketchCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions, orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { sampledPath } from "@/lib/sketchStroke";
@@ -35,12 +39,84 @@ function hasSpikeCorner(path: OrderedCadSketchPath): boolean {
   return false;
 }
 
+/** An offset wire edge shorter than this, in mm, may extrude into a sliver face that cracks the tessellated mesh. */
+export const MIN_OFFSET_EDGE = 1e-4;
+
+/**
+ * Whether an indexed mesh has any boundary or non-manifold edge at the same quantization as `analyzeTriangleSoup`,
+ * checked directly on the indexed mesh without unindexing.
+ */
+function hasOpenOrNonManifoldEdges(mesh: { positions: Float32Array; indices: Uint32Array; triangleCount: number }): boolean {
+  const { positions, indices, triangleCount } = mesh;
+  if (triangleCount === 0) return true;
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = positions[index];
+    const y = positions[index + 1];
+    const z = positions[index + 2];
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (z < minZ) minZ = z;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+    if (z > maxZ) maxZ = z;
+  }
+  const largestDimension = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  const quantization = Math.max(largestDimension * 1e-7, 1e-9);
+  const { ids } = weldFlatOnGrid(positions, quantization);
+  const edges = new EdgeTable(triangleCount * 3);
+  const edgeUses = new Uint8Array(edges.capacity);
+  let boundaryEdges = 0;
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const a = ids[indices[triangle * 3]];
+    const b = ids[indices[triangle * 3 + 1]];
+    const c = ids[indices[triangle * 3 + 2]];
+    for (let side = 0; side < 3; side += 1) {
+      const u = side === 0 ? a : side === 1 ? b : c;
+      const v = side === 0 ? b : side === 1 ? c : a;
+      const slot = edges.slot(u, v);
+      const uses = edgeUses[slot] + 1;
+      if (uses > 2) return true;
+      edgeUses[slot] = uses;
+      boundaryEdges += uses === 1 ? 1 : -1;
+    }
+  }
+  return boundaryEdges !== 0;
+}
+
+/**
+ * Tessellates a fresh copy of `solid` (so `solid` keeps no cached triangulation for `toBREP`) with the sketch's
+ * deflection and checks whether a micro-edge sliver actually cracked the mesh into boundary or non-manifold edges.
+ */
+export function hasCrackedOffsetMesh(cad: OcctKernel, solid: ShapeHandle, profile: SketchProfile): boolean {
+  const copy = cad.copy(solid);
+  try {
+    const deflection = sketchCadDeflection(profile);
+    const mesh = tessellateCappingFlatGaps(cad, copy, {
+      linearDeflection: deflection.linear,
+      angularDeflection: deflection.angular,
+    });
+    return hasOpenOrNonManifoldEdges(mesh);
+  } finally {
+    try {
+      cad.release(copy);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
+}
+
 /**
  * The area inside an outline as a flat prism `height` tall, the outline moved out by `delta` (in by a negative one). Null when
  * the kernel cannot move it. An outline with a neck thinner than twice the way in comes back as several wires, one for each
  * piece the neck parts: a prism each, together. Moved out, a slot that closes leaves a wire around what it shut in: a hole.
  */
-function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number): ShapeHandle | null | "closed" {
+function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number, state: { microEdge: boolean }): ShapeHandle | null | "closed" {
   const owned: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     owned.push(handle);
@@ -54,6 +130,11 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
     const pieces = cad.isWire(offset) ? [offset] : cad.getSubShapes(offset, "wire").map(keep);
     // Moved in so far that nothing is left: the kernel gives an empty compound. The caller decides what that means.
     if (pieces.length === 0) return delta < 0 ? "closed" : null;
+    // offsetWire2D on a smooth spline with a slight kink can emit a 0–1e-5 mm degenerate edge whose extruded sliver cracks
+    // the mesh; remember it so we only pay for a tessellation soundness check when such a micro-edge is present.
+    if (!state.microEdge && pieces.some((piece) => cad.getSubShapes(piece, "edge").map(keep).some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE))) {
+      state.microEdge = true;
+    }
     let faces = pieces.map((piece) => keep(cad.makeFace(piece)));
     // A long outline that runs close past itself, as a traced QR code does, can come out crossing itself: the fuse then drops
     // the piece without a word and the rest is still a valid solid (#1195). The polygon stroke does it then.
@@ -83,17 +164,17 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
 }
 
 /** The material of one region - its outline and the holes in it - moved out by `delta` (the holes shrink then). */
-function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions>[number], delta: number, join: number, height: number): ShapeHandle | null {
-  const filled = filledLoop(cad, region.outer, delta, join, height);
+function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions>[number], delta: number, join: number, height: number, state: { microEdge: boolean }, own: (handle: ShapeHandle) => ShapeHandle): ShapeHandle | null {
+  const filled = filledLoop(cad, region.outer, delta, join, height, state);
   if (!filled || filled === "closed") return null;
-  let solid = filled;
+  let solid = own(filled);
   for (const hole of region.holes) {
-    const hollow = filledLoop(cad, hole, -delta, join, height + 2);
+    const hollow = filledLoop(cad, hole, -delta, join, height + 2, state);
     // A hole the widening has closed leaves nothing to cut, as in the widened text (cadProfileSolid.ts); before, the whole
     // exact body was given up for the polygon stroke (Antigravity round 32). An outline that vanishes stays a failure.
     if (hollow === "closed" && delta > 0) continue;
     if (!hollow || hollow === "closed") return null;
-    solid = cad.cut(solid, cad.translate(hollow, 0, -1, 0));
+    solid = own(cad.cut(solid, own(cad.translate(own(hollow), 0, -1, 0))));
   }
   return solid;
 }
@@ -118,6 +199,12 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
   if (!regions.length) return null;
   const join = stroke.join === "round" ? JOIN_ARC : JOIN_INTERSECTION;
   if (stroke.join === "miter" && regions.some((region) => [region.outer, ...region.holes].some(hasSpikeCorner))) return null;
+  const made = new Set<ShapeHandle>();
+  const own = (handle: ShapeHandle) => {
+    made.add(handle);
+    return handle;
+  };
+  let returned: ShapeHandle | null = null;
   try {
     const [outerDelta, innerDelta] = stroke.align === "inside"
       ? [0, -stroke.width]
@@ -128,19 +215,20 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
           : stroke.align === "shrink"
             ? [-stroke.width, null]
             : [stroke.width / 2, -stroke.width / 2];
+    const state = { microEdge: false };
     let result: ShapeHandle | null = null;
     const pieceBoxes: BoundingBox[] = [];
     for (const region of regions) {
-      const outer = regionPrism(cad, region, outerDelta, join, height);
+      const outer = regionPrism(cad, region, outerDelta, join, height, state, own);
       if (!outer) return null;
       let piece = outer;
       if (innerDelta !== null) {
-        const inner = regionPrism(cad, region, innerDelta, join, height + 2);
+        const inner = regionPrism(cad, region, innerDelta, join, height + 2, state, own);
         if (!inner) return null;
-        piece = cad.cut(outer, cad.translate(inner, 0, -1, 0));
+        piece = own(cad.cut(outer, own(cad.translate(inner, 0, -1, 0))));
       }
       pieceBoxes.push(cad.getBoundingBox(piece, false));
-      result = result ? cad.fuse(result, piece) : piece;
+      result = result ? own(cad.fuse(result, piece)) : piece;
     }
     if (!result || !cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
     // Two walls grown into each other can lose one of them in the fuse, and the rest is still a valid solid (#982: the rim of a
@@ -148,11 +236,25 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
     const box = cad.getBoundingBox(result, false);
     const reach = 1e-3;
     if (pieceBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach)) return null;
-    return result;
+    if (state.microEdge && hasCrackedOffsetMesh(cad, result, profile)) return null;
+    returned = result;
+    return returned;
   } catch (error) {
     // A kernel that has crashed is for the caller to reset; any other failure is the polygon route's to handle.
-    if (isKernelMemoryFault(error)) throw error;
+    if (isKernelMemoryFault(error)) {
+      made.clear();
+      throw error;
+    }
     return null;
+  } finally {
+    for (const handle of made) {
+      if (handle === returned) continue;
+      try {
+        cad.release(handle);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+    }
   }
 }
 
@@ -174,19 +276,19 @@ const EDGE_BUDGET_MS = 8000;
  * The rims along the very top of a solid standing from 0 to `height` (y up), split by the top faces' wires: `outer` the outer
  * wire of each top face - the wall's outside - and `inner` the rest, the outline the wall stands round.
  */
-function topRims(cad: OcctKernel, solid: ShapeHandle, height: number) {
+function topRims(cad: OcctKernel, solid: ShapeHandle, height: number, own: (handle: ShapeHandle) => ShapeHandle) {
   const outer: ShapeHandle[] = [];
   const inner: ShapeHandle[] = [];
   const spread = (edges: ShapeHandle[]) => {
-    const box = cad.getBoundingBox(cad.makeCompound(edges), false);
+    const box = cad.getBoundingBox(own(cad.makeCompound(edges)), false);
     return (box.xmax - box.xmin) * (box.zmax - box.zmin);
   };
-  for (const face of cad.getSubShapes(solid, "face")) {
+  for (const face of cad.getSubShapes(solid, "face").map(own)) {
     const box = cad.getBoundingBox(face, false);
     if (Math.abs(box.ymin - height) > TOP_TOLERANCE || Math.abs(box.ymax - height) > TOP_TOLERANCE) continue;
     // The outer wire of a flat face reaches furthest; the holes in it lie inside.
     // Each wire's reach measured once, not in every comparison of the sort (a plate with many holes asked it thousands of times).
-    const wires = cad.getSubShapes(face, "wire").map((wire) => cad.getSubShapes(wire, "edge")).filter((edges) => edges.length)
+    const wires = cad.getSubShapes(face, "wire").map(own).map((wire) => cad.getSubShapes(wire, "edge").map(own)).filter((edges) => edges.length)
       .map((edges) => ({ edges, reach: spread(edges) }))
       .sort((a, b) => b.reach - a.reach)
       .map((entry) => entry.edges);
@@ -205,37 +307,58 @@ function topRims(cad: OcctKernel, solid: ShapeHandle, height: number) {
  * have pieces too short or too many to try (an outline cut from a body's triangles), or when none of this works in time.
  */
 export function chamferTopEdges(cad: OcctKernel, shape: ShapeHandle, height: number, amount: number): ShapeHandle | null {
-  const solids = cad.getSubShapes(shape, "solid").map((solid) => ({ solid, ...topRims(cad, solid, height) }));
-  const rims = solids.flatMap(({ outer, inner }) => [...outer, ...inner]);
-  if (!rims.length || rims.length > MAX_EDGE_PIECES || rims.some((edge) => cad.curveLength(edge) < MIN_EDGE_PIECE)) return null;
-  const started = performance.now();
-  const attempt = (build: () => ShapeHandle) => {
-    if (performance.now() - started > EDGE_BUDGET_MS) return null;
-    try {
-      const result = build();
-      return cad.isValid(result) && cad.getVolume(result) > 1e-9 ? result : null;
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      return null;
-    }
+  const made = new Set<ShapeHandle>();
+  const own = (handle: ShapeHandle) => {
+    made.add(handle);
+    return handle;
   };
-  const chamfered: ShapeHandle[] = [];
-  for (const { solid, outer, inner } of solids) {
-    if (!outer.length && !inner.length) {
-      chamfered.push(solid);
-      continue;
+  let returned: ShapeHandle | null = null;
+  try {
+    const solids = cad.getSubShapes(shape, "solid").map((solid) => ({ solid: own(solid), ...topRims(cad, solid, height, own) }));
+    const rims = solids.flatMap(({ outer, inner }) => [...outer, ...inner]);
+    if (!rims.length || rims.length > MAX_EDGE_PIECES || rims.some((edge) => cad.curveLength(edge) < MIN_EDGE_PIECE)) return null;
+    const started = performance.now();
+    const attempt = (build: () => ShapeHandle) => {
+      if (performance.now() - started > EDGE_BUDGET_MS) return null;
+      try {
+        const result = own(build());
+        return cad.isValid(result) && cad.getVolume(result) > 1e-9 ? result : null;
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        return null;
+      }
+    };
+    const chamfered: ShapeHandle[] = [];
+    for (const { solid, outer, inner } of solids) {
+      if (!outer.length && !inner.length) {
+        chamfered.push(solid);
+        continue;
+      }
+      const result = attempt(() => cad.chamfer(solid, [...outer, ...inner], amount))
+        ?? (outer.length && inner.length
+          ? attempt(() => {
+            const first = own(cad.chamfer(solid, outer, amount));
+            return cad.chamfer(first, topRims(cad, first, height, own).inner, amount);
+          })
+          : null)
+        ?? (outer.length ? attempt(() => cad.chamfer(solid, outer, amount * 2)) : null)
+        ?? (inner.length ? attempt(() => cad.chamfer(solid, inner, amount * 2)) : null);
+      if (!result) return null;
+      chamfered.push(result);
     }
-    const result = attempt(() => cad.chamfer(solid, [...outer, ...inner], amount))
-      ?? (outer.length && inner.length
-        ? attempt(() => {
-          const first = cad.chamfer(solid, outer, amount);
-          return cad.chamfer(first, topRims(cad, first, height).inner, amount);
-        })
-        : null)
-      ?? (outer.length ? attempt(() => cad.chamfer(solid, outer, amount * 2)) : null)
-      ?? (inner.length ? attempt(() => cad.chamfer(solid, inner, amount * 2)) : null);
-    if (!result) return null;
-    chamfered.push(result);
+    returned = chamfered.length === 1 ? chamfered[0] : own(cad.makeCompound(chamfered));
+    return returned;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) made.clear();
+    throw error;
+  } finally {
+    for (const handle of made) {
+      if (handle === returned) continue;
+      try {
+        cad.release(handle);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+    }
   }
-  return chamfered.length === 1 ? chamfered[0] : cad.makeCompound(chamfered);
 }

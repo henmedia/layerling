@@ -273,9 +273,11 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
   line("# Layerling OBJ export");
   line("# Z-up, millimetres");
   let offset = 1;
+  let faceCount = 0;
 
   meshes.forEach((mesh) => {
     const welded = weldExportBody(mesh);
+    faceCount += welded.faceCount;
     const color = objVertexColor(mesh.color);
     const faceColors = "faceColors" in mesh ? mesh.faceColors : undefined;
     // OBJ has colours per point only: with colours per face, a point takes the colour of the
@@ -287,8 +289,9 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
         for (let corner = 0; corner < 3; corner += 1) pointColors[welded.faces[index * 3 + corner]] ??= faceColor;
       }
     }
-    // A name is one line in the file: a line break in it would start a line the reader takes for data (Antigravity round 37).
-    line(`o ${mesh.name.replace(/[\r\n]+/g, " ").trim() || "shape"}`);
+    // A name is one line in the file: a line break in it would start a line the reader takes for data (Antigravity round 37),
+    // and NUL or other C0/DEL control bytes truncate or break C/C++ OBJ parsers.
+    line(`o ${mesh.name.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").trim() || "shape"}`);
     for (let index = 0; index < welded.vertexCount; index += 1) {
       const [x, y, z] = layerlingToZUp([welded.vertices[index * 3], welded.vertices[index * 3 + 1], welded.vertices[index * 3 + 2]]);
       line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
@@ -298,6 +301,10 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
     }
     offset += welded.vertexCount;
   });
+
+  if (faceCount === 0) {
+    throw new Error("OBJ export needs at least one body with triangles");
+  }
 }
 
 export function exportMeshesToObj(meshes: readonly ObjExportBody[]) {

@@ -235,8 +235,16 @@ export function sideDropCurveForShape(shape: WorkplaneShape): SlopeCurve {
  * or a round roof run in towards one end, evenly from both sides, so that end
  * stays in the middle. The half-width follows the same kind of Bezier as the
  * slope's top, from where the narrowing starts (a share of the length) to the
- * end: straight, bulging out (a rounded bow) or drawn in.
+ * end: straight, bulging out (a rounded bow) or drawn in. With both ends
+ * (narrowBoth, Discussion #2764) the middle keeps the full width and the same
+ * line runs from there out to each end, mirrored: the length it is measured
+ * over is half the body's, and the start a share of that half.
  */
+
+/** Both ends narrow (narrowBoth), the side then only picks the axis: back and front, or left and right. */
+export function narrowBothEnds(shape: Pick<WorkplaneShape, "narrowBoth">) {
+  return shape.narrowBoth === true;
+}
 
 /** Narrowest an end may get, in mm: drawn as a point, but the body keeps a face there. */
 export const NARROW_MIN_END = 0.01;
@@ -281,16 +289,22 @@ export function shapeHasSymmetricDeform(shape: WorkplaneShape) {
 }
 
 export type NarrowCurve = SlopeCurve & {
-  /** Where the narrowing starts, mm from the wide end; the Bezier runs from there to the end. */
+  /** Where the narrowing starts, mm from the wide end (with both ends: from the middle); the Bezier runs from there to the end. */
   start: number;
-  /** The whole length along the narrowing, mm. */
+  /** The length the narrowing is measured over, mm: the whole body's, with both ends half of it. */
   total: number;
+  /** Both ends narrow: distances along the body are folded onto the distance from its middle. */
+  both?: boolean;
+  /** The whole length along the body, mm (twice `total` with both ends). */
+  full: number;
 };
 
 /** The half-width's Bezier, from (start, W/2) to (total, E/2). */
 export function narrowCurveForShape(shape: WorkplaneShape): NarrowCurve {
   const side = normalizeSlopeSide(shape.kind, shape.narrowSide);
-  const total = slopeAlongWidth(side) ? (shape.width ?? shape.size) : (shape.depth ?? shape.size);
+  const full = slopeAlongWidth(side) ? (shape.width ?? shape.size) : (shape.depth ?? shape.size);
+  const both = narrowBothEnds(shape);
+  const total = both ? full / 2 : full;
   const start = total * normalizeNarrowStart(shape.narrowStart);
   const length = total - start;
   const keep = narrowCrossWidth(shape) / 2;
@@ -299,12 +313,25 @@ export function narrowCurveForShape(shape: WorkplaneShape): NarrowCurve {
   const middle = { s: length / 2, y: (keep + end) / 2 };
   const corner = curve >= 0 ? { s: length, y: keep } : { s: 0, y: end };
   const share = Math.abs(curve);
-  return { length, keep, end, start, total, control: { s: middle.s + (corner.s - middle.s) * share, y: middle.y + (corner.y - middle.y) * share } };
+  return { length, keep, end, start, total, full, ...(both ? { both } : {}), control: { s: middle.s + (corner.s - middle.s) * share, y: middle.y + (corner.y - middle.y) * share } };
 }
 
-/** Half the width (mm) at `s` mm from the wide end. */
+/** Half the width (mm) at `s` mm from the wide end (with both ends: from the middle). */
 export function narrowHalfWidthAt(curve: NarrowCurve, s: number) {
   return s <= curve.start ? curve.keep : slopeTopAt(curve, s - curve.start);
+}
+
+/** Half the width (mm) at `s` mm along the whole body from its kept end: with both ends folded onto the distance from the middle. */
+export function narrowHalfWidthAtDistance(curve: NarrowCurve, s: number) {
+  return narrowHalfWidthAt(curve, curve.both ? Math.abs(s - curve.full / 2) : s);
+}
+
+/** Where along the whole body (mm from its kept end) the display cuts for the narrowing; with both ends mirrored about the middle, which is cut too. */
+export function narrowLevels(curve: NarrowCurve, roof: boolean) {
+  const levels = alongLevels(curve.total, curve.start, curve, roof);
+  if (!curve.both) return levels;
+  const middle = curve.full / 2;
+  return [middle, ...levels.flatMap((s) => [middle - s, middle + s])];
 }
 
 function curveIsStraight(curve: SlopeCurve) {
@@ -412,7 +439,7 @@ export function slopeMesh(vertices: readonly Vec3[], faces: readonly Face[], sha
   if (sideCurve) aroundMiddle(sideAxis, sideCurve, sideOwnHalf);
   if (narrowCurve) {
     const axis = slopeAlongWidth(narrowSide) ? 0 : 2;
-    alongLevels(narrowCurve.total, narrowCurve.start, narrowCurve, roof).forEach((s) => cuts[axis].push(coordinate(narrowSide, s, narrowCurve.total)));
+    narrowLevels(narrowCurve, roof).forEach((s) => cuts[axis].push(coordinate(narrowSide, s, narrowCurve.full)));
   }
   // Two lines may ask for the same cut: it is made once.
   for (const axis of [0, 2] as const) {
@@ -439,7 +466,7 @@ export function slopeMesh(vertices: readonly Vec3[], faces: readonly Face[], sha
       ny = min.y + (y - min.y) * (top / Math.max(1e-9, keep));
     }
     if (narrowCurve) {
-      const factor = narrowHalfWidthAt(narrowCurve, slopeDistance(narrowSide, x, z, min, max, narrowCurve.total)) / Math.max(1e-9, narrowCurve.keep);
+      const factor = narrowHalfWidthAtDistance(narrowCurve, slopeDistance(narrowSide, x, z, min, max, narrowCurve.full)) / Math.max(1e-9, narrowCurve.keep);
       if (slopeAlongWidth(narrowSide)) nz = centerZ + (z - centerZ) * factor;
       else nx = centerX + (x - centerX) * factor;
     }

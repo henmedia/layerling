@@ -30,7 +30,7 @@ afterEach(() => {
   setPrinterPlay(null);
 });
 
-function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: SplitConnectorPreviewState = { state: "idle" }) {
+function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: SplitConnectorPreviewState = { state: "idle" }, extra: Record<string, unknown> = {}) {
   const changes: Array<Partial<SplitConnectorOptions>> = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -57,6 +57,7 @@ function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: Spl
       onConnectorsChange: (patch) => changes.push(patch),
       onApply: () => {},
       onCancel: () => {},
+      ...extra,
     }));
   });
   return { panel: container, changes };
@@ -72,10 +73,10 @@ const done = (tally: Partial<{ placed: number; faces: number; tooSmall: number; 
 });
 
 describe("the Split panel's connectors", () => {
-  it("offers None, Dowels, Plugs, Lip, Dovetail and Magnets, with None chosen and nothing more shown", () => {
+  it("offers None, Dowels, Plugs, Lip, Dovetail, Teeth, Magnets and Grip fins, with None chosen and nothing more shown", () => {
     const { panel, changes } = mount({});
-    expect(kindButtons(panel).map((button) => button.textContent)).toEqual(["None", "Dowels", "Plugs", "Lip", "Dovetail", "Magnets"]);
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false", "false"]);
+    expect(kindButtons(panel).map((button) => button.textContent)).toEqual(["None", "Dowels", "Plugs", "Lip", "Dovetail", "Teeth", "Magnets", "Grip fins"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false", "false", "false", "false"]);
     expect(fieldLabels(panel)).toEqual([]);
     expect(panel.querySelector(".split-connector-summary")).toBeNull();
     act(() => kindButtons(panel)[1].click());
@@ -146,7 +147,7 @@ describe("the Split panel's connectors", () => {
 
   it("shows the magnets' size, their well and the pocket they get, and hands a listed size over in one go", () => {
     const { panel, changes } = mount({ kind: "magnets" }, done({ placed: 2, faces: 1 }));
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "true"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "false", "true", "false"]);
     expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Magnet diameter (mm)", "Magnet height (mm)", "Clearance per side"]);
     expect(text(panel)).toContain("Glue well below the pocket");
     expect(text(panel)).toContain("Pocket Ø 6.4 mm, 2.2 mm deep, glue well Ø 3 mm, 1 mm deep");
@@ -159,11 +160,79 @@ describe("the Split panel's connectors", () => {
     expect(changes.at(-1)).toEqual({ magnetDiameter: 3, magnetHeight: 1 });
   });
 
+  it("shows the grip fins' settings, how far they bend, and what the face made of them", () => {
+    const { panel } = mount({ kind: "snaps" }, done({ placed: 2, faces: 1 }));
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "false", "false", "true"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Fin length", "Fin thickness", "Hold", "Clearance per side"]);
+    // As set they bend less than PLA takes: no warning.
+    expect(text(panel)).not.toContain("are stretched by about");
+    expect(summary(panel)).toEqual(["Room for 2 on the cut face."]);
+    act(() => root?.unmount());
+    container?.remove();
+    // Short fins with a strong hold bend more than PLA takes; the shortest, thickest and strongest more than anything takes.
+    const tough = mount({ kind: "snaps", snapDepth: 7, snapHold: 0.4 });
+    expect(text(tough.panel)).toContain("PETG and ABS take that");
+    act(() => root?.unmount());
+    container?.remove();
+    const high = mount({ kind: "snaps", snapDepth: 7, snapThickness: 1.6, snapHold: 0.5 });
+    expect(text(high.panel)).toContain("more than most filaments take");
+    act(() => root?.unmount());
+    container?.remove();
+    // On a face that lies or leans the panel says how to print the fins; they are never made shorter to fit.
+    const lying = mount({ kind: "snaps" }, { ...done({ placed: 1, faces: 1 }), snaps: { upright: false } });
+    expect(summary(lying.panel)).toHaveLength(2);
+    expect(summary(lying.panel)[1]).toContain("the half with the fins must print with its cut face up");
+    act(() => root?.unmount());
+    container?.remove();
+    const none = mount({ kind: "snaps" }, done({ placed: 0, faces: 1, tooSmall: 1 }));
+    expect(text(none.panel)).toContain("a little over twice the fin length");
+  });
+
+  it("says which clearance the grip fins are made with when less is set", () => {
+    const note = "they are made with 0.1 mm per side";
+    const { panel } = mount({ kind: "snaps", clearance: 0.05 }, done({ placed: 2, faces: 1 }));
+    expect(text(panel)).toContain(note);
+    for (const options of [{ kind: "snaps", clearance: 0.1 }, { kind: "dowels", clearance: 0.05 }] as const) {
+      act(() => root?.unmount());
+      container?.remove();
+      expect(text(mount(options, done({ placed: 2, faces: 1 })).panel)).not.toContain("they are made with");
+    }
+  });
+
+  it("shows the teeth settings and lets the tooth shape be switched (Discussion #2800)", () => {
+    const { panel, changes } = mount({ kind: "teeth" }, done({ placed: 4, faces: 1 }));
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "true", "false", "false"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Tooth depth", "Direction", "Straight ends (0 = at the rim only)", "Clearance per side"]);
+    const shapeSelect = panel.querySelector<HTMLSelectElement>(".split-panel select[aria-label='Tooth shape']")!;
+    expect(shapeSelect.value).toBe("triangle");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(shapeSelect, "square");
+      shapeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(changes.at(-1)).toEqual({ teethShape: "square" });
+    expect(summary(panel)).toEqual(["Room for 4 on the cut face."]);
+  });
+
+  it("closes one end of the dovetail and lets the end be chosen (Discussion #2695)", () => {
+    const { panel, changes } = mount({ kind: "dovetail", dovetailStop: 4 }, done({ placed: 1, faces: 1 }));
+    expect(text(panel)).toContain("The grooves stop this far short of the face's edge");
+    const end = panel.querySelector<HTMLSelectElement>(".split-panel select[aria-label='Closed at']")!;
+    expect(end.value).toBe("plus");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(end, "minus");
+      end.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(changes.at(-1)).toEqual({ dovetailStopEnd: "minus" });
+  });
+
   it("shows the dovetail's measures, and says in its own words when a cut face has no room for one", () => {
     const { panel, changes } = mount({ kind: "dovetail" }, done({ placed: 1, faces: 2, tooSmall: 1 }));
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "true", "false"]);
-    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Clearance per side"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "true", "false", "false", "false"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Closed end", "Clearance per side"]);
     expect(text(panel)).toContain("Slide the halves together from the side");
+    // Both ends open to begin with, and no choice of end until one is closed (Discussion #2695).
+    expect(text(panel)).toContain("0 leaves both ends open");
+    expect(panel.querySelector(".split-panel select[aria-label='Closed at']")).toBeNull();
     expect(summary(panel)).toEqual(["Room for 1 on 2 cut faces.", "One cut face is too small for a dovetail."]);
     // Automatic to begin with; the slider comes with the switch off, so that 0 can be asked for (Discussion #2201).
     const auto = [...panel.querySelectorAll<HTMLLabelElement>(".split-panel label.edge-modifier-check")].find((label) => label.textContent === "Automatic direction")!.querySelector("input")!;
@@ -177,7 +246,7 @@ describe("the Split panel's connectors", () => {
     expect(changes).toContainEqual({ dovetailChamfers: false });
     act(() => root?.unmount());
     const own = mount({ kind: "dovetail", dovetailAutoTurn: false }, done({ placed: 1, faces: 2, tooSmall: 1 }));
-    expect(fieldLabels(own.panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Direction", "Clearance per side"]);
+    expect(fieldLabels(own.panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Closed end", "Direction", "Clearance per side"]);
     const direction = [...own.panel.querySelectorAll<HTMLInputElement>(".split-panel input[type=range]")].find((input) => input.min === "-90");
     expect(direction?.max).toBe("90");
     act(() => {
@@ -292,5 +361,60 @@ describe("the Split panel's connectors", () => {
 
     render("stretch", "none");
     expect(button()).toBeNull();
+  });
+});
+
+describe("the Split panel's connectors placed by hand (Discussion #2695)", () => {
+  const spotButtons = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>(".split-spot-control button")];
+
+  it("offers Place by hand with dowels, plugs, a dovetail, magnets and grip fins, not with a lip or none", () => {
+    for (const kind of ["dowels", "plugs", "dovetail", "magnets", "snaps"] as const) {
+      const { panel } = mount({ kind });
+      expect(spotButtons(panel).map((button) => button.textContent)).toEqual(["Place by hand"]);
+      act(() => root?.unmount());
+      container?.remove();
+    }
+    for (const kind of ["lip", "none"] as const) {
+      const { panel } = mount({ kind });
+      expect(spotButtons(panel)).toEqual([]);
+      act(() => root?.unmount());
+      container?.remove();
+    }
+    root = null;
+  });
+
+  it("turns clicking on the plane on and off, and shows Clear and the count once spots are set", () => {
+    let toggled = 0;
+    let cleared = 0;
+    const { panel } = mount({ kind: "dowels", spots: [[1, 2, 3], [4, 5, 6]] }, { state: "idle" }, {
+      spotPicking: true,
+      onSpotPickToggle: () => { toggled += 1; },
+      onSpotsClear: () => { cleared += 1; },
+    });
+    const [place, clear] = spotButtons(panel);
+    expect(place.getAttribute("aria-pressed")).toBe("true");
+    expect(clear.textContent).toBe("Clear");
+    expect(text(panel)).toContain("Set by hand: 2.");
+    act(() => place.click());
+    act(() => clear.click());
+    expect([toggled, cleared]).toEqual([1, 1]);
+  });
+
+  it("says how many spots got no connector, and nothing of spots when none are set", () => {
+    const spots: Array<[number, number, number]> = [[0, 0, 0], [10, 0, 0], [20, 0, 0]];
+    const { panel } = mount({ kind: "dowels", spots }, {
+      state: "done", tally: { placed: 1, faces: 1, tooSmall: 0, tooThin: 0, spotsOnFace: 2, spotsWithoutRoom: 1 }, holes: 0, points: [],
+    });
+    expect(summary(panel)).toContain("Spots without a connector: 2 – off the cut face, too close to its edge or to another spot.");
+    act(() => root?.unmount());
+    container?.remove();
+    const { panel: plain } = mount({ kind: "dowels" }, done({ placed: 2 }));
+    expect(summary(plain).some((line) => line?.startsWith("Spots"))).toBe(false);
+  });
+
+  it("leaves Place by hand out where the plate puts the planes", () => {
+    const { panel } = mount({ kind: "dowels", spots: [[0, 0, 0]] }, done({ placed: 2 }), { mode: "fit" });
+    expect(spotButtons(panel)).toEqual([]);
+    expect(summary(panel).some((line) => line?.startsWith("Spots"))).toBe(false);
   });
 });

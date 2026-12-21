@@ -49,7 +49,8 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
   };
   const orientation = new Array<number>(faces.length).fill(0);
   const pieceOf = new Array<number>(faces.length).fill(-1);
-  const pieceVolume: number[] = [];
+  let pieceVolume: number[] = [];
+  const hasBoundary: boolean[] = [];
   for (let seed = 0; seed < faces.length; seed += 1) {
     if (orientation[seed] !== 0) continue;
     const pieceIndex = pieceVolume.length;
@@ -57,6 +58,7 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
     pieceOf[seed] = pieceIndex;
     const queue = [seed];
     let piece = 0;
+    let openEdge = false;
     while (queue.length) {
       const current = queue.pop() as number;
       piece += orientation[current] * signedVolume(current);
@@ -65,7 +67,13 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
         const a = ids[face[corner]];
         const b = ids[face[(corner + 1) % 3]];
         if (a === b) continue;
-        (edgeFaces.get(edgeKey(a, b)) ?? []).forEach((neighbour) => {
+        const around = edgeFaces.get(edgeKey(a, b)) ?? [];
+        if (around.length === 1) {
+          openEdge = true;
+          continue;
+        }
+        if (around.length !== 2) continue;
+        around.forEach((neighbour) => {
           if (orientation[neighbour] !== 0) return;
           const direction = runs(neighbour, a, b);
           if (direction === 0) return;
@@ -76,6 +84,135 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
       }
     }
     pieceVolume.push(piece);
+    hasBoundary.push(openEdge);
+  }
+  const crowded = Array.from(edgeFaces.entries()).filter(([key, around]) => {
+    if (around.length <= 2) return false;
+    const [a, b] = key.split(":").map(Number);
+    return a !== b;
+  });
+  if (crowded.length > 0) {
+    const pieceCount = pieceVolume.length;
+    const selfClosed = hasBoundary.map((b) => !b);
+    for (const [key, around] of crowded) {
+      const [a, b] = key.split(":").map(Number);
+      const byPiece = new Map<number, number>();
+      for (const f of around) {
+        const p = pieceOf[f];
+        if (!selfClosed[p]) continue;
+        byPiece.set(p, (byPiece.get(p) ?? 0) + orientation[f] * runs(f, a, b));
+      }
+      for (const [p, sum] of byPiece) if (sum !== 0) selfClosed[p] = false;
+    }
+    const neighbours = new Map<number, Set<number>>();
+    const crowdedOpen: Array<{ a: number; b: number; openFaces: number[] }> = [];
+    for (const [key, around] of crowded) {
+      const openFaces = around.filter((f) => !selfClosed[pieceOf[f]]);
+      if (openFaces.length < 2) continue;
+      const [a, b] = key.split(":").map(Number);
+      crowdedOpen.push({ a, b, openFaces });
+      const pieces = new Set(openFaces.map((f) => pieceOf[f]));
+      for (const p of pieces) {
+        let set = neighbours.get(p);
+        if (!set) {
+          set = new Set();
+          neighbours.set(p, set);
+        }
+        for (const q of pieces) if (q !== p) set.add(q);
+      }
+    }
+    if (crowdedOpen.length > 0) {
+      const storedSign = new Array<number>(pieceCount).fill(0);
+      for (let f = 0; f < faces.length; f += 1) {
+        if (!selfClosed[pieceOf[f]]) storedSign[pieceOf[f]] += orientation[f];
+      }
+      for (let p = 0; p < pieceCount; p += 1) storedSign[p] = storedSign[p] >= 0 ? 1 : -1;
+      const seen = new Array<boolean>(pieceCount).fill(false);
+      const newPieceOfOld = new Array<number>(pieceCount).fill(-1);
+      const nextVolumes: number[] = [];
+      const unbalancedGroups = new Set<number>();
+      for (let p = 0; p < pieceCount; p += 1) {
+        if (seen[p]) continue;
+        const newIndex = nextVolumes.length;
+        if (selfClosed[p] || !neighbours.has(p)) {
+          seen[p] = true;
+          newPieceOfOld[p] = newIndex;
+          nextVolumes.push(pieceVolume[p]);
+          continue;
+        }
+        const group: number[] = [];
+        const bfs = [p];
+        seen[p] = true;
+        while (bfs.length) {
+          const cur = bfs.pop() as number;
+          group.push(cur);
+          for (const next of neighbours.get(cur) ?? []) {
+            if (!seen[next]) {
+              seen[next] = true;
+              bfs.push(next);
+            }
+          }
+        }
+        group.sort((x, y) => x - y);
+        const inGroup = new Set(group);
+        for (const m of group) newPieceOfOld[m] = newIndex;
+        const balanced = crowdedOpen.every(({ a, b, openFaces }) => {
+          if (!inGroup.has(pieceOf[openFaces[0]])) return true;
+          let sum = 0;
+          for (const f of openFaces) sum += storedSign[pieceOf[f]] * orientation[f] * runs(f, a, b);
+          return sum === 0;
+        });
+        if (balanced) {
+          let vol = 0;
+          for (const m of group) vol += storedSign[m] * pieceVolume[m];
+          nextVolumes.push(vol);
+        } else {
+          unbalancedGroups.add(newIndex);
+          nextVolumes.push(0);
+        }
+      }
+      const unbalancedFaces = new Map<number, number[]>();
+      for (let f = 0; f < faces.length; f += 1) {
+        const oldP = pieceOf[f];
+        const newP = newPieceOfOld[oldP];
+        pieceOf[f] = newP;
+        if (unbalancedGroups.has(newP)) {
+          orientation[f] = 0;
+          const list = unbalancedFaces.get(newP);
+          if (list) list.push(f);
+          else unbalancedFaces.set(newP, [f]);
+        } else if (!selfClosed[oldP] && neighbours.has(oldP)) {
+          orientation[f] *= storedSign[oldP];
+        }
+      }
+      for (const [newP, faceList] of unbalancedFaces) {
+        let vol = 0;
+        for (const seed of faceList) {
+          if (orientation[seed] !== 0) continue;
+          orientation[seed] = 1;
+          const queue = [seed];
+          while (queue.length) {
+            const current = queue.pop() as number;
+            vol += orientation[current] * signedVolume(current);
+            const face = faces[current];
+            for (let corner = 0; corner < 3; corner += 1) {
+              const a = ids[face[corner]];
+              const b = ids[face[(corner + 1) % 3]];
+              if (a === b) continue;
+              for (const neighbour of edgeFaces.get(edgeKey(a, b)) ?? []) {
+                if (pieceOf[neighbour] !== newP || orientation[neighbour] !== 0) continue;
+                const direction = runs(neighbour, a, b);
+                if (direction === 0) continue;
+                orientation[neighbour] = -direction * orientation[current];
+                queue.push(neighbour);
+              }
+            }
+          }
+        }
+        nextVolumes[newP] = vol;
+      }
+      pieceVolume = nextVolumes;
+    }
   }
   const flip = orientation.map((value, index) => (pieceVolume[pieceOf[index]] < 0 ? -value : value));
   return { flip, pieceVolume: pieceVolume.map(Math.abs) };

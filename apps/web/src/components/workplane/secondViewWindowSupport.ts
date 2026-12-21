@@ -25,12 +25,23 @@ export function openSecondViewWindow(): Window | null {
   // Opened without an address first: a window kept from before (the editor was reloaded) already
   // on its page is taken as it is, where opening the page again would reload it under the view.
   // A new one, still empty, goes to the page.
-  const popup = window.open("", WINDOW_NAME, secondViewWindowFeatures(readSecondViewPlacement(localStorageOrNull())));
+  let popup: Window | null;
   try {
-    if (popup && popup.location.pathname !== VIEW_PAGE) popup.location.replace(VIEW_PAGE);
+    popup = window.open("", WINDOW_NAME, secondViewWindowFeatures(readSecondViewPlacement(localStorageOrNull())));
+  } catch {
+    return null;
+  }
+  if (!popup || popup.closed) return null;
+  try {
+    if (popup.location.pathname !== VIEW_PAGE) popup.location.replace(VIEW_PAGE);
   } catch {
     // The window went to another site, whose address cannot be read: send it back by name.
-    window.open(VIEW_PAGE, WINDOW_NAME);
+    try {
+      const reopened = window.open(VIEW_PAGE, WINDOW_NAME);
+      return reopened && !reopened.closed ? reopened : null;
+    } catch {
+      return null;
+    }
   }
   return popup;
 }
@@ -38,7 +49,7 @@ export function openSecondViewWindow(): Window | null {
 /** Whether the window shows its own page, loaded far enough to be filled. */
 export function viewPageReady(popup: Window) {
   try {
-    return popup.location.pathname === VIEW_PAGE && popup.document.readyState !== "loading";
+    return !popup.closed && popup.location.pathname === VIEW_PAGE && popup.document.readyState !== "loading";
   } catch {
     return false;
   }
@@ -48,8 +59,9 @@ export function viewPageReady(popup: Window) {
 export function useSecondViewSupported() {
   const [supported, setSupported] = useState(false);
   useEffect(() => {
-    if (!window.matchMedia) return;
+    if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(pointer: coarse)");
+    if (!media) return;
     // Chrome and Edge say outright whether they run on a phone or a tablet; the others are judged by their name.
     const userAgentData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
     const apply = () => setSupported(secondViewSupported({
@@ -60,8 +72,15 @@ export function useSecondViewSupported() {
       mobile: userAgentData?.mobile,
     }));
     apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", apply);
+      return () => media.removeEventListener("change", apply);
+    }
+    const legacy = media as MediaQueryList & { addListener?: (cb: () => void) => void; removeListener?: (cb: () => void) => void };
+    if (typeof legacy.addListener === "function") {
+      legacy.addListener(apply);
+      return () => legacy.removeListener?.(apply);
+    }
   }, []);
   return supported;
 }

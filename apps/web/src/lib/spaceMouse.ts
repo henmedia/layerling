@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { orthographicZoomRange } from "@/components/workplane/cameraRig";
+import { CAMERA_MAX_DISTANCE, orthographicZoomRange } from "@/components/workplane/cameraRig";
 
 /**
  * A 3D mouse (3Dconnexion SpaceMouse and its kin, #1013) read straight from the browser over WebHID, which Chrome and Edge
@@ -99,13 +99,19 @@ export type SpaceMouseInvert = { shift: boolean; lift: boolean; zoom: boolean; t
 export const SPACE_MOUSE_NO_INVERT: SpaceMouseInvert = { shift: false, lift: false, zoom: false, tilt: false, twist: false };
 
 /**
- * The two ways a 3D mouse is read: over WebHID after Connect 3D mouse, or as a game controller, which the browser shows
- * by itself. On Windows with 3DxWare, the game controller path can hand over opposite axis signs from raw WebHID after a
- * cold restart (#1871, #2010, #2257), so each way keeps its own reversed directions.
+ * The three ways a 3D mouse is read: over WebHID after Connect 3D mouse, as a game controller, which the browser shows
+ * by itself, or through 3DxWare, 3Dconnexion's driver, whose local server moves the view itself (`spaceMouseConnection.ts`)
+ * and works in every browser. On Windows with 3DxWare, the game controller path can hand over opposite axis signs from raw
+ * WebHID after a cold restart (#1871, #2010, #2257), so each way keeps its own reversed directions. 3DxWare, when it is
+ * there, comes first: the other two then leave the view alone, or it would move twice.
  */
-export type SpaceMouseWay = "hid" | "pad";
+export type SpaceMouseWay = "hid" | "pad" | "3dx";
 
-const INVERT_KEYS: Record<SpaceMouseWay, string> = { hid: "layerling.spaceMouseInvert", pad: "layerling.spaceMouseInvertPad" };
+const INVERT_KEYS: Record<SpaceMouseWay, string> = {
+  hid: "layerling.spaceMouseInvert",
+  pad: "layerling.spaceMouseInvertPad",
+  "3dx": "layerling.spaceMouseInvert3dx",
+};
 export const SPACE_MOUSE_INVERT_EVENT = "layerling:spacemouse-invert";
 
 function storedSpaceMouseInvert(way: SpaceMouseWay): SpaceMouseInvert | null {
@@ -128,7 +134,8 @@ function storedSpaceMouseInvert(way: SpaceMouseWay): SpaceMouseInvert | null {
 
 /**
  * The reversed directions the person ticked in the settings for one way of reading the mouse; none where the browser keeps
- * nothing. A mouse read as a game controller starts from those of WebHID until its own were ticked (#1871, #2257).
+ * nothing. A mouse read as a game controller starts from those of WebHID until its own were ticked (#1871, #2257); through
+ * 3DxWare it starts from none, as the driver already gives every direction its right sign.
  */
 export function readSpaceMouseInvert(way: SpaceMouseWay = "hid"): SpaceMouseInvert {
   return storedSpaceMouseInvert(way) ?? (way === "pad" ? storedSpaceMouseInvert("hid") : null) ?? SPACE_MOUSE_NO_INVERT;
@@ -205,6 +212,7 @@ export function moveCameraBySpaceMouse(
   seconds: number,
   invert: SpaceMouseInvert = SPACE_MOUSE_NO_INVERT,
   speed = 1,
+  maxDistance = CAMERA_MAX_DISTANCE,
 ): boolean {
   const way = (turned: boolean) => (turned ? -1 : 1);
   // First reports from a real device (Ciwa, 04.11.2026): the four shifts and turns below ran the wrong way round, zoom was right.
@@ -237,7 +245,7 @@ export function moveCameraBySpaceMouse(
   const factor = Math.exp(-push * ZOOM_PER_SECOND * seconds);
   if (camera instanceof THREE.OrthographicCamera) {
     // The flat view's zoom keeps to the range the wheel and the switch of views keep to (Antigravity, round 28).
-    const range = orthographicZoomRange(camera);
+    const range = orthographicZoomRange(camera, maxDistance);
     camera.zoom = THREE.MathUtils.clamp(camera.zoom / factor, range.min, range.max);
     camera.updateProjectionMatrix();
   } else {

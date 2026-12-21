@@ -35,9 +35,12 @@ export function arcThroughThreePoints(start: SketchXZ, through: SketchXZ, end: S
   const ax = start.x, az = start.z;
   const bx = through.x, bz = through.z;
   const cx = end.x, cz = end.z;
+  if (!Number.isFinite(ax) || !Number.isFinite(az) || !Number.isFinite(bx) || !Number.isFinite(bz) || !Number.isFinite(cx) || !Number.isFinite(cz)) {
+    return null;
+  }
   const d = 2 * (ax * (bz - cz) + bx * (cz - az) + cx * (az - bz));
   const chord = Math.hypot(cx - ax, cz - az);
-  if (chord < EPSILON || Math.abs(d) < EPSILON * Math.max(1, chord * chord)) return null;
+  if (!Number.isFinite(d) || !Number.isFinite(chord) || chord < EPSILON || Math.abs(d) < EPSILON * Math.max(1, chord * chord)) return null;
   const a2 = ax * ax + az * az;
   const b2 = bx * bx + bz * bz;
   const c2 = cx * cx + cz * cz;
@@ -46,6 +49,7 @@ export function arcThroughThreePoints(start: SketchXZ, through: SketchXZ, end: S
     z: (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d,
   };
   const radius = Math.hypot(ax - center.x, az - center.z);
+  if (!Number.isFinite(center.x) || !Number.isFinite(center.z) || !Number.isFinite(radius) || !(radius > 0)) return null;
   const angle = (p: SketchXZ) => Math.atan2(p.z - center.z, p.x - center.x);
   const startAngle = angle(start);
   const ccw = (from: number, to: number) => {
@@ -58,6 +62,7 @@ export function arcThroughThreePoints(start: SketchXZ, through: SketchXZ, end: S
   const toThrough = ccw(startAngle, angle(through));
   // Counter-clockwise reaches the end past the third point, or else the arc runs the other way.
   const sweep = toThrough < toEnd ? toEnd : toEnd - 2 * Math.PI;
+  if (!Number.isFinite(startAngle) || !Number.isFinite(sweep)) return null;
   return { center, radius, startAngle, sweep };
 }
 

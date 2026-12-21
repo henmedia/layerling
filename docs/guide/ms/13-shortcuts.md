@@ -15,6 +15,8 @@ Kotak di bahagian atas tetingkap membuat carian dalam senarai: ia hanya mengekal
 
 Tidak menjumpai sesuatu alat? Tekan [[Ctrl]]+[[K]] atau klik ikon kanta pembesar di kawasan {{ui:editor.group.help}}, kemudian taip apa yang anda cari: alat ("fillet", "mirror"), bentuk ("cylinder") atau arahan ("export", "undo"). Gerakkan pilihan menggunakan kekunci anak panah dan tekan [[Enter]], atau klik entri tersebut.
 
+![Carian arahan, dibuka di atas penyunting.](shot:command-search)
+
 - Carian memahami perkataan bahasa Inggeris dan bahasa Jerman secara sama rata serta mengabaikan huruf besar dan umlaut: "aushoehlen" menemui {{ui:editor.tool.hollow}}. Carian berfungsi dalam setiap skrip: sesuatu nama ditemui sebagaimana ia dipaparkan dalam bahasa antara muka ("円柱" dalam bahasa Jepun). Huruf lebar penuh dan separuh lebar, katakana dan hiragana, serta tanda diakritik dikira sebagai sama.
 - Setiap entri menunjukkan kekunci yang menjalankan fungsi yang sama dan kumpulan reben tempat ia berada, supaya anda tahu di mana letaknya.
 - Entri yang dikelabukan tidak boleh dijalankan buat masa ini, kebiasaannya kerana tiada apa-apa yang dipilih. Ia kekal dalam senarai supaya carian masih memberitahu anda di mana alat itu berada.

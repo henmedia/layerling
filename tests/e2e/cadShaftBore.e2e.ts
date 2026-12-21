@@ -9,7 +9,8 @@ import { hirthPartSolid } from "@/lib/hirthSolid";
 import { createHirthGeometry, hirthMeasures, hirthSurfaceY } from "@/lib/hirthGeometry";
 import { createPulleyGeometry, pulleyMeasures } from "@/lib/pulleyGeometry";
 import { gearShaftBore, gearSettings } from "@/lib/gearGeometry";
-import { shaftBoreArea, shaftBoreRadiusAt, type ShaftBore } from "@/lib/shaftBore";
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
+import { shaftBore, shaftBoreArea, shaftBoreRadiusAt, type ShaftBore } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { cad, gear, placer, displayMesh as gearMesh, body as gearBody } from "./helpers/gearHarness";
 import type { Vec3 } from "./helpers/gearHarness";
@@ -135,6 +136,48 @@ describe("a bore for a motor shaft in the exact bodies (Discussion #2436)", () =
       const round = hirthBody(hirth({ ...extra, boreClearance: bore.boreClearance }));
       const added = cad.getVolume(solid) - cad.getVolume(round);
       expect(Math.abs(added - hirthFlatsVolume(shape)) / added).toBeLessThan(0.01);
+    }
+  });
+
+  // Splined for a servo's shaft (Discussion #1681): grooves with room between them, and ones down to a point.
+  it.each<[string, Partial<WorkplaneShape>]>([
+    ["25 splines", { centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25 }],
+    ["25 splines with clearance", { centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 0.1 }],
+    ["splines down to points", { centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 0.2 }],
+  ])("builds the gears, pulleys and the Hirth joint with %s as drawn", (_name, bore) => {
+    const one = (solid: Parameters<typeof cad.isValid>[0]) => {
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getSubShapes(solid, "solid").length).toBe(1);
+    };
+    for (const extra of [{}, { gearType: "herringbone" }, { gearType: "bevel" }, { gearType: "spur", gearProfile: "involute", gearPressureAngle: 20 }, { gearType: "spur", gearProfile: "round", gearBacklash: 0.2 }] as Array<Partial<WorkplaneShape>>) {
+      const shape = gear({ ...extra, ...bore });
+      const solid = gearBody(shape);
+      one(solid);
+      expect(cadProfileSolidMismatch(cad, solid, gearMesh(shape))).toBeNull();
+      const cut = gearShaftBore(shape, shape.width, shape.depth ?? shape.width, gearSettings(shape))!;
+      const round = gearBody(gear({ ...extra, centerHoleSize: bore.centerHoleSize, boreClearance: bore.boreClearance }));
+      expect(cad.getVolume(solid) - cad.getVolume(round)).toBeCloseTo(shape.height * flatsArea(cut), 3);
+    }
+    for (const extra of [{}, { pulleyGroove: "v" }, { pulleyGroove: "round" }] as Array<Partial<WorkplaneShape>>) {
+      const shape = pulley({ ...extra, ...bore });
+      const solid = pulleyBody(shape);
+      one(solid);
+      expect(cadProfileSolidMismatch(cad, solid, placed(shape, createPulleyGeometry(shape)))).toBeNull();
+      const round = pulleyBody(pulley({ ...extra, centerHoleSize: bore.centerHoleSize, boreClearance: bore.boreClearance }));
+      const m = pulleyMeasures(shape);
+      expect(cad.getVolume(solid) - cad.getVolume(round)).toBeCloseTo(m.height * flatsArea(m.bore!), 3);
+    }
+    const joint = hirth({ ...bore });
+    const body = hirthBody(joint);
+    one(body);
+    expect(cadProfileSolidMismatch(cad, body, placed(joint, createHirthGeometry(joint.width, joint.height, joint.depth ?? joint.width, joint)))).toBeNull();
+  });
+
+  it("cuts a splined bore whose ridges are about to come to a point (Antigravity)", () => {
+    for (const eps of [1e-9, 1e-8, 2e-7, 1e-6, 1e-4]) {
+      const bore = shaftBore(5.92, { boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 1 }, 6.053869440964 - eps)!;
+      const cutter = shaftBoreCutter(cad, bore.radius, bore.flat, 5);
+      expect(cad.getVolume(cutter) / (7 * shaftBoreArea(bore))).toBeCloseTo(1, 5);
     }
   });
 });

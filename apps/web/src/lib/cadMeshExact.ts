@@ -62,6 +62,13 @@ export type ExactMeshOptions = {
    * Throw EXACT_MESH_TIME_MESSAGE instead of giving no result when budgetMs runs out, so that the two are told apart.
    */
   refuseFreeform?: boolean;
+  /**
+   * Return null right after segmentation when no curved analytic face (cylinder, cone, sphere, torus) was found,
+   * without sewing facets into a solid that the caller would discard anyway.
+   */
+  requireCurved?: boolean;
+  /** Called when the time ran out on the way, whether there is a result or not. */
+  onTimeUp?: () => void;
 };
 
 
@@ -137,14 +144,23 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   const freeform = doubtful > 0.5;
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
-  const searchCut = options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75;
+  const searchCut = found.seg.timedOut === true || found.cut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
+  if (found.seg.timedOut || found.cut) options.onTimeUp?.();
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
+  if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
+    return null;
+  }
   let gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
   if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
+  if ((freeform || found.seg.timedOut) && welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
+    options.debug?.(`${seg.regions.length} faces for ${welded.triangles.length} triangles: not built`);
+    if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
+    return null;
+  }
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
@@ -277,6 +293,7 @@ function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean
 
 /** No result because the time ran out: said so when asked to tell it from a free-form mesh, else just none. */
 function outOfTime(options: ExactMeshOptions): null {
+  options.onTimeUp?.();
   if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
   return null;
 }
@@ -302,7 +319,7 @@ const LOOSER_TOLERANCES = [4, 16];
  * solid: the first half of that (it is the one that finds a CAD part's faces, and a large face takes its time to
  * grow), the looser ones what is left.
  */
-function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number) {
+function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number): { seg: MeshSegmentation; doubtful: number; cut?: boolean } | null {
   const base = options.tolerance ?? defaultTolerance(meshDiagonal(welded));
   const search = options.budgetMs === undefined ? undefined : options.budgetMs * 0.75;
   // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
@@ -316,15 +333,20 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   };
   // Not closed, or not manifold: no tolerance mends that.
   const first = tryAt(base, options.tolerance === undefined ? 0.5 : 1);
-  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined || left() <= 0) return first;
-  const looser = LOOSER_TOLERANCES.map((step, index) => tryAt(base * step, 0.5 / (LOOSER_TOLERANCES.length - index)));
-  const [near, far] = looser;
-  if (!near || !far) return first;
+  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined) return first;
+  // `cut`: the looser tolerances might have found more, had there been the time for them.
+  if (first.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const near = tryAt(base * LOOSER_TOLERANCES[0], 0.5 / LOOSER_TOLERANCES.length);
+  if (!near) return first;
+  if (near.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const far = tryAt(base * LOOSER_TOLERANCES[1], 0.5);
+  if (!far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
   // much left in doubt.
   const faces = (seg: MeshSegmentation) => seg.regions.filter((r) => !r.facet).length;
   const stable = Math.abs(faces(near.seg) - faces(far.seg)) <= Math.max(1, faces(near.seg) * 0.1) && Math.abs(near.doubtful - far.doubtful) <= 0.01;
-  return stable && near.doubtful < first.doubtful - 0.005 ? near : first;
+  if (stable && near.doubtful < first.doubtful - 0.005) return near;
+  return near.seg.timedOut || far.seg.timedOut ? { ...first, cut: true } : first;
 }
 
 /**
@@ -655,8 +677,8 @@ function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: 
     if (offLine(dense, start, end) <= tolerance) return [cad.makeLineEdge(vec(start), vec(end))];
     const circle = fitCircle3D(dense);
     if (circle && circle.error <= tolerance) {
-      const mid = dense[Math.floor(dense.length / 2)];
-      return [cad.makeArcEdge(vec(start), vec(onCircle(circle, mid)), vec(end))];
+      const mid = arcMidpoint(circle, dense, onCircle(circle, dense[Math.floor(dense.length / 2)]));
+      return [cad.makeArcEdge(vec(start), vec(mid), vec(end))];
     }
     if (debugChains) debugChains(`chain ${id} spline: line off ${offLine(dense, start, end).toExponential(2)}, circle error ${circle?.error.toExponential(2)}, points ${dense.map((p) => p.map((v) => v.toFixed(4)).join(" ")).join(" | ")}`);
     return [splineEdge(cad, dense)];
@@ -695,6 +717,13 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     const d = sub(p, e.center);
     return Math.atan2(dot(d, e.yDir) / e.minor, dot(d, e.xDir) / e.major);
   };
+  const at = (t: number): V3 => add(e.center, add(scale(e.xDir, e.major * Math.cos(t)), scale(e.yDir, e.minor * Math.sin(t))));
+  // An open ellipse edge must meet its neighbours at the chain's exact corners (well inside OCCT's 1e-7 vertex
+  // tolerance), otherwise makeWire drops the disconnected edges and breaks the face.
+  if (!closed) {
+    const start = pts[0], end = pts[pts.length - 1];
+    if (norm(sub(start, at(param(start)))) > 1e-8 || norm(sub(end, at(param(end)))) > 1e-8) return null;
+  }
   const TWO_PI = 2 * Math.PI;
   const arc = (from: V3, through: V3, to: V3) => {
     const t0 = param(from), tm = param(through), t1 = param(to);
@@ -704,7 +733,28 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     return cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t1, t1 + (TWO_PI - span), vec(e.xDir));
   };
   try {
-    if (!closed) return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
+    if (!closed) {
+      let total = 0;
+      let prev = param(pts[0]);
+      for (let i = 1; i < pts.length; i += 1) {
+        const cur = param(pts[i]);
+        let step = cur - prev;
+        if (step > Math.PI) step -= TWO_PI;
+        else if (step < -Math.PI) step += TWO_PI;
+        total += step;
+        prev = cur;
+      }
+      if (Math.abs(total) > 1e-9 && Math.abs(total) < TWO_PI - 1e-6) {
+        const t0 = param(pts[0]), t1 = param(pts[pts.length - 1]);
+        const span = (((t1 - t0) % TWO_PI) + TWO_PI) % TWO_PI;
+        return [
+          total > 0
+            ? cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t0, t0 + span, vec(e.xDir))
+            : cad.makeEllipseArc(vec(e.center), vec(e.normal), e.major, e.minor, t1, t1 + (TWO_PI - span), vec(e.xDir)),
+        ];
+      }
+      return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
+    }
     const half = Math.floor((pts.length - 1) / 2);
     return [arc(pts[0], pts[Math.floor(half / 2)], pts[half]), arc(pts[half], pts[Math.floor((half + pts.length - 1) / 2)], pts[0])];
   } catch (error) {
@@ -748,7 +798,44 @@ function cutEdge(cad: OcctKernel, s: AnalyticSurface, cut: AnalyticSurface, pts:
   if (Math.abs(norm(sub(start, center)) - radius) > 1e-3 || Math.abs(norm(sub(end, center)) - radius) > 1e-3) return null;
   const mid = pts.length <= 2 ? toCircle(scale(add(start, end), 0.5)) : toCircle(middle);
   if (!mid) return null;
-  return cad.makeArcEdge(vec(start), vec(mid), vec(end));
+  const safeMid = pts.length > 2 ? arcMidpoint({ center, normal: cut.normal, radius }, pts, mid) : mid;
+  return cad.makeArcEdge(vec(start), vec(safeMid), vec(end));
+}
+
+/**
+ * A point on `circle` lying on the arc that `pts` actually walks from `pts[0]` to `pts[pts.length - 1]`.
+ * Keeps `fallbackMid` when it already lies on that side (no change to existing arcs), and replaces it with the arc's
+ * angular midpoint when a solved corner overshot the chain's middle point (which otherwise wraps the complementary arc).
+ */
+function arcMidpoint(circle: { center: V3; normal: V3; radius: number }, pts: V3[], fallbackMid: V3): V3 {
+  const TWO_PI = 2 * Math.PI;
+  const [u, v] = perpendicularFrame(circle.normal);
+  const angle = (p: V3) => {
+    const d = sub(p, circle.center);
+    return Math.atan2(dot(d, v), dot(d, u));
+  };
+  let total = 0;
+  let prev = angle(pts[0]);
+  for (let i = 1; i < pts.length; i += 1) {
+    const cur = angle(pts[i]);
+    let step = cur - prev;
+    if (step > Math.PI) step -= TWO_PI;
+    else if (step < -Math.PI) step += TWO_PI;
+    total += step;
+    prev = cur;
+  }
+  if (!(Math.abs(total) > 1e-9 && Math.abs(total) < TWO_PI - 1e-6)) return fallbackMid;
+  const a0 = angle(pts[0]);
+  const a1 = angle(pts[pts.length - 1]);
+  const am = angle(fallbackMid);
+  const span = (((a1 - a0) % TWO_PI) + TWO_PI) % TWO_PI;
+  const mid = (((am - a0) % TWO_PI) + TWO_PI) % TWO_PI;
+  const wantCcw = total > 0;
+  const midIsCcw = mid > 1e-9 && mid < span - 1e-9;
+  const midIsCw = mid > span + 1e-9 && mid < TWO_PI - 1e-9;
+  if ((wantCcw && midIsCcw) || (!wantCcw && midIsCw)) return fallbackMid;
+  const target = wantCcw ? a0 + span / 2 : a0 - (TWO_PI - span) / 2;
+  return add(circle.center, add(scale(u, circle.radius * Math.cos(target)), scale(v, circle.radius * Math.sin(target))));
 }
 
 function offLine(points: V3[], a: V3, b: V3) {

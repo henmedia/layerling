@@ -128,7 +128,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_cookie_cutter` | crée un emporte-pièce à partir des objets : une paroi avec un tranchant et un rebord autour du contour inversé (Emporte-pièce) |
 | `layerling_flexi_joints` | découpe un corps plat en maillons avec des articulations imprimées en place qui pivotent sur les côtés ou se plient de haut en bas (Articulations flexi) |
 | `layerling_make_lid` | crée un couvercle pour un corps ouvert en haut : emboîté, par-dessus ou plat, avec l'ajustement choisi et des aimants si voulu (Couvercle) |
-| `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
+| `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule en plâtre en pièces pour coulage en barbotine avec les coffrages imprimés pour les couler, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
 | `layerling_make_cable_channel` | fait passer un canal rond pour un câble à travers un corps d'une entrée à une sortie, en trouvant lui-même son chemin avec des courbes douces (Passage de câble) |
 | `layerling_loft_sketches` | relie deux corps d'esquisse en un lissage d'un contour à l'autre (Lisser les esquisses) |
 | `layerling_separate_parts` | sépare une forme en ses parties détachées, un corps d'esquisse en un corps par contour |
@@ -143,7 +143,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_list_faces` | répertorie les faces d'un corps exact |
 | `layerling_delete_faces` | supprime des faces et referme le vide |
 | `layerling_array_objects` | se multiplie en ligne, en grille ou sur un cercle |
-| `layerling_bundle_objects` | regroupe les objets comme Ctrl+B : ils se déplacent ensemble, gardent leur couleur et leur nature et sortent séparément lors d'un export |
+| `layerling_bundle_objects` | réunit les objets en un lot comme Ctrl+B : ils se déplacent ensemble, gardent leur couleur et leur nature et sortent séparément lors d'un export |
 | `layerling_layer_text` | transforme un texte en une pile de calques pour une impression multicolore (lettres, bords plus larges, plaque sans trous) ou reconstitue une pile, avec un trou en porte-clés, les coins par calque et un bord de lettre arrondi ou chanfreiné ; avec une liste de noms, une balise par nom ; `flush` enfonce les couches dans celle du bas pour que toutes les couleurs finissent sur une même face plane (true, false ou une profondeur de 0,2 à 5 mm) |
 | `layerling_text_block` | crée un bloc de texte : un texte devient la première de plusieurs lignes, chacune un texte à part sous celle du dessus, alignées à gauche, au centre ou à droite, chaque ligne de même taille ou plus petite |
 | `layerling_layer_icon` | transforme une icône SVG (le texte du fichier ou un corps d'esquisse extrudé) en une balise d'icône en couches pour une impression multicolore - l'icône, des bords plus larges, une plaque sans trous - ou en construit une à nouveau avec une nouvelle largeur ou des nouveaux calques ; avec un compte il remplit l'assiette de copies ; `flush` enfonce les couches dans celle du bas pour que toutes les couleurs finissent sur une même face plane (true, false ou une profondeur de 0,2 à 5 mm) |
@@ -152,6 +152,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_create_sbc_board` | place une carte SBC en taille réelle, comme {{ui:shape.sbcBoard}} dans la bibliothèque de formes - 27 cartes dont Raspberry Pi, Pico, Arduino, ESP32 et BIGTREETECH Pi, avec trous et connecteurs, le jeu autour des connecteurs du bord, la position et en trou pour découper un boîtier |
 | `layerling_create_fan` | place un ventilateur en taille réelle, comme {{ui:shape.fan}} dans la bibliothèque de formes - 16 ventilateurs radiaux et axiaux (tels que le radial 5015 ou l'axial 30 x 10) ; l'entrée, la sortie et les trous de vis peuvent dépasser pour traverser une paroi |
 | `layerling_create_folding_handle` | place une poignée rabattable, comme {{ui:shape.foldingHandle}} dans la bibliothèque de formes : imprimée en place avec ses chapes et ses axes, sur une face ou encastrée dans un bac à elle |
+| `layerling_create_energy_chain` | place une chaîne porte-câbles, comme {{ui:shape.energyChain}} dans la bibliothèque de formes : ses maillons en spirale imprimés d'une seule pièce, 10 × 15 ou 15 × 20, avec embouts et portes si on le souhaite |
 | `layerling_reference_image` | ajoute une image de référence à partir d'une image, comme {{ui:import.referenceImage}}, ou en déplace, tourne, calibre (deux points de l'image et leur distance réelle), estompe ou verrouille une - un repère jamais exporté ni imprimé; `trace` transforme sa partie sombre ou claire en un corps d'esquisse posé dessus |
 | `layerling_measure_section` | mesure sur un plan de coupe entre deux points qui s'accrochent au contour - épaisseur de paroi, espaces, ajustements |
 | `layerling_show_overhangs` | active ou désactive les hachures en surplomb, définit l'angle et indique pour chaque corps la zone qui aurait besoin de supports |
@@ -164,6 +165,9 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_add_reference_points` | marque des points de référence - au centre, dans les coins ou au milieu des bords des objets, ou à des positions exactes - sur lesquels les formes s'accrochent |
 | `layerling_list_reference_points` | répertorie les points de référence avec leurs identifiants et positions |
 | `layerling_remove_reference_points` | supprime les points de référence par identifiant, ou tous |
+| `layerling_add_guide_lines` | ajoute des lignes guides en pointillés parallèles aux arêtes de la face supérieure (avec décalage en mm) ou entre des coordonnées exactes |
+| `layerling_list_guide_lines` | liste les lignes guides avec leurs identifiants et extrémités |
+| `layerling_remove_guide_lines` | supprime des lignes guides par identifiant ou toutes à la fois |
 | `layerling_list_notes` | lit les notes de l'utilisateur avec leur texte, le corps auquel chacune est fixée et si c'est une demande pour l'IA |
 | `layerling_wait_for_notes` | attend que vous cochiez {{ui:note.forAi}} sur une note et transmet aussitôt la demande |
 | `layerling_add_note` | pose une note sur le modèle, fixée à un objet ou libre sur le plateau |
@@ -182,6 +186,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_delete_custom_shape` | supprime une forme personnalisée ; les corps insérés restent |
 | `layerling_show_workplane` | cache et affiche la plaque avec sa grille, pour une photo du dessous par exemple (uniquement la vue) |
 | `layerling_focus_mode` | active et désactive le mode concentration : masque la ligne de titre et le pied de page pour plus de place (seulement le cadre de l’éditeur) |
+| `layerling_view_mode` | active et désactive l'aperçu (barres et panneaux masqués, le plan de travail reste) ou la présentation (le modèle seul, plein écran) |
 | `layerling_detail_level` | lit ou règle le niveau de détail de l'éditeur ou de l'esquisse : combien d'aides sont dessinées autour du modèle (uniquement la vue) |
 | `layerling_set_section_view` | coupe la vue ouverte le long d'un plan pour regarder à l'intérieur (seulement la vue, rien n'est coupé) |
 | `layerling_measurements` | affiche ou masque les mesures du ruban à mesurer et les liste avec leurs longueurs, et masque ou affiche les cotes autour de la sélection comme [[Q]], et saisit une longueur pour l'une d'elles, ce qui déplace le corps à son extrémité comme un clic sur son nombre |
@@ -192,14 +197,14 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_delete_history_steps` | supprime définitivement des états isolés de l'historique, jamais l'état actuel, comme la corbeille à côté d'une étape dans la liste de la vue de l'historique ; demande `steps` et `confirm: true` |
 | `layerling_list_backups` | liste les sauvegardes automatiques (Versions précédentes) du dessin ouvert, ou avec `all: true` de tous les dessins de ce navigateur |
 | `layerling_open_backup` | ouvre une sauvegarde par son `id` comme nouveau dessin, jamais lié au fichier d'origine |
-| `layerling_set_history_view` | revient sur un état antérieur du projet, comme la vue Historique (la conception réelle reste intacte ; les outils de changement attendent qu'il soit fermé) |
+| `layerling_set_history_view` | revient sur un état antérieur du projet, comme la vue Historique (la conception réelle reste intacte ; les outils qui modifient la conception renvoient une erreur tant qu'elle est ouverte) |
 | `layerling_restore_from_history` | ramène des objets (aussi des pièces dans des groupes) d'un état antérieur dans la conception, sous forme de copies, comme « Ramener dans la conception » de la vue Historique - une étape que l'annulation reprend |
 | `layerling_export_section_svg` | renvoie les contours sur un plan de coupe au format SVG à 1:1, à partir des mêmes corps que l'export |
 | `layerling_sketch_from_section` | crée une esquisse à partir des contours sur un plan de coupe, posée sur la coupe : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en un corps d'une hauteur donnée |
 | `layerling_sketch_from_face` | crée une esquisse à partir du contour d'une face plane d'un objet, trous compris, posée sur cette face : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en un corps d'une hauteur donnée |
 | `layerling_sketch_from_outline` | crée une esquisse à partir du contour d'objets entiers vus perpendiculairement au plan de travail actuel, posée dessus : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en corps d'une hauteur donnée |
 | `layerling_export_drawing` | réalise le dessin d'atelier de l'export "2D": trois vues au 1:1 sur une feuille ISO avec les dimensions hors tout et un tableau des alésages ronds, en texte SVG ou PDF |
-| `layerling_export_mesh` | écrit le fichier de la fenêtre d'export en STL, 3MF, OBJ, STEP, SVG (vue de dessus, empreinte, arêtes visibles ou la vue actuelle en lignes) ou DXF pour la découpe laser, à partir des mêmes corps ; vers un chemin de cet ordinateur ou en base64 |
+| `layerling_export_mesh` | écrit le fichier de la fenêtre d'export en STL, 3MF, OBJ, STEP, SVG (vue de dessus, empreinte, arêtes visibles ou la vue actuelle en lignes) ou DXF pour la découpe laser, à partir des mêmes corps ; vers un chemin de cet ordinateur ou en base64 ; un fichier existant n'est remplacé qu'avec `overwrite` |
 | `layerling_save_project` | enregistre toute la conception modifiable comme fichier .lyl à un chemin de l'ordinateur où tourne le serveur MCP, sans boîte de dialogue ; un fichier existant n'est remplacé qu'avec `overwrite`, l'écriture passe par un fichier temporaire, et la cible de Ctrl+S dans l'éditeur reste inchangée |
 | `layerling_open_project` | ouvre un fichier .lyl enregistré depuis un chemin de l'ordinateur où tourne le serveur MCP comme une nouvelle conception, comme lorsque vous ouvrez le fichier vous-même ; la nouvelle conception n'est pas liée au fichier, les modifications se réécrivent avec `layerling_save_project` au même chemin avec `overwrite` |
 | `layerling_list_attachments` | liste les fichiers joints au modèle (nom, type, taille), comme le panneau Pièces jointes les montre |

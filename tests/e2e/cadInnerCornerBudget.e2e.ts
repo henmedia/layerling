@@ -7,11 +7,12 @@ import type { CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
- * An all-edge fillet on a Gridfinity bin with a lettered label (Issue #1812). The kernel cannot make it, as the letters
+ * An all-edge fillet on a Gridfinity tray with a lettered label (Issue #1812). The kernel cannot make it, as the letters
  * bend tighter than the radius, and the edge tool says so. Before it does, it looks for sharp inner corners among the
- * edges at the ends of the picked ones: 150 edges on this bin, none of them an inner corner, and on a body of so many
- * faces that look alone took 14 s where the tool gives inner corners four. With a second label the preview timed out
- * after 30 s before the refusal came. The look now stops when its time is up.
+ * edges at the ends of the picked ones: 150 edges on the bin it was found on, none of them an inner corner, and on a
+ * body of so many faces that look alone took 14 s where the tool gives inner corners four. With a second label the
+ * preview timed out after 30 s before the refusal came. The look now stops when its time is up. The tray has the
+ * stacking rim, so its floor down in the foot is not rounded and the worker still looks (Discussion #2766).
  */
 
 const occtDir = dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
@@ -59,8 +60,8 @@ async function ask(request: Omit<CadModifierWorkerRequest, "requestId"> & { type
   return reply;
 }
 
-/** A 2 x 1 Gridfinity bin with these settings as the exact part the editor hands the worker, its letters from the font's curves. */
-async function binPart(fields: Record<string, unknown>) {
+/** A Gridfinity tray of a 2 x 1 bin's size with the stacking rim and these settings as the exact part the editor hands the worker, its letters from the font's curves. */
+async function trayPart(fields: Record<string, unknown>) {
   const { cadModifierGridfinityForShape } = await import("@/lib/cadProfileExtrusion");
   const { rememberManifoldRuntime } = await import("@/lib/manifoldHandle");
   const { loadTextFonts } = await import("@/lib/textFonts");
@@ -68,9 +69,9 @@ async function binPart(fields: Record<string, unknown>) {
   const runtime = await manifoldModule();
   runtime.setup();
   rememberManifoldRuntime(runtime);
-  const shape = { id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 83.5, width: 83.5, depth: 41.5, height: 25.4, rotation: 0, color: "#4f7fa8", gridfinityType: "bin", gridfinityLip: true, ...fields } as WorkplaneShape;
+  const shape = { id: "g", name: "tray", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 83.5, width: 83.5, depth: 41.5, height: 25.4, rotation: 0, color: "#4f7fa8", gridfinityType: "tray", gridfinityTrayRim: true, ...fields } as WorkplaneShape;
   const gridfinity = cadModifierGridfinityForShape(shape);
-  if (!gridfinity) throw new Error("no exact bin");
+  if (!gridfinity) throw new Error("no exact tray");
   return { gridfinity, hole: false };
 }
 
@@ -78,12 +79,12 @@ async function binPart(fields: Record<string, unknown>) {
 const LOOK_BUDGET_MS = 4000;
 const LOOK_SLACK_MS = 2000;
 
-describe("an all-edge fillet on a labelled Gridfinity bin", () => {
+describe("an all-edge fillet on a labelled Gridfinity tray", () => {
   it("is refused for its tight bends without the look for inner corners running past its time", async () => {
     vi.stubGlobal("WebAssembly", WebAssembly);
     await import("@/workers/cadModifier.worker");
-    // A 2 x 1 bin with a label shelf on the back that reads M3 NUTS.
-    const ready = await ask({ type: "prepare", parts: [await binPart({ gridfinityLabelBack: true, gridfinityLabelBackText: "M3 NUTS" })], sharpAngle: 25 });
+    // With a label shelf on the back that reads M3 NUTS.
+    const ready = await ask({ type: "prepare", parts: [await trayPart({ gridfinityLabelBack: true, gridfinityLabelBackText: "M3 NUTS" })], sharpAngle: 25 });
     if (ready.type !== "ready") throw new Error(`not ready: ${JSON.stringify(ready).slice(0, 300)}`);
     expect(ready.selectableEdgeIds.length).toBeGreaterThan(300);
     const reply = await ask({ type: "preview", kind: "fillet", edgeIds: ready.selectableEdgeIds, amount: 0.3, quality: "draft", chamferAngle: 45 });

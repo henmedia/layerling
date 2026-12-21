@@ -83,7 +83,7 @@ function HeightColoursDialog({ question, onAnswer }: { question: HeightColourQue
         <p id="height-colours-body">{t("heightColours.ask", { name: question.fileName, heights })}</p>
         <div className="height-colours-swatches" aria-hidden="true">
           {question.colors.map((color, index) => (
-            <span key={`${color}-${index}`} className="height-colours-swatch" style={{ background: color }} />
+            <span key={`${color}-${index}`} className="height-colours-swatch" style={{ backgroundColor: color }} />
           ))}
         </div>
         <div className="dashboard-confirm-actions">

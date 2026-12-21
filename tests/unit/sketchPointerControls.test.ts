@@ -46,11 +46,14 @@ describe("sketch pointer controls", () => {
     expect(isSketchPanGesture({ button: 2, ctrlKey: false, metaKey: false, shiftKey: true })).toBe(true);
   });
 
-  it("does not repurpose unmodified or primary-button input", () => {
+  it("pans with Ctrl or Cmd plus the left mouse button, as the 3D view does (Discussion #2808)", () => {
+    expect(isSketchPanGesture({ button: 0, ctrlKey: true, metaKey: false, shiftKey: false })).toBe(true);
+    expect(isSketchPanGesture({ button: 0, ctrlKey: false, metaKey: true, shiftKey: false })).toBe(true);
+  });
+
+  it("does not repurpose unmodified input or Shift with the left button", () => {
+    expect(isSketchPanGesture({ button: 0, ctrlKey: false, metaKey: false, shiftKey: false })).toBe(false);
     expect(isSketchPanGesture({ button: 2, ctrlKey: false, metaKey: false, shiftKey: false })).toBe(false);
-    expect(isSketchPanGesture({ button: 0, ctrlKey: true, metaKey: false, shiftKey: false })).toBe(false);
-    expect(isSketchPanGesture({ button: 0, ctrlKey: false, metaKey: true, shiftKey: false })).toBe(false);
-    expect(isSketchPanGesture({ button: 0, ctrlKey: false, metaKey: false, shiftKey: true })).toBe(false);
   });
 
   it("zooms by the same wheel curve as the 3D editor", () => {

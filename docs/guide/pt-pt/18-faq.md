@@ -96,7 +96,7 @@ Mais informações: [Instalar como aplicação](chapter:offline-and-install#inst
 
 ### O layerling funciona sem Internet?
 
-Sim, depois da primeira visita arranca sem rede, de preferência instalado como aplicação. Há uma única coisa que só é carregada quando é precisa pela primeira vez: o núcleo CAD para a primeira exportação STEP, cerca de 22 MB.
+Sim, depois da primeira visita arranca sem rede, de preferência instalado como aplicação — assim que a cópia offline fica guardada em segundo plano, o núcleo CAD também fica no teu computador. Apenas os conjuntos de carateres japoneses e chineses e as imagens do guia são obtidos quando necessários.
 
 Mais informações: [Instalar como aplicação](chapter:offline-and-install#installing-as-an-app)
 
@@ -120,7 +120,7 @@ Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 
 ### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
 
-No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados. No Firefox e no Safari, ou com o 3DxWare, o controlador da 3Dconnexion, assinala antes {{ui:workspace.spaceMouse3dx}}: o 3DxWare passa a mover a vista em qualquer navegador, e os botões do rato podem executar comandos do layerling, configurados nas definições do 3DxWare.
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around
 Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a olhar de trás ou de lado, o projeto dá a volta para lá chegar. Para manter a vista rodada como está, abra as definições e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar a direito para baixo ou para cima e mantêm a rotação, arredondada ao quarto de volta mais próximo.
 
 Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
+
+### Clicar num lado do cubo de vista bloqueia a vista. Como rodá-la livremente?
+
+Com {{ui:workspace.viewCubeLocksSideView}} ativo (por predefinição está desligado), clicar num lado do cubo de vista ou premir [[1]] a [[6]] mantém a vista plana desse lado até a libertares com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferires rodar a vista livremente de imediato, abre as definições e em {{ui:workspace.appearance}} desativa {{ui:workspace.viewCubeLocksSideView}}. Aplica-se a todos os projetos neste navegador.
+
+Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
+
+### Porque cintilam duas faces niveladas, ou como vejo que duas faces estão niveladas?
+
+Abra as definições e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por predefinição está em {{ui:workspace.flushFacesHatch}}, evitando a cintilação nas faces niveladas e assinalando com hachura diagonal calma as faces planas sobrepostas dos corpos selecionados face aos restantes corpos visíveis (malhas muito finas com mais de 20 000 triângulos são omitidas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma vista estável sem quaisquer marcas, ou {{ui:workspace.flushFacesFlicker}} para repor a cintilação anterior (que varia consoante a placa gráfica e o navegador).
+
+Mais informações: [Aspeto: setas dos eixos e linhas de aresta](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### As medidas ou as pegas tapam a minha peça pequena. Como as oculto?
+
+[[Q]] oculta as medidas e [[Shift+Q]] as pegas à volta da seleção; a mesma tecla volta a mostrá-las. As setas e o arrastar continuam a funcionar, e mantendo [[V]] premido vê-se tudo por um momento. Para esconder mais, como a grelha ou as linhas-guia, usa {{ui:detail.title}} na barra de vista.
+
+Mais informações: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
+
+### Posso mover os painéis de ferramentas ou os menus para um segundo monitor?
+
+Não. Como o layerling corre no navegador em vez de ser uma aplicação nativa de ambiente de trabalho, os navegadores não permitem arrastar painéis para fora da janela do navegador para outro ecrã e restringem janelas emergentes e janelas separadas porque esses mecanismos são frequentemente abusados — além de cada navegador os tratar de forma diferente. Colocar menus interativos em janelas separadas também impediria arrastar formas para o plano de trabalho, retiraria o foco do teclado aos atalhos e introduziria erros próprios de cada navegador. Para dois monitores, utilize {{ui:camera.secondView}} na barra de vistas para abrir uma segunda vista 3D do desenho numa janela própria; na janela principal, os painéis de ferramentas podem ser movidos livremente ou recolhidos para deixar espaço para o plano de trabalho.
+
+Mais informações: [Uma segunda vista numa janela própria](chapter:view-and-workplane#uma-segunda-vista-numa-janela-propria)
 
 ## IA
 
@@ -190,13 +214,13 @@ Mais informações: [Histórico guardado](chapter:view-and-workplane#historico-g
 
 ### O que faço quando o armazenamento do navegador está cheio?
 
-Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
+Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. O aviso vermelho no editor tem para isso o botão {{ui:notice.designNotSavedSaveCopy}}: transfere o projeto tal como está agora, sem o histórico, e funciona mesmo quando o armazenamento está cheio. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
 ### O projeto não é guardado, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
+Então o armazenamento do navegador para layerling.com provavelmente está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -258,7 +282,7 @@ Mais informações: [Verificar a impressão](chapter:printing#checking-the-print
 
 ### Como importo corretamente um SVG?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem definições de preenchimento nem {{ui:nameTag.makeLayers}}.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem definições de preenchimento nem {{ui:nameTag.makeLayers}}. Converte primeiro o texto em caminhos no programa de desenho: as letras que continuam como texto não são lidas.
 
 Mais informações: [Importar](chapter:files-and-saving#importing)
 
@@ -318,7 +342,7 @@ Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](cha
 
 ### Porque é que o meu cilindro continua redondo quando puxo um lado?
 
-Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo tempo, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, seleciona o cilindro e clica em {{ui:inspector.makeEllipse}} nas propriedades: passa a ser uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura ajustas depois em separado. Um cilindro com chanfro, arredondamento ou parede, ou rodado ou agrupado, não pode ser mudado assim; nesses casos, usa a {{ui:shape.ellipse}} desde o início.
+Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo tempo, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, seleciona o cilindro e clica em {{ui:inspector.makeEllipse}} nas propriedades: passa a ser uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura ajustas depois em separado. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado numa malha, não pode ser mudado assim; nesses casos, usa a {{ui:shape.ellipse}} desde o início.
 
 Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
 
@@ -368,9 +392,15 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 ### Como coloco um furo no meio de um triângulo?
 
-{{ui:editor.tool.align}} centra pela caixa em volta de uma forma. Num triângulo, o meio dessa caixa não é o ponto que está à mesma distância dos três cantos, que é onde fica um veio ou um parafuso. Para um {{ui:shape.polygon}} com três lados iguais: centre o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e depois mova-o {{ui:prop.length}} a dividir por 6 na direção do lado reto que acompanha {{ui:prop.width}}. Faça isto antes de rodar o triângulo. Os três lados são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm e o furo move-se 4,33 mm.
+{{ui:editor.tool.align}} já centra um {{ui:shape.polygon}} de três lados no seu centro geométrico natural — o ponto que está à mesma distância dos três cantos, onde fica um veio ou um parafuso. Centre o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e ele fica exatamente no meio sem necessidade de deslocação adicional. Os três lados de um {{ui:shape.polygon}} são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm.
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
+
+### Porque é que as linhas do meu esboço ficam finas e tracejadas, e porque não sai delas nenhum corpo?
+
+{{ui:sketch.construction}} está ativado no grupo {{ui:sketch.group.draw}}: as linhas novas são então linhas de construção, desenhadas finas e tracejadas, e nunca fazem parte do corpo. Desative no botão ou com [[6]] (enquanto não estiver a desenhar uma linha). Uma linha já desenhada volta a ser normal quando clica nela e escolhe {{ui:sketch.makeSolid}}; para várias linhas, arraste primeiro uma moldura à volta delas com {{ui:sketch.select}}. Depois feche o contorno e clique em {{ui:sketch.finishSketch}}.
+
+Mais informações: [Linhas de construção](chapter:sketches#construction-lines)
 
 ### Que altura tem um corpo feito a partir de um esboço, e como a altero?
 
@@ -420,11 +450,35 @@ Ao envolver, o texto passa a ser uma malha: as definições de texto desaparecem
 
 Mais informações: [Envolver à volta de um cilindro](chapter:shapes#envolver-a-volta-de-um-cilindro)
 
+### Já não encontro uma peça. Onde está?
+
+Provavelmente está muito longe da placa. Abra a lista de objetos ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), clique na peça e prima [[F]]: a vista vai até ela, por mais longe que esteja. Para a trazer de volta à placa, escreva 0 em {{ui:prop.positionX}} e {{ui:prop.positionY}}, em {{ui:inspector.position}} nas definições da peça. Se o olho ao lado do nome estiver riscado, a peça está apenas oculta; um clique no olho volta a mostrá-la.
+
+Mais informações: [A lista de objetos](chapter:select-and-arrange#the-object-list)
+
+### Como introduzir uma unidade ou percentagem num campo de medida?
+
+Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e converte-a para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Uma percentagem aplica-se ao valor atual: `50%` reduz para metade, `110%` acrescenta um décimo e `(40+10)%` também funciona. Uma soma com sinal de percentagem como `10+10%` é ignorada porque poderia significar 10,1 ou 11 — escreva `110%` ou `10*1.1`.
+
+Mais informações: [Formas](chapter:shapes#as-definicoes-da-forma)
+
+### Como embuto um texto rente noutra peça?
+
+Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo, com a face superior rente à superfície. Seleciona o texto e a peça, clica em {{ui:editor.tool.cutOut}}, deixa {{ui:cutOut.clearance}} em 0 e clica em {{ui:cutOut.apply}}: a peça ganha um bolso com a forma das letras, e o texto fica nele rente à superfície, como um corpo próprio a que podes dar outra cor ou que podes imprimir noutro filamento. Um logótipo ou qualquer outro sólido funciona da mesma forma.
+
+Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
 
 Para a impressora, 3MF ou STL. O 3MF mantém cada sólido como uma peça com nome e cor; o STL é uma única malha de uma só cor. O OBJ também leva cores. O STEP destina-se a outros programas CAD: contém a geometria exata, com arredondamentos e chanfros.
+
+Mais informações: [Exportar](chapter:files-and-saving#exporting)
+
+### Porque é que o meu STL fica dez vezes maior ou menor?
+
+Um ficheiro STL não tem unidade, apenas números. O layerling escreve-os em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nesse programa, ou exporte 3MF, que indica a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolha também milímetros aí.
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
@@ -440,7 +494,7 @@ Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias
 Outras duas cores quaisquer juntam-se em {{ui:export.colors.combine}}: escolhe a cor que sai e a cor em que se torna. Assim desaparece também uma cor que pintaste por cima quase em todo o lado e cujos últimos restos ainda davam um filamento próprio.
 Vais importar o 3MF para um projeto do Bambu Studio que já está aberto? Então o Bambu Studio mantém os filamentos do projeto e pinta as faces pintadas com os números do ficheiro: um rosa que é o filamento 2 no ficheiro chega ao filamento 2 do projeto. Por isso, na janela de exportação, escolhe para cada cor o número do filamento em que ela está na tua impressora. O desenho guarda estes números; um número que nenhuma cor usa passa a ser um filamento não usado no ficheiro, e {{ui:export.colors.renumber}} volta a pôr as cores pela ordem.
 
-Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte novamente em 3MF.
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte novamente em 3MF. Se houver camadas planas de cor umas sobre as outras, é melhor mantê-las como corpos separados ou um conjunto: num grupo, a cor pode passar no fatiador para as camadas de baixo.
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 

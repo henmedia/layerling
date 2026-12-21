@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
+import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { hingeScaledPatch } from "@/lib/hingeGeometry";
+import { brickSizedPatch } from "@/lib/brickResize";
+import { brailleSizedPatch } from "@/lib/brailleResize";
 import type { PulleyBearing, PulleyGroove, WorkplaneShape } from "@/types/layerling";
 import {
   MIN_PULLEY_TEETH,
@@ -152,7 +156,9 @@ type PulleySource = Pick<
   | "centerHoleSize"
   | "boreForm"
   | "boreFlat"
+  | "boreTeeth"
   | "boreClearance"
+  | "boreRotation"
   | "pulleyGroove"
   | "pulleyDiameter"
   | "pulleyGrooveAngle"
@@ -480,15 +486,17 @@ export function pulleyFromSize(
 
   if (measures.groove === "round") {
     const out: Partial<Pick<WorkplaneShape, "pulleyDiameter" | "pulleyRopeDiameter">> = {};
-    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
-      const radialRim = measures.flangeRadius - measures.rootRadius;
-      out.pulleyDiameter = clamp((size.width as number) - 2 * radialRim, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
-    }
     if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
       const targetBand = (size.height as number) - fixedHeight;
       // Inverse of 2 * ropeGrooveRadius(d) = d + 2 * max(0.2, 0.05 * d).
       const d = targetBand <= 4.4 ? targetBand - 0.4 : targetBand / 1.1;
       out.pulleyRopeDiameter = clamp(d, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+    }
+    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
+      // Rope diameter changes both groove radius and default flange rise, so measure the rim after updating height.
+      const nextMeasures = out.pulleyRopeDiameter !== undefined ? pulleyMeasures({ ...shape, ...out }) : measures;
+      const radialRim = nextMeasures.flangeRadius - nextMeasures.rootRadius;
+      out.pulleyDiameter = clamp((size.width as number) - 2 * radialRim, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
     }
     return out;
   }
@@ -513,6 +521,13 @@ export function pulleyFromSize(
  * diameter is the width or the depth that changes; of two that change apart, the one that changes the most.
  */
 export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  // A hinge scaled the same all round takes its pin and leaf along (Discussion #2845); it shares this hook with the pulley.
+  if (shape.kind === "hinge") return hingeScaledPatch(shape, patch);
+  if (shape.kind === "bearing") return bearingSizedPatch(shape, patch);
+  // A building brick takes the size as whole studs and plates, never stretched; it shares this hook too.
+  if (shape.kind === "brick") return brickSizedPatch(shape, patch);
+  // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.
+  if (shape.kind === "braille") return brailleSizedPatch(shape, patch);
   if (shape.kind !== "pulley") return patch;
   const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
   const widthChange = change(patch.width, shape.width);

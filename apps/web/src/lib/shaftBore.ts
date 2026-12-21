@@ -1,4 +1,4 @@
-import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
+import type { CadModifierBoreFlat, CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
 
 /*
  * The bore of a shape that sits on a shaft (Discussion #2436): the GT2 pulley, the gear and the Hirth joint.
@@ -13,24 +13,32 @@ import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/ca
  * A double D has the second flat on -x. One outline serves the display mesh (shaftBoreRing, sampled with
  * its corners exact) and the exact body (shaftBoreLoop, true arcs and straight lines).
  *
+ * Splined (Discussion #1681) for a servo's output shaft: the diameter is the shaft's over its splines, the second
+ * measure the one between them (the root), with a number of splines. Their flanks are straight, at 45 degrees where
+ * there is room, as on a servo; the clearance moves every wall of the bore out by the same distance, flanks too.
+ *
  * Nothing saved means a round bore with no clearance: a design made before stays as it was.
  */
 
-export type ShaftBoreForm = "round" | "d" | "doubleD";
+export type ShaftBoreForm = "round" | "d" | "doubleD" | "spline";
 
 export type ShaftBoreFields = {
   boreForm?: ShaftBoreForm;
-  /** For a D the width from the flat to the round side opposite, for a double D between the flats, in mm; missing gives a usual share of the diameter. */
+  /** For a D the width from the flat to the round side opposite, for a double D between the flats, for a spline the root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
+  /** How many splines a splined bore has; missing is 25. */
+  boreTeeth?: number;
   /** Room on every side, in mm; missing is 0. */
   boreClearance?: number;
+  /** How far the bore is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  boreRotation?: number;
 };
 
 export type ShaftBore = {
   /** The round part, clearance included. */
   radius: number;
-  /** The flats: their distance from the axis, clearance included, and whether there is one on -x too. Missing for a round bore. */
-  flat?: { offset: number; double: boolean };
+  /** The flats: their distance from the axis, clearance included, and whether there is one on -x too; or the splines. Missing for a round bore. */
+  flat?: CadModifierBoreFlat;
 };
 
 export const MAX_BORE_CLEARANCE = 1;
@@ -43,22 +51,38 @@ const MIN_DOUBLE_D_SHARE = 0.2;
 /** A flat this close to the round side cuts nothing: the bore stays round. */
 const FLAT_EPSILON = 1e-3;
 
+export const MIN_BORE_TEETH = 4;
+export const MAX_BORE_TEETH = 60;
+export const DEFAULT_BORE_TEETH = 25;
+/** Splines without a root given are this share of their pitch deep (a 25 tooth servo: 0.3 mm), and no deeper than this share of the diameter. */
+const DEFAULT_SPLINE_DEPTH_PER_PITCH = 0.4;
+const MAX_DEFAULT_SPLINE_DEPTH_SHARE = 0.1;
+/** The flanks of neighbouring splines take at most this share of the pitch; what is left is the crest and the gap. */
+const SPLINE_FLANK_SHARE = 0.85;
+/** The shortest arc the wall between two grooves is drawn with, in mm. */
+const MIN_SPLINE_ARC = 1e-5;
+
 /** A motor shaft as its maker draws it: the presets the inspector offers. */
-export type ShaftPreset = { id: string; name: string; diameter: number; form: Exclude<ShaftBoreForm, "round">; flat: number };
+export type ShaftPreset = { id: string; name: string; diameter: number; form: Exclude<ShaftBoreForm, "round">; flat: number; teeth?: number };
 
 /*
  * Shafts as the motors' data sheets give them: NEMA 17, 14 and 11 steppers 5 mm with a flat 0.5 mm deep
  * (4.5 mm across it); NEMA 23 a quarter inch with 5.85 mm across the flat; the 28BYJ-48 geared stepper
- * 5 mm with two flats 3 mm apart.
+ * 5 mm with two flats 3 mm apart. The servos' makers give no drawing of their splines: these are the measures
+ * open servo horn models are printed with, over the splines and between them. The small 21 tooth ones differ
+ * from maker to maker, hence the hint to measure one's own.
  */
 export const SHAFT_PRESETS: readonly ShaftPreset[] = [
   { id: "nema17", name: "NEMA 17 / 14 / 11", diameter: 5, form: "d", flat: 4.5 },
   { id: "nema23", name: "NEMA 23", diameter: 6.35, form: "d", flat: 5.85 },
   { id: "28byj48", name: "28BYJ-48", diameter: 5, form: "doubleD", flat: 3 },
+  { id: "servo25t", name: "Servo 25T (Futaba)", diameter: 5.92, form: "spline", flat: 5.32, teeth: 25 },
+  { id: "servo24t", name: "Servo 24T (Hitec)", diameter: 5.6, form: "spline", flat: 4.8, teeth: 24 },
+  { id: "servo21t", name: "Servo 21T (SG90)", diameter: 4.7, form: "spline", flat: 4.2, teeth: 21 },
 ];
 
 export function normalizeShaftBoreForm(value: unknown): ShaftBoreForm {
-  return value === "d" || value === "doubleD" ? value : "round";
+  return value === "d" || value === "doubleD" || value === "spline" ? value : "round";
 }
 
 export function normalizeBoreClearance(value: unknown): number {
@@ -66,9 +90,38 @@ export function normalizeBoreClearance(value: unknown): number {
   return Math.min(MAX_BORE_CLEARANCE, Math.round(value * 1000) / 1000);
 }
 
-/** The width across the flat (or between the flats) for this diameter, held where the bore still makes sense. */
-export function normalizeBoreFlat(value: unknown, diameter: number, form: ShaftBoreForm): number {
+/** Normalise the bore's rotation in degrees into (-180, 180]; missing or invalid is 0. */
+export function normalizeBoreRotation(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  let deg = ((value % 360) + 360) % 360;
+  if (deg > 180) deg -= 360;
+  deg = Math.round(deg * 10000) / 10000;
+  if (deg === 0 || Object.is(deg, -0)) return 0;
+  if (deg === -180) return 180;
+  return deg;
+}
+
+/** Half a tooth pitch in degrees (360 / (2 * teeth) = 180 / teeth), for offsetting a gear's shaft bore. */
+export function halfToothBoreRotation(teeth: number): number {
+  if (typeof teeth !== "number" || !Number.isFinite(teeth) || teeth <= 0) return 0;
+  return normalizeBoreRotation(180 / teeth);
+}
+
+export function normalizeBoreTeeth(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_BORE_TEETH;
+  return Math.min(MAX_BORE_TEETH, Math.max(MIN_BORE_TEETH, Math.round(value)));
+}
+
+/** The width across the flat (or between the flats, or the root diameter of a spline) for this diameter, held where the bore still makes sense. */
+export function normalizeBoreFlat(value: unknown, diameter: number, form: ShaftBoreForm, teeth?: number): number {
   if (form === "round" || !(diameter > 0)) return 0;
+  if (form === "spline") {
+    const pitch = (Math.PI * diameter) / normalizeBoreTeeth(teeth);
+    const usual = diameter - 2 * Math.min(DEFAULT_SPLINE_DEPTH_PER_PITCH * pitch, MAX_DEFAULT_SPLINE_DEPTH_SHARE * diameter);
+    const root = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : usual;
+    // No deeper than the splines are apart, and never less than half the shaft left.
+    return Math.min(diameter, Math.max(diameter * MIN_D_SHARE, diameter - 2 * pitch, root));
+  }
   const double = form === "doubleD";
   const wanted = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : diameter * (double ? DEFAULT_DOUBLE_D_SHARE : DEFAULT_D_SHARE);
   return Math.min(diameter, Math.max(diameter * (double ? MIN_DOUBLE_D_SHARE : MIN_D_SHARE), wanted));
@@ -84,6 +137,12 @@ export function shaftBore(diameter: number, fields: ShaftBoreFields, maxDiameter
   const radius = Math.min(diameter / 2 + clearance, Math.max(diameter / 2, maxDiameter / 2));
   const form = normalizeShaftBoreForm(fields.boreForm);
   if (form === "round") return { radius };
+  const rotationDeg = normalizeBoreRotation(fields.boreRotation);
+  const rotation = rotationDeg !== 0 ? (rotationDeg * Math.PI) / 180 : undefined;
+  if (form === "spline") {
+    const flat = splineWall(diameter / 2, normalizeBoreFlat(fields.boreFlat, diameter, form, fields.boreTeeth) / 2, normalizeBoreTeeth(fields.boreTeeth), radius - diameter / 2);
+    return flat ? { radius, flat: rotation ? { ...flat, rotation } : flat } : { radius };
+  }
   const double = form === "doubleD";
   const across = normalizeBoreFlat(fields.boreFlat, diameter, form);
   // A D's flat lies `across` from the far side of the shaft, a double D's flats half of it from the axis. The
@@ -91,13 +150,82 @@ export function shaftBore(diameter: number, fields: ShaftBoreFields, maxDiameter
   const room = radius - diameter / 2;
   const offset = Math.min(radius, (double ? across / 2 : across - diameter / 2) + room);
   if (offset >= radius - FLAT_EPSILON * radius) return { radius };
-  return { radius, flat: { offset, double } };
+  return { radius, flat: { offset, double, ...(rotation ? { rotation } : {}) } };
+}
+
+/**
+ * The wall round a shaft with splines from `root` to `outer` (radii), every bit of it moved out by `room`: what is left
+ * between two grooves gets narrower by that, down to a point that also gets lower. Undefined where nothing is left of it.
+ */
+function splineWall(outer: number, root: number, teeth: number, room: number): CadModifierBoreFlat | undefined {
+  const depth = outer - root;
+  if (!(depth > FLAT_EPSILON * outer)) return undefined;
+  const half = Math.PI / teeth;
+  const run = Math.min(depth / ((outer + root) / 2), SPLINE_FLANK_SHARE * half);
+  const tip = (half - run) / 2;
+  // The flank from the shaft's crest to its root, moved out square to itself.
+  const from = { x: outer * Math.cos(tip), z: outer * Math.sin(tip) };
+  const to = { x: root * Math.cos(tip + run), z: root * Math.sin(tip + run) };
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  const along = { x: (to.x - from.x) / length, z: (to.z - from.z) / length };
+  const start = { x: from.x + along.z * room, z: from.z - along.x * room };
+  // Where the moved flank comes in through a circle: the first of the two crossings on its way inwards.
+  const towards = start.x * along.x + start.z * along.z;
+  const crossing = (radius: number) => {
+    const under = towards * towards - (start.x * start.x + start.z * start.z - radius * radius);
+    const way = -towards - Math.sqrt(Math.max(0, under));
+    return Math.atan2(start.z + along.z * way, start.x + along.x * way);
+  };
+  // And where it meets its neighbour, on the ray midway between the two grooves.
+  const ray = { x: Math.cos(half), z: Math.sin(half) };
+  const peak = (start.x * along.z - start.z * along.x) / (ray.x * along.z - ray.z * along.x);
+  if (!(peak < (outer + room) * (1 - FLAT_EPSILON))) return undefined;
+  const foot = Math.min(half, crossing(root + room));
+  // A round bit between them too short to draw is the point already: the kernel makes no arc of 1e-7 mm (Antigravity).
+  const pointed = peak >= root + room || 2 * (half - foot) * (root + room) < MIN_SPLINE_ARC;
+  return { offset: pointed ? peak : root + room, double: false, spline: { teeth, tip: crossing(outer + room), foot: pointed ? half : foot } };
+}
+
+/** The corners round a splined bore from +x (plus any rotation) on: crest end, foot, next foot (none where the two meet in a point), next crest, for every groove. */
+function splineCorners(bore: ShaftBore): Array<{ angle: number; radius: number; arc: boolean }> {
+  const { offset, spline, rotation } = bore.flat!;
+  const rot = rotation ?? 0;
+  const { teeth, tip, foot } = spline!;
+  const pitch = (2 * Math.PI) / teeth;
+  const pointed = pitch / 2 - foot < 1e-9;
+  const corners: Array<{ angle: number; radius: number; arc: boolean }> = [];
+  for (let index = 0; index < teeth; index += 1) {
+    const middle = rot + index * pitch;
+    // `arc`: the wall from this corner to the next is round, about the axis.
+    corners.push({ angle: middle + tip, radius: bore.radius, arc: false });
+    if (pointed) corners.push({ angle: middle + pitch / 2, radius: offset, arc: false });
+    else corners.push({ angle: middle + foot, radius: offset, arc: true }, { angle: middle + pitch - foot, radius: offset, arc: false });
+    corners.push({ angle: middle + pitch - tip, radius: bore.radius, arc: true });
+  }
+  return corners;
+}
+
+function wrapAngle(angle: number): number {
+  const twoPi = 2 * Math.PI;
+  const wrapped = ((angle % twoPi) + twoPi) % twoPi;
+  return wrapped >= twoPi - 1e-12 ? 0 : wrapped;
 }
 
 /** How far from the axis the bore's wall lies in this direction (angle from +x towards +z). */
 export function shaftBoreRadiusAt(bore: ShaftBore, angle: number): number {
   if (!bore.flat) return bore.radius;
-  const cos = Math.cos(angle);
+  const local = angle - (bore.flat.rotation ?? 0);
+  if (bore.flat.spline) {
+    const { teeth, tip, foot } = bore.flat.spline;
+    const pitch = (2 * Math.PI) / teeth;
+    const off = Math.abs(local - Math.round(local / pitch) * pitch);
+    if (off <= tip) return bore.radius;
+    if (off >= foot) return bore.flat.offset;
+    // On the straight flank between its two ends.
+    const root = bore.flat.offset;
+    return (bore.radius * root * Math.sin(foot - tip)) / (bore.radius * Math.sin(off - tip) + root * Math.sin(foot - off));
+  }
+  const cos = Math.cos(local);
   const towardsFlat = bore.flat.double ? Math.abs(cos) : cos;
   return towardsFlat > 1e-12 ? Math.min(bore.radius, bore.flat.offset / towardsFlat) : bore.radius;
 }
@@ -105,16 +233,25 @@ export function shaftBoreRadiusAt(bore: ShaftBore, angle: number): number {
 /** The angles (0 to 2 pi) where a flat meets the round wall, in rising order; empty for a round bore. */
 export function shaftBoreCornerAngles(bore: ShaftBore): number[] {
   if (!bore.flat) return [];
+  const rot = bore.flat.rotation ?? 0;
+  if (bore.flat.spline) {
+    const angles = splineCorners(bore).map((corner) => (rot ? wrapAngle(corner.angle) : corner.angle));
+    return rot ? angles.sort((p, q) => p - q) : angles;
+  }
   const a = Math.acos(Math.max(-1, Math.min(1, bore.flat.offset / bore.radius)));
-  const angles = bore.flat.double ? [a, Math.PI - a, Math.PI + a, 2 * Math.PI - a] : [a, 2 * Math.PI - a];
+  const raw = bore.flat.double ? [a, Math.PI - a, Math.PI + a, 2 * Math.PI - a] : [a, 2 * Math.PI - a];
+  const angles = rot ? raw.map((angle) => wrapAngle(angle + rot)) : raw;
   return angles.sort((p, q) => p - q);
 }
 
-/** The round pieces of the wall as [from, to] angles, rising, each within 0 to 2 pi plus its length. */
+/** The round pieces of the wall as [from, to] angles, rising, each within its turn plus any rotation. */
 function roundPieces(bore: ShaftBore): Array<[number, number]> {
   if (!bore.flat) return [[0, 2 * Math.PI]];
+  const rot = bore.flat.rotation ?? 0;
   const a = Math.acos(Math.max(-1, Math.min(1, bore.flat.offset / bore.radius)));
-  return bore.flat.double ? [[a, Math.PI - a], [Math.PI + a, 2 * Math.PI - a]] : [[a, 2 * Math.PI - a]];
+  return bore.flat.double
+    ? [[a + rot, Math.PI - a + rot], [Math.PI + a + rot, 2 * Math.PI - a + rot]]
+    : [[a + rot, 2 * Math.PI - a + rot]];
 }
 
 /**
@@ -123,6 +260,18 @@ function roundPieces(bore: ShaftBore): Array<[number, number]> {
  */
 export function shaftBoreRing(bore: ShaftBore, step: number): Array<{ x: number; z: number }> {
   const points: Array<{ x: number; z: number }> = [];
+  if (bore.flat?.spline) {
+    const corners = splineCorners(bore);
+    corners.forEach(({ angle, radius, arc }, index) => {
+      const next = corners[(index + 1) % corners.length].angle + (index + 1 === corners.length ? 2 * Math.PI : 0);
+      const count = arc ? Math.max(1, Math.ceil((next - angle) / step)) : 1;
+      for (let part = 0; part < count; part += 1) {
+        const at = angle + ((next - angle) * part) / count;
+        points.push({ x: radius * Math.cos(at), z: radius * Math.sin(at) });
+      }
+    });
+    return points;
+  }
   const pieces = roundPieces(bore);
   for (const [from, to] of pieces) {
     const count = Math.max(1, Math.ceil((to - from) / step));
@@ -142,6 +291,19 @@ export function shaftBoreRing(bore: ShaftBore, step: number): Array<{ x: number;
  */
 export function shaftBoreLoop(bore: ShaftBore): CadModifierProfileLoop {
   const r = bore.radius;
+  if (bore.flat?.spline) {
+    const corners = splineCorners(bore);
+    const place = ({ angle, radius }: { angle: number; radius: number }) => ({ x: radius * Math.cos(angle), z: radius * Math.sin(angle) });
+    return {
+      ...place(corners[0]),
+      segments: corners.map((corner, index): CadModifierProfileSegment => {
+        const next = corners[(index + 1) % corners.length];
+        if (!corner.arc) return { kind: "line", ...place(next) };
+        const end = next.angle + (index + 1 === corners.length ? 2 * Math.PI : 0);
+        return { kind: "arc", ...place(next), cx: 0, cz: 0, rx: corner.radius, rz: corner.radius, start: corner.angle, end };
+      }),
+    };
+  }
   const point = (angle: number) => ({ x: r * Math.cos(angle), z: r * Math.sin(angle) });
   const segments: CadModifierProfileSegment[] = [];
   const arc = (from: number, to: number) => {
@@ -174,6 +336,10 @@ export function shaftBoreArea(bore: ShaftBore): number {
   const r = bore.radius;
   if (!bore.flat) return Math.PI * r * r;
   const o = bore.flat.offset;
+  if (bore.flat.spline) {
+    const { teeth, tip, foot } = bore.flat.spline;
+    return teeth * (r * r * tip + o * o * (Math.PI / teeth - foot) + r * o * Math.sin(foot - tip));
+  }
   // The circle less the segment beyond each flat.
   const segment = r * r * Math.acos(o / r) - o * Math.sqrt(Math.max(0, r * r - o * o));
   return Math.PI * r * r - (bore.flat.double ? 2 : 1) * segment;
@@ -182,7 +348,7 @@ export function shaftBoreArea(bore: ShaftBore): number {
 /** The preset these measures are, or undefined for a shaft of one's own. */
 export function shaftPresetOf(diameter: number | undefined, fields: ShaftBoreFields): ShaftPreset | undefined {
   const form = normalizeShaftBoreForm(fields.boreForm);
-  return SHAFT_PRESETS.find((preset) => preset.form === form && Math.abs(preset.diameter - (diameter ?? NaN)) < 1e-6 && Math.abs(preset.flat - normalizeBoreFlat(fields.boreFlat, preset.diameter, form)) < 1e-6);
+  return SHAFT_PRESETS.find((preset) => preset.form === form && Math.abs(preset.diameter - (diameter ?? NaN)) < 1e-6 && Math.abs(preset.flat - normalizeBoreFlat(fields.boreFlat, preset.diameter, form, fields.boreTeeth)) < 1e-6 && (form !== "spline" || preset.teeth === normalizeBoreTeeth(fields.boreTeeth)));
 }
 
 /**
@@ -194,5 +360,7 @@ export function shaftBoreCustomization(kind: string, fields: ShaftBoreFields): S
   const form = normalizeShaftBoreForm(fields.boreForm);
   const clearance = normalizeBoreClearance(fields.boreClearance);
   const flat = form !== "round" && typeof fields.boreFlat === "number" && Number.isFinite(fields.boreFlat) && fields.boreFlat > 0 ? fields.boreFlat : undefined;
-  return { boreForm: form === "round" ? undefined : form, boreFlat: flat, boreClearance: clearance > 0 ? clearance : undefined };
+  const teeth = form === "spline" && typeof fields.boreTeeth === "number" ? normalizeBoreTeeth(fields.boreTeeth) : undefined;
+  const rotation = form !== "round" ? normalizeBoreRotation(fields.boreRotation) : 0;
+  return { boreForm: form === "round" ? undefined : form, boreFlat: flat, ...(teeth === undefined ? {} : { boreTeeth: teeth }), boreClearance: clearance > 0 ? clearance : undefined, ...(rotation !== 0 ? { boreRotation: rotation } : {}) };
 }

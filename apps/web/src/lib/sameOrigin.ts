@@ -19,7 +19,10 @@ export function allowedOrigins(env: Environment = process.env) {
  */
 export function originMatchesRequest(request: Request, env: Environment = process.env) {
   const origin = request.headers.get("origin");
-  if (!origin) return true;
+  if (!origin) {
+    const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
+    return !fetchSite || fetchSite === "same-origin" || fetchSite === "none";
+  }
   try {
     const requestUrl = new URL(request.url);
     const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();

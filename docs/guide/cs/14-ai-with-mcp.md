@@ -128,7 +128,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_cookie_cutter` | vytvoří z objektů vykrajovátko: stěnu s řeznou hranou a lem kolem zrcadleného obrysu (Vykrajovátko) |
 | `layerling_flexi_joints` | rozřeže ploché těleso na články s klouby tištěnými na místě, které se ohýbají do stran nebo nahoru a dolů (Flexi klouby) |
 | `layerling_make_lid` | vytvoří víko pro těleso otevřené nahoře: vkládací, nasazené nebo ploché, se zvoleným lícováním a případně magnety (Víko) |
-| `layerling_make_mold` | vytvoří ze vzoru formu nebo raznici: dvoudílnou formu k odlévání (také ve čtyřech částech, litou spárou, s otvorem pro knot), rámeček na silikon, tenkou silikonovou formu se skořepinou, formu s jádrem pro nádobu, dvě vaničky pro lití polovin formy, otevřenou formu nebo razník s matricí pro tenký materiál; odpoví, kolik materiálu namíchat (Formy a raznice) |
+| `layerling_make_mold` | vytvoří ze vzoru formu nebo raznici: dvoudílnou formu k odlévání (také ve čtyřech částech, litou spárou, s otvorem pro knot), rámeček na silikon, tenkou silikonovou formu se skořepinou, formu s jádrem pro nádobu, dvě vaničky pro lití polovin formy, sádrovou licí formu z dílů s tištěnými krabicemi k jejich lití, otevřenou formu nebo razník s matricí pro tenký materiál; odpoví, kolik materiálu namíchat (Formy a raznice) |
 | `layerling_make_cable_channel` | vede kulatý kanál pro kabel tělesem od vstupu k výstupu a sám najde cestu s plynulými ohyby (Kabelový kanál) |
 | `layerling_loft_sketches` | spojí dvě tělesa z náčrtu plynulým přechodem od jednoho obrysu ke druhému (Přechod mezi náčrty) |
 | `layerling_separate_parts` | rozdělí tvar na jeho nespojené části, těleso z náčrtu na jedno těleso za každý obrys |
@@ -152,6 +152,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_create_sbc_board` | vloží desku SBC ve skutečné velikosti jako {{ui:shape.sbcBoard}} v knihovně tvarů – 27 desek včetně Raspberry Pi, Pico, Arduino, ESP32 a BIGTREETECH Pi, s otvory a konektory, vůlí kolem okrajových konektorů, polohou a jako výřez pro krabičku |
 | `layerling_create_fan` | vloží ventilátor ve skutečné velikosti jako {{ui:shape.fan}} v knihovně tvarů – 16 radiálních dmychadel a axiálních ventilátorů (například radiální 5015 nebo axiální 30 x 10); sání, výfuk a otvory pro šrouby mohou vyčnívat a prořezat stěnu |
 | `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
+| `layerling_create_energy_chain` | vloží energetický řetěz, jako {{ui:shape.energyChain}} v knihovně tvarů: články ve spirále tištěné v jednom kuse, 10 × 15 nebo 15 × 20, na přání s koncovými díly a dvířky |
 | `layerling_reference_image` | přidá referenční obrázek z obrázku jako {{ui:import.referenceImage}}, nebo jeden posune, otočí, kalibruje (dva body obrázku a jejich skutečná vzdálenost), zprůhlední nebo zamkne - pomůcka, která se nikdy neexportuje ani netiskne; `trace` udělá z tmavé nebo světlé části těleso náčrtu, které na něm stojí |
 | `layerling_measure_section` | změří tloušťku stěny, mezeru či vůli v řezu mezi body přichycenými k obrysu |
 | `layerling_show_overhangs` | zapne šrafování převisů, nastaví úhel a oznámí plochu vyžadující podpěry pro každé těleso |
@@ -164,6 +165,9 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_add_reference_points` | vytvoří referenční body na středech, rozích, středech hran nebo zadaných souřadnicích |
 | `layerling_list_reference_points` | vypíše referenční body s identifikátory a polohami |
 | `layerling_remove_reference_points` | odstraní vybrané nebo všechny referenční body |
+| `layerling_add_guide_lines` | přidá přerušované vodicí čáry rovnoběžné s hranami horní plochy (s odsazením v mm) nebo mezi přesnými souřadnicemi |
+| `layerling_list_guide_lines` | vypíše vodicí čáry s jejich id a koncovými body |
+| `layerling_remove_guide_lines` | smaže vodicí čáry podle id nebo všechny najednou |
 | `layerling_list_notes` | čte poznámky uživatele s textem, tělesem, ke kterému je každá připnutá, a zda jde o zadání pro AI |
 | `layerling_wait_for_notes` | čeká, až u poznámky zaškrtnete {{ui:note.forAi}}, a požadavek hned předá |
 | `layerling_add_note` | dá na model poznámku, připnutou k objektu nebo volnou na desce |
@@ -182,6 +186,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_delete_custom_shape` | odstraní uložený vlastní tvar; vložená tělesa zůstanou |
 | `layerling_show_workplane` | skryje nebo zobrazí podložku s mřížkou, pouze změna pohledu |
 | `layerling_focus_mode` | zapne a vypne režim soustředění: skryje titulní řádek a zápatí pro více místa (jen rámec editoru) |
+| `layerling_view_mode` | zapíná a vypíná náhled (lišty a panely pryč, pracovní rovina zůstane) nebo prezentaci (jen model, na celou obrazovku) |
 | `layerling_detail_level` | přečte nebo nastaví úroveň detailů editoru či náčrtu: kolik pomůcek se kolem modelu kreslí (jen zobrazení) |
 | `layerling_set_section_view` | zapne pohled v řezu, aniž by skutečně rozdělil tělesa |
 | `layerling_measurements` | zobrazí nebo skryje měření měřicího nástroje a vypíše je s jejich délkami, a skryje nebo zobrazí rozměry kolem výběru jako [[Q]], a zadá délku pro jedno z nich, což posune těleso na jeho konci jako kliknutí na číslo |
@@ -192,14 +197,14 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_delete_history_steps` | natrvalo smaže jednotlivé stavy historie, nikdy ten aktuální, jako koš vedle kroku v seznamu zobrazení historie; potřebuje `steps` a `confirm: true` |
 | `layerling_list_backups` | vypíše automatické zálohy (Dřívější verze) otevřeného návrhu, s `all: true` všech návrhů v tomto prohlížeči |
 | `layerling_open_backup` | otevře zálohu podle jejího `id` jako nový návrh, nikdy nesvázaný s původním souborem |
-| `layerling_set_history_view` | zobrazí starší stav projektu bez změny současného; editační nástroje počkají na zavření historie |
+| `layerling_set_history_view` | zobrazí starší stav projektu bez změny současného; editační nástroje do zavření historie odmítnou s chybou |
 | `layerling_restore_from_history` | vrátí objekty (i díly ve skupinách) ze staršího stavu do návrhu jako kopie, jako tlačítko „Vrátit do návrhu“ v historii - jeden krok, který Zpět vrátí |
 | `layerling_export_section_svg` | vrátí obrysy řezu jako SVG v měřítku 1:1 ze stejných těles jako běžný export |
 | `layerling_sketch_from_section` | vytvoří z obrysů na rovině řezu náčrt ležící na řezu: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_sketch_from_face` | vytvoří z obrysu rovné strany objektu, včetně otvorů, náčrt ležící na této straně: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_sketch_from_outline` | vytvoří z obrysu celých objektů při pohledu kolmo na aktuální pracovní rovinu skicu na ní: otevřenou v editoru k úpravě, nebo rovnou postavenou jako těleso zadané výšky |
 | `layerling_export_drawing` | vytvoří technický výkres tří pohledů v měřítku 1:1 na listu ISO s celkovými rozměry a tabulkou kruhových otvorů, jako SVG nebo PDF |
-| `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, STEP, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64 |
+| `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, STEP, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64; existující soubor se nahradí jen s `overwrite` |
 | `layerling_save_project` | uloží celý upravitelný návrh jako soubor .lyl na cestu v počítači, kde běží server MCP, bez dialogu; existující soubor se nahradí jen s `overwrite`, zapisuje se přes dočasný soubor a cíl Ctrl+S v editoru zůstává, jaký byl |
 | `layerling_open_project` | otevře uložený soubor .lyl z cesty v počítači, kde běží server MCP, jako nový návrh, stejně jako když soubor otevřete sami; nový návrh není se souborem spojený, změny zapíšete zpět pomocí `layerling_save_project` na stejnou cestu s `overwrite` |
 | `layerling_list_attachments` | vypíše soubory připojené k návrhu (název, typ, velikost), jak je ukazuje panel Přílohy |

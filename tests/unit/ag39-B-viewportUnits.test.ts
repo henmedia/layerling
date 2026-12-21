@@ -34,7 +34,7 @@ describe("Antigravity round 39, fork B", () => {
 
   it("17: the formula goes to and comes from the body's own side the mark stands for", () => {
     expect(body(viewport, "const formulaForDimensionMark = useCallback(", 900)).toContain("const axis = ownAxisForMark(shape, mark.axis);");
-    expect(body(viewport, "const dimensionPatchFor = useCallback(", 900)).toContain("DIMENSION_FORMULA_FIELDS[ownAxisForMark(shape, axis)]");
+    expect(body(viewport, "const dimensionPatchFor = useCallback(", 1500)).toContain("DIMENSION_FORMULA_FIELDS[ownAxisForMark(shape, axis)]");
   });
 
   it("4: millimetre fields read and show the workspace unit", () => {

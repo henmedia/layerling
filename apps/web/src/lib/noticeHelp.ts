@@ -25,6 +25,7 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
       "status.edgeWouldOpen",
       "status.edgeLargestNone",
       "edge.errorOverlappingGeometry",
+      "edge.errorMeshTimeUp",
       "edge.errorFilletTogether",
       "edge.errorChamferTogether",
       "edge.errorTightBend",

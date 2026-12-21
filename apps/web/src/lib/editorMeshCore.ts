@@ -13,6 +13,7 @@ import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, t
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
+import { createBearingGeometry } from "@/lib/bearingGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
@@ -28,6 +29,8 @@ import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createBrickGeometry } from "@/lib/brickGeometry";
+import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -39,6 +42,7 @@ import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/text
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
 import { fittedVaseMesh } from "@/lib/vaseShape";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
+import { createKeyholeGeometry } from "@/lib/keyholeShape";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -56,7 +60,9 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
+import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -473,6 +479,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
   const size = Math.min(width, depth);
   let geometry: THREE.BufferGeometry | null = null;
 
+  // A flared shape (shapeFlare.ts): its outline pushed up and run out at the foot and top, built at its size.
+  const flared = createFlaredShapeGeometry(shape);
+  if (flared) return bufferGeometryToMeshData(sanitizeName(shape.name), flared);
+
   switch (shape.kind) {
     case "box":
       geometry = shape.radius && shape.radius > 0
@@ -515,7 +525,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     }
     case "pyramid":
-      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth);
+      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred);
+      break;
+    case "trapezohedron":
+      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
       break;
     case "roof":
       geometry = createBooleanRoofGeometry(width, height, depth);
@@ -621,6 +634,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "teardrop":
       geometry = createTeardropGeometry({ width, depth, height, sides: roundSideCount(shape.sides, width, depth) });
       break;
+    case "keyhole":
+      geometry = createKeyholeGeometry({ width, depth, height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip, sides: roundSideCount(shape.sides, width, width) });
+      break;
     case "port":
       geometry = createPortGeometry({ width, depth, height, cornerFillet: shape.cornerFillet, portProfile: shape.portProfile });
       break;
@@ -715,6 +731,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
         gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
         gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight,
+        gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle,
+        gridfinityLabelWedgePullBack: shape.gridfinityLabelWedgePullBack,
+        gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
+        gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
+        gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
         gridfinityLabelBackText: shape.gridfinityLabelBackText,
         gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
         gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -730,6 +751,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityOpenLeft: shape.gridfinityOpenLeft,
         gridfinityOpenRight: shape.gridfinityOpenRight,
         gridfinityLipChamfer: shape.gridfinityLipChamfer,
+        gridfinityLipStoppers: shape.gridfinityLipStoppers,
         gridfinityWallThickness: shape.gridfinityWallThickness,
         gridfinityPaddingBack: shape.gridfinityPaddingBack,
         gridfinityPaddingFront: shape.gridfinityPaddingFront,
@@ -798,13 +820,22 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchLeft: shape.skadisNotchLeft,
         skadisNotchFront: shape.skadisNotchFront,
         skadisNotchRight: shape.skadisNotchRight,
+        skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
         skadisSplitBed: shape.skadisSplitBed,
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
+        skadisDividersX: shape.skadisDividersX,
+        skadisDividersZ: shape.skadisDividersZ,
+        skadisDividerThickness: shape.skadisDividerThickness,
+        skadisDividerHeight: shape.skadisDividerHeight,
+        skadisDividerInsert: shape.skadisDividerInsert,
         skadisOpenEdges: shape.skadisOpenEdges,
+        skadisRailSlot: shape.skadisRailSlot,
+        skadisBoardPattern: shape.skadisBoardPattern,
+        skadisPatternRib: shape.skadisPatternRib,
         tClipSeatCut: shape.tClipSeatCut,
       });
       break;
@@ -819,7 +850,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         centerHoleSize: shape.centerHoleSize,
         boreForm: shape.boreForm,
         boreFlat: shape.boreFlat,
+        boreTeeth: shape.boreTeeth,
         boreClearance: shape.boreClearance,
+        boreRotation: shape.boreRotation,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
@@ -846,6 +879,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "pulley":
       geometry = createPulleyGeometry(shape);
+      break;
+    case "bearing":
+      geometry = createBearingGeometry(shape);
       break;
     case "honeycomb":
       geometry = createHoneycombGeometry({
@@ -966,6 +1002,12 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "gratingPlatform":
       geometry = createGratingPlatformGeometry({ ...shape, width, depth, height });
       break;
+    case "brick":
+      geometry = createBrickGeometry({ ...shape, width, depth, height });
+      break;
+    case "braille":
+      geometry = createBrailleGeometry({ ...shape, width, depth, height });
+      break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
       break;
@@ -1033,6 +1075,48 @@ export function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: rea
   });
 }
 
+const cutterMeshPads = new WeakMap<WorkplaneShape, { y: number; z: number }>();
+
+/**
+ * Marks a padded cutter copy so `meshForShape` pads its built local mesh symmetrically along local Y (and
+ * optionally local Z) instead of mutating generator dimensions before building the mesh.
+ */
+export function markCutterMeshPad(shape: WorkplaneShape, y: number, z = 0): WorkplaneShape {
+  cutterMeshPads.set(shape, { y, z });
+  return shape;
+}
+
+function padCutterLocalMesh(mesh: MeshData, shape: WorkplaneShape): MeshData {
+  const pad = cutterMeshPads.get(shape);
+  if (!pad || mesh.vertices.length === 0) return mesh;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < mesh.vertices.length; i += 1) {
+    const [, y, z] = mesh.vertices[i];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  const padY = pad.y > 0 && maxY - minY > 1e-6 ? pad.y : 0;
+  const padZ = pad.z > 0 && maxZ - minZ > 1e-6 ? pad.z : 0;
+  if (padY === 0 && padZ === 0) return mesh;
+  const eps = 1e-5;
+  // Push only the extreme end faces out by +/-pad so interior sloped features (bearing V-ridge, pulley grooves,
+  // Gridfinity socket chamfers, SKÅDIS slots) keep their exact drawn geometry and the padded cutter strictly encloses
+  // the original solid without shifting sloped faces inward.
+  return {
+    ...mesh,
+    vertices: mesh.vertices.map(([x, y, z]): Vec3 => [
+      x,
+      padY === 0 ? y : y <= minY + eps ? y - padY : y >= maxY - eps ? y + padY : y,
+      padZ === 0 ? z : z <= minZ + eps ? z - padZ : z >= maxZ - eps ? z + padZ : z,
+    ]),
+  };
+}
+
 export function meshForShape(shape: WorkplaneShape): MeshData {
   if (shape.kind === "mesh" && shape.importedMesh) {
     return importedMeshForShape(shape);
@@ -1049,7 +1133,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   const cached = cachedUnplacedMesh(shape);
   if (cached) {
-    return transformMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape);
+    return transformMesh(padCutterLocalMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape), shape);
   }
   const raw =
     geometryMeshForShape(shape) ??
@@ -1063,7 +1147,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
   rememberUnplacedMesh(shape, raw);
-  return transformMesh(raw, shape);
+  return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 
 /**
@@ -1081,7 +1165,7 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
  * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
  * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
  */
-function framingMeshForShape(shape: WorkplaneShape): MeshData {
+export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
 }
@@ -1139,7 +1223,7 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];
@@ -1207,6 +1291,10 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   if (shape.kind === "entryStairs" && !loadedManifoldRuntime()) return;
   // And a grating platform (Discussion #2637): its frame, bars, posts and rails overlap until the kernel joins them.
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
+  // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.
+  if (shape.kind === "brick" && !loadedManifoldRuntime()) return;
+  // And a braille plate: before Manifold loads, dots sit on the plate box without a boolean union.
+  if (shape.kind === "braille" && !loadedManifoldRuntime()) return;
   // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;

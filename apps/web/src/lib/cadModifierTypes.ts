@@ -6,6 +6,14 @@ import type { ScrewBossFields } from "@/lib/screwBoss";
 import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
+import type { FrameSolidFields } from "@/lib/pictureFrame/frameSolid";
+import type { PattiesSolidFields } from "@/lib/pattiesSolid";
+import type { SkadisCadPart } from "@/lib/skadisGeometry";
+import type { ArchSolidPlan } from "@/lib/archPartSolid";
+import type { LatchFields } from "@/lib/latchShape";
+import type { BrickSettings } from "@/lib/brick";
+import type { BrailleSettings } from "@/lib/braille";
+import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
 export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
@@ -97,7 +105,17 @@ export type CadModifierProfileSegment =
  * The flats of a bore for a motor shaft (shaftBore.ts, Discussion #2436): a flat square to x at this distance
  * from the axis on +x, and with `double` a second on -x.
  */
-export type CadModifierBoreFlat = { offset: number; double: boolean };
+export type CadModifierBoreFlat = {
+  offset: number;
+  double: boolean;
+  /**
+   * A splined bore instead of flats (Discussion #1681); `offset` is then the radius between the splines. Each groove of the
+   * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
+   */
+  spline?: { teeth: number; tip: number; foot: number };
+  /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
+  rotation?: number;
+};
 
 export type CadModifierProfileLoop = {
   x: number;
@@ -136,10 +154,14 @@ export type CadModifierProfilePart = {
    * tapered or leaning extrusion. Each loop is joined to its partner by
    * straight lines (a ruled loft), which is exactly what the display's taper
    * and lean do between the two ends.
+   * "polyhedron": `faces` holds the closed planar polygons in the shape's own
+   * frame (y up, bottom at y = 0), sewn into a solid of plane faces.
    * Either way `transform` places the result on the shape (for the teardrop it
    * also lays the extrusion on its side).
    */
-  kind: "extrusion" | "revolution" | "sweep" | "loft";
+  kind: "extrusion" | "revolution" | "sweep" | "loft" | "polyhedron";
+  /** Polyhedron only: the closed planar faces (each >= 3 corners) in the shape's own frame. */
+  faces?: Array<Array<{ x: number; y: number; z: number }>>;
   /**
    * Revolution only: a slotted screw hole (Discussion #1531). The half-section is turned whole at each end of a slot
    * `length` long, and the whole section, both halves, is pushed along the slot between them. The slot runs along
@@ -198,6 +220,11 @@ export type CadModifierProfilePart = {
    * turning centre, after its twist (a transition's tilted top, #205).
    */
   tilt?: { x: number; z: number };
+  /**
+   * Extrusion only (shapeFlare.ts): a fillet (or with `chamfer` a 45-degree chamfer) `bottom` mm running outward from
+   * the walls at the foot (y = 0) and `top` mm at the top, as the kernel rounds the edge where a wall meets a face.
+   */
+  flare?: { bottom: number; top: number; chamfer: boolean };
   /** Extrusion only: round every edge of the two flat ends by this radius (a rounded box). */
   capFillet?: number;
   /**
@@ -221,6 +248,11 @@ export type CadModifierProfilePart = {
   /** Revolution only: a flat-sided shaft bore cut after standing a revolved pulley up along +Y (Discussion #2603). */
   pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
+   * Revolution only: revolve each loop in `loops` into its own solid and combine them as a compound
+   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts).
+   */
+  separateParts?: boolean;
+  /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer
    * end, measured from the axis through the outline's origin (knurling).
@@ -231,6 +263,11 @@ export type CadModifierProfilePart = {
   capChamfer?: { radius: number; size: number; bottomScale?: number; topScale?: number; lean?: { x: number; z: number } };
   /** The first loop is the outer boundary, any further loops are holes. */
   loops: CadModifierProfileLoop[];
+  /**
+   * Extrusion only: stacked horizontal layers fused into one solid (each `loops` extruded from `bottom` to `top`
+   * along local +Y), used for stepped profiles such as the keyhole hanger's opening [0..lip] and chamber [lip..height].
+   */
+  layers?: Array<{ bottom: number; top: number; loops: CadModifierProfileLoop[] }>;
   /**
    * Extrusion only: a text widened all round (#215) - its letters' own outlines, with the font's
    * curves, which the kernel moves out by `width` itself, so the walls stay planes and single
@@ -408,6 +445,45 @@ export type CadModifierHirthPart = {
 };
 
 /**
+ * A flat figure of an energy chain piece's layer, made of exact parts: closed outlines of lines and true arcs
+ * (circles, boxes, a box turned about a pin, a sector, a D-shaped plate), joined, cut away and taken in common.
+ * The same figure gives the display mesh (its arcs drawn finely) and the CAD body (its arcs exact), so the two are
+ * one shape (lib/energyChainShapes.ts builds them). Outlines lie in the kernel's X/Z plane: z is the print frame's -y.
+ */
+export type ChainFigure =
+  | { kind: "outline"; loop: CadModifierProfileLoop }
+  | { kind: "union"; of: ChainFigure[] }
+  | { kind: "cut"; from: ChainFigure; minus: ChainFigure[] }
+  | { kind: "common"; of: ChainFigure[] };
+
+/**
+ * A piece of an energy chain (a link, an end piece or a door) as an exact body. Built in the piece's own frame - the
+ * chain's print frame turned y up: x along the chain, y across its width (the print frame's z, the bed at 0), z the
+ * print frame's -y - from its layers, each a figure pushed up from `y0` to `y1`; its pins, upright cylinders whose
+ * free end (`tip`: +1 at y1, -1 at y0) is chamfered all round and cut flat on its front (+x) at `flatAngle` to the
+ * plate's face, `flatDepth` deep; and boxes and cylinders (in the print frame) added and then cut away: an end piece's
+ * U bracket, its countersunk screw holes and the door's grooves, or the door.
+ * `key` names the piece's build: the same key is the same body. `transform` places it.
+ */
+export type CadModifierEnergyChainPart = {
+  key: string;
+  layers: Array<{ y0: number; y1: number; figure: ChainFigure }>;
+  pins: Array<{ x: number; radius: number; y0: number; y1: number; tip: 1 | -1; tipChamfer: number; tipChamferAlong: number; flatDepth: number; flatAngle: number }>;
+  /** Boxes and cylinders (print frame): `add` hollowed by `addCut` and joined to the layers and pins, `cut` from the whole, `last` joined after. */
+  add: ChainSolidPrim[];
+  addCut: ChainSolidPrim[];
+  cut: ChainSolidPrim[];
+  last: ChainSolidPrim[];
+  transform?: number[];
+  expected?: { bounds: number[]; volume: number };
+};
+
+/** A box between two corners, or a cylinder or cone along an axis from `base`, in an energy chain piece's print frame. */
+export type ChainSolidPrim =
+  | { kind: "box"; min: [number, number, number]; max: [number, number, number] }
+  | { kind: "cylinder"; axis: "x" | "y" | "z"; base: [number, number, number]; length: number; r0: number; r1: number };
+
+/**
  * A Gridfinity bin or baseplate, as the exact body its display mesh draws:
  * the size and settings it is built from (`gridfinityPlan`), in the shape's
  * own frame (y up, the bottom at y = 0, centred on x and z); `transform`
@@ -454,6 +530,11 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
+  gridfinityLabelWedgeAngle?: number;
+  gridfinityLabelWedgePullBack?: number;
+  gridfinityLabelWedgePullFront?: number;
+  gridfinityLabelWedgePullLeft?: number;
+  gridfinityLabelWedgePullRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -469,6 +550,7 @@ export type CadModifierGridfinityPart = {
   gridfinityOpenLeft?: boolean;
   gridfinityOpenRight?: boolean;
   gridfinityLipChamfer?: number;
+  gridfinityLipStoppers?: boolean;
   gridfinityWallThickness?: number;
   gridfinityPaddingBack?: number;
   gridfinityPaddingFront?: number;
@@ -513,6 +595,16 @@ export type CadModifierGridfinityPart = {
 export type CadModifierEnclosurePart = (
   | { kind: "screwBoss"; fields: ScrewBossFields }
   | { kind: "snapFit"; fields: SnapFitFields }
+  | { kind: "latch"; fields: LatchFields }
+  | { kind: "pictureFrame"; fields: FrameSolidFields }
+  | { kind: "patties"; fields: PattiesSolidFields }
+  | { kind: "skadis"; fields: SkadisCadPart }
+  | { kind: "archPart"; fields: ArchSolidPlan }
+  | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
+  | { kind: "entryStairs"; fields: EntryStairsSolidFields }
+  | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
+  | { kind: "brick"; fields: BrickSettings }
+  | { kind: "braille"; fields: BrailleSettings }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
@@ -543,6 +635,8 @@ export type CadModifierMeshPart = {
   gridfinity?: CadModifierGridfinityPart;
   /** A Hirth joint's exact body; positions/indices (if any) are only the fallback if it cannot be built. */
   hirth?: CadModifierHirthPart;
+  /** A piece of an energy chain's exact body; positions/indices (if any) are only the fallback if it cannot be built. */
+  energyChain?: CadModifierEnergyChainPart;
   /** A screw boss's, snap-fit's or rib's exact body; positions/indices (if any) are only the fallback if it cannot be built. */
   enclosure?: CadModifierEnclosurePart;
   primitive?: CadModifierPrimitivePart;
@@ -627,6 +721,9 @@ export type CadModifierWorkerRequest =
       endAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
+      // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
+      // instead of being cut back, `amount` the size; the "negative" value of the edge panel.
+      outward?: boolean;
       // Only for "shell": which faces stay open; `amount` is the wall thickness.
       shellOpenings?: ShellOpenings;
       // Only for "shell" of a transition whose ends differ: its inside from end to end (loftShellCavity).
@@ -634,6 +731,8 @@ export type CadModifierWorkerRequest =
       shellEdges?: ShellEdges;
       // Only for "shell" with the bottom closed (#2466): the floor this thick (mm) instead of `amount`.
       shellFloor?: number;
+      // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
+      shellOutward?: boolean;
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };
@@ -677,6 +776,7 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       endAmount?: number;
       concave?: boolean;
+      outward?: boolean;
       // As for "preview".
       sessionId?: number;
     }

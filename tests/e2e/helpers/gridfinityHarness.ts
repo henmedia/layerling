@@ -50,6 +50,14 @@ export function overlap(a: ShapeHandle, b: ShapeHandle) {
   return Math.abs(cad.getVolume(cad.common(a, b)));
 }
 
+/**
+ * What rounding the floor's edges by r adds to an inside of half sizes hx and hz with corners of radius r (Discussion
+ * #2766): its section, r² (1 - pi / 4), along the straight edges, and pi r³ / 3 at the four corners.
+ */
+export function floorRounded(hx: number, hz: number, r: number) {
+  return r * r * (1 - Math.PI / 4) * (4 * (hx + hz) - 8 * r) + (Math.PI * r ** 3) / 3;
+}
+
 /** The solid's volume in a 0.3 mm column at (x, z) from y0 to y1. */
 export function material(solid: ShapeHandle, x: number, z: number, y0: number, y1: number) {
   return overlap(solid, cad.translate(cad.makeBox(0.3, y1 - y0, 0.3), x - 0.15, y0, z - 0.15));

@@ -128,7 +128,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
 | `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |
 | `layerling_make_lid` | lager et lokk til et legeme som er åpent øverst: innstikk, over toppen eller flatt, med den passformen du velger og magneter hvis du vil (Lokk) |
-| `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
+| `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en gipsform i deler for støpeleire med utskrevne støpekasser å helle dem i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_make_cable_channel` | fører en rund kanal for en kabel gjennom et legeme fra en inngang til en utgang, og finner veien selv med myke bøyer (Kabelkanal) |
 | `layerling_loft_sketches` | forbinder to skisselegemer til et loft fra det ene omrisset til det andre (Loft skisser) |
 | `layerling_separate_parts` | deler en form opp i de løse delene sine, og et skisselegeme i ett legeme per omriss |
@@ -152,6 +152,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_create_sbc_board` | plasserer et SBC-kort i virkelig størrelse, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inkludert Raspberry Pi, Pico, Arduino, ESP32 og BIGTREETECH Pi, med hullene og kontaktene sine, klaringen rundt kantkontaktene, plasseringen og som et hull for å skjære ut et kabinett |
 | `layerling_create_fan` | plasserer en vifte i virkelig størrelse, som {{ui:shape.fan}} i formbiblioteket – 16 radialvifter og aksialvifter (for eksempel 5015-radialviften eller 30 x 10-aksialviften); innløpet, utløpet og skruehullene kan rekke utover for å skjære gjennom en vegg |
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
+| `layerling_create_energy_chain` | plasserer en kabelkjede, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral skrevet ut i ett stykke, 10 × 15 eller 15 × 20, med endestykker og luker om ønsket |
 | `layerling_reference_image` | legger til et referansebilde fra en bildefil, slik {{ui:import.referenceImage}} gjør, eller flytter, dreier, kalibrerer (to punkter på bildet og den virkelige avstanden mellom dem), demper eller låser et – et hjelpemiddel som aldri eksporteres eller skrives ut; `trace` gjør den mørke eller lyse delen om til et skisselegeme som står oppå det |
 | `layerling_measure_section` | måler på et snittplan mellom to punkter som fester seg til omrisset – veggtykkelser, spalter, pasninger |
 | `layerling_show_overhangs` | slår overhengsskraveringen av eller på, stiller inn vinkelen og oppgir for hvert legeme hvor stort område som ville trengt støtte |
@@ -164,6 +165,9 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_add_reference_points` | setter referansepunkter – på midten, hjørnene eller midten av kanter på objekter, eller på nøyaktige koordinater – som former fester seg til |
 | `layerling_list_reference_points` | lister opp referansepunktene med id og plassering |
 | `layerling_remove_reference_points` | sletter referansepunkter etter id, eller alle sammen |
+| `layerling_add_guide_lines` | legger til stiplede hjelpelinjer parallelt med oversidens kanter (med avstand i mm) eller mellom nøyaktige koordinater |
+| `layerling_list_guide_lines` | lister hjelpelinjene med id og endepunkter |
+| `layerling_remove_guide_lines` | sletter hjelpelinjer etter id eller alle samtidig |
 | `layerling_list_notes` | leser brukerens notater med teksten deres, hvilket legeme hvert notat er festet til, og om det er en forespørsel til KI-en |
 | `layerling_wait_for_notes` | venter til du krysser av for {{ui:note.forAi}} på et notat, og sender forespørselen videre med én gang |
 | `layerling_add_note` | setter et notat på modellen, festet til et objekt eller fritt på platen |
@@ -182,6 +186,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |
@@ -192,14 +197,14 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_history_steps` | sletter enkelttilstander i historikken for godt, aldri den nåværende, slik søppelbøtten ved siden av et trinn i listen i historikkvisningen gjør; krever `steps` og `confirm: true` |
 | `layerling_list_backups` | lister opp de automatiske sikkerhetskopiene (Tidligere versjoner) av det åpne designet, eller av alle design i denne nettleseren med `all: true` |
 | `layerling_open_backup` | åpner en sikkerhetskopi ved hjelp av `id`-en dens som et nytt design, aldri knyttet til den opprinnelige filen |
-| `layerling_set_history_view` | ser tilbake på en tidligere tilstand av prosjektet, som historikkvisningen (selve designet forblir urørt; verktøy som gjør endringer, venter til visningen er lukket) |
+| `layerling_set_history_view` | ser tilbake på en tidligere tilstand av prosjektet, som historikkvisningen (selve designet forblir urørt; verktøy som gjør endringer, svarer med en feil til visningen er lukket) |
 | `layerling_restore_from_history` | henter objekter (også deler inni grupper) tilbake fra en tidligere tilstand inn i designet som kopier, slik «Hent inn i designet» i historikkvisningen gjør – ett trinn som angre tar tilbake |
 | `layerling_export_section_svg` | returnerer omrissene på et snittplan som en SVG i 1:1, fra de samme legemene som eksporten |
 | `layerling_sketch_from_section` | lager en skisse av omrissene på et snittplan, liggende på snittet: åpnet i editoren for å endres, eller bygget med én gang til et legeme med en oppgitt høyde |
 | `layerling_sketch_from_face` | lager en skisse av omrisset til én plan side av et objekt, inkludert hull, liggende på den siden: åpnet i editoren for å endres, eller bygget med én gang til et legeme med en oppgitt høyde |
 | `layerling_sketch_from_outline` | lager en skisse av omrisset til hele objekter sett rett ned på det gjeldende arbeidsplanet, liggende på det: åpnet i editoren for å endres, eller bygget med én gang til et legeme med en oppgitt høyde |
 | `layerling_export_drawing` | lager verkstedtegningen fra «2D»-eksporten: tre visninger i 1:1 på et ISO-ark med totalmål og en tabell over de runde boringene, som SVG-tekst eller PDF |
-| `layerling_export_mesh` | skriver filen fra eksportvinduet som STL, 3MF, OBJ, STEP, SVG (ovenfra, fotavtrykk, synlige kanter eller gjeldende visning som linjer) eller DXF for laserskjæring, fra de samme legemene; til en sti på denne datamaskinen eller som base64 |
+| `layerling_export_mesh` | skriver filen fra eksportvinduet som STL, 3MF, OBJ, STEP, SVG (ovenfra, fotavtrykk, synlige kanter eller gjeldende visning som linjer) eller DXF for laserskjæring, fra de samme legemene; til en sti på denne datamaskinen eller som base64; en eksisterende fil erstattes bare med `overwrite` |
 | `layerling_save_project` | lagrer hele det redigerbare designet som en .lyl-fil på en sti på datamaskinen der MCP-serveren kjører, uten dialogvindu; en eksisterende fil erstattes bare med `overwrite`, den skrives via en midlertidig fil, og målet for Ctrl+S i editoren forblir som det er |
 | `layerling_open_project` | åpner en lagret .lyl-fil fra en sti på datamaskinen der MCP-serveren kjører som et nytt design, akkurat som når du åpner filen selv; det nye designet er ikke knyttet til filen, så endringer skrives tilbake med `layerling_save_project` til den samme stien med `overwrite` |
 | `layerling_list_attachments` | lister opp filene som er lagt ved designet (navn, type, størrelse), slik panelet Vedlegg viser dem |

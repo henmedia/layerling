@@ -157,9 +157,10 @@ export function textBaselineKeepShift(before: WorkplaneShape, after: WorkplaneSh
   if (before.rotationX || before.rotationZ) return null;
   const along = textBaselineZ(before) - textBaselineZ(after);
   if (!Number.isFinite(along) || Math.abs(along) < 1e-6) return null;
+  const signed = before.mirrorZ ? -along : along;
   const turn = ((before.rotation ?? 0) * Math.PI) / 180;
-  // The shape's own +z in the plan, for a turn about the vertical axis.
-  return { x: Math.sin(turn) * along, z: Math.cos(turn) * along };
+  // The shape's own +z in the plan, mirrored and turned about the vertical axis.
+  return { x: Math.sin(turn) * signed, z: Math.cos(turn) * signed };
 }
 
 /**

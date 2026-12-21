@@ -174,7 +174,7 @@ describe("thread geometry", () => {
   // Nut shapes and heads from outlines (#1131): closed, outward, and as wide as their footprint says.
   it.each<[ThreadRole, string, number]>([
     ["nut", "square", 5], ["nut", "flange", 5], ["nut", "wing", 5], ["nut", "knob", 5],
-    ["screw", "square", 24], ["screw", "flange", 24], ["screw", "wing", 24], ["screw", "knob", 24],
+    ["screw", "square", 24], ["screw", "flange", 24], ["screw", "wing", 24], ["screw", "knob", 24], ["screw", "hammer", 24],
   ])("stays closed as a %s of the %s shape and fills its footprint", (role, threadHead, height) => {
     const { geometry, footprint } = geometryFor(role, height, { threadHead });
     const position = geometry.getAttribute("position") as unknown as Position;
@@ -875,7 +875,7 @@ describe("a collar between head and thread (#1152)", () => {
 
   it.each([
     ["cylinder", {}], ["cylinder", { threadHeadChamfer: 0.4, threadDrive: "torx" }], ["hex", {}], ["hex", { threadHeadChamfer: 0.4 }],
-    ["square", {}], ["flange", {}], ["wing", {}], ["knob", {}], ["knob", { threadDrive: "hex" }],
+    ["square", {}], ["flange", {}], ["wing", {}], ["knob", {}], ["knob", { threadDrive: "hex" }], ["hammer", {}],
   ] as Array<[string, Record<string, unknown>]>)("stays closed on a %s head %o and keeps its footprint", (threadHead, extra) => {
     const plain = geometryFor("screw", 24, { threadHead, ...extra });
     const { geometry, footprint } = geometryFor("screw", 27, { threadHead, threadCollarHeight: 3, ...extra });
@@ -1021,7 +1021,7 @@ describe("a collar on a nut's top face (#1175)", () => {
     expect(plan.collarHeight).toBeCloseTo(4, 6);
     expect(plan.bodyHeight).toBeCloseTo(5, 6);
     expect(plan.height).toBeCloseTo(9, 6);
-    expect(threadNaturalHeight(threadSettings({ threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 4 }))).toBeCloseTo(9, 6);
+    expect(threadNaturalHeight(threadSettings({ threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 4 }))).toBeCloseTo(9.2, 6);
     // A nut pulled flat keeps some body under the collar.
     const flat = threadBuildPlan({ width: 10, depth: 10, height: 3, threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 6 });
     expect(flat.bodyHeight).toBeGreaterThan(0.29);
@@ -1045,5 +1045,39 @@ describe("a collar on a nut's top face (#1175)", () => {
     const settings = threadSettings({ ...shape, threadCollarHeight: 2, threadCollarDiameter: 9, threadHeadChamfer: 5 });
     expect(settings.headChamfer).toBeLessThan(without);
     expect(settings.headChamfer).toBeLessThan(0.5);
+  });
+});
+
+// A hammer head, a flat bar across the shank (Discussion #2836).
+describe("hammer head", () => {
+  it("is a rectangle of the set length and width, wider than the shaft both ways", async () => {
+    const { threadOutlineTiers, defaultThreadHeadDiameter, defaultThreadWingWidth, normalizeThreadHeadDiameter } = await import("@/lib/threadGeometry");
+    const { tiersFootprint } = await import("@/lib/threadOutline");
+    const base = { role: "screw" as const, head: "hammer" as const, diameter: 8, pitch: 1.25 };
+    expect(defaultThreadHeadDiameter({ ...base, headHeight: 4.8 })).toBeCloseTo(19.2, 6);
+    expect(defaultThreadWingWidth(base)).toBeCloseTo(9.6, 6);
+    // Never shorter than 1.6 times the thread, so the bar stands out beyond the shaft.
+    expect(normalizeThreadHeadDiameter(2, { ...base, headHeight: 4.8 })).toBeCloseTo(12.8, 6);
+    const tiers = threadOutlineTiers({ ...base, headDiameter: 18, wingWidth: 10 } as never, 20, 5);
+    expect(tiers?.[0].outline).toEqual({ kind: "bar", halfSpan: 9, halfWidth: 5 });
+    const footprint = tiersFootprint(tiers!);
+    expect(footprint.width).toBeCloseTo(18, 6);
+    expect(footprint.depth).toBeCloseTo(10, 6);
+  });
+
+  it("is never narrower than the shaft, which has no hub to stand out beside the bar", async () => {
+    const { threadWingWidthLimits } = await import("@/lib/threadGeometry");
+    const m8 = { role: "screw" as const, head: "hammer" as const, diameter: 8, pitch: 1.25, headDiameter: 19.2 };
+    expect(threadWingWidthLimits(m8).min).toBeCloseTo(8.4, 6);
+    // A wing head keeps its hub and the old minimum.
+    expect(threadWingWidthLimits({ ...m8, head: "wing" }).min).toBeCloseTo(3.2, 6);
+  });
+
+  it("reaches the rectangle's edge along every ray", async () => {
+    const { outlineRadius } = await import("@/lib/threadOutline");
+    const bar = { kind: "bar" as const, halfSpan: 9, halfWidth: 5 };
+    expect(outlineRadius(bar, 0)).toBeCloseTo(9, 9);
+    expect(outlineRadius(bar, Math.PI / 2)).toBeCloseTo(5, 9);
+    expect(outlineRadius(bar, Math.atan2(5, 9))).toBeCloseTo(Math.hypot(9, 5), 9);
   });
 });

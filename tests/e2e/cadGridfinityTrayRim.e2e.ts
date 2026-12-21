@@ -13,45 +13,63 @@ function rim(extra: Partial<CadModifierGridfinityPart> = {}): CadModifierGridfin
 }
 
 describe("exact Gridfinity tray with the stacking rim", () => {
-  it("builds it as one valid solid with the mesh's volume and box, with every setting a tray takes", () => {
-    for (const part of [
-      rim(),
-      rim({ height: 11.4 }),
-      rim({ gridfinityWallThickness: 0.8 }),
-      rim({ gridfinityWallThickness: 0.97 }),
-      rim({ gridfinityWallThickness: 1.2 }),
-      rim({ gridfinityWallThickness: 1.4 }),
-      rim({ gridfinityFloorHeight: 4 }),
-      rim({ gridfinityFloorHeight: 5.2 }),
-      rim({ gridfinityFloorHeight: 20 }),
-      rim({ gridfinityLipChamfer: 1 }),
-      rim({ gridfinityOpenFront: true }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenLeft: true }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 8 }] }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 14.4 }] }),
-      rim({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2 }),
-      rim({ gridfinityCompartmentsX: 3, gridfinityDividerHeight: 4.2 }),
-      rim({ gridfinityCompartmentsX: 3, gridfinityDividerHeight: 3.95 }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 14.86 }] }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 17.01 }] }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 15.26 }] }),
-      rim({ gridfinityCompartmentsX: 3, gridfinityOpenFront: true }),
-      rim({ gridfinityLabelBack: true }),
-      rim({ gridfinityLabelBack: true, gridfinityLabelBackWidth: 20, height: 11.4 }),
-      rim({ gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "left" }], height: 11.4 }),
-      rim({ gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityOpenFront: true }),
-      rim({ gridfinityOpenFront: true, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityLabelLeft: true }),
-      rim({ gridfinityOpenLeft: true, gridfinityFloorHeight: 6 }),
-      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 2.605 }),
-      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 4.745 }),
-      rim({ gridfinityFloorHeight: 6 }),
-      // A notch corner ending just off the foot's outer bend at 2.6 mm (Antigravity).
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "round", gridfinityOpeningCornerSize: 1.39 }),
-      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "chamfer", gridfinityOpeningCornerSize: 1.39 }),
-    ]) expectBuilt(part);
+  const rimCases: Array<[string, CadModifierGridfinityPart, number | undefined]> = [
+    ["default stacking rim tray", rim(), undefined],
+    ["height 11.4 mm", rim({ height: 11.4 }), undefined],
+    ["0.8 mm wall", rim({ gridfinityWallThickness: 0.8 }), undefined],
+    ["0.97 mm wall", rim({ gridfinityWallThickness: 0.97 }), undefined],
+    ["1.2 mm wall", rim({ gridfinityWallThickness: 1.2 }), undefined],
+    ["1.4 mm wall", rim({ gridfinityWallThickness: 1.4 }), undefined],
+    ["4 mm floor", rim({ gridfinityFloorHeight: 4 }), undefined],
+    ["5.2 mm floor", rim({ gridfinityFloorHeight: 5.2 }), undefined],
+    ["solid 20 mm floor", rim({ gridfinityFloorHeight: 20 }), undefined],
+    ["1 mm lip chamfer", rim({ gridfinityLipChamfer: 1 }), undefined],
+    ["open front", rim({ gridfinityOpenFront: true }), undefined],
+    ["open front and left", rim({ gridfinityOpenFront: true, gridfinityOpenLeft: true }), undefined],
+    ["open front, back and left", rim({ gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true }), undefined],
+    ["front notch 30x8", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 8 }] }), undefined],
+    ["front notch 30x14.4", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 14.4 }] }), undefined],
+    ["3x2 compartments", rim({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2 }), undefined],
+    ["3x1 compartments, 4.2 mm divider height", rim({ gridfinityCompartmentsX: 3, gridfinityDividerHeight: 4.2 }), undefined],
+    ["3x1 compartments, 3.95 mm divider height", rim({ gridfinityCompartmentsX: 3, gridfinityDividerHeight: 3.95 }), undefined],
+    ["front notch 30x14.86", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 14.86 }] }), undefined],
+    ["front notch 30x17.01", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 17.01 }] }), undefined],
+    ["front notch 30x15.26", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 15.26 }] }), undefined],
+    ["3x1 compartments, open front", rim({ gridfinityCompartmentsX: 3, gridfinityOpenFront: true }), undefined],
+    ["back label shelf", rim({ gridfinityLabelBack: true }), undefined],
+    ["back label shelf 20 mm wide, height 11.4 mm", rim({ gridfinityLabelBack: true, gridfinityLabelBackWidth: 20, height: 11.4 }), undefined],
+    ["2x1 compartments with left label, height 11.4 mm", rim({ gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "left" }], height: 11.4 }), undefined],
+    ["back and left labels, open front", rim({ gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityOpenFront: true }), undefined],
+    ["3x2 compartments, left label, open front", rim({ gridfinityOpenFront: true, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityLabelLeft: true }), undefined],
+    ["open left, 6 mm floor", rim({ gridfinityOpenLeft: true, gridfinityFloorHeight: 6 }), undefined],
+    ["open front, 2.605 mm floor", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 2.605 }), undefined],
+    ["open front, 4.745 mm floor", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 4.745 }), undefined],
+    ["6 mm floor", rim({ gridfinityFloorHeight: 6 }), undefined],
+    // A notch corner ending just off the foot's outer bend at 2.6 mm (Antigravity).
+    ["front notch 30x18.8 with 1.39 mm rounded corner", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "round", gridfinityOpeningCornerSize: 1.39 }), undefined],
+    ["front notch 30x18.8 with 1.39 mm chamfered corner", rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "chamfer", gridfinityOpeningCornerSize: 1.39 }), undefined],
     // The smallest tray, its thickest wall: the mesh's polygon corners are 0.39 % of so small a body.
-    expectBuilt(rim({ width: 10, depth: 10, gridfinityWallThickness: 1.4 }), 0.005);
+    ["smallest 10x10 tray with 1.4 mm wall", rim({ width: 10, depth: 10, gridfinityWallThickness: 1.4 }), 0.005],
+  ];
+
+  it.each(rimCases)("builds stacking-rim tray (%s) as one valid solid with the mesh's volume and box", (_name, part, tolerance) => {
+    expectBuilt(part, tolerance);
+  });
+
+  // The rounding's last ring lies on the inner corners' centres, which would leave the cut's rings unmatched and the
+  // mesh 2 to 8 % off.
+  const raisedFloorCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["open left, 6 mm floor", rim({ gridfinityOpenLeft: true, gridfinityFloorHeight: 6 })],
+    ["open front, 6 mm floor", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6 })],
+    ["open front and left, 8 mm floor", rim({ gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityFloorHeight: 8 })],
+    ["open front, 6 mm floor, 0.8 mm wall", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, gridfinityWallThickness: 0.8 })],
+    ["open front, 6 mm floor, 1.4 mm wall", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, gridfinityWallThickness: 1.4 })],
+    ["open front, 10 mm floor, 2x1 compartments", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 10, gridfinityCompartmentsX: 2 })],
+    ["open front, 6 mm floor, 41.5x41.5", rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, width: 41.5, depth: 41.5 })],
+  ];
+
+  it.each(raisedFloorCases)("draws an open side over a raised floor (%s) with the floor's rounding (Discussion #2766)", (_name, part) => {
+    expectBuilt(part, 0.001);
   });
 
   it("stands in the lip of a tray of its size: it sinks 0.35 mm into it until the slopes meet, closed or open at the front", () => {

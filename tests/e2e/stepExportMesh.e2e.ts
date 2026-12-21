@@ -80,4 +80,21 @@ describe("STEP export of an imported mesh", () => {
     expect(skipped).toHaveLength(1);
     expect(skipped[0]).toMatchObject({ name: "Knot", code: "freeform" });
   });
+
+  it("makes each body of a mesh exact on its own (issue #2792)", async () => {
+    const soupOf = (solid: ReturnType<typeof kernel.makeBox>) => {
+      const mesh = kernel.tessellate(solid, { linearDeflection: 0.02, angularDeflection: 0.15 });
+      const out: number[] = [];
+      for (const index of mesh.indices) out.push(mesh.positions[index * 3], mesh.positions[index * 3 + 2], -mesh.positions[index * 3 + 1]);
+      return out;
+    };
+    const soup = [...soupOf(kernel.makeCylinder(5, 20)), ...soupOf(kernel.translate(kernel.makeBox(10, 10, 10), 20, 0, 0))];
+    const { blob, skipped } = await exportShapesToStep([meshShape("Parts", soup)]);
+    expect(skipped).toEqual([]);
+    const text = await blob.text();
+    expect(text).toContain("CYLINDRICAL_SURFACE");
+    const read = kernel.importStep(text);
+    expect(kernel.subShapeCount(read, "solid")).toBe(2);
+    expect(kernel.getVolume(read) / (Math.PI * 500 + 1000)).toBeCloseTo(1, 2);
+  });
 });

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
@@ -371,12 +371,14 @@ describe("making a mesh exact", () => {
   // within 8 seconds now, so the time here is too short for the ring on purpose.
   it("keeps to the time it is given", () => {
     const fine = { linearDeflection: 0.002, angularDeflection: 0.05 };
+    let timedOut = 0;
     for (const shape of [cad.makeTorus(20, 6), cad.makeSphere(10)]) {
       const mesh = cad.tessellate(shape, fine);
       const started = performance.now();
       try {
         exactSolidFromMesh(cad, mesh.positions, mesh.indices, { budgetMs: 2000, refuseFreeform: true });
       } catch (error) {
+        timedOut += 1;
         // Out of time, not free-form: what the search had not reached yet is not the mesh's fault (PR #2048).
         expect(String(error)).toContain(EXACT_MESH_TIME_MESSAGE);
         expect(exactMeshFreeformShare(String(error))).toBeNull();
@@ -385,6 +387,18 @@ describe("making a mesh exact", () => {
       // machine may be busy: about half a second over on the ring's 180,000 triangles, three times that allowed.
       expect(performance.now() - started).toBeLessThan(6000);
     }
+    expect(timedOut).toBeGreaterThanOrEqual(1);
+  });
+
+  it("says when the time ran out, and only then", () => {
+    const onTimeUp = vi.fn();
+    const ring = cad.tessellate(cad.makeTorus(20, 6), { linearDeflection: 0.01, angularDeflection: 0.1 });
+    exactSolidFromMesh(cad, ring.positions, ring.indices, { budgetMs: 1, onTimeUp });
+    expect(onTimeUp).toHaveBeenCalled();
+    onTimeUp.mockClear();
+    const plate = cad.tessellate(parts.plateWithHole(), COARSE);
+    expect(exactSolidFromMesh(cad, plate.positions, plate.indices, { budgetMs: 90000, onTimeUp })).not.toBeNull();
+    expect(onTimeUp).not.toHaveBeenCalled();
   });
 
   it("gives up on a mesh that is not closed", () => {
@@ -445,6 +459,61 @@ describe("making a mesh exact", () => {
       expect(Math.abs(cad.getVolume(exact!.solid) / cad.getVolume(source) - 1)).toBeLessThan(0.002);
     });
   }
+
+  it("rebuilds a cylinder whose wall has horizontal chord-sliver triangles as one cylinder (Discussion #2709)", () => {
+    const radius = 32, height = 20, sides = 48;
+    const positions: number[] = [];
+    const pushTri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {
+      positions.push(...a, ...b, ...c);
+    };
+    const pt = (y: number, angle: number): [number, number, number] => [radius * Math.cos(angle), y, -radius * Math.sin(angle)];
+    const botCenter: [number, number, number] = [0, 0, 0];
+    const topCenter: [number, number, number] = [0, height, 0];
+    for (let i = 0; i < sides; i += 1) {
+      const a0 = (i / sides) * Math.PI * 2;
+      const am = ((i + 0.5) / sides) * Math.PI * 2;
+      const a1 = ((i + 1) / sides) * Math.PI * 2;
+      const b0 = pt(0, a0), b1 = pt(0, a1);
+      const m0 = pt(height / 2, a0), mm = pt(height / 2, am), m1 = pt(height / 2, a1);
+      const t0 = pt(height, a0), tm = pt(height, am), t1 = pt(height, a1);
+      pushTri(b0, b1, m1);
+      pushTri(b0, m1, m0);
+      pushTri(m0, mm, tm);
+      pushTri(m0, tm, t0);
+      pushTri(mm, m1, t1);
+      pushTri(mm, t1, tm);
+      pushTri(m0, m1, mm);
+      pushTri(botCenter, b1, b0);
+      pushTri(topCenter, t0, tm);
+      pushTri(topCenter, tm, t1);
+    }
+    const exact = exactSolidFromMesh(cad, positions, undefined, { refuseFreeform: true });
+    expect(exact).not.toBeNull();
+    expect(cad.isSolid(exact!.solid) && cad.isValid(exact!.solid)).toBe(true);
+    expect(exact!.report).toMatchObject({ plane: 2, cylinder: 1, facets: 0, faces: 3 });
+    expect(faceKinds(exact!.solid)).toEqual({ plane: 2, cylinder: 1 });
+    const expectedVolume = Math.PI * radius * radius * height;
+    expect(Math.abs(cad.getVolume(exact!.solid) / expectedVolume - 1)).toBeLessThan(1e-4);
+  });
+
+  it("rebuilds a cylinder cut by a slightly slanted plane meeting a flat top without dropping ellipse wire edges (Discussion #2709)", () => {
+    const cyl = cad.makeCylinder(25, 20);
+    const flatCut = cad.translate(cad.makeBox(100, 100, 20), -50, -50, 10);
+    const slantBox = cad.translate(cad.makeBox(100, 100, 20), -50, -50, 0);
+    const slantCut = cad.translate(
+      cad.rotate(slantBox, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, -Math.PI / 180),
+      15, 0, 10,
+    );
+    const source = cad.cut(cad.cut(cyl, flatCut), slantCut);
+    const mesh = cad.tessellate(source, { linearDeflection: 0.05, angularDeflection: 0.2 });
+    const exact = exactSolidFromMesh(cad, mesh.positions, mesh.indices, { refuseFreeform: true });
+    expect(exact).not.toBeNull();
+    expect(cad.isSolid(exact!.solid) && cad.isValid(exact!.solid)).toBe(true);
+    expect(exact!.report).toMatchObject({ plane: 3, cylinder: 1, facets: 0, faces: 4 });
+    expect(faceKinds(exact!.solid)).toEqual({ plane: 3, cylinder: 1 });
+    expectEveryFaceMeshed(exact!.solid);
+    expect(Math.abs(cad.getVolume(exact!.solid) / cad.getVolume(source) - 1)).toBeLessThan(1e-3);
+  });
 
   it("reads only the messages it gave as free-form", () => {
     expect(exactMeshFreeformShare(`${EXACT_MESH_FREEFORM_MESSAGE} (12 %)`)).toBe(12);

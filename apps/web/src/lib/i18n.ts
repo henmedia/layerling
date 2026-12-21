@@ -1,4 +1,5 @@
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_INFO,
@@ -169,8 +170,15 @@ const listeners = new Set<() => void>();
  */
 export function subscribeToLanguage(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== LANGUAGE_STORAGE_KEY && event.key !== null) return;
+    const next = detectLanguage();
+    if (next !== requested) void setLanguage(next, false);
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -225,7 +233,10 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
     .then(() => {
       if (requested === language) applyLanguage(language, persist);
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+      }
       if (requested === language) {
         requested = current;
         if (typeof document !== "undefined") {

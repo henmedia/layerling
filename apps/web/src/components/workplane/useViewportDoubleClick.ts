@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { useEffect, useRef, type RefObject } from "react";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import { CAMERA_MAX_DISTANCE, panCameraTo } from "@/components/workplane/cameraRig";
+import { cameraMaxDistanceOf, panCameraTo } from "@/components/workplane/cameraRig";
 import { aimPickRay, firstShapeHit, pickShapeIdAt, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { bodyLocked } from "@/lib/shapeLock";
 import { horizontalPlacementWorkplane, placementWorkplaneCoordinates, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -33,6 +33,8 @@ type ViewportDoubleClickOptions = {
   drawnWorkplane: () => PlacementWorkplane;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
+  /** A double click on empty space centred the view there (plate level, scene X and Z): the plate bar follows (#2849). */
+  onViewCentredAt?: (x: number, z: number) => void;
 };
 
 /** Where a ray meets a workplane inside a plate of this size around its origin; null beside it or along it. */
@@ -66,7 +68,7 @@ export function viewCentreAt(state: ThreeState, clientX: number, clientY: number
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const point = firstShapeHit(state)?.point.clone() ?? nearestWorkplanePoint(state.raycaster.ray, drawn, width, depth);
   // A ray close to the horizon meets the plate's level thousands of millimetres out: no slide that far.
-  return point && point.distanceTo(state.controls.target) <= CAMERA_MAX_DISTANCE ? point : null;
+  return point && point.distanceTo(state.controls.target) <= cameraMaxDistanceOf(state) ? point : null;
 }
 
 /**
@@ -77,7 +79,7 @@ export function viewCentreAt(state: ThreeState, clientX: number, clientY: number
 export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane): PlacementWorkplane | null {
   aimPickRay(state, clientX, clientY);
   const point = workplanePointOnRay(state.raycaster.ray, drawn);
-  if (!point || point.distanceTo(state.controls.target) > CAMERA_MAX_DISTANCE) return null;
+  if (!point || point.distanceTo(state.controls.target) > cameraMaxDistanceOf(state)) return null;
   return { ...drawn, origin: { x: point.x, y: point.y, z: point.z } };
 }
 
@@ -107,7 +109,10 @@ export function useViewportDoubleClick(options: ViewportDoubleClickOptions) {
         aimPickRay(state, event.clientX, event.clientY);
         const point = nearestWorkplanePoint(state.raycaster.ray, drawnWorkplane(), settings.width, settings.depth);
         // A ray close to the horizon meets the plate's level thousands of millimetres out: no slide that far.
-        if (point && point.distanceTo(state.controls.target) <= CAMERA_MAX_DISTANCE) panCameraTo(state, point);
+        if (point && point.distanceTo(state.controls.target) <= cameraMaxDistanceOf(state)) {
+          panCameraTo(state, point);
+          optionsRef.current.onViewCentredAt?.(point.x, point.z);
+        }
         return;
       }
       if (toolBlocksDoubleClick?.()) return;
@@ -115,7 +120,7 @@ export function useViewportDoubleClick(options: ViewportDoubleClickOptions) {
       if (!shape || shape.locked) return;
       const selected = selectedIdsRef.current;
       if (selected.length !== 1 || selected[0] !== shape.id) return;
-      if (shape.sketchProfile && settings.doubleClickOpensSketch !== false) {
+      if ((shape.sketchProfile || shape.textPath) && settings.doubleClickOpensSketch !== false) {
         // A body of locked shape keeps its sketch shut: Done could not write it back.
         if (!bodyLocked(shape)) onEditSketch?.();
       }

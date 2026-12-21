@@ -31,7 +31,7 @@ export function NewVersionNotice() {
       {/* The open design could not be stored (#1639): reloading now would lose its newest changes. */}
       {state === "notSaved" ? <p className="new-version-notice-unsaved" role="alert">{t("newVersion.notSaved")}</p> : null}
       <div className="new-version-notice-actions">
-        <button type="button" className="secondary" onClick={later}>{t("newVersion.later")}</button>
+        <button type="button" className="secondary" disabled={state === "saving"} onClick={later}>{t("newVersion.later")}</button>
         {state === "notSaved" ? (
           <button type="button" className="danger" onClick={reloadAnyway}>
             <RefreshCw size={16} aria-hidden="true" />

@@ -143,8 +143,26 @@ export function HistoryViewOverlay({
   const [picked, setPicked] = useState<number[]>([]);
   const pickAnchorRef = useRef<number | null>(null);
   useEffect(() => {
+    const panel = movable.panelRef.current;
+    const active = document.activeElement;
+    const previousFocus = active instanceof HTMLElement && active !== document.body && (!panel || !panel.contains(active)) ? active : null;
     sliderRef.current?.focus({ preventScroll: true });
-  }, []);
+    return () => {
+      const now = document.activeElement;
+      if (previousFocus?.isConnected && (!now || now === document.body || panel?.contains(now))) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [movable.panelRef]);
+  const confirmOpen = confirmingDelete || confirmingSteps !== null;
+  const hadConfirmRef = useRef(false);
+  useEffect(() => {
+    if (hadConfirmRef.current && !confirmOpen) {
+      const now = document.activeElement;
+      if (!now || now === document.body) sliderRef.current?.focus({ preventScroll: true });
+    }
+    hadConfirmRef.current = confirmOpen;
+  }, [confirmOpen]);
   const max = Math.max(0, count - 1);
   const position = max > 0 ? `${(index / max) * 100}%` : "100%";
   const time = formatHistoryStateTime(recordedAt, language);
@@ -218,7 +236,7 @@ export function HistoryViewOverlay({
   );
   const listTexts = useMemo(
     () => (listOpen ? Array.from({ length: count }, (_, state) => historyStepText(describeStep(state), accuracy)) : []),
-    [listOpen, count, describeStep, accuracy],
+    [listOpen, count, describeStep, accuracy, language],
   );
   // The list, newest at the top. The state the design stands at and the one shown always stay, whatever the filter says.
   const rows = useMemo(
@@ -260,6 +278,7 @@ export function HistoryViewOverlay({
     }
     pickAnchorRef.current = state;
   };
+  const pickedSet = useMemo(() => new Set(picked), [picked]);
   const pickedSorted = useMemo(() => [...picked].filter((step) => step !== liveIndex).sort((a, b) => a - b), [picked, liveIndex]);
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -312,7 +331,7 @@ export function HistoryViewOverlay({
       onKeyDown={(event) => {
         // Der Schieber hat den Fokus, und die Tastatur des Editors ueberhoert
         // Felder - Escape muss also hier ankommen, sonst schliesst nur die Maus.
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
           event.stopPropagation();
           markEscapeHandled(event.nativeEvent);
@@ -413,7 +432,7 @@ export function HistoryViewOverlay({
                 <input
                   type="checkbox"
                   className="history-view-list-pick"
-                  checked={picked.includes(state) && !live}
+                  checked={pickedSet.has(state) && !live}
                   disabled={live || count <= 1}
                   aria-label={t("historyView.stepPick", { number: state + 1 })}
                   title={live ? t("historyView.stepDeleteNow") : t("historyView.stepPick", { number: state + 1 })}

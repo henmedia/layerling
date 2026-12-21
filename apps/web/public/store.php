@@ -104,6 +104,7 @@ function send_json(array $payload, int $status = 200, array $headers = []): void
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
     foreach ($headers as $name => $value) {
         header($name . ': ' . $value);
     }
@@ -644,7 +645,7 @@ function read_description(string $folder, string $fileName, array $stat, ?array 
 function carry_description(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false): string
 {
     $found = find_thumbnail($folder, $fileName, $stat, $listings, 'txt');
-    if ($found === null) {
+    if ($found === null || file_size_of($found) > MAX_DESCRIPTION_BYTES) {
         return '';
     }
     $directory = $toFolder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
@@ -807,7 +808,8 @@ function same_origin(): bool
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
     if ($origin === null || $origin === '') {
-        return true;
+        $fetchSite = strtolower(trim((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
+        return $fetchSite === '' || $fetchSite === 'same-origin' || $fetchSite === 'none';
     }
     if (preg_match('#^https?://#i', $origin) !== 1) {
         return false;
@@ -982,30 +984,39 @@ function write_lock(string $lockPath, string $token): bool
 }
 
 /**
- * Takes a lock that looked stale. Two requests can both have seen the old lock: deleting it by its path
- * let the second one delete the lock the first had just taken, and both went on. Moving it aside under a
- * name of our own has one winner only, and what was moved is looked at again: if it is a fresh lock after
- * all (another request replaced the old one in between), it is put back and this request gives way.
+ * Takes a lock that looked stale. Two requests can both have seen the old lock: coordinating through a short-lived
+ * hidden takeover file ensures only one inspects and replaces the stale lock, and a fresh lock placed in between is
+ * never moved aside (which would briefly leave the path unlocked for a third request or re-create a released lock).
  * The route of the Node server (lib/storeLock.ts) does the same.
  */
 function take_over_stale_lock(string $lockPath, string $token): bool
 {
-    $asidePath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.' . $token . '.stale';
-    if (!@rename($lockPath, $asidePath)) {
-        return false;
-    }
-    clearstatcache(true, $asidePath);
-    $age = @filemtime($asidePath);
-    if ($age !== false && time() - $age <= 60) {
-        $theirs = @file_get_contents($asidePath);
-        if (write_lock($lockPath, $theirs === false ? '' : $theirs)) {
-            @touch($lockPath, $age);
+    $takeoverPath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.takeover';
+    $tookGuard = write_lock($takeoverPath, $token);
+    if (!$tookGuard) {
+        clearstatcache(true, $takeoverPath);
+        $guardAge = @filemtime($takeoverPath);
+        if ($guardAge !== false && time() - $guardAge > 60) {
+            @unlink($takeoverPath);
+            $tookGuard = write_lock($takeoverPath, $token);
         }
-        @unlink($asidePath);
+    }
+    if (!$tookGuard) {
         return false;
     }
-    @unlink($asidePath);
-    return write_lock($lockPath, $token);
+    try {
+        clearstatcache(true, $lockPath);
+        $age = @filemtime($lockPath);
+        if ($age === false || time() - $age <= 60) {
+            return false;
+        }
+        @unlink($lockPath);
+        return write_lock($lockPath, $token);
+    } finally {
+        if (@file_get_contents($takeoverPath) === $token) {
+            @unlink($takeoverPath);
+        }
+    }
 }
 
 /** An exclusive lock file, so two browsers cannot write the same project at once. */
@@ -1315,6 +1326,9 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
+        if (path_exists($target)) {
+            fail('A folder of that name is already there', 409);
+        }
         fail('The folder could not be created', 500);
     }
     send_json(['created' => true, 'path' => folder_key($root, $target)], 201);
@@ -1346,6 +1360,9 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         fail('That folder is already called that', 409);
     }
     $target = $parent . DIRECTORY_SEPARATOR . $name;
+    // Lock the hidden target slot so two concurrent renames into the same name never race on rename()
+    // (which returns 500 on Windows or silently replaces an empty directory on POSIX).
+    acquire_lock($parent . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     // A file system that ignores case reports the folder itself as being in
     // the way when only the spelling of the name changes. That one is allowed.
     // One that minds case may hold a second folder of exactly that name, which
@@ -1400,6 +1417,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
     }
     $name = basename($folder);
     $destination = $target . DIRECTORY_SEPARATOR . $name;
+    acquire_lock($target . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
     foreach (scandir($target) ?: [] as $entry) {
         if ($entry === '.' || $entry === '..') {
@@ -1474,10 +1492,11 @@ function handle_download(string $root, string $folder, string $requested): void
             fail('Shared project thumbnail was not found', 404);
         }
         header('Content-Type: image/png');
+        header('X-Content-Type-Options: nosniff');
         // A picture found by size only (#1874) may be replaced by the exact one once the sync program has
         // brought it, under the same address - so the browser must not keep that one for a year.
         $exactPicture = $imagePath === thumbnail_path($folder, $fileName, $revision);
-        header('Cache-Control: ' . ($exactPicture ? 'public, max-age=31536000, immutable' : 'no-store'));
+        header('Cache-Control: ' . ($exactPicture ? 'private, max-age=31536000, immutable' : 'no-store'));
         header('ETag: "' . $revision . '"');
         header('Content-Length: ' . (string) filesize($imagePath));
         stream_file($imagePath);
@@ -1485,6 +1504,7 @@ function handle_download(string $root, string $folder, string $requested): void
     }
 
     header('Content-Type: ' . LYL_MEDIA_TYPE);
+    header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store');
     header('ETag: "' . $revision . '"');
     header('Content-Length: ' . (string) $stat['size']);
@@ -1517,6 +1537,38 @@ function upload_error_message(int $code, string $what): string
     }
 }
 
+function ini_size_bytes(string $value): int
+{
+    $trimmed = trim($value);
+    if ($trimmed === '' || $trimmed === '0') {
+        return 0;
+    }
+    $number = (int) $trimmed;
+    if ($number <= 0) {
+        return 0;
+    }
+    $unit = strtolower(substr($trimmed, -1));
+    if ($unit === 'g') {
+        return $number * 1024 * 1024 * 1024;
+    }
+    if ($unit === 'm') {
+        return $number * 1024 * 1024;
+    }
+    if ($unit === 'k') {
+        return $number * 1024;
+    }
+    return $number;
+}
+
+function exceeds_post_max_size(int $declaredLength): bool
+{
+    if ($declaredLength <= 0) {
+        return false;
+    }
+    $limit = ini_size_bytes((string) ini_get('post_max_size'));
+    return $limit > 0 && $declaredLength > $limit;
+}
+
 function handle_save(string $root, string $folder): void
 {
     if (!same_origin()) {
@@ -1527,6 +1579,9 @@ function handle_save(string $root, string $folder): void
     $description = '';
     $uploaded = isset($_FILES['project']);
     if ($uploaded) {
+        if (!is_int($_FILES['project']['error'] ?? null) || !is_string($_FILES['project']['tmp_name'] ?? null)) {
+            fail('Invalid request parameter', 400);
+        }
         if ($_FILES['project']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['project']['error'];
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
@@ -1539,6 +1594,9 @@ function handle_save(string $root, string $folder): void
         $withPicture = isset($_FILES['thumbnail']);
         if (!$withPicture && $description === '') {
             fail('Shared project upload is missing its thumbnail', 400);
+        }
+        if ($withPicture && (!is_int($_FILES['thumbnail']['error'] ?? null) || !is_string($_FILES['thumbnail']['tmp_name'] ?? null))) {
+            fail('Invalid request parameter', 400);
         }
         if ($withPicture && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['thumbnail']['error'];
@@ -1562,7 +1620,7 @@ function handle_save(string $root, string $folder): void
     // PHP throws the whole body away when it is larger than post_max_size, and
     // then $_FILES is empty for a reason that has nothing to do with the file.
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    if ($declaredLength > 0 && empty($_FILES) && empty($_POST) && $receivedBytes === 0) {
+    if (exceeds_post_max_size($declaredLength) && empty($_FILES) && empty($_POST) && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size and upload_max_filesize in php.ini.', 413);
     }
     if ($receivedBytes === 0) {
@@ -1678,6 +1736,16 @@ function handle_save(string $root, string $folder): void
     if ($savedStat === null) {
         fail('The project vanished right after it was written', 500);
     }
+    // Two saves of the same byte size within the same whole second keep the identical revision; advance mtime so
+    // another client's stale If-Match cannot silently overwrite the save that just landed.
+    if ($currentStat !== null && $savedStat['size'] === $currentStat['size'] && $savedStat['mtime'] <= $currentStat['mtime']) {
+        @touch($filePath, $currentStat['mtime'] + 1);
+        clearstatcache(true, $filePath);
+        $bumpedStat = regular_file_stat($filePath);
+        if ($bumpedStat !== null) {
+            $savedStat = $bumpedStat;
+        }
+    }
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.
     $finalRevision = revision_for($savedStat);
@@ -1757,11 +1825,14 @@ function export_bytes_acceptable(string $extension, string $bytes): bool
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
 function svg_is_plain_drawing(string $svg): bool
 {
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|\son[a-z]+\s*=|href\s*=|url\s*\(/i', $svg) === 1) {
+    if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
+        return false;
+    }
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
-    if (preg_match_all('/<\s*([A-Za-z_][\w:.\-]*)/', $svg, $tags) === false) {
+    if (preg_match_all('/<\s*+([A-Za-z_][\w:.\-]*+)/', $svg, $tags) === false) {
         return false;
     }
     foreach ($tags[1] as $tag) {
@@ -1786,23 +1857,24 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     if ($fileName === null) {
         fail('That file type cannot be saved on the server', 400);
     }
+    $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
+    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. Stop reading past
+    // the SVG limit right away instead of spooling up to 512 MB into the temporary folder first.
+    $maxBytes = $extension === 'svg' ? MAX_SVG_EXPORT_BYTES : MAX_PROJECT_BYTES;
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    $receivedPath = received_file(null, MAX_PROJECT_BYTES);
+    $receivedPath = received_file(null, $maxBytes);
     $receivedBytes = file_size_of($receivedPath);
-    if ($declaredLength > 0 && $receivedBytes === 0) {
+    if (exceeds_post_max_size($declaredLength) && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size in php.ini.', 413);
     }
     if ($receivedBytes === 0) {
         fail('The file was empty', 400);
     }
-    if ($receivedBytes > MAX_PROJECT_BYTES) {
-        fail('The file exceeds the shared storage size limit', 413);
-    }
-    $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
-    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. One too large
-    // to be read within memory_limit gets an answer instead of a failed request.
     if ($extension === 'svg' && $receivedBytes > MAX_SVG_EXPORT_BYTES) {
         fail('The SVG exceeds the 32 MB size limit for drawings', 413);
+    }
+    if ($receivedBytes > MAX_PROJECT_BYTES) {
+        fail('The file exceeds the shared storage size limit', 413);
     }
     $checked = $extension === 'svg' ? (string) file_get_contents($receivedPath) : file_head($receivedPath);
     if (!export_bytes_acceptable($extension, $checked)) {
@@ -2289,6 +2361,27 @@ if (!is_writable($root)) {
                 : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
         ], 500);
     }
+}
+
+if ($method === 'OPTIONS') {
+    header('Allow: GET, POST, DELETE, OPTIONS');
+    http_response_code(204);
+    exit;
+}
+if ($method !== 'GET' && $method !== 'POST' && $method !== 'DELETE') {
+    fail('Unsupported request', 405);
+}
+if ($method === 'DELETE' && !same_origin()) {
+    fail('Shared projects only accept same-origin deletes', 403);
+}
+if ($method === 'POST' && !same_origin()) {
+    $isMutation = (($_GET['folder'] ?? '') !== '')
+        || (($_GET['renameTo'] ?? '') !== '')
+        || isset($_GET['moveFolderTo'])
+        || isset($_GET['moveTo'])
+        || (($_GET['copyTo'] ?? '') !== '')
+        || (($_GET['renameFileTo'] ?? '') !== '');
+    fail($isMutation ? 'Shared projects only accept same-origin changes' : 'Shared projects only accept same-origin saves', 403);
 }
 
 ensure_store_guard($root);

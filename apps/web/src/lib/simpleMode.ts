@@ -71,14 +71,24 @@ export const SIMPLE_MODE_BOOT_SCRIPT = `try {
   }
   const key = ${JSON.stringify(SIMPLE_MODE_STORAGE_KEY)};
   const parameter = ${JSON.stringify(SIMPLE_MODE_PARAMETER)};
-  const url = new URL(location.href);
-  const mode = (url.searchParams.get(parameter) || "").toLowerCase();
-  if (mode === "simple" || mode === "full") {
-    if (!base) localStorage.setItem(key, mode === "simple" ? "on" : "off");
-    url.searchParams.delete(parameter);
-    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  let chosen = null;
+  try {
+    const url = new URL(location.href);
+    const mode = (url.searchParams.get(parameter) || "").toLowerCase();
+    if (mode === "simple" || mode === "full") {
+      chosen = mode === "simple" ? "on" : "off";
+      if (!base) {
+        try { localStorage.setItem(key, chosen); } catch {}
+      }
+      url.searchParams.delete(parameter);
+      try { history.replaceState(null, "", url.pathname + url.search + url.hash); } catch {}
+    }
+  } catch {}
+  let stored = chosen;
+  if (!stored) {
+    try { stored = localStorage.getItem(key); } catch {}
   }
-  if (base ? base === "simple" : localStorage.getItem(key) === "on") document.documentElement.dataset.simpleMode = "on";
+  if (base ? base === "simple" : stored === "on") document.documentElement.dataset.simpleMode = "on";
 } catch {}`;
 
 /** The choice of a browser that keeps nothing: it holds until the page is closed. */
@@ -142,7 +152,16 @@ export function getSimpleMode() {
 
 export function subscribeToSimpleMode(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== SIMPLE_MODE_STORAGE_KEY && event.key !== null) return;
+    storedFallback = null;
+    simple = resolveSimpleMode(readStoredChoice(), serverSetting);
+    applySimpleMode(getSimpleMode());
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }

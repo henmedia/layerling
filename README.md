@@ -44,10 +44,10 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, intersect.
 - **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap or latch, print-in-place hinges, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
-- **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags.
+- **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags, text along a curve.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
 - **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF.
-- **Your way of working** – 27 languages, millimetres or inches, mouse buttons like your slicer, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
+- **Your way of working** – 27 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
 
 **[Everything layerling can do](https://layerling.com/guide/features.html)** – the complete list, with every option, in the user guide.
 
@@ -415,9 +415,12 @@ The main tool names are `layerling_list_editors`, `layerling_read_scene`, `layer
 
 ### Claude Code
 
-Nothing to install: the repo already ships `.mcp.json`, which registers the MCP server for this project, and a copy of the
-skill at `.claude/skills/layerling-mcp-skill`, which is where Claude Code looks for one. Open the layerling folder in
-Claude Code and ask:
+Nothing to install: the repo already ships `.mcp.json`, which registers the stdio MCP server project-scoped so Claude Code
+starts it automatically, and a copy of the skill at `.claude/skills/layerling-mcp-skill/SKILL.md` (Claude Code looks for
+skills under `.claude/skills/<name>/SKILL.md`). Both `.claude/skills/layerling-mcp-skill/SKILL.md` and
+`.agents/skills/layerling-mcp-skill/SKILL.md` are real copies of `docs/skills/layerling-mcp-skill/SKILL.md` kept identical
+by a unit test, not symlinks — on Windows without Developer Mode a symlink checks out as a text file holding the path. Open
+the layerling folder in Claude Code and ask:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -425,8 +428,8 @@ Use the layerling MCP tools to list my open layerling editors and inspect the cu
 
 ### Claude Desktop
 
-Claude Desktop does not read a project's `.mcp.json` or skill files, but it can use the same MCP server through its own
-config. Add the server there, using [`docs/mcp/claude-desktop-config.example.json`](docs/mcp/claude-desktop-config.example.json)
+Claude Desktop does not read a project's `.mcp.json` or skill files, but it can use the same `scripts/layerling-mcp-server.mjs`
+MCP server through its own `mcpServers` JSON config. Add the server there, using [`docs/mcp/claude-desktop-config.example.json`](docs/mcp/claude-desktop-config.example.json)
 as the template and replacing the script path with the absolute path on your machine. After restarting Claude Desktop, ask:
 
 ```text
@@ -435,7 +438,7 @@ Use the layerling MCP tools to list open editors, inspect the scene, and modify 
 
 ### Codex
 
-Copy the skill from `docs/skills/layerling-mcp-skill` into your Codex skills folder.
+Copy the skill from `docs/skills/layerling-mcp-skill` into your Codex skills folder (`~/.codex/skills/layerling-mcp-skill`).
 
 Windows PowerShell:
 
@@ -460,7 +463,7 @@ Use $layerling-mcp-skill to list my open layerling editors and inspect the curre
 
 ### Antigravity
 
-Google Antigravity (the app, and `agy` on the command line) finds the copy of the skill in the repo at `.agents/skills/layerling-mcp-skill` by itself when you work in the layerling folder. To have it in every folder, copy the skill into Antigravity's global skills folder. Gemini CLI no longer works for personal Google accounts (free, AI Pro and Ultra) since 18 June 2026; Antigravity replaces it.
+Google Antigravity (the app, and `agy` on the command line) finds the copy of the skill in the repo at `.agents/skills/layerling-mcp-skill` by itself when you work in the layerling folder. To have it in every folder, copy the skill into Antigravity's global skills folder (`~/.gemini/config/skills/layerling-mcp-skill`). Gemini CLI no longer works for personal Google accounts (free, AI Pro and Ultra) since 18 June 2026; Antigravity replaces it.
 
 Windows PowerShell:
 

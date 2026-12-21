@@ -239,6 +239,8 @@ type Raw = {
   centroid: [number, number];
   /** Which island of its layer the place lies on: places of one kind on one island are one place (the two arms of a T). */
   group: number;
+  /** Exact reach (mm) that produced `value` for an overhang run, to skip bisection on later layers covered within it. */
+  maxD?: number;
 };
 
 type Run = Omit<Raw, "layer" | "polygons" | "centroid"> & {
@@ -363,9 +365,9 @@ export function checkLayersOfSolid(
       const close = within(0.02);
       return close.length ? close : within(0.5);
     };
-    // A part of its own that floats above the plate with nothing under it (round 23): with another part standing on the
-    // plate the whole design starts there, and only the part itself shows it floats.
-    const floating = floats ? [] : pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
+    // A part of its own that floats above the plate with nothing under it (round 23): compute per piece even when the
+    // whole design floats so every floating part gets its own finding and Drop-to-plate action.
+    const floating = pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
       && other.box.min[2] < box.min[2] && other.box.min[0] < box.max[0] && other.box.max[0] > box.min[0] && other.box.min[1] < box.max[1] && other.box.max[1] > box.min[1]));
 
     // The whole first.
@@ -379,7 +381,7 @@ export function checkLayersOfSolid(
           box: { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], 0, -box.min[1]] }, action: "dropToPlate",
         });
       }
-    } else if (floats) {
+    } else if (floats && !floating.length) {
       add({ kind: "floatsAbove", level: "problem", areaMm2: 0, value: z0, unit: "mm", point: scenePoint((x0 + x1) / 2, (y0 + y1) / 2, z0), box: result.box, action: "dropToPlate" });
     }
     for (const { box } of floating) {
@@ -493,6 +495,7 @@ export function checkLayersOfSolid(
         // Another place of the same kind on the same island in this layer: the same finding, its outline added.
         sameLayer.area += raw.area;
         sameLayer.value = KEEP_LOWEST.has(raw.kind) ? Math.min(sameLayer.value, raw.value) : Math.max(sameLayer.value, raw.value);
+        if (raw.maxD !== undefined) sameLayer.maxD = Math.max(sameLayer.maxD ?? 0, raw.maxD);
         if (raw.level === "problem") sameLayer.level = "problem";
         sameLayer.rect = [Math.min(sameLayer.rect[0], raw.rect[0]), Math.min(sameLayer.rect[1], raw.rect[1]), Math.max(sameLayer.rect[2], raw.rect[2]), Math.max(sameLayer.rect[3], raw.rect[3])];
         sameLayer.sum[0] += raw.centroid[0] * raw.area;
@@ -506,6 +509,7 @@ export function checkLayersOfSolid(
       if (!run) {
         open.push({
           kind: raw.kind, level: raw.level, area: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group,
+          ...(raw.maxD !== undefined ? { maxD: raw.maxD } : {}),
           regions: [region], sum: [raw.centroid[0] * raw.area, raw.centroid[1] * raw.area, region.z * raw.area],
         });
         return;
@@ -514,6 +518,7 @@ export function checkLayersOfSolid(
       run.group = raw.group;
       run.area += raw.area;
       run.value = KEEP_LOWEST.has(raw.kind) ? Math.min(run.value, raw.value) : Math.max(run.value, raw.value);
+      if (raw.maxD !== undefined) run.maxD = Math.max(run.maxD ?? 0, raw.maxD);
       if (raw.level === "problem") run.level = "problem";
       run.rect = [Math.min(run.rect[0], raw.rect[0]), Math.min(run.rect[1], raw.rect[1]), Math.max(run.rect[2], raw.rect[2]), Math.max(run.rect[3], raw.rect[3])];
       run.sum[0] += raw.centroid[0] * raw.area;
@@ -588,18 +593,48 @@ export function checkLayersOfSolid(
               let lo = hintReach;
               let hi = maxReach;
               belowBox ??= below.bounds();
-              const nearFor = (reach: number) => {
-                const far = reach + 0.5;
+              const nearFor = (reachDist: number) => {
+                const far = reachDist + 0.5;
                 const within = b.min[0] - far <= belowBox!.min[0] && b.min[1] - far <= belowBox!.min[1] && b.max[0] + far >= belowBox!.max[0] && b.max[1] + far >= belowBox!.max[1];
                 return within ? below : keep(below.intersect(keep(runtime.CrossSection.ofPolygons([[
                   [b.min[0] - far, b.min[1] - far], [b.max[0] + far, b.min[1] - far], [b.max[0] + far, b.max[1] + far], [b.min[0] - far, b.max[1] + far],
                 ]]))));
               };
-              const coveredBy = (near: CrossSection, dist: number) => keep(place.subtract(keep(near.offset(dist, "Round", 2, 32)))).area() <= 1e-4;
+              const coveredBy = (nearSection: CrossSection, dist: number) => keep(place.subtract(keep(nearSection.offset(dist, "Round", 2, 32)))).area() <= 1e-4;
               // Bracket from flatReach upwards so wide parts keep sub-0.01 mm precision without cropping by the full diagonal.
               let probe = Math.min(maxReach, Math.max(flatReach, hintReach * 2));
               let near = nearFor(probe);
-              if (coveredBy(near, probe)) {
+              // A thousandth of the layer height: the angle comes out within about a hundredth of a degree.
+              const tolerance = layerHeight * 1e-3;
+              // If an open overhang run from the previous layer already bounds this place on this layer's exact bisection grid,
+              // skip the 40-step bisection: the run keeps max(value) and highest severity, so any reach <= maxD is bit-identical.
+              const placeRect: Raw["rect"] = [b.min[0], b.min[1], b.max[0], b.max[1]];
+              const existingOverhang = !open.some((candidate) => candidate.kind === "overhang" && candidate.to === layer)
+                ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && rectsTouch(candidate.rect, placeRect, 1))
+                : undefined;
+              let probeCovered: boolean | undefined;
+              if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach) {
+                let bound = probe;
+                if (existingOverhang.maxD < probe) {
+                  let gLo = hintReach;
+                  let gHi = probe;
+                  for (let step = 0; step < 40 && gHi - gLo > tolerance; step += 1) {
+                    const mid = (gLo + gHi) / 2;
+                    if (mid <= existingOverhang.maxD) gLo = mid;
+                    else gHi = mid;
+                  }
+                  bound = gLo;
+                }
+                if (bound > hintReach) {
+                  const ok = coveredBy(near, bound);
+                  if (bound === probe) probeCovered = ok;
+                  if (ok) {
+                    report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", undefined, undefined, b));
+                    continue;
+                  }
+                }
+              }
+              if (probeCovered ?? coveredBy(near, probe)) {
                 hi = probe;
               } else {
                 lo = probe;
@@ -613,8 +648,6 @@ export function checkLayersOfSolid(
                   lo = probe;
                 }
               }
-              // A thousandth of the layer height: the angle comes out within about a hundredth of a degree.
-              const tolerance = layerHeight * 1e-3;
               for (let step = 0; step < 40 && hi - lo > tolerance; step += 1) {
                 const mid = (lo + hi) / 2;
                 if (coveredBy(near, mid)) hi = mid;
@@ -634,7 +667,9 @@ export function checkLayersOfSolid(
                 report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", undefined, undefined, b));
                 continue;
               }
-              report(rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b));
+              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b);
+              overhangRaw.maxD = d;
+              report(overhangRaw);
             }
           }
         }

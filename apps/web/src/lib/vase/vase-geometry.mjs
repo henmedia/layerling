@@ -14,7 +14,7 @@
  * Coordinates: millimetres, Z up (like STL and every slicer), the vase
  * stands with its bottom on z = 0, its axis is the Z axis.
  */
-import { MeshBuilder, capWithHoles, halveMesh, holeCeiling, holeWall, zipRings } from './mesh-tools.mjs'
+import { MeshBuilder, capWithHoles, halveMesh, holeCeiling, holeWall, signedArea2, zipRings } from './mesh-tools.mjs'
 import { CUTOUTS, CUTOUT_EDGES, cutoutPattern, wallZone } from './vase-cutout.mjs'
 import { REINFORCE, slitBody } from './vase-slits.mjs'
 import { OWN_TEXT_LENGTH, PICTURE_FITS, normalizeOwnPicture } from './vase-own-picture.mjs'
@@ -637,6 +637,7 @@ export function normalizeParams(input = {}) {
   p.bottom = Math.min(p.bottom, p.height * 0.5)
   // A bottom thinner than one layer pair is no bottom: below 0.2 mm none, from there at least 0.4 mm.
   if (p.bottom > 0) p.bottom = p.bottom < 0.2 ? 0 : Math.max(p.bottom, 0.4)
+  if (input && typeof input === 'object' && input.vaseV2 === true) p.vaseV2 = true
   return p
 }
 
@@ -1754,45 +1755,114 @@ function bulbNotes(p, shape, lamp, plate) {
  * `floorAt(angle)` is how far the plate reaches. Each opening is { points } (counter-clockwise, for capWithHoles) with
  * a middle and a radius for whoever asks where it lies; none where ring, spokes and rim leave no room.
  */
-function spokeWindows(p, floorAt) {
+function windowsFit(windows, floorAt, margin = 0.5) {
+  for (const win of windows) {
+    const pts = win.points
+    if (pts.length < 3 || signedArea2(pts) <= 1e-6) return false
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % pts.length]
+      const a0 = Math.atan2(p0[1], p0[0]), a1 = Math.atan2(p1[1], p1[0])
+      let da = a1 - a0
+      if (da > Math.PI) da -= 2 * Math.PI
+      else if (da < -Math.PI) da += 2 * Math.PI
+      const steps = Math.min(64, Math.max(4, Math.ceil(Math.abs(da) / ((2 * Math.PI) / 720))))
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps
+        const x = p0[0] + (p1[0] - p0[0]) * t
+        const y = p0[1] + (p1[1] - p0[1]) * t
+        if (Math.hypot(x, y) > floorAt(Math.atan2(y, x)) - margin) return false
+      }
+    }
+  }
+  return true
+}
+
+function spokeWindows(p, floorAt, refine = Boolean(p.vaseV2)) {
   const n = p.lampSpokes
   const inner = p.lampHole / 2 + p.lampRing
   // The plate's rim along the wall, so every spoke ends in the plate and not in the wall's corner.
   const rim = 2.4
   const half = Math.min(p.lampSpokeWidth / 2, inner * 0.8)
-  const outerAt = (a) => floorAt(a) - rim
-  const windows = []
-  for (let k = 0; k < n; k++) {
-    // Spokes at a0 and a1, the opening between them; the first spoke points to the back (+y), so with two or four
-    // spokes they stand square to the front.
-    const a0 = Math.PI / 2 + (2 * Math.PI * k) / n, a1 = a0 + (2 * Math.PI) / n
-    const from = (r) => a0 + Math.asin(Math.min(0.95, half / r)), to = (r) => a1 - Math.asin(Math.min(0.95, half / r))
-    const innerFrom = from(inner), innerTo = to(inner)
-    const outerFrom = from(Math.max(inner, outerAt(a0))), outerTo = to(Math.max(inner, outerAt(a1)))
-    if (innerTo - innerFrom < 0.2 || outerTo - outerFrom < 0.2) return []
-    const points = []
-    let least = Infinity, sx = 0, sy = 0
-    const outerSteps = Math.min(48, Math.max(8, Math.ceil(((outerTo - outerFrom) * outerAt((a0 + a1) / 2)) / 3)))
-    for (let i = 0; i <= outerSteps; i++) {
-      const a = outerFrom + ((outerTo - outerFrom) * i) / outerSteps
-      const r = outerAt(a)
-      least = Math.min(least, r)
-      points.push([r * Math.cos(a), r * Math.sin(a)])
+  const build = (dense, edgeRim) => {
+    const outerAt = (a) => floorAt(a) - edgeRim
+    const windows = []
+    for (let k = 0; k < n; k++) {
+      // Spokes at a0 and a1, the opening between them; the first spoke points to the back (+y), so with two or four
+      // spokes they stand square to the front.
+      const a0 = Math.PI / 2 + (2 * Math.PI * k) / n, a1 = a0 + (2 * Math.PI) / n
+      const from = (r) => a0 + Math.asin(Math.min(0.95, half / r)), to = (r) => a1 - Math.asin(Math.min(0.95, half / r))
+      const innerFrom = from(inner), innerTo = to(inner)
+      let outerFrom = from(Math.max(inner, outerAt(a0))), outerTo = to(Math.max(inner, outerAt(a1)))
+      if (dense) {
+        const reachAlong = (side, spoke) => {
+          const aInner = side(inner)
+          if (outerAt(aInner) <= inner) return inner
+          let rHi = outerAt(aInner)
+          for (let s = 1; s <= 16; s++) {
+            const a = aInner + ((spoke - aInner) * s) / 16
+            rHi = Math.max(rHi, outerAt(a))
+          }
+          if (rHi <= inner) return inner
+          const steps = 64
+          let lo = inner, hi = rHi, crossed = false
+          for (let s = 1; s <= steps; s++) {
+            const r = inner + ((rHi - inner) * s) / steps
+            if (r > outerAt(side(r))) {
+              hi = r
+              crossed = true
+              break
+            }
+            lo = r
+          }
+          if (!crossed) return hi
+          for (let it = 0; it < 12; it++) {
+            const mid = (lo + hi) * 0.5
+            if (mid > outerAt(side(mid))) hi = mid
+            else lo = mid
+          }
+          return lo
+        }
+        const rStart = reachAlong(from, a0), rEnd = reachAlong(to, a1)
+        if (rStart <= inner || rEnd <= inner) return []
+        outerFrom = from(rStart)
+        outerTo = to(rEnd)
+      }
+      if (innerTo - innerFrom < 0.2 || outerTo - outerFrom < 0.2) return []
+      const points = []
+      let least = Infinity, widest = 0, sx = 0, sy = 0
+      const baseOuterSteps = Math.min(48, Math.max(8, Math.ceil(((outerTo - outerFrom) * outerAt((a0 + a1) / 2)) / 3)))
+      const outerSteps = dense
+        ? Math.min(360, Math.max(baseOuterSteps, Math.ceil(((outerTo - outerFrom) / (2 * Math.PI)) * Math.max(720, (p.sectionWaves || 0) * 24))))
+        : baseOuterSteps
+      for (let i = 0; i <= outerSteps; i++) {
+        const a = outerFrom + ((outerTo - outerFrom) * i) / outerSteps
+        const r = outerAt(a)
+        least = Math.min(least, r)
+        widest = Math.max(widest, r)
+        points.push([r * Math.cos(a), r * Math.sin(a)])
+      }
+      // Room for an opening worth the name: 4 mm between ring and rim at least (dense sampling allows narrow wave cusps down to 1.5 mm).
+      if (dense ? (least - inner < 1.5 || widest - inner < 4) : least - inner < 4) return []
+      const innerSteps = Math.min(32, Math.max(6, Math.ceil(((innerTo - innerFrom) * inner) / 3)))
+      for (let i = innerSteps; i >= 0; i--) {
+        const a = innerFrom + ((innerTo - innerFrom) * i) / innerSteps
+        points.push([inner * Math.cos(a), inner * Math.sin(a)])
+      }
+      for (const [x, y] of points) {
+        sx += x / points.length
+        sy += y / points.length
+      }
+      windows.push({ points, cx: sx, cy: sy, r: (least - inner) / 2, window: true })
     }
-    // Room for an opening worth the name: 4 mm between ring and rim at least.
-    if (least - inner < 4) return []
-    const innerSteps = Math.min(32, Math.max(6, Math.ceil(((innerTo - innerFrom) * inner) / 3)))
-    for (let i = innerSteps; i >= 0; i--) {
-      const a = innerFrom + ((innerTo - innerFrom) * i) / innerSteps
-      points.push([inner * Math.cos(a), inner * Math.sin(a)])
-    }
-    for (const [x, y] of points) {
-      sx += x / points.length
-      sy += y / points.length
-    }
-    windows.push({ points, cx: sx, cy: sy, r: (least - inner) / 2, window: true })
+    return windows
   }
-  return windows
+  const primary = build(false, rim)
+  if (!refine || !primary.length || windowsFit(primary, floorAt, 0.5)) return primary
+  const refined = build(true, rim)
+  if (refined.length && windowsFit(refined, floorAt, 0.5)) return refined
+  const inset = build(true, rim + 0.5)
+  if (inset.length && windowsFit(inset, floorAt, 0.5)) return inset
+  return []
 }
 
 /**
@@ -1836,7 +1906,7 @@ export function dockLayout(p, rimAt) {
  * thickness they need and notes for the page. Everything fits into the bottom; what does not fit becomes
  * fewer or moves inwards - and is listed in `notes`.
  */
-export function floorLayout(input) {
+export function floorLayout(input, { refineSpokeWindows = false } = {}) {
   let shape = vaseShape(input)
   const p = shape.p
   const notes = []
@@ -1983,7 +2053,7 @@ export function floorLayout(input) {
       if (p.lampSpokes >= 2) {
         if (blind.length) notes.push('Mit Buchsen oder Mulden im Boden bleibt die Platte um die Fassung geschlossen (keine Streben).')
         else {
-          const windows = spokeWindows(p, floorAt)
+          const windows = spokeWindows(p, floorAt, Boolean(p.vaseV2 || refineSpokeWindows))
           if (windows.length) drains.push(...windows)
           else notes.push(`Für ${p.lampSpokes} Streben ist zwischen Fassungsring und Wand zu wenig Platz – die Platte bleibt geschlossen.`)
         }
@@ -2332,7 +2402,11 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
  * the joint.
  */
 export function buildVase(input, { part = 'body', positions: withPositions = true } = {}) {
-  const layout = floorLayout(input)
+  return buildVaseInternal(input, { part, positions: withPositions }, { fineInner: false, refineSpokeWindows: false })
+}
+
+function buildVaseInternal(input, { part = 'body', positions: withPositions = true } = {}, { fineInner = false, refineSpokeWindows = false } = {}) {
+  const layout = floorLayout(input, { refineSpokeWindows })
   const { shape, teapot } = layout
   const { p, H, maxR, rotation, twistT, section, R, sectionAt } = shape
   const q = QUALITY[p.quality]
@@ -2378,7 +2452,14 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
       const both = (align * b) / gcd(align, b)
       align = both <= MAX_SEGMENTS ? both : Math.max(align, b)
     }
-    if (align > 1) segments = Math.ceil(segments / align) * align
+    if (align > 1) {
+      if (p.vaseV2) {
+        const up = Math.ceil(segments / align) * align
+        segments = up <= MAX_SEGMENTS ? up : Math.floor(MAX_SEGMENTS / align) * align
+      } else {
+        segments = Math.ceil(segments / align) * align
+      }
+    }
   }
   // Rows: height in mm steps; stripes with a spiral and Voronoi need more.
   let rows
@@ -2639,10 +2720,24 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
     const deepestBlind = Math.max(0, ...blind.map((b) => b.depth))
     const zS = Math.min(H - 1, Math.max(deepestBlind > 0 ? deepestBlind + 0.6 : 0, Math.min(layout.reinforce.floor, H / 3)))
     const innerWall = p.reinforce === 'doppelwand' ? vaseShape({ ...p, body: 'hohl', wall: p.reinforceDepth, innerShape: 'folgt' }).innerAt : null
-    const ring0 = slitBody({
+    const runSlits = (clampSlits) => slitBody({
       p, segments, rows: rowHeights(zS, H, H / rows, []), bottom: [0],
-      outer: outerRadius, inner: innerWall, tris, addVertex, coords: (v) => verts.slice(v * 3, v * 3 + 3), locked,
+      outer: outerRadius, inner: innerWall, tris, addVertex, coords: (v) => verts.slice(v * 3, v * 3 + 3), locked, clampSlits,
     })
+    let ring0
+    if (p.vaseV2) {
+      ring0 = runSlits(true)
+    } else {
+      const vLen = verts.length, tLen = tris.length, lLen = locked.length
+      try {
+        ring0 = runSlits(false)
+      } catch {
+        verts.length = vLen
+        tris.length = tLen
+        locked.length = lLen
+        ring0 = runSlits(true)
+      }
+    }
     blindHoles(capWithHoles(ring0, 0, blind, true, verts, tris, addVertex))
   } else if (p.body === 'voll') {
     // Outer bottom (normal pointing down), with recesses for rubber feet.
@@ -2693,7 +2788,7 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
     // Inner floor at foot + bottom thickness; below it, with a hollow foot, a cavity for the drip tray.
     // Without a bottom (lamp over an LED puck, or a bottom of 0 mm): inner wall all the way down.
     const floorTop = foot + floor
-    const innerRows = lowpoly ? rows : Math.max(8, Math.ceil(rows / 4))
+    const innerRows = lowpoly || fineInner ? rows : Math.max(8, Math.ceil(rows / 4))
     const inner = innerWall(floorTop, Htop, (Htop - floorTop) / innerRows)
     const skirt = foot > 0 ? innerWall(0, foot, 4) : null
     // Zones: outer and inner wall with holes in between; open at the bottom for the cable slot.
@@ -2732,24 +2827,31 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
         }
       }
     } else {
-      let under
-      if (foot > 0) {
-        // Foot: inner wall from 0 to `foot`, at the bottom a ring between the outer wall and the foot wall.
-        if (!openBottom) {
-          const coords = []
-          for (const i of [...skirt[0], ...bottomRing]) coords[i] = xyOf(i)
-          for (const [a, b, c] of zipRings(skirt[0], bottomRing, coords)) tris.push(a, c, b)
+      try {
+        let under
+        if (foot > 0) {
+          // Foot: inner wall from 0 to `foot`, at the bottom a ring between the outer wall and the foot wall.
+          if (!openBottom) {
+            const coords = []
+            for (const i of [...skirt[0], ...bottomRing]) coords[i] = xyOf(i)
+            for (const [a, b, c] of zipRings(skirt[0], bottomRing, coords)) tris.push(a, c, b)
+          }
+          under = capWithHoles(skirt[skirt.length - 1], foot, drains, true, verts, tris, addVertex)
+        } else {
+          // Outer bottom: drain holes go through, sockets and recesses are blind from below.
+          const loops = capWithHoles(bottomRing, 0, [...drains, ...blind], true, verts, tris, addVertex)
+          under = loops.slice(0, drains.length)
+          blindHoles(loops.slice(drains.length))
         }
-        under = capWithHoles(skirt[skirt.length - 1], foot, drains, true, verts, tris, addVertex)
-      } else {
-        // Outer bottom: drain holes go through, sockets and recesses are blind from below.
-        const loops = capWithHoles(bottomRing, 0, [...drains, ...blind], true, verts, tris, addVertex)
-        under = loops.slice(0, drains.length)
-        blindHoles(loops.slice(drains.length))
+        // Inner floor on top; the drain holes sit lower by the slope, so the water runs to them.
+        const upper = capWithHoles(inner[0], floorTop, drains.map((h) => ({ ...h, z: floorTop - slope })), false, verts, tris, addVertex)
+        drains.forEach((_, k) => holeWall(under[k], upper[k], tris))
+      } catch (error) {
+        if (!p.vaseV2 && !refineSpokeWindows && (layout.lamp === 'haengend' || layout.lamp === 'stehend') && p.lampSpokes >= 2) {
+          return buildVaseInternal(input, { part, positions: withPositions }, { fineInner, refineSpokeWindows: true })
+        }
+        throw error
       }
-      // Inner floor on top; the drain holes sit lower by the slope, so the water runs to them.
-      const upper = capWithHoles(inner[0], floorTop, drains.map((h) => ({ ...h, z: floorTop - slope })), false, verts, tris, addVertex)
-      drains.forEach((_, k) => holeWall(under[k], upper[k], tris))
     }
   }
 
@@ -2775,10 +2877,15 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
   // axis and closed by a flat back. Any form, cross-section and pattern comes through: the cut goes through the mesh.
   let finalVerts = verts, finalTris = tris, finalLocked = locked
   if (layout.lamp === 'wand') {
-    const half = halveMesh(verts, tris)
-    finalVerts = half.vertices
-    finalTris = half.indices
-    finalLocked = []
+    try {
+      const half = halveMesh(verts, tris)
+      finalVerts = half.vertices
+      finalTris = half.indices
+      finalLocked = []
+    } catch (error) {
+      if (!fineInner) return buildVaseInternal(input, { part, positions: withPositions }, { fineInner: true, refineSpokeWindows })
+      throw error
+    }
   }
   const positions = withPositions ? new Float32Array(finalTris.length * 3) : new Float32Array(0)
   if (withPositions) {

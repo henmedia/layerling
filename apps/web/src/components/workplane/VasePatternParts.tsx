@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { DEFAULT_LEAF_POINTS, patternPreview } from "@/lib/vase/vase-patterns.mjs";
 import { vaseSettingsKey } from "@/lib/vaseSettings";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /*
  * The pieces of a vase's pattern card that are drawn rather than listed: the pictures on the pattern tiles and the
@@ -151,7 +152,7 @@ export function LeafEditor({
               r={5}
               onPointerDown={(event) => {
                 if (disabled) return;
-                event.currentTarget.ownerSVGElement?.setPointerCapture(event.pointerId);
+                capturePointer(event.currentTarget.ownerSVGElement, event.pointerId);
                 dragging.current = index;
                 onInteractionActiveChange?.(true);
               }}

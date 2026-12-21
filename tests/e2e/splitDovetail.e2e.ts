@@ -192,6 +192,62 @@ describe("a dovetail in a box split across the middle", () => {
     dispose(created);
   });
 
+  it("closes the plus end of the tongue: the groove stops short of the face's edge and the halves slide apart only towards it (Discussion #2695)", async () => {
+    const stopped = options({ kind: "dovetail", dovetailStop: 5 });
+    const preview = await previewSplitConnectors([shape], plane, stopped);
+    expect(preview.tally).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    // The preview shows the tongue cut back to 5 mm short of the face's edge at +x.
+    expect(Math.max(...preview.tongues![0].foot.map(([x]) => x))).toBeCloseTo(25, 3);
+    expect(Math.min(...preview.tongues![0].foot.map(([x]) => x))).toBeLessThan(-29);
+    const result = await splitShapeByPlane(shape, plane, stopped);
+    const created: ManifoldSolid[] = [];
+    const [above, below] = result.parts!.map((part) => solidOf(part, created));
+    for (const solid of [above, below]) {
+      expect(solid.status()).toBe("NoError");
+      expect(solid.decompose().length).toBe(1);
+    }
+    const probe = (solid: ManifoldSolid, min: Vec3, max: Vec3) => {
+      const cube = runtime.Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]]).translate(min);
+      const inside = solid.intersect(cube);
+      created.push(cube, inside);
+      return inside.volume() / cube.volume();
+    };
+    // At the closed end the upper half keeps its material over the whole groove; at the open end the groove runs out.
+    const endPlay = dovetailGrooveDepth(stopped) - stopped.dovetailDepth;
+    expect(probe(above, [25 + endPlay + 0.05, 20.5, -1], [30, 22, 1])).toBeCloseTo(1, 6);
+    expect(probe(above, [-30, 20.5, -1], [-26, 22, 1])).toBeLessThan(1e-6);
+    // The tongue ends at 25 mm, nothing of it stands beyond.
+    expect(probe(below, [25.05, 20.5, -1], [30, 22, 1])).toBeLessThan(1e-6);
+    expect(probe(below, [20, 20.5, -1], [24, 22, 1])).toBeCloseTo(1, 6);
+    // Put together they do not touch; the upper half slides off towards +x, but not the other way.
+    expect(overlapWhenMoved(below, above, [0, 0, 0], created)).toBeLessThan(1e-3);
+    for (const along of [1, 29, 61]) expect(overlapWhenMoved(below, above, [along, 0, 0], created)).toBeLessThan(1e-3);
+    expect(overlapWhenMoved(below, above, [-1, 0, 0], created)).toBeGreaterThan(1);
+    // Without the stop it slides either way, and the wall at the end is cut through.
+    const open = await splitShapeByPlane(shape, plane, dovetail);
+    const [openAbove] = open.parts!.map((part) => solidOf(part, created));
+    expect(probe(openAbove, [25 + endPlay + 0.05, 20.5, -1], [30, 22, 1])).toBeLessThan(1e-6);
+    dispose(created);
+  });
+
+  it("closes the minus end instead when asked (Discussion #2695)", async () => {
+    const stopped = options({ kind: "dovetail", dovetailStop: 8, dovetailStopEnd: "minus" });
+    const result = await splitShapeByPlane(shape, plane, stopped);
+    const created: ManifoldSolid[] = [];
+    const [above, below] = result.parts!.map((part) => solidOf(part, created));
+    const probe = (solid: ManifoldSolid, min: Vec3, max: Vec3) => {
+      const cube = runtime.Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]]).translate(min);
+      const inside = solid.intersect(cube);
+      created.push(cube, inside);
+      return inside.volume() / cube.volume();
+    };
+    expect(probe(above, [-30, 20.5, -1], [-22.5, 22, 1])).toBeCloseTo(1, 6);
+    expect(probe(above, [26, 20.5, -1], [30, 22, 1])).toBeLessThan(1e-6);
+    expect(overlapWhenMoved(below, above, [-61, 0, 0], created)).toBeLessThan(1e-3);
+    expect(overlapWhenMoved(below, above, [1, 0, 0], created)).toBeGreaterThan(1);
+    dispose(created);
+  });
+
   it("cuts a wider groove for a larger clearance", async () => {
     const created: ManifoldSolid[] = [];
     const volumes = [];
@@ -602,4 +658,40 @@ describe("when no dovetail fits", () => {
     expect(withConnectorsNote("Split 2 objects into 4 bodies", "dovetail", { placed: 3, faces: 2, tooSmall: 0, tooThin: 0 })).toContain("3 dovetails hold the halves together");
   });
 
+});
+
+describe("a tongue and groove: a dovetail with square flanks (Discussion #2823)", () => {
+  const shape = box(60, 30, 40);
+  const plane = { axis: "y" as const, normal: [0, 1, 0] as Vec3, position: 20 };
+  const square = options({ kind: "dovetail", dovetailAngle: 0 });
+
+  it("keeps 0 degrees, and its tongue is as wide at the top as at the face", () => {
+    expect(square.dovetailAngle).toBe(0);
+    expect(dovetailTopWidth(square)).toBeCloseTo(square.dovetailWidth, 9);
+  });
+
+  it("comes out closed, fits with the play, slides along the tongue and pulls straight apart", async () => {
+    const result = await splitShapeByPlane(shape, plane, square);
+    expect(result.parts).toHaveLength(2);
+    expect(result.connectors).toMatchObject({ placed: 1, tooSmall: 0, tooThin: 0 });
+    const created: ManifoldSolid[] = [];
+    const [above, below] = result.parts!.map((part) => solidOf(part, created));
+    for (const solid of [above, below]) {
+      expect(solid.status()).toBe("NoError");
+      expect(solid.decompose().length).toBe(1);
+      expect(solid.genus()).toBe(0);
+    }
+    expect(overlapWhenMoved(below, above, [0, 0, 0], created)).toBeLessThan(1e-3);
+    for (const along of [1, 10, 45]) {
+      expect(overlapWhenMoved(below, above, [along, 0, 0], created)).toBeLessThan(1e-3);
+    }
+    // Across the tongue the play is the clearance; beyond it the flanks touch.
+    for (const side of [1, -1]) {
+      expect(overlapWhenMoved(below, above, [0, 0, side * (square.clearance - 0.03)], created)).toBeLessThan(1e-3);
+      expect(overlapWhenMoved(below, above, [0, 0, side * (square.clearance + 0.05)], created)).toBeGreaterThan(1e-3);
+    }
+    // Nothing holds it across the cut: lifted off, the groove lets the tongue out.
+    expect(overlapWhenMoved(below, above, [0, 3, 0], created)).toBeLessThan(1e-3);
+    dispose(created);
+  });
 });

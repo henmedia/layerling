@@ -1,10 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { isLocalRequest } from "@/lib/layerlingMcpLocalRequest";
 
 export const revalidate = false;
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 const PNG_DATA_URL_PREFIX = "data:image/png;base64,";
 const MAX_SCREENSHOT_BYTES = 25 * 1024 * 1024;
 const MAX_SCREENSHOT_REQUEST_BYTES = Math.ceil((MAX_SCREENSHOT_BYTES * 4) / 3) + PNG_DATA_URL_PREFIX.length + 2048;
@@ -21,30 +21,6 @@ function sanitizeFileName(value: unknown) {
   return cleaned.endsWith(".png") ? cleaned : `${cleaned}.png`;
 }
 
-function isLocalSameOriginRequest(request: Request) {
-  const requestUrl = new URL(request.url);
-  if (!LOCAL_HOSTS.has(requestUrl.hostname)) {
-    return false;
-  }
-
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      const originUrl = new URL(origin);
-      // The port, not the whole origin: Next's dev server reports request.url as
-      // "localhost" even when the page was opened at 127.0.0.1 (as in isLocalRequest).
-      if (originUrl.port !== requestUrl.port || !LOCAL_HOSTS.has(originUrl.hostname)) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-  }
-
-  const fetchSite = request.headers.get("sec-fetch-site");
-  return !fetchSite || fetchSite === "same-origin" || fetchSite === "none";
-}
-
 function decodedBase64ByteLength(value: string) {
   if (value.length % 4 === 1 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
     return null;
@@ -58,7 +34,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Codex screenshot capture is only available in local development." }, { status: 404 });
   }
 
-  if (!isLocalSameOriginRequest(request)) {
+  if (!isLocalRequest(request)) {
     return NextResponse.json({ error: "Codex screenshot capture only accepts local requests." }, { status: 403 });
   }
 
@@ -81,10 +57,14 @@ export async function POST(request: NextRequest) {
     }
     chunks.push(next.value);
   }
-  let body: { dataUrl?: unknown; name?: unknown };
+  let body: { dataUrl?: unknown; name?: unknown } | null;
   try {
-    body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dataUrl?: unknown; name?: unknown };
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dataUrl?: unknown; name?: unknown } | null;
   } catch {
+    return NextResponse.json({ error: "Invalid screenshot request." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid screenshot request." }, { status: 400 });
   }
 

@@ -9,6 +9,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { localizedError } from "@/lib/userErrors";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { fileBackupName, folderBackupName, type FileBackupMeta } from "@/lib/fileBackupRules";
 import {
@@ -100,7 +101,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
       if (!bytes) throw new Error(t("backups.missing"));
       await work(bytes);
     } catch (error) {
-      if (mountedRef.current) setProblem(error instanceof Error ? error.message : String(error));
+      if (mountedRef.current) setProblem(localizedError(error instanceof Error ? error.message : String(error)));
     } finally {
       if (mountedRef.current) setBusy(null);
     }
@@ -129,7 +130,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
     try {
       await deleteFileBackups([backup.id]);
     } catch (error) {
-      if (mountedRef.current) setProblem(error instanceof Error ? error.message : String(error));
+      if (mountedRef.current) setProblem(localizedError(error instanceof Error ? error.message : String(error)));
     } finally {
       if (mountedRef.current) setBusy(null);
     }
@@ -163,7 +164,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
         onPointerDown={(event) => event.stopPropagation()}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
-          <strong>
+          <strong title={scope ? t("backups.titleOf", { name: scope.name }) : undefined}>
             <History size={18} aria-hidden="true" />
             {scope ? t("backups.titleOf", { name: scope.name }) : t("backups.title")}
           </strong>
@@ -187,7 +188,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
                       : <span className="file-backup-picture" aria-hidden="true" />}
                     <span className="file-backup-text">
                       <strong>{when(backup.createdAt)}</strong>
-                      <span>
+                      <span title={fileBackupName(backup)}>
                         {backup.kind === "overwrite" ? t("backups.kindOverwrite") : t("backups.kindSnapshot")}
                         {" · "}
                         {fileBackupName(backup)}
@@ -218,7 +219,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("backups.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("backups.close")} onClick={onClose} />
     </div>
   );
 }

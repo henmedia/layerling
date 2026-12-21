@@ -112,13 +112,15 @@ export function joinOpenEnds(profile: SketchProfile, pointId: string): SketchPro
   return {
     ...profile,
     points: profile.points.filter((point) => point.id !== pointId).map((point) => (point.id === target.id ? merged : point)),
-    segments: profile.segments.map((segment) => {
+    segments: profile.segments.flatMap((segment) => {
       const joined = {
         ...segment,
         startId: segment.startId === pointId ? target.id : segment.startId,
         endId: segment.endId === pointId ? target.id : segment.endId,
       };
-      return segment.id === turns?.id ? { ...joined, startId: joined.endId, endId: joined.startId } : joined;
+      // A construction line that ran between the two open ends collapses to zero length once they merge.
+      if (joined.startId === joined.endId) return [];
+      return [segment.id === turns?.id ? { ...joined, startId: joined.endId, endId: joined.startId } : joined];
     }),
   };
 }

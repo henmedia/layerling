@@ -96,7 +96,7 @@ Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-
 
 ### layerling fonctionne-t-il sans internet ?
 
-Oui, après la première visite il démarre sans réseau, de préférence installé comme application. Une seule chose n'est chargée qu'au moment où elle sert pour la première fois : le noyau CAO pour le premier export STEP, environ 22 Mo.
+Oui, après la première visite il démarre sans réseau, de préférence installé comme application — une fois la copie hors ligne enregistrée en arrière-plan, le noyau CAO est lui aussi conservé sur votre ordinateur. Seuls les jeux de caractères japonais et chinois et les images du guide sont chargés à la demande.
 
 Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-install#installation-en-tant-qu-application)
 
@@ -120,7 +120,7 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
 
-Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés.
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare.
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous regardiez de derrière ou de côté, le design pivote pour y arriver. Pour garder la vue tournée comme elle est, ouvrez les réglages et, sous {{ui:workspace.appearance}}, activez {{ui:workspace.viewCubeKeepsTurn}} : Haut et Bas, ainsi que les touches [[5]] et [[6]], regardent alors droit vers le bas ou vers le haut et gardent la rotation, arrondie au quart de tour le plus proche.
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
+### Cliquer sur une face du cube de vue verrouille la vue. Comment la tourner librement ?
+
+Avec {{ui:workspace.viewCubeLocksSideView}} activé (désactivé par défaut), un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
+### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
+
+Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesHatch}}, ce qui empêche le scintillement des faces alignées et met en évidence par des hachures diagonales calmes les faces planes superposées des corps sélectionnés par rapport aux autres corps visibles (les maillages très fins de plus de 20 000 triangles sont ignorés). Choisissez {{ui:workspace.flushFacesCalm}} si vous préférez une vue calme sans aucun repère, ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
+
+Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
+
+[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
+
+Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
+
+### Puis-je déplacer les panneaux d'outils ou les menus sur un deuxième écran ?
+
+Non. Comme layerling fonctionne dans le navigateur plutôt que comme une application de bureau native, les navigateurs n'autorisent pas à faire glisser des panneaux hors de la fenêtre du navigateur vers un autre écran et limitent les fenêtres contextuelles ou séparées parce qu'elles sont souvent utilisées de façon abusive — et chaque navigateur les gère différemment. Placer les menus interactifs dans des fenêtres séparées empêcherait aussi de glisser des formes sur le plan de travail, ferait perdre le focus clavier aux raccourcis et introduirait des bogues propres à chaque navigateur. Pour travailler sur deux écrans, utilisez {{ui:camera.secondView}} dans la barre de vue afin d'ouvrir une deuxième vue 3D du modèle dans sa propre fenêtre ; dans la fenêtre principale, les panneaux d'outils peuvent être déplacés librement ou repliés pour dégager le plan de travail.
+
+Pour en savoir plus : [Une deuxième vue dans sa propre fenêtre](chapter:view-and-workplane#une-deuxieme-vue-dans-sa-propre-fenetre)
 
 ## IA
 
@@ -190,13 +214,13 @@ Pour en savoir plus : [Historique enregistré](chapter:view-and-workplane#histor
 
 ### Que faire quand le stockage du navigateur est plein ?
 
-Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
+Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. La note rouge de l'éditeur a pour cela le bouton {{ui:notice.designNotSavedSaveCopy}} : il télécharge le design tel qu'il est maintenant, sans son historique, et cela fonctionne même quand le stockage est plein. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le stockage du navigateur pour layerling.com est alors endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
+Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -258,7 +282,7 @@ Pour en savoir plus : [Vérifier l'impression](chapter:printing#verifier-l-impre
 
 ### Comment bien importer un SVG ?
 
-Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}.
+Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}. Convertissez d'abord le texte en tracés dans le logiciel de dessin : les lettres restées du texte ne sont pas lues.
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
@@ -318,7 +342,7 @@ Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièce
 
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
-Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, ou un cylindre tourné ou groupé, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
+Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 
@@ -368,9 +392,15 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 ### Comment placer un trou au centre d'un triangle ?
 
-{{ui:editor.tool.align}} centre d'après le cadre qui entoure une forme. Sur un triangle, le milieu de ce cadre n'est pas le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Pour un {{ui:shape.polygon}} à trois côtés égaux : centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, puis déplacez-le de {{ui:prop.length}} divisé par 6 vers le côté plat qui suit {{ui:prop.width}}. Faites-le avant de tourner le triangle. Les trois côtés sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm, et le trou se déplace de 4,33 mm.
+{{ui:editor.tool.align}} centre déjà un {{ui:shape.polygon}} à trois côtés sur son centre géométrique naturel — le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, et il se place exactement au milieu sans décalage supplémentaire. Les trois côtés d'un {{ui:shape.polygon}} sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm.
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
+
+### Pourquoi les lignes de mon esquisse sont-elles fines et en pointillés, et pourquoi n’en sort-il aucun corps ?
+
+{{ui:sketch.construction}} est activé dans le groupe {{ui:sketch.group.draw}} : les nouvelles lignes sont alors des lignes de construction, tracées fines et en pointillés, qui ne font jamais partie du corps. Désactivez-le avec son bouton ou avec [[6]] (tant qu’aucune ligne n’est en cours de tracé). Une ligne déjà tracée redevient normale si vous cliquez dessus et choisissez {{ui:sketch.makeSolid}} ; pour plusieurs lignes, entourez-les d’abord d’un cadre avec {{ui:sketch.select}}. Fermez ensuite le contour et cliquez sur {{ui:sketch.finishSketch}}.
+
+Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-construction)
 
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
@@ -420,11 +450,35 @@ L’enroulement fige le texte en un maillage : ses réglages de texte disparaiss
 
 Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
 
+### Je ne trouve plus une pièce. Où est-elle ?
+
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+
+Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
+
+### Comment saisir une unité ou un pourcentage dans un champ de mesure ?
+
+Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) et la convertit dans l'unité du champ, y compris les fractions de pouce (`1 5/8 in`), plusieurs unités (`1 ft 2 in`) et les sommes (`1 in + 3 mm`). Un pourcentage s'applique à la valeur actuelle : `50%` la divise par deux, `110%` ajoute un dixième et `(40+10)%` fonctionne aussi. Une somme avec un signe pour cent comme `10+10%` n'est pas interprétée car elle pourrait vouloir dire 10,1 ou 11 : saisissez `110%` ou `10*1.1` à la place.
+
+Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
+
+### Comment encastrer un texte à fleur dans une autre pièce ?
+
+Place le texte de façon qu'il pénètre dans la pièce aussi profondément que tu veux l'encastrer, sa face supérieure affleurant la surface. Sélectionne le texte et la pièce, clique sur {{ui:editor.tool.cutOut}}, laisse {{ui:cutOut.clearance}} à 0 et clique sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que tu peux colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
+
+Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
 
 Pour l'imprimante, 3MF ou STL. 3MF garde chaque corps comme une pièce avec son nom et sa couleur ; STL est un seul maillage d'une seule couleur. OBJ transporte aussi les couleurs. STEP est destiné à d'autres logiciels de CAO : il contient la géométrie exacte avec les congés et les chanfreins.
+
+Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+
+### Pourquoi mon STL est-il dix fois trop grand ou trop petit ?
+
+Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm. Si un programme lit les nombres comme des pouces, le modèle apparaît 25,4 fois trop grand : une pièce haute de 3,5 pouces (88,9 mm) arrive à environ 90 pouces. Choisissez aussi les millimètres là-bas.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
@@ -440,7 +494,7 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Tu importes le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisis donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans ton imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 

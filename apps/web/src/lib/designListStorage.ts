@@ -18,6 +18,24 @@ export function projectListForLocalStorage<T extends ListedProject>(projects: T[
   return projects.map((project) => (isInlineThumbnail(project.thumbnailUrl) ? { ...project, thumbnailUrl: null } : project));
 }
 
+/**
+ * Whether two project lists differ in any field, without serializing inline data-URL thumbnails
+ * into JSON on every list save. Matches `JSON.stringify(a) !== JSON.stringify(b)`.
+ */
+export function projectListsDiffer<T extends ListedProject>(a: readonly T[], b: readonly T[]): boolean {
+  if (a.length !== b.length) return true;
+  for (let index = 0; index < a.length; index += 1) {
+    const left = a[index];
+    const right = b[index];
+    if (left === right) continue;
+    if (left.thumbnailUrl !== right.thumbnailUrl) return true;
+    const leftLite = isInlineThumbnail(left.thumbnailUrl) ? { ...left, thumbnailUrl: null } : left;
+    const rightLite = isInlineThumbnail(right.thumbnailUrl) ? { ...right, thumbnailUrl: null } : right;
+    if (JSON.stringify(leftLite) !== JSON.stringify(rightLite)) return true;
+  }
+  return false;
+}
+
 /** Gives each card without a picture the one kept for it, if there is one. Unchanged cards stay the same object. */
 export function withStoredThumbnails<T extends ListedProject>(projects: T[], thumbnails: ReadonlyMap<string, string>): T[] {
   let changed = false;
@@ -81,4 +99,16 @@ export function hiddenCopiesOf(design: { name: string; createdAt: number }, cand
 export function orphanedProjectIds(listedIds: Iterable<string>, storedIds: Iterable<string>): string[] {
   const listed = new Set(listedIds);
   return [...new Set(storedIds)].filter((id) => !listed.has(id));
+}
+
+/**
+ * Filters a parsed `layerling.projects` JSON value to valid object entries with string `id` and `name`.
+ * Guards against non-array values or individual `null`/primitive elements throwing and hiding every design.
+ */
+export function validStoredProjectEntries<T extends { id?: unknown; name?: unknown }>(parsed: unknown): T[] {
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (entry): entry is T =>
+      Boolean(entry) && typeof entry === "object" && !Array.isArray(entry) && typeof (entry as { id?: unknown }).id === "string" && typeof (entry as { name?: unknown }).name === "string",
+  );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, Download, Home, PlusCircle } from "lucide-react";
 import { guideHref } from "@/lib/guideLinks";
 import { getLanguage, t } from "@/lib/i18n";
 import { PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { isWebGLContextError } from "@/lib/webglError";
 
@@ -14,30 +15,79 @@ type ProjectRecord = {
   skfPackage?: ArrayBuffer | Uint8Array;
 };
 
-/** The design as it was last saved in the browser, as a .lyl file's bytes; null when there is none. */
-async function storedProjectPackage(projectId: string): Promise<Uint8Array | null> {
-  if (typeof window === "undefined" || !window.indexedDB) return null;
+const SAFE_MODE_DB_OPEN_TIMEOUT_MS = 5000;
+
+type StoredProjectPackageResult =
+  | { status: "ok"; bytes: Uint8Array }
+  | { status: "missing" }
+  | { status: "unanswered" };
+
+/** The design as it was last saved in the browser, as a .lyl file's bytes, or why it could not be read. */
+async function storedProjectPackage(projectId: string): Promise<StoredProjectPackageResult> {
   try {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    if (typeof window === "undefined" || !window.indexedDB) return { status: "missing" };
+    const opened = await new Promise<IDBDatabase | "unanswered">((resolve, reject) => {
       const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      let settled = false;
+      const finish = (done: () => void) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        done();
+      };
+      const timer = setTimeout(() => {
+        finish(() => resolve("unanswered"));
+      }, SAFE_MODE_DB_OPEN_TIMEOUT_MS);
+      request.onupgradeneeded = () => {
+        // Without a version, opening a missing database would create an empty v1 database; abort instead.
+        request.transaction?.abort();
+      };
+      request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
+        finish(() => resolve(request.result));
+      };
+      request.onerror = () => {
+        finish(() => reject(request.error ?? new Error("Could not open project shape storage")));
+      };
+      request.onblocked = () => {
+        finish(() => resolve("unanswered"));
+      };
     });
+    if (opened === "unanswered") return { status: "unanswered" };
+    const db = opened;
     try {
-      if (!db.objectStoreNames.contains("projectShapes")) return null;
-      const record = await new Promise<ProjectRecord | undefined>((resolve, reject) => {
-        const request = db.transaction("projectShapes", "readonly").objectStore("projectShapes").get(projectId);
-        request.onsuccess = () => resolve(request.result as ProjectRecord | undefined);
-        request.onerror = () => reject(request.error);
+      if (!db.objectStoreNames.contains("projectShapes")) return { status: "missing" };
+      // The database opened, so a read that fails or hangs is storage not answering, not a design never saved (GP25-02 review).
+      const record = await new Promise<ProjectRecord | undefined | "unanswered">((resolve) => {
+        const timer = setTimeout(() => resolve("unanswered"), SAFE_MODE_DB_OPEN_TIMEOUT_MS);
+        const done = (value: ProjectRecord | undefined | "unanswered") => {
+          clearTimeout(timer);
+          resolve(value);
+        };
+        try {
+          const transaction = db.transaction("projectShapes", "readonly");
+          const request = transaction.objectStore("projectShapes").get(projectId);
+          request.onsuccess = () => done(request.result as ProjectRecord | undefined);
+          request.onerror = () => done("unanswered");
+          transaction.onerror = () => done("unanswered");
+          transaction.onabort = () => done("unanswered");
+        } catch {
+          done("unanswered");
+        }
       });
+      if (record === "unanswered") return { status: "unanswered" };
       const stored = record?.lylPackage ?? record?.skfPackage;
-      if (!stored) return null;
-      return stored instanceof Uint8Array ? stored : new Uint8Array(stored);
+      if (!stored) return { status: "missing" };
+      const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
+      return bytes.byteLength > 0 ? { status: "ok", bytes } : { status: "missing" };
     } finally {
       db.close();
     }
   } catch {
-    return null;
+    return { status: "missing" };
   }
 }
 
@@ -68,29 +118,38 @@ export type SafeModeScreenProps = {
  * what helps on the computer, and leaves out "Start a new design", which would stop the same way.
  */
 export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard, onNewEmptyProject }: SafeModeScreenProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const movable = useMovablePanel<HTMLDivElement>("layerling.safeModePosition", { floatingStyle: { position: "absolute", margin: 0 } });
-  const [backup, setBackup] = useState<"idle" | "busy" | "missing">("idle");
+  const [backup, setBackup] = useState<"idle" | "busy" | "missing" | "unanswered">("idle");
   const noWebGL = isWebGLContextError(error);
+  useModalDialog(dialogRef, { focusOnOpen: movable.panelRef });
 
   const downloadBackup = async () => {
     if (!projectId) return;
     setBackup("busy");
-    const bytes = await storedProjectPackage(projectId);
-    if (bytes && bytes.byteLength > 0) {
-      saveBytes(bytes, projectName || "layerling");
-      setBackup("idle");
-    } else {
+    try {
+      const result = await storedProjectPackage(projectId);
+      if (result.status === "ok") {
+        saveBytes(result.bytes, projectName || "layerling");
+        setBackup("idle");
+      } else if (result.status === "unanswered") {
+        setBackup("unanswered");
+      } else {
+        setBackup("missing");
+      }
+    } catch {
       setBackup("missing");
     }
   };
 
   return (
-    <div className="workspace-modal safe-mode-screen" role="alertdialog" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
+    <div ref={dialogRef} className="workspace-modal safe-mode-screen" role="alertdialog" aria-modal="true" aria-labelledby="safe-mode-title" aria-describedby="safe-mode-description">
       <div className="workspace-modal-backdrop" aria-hidden="true" />
       <div
         className={`workspace-modal-card safe-mode-card ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         ref={movable.panelRef}
         style={movable.style}
+        tabIndex={-1}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="safe-mode-title"><AlertTriangle size={20} aria-hidden="true" />{t(noWebGL ? "crash.webgl.title" : "crash.title")}</strong>
@@ -120,6 +179,7 @@ export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard,
             </details>
           ) : null}
           {backup === "missing" ? <p className="safe-mode-note" role="status">{t("crash.backupMissing")}</p> : null}
+          {backup === "unanswered" ? <p className="safe-mode-note" role="status">{t("crash.backupUnanswered")}</p> : null}
           <div className="safe-mode-actions">
             {projectId ? (
               <button type="button" className="primary" onClick={downloadBackup} disabled={backup === "busy"}>

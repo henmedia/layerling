@@ -181,7 +181,13 @@ export function ShellScoopsEditor({
   const [picked, setPicked] = useState<number | null>(null);
   const shown = walls ?? shellGridWalls(across, along, width, depth);
   const room = shellWallRoom(width, depth, shown, thickness);
-  if (!room || width < 4 || depth < 4) return null;
+  const takeAll = scoops.length > 0 ? (
+    <button type="button" disabled={disabled} data-testid="shell-scoops-none" onClick={() => onChange([])}>
+      <Eraser size={15} strokeWidth={2.5} /><span>{t("shell.scoopsNone")}</span>
+    </button>
+  ) : null;
+  // An inside too small for the plan: scoops set before can still be taken away, or their error could not be cleared.
+  if (!room || width < 4 || depth < 4) return takeAll ? <div className="shell-walls-actions">{takeAll}</div> : null;
   // A box with one compartment needs no picking.
   const index = room.compartments.length === 1 ? 0 : picked !== null && picked < room.compartments.length ? picked : null;
   const compartment = index === null ? undefined : room.compartments[index];
@@ -197,7 +203,8 @@ export function ShellScoopsEditor({
         thickness={thickness}
         scoops={scoops}
         pick={index === null ? null : { type: "compartment", index }}
-        disabled
+        disabled={disabled}
+        wallsDisabled
         label={t("shell.wallsPlan")}
         wallLabel={(entry, position) => t(entry.dir === "x" ? "shell.wallAcross" : "shell.wallAlong", { number: position + 1 })}
         compartmentLabel={(entry, position) => t("shell.compartment", { number: position + 1, width: length(entry.maxX - entry.minX), depth: length(entry.maxZ - entry.minZ) })}
@@ -220,11 +227,7 @@ export function ShellScoopsEditor({
         <button type="button" disabled={disabled} data-testid="shell-scoops-all" onClick={() => onChange(room.compartments.reduce<ShellScoop[]>((list, entry) => shellScoopsWith(list, entry, shellScoopSidesOf(entry, scoops).length > 0 ? shellScoopSidesOf(entry, scoops) : ["front"]), []))}>
           <Plus size={15} strokeWidth={2.5} /><span>{t("shell.scoopsAll")}</span>
         </button>
-        {scoops.length > 0 ? (
-          <button type="button" disabled={disabled} data-testid="shell-scoops-none" onClick={() => onChange([])}>
-            <Eraser size={15} strokeWidth={2.5} /><span>{t("shell.scoopsNone")}</span>
-          </button>
-        ) : null}
+        {takeAll}
       </div>
     </div>
   );

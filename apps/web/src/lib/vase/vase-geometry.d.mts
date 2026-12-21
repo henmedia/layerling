@@ -46,6 +46,8 @@ export type VaseSettings = Record<VaseNumberKey, number> & Record<VaseChoiceKey,
   leafPoints: number[][] | null;
   /** One's own picture for the relief (effect "bild"), see vase-own-picture.mjs; null: none yet. */
   patternImage: VaseOwnPicture | null;
+  /** Version gate for vases created since 1.209.0 (slit chord clamp, aligned segment cap, wavy spoke-window refinement); missing on older saved designs so released vases stay bit-identical. */
+  vaseV2?: true;
 };
 
 export const DEFAULTS: Readonly<VaseSettings>;

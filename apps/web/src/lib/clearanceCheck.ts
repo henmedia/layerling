@@ -47,6 +47,11 @@ export type ClearanceOptions = {
   searchLength: number;
   /** At most this many triangles in a pair; a pair above it is not checked (see ClearanceResult.unchecked). */
   triangleLimit: number;
+  /**
+   * The middles of the build plates in the scene (x, z) when the design has more than one: parts on different plates
+   * print separately and are never compared against each other. Null or one: the design is one plate.
+   */
+  plateCenters?: Array<[number, number]> | null;
 };
 
 export type ClearancePart = {
@@ -98,6 +103,9 @@ export function normalizeClearanceOptions(given: Partial<ClearanceOptions> = {})
     splitParts: given.splitParts !== false,
     searchLength: number(given.searchLength, CLEARANCE_SEARCH_MM, [0.1, 100]),
     triangleLimit: Math.round(number(given.triangleLimit, 250_000, [1_000, 10_000_000])),
+    plateCenters: Array.isArray(given.plateCenters) && given.plateCenters.length > 1
+      && given.plateCenters.every((center) => Array.isArray(center) && center.length === 2 && center.every((value) => typeof value === "number" && Number.isFinite(value)))
+      ? (given.plateCenters as Array<[number, number]>) : null,
   };
 }
 
@@ -122,10 +130,13 @@ export function clearancePartName(name: string, part: number | null, partLabel: 
   return part === null ? name : `${name} · ${partLabel(part)}`;
 }
 
+/** Float32 vertex rounding margin (mm) so an exact gap equal to `threshold` is not falsely flagged as too tight. */
+const CLEARANCE_THRESHOLD_TOLERANCE = 1e-4;
+
 /** A measured gap: touching below CLEARANCE_TOUCH_MM, too tight below the threshold, else fine. */
 export function classifyClearanceGap(gap: number, threshold: number): "touching" | "tight" | "fine" {
   if (gap < CLEARANCE_TOUCH_MM) return "touching";
-  return gap < threshold ? "tight" : "fine";
+  return gap < threshold - CLEARANCE_THRESHOLD_TOLERANCE ? "tight" : "fine";
 }
 
 /** The result in the order it is listed: overlaps (largest first), touching, too tight and fine (narrowest first). */
@@ -213,7 +224,7 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
 }
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
-type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null };
+type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number };
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -244,11 +255,269 @@ export function closestPointGeometry(solid: ManifoldSolid) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.triVerts), 1));
+    geometry.computeBoundingBox();
     geometry.boundsTree = new MeshBVH(geometry);
     return geometry;
   } finally {
     disposeManifold(mesh);
   }
+}
+
+function boxDistance(a: THREE.Box3, b: THREE.Box3) {
+  const dx = a.max.x < b.min.x ? b.min.x - a.max.x : b.max.x < a.min.x ? a.min.x - b.max.x : 0;
+  const dy = a.max.y < b.min.y ? b.min.y - a.max.y : b.max.y < a.min.y ? a.min.y - b.max.y : 0;
+  const dz = a.max.z < b.min.z ? b.min.z - a.max.z : b.max.z < a.min.z ? a.min.z - b.max.z : 0;
+  return Math.hypot(dx, dy, dz);
+}
+
+const _segD1 = new THREE.Vector3();
+const _segD2 = new THREE.Vector3();
+const _segR = new THREE.Vector3();
+
+/** Closest points on segments (p1, q1) and (p2, q2) (Ericson, Real-Time Collision Detection §5.1.9); returns squared distance. */
+function closestSegmentSegmentSq(
+  p1: THREE.Vector3,
+  q1: THREE.Vector3,
+  p2: THREE.Vector3,
+  q2: THREE.Vector3,
+  c1: THREE.Vector3,
+  c2: THREE.Vector3,
+) {
+  _segD1.subVectors(q1, p1);
+  _segD2.subVectors(q2, p2);
+  _segR.subVectors(p1, p2);
+  const a = _segD1.dot(_segD1);
+  const e = _segD2.dot(_segD2);
+  const f = _segD2.dot(_segR);
+  let s = 0;
+  let t = 0;
+  if (a <= 1e-18 && e <= 1e-18) {
+    c1.copy(p1);
+    c2.copy(p2);
+    return c1.distanceToSquared(c2);
+  }
+  if (a <= 1e-18) {
+    t = Math.min(1, Math.max(0, f / e));
+  } else {
+    const c = _segD1.dot(_segR);
+    if (e <= 1e-18) {
+      s = Math.min(1, Math.max(0, -c / a));
+    } else {
+      const b = _segD1.dot(_segD2);
+      const denom = a * e - b * b;
+      s = denom > 1e-18 ? Math.min(1, Math.max(0, (b * f - c * e) / denom)) : 0;
+      t = (b * s + f) / e;
+      if (t < 0) {
+        t = 0;
+        s = Math.min(1, Math.max(0, -c / a));
+      } else if (t > 1) {
+        t = 1;
+        s = Math.min(1, Math.max(0, (b - c) / a));
+      }
+    }
+  }
+  c1.copy(p1).addScaledVector(_segD1, s);
+  c2.copy(p2).addScaledVector(_segD2, t);
+  return c1.distanceToSquared(c2);
+}
+
+const _triTmp = new THREE.Vector3();
+const _triC1 = new THREE.Vector3();
+const _triC2 = new THREE.Vector3();
+const _triE1 = new THREE.Vector3();
+const _triE2 = new THREE.Vector3();
+const _triN = new THREE.Vector3();
+const _triHit = new THREE.Vector3();
+
+function checkEdgePiercesTriangle(
+  p: THREE.Vector3,
+  q: THREE.Vector3,
+  tri: THREE.Triangle,
+  normal: THREE.Vector3,
+  outEdge: THREE.Vector3,
+  outTri: THREE.Vector3,
+  bestSq: number,
+) {
+  const dp = (p.x - tri.a.x) * normal.x + (p.y - tri.a.y) * normal.y + (p.z - tri.a.z) * normal.z;
+  const dq = (q.x - tri.a.x) * normal.x + (q.y - tri.a.y) * normal.y + (q.z - tri.a.z) * normal.z;
+  if (!((dp > 0 && dq < 0) || (dp < 0 && dq > 0))) return bestSq;
+  const t = dp / (dp - dq);
+  _triHit.set(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t);
+  tri.closestPointToPoint(_triHit, _triTmp);
+  const dSq = _triHit.distanceToSquared(_triTmp);
+  if (dSq < bestSq) {
+    outEdge.copy(_triHit);
+    outTri.copy(_triTmp);
+    return dSq;
+  }
+  return bestSq;
+}
+
+/**
+ * Exact squared distance between two triangles in the same frame, returning actual closest points on each triangle.
+ * Unlike three-mesh-bvh's ExtendedTriangle.intersectsTriangle, every candidate point lies on its triangle and is
+ * measured directly, so disjoint nearly-coplanar triangles on rotated faces cannot falsely report distance 0.
+ */
+function triangleToTriangleDistanceSq(triA: THREE.Triangle, triB: THREE.Triangle, outA: THREE.Vector3, outB: THREE.Vector3) {
+  let bestSq = Infinity;
+  const vertsA = [triA.a, triA.b, triA.c] as const;
+  const vertsB = [triB.a, triB.b, triB.c] as const;
+
+  for (let i = 0; i < 3; i += 1) {
+    const vB = vertsB[i];
+    triA.closestPointToPoint(vB, _triTmp);
+    const dSq = vB.distanceToSquared(_triTmp);
+    if (dSq < bestSq) {
+      bestSq = dSq;
+      outA.copy(_triTmp);
+      outB.copy(vB);
+      if (bestSq === 0) return 0;
+    }
+  }
+  for (let i = 0; i < 3; i += 1) {
+    const vA = vertsA[i];
+    triB.closestPointToPoint(vA, _triTmp);
+    const dSq = vA.distanceToSquared(_triTmp);
+    if (dSq < bestSq) {
+      bestSq = dSq;
+      outA.copy(vA);
+      outB.copy(_triTmp);
+      if (bestSq === 0) return 0;
+    }
+  }
+  for (let i = 0; i < 3; i += 1) {
+    const p1 = vertsA[i];
+    const q1 = vertsA[(i + 1) % 3];
+    for (let j = 0; j < 3; j += 1) {
+      const p2 = vertsB[j];
+      const q2 = vertsB[(j + 1) % 3];
+      const dSq = closestSegmentSegmentSq(p1, q1, p2, q2, _triC1, _triC2);
+      if (dSq < bestSq) {
+        bestSq = dSq;
+        outA.copy(_triC1);
+        outB.copy(_triC2);
+        if (bestSq === 0) return 0;
+      }
+    }
+  }
+  if (bestSq > 1e-12) {
+    _triE1.subVectors(triA.b, triA.a);
+    _triE2.subVectors(triA.c, triA.a);
+    _triN.crossVectors(_triE1, _triE2);
+    if (_triN.lengthSq() > 1e-24) {
+      for (let j = 0; j < 3; j += 1) {
+        bestSq = checkEdgePiercesTriangle(vertsB[j], vertsB[(j + 1) % 3], triA, _triN, outB, outA, bestSq);
+        if (bestSq <= 1e-12) return bestSq;
+      }
+    }
+    _triE1.subVectors(triB.b, triB.a);
+    _triE2.subVectors(triB.c, triB.a);
+    _triN.crossVectors(_triE1, _triE2);
+    if (_triN.lengthSq() > 1e-24) {
+      for (let i = 0; i < 3; i += 1) {
+        bestSq = checkEdgePiercesTriangle(vertsA[i], vertsA[(i + 1) % 3], triB, _triN, outA, outB, bestSq);
+        if (bestSq <= 1e-12) return bestSq;
+      }
+    }
+  }
+  return bestSq;
+}
+
+function readTriangle(tri: THREE.Triangle, triIndex: number, index: THREE.BufferAttribute, pos: THREE.BufferAttribute) {
+  const base = triIndex * 3;
+  const i0 = index.getX(base);
+  const i1 = index.getX(base + 1);
+  const i2 = index.getX(base + 2);
+  tri.a.fromBufferAttribute(pos, i0);
+  tri.b.fromBufferAttribute(pos, i1);
+  tri.c.fromBufferAttribute(pos, i2);
+}
+
+/**
+ * Closest pair of points between two indexed BVH geometries in the same world frame, within `maxThreshold`
+ * (stopping early once a pair closer than `minThreshold` is found). Shared by clearanceCheck and printCheck.
+ */
+export function closestPointsBetweenGeometries(
+  geoA: THREE.BufferGeometry,
+  geoB: THREE.BufferGeometry,
+  minThreshold: number,
+  maxThreshold: number,
+): { distance: number; pointA: ClearanceVec3; pointB: ClearanceVec3 } | null {
+  const bvhA = geoA.boundsTree as MeshBVH | undefined;
+  const bvhB = geoB.boundsTree as MeshBVH | undefined;
+  const indexA = geoA.index;
+  const indexB = geoB.index;
+  const posA = geoA.attributes.position as THREE.BufferAttribute | undefined;
+  const posB = geoB.attributes.position as THREE.BufferAttribute | undefined;
+  if (!bvhA || !bvhB || !indexA || !indexB || !posA || !posB) return null;
+  if (!geoB.boundingBox) geoB.computeBoundingBox();
+  const boundsB = geoB.boundingBox;
+  if (!boundsB) return null;
+
+  let closestDistance = Infinity;
+  let found = false;
+  const bestA = new THREE.Vector3();
+  const bestB = new THREE.Vector3();
+  const candA = new THREE.Vector3();
+  const candB = new THREE.Vector3();
+  const leafBoxA = new THREE.Box3();
+  const triA = new THREE.Triangle();
+  const triB = new THREE.Triangle();
+
+  bvhA.shapecast({
+    boundsTraverseOrder: (box) => boxDistance(box, boundsB),
+    intersectsBounds: (box, isLeaf, score) => {
+      const dist = score ?? boxDistance(box, boundsB);
+      if (dist < closestDistance && dist <= maxThreshold) {
+        if (isLeaf) leafBoxA.copy(box);
+        return true;
+      }
+      return false;
+    },
+    intersectsRange: (offsetA, countA, _contained, _depth, _nodeIndex, leafBox) => {
+      // A root that is itself a leaf (10 triangles or fewer: a pyramid, a wedge) never passes intersectsBounds,
+      // so the leaf's box comes from here (cross-read gp19-10: a pyramid first found no contact at all).
+      if (leafBox) leafBoxA.copy(leafBox);
+      else if (geoA.boundingBox) leafBoxA.copy(geoA.boundingBox);
+      let stop = false;
+      bvhB.shapecast({
+        boundsTraverseOrder: (box) => boxDistance(leafBoxA, box),
+        intersectsBounds: (box, _isLeaf, score) => {
+          const dist = score ?? boxDistance(leafBoxA, box);
+          return dist < closestDistance && dist <= maxThreshold;
+        },
+        intersectsRange: (offsetB, countB) => {
+          for (let iB = offsetB, endB = offsetB + countB; iB < endB; iB += 1) {
+            readTriangle(triB, iB, indexB, posB);
+            for (let iA = offsetA, endA = offsetA + countA; iA < endA; iA += 1) {
+              readTriangle(triA, iA, indexA, posA);
+              const distSq = triangleToTriangleDistanceSq(triA, triB, candA, candB);
+              const dist = Math.sqrt(distSq);
+              if (dist < closestDistance && dist <= maxThreshold) {
+                closestDistance = dist;
+                bestA.copy(candA);
+                bestB.copy(candB);
+                found = true;
+                if (dist < minThreshold) {
+                  stop = true;
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        },
+      });
+      return stop;
+    },
+  });
+
+  if (!found || closestDistance > maxThreshold) return null;
+  return {
+    distance: closestDistance,
+    pointA: [bestA.x, bestA.y, bestA.z],
+    pointB: [bestB.x, bestB.y, bestB.z],
+  };
 }
 
 /**
@@ -392,6 +661,16 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       if (!solid) continue;
       created.push(solid);
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
+      const centers = options.plateCenters;
+      let plate = 0;
+      if (centers && centers.length > 1) {
+        const wholeBox = boxOf(solid);
+        const x = (wholeBox.min[0] + wholeBox.max[0]) / 2;
+        const z = (wholeBox.min[2] + wholeBox.max[2]) / 2;
+        centers.forEach(([cx, cz], index) => {
+          if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
+        });
+      }
       const pieces = options.splitParts ? separateParts(runtime, solid, created) : [solid];
       pieces.forEach((piece, index) => {
         const part = pieces.length > 1 ? index + 1 : null;
@@ -404,15 +683,19 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           triangles: piece.numTri(),
           solid: piece,
           geometry: null,
+          plate,
         });
       });
     }
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, ...part }) => part), tooFew: parts.length < 2 };
-    const identity = new THREE.Matrix4();
+    const perPlate = new Map<number, number>();
+    for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
+    const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, ...part }) => part), tooFew: !hasSamePlatePair };
     const shapeOf = new Map(shapes.map((shape) => [shape.id, shape]));
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
         const a = parts[i], b = parts[j];
+        if (a.plate !== b.plate) continue;
         // A support rib and the part it holds (Discussion #1385): its bridges reach into the part on purpose.
         const shapeA = shapeOf.get(a.id), shapeB = shapeOf.get(b.id);
         if (shapeA && shapeB && supportRibHolds(shapeA, shapeB)) continue;
@@ -447,17 +730,14 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
             });
             continue;
           }
-          const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-          const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-          const bvh = partGeometry(a).boundsTree as MeshBVH;
-          const found = bvh.closestPointToGeometry(partGeometry(b), identity, hitA, hitB, 1e-9, options.searchLength);
-          if ((!found || hitA.distance > options.searchLength) && volume <= 0) {
+          const found = closestPointsBetweenGeometries(partGeometry(a), partGeometry(b), 1e-9, options.searchLength);
+          if ((!found || found.distance > options.searchLength) && volume <= 0) {
             result.clearCount += 1;
             continue;
           }
-          const pointA: ClearanceVec3 = [hitA.point.x, hitA.point.y, hitA.point.z];
-          const pointB: ClearanceVec3 = [hitB.point.x, hitB.point.y, hitB.point.z];
-          const gap = found ? hitA.distance : 0;
+          const pointA: ClearanceVec3 = found ? found.pointA : [0, 0, 0];
+          const pointB: ClearanceVec3 = found ? found.pointB : [0, 0, 0];
+          const gap = found ? found.distance : 0;
           const kind = volume > 0 ? "touching" : classifyClearanceGap(gap, options.threshold);
           if (kind === "touching") result.touching.push({ a: a.key, b: b.key, point: found ? pointA : null });
           else (kind === "tight" ? result.tight : result.fine).push({ a: a.key, b: b.key, gapMm: gap, pointA, pointB, direction: clearanceDirection(pointA, pointB) });

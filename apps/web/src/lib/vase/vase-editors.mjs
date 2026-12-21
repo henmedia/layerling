@@ -45,6 +45,15 @@ function svgEl(name, attrs = {}, parent) {
 }
 const pathOf = (pts, closed) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(3)}`).join('') + (closed ? 'Z' : '')
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+/** Captures a pointer for a drag; a pointer already gone (a touch lifted before the handler ran) throws, and the drag then follows it without. */
+function capturePointer(element, pointerId) {
+  try {
+    element.setPointerCapture(pointerId)
+  } catch {
+    // Nothing to capture any more.
+  }
+}
+
 /** Number format of the language the drawing boards show right now (every drawing board sets it when it is created). */
 let numberLocale = 'de-DE'
 const nf = (v, digits = 1) => v.toLocaleString(numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: digits })
@@ -854,7 +863,7 @@ function drawingBoard(api) {
           event.stopPropagation()
           selected = i
           drag = { kind: 'point', index: i, whole: shapeInView() }
-          svg.setPointerCapture(event.pointerId)
+          capturePointer(svg, event.pointerId)
           svg.focus({ preventScroll: true })
           render()
         })
@@ -874,7 +883,7 @@ function drawingBoard(api) {
             event.preventDefault()
             event.stopPropagation()
             drag = { kind: 'tangent', index: selected, sign, whole: shapeInView() }
-            svg.setPointerCapture(event.pointerId)
+            capturePointer(svg, event.pointerId)
           })
         }
       }
@@ -904,7 +913,7 @@ function drawingBoard(api) {
   svg.addEventListener('pointerdown', (event) => {
     pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (drag) return
-    svg.setPointerCapture(event.pointerId)
+    capturePointer(svg, event.pointerId)
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()]
       drag = { kind: 'pinch', dist: Math.hypot(a[0] - b[0], a[1] - b[1]), center: mmOf({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }) }

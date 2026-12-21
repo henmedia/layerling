@@ -121,6 +121,7 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   tray = canonicalizeShape({ ...tray, id: createLocalId("tool-insert-tray"), name: "Insert tray", color: TOOL_INSERT_COLOR });
   const depth = Math.min(settings.pocketDepth, plan.height - 0.2);
   const pocketBody = await cadShapeFromSketchProfile(pocketSketchProfile(outline, plan.centre, createLocalId), depth + POCKET_OVERSHOOT);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
   const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
   const chamfer = toolInsertChamfer(settings, plan, depth);

@@ -34,29 +34,32 @@ async function writeLock(lockPath: string, token: string) {
 }
 
 /**
- * Takes a lock that looked stale. Two requests can both have seen the old lock: deleting it by its path
- * let the second one delete the lock the first had just taken, and both went on. Moving it aside under a
- * name of our own has one winner only, and what was moved is looked at again: if it is a fresh lock after
- * all (another request replaced the old one in between), it is put back and this request gives way.
+ * Takes a lock that looked stale. Two requests can both have seen the old lock: coordinating through a short-lived
+ * hidden takeover file ensures only one inspects and replaces the stale lock, and a fresh lock placed in between is
+ * never moved aside (which would briefly leave the path unlocked for a third request or re-create a released lock).
  */
 export async function takeOverStaleLock(lockPath: string, token: string) {
-  const asidePath = path.join(path.dirname(lockPath), `.${path.basename(lockPath)}.${token}.stale`);
-  try {
-    await fs.rename(lockPath, asidePath);
-  } catch {
-    return false;
-  }
-  const aside = await fs.stat(asidePath).catch(() => null);
-  if (aside && Date.now() - aside.mtimeMs <= STALE_LOCK_MS) {
-    const theirs = await fs.readFile(asidePath, "utf8").catch(() => "");
-    if (await writeLock(lockPath, theirs).catch(() => false)) {
-      await fs.utimes(lockPath, aside.atime, aside.mtime).catch(() => undefined);
+  const takeoverPath = path.join(path.dirname(lockPath), `.${path.basename(lockPath)}.takeover`);
+  let tookGuard = await writeLock(takeoverPath, token).catch(() => false);
+  if (!tookGuard) {
+    const guardStat = await fs.stat(takeoverPath).catch(() => null);
+    if (guardStat && Date.now() - guardStat.mtimeMs > STALE_LOCK_MS) {
+      await fs.unlink(takeoverPath).catch(() => undefined);
+      tookGuard = await writeLock(takeoverPath, token).catch(() => false);
     }
-    await fs.unlink(asidePath).catch(() => undefined);
-    return false;
   }
-  await fs.unlink(asidePath).catch(() => undefined);
-  return writeLock(lockPath, token);
+  if (!tookGuard) return false;
+  try {
+    const current = await fs.stat(lockPath).catch(() => null);
+    if (!current || Date.now() - current.mtimeMs <= STALE_LOCK_MS) {
+      return false;
+    }
+    await fs.unlink(lockPath).catch(() => undefined);
+    return await writeLock(lockPath, token);
+  } finally {
+    const guardOwner = await fs.readFile(takeoverPath, "utf8").catch(() => null);
+    if (guardOwner === token) await fs.unlink(takeoverPath).catch(() => undefined);
+  }
 }
 
 /** The lock on a file of the store, or null while somebody else holds it. */

@@ -7,11 +7,11 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
-import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Coordinates = { x: number; y: number };
 const DEFAULT_COORDINATE_UNITS: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
@@ -62,7 +62,7 @@ export function ThreadInsertPanel({
   /** Where the spot is, in mm from the lower left corner of a flat face's extent; null on a round wall. */
   coordinates: Coordinates | null;
   /** Workspace unit and scale used to format and parse the X/Y position fields. */
-  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>;
   /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
   corner: SpotCorner;
   allCorners: boolean;
@@ -81,13 +81,19 @@ export function ThreadInsertPanel({
 }) {
   useLanguage();
   const title = t("threadInsert.title");
-  const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+  const lengthWs = {
+    units: workspace.units,
+    scale: workspace.scale,
+    accuracy: Math.max(workspace.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace.inchFormat,
+  };
+  const millimetres = (value: number) => formatLengthWithUnit(value, lengthWs);
   const unit = lengthDisplayUnit(workspace);
   const formatCoordinate = (mm: number) => {
     const display = millimetersToDisplay(mm, workspace);
-    const decimals = unit.millimetersPerUnit > 1 ? 3 : 2;
+    const decimals = unit.millimetersPerUnit >= 100 ? 5 : unit.millimetersPerUnit > 1 ? 3 : 2;
     const factor = 10 ** decimals;
-    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
+    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { useGrouping: false, maximumFractionDigits: decimals });
   };
   const focusedRef = useRef<"x" | "y" | null>(null);
   const entryCoordinateRef = useRef<number | null>(null);
@@ -160,7 +166,7 @@ export function ThreadInsertPanel({
     if (axis === "x") setXText(text);
     else setYText(text);
     if (!coordinates || busy || text.trim() === "") return;
-    const parsed = parseMeasurementInput(text);
+    const parsed = parseLengthInput(text, workspace);
     if (Number.isFinite(parsed)) {
       const mm = displayToMillimeters(parsed, workspace);
       onCoordinates(axis === "x" ? mm : coordinates.x, axis === "y" ? mm : coordinates.y);

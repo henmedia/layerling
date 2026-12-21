@@ -209,7 +209,7 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("guide.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("guide.close")} onClick={onClose} />
     </div>
   );
 }

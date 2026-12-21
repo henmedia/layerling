@@ -128,7 +128,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató) |
 | `layerling_flexi_joints` | lapos testet helyben nyomtatott csuklókkal láncszemekre vág, amelyek oldalra lengenek vagy fel-le hajlanak (Flexi csuklók) |
 | `layerling_make_lid` | fedelet készít egy felül nyitott testhez: benyomós, ráhúzható vagy lapos, választható illesztéssel és igény szerint mágnesekkel (Fedél) |
-| `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
+| `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, több részes gipszforma öntőmasszás öntéshez nyomtatott dobozokkal az öntésükhöz, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
 | `layerling_make_cable_channel` | kerek kábelcsatornát vezet át egy testen a belépéstől a kilépésig, lágy ívekkel magától megtalálva az utat (Kábelcsatorna) |
 | `layerling_loft_sketches` | két vázlattestet átmenetté köt össze az egyik körvonaltól a másikig (Átmenet vázlatok között) |
 | `layerling_separate_parts` | egy alakzatot a különálló részeire bont, a vázlattestet körvonalanként egy testre |
@@ -152,6 +152,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_create_sbc_board` | valódi méretű SBC lapot tesz le, mint az alakzatkönyvtár {{ui:shape.sbcBoard}} eleme – 27 lap, köztük Raspberry Pi, Pico, Arduino, ESP32 és BIGTREETECH Pi, furatokkal és csatlakozókkal, a szélső csatlakozók holtjátékával, helyzettel, és kivágásként doboz vágásához |
 | `layerling_create_fan` | valódi méretű ventilátort tesz le, mint az alakzatkönyvtár {{ui:shape.fan}} eleme – 16 radiális és axiális ventilátor (például az 5015 radiális vagy a 30 x 10 axiális ventilátor); a beszívó, a kifúvó és a csavarfuratok kinyúlhatnak, hogy átvágják a falat |
 | `layerling_create_folding_handle` | lehajtható hordfogantyút tesz le, mint az alakzatkönyvtár {{ui:shape.foldingHandle}} eleme: fülekkel és csapokkal egyben nyomtatva, egy felületen vagy saját tálcába süllyesztve |
+| `layerling_create_energy_chain` | energialáncot tesz le, mint az alakzatkönyvtár {{ui:shape.energyChain}} eleme: a szemek spirálban, egyben nyomtatva, 10 × 15 vagy 15 × 20, kérésre végelemekkel és ajtókkal |
 | `layerling_reference_image` | képből mintaképet ad hozzá, mint a {{ui:import.referenceImage}}, vagy egyet mozgat, forgat, kalibrál (a kép két pontja és valódi távolságuk), halványít vagy zárol - segédlet, amely sosem exportálódik és sosem nyomtatódik; a `trace` a sötét vagy világos részéből rajta álló vázlattestet készít |
 | `layerling_measure_section` | egy vágósíkon két, a körvonalhoz illeszkedő pont között mér – falvastagság, rések, illesztések |
 | `layerling_show_overhangs` | be- vagy kikapcsolja a túlnyúlások sraffozását, beállítja a szöget, és minden testnél megadja azt a területet, amelyhez támasz kellene |
@@ -164,6 +165,9 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_add_reference_points` | referenciapontokat jelöl meg – objektumok középpontján, sarkain vagy élfelezőin, vagy pontos helyeken –, amelyekhez az alakzatok illeszkednek |
 | `layerling_list_reference_points` | felsorolja a referenciapontokat az azonosítójukkal és a helyzetükkel |
 | `layerling_remove_reference_points` | azonosító alapján vagy mindet törli a referenciapontokat |
+| `layerling_add_guide_lines` | szaggatott segédvonalakat ad a felső lap éleivel párhuzamosan (mm-es eltolással) vagy pontos koordináták közé |
+| `layerling_list_guide_lines` | kilistázza a segédvonalakat az azonosítóikkal és végpontjaikkal |
+| `layerling_remove_guide_lines` | törli a segédvonalakat azonosító alapján vagy az összeset egyszerre |
 | `layerling_list_notes` | kiolvassa a felhasználó jegyzeteit a szövegükkel, azzal a testtel, amelyhez tartoznak, és hogy kérés-e az MI-nek |
 | `layerling_wait_for_notes` | megvárja, amíg egy jegyzeten bejelölöd a(z) {{ui:note.forAi}} lehetőséget, és azonnal továbbadja a kérést |
 | `layerling_add_note` | jegyzetet tesz a modellre, objektumhoz rögzítve vagy szabadon a lapon |
@@ -182,6 +186,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_custom_shape` | eltávolít egy saját alakzatot; a beillesztett testek megmaradnak |
 | `layerling_show_workplane` | elrejti és megmutatja a tárgyasztalt a rácsával, például az alsó oldalról készülő képhez (csak a nézet) |
 | `layerling_focus_mode` | be- és kikapcsolja a fókusz módot: elrejti a címsort és a láblécet, hogy több hely legyen (csak a szerkesztő kerete) |
+| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő) |
 | `layerling_detail_level` | kiolvassa vagy beállítja a szerkesztő vagy a vázlat részletességét: mennyi segédjelzés látszik a modell körül (csak a nézet) |
 | `layerling_set_section_view` | egy sík mentén felnyitja a nézetet, hogy belenézz (csak a nézet, semmi sem vágódik szét) |
 | `layerling_measurements` | megjeleníti vagy elrejti a mérőszalag méréseit, és felsorolja őket a hosszukkal, és elrejti vagy megjeleníti a kijelölés körüli méreteket, mint a [[Q]], és hosszt ír be az egyikhez, ami a végén lévő testet úgy mozdítja el, mint a számra kattintás |
@@ -192,14 +197,14 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_history_steps` | véglegesen töröl egyes állapotokat az előzményekből, a jelenlegit soha, mint a lépés melletti kuka az előzménynézet listájában; kell hozzá `steps` és `confirm: true` |
 | `layerling_list_backups` | felsorolja a megnyitott terv automatikus mentéseit (Korábbi változatok), `all: true` esetén a böngésző összes tervéét |
 | `layerling_open_backup` | egy mentést az `id`-ja alapján új tervként nyit meg, sosem kötve az eredeti fájlhoz |
-| `layerling_set_history_view` | visszatekint a projekt egy korábbi állapotára, mint az előzménynézet (a valódi terv érintetlen marad; a módosító eszközök várnak, amíg bezárul) |
+| `layerling_set_history_view` | visszatekint a projekt egy korábbi állapotára, mint az előzménynézet (a valódi terv érintetlen marad; a módosító eszközök hibával visszautasítják a kérést, amíg be nem zárul) |
 | `layerling_restore_from_history` | objektumokat (csoportokon belüli alkatrészeket is) hoz vissza másolatként egy korábbi állapotból a tervbe, mint az előzménynézet visszahozó gombja - egy lépés, amelyet a visszavonás visszavesz |
 | `layerling_export_section_svg` | 1:1 méretarányú SVG-ként adja vissza egy vágósík körvonalait, ugyanazokból a testekből, mint az export |
 | `layerling_sketch_from_section` | vázlatot készít egy vágósík körvonalaiból, amely a metszeten fekszik: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
 | `layerling_sketch_from_face` | vázlatot készít egy objektum sík oldalának körvonalából, a furataival együtt, amely azon az oldalon fekszik: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
 | `layerling_sketch_from_outline` | vázlatot készít egész objektumok körvonalából, az aktuális munkasíkra merőlegesen nézve, a munkasíkon: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
 | `layerling_export_drawing` | elkészíti a „2D” export műhelyrajzát: három nézet 1:1 méretarányban ISO lapon, befoglaló méretekkel és a kerek furatok táblázatával, SVG-szövegként vagy PDF-ként |
-| `layerling_export_mesh` | az exportablak fájlját STL, 3MF, OBJ, STEP, SVG (felülnézet, felfekvési felület, látható élek vagy az aktuális nézet vonalakként) vagy lézervágáshoz DXF formában írja ki ugyanazokból a testekből; ezen a számítógépen megadott helyre vagy base64-ként |
+| `layerling_export_mesh` | az exportablak fájlját STL, 3MF, OBJ, STEP, SVG (felülnézet, felfekvési felület, látható élek vagy az aktuális nézet vonalakként) vagy lézervágáshoz DXF formában írja ki ugyanazokból a testekből; ezen a számítógépen megadott helyre vagy base64-ként; meglévő fájlt csak az `overwrite` cserél le |
 | `layerling_save_project` | elmenti a teljes szerkeszthető tervet .lyl fájlként egy útvonalra azon a gépen, amelyen az MCP-kiszolgáló fut, párbeszédablak nélkül; meglévő fájlt csak az `overwrite` cserél le, ideiglenes fájlon át íródik, és a Ctrl+S célja a szerkesztőben változatlan marad |
 | `layerling_open_project` | megnyit egy elmentett .lyl fájlt az MCP-kiszolgálót futtató gép egy útvonaláról új tervként, mintha te magad nyitnád meg a fájlt; az új terv nem kapcsolódik a fájlhoz, a módosításokat a `layerling_save_project` írja vissza ugyanarra az útvonalra `overwrite` megadásával |
 | `layerling_list_attachments` | felsorolja a tervhez csatolt fájlokat (név, típus, méret), ahogy az Attachments panel mutatja őket |

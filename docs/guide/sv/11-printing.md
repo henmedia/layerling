@@ -27,6 +27,8 @@ En kropp som sticker utanför kanten på byggplattan markeras. Ett meddelande an
 
 Varningen hindrar dig inte från att arbeta vidare. Den är en påminnelse så att du inte först i slicern upptäcker att delen är för stor. En del som är för stor går ofta att dela: kapa den i två delar med {{ui:editor.tool.split}} och skriv ut halvorna var för sig.
 
+Knappen {{ui:status.bedOverhangMove}} i meddelandet lägger tillbaka de kroppar som sticker ut över sidan på plattan, runt allt annat; [[Ctrl+Z]] ångrar.
+
 Om du medvetet parkerar delar vid sidan av plattan klickar du på det lilla krysset i meddelandet. Varningen tystnar då för just de kropparna. Så snart någon av dem får plats igen och du senare flyttar ut den, eller om en annan kropp sticker ut, kommer meddelandet tillbaka. Dolda kroppar räknas aldrig, så att dölja de parkerade delarna fungerar lika bra.
 
 ## Lägga delen rätt
@@ -52,13 +54,15 @@ Hur branta överhäng just din skrivare klarar ställs in i inställningarna und
 
 En del som skrivs ut lutad på en kant, exempelvis i 45°, behöver ofta inget stöd: dess ytor är tillräckligt branta. Däremot balanserar den på en smal kant och kan välta. {{ui:supportRib.title}} stöttar upp den: en tunn ribba ställer sig ett litet mellanrum under den nedre ytan på en oval fot, med pyttesmå bryggor som håller fast delen. Vrid delen på kant först så att den står på plattan.
 
+![En platta som skrivs ut stående i 45°, hållen av en stödribba under den nedre ytan.](shot:support-rib)
+
 1. Markera delen och klicka på {{ui:supportRib.title}} i gruppen {{ui:editor.section.splitShape}} i verktygsfältet, högerklicka på delen eller sök upp den med [[Ctrl]]+[[K]].
 2. Klicka på den nedre ytan där ribban ska stötta. Ytan måste peka nedåt, luta mellan 15° och 75° och nå ända ned till plattan; ribban placerar sig rakt nedför ytan från stället där du klickade. Om delens nederkant är avrundad eller fasad får ytan sluta upp till 3 mm ovanför plattan: klicka då på den plana ytan ovanför avrundningen.
 3. Ställ in {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} och {{ui:supportRib.firstLayer}} som i din slicer. Ribban blir två munstycksbredder tjock med ett halvlinjers mellanrum till delen; varje brygga blir en sträng bred och exakt ett lager hög på ett riktigt utskriftslager, så att slicern skriver ut den som en enda tunn linje som lätt knäcks loss. {{ui:supportRib.height}} styr hur högt upp längs ytan ribban når (halva vägen som startvärde), och {{ui:supportRib.bridgeSpacing}} anger avståndet mellan bryggorna i hela lager.
 4. Under {{ui:supportRib.more}} kan ribbans tjocklek, mellanrummet, bryggornas bredd och fotens tjocklek ställas in för hand (annars följer de munstycket och lagren), liksom fotens bredd och avrundningarna där ribban möter foten samt upptill. Med {{ui:supportRib.bridgeGap}} över 0 når bryggorna inte längre ända in i delen utan slutar så långt framför den i planet: slicern skriver då ut varje brygga som en egen bana som bara håller delen med lätt kontakt från strängens bredd och lossnar utan märke (en halv linjebredd, 0,2 mm för ett 0,4 mm munstycke, är ett bra startvärde). Öka då {{ui:supportRib.gap}} så att bryggorna fortfarande spänner över delar av gapet.
 5. {{ui:supportRib.apply}} skapar ribban. Med {{ui:supportRib.bundle}} (påslaget från början) buntas ribban ihop med delen: de flyttas tillsammans och exporteras till slicern som två separata kroppar bredvid varandra, förenade i utskriften av bryggorna.
 
-Ribban är en nätkropp: vill du ändra den tar du bort den och skapar en ny. Varje klick lägger till en ribba; för fler klickar du på {{ui:supportRib.repick}} eller upprepar den med {{ui:editor.tool.array}}. Ribban får inte skära in i delen någonstans, och delen måste stå på plattan – annars förklarar fönstret varför det inte går. Dina inställningar sparas i den här webbläsaren till nästa ribba.
+Ribban är en nätkropp: vill du ändra den tar du bort den och skapar en ny. Varje användning skapar en ribba; vill du välja en annan yta innan den skapas klickar du på {{ui:supportRib.repick}}, och för fler ribbor öppnar du verktyget igen eller upprepar ribban med {{ui:editor.tool.array}}. Ribban får inte skära in i delen någonstans, och delen måste stå på plattan – annars förklarar fönstret varför det inte går. Dina inställningar sparas i den här webbläsaren till nästa ribba.
 
 {{ui:clearance.title}} och {{ui:printCheck.title}} känner igen ribban: att bryggorna når intill delen samt att ribban och bryggorna är tunna och ligger ett lager högt tvärs över mellanrummet är meningen och rapporteras inte som fel. En ribba skapad i layerling 1.148.0 saknar ännu denna märkning; skapa om den så hoppas den över i kontrollerna.
 
@@ -92,7 +96,7 @@ Pappret visar inte hur din 3D-skrivare avviker: plasten krymper lite och hål bl
 
 ## Kontrollera utskriften
 
-{{ui:editor.tool.printCheck}}, bredvid {{ui:editor.tool.clearance}} under {{ui:editor.group.combine}}, granskar de markerade objekten, eller alla synliga objekt när inget är markerat, och samlar i ett enda fönster vad som skulle kunna krångla vid utskrift. Var och en av de fem raderna lyser grönt om inget hittades, och orange med vad och var om något upptäcktes:
+{{ui:editor.tool.printCheck}}, bredvid {{ui:editor.tool.clearance}} under {{ui:editor.group.print}}, granskar de markerade objekten, eller alla synliga objekt när inget är markerat, och samlar i ett enda fönster vad som skulle kunna krångla vid utskrift. Var och en av de fem raderna lyser grönt om inget hittades, och orange med vad och var om något upptäcktes:
 
 - **{{ui:printCheck.thin.title}}**: partier som är tunnare än två munstycksbredder – 0,8 mm med ett 0,4 mm munstycke. Slicern hoppar över en så tunn vägg eller skriver bara en enda svag sträng. Välj ditt munstycke under {{ui:printCheck.nozzle}} överst i fönstret (0,2 till 0,8 med ett klick, eller skriv annat värde i fältet). Tunna partier målas röda med ett ljust rutnät på kropparna, och raden anger det tunnaste stället samt hur stor yta som är för tunn. Partier mindre än 1 mm² och skarpa kanter, exempelvis spetsen på en kil, räknas bort.
 - **{{ui:printCheck.floating.title}}**: en kropp, eller en lös del av en kropp, som varken nuddar plattan eller en annan del (inom 0,05 mm). Den skulle skrivas ut rakt i luften. En del som vilar på en annan stående del är helt i sin ordning.
@@ -107,6 +111,8 @@ Pappret visar inte hur din 3D-skrivare avviker: plasten krymper lite och hål bl
 ### Utskriftsanalys och lagervy
 
 {{ui:editor.tool.layerCheck}}, bredvid {{ui:editor.tool.printCheck}}, går ett steg längre: den delar de markerade objekten (eller alla synliga) i de lager som skrivaren lägger och jämför varje lager med lagret under, allt i ett svep. Du behöver inte bläddra igenom lagren för att hitta ett problem: fönstret listar sina **fynd**, problem (röda) först, sedan tips (gula), nerifrån och upp. Varje rad säger var och hur illa, till exempel ”Lager 83–97 (16,6–19,4 mm): Överhäng 62°, 1,4 cm²”, och vad som hjälper. Lager i följd med samma problem på samma ställe blir ett enda fynd.
+
+![Utskriftsanalysen av en kula.](shot:layer-view)
 
 Innan den tittar på lagren kontrollerar den helheten: en del som når ner i byggplattan ({{ui:finding.kind.inBed}}; lager under arbetsplanet räknas inte), en del som svävar ovanför den, ett nät som inte är slutet, en del som är större än skrivaren som valts i inställningarna. Sedan, lager för lager: {{ui:finding.kind.unsupported}} (ett ställe som börjar utan något under sig, som armarna på ett T), {{ui:finding.kind.overhang}} (tips från 45°, problem från 60° från lodrätt), {{ui:finding.kind.bridge}} (tips från en spännvidd på 10 mm), {{ui:finding.kind.thinWall}} (under två linjer från munstycket), {{ui:finding.kind.smallIsland}} (ett separat ställe under 2 mm² som fortsätter i 2 mm eller mer) och {{ui:finding.kind.adhesion}}. Välj {{ui:layerCheck.layerHeight}} och {{ui:layerCheck.nozzle}} överst; gränserna finns under {{ui:layerCheck.advanced}}. Ställen under 0,05 mm², som en spets eller det sista lagret, bedöms inte. Kontrollen körs i bakgrunden med en förloppsindikator; {{ui:layerCheck.stop}} stoppar den direkt.
 

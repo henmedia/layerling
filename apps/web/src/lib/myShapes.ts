@@ -104,15 +104,31 @@ function openDatabase(): Promise<IDBDatabase> {
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE, { keyPath: "id" });
       if (!db.objectStoreNames.contains(PACKAGE_STORE)) db.createObjectStore(PACKAGE_STORE, { keyPath: "id" });
       if (!db.objectStoreNames.contains(FOLDER_STORE)) db.createObjectStore(FOLDER_STORE, { keyPath: "id" });
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open the shape library"));
-    request.onblocked = () => reject(new Error("The shape library is busy in another tab"));
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error("Could not open the shape library"));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The shape library is busy in another tab"));
+    };
   });
 }
 
@@ -150,9 +166,13 @@ function announceChange() {
 /** Calls back when another tab saved, renamed, moved or deleted one of the custom shapes or folders. */
 export function onMyShapesChanged(listener: () => void) {
   if (typeof BroadcastChannel === "undefined") return () => undefined;
-  const channel = new BroadcastChannel(CHANGE_CHANNEL);
-  channel.onmessage = () => listener();
-  return () => channel.close();
+  try {
+    const channel = new BroadcastChannel(CHANGE_CHANNEL);
+    channel.onmessage = () => listener();
+    return () => channel.close();
+  } catch {
+    return () => undefined;
+  }
 }
 
 function isMeta(value: unknown): value is MyShapeMeta {

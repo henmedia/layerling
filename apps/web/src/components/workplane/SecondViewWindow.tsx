@@ -7,8 +7,11 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
+  cameraMaxDistanceOf,
+  cameraSceneSpanOf,
   fitCameraDepthRange,
   frameBounds,
+  orthographicZoomRange,
   resetCamera,
   selectionBounds,
   setCameraToViewFace,
@@ -21,12 +24,14 @@ import {
 } from "@/components/workplane/cameraRig";
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
-import { viewPixelRatioFor } from "@/components/workplane/viewportScene";
+import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/viewportScene";
+import { applyViewCentre } from "@/components/workplane/viewCentre";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { cameraButtonsFor, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
 import { localStorageOrNull, viewPageReady } from "@/components/workplane/secondViewWindowSupport";
 import { orbitViewBy, panViewBy, viewArrowStep } from "@/lib/viewArrowKeys";
@@ -77,6 +82,9 @@ export function secondViewLeftButtonAction(
   return leftButtonCameraAction(event, mac) ?? (slicerLeftTurn(scheme, event) ? THREE.MOUSE.ROTATE : null);
 }
 
+/** Pending close timers keyed by popup Window, so a rapid unmount+remount reusing the same window cancels the old close. */
+const pendingCloseTimers = new WeakMap<Window, number>();
+
 type SecondViewWindowProps = {
   popup: Window;
   /** Off takes the browser's hover hints away in this window as well (Discussion #2400). */
@@ -94,6 +102,7 @@ type SecondViewWindowProps = {
 };
 
 export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOnWorkplaneOnly = false, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
+  const language = useLanguage();
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const cubeRef = useRef<HTMLDivElement | null>(null);
@@ -119,7 +128,6 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     [container, showHoverHints, hoverHintsOffOnWorkplaneOnly],
   );
   const getRig = useCallback(() => rigRef.current, []);
-  const closeTimerRef = useRef(0);
   const [orthographic, setOrthographic] = useState(false);
   // Shown or hidden in each window on its own: the plate is the 3D view's, so while this view draws
   // it takes this window's choice, and the 3D view's own after.
@@ -150,10 +158,33 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     if (rigRef.current) rigRef.current.needsRender = true;
   }, []);
 
+  // Keep the popup window title in sync when the editor language changes while open.
+  useEffect(() => {
+    if (container) container.ownerDocument.title = t("secondView.title");
+  }, [container, language]);
+
   // The window's page: the editor's styles and theme, and a place for the view.
   useEffect(() => {
-    // React's development mode takes an effect down and sets it up again at once: the window stays.
-    window.clearTimeout(closeTimerRef.current);
+    // React's development mode or a rapid close-and-reopen reuses the same popup window: cancel any pending close.
+    const pendingClose = pendingCloseTimers.get(popup);
+    if (pendingClose !== undefined) {
+      window.clearTimeout(pendingClose);
+      pendingCloseTimers.delete(popup);
+    }
+    const remember = () => {
+      if (popup.closed) return;
+      try {
+        writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      } catch {
+        // Cross-origin popup: keep closing cleanly without storing placement.
+      }
+    };
+    const closeWithEditor = () => {
+      remember();
+      popup.close();
+    };
+    // Registered immediately so an editor pagehide closes the popup even before /view.html finishes loading.
+    window.addEventListener("pagehide", closeWithEditor);
     let takeDown = () => {};
     const setUp = () => {
       const doc = popup.document;
@@ -194,26 +225,17 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       setContainer(root);
 
       // Its place and size are kept for next time: when it is resized, and before it closes.
-      const remember = () => {
-        if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
-      };
       const closed = () => {
         remember();
         onClosedRef.current();
       };
-      const closeWithEditor = () => {
-        remember();
-        popup.close();
-      };
       popup.addEventListener("pagehide", closed);
       popup.addEventListener("resize", remember);
-      window.addEventListener("pagehide", closeWithEditor);
       takeDown = () => {
         styleObserver.disconnect();
         themeObserver.disconnect();
         popup.removeEventListener("pagehide", closed);
         popup.removeEventListener("resize", remember);
-        window.removeEventListener("pagehide", closeWithEditor);
       };
     };
     // A new window is still on its way to its page; the view is built once that has loaded.
@@ -228,12 +250,19 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     }, 30);
     return () => {
       window.clearInterval(waitTimer);
+      window.removeEventListener("pagehide", closeWithEditor);
       takeDown();
       setContainer(null);
-      closeTimerRef.current = window.setTimeout(() => {
-        if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
-        popup.close();
+      const timer = window.setTimeout(() => {
+        if (pendingCloseTimers.get(popup) === timer) pendingCloseTimers.delete(popup);
+        remember();
+        try {
+          popup.close();
+        } catch {
+          // Popup already gone or inaccessible.
+        }
       });
+      pendingCloseTimers.set(popup, timer);
     };
   }, [popup]);
 
@@ -241,19 +270,28 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
   useEffect(() => {
     const host = hostRef.current;
     const main = threeRef.current;
-    if (!container || !host || !main) return;
+    if (!container || !host || !main || popup.closed) return;
 
     const canvas = popup.document.createElement("canvas");
     installSafariBufferUploads();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+    } catch {
+      onClosedRef.current();
+      return;
+    }
     renderer.localClippingEnabled = true;
     renderer.outputColorSpace = main.renderer.outputColorSpace;
     renderer.shadowMap.type = main.renderer.shadowMap.type;
     host.appendChild(canvas);
 
     // It opens looking where the 3D view looks.
+    // Nothing lies over this window, so the shift the main view has for its properties panel does not come along.
     const camera = main.camera.clone();
+    applyViewCentre(camera, main.renderer.domElement.clientWidth, main.renderer.domElement.clientHeight, 0);
     const controls = new OrbitControls(camera, canvas);
+    installDragZoom(controls);
     controls.minDistance = main.controls.minDistance;
     controls.maxDistance = main.controls.maxDistance;
     controls.minPolarAngle = main.controls.minPolarAngle;
@@ -264,18 +302,18 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     syncSecondViewControlSettings(controls, main);
     controls.target.copy(main.controls.target);
     controls.update();
-    const rig: CameraRig = { renderer, camera, controls, needsRender: true, focusReach: null };
+    const rig: CameraRig = { renderer, camera, controls, needsRender: true, focusReach: null, sceneSpan: main.sceneSpan };
     rigRef.current = rig;
     setOrthographic(camera instanceof THREE.OrthographicCamera);
 
     const requestRender = () => {
       rig.needsRender = true;
     };
-    // Follow the main view's mouse scheme (layerling or slicer) and Ctrl/Cmd left-drag (#654, #1013).
+    // Follow the main view's mouse scheme and Ctrl/Cmd left-drag (#654, #1013).
     const configureMouseButtons = (event: PointerEvent) => {
       const scheme = threeRef.current?.mouseScheme;
       controls.mouseButtons.LEFT = secondViewLeftButtonAction(scheme, event);
-      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme));
+      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme, event));
     };
     const resetMouseButtons = () => {
       controls.mouseButtons.LEFT = null;
@@ -331,7 +369,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
         if (!focusSelection(view)) resetCamera(view);
       };
       else if (event.key === "Home") move = resetCamera;
-      else if (key === "o") move = toggleCameraProjection;
+      else if (key === "o" && !event.shiftKey) move = toggleCameraProjection;
       else if (event.key === "+" || event.key === "=") move = (view) => zoomCameraBy(view, ZOOM_STEP_IN);
       else if (event.key === "-" || event.key === "_") move = (view) => zoomCameraBy(view, ZOOM_STEP_OUT);
       if (!move) return;
@@ -344,8 +382,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     const cancelCameraTurn = () => { rig.cameraTurn = null; };
     controls.addEventListener("start", cancelCameraTurn);
     canvas.addEventListener("pointerdown", configureMouseButtons, { capture: true });
-    canvas.addEventListener("pointerup", resetMouseButtons);
-    canvas.addEventListener("pointercancel", resetMouseButtons);
+    const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetMouseButtons });
     canvas.addEventListener("contextmenu", preventContextMenu);
     // three.js keeps a lost context and uploads everything again once it is back; this view draws only on a change.
     canvas.addEventListener("webglcontextrestored", requestRender);
@@ -366,6 +403,17 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       const state = threeRef.current;
       if (!state) return;
       syncSecondViewControlSettings(controls, state);
+      const mainSpan = cameraSceneSpanOf(state);
+      const mainMaxDistance = cameraMaxDistanceOf(state);
+      rig.sceneSpan = mainSpan;
+      if (controls.maxDistance !== mainMaxDistance) {
+        controls.maxDistance = mainMaxDistance;
+        if (rig.camera instanceof THREE.OrthographicCamera) {
+          const range = orthographicZoomRange(rig.camera, mainMaxDistance);
+          controls.minZoom = range.min;
+          controls.maxZoom = range.max;
+        }
+      }
       const now = performance.now();
       const turning = stepCameraTurn(rig, now);
       controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
@@ -383,7 +431,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
       rig.camera.layers.mask = state.camera.layers.mask & ~(1 << RENDER_LAYER_HELPERS);
-      fitCameraDepthRange(rig.camera, controls.target);
+      fitCameraDepthRange(rig.camera, controls.target, mainSpan);
       rig.camera.updateMatrixWorld();
       syncViewCube(rig, cubeRef.current);
       const plateVisible = state.workplaneLayer.visible;
@@ -407,14 +455,13 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       controls.removeEventListener("change", requestRender);
       controls.removeEventListener("start", cancelCameraTurn);
       canvas.removeEventListener("pointerdown", configureMouseButtons, { capture: true });
-      canvas.removeEventListener("pointerup", resetMouseButtons);
-      canvas.removeEventListener("pointercancel", resetMouseButtons);
+      cameraDragGuard.dispose();
       canvas.removeEventListener("contextmenu", preventContextMenu);
       canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();
       popup.removeEventListener("resize", resize);
       popup.removeEventListener("keydown", handleKeyDown);
-      controls.dispose();
+      disposeOrbitControls(controls);
       disposeCutPreviewResources(renderer);
       renderer.dispose();
       // Browsers keep only a handful of WebGL contexts: this one is given up at once, not when the canvas is collected.

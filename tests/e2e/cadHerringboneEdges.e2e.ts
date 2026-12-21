@@ -53,24 +53,45 @@ function meshVolume(positions: ArrayLike<number>, indices: ArrayLike<number>) {
 }
 
 describe("the herringbone gear in the edge tool's worker (#1007)", () => {
-  it("offers the edges where the flanks turn back, not the smooth ones, and takes a chamfer or fillet on all it offers", async () => {
-    vi.stubGlobal("WebAssembly", WebAssembly);
-    await import("@/workers/cadModifier.worker");
+  let workerReady = false;
+  let preparedKey = "";
+  let preparedState: { ready: Extract<CadModifierWorkerResponse, { type: "ready" }>; offered: Set<number>; drawn: number } | null = null;
+
+  async function prepareGear(key: string, shape: WorkplaneShape) {
+    if (preparedKey === key && preparedState) return preparedState;
+    if (!workerReady) {
+      vi.stubGlobal("WebAssembly", WebAssembly);
+      await import("@/workers/cadModifier.worker");
+      workerReady = true;
+    }
     const { cadModifierHelicalGearForShape } = await import("@/lib/cadProfileExtrusion");
     const { createGearGeometry } = await import("@/lib/gearGeometry");
-    for (const helixAngle of [22.5, 10]) {
-      const shape = { id: "g", name: "Gear", kind: "gear", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 30, depth: 30, size: 30, height: 6, teeth: 12, toothSize: 2.5, centerHoleSize: 6, gearType: "herringbone", gearProfile: "simple", helixAngle, helixQuality: 16 } as WorkplaneShape;
-      const helicalGear = cadModifierHelicalGearForShape(shape)!;
-      const ready = await ask({ type: "prepare", parts: [{ helicalGear, hole: false } as CadModifierMeshPart], sharpAngle: 25 });
-      if (ready.type !== "ready") throw new Error("not ready");
-      const offered = new Set(ready.selectableEdgeIds);
+    const helicalGear = cadModifierHelicalGearForShape(shape)!;
+    const ready = await ask({ type: "prepare", parts: [{ helicalGear, hole: false } as CadModifierMeshPart], sharpAngle: 25 });
+    if (ready.type !== "ready") throw new Error("not ready");
+    const offered = new Set(ready.selectableEdgeIds);
+    const position = createGearGeometry(shape).toNonIndexed().getAttribute("position");
+    const drawn = meshVolume(position.array, Array.from({ length: position.count }, (_, index) => index));
+    preparedKey = key;
+    preparedState = { ready, offered, drawn };
+    return preparedState;
+  }
+
+  for (const helixAngle of [22.5, 10]) {
+    const simpleShape = { id: "g", name: "Gear", kind: "gear", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 30, depth: 30, size: 30, height: 6, teeth: 12, toothSize: 2.5, centerHoleSize: 6, gearType: "herringbone", gearProfile: "simple", helixAngle, helixQuality: 16 } as WorkplaneShape;
+    const key = `simple-${helixAngle}`;
+
+    it(`offers the edges where the flanks turn back, not the smooth ones (helix ${helixAngle}°)`, async () => {
+      const { ready, offered } = await prepareGear(key, simpleShape);
       const middle = ready.edges.filter((edge) => edge.points.every((value, index) => index % 3 !== 1 || Math.abs(value - 3) < 1e-6));
       // Of the 48 edges in the middle, the 24 where a flank turns back are offered; the tips and feet are not.
       expect(middle).toHaveLength(48);
       expect(middle.filter((edge) => offered.has(edge.id))).toHaveLength(24);
-      const position = createGearGeometry(shape).toNonIndexed().getAttribute("position");
-      const drawn = meshVolume(position.array, Array.from({ length: position.count }, (_, index) => index));
-      for (const kind of ["chamfer", "fillet"] as const) {
+    });
+
+    for (const kind of ["chamfer", "fillet"] as const) {
+      it(`takes a ${kind} on all offered edges (helix ${helixAngle}°)`, async () => {
+        const { offered, drawn } = await prepareGear(key, simpleShape);
         const treated = await ask({ type: "preview", kind, edgeIds: [...offered], amount: 0.2, quality: "standard", chamferAngle: 45 });
         if (treated.type !== "preview") throw new Error("no preview");
         const ys = Array.from(treated.positions).filter((_, index) => index % 3 === 1);
@@ -78,27 +99,34 @@ describe("the herringbone gear in the edge tool's worker (#1007)", () => {
         expect(Math.min(...ys), `${helixAngle} ${kind}`).toBeCloseTo(0, 3);
         expect(Math.max(...ys)).toBeCloseTo(6, 3);
         expect(Math.abs(meshVolume(treated.positions, treated.indices) - drawn) / drawn).toBeLessThan(0.01);
-      }
+      });
     }
-  });
-  it("rounds the ends and the middle edges of one with involute teeth on their own, and refuses all of them at once", async () => {
-    vi.stubGlobal("WebAssembly", WebAssembly);
-    await import("@/workers/cadModifier.worker");
-    const { cadModifierHelicalGearForShape } = await import("@/lib/cadProfileExtrusion");
-    const { createGearGeometry } = await import("@/lib/gearGeometry");
-    const shape = { id: "g", name: "Gear", kind: "gear", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 28, depth: 28, size: 28, height: 6, teeth: 12, centerHoleSize: 5, gearType: "herringbone", gearProfile: "involute", gearPressureAngle: 20, gearBacklash: 0.2, helixAngle: 22.5, helixQuality: 16 } as WorkplaneShape;
-    const ready = await ask({ type: "prepare", parts: [{ helicalGear: cadModifierHelicalGearForShape(shape)!, hole: false } as CadModifierMeshPart], sharpAngle: 25 });
-    if (ready.type !== "ready") throw new Error("not ready");
-    const offered = new Set(ready.selectableEdgeIds);
+  }
+
+  const involuteShape = { id: "g", name: "Gear", kind: "gear", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 28, depth: 28, size: 28, height: 6, teeth: 12, centerHoleSize: 5, gearType: "herringbone", gearProfile: "involute", gearPressureAngle: 20, gearBacklash: 0.2, helixAngle: 22.5, helixQuality: 16 } as WorkplaneShape;
+
+  it("rounds the ends of one with involute teeth on their own", async () => {
+    const { ready, offered, drawn } = await prepareGear("involute", involuteShape);
     const at = (y: number) => ready.edges.filter((edge) => offered.has(edge.id) && edge.points.every((value, index) => index % 3 !== 1 || Math.abs(value - y) < 1e-6)).map((edge) => edge.id);
-    const position = createGearGeometry(shape).toNonIndexed().getAttribute("position");
-    const drawn = meshVolume(position.array, Array.from({ length: position.count }, (_, index) => index));
-    for (const edgeIds of [[...at(0), ...at(6)], at(3)]) {
-      expect(edgeIds.length).toBeGreaterThan(0);
-      const treated = await ask({ type: "preview", kind: "fillet", edgeIds, amount: 0.2, quality: "standard", chamferAngle: 45 });
-      if (treated.type !== "preview") throw new Error("no preview");
-      expect(Math.abs(meshVolume(treated.positions, treated.indices) - drawn) / drawn).toBeLessThan(0.01);
-    }
+    const edgeIds = [...at(0), ...at(6)];
+    expect(edgeIds.length).toBeGreaterThan(0);
+    const treated = await ask({ type: "preview", kind: "fillet", edgeIds, amount: 0.2, quality: "standard", chamferAngle: 45 });
+    if (treated.type !== "preview") throw new Error("no preview");
+    expect(Math.abs(meshVolume(treated.positions, treated.indices) - drawn) / drawn).toBeLessThan(0.01);
+  }, 300_000);
+
+  it("rounds the middle edges of one with involute teeth on their own", async () => {
+    const { ready, offered, drawn } = await prepareGear("involute", involuteShape);
+    const at = (y: number) => ready.edges.filter((edge) => offered.has(edge.id) && edge.points.every((value, index) => index % 3 !== 1 || Math.abs(value - y) < 1e-6)).map((edge) => edge.id);
+    const edgeIds = at(3);
+    expect(edgeIds.length).toBeGreaterThan(0);
+    const treated = await ask({ type: "preview", kind: "fillet", edgeIds, amount: 0.2, quality: "standard", chamferAngle: 45 });
+    if (treated.type !== "preview") throw new Error("no preview");
+    expect(Math.abs(meshVolume(treated.positions, treated.indices) - drawn) / drawn).toBeLessThan(0.01);
+  }, 300_000);
+
+  it("refuses rounding all offered edges of one with involute teeth at once", async () => {
+    const { offered } = await prepareGear("involute", involuteShape);
     await expect(ask({ type: "preview", kind: "fillet", edgeIds: [...offered], amount: 0.2, quality: "standard", chamferAngle: 45 })).rejects.toThrow();
-  });
+  }, 300_000);
 });

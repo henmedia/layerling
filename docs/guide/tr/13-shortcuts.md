@@ -15,6 +15,8 @@ Pencerenin üst kısmındaki kutu listede arama yapar: yalnızca açıklaması, 
 
 Bir aracı bulamıyor musunuz? [[Ctrl]]+[[K]] tuşlarına basın veya {{ui:editor.group.help}} alanındaki büyütece tıklayın, ardından aradığınızı yazın: bir araç ("fillet", "mirror"), bir şekil ("cylinder") veya bir komut ("export", "undo"). Ok tuşlarıyla gezinin ve [[Enter]] tuşuna basın ya da öğeye tıklayın.
 
+![Düzenleyicinin üzerinde açılmış komut arama.](shot:command-search)
+
 - Arama, İngilizce ve Almanca sözcükleri aynı şekilde anlar ve büyük-küçük harf ile umlaut işaretlerini yoksayar: "aushoehlen" yazdığınızda {{ui:editor.tool.hollow}} bulunur. Arama her alfabede çalışır: bir ad, arayüz dilinde göründüğü şekliyle bulunur (Japoncada "円柱"). Tam genişlikli ve yarım genişlikli harfler, katakana ve hiragana ile aksan işaretleri aynı sayılır.
 - Her öğe aynı işlevi gören tuşları ve şeritte bulunduğu grubu gösterir; böylece aracın nerede olduğunu öğrenirsiniz.
 - Soluk renkte görünen öğeler o anda çalıştırılamaz; bunun nedeni çoğunlukla hiçbir şeyin seçili olmamasıdır. Aramanın size aracın nerede olduğunu gösterebilmesi için listede kalmaya devam ederler.

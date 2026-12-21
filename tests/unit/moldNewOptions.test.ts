@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DEFAULTS, MOLD_KINDS, moldMix, moldMixNotes, moldPartName, moldPouredMaterial, moldWarningText, normalizeMoldOptions } from "@/lib/moldTool";
+import { MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DEFAULTS, MOLD_KINDS, moldMix, moldMixNotes, MOLD_SLIP_PICKED, moldPanelChange, moldPartName, moldPouredMaterial, moldWarningText, normalizeMoldOptions } from "@/lib/moldTool";
 
 /*
  * The settings of the mold tool's further kinds and ways, kept to what is offered, and what is poured into each kind:
@@ -35,7 +35,7 @@ describe("the mold tool's further settings", () => {
   it("starts as before: two halves poured from the top, a rectangular pour box", () => {
     const options = normalizeMoldOptions({});
     expect(options).toMatchObject({ kind: "twoPart", pieces: "two", pour: "top", wick: false, seal: false, boxShape: "rect", shellSplit: true, drain: false, moldMaterial: "silicone", allowance: 10, mixA: 100, mixB: 100, price: 0 });
-    expect(MOLD_KINDS).toEqual(["twoPart", "box", "skin", "core", "halves", "tray", "die"]);
+    expect(MOLD_KINDS).toEqual(["twoPart", "box", "skin", "core", "halves", "slip", "tray", "die"]);
   });
 
   it("knows what is poured into each kind", () => {
@@ -75,5 +75,24 @@ describe("the mold tool's further settings", () => {
     expect(moldPartName("sleeveHalf", "Pot", 1)).toBe("Pot core mold, sleeve half 1");
     expect(moldPartName("caseFirst", "Vase")).toBe("Vase case for the first mold half");
     expect(moldWarningText("rimCut", 0, 1.25)).toContain("1.3 mm lower");
+  });
+
+  it("gives the other kinds back the settings the slip kind changed in the panel", () => {
+    const start = { ...MOLD_DEFAULTS, kind: "twoPart" as const, castMaterial: "resin" as const, gap: 12, shrinkage: 0.5, keySize: 7, keyFit: 0.2, wall: 3, mixA: 100, mixB: 50 };
+    const slip = moldPanelChange(start, { kind: "slip" });
+    expect(slip).toMatchObject({ kind: "slip", ...MOLD_SLIP_PICKED });
+    // A slip setting changed meanwhile is the slip kind's own; picking the slip kind again keeps what was set.
+    const tuned = moldPanelChange(moldPanelChange(slip, { shrinkage: 12, gap: 35 }), { kind: "slip" });
+    expect(tuned).toMatchObject({ shrinkage: 12, gap: 35 });
+    for (const kind of MOLD_KINDS.filter((each) => each !== "slip")) {
+      // Over the slip kind or straight there, another kind comes out the same.
+      const { slipKept: _via, ...via } = moldPanelChange(tuned, { kind });
+      const { slipKept: _direct, ...direct } = moldPanelChange(start, { kind });
+      expect(via).toEqual(direct);
+    }
+    expect(moldPanelChange(moldPanelChange(slip, { kind: "twoPart" }), { kind: "twoPart" })).toMatchObject({ gap: 12, shrinkage: 0.5, keySize: 7, keyFit: 0.2, wall: 3 });
+    // Opened on the slip kind (a slip mold made again): another kind starts from the defaults.
+    const opened = moldPanelChange({ ...MOLD_DEFAULTS, kind: "slip" as const, ...MOLD_SLIP_PICKED }, { kind: "tray" });
+    expect(opened).toMatchObject({ kind: "tray", gap: MOLD_DEFAULTS.gap, shrinkage: MOLD_DEFAULTS.shrinkage, keySize: MOLD_DEFAULTS.keySize, keyFit: MOLD_DEFAULTS.keyFit, wall: MOLD_DEFAULTS.wall });
   });
 });

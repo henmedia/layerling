@@ -30,7 +30,7 @@ import { placementPatchForNewShape, type PlacementWorkplane } from "@/lib/placem
 import { facetOfCurvedSurface } from "@/lib/protractor";
 import { nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
-import { screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
+import { isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createLocalId } from "@/lib/localIds";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
@@ -440,7 +440,7 @@ export function holePatternScrewSize(settings: Pick<HolePatternSettings, "form" 
   const near = (a: number | undefined, b: number | undefined) => a !== undefined && b !== undefined && Math.abs(a - b) < 0.005;
   return holePatternScrewSizes(type).find((size) => {
     const patch = holePatternScrewPatch(type, size);
-    return near(settings.size, patch.size) && near(holeHeadSize(settings), patch.headSize)
+    return near(settings.size, patch.size) && (type === "countersink" ? isCountersinkOf(size, holeHeadSize(settings), patch.headSize) : near(holeHeadSize(settings), patch.headSize))
       && (type === "countersink" ? near(holeHeadAngle(settings), patch.headAngle) : near(holeHeadDepth(settings), patch.headDepth));
   }) ?? null;
 }
@@ -562,6 +562,7 @@ export type HolePatternPlan = {
   centerHole?: { index: number | null };
   /** The face's edge cuts the holes (Discussion #1771): how many thin strips it keeps to holes inside, and the wall it is measured by. */
   edgeCut?: { thin: number; wall: number; border: number };
+  countShort?: boolean;
   /**
    * The edge cuts the holes and keeps a frame (`edgeBorder`): the frame as a solid of its own, along the face's edge and
    * its openings, as thick as the body behind the face. It goes with the body after the holes are cut, so they stop where
@@ -649,10 +650,10 @@ export function holePatternShapes(
   if (layer) settings = { ...settings, depth: layer.thickness + TOP_LAYER_OVERCUT };
   const tilt = holeTiltRadians(settings);
   const wall = face.wall ?? face.thickness;
-  const { centers, tooMany, ring, roundFace, boltCircle, rack, edgeCut, centerHole } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
+  const { centers, tooMany, ring, roundFace, boltCircle, rack, edgeCut, centerHole, countShort } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
   // The slots lie along the panel's width, however the face's frame runs.
   if (forRack && rack) settings = rackSlotSettings(settings, rack.angle);
-  if (tooMany || centers.length === 0) return { holes: [], tooMany, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}) };
+  if (tooMany || centers.length === 0) return { holes: [], tooMany, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(countShort ? { countShort } : {}) };
 
   if (settings.form === "custom" && custom) {
     // A copy of the shape stands upright on every place, turned with the face: a body a little sunk in so it joins, a
@@ -673,6 +674,7 @@ export function holePatternShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, workplane, base),
       };
@@ -768,7 +770,7 @@ export function holePatternShapes(
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;
   const slab = layer ? faceSlab(face, layer.thickness, null, namePrefix, previewIdPrefix ? `${previewIdPrefix}-top` : undefined) : null;
   const topLayer = layer && slab ? { slab: { ...slab, color: layer.color }, ...layer } : null;
-  return { holes, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(frame ? { frame } : {}), ...(topLayer ? { topLayer } : {}) };
+  return { holes, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(countShort ? { countShort } : {}), ...(frame ? { frame } : {}), ...(topLayer ? { topLayer } : {}) };
 }
 
 /**
@@ -910,6 +912,7 @@ function roundWallHoleShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, place.workplane, place.at(foot)),
       };

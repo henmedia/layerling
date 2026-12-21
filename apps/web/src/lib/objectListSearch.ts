@@ -49,9 +49,14 @@ export function sortObjectList<T>(
 ): T[] {
   if (order === "added") return [...shapes];
   const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
-  const named = shapes.filter(hasOwnName);
-  const unnamed = shapes.filter((shape) => !hasOwnName(shape));
-  return [...named.sort((a, b) => collator.compare(name(a), name(b))), ...unnamed];
+  const named: Array<{ shape: T; label: string }> = [];
+  const unnamed: T[] = [];
+  for (const shape of shapes) {
+    if (hasOwnName(shape)) named.push({ shape, label: name(shape) });
+    else unnamed.push(shape);
+  }
+  named.sort((a, b) => collator.compare(a.label, b.label));
+  return [...named.map((entry) => entry.shape), ...unnamed];
 }
 
 /**

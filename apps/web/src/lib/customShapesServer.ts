@@ -62,7 +62,8 @@ export function customShapeFileName(name: string) {
 async function listFolder(folder: string | null) {
   const response = await fetch(query(folder), { cache: "no-store" });
   if (!response.ok) throw await failure(response, "Could not list the custom shapes on the server");
-  const payload = await response.json() as { projects?: Array<Omit<ServerCustomShape, "folder">>; folders?: Array<{ name: string }> };
+  const payload = await response.json().catch(() => null) as { projects?: Array<Omit<ServerCustomShape, "folder">>; folders?: Array<{ name: string }> } | null;
+  if (!payload) throw new Error("Could not list the custom shapes on the server");
   return {
     shapes: (payload.projects ?? []).map((shape) => ({ ...shape, folder })),
     folders: (payload.folders ?? []).map((entry) => entry.name),
@@ -118,17 +119,22 @@ export async function saveServerCustomShape(name: string, bytes: Uint8Array, thu
   const response = await fetch(query(folder, fileName), { method: "POST", headers: { "If-None-Match": "*" }, body: upload });
   if (response.status === 409 || response.status === 412) throw new Error(takenMessage);
   if (!response.ok) throw await failure(response, "Could not save the shape on the server");
-  const payload = await response.json() as { project?: Omit<ServerCustomShape, "folder"> };
-  if (!payload.project) throw new Error("Could not save the shape on the server");
+  const payload = await response.json().catch(() => null) as { project?: Omit<ServerCustomShape, "folder"> } | null;
+  if (!payload?.project) throw new Error("Could not save the shape on the server");
   return { ...payload.project, folder };
 }
 
 type ServerShapeRef = Pick<ServerCustomShape, "fileName" | "folder" | "revision">;
 
-export async function readServerCustomShape(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
+export async function readServerCustomShapeWithRevision(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
   const response = await fetch(query(shape.folder, shape.fileName), { cache: "no-store" });
   if (!response.ok) throw await failure(response, "This shape is no longer on the server");
-  return new Uint8Array(await response.arrayBuffer());
+  const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || undefined;
+  return { bytes: new Uint8Array(await response.arrayBuffer()), revision };
+}
+
+export async function readServerCustomShape(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
+  return (await readServerCustomShapeWithRevision(shape)).bytes;
 }
 
 export async function deleteServerCustomShape(shape: ServerShapeRef) {

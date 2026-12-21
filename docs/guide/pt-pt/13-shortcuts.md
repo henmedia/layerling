@@ -15,6 +15,8 @@ A caixa no topo da janela pesquisa na lista: mantém apenas os atalhos cuja fras
 
 Não encontras uma ferramenta? Prime [[Ctrl]]+[[K]] ou clica na lupa na área {{ui:editor.group.help}} e escreve o que procuras: uma ferramenta ("fillet", "mirror"), uma forma ("cylinder") ou um comando ("export", "undo"). Desloca-te com as teclas de setas e prime [[Enter]], ou clica na entrada.
 
+![A pesquisa de comandos, aberta sobre o editor.](shot:command-search)
+
 - A pesquisa compreende tanto a palavra em inglês como em alemão e ignora maiúsculas e tremas: "aushoehlen" encontra {{ui:editor.tool.hollow}}. A pesquisa funciona em qualquer escrita: um nome é encontrado tal como é mostrado no idioma da interface ("円柱" em japonês). Letras de largura total e de meia largura, katakana e hiragana, e acentos contam como iguais.
 - Cada entrada mostra as teclas que fazem o mesmo e o grupo do friso onde se encontra, para que aprendas onde está.
 - As entradas que estão a cinzento não podem ser executadas neste momento, sobretudo porque não há nada selecionado. Permanecem na lista para que a pesquisa te continue a indicar onde está a ferramenta.

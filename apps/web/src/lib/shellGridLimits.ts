@@ -1,7 +1,7 @@
 import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertKnobKind } from "@/lib/shellInsert";
 import { shellShelfEntry } from "@/lib/shellShelfLimits";
 import type { ShellSide } from "@/types/layerling";
-import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MAX_GRIDFINITY_LARGE_PLATE_UNITS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
+import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
 
 /* What the Gridfinity floor, the fit to the grid and the dividers of a hollowed box offer; no kernel in here, so the panel can use it. */
 
@@ -27,7 +27,9 @@ export const SHELL_GRID_SCREW_SINK = (SHELL_GRID_SCREW_HEAD - SHELL_GRID_SCREW_D
 export const SHELL_GRID_MIN_DEPTH = 3;
 /** The play round the cells of a fitted box, as the drawer fit leaves it, in mm. */
 export const SHELL_GRID_PLAY = GRIDFINITY_DRAWER_CLEARANCE;
-export const MAX_SHELL_GRID_CELLS = MAX_GRIDFINITY_LARGE_PLATE_UNITS * MAX_GRIDFINITY_LARGE_PLATE_UNITS;
+/** The most cells of the floor across and deep; a larger box keeps the 12 nearest its middle each way. */
+export const MAX_SHELL_GRID_UNITS = 12;
+export const MAX_SHELL_GRID_CELLS = MAX_SHELL_GRID_UNITS * MAX_SHELL_GRID_UNITS;
 
 /**
  * A divider is this thick unless set otherwise, in mm, and a box has at most this many across and along. Thickness and
@@ -38,7 +40,8 @@ export const MIN_SHELL_DIVIDER_THICKNESS = MIN_GRIDFINITY_DIVIDER_THICKNESS;
 export const MAX_SHELL_DIVIDER_THICKNESS = MAX_GRIDFINITY_DIVIDER_THICKNESS;
 /** A divider set lower stands at least this high over the floor, in mm; 0 (or unset) is the full height, up to the rim. */
 export const MIN_SHELL_DIVIDER_HEIGHT = MIN_GRIDFINITY_DIVIDER_HEIGHT;
-export const MAX_SHELL_DIVIDERS = 8;
+/** Evenly spaced walls each way; 30 by 30 still builds well inside the shell's 60 s, 40 by 40 does not. */
+export const MAX_SHELL_DIVIDERS = 30;
 
 export type ShellGrid = { cells: number; fit: boolean; magnets?: boolean; screws?: boolean };
 /**
@@ -80,7 +83,7 @@ export const SHELL_SCOOP_RADIUS = 12;
 export const MIN_SHELL_SCOOP_RADIUS = 2;
 export const MAX_SHELL_SCOOP_RADIUS = 60;
 export const MAX_SHELL_SCOOPS = 240;
-export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body. Switch them off or choose another side.";
+export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body: none lies in a compartment or has room there. Remove them or set them again.";
 
 export const GRID_NEEDS_TOP_MESSAGE = "A Gridfinity floor needs a body hollowed with only its top open.";
 export const GRID_TOO_LOW_MESSAGE = "The body is too low for a Gridfinity floor: the floor takes 6.2 mm and the cavity needs 3 mm above it.";

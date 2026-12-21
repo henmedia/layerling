@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -58,7 +59,17 @@ describe("offsetting a mesh body by a Minkowski sum", () => {
     expect(await meshOffsetPositions(thin, 0.5, true, runtime)).toEqual({ failed: true });
   });
 
-  it("is offered for a plain mesh only", () => {
+  it("is offered for a plain mesh and a joined group only", () => {
     expect(offersMeshOffset(source)).toBe(false);
+    // A group joined to one mesh, its holes cut, goes this way too (Discussion #2761); a bundle is no one body.
+    const group = { ...meshShape(runtime.Manifold.cube([10, 6, 8], true)), groupedShapes: [source, { ...source, id: "hole", hole: true }] } as WorkplaneShape;
+    expect(offersMeshOffset({ ...group, groupOperation: "group" })).toBe(true);
+    expect(offersMeshOffset({ ...group, groupOperation: "bundle" })).toBe(false);
+  });
+
+  it("carries the paint over to the offset mesh in the editor (#2761)", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    const way = editor.slice(editor.indexOf("const meshOffset = async"), editor.indexOf("offersMeshOffset(source) && source.surfaceTexture"));
+    expect(way).toContain("rebasePaintStrokes(source.paint, source, offset)");
   });
 });

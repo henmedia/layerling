@@ -1,6 +1,7 @@
 "use client";
 
 import { DEFAULT_STENCIL_BRIDGES, MAX_BRIDGE_COUNT, normalizedStencilBridges, type StencilBridgeOptions } from "@/lib/stencilBridges";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/components/workplane/DrawingDimensionsWindow";
@@ -12,6 +13,7 @@ import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
@@ -196,7 +198,7 @@ export function TopActionPanel({
     setSvgSizeKeep(size.keep);
   }, []);
   const storeSvgSize = (text: string, height: boolean, keep: boolean) => {
-    const value = Number(text.replace(",", "."));
+    const value = parseLengthInput(text);
     setImportSvgSize({ value: text.trim() && Number.isFinite(value) && value > 0 ? value : null, height, keep });
   };
   const [exportFormat, setExportFormat] = useState<ExportFormat>(() => readExportFormat());
@@ -243,11 +245,21 @@ export function TopActionPanel({
   const exportNameRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (panel !== "export") return;
-    const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
     const field = exportNameRef.current;
-    if (touch || !field) return;
-    field.focus({ preventScroll: true });
-    field.select();
+    const panelEl = field?.closest("aside") ?? null;
+    const active = document.activeElement;
+    const previousFocus = active instanceof HTMLElement && active !== document.body && (!panelEl || !panelEl.contains(active)) ? active : null;
+    const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (!touch && field) {
+      field.focus({ preventScroll: true });
+      field.select();
+    }
+    return () => {
+      const now = document.activeElement;
+      if (previousFocus?.isConnected && (!now || now === document.body || panelEl?.contains(now))) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
   }, [panel]);
   // Starts at the history setting from the workspace settings, so a project
   // file carries what the editor keeps unless it is changed here.
@@ -586,6 +598,7 @@ export function TopActionPanel({
             <input
               type="text"
               inputMode="decimal"
+              data-wheel-step="mm"
               value={svgWidthText}
               placeholder={t("import.svgWidthPlaceholder")}
               data-testid="import-svg-size"
@@ -639,7 +652,15 @@ export function TopActionPanel({
                 onChange={(event) => setExportName(event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
+                  if (event.nativeEvent.isComposing) return;
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    markEscapeHandled(event.nativeEvent);
+                    onClose();
+                    return;
+                  }
+                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -799,7 +820,7 @@ export function TopActionPanel({
                     ) : (
                       <span className="export-color-number">{index + 1}</span>
                     )}
-                    <span className="export-color-swatch" style={{ background: color }} aria-hidden="true" />
+                    <span className="export-color-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
                     <span className="export-color-code">{color}</span>
                   </li>
                 ) : (

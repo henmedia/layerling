@@ -170,12 +170,16 @@ function turnDegrees(a: TracePoint, b: TracePoint) {
 
 /** A closed line walked in steps of `step`, starting at its first point. */
 function resampled(ring: readonly TracePoint[], step: number): TracePoint[] {
+  if (!ring.length) return [];
   const out: TracePoint[] = [{ ...ring[0] }];
+  if (!(step > 0)) return out;
   let carried = 0;
   for (let index = 0; index < ring.length; index += 1) {
     const a = ring[index];
     const b = ring[(index + 1) % ring.length];
     const side = distance(a, b);
+    // Two points on one spot have no way between them: a step rounded to just before the first divided by zero.
+    if (side === 0) continue;
     let along = step - carried;
     while (along < side) {
       const t = along / side;

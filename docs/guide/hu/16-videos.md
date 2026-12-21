@@ -5,7 +5,7 @@ summary: Videók, amelyeket mások készítettek a layerlingről.
 
 ## Mások készítették
 
-Ezek a videók nem ebből a projektből származnak. A linkek új lapon nyitják meg a YouTube-ot; onnan semmi sem töltődik be, amíg nem kattintasz.
+Ezek a videók nem ebből a projektből származnak. A linkek a YouTube-ot nyitják meg; onnan semmi sem töltődik be, amíg nem kattintasz.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (angol). Egy Tinkercad-felhasználó lejátszási listája, eddig egy nagyjából 23 perces bemutatóval a layerlingről (ingyenes, böngészőalapú CAD, amely kibővíti a Tinkercadet), egy alaposabb betekintéssel a funkcióiba és egy rövid frissítéssel a nyomtatott menetekről.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (angol). Sorozat a layerlingről, eddig a „Tinkercad alternative / upgrade? Introducing Layerling!” című, a Tinkercadből érkezőknek szóló áttekintéssel és a vázlateszközökről szóló „Layerling Sketch Tools!” című videóval.

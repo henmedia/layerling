@@ -17,7 +17,7 @@ describe("Group D MCP commands and snapshot/autosave async guards", () => {
     const block = sliceBetween("const assertUpdateTargetAlive = () => {", 'if (updated.kind === "vase" &&');
     expect(block).toContain("projectInfoRef.current.projectId !== sourceProjectId");
     expect(block).toContain("if (!live || bodyLocked(live))");
-    const amendCommits = block.match(/commitShapes\([^\n]+, undefined, true\)/g) ?? [];
+    const amendCommits = block.match(/commitShapes\([^\n]+, undefined, stepAdded\)/g) ?? [];
     expect(amendCommits).toHaveLength(3);
   });
 

@@ -92,6 +92,7 @@ describe("layerling .lyl project packages", () => {
       hidden: index === 4,
       mirrorX: index === 5,
       sides: index + 3,
+      pyramidCentred: kind === "pyramid" ? true : undefined,
       teeth: kind === "gear" ? 18 : undefined,
       toothSize: kind === "gear" ? 3.25 : undefined,
       toothWidth: kind === "gear" ? 2.75 : undefined,
@@ -143,6 +144,15 @@ describe("layerling .lyl project packages", () => {
     expect(byId.get("sector-sides")?.sides).toBe(8);
     expect(byId.get("sector-sides")?.sectorEndRadius).toBe(2);
     expect(byId.get("sector-round")?.sides).toBeUndefined();
+  });
+
+  it("keeps a narrowing at both ends through saving and opening, and a one-ended one one-ended (Discussion #2764)", async () => {
+    const twoEnds = shape("box", "narrow-both", { width: 30, depth: 40, narrowEnd: 8, narrowSide: "left", narrowStart: 0.4, narrowCurve: 0.5, narrowBoth: true });
+    const oneEnd = shape("box", "narrow-one", { width: 30, depth: 40, narrowEnd: 8, narrowSide: "back" });
+    const restored = await importLylProject(await exportLylProject(input([twoEnds, oneEnd])));
+    const byId = new Map(restored.shapes.map((item) => [item.id, item]));
+    expect(byId.get("narrow-both")).toMatchObject({ narrowBoth: true, narrowSide: "left", narrowEnd: 8, narrowStart: 0.4, narrowCurve: 0.5 });
+    expect(byId.get("narrow-one")?.narrowBoth).toBeUndefined();
   });
 
   it("keeps the top edge of a text's letters through saving and opening, and refuses a broken one (#225)", async () => {

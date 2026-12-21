@@ -42,11 +42,19 @@ describe("settings file (Discussion #1407)", () => {
       customShortcuts: { center: { combo: "Shift+C", label: "Center on workplane" } },
       ribbonHidden: ["cookieCutter", "group:visibility"],
       viewBarHidden: ["section", "tape"],
-      ribbonOrder: ["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "manage"],
+      ribbonOrder: ["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "print", "manage"],
       ribbonToolOrder: { combine: ["bundle", "group"] },
       ribbonFold: { surface: "always" },
       viewBars: { viewBar: true, measureBar: false },
       favoriteTools: { ids: ["fillet", "shape-box"], floating: true, columns: 2, collapsed: false },
+      moveDimensionsEnabled: true,
+      originDimensionsEnabled: true,
+      startInPerspective: true,
+      startView: null,
+      startWithCornerRuler: false,
+      startCornerRulerPlace: "origin",
+      fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
+      surfaceTextureDefault: null,
     });
     const parsed = parseSettingsFile(settingsFileText(buildSettingsFile(workspace, "2.0 mm", browser, NOW)));
     expect(parsed).not.toBeNull();
@@ -67,11 +75,19 @@ describe("settings file (Discussion #1407)", () => {
       customShortcuts: {},
       ribbonHidden: [],
       viewBarHidden: [],
-      ribbonOrder: ["clipboard", "history", "shapes", "visibility", "combine", "mirrorPattern", "splitShape", "edgesWalls", "surface", "arrange", "manage"],
+      ribbonOrder: ["clipboard", "history", "shapes", "visibility", "combine", "mirrorPattern", "splitShape", "edgesWalls", "surface", "arrange", "print", "manage"],
       ribbonToolOrder: {},
       ribbonFold: {},
       viewBars: { viewBar: true, measureBar: false },
       favoriteTools: { ids: [], floating: false, columns: 0, collapsed: false },
+      moveDimensionsEnabled: true,
+      originDimensionsEnabled: true,
+      startInPerspective: true,
+      startView: null,
+      startWithCornerRuler: false,
+      startCornerRulerPlace: "origin",
+      fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
+      surfaceTextureDefault: null,
     });
     expect(readBrowserSettings(null).shapeColors).toBe(true);
   });
@@ -141,7 +157,7 @@ describe("settings file (Discussion #1407)", () => {
       workspace: {},
       browser: { ribbonOrder: ["arrange", "arrange", "nonsense", "combine", "clipboard", "history", "visibility", "modify", "manage"] },
     }));
-    expect(withOrder!.browser.ribbonOrder).toEqual(["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "manage"]);
+    expect(withOrder!.browser.ribbonOrder).toEqual(["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "print", "manage"]);
     const older = parseSettingsFile(JSON.stringify({ format: SETTINGS_FILE_FORMAT, version: 1, workspace: {}, browser: { theme: "dark" } }));
     expect(older!.browser.ribbonOrder).toBeUndefined();
   });

@@ -355,6 +355,47 @@ describe("a slide-in lid for a box (real Manifold kernel, Discussion #1443)", ()
     }
   });
 
+  it("takes the box's rounded front corners into its end where the rounding would cut it, so no sliver of wall stands beside it (drucktipps3d.de forum)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      // Corners rounded 8 mm outside, 6 mm inside: the rounding reaches past the wall's inner face and cuts the tongue,
+      // whose edge is 28.72 mm from the middle. The lid's end reaches back to where 0.8 mm of wall stands outside the
+      // grooves (28.93 mm out) again: 29.73 mm out, 5.94 mm behind the front.
+      const body = roundedBox(kernel, created, 60, 40, 2, 30, 8);
+      const { lid, cut } = made(kernel, body, {}, created);
+      expect(lid.decompose().length).toBe(1);
+      expect(cut.decompose().length).toBe(1);
+      const closed = closing(body, lid, "front", created);
+      expect(shared(closed, cut, created)).toBeLessThan(1e-6);
+      expect(closed.minGap(cut, 1)).toBeGreaterThan(0.199);
+      for (const out of [1, 5, 20, 45]) expect(shared(moved(closed, [0, 0, out], created), cut, created), `${out} mm out`).toBeLessThan(1e-6);
+      expect(shared(moved(closed, [0, 0.4, 0], created), cut, created)).toBeGreaterThan(0.01);
+      expect(overhangs(cut)).toBe(0);
+      expect(overhangs(lid)).toBe(0);
+      const outside = body.hull();
+      created.push(outside);
+      expect(closed.subtract(outside).volume()).toBeLessThan(1e-6);
+      // Beside the plate's edge (27.8 mm out) in the corner: the lid's end, flush with the rim, and no wall; behind it the
+      // wall stands to the rim again, the gap and a hair behind the lid's end.
+      for (const x of [28.2, -28.3]) {
+        const corner: [[number, number, number], [number, number, number]] = [[x, 29.5, 16.6], [x + 0.1, 30, 16.9]];
+        expect(within(kernel, closed, ...corner, created), `${x}`).toBeCloseTo(0.1 * 0.5 * 0.3, 6);
+        expect(within(kernel, cut, ...corner, created), `${x}`).toBeLessThan(1e-6);
+      }
+      expect(within(kernel, cut, [28.2, 29.5, 13.7], [28.3, 30, 14.0], created)).toBeCloseTo(0.1 * 0.5 * 0.3, 6);
+      expect(within(kernel, closed, [28.2, 29.5, 13.7], [28.3, 30, 14.24], created)).toBeLessThan(1e-6);
+      expect(within(kernel, closed, [28.2, 29.5, 14.3], [28.3, 30, 14.6], created)).toBeCloseTo(0.1 * 0.5 * 0.3, 6);
+      // There the grooves stay inside the wall: its outer 0.8 mm stands whole from the grooves' floor to the rim.
+      expect(within(kernel, cut, [29.05, 27.7, 13.4], [29.8, 30, 13.6], created)).toBeCloseTo(within(kernel, body, [29.05, 27.7, 13.4], [29.8, 30, 13.6], created), 6);
+      // A square box keeps its front corners whole, beside the lid's end.
+      const square = made(kernel, openBox(kernel, created), {}, created);
+      expect(within(kernel, square.cut, [29.2, 29.5, 18.5], [29.9, 30, 19.5], created)).toBeCloseTo(0.7 * 0.5 * 1, 6);
+    } finally {
+      dispose(created);
+    }
+  });
+
   it("clicks shut by a bump under its end that must go up over the cut wall's inner edge to come out", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];

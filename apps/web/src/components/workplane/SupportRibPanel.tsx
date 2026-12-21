@@ -4,11 +4,12 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { useLanguage } from "@/lib/useLanguage";
 import { resolveSupportRib, supportRibHeight, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
  * "Support rib" (Discussion #1385): once the lower face of a tilted part is picked, the rib under it shows while the
@@ -48,13 +49,13 @@ export function SupportRibPanel({
   const title = t("supportRib.title");
   const ready = step === "ready";
   const measures = resolveSupportRib(settings);
-  const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+  const length = (value: number) => formatLengthWithUnit(value, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
   const status = !ready
     ? t("supportRib.step.pick")
     : problem
       ? t(problem as MessageKey)
       : plan
-        ? t("supportRib.ready", { height: millimetres(plan.height), count: plan.bridges.length, spacing: millimetres(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
+        ? t("supportRib.ready", { height: length(plan.height), count: plan.bridges.length, spacing: length(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
         : t("supportRib.building");
   const maxHeight = face ? Math.max(1, Math.floor(face.high * 2) / 2) : 100;
   const slider = (key: keyof SupportRibSettings, label: string, value: number, min: number, max: number, step: number, hint?: string) => (

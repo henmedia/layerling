@@ -1,10 +1,12 @@
-import { colorAreas, splitSolidByColors, type ColorSplitMesh } from "@/lib/colorSplit";
+import { colorAreas, splitBodiesByColors, splitSolidByColors, type ColorSplitMesh } from "@/lib/colorSplit";
 import { splitFitPiecesOverBed, splitFitPlaneGroups, splitFitRefusal, splitShapesIntoGrid, type SplitPlaneArgs, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { addConnectorTallies, NO_CONNECTORS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
 import { splitFitConnectorOverhang, splitFitConnectorReach, splitFitPlan, type SplitFitBed } from "@/lib/splitFit";
 import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
+import { displayShapeName } from "@/lib/shapeCatalog";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
@@ -23,7 +25,8 @@ import type { WorkplaneShape } from "@/types/layerling";
 /** Why a selection cannot be split by colour: as the panel and the AI name it. */
 export type ColorSplitRefusal = "hole" | "groupParts" | "oneColor" | "notClosed" | "empty";
 
-export type ColorSplitSource = { mesh: ColorSplitMesh; colors: { color: string; area: number }[] };
+/** `mesh` is all the faces as one mesh, `parts` the faces of each body on its own (as splitBodiesByColors takes them). */
+export type ColorSplitSource = { mesh: ColorSplitMesh; parts: ColorSplitMesh[]; colors: { color: string; area: number }[] };
 
 /** The faces of the selection in the world with their colours, and the colours with their area, the most first. */
 export function colorSplitSource(targets: readonly WorkplaneShape[]): ColorSplitSource | { refusal: ColorSplitRefusal } {
@@ -35,21 +38,24 @@ export function colorSplitSource(targets: readonly WorkplaneShape[]): ColorSplit
   const vertices: Vec3[] = [];
   const faces: [number, number, number][] = [];
   const colors: string[] = [];
+  const parts: ColorSplitMesh[] = [];
   for (const shape of shown) {
     const painted = canPaintShape(shape) ? paintedWorldMesh(shape) : null;
     const mesh = painted?.mesh ?? meshForShape(shape);
     const offset = vertices.length;
-    vertices.push(...mesh.vertices);
+    for (let i = 0; i < mesh.vertices.length; i += 1) vertices.push(mesh.vertices[i]);
+    const own = mesh.faces.map((_, face) => (painted?.faceColors[face] ?? shape.color).toLowerCase());
     mesh.faces.forEach(([a, b, c], face) => {
       faces.push([a + offset, b + offset, c + offset]);
-      colors.push((painted?.faceColors[face] ?? shape.color).toLowerCase());
+      colors.push(own[face]);
     });
+    parts.push({ vertices: mesh.vertices, faces: mesh.faces, colors: own });
   }
   if (!faces.length) return { refusal: "empty" };
   const source = { vertices, faces, colors };
   const areas = colorAreas(source);
   if (areas.length < 2) return { refusal: "oneColor" };
-  return { mesh: source, colors: areas };
+  return { mesh: source, parts, colors: areas };
 }
 
 /** The panel's and the AI's words for a refusal. */
@@ -72,7 +78,8 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
   if ("refusal" in source) return { parts: null, error: colorSplitRefusalText(source.refusal) };
   const created: Array<{ delete?: () => void }> = [];
   try {
-    const result = splitSolidByColors(runtime, source.mesh, { depth }, created);
+    // Bodies that close by themselves each keep their shape; open shells that close only together are cut as one mesh.
+    const result = splitBodiesByColors(runtime, source.parts, { depth }, created) ?? splitSolidByColors(runtime, source.mesh, { depth }, created);
     if ("error" in result) return { parts: null, error: colorSplitRefusalText(result.error) };
     const first = targets.find((shape) => !shape.hidden) ?? targets[0];
     const numbers = new Map(source.colors.map((entry, index) => [entry.color, index + 1]));
@@ -92,7 +99,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
     return { parts, fine: result.fine };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown") };
+    return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
     new Set(created).forEach((solid) => solid.delete?.());
@@ -138,7 +145,7 @@ export async function fitColorPieces(
     const plan = splitFitPlan(meshForShape(part).vertices, bed, margin, splitFitConnectorOverhang(connectors));
     if (!plan || plan.status !== "ready" || splitFitRefusal(plan, connectors)) {
       out.push(part);
-      unfit.push(part.name);
+      unfit.push(displayShapeName(part));
       continue;
     }
     const outcome = await splitShapesIntoGrid([part], splitFitPlaneGroups(plan.planes, used ? splitFitConnectorReach(used) : 0), plan.axes, runCut);
@@ -146,7 +153,7 @@ export async function fitColorPieces(
     const pieces = outcome.status === "done" ? outcome.replacements.get(part.id) : undefined;
     if (outcome.status !== "done" || !pieces?.length) {
       out.push(part);
-      unfit.push(part.name);
+      unfit.push(displayShapeName(part));
       continue;
     }
     out.push(...pieces);

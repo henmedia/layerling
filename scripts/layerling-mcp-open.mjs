@@ -69,3 +69,27 @@ export function singleOpening(openAndWait) {
     return pending;
   };
 }
+
+/**
+ * Validates optional editorNumber / editorId target fields on an MCP tool call so a mistyped
+ * number (e.g. "49536", 0, NaN) or non-string editorId fails clearly instead of silently
+ * targeting a different open editor. Null counts as left out, and so does a blank editorId (gp2-03).
+ */
+export function parseEditorTarget(args = {}) {
+  const { editorNumber, editorId } = args || {};
+  let targetNumber;
+  if (editorNumber !== undefined && editorNumber !== null) {
+    if (typeof editorNumber !== "number" || !Number.isInteger(editorNumber) || editorNumber <= 0) {
+      throw new Error("editorNumber must be a positive whole number from layerling_list_editors");
+    }
+    targetNumber = editorNumber;
+  }
+  let targetId;
+  if (editorId !== undefined && editorId !== null) {
+    if (typeof editorId !== "string") {
+      throw new Error("editorId must be a string from layerling_list_editors");
+    }
+    targetId = editorId.trim() || undefined;
+  }
+  return { targetNumber, targetId };
+}

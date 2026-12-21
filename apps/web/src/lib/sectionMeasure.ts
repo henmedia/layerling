@@ -18,14 +18,49 @@ export function sectionPointToWorld(point: SectionPoint, axis: SectionPlaneAxis,
 export type SectionSnapKind = "perpendicular" | "corner" | "outline" | "center" | "opposite" | "free";
 export type SectionSnap = { point: SectionPoint; kind: SectionSnapKind };
 
-function segmentsOf(loop: SectionLoop) {
-  const { points } = loop;
-  const count = loop.closed ? points.length : points.length - 1;
-  const segments: Array<[SectionPoint, SectionPoint]> = [];
-  for (let index = 0; index < count; index += 1) {
-    segments.push([points[index], points[(index + 1) % points.length]]);
+/** Whether the scene's shape list changed in membership or object identity (ignoring pure selection re-renders). */
+export function sectionMeasureShapesChanged(prev: readonly unknown[], next: readonly unknown[]): boolean {
+  if (prev === next) return false;
+  if (prev.length !== next.length) return true;
+  for (let i = 0; i < prev.length; i += 1) {
+    if (prev[i] !== next[i] && !sameCut(prev[i], next[i])) return true;
   }
-  return segments;
+  return false;
+}
+
+/** What does not change a body's cut: its colour, name or lock (the cut lines stay the same; a hidden body leaves the cut). */
+const CUT_NEUTRAL_KEYS = new Set(["color", "name", "locked"]);
+
+function sameCutValue(a: unknown, b: unknown, depth = 0): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || depth >= 4) return false;
+  if (ArrayBuffer.isView(a) || ArrayBuffer.isView(b)) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (!sameCutValue(a[i], b[i], depth + 1)) return false;
+    }
+    return true;
+  }
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  for (const key of keys) {
+    if (!sameCutValue(left[key], right[key], depth + 1)) return false;
+  }
+  return true;
+}
+
+function sameCut(a: unknown, b: unknown): boolean {
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  for (const key of keys) {
+    if (CUT_NEUTRAL_KEYS.has(key)) continue;
+    if (!sameCutValue(left[key], right[key])) return false;
+  }
+  return true;
 }
 
 /** Where on segment a-b the point p falls, as a share 0..1 of its length (unclamped). */
@@ -49,6 +84,36 @@ export type SectionCircle = { center: SectionPoint; radius: number; partial?: bo
 
 const circleCache = new WeakMap<SectionLoop, SectionCircle | null>();
 const arcCache = new WeakMap<SectionLoop, SectionCircle[]>();
+type LoopBounds = { minU: number; maxU: number; minV: number; maxV: number };
+const boundsCache = new WeakMap<SectionLoop, LoopBounds | null>();
+
+function loopBounds(loop: SectionLoop): LoopBounds | null {
+  if (boundsCache.has(loop)) return boundsCache.get(loop) ?? null;
+  const { points } = loop;
+  if (points.length === 0) {
+    boundsCache.set(loop, null);
+    return null;
+  }
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let minV = Infinity;
+  let maxV = -Infinity;
+  for (let i = 0; i < points.length; i += 1) {
+    const p = points[i];
+    if (!Number.isFinite(p.u) || !Number.isFinite(p.v)) {
+      const unbounded = { minU: -Infinity, maxU: Infinity, minV: -Infinity, maxV: Infinity };
+      boundsCache.set(loop, unbounded);
+      return unbounded;
+    }
+    if (p.u < minU) minU = p.u;
+    if (p.u > maxU) maxU = p.u;
+    if (p.v < minV) minV = p.v;
+    if (p.v > maxV) maxV = p.v;
+  }
+  const bounds = { minU, maxU, minV, maxV };
+  boundsCache.set(loop, bounds);
+  return bounds;
+}
 
 /**
  * The circle a closed outline lies on, or null when it is not one (#375). A cut through a cylinder,
@@ -254,11 +319,38 @@ export const SECTION_OPPOSITE_REACH = 2.5;
 
 /** Whether a point lies on the wall of one of the outlines, within `tolerance`. */
 function lies(point: SectionPoint, loops: readonly SectionLoop[], tolerance: number) {
-  return loops.some((loop) =>
-    loop.points.length === 1
-      ? distance(loop.points[0], point) <= tolerance
-      : segmentsOf(loop).some(([a, b]) => distance(lerp(a, b, Math.min(1, Math.max(0, along(point, a, b)))), point) <= tolerance),
-  );
+  const pad = tolerance + Math.max(1e-9, Math.abs(tolerance) * 1e-12);
+  for (let l = 0; l < loops.length; l += 1) {
+    const loop = loops[l];
+    const { points } = loop;
+    if (points.length === 0) continue;
+    if (points.length === 1) {
+      if (distance(points[0], point) <= tolerance) return true;
+      continue;
+    }
+    const bounds = loopBounds(loop);
+    if (
+      bounds &&
+      (point.u < bounds.minU - pad || point.u > bounds.maxU + pad || point.v < bounds.minV - pad || point.v > bounds.maxV + pad)
+    ) {
+      continue;
+    }
+    const count = loop.closed ? points.length : points.length - 1;
+    for (let i = 0; i < count; i += 1) {
+      const a = points[i];
+      const b = points[i + 1 === points.length ? 0 : i + 1];
+      const minU = a.u < b.u ? a.u : b.u;
+      const maxU = a.u > b.u ? a.u : b.u;
+      const minV = a.v < b.v ? a.v : b.v;
+      const maxV = a.v > b.v ? a.v : b.v;
+      if (point.u < minU - pad || point.u > maxU + pad || point.v < minV - pad || point.v > maxV + pad) continue;
+      const clampedT = Math.min(1, Math.max(0, along(point, a, b)));
+      const cu = a.u + (b.u - a.u) * clampedT;
+      const cv = a.v + (b.v - a.v) * clampedT;
+      if (Math.hypot(cu - point.u, cv - point.v) <= tolerance) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -333,33 +425,58 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
     }
   });
   if (center) return { point: center, kind: "center" };
-  loops.forEach((loop) => {
-    const loopCircles = circlesOfLoop(loop);
-    if (loop.points.length === 1) {
-      const only = loop.points[0];
+  const pad = radius + Math.max(1e-9, Math.abs(radius) * 1e-12);
+  for (let l = 0; l < loops.length; l += 1) {
+    const loop = loops[l];
+    const { points } = loop;
+    if (points.length === 0) continue;
+    if (points.length === 1) {
+      const only = points[0];
       if (distance(only, target) <= cornerDistance) {
         corner = only;
         cornerDistance = distance(only, target);
       }
-      return;
+      continue;
     }
-    segmentsOf(loop).forEach(([a, b]) => {
+    const bounds = loopBounds(loop);
+    if (
+      bounds &&
+      (target.u < bounds.minU - pad || target.u > bounds.maxU + pad || target.v < bounds.minV - pad || target.v > bounds.maxV + pad)
+    ) {
+      continue;
+    }
+    let loopCircles: SectionCircle[] | null = null;
+    const count = loop.closed ? points.length : points.length - 1;
+    for (let i = 0; i < count; i += 1) {
+      const a = points[i];
+      const b = points[i + 1 === points.length ? 0 : i + 1];
+      const minU = a.u < b.u ? a.u : b.u;
+      const maxU = a.u > b.u ? a.u : b.u;
+      const minV = a.v < b.v ? a.v : b.v;
+      const maxV = a.v > b.v ? a.v : b.v;
+      if (target.u < minU - pad || target.u > maxU + pad || target.v < minV - pad || target.v > maxV + pad) continue;
       const t = along(target, a, b);
-      const closest = lerp(a, b, Math.min(1, Math.max(0, t)));
-      const away = distance(closest, target);
-      if (away > radius) return;
+      const clampedT = Math.min(1, Math.max(0, t));
+      const closestU = a.u + (b.u - a.u) * clampedT;
+      const closestV = a.v + (b.v - a.v) * clampedT;
+      const away = Math.hypot(closestU - target.u, closestV - target.v);
+      if (away > radius) continue;
       if (away < nearestDistance) {
         nearestDistance = away;
-        nearest = closest;
+        nearest = { u: closestU, v: closestV };
+        if (loopCircles === null) loopCircles = circlesOfLoop(loop);
         nearestCircle = loopCircles.find((circle) => Math.abs(distance(a, circle.center) - circle.radius) <= circleTolerance(circle) && Math.abs(distance(b, circle.center) - circle.radius) <= circleTolerance(circle) && Math.abs(distance(lerp(a, b, 0.5), circle.center) - circle.radius) <= 0.05 * circle.radius) ?? null;
       }
-      [a, b].forEach((end) => {
-        const endAway = distance(end, target);
-        if (endAway < cornerDistance) {
-          cornerDistance = endAway;
-          corner = end;
-        }
-      });
+      const aAway = distance(a, target);
+      if (aAway < cornerDistance) {
+        cornerDistance = aAway;
+        corner = a;
+      }
+      const bAway = distance(b, target);
+      if (bAway < cornerDistance) {
+        cornerDistance = bAway;
+        corner = b;
+      }
       if (from) {
         // Only a foot that lands on a non-degenerate segment itself: then the line from
         // `from` meets this wall square. On a curved wall that is the one
@@ -367,18 +484,18 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
         // qualify, and its own segment gives back `from`, which measures nothing.
         const du = b.u - a.u;
         const dv = b.v - a.v;
-        if (du * du + dv * dv < 1e-18) return;
+        if (du * du + dv * dv < 1e-18) continue;
         const footShare = along(from, a, b);
-        if (footShare < 0 || footShare > 1) return;
+        if (footShare < 0 || footShare > 1) continue;
         const foot = lerp(a, b, footShare);
-        if (distance(foot, from) < 1e-6) return;
+        if (distance(foot, from) < 1e-6) continue;
         if (away < perpendicularDistance) {
           perpendicularDistance = away;
           perpendicular = foot;
         }
       }
-    });
-  });
+    }
+  }
   if (corner) return { point: corner, kind: "corner" };
   if (perpendicular) return { point: perpendicular, kind: "perpendicular" };
   if (nearest) {

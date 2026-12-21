@@ -13,7 +13,9 @@ import * as THREE from "three";
 import { extrudeDeformOf, MIN_SHAPE_DIMENSION, meshAabb, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
@@ -210,6 +212,30 @@ function zoneBand(size: number) {
   return Math.max(2, size / 3);
 }
 
+/** One point moved as `blendAroundZones` moves the mesh's corners: the zone's own move inside it, `scaled` far from it. */
+function blendPointAroundZones(
+  point: Vec3,
+  scaled: (point: Vec3) => Vec3,
+  zones: ReadonlyArray<{ hull: ZoneHull; band: number; at: (point: Vec3) => Vec3 }>,
+): Vec3 {
+  let nearest = zones[0];
+  let distance = Infinity;
+  for (const zone of zones) {
+    const outside = outsideOf(zone.hull, point) / zone.band;
+    if (outside < distance) {
+      distance = outside;
+      nearest = zone;
+    }
+  }
+  const far = scaled(point);
+  if (distance >= 1 || !nearest) return far;
+  const kept = nearest.at(point);
+  const t = Math.max(0, distance);
+  // Smooth at both ends of the band, so the surface has no kink where it starts and ends.
+  const weight = t * t * (3 - 2 * t);
+  return [kept[0] + (far[0] - kept[0]) * weight, kept[1] + (far[1] - kept[1]) * weight, kept[2] + (far[2] - kept[2]) * weight];
+}
+
 /**
  * The triangles of `positions` moved by `scaled` far from the zones, by a zone's own move inside it, and smoothly from
  * one to the other in the band round it. `cuts` are the planes (axis, value) to cut at first.
@@ -223,26 +249,7 @@ function blendAroundZones(
   const cut = cutTrianglesAtAll(positions, cuts);
   const out: number[] = [];
   for (let i = 0; i + 2 < cut.length; i += 3) {
-    const point: Vec3 = [cut[i], cut[i + 1], cut[i + 2]];
-    let nearest = zones[0];
-    let distance = Infinity;
-    for (const zone of zones) {
-      const outside = outsideOf(zone.hull, point) / zone.band;
-      if (outside < distance) {
-        distance = outside;
-        nearest = zone;
-      }
-    }
-    const far = scaled(point);
-    if (distance >= 1 || !nearest) {
-      out.push(...far);
-      continue;
-    }
-    const kept = nearest.at(point);
-    const t = Math.max(0, distance);
-    // Smooth at both ends of the band, so the surface has no kink where it starts and ends.
-    const weight = t * t * (3 - 2 * t);
-    out.push(kept[0] + (far[0] - kept[0]) * weight, kept[1] + (far[1] - kept[1]) * weight, kept[2] + (far[2] - kept[2]) * weight);
+    out.push(...blendPointAroundZones([cut[i], cut[i + 1], cut[i + 2]], scaled, zones));
   }
   return out;
 }
@@ -285,7 +292,7 @@ export function scaleShapesByPercentKeepingZones(
     // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
     // the cut and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
     const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
-    if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
+    if (grouped) return { ok: false, reason: "zoneGroup", name: displayShapeName(grouped) };
     const mapped = group.filter((shape) => !(isLooseGroup(shape) && canKeepSizeScale(shape)));
     const cutBodies = mapped.filter(canKeepSizeScale);
     if (!cutBodies.length) continue;
@@ -312,7 +319,7 @@ export function scaleShapesByPercentKeepingZones(
       const kept = AXES.map((key, axis) => (follows[axis] ? Infinity : Math.min(own[`max${key}`], reached[`max${key}`]) - Math.max(own[`min${key}`], reached[`min${key}`])));
       // A zone as large as what is left of the bodies along an axis would stick out of them once they are smaller.
       if (AXES.some((key, axis) => !follows[axis] && kept[axis] >= (reached[`max${key}`] - reached[`min${key}`]) * factor - END_TOLERANCE)) {
-        return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
+        return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? displayShapeName(group[0]) : undefined };
       }
       const size = Math.min(...kept);
       if (!Number.isFinite(size)) continue;
@@ -355,7 +362,7 @@ export function scaleShapesByPercentKeepingZones(
         continue;
       }
       const mesh = meshForShape(shape);
-      if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: shape.name };
+      if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
       const positions: number[] = [];
       mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
       const moved = blendAroundZones(positions, cuts, scaled, placed);
@@ -368,11 +375,15 @@ export function scaleShapesByPercentKeepingZones(
         }
         return high - low;
       });
-      if (sizes.some((size) => size < MIN_SHAPE_DIMENSION)) return { ok: false, reason: "tooSmall", name: shape.name };
-      if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
+      if (sizes.some((size) => size < MIN_SHAPE_DIMENSION)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
+      if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
       const rebuilt = splitShapeFromWorldPositions(shape, moved, shape.id, shape.name);
-      if (!rebuilt) return { ok: false, reason: "zoneMesh", name: shape.name };
-      patches.push({ id: shape.id, patch: {}, replace: canonicalizeShape(carryPreservedShapeMetadata(shape, rebuilt)) });
+      if (!rebuilt) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
+      const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+      const worldPivot = shapePivotWorld(shape);
+      const mappedPivot = worldPivot ? blendPointAroundZones([worldPivot.x, worldPivot.y, worldPivot.z], scaled, placed) : null;
+      const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
+      patches.push({ id: shape.id, patch: {}, replace: canonicalizeShape(withPivot) });
     }
     // The zones move with the part they keep, so they still sit on it for the next scale; an upright one that runs
     // through the bodies from bottom to top grows with them, so it still does.
@@ -563,9 +574,7 @@ export function deformKeepingZones(shape: WorkplaneShape, scene: readonly Workpl
       },
     };
   });
-  const out: number[] = [];
-  for (let i = 0; i + 2 < local.length; i += 3) {
-    const point: Vec3 = [local[i], local[i + 1], local[i + 2]];
+  const deformLocalPoint = (point: Vec3): Vec3 => {
     const world = place(point);
     let nearest = rigid[0];
     let distance = Infinity;
@@ -577,19 +586,24 @@ export function deformKeepingZones(shape: WorkplaneShape, scene: readonly Workpl
       }
     }
     const deformed = deform.at(point);
-    let result: Vec3 = deformed;
-    if (distance < 1) {
-      const kept = nearest.at(point);
-      const t = Math.max(0, distance);
-      // Smooth at both ends of the band, so the surface has no kink where it starts and ends.
-      const weight = t * t * (3 - 2 * t);
-      result = [0, 1, 2].map((axis) => kept[axis] + (deformed[axis] - kept[axis]) * weight) as Vec3;
-    }
-    out.push(...place(result));
+    if (distance >= 1 || !nearest) return deformed;
+    const kept = nearest.at(point);
+    const t = Math.max(0, distance);
+    // Smooth at both ends of the band, so the surface has no kink where it starts and ends.
+    const weight = t * t * (3 - 2 * t);
+    return [0, 1, 2].map((axis) => kept[axis] + (deformed[axis] - kept[axis]) * weight) as Vec3;
+  };
+  const out: number[] = [];
+  for (let i = 0; i + 2 < local.length; i += 3) {
+    out.push(...place(deformLocalPoint([local[i], local[i + 1], local[i + 2]])));
   }
   const rebuilt = splitShapeFromWorldPositions(plain, out, shape.id, shape.name);
   if (!rebuilt) return { ok: false, reason: "zoneMesh" };
-  return { ok: true, shape: canonicalizeShape(carryPreservedShapeMetadata(shape, rebuilt)), zones: hulls.length };
+  const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+  const worldPivot = shapePivotWorld(shape);
+  const mappedPivot = worldPivot ? place(deformLocalPoint(unplace([worldPivot.x, worldPivot.y, worldPivot.z]))) : null;
+  const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
+  return { ok: true, shape: canonicalizeShape(withPivot), zones: hulls.length };
 }
 
 /**

@@ -15,6 +15,13 @@ export const MIN_SLOT_END_RATIO = 0.1;
 export const MIN_DRILL_POINT_ANGLE = 60;
 export const MAX_DRILL_POINT_ANGLE = 150;
 
+// Flare at a shape's foot and top (shapeFlare.ts)
+/** A tenth of a millimetre is about the finest a printer shows; 50 mm is a flare far wider than any foot needs. */
+export const MIN_SHAPE_FLARE = 0.1;
+export const MAX_SHAPE_FLARE = 50;
+/** The shapes whose walls can stand straight up between a flat foot and a flat top, so they take a flare. */
+export const FLARE_KINDS: ReadonlySet<string> = new Set(["box", "cylinder", "ellipse", "polygon", "roundedBox", "slot"]);
+
 // Corner relief (cornerRelief.ts)
 export const MIN_CORNER_RELIEF = 0.1;
 export const MAX_CORNER_RELIEF = 5;
@@ -74,6 +81,18 @@ export const MIN_GRIDFINITY_LABEL_TEXT_SIZE = 3;
  * the fonts. A font of one's own is taken too (gridfinityLabelFont), but never as a shape default.
  */
 export const GRIDFINITY_LABEL_FONTS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
+/** A wall label's wedge angle (Discussion #2509): its face from flat, in degrees. */
+export const MIN_GRIDFINITY_LABEL_WEDGE_ANGLE = 30;
+export const MAX_GRIDFINITY_LABEL_WEDGE_ANGLE = 60;
+/** The height of a wedge's pull over its foot, in mm: two 0.2 mm layers at least, and a small ridge for a nail at most. */
+export const MIN_GRIDFINITY_LABEL_WEDGE_PULL = 0.4;
+export const MAX_GRIDFINITY_LABEL_WEDGE_PULL = 2;
+
+/** A wedge's pull as stored, to 0.1 mm: 0 for none, also for anything but a number above 0, then 0.4 to 2 mm. */
+export function normalizeGridfinityLabelWedgePull(value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
+  return Math.min(MAX_GRIDFINITY_LABEL_WEDGE_PULL, Math.max(MIN_GRIDFINITY_LABEL_WEDGE_PULL, Math.round(value * 10) / 10));
+}
 
 // Skadis (skadisGeometry.ts)
 export const MIN_SKADIS_ARM = 5;
@@ -105,6 +124,17 @@ export const MAX_SKADIS_SCREW_SPACING = 1000;
 /** The smallest and the largest wood screw the Nordic Board's screw holes are made for, its thread's diameter in mm (Discussion #2674). */
 export const MIN_SKADIS_SCREW_SIZE = 3;
 export const MAX_SKADIS_SCREW_SIZE = 6;
+/**
+ * The Nordic Box's dividers (Discussion #2751): at most this many each way, as the Hollow tool's; how thick they are, in
+ * mm; and the least height they stand over the floor.
+ */
+export const MAX_SKADIS_DIVIDERS = 30;
+export const MIN_SKADIS_DIVIDER_THICKNESS = 0.8;
+export const MAX_SKADIS_DIVIDER_THICKNESS = 5;
+export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
+/** The Nordic Board's open pattern: the narrowest and the widest rib between two openings, in mm. */
+export const MIN_SKADIS_PATTERN_RIB = 2;
+export const MAX_SKADIS_PATTERN_RIB = 8;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */
@@ -118,3 +148,14 @@ export const MAX_SKADIS_FILLET = SKADIS_TOP_MARGIN;
  * wide at 0.2 mm room), lip (3 mm thick) and peg keep a flat face, and the lip still reaches 4.5 mm below the slot.
  */
 export const MAX_SKADIS_ROUND = Math.min(SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_SLOT_WIDTH - 2 * 1) / 2;
+
+export const MIN_BEARING_BORE = 2;
+export const MAX_BEARING_BORE = 200;
+export const MIN_BEARING_OUTER_DIAMETER = 8;
+export const MAX_BEARING_OUTER_DIAMETER = 300;
+export const MIN_BEARING_WIDTH = 2;
+export const MAX_BEARING_WIDTH = 100;
+export const MIN_BEARING_CLEARANCE = 0.05;
+export const MAX_BEARING_CLEARANCE = 2;
+export const MIN_BEARING_RIDGE_DEPTH = 0.2;
+export const MAX_BEARING_RIDGE_DEPTH = 10;

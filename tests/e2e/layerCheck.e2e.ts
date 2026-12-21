@@ -170,7 +170,9 @@ describe("layer check (Druckanalyse)", () => {
     const sorted = sortFindings(result.findings);
     expect(sorted[0].level).toBe("problem");
     expect(countFindings(sorted).problems).toBeGreaterThan(0);
-    expect(filterFindings(sorted, { kinds: ["thinWall"] }).every((finding) => finding.kind === "thinWall")).toBe(true);
+    const thinWalls = filterFindings(sorted, { kinds: ["thinWall"] });
+    expect(thinWalls.length).toBeGreaterThan(0);
+    expect(thinWalls.every((finding) => finding.kind === "thinWall")).toBe(true);
     expect(stepFinding(sorted, null, 1)?.id).toBe(sorted[0].id);
     expect(stepFinding(sorted, sorted[0].id, -1)?.id).toBe(sorted[sorted.length - 1].id);
     expect(layerAtHeight(result, 20.1)).toBe(101);

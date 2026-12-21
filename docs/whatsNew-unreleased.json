@@ -1,127 +1,137 @@
 [
   {
-    "topic": {
-      "en": "Pipe clamp",
-      "de": "Rohrschelle"
-    },
     "title": {
-      "en": "Pipe clamp as a P-clip",
-      "da": "Rørbøjle som P-klips",
-      "de": "Rohrschelle als P-Schelle"
+      "en": "View cube: the side lock is now off at first",
+      "da": "Visningskuben: sidelåsen er nu slået fra fra start",
+      "de": "Ansichtswürfel: Die Seitensperre ist jetzt anfangs aus"
     },
     "body": {
-      "en": "Under Parts, the Pipe clamp now has a fourth option: P-clip. It wraps a thin band nearly all the way round a cable or pipe and brings both ends out on the same side as stacked flat tabs with rounded ends separated by Gap. The lower tab lies flat on the wall and one wall screw goes through both tabs to pull the band tight. Flexible slots and Screws along the width keep working.",
-      "da": "Under Dele har Rørbøjle nu en fjerde mulighed: P-klips. Den lægger et tyndt bånd næsten hele vejen rundt om et kabel eller rør og fører begge ender ud på samme side som to flade, afrundede flige oven på hinanden adskilt af Spalte. Den nederste flig ligger fladt mod væggen, og én vægskrue går gennem begge flige og strammer båndet. Fleksible slids og Skruer langs bredden virker fortsat.",
-      "de": "Unter Teile hat die Rohrschelle jetzt eine vierte Auswahl: P-Schelle. Sie legt ein dünnes Band fast ganz um ein Kabel oder Rohr und führt beide Enden auf derselben Seite als flache, abgerundete Laschen mit Spalt übereinander heraus. Die untere Lasche liegt flach an der Wand, und eine Wandschraube geht durch beide Laschen und zieht das Band fest. Flexible Schlitze und Schrauben entlang der Breite funktionieren weiter."
+      "en": "A click on a side of the view cube, or the keys 1 to 6, turns the view there and you can orbit on right away. To hold a side view flat instead, switch on \"View cube sides lock the view\" under Settings, Appearance.",
+      "da": "Et klik på en side af visningsterningen, eller tasterne 1 til 6, drejer visningen dertil, og du kan dreje frit med det samme. Vil du i stedet holde en sidevisning flad, så slå \"Sider på visningsterningen låser visningen\" til under Indstillinger, Udseende.",
+      "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 dreht die Ansicht dorthin, und du kannst gleich weiterdrehen. Soll die Seitenansicht flach festgehalten werden, schalte unter Einstellungen, Darstellung „Seiten im Ansichtswürfel halten die Ansicht fest“ ein."
     },
     "guide": {
-      "section": "pipeClamp"
+      "section": "viewCube"
     }
   },
   {
-    "topic": {
-      "en": "Shapes",
-      "de": "Formen"
-    },
     "title": {
-      "en": "A blank head for cosplay helmets and mannequins",
-      "de": "Ein Rohling-Kopf für Cosplay-Helme und Puppen"
+      "en": "Slip mold: the base plate prints without supports",
+      "da": "Støbeform: bundpladen printes uden støtter",
+      "de": "Schlickergussform: Bodenplatte druckt ohne Stützen"
     },
     "body": {
-      "en": "The shape library has a new shape, Head: a plain, smooth head or helmet blank without face, visor or eyeholes. Top to brow, Jaw width, Neck width and Flat top take it from an egg over a bell to a straight, tube-like helmet, and width, length and height are free. It is an exact body, so you can hollow it out, offset it and cut with it, for example to make the shell and the insets of a helmet.",
-      "de": "Die Formenbibliothek hat eine neue Form, Kopf: ein schlichter, glatter Kopf- oder Helm-Rohling ohne Gesicht, Visier und Augenöffnungen. Scheitel bis Braue, Kieferbreite, Halsbreite und Flache Oberseite machen daraus ein Ei, eine Glocke oder einen geraden, röhrenartigen Helm, Breite, Länge und Höhe sind frei. Es ist ein exakter Körper, du kannst ihn also aushöhlen, versetzen und damit schneiden, zum Beispiel für die Schale und die Einsätze eines Helms."
+      "en": "With keys on the seams and a separate base piece, \"Thicken base plate (no supports)\" makes the plate thick enough to hold the full keys, so it lies flat on the printer. The wider clips for that joint come in a row of their own. It is on for new molds; saved molds stay as they were.",
+      "da": "Med styreknopper på sømmene og en separat bunddel gør indstillingen \"Gør bundpladen tykkere (uden støtter)\" bundpladen tyk nok til at holde de fulde styreknopper, så den ligger fladt på printeren. De bredere klemmer til den samling kommer i en række af deres egen. Det er slået til for nye støbeformer; gemte støbeformer bliver som de var.",
+      "de": "Mit Noppen an den Nähten und eigenem Bodenteil macht „Bodenplatte verstärken (ohne Stützen)“ die Platte so dick, dass die vollen Noppen hineinpassen, und sie liegt flach auf dem Drucker. Die breiteren Clips für diese Fuge kommen in einer eigenen Reihe. Für neue Formen ist es an, gespeicherte bleiben, wie sie waren."
+    },
+    "guide": {
+      "section": "mold"
+    }
+  },
+  {
+    "title": {
+      "en": "Energy chain: a cable chain printed in one piece",
+      "da": "Kabelkæde: en kabelkæde printet i ét stykke",
+      "de": "Energiekette: eine Kabelkette in einem Stück gedruckt"
+    },
+    "body": {
+      "en": "Under Systems in the shape library: closed links lying on their side in a spiral, 10 × 15 or 15 × 20, that print in one piece and come apart and go together again like a bought chain. A beak on each link holds it straight and lets it bend one way only. The card sets the length (one link at a time, or in your chosen unit), the pin play, side windows for a lighter chain, and end pieces with screw holes and sliding doors, and says how to print it.",
+      "da": "Under Systemer og skabeloner i formbiblioteket: lukkede led, der ligger på siden i en spiral, 10 × 15 eller 15 × 20, printet i ét stykke og skilles ad og samles igen ligesom en købt kæde. Et næb på hvert led holder den lige og lader den kun bøje én vej. Kortet indstiller længden (ét led ad gangen, eller i den valgte enhed), tapspillet, vinduer i sidevæggene til en lettere kæde og endestykker med skruehuller og skydelåger, og fortæller, hvordan den printes.",
+      "de": "Unter Systeme in der Formenbibliothek: geschlossene Glieder auf der Seite liegend in einer Spirale, 10 × 15 oder 15 × 20, in einem Stück gedruckt, die sich wie bei einer gekauften Kette trennen und wieder zusammenstecken lassen. Ein Schnabel an jedem Glied hält sie gerade und lässt sie nur in eine Richtung biegen. Die Karte stellt die Länge ein (gliedweise oder in der gewählten Einheit), das Bolzenspiel, Seitenfenster für eine leichtere Kette und Endstücke mit Schraubenlöchern und Schiebetüren, und sagt, wie man sie druckt."
+    },
+    "guide": {
+      "section": "energyChain"
+    }
+  },
+  {
+    "title": {
+      "en": "Choose once for every design: flush faces and view cube",
+      "da": "Vælg én gang for alle designs: flugtende flader og visningskube",
+      "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
+    },
+    "body": {
+      "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
+      "da": "\"Flugtende flader\" og \"Sider på visningsterningen låser visningen\" gælder nu for alle designs i denne browser, også ældre. Lav dem om én gang i indstillingerne; designs og filer har ikke længere deres egne værdier.",
+      "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
+    },
+    "guide": {
+      "section": "settingsAppearance"
+    }
+  },
+  {
+    "title": {
+      "en": "Preview a colour before clicking",
+      "da": "Forhåndsvis en farve, før du klikker",
+      "de": "Farbvorschau beim Überfahren"
+    },
+    "body": {
+      "en": "Point at a swatch in the colour card — from the palette, your kept colours or your recent colours — and the selected body (or every selected body) shows that colour live in the 3D view. Move the pointer away and the old look is back, with no undo step and no change to the design until you click.",
+      "da": "Peg på et farvefelt i farvekortet — fra paletten, dine gemte farver eller dine seneste farver — så viser det valgte legeme (eller alle valgte) farven med det samme som forhåndsvisning i 3D-visningen. Flytter du markøren væk, er det gamle udseende tilbage, uden at du skal fortryde noget og uden ændring af designet, indtil du klikker.",
+      "de": "Fährst du in der Farbkarte mit der Maus über ein Farbfeld — aus der Palette, den gemerkten oder den zuletzt benutzten Farben — zeigt der ausgewählte Körper (oder alle ausgewählten) die Farbe direkt in der 3D-Ansicht. Nimmst du den Zeiger wieder weg, ist das alte Aussehen sofort zurück, ohne Rückgängig-Schritt und ohne Änderung am Entwurf, bis du klickst."
+    },
+    "guide": {
+      "section": "colorCard"
+    }
+  },
+  {
+    "title": {
+      "en": "New shapes snap to the middle of a hole",
+      "da": "Nye former snapper til midten af et hul",
+      "de": "Neue Formen rasten auf der Lochmitte ein"
+    },
+    "body": {
+      "en": "Bring a new shape near the middle of a hole and it lands exactly there, upright in the direction of the hole. Hold Alt to set it down anywhere.",
+      "da": "Bring en ny form tæt på midten af et hul, så lander den præcis der, oprejst i hullets retning. Hold Alt nede for at sætte den hvor som helst.",
+      "de": "Führe eine neue Form in die Nähe der Mitte eines Lochs, und sie landet genau dort, in Richtung des Lochs ausgerichtet. Mit Alt setzt du sie frei ab."
     },
     "guide": {
       "section": "addShape"
     }
   },
   {
-    "topic": {
-      "en": "Shape library",
-      "de": "Formenbibliothek"
-    },
     "title": {
-      "en": "Fold all sections, and hide the ones you never use",
-      "de": "Alle Abschnitte einklappen und ungenutzte ausblenden"
+      "en": "Pattern: spacing comes first",
+      "da": "Mønster: afstanden kommer først",
+      "de": "Muster: Abstände stehen oben"
     },
     "body": {
-      "en": "The shape library has two new buttons under its search field. Fold all folds every section at once, and Open all brings them back. Choose sections lets you tick which sections the library shows at all, so the ones you never use are out of the way. A hidden section stays in the search, so its shapes are still easy to find.",
-      "de": "Die Formenbibliothek hat zwei neue Knöpfe unter dem Suchfeld. Alle einklappen klappt jeden Abschnitt auf einmal zu, Alle aufklappen holt sie zurück. Mit Abschnitte wählen hakst du an, welche Abschnitte die Bibliothek überhaupt zeigt, damit die, die du nie brauchst, aus dem Weg sind. Ein ausgeblendeter Abschnitt bleibt in der Suche, seine Formen sind also leicht zu finden."
-    },
-    "guide": {
-      "section": "addShape"
-    }
-  },
-  {
-    "topic": {
-      "en": "Splitting",
-      "de": "Teilen"
-    },
-    "title": {
-      "en": "Split: By colour, one piece per colour",
-      "de": "Teilen: Nach Farben, ein Teil je Farbe"
-    },
-    "body": {
-      "en": "Split has a new mode, By colour. It cuts a painted or multicoloured body into one solid piece per colour, for a printer without a filament changer: print each piece in its filament and glue them together. A colour goes as deep as its painted area suggests, or as deep as you set under Depth, and a spot becomes a plug that sits in a socket of the rest. Pieces still too large for the plate are cut to fit with Fit printer in the same step.",
-      "de": "Teilen hat einen neuen Modus, Nach Farben. Er schneidet einen bemalten oder mehrfarbigen Körper in je ein festes Teil pro Farbe, für Drucker ohne Filamentwechsel: Jedes Teil im eigenen Filament drucken und die Teile zusammenkleben. Eine Farbe geht so tief, wie ihre bemalte Fläche nahelegt, oder so tief, wie du unter Tiefe einstellst, und ein Fleck wird ein Stopfen, der in einer Aussparung des Restes sitzt. Teile, die noch zu groß für die Platte sind, werden im selben Schritt mit Zum Drucker zugeschnitten."
-    },
-    "guide": {
-      "section": "splitting"
-    }
-  },
-  {
-    "topic": {
-      "en": "Hollowing",
-      "de": "Aushöhlen"
-    },
-    "title": {
-      "en": "A finger scoop on several sides of a compartment",
-      "da": "En gribefordybning på flere sider af et rum",
-      "de": "Griffmulde an mehreren Seiten eines Fachs"
-    },
-    "body": {
-      "en": "In Hollow with dividers, a compartment can now have a finger scoop on any of its four sides, for example on two opposite sides, so a tray can be used either way round. In the panel the sides are switches; the hand button on the box steps through the single sides, then front and back together, then left and right together, then off.",
-      "da": "I værktøjet \"Hul\" med skillevægge kan et rum nu have en gribefordybning på alle fire sider, for eksempel på to modstående sider, så en bakke kan bruges begge vejer. I panelet er siderne kontakter; håndknappen på kassen går videre gennem de enkelte sider, derefter for og bag sammen, så venstre og højre sammen og til sidst fra.",
-      "de": "Beim Aushöhlen mit Trennwänden kann ein Fach jetzt an jeder seiner vier Seiten eine Griffmulde haben, zum Beispiel an zwei gegenüberliegenden, damit ein Tablett in beiden Lagen benutzbar ist. Im Fenster sind die Seiten Schalter; der Handknopf auf der Box wechselt durch die einzelnen Seiten, dann vorn und hinten zusammen, dann links und rechts zusammen, danach aus."
-    },
-    "guide": {
-      "section": "hollowing"
-    }
-  },
-  {
-    "topic": {
-      "en": "Pattern",
-      "de": "Muster"
-    },
-    "title": {
-      "en": "Layers one above the other for a grid and a circle",
-      "da": "Lag oven på hinanden for et gitter og en cirkel",
-      "de": "Lagen übereinander für Raster und Kreis"
-    },
-    "body": {
-      "en": "The Pattern tool's grid and circle can now be repeated in layers: Layers along Z sets how many, Layer spacing Z the height from layer to layer. That makes a lattice of cubes or a stack of rings in one step.",
-      "da": "Gitteret og cirklen i værktøjet \"Mønster\" kan nu gentages i lag: \"Lag langs Z (med original)\" bestemmer hvor mange, \"Lagafstand Z (højde)\" højden fra lag til lag. Det giver et gitter af terninger eller en stabel ringe i ét trin.",
-      "de": "Raster und Kreis des Muster-Werkzeugs lassen sich jetzt in Lagen wiederholen: Lagen in Z legt fest, wie viele, Lagenabstand Z die Höhe von Lage zu Lage. So entsteht ein Würfelgitter oder ein Ringstapel in einem Schritt."
+      "en": "In a row, Spacing X, Y and Z now stand above Spread over a body. For a column set Spacing X to 0 and Spacing Y to the step: a selected row of four then becomes 4 × 4.",
+      "da": "I en række står X-afstand, Y-afstand og Z-afstand nu over Fordel over et legeme. En kolonne er en række med X-afstand på 0 og Y-afstand sat til trinnet: fire dele i en række bliver til 4 × 4.",
+      "de": "Bei einer Reihe stehen Abstand X, Y und Z jetzt über „Über einen Körper verteilen“. Für eine Spalte Abstand X auf 0 und Abstand Y auf das Schrittmaß setzen: Aus einer ausgewählten Viererreihe wird so 4 × 4."
     },
     "guide": {
       "section": "pattern"
     }
   },
   {
-    "topic": {
-      "en": "History",
-      "de": "Verlauf"
-    },
     "title": {
-      "en": "Delete several history steps at once",
-      "de": "Mehrere Verlaufsschritte auf einmal löschen"
+      "en": "Favourites can leave the ribbon",
+      "da": "Favoritter kan forlade båndet",
+      "de": "Favoriten aus dem Menüband nehmen"
     },
     "body": {
-      "en": "In the history list every step now has a tick. Tick several steps (Shift+click for a range, Ctrl+click for single ones) and Delete selected removes them together, after a question that says how much it frees. That is the finer way to make a heavy design lighter, between one bin per step and Delete history.",
-      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Shift+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
+      "en": "Settings → Ribbon → Favourites has a new tick, Show this group. Without it the favourites leave both the ribbon and the floating bar; favourite shapes stay in the shape library, and all marked tools and shapes stay listed in the settings.",
+      "da": "Indstillinger → Bånd → Favoritter har et nyt flueben, \"Vis denne gruppe\". Uden fluebenet forsvinder favoritterne både fra båndet og som svævende bjælke; favoritformer bliver i formbiblioteket, og alle markerede værktøjer og former bliver stående i indstillingerne.",
+      "de": "Einstellungen → Menüband → Favoriten hat einen neuen Haken, „Diese Gruppe zeigen“. Ohne ihn verschwinden die Favoriten aus dem Menüband und als schwebende Leiste; Lieblingsformen bleiben in der Formenbibliothek, und alle markierten Werkzeuge und Formen bleiben in den Einstellungen stehen."
     },
     "guide": {
-      "section": "historyView"
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
+      "en": "The view centres on the open area",
+      "da": "Visningen centrerer på det frie område",
+      "de": "Die Ansicht zentriert sich auf den freien Bereich"
+    },
+    "body": {
+      "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. Selecting a part moves nothing: the panel's room is kept free all along. Switch it off under Settings → Appearance: Centre the view on the open area.",
+      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Intet flytter sig, når du markerer: pladsen til panelet holdes fri hele tiden. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
+      "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Beim Auswählen wandert nichts: Der Platz für das Feld bleibt die ganze Zeit frei. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
+    },
+    "guide": {
+      "section": "settingsAppearance"
     }
   }
 ]

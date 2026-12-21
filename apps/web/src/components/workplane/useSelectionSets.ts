@@ -7,6 +7,7 @@ import {
   readSelectionSets,
   SELECTION_SETS_EVENT,
   selectionSetIds,
+  selectionSetsStorageKey,
   withRenamedSelectionSet,
   withSelectionSet,
   writeSelectionSets,
@@ -37,8 +38,9 @@ export function useSelectionSets({
     const changed = (event: Event) => {
       if ((event as CustomEvent).detail === projectId) read();
     };
+    const storageKey = projectId ? selectionSetsStorageKey(projectId) : null;
     const stored = (event: StorageEvent) => {
-      if (event.key === null || (projectId && event.key.endsWith(projectId))) read();
+      if (event.key === null || (storageKey !== null && event.key === storageKey)) read();
     };
     window.addEventListener(SELECTION_SETS_EVENT, changed);
     window.addEventListener("storage", stored);
@@ -51,7 +53,7 @@ export function useSelectionSets({
   /** Keeps these objects (without ids: the selection); returns the set's name, or null when nothing was kept. */
   const save = useCallback((name?: string, ids?: string[]): string | null => {
     const kept = readSelectionSets(projectId);
-    const members = ids ?? currentSelection();
+    const members = [...new Set((ids ?? currentSelection()).filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 200))];
     const wanted = normalizeSelectionSetName(name) || freeSelectionSetName(kept, (number) => t("selectionSets.numbered", { number }));
     if (members.length === 0) return null;
     if (kept.length >= MAX_SELECTION_SETS && !kept.some((set) => set.name === wanted)) {
@@ -75,14 +77,18 @@ export function useSelectionSets({
       onNotice(t("selectionSets.nothing", { name }));
       return [];
     }
-    const next = add ? [...currentSelection().filter((id) => !found.includes(id)), ...found] : found;
+    const foundSet = add ? new Set(found) : null;
+    const next = foundSet ? [...currentSelection().filter((id) => !foundSet.has(id)), ...found] : found;
     select(next);
     onNotice(tPlural(found.length, "selectionSets.selectedOne", "selectionSets.selected", { name }));
     return next;
   }, [projectId, currentShapes, currentSelection, select, onNotice]);
 
   const rename = useCallback((name: string, next: string) => {
-    writeSelectionSets(projectId, withRenamedSelectionSet(readSelectionSets(projectId), name, next));
+    const kept = readSelectionSets(projectId);
+    const updated = withRenamedSelectionSet(kept, name, next);
+    if (updated.every((set, index) => set === kept[index])) return;
+    writeSelectionSets(projectId, updated);
   }, [projectId]);
 
   const remove = useCallback((name: string): boolean => {

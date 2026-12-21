@@ -26,6 +26,8 @@ Het lint in de schetsmodus is in gebieden verdeeld. Hieronder heeft elk gereedsc
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik punten na elkaar aan.
 Houd [[Shift]] ingedrukt om de nieuwe lijn in stappen van 15° vast te klikken, horizontaal en verticaal inbegrepen.
+Een tik op [[X]] of [[Y]] houdt de lijn in plaats daarvan precies waterpas of loodrecht tot je klikt; een gestreepte lijn en een melding bovenaan laten het zien, en dezelfde toets nogmaals laat weer los.
+Draai aan het muiswiel om de lijn iets langer of korter te maken: 0,01 mm per klik, 0,1 mm met [[Shift]]. Houd [[Z]] ingedrukt terwijl je draait om in plaats daarvan te zoomen.
 => Lengte en hoek van de nieuwe lijn staan bij de aanwijzer.
 Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-getallen).
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
@@ -36,7 +38,7 @@ Klik de twee uiteinden van de boog aan.
 Klik een derde punt aan waar de boog doorheen loopt.
 => Tot die derde klik volgt een voorbeeld de aanwijzer, en de melding noemt de straal.
 => Een uiteinde dat je op een bestaand punt klikt sluit erop aan, zodat een boog een omtrek kan sluiten.
-[[Esc]] laat de tot dan toe geklikte punten vallen en gaat terug naar {{ui:sketch.select}}.
+[[Esc]] laat de tot dan toe geklikte punten vallen; een tweede [[Esc]] gaat terug naar {{ui:sketch.select}}.
 > Eenmaal getekend is de boog gewone geometrie van punten en krommen: verplaats, knip of wis hem zoals elke andere lijn.
 :::
 
@@ -74,7 +76,7 @@ Begin of eindig een streek bij een open uiteinde om die lijn voort te zetten, zo
 > De streek houdt zich niet aan het raster, zodat hij je hand volgt. Een punt dat je daarna sleept klikt er wel op vast, tenzij {{ui:inspector.snapGrid}} uit staat.
 :::
 
-> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
+> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. [[8]] koppelt de grepen van de geselecteerde vloeiende punten los. Zonder selectie kiezen ze het gereedschap zoals eerder.
 
 > Terwijl een lijn, kromme of boog in aanbouw is, verplaatsen de pijltjestoetsen het volgende punt één rasterstap ([[Shift]] voor een grotere stap, [[Alt]] voor een fijne stap), met de gebruikelijke voorvertoning met lengte en hoek; [[Enter]] plaatst het punt daar, en zodra je de muis weer beweegt neemt de aanwijzer het over.
 
@@ -114,6 +116,8 @@ Sleep een kader over een lege plek om alles erin te selecteren; houd [[Shift]] i
 Sleep een lijn om hem aan zijn twee uiteinden te verplaatsen, of de hele selectie als hij daar deel van is.
 De pijltjestoetsen verplaatsen de selectie één rasterstap, met [[Shift]] erbij een grotere stap.
 Houd [[Shift]] ingedrukt tijdens het slepen om de beweging op één as te houden.
+Tik tijdens het slepen op [[X]] of [[Y]] om de verplaatsing op die as te houden tot je loslaat; dezelfde toets nogmaals maakt haar weer vrij.
+Draai tijdens het slepen aan het muiswiel om het een stap verder in de sleeprichting te brengen; wat het wiel toevoegt, blijft tot je loslaat.
 :::
 
 ::: Het kader rond de selectie
@@ -124,6 +128,7 @@ Sleep de gebogen pijlen voorbij de hoeken om de hele selectie om haar midden te 
 => Het getal boven de aanwijzer toont de hoek; met [[Shift]] ingedrukt gaat het in stappen van 15°.
 => Tijdens het draaien verschijnt een ring: met de aanwijzer erbinnen klikt de draaiing vast op 22,5°, erbuiten gaat ze in hele graden, wat het raster ook is.
 [[R]] draait een hele gesloten omtrek bij elke druk 45°.
+Draai aan het muiswiel terwijl je een greep vasthoudt om de selectie een stap groter of kleiner te maken, of een stap verder te draaien.
 :::
 
 ::: De balk boven de schets
@@ -147,6 +152,7 @@ Klik op een stuk om een punt toe te voegen.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
 => layerling verbindt zijn twee buren, zodat de omtrek gesloten blijft.
+=> Bij een kruising, zoals waar een lijn een cirkel snijdt, worden de zijden die rechtdoor lopen verbonden: boog met boog, lijn met lijn, en de cirkel blijft rond.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +166,6 @@ Om alleen een stuk van een cirkel kwijt te raken, voor een afgeronde hoek bijvoo
 ::: Een gat dichten
 Sleep het ene open uiteinde op het andere, bijvoorbeeld na het wissen van één zijde van een zeshoek.
 => Het klikt daar vast en de twee worden één punt, zodat de omtrek weer gesloten is.
-=> Bij een kruising, zoals waar een lijn een cirkel snijdt, worden de zijden die rechtdoor lopen verbonden: boog met boog, lijn met lijn, en de cirkel blijft rond.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -190,7 +195,7 @@ Sleep aan de speld om haar te verplaatsen; een klik op de speld klapt de kaart i
 ### Weergave en maten
 
 ::: Het beeld verschuiven
-Verschuif het beeld met de middelste muisknop, of met [[Shift]] of [[Ctrl]] plus de rechtermuisknop, net als in de 3D-editor.
+Verschuif het beeld met de middelste muisknop, of met [[Shift]] of [[Ctrl]] plus de rechtermuisknop, net als in de 3D-editor. Slepen met de linkermuisknop terwijl je [[Ctrl]] ingedrukt houdt, verschuift ook.
 Zonder middelste muisknop, bijvoorbeeld op het touchpad van een laptop, geeft {{ui:camera.showScrollbars}} in {{ui:camera.controls}} de schets dezelfde twee schuifbalken als de 3D-editor: een onderaan en een langs de rechterrand.
 Als er niets geselecteerd is, schuiven [[Ctrl]] en de pijltjestoetsen het beeld ook: een tiende van het beeld per druk, de helft met [[Shift]] erbij; de schets beweegt de kant op waarnaar ze wijzen.
 [[Home]] past de hele schets in beeld, [[F]] zoomt in op de selectie (zonder selectie op de hele schets), en [[+]] en [[−]] zoomen in en uit, net als in de 3D-editor.
@@ -227,6 +232,10 @@ Selecteer een rechte lijn en klik op {{ui:sketch.curveLine}} in de balk die vers
 
 Een punt toont zijn soort met zijn vorm: een **cirkel** is een vloeiend punt, een **vierkant** is een punt waarvan de handvatten los van elkaar bewegen (gesplitste handvatten), een **ruit** is een hoek zonder handvatten.
 
+Met {{ui:sketch.select}} maakt [[Alt]] en een klik op een punt van een hoek een vloeiend punt, en van een vloeiend of losgekoppeld punt weer een hoek. Houd [[Alt]] ingedrukt als je een greep vastpakt: de twee grepen komen los en alleen die kant beweegt. [[8]] koppelt de grepen van de geselecteerde vloeiende punten los.
+
+Met {{ui:sketch.select}} houd je [[Alt]] ingedrukt en sleep je ergens langs een lijn om een rechte zijde direct tot een curve te buigen of een bestaande curve met live voorbeeld te vervormen; de eindpunten blijven staan en de grepen passen zich automatisch aan (vloeiende punten houden hun tegenoverliggende greep op één lijn). Loslaten slaat op als één stap ongedaan maken, [[Esc]] annuleert en gewoon slepen verplaatst de lijn nog steeds.
+
 Waarden kun je ook typen. Een geselecteerd punt toont {{ui:sketch.selectionX}} en {{ui:sketch.selectionY}} in de balk: waar het ligt, in mm vanaf de oorsprong van de schets, met Y omhoog geteld. Klik op een greep en de balk toont in plaats daarvan {{ui:sketch.handleX}} en {{ui:sketch.handleY}}: waar de greep ligt vanaf zijn eigen punt. Bij een glad punt draait de tegenoverliggende greep mee. Geef de bijbehorende greep aan de andere kant dezelfde Y en de X met het tegengestelde teken, en de kromme wordt precies gespiegeld; {{ui:sketch.mirror}} spiegelt een hele helft in één keer.
 
 Om twee rechte lijnen op elkaar af te stemmen, selecteer je de lijn die moet draaien, klik je in de balk op {{ui:sketch.makeParallel}} of {{ui:sketch.makePerpendicular}} en daarna op de andere lijn. De geselecteerde lijn draait om een van zijn uiteinden tot hij evenwijdig aan of haaks op de andere loopt, onder elke hoek, en houdt zijn lengte; de andere lijn blijft waar hij is. Op een rechte zijde van een gesloten omtrek draait de hele vorm om dat uiteinde zodat zijn vorm behouden blijft. Komen de twee lijnen in een hoek samen, dan draait hij om die hoek. Het is een eenmalige stap: er blijft niets gekoppeld, dus beide lijnen kunnen daarna vrij worden verplaatst.
@@ -239,7 +248,7 @@ Klik op een hoekpunt waar **twee rechte lijnen** samenkomen: naast de lengtes to
 
 Een vergrendeld punt blijft waar het is, en een getypte waarde houdt daar rekening mee: een lengte verplaatst het vrije eind van de lijn, een hoek draait de lijn waarvan het verre eind vrij is. Ook één punt kun je vergrendelen: selecteer het en druk op [[Ctrl]]+[[L]]. Zo maak je een omtrek hoek voor hoek precies: vergrendel een hoek, typ de lengte en de hoek van de volgende lijn, vergrendel het eind ervan en ga zo door.
 
-Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75.5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
+Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75,5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
 
 Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt de hoek samen met de lengtes.
 
@@ -283,11 +292,11 @@ Met {{ui:inspector.editSketch}} kun je op elk moment terug naar de schets om hem
 
 Een schets met meerdere omtrekken geeft één lichaam, en omtrekken die overlappen, versmelten erin. Wil je elke omtrek apart, selecteer dan het lichaam en klik op {{ui:inspector.separateParts}}: elke buitenste omtrek wordt een eigen lichaam met de gaten die erin liggen, en houdt de hoogte, kleur en plaats van het lichaam. Elk deel heeft zijn eigen schets om te bewerken, met de hulplijnen, zodat je de delen een voor een kunt optillen of laten zakken en ze daarna samenvoegen of aftrekken. Randbewerkingen verhinderen dat: het lichaam wordt dan als net gescheiden.
 
-**Een ander soort lichaam uit dezelfde schets:** het label bovenaan de schets zegt wat hij wordt: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} of {{ui:sketch.modeBadgeSweep}}. Klik erop en kies een ander, ook terwijl je een bestaand lichaam bewerkt: een geïmporteerde SVG, die geëxtrudeerd binnenkomt, wordt een vaas of een knop als je hem op {{ui:sketch.modeBadgeRevolve}} zet. Een omtrek die over de as reikt, schuift naar links tot zijn rechterrand op de as ligt; [[Ctrl]]+[[Z]] draait het verschuiven terug. Bij het afronden neemt het nieuwe lichaam de plaats van het oude in, met zijn naam en kleur en de voet op dezelfde hoogte. Randbewerkingen gaan verloren, zoals bij elke wijziging van een schets.
+**Een ander soort lichaam uit dezelfde schets:** het label bovenaan de schets zegt wat hij wordt: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} of {{ui:sketch.modeBadgeSweep}}. Klik erop en kies een ander, ook terwijl je een bestaand lichaam bewerkt: een geïmporteerde SVG, die geëxtrudeerd binnenkomt, wordt een vaas of een knop als je hem op {{ui:sketch.modeBadgeRevolve}} zet. Een omtrek die over de as reikt, schuift naar links tot zijn rechterrand op de as ligt; [[Ctrl]]+[[Z]] draait het verschuiven terug. Bij het afronden neemt het nieuwe lichaam de plaats van het oude in, met zijn naam en kleur en de voet op dezelfde hoogte. Randbewerkingen gaan verloren.
 
 ### Omwentelen
 
-Bij draaien teken je de halve doorsnede **links van de as** die in de schets getoond wordt. Daarnaast zie je een 3D-voorbeeld van het draaien. Dat laat meteen zien hoe het lichaam eruit gaat zien. De omtrek moet gesloten zijn, of je bouwt een open lijn als lijn met dikte, zie hieronder. Klik aan het eind op {{ui:sketch.finishRevolve}}. De andere lichamen van het ontwerp worden van voren getoond, in dezelfde weergave als het profiel, met de as in het midden: teken het profiel naast of boven ze. Het lichaam staat waar je het getekend hebt, en de horizontale lijn door het midden van de schets is de grond: een profiel erboven geeft een lichaam dat hoger staat, en het laagste punt is de voet van het lichaam.
+Bij draaien teken je de halve doorsnede **links van de as** die in de schets getoond wordt. Daarnaast zie je een 3D-voorbeeld van het draaien. Dat laat meteen zien hoe het lichaam eruit gaat zien. Je kunt het met de muis draaien, verschuiven en zoomen; het kleine knopje rechtsboven, of een dubbelklik erop, brengt de beginweergave terug. De omtrek moet gesloten zijn, of je bouwt een open lijn als lijn met dikte, zie hieronder. Klik aan het eind op {{ui:sketch.finishRevolve}}. De andere lichamen van het ontwerp worden van voren getoond, in dezelfde weergave als het profiel, met de as in het midden: teken het profiel naast of boven ze. Het lichaam staat waar je het getekend hebt, en de horizontale lijn door het midden van de schets is de grond: een profiel erboven geeft een lichaam dat hoger staat, en het laagste punt is de voet van het lichaam. Voor een grotere straal schuif je het profiel verder van de as af, zo nodig voorbij de rand van de plaat: de plaat groeit mee met de schets, het raster volgt wanneer je loslaat en de minknop zoomt uit tot alles past.
 
 Een gedraaid lichaam is een exact lichaam, net als een geëxtrudeerd: het neemt afschuiningen en afrondingen aan, en je kunt het uithollen, voor een beker of een vaas. Een lichaam dat met een oudere layerling gedraaid is, is een mesh; open {{ui:inspector.editSketch}} en voltooi het opnieuw om het exact te maken. Een profiel dat over de as heen reikt, kan niet exact gebouwd worden en wordt, zoals voorheen, een mesh. Schaal je een gedraaid lichaam in de 3D-editor rondom of in de hoogte, dan neemt de schets de nieuwe maat over: het profiel wordt dwars op de as en in de hoogte vanaf zijn voet geschaald, zodat het lichaam zo groot blijft als je het maakte wanneer je de schets opnieuw bewerkt. Een schaling die het profiel niet kan volgen, bijvoorbeeld een ovale, laat het lichaam zoals het is, en een melding zegt dat.
 
@@ -314,7 +323,7 @@ Teken de doorsnede bij het uiteinde van het pad waar ze moet beginnen; het pad b
 Normaal wordt het vlak binnen een gesloten omtrek het lichaam. Met {{ui:sketch.stroke}} in het gedeelte {{ui:sketch.group.finish}} bouw je in plaats daarvan de lijn zelf op, met een breedte die je instelt. Vink {{ui:sketch.strokeOn}} aan in het lijnvenster; de schets laat meteen zien wat eruit komt.
 De knop schakelt de lijn meteen in wanneer hij het venster opent, dus het vinkje staat al aan; haal het weg om weer het vlak op te bouwen.
 
-- Een **gesloten omtrek** wordt een frame. {{ui:sketch.strokeAlign}} bepaalt waar de wand ligt: {{ui:sketch.strokeAlign.center}} op de getekende lijn, {{ui:sketch.strokeAlign.inside}} erbinnen of {{ui:sketch.strokeAlign.outside}} erbuiten. Buiten is handig voor een tolerantie: teken de omtrek van een gat, bijvoorbeeld een zwaluwstaart, en geef hem een lijn van 0.2 mm buiten om de speling te krijgen die de print nodig heeft.
+- Een **gesloten omtrek** wordt een frame. {{ui:sketch.strokeAlign}} bepaalt waar de wand ligt: {{ui:sketch.strokeAlign.center}} op de getekende lijn, {{ui:sketch.strokeAlign.inside}} erbinnen of {{ui:sketch.strokeAlign.outside}} erbuiten. Buiten is handig voor een tolerantie: teken de omtrek van een gat, bijvoorbeeld een zwaluwstaart, en geef hem een lijn van 0,2 mm buiten om de speling te krijgen die de print nodig heeft.
 - Een **open lijn** wordt een strook, gecentreerd op de lijn. {{ui:sketch.strokeCap}} bepaalt hoe de uiteinden eruitzien: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (een halve breedte langer) of {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} geldt voor beide: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} of {{ui:sketch.strokeJoin.bevel}}.
 
@@ -328,7 +337,7 @@ Je kunt de lijn ook instellen zonder de schets te openen: kies in de eigenschapp
 
 {{ui:prop.sketchSilhouette}} laat elke omtrek weg die binnen een andere ligt: gaten en wat erin ligt. Alleen de buitenste omtrek blijft over. Samen met {{ui:prop.sketchFill.outside}} maakt het een koekjesvorm: importeer een SVG twee keer, een keer met het silhouet als vlak voor de basis en een keer met het silhouet en 1 tot 2 mm lijn buiten als wand. De schakelaar zit ook in het venster {{ui:sketch.stroke}} in de schetsmodus.
 
-Afrondingen en afschuiningen op de randen verdwijnen wanneer het lichaam opnieuw wordt opgebouwd, net als bij het bewerken van de schets. {{ui:inspector.taper}} en {{ui:inspector.twist}} blijven; een tapsheid groeit of krimpt mee met de omtrek.
+Afrondingen en afschuiningen op de randen verdwijnen wanneer het lichaam opnieuw wordt opgebouwd. {{ui:inspector.taper}} en {{ui:inspector.twist}} blijven; een tapsheid groeit of krimpt mee met de omtrek.
 
 ## Schuine wanden, voor stempels
 
@@ -344,6 +353,8 @@ De wanden lopen nu buiten en binnen schuin. Tapsheid schaalt de hele omtrek, dus
 ## Een afbeelding als sjabloon
 
 Met {{ui:sketch.addImage}} leg je een foto of tekening onder de schets en trek je die over. Je kunt de grootte, de doorzichtigheid en de positie instellen. Zodra de afbeelding goed ligt, vergrendel je hem met [[Ctrl]]+[[L]], zodat je hem niet per ongeluk verschuift tijdens het tekenen. Een vergrendelde afbeelding zit niet in de weg: klikken gaan erdoorheen, zodat je lijnen en punten erop kunt kiezen en er een kader overheen kunt slepen. Een klik op het slotje in zijn hoek ontgrendelt hem; met [[Alt]] ingedrukt klikken selecteert hem zonder hem te ontgrendelen. Bedekken de instellingen aan de rechterrand de afbeelding, sleep ze dan aan hun titelbalk weg; een dubbelklik daarop zet ze weer vast.
+
+Met {{ui:sketch.imageBrightness}} en {{ui:sketch.imageContrast}} trek je een flauwe of donkere foto makkelijker met de hand over. Ze veranderen alleen de weergave, niet de afbeelding zelf of wat automatisch overtrekken leest.
 
 Onder {{ui:sketch.imageAlign}} lijn je een foto uit die niet recht genomen is:
 
@@ -378,10 +389,12 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Ctrl]]+[[A]] | alle punten en lijnen selecteren |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
-| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens |
+| [[X]], [[Y]] | tijdens tekenen of slepen: de lijn of de verplaatsing op die as houden; dezelfde toets nogmaals laat los |
+| muiswiel | tijdens tekenen of slepen: iets langer of korter; met [[Z]] ingedrukt: zoomen |
+| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los, slepen aan een lijn buigt haar tot een curve |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
-| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit |
+| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit; [[8]] koppelt de grepen van de geselecteerde vloeiende punten los |
 | [[R]] | gesloten schets 45° draaien |
 | [[Ctrl]]+[[L]] | geselecteerde omtrek of de sjabloonafbeelding vergrendelen of ontgrendelen |
 | [[N]] | notitie zetten: de volgende klik plaatst haar op de schets |

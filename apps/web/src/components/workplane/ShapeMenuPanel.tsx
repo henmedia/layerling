@@ -306,6 +306,7 @@ export function ShapeMenuPanel({
               onPointerMove={onHandleMove}
               onPointerUp={onHandleUp}
               onPointerCancel={onHandleUp}
+              onLostPointerCapture={onHandleUp}
               onDoubleClick={resetSize}
               onKeyDown={(event) => onHandleKey(event, handle.x, handle.y)}
             />

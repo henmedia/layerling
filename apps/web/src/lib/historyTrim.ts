@@ -90,29 +90,58 @@ export async function saveWithLessHistoryIfNeeded<T, P>(
   historyIndex: number,
   pack: (history: T[], historyIndex: number) => Promise<P>,
   write: (pack: P) => Promise<void>,
+  superseded?: () => boolean,
 ): Promise<{ historyTrimmed?: { kept: number; total: number } }> {
   const shrinks = (error: unknown, writing: boolean) => (writing ? isStorageFullError(error) || isOutOfMemoryError(error) : isRetriedWithLessHistory(error));
+  if (superseded?.()) throw new Error("Save superseded");
   let firstError: unknown;
   let writing = false;
   try {
     const packed = await pack([...history], historyIndex);
+    if (superseded?.()) throw new Error("Save superseded");
     writing = true;
     await write(packed);
     return {};
   } catch (error) {
-    if (!shrinks(error, writing) || history.length <= 1) throw error;
+    if (superseded?.() || !shrinks(error, writing) || history.length <= 1) throw error;
     firstError = error;
   }
-  for (const keep of historyTrimSteps(history.length)) {
-    const trimmed = trimHistoryWindow(history, historyIndex, keep);
+  const tryWindow = async (entries: T[], index: number) => {
+    if (superseded?.()) throw new Error("Save superseded");
     writing = false;
     try {
-      const packed = await pack(trimmed.history, trimmed.historyIndex);
+      const packed = await pack(entries, index);
+      if (superseded?.()) throw new Error("Save superseded");
       writing = true;
       await write(packed);
-      return { historyTrimmed: { kept: trimmed.history.length, total: history.length } };
+      return { historyTrimmed: { kept: entries.length, total: history.length } };
     } catch (error) {
-      if (!shrinks(error, writing)) throw error;
+      if (superseded?.() || !shrinks(error, writing)) throw error;
+      return null;
+    }
+  };
+  let lastLength = history.length;
+  for (const keep of historyTrimSteps(history.length)) {
+    const trimmed = trimHistoryWindow(history, historyIndex, keep);
+    // When historyIndex lies far back, smaller `keep` values stop shrinking once the cut reaches historyIndex.
+    if (trimmed.history.length >= lastLength) continue;
+    lastLength = trimmed.history.length;
+    const saved = await tryWindow(trimmed.history, trimmed.historyIndex);
+    if (saved) return saved;
+  }
+  // Keeping the redo tail still did not fit (e.g. the user undid a huge mesh): drop the undone steps and retry.
+  const index = Math.min(Math.max(0, Math.round(historyIndex)), Math.max(0, history.length - 1));
+  if (index < history.length - 1) {
+    const undoOnly = history.slice(0, index + 1);
+    const savedUndo = await tryWindow(undoOnly, index);
+    if (savedUndo) return savedUndo;
+    let lastUndoLength = undoOnly.length;
+    for (const keep of historyTrimSteps(undoOnly.length)) {
+      const trimmed = trimHistoryWindow(undoOnly, index, keep);
+      if (trimmed.history.length >= lastUndoLength) continue;
+      lastUndoLength = trimmed.history.length;
+      const saved = await tryWindow(trimmed.history, trimmed.historyIndex);
+      if (saved) return saved;
     }
   }
   throw firstError;

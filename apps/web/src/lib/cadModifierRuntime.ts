@@ -1,5 +1,7 @@
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
-import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE } from "@/lib/shellGridLimits";
+import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
+import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
+import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
@@ -207,14 +209,14 @@ export function rescueSharpAngleForEdges(
  * an Apply (#538) the value without edges (#1115). The value comes along whenever the kind is the same.
  */
 export function cadModifierPresetValues<Kind extends string>(
-  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] } | null,
+  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] } | null,
   kind: Kind,
   existingEdgeIds: ReadonlySet<number>,
 ) {
   if (!preset || preset.kind !== kind) return { edgeIds: [] as number[], values: null };
   return {
     edgeIds: preset.edgeIds.filter((edgeId) => existingEdgeIds.has(edgeId)),
-    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, concave: preset.concave === true },
+    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, concave: preset.concave === true, outward: preset.outward === true },
   };
 }
 
@@ -222,8 +224,8 @@ export function cadModifierPresetValues<Kind extends string>(
  * What a chamfer or fillet preview is asked for, as one key: the preview that crashed the kernel is not sent again
  * by itself when the tool comes back with the same edges and size (Discussion #1970).
  */
-export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean }) {
-  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true]);
+export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean }) {
+  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -373,7 +375,8 @@ export function cadModifierWorkerFailureMessage() {
  * can help (Discussion #1635). Read from the raw message: the panel only has the translated one.
  */
 export function cadModifierSizeRefusal(rawError: string | null | undefined) {
-  if (!rawError) return false;
+  // On the facets the time left, no smaller size helps: the search would only end in "not even a very small size fits".
+  if (!rawError || rawError.includes(MESH_FACES_TIME_UP_MESSAGE)) return false;
   return (
     rawError.includes("creates invalid or overlapping edge geometry") ||
     rawError.includes(TREATMENT_LOST_FACES_MESSAGE) ||
@@ -381,6 +384,8 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
     rawError.includes("cannot be chamfered together") ||
     rawError.includes("The CAD kernel could not complete this edge treatment") ||
     rawError.includes("does not leave a closed solid") ||
+    // An outward fillet or chamfer taller or wider than its wall (Discussion #2775): a smaller size goes through.
+    rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE) ||
     tightBendFromMessage(rawError) !== null
   );
 }
@@ -390,11 +395,17 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
  * bei OpenCASCADE, Timeouts oder Worker-Ausfälle) in verständliche, lokalisierte
  * Hinweistexte für die Benutzeroberfläche um.
  */
+/** Added to a refused fillet or chamfer when the time ran out before a mesh body's round faces were found. */
+export const MESH_FACES_TIME_UP_MESSAGE = "The time ran out before the round faces of this mesh were found.";
+
 /** A request the CAD worker was still working on when it was started again (a time limit, a cancelled tool). */
 export const CAD_WORKER_RESTARTED_MESSAGE = "The CAD worker was restarted; try again";
 
 export function cadModifierUserErrorMessage(rawError: string | null | undefined): string | null {
   if (!rawError) return null;
+  if (rawError.includes(MESH_FACES_TIME_UP_MESSAGE)) {
+    return t("edge.errorMeshTimeUp", { command: t("contextMenu.makeExact") });
+  }
   if (rawError.includes("creates invalid or overlapping edge geometry")) {
     return t("edge.errorOverlappingGeometry");
   }
@@ -418,6 +429,12 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   if (rawError.includes(VARIABLE_FILLET_ONE_EDGE_MESSAGE)) {
     return t("edge.variableOneEdge");
+  }
+  if (rawError.includes(OUTWARD_EDGE_FLAT_FACE_MESSAGE)) {
+    return t("edge.outwardFlatFaceOnly");
+  }
+  if (rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE)) {
+    return t("edge.outwardFailed");
   }
   if (rawError.includes(CONCAVE_FILLET_STRAIGHT_MESSAGE)) {
     return t("edge.concaveStraightOnly");
@@ -452,10 +469,13 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(GRID_FAILED_MESSAGE)) return t("shell.errorGridFailed");
   if (rawError.includes(DIVIDERS_NEEDS_TOP_MESSAGE)) return t("shell.errorDividersNeedsTop");
   if (rawError.includes(DIVIDERS_FAILED_MESSAGE)) return t("shell.errorDividersFailed");
+  if (rawError.includes(SCOOPS_FAILED_MESSAGE)) return t("shell.errorScoopsFailed");
+  if (rawError.includes(POCKETS_FAILED_MESSAGE)) return t("shell.errorPocketsFailed");
   if (rawError.includes(SHELF_NEEDS_TOP_MESSAGE)) return t("shell.errorShelfNeedsTop");
   if (rawError.includes(SHELF_HEIGHT_MESSAGE)) return t("shell.errorShelfHeight");
   if (rawError.includes(SHELF_NOT_STRAIGHT_MESSAGE)) return t("shell.errorShelfNotStraight");
   if (rawError.includes(SHELF_FAILED_MESSAGE)) return t("shell.errorShelfFailed");
+  if (rawError.includes(CANNOT_HOLLOW_OUTWARD_MESSAGE)) return t("shell.errorOutward");
   if (rawError.includes(FLOOR_NEEDS_BOTTOM_MESSAGE)) return t("shell.errorFloorNeedsBottom");
   if (rawError.includes(FLOOR_TOO_THICK_MESSAGE)) return t("shell.errorFloorTooThick");
   if (rawError.includes(FLOOR_FAILED_MESSAGE)) return t("shell.errorFloorFailed");

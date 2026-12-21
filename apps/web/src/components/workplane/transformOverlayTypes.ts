@@ -117,6 +117,31 @@ export function handleClearOfOthers<T extends { x: number; y: number }>(
   return point;
 }
 
+/**
+ * Where the height handle of the face turned away from the camera is drawn (Discussion #2710), or null for nowhere. Its place is
+ * the middle of that face; with another handle there it slides towards the near face's handle, at most half way. A thin body,
+ * or one seen straight from above, has no room for a second one: then it stays away, and the near one is never in doubt.
+ */
+export function farHeightHandlePoint<T extends { x: number; y: number }>(
+  far: T,
+  near: { x: number; y: number },
+  others: ReadonlyArray<{ x: number; y: number; room?: number }>,
+): T | null {
+  const dx = near.x - far.x;
+  const dy = near.y - far.y;
+  const length = Math.hypot(dx, dy);
+  if (!(length >= CORNER_DOT_MIN_SCREEN_DISTANCE)) return null;
+  for (let way = 0; way <= length / 2; way += 2) {
+    const x = far.x + (dx / length) * way;
+    const y = far.y + (dy / length) * way;
+    if (Math.hypot(near.x - x, near.y - y) < CORNER_DOT_MIN_SCREEN_DISTANCE) return null;
+    if (others.every((other) => Math.hypot(other.x - x, other.y - y) >= (other.room ?? CORNER_DOT_MIN_SCREEN_DISTANCE))) {
+      return way === 0 ? far : { ...far, x, y };
+    }
+  }
+  return null;
+}
+
 /** Inside the wheel the turn snaps to the drawn ticks, one every 22.5°; Shift halves the step. */
 export const ROTATION_WHEEL_SNAP_DEGREES = 22.5;
 export const ROTATION_WHEEL_SHIFT_SNAP_DEGREES = 11.25;

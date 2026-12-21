@@ -96,7 +96,7 @@ Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-apli
 
 ### Funguje layerling bez internetu?
 
-Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace. Jedna věc se načte, až když je poprvé potřeba: jádro CAD pro první export STEP, asi 22 MB.
+Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace – jakmile se na pozadí uloží offline kopie, zůstane v počítači i jádro CAD. Až při potřebě se stahují jen japonské a čínské znaky a obrázky příručky.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace)
 
@@ -120,7 +120,7 @@ Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 
 ### Moje 3D myš se nerozpozná nebo se otáčí obráceně. Co s tím?
 
-V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají.
+V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají. Ve Firefoxu a Safari nebo s 3DxWare, ovladačem od 3Dconnexion, zaškrtněte místo toho {{ui:workspace.spaceMouse3dx}}: 3DxWare pak pohybuje pohledem v každém prohlížeči a tlačítka myši mohou spouštět příkazy layerlingu, nastavené v nastavení 3DxWare.
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses předtím díval zezadu nebo z boku, návrh se kvůli tomu otočí. Chceš-li, aby pohled zůstal otočený, jak je, otevři nastavení a v části {{ui:workspace.appearance}} zapni {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
+### Kliknutí na stranu kostky pohledu pohled zamkne. Jak jím volně otáčet?
+
+Se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} (na začátku je vypnutá) kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
+
+Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
+### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
+
+Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváš přednost klidnému zobrazení bez jakýchkoli značek, zvol {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
+
+Více: [Vzhled: šipky os a hrany](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### Rozměry nebo úchyty zakrývají můj malý díl. Jak je skryju?
+
+[[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.
+
+Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
+
+### Mohu přesunout panely nástrojů nebo nabídky na druhý monitor?
+
+Ne. Protože layerling běží v prohlížeči a ne jako nativní desktopová aplikace, prohlížeče nedovolují přetahovat panely mimo okno prohlížeče na jinou obrazovku a omezují vyskakovací i samostatná okna, protože bývají zneužívána – navíc se každý prohlížeč chová jinak. Přesunutí interaktivních nabídek do samostatných oken prohlížeče by také narušilo přetahování tvarů na pracovní plochu, odvádělo by fokus klávesnice od klávesových zkratek a přinášelo chyby závislé na prohlížeči. Pro dva monitory použijte {{ui:camera.secondView}} na liště pohledu, které otevře druhý 3D pohled na návrh ve vlastním okně; uvnitř hlavního okna lze panely nástrojů libovolně přesouvat nebo sbalit, aby zůstalo místo pro pracovní plochu.
+
+Více: [Druhý pohled ve vlastním okně](chapter:view-and-workplane#druhy-pohled-ve-vlastnim-okne)
 
 ## AI
 
@@ -190,13 +214,13 @@ Více: [Uložená historie](chapter:view-and-workplane#ulozena-historie)
 
 ### Co dělat, když je úložiště prohlížeče plné?
 
-Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
+Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Červené hlášení v editoru má k tomu tlačítko {{ui:notice.designNotSavedSaveCopy}}: stáhne návrh tak, jak je teď, bez historie, a funguje to i při plném úložišti. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
 ### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
 
-Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
+Pak je úložiště prohlížeče pro layerling.com nejspíš poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -258,7 +282,7 @@ Více: [Kontrola tisku](chapter:printing#kontrola-tisku)
 
 ### Jak správně importuji SVG?
 
-SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}.
+SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}. Text nejdřív v kreslicím programu převeď na křivky: písmena, která zůstala textem, se nenačtou.
 
 Více: [Import](chapter:files-and-saving#import)
 
@@ -266,7 +290,7 @@ Více: [Import](chapter:files-and-saving#import)
 
 Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho výplň nejde nastavit všem najednou. Vyberte všechny jeho části a klikněte na {{ui:camera.sketchFromOutline}} v liště zobrazení: jejich společný obrys při pohledu shora se stane novým náčrtem a {{ui:sketch.finishSketch}} z něj udělá těleso. V jeho vlastnostech {{ui:prop.sketchSilhouette}} vynechá otvory a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} z něj udělá vnější čáru. Barevné části zůstanou, jak jsou.
 
-Více: [Import](chapter:files-and-saving#import)
+Více: [Výplň a silueta](chapter:sketches#vypln-a-silueta)
 
 ### Jak udělám dutý importovaný model plný?
 
@@ -318,7 +342,7 @@ Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:s
 
 ### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
 
-Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, nebo otočený či seskupený, takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
+Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či seskupený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
@@ -358,7 +382,7 @@ Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmen
 
 Ochranná zóna funguje jen s příkazy, které díl kolem ní zvětšují nebo deformují: {{ui:scalePercent.title}} (klikněte na díl pravým tlačítkem), natažení a {{ui:inspector.deformKeepingZones}} pro zúžení, zkroucení nebo naklonění. Když přetáhnete úchyt nebo zadáte velikost, layerling jako vždy změní velikost celého dílu a zóna nemá žádný účinek. Zkontrolujte také, že zóna zasahuje do dílu a že je ve vlastnostech zóny zaškrtnuto {{ui:inspector.keepShapeZone}}.
 
-Více: [Zpět a znovu](chapter:select-and-arrange#zpet-a-znovu)
+Více: [Změna velikosti o procenta](chapter:select-and-arrange#zmena-velikosti-o-procenta)
 
 ### Jak získám zpět jeden díl z dřívějšího stavu?
 
@@ -368,9 +392,15 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 ### Jak umístím díru do středu trojúhelníku?
 
-{{ui:editor.tool.align}} centruje podle rámečku kolem tvaru. U trojúhelníku není střed tohoto rámečku bodem stejně vzdáleným od všech tří rohů, a právě tam patří hřídel nebo šroub. Pro {{ui:shape.polygon}} se třemi stejnými stranami: vycentrujte díru pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a potom ji posuňte o {{ui:prop.length}} děleno 6 směrem k rovné straně, která vede podél rozměru {{ui:prop.width}}. Udělejte to dřív, než trojúhelník otočíte. Všechny tři strany jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm a díra se posune o 4,33 mm.
+{{ui:editor.tool.align}} už centruje trojstranný {{ui:shape.polygon}} na jeho přirozený geometrický střed — bod stejně vzdálený od všech tří rohů, kam patří hřídel nebo šroub. Stačí díru vycentrovat pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a sedí přesně uprostřed bez dalšího posunu. Všechny tři strany tvaru {{ui:shape.polygon}} jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm.
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
+
+### Proč jsou čáry mého náčrtu tenké a přerušované a proč z nich nevznikne těleso?
+
+Ve skupině {{ui:sketch.group.draw}} je zapnuté {{ui:sketch.construction}}: nové čáry jsou pak pomocné, kreslí se tence a přerušovaně a nikdy nejsou součástí tělesa. Vypněte to tlačítkem nebo klávesou [[6]] (dokud nekreslíte čáru). Už nakreslená čára bude zase obyčejná, když na ni kliknete a zvolíte {{ui:sketch.makeSolid}}; u více čar je nejprve obtáhněte rámečkem nástrojem {{ui:sketch.select}}. Pak obrys uzavřete a klikněte na {{ui:sketch.finishSketch}}.
+
+Více: [Pomocné konstrukční čáry](chapter:sketches#pomocne-konstrukcni-cary)
 
 ### Jak vysoké je těleso z náčrtu a jak to změním?
 
@@ -420,11 +450,35 @@ Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se n
 
 Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
 
+### Nemohu najít jeden díl. Kde je?
+
+Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikni na díl a stiskni [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíš tak, že v jeho nastavení v části {{ui:inspector.position}} zadáš u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
+
+Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
+
+### Jak zadat jednotku nebo procenta do pole rozměru?
+
+Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` nebo `"`, `ft` nebo `'`, `stud`) a převede ji na jednotku pole – včetně palcových zlomků (`1 5/8 in`), více jednotek (`1 ft 2 in`) i součtů (`1 in + 3 mm`). Procenta se vztahují k aktuální hodnotě: `50%` ji zmenší na polovinu, `110%` přidá desetinu, funguje i `(40+10)%`. Součet se znakem procent jako `10+10%` pole nepřijme, protože by mohl znamenat 10,1 nebo 11 – zadejte raději `110%` nebo `10*1.1`.
+
+Více: [Tvary](chapter:shapes#nastaveni-tvaru)
+
+### Jak zapustím text do jiného dílu do roviny?
+
+Umísti text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyber text a díl, klikni na {{ui:editor.tool.cutOut}}, nech {{ui:cutOut.clearance}} na 0 a klikni na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžeš obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.
+
+Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
 
 Pro tiskárnu 3MF nebo STL. 3MF zachová každé těleso jako díl s názvem a barvou; STL je jedna síť v jedné barvě. Barvy přenáší také OBJ. STEP je pro jiné programy CAD: obsahuje přesnou geometrii se zaobleními a zkoseními.
+
+Více: [Export](chapter:files-and-saving#export)
+
+### Proč je moje STL desetkrát větší nebo menší?
+
+Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm. Pokud program čte čísla jako palce, model se zobrazí 25,4krát větší: díl vysoký 3,5 palce (88,9 mm) přijde jako asi 90 palců. Zvolte tam také milimetry.
 
 Více: [Export](chapter:files-and-saving#export)
 
@@ -440,7 +494,7 @@ Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více ba
 Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
 Importuješ 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyber číslo filamentu, na kterém je ve tvé tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
-Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF.
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo svazek: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 

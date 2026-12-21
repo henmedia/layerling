@@ -33,13 +33,13 @@ function placeBeside(card: DOMRect): Place {
 }
 
 /**
- * A design's description beside its card on the start page, as formatted text, while the mouse or the
+ * A design's full name and its description beside its card on the start page, as formatted text, while the mouse or the
  * keyboard is on the card (Discussion #2278). It goes inside the card, and watches the card from there.
  * The box itself hangs on the page's body: a card can be dragged, and a link inside its button could not
  * be clicked. The pointer may move onto it, to scroll a long text or to open a link. A finger opens
  * nothing; on a tablet the description is read in the card's menu.
  */
-export function DesignDescriptionPopover({ text, disabled = false }: { text: string; disabled?: boolean }) {
+export function DesignDescriptionPopover({ name, text, disabled = false }: { name?: string; text: string; disabled?: boolean }) {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | null>(null);
@@ -134,6 +134,8 @@ export function DesignDescriptionPopover({ text, disabled = false }: { text: str
           onContextMenu={(event) => event.stopPropagation()}
           onDragStart={(event) => event.stopPropagation()}
         >
+          {/* Its own direction: the box takes the one of the description, past an element with a dir. */}
+          {name ? <p className="design-description-name" dir="auto">{name}</p> : null}
           {blocks.map((block, index) => <MarkdownView key={index} blocks={block} />)}
         </div>,
         document.body,

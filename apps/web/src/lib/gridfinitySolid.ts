@@ -1,4 +1,5 @@
-import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { BooleanGlue, BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { CadModifierGridfinityPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileArea, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import {
@@ -15,11 +16,15 @@ import {
   GRIDFINITY_LEDGE_INSET,
   GRIDFINITY_MAGNET_DEPTH,
   GRIDFINITY_MAGNET_DIAMETER,
+  GRIDFINITY_SOCKET,
   type GridfinityCompartmentPieces,
   type GridfinityLabelCornerShape,
   type GridfinityLabelPieces,
   type GridfinityLabelPocket,
   type GridfinityLabelProfile,
+  type GridfinityLabelWedge,
+  type GridfinityLipStopper,
+  type GridfinityLipStoppers,
   type GridfinityNotch,
   type GridfinityOpeningInside,
   type GridfinityOverhangBox,
@@ -41,6 +46,7 @@ import {
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
   gridfinityLabelSlotCuts,
+  gridfinityLipStoppers,
   gridfinityOpenCorners,
   gridfinityOpenGrown,
   gridfinityOpeningFloorCut,
@@ -90,7 +96,8 @@ import {
  *
  * A chamfer on the lip's top (#780) is cut once the inside is out and checked,
  * by keeping what lies under its face, so everything before it is built and
- * checked as on a sharp lip.
+ * checked as on a sharp lip. The lip stoppers (Discussion #2724) are fused just
+ * before it, their tops under the chamfer's face.
  *
  * A wall thicker than 1.75 mm stops at a ledge 0.85 mm under the top, which a
  * loft cannot step across: below it the inside is a prism of the wall's inset,
@@ -125,8 +132,8 @@ const SCOOP_MISSED = 1e-3;
 /** Less than a bound on the compartments, the dividers or a label by more than this (mm³) is geometry the kernel lost. */
 const PIECE_MISSED = 1;
 
-function oneSolid(cad: OcctKernel, shape: ShapeHandle, what: string) {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+function oneSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string) {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   if (solids.length !== 1) throw new Error(`The Gridfinity ${what} came out as ${solids.length} solids`);
   return solids[0];
 }
@@ -137,7 +144,7 @@ function oneSolid(cad: OcctKernel, shape: ShapeHandle, what: string) {
  * at the end puts it back. A `square` corner is one point where its two sides
  * meet, with no arc.
  */
-function roundedWire(cad: OcctKernel, cx: number, cz: number, hx: number, hz: number, radius: number, z: number, square?: ReturnType<typeof gridfinityOpenCorners>) {
+function roundedWire(cad: OcctKernel, own: OwnShape, cx: number, cz: number, hx: number, hz: number, radius: number, z: number, square?: ReturnType<typeof gridfinityOpenCorners>) {
   // An inside set in past its corners' radius (a wall of 3.75 mm or more) has square corners.
   const r = Math.max(0, radius);
   const squared = r > 0 ? square : { backLeft: true, backRight: true, frontLeft: true, frontRight: true };
@@ -153,42 +160,42 @@ function roundedWire(cad: OcctKernel, cx: number, cz: number, hx: number, hz: nu
       { square: squared.backLeft, start: at(-hx, -az), middle: at(-ax - k, -az - k), end: at(-ax, -hz), point: at(-hx, -hz) },
     ];
     // Each side from the corner before it, then the corner's arc unless it is square: the same edges in the same order.
-    return cad.makeWire(corners.flatMap((corner, i) => {
+    return own(cad.makeWire(corners.flatMap((corner, i) => {
       const before = corners[(i + 3) % 4];
-      const side = cad.makeLineEdge(before.square ? before.point : before.end, corner.square ? corner.point : corner.start);
-      return corner.square ? [side] : [side, cad.makeArcEdge(corner.start, corner.middle, corner.end)];
-    }));
+      const side = own(cad.makeLineEdge(before.square ? before.point : before.end, corner.square ? corner.point : corner.start));
+      return corner.square ? [side] : [side, own(cad.makeArcEdge(corner.start, corner.middle, corner.end))];
+    })));
   }
-  return cad.makeWire([
-    cad.makeLineEdge(at(-ax, -hz), at(ax, -hz)),
-    cad.makeArcEdge(at(ax, -hz), at(ax + k, -az - k), at(hx, -az)),
-    cad.makeLineEdge(at(hx, -az), at(hx, az)),
-    cad.makeArcEdge(at(hx, az), at(ax + k, az + k), at(ax, hz)),
-    cad.makeLineEdge(at(ax, hz), at(-ax, hz)),
-    cad.makeArcEdge(at(-ax, hz), at(-ax - k, az + k), at(-hx, az)),
-    cad.makeLineEdge(at(-hx, az), at(-hx, -az)),
-    cad.makeArcEdge(at(-hx, -az), at(-ax - k, -az - k), at(-ax, -hz)),
-  ]);
+  return own(cad.makeWire([
+    own(cad.makeLineEdge(at(-ax, -hz), at(ax, -hz))),
+    own(cad.makeArcEdge(at(ax, -hz), at(ax + k, -az - k), at(hx, -az))),
+    own(cad.makeLineEdge(at(hx, -az), at(hx, az))),
+    own(cad.makeArcEdge(at(hx, az), at(ax + k, az + k), at(ax, hz))),
+    own(cad.makeLineEdge(at(ax, hz), at(-ax, hz))),
+    own(cad.makeArcEdge(at(-ax, hz), at(-ax - k, az + k), at(-hx, az))),
+    own(cad.makeLineEdge(at(-hx, az), at(-hx, -az))),
+    own(cad.makeArcEdge(at(-hx, -az), at(-ax - k, -az - k), at(-ax, -hz))),
+  ]));
 }
 
 /** A ruled loft through steps of one rounded rectangle, each set in by its inset with the corner centres kept. */
-function steppedSolid(cad: OcctKernel, cx: number, cz: number, hx: number, hz: number, radius: number, steps: GridfinityStep[]) {
-  return cad.loft(steps.map(([inset, y]) => roundedWire(cad, cx, cz, hx - inset, hz - inset, radius - inset, y)), true, true);
+function steppedSolid(cad: OcctKernel, own: OwnShape, cx: number, cz: number, hx: number, hz: number, radius: number, steps: GridfinityStep[]) {
+  return own(cad.loft(steps.map(([inset, y]) => roundedWire(cad, own, cx, cz, hx - inset, hz - inset, radius - inset, y)), true, true));
 }
 
-function prism(cad: OcctKernel, hx: number, hz: number, radius: number, from: number, to: number, cx = 0, cz = 0, square?: ReturnType<typeof gridfinityOpenCorners>) {
-  return cad.extrude(cad.makeFace(roundedWire(cad, cx, cz, hx, hz, radius, from, square)), 0, 0, to - from);
+function prism(cad: OcctKernel, own: OwnShape, hx: number, hz: number, radius: number, from: number, to: number, cx = 0, cz = 0, square?: ReturnType<typeof gridfinityOpenCorners>) {
+  return own(cad.extrude(own(cad.makeFace(roundedWire(cad, own, cx, cz, hx, hz, radius, from, square))), 0, 0, to - from));
 }
 
 /** The bin, and its whole inside's loft and its block before the cut, which a rim tray's label shelves are cut to (Discussion #2399). */
-function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null) {
+function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null, stoppers: GridfinityLipStoppers | null) {
   const hx = plan.size.width / 2;
   const hz = plan.size.depth / 2;
   const cellHalf = plan.pitch / 2 - GRIDFINITY_CLEARANCE;
   // The inside is built with a sharp floor edge; a rounding is filleted on it afterwards, with true arcs. The lip's top is sharp too, and a chamfer is cut on it afterwards.
   const wall = gridfinityWallProfile(plan, 0, 0);
   const wallTop = wall[1][1];
-  const feet = plan.rim ? [steppedSolid(cad, 0, 0, hx, hz, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT)] : plan.cells.map((cell) => steppedSolid(cad, cell.x, cell.z, cellHalf, cellHalf, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
+  const feet = plan.rim ? [steppedSolid(cad, own, 0, 0, hx, hz, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT)] : plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, cellHalf, cellHalf, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
   const { open } = plan;
   // The corners touching an open side are square from the feet up, so the floor runs flat out to the edge there too; a
   // rim's foot stays rounded under them.
@@ -197,9 +204,10 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
   // Corners rounded less (#856) start 0.5 mm over the feet, on the feet's rounding; joined into one face along the sides.
   const bandTop = plan.base + GRIDFINITY_BIN_CORNER_BAND;
   const walls = plan.wallRadius !== GRIDFINITY_BIN_RADIUS
-    ? cad.unifySameDomain(oneSolid(cad, cad.fuse(prism(cad, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, bandTop, 0, 0, square), prism(cad, hx, hz, plan.wallRadius, bandTop, wallTop, 0, 0, square)), "bin"))
-    : prism(cad, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, wallTop, 0, 0, square);
-  let body = feet.length > 0 ? oneSolid(cad, cad.fuseAll([...feet, walls]), "bin") : walls;
+    ? own(cad.unifySameDomain(oneSolid(cad, own, own(cad.fuse(prism(cad, own, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, bandTop, 0, 0, square), prism(cad, own, hx, hz, plan.wallRadius, bandTop, wallTop, 0, 0, square))), "bin")))
+    : prism(cad, own, hx, hz, GRIDFINITY_BIN_RADIUS, plan.base, wallTop, 0, 0, square);
+  // Feet lie below z = plan.base and meet the block only on that flat plane, so Shift gluing skips 3D face-face intersection while preserving exact face and edge order.
+  let body = feet.length > 0 ? oneSolid(cad, own, own(cad.booleanOp(BooleanOp.Fuse, [feet[0]], [...feet.slice(1), walls], { glue: BooleanGlue.Shift }).result), "bin") : walls;
   // The inside, from the floor up: the wall's inner steps in rising order, then out past the top.
   const inside: GridfinityStep[] = wall.slice(2).reverse();
   if (plan.lip) inside.push([0, wallTop], [0, wallTop + PAST]);
@@ -208,88 +216,129 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
   const grown = gridfinityOpenGrown(hx, hz, open, plan.reach);
   // A ledge: two steps at one height, the wall's inset and the support's foot.
   const ledged = inside.length > 2 && inside[1][1] === inside[2][1];
-  const upper = ledged ? steppedSolid(cad, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, inside.slice(2)) : null;
+  const upper = ledged ? steppedSolid(cad, own, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, inside.slice(2)) : null;
   // Up into the loft by half the ledge's width (at most 0.4 mm), where the loft, leaning out with the support, is wider.
   const into = Math.min((plan.wallThickness - GRIDFINITY_LEDGE_INSET) / 2, 0.4);
   let cutter = upper
-    ? prism(cad, grown.hx - plan.wallThickness, grown.hz - plan.wallThickness, plan.innerRadius, inside[0][1], inside[1][1] + into, grown.x, grown.z)
-    : steppedSolid(cad, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, inside);
+    ? prism(cad, own, grown.hx - plan.wallThickness, grown.hz - plan.wallThickness, plan.innerRadius, inside[0][1], inside[1][1] + into, grown.x, grown.z)
+    : steppedSolid(cad, own, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, inside);
   const below = cutter;
-  if (compartments) cutter = compartmentCutter(cad, below, compartments, hx, hz, wallTop, !upper || compartments.top < plan.dividerTop);
+  if (compartments) cutter = compartmentCutter(cad, own, below, compartments, hx, hz, wallTop, !upper || compartments.top < plan.dividerTop);
   else if (plan.floorRounding > 0) {
     const floor = inside[0][1];
-    const floorEdges = cad.getSubShapes(cutter, "edge").filter((edge) => {
+    const floorEdges = cad.getSubShapes(cutter, "edge").map(own).filter((edge) => {
       const box = cad.getBoundingBox(edge);
       return Math.abs(box.zmin - floor) < 1e-6 && Math.abs(box.zmax - floor) < 1e-6;
     });
-    cutter = cad.fillet(cutter, floorEdges, plan.floorRounding);
+    cutter = own(cad.fillet(cutter, floorEdges, plan.floorRounding));
   }
-  if (scoops) cutter = scoopedCutter(cad, cutter, scoops);
-  if (upper) cutter = oneSolid(cad, cad.fuse(cutter, upper), "bin's inside");
+  if (scoops) cutter = scoopedCutter(cad, own, cutter, scoops).cutter;
+  if (upper) cutter = oneSolid(cad, own, own(cad.fuse(cutter, upper)), "bin's inside");
   // A side opened partly has its notch cut with the inside, in the one cut (#455).
   const opening = gridfinityOpeningInside(plan, compartments);
-  const notches = plan.notches.map((notch) => notchSolid(cad, plan, notch, opening));
+  const notches = plan.notches.map((notch) => notchSolid(cad, own, plan, notch, opening));
   // Where the kernel cannot fuse them, as when a finger scoop ends on the floor under a notch's rounded corner, the
   // notches are cut after the inside instead.
   let apart: ShapeHandle[] = [];
   if (notches.length > 0) {
-    const fused = cad.fuseAll([cutter, ...notches]);
-    const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid");
+    const fused = own(cad.fuseAll([cutter, ...notches]));
+    const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid").map(own);
     if (solids.length === 1) cutter = solids[0];
     else apart = notches;
   }
   // The whole inside without the compartments, the floor's rounding or the scoops, for the dividers' check and a rim tray's shelves.
-  const loft = upper ? oneSolid(cad, cad.fuse(below, upper), "bin's inside") : below;
+  const needLoft = compartments !== null || gridfinityFloorInRimFoot(plan);
+  const loft = needLoft ? (upper ? oneSolid(cad, own, own(cad.fuse(below, upper)), "bin's inside") : below) : null;
   const block = body;
   // A bin whose floor is raised to the top (with the lip, the lip's top; #1126) is one solid block, with no inside to cut.
-  if (plan.floor < wallTop) body = oneSolid(cad, apart.length > 0 ? cad.cutAll(cad.cut(body, cutter), apart) : cad.cut(body, cutter), "bin");
+  if (plan.floor < wallTop) body = oneSolid(cad, own, own(apart.length > 0 ? cad.cutAll(own(cad.cut(body, cutter)), apart) : cad.cut(body, cutter)), "bin");
   // Checked before the magnet holes, which take volume the bound does not count; the loft's PAST over the top cuts nothing.
+  let bodyVolume: number | null = null;
   if (compartments) {
     const [inset] = inside[inside.length - 1];
     const over = (4 * (hx - inset) * (hz - inset) - (4 - Math.PI) * Math.max(0, GRIDFINITY_BIN_RADIUS - inset) ** 2) * PAST;
     const bound = gridfinityDividerBound(plan, compartments) + gridfinityCompartmentFloorBound(plan, compartments) - gridfinityOpeningFloorCut(plan, compartments);
     // Through an open side the inside runs on past the block, and a notch takes the wall, so what they would leave is measured by cutting it.
-    const plain = notches.length > 0 ? cad.getVolume(cad.cut(block, cad.fuseAll([loft, ...notches]))) : opened ? cad.getVolume(cad.cut(block, loft)) : cad.getVolume(block) - cad.getVolume(loft) + over;
-    if (cad.getVolume(body) < plain + bound - PIECE_MISSED) throw new Error("The Gridfinity bin's dividers could not be cut");
+    const plain = notches.length > 0 ? cad.getVolume(own(cad.cut(block, own(cad.fuseAll([loft!, ...notches]))))) : opened ? cad.getVolume(own(cad.cut(block, loft!))) : cad.getVolume(block) - cad.getVolume(loft!) + over;
+    bodyVolume = cad.getVolume(body);
+    if (bodyVolume < plain + bound - PIECE_MISSED) throw new Error("The Gridfinity bin's dividers could not be cut");
   }
-  if (plan.lipChamfer > 0) body = oneSolid(cad, cad.common(body, lipChamferKeeper(cad, plan, hx, hz, wallTop)), "bin");
+  if (stoppers) {
+    const before = bodyVolume ?? cad.getVolume(body);
+    body = oneSolid(cad, own, own(cad.fuseAll([body, ...lipStopperSolids(cad, own, stoppers)])), "bin with its lip stoppers");
+    bodyVolume = cad.getVolume(body);
+    // A fuse that lost the stoppers would leave the lip without them in the STEP export, without a word.
+    if (bodyVolume - before < PIECE_MISSED) throw new Error("The Gridfinity bin's lip stoppers could not be joined");
+  }
+  if (plan.lipChamfer > 0) {
+    body = oneSolid(cad, own, own(cad.common(body, lipChamferKeeper(cad, own, plan, hx, hz, wallTop))), "bin");
+    bodyVolume = null;
+  }
   if (plan.magnetHoles.length > 0) {
-    const holes = plan.magnetHoles.map((hole) => cad.translate(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), hole.x, -hole.z, -PAST));
-    body = oneSolid(cad, cad.cutAll(body, holes), "bin");
+    const holeCylinder = own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST));
+    const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder, hole.x, -hole.z, -PAST)));
+    body = oneSolid(cad, own, own(cad.cutAll(body, holes)), "bin");
+    bodyVolume = null;
   }
-  return { body, inside: loft, block };
+  return { body, bodyVolume, inside: loft, block };
+}
+
+/**
+ * The lip stoppers (gridfinityLipStoppers) in the kernel's frame: each outline, with true arcs at its rounded corners,
+ * pushed up from the lip's base, less the feet of the two cells beside it as a bin stacked on it has them, grown. The
+ * stoppers along a wall are one shape moved along it, so each wall's first is built and moved to the other lines.
+ */
+function lipStopperSolids(cad: OcctKernel, own: OwnShape, stoppers: GridfinityLipStoppers) {
+  const at = ({ x, z }: { x: number; z: number }) => ({ x, y: -z, z: stoppers.bottom });
+  const build = ({ segments, cells }: GridfinityLipStopper) => {
+    // Counter-clockwise in the kernel's plane: a face that runs the other way makes a solid turned inside out.
+    const area = segments.reduce((sum, { from, to }) => sum + from.x * -to.z - to.x * -from.z, 0);
+    const turned = area < 0 ? [...segments].reverse().map(({ from, to, middle }) => ({ from: to, to: from, middle })) : segments;
+    const edges = turned.map(({ from, to, middle }) => own(middle ? cad.makeArcEdge(at(from), at(middle), at(to)) : cad.makeLineEdge(at(from), at(to))));
+    const block = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, stoppers.top - stoppers.bottom));
+    return own(cad.cutAll(block, cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, stoppers.cellHalf, stoppers.cellHalf, GRIDFINITY_BIN_RADIUS, stoppers.feet))));
+  };
+  const first = new Map<GridfinityWall, { origin: { x: number; z: number }; solid: ShapeHandle }>();
+  return stoppers.stoppers.map((stopper) => {
+    const origin = stopper.segments[0].from;
+    const built = first.get(stopper.wall);
+    if (built) return own(cad.translate(built.solid, origin.x - built.origin.x, built.origin.z - origin.z, 0));
+    const solid = build(stopper);
+    first.set(stopper.wall, { origin, solid });
+    return solid;
+  });
 }
 
 /** A notch's section (#455) run along it, in the kernel's frame: x as the shape's, y as its -z, z up. */
-function notchSolid(cad: OcctKernel, plan: GridfinityPlan, notch: GridfinityNotch, inside: GridfinityOpeningInside) {
+function notchSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, notch: GridfinityNotch, inside: GridfinityOpeningInside) {
   const outline = gridfinityOpeningOutline(plan, notch, inside);
   const cut = outline ? outline.notch : notch;
   const { origin, inward, along, length } = gridfinityOpeningFrame(plan, cut);
   const points = gridfinityOpeningSection(plan, cut, inside.rounding).map(([u, y]) => ({ x: origin.x + u * inward.x, y: -(origin.z + u * inward.z), z: y }));
-  const section = cad.extrude(polygonFace(cad, points), along.x * length, -along.z * length, 0);
+  const section = own(cad.extrude(polygonFace(cad, own, points), along.x * length, -along.z * length, 0));
   if (!outline) return section;
   // Its rounded or chamfered corners: the outline seen from outside the wall, with true arcs, run across the wall.
   const [u0, u1] = outline.across;
   const at = ([t, y]: [number, number]) => ({ x: origin.x + u1 * inward.x + t * along.x, y: -(origin.z + u1 * inward.z + t * along.z), z: y });
-  const edges = outline.segments.map(({ from, to, middle }) => (middle ? cad.makeArcEdge(at(from), at(middle), at(to)) : cad.makeLineEdge(at(from), at(to))));
-  return oneSolid(cad, cad.common(section, cad.extrude(cad.makeFace(cad.makeWire(edges)), -inward.x * (u1 - u0), inward.z * (u1 - u0), 0)), "notch");
+  const edges = outline.segments.map(({ from, to, middle }) => own(middle ? cad.makeArcEdge(at(from), at(middle), at(to)) : cad.makeLineEdge(at(from), at(to))));
+  return oneSolid(cad, own, own(cad.common(section, own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), -inward.x * (u1 - u0), inward.z * (u1 - u0), 0)))), "notch");
 }
 
 /**
  * What stays of a bin under the chamfer on its lip's top: a ruled loft whose side is the chamfer's face, run on
  * past the outer wall and the slope at both ends, and through an open side as the inside is.
  */
-function lipChamferKeeper(cad: OcctKernel, plan: GridfinityPlan, hx: number, hz: number, wallTop: number) {
+function lipChamferKeeper(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, hx: number, hz: number, wallTop: number) {
   const size = plan.lipChamfer;
   // The face rises 1 in 1 + sqrt 2 inwards (22.5 degrees), meeting the slope size / sqrt 2 in and down.
   const run = 1 + Math.SQRT2;
   const out = 1;
   const steps: GridfinityStep[] = [[-out, -PAST], [-out, wallTop - size - out / run], [size * run, wallTop], [size * run, wallTop + PAST]];
   const grown = gridfinityOpenGrown(hx, hz, plan.open, plan.reach);
-  const keeper = steppedSolid(cad, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, steps);
+  const keeper = steppedSolid(cad, own, grown.x, grown.z, grown.hx, grown.hz, GRIDFINITY_BIN_RADIUS, steps);
   // Corners rounded less (#856) reach past the loft: everything under the chamfer's foot on the outer wall stays.
   if (plan.wallRadius === GRIDFINITY_BIN_RADIUS) return keeper;
-  return oneSolid(cad, cad.fuse(keeper, cad.makeBoxFromCorners({ x: -hx - 1, y: -hz - 1, z: -PAST }, { x: hx + 1, y: hz + 1, z: wallTop - size })), "chamfer keeper");
+  return oneSolid(cad, own, own(cad.fuse(keeper, own(cad.makeBoxFromCorners({ x: -hx - 1, y: -hz - 1, z: -PAST }, { x: hx + 1, y: hz + 1, z: wallTop - size })))), "chamfer keeper");
 }
 
 /**
@@ -299,48 +348,52 @@ function lipChamferKeeper(cad: OcctKernel, plan: GridfinityPlan, hx: number, hz:
  * inside above the dividers' top, so no box is added (`withAbove` false), unless the dividers are set lower (#1560):
  * the box then takes the inside between their top and the ledge.
  */
-function compartmentCutter(cad: OcctKernel, loft: ShapeHandle, pieces: GridfinityCompartmentPieces, hx: number, hz: number, wallTop: number, withAbove = true) {
-  const above = withAbove ? cad.makeBoxFromCorners({ x: -hx - 1, y: -hz - 1, z: pieces.top }, { x: hx + 1, y: hz + 1, z: wallTop + 1 }) : null;
+function compartmentCutter(cad: OcctKernel, own: OwnShape, loft: ShapeHandle, pieces: GridfinityCompartmentPieces, hx: number, hz: number, wallTop: number, withAbove = true) {
+  const above = withAbove ? own(cad.makeBoxFromCorners({ x: -hx - 1, y: -hz - 1, z: pieces.top }, { x: hx + 1, y: hz + 1, z: wallTop + 1 })) : null;
+  const cutterVolumes: number[] = [];
   const cutters = pieces.cells.map((cell) => {
     // A compartment on an open side runs out through it as the inside does.
     const grown = gridfinityOpenGrown(cell.inside.hx, cell.inside.hz, cell.open, pieces.reach);
-    let cutter = prism(cad, grown.hx, grown.hz, cell.inside.radius, pieces.floor, pieces.top + GRIDFINITY_DIVIDER_CUTTER_OVERLAP, grown.x, grown.z);
+    let cutter = prism(cad, own, grown.hx, grown.hz, cell.inside.radius, pieces.floor, pieces.top + GRIDFINITY_DIVIDER_CUTTER_OVERLAP, grown.x, grown.z);
     // Square corners (a wall of 3.75 mm or more) have no rounding to the floor either.
     if (pieces.floorRounding > 0) {
-      const floorEdges = cad.getSubShapes(cutter, "edge").filter((edge) => {
+      const floorEdges = cad.getSubShapes(cutter, "edge").map(own).filter((edge) => {
         const box = cad.getBoundingBox(edge);
         return Math.abs(box.zmin - pieces.floor) < 1e-6 && Math.abs(box.zmax - pieces.floor) < 1e-6;
       });
-      cutter = cad.fillet(cutter, floorEdges, pieces.floorRounding);
+      cutter = own(cad.fillet(cutter, floorEdges, pieces.floorRounding));
     }
-    if (cell.scoops) cutter = scoopedCutter(cad, cutter, cell.scoops);
-    return cad.translate(cutter, cell.centre.x, -cell.centre.z, 0);
+    let volume: number | null = null;
+    if (cell.scoops) {
+      const scooped = scoopedCutter(cad, own, cutter, cell.scoops);
+      cutter = scooped.cutter;
+      volume = scooped.volume;
+    }
+    const placed = own(cad.translate(cutter, cell.centre.x, -cell.centre.z, 0));
+    cutterVolumes.push(volume ?? cad.getVolume(placed));
+    return placed;
   });
-  const fused = cad.fuseAll([...(above ? [above] : []), ...cutters]);
+  const fused = own(cad.fuseAll([...(above ? [above] : []), ...cutters]));
   // A fuse the kernel gets wrong can leave a compartment out, which would be left solid without a word.
-  if (cad.getVolume(fused) < gridfinityCompartmentCutBound(pieces, { box: above ? cad.getVolume(above) : 0, cutters: cutters.map((cutter) => cad.getVolume(cutter)) }) - PIECE_MISSED) {
+  if (cad.getVolume(fused) < gridfinityCompartmentCutBound(pieces, { box: above ? cad.getVolume(above) : 0, cutters: cutterVolumes }) - PIECE_MISSED) {
     throw new Error("The Gridfinity bin's compartments could not be cut");
   }
-  return cad.common(fused, loft);
+  return own(cad.common(fused, loft));
 }
 
-function baseplateSolid(cad: OcctKernel, plan: GridfinityPlan) {
+function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
   const half = GRIDFINITY_GRID / 2;
   // A plate fitted into an outline (#1061) is that outline's slab; the shape's depth (z) is the kernel's -y, as in roundedWire.
   const slab = plan.outline
-    ? cad.extrude(polygonFace(cad, plan.outline.map((p) => ({ x: p.x, y: -p.z, z: 0 }))), 0, 0, GRIDFINITY_BASEPLATE_HEIGHT)
-    : prism(cad, plan.size.width / 2, plan.size.depth / 2, plan.cornerRadius, 0, plan.size.height, 0, 0, plan.stripJoined ? gridfinityOpenCorners(plan.stripJoined) : undefined);
+    ? own(cad.extrude(polygonFace(cad, own, plan.outline.map((p) => ({ x: p.x, y: -p.z, z: 0 }))), 0, 0, GRIDFINITY_BASEPLATE_HEIGHT))
+    : prism(cad, own, plan.size.width / 2, plan.size.depth / 2, plan.cornerRadius, 0, plan.size.height, 0, 0, plan.stripJoined ? gridfinityOpenCorners(plan.stripJoined) : undefined);
   // A plate with a floor (Swallowtail's, #1061, or for magnets, Discussion #2236) stands on it: its sockets end on it, its
   // pockets are cut up into it from below, and its magnets' holes down into it from the sockets.
-  const steps = gridfinitySocketSteps(plan.plateFloor, PAST);
-  const sockets = plan.cells.map((cell) => steppedSolid(cad, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
-  // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
-  const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
-  const prismOf = ({ outline, y0, y1 }: ReturnType<typeof gridfinitySwallowtailCuts>[number]) => cad.extrude(polygonFace(cad, outline.map((p) => ({ x: p.x, y: -p.z, z: y0 }))), 0, 0, y1 - y0);
+  const prismOf = ({ outline, y0, y1 }: ReturnType<typeof gridfinitySwallowtailCuts>[number]) => own(cad.extrude(polygonFace(cad, own, outline.map((p) => ({ x: p.x, y: -p.z, z: y0 }))), 0, 0, y1 - y0));
   const pockets = gridfinitySwallowtailCuts(plan, PAST).map(prismOf);
   // A clip notch's two cutters as one, so the notch's sides are single faces without a seam where the two overlap.
   const clipCuts = gridfinityClipCuts(plan, PAST);
-  const notches = plan.clips.map((_, k) => cad.unifySameDomain(cad.fuse(prismOf(clipCuts[2 * k]), prismOf(clipCuts[2 * k + 1]))));
+  const notches = plan.clips.map((_, k) => own(cad.unifySameDomain(own(cad.fuse(prismOf(clipCuts[2 * k]), prismOf(clipCuts[2 * k + 1]))))));
   // The GridFlock puzzle (gridfinityPuzzleParts), as the display mesh has it: the corners beside its sides made square, the
   // room for the tabs' necks and the sockets cut with the rest, the tabs and the sockets' fingers joined last.
   const puzzle = gridfinityPuzzleParts(plan);
@@ -349,59 +402,75 @@ function baseplateSolid(cad: OcctKernel, plan: GridfinityPlan) {
     // A mirrored half runs clockwise, and a face that does makes a solid turned inside out, which a cut takes as all but itself.
     const area = outline.reduce((sum, [x, y], k) => sum + x * outline[(k + 1) % outline.length][1] - outline[(k + 1) % outline.length][0] * y, 0);
     const turned = area < 0 ? [...outline].reverse() : outline;
-    let made = cad.extrude(polygonFace(cad, turned.map(([x, y]) => ({ x, y, z: from }))), 0, 0, to - from);
-    if (round) made = cad.cut(made, cad.translate(cad.makeCylinder(round.r, to - from + 2), round.x, round.y, from - 1));
+    let made = own(cad.extrude(polygonFace(cad, own, turned.map(([x, y]) => ({ x, y, z: from }))), 0, 0, to - from));
+    if (round) made = own(cad.cut(made, own(cad.translate(own(cad.makeCylinder(round.r, to - from + 2)), round.x, round.y, from - 1))));
     if (along) {
       const far = 1e3;
       const [low, high] = along.axis === 0 ? [{ x: along.from, y: -far }, { x: along.to, y: far }] : [{ x: -far, y: along.from }, { x: far, y: along.to }];
-      made = cad.common(made, cad.makeBoxFromCorners({ ...low, z: from - 1 }, { ...high, z: to + 1 }));
+      made = own(cad.common(made, own(cad.makeBoxFromCorners({ ...low, z: from - 1 }, { ...high, z: to + 1 }))));
     }
     return made;
   };
   // Within the plate a tab, and a socket's fingers, are the plate's own: what is cut is the room less them, and they are
   // joined only where they reach out past its sides. The kernel loses a join where a socket's round touches the plate's end.
-  const body = puzzle.fills.length > 0 ? cad.fuseAll([slab, ...puzzle.fills.map((part) => puzzleSolid(part, 0, height))]) : slab;
+  const body = puzzle.fills.length > 0 ? own(cad.fuseAll([slab, ...puzzle.fills.map((part) => puzzleSolid(part, 0, height))])) : slab;
   const adds = puzzle.adds.map((part) => puzzleSolid(part, -PAST, height + PAST));
-  const room = puzzle.cuts.map((part) => cad.cutAll(puzzleSolid(part, -PAST, height + PAST), adds));
-  const holes = plan.magnetHoles.map((hole) => cad.translate(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH));
-  const cut = cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]);
-  const within = cad.makeBoxFromCorners({ x: -plan.size.width / 2, y: -plan.size.depth / 2, z: -1 }, { x: plan.size.width / 2, y: plan.size.depth / 2, z: height + 1 });
-  const out = adds.map((add) => cad.cut(cad.common(add, cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })), within)).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
-  const joined = out.length > 0 ? cad.unifySameDomain(cad.fuseAll([cut, ...out])) : cut;
-  return oneSolid(cad, joined, "baseplate");
+  const room = puzzle.cuts.map((part) => own(cad.cutAll(puzzleSolid(part, -PAST, height + PAST), adds)));
+  // Non-outline grid sockets and magnet holes meet the slab and each other only along coincident planar faces
+  // (z = 0, plateFloor, height), with no transverse crossings (outline plates allow 0.01 mm cell overhang, clip notches
+  // cut socket slopes, and puzzle parts cross walls/sockets). Swallowtail pockets sit strictly below sockets and clear
+  // of magnet holes, so cutting them after the Shift-glued grid cut keeps identical face and edge numbering.
+  const canGlueGrid = !plan.outline && notches.length === 0 && room.length === 0 && puzzle.fills.length === 0 && adds.length === 0 && (plan.cells.length > 0 || plan.halfCells.length > 0 || plan.magnetHoles.length > 0);
+  const steps = canGlueGrid ? GRIDFINITY_SOCKET.map(([inset, y]): GridfinityStep => [inset, y + plan.plateFloor]) : gridfinitySocketSteps(plan.plateFloor, PAST);
+  const sockets = plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
+  // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
+  const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
+  const holeCylinder = plan.magnetHoles.length > 0 ? own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, canGlueGrid ? GRIDFINITY_MAGNET_DEPTH : GRIDFINITY_MAGNET_DEPTH + PAST)) : null;
+  const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder!, hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH)));
+  let cut: ShapeHandle;
+  if (canGlueGrid) {
+    cut = own(cad.booleanOp(BooleanOp.Cut, [body], [...sockets, ...halfSockets, ...holes], { glue: BooleanGlue.Shift }).result);
+    if (pockets.length > 0) cut = own(cad.cutAll(cut, pockets));
+  } else {
+    cut = own(cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]));
+  }
+  const within = own(cad.makeBoxFromCorners({ x: -plan.size.width / 2, y: -plan.size.depth / 2, z: -1 }, { x: plan.size.width / 2, y: plan.size.depth / 2, z: height + 1 }));
+  const out = adds.map((add) => own(cad.cut(own(cad.common(add, own(cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })))), within))).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
+  const joined = out.length > 0 ? own(cad.unifySameDomain(own(cad.fuseAll([cut, ...out])))) : cut;
+  return oneSolid(cad, own, joined, "baseplate");
 }
 
 /** A closed polygon of points (x, y, z) as a face. */
-function polygonFace(cad: OcctKernel, points: Array<{ x: number; y: number; z: number }>) {
-  return cad.makeFace(cad.makeWire(points.map((p, i) => cad.makeLineEdge(p, points[(i + 1) % points.length]))));
+function polygonFace(cad: OcctKernel, own: OwnShape, points: Array<{ x: number; y: number; z: number }>) {
+  return own(cad.makeFace(own(cad.makeWire(points.map((p, i) => own(cad.makeLineEdge(p, points[(i + 1) % points.length])))))));
 }
 
 /** The label shelves and their corner pieces, in the shape's own frame (y up), each cut to the bin's inside. */
-function labelSolids(cad: OcctKernel, pieces: GridfinityLabelPieces) {
+function labelSolids(cad: OcctKernel, own: OwnShape, pieces: GridfinityLabelPieces) {
   const { hx, hz, radius, open = {}, wallThickness = 0 } = pieces.inside;
   const y0 = pieces.floor;
   const y1 = pieces.top;
   // The inside: the inner wall's rounded rectangle from the floor up to the shelves' top, out to the outline and square
   // in the corners at an open side, so a shelf beside it ends flush with the wall's end.
   const grown = gridfinityOpenGrown(hx, hz, open, wallThickness);
-  const inside = cad.transform(prism(cad, grown.hx, grown.hz, radius, y0, y1, grown.x, grown.z, gridfinityOpenCorners(open)), Z_TO_Y_UP);
-  const pushed = ({ start, end }: ReturnType<typeof gridfinityLabelProfileEnds>) => cad.extrude(polygonFace(cad, start.map(([x, y, z]) => ({ x, y, z }))), end[0][0] - start[0][0], 0, end[0][2] - start[0][2]);
+  const inside = own(cad.transform(prism(cad, own, grown.hx, grown.hz, radius, y0, y1, grown.x, grown.z, gridfinityOpenCorners(open)), Z_TO_Y_UP));
+  const pushed = ({ start, end }: ReturnType<typeof gridfinityLabelProfileEnds>) => own(cad.extrude(polygonFace(cad, own, start.map(([x, y, z]) => ({ x, y, z }))), end[0][0] - start[0][0], 0, end[0][2] - start[0][2]));
   const profile = (p: GridfinityLabelProfile) => pushed(gridfinityLabelProfileEnds(pieces, p));
   const cornerShape = (c: GridfinityLabelCornerShape) => {
     const { outline, circle } = gridfinityLabelCornerOutline(c);
-    const block = cad.extrude(polygonFace(cad, outline.map((p) => ({ x: p.x, y: y0 - PAST, z: p.z }))), 0, y1 - y0 + 2 * PAST, 0);
+    const block = own(cad.extrude(polygonFace(cad, own, outline.map((p) => ({ x: p.x, y: y0 - PAST, z: p.z }))), 0, y1 - y0 + 2 * PAST, 0));
     if (!circle) return block;
-    const post = cad.translate(cad.transform(cad.makeCylinder(circle.radius, y1 - y0 + 4 * PAST), Z_TO_Y_UP), circle.centre.x, y0 - 2 * PAST, circle.centre.z);
-    return cad.cut(block, post);
+    const post = own(cad.translate(own(cad.transform(own(cad.makeCylinder(circle.radius, y1 - y0 + 4 * PAST)), Z_TO_Y_UP)), circle.centre.x, y0 - 2 * PAST, circle.centre.z));
+    return own(cad.cut(block, post));
   };
   const shelves = pieces.shelves.map((shelf) => {
-    const notched = shelf.notches.reduce((solid, notch) => cad.cut(solid, cornerShape(notch)), profile(shelf.profile));
+    const notched = shelf.notches.reduce((solid, notch) => own(cad.cut(solid, cornerShape(notch))), profile(shelf.profile));
     // A swappable label's slot (Discussion #2509), cut from its shelf alone in the shape's frame (y up) as the shelf is
     // built: its two pieces as one cutter, so the slot's faces are single faces without a seam under the lips' edges.
     const cuts = gridfinityLabelSlotCuts(pieces, shelf).map(pushed);
-    return cad.common(cuts.length > 0 ? cad.cut(notched, cad.unifySameDomain(cad.fuseAll(cuts))) : notched, inside);
+    return own(cad.common(cuts.length > 0 ? own(cad.cut(notched, own(cad.unifySameDomain(own(cad.fuseAll(cuts)))))) : notched, inside));
   });
-  const corners = pieces.corners.map((c) => cad.common(cad.common(cornerShape(c), c.under.length === 1 ? profile(c.under[0]) : cad.fuseAll(c.under.map(profile))), inside));
+  const corners = pieces.corners.map((c) => own(cad.common(own(cad.common(cornerShape(c), c.under.length === 1 ? profile(c.under[0]) : own(cad.fuseAll(c.under.map(profile))))), inside)));
   return [...shelves, ...corners];
 }
 
@@ -409,8 +478,9 @@ function labelSolids(cad: OcctKernel, pieces: GridfinityLabelPieces) {
  * The cutter for the inside less the finger scoops, so the cut leaves them standing: each scoop is its section, with a
  * true arc, pushed along its wall. Built in the kernel's frame (z up) from the shape's points (y up).
  */
-function scoopedCutter(cad: OcctKernel, cutter: ShapeHandle, pieces: GridfinityScoopPieces) {
+function scoopedCutter(cad: OcctKernel, own: OwnShape, cutter: ShapeHandle, pieces: GridfinityScoopPieces): { cutter: ShapeHandle; volume: number } {
   const { outline, arc } = gridfinityScoopSection(pieces);
+  let before = cad.getVolume(cutter);
   for (const scoop of pieces.scoops) {
     const point = ([v, y]: [number, number]) => {
       const [x, py, z] = gridfinityScoopPoint(pieces, scoop, scoop.from, [v, y]);
@@ -418,86 +488,101 @@ function scoopedCutter(cad: OcctKernel, cutter: ShapeHandle, pieces: GridfinityS
     };
     const corners = [outline[0], outline[1], arc[0], arc[2], outline[outline.length - 1]].map(point);
     const edges = [
-      cad.makeLineEdge(corners[0], corners[1]),
-      cad.makeLineEdge(corners[1], corners[2]),
-      cad.makeArcEdge(corners[2], point(arc[1]), corners[3]),
-      cad.makeLineEdge(corners[3], corners[4]),
-      cad.makeLineEdge(corners[4], corners[0]),
+      own(cad.makeLineEdge(corners[0], corners[1])),
+      own(cad.makeLineEdge(corners[1], corners[2])),
+      own(cad.makeArcEdge(corners[2], point(arc[1]), corners[3])),
+      own(cad.makeLineEdge(corners[3], corners[4])),
+      own(cad.makeLineEdge(corners[4], corners[0])),
     ];
     const end = gridfinityScoopPoint(pieces, scoop, scoop.to, [0, 0]);
     const start = gridfinityScoopPoint(pieces, scoop, scoop.from, [0, 0]);
-    const scoopSolid = cad.extrude(cad.makeFace(cad.makeWire(edges)), end[0] - start[0], start[2] - end[2], 0);
-    const before = cad.getVolume(cutter);
-    const next = cad.cut(cutter, scoopSolid);
+    const scoopSolid = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), end[0] - start[0], start[2] - end[2], 0));
+    const next = own(cad.cut(cutter, scoopSolid));
+    const after = cad.getVolume(next);
     // A cut the kernel gets wrong can leave the cutter as it was; the STEP export would then lose the scoop without a word.
-    if (before - cad.getVolume(next) < SCOOP_MISSED) throw new Error("The Gridfinity bin's finger scoop could not be cut");
+    if (before - after < SCOOP_MISSED) throw new Error("The Gridfinity bin's finger scoop could not be cut");
     cutter = next;
+    before = after;
   }
-  return cutter;
+  return { cutter, volume: before };
 }
 
 /** The bin with dividers joined to its compartments' labels, each cut to its compartment and moved into place. */
-function labelledCompartments(cad: OcctKernel, standing: ShapeHandle, pieces: GridfinityCompartmentPieces, within: ShapeHandle | null) {
-  const solids = pieces.cells.flatMap((cell) => (cell.labels ? labelSolids(cad, cell.labels).map((solid, i) => {
-    const placed = cad.translate(solid, cell.centre.x, 0, cell.centre.z);
-    return { solid: within ? cad.common(placed, within) : placed, shelf: i < cell.labels!.shelves.length };
+function labelledCompartments(cad: OcctKernel, own: OwnShape, standing: ShapeHandle, standingVolume: number, pieces: GridfinityCompartmentPieces, within: ShapeHandle | null): { solid: ShapeHandle; volume: number } {
+  const solids = pieces.cells.flatMap((cell) => (cell.labels ? labelSolids(cad, own, cell.labels).map((solid, i) => {
+    const placed = own(cad.translate(solid, cell.centre.x, 0, cell.centre.z));
+    return { solid: within ? own(cad.common(placed, within)) : placed, shelf: i < cell.labels!.shelves.length };
   }) : []));
-  if (solids.length === 0) return standing;
+  if (solids.length === 0) return { solid: standing, volume: standingVolume };
   // A shelf the kernel's cut to its compartment lost, or a fuse that dropped them all, would leave a label out without a word.
   if (solids.some(({ solid, shelf }) => shelf && !(cad.getVolume(solid) > PIECE_MISSED))) throw new Error("The Gridfinity bin's labels could not be joined");
-  const labelled = oneSolid(cad, cad.fuseAll([standing, ...solids.map(({ solid }) => solid)]), "bin with labels");
-  if (cad.getVolume(labelled) - cad.getVolume(standing) < PIECE_MISSED) throw new Error("The Gridfinity bin's labels could not be joined");
+  const labelled = oneSolid(cad, own, own(cad.fuseAll([standing, ...solids.map(({ solid }) => solid)])), "bin with labels");
+  const labelledVolume = cad.getVolume(labelled);
+  if (labelledVolume - standingVolume < PIECE_MISSED) throw new Error("The Gridfinity bin's labels could not be joined");
   if (!cad.isValid(labelled)) throw new Error("The Gridfinity body is not a valid solid");
-  return labelled;
+  return { solid: labelled, volume: labelledVolume };
 }
 
 /** The bin with the letters on its shelves (#1308) fused on; a fuse that loses some of them throws. */
-function letteredSolid(cad: OcctKernel, body: ShapeHandle, part: CadModifierGridfinityPart) {
+function letteredSolid(cad: OcctKernel, own: OwnShape, body: ShapeHandle, bodyVolume: number | null, part: CadModifierGridfinityPart): { solid: ShapeHandle; volume: number | null } {
   const letters = part.gridfinityLetters ?? [];
-  if (letters.length === 0) return body;
+  if (letters.length === 0) return { solid: body, volume: bodyVolume };
   const height = GRIDFINITY_LABEL_TEXT_HEIGHT + GRIDFINITY_LABEL_TEXT_SINK;
   let area = 0;
   const glyphs = letters.flatMap(({ top, glyphs: outlines }) => outlines.map((loops) => {
     const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
     area += profileArea(profile);
-    return cad.translate(profileExtrusionSolid(cad, profile), 0, top - GRIDFINITY_LABEL_TEXT_SINK, 0);
+    return own(cad.translate(own(profileExtrusionSolid(cad, profile)), 0, top - GRIDFINITY_LABEL_TEXT_SINK, 0));
   }));
-  const joined = oneSolid(cad, cad.fuseAll([body, ...glyphs]), "bin with letters");
+  const joined = oneSolid(cad, own, own(cad.fuseAll([body, ...glyphs])), "bin with letters");
+  const joinedVolume = cad.getVolume(joined);
   // A fuse that lost a tenth of the letters or more, which the STEP export would leave out without a word: letters running
   // into one another share far less of their area than that.
-  if (cad.getVolume(joined) - cad.getVolume(body) < 0.9 * area * GRIDFINITY_LABEL_TEXT_HEIGHT) throw new Error("The Gridfinity bin's letters could not be joined");
+  if (joinedVolume - (bodyVolume ?? cad.getVolume(body)) < 0.9 * area * GRIDFINITY_LABEL_TEXT_HEIGHT) throw new Error("The Gridfinity bin's letters could not be joined");
   if (!cad.isValid(joined)) throw new Error("The Gridfinity body is not a valid solid");
-  return joined;
+  return { solid: joined, volume: joinedVolume };
 }
 
 
 /** A section across a side (u out from the middle along its normal, y up) pushed `along` it, in the shape's frame. */
-function sideSection(cad: OcctKernel, side: GridfinityWall, polygon: Array<[number, number]>, [a0, a1]: [number, number]) {
+function sideSection(cad: OcctKernel, own: OwnShape, side: GridfinityWall, polygon: Array<[number, number]>, [a0, a1]: [number, number]) {
   const { normal, along } = OVERHANG_SIDE_FRAME[side];
   const points = polygon.map(([u, y]) => ({ x: normal[0] * u + along[0] * a0, y, z: normal[1] * u + along[1] * a0 }));
-  return cad.extrude(polygonFace(cad, points), along[0] * (a1 - a0), 0, along[1] * (a1 - a0));
+  return own(cad.extrude(polygonFace(cad, own, points), along[0] * (a1 - a0), 0, along[1] * (a1 - a0)));
 }
 
 /**
- * A bin with the pockets for its labels on the outside (Discussion #2509), as the display mesh has it
- * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them, then each pocket and the lip over it cut.
- * A cut the kernel misses throws, as the STEP export would lose the pockets without a word.
+ * A bin with the pockets and wedges for its labels on the outside (Discussion #2509), as the display mesh has it
+ * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them and the wedges outside them, then each
+ * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls joined. A join or cut the kernel
+ * misses throws, as the STEP export would lose the pockets or wedges without a word.
  */
-function withOutsideLabels(cad: OcctKernel, pockets: GridfinityLabelPocket[], body: ShapeHandle) {
-  const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => cad.extrude(polygonFace(cad, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0);
-  const pads = pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, wall, pad.section, pad.along)] : []));
-  const padded = pads.length > 0 ? oneSolid(cad, cad.fuseAll([body, ...pads]), "bin with its label pads") : body;
-  let volume = cad.getVolume(padded);
-  if (pads.length > 0 && volume - cad.getVolume(body) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads could not be joined");
-  // One pocket at a time, so that one the kernel misses is not hidden by the others.
-  const result = pockets.reduce((solid, { outline, bottom, above, notch }) => {
-    const cut = oneSolid(cad, cad.cutAll(solid, [standing(outline, bottom, above), ...(notch ? [standing(notch.outline, notch.from, above)] : [])]), "bin with its label pockets");
+function withOutsideLabels(cad: OcctKernel, own: OwnShape, { pockets, labelWedges }: { pockets: GridfinityLabelPocket[]; labelWedges: GridfinityLabelWedge[] }, body: ShapeHandle, bodyVolume: number | null) {
+  const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => own(cad.extrude(polygonFace(cad, own, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0));
+  const pieces = [...pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, own, wall, pad.section, pad.along)] : [])), ...labelWedges.map(({ wall, section, along }) => sideSection(cad, own, wall, section, along))];
+  const padded = pieces.length > 0 ? oneSolid(cad, own, own(cad.fuseAll([body, ...pieces])), "bin with its label pads and wedges") : body;
+  let volume = pieces.length > 0 ? cad.getVolume(padded) : (bodyVolume ?? cad.getVolume(padded));
+  if (pieces.length > 0 && volume - (bodyVolume ?? cad.getVolume(body)) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads or wedges could not be joined");
+  // The wedges' channels, each the slot's section pushed down its slope.
+  const channel = ({ channel: { outline, origin, across, out, down, length } }: GridfinityLabelWedge) => {
+    const at = (a: number, t: number) => ({ x: origin[0] + across[0] * a + out[0] * t, y: origin[1] + across[1] * a + out[1] * t, z: origin[2] + across[2] * a + out[2] * t });
+    return own(cad.extrude(polygonFace(cad, own, outline.map(([a, t]) => at(a, t))), down[0] * length, down[1] * length, down[2] * length));
+  };
+  // One pocket or channel at a time, so that one the kernel misses is not hidden by the others.
+  const cutters = [...pockets.map(({ outline, bottom, above, notch }) => [standing(outline, bottom, above), ...(notch ? [standing(notch.outline, notch.from, above)] : [])]), ...labelWedges.map((wedge) => [channel(wedge)])];
+  const result = cutters.reduce((solid, tools) => {
+    const cut = oneSolid(cad, own, own(cad.cutAll(solid, tools)), "bin with its label pockets and channels");
     const after = cad.getVolume(cut);
-    if (volume - after < PIECE_MISSED) throw new Error("The Gridfinity bin's label pockets could not be cut");
+    if (volume - after < PIECE_MISSED) throw new Error("The Gridfinity bin's label pockets or channels could not be cut");
     volume = after;
     return cut;
   }, padded);
-  const unified = cad.unifySameDomain(result);
+  // The wedges' pulls after their channels, which they roof at the stop at steep angles.
+  const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [sideSection(cad, own, wall, pull, along)] : []));
+  const pulled = pulls.length > 0 ? oneSolid(cad, own, own(cad.fuseAll([result, ...pulls])), "bin with its pulls") : result;
+  // A short wall's lowest pull is under PIECE_MISSED, so only no gain at all is a pull the kernel lost.
+  if (pulls.length > 0 && cad.getVolume(pulled) - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
+  const unified = own(cad.unifySameDomain(pulled));
   if (!cad.isValid(unified)) throw new Error("The Gridfinity body is not a valid solid");
   return unified;
 }
@@ -507,33 +592,34 @@ function withOutsideLabels(cad: OcctKernel, pockets: GridfinityLabelPocket[], bo
  * (gridfinityOverhangTriangles): in ring mode the body moved to its place in the box and the solid ring joined round
  * it, then the wedges under a chamfer cut away and the skins over them joined, kept within the box.
  */
-function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityOverhangPieces, body: ShapeHandle) {
-  const standingPrism = (hx: number, hz: number, radius: number, from: number, to: number, cx = 0, cz = 0) => cad.transform(prism(cad, hx, hz, Math.min(radius, hx, hz), from, to, cx, cz), Z_TO_Y_UP);
-  const block = (b: GridfinityOverhangBox) => cad.translate(cad.makeBox(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0), b.x0, b.y0, b.z0);
-  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => sideSection(cad, piece.side, polygon, piece.along);
+function withOverhang(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, pieces: GridfinityOverhangPieces, body: ShapeHandle) {
+  const standingPrism = (hx: number, hz: number, radius: number, from: number, to: number, cx = 0, cz = 0) => own(cad.transform(prism(cad, own, hx, hz, Math.min(radius, hx, hz), from, to, cx, cz), Z_TO_Y_UP));
+  const block = (b: GridfinityOverhangBox) => own(cad.translate(own(cad.makeBox(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0)), b.x0, b.y0, b.z0));
+  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => sideSection(cad, own, piece.side, polygon, piece.along);
   let result = body;
   const { envelope, skinClip, ring } = pieces;
   if (ring && plan.overhang) {
-    result = cad.translate(result, plan.overhang.offset.x, 0, plan.overhang.offset.z);
+    result = own(cad.translate(result, plan.overhang.offset.x, 0, plan.overhang.offset.z));
     const zones = ring.zones.map(block);
-    const zone = zones.length === 1 ? zones[0] : cad.fuseAll(zones);
+    const zone = zones.length === 1 ? zones[0] : own(cad.fuseAll(zones));
     const layer = (inner: GridfinityOverhangHole, from: number, to: number) => {
       const outer = standingPrism(envelope.hx, envelope.hz, envelope.radius, from, to);
       const hole = standingPrism(inner.hx, inner.hz, inner.radius, from - 1, to + 1, inner.cx, inner.cz);
-      return cad.cut(cad.common(outer, zone), hole);
+      return own(cad.cut(own(cad.common(outer, zone)), hole));
     };
     let solid = layer(ring.inner, ring.from, ring.to);
-    if (ring.cap) solid = cad.fuse(solid, layer(ring.cap.inner, ring.cap.from, ring.cap.to));
-    if (ring.open.length > 0) solid = cad.cutAll(solid, ring.open.map(block));
-    result = cad.fuse(result, solid);
-    if (ring.trim !== null) result = cad.cut(result, block(overhangTrim(envelope, ring.trim)));
+    if (ring.cap) solid = own(cad.fuse(solid, layer(ring.cap.inner, ring.cap.from, ring.cap.to)));
+    if (ring.open.length > 0) solid = own(cad.cutAll(solid, ring.open.map(block)));
+    result = own(cad.fuse(result, solid));
+    if (ring.trim !== null) result = own(cad.cut(result, block(overhangTrim(envelope, ring.trim))));
     if (ring.keeper) {
-      const { radius, steps, foot } = ring.keeper;
-      let keeper = cad.transform(steppedSolid(cad, 0, 0, envelope.hx, envelope.hz, radius, steps), Z_TO_Y_UP);
-      if (foot !== null) keeper = oneSolid(cad, cad.fuse(keeper, block({ x0: -envelope.hx - 1, x1: envelope.hx + 1, z0: -envelope.hz - 1, z1: envelope.hz + 1, y0: steps[0][1], y1: foot })), "overhang chamfer keeper");
-      result = cad.common(result, keeper);
+      const { radius, steps, foot, labelWedges } = ring.keeper;
+      let keeper = own(cad.transform(steppedSolid(cad, own, 0, 0, envelope.hx, envelope.hz, radius, steps), Z_TO_Y_UP));
+      if (foot !== null) keeper = oneSolid(cad, own, own(cad.fuse(keeper, block({ x0: -envelope.hx - 1, x1: envelope.hx + 1, z0: -envelope.hz - 1, z1: envelope.hz + 1, y0: steps[0][1], y1: foot }))), "overhang chamfer keeper");
+      if (labelWedges.length > 0) keeper = oneSolid(cad, own, own(cad.fuseAll([keeper, ...labelWedges.map(block)])), "overhang chamfer keeper");
+      result = own(cad.common(result, keeper));
     }
-    result = oneSolid(cad, result, "bin with its overhang");
+    result = oneSolid(cad, own, result, "bin with its overhang");
   }
   if (pieces.wedges.length > 0) {
     const wedges = pieces.wedges.map((wedge) => section(wedge, wedge.section));
@@ -546,47 +632,58 @@ function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityO
       // wall, and its floor over the slope runs out to the outline.
       const clip = skinZones === null ? standingPrism(skinClip.hx, skinClip.hz, skinClip.radius, skinClip.from, skinClip.to) : standingPrism(envelope.hx, envelope.hz, envelope.radius, skinClip.from, skinClip.to);
       const lifted = pieces.wedges.map((wedge) => section(wedge, wedge.skin));
-      let kept = cad.common(lifted.length === 1 ? lifted[0] : cad.fuseAll(lifted), clip);
-      if (skinZones !== null) kept = cad.common(kept, skinZones.length === 1 ? block(skinZones[0]) : cad.fuseAll(skinZones.map(block)));
-      result = cad.fuseAll([result, kept]);
+      let kept = own(cad.common(lifted.length === 1 ? lifted[0] : own(cad.fuseAll(lifted)), clip));
+      if (skinZones !== null) kept = own(cad.common(kept, skinZones.length === 1 ? block(skinZones[0]) : own(cad.fuseAll(skinZones.map(block)))));
+      result = own(cad.fuseAll([result, kept]));
     }
-    result = oneSolid(cad, cad.cutAll(result, wedges), "bin with its overhang chamfered");
+    result = oneSolid(cad, own, own(cad.cutAll(result, wedges)), "bin with its overhang chamfered");
   }
-  return cad.unifySameDomain(result);
+  return own(cad.unifySameDomain(result));
 }
 
 /** The Gridfinity part's exact solid in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function gridfinityPartSolid(cad: OcctKernel, part: CadModifierGridfinityPart): ShapeHandle {
-  const plan = gridfinityPlan(part);
-  const overhang = gridfinityOverhangPieces(plan);
-  const outside = gridfinityLabelOutsidePieces(part);
-  const built = gridfinityInnerPartSolid(cad, part, plan);
-  const inner = outside ? withOutsideLabels(cad, outside.pockets, built) : built;
-  if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return inner;
-  const solid = withOverhang(cad, plan, overhang, inner);
-  if (!cad.isValid(solid)) throw new Error("The Gridfinity body is not a valid solid");
-  return solid;
+  return withSolidHandles(cad, (own) => buildGridfinityPartSolid(cad, own, part));
 }
 
-function gridfinityInnerPartSolid(cad: OcctKernel, part: CadModifierGridfinityPart, plan: GridfinityPlan): ShapeHandle {
+function buildGridfinityPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierGridfinityPart): ShapeHandle {
+  const plan = gridfinityPlan(part);
+  const outside = gridfinityLabelOutsidePieces(part);
+  const overhang = gridfinityOverhangPieces(plan, outside?.labelWedges);
+  const built = gridfinityInnerPartSolid(cad, own, part, plan);
+  const inner = outside ? withOutsideLabels(cad, own, outside, built.solid, built.volume) : built.solid;
+  // A plate with the GridFlock puzzle, or a bin with a wall label's wedge, is built round its body's middle and set off
+  // in its box, which takes the tabs or the wedges in.
+  const placed = (solid: ShapeHandle) => (plan.offset.x !== 0 || plan.offset.z !== 0 ? own(cad.translate(solid, plan.offset.x, 0, plan.offset.z)) : solid);
+  if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return placed(inner);
+  const solid = withOverhang(cad, own, plan, overhang, inner);
+  if (!cad.isValid(solid)) throw new Error("The Gridfinity body is not a valid solid");
+  return placed(solid);
+}
+
+function gridfinityInnerPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierGridfinityPart, plan: GridfinityPlan): { solid: ShapeHandle; volume: number | null } {
   const scoopPieces = gridfinityScoopPieces(part);
   const compartments = gridfinityCompartmentPieces(part);
   // A bin with dividers has its scoops in its compartments.
   // A tray (#837) is built as a bin, standing on y = 0.
-  const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, plan), inside: null, block: null } : binSolid(cad, plan, compartments ? null : scoopPieces, compartments);
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The Gridfinity body is not a valid solid");
-  // A plate with the GridFlock puzzle is built round its body's middle and set off in its box, which takes the tabs in.
-  const turned = cad.transform(solid, Z_TO_Y_UP);
-  const standing = plan.offset.x !== 0 || plan.offset.z !== 0 ? cad.translate(turned, plan.offset.x, 0, plan.offset.z) : turned;
+  const { body: solid, bodyVolume, inside, block } = plan.type === "baseplate"
+    ? { body: baseplateSolid(cad, own, plan), bodyVolume: null, inside: null, block: null }
+    : binSolid(cad, own, plan, compartments ? null : scoopPieces, compartments, gridfinityLipStoppers(part));
+  const solidVolume = bodyVolume ?? cad.getVolume(solid);
+  if (!cad.isValid(solid) || !(solidVolume > 0)) throw new Error("The Gridfinity body is not a valid solid");
+  const standing = own(cad.transform(solid, Z_TO_Y_UP));
   // A rim's foot narrows the inside down to a floor in it: the label shelves are cut to the inside's loft too, and under an
   // open side, where the floor stands back on the foot, to the block (Discussion #2399).
-  const within = () => (inside && block && gridfinityFloorInRimFoot(plan) ? cad.transform(gridfinityRimOpen(plan) ? cad.common(inside, block) : inside, Z_TO_Y_UP) : null);
-  if (compartments) return letteredSolid(cad, labelledCompartments(cad, standing, compartments, compartments.cells.some((cell) => cell.labels) ? within() : null), part);
+  const within = () => (inside && block && gridfinityFloorInRimFoot(plan) ? own(cad.transform(gridfinityRimOpen(plan) ? own(cad.common(inside, block)) : inside, Z_TO_Y_UP)) : null);
+  if (compartments) {
+    const labelled = labelledCompartments(cad, own, standing, solidVolume, compartments, compartments.cells.some((cell) => cell.labels) ? within() : null);
+    return letteredSolid(cad, own, labelled.solid, labelled.volume, part);
+  }
   const pieces = gridfinityLabelPieces(part);
-  if (!pieces) return standing;
+  if (!pieces) return { solid: standing, volume: solidVolume };
   const cut = within();
-  const shelves = labelSolids(cad, pieces).map((solid) => (cut ? cad.common(solid, cut) : solid));
-  const labelled = oneSolid(cad, cad.fuseAll([standing, ...shelves]), "bin with label shelves");
+  const shelves = labelSolids(cad, own, pieces).map((solid) => (cut ? own(cad.common(solid, cut)) : solid));
+  const labelled = oneSolid(cad, own, own(cad.fuseAll([standing, ...shelves])), "bin with label shelves");
   if (!cad.isValid(labelled)) throw new Error("The Gridfinity body is not a valid solid");
-  return letteredSolid(cad, labelled, part);
+  return letteredSolid(cad, own, labelled, null, part);
 }

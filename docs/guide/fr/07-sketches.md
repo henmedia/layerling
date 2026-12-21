@@ -26,6 +26,8 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
+Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
+Tournez la molette pour allonger ou raccourcir un peu la ligne : 0,01 mm par cran, 0,1 mm avec [[Shift]]. Maintenez [[Z]] en tournant pour zoomer à la place.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -36,7 +38,7 @@ Cliquez les deux extrémités de l'arc.
 Cliquez un troisième point par lequel passe l'arc.
 => Jusqu'à ce troisième clic, un aperçu suit le pointeur, et le message indique le rayon.
 => Une extrémité cliquée sur un point existant s'y joint, si bien qu'un arc peut fermer un contour.
-[[Esc]] abandonne les points cliqués jusque-là et revient à {{ui:sketch.select}}.
+[[Esc]] abandonne les points cliqués jusque-là ; un deuxième [[Esc]] revient à {{ui:sketch.select}}.
 > Une fois tracé, l'arc est une géométrie ordinaire faite de points et de courbes : déplacez-le, coupez-le ou effacez-le comme toute autre ligne.
 :::
 
@@ -74,7 +76,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 > Le trait ne suit pas la grille, afin de suivre votre main. Un point que vous faites glisser ensuite s'y accroche en revanche, sauf si {{ui:inspector.snapGrid}} est désactivé.
 :::
 
-> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
+> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. [[8]] sépare les poignées des points lisses sélectionnés. Sans sélection, elles choisissent l'outil comme avant.
 
 > Pendant qu'une ligne, une courbe ou un arc est en cours, les touches fléchées déplacent le point suivant d'un pas de grille ([[Shift]] pour un pas plus grand, [[Alt]] pour un pas fin), en affichant la ligne d'aperçu avec sa longueur et son angle habituels ; [[Enter]] place le point à cet endroit, et bouger de nouveau la souris redonne la main au pointeur.
 
@@ -114,6 +116,8 @@ Tirez un cadre sur un espace vide pour sélectionner tout ce qu'il contient ; m
 Faites glisser une ligne pour la déplacer par ses deux extrémités, ou toute la sélection si elle en fait partie.
 Les touches fléchées déplacent la sélection d'un pas de grille, [[Shift]] avec elles d'un pas plus grand.
 Maintenez [[Shift]] pendant le glissement pour garder le déplacement sur un axe.
+Appuyez sur [[X]] ou [[Y]] pendant le glissement pour garder le déplacement sur cet axe jusqu’à ce que vous relâchiez ; la même touche à nouveau le libère.
+Tournez la molette pendant le glissement pour avancer d'un pas de plus dans le sens du glissement ; ce que la molette ajoute reste jusqu'à ce que vous relâchiez.
 :::
 
 ::: Le cadre autour de la sélection
@@ -124,6 +128,7 @@ Tirez les flèches courbes au-delà des coins pour faire pivoter toute la sélec
 => Le chiffre au-dessus du pointeur indique l'angle ; avec [[Shift]] maintenue, la rotation se fait par pas de 15°.
 => Pendant la rotation, un anneau apparaît : avec le pointeur à l'intérieur, la rotation s'accroche à 22,5° ; à l'extérieur, elle avance par degrés entiers, quelle que soit la grille.
 [[R]] fait pivoter un contour fermé entier de 45° à chaque pression.
+Tournez la molette en tenant une poignée pour agrandir ou réduire la sélection d'un pas, ou la faire tourner d'un pas de plus.
 :::
 
 ::: La barre au-dessus de l'esquisse
@@ -147,6 +152,7 @@ Cliquez sur une section pour ajouter un point.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
 => layerling relie ses deux voisins pour que le contour reste fermé.
+=> À un croisement, comme là où une ligne coupe un cercle, les côtés qui continuent tout droit sont reliés : arc avec arc, ligne avec ligne, et le cercle reste rond.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +166,6 @@ Pour enlever seulement un morceau de cercle, pour un coin arrondi par exemple, c
 ::: Fermer un écart
 Tirez une extrémité ouverte sur l'autre, par exemple après avoir effacé un côté d'un hexagone.
 => Elle s'y accroche et les deux deviennent un seul point, le contour est donc de nouveau fermé.
-=> À un croisement, comme là où une ligne coupe un cercle, les côtés qui continuent tout droit sont reliés : arc avec arc, ligne avec ligne, et le cercle reste rond.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -190,7 +195,7 @@ Faites glisser l'épingle pour la déplacer ; un clic sur l'épingle replie la 
 ### Affichage et dimensions
 
 ::: Déplacer la vue
-Effectuez un panoramique avec le bouton central de la souris, ou avec [[Shift]] ou [[Ctrl]] plus le bouton droit de la souris, comme dans l'éditeur 3D.
+Effectuez un panoramique avec le bouton central de la souris, ou avec [[Shift]] ou [[Ctrl]] plus le bouton droit de la souris, comme dans l'éditeur 3D. Faire glisser avec le bouton gauche en maintenant [[Ctrl]] enfoncée déplace aussi la vue.
 Sans bouton central, sur le pavé tactile d'un portable par exemple, {{ui:camera.showScrollbars}} dans {{ui:camera.controls}} donne à l'esquisse les deux mêmes barres de défilement que dans l'éditeur 3D : une en bas, une le long du bord droit.
 Quand rien n'est sélectionné, [[Ctrl]] et les flèches la font aussi glisser : un dixième de la vue par appui, la moitié avec [[Shift]] en plus ; l'esquisse se déplace dans la direction où elles pointent.
 [[Home]] ajuste l'intégralité de l'esquisse dans la vue, [[F]] effectue un zoom sur la sélection (sans sélection, sur toute l'esquisse), et [[+]] et [[−]] effectuent un zoom avant et arrière, comme dans l'éditeur 3D.
@@ -226,6 +231,10 @@ L'angle compte dans le sens inverse des aiguilles d'une montre à partir de la d
 Sélectionnez une ligne droite et cliquez sur {{ui:sketch.curveLine}} dans la barre qui apparaît : le côté s'incline en courbe, comme dans Tinkercad, et montre ses deux poignées. Faites-les glisser pour façonner la courbe ; plus une poignée est éloignée, plus la courbure est forte. Sous le pointeur, une poignée devient orange et attrape aussi un clic juste à côté, pour qu'une image modèle en dessous ne bouge pas par erreur. {{ui:sketch.straightenLine}} rend le côté droit. Un point que vous sélectionnez peut être arrondi avec {{ui:sketch.smooth}} : il obtient ses propres poignées et les lignes à côté deviennent des courbes. Avec trois points ou plus sélectionnés, {{ui:sketch.curveThroughPoints}} dans la barre trace une seule courbe douce du premier au dernier, en passant par chaque point entre eux, comme le fait l'outil {{ui:sketch.smooth}} ; les lignes au-delà des deux extrémités restent telles quelles. D'autres logiciels l'appellent « Fit curve » ou « Fit point spline ». La différence : {{ui:sketch.curveLine}} courbe chaque côté sélectionné séparément et garde les angles entre eux, pour un arc sur un côté ; {{ui:sketch.curveThroughPoints}} fait passer une seule courbe par les points sans laisser d'angles, pour lisser un bord dentelé décalqué. Cliquez sur une poignée et elle s'allume : les touches fléchées la déplacent alors d'un pas de grille, avec [[Shift]] d'un pas plus grand, pour régler une courbe avec précision. {{ui:sketch.flipCurve}} place le renflement d'un côté courbe de l'autre côté de la droite entre ses extrémités, quand il bombe du mauvais côté. {{ui:sketch.splitHandles}} dans la barre sépare les poignées d'un point courbe sélectionné ou de plusieurs points et lignes sélectionnés d'un coup en une seule étape d'annulation sans changer la forme ; les coins vifs sans poignées et les points verrouillés restent intacts.
 
 Un point montre son type par sa forme : un **cercle** est un point lisse, un **carré** est un point dont les poignées bougent séparément (poignées scindées), un **losange** est un angle sans poignées.
+
+Avec {{ui:sketch.select}}, [[Alt]] et un clic sur un point transforment un angle en point lisse, et un point lisse ou divisé de nouveau en angle. Maintenez [[Alt]] en saisissant une poignée : les deux poignées se séparent et seul ce côté bouge. [[8]] sépare les poignées des points lisses sélectionnés.
+
+Avec {{ui:sketch.select}}, maintenez [[Alt]] et faites glisser n'importe où le long d'une ligne pour courber directement un côté droit ou remodeler une courbe avec aperçu en direct ; les extrémités ne bougent pas et les poignées s'ajustent automatiquement (les points lisses gardent leurs poignées opposées alignées). Relâcher enregistre une seule étape d'annulation, [[Esc]] annule et un glisser simple déplace toujours la ligne.
 
 Les valeurs se tapent aussi. Un point sélectionné affiche {{ui:sketch.selectionX}} et {{ui:sketch.selectionY}} dans la barre : sa position, en mm depuis l'origine de l'esquisse, Y comptant vers le haut. Cliquez sur une poignée et la barre affiche à la place {{ui:sketch.handleX}} et {{ui:sketch.handleY}} : la position de la poignée depuis son propre point. Sur un point lisse, la poignée opposée tourne avec elle. Donnez à la poignée correspondante de l'autre côté le même Y et le X de signe opposé, et la courbe sort exactement symétrique ; {{ui:sketch.mirror}} reproduit toute une moitié d'un coup.
 
@@ -283,11 +292,11 @@ Avec {{ui:inspector.editSketch}} vous pouvez revenir à l'esquisse à tout momen
 
 Une esquisse à plusieurs contours donne un seul corps, et les contours qui se chevauchent y fusionnent. Pour garder chaque contour à part, sélectionnez le corps et cliquez sur {{ui:inspector.separateParts}} : chaque contour extérieur devient un corps à lui, avec les trous qui s'y trouvent, et garde la hauteur, la couleur et la place du corps. Chaque partie a sa propre esquisse à modifier, avec les lignes de construction, de sorte que vous pouvez monter ou descendre les parties une à une, puis les unir ou les soustraire. Les traitements d'arêtes l'empêchent : le corps est alors séparé comme un maillage.
 
-**Un autre type de corps à partir de la même esquisse :** le badge en haut de l'esquisse indique ce qu'elle devient : {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Cliquez dessus et choisissez-en un autre, aussi pendant que vous modifiez un corps existant : un SVG importé, qui arrive extrudé, devient un vase ou un bouton quand vous le passez en {{ui:sketch.modeBadgeRevolve}}. Un contour qui dépasse l'axe glisse vers la gauche jusqu'à ce que son bord droit soit sur l'axe ; [[Ctrl]]+[[Z]] annule ce déplacement. À la fin, le nouveau corps prend la place de l'ancien, avec son nom et sa couleur, le pied à la même hauteur. Les traitements d'arêtes sont perdus, comme à chaque modification d'une esquisse.
+**Un autre type de corps à partir de la même esquisse :** le badge en haut de l'esquisse indique ce qu'elle devient : {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Cliquez dessus et choisissez-en un autre, aussi pendant que vous modifiez un corps existant : un SVG importé, qui arrive extrudé, devient un vase ou un bouton quand vous le passez en {{ui:sketch.modeBadgeRevolve}}. Un contour qui dépasse l'axe glisse vers la gauche jusqu'à ce que son bord droit soit sur l'axe ; [[Ctrl]]+[[Z]] annule ce déplacement. À la fin, le nouveau corps prend la place de l'ancien, avec son nom et sa couleur, le pied à la même hauteur. Les traitements d'arêtes sont perdus.
 
 ### Tournant
 
-Lors d'une révolution, vous dessinez la moitié de la section **à gauche de l'axe** indiqué dans l'esquisse. À côté, vous voyez un aperçu 3D de la révolution. Cela montre immédiatement à quoi ressemblera le corps. Le contour doit être fermé. À la fin, cliquez sur {{ui:sketch.finishRevolve}}. Les autres corps du dessin sont montrés de face, dans la même vue que le profil, avec l'axe au milieu : dessinez le profil à côté ou au-dessus d'eux. Le corps se tient là où vous l'avez dessiné, et la ligne horizontale au milieu de l'esquisse est le sol : un profil au-dessus donne un corps plus haut, et son point le plus bas est le pied du corps.
+Lors d'une révolution, vous dessinez la moitié de la section **à gauche de l'axe** indiqué dans l'esquisse. À côté, vous voyez un aperçu 3D de la révolution. Cela montre immédiatement à quoi ressemblera le corps. Vous pouvez le tourner, le déplacer et le zoomer à la souris ; le petit bouton dans son coin supérieur droit, ou un double-clic dessus, ramène la vue initiale. Le contour doit être fermé, ou vous construisez une ligne ouverte comme trait, voir ci-dessous. À la fin, cliquez sur {{ui:sketch.finishRevolve}}. Les autres corps du dessin sont montrés de face, dans la même vue que le profil, avec l'axe au milieu : dessinez le profil à côté ou au-dessus d'eux. Le corps se tient là où vous l'avez dessiné, et la ligne horizontale au milieu de l'esquisse est le sol : un profil au-dessus donne un corps plus haut, et son point le plus bas est le pied du corps. Pour un plus grand rayon, éloignez le profil de l'axe, au-delà du bord de la plaque si besoin : la plaque s'agrandit avec l'esquisse, sa grille suit quand vous relâchez, et le bouton moins dézoome jusqu'à ce que tout tienne.
 
 Un corps de révolution est un corps exact, comme un corps extrudé : il prend des chanfreins et des congés, et on peut le creuser, pour une tasse ou un vase. Un corps tourné avec une version plus ancienne de layerling est un maillage ; ouvrez {{ui:inspector.editSketch}} et terminez-le à nouveau pour le rendre exact. Un profil qui traverse l'axe ne peut pas être construit exactement et devient un maillage, comme auparavant. Si vous mettez à l'échelle un corps de révolution dans l'éditeur 3D, tout autour ou en hauteur, son esquisse prend la nouvelle taille : le profil est mis à l'échelle en travers de l'axe et en hauteur depuis son pied, de sorte que le corps garde la taille que vous lui avez donnée quand vous modifiez de nouveau l'esquisse. Une mise à l'échelle que le profil ne peut pas suivre, ovale par exemple, laisse le corps tel quel, et un message le signale.
 
@@ -328,7 +337,7 @@ Vous pouvez également définir le trait sans ouvrir l'esquisse : dans les propr
 
 {{ui:prop.sketchSilhouette}} laisse de côté tous les contours qui se trouvent à l'intérieur d'un autre : les trous et tout ce qui s'y trouve. Seul le contour extérieur reste. Avec {{ui:prop.sketchFill.outside}}, cela crée un emporte-pièce : importez un SVG deux fois, une fois avec la silhouette comme zone pour la base et une fois avec la silhouette et 1 à 2 mm de trait à l'extérieur comme mur. Le commutateur se trouve également dans la fenêtre {{ui:sketch.stroke}} en mode esquisse.
 
-Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est reconstruit, comme lorsque l'esquisse est modifiée. {{ui:inspector.taper}} et {{ui:inspector.twist}} restent ; un galbage grandit ou diminue avec le contour.
+Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est reconstruit. {{ui:inspector.taper}} et {{ui:inspector.twist}} restent ; un galbage grandit ou diminue avec le contour.
 
 ## Murs inclinés, pour les tampons
 
@@ -344,6 +353,8 @@ Les murs sont désormais inclinés vers l'extérieur et l'intérieur. Taper met 
 ## Une image comme modèle
 
 Avec {{ui:sketch.addImage}} vous mettez une photo ou un dessin sous le croquis et vous le tracez. Vous pouvez définir sa taille, son opacité et sa position. Une fois l'image bien placée, verrouillez-la avec [[Ctrl]]+[[L]] afin de ne pas la déplacer accidentellement pendant le dessin. Une image verrouillée n'est pas gênante : les clics la traversent, vous pouvez donc sélectionner des lignes et des points dessus et faire glisser un cadre dessus. Un clic sur le cadenas dans son coin le déverrouille ; [[Alt]]+clic le sélectionne sans le déverrouiller. Si ses paramètres sur le bord droit couvrent l'image, faites-les glisser par leur barre de titre ; un double-clic dessus les ancre à nouveau.
+
+{{ui:sketch.imageBrightness}} et {{ui:sketch.imageContrast}} facilitent le tracé à la main sur une photo délavée ou sombre. Ils ne changent que l'affichage, ni l'image elle-même ni ce que lit la vectorisation automatique.
 
 Sous {{ui:sketch.imageAlign}} vous alignez une photo qui n'a pas été prise directement :
 
@@ -378,10 +389,12 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
-| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux |
+| [[X]], [[Y]] | pendant le dessin ou le glissement : garder la ligne ou le déplacement sur cet axe ; la même touche à nouveau libère |
+| molette | pendant le dessin ou le glissement : un peu plus long ou plus court ; avec [[Z]] maintenu : zoom |
+| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées, faire glisser une ligne la courbe |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |
-| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}}; [[8]] sépare les poignées des points lisses sélectionnés |
 | [[R]] | faire pivoter l'esquisse fermée de 45° |
 | [[Ctrl]]+[[L]] | verrouiller ou déverrouiller le contour sélectionné, ou l'image du modèle |
 | [[N]] | poser une note : le clic suivant la place sur l'esquisse |

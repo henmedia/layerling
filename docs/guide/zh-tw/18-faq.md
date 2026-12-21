@@ -96,7 +96,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### layerling 沒有網路能用嗎？
 
-可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式。只有一樣東西要到第一次需要時才載入：第一次匯出 STEP 時用到的 CAD 核心，約 22 MB。
+可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式——離線副本在背景儲存完畢後，CAD 核心也會保留在你的電腦上。只有日文與中文字元集以及指南中的圖片會依需求下載。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)
 
@@ -120,7 +120,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
 
-在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。
+在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驅動程式 3DxWare 時，請改為勾選 {{ui:workspace.spaceMouse3dx}}：這樣 3DxWare 會在所有瀏覽器中移動視圖，滑鼠按鍵也可以執行在 3DxWare 設定中指定的 layerling 命令。
 
 更多：[移動檢視](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 頂面總是把檢視轉到列印板正面朝下的方向。如果你之前是從後面或側面看的，設計就會為此轉過來。要讓檢視保持目前的旋轉，請開啟設定，在{{ui:workspace.appearance}}下開啟{{ui:workspace.viewCubeKeepsTurn}}：之後頂面和底面以及 [[5]] 和 [[6]] 鍵會正對下方或上方，並保留旋轉，取整到最近的四分之一圈。
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
+
+### 點擊檢視立方體的側面後會鎖定檢視，如何自由旋轉？
+
+開啟 {{ui:workspace.viewCubeLocksSideView}} 後（預設關閉），點擊檢視立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊立方體上的鎖圖示或再次點擊同一側面解除。如果希望轉向後立即自由旋轉，請開啟設定，在 {{ui:workspace.appearance}} 下關閉 {{ui:workspace.viewCubeLocksSideView}}。適用於此瀏覽器中的所有設計。
+
+更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
+
+### 為什麼兩個共面表面會閃爍，或者如何看出兩個面位於同一平面？
+
+開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesHatch}}，既可防止共面表面閃爍，又會以平穩的斜向剖面線標示所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的非常精細的網格會被略過）。若希望畫面穩定且不顯示任何標記，請選擇 {{ui:workspace.flushFacesCalm}}；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
+
+更多： [外觀：座標軸箭頭與邊線](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### 尺寸或控制點擋住了我的小零件，要怎麼隱藏？
+
+按 [[Q]] 隱藏尺寸，按 [[Shift+Q]] 隱藏選取項目周圍的控制點；再按一次即可恢復。此時方向鍵與拖曳仍可使用，按住 [[V]] 可暫時顯示全部內容。若要隱藏更多內容（例如格線或參考線），請使用檢視列中的{{ui:detail.title}}。
+
+更多：[細節等級](chapter:view-and-workplane#detail-level)
+
+### 我可以把工具面板或選單移到第二個螢幕上嗎？
+
+不行。因為 layerling 在瀏覽器中執行，而不是原生桌面應用程式，瀏覽器不允許將面板拖出瀏覽器視窗放到另一個螢幕上，而且由於彈出視窗與獨立視窗常被濫用，瀏覽器會加以限制，各瀏覽器的處理方式也不盡相同。將互動式選單放到獨立的瀏覽器視窗中，還會導致無法把形狀拖到工作平面上、搶走快捷鍵的鍵盤焦點，並帶來各瀏覽器不同的錯誤。雙螢幕使用時，可以點擊檢視列中的 {{ui:camera.secondView}}，在獨立視窗中開啟設計的第二個 3D 檢視；在主視窗內，工具面板也可以自由移動或收合，為工作平面留出空間。
+
+更多：[在獨立視窗中顯示第二檢視](chapter:view-and-workplane#a-second-view-in-its-own-window)
 
 ## AI
 
@@ -190,13 +214,13 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 瀏覽器的儲存空間滿了怎麼辦？
 
-不要關閉或重新載入分頁：你最新的變更只存在那裡。先用匯出為 .lyl 的方式留一份副本。接著騰出空間：在歷史記錄檢視中刪除步驟、移除不再需要的設計，或先備份再刪除它們。
+不要關閉或重新載入分頁：你最新的變更只存在那裡。先用匯出為 .lyl 的方式留一份副本。編輯器中的紅色提示為此提供了按鈕 {{ui:notice.designNotSavedSaveCopy}}：它會下載設計目前的樣子，不含歷史記錄，即使儲存空間已滿也能使用。接著騰出空間：在歷史記錄檢視中刪除步驟、移除不再需要的設計，或先備份再刪除它們。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
+這表示瀏覽器替 layerling.com 保留的儲存空間可能已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -258,7 +282,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 怎樣正確匯入 SVG？
 
-SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。
+SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。請先在繪圖軟體中把文字轉換為路徑：仍是文字物件的字母不會被讀取。
 
 更多：[匯入](chapter:files-and-saving#importing)
 
@@ -318,7 +342,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼拉一側時圓柱仍然是圓的？
 
-圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，以及旋轉過或已群組的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
+圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，經過包覆、切塊或群組的圓柱，以及已經轉成網格的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
 
 更多：[形狀的設定](chapter:shapes#the-shape-s-settings)
 
@@ -368,9 +392,15 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 怎樣在三角形正中間開孔？
 
-{{ui:editor.tool.align}}是依照包住形狀的外框來置中的。對三角形來說，這個外框的中心並不是到三個角距離相等的點，而軸或螺絲正應該放在那一點。對於三邊相等的{{ui:shape.polygon}}：先用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，再把孔朝沿{{ui:prop.width}}方向的那條平邊移動{{ui:prop.length}}除以 6 的距離。請在旋轉三角形之前完成。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時三邊相等：寬 30 mm 時長為 25.98 mm，孔移動 4.33 mm。
+{{ui:editor.tool.align}}已經會按三邊{{ui:shape.polygon}}自身的自然幾何中心（即到三個角距離相等、軸或螺絲正應該放置的那一點）來置中。只需用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，孔就會正好落在正中間，無需額外移動。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時，{{ui:shape.polygon}}的三條邊相等：寬 30 mm 時長為 25.98 mm。
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
+
+### 為什麼我的草圖線條又細又是虛線，而且產生不出實體？
+
+{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是構造線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
+
+更多：[構造線](chapter:sketches#construction-lines)
 
 ### 由草圖產生的實體有多高，要怎麼修改？
 
@@ -420,11 +450,35 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[包覆到圓柱](chapter:shapes#wrapping-around-a-cylinder)
 
+### 我找不到某個零件了，它在哪裡？
+
+它很可能在離平台很遠的地方。開啟物件清單（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），點擊該零件並按 [[F]]：無論多遠，視圖都會移到它那裡。要把它移回平台，請在其設定的 {{ui:inspector.position}} 中將 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填為 0。如果名稱旁的眼睛有斜線，表示該零件只是被隱藏了；點擊眼睛即可重新顯示。
+
+更多：[物件清單](chapter:select-and-arrange#the-object-list)
+
+### 如何在尺寸輸入欄中輸入單位或百分比？
+
+任何長度欄位都支援在數字後加上單位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）並自動換算為該欄位的單位，也支援英吋分數（`1 5/8 in`）、多單位組合（`1 ft 2 in`）與加減算式（`1 in + 3 mm`）。百分比會套用在目前數值上：`50%` 減半、`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 這樣含百分比符號的加法不會被套用，因為它可能代表 10.1 或 11——請改輸入 `110%` 或 `10*1.1`。
+
+更多：[形狀](chapter:shapes#the-shape-s-settings)
+
+### 如何把文字平齊地嵌入另一個零件?
+
+放好文字,讓它伸入零件的深度等於你想要的嵌入深度,並使它的頂面與表面齊平。選取文字和零件,按一下{{ui:editor.tool.cutOut}},讓{{ui:cutOut.clearance}}維持為 0,再按一下{{ui:cutOut.apply}}:零件上會出現一個字形的凹槽,文字作為獨立的實體平齊地留在其中,你可以為它換一種顏色,或用另一種線材列印。標誌或任何其他實心體也是同樣的做法。
+
+更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？
 
 給印表機用 3MF 或 STL。3MF 把每個實體保留為一個帶名稱和顏色的零件；STL 是單一顏色的一個網格。OBJ 也能攜帶顏色。STEP 用於其他 CAD 程式：它包含帶有圓角和倒角的精確幾何。
+
+更多：[匯出](chapter:files-and-saving#exporting)
+
+### 為什麼我的 STL 大了或小了十倍？
+
+STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程式把這些數字當成公分讀取，模型就會大十倍。在該程式匯入時選擇公釐，或匯出會註明單位的 3MF。如果 3MF 也太大，請檢查 layerling 中的單位：在{{ui:workspace.title}}選擇{{ui:scale.centimeters}}時，10 表示 100 公釐。 如果程式把這些數字當作英吋讀取,模型會顯得大 25.4 倍:一個高 3.5 英吋(88.9 毫米)的零件會以約 90 英吋匯入。請在那裡同樣選擇毫米。
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
@@ -440,7 +494,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
 要把 3MF 匯入已經開啟的 Bambu Studio 專案嗎？這時 Bambu Studio 會保留專案的線材，並依檔案中的編號替上色的面上色：檔案中為線材 2 的粉紅色，會落在專案的線材 2 上。所以請在匯出視窗中為每種顏色選擇它在印表機中所在線材的編號。設計會記住這些編號；沒有顏色使用的編號在檔案中成為未使用的線材，{{ui:export.colors.renumber}} 會把顏色恢復為原本的順序。
 
-如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。如果扁平的彩色層上下疊放，最好保持為獨立實體或綁定：群組後，切片軟體中的顏色可能滲到下面的層。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 

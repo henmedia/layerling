@@ -96,7 +96,7 @@ Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [K
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app. En sak laddas först när den behövs för första gången: CAD-kärnan för den första STEP-exporten, cirka 22 MB.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 
@@ -120,7 +120,7 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
 
-Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du innan bakifrån eller från sidan svänger designen runt för att komma dit. Vill du att vyn ska stå kvar vriden som den är, öppna inställningarna och slå på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Ovan och Under, och tangenterna [[5]] och [[6]], tittar då rakt ned eller upp och behåller vridningen, avrundad till närmaste kvarts varv.
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
+### Ett klick på en sida av vykuben låser vyn. Hur roterar jag den fritt?
+
+Med {{ui:workspace.viewCubeLocksSideView}} påslaget (från början är det av) håller ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] vyn platt mot den sidan tills du släpper den med [[Esc]], låset på kuben eller samma sida igen. Om du vill kunna rotera vyn fritt direkt öppnar du inställningarna och stänger av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gäller alla designer i den här webbläsaren.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
+### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
+
+Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrar flimmer på ytor i samma plan och lugnt markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering (mycket fina nät med över 20 000 trianglar hoppas över). Välj {{ui:workspace.flushFacesCalm}} om du föredrar en lugn vy helt utan markeringar, eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
+
+Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
+
+[[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
+
+Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
+
+### Kan jag flytta verktygspaneler eller menyer till en andra bildskärm?
+
+Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsplanet, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsplanet.
+
+Mer: [En andra vy i ett eget fönster](chapter:view-and-workplane#en-andra-vy-i-ett-eget-foenster)
 
 ## AI
 
@@ -190,13 +214,13 @@ Mer: [Sparad historik](chapter:view-and-workplane#sparad-historik)
 
 ### Vad gör jag när webbläsarens lagring är full?
 
-Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
+Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Det röda meddelandet i redigeraren har knappen {{ui:notice.designNotSavedSaveCopy}} för detta: den laddar ner designen som den är nu, utan historik, och det fungerar även när lagringen är full. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -258,7 +282,7 @@ Mer: [Kontrollera utskriften](chapter:printing#kontrollera-utskriften)
 
 ### Hur importerar jag en SVG på rätt sätt?
 
-En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}.
+En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
@@ -318,7 +342,7 @@ Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-
 
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
-En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, eller en vriden eller grupperad, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
+En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
@@ -368,9 +392,15 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 ### Hur sätter jag ett hål i mitten av en triangel?
 
-{{ui:editor.tool.align}} centrerar efter ramen runt en form. På en triangel är mitten av den ramen inte den punkt som ligger lika långt från alla tre hörnen, och det är där en axel eller skruv ska sitta. För en {{ui:shape.polygon}} med tre lika långa sidor: centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, och flytta det sedan {{ui:prop.length}} delat med 6 mot den plana sida som går längs {{ui:prop.width}}. Gör det innan du vrider triangeln. De tre sidorna är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm, och hålet flyttas 4,33 mm.
+{{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
+
+### Varför är mina skisslinjer tunna och streckade, och varför blir det ingen kropp av dem?
+
+{{ui:sketch.construction}} är påslaget i gruppen {{ui:sketch.group.draw}}: nya linjer är då konstruktionslinjer. De ritas tunna och streckade och ingår aldrig i kroppen. Stäng av det med knappen eller med [[6]] (när ingen linje ritas). En linje du redan har ritat blir vanlig igen när du klickar på den och väljer {{ui:sketch.makeSolid}}; för flera linjer drar du först en ram runt dem med {{ui:sketch.select}}. Slut sedan konturen och klicka på {{ui:sketch.finishSketch}}.
+
+Mer: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
 
@@ -420,11 +450,35 @@ Svepningen bakar texten till ett nät: dess textinställningar försvinner och d
 
 Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
+### Jag hittar inte en del längre. Var är den?
+
+Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
+
+Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
+
+### Hur skriver jag in en enhet eller procent i ett måttfält?
+
+Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
+
+Mer: [Former](chapter:shapes#formens-instaellningar)
+
+### Hur fäller jag in en text i jämnhöjd i en annan del?
+
+Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
+
+Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
 
 Till skrivaren 3MF eller STL. 3MF behåller varje kropp som en del med namn och färg; STL är en enda mesh i en färg. OBJ har också med färger. STEP är för andra CAD-program: den innehåller den exakta geometrin med avrundningar och fasningar.
+
+Mer: [Exportera](chapter:files-and-saving#exportera)
+
+### Varför är min STL tio gånger för stor eller för liten?
+
+En STL-fil har ingen enhet, bara tal. layerling skriver dem i millimeter. Ett program som läser dem som centimeter visar modellen tio gånger för stor. Välj millimeter när du importerar filen där, eller exportera 3MF, som anger sin enhet. Är 3MF-filen också för stor, kontrollera enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 alltså 100 mm. Läser ett program talen som tum visas modellen 25,4 gånger för stor: en del som är 3,5 tum (88,9 mm) hög kommer in som cirka 90 tum. Välj millimeter där också.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 
@@ -440,7 +494,7 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 

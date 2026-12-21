@@ -14,6 +14,17 @@ export function isNonTextControl(target: EventTarget | null) {
 }
 
 /**
+ * Whether an Enter keypress belongs to the focused control instead of confirming an active tool (Fillet, Chamfer, Split).
+ * A range slider has no native Enter action, so Enter confirms the tool right after dragging its slider.
+ */
+export function blocksToolEnter(target: EventTarget | null) {
+  const element = target instanceof HTMLElement ? target : null;
+  if (!element) return false;
+  if (element instanceof HTMLInputElement && element.type === "range") return false;
+  return Boolean(element.closest("input, select, textarea, button, [contenteditable='true']"));
+}
+
+/**
  * An open dialog that holds the keys (any marked aria-modal: the settings, a question that waits for its answer):
  * the editor and the view, which listen on the window, leave every key alone then. A dialog stops the keys pressed
  * inside it itself; this is for the ones pressed with the focus elsewhere, after a click beside the dialog or on its
@@ -59,6 +70,15 @@ export function editorStageActive() {
 /** The editor's keys are not its own now: a dialog holds them, or the start page is in front of the editor. */
 export function editorKeysHeld() {
   return modalHoldsKeys() || !editorStageActive();
+}
+
+/**
+ * The keys that change the design are held as well while the presentation is on (Discussion #2858): it keeps the
+ * selection and an open tool for afterwards but does not show them, so nothing may delete, move or apply them unseen
+ * (audit gp17-08). The view's own keys (Esc, its shortcuts, T, the camera's) stay free.
+ */
+export function editorEditKeysHeld() {
+  return editorKeysHeld() || (typeof document !== "undefined" && document.documentElement.getAttribute("data-view-mode") === "presentation");
 }
 
 /**

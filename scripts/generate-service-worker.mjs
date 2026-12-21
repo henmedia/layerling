@@ -143,11 +143,21 @@ async function storedCopy(path, olderCaches) {
   return null;
 }
 
+// After a failure nothing more is begun, and what is still under way is waited for: whoever tidies up then
+// does not have files written behind its back.
 async function inTurns(items, count, work) {
   let next = 0;
+  let failure = null;
   await Promise.all(Array.from({ length: Math.min(count, items.length) }, async () => {
-    while (next < items.length) await work(items[next++]);
+    while (!failure && next < items.length) {
+      try {
+        await work(items[next++]);
+      } catch (error) {
+        failure = failure || { error };
+      }
+    }
   }));
+  if (failure) throw failure.error;
 }
 
 self.addEventListener("install", (event) => {
@@ -157,11 +167,13 @@ self.addEventListener("install", (event) => {
     // Opened once for all files, the newest first: that is the one most likely to hold a file as it is now.
     const olderNames = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
     const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
-    const store = async (path, target, key) => {
+    const addedGuideKeys = [];
+    const store = async (path, target, key, trackGuide = false) => {
       if (await target.match(key)) return;
       const stored = await storedCopy(path, olderCaches);
       if (stored) {
         await target.put(key, stored);
+        if (trackGuide) addedGuideKeys.push(key);
         return;
       }
       // "no-cache" asks the server, so the offline copy never mixes in an older
@@ -170,10 +182,20 @@ self.addEventListener("install", (event) => {
       // As cache.addAll did: one file missing and the new version does not take over.
       if (!response.ok) throw new Error("Could not store " + path + " for offline use: " + response.status);
       await target.put(key, response);
+      if (trackGuide) addedGuideKeys.push(key);
     };
-    await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
-    await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path)));
-    await self.skipWaiting();
+    try {
+      await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
+      await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
+      await self.skipWaiting();
+    } catch (error) {
+      // A half-written new version cache after QuotaExceededError leaves origin storage full and breaks IndexedDB autosaves.
+      if (error && error.name === "QuotaExceededError") {
+        await caches.delete(CACHE).catch(() => {});
+        await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+      }
+      throw error;
+    }
   })());
 });
 
@@ -294,17 +316,26 @@ function isJapaneseFont(path) {
 }
 
 async function fontFirst(request, path) {
-  const cache = await caches.open(FONT_CACHE);
-  const stored = await cache.match(path);
-  if (stored) return stored;
+  let cache = null;
+  try {
+    cache = await caches.open(FONT_CACHE);
+    const stored = await cache.match(path);
+    if (stored) return stored;
+  } catch {
+    cache = null;
+  }
   const response = await fetch(request);
-  if (response.ok) {
-    const folder = path.slice(0, path.lastIndexOf("/") + 1);
-    for (const key of await cache.keys()) {
-      const other = new URL(key.url).pathname;
-      if (!other.startsWith(folder)) await cache.delete(key);
+  if (response.ok && cache) {
+    try {
+      const folder = path.slice(0, path.lastIndexOf("/") + 1);
+      for (const key of await cache.keys()) {
+        const other = new URL(key.url).pathname;
+        if (!other.startsWith(folder)) await cache.delete(key);
+      }
+      await cache.put(path, response.clone());
+    } catch {
+      // Storage full or unavailable: still deliver the fetched font without caching it.
     }
-    await cache.put(path, response.clone());
   }
   return response;
 }

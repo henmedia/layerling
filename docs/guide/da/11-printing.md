@@ -27,6 +27,8 @@ En form der stikker ud over kanten af printpladen markeres. En besked fortæller
 
 Advarslen stopper dig ikke fra at arbejde videre. Det er et tip så du ikke først opdager i sliceren at delen er for stor. En del der er for stor kan ofte deles: skær den over med {{ui:editor.tool.split}} og print begge halvdele hver for sig.
 
+Knappen {{ui:status.bedOverhangMove}} i beskeden lægger de emner, der rager ud over siden, tilbage på pladen, uden om alt det andet; [[Ctrl+Z]] fortryder.
+
 Har du med vilje parkeret dele ved siden af pladen, så klik på det lille kryds i beskeden. Advarslen forsvinder så for netop de former. Når en af dem igen passerer, og du flytter den ud senere, eller en anden form stikker ud, kommer beskeden tilbage. Skjulte former tæller aldrig med, så det virker også at skjule de parkerede dele.
 
 ## Læg delen rigtigt
@@ -52,13 +54,15 @@ Hvor stejlt din printer klarer sættes i indstillingerne under {{ui:workspace.ap
 
 En del, der printes skråt på en kant, for eksempel ved 45°, behøver ofte ingen støtter: dens flader er stejle nok. Men den står på en smal kant og kan vælte. {{ui:supportRib.title}} holder den: under dens nederste flade står en tynd ribbe med lidt afstand på en oval fod, og bittesmå broer holder delen fast. Vend først delen om på kanten, og lad den stå på pladen.
 
+![En plade, der printes stående ved 45°, holdt af en støtteribbe under dens nederste flade.](shot:support-rib)
+
 1. Vælg delen og klik {{ui:supportRib.title}} i gruppen {{ui:editor.section.splitShape}} i båndet, højreklik på delen, eller find den med [[Ctrl]]+[[K]].
 2. Klik den nederste flade, hvor ribben skal stå. Fladen skal vende nedad, hælde mellem 15° og 75° og nå ned til pladen; ribben står fra dit klik lige ned ad fladen. Er delens nederste kant afrundet eller affaset, må fladen ende op til 3 mm over pladen: klik den plane flade over afrundingen.
 3. Indstil {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} og {{ui:supportRib.firstLayer}} som i din slicer. Ribben er to dysebaner tyk, afstanden til delen en halv bane; hver bro er én bane bred og præcis ét lag høj og ligger på et lag i printet, så sliceren printer den som én tynd bane, der knækker rent af. {{ui:supportRib.height}} er, hvor højt ribben når op ad fladen (først halvvejs), {{ui:supportRib.bridgeSpacing}}, hvor langt broerne ligger fra hinanden, i hele lag.
 4. Under {{ui:supportRib.more}} kan tykkelsen, afstanden, broernes bredde og fodens tykkelse sættes i hånden (indtil da følger de dysen og lagene), og også fodens bredde og afrundingerne ved foden og foroven. Med {{ui:supportRib.bridgeGap}} over 0 rækker broerne ikke længere ind i delen, men stopper så langt før den, målt i laget: sliceren printer så hver som sin egen bane, der holder delen med den klemte streg og går af uden mærke (en halv streg, 0,2 mm ved en 0,4 mm dyse, er en god start). Gør {{ui:supportRib.gap}} større samtidig, så broerne stadig spænder over en del af den.
 5. {{ui:supportRib.apply}} tilføjer ribben. Med {{ui:supportRib.bundle}} (først slået til) er ribbe og del bundtet: de flytter sig sammen og kommer som to former side om side i sliceren, forbundet af broerne i printet.
 
-Ribben er en mesh-form: for at ændre den sletter du den og laver den igen. Hvert klik laver én ribbe; for flere klik {{ui:supportRib.repick}} eller gentag den med {{ui:editor.tool.array}}. Ribben må ingen steder gå ind i delen, og delen skal stå på pladen - ellers siger vinduet hvorfor. Dine indstillinger gemmes i denne browser til den næste ribbe.
+Ribben er en mesh-form: for at ændre den sletter du den og laver den igen. Hver brug laver én ribbe; for at skifte flade før oprettelsen klikker du på {{ui:supportRib.repick}}, og for flere ribber åbner du værktøjet igen eller gentager ribben med {{ui:editor.tool.array}}. Ribben må ingen steder gå ind i delen, og delen skal stå på pladen - ellers siger vinduet hvorfor. Dine indstillinger gemmes i denne browser til den næste ribbe.
 
 {{ui:clearance.title}} og {{ui:printCheck.title}} kender ribben: at dens broer går ind i delen, og at ribben og broerne er tynde og ligger ét lag høje over spalten, er meningen og meldes ikke. En ribbe lavet med layerling 1.148.0 har ikke dette mærke endnu; lav den igen, så springer kontrollerne den over.
 
@@ -92,7 +96,7 @@ Papiret viser ikke, hvordan din 3D-printer afviger: plasten krymper lidt, og hul
 
 ## Tjek printet
 
-{{ui:editor.tool.printCheck}} ved siden af {{ui:editor.tool.clearance}} under {{ui:editor.group.combine}} ser på de valgte objekter, eller på alle synlige, når intet er valgt, og fortæller i ét vindue, hvad der ville gå galt ved print. Hver af dets fem linjer er grøn, når den intet fandt, og orange med hvad og hvor, når den fandt noget:
+{{ui:editor.tool.printCheck}} ved siden af {{ui:editor.tool.clearance}} under {{ui:editor.group.print}} ser på de valgte objekter, eller på alle synlige, når intet er valgt, og fortæller i ét vindue, hvad der ville gå galt ved print. Hver af dets fem linjer er grøn, når den intet fandt, og orange med hvad og hvor, når den fandt noget:
 
 - **{{ui:printCheck.thin.title}}**: steder tyndere end to linjer fra dysen - 0,8 mm med en 0,4 mm dyse. Sliceren udelader sådan en væg eller printer den som én svag linje. Vælg din dyse under {{ui:printCheck.nozzle}} øverst i vinduet (0,2 til 0,8 med ét klik, enhver anden i feltet). De tynde steder males røde med et lyst gitter på legemerne, og linjen nævner det tyndeste sted og hvor meget overflade der er for tyndt. Steder under 1 mm² og skarpe kanter, som kanten på en kile, tælles ikke med.
 - **{{ui:printCheck.floating.title}}**: et legeme, eller en adskilt del af et, der hverken rører pladen eller en anden del (inden for 0,05 mm). Det ville blive printet i luften. En del, der hviler på en stående del, er i orden.
@@ -107,6 +111,8 @@ Papiret viser ikke, hvordan din 3D-printer afviger: plasten krymper lidt, og hul
 ### Printanalyse og lagvisning
 
 {{ui:editor.tool.layerCheck}}, ved siden af {{ui:editor.tool.printCheck}}, går et skridt videre: den skærer de valgte objekter (eller alle synlige) i de lag, din printer lægger, og sammenligner hvert lag med laget nedenunder, alt sammen på én gang. Du behøver ikke bladre gennem lagene for at finde en fejl: vinduet lister sine **fund**, fejlene (røde) først og så bemærkningerne (gule), fra bunden og op. Hver linje siger hvor og hvor slemt, for eksempel "Lag 83–97 (16,6–19,4 mm): Overhæng 62°, 1,4 cm²", og hvad der hjælper. Lag efter hinanden med samme problem på samme sted bliver til ét fund.
+
+![Printanalysen af en kugle.](shot:layer-view)
 
 Før den ser på lagene tjekker den det hele: en del, der rækker ned i printpladen ({{ui:finding.kind.inBed}}; lag under arbejdsplanet tælles ikke med), en del, der svæver over arbejdsplanet, et mesh, der ikke er lukket, en del, der er større end printeren i indstillingerne. Så, lag for lag: {{ui:finding.kind.unsupported}} (et sted, der begynder med intet under sig, som armene på et T), {{ui:finding.kind.overhang}} (en bemærkning fra 45°, en fejl fra 60° fra lodret), {{ui:finding.kind.bridge}} (en bemærkning fra en spændvidde på 10 mm), {{ui:finding.kind.thinWall}} (under to linjer fra dysen), {{ui:finding.kind.smallIsland}} (et løst stykke under 2 mm², der fortsætter i 2 mm eller mere) og {{ui:finding.kind.adhesion}}. Vælg {{ui:layerCheck.layerHeight}} og {{ui:layerCheck.nozzle}} øverst; grænserne står under {{ui:layerCheck.advanced}}. Steder under 0,05 mm², som en spids eller det sidste lag, vurderes ikke. Tjekket kører i baggrunden med en bjælke; {{ui:layerCheck.stop}} stopper det med det samme.
 

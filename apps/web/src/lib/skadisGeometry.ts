@@ -3,11 +3,12 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
-import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE } from "@/lib/shapeSettingLimits";
+import { normalizeSkadisBoardPattern, skadisPatternCells, skadisPatternRing, SKADIS_PATTERN_CORNER, SKADIS_PATTERN_MIN_OPENING } from "@/lib/skadisBoardPattern";
+import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
 import { MAX_SKADIS_FILLET, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
 export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH } from "@/lib/shapeSettingLimits";
-export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE } from "@/lib/shapeSettingLimits";
+export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
 
 /*
  * The Skådis hook (Discussion #1427): a plate with hooks on its back that hang in the slots of an IKEA Skådis
@@ -352,21 +353,40 @@ function skadisBody(shape: SkadisBodyOptions): { boxes: SkadisBox[]; fillets: Sk
 }
 
 /**
- * The hooks and pegs alone, for a back of this width and height whose back face lies at `plateBack`: per column the
- * hook's tab and lip and the pegs below. `overlap` lets each piece reach that far into the one in front of it, so that
- * Manifold joins them as one body rather than as pieces touching face to face.
+ * The bottoms of the tabs that end in a hook, with its lip behind the board, and of those that stay plain pegs. Only the
+ * top row hooks, unless `everyRow` (Discussion #2533): then the rows below hook too, so that a big but light bin or cup
+ * holds at every row rather than hanging on the top one alone. All rows are 40 mm apart, so every lip drops behind the
+ * board together when the part is hung, as the top row's does.
  */
-export function skadisHookBoxes(width: number, height: number, plateBack: number, clearance?: number, overlap = 0): SkadisBox[] {
+export function skadisHookRows(layout: SkadisLayout, everyRow = false) {
+  return everyRow ? { hooks: [layout.tabBottom, ...layout.pegRows], pegs: [] as number[] } : { hooks: [layout.tabBottom], pegs: layout.pegRows };
+}
+
+/** Whether a part with these settings has hooks in every row: only the bin and the cup, and only when asked for. */
+export function skadisHooksInEveryRow(shape: Pick<WorkplaneShape, "skadisPart"> & Partial<Pick<WorkplaneShape, "skadisHookEveryRow">>) {
+  const part = normalizeSkadisPart(shape.skadisPart);
+  return (part === "bin" || part === "cup") && shape.skadisHookEveryRow === true;
+}
+
+/**
+ * The hooks and pegs alone, for a back of this width and height whose back face lies at `plateBack`: per column the
+ * hook's tab and lip and the pegs below, or with `everyRow` a hook in every row. `overlap` lets each piece reach that
+ * far into the one in front of it, so that Manifold joins them as one body rather than as pieces touching face to face.
+ */
+export function skadisHookBoxes(width: number, height: number, plateBack: number, clearance?: number, overlap = 0, everyRow = false): SkadisBox[] {
   const gap = normalizeSkadisClearance(clearance);
   const tabBack = plateBack - (SKADIS_BOARD_THICKNESS + 2 * gap);
   const lipBack = tabBack - LIP_THICKNESS;
   const layout = skadisLayout(width, height, gap);
+  const rows = skadisHookRows(layout, everyRow);
   const half = layout.tabWidth / 2;
   const boxes: SkadisBox[] = [];
   for (const x of layout.columns) {
-    boxes.push({ x0: x - half, x1: x + half, y0: layout.tabBottom, y1: layout.tabTop, z0: tabBack, z1: plateBack + overlap });
-    boxes.push({ x0: x - half, x1: x + half, y0: Math.max(0, layout.tabBottom - LIP_DROP), y1: layout.tabTop, z0: lipBack, z1: tabBack + overlap });
-    for (const bottom of layout.pegRows) {
+    for (const bottom of rows.hooks) {
+      boxes.push({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: tabBack, z1: plateBack + overlap });
+      boxes.push({ x0: x - half, x1: x + half, y0: Math.max(0, bottom - LIP_DROP), y1: bottom + TAB_HEIGHT, z0: lipBack, z1: tabBack + overlap });
+    }
+    for (const bottom of rows.pegs) {
       boxes.push({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: tabBack, z1: plateBack + overlap });
     }
   }
@@ -518,8 +538,11 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap">> &
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
-/** The bin's label holder, the bin's and cup's grip notches, and the board's slot chamfer and split. */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing" | "skadisScrewSize";
+/**
+ * The bin's label holder and dividers, the bin's and cup's grip notches and hooks in every row, and the board's slot
+ * chamfer and split.
+ */
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisBoardPattern" | "skadisPatternRib";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -647,8 +670,10 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // The standard T-Clip lying flat for a 5 mm board, and its seat standing as it hangs.
   tClip: { width: 28.27, height: 4.8, holder: 18.6 },
   tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
-  // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board.
-  joiner: { width: 60, height: 120, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
+  // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board. It is 106 mm tall
+  // (Discussion #2749), so it fits between the bosses behind two Nordic Boards: their screw holes lie 120 mm apart up
+  // the side, and the 12 mm bosses leave 108 mm free. It still has all its pegs, as many as at 120 mm.
+  joiner: { width: 60, height: 106, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
   // An edge joiner 60 mm along the edge, its back reaching 25 mm down behind a 5 mm board.
   edgeJoiner: { width: 60, height: 25, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_CLEARANCE + SKADIS_EDGE_JOINER_FRONT },
 };
@@ -1058,15 +1083,23 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
 /*
  * The slot back and its peg (Discussion #2449): the other common way to hang things on a wall, with parts that slide
  * down onto round pegs instead of hooking into slots. The back is a plate with upright slots in its back face, 25 mm
- * apart and centred, as many as its width holds; each is open at the top and ends in a round stop at the bottom. A
- * slot is narrow at the back face (15.3 mm) and widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head
- * goes in from above and cannot come out towards the front. These are the measures of the openly published slot that
- * many grid walls use, on the 25 mm grid of their boards, so their pegs fit as well as this peg does.
+ * apart and centred, as many as its width holds; each is open at the bottom and ends in a round stop near the top, so
+ * the part is set on the pegs from above and hangs on them by its stops (Discussion #2844: the slots ran the other way
+ * round before, open at the top, and such a part slid off again). A slot is narrow at the back face (15.3 mm) and
+ * widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head goes in from below and cannot come out towards
+ * the front. These are the measures of the openly published slot that many grid walls use, on the 25 mm grid of their
+ * boards, so their pegs fit as well as this peg does. That wall's pegs come with a dimple (the older ones) or with
+ * snaps (the newer ones) that click into a matching slot; this slot has neither, so both kinds slide in and out freely.
  *
  * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 4.8 mm tall in
  * all, with a countersunk hole for a 4 mm screw. Screwed to a wall or a plank it carries any slot back; it is printed
  * standing on its neck. With 0.2 mm less height than the slot is deep and 0.15 mm room on each side, the back lies
  * flat against the wall.
+ *
+ * The back can have eight-sided slots instead (skadisRailSlot "octagon", Discussion #2844), for grid walls whose own
+ * pegs are eight-sided and 17 mm across the flats: 13.75 mm wide at the back face, widening to 17 mm, 2.5 mm deep in
+ * all, with an eight-sided stop the peg cannot turn in. Only the measures a part needs to fit are taken; the shape is
+ * drawn here, and it has no click either.
  *
  * Something to hold is drawn on the back's front and combined with it, as with the hook plate. The slots have fixed
  * measures, so drawing the back bigger gives more slots, not wider ones.
@@ -1078,7 +1111,7 @@ const RAIL_SLOT_NECK_DEPTH = 1.288;
 export const SKADIS_RAIL_SLOT_DEPTH = 5;
 /** The distance between the slots: the grid of the boards they hang on. */
 export const SKADIS_RAIL_PITCH = 25;
-/** How far the centre of a slot's round stop lies above the back's bottom edge. */
+/** How far the centre of a slot's stop lies below the back's top edge. */
 export const SKADIS_RAIL_STOP = 12.5;
 /** The least material in front of the slots and beside the outermost ones. */
 export const SKADIS_RAIL_FRONT = 1.5;
@@ -1104,16 +1137,45 @@ export function skadisRailSlots(width: number) {
   return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * SKADIS_RAIL_PITCH);
 }
 
-/** Where the round stop of every slot lies: 12.5 mm above the bottom, or in the middle of a back lower than 25 mm. */
+/** How far below the top edge the stop of every slot lies: 12.5 mm, or in the middle of a back lower than 25 mm. */
 export function skadisRailStop(height: number) {
   return Math.min(SKADIS_RAIL_STOP, Math.max(MIN_SKADIS_RAIL_HEIGHT, height) / 2);
 }
 
+/** The slot's kind: round for round pegs 20 mm across, or eight-sided for eight-sided pegs 17 mm across the flats. */
+export type SkadisRailSlot = "round" | "octagon";
+export const SKADIS_RAIL_SLOTS: readonly SkadisRailSlot[] = ["round", "octagon"];
+/** The eight-sided slot: its width at the back face and deep inside (across the flats), and its whole depth. */
+export const SKADIS_RAIL_OCTAGON_NECK = 13.75;
+export const SKADIS_RAIL_OCTAGON_HEAD = 17;
+export const SKADIS_RAIL_OCTAGON_DEPTH = 2.5;
+/** How deep the eight-sided slot stays narrow behind the back face, and how deep it is at its full width. */
+const RAIL_OCTAGON_NECK_DEPTH = 0.1;
+const RAIL_OCTAGON_HEAD_DEPTH = 0.2;
+
+export function normalizeSkadisRailSlot(value?: string | null): SkadisRailSlot {
+  return SKADIS_RAIL_SLOTS.includes(value as SkadisRailSlot) ? (value as SkadisRailSlot) : "round";
+}
+
+/**
+ * The slot kind a changed shape stores, from what a caller asked for: "octagon" on a slot back, and nothing for the
+ * round slot or on any other part, which has no slots of this kind. A value that is neither is refused, not guessed.
+ */
+export function skadisRailSlotSetting(value: unknown, part?: string | null): "octagon" | undefined {
+  if (value !== "round" && value !== "octagon") throw new Error("skadisRailSlot must be round or octagon");
+  return value === "octagon" && normalizeSkadisPart(part) === "rail" ? "octagon" : undefined;
+}
+
 /**
  * Half the slot's cross-section, from its axis outwards, as (half width, depth into the back). It starts 1 mm behind
- * the back face so that the cut leaves no skin there.
+ * the back face so that the cut leaves no skin there. The eight-sided slot's widths are those across its flats.
  */
-export function railSlotHalfProfile(): Ring {
+export function railSlotHalfProfile(slot: SkadisRailSlot = "round"): Ring {
+  if (slot === "octagon") {
+    const neck = SKADIS_RAIL_OCTAGON_NECK / 2;
+    const head = SKADIS_RAIL_OCTAGON_HEAD / 2;
+    return [[0, -1], [neck, -1], [neck, RAIL_OCTAGON_NECK_DEPTH], [head, SKADIS_RAIL_OCTAGON_DEPTH - RAIL_OCTAGON_HEAD_DEPTH], [head, SKADIS_RAIL_OCTAGON_DEPTH], [0, SKADIS_RAIL_OCTAGON_DEPTH]];
+  }
   const neck = SKADIS_RAIL_SLOT_NECK / 2;
   const head = SKADIS_RAIL_SLOT_HEAD / 2;
   return [[0, -1], [neck, -1], [neck, RAIL_SLOT_NECK_DEPTH], [head, RAIL_SLOT_NECK_DEPTH + (head - neck)], [head, SKADIS_RAIL_SLOT_DEPTH], [0, SKADIS_RAIL_SLOT_DEPTH]];
@@ -1312,7 +1374,10 @@ export function tClipLength(flush: boolean, board: number) {
  */
 export function tClipBoard(flush: boolean, depth?: number) {
   if (!Number.isFinite(depth)) return DEFAULT_SKADIS_BOARD;
-  return normalizeSkadisBoard((depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD);
+  // Rounded to a millionth of a mm, so the length worked out from this board gives the same board again: without it
+  // the sums drift by the last binary digit and a saved clip's depth changes each time it is read.
+  const board = (depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD;
+  return normalizeSkadisBoard(Math.round(board * 1e6) / 1e6);
 }
 
 /**
@@ -1505,6 +1570,122 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
   return notches;
 }
 
+/*
+ * The bin's dividers (Discussion #2751): walls on its floor, evenly spaced, as the Hollow tool puts into a hollowed box.
+ * "Across" ones stand from the back to the front and part the width, "along" ones from side to side and part the depth.
+ * They follow the bin's inside, its rounded front corners and a label holder's pocket too, and end in its walls. As a
+ * loose insert they stand on a thin plate of their own inside a thin wall, 0.25 mm smaller all round than the bin's
+ * inside, as the Hollow tool's insert is, and lie in the bin as one more body that Separate parts lays out for printing.
+ */
+export const DEFAULT_SKADIS_DIVIDER_THICKNESS = 1.2;
+/** The loose insert's plate under its dividers and its play to the bin's wall, in mm, as the Hollow tool's insert has. */
+export const SKADIS_INSERT_PLATE = 0.8;
+export const SKADIS_INSERT_PLAY = 0.25;
+/**
+ * How far above the bin's floor the insert lies, in mm: a hair, so that it does not touch the floor. Lying on it, the
+ * two bodies shared corners and came out as one part, which Separate parts could not take apart.
+ */
+export const SKADIS_INSERT_LIFT = 0.01;
+
+export function normalizeSkadisDividers(value?: number) {
+  return Number.isFinite(value) ? clamp(Math.round(value as number), 0, MAX_SKADIS_DIVIDERS) : 0;
+}
+
+export function normalizeSkadisDividerThickness(value?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
+}
+
+type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
+
+export type SkadisDividerPlan = {
+  /** The room the dividers stand in, in the floor plane: x across, z from the back to the front, and its rounded front corners. */
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  corner: number;
+  /** Where the dividers stand: their middles in x (across) and in z (along). */
+  xs: number[];
+  zs: number[];
+  thickness: number;
+  /** From the floor (or the insert's plate) up to the dividers' top. */
+  bottom: number;
+  top: number;
+  /** As a loose insert: the insert's own outline (its outer wall), its plate and its wall's thickness. */
+  insert: { x0: number; x1: number; z0: number; z1: number; corner: number; plate: number; wall: number } | null;
+  /** How many compartments the bin has, and the size of one in x and z. */
+  compartments: number;
+  compartmentWidth: number;
+  compartmentDepth: number;
+};
+
+/** The dividers a bin of these settings gets, or null when it has none or no room for them. */
+export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerPlan | null {
+  const plan = skadisPartPlan(options as SkadisGeometryOptions);
+  if (plan.part !== "bin") return null;
+  const nx = normalizeSkadisDividers(options.skadisDividersX);
+  const nz = normalizeSkadisDividers(options.skadisDividersZ);
+  if (nx === 0 && nz === 0) return null;
+  const { width, height, wall, plateBack, corner } = plan;
+  const floor = Math.max(plan.floor, 0);
+  const face = plan.front - (skadisHasLabel(options) ? skadisLabelPlan(options).reach : 0);
+  const thickness = normalizeSkadisDividerThickness(options.skadisDividerThickness);
+  let x0 = -width / 2 + wall;
+  let x1 = width / 2 - wall;
+  let z0 = plateBack + wall;
+  let z1 = face - wall;
+  let inner = Math.max(0, corner - wall);
+  let bottom = floor;
+  let insert: SkadisDividerPlan["insert"] = null;
+  if (options.skadisDividerInsert === true) {
+    // The insert's outer wall 0.25 mm inside the bin's, as thick as a divider, on its plate on the bin's floor.
+    const outline = { x0: x0 + SKADIS_INSERT_PLAY, x1: x1 - SKADIS_INSERT_PLAY, z0: z0 + SKADIS_INSERT_PLAY, z1: z1 - SKADIS_INSERT_PLAY, corner: Math.max(0, inner - SKADIS_INSERT_PLAY), plate: SKADIS_INSERT_PLATE, wall: thickness };
+    insert = outline;
+    x0 = outline.x0 + thickness;
+    x1 = outline.x1 - thickness;
+    z0 = outline.z0 + thickness;
+    z1 = outline.z1 - thickness;
+    inner = Math.max(0, outline.corner - thickness);
+    bottom = floor + SKADIS_INSERT_LIFT + SKADIS_INSERT_PLATE;
+  }
+  const roomX = x1 - x0;
+  const roomZ = z1 - z0;
+  // Every compartment keeps at least a millimetre between its dividers, and the dividers stand at least their least height.
+  if (roomX - nx * thickness < nx + 1 || roomZ - nz * thickness < nz + 1) return null;
+  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (insert ? SKADIS_INSERT_PLATE : 0);
+  const highest = height - floor;
+  if (highest < lowest) return null;
+  const given = Number.isFinite(options.skadisDividerHeight) ? (options.skadisDividerHeight as number) : highest;
+  const top = floor + clamp(given, lowest, highest);
+  const spread = (from: number, to: number, count: number) => Array.from({ length: count }, (_, index) => from + ((index + 1) * (to - from)) / (count + 1));
+  return {
+    x0,
+    x1,
+    z0,
+    z1,
+    corner: inner,
+    xs: spread(x0, x1, nx),
+    zs: spread(z0, z1, nz),
+    thickness,
+    bottom,
+    top,
+    insert,
+    compartments: (nx + 1) * (nz + 1),
+    compartmentWidth: (roomX - nx * thickness) / (nx + 1),
+    compartmentDepth: (roomZ - nz * thickness) / (nz + 1),
+  };
+}
+
+/** The dividers' plain boxes, reaching into the walls round them; cut to the room's rounded outline where Manifold builds them. */
+function skadisDividerBoxes(dividers: SkadisDividerPlan, reach: number): SkadisBox[] {
+  const half = dividers.thickness / 2;
+  const { x0, x1, z0, z1, bottom, top } = dividers;
+  return [
+    ...dividers.xs.map((x) => ({ x0: x - half, x1: x + half, y0: bottom - 0.01, y1: top, z0: z0 - reach, z1: z1 + reach })),
+    ...dividers.zs.map((z) => ({ x0: x0 - reach, x1: x1 + reach, y0: bottom - 0.01, y1: top, z0: z - half, z1: z + half })),
+  ];
+}
+
 type Ring = Array<[number, number]>;
 
 /** A rectangle with rounded corners, counter-clockwise; `radii` for the corners at (x0,y0), (x1,y0), (x1,y1), (x0,y1). */
@@ -1539,6 +1720,7 @@ function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ri
 }
 
 type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
+type Section = InstanceType<ManifoldToplevel["CrossSection"]>;
 
 /**
  * Whether the part has no hooks on its back: the board, the label, the slot back and its peg, openGrid's parts, the
@@ -1642,7 +1824,9 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     { x0: width / 2 - wall, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front },
   ];
   if (floor > 0) boxes.push({ x0: -width / 2, x1: width / 2, y0: 0, y1: floor, z0: plateBack, z1: front });
-  return [...boxes, ...skadisHookBoxes(width, height, plateBack, plan.gap)];
+  const dividers = skadisDividerPlan(options);
+  if (dividers) boxes.push(...skadisDividerBoxes(dividers, 0.01));
+  return [...boxes, ...skadisHookBoxes(width, height, plateBack, plan.gap, 0, skadisHooksInEveryRow(options))];
 }
 
 type Vec3 = [number, number, number];
@@ -1693,24 +1877,27 @@ function filletSolid(runtime: ManifoldToplevel, fillet: SkadisFillet, keep: Keep
  * The hooks and pegs behind a back of this width and height, with their inner corners rounded by `fillet` and their
  * outer edges by `round`. A rounded tab reaches back through its lip, so the two meet without a groove on top.
  */
-function hookSolids(runtime: ManifoldToplevel, width: number, height: number, plateBack: number, gap: number, fillet: number, round: number, keep: Keep): Solid[] {
+function hookSolids(runtime: ManifoldToplevel, width: number, height: number, plateBack: number, gap: number, fillet: number, round: number, keep: Keep, everyRow = false): Solid[] {
   const { Manifold } = runtime;
   const overlap = 0.01;
   const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, round).map((entry) => filletSolid(runtime, entry, keep));
   if (round <= STOP_TOLERANCE) {
-    const cubes = skadisHookBoxes(width, height, plateBack, gap, overlap).map((box) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0])));
+    const cubes = skadisHookBoxes(width, height, plateBack, gap, overlap, everyRow).map((box) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0])));
     return [...cubes, ...fillets];
   }
   const tabBack = plateBack - (SKADIS_BOARD_THICKNESS + 2 * gap);
   const lipBack = tabBack - LIP_THICKNESS;
   const layout = skadisLayout(width, height, gap);
+  const rows = skadisHookRows(layout, everyRow);
   const half = layout.tabWidth / 2;
   const solids: Solid[] = [];
   const hull = (points: Vec3[]) => keep(Manifold.hull(points));
   for (const x of layout.columns) {
-    solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: layout.tabBottom, y1: layout.tabTop, z0: lipBack, z1: plateBack + overlap }, round, "front")));
-    solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: Math.max(0, layout.tabBottom - LIP_DROP), y1: layout.tabTop, z0: lipBack, z1: tabBack + overlap }, round)));
-    for (const bottom of layout.pegRows) {
+    for (const bottom of rows.hooks) {
+      solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: lipBack, z1: plateBack + overlap }, round, "front")));
+      solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: Math.max(0, bottom - LIP_DROP), y1: bottom + TAB_HEIGHT, z0: lipBack, z1: tabBack + overlap }, round)));
+    }
+    for (const bottom of rows.pegs) {
       solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: tabBack, z1: plateBack + overlap }, round, "front")));
     }
   }
@@ -1802,6 +1989,62 @@ function skadisHookSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
  * The bin, cup or board as one Manifold body. Footprints in the floor plane (x, z) are extruded upwards; the board's
  * outline in its own plane (x, y) is extruded through its thickness.
  */
+/**
+ * The board's open pattern (skadisBoardPattern.ts), as one cross-section to take out of the plate, or null for the solid
+ * board: the pattern's cells, cut to the frame round the edge and kept clear of a ring round every slot, every screw
+ * boss and both sides of every cut of a split board, where the joints are. Openings too narrow for their rounded
+ * corners, and the small ones left over where a ring cuts a cell, are left out.
+ */
+function skadisPatternOpenings(
+  runtime: ManifoldToplevel,
+  board: {
+    width: number;
+    height: number;
+    outline: Section;
+    layout: SkadisBoardLayout;
+    split: SkadisBoardPieces;
+    slotRing: (x: number, y: number, grow?: number) => Ring;
+    options: SkadisGeometryOptions;
+    keep: Keep;
+  },
+): { section: Section; pieces: Section[] } | null {
+  const { CrossSection } = runtime;
+  const { width, height, outline, layout, split, slotRing, options, keep } = board;
+  const pattern = normalizeSkadisBoardPattern(options.skadisBoardPattern);
+  if (pattern === "solid") return null;
+  const gap = normalizeSkadisClearance(options.skadisClearance);
+  const ring = skadisPatternRing(options.skadisPatternRib);
+  const cells = skadisPatternCells({
+    pattern,
+    rib: options.skadisPatternRib ?? Number.NaN,
+    width,
+    height,
+    slots: layout.slots,
+    slotWidth: SKADIS_SLOT_WIDTH + 2 * gap,
+    slotHeight: SKADIS_SLOT_HEIGHT + 2 * gap,
+  });
+  if (cells.length === 0) return null;
+  let open = keep(new CrossSection(cells, "Positive"));
+  // Within the frame round the edge, which follows the rounded corners.
+  open = keep(open.intersect(keep(outline.offset(-ring, "Round", 2, 24))));
+  const solid: Ring[] = layout.slots.map(({ x, y }) => slotRing(x, y, ring));
+  const boss = SKADIS_BOSS_DIAMETER / 2 + ring;
+  for (const { x, y } of layout.screws) {
+    solid.push(Array.from({ length: 48 }, (_, k) => [x + boss * Math.cos((k * Math.PI) / 24), y + boss * Math.sin((k * Math.PI) / 24)] as [number, number]));
+  }
+  // A band along every cut, wide enough for the joints' tongues and the pockets they reach into, with a ring round them.
+  const tongue = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY;
+  for (const at of split.cutsX) solid.push([[at - ring, -1], [at + tongue + ring, -1], [at + tongue + ring, height + 1], [at - ring, height + 1]]);
+  for (const at of split.cutsY) solid.push([[-width / 2 - 1, at - ring], [width / 2 + 1, at - ring], [width / 2 + 1, at + tongue + ring], [-width / 2 - 1, at + tongue + ring]]);
+  if (solid.length > 0) open = keep(open.subtract(keep(new CrossSection(solid, "Positive"))));
+  // Rounded corners: an opening narrower than twice the radius goes, and every corner left gets the radius.
+  open = keep(keep(open.offset(-SKADIS_PATTERN_CORNER, "Round", 2, 16)).offset(SKADIS_PATTERN_CORNER, "Round", 2, 16));
+  const pieces = open.decompose().map((piece) => keep(piece));
+  const kept = pieces.filter((piece) => piece.area() >= SKADIS_PATTERN_MIN_OPENING);
+  if (kept.length === 0) return null;
+  return { section: kept.length === pieces.length ? open : keep(CrossSection.compose(kept)), pieces: kept };
+}
+
 function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: Keep): Solid {
   const { Manifold, CrossSection } = runtime;
   const plan = skadisPartPlan(options);
@@ -1817,7 +2060,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     if (area < 0) flat.reverse();
     return keep(keep(keep(Manifold.extrude([flat], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
   };
-  const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep);
+  const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep, skadisHooksInEveryRow(options));
   // The grip notches, cut from the rim down through their wall from inside the holder.
   const notchCuts = (front: number, middle: number) => skadisNotches(options).map((notch) => {
     const ring = (from: number) => roundedRectangle(from - notch.width / 2, height - notch.depth, from + notch.width / 2, height + notch.width + 1, [notch.radius, notch.radius, 0, 0]);
@@ -1829,7 +2072,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
 
   if (plan.part === "label") return keep(keep(Manifold.cube([width, height, plan.depth])).translate([-width / 2, 0, -plan.depth / 2]));
 
-  if (plan.part === "rail") return skadisRailSolid(runtime, width, height, plan.depth, keep);
+  if (plan.part === "rail") return skadisRailSolid(runtime, width, height, plan.depth, normalizeSkadisRailSlot(options.skadisRailSlot), keep);
   if (plan.part === "railPeg") return skadisRailPegSolid(runtime, keep);
   if (plan.part === "openGrid") return openGridBoardSolid(runtime, width, height, openGridIsLite("openGrid", plan.depth), keep);
   if (plan.part === "openGridSnap") return openGridSnapSolid(runtime, openGridIsLite("openGridSnap", plan.depth), keep);
@@ -1857,7 +2100,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
     const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
     const slotRing = (x: number, y: number, grow = 0) => roundedRectangle(x - slotWidth / 2 - grow, y - slotHeight / 2 - grow, x + slotWidth / 2 + grow, y + slotHeight / 2 + grow, [slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow]);
-    const slots = layout.slots.length > 0 ? keep(new CrossSection(layout.slots.map(({ x, y }) => slotRing(x, y)), "Positive")) : null;
+    const slots = split.pieces.length === 1 && layout.slots.length > 0 ? keep(new CrossSection(layout.slots.map(({ x, y }) => slotRing(x, y)), "Positive")) : null;
     // The chamfer round a slot's front edge: the slot at its own size `chamfer` behind the front, widening at 45° to
     // `chamfer` more all round at the front, and on at that size beyond it. Made once and moved to every slot.
     const chamferCutter = chamfer > 0
@@ -1871,6 +2114,8 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const sink = (screwHead - screwHole) / 2;
     const back = front - board - spacer;
     const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
+    const openings = skadisPatternOpenings(runtime, { width, height, outline, layout, split, slotRing, options, keep });
+    const piecePad = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY + 2;
     // The board's own far edges, also when it is cut along one direction only (else that far edge lost the play, Antigravity round 1).
     const lastX = width / 2;
     const lastY = height;
@@ -1897,8 +2142,15 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         }
         region = keep(region.offset(-SKADIS_JOINT_PLAY, "Miter", 2));
         section = keep(outline.intersect(region));
+        const nearSlots = layout.slots.filter((slot) => inside(slot, piece, slotHeight + piecePad));
+        if (nearSlots.length > 0) section = keep(section.subtract(keep(new CrossSection(nearSlots.map(({ x, y }) => slotRing(x, y)), "Positive"))));
+        // The whole pattern is taken out of every piece: subtracting only the openings near a piece is a little faster
+        // but changes Clipper's output and so the triangle order of a released board (review of gp23-09).
+        if (openings) section = keep(section.subtract(openings.section));
+      } else {
+        if (slots) section = keep(section.subtract(slots));
+        if (openings) section = keep(section.subtract(openings.section));
       }
-      if (slots) section = keep(section.subtract(slots));
       let body = keep(keep(Manifold.extrude(section, board)).translate([0, 0, front - board]));
       if (chamferCutter) {
         const near = layout.slots.filter((slot) => inside(slot, piece, slotHeight));
@@ -1934,6 +2186,39 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       const cuts = notchCuts(face, (plateBack + face) / 2);
       if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
     }
+    // The dividers (Discussion #2751): fixed ones grow from the floor into the walls; a loose insert is a body of its own.
+    const dividers = skadisDividerPlan(options);
+    let insert: Solid | null = null;
+    // The notches' cuts outside this ring only: through a wall, never across the compartments within it.
+    const notchBand = (ring: Ring) => {
+      const cuts = notchCuts(face, (plateBack + face) / 2);
+      return cuts.length > 0 ? keep(keep(Manifold.union(cuts)).subtract(standing(ring, -1, height + 2))) : null;
+    };
+    if (dividers) {
+      const cube = (box: SkadisBox) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0]));
+      const walls = skadisDividerBoxes(dividers, dividers.thickness).map(cube);
+      // Cut to the room they stand in, reaching half a wall into it, so that they join the wall and follow its corners.
+      const grow = dividers.insert ? dividers.insert.wall / 2 : wall / 2;
+      const room = standing(roundedRectangle(dividers.x0 - grow, dividers.z0 - grow, dividers.x1 + grow, dividers.z1 + grow, [0, 0, dividers.corner + grow, dividers.corner + grow]), dividers.bottom - 0.02, dividers.top);
+      const standingWalls = walls.length > 0 ? keep(keep(Manifold.union(walls)).intersect(room)) : null;
+      if (dividers.insert) {
+        const own = dividers.insert;
+        const floor = Math.max(plan.floor, 0) + SKADIS_INSERT_LIFT;
+        const outer = roundedRectangle(own.x0, own.z0, own.x1, own.z1, [0, 0, own.corner, own.corner]);
+        const innerRing = roundedRectangle(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, [0, 0, dividers.corner, dividers.corner]);
+        // The plate and the insert's wall up to the dividers' top, hollowed above the plate.
+        const tray = keep(standing(outer, floor, dividers.top).subtract(standing(innerRing, dividers.bottom, dividers.top + 1)));
+        insert = standingWalls ? keep(Manifold.union([tray, standingWalls])) : tray;
+        // A grip notch goes through the insert's wall too, so that fingers still reach in; its dividers stay whole.
+        const band = notchBand(innerRing);
+        if (band) insert = keep(insert.subtract(band));
+      } else if (standingWalls) {
+        body = keep(Manifold.union([body, standingWalls]));
+        // The dividers' ends in the wall are taken out of a notch again; inside the bin they stay whole.
+        const band = notchBand(roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, face - wall, [0, 0, Math.max(0, corner - wall), Math.max(0, corner - wall)]));
+        if (band) body = keep(body.subtract(band));
+      }
+    }
     const extras: Solid[] = [];
     if (label) {
       const overlap = 0.01;
@@ -1955,7 +2240,9 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       }
       extras.push(keep(Manifold.hull(points)));
     }
-    return keep(Manifold.union([body, ...extras, ...hooks()]));
+    const bin = keep(Manifold.union([body, ...extras, ...hooks()]));
+    // The insert lies in the bin as a body of its own, not joined to it, so that Separate parts can take it out.
+    return insert ? keep(Manifold.compose([bin, insert])) : bin;
   }
 
   // A round cup in front of a back that carries the hooks. Wider than deep, or deeper, it is an oval. The back ends
@@ -1985,20 +2272,27 @@ function counterClockwise(ring: Ring): Ring {
 
 /**
  * The slot back: a plate whose back face lies at -depth / 2, with its slots cut into that face. Each slot is its
- * cross-section run straight from the round stop up through the top edge, and the same cross-section turned round the
- * stop's centre for the round end the peg rests in.
+ * cross-section run straight from below the bottom edge up to the stop, and the same cross-section turned round the
+ * stop's centre for the end the peg rests in: round, or with eight sides for the eight-sided slot. The eight-sided end
+ * is turned so that two of its flats carry on the slot's straight sides, and widened so that its flats, not its
+ * corners, lie at the profile's widths.
  */
-function skadisRailSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, keep: Keep): Solid {
+function skadisRailSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, slot: SkadisRailSlot, keep: Keep): Solid {
   const { Manifold } = runtime;
   const back = -depth / 2;
   const plate = keep(keep(Manifold.cube([width, height, depth])).translate([-width / 2, 0, back]));
-  const half = railSlotHalfProfile();
+  const half = railSlotHalfProfile(slot);
   // The whole cross-section as (x, -depth into the back), so that it lies along +z after the turn below.
   const section = counterClockwise([...half, ...half.slice().reverse().map(([x, d]): [number, number] => [-x, d])].map(([x, d]) => [x, -d]));
-  const stop = skadisRailStop(height);
+  const stop = height - skadisRailStop(height);
+  const end = () => {
+    if (slot !== "octagon") return keep(Manifold.revolve([counterClockwise(half)], 64));
+    const flats = 1 / Math.cos(Math.PI / 8);
+    return keep(keep(keep(Manifold.revolve([counterClockwise(half)], 8)).rotate([0, 0, 22.5])).scale([flats, flats, 1]));
+  };
   const cuts = skadisRailSlots(width).flatMap((x) => [
-    keep(keep(keep(Manifold.extrude([section], height - stop + 1)).rotate([-90, 0, 0])).translate([x, stop, back])),
-    keep(keep(Manifold.revolve([counterClockwise(half)], 64)).translate([x, stop, back])),
+    keep(keep(keep(Manifold.extrude([section], stop + 1)).rotate([-90, 0, 0])).translate([x, -1, back])),
+    keep(end().translate([x, stop, back])),
   ]);
   return keep(plate.subtract(keep(Manifold.union(cuts))));
 }
@@ -2413,13 +2707,22 @@ function skadisEdgeJoinerSolid(runtime: ManifoldToplevel, width: number, height:
 
 function geometryFromSolid(solid: Solid) {
   const mesh = solid.getMesh();
-  const positions: number[] = [];
-  for (let t = 0; t < mesh.triVerts.length; t += 1) {
-    const i = mesh.triVerts[t] * mesh.numProp;
-    positions.push(mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]);
+  const vertCount = mesh.numVert;
+  let positions: Float32Array;
+  if (mesh.numProp === 3) {
+    positions = new Float32Array(mesh.vertProperties);
+  } else {
+    positions = new Float32Array(vertCount * 3);
+    for (let v = 0; v < vertCount; v += 1) {
+      const src = v * mesh.numProp;
+      positions[v * 3] = mesh.vertProperties[src];
+      positions[v * 3 + 1] = mesh.vertProperties[src + 1];
+      positions[v * 3 + 2] = mesh.vertProperties[src + 2];
+    }
   }
   const raw = new THREE.BufferGeometry();
-  raw.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  raw.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  raw.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.triVerts), 1));
   return raw;
 }
 
@@ -2483,4 +2786,62 @@ export function createSkadisGeometry(options: SkadisGeometryOptions): THREE.Buff
   indexed.dispose();
   geometry.computeBoundingBox();
   return geometry;
+}
+
+/** Same measures as hookSolids and armSolids. The accessories and rounded outer edges have their own profiles. */
+export function skadisCadHook(shape: SkadisBodyOptions & { skadisRound?: number }) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "hook" || normalizeSkadisRound(shape.skadisRound, shape.skadisClearance) > STOP_TOLERANCE) return null;
+  const arm = skadisArmPlan(shape);
+  // arm.gap is the space between the fork's prongs, not the board clearance.
+  const { width, height, plateBack } = arm;
+  const gap = normalizeSkadisClearance(shape.skadisClearance);
+  const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap);
+  if (hooks.length > 100) return null;
+  const fillets = skadisHookFillets(width, height, plateBack, gap, radius);
+  return { arm, hooks, fillets, radius, arms: armRanges(arm) };
+}
+
+export type SkadisCadHook = NonNullable<ReturnType<typeof skadisCadHook>>;
+
+/**
+ * The most slots a slot back's exact body is cut with (a back 2.5 m wide). Every slot is one more cutter for the
+ * kernel; a wider back keeps its mesh, as it had before, in STEP files and for the edge tools.
+ */
+export const SKADIS_RAIL_EXACT_MAX_SLOTS = 100;
+
+/**
+ * The slot back's measures for its exact body (skadisSolid.ts), the same as skadisRailSolid cuts its mesh with: the
+ * plate's box, the slot's kind, the centres of the slots across the width and how high their stops' centres lie.
+ */
+export function skadisCadRail(shape: SkadisGeometryOptions) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "rail") return null;
+  const { width, height, depth } = skadisPartPlan(shape);
+  const slots = skadisRailSlots(width);
+  if (slots.length > SKADIS_RAIL_EXACT_MAX_SLOTS) return null;
+  return { part: "rail" as const, width, height, depth, slot: normalizeSkadisRailSlot(shape.skadisRailSlot), slots, stop: height - skadisRailStop(height) };
+}
+
+export type SkadisCadRail = NonNullable<ReturnType<typeof skadisCadRail>>;
+
+/**
+ * The slot peg's measures for its exact body (skadisSolid.ts), the same as skadisRailPegSolid turns its mesh from: half
+ * its cross-section as (radius, height above the wall), and the screw hole with its countersink at the head. The peg
+ * has one fixed size, so there is nothing else to take from the shape.
+ */
+export function skadisCadRailPeg(shape: SkadisGeometryOptions) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "railPeg") return null;
+  return { part: "railPeg" as const, profile: railPegHalfProfile(), height: SKADIS_RAIL_PEG_HEIGHT, hole: SKADIS_SCREW_HOLE, head: SKADIS_SCREW_HEAD };
+}
+
+export type SkadisCadRailPeg = NonNullable<ReturnType<typeof skadisCadRailPeg>>;
+
+/**
+ * A Wall-System part that has an exact body: the plain hook, the slot back or the slot peg. The other accessories keep
+ * their mesh.
+ */
+export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg;
+
+export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
+  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadHook(shape);
 }

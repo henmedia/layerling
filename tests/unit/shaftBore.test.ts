@@ -9,7 +9,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
-import { SHAFT_PRESETS, shaftBore, shaftBoreArea, shaftBoreCornerAngles, shaftBoreLoop, shaftBoreRadiusAt, shaftBoreRing, shaftPresetOf } from "@/lib/shaftBore";
+import { halfToothBoreRotation, normalizeBoreRotation, SHAFT_PRESETS, shaftBore, shaftBoreArea, shaftBoreCornerAngles, shaftBoreLoop, shaftBoreRadiusAt, shaftBoreRing, shaftPresetOf } from "@/lib/shaftBore";
 
 /*
  * The bore for a motor shaft (Discussion #2436): a D with one flat, a double D with two, the clearance on every
@@ -87,7 +87,7 @@ describe("shaft bore measures (Discussion #2436)", () => {
   });
 
   it("knows the motors' shafts as presets and finds them again", () => {
-    for (const preset of SHAFT_PRESETS) expect(shaftPresetOf(preset.diameter, { boreForm: preset.form, boreFlat: preset.flat })).toBe(preset);
+    for (const preset of SHAFT_PRESETS) expect(shaftPresetOf(preset.diameter, { boreForm: preset.form, boreFlat: preset.flat, boreTeeth: preset.teeth })).toBe(preset);
     expect(shaftPresetOf(5, { boreForm: "d", boreFlat: 4.4 })).toBeUndefined();
     expect(shaftPresetOf(5, {})).toBeUndefined();
   });
@@ -264,5 +264,166 @@ describe("shaft bore settings in designs and defaults (Discussion #2436)", () =>
     });
     const restored = await importLylProject(exported);
     expect(restored.shapes[0]).toMatchObject({ boreForm: "doubleD", boreFlat: 3, boreClearance: 0.1 });
+  });
+});
+
+describe("shaft bore rotation (Discussion #2891)", () => {
+  it("normalises rotation degrees into (-180, 180] and computes half-tooth offsets", () => {
+    expect(normalizeBoreRotation(undefined)).toBe(0);
+    expect(normalizeBoreRotation(0)).toBe(0);
+    expect(normalizeBoreRotation(360)).toBe(0);
+    expect(normalizeBoreRotation(-360)).toBe(0);
+    expect(normalizeBoreRotation(7.5)).toBe(7.5);
+    expect(normalizeBoreRotation(-7.5)).toBe(-7.5);
+    expect(normalizeBoreRotation(270)).toBe(-90);
+    expect(normalizeBoreRotation(-180)).toBe(180);
+    expect(normalizeBoreRotation(180)).toBe(180);
+    expect(halfToothBoreRotation(24)).toBe(7.5);
+    expect(halfToothBoreRotation(12)).toBe(15);
+    expect(halfToothBoreRotation(20)).toBe(9);
+    expect(halfToothBoreRotation(0)).toBe(0);
+  });
+
+  it("at 0 degrees matches the unrotated output exactly and omits rotation", () => {
+    for (const fields of [
+      { boreForm: "d" as const, boreFlat: 4.5 },
+      { boreForm: "doubleD" as const, boreFlat: 3 },
+      { boreForm: "spline" as const, boreFlat: 5.32, boreTeeth: 25 },
+    ]) {
+      const a = shaftBore(5.92, fields)!;
+      const b = shaftBore(5.92, { ...fields, boreRotation: 0 })!;
+      expect(b).toEqual(a);
+      expect(b.flat?.rotation).toBeUndefined();
+      expect(shaftBoreRing(b, Math.PI / 180)).toEqual(shaftBoreRing(a, Math.PI / 180));
+      expect(shaftBoreLoop(b)).toEqual(shaftBoreLoop(a));
+      expect(shaftBoreCornerAngles(b)).toEqual(shaftBoreCornerAngles(a));
+    }
+  });
+
+  it("rotates D, double D and spline bores cleanly: 180 deg mirrors D to -x, area stays unchanged, ring and loop agree", () => {
+    const d0 = shaftBore(5, { boreForm: "d", boreFlat: 4.5 })!;
+    const d180 = shaftBore(5, { boreForm: "d", boreFlat: 4.5, boreRotation: 180 })!;
+    expect(shaftBoreArea(d180)).toBeCloseTo(shaftBoreArea(d0), 9);
+    expect(shaftBoreRadiusAt(d180, Math.PI)).toBeCloseTo(d0.flat!.offset, 9);
+    expect(shaftBoreRadiusAt(d180, 0)).toBeCloseTo(d0.radius, 9);
+    const ring180 = shaftBoreRing(d180, Math.PI / 360);
+    expect(Math.min(...ring180.map((p) => p.x))).toBeCloseTo(-d0.flat!.offset, 9);
+    expect(Math.max(...ring180.map((p) => p.x))).toBeCloseTo(d0.radius, 4);
+    expect(ringArea(ring180)).toBeCloseTo(shaftBoreArea(d0), 3);
+
+    const d90 = shaftBore(5, { boreForm: "d", boreFlat: 4.5, boreRotation: 90 })!;
+    expect(shaftBoreRadiusAt(d90, Math.PI / 2)).toBeCloseTo(d0.flat!.offset, 9);
+    const ring90 = shaftBoreRing(d90, Math.PI / 360);
+    expect(Math.max(...ring90.map((p) => p.z))).toBeCloseTo(d0.flat!.offset, 9);
+
+    for (const fields of [
+      { boreForm: "d" as const, boreFlat: 4.5, boreRotation: 7.5 },
+      { boreForm: "doubleD" as const, boreFlat: 3, boreRotation: -37.5 },
+      { boreForm: "spline" as const, boreFlat: 5.32, boreTeeth: 25, boreRotation: 11.25 },
+    ]) {
+      const bore = shaftBore(5.92, fields)!;
+      const unrotated = shaftBore(5.92, { ...fields, boreRotation: 0 })!;
+      expect(shaftBoreArea(bore)).toBeCloseTo(shaftBoreArea(unrotated), 9);
+      const ring = shaftBoreRing(bore, Math.PI / 360);
+      expect(ringArea(ring)).toBeCloseTo(shaftBoreArea(bore), 2);
+      for (const point of ring) {
+        expect(Math.hypot(point.x, point.z)).toBeCloseTo(shaftBoreRadiusAt(bore, Math.atan2(point.z, point.x)), 7);
+      }
+      const corners = shaftBoreCornerAngles(bore);
+      expect(corners.length).toBe(shaftBoreCornerAngles(unrotated).length);
+      for (let i = 1; i < corners.length; i += 1) expect(corners[i]).toBeGreaterThanOrEqual(corners[i - 1]);
+      for (const angle of corners) {
+        expect(angle).toBeGreaterThanOrEqual(0);
+        expect(angle).toBeLessThan(2 * Math.PI);
+      }
+      // Loop is closed, arcs are <= pi, and start/end match endpoints.
+      const loop = shaftBoreLoop(bore);
+      let at = { x: loop.x, z: loop.z };
+      for (const seg of loop.segments) {
+        if (seg.kind === "arc") {
+          expect(Math.abs(seg.end - seg.start)).toBeLessThanOrEqual(Math.PI + 1e-9);
+          expect(seg.cx + seg.rx * Math.cos(seg.start)).toBeCloseTo(at.x, 9);
+          expect(seg.cz + seg.rz * Math.sin(seg.start)).toBeCloseTo(at.z, 9);
+          expect(seg.cx + seg.rx * Math.cos(seg.end)).toBeCloseTo(seg.x, 9);
+          expect(seg.cz + seg.rz * Math.sin(seg.end)).toBeCloseTo(seg.z, 9);
+        }
+        at = { x: seg.x, z: seg.z };
+      }
+      expect(at.x).toBeCloseTo(loop.x, 9);
+      expect(at.z).toBeCloseTo(loop.z, 9);
+    }
+  });
+
+  it("rotates the flat of a Z24 gear by 7.5 degrees without moving the tooth outline", () => {
+    const base = { width: 30, depth: 30, height: 6, teeth: 24, gearProfile: "involute" as const, gearPressureAngle: 20, centerHoleSize: 5, boreForm: "d" as const, boreFlat: 4.5 };
+    const g0 = createGearGeometry(base);
+    const gHalf = createGearGeometry({ ...base, boreRotation: halfToothBoreRotation(24) });
+    expect(isClosed(gHalf)).toBe(true);
+    expect(volume(gHalf)).toBeCloseTo(volume(g0), 2);
+
+    const bore = shaftBore(5, { boreForm: "d", boreFlat: 4.5, boreRotation: 7.5 })!;
+    const rot = (7.5 * Math.PI) / 180;
+    const borePts = triangles(gHalf).flat().filter((p) => Math.hypot(p[0], p[2]) < bore.radius + 1e-6);
+    // Projection along the rotated flat normal reaches exactly flat.offset.
+    expect(Math.max(...borePts.map((p) => p[0] * Math.cos(rot) + p[2] * Math.sin(rot)))).toBeCloseTo(bore.flat!.offset, 6);
+    // Along +x, the flat has moved away so points reach past flat.offset.
+    expect(Math.max(...borePts.map((p) => p[0]))).toBeGreaterThan(bore.flat!.offset + 1e-2);
+
+    // Unique outer tooth vertices (well outside the bore) are identical to the unrotated gear.
+    const outerKey = (geom: THREE.BufferGeometry) => {
+      const pos = geom.getAttribute("position");
+      const pts = new Set<string>();
+      for (let i = 0; i < pos.count; i += 1) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (Math.hypot(x, z) > bore.radius + 1) pts.add(`${x.toFixed(5)},${y.toFixed(5)},${z.toFixed(5)}`);
+      }
+      return [...pts].sort();
+    };
+    expect(outerKey(gHalf)).toEqual(outerKey(g0));
+  });
+
+  it("keeps a Hirth joint closed and lights its rotated flat wall along the rotated normal", () => {
+    const base = { width: 30, depth: 30, height: 8, teeth: 24, toothSize: 2, centerHoleSize: 5, boreForm: "d" as const, boreFlat: 4.5, boreRotation: 45 };
+    const geometry = createHirthGeometry(base.width, base.height, base.depth, base);
+    expect(isClosed(geometry)).toBe(true);
+    const m = hirthMeasures(base, base.width, base.depth);
+    const rot = Math.PI / 4;
+    const expectedFlatNormal = new THREE.Vector3(-Math.cos(rot), 0, -Math.sin(rot));
+    const position = geometry.getAttribute("position");
+    const normal = geometry.getAttribute("normal");
+    let flatVertices = 0;
+    for (let i = 0; i < position.count; i += 3) {
+      const pts = [0, 1, 2].map((k) => new THREE.Vector3(position.getX(i + k), position.getY(i + k), position.getZ(i + k)));
+      if (pts.some((p) => Math.hypot(p.x, p.z) > m.bore!.radius + 1e-4)) continue;
+      const onFlat = pts.every((p) => p.x * Math.cos(rot) + p.z * Math.sin(rot) >= m.bore!.flat!.offset - 1e-4);
+      if (!onFlat) continue;
+      for (let k = 0; k < 3; k += 1) {
+        const n = new THREE.Vector3(normal.getX(i + k), normal.getY(i + k), normal.getZ(i + k));
+        expect(n.angleTo(expectedFlatNormal)).toBeLessThan(0.01);
+        flatVertices += 1;
+      }
+    }
+    expect(flatVertices).toBeGreaterThan(0);
+  });
+
+  it("keeps boreRotation through shape defaults and .lyl save/load round trip", async () => {
+    const saved = normalizeShapeCustomizations({
+      gear: { boreForm: "d", boreFlat: 4.5, boreRotation: 367.5 },
+      pulley: { boreForm: "d", boreFlat: 4.5, boreRotation: 0 },
+    });
+    expect(saved.gear).toMatchObject({ boreForm: "d", boreFlat: 4.5, boreRotation: 7.5 });
+    expect(saved.pulley?.boreRotation).toBeUndefined();
+
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gear")!;
+    const shape = canonicalizeShape(makeShapeFromAsset(asset, undefined, { boreForm: "d", boreFlat: 4.5, boreRotation: 7.5 }));
+    expect(shape).toMatchObject({ boreForm: "d", boreFlat: 4.5, boreRotation: 7.5 });
+    const shapes = [{ ...shape, id: "g1" }];
+    const exported = await exportLylProject({
+      projectId: "bore-rot", projectName: "Bore Rot", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = await importLylProject(exported);
+    expect(restored.shapes[0]).toMatchObject({ boreForm: "d", boreFlat: 4.5, boreRotation: 7.5 });
   });
 });

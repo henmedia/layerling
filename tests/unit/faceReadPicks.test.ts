@@ -15,8 +15,8 @@ function body(start: string, end: string) {
 
 describe("the face tools' reads in the editor", () => {
   it("read every face through faceReadPositionsOffThread, the clicks through faceReadForClick", () => {
-    // The hole pattern, the Face tool and the support rib (#1385).
-    expect(editor.match(/await faceReadForClick\(source, fingerprint, pickAbort\.signal\)/g)).toHaveLength(3);
+    // The hole pattern, the Face tool, the support rib (#1385), and the thread insert / magnet pocket tool.
+    expect(editor.match(/await faceReadForClick\(source, fingerprint, pickAbort\.signal\)/g)).toHaveLength(4);
     // push_face reads the body once for all its faces.
     expect(editor).toContain("const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);");
     expect(editor).toContain("readPerforableFace(positions, pick.point, pick.normal)");

@@ -1,4 +1,4 @@
-import { unzipSync } from "fflate";
+import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 import { t, tPlural } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
@@ -40,16 +40,10 @@ async function prepareImportFiles(files: readonly File[]) {
       continue;
     }
     try {
-      // fflate makes room for each file at the size its directory gives before inflating it: a ZIP whose files claim
-      // gigabytes took the page down instead of being refused (Antigravity round 32). 1 GB together, as for a .lyl.
-      let claimed = 0;
-      const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-        filter: (entry) => {
-          if (/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)) return false;
-          claimed += entry.originalSize;
-          if (claimed > IMPORT_ZIP_UNPACKED_BYTES) throw new Error("ZIP unpacks to more than 1 GB");
-          return true;
-        },
+      const entries = unzipBoundedEntries(new Uint8Array(await file.arrayBuffer()), {
+        filter: (entry) => !(/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)),
+        maxTotalBytes: IMPORT_ZIP_UNPACKED_BYTES,
+        onTooLarge: () => new Error("ZIP unpacks to more than 1 GB"),
       });
       const inside = Object.entries(entries).map(([name, bytes]) => new File([bytes as BlobPart], name.split(/[\\/]/).pop() || name));
       if (!inside.some((entry) => !/\.mtl$/i.test(entry.name))) {
@@ -354,6 +348,11 @@ export async function importModelFiles(
         }
         // The mesh stays: say so, or the fill settings and Make layers are missing without a word (Discussion #2210).
         if (options.svgAsSketch) result.notes.push(t("status.importSvgAsMesh", { name: file.name }));
+        // A drawing whose outline relies on modern nested-<svg> or rotated-arc handling carries its own mesh ("json"),
+        // as stored SVG assets reopen with the legacy reading so older designs open identically.
+        if (svg.usedModernReading && shape.importedMesh?.sourceFormat === "svg") {
+          shape = { ...shape, importedMesh: { ...shape.importedMesh, sourceFormat: "json" } };
+        }
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await import("@/lib/geometryWorker")).importedShapeFromStlOffThread(file.name, buffer, placement);

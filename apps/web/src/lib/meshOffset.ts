@@ -16,9 +16,22 @@ export const MESH_OFFSET_MAX_TRIANGLES = 3000;
 /** Up to this many triangles the ball is rounder (16 segments); above it 8, which is four times faster. */
 const MESH_OFFSET_FINE_BALL_TRIANGLES = 1000;
 
-/** Whether a body can go the mesh way when the kernel's offset fails: one plain mesh, not a group or text. */
+/**
+ * Whether a body can go the mesh way when the kernel's offset fails: a plain mesh, or a group joined to one mesh, its
+ * holes cut (Discussion #2761). Not a bundle, whose parts are no one body, and not a text.
+ */
 export function offersMeshOffset(shape: WorkplaneShape) {
-  return shape.kind === "mesh" && Boolean(shape.importedMesh) && !shape.groupedShapes?.length;
+  return shape.kind === "mesh" && Boolean(shape.importedMesh) && shape.groupOperation !== "bundle";
+}
+
+/**
+ * Whether a body the kernel could not grow may go the mesh way although it is no mesh (Discussion #2799): a cove at its
+ * smallest radius runs out in an edge without thickness, which the kernel's offset cannot follow. Not a bundle and not
+ * a text, not a group drawn from its parts (their meshes overlap and are no one body), and not a body with more triangles than the mesh way takes: there the kernel's own message stands, as a
+ * parametric body cannot be simplified.
+ */
+export function offersMeshFallback(shape: WorkplaneShape) {
+  return shape.kind !== "text" && shape.groupOperation !== "bundle" && !shape.groupedShapes?.length && meshForShape(shape).faces.length <= MESH_OFFSET_MAX_TRIANGLES;
 }
 
 export type MeshOffsetResult =

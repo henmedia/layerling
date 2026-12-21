@@ -23,6 +23,8 @@ const FOCUSABLE = [
 /** The elements Tab stops at inside a dialog, in order; hidden ones are left out where the browser can tell. */
 export function dialogFocusables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((element) => {
+    const rawTabIndex = element.getAttribute("tabindex");
+    if (rawTabIndex !== null && Number(rawTabIndex) < 0) return false;
     if (element.closest("[hidden], [inert]")) return false;
     const check = (element as HTMLElement & { checkVisibility?: (options?: object) => boolean }).checkVisibility;
     return typeof check === "function" ? check.call(element, { visibilityProperty: true }) : true;
@@ -67,11 +69,21 @@ export function useModalDialog(
   onEscapeRef.current = options.onEscape;
   const focusOnOpen = options.focusOnOpen;
   const ownEscapeInside = options.ownEscapeInside === true;
+  // Capture the opener during render, before React's commit phase runs `autoFocus` inside the dialog
+  // (otherwise `document.activeElement` in useEffect is already the auto-focused child, which disconnects on close).
+  const beforeRef = useRef<HTMLElement | null | undefined>(undefined);
+  if (beforeRef.current === undefined && typeof document !== "undefined") {
+    const active = document.activeElement;
+    beforeRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const before = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const active = document.activeElement instanceof HTMLElement && document.activeElement !== document.body && !dialog.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    const before = beforeRef.current && !dialog.contains(beforeRef.current) ? beforeRef.current : active;
     // A question that does not take the focus itself gets it, so its keys reach it.
     if (focusOnOpen && !dialog.contains(document.activeElement)) focusOnOpen.current?.focus({ preventScroll: true });
     // On the document, not the dialog: after a click on the dimmed page round it the focus is on the body, and a key

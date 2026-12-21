@@ -225,9 +225,16 @@ export function folderPathFrom(folders: readonly DesignFolder[], folderId: strin
  * to it; one outside `scope` is never counted.
  */
 export function foldersEmptiedByMove(folders: readonly DesignFolder[], staying: readonly InFolder[], scope: ReadonlySet<string>): Set<string> {
+  const byId = new Map(folders.map((folder) => [folder.id, folder]));
   const holding = new Set<string>();
   for (const design of staying) {
-    for (const folder of folderTrail(folders, folderOfDesign(folders, design.folderId))) holding.add(folder.id);
+    let current = design.folderId ? byId.get(design.folderId) : undefined;
+    let steps = 0;
+    while (current && !holding.has(current.id) && steps <= folders.length) {
+      holding.add(current.id);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+      steps += 1;
+    }
   }
   return new Set(folders.filter((folder) => scope.has(folder.id) && !holding.has(folder.id)).map((folder) => folder.id));
 }

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
+import { localizedError } from "@/lib/userErrors";
 import {
+  FILE_BACKUP_SETTINGS_STORAGE_KEY,
   REMINDER_DAY_OPTIONS,
   SNAPSHOT_COUNT,
   SNAPSHOT_MINUTE_OPTIONS,
@@ -49,11 +51,16 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
   useEffect(() => {
     refresh();
     const follow = () => setSettings(readFileBackupSettings());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === FILE_BACKUP_SETTINGS_STORAGE_KEY) follow();
+    };
     window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, refresh);
     window.addEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
+    window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, refresh);
       window.removeEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
+      window.removeEventListener("storage", onStorage);
     };
   }, [refresh]);
 
@@ -68,7 +75,7 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
     try {
       await chooseBackupFolder();
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error));
+      setProblem(localizedError(error instanceof Error ? error.message : String(error)));
     }
     refresh();
   };

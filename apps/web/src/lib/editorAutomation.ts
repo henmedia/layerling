@@ -198,6 +198,7 @@ const booleanAutomationShapeConfigs: Record<
   sphere: { name: "Sphere", kind: "sphere", color: "#0098c7", props: { steps: 28, sides: 56 } },
   cone: { name: "Cone", kind: "cone", color: "#6e2786", props: { sides: 96, topRadius: 0, baseRadius: 14 } },
   pyramid: { name: "Pyramid", kind: "pyramid", color: "#f2cf10", props: { sides: 4 } },
+  trapezohedron: { name: "Trapezohedron", kind: "trapezohedron", color: "#e6a817", width: 20, depth: 20 * Math.cos(Math.PI / 10), height: 20, props: { sides: 5 } },
   wedge: { name: "Wedge", kind: "wedge", color: "#33983d" },
   cove: { name: "Cove", kind: "cove", color: "#2f8f83" },
   text: { name: "Text", kind: "text", color: "#cf101b", width: 34, depth: 18, height: 28, props: { text: "T", font: "Sans" } },
@@ -208,6 +209,7 @@ const booleanAutomationShapeConfigs: Record<
   head: { name: "Head", kind: "head", color: "#d9a066", width: 150, depth: 190, height: 230, props: { headCrown: 0.45, headJaw: 0.72, headNeck: 0.62, headTop: 0 } },
   torus: { name: "Torus", kind: "torus", color: "#0098c7", width: 34, depth: 34, height: 8, props: { sides: 96 } },
   tube: { name: "Tube", kind: "tube", color: "#ce7013", width: 34, depth: 34, height: 28, props: { bevel: 6, sides: 96 } },
+  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2 } },
 };
 
 function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {
@@ -226,12 +228,12 @@ function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {
     color: config.color,
     x: 0,
     z: 0,
-    width,
-    depth,
-    height,
     size: Math.max(width, depth),
     ...config.props,
     ...overrides,
+    width,
+    depth,
+    height,
   });
 }
 
@@ -507,5 +509,5 @@ export function booleanAutomationScene(caseId: string): { label: string; shapes:
       shapes: [automationSolidBox({ id: "solid-pyramid", name: "Pyramid", kind: "pyramid", color: "#f2cf10", sides: 4 }), rotatedHole()],
     },
   };
-  return cases[caseId] ?? booleanAutomationDynamicScene(caseId);
+  return Object.prototype.hasOwnProperty.call(cases, caseId) ? cases[caseId] : booleanAutomationDynamicScene(caseId);
 }

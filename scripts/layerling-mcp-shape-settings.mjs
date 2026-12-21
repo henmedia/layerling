@@ -8,10 +8,10 @@
 // zu viel in der Liste: Das kostet ein paar Tokens, ein fehlendes dagegen eine Funktion.
 
 /** Einstellungen, die jeder Koerper traegt: Verjuengung, Neigung, Verschmaelerung, Drehung beim Ausziehen. */
-export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart"];
+export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "sector"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],
@@ -20,6 +20,8 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  keyholeShank: ["keyhole"],
+  keyholeLip: ["keyhole"],
   headCrown: ["head"],
   headJaw: ["head"],
   headNeck: ["head"],
@@ -60,7 +62,9 @@ export const settingKinds = {
   centerHoleSize: ["gear", "hirth", "pulley"],
   boreForm: ["gear", "hirth", "pulley"],
   boreFlat: ["gear", "hirth", "pulley"],
+  boreTeeth: ["gear", "hirth", "pulley"],
   boreClearance: ["gear", "hirth", "pulley"],
+  boreRotation: ["gear", "hirth", "pulley"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],
   pulleyFlangeRise: ["pulley"],
@@ -77,6 +81,11 @@ export const settingKinds = {
   pulleyThrustRingDiameter: ["pulley"],
   pulleyBearing: ["pulley"],
   pulleyBearingCount: ["pulley"],
+  bearingBore: ["bearing"],
+  bearingOuterDiameter: ["bearing"],
+  bearingWidth: ["bearing"],
+  bearingClearance: ["bearing"],
+  bearingRidgeDepth: ["bearing"],
   wormStarts: ["gear"],
   wormDiameterFactor: ["gear"],
   wormHand: ["gear"],
@@ -208,6 +217,11 @@ export const settingKinds = {
   gridfinityLabelOutsideFront: ["gridfinity"],
   gridfinityLabelOutsideLeft: ["gridfinity"],
   gridfinityLabelOutsideRight: ["gridfinity"],
+  gridfinityLabelWedgeAngle: ["gridfinity"],
+  gridfinityLabelWedgePullBack: ["gridfinity"],
+  gridfinityLabelWedgePullFront: ["gridfinity"],
+  gridfinityLabelWedgePullLeft: ["gridfinity"],
+  gridfinityLabelWedgePullRight: ["gridfinity"],
   gridfinityLabelBackText: ["gridfinity"],
   gridfinityLabelFrontText: ["gridfinity"],
   gridfinityLabelLeftText: ["gridfinity"],
@@ -230,6 +244,7 @@ export const settingKinds = {
   gridfinityOpeningCorner: ["gridfinity"],
   gridfinityOpeningCornerSize: ["gridfinity"],
   gridfinityLipChamfer: ["gridfinity"],
+  gridfinityLipStoppers: ["gridfinity"],
   gridfinityWallThickness: ["gridfinity"],
   gridfinityPaddingBack: ["gridfinity"],
   gridfinityPaddingFront: ["gridfinity"],
@@ -259,6 +274,9 @@ export const settingKinds = {
   screwHoleAngle: ["counterbore", "countersink", "doubleCountersink", "finishingWasher"],
   drillPointAngle: ["cylinder", "counterbore", "countersink"],
   cornerRelief: ["box", "cube"],
+  flareBottom: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
+  flareTop: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
+  flareChamfer: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
   screwHoleSlot: ["counterbore", "countersink", "doubleCountersink"],
   screwHoleRecess: ["countersink", "doubleCountersink"],
   screwHoleChamfer: ["counterbore"],
@@ -291,6 +309,7 @@ export const settingKinds = {
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
   archPartRelief: ["archPart"],
+  archPartScale: ["archPart"],
   archPartPanes: ["archPart"],
   archPartArch: ["archPart"],
   archPartOpenPanes: ["archPart"],
@@ -347,13 +366,22 @@ export const settingKinds = {
   skadisNotchLeft: ["skadis"],
   skadisNotchFront: ["skadis"],
   skadisNotchRight: ["skadis"],
+  skadisHookEveryRow: ["skadis"],
   skadisNotchWidth: ["skadis"],
   skadisNotchDepth: ["skadis"],
   skadisSlotChamfer: ["skadis"],
   skadisSplitBed: ["skadis"],
   skadisScrewSpacing: ["skadis"],
   skadisScrewSize: ["skadis"],
+  skadisDividersX: ["skadis"],
+  skadisDividersZ: ["skadis"],
+  skadisDividerThickness: ["skadis"],
+  skadisDividerHeight: ["skadis"],
+  skadisDividerInsert: ["skadis"],
   skadisOpenEdges: ["skadis"],
+  skadisRailSlot: ["skadis"],
+  skadisBoardPattern: ["skadis"],
+  skadisPatternRib: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],
@@ -428,6 +456,26 @@ export const settingKinds = {
   platformOpening: ["gratingPlatform"],
   platformOpeningWidth: ["gratingPlatform"],
   platformOpeningOffset: ["gratingPlatform"],
+  brickType: ["brick"],
+  brickLength: ["brick"],
+  brickWidth: ["brick"],
+  brickPlates: ["brick"],
+  brickStuds: ["brick"],
+  brickHollow: ["brick"],
+  brickScale: ["brick"],
+  brickPlay: ["brick"],
+  brickArm: ["brick"],
+  brailleText: ["braille"],
+  brailleDotDiameter: ["braille"],
+  brailleDotHeight: ["braille"],
+  brailleDotSpacing: ["braille"],
+  brailleCellSpacing: ["braille"],
+  brailleLineSpacing: ["braille"],
+  braillePlate: ["braille"],
+  braillePlateThickness: ["braille"],
+  brailleMargin: ["braille"],
+  braillePlateWidth: ["braille"],
+  braillePlateDepth: ["braille"],
   windowFrameRows: ["windowFrame"],
   windowFrameBorder: ["windowFrame"],
   windowFrameDivider: ["windowFrame"],
@@ -482,6 +530,16 @@ const gridfinityTopicPatterns = {
 
 export const settingTopics = ["body", ...Object.keys(gridfinityTopicPatterns)];
 
+/** Placement, sizing and workflow notes for kinds where plain setting names alone are not enough. */
+export const kindNotes = {
+  pictureFrame: "Lies flat on its back, face up (top towards -z). Pass fields in the pictureFrame object (on layerling_update_object only the fields given change; box width/depth/height only stretch it). Supports hangers (keyholes) and turnButtons. Too big for the printer bed: split with layerling_split_objects (fitPrinter: true). With a plain outer edge it is an exact body (fillets, chamfers, STEP); a patterned edge makes it a mesh.",
+  windowFrame: "The box is the window, lying flat on its back (width = outside width, depth = outside height with top towards -z, height = frame depth). Border and dividers keep their widths when resized.",
+  pipeClamp: "Lies flat as it prints: pipe axis vertical (height = clamp width along pipe), screw axis horizontal. Modes via pipeClampParts: onePiece, twoHalves, strap (with pipeClampSingleEar, pipeClampSpacer/pipeClampSpacerThickness), pClip; flexible bore slots via pipeClampSlots and pipeClampSlotWidth/Pitch/Depth.",
+  archPart: "Building parts for model houses (62 parts in 9 styles via archPartModel). archPartWidth and archPartHeight build the part anew; box width/depth/height only stretch it. archPartScale is the model scale behind 1: (45 O as catalogue default, 87 H0, 120 TT, 160 N) and scales sizes along. Lies on its back (mount): set onto the wall or roof with layerling_place_on_face, then texture the wall with layerling_texture_surface so bricks, stones and boards end cleanly round it (archPartSmoothTexture). archPartTextBothSides: true puts sign text on both sides. The opening behind it (light, dormer, flue) is laid beside it in the editor with Add the cutout; group that hole with the wall. layerling_separate_parts splits it into one part per colour.",
+  vase: "A plain round vase (circle section, no pattern, straight rim and foot, no drain holes, open wall, lid, lamp, plug-in or moulded legs, or wall rail) is an exact body of revolution. Any other vase is a mesh: edge treatments cannot work on it, so round its rim and foot with rimEdge/baseEdge instead.",
+  patties: "An exact body (fillets, chamfers, holes, STEP export); very large patterns stay a mesh.",
+};
+
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);
 
 /** Die Beschreibungen zu den angefragten Formen und Themen: jede Einstellung einmal, dazu je Form die Namen. */
@@ -509,8 +567,10 @@ export function lookupShapeSettings(schema, allKinds, requested, requestedTopics
   }
   const anyBody = bodySettingKeys.filter((key) => key in schema);
   if (topics.includes("body")) anyBody.forEach((key) => names.add(key));
+  const notes = Object.fromEntries(kinds.filter((kind) => kind in kindNotes).map((kind) => [kind, kindNotes[kind]]));
   return {
     kinds: perKind,
+    ...(Object.keys(notes).length ? { notes } : {}),
     ...(Object.keys(more).length ? { moreTopics: more, moreHint: `For the descriptions of these, call again with the same kinds and topics, e.g. topics: ["${Object.keys(more)[0]}"].` } : {}),
     anyBody,
     ...(topics.includes("body") ? {} : { anyBodyHint: 'Taper, twist, lean and slope of any body; their descriptions with topics: ["body"].' }),
@@ -539,7 +599,11 @@ export function similarSettingNames(wanted, names) {
 }
 
 /** Read-only status markers that read_scene reports inside settings: accepted on round-trip and stripped before sending. */
-const readOnlySettingKeys = new Set(["pictureFrameHangersNoRoom"]);
+const readOnlySettingKeys = new Set([
+  "pictureFrameHangersNoRoom",
+  "pictureFrameTurnButtons",
+  "pictureFrameTurnButtonsNoRoom",
+]);
 
 /** Die Namen im settings-Objekt, die es weder als Einstellung noch als Angabe des Werkzeugs gibt. */
 export function unknownShapeSettings(args, { schema, toolProperties }) {

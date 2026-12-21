@@ -3,7 +3,7 @@ import { type ShapeHandle } from "occt-wasm";
 import type { CadModifierGridfinityPart } from "@/lib/cadModifierTypes";
 import { GRIDFINITY_LIP_HEIGHT, GRIDFINITY_OPEN_WALL_KEYS } from "@/lib/gridfinityGeometry";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { cad, bin, plate, meshVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
+import { cad, bin, plate, meshVolume, meshBounds, overlap, material, expectBuilt, floorRounded } from "./helpers/gridfinityHarness";
 
 
 /*
@@ -15,14 +15,17 @@ import { cad, bin, plate, meshVolume, meshBounds, overlap, material, expectBuilt
 describe("exact Gridfinity bins with every side closed, unchanged by open sides", () => {
   it("builds the same solids as before open sides came in, also with every side switched off", () => {
     // Taken before open sides came in (#682): volume, faces and edges of the one solid. The bins with a scoop were
-    // measured again with occt-wasm 5.11, which measures curved faces exactly (0.03 and 0.06 mm³ less than before).
+    // measured again with occt-wasm 5.11, which measures curved faces exactly (0.03 and 0.06 mm³ less than before). Those
+    // without a scoop or compartments have their floor's edges rounded since Discussion #2766: the rounding added, as
+    // calculated by hand, and its 8 faces and 16 edges.
     const closed = { gridfinityOpenBack: false, gridfinityOpenFront: false, gridfinityOpenLeft: false, gridfinityOpenRight: false };
+    const rounded = floorRounded(40.8, 19.8, 2.8);
     for (const [part, volume, faces, edges] of [
-      [bin(), 23248.7382, 100, 210],
+      [bin(), 23248.7382 + rounded, 108, 226],
       [bin({ gridfinityScoopFront: true }), 24249.8041, 108, 228],
-      [bin({ gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityLabelRight: true }), 35470.5361, 127, 285],
+      [bin({ gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityLabelRight: true }), 35470.5361 + rounded, 135, 301],
       [bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopFront: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" }] }), 29877.5811, 203, 481],
-      [bin({ gridfinityLip: false, height: 21 }), 21312.6174, 69, 154],
+      [bin({ gridfinityLip: false, height: 21 }), 21312.6174 + rounded, 77, 170],
     ] as const) {
       for (const each of [part, { ...part, ...closed }]) {
         const context = JSON.stringify(each);
@@ -71,15 +74,19 @@ describe("exact Gridfinity bins with open sides", () => {
   it("takes the wall and the lip off an open side, as calculated by hand", () => {
     // As for the mesh, with true arcs (k = 1 - pi / 4): open at the front, 124.6367 for the square outer corners less
     // 1815.2595 of wall and 57.9846 of the inner corners' rounding. All four open: the feet, 13729.1472, and the floor on them.
-    for (const [fields, volume] of [
-      [{}, 23248.7382],
-      [{ gridfinityOpenFront: true }, 21500.1308],
-      [{ gridfinityOpenLeft: true }, 22443.3983],
-      [{ gridfinityOpenFront: true, gridfinityOpenBack: true }, 19751.5235],
-      [{ gridfinityOpenFront: true, gridfinityOpenLeft: true }, 20631.4418],
-      [all, 13729.1472 + 83.5 * 41.5 * 1.2],
+    // The floor's edges along the walls left are rounded (Discussion #2766): r² (1 - pi / 4) in section along them, out to
+    // the outline beside an open side, and pi r³ / 12 at each rounded corner.
+    const section = 2.8 ** 2 * (1 - Math.PI / 4);
+    const corner = (Math.PI * 2.8 ** 3) / 12;
+    for (const [fields, volume, along, corners] of [
+      [{}, 23248.7382, 220, 4],
+      [{ gridfinityOpenFront: true }, 21500.1308, 76 + 2 * 37.75, 2],
+      [{ gridfinityOpenLeft: true }, 22443.3983, 34 + 2 * 79.75, 2],
+      [{ gridfinityOpenFront: true, gridfinityOpenBack: true }, 19751.5235, 2 * 41.5, 0],
+      [{ gridfinityOpenFront: true, gridfinityOpenLeft: true }, 20631.4418, 79.75 + 37.75, 1],
+      [all, 13729.1472 + 83.5 * 41.5 * 1.2, 0, 0],
     ] as const) {
-      expect(Math.abs(cad.getVolume(gridfinityPartSolid(cad, bin(fields)))), JSON.stringify(fields)).toBeCloseTo(volume, 1);
+      expect(Math.abs(cad.getVolume(gridfinityPartSolid(cad, bin(fields)))), JSON.stringify(fields)).toBeCloseTo(volume + along * section + corners * corner, 1);
     }
   });
 

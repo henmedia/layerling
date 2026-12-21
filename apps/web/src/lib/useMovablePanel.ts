@@ -374,6 +374,6 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     moveTo,
     release,
     keepPosition,
-    handleProps: { onPointerDown, onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag, onDoubleClick },
+    handleProps: { onPointerDown, onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag, onLostPointerCapture: endDrag, onDoubleClick },
   };
 }

@@ -47,6 +47,8 @@ import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
+import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
@@ -58,6 +60,25 @@ import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
  * the pen put down or lifted mid-drag must not take the drag over nor end it (Antigravity, round 28). `held` says
  * whether a pointer is still down: a drag whose pointer was lifted where its end never arrived is anyone's to end.
  */
+/**
+ * Chrome reports a lost pointer capture in the middle of a drag too, when the element holding it is drawn anew; the
+ * button is still down then and the drag goes on. Only a capture lost with no button held is the end of a drag whose
+ * pointerup never came (#2825: a quick drag in Chrome was taken back as if Esc had been pressed).
+ */
+export function captureLostMidDrag(event: { type: string; buttons?: number; pointerId?: number; pointerType?: string }) {
+  if (event.type !== "lostpointercapture") return false;
+  // Bit 0 is the primary button, finger or pen tip: the one that holds a drag. A right button held on its own is not it.
+  if (((event.buttons ?? 0) & 1) !== 0) return true;
+  // A Mac trackpad (tap and drag, three-finger drag) can report no button on this event while the pointer is still down
+  // (#2838): the pointer is held as long as its pointerup has not come. Not a finger: it reports the button while it
+  // is down, and a finger whose capture is lost without an end would keep the drag for good.
+  return event.pointerType !== "touch" && event.pointerId !== undefined && heldPointerIds.has(event.pointerId);
+}
+
+/** The pointers down anywhere on the page now, kept by `useHeldPointers` for `captureLostMidDrag`. */
+const heldPointerIds = new Set<number>();
+let heldPointerUsers = 0;
+
 export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
   return !drag || drag.pointerId === pointerId || !held(drag.pointerId);
 }
@@ -66,17 +87,67 @@ export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, 
 export function useHeldPointers(held: { current: Set<number> }) {
   useEffect(() => {
     const pointers = held.current;
-    const down = (event: PointerEvent) => pointers.add(event.pointerId);
-    const up = (event: PointerEvent) => pointers.delete(event.pointerId);
-    const clear = () => pointers.clear();
+    // Pointers that named a button when they went down: a Mac trackpad's tap-and-drag names none all along (#2838).
+    const namedButton = new Set<number>();
+    const touchPointers = new Set<number>();
+    const drop = (pointerId: number) => {
+      pointers.delete(pointerId);
+      heldPointerIds.delete(pointerId);
+      namedButton.delete(pointerId);
+      touchPointers.delete(pointerId);
+    };
+    const down = (event: PointerEvent) => {
+      // A primary touch pointerdown guarantees no earlier touch pointer is still down: drop any whose pointerup was lost.
+      if (event.pointerType === "touch" && event.isPrimary) {
+        touchPointers.forEach((id) => {
+          pointers.delete(id);
+          heldPointerIds.delete(id);
+          namedButton.delete(id);
+        });
+        touchPointers.clear();
+      }
+      pointers.add(event.pointerId);
+      heldPointerIds.add(event.pointerId);
+      if (event.buttons) namedButton.add(event.pointerId);
+      else namedButton.delete(event.pointerId);
+      if (event.pointerType === "touch") touchPointers.add(event.pointerId);
+      else touchPointers.delete(event.pointerId);
+    };
+    const up = (event: PointerEvent) => drop(event.pointerId);
+    const clear = () => {
+      pointers.clear();
+      heldPointerIds.clear();
+      namedButton.clear();
+      touchPointers.clear();
+    };
+    // A release outside the window or under a context menu never arrives: a mouse or pen that moves with no button is let go.
+    const moved = (event: PointerEvent) => {
+      if ((event.pointerType === "mouse" || event.pointerType === "pen") && event.buttons === 0 && namedButton.has(event.pointerId)) {
+        drop(event.pointerId);
+      }
+    };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
+    window.addEventListener("pointermove", moved, true);
     window.addEventListener("blur", clear);
+    const hide = () => { if (document.visibilityState !== "visible") clear(); };
+    heldPointerUsers += 1;
+    window.addEventListener("pagehide", clear);
+    document.addEventListener("visibilitychange", hide);
     return () => {
+      // The last view to go lets every pointer go: a release after that would never reach the set.
+      heldPointerUsers -= 1;
+      if (heldPointerUsers <= 0) { heldPointerUsers = 0; heldPointerIds.clear(); }
+      pointers.clear();
+      namedButton.clear();
+      touchPointers.clear();
+      window.removeEventListener("pagehide", clear);
+      document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
+      window.removeEventListener("pointermove", moved, true);
       window.removeEventListener("blur", clear);
     };
   }, [held]);
@@ -193,34 +264,80 @@ export function TransformOverlay({
   };
   // The pointer dragging a handle: another finger or the pen on a handle moves and ends nothing meanwhile. It is let go
   // wherever that pointer is lifted, so a handle drawn anew under it mid-drag does not keep it.
-  const dragPointerRef = useRef<number | null>(null);
+  const dragPointerRef = useRef<{ pointerId: number; buttonBit: number } | null>(null);
   useEffect(() => {
     const ended = (event: PointerEvent) => {
-      if (event.pointerId === dragPointerRef.current) dragPointerRef.current = null;
+      if (event.pointerId !== dragPointerRef.current?.pointerId) return;
+      dragPointerRef.current = null;
+      // A drag that lost its handle mid-way ends here, with no handle left to say so: the framed field goes too.
+      setLinkedFields("drag", []);
+      setLinkedFields("hover", []);
     };
     const clear = () => {
+      if (dragPointerRef.current !== null) {
+        setLinkedFields("drag", []);
+        setLinkedFields("hover", []);
+      }
       dragPointerRef.current = null;
+    };
+    const onMove = (event: PointerEvent) => {
+      const active = dragPointerRef.current;
+      if (!active || event.pointerId !== active.pointerId) return;
+      // After captureLostMidDrag (#2825), if the button was released outside the window, a mouse/pen move with the button up ends the overlay's pointer lock too (unless pointerdown reported buttons 0, #2838).
+      if (dragButtonReleased(event, active.buttonBit)) clear();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") clear();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key !== "Escape" || dragPointerRef.current === null) return;
+      // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page, in help
+      // mode (whose Escape leaves the mode, InteractiveHelp) or in a typed field the drag goes on, and so must the lock
+      // (the view's own guards, WorkplaneViewport handleKeyDown).
+      if (editorKeysHeld() || document.body.classList.contains("help-mode")) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement && target.type === "range") && isTypingTarget(target)) return;
+      clear();
     };
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);
+    window.addEventListener("pointermove", onMove, true);
     window.addEventListener("blur", clear);
+    window.addEventListener("pagehide", clear);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("pointerup", ended, true);
       window.removeEventListener("pointercancel", ended, true);
+      window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("blur", clear);
+      window.removeEventListener("pagehide", clear);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
-  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current === null ? null : { pointerId: dragPointerRef.current }, event.pointerId);
+  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(
+    dragPointerRef.current,
+    event.pointerId,
+    heldPointerUsers > 0 ? (id) => heldPointerIds.has(id) : undefined,
+  );
   const beginTransform = (...[kind, key, event]: Parameters<typeof onBeginTransform>) => {
     onBeginTransform(kind, key, event);
     // The viewport takes the press (and prevents its default) only when a drag begins.
-    if (event.defaultPrevented) dragPointerRef.current = event.pointerId;
+    if (event.defaultPrevented) dragPointerRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event) };
   };
   const moveTransform = (event: { pointerId: number; clientX: number; clientY: number; shiftKey: boolean; altKey: boolean }) => {
     if (!foreignPointer(event)) onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey);
   };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
     if (foreignPointer(event)) return;
+    // The drag goes on: the view is told, to take the pointer over (#2825). Nothing of the drag is let go here.
+    if (captureLostMidDrag(event)) {
+      onFinishTransform(event);
+      return;
+    }
+    if (event.type === "lostpointercapture") dragPointerRef.current = null;
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
@@ -305,6 +422,15 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
+          onLostPointerCapture={(event) => {
+            if (foreignPointer(event)) return;
+            if (captureLostMidDrag(event)) {
+              onFinishTransform(event);
+              return;
+            }
+            dragPointerRef.current = null;
+            onFinishTransform(event);
+          }}
         >
           <g transform={`matrix(${plane.a} ${plane.b} ${plane.c} ${plane.d} ${plane.x} ${plane.y})`}>
             <circle className="rotation-protractor-outer" cx="0" cy="0" r="94" />
@@ -390,6 +516,7 @@ export function TransformOverlay({
           value={editingDimension.value}
           autoFocus
           inputMode="text"
+          data-wheel-step="length"
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
           onChange={(event) => onEditingDimensionChange(event.target.value)}
@@ -420,6 +547,7 @@ export function TransformOverlay({
           value={entry.value}
           autoFocus={index === 0}
           inputMode="text"
+          data-wheel-step="length"
           aria-label={entry.axis === "width" ? t("transform.cornerWidth") : t("transform.cornerDepth")}
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
@@ -503,6 +631,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => {
             if (locked) {
               event.stopPropagation();
@@ -541,6 +670,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
             if (!locked) {
@@ -586,6 +716,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => event.stopPropagation()}
         >
           <MoveArrowIcon />

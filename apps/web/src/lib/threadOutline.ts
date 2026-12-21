@@ -15,7 +15,9 @@ export type ThreadOutline =
   /** A disc of `radius` with `lobes` round scallops cut from its rim, each a circle of `scallopRadius` whose centre lies `scallopCenter` out, between two lobes. */
   | { kind: "knob"; radius: number; lobes: number; scallopCenter: number; scallopRadius: number }
   /** A hub of `hubRadius` and a bar along x with round ends: `halfSpan` from the axis to the end of a wing, `halfWidth` across. */
-  | { kind: "wing"; hubRadius: number; halfSpan: number; halfWidth: number };
+  | { kind: "wing"; hubRadius: number; halfSpan: number; halfWidth: number }
+  /** A plain rectangle, as a hammer head across the shank (Discussion #2836): `halfSpan` along x, `halfWidth` along z. */
+  | { kind: "bar"; halfSpan: number; halfWidth: number };
 
 /** One straight piece of a nut body or screw head: the outline from `from` to `to` up the axis. */
 export type ThreadOutlineTier = { from: number; to: number; outline: ThreadOutline };
@@ -95,6 +97,11 @@ export function outlineRadius(outline: ThreadOutline, angle: number): number {
     }
     case "wing":
       return Math.max(outline.hubRadius, stadiumRadius(outline.halfSpan, outline.halfWidth, angle));
+    case "bar":
+      return Math.min(
+        Math.abs(Math.cos(angle)) > 1e-12 ? outline.halfSpan / Math.abs(Math.cos(angle)) : Infinity,
+        Math.abs(Math.sin(angle)) > 1e-12 ? outline.halfWidth / Math.abs(Math.sin(angle)) : Infinity,
+      );
   }
 }
 
@@ -112,6 +119,10 @@ function outlineCorners(outline: ThreadOutline): number[] {
       const cosine = (radius * radius + center * center - scallop * scallop) / (2 * radius * center);
       const half = Math.acos(Math.max(-1, Math.min(1, cosine)));
       return Array.from({ length: outline.lobes }, (_, index) => [scallopAngle(outline, index) - half, scallopAngle(outline, index) + half]).flat();
+    }
+    case "bar": {
+      const corner = Math.atan2(outline.halfWidth, outline.halfSpan);
+      return [corner, Math.PI - corner, Math.PI + corner, TWO_PI - corner];
     }
     case "wing": {
       const corners: number[] = [];
@@ -146,6 +157,8 @@ export function outlineExtents(outline: ThreadOutline): { x: number; z: number }
       return { x: outline.acrossFlats / Math.sqrt(3), z: outline.acrossFlats / 2 };
     case "square":
       return { x: outline.acrossFlats / 2, z: outline.acrossFlats / 2 };
+    case "bar":
+      return { x: outline.halfSpan, z: outline.halfWidth };
     case "wing":
       return { x: Math.max(outline.halfSpan, outline.hubRadius), z: Math.max(outline.halfWidth, outline.hubRadius) };
     case "knob": {

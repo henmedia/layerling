@@ -204,13 +204,17 @@ describe("tapered and leaning shapes: exact lofts", () => {
     ["a tapered, leaning round knurl with a large chamfer", shape("knurl", { height: 10, knurlPattern: "round", knurlCount: 18, knurlDepth: 0.6, knurlChamfer: 4, taperTopWidth: 16, taperTopDepth: 16, extrudeTopOffsetX: 3 })],
   ];
 
-  it.each(outlineCases)("builds %s where the display mesh stands, turned and mirrored too", (_name, source) => {
-    for (const placed of [source, { ...source, x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, rotationZ: 15, mirrorX: true }]) {
-      const { solid, expected } = body(placed);
-      expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-      trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.15));
-      expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.015);
-    }
+  const outlinePlacement = { x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, rotationZ: 15, mirrorX: true };
+  const outlinePlacements: Array<[string, string, WorkplaneShape]> = outlineCases.flatMap(([name, source]) => [
+    [name, "where the display mesh stands", source],
+    [name, "turned and mirrored", { ...source, ...outlinePlacement }],
+  ]);
+
+  it.each(outlinePlacements)("builds %s %s", (_name, _place, placed) => {
+    const { solid, expected } = body(placed);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.15));
+    expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.015);
   });
 
   // Antigravity round 33: a gable roof is its triangle pushed along the depth, like the wedge.
@@ -270,13 +274,11 @@ describe("tapered and leaning shapes: exact lofts", () => {
     trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.05));
   });
 
-  it("agrees with the display mesh turned, tipped over, mirrored and lifted", () => {
+  it.each(cases)("agrees with the display mesh for %s turned, tipped over, mirrored and lifted", (_name, source) => {
     const placement = { x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, rotationZ: 15, mirrorX: true };
-    for (const [, source] of cases) {
-      const { solid, expected } = body({ ...source, ...placement });
-      expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-      trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.05));
-    }
+    const { solid, expected } = body({ ...source, ...placement });
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.05));
   });
 
   it("takes a fillet on every edge of a tapered, leaning box and a chamfer on a tapered cylinder's rims", () => {
@@ -301,25 +303,39 @@ describe("tapered and leaning shapes: exact lofts", () => {
     ["a twisted tube", shape("tube", { width: 30, depth: 30, height: 20, bevel: 3, sides: 8, extrudeTwist: 45 })],
   ];
 
-  it.each(twistCases)("builds %s where the display mesh stands, turned and mirrored too", (_name, source) => {
-    for (const placed of [source, { ...source, x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, mirrorX: true }]) {
-      const { solid, expected } = body(placed);
-      expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-      trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.2));
-      expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.01);
-    }
+  const twistPlacement = { x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, mirrorX: true };
+  const twistPlacements: Array<[string, string, WorkplaneShape]> = twistCases.flatMap(([name, source]) => [
+    [name, "where the display mesh stands", source],
+    [name, "turned and mirrored", { ...source, ...twistPlacement }],
+  ]);
+
+  it.each(twistPlacements)("builds %s %s", (_name, _place, placed) => {
+    const { solid, expected } = body(placed);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.2));
+    expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.01);
   });
 
-  it("takes a fillet on every edge of a twisted box, a chamfer on its rims and a shell", () => {
-    const { solid } = body(shape("box", { width: 20, depth: 14, height: 30, extrudeTwist: 90 }));
+  const twistedBox = () => body(shape("box", { width: 20, depth: 14, height: 30, extrudeTwist: 90 })).solid;
+
+  it("takes a fillet on every edge of a twisted box", () => {
+    const solid = twistedBox();
     const edges = cad.getSubShapes(solid, "edge");
     const filleted = cad.fillet(solid, edges, 1);
     expect(cad.isValid(filleted)).toBe(true);
     expect(cad.getVolume(filleted)).toBeLessThan(cad.getVolume(solid));
+  });
+
+  it("takes a chamfer on a twisted box's rims", () => {
+    const solid = twistedBox();
     const top = cad.getSubShapes(solid, "face").reduce((best, face) => (cad.getBoundingBox(face).ymin > cad.getBoundingBox(best).ymin ? face : best));
     const rims = cad.getSubShapes(top, "edge");
     const chamfered = cad.chamfer(solid, rims, 1);
     expect(cad.isValid(chamfered)).toBe(true);
+  });
+
+  it("takes a shell on a twisted box", () => {
+    const solid = twistedBox();
     const shelled = shellSolid(cad, solid, 1.5, "top");
     expect(cad.isValid(shelled)).toBe(true);
     expect(cad.getVolume(shelled)).toBeLessThan(cad.getVolume(solid) * 0.6);
@@ -342,15 +358,18 @@ describe("tapered and leaning shapes: exact lofts", () => {
     ["a twisted oval tube", shape("tube", { width: 20, depth: 10, height: 30, bevel: 2, extrudeTwist: 45 }), Math.PI * (10 * 5 - 8 * 3)],
   ];
 
-  it.each(roundTwistCases)("builds %s with the volume its slices have, where the display mesh stands", (_name, source, area) => {
+  const roundTwistPlacements: Array<[string, string, WorkplaneShape, WorkplaneShape, number]> = roundTwistCases.flatMap(([name, source, area]) => [
+    [name, "where the display mesh stands", source, source, area],
+    [name, "turned and mirrored", source, { ...source, ...twistPlacement }, area],
+  ]);
+
+  it.each(roundTwistPlacements)("builds %s with the volume its slices have, %s", (_name, _place, source, placed, area) => {
     const taper = shapeTaperDimensions(source);
     const exact = taperedVolume(area, source.height, taper.bottomWidth / source.width, taper.bottomDepth / source.depth, taper.topWidth / source.width, taper.topDepth / source.depth);
-    for (const placed of [source, { ...source, x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, mirrorX: true }]) {
-      const { solid, expected } = body(placed);
-      expect(cad.getVolume(solid) / exact).toBeCloseTo(1, 4);
-      expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-      trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.2));
-    }
+    const { solid, expected } = body(placed);
+    expect(cad.getVolume(solid) / exact).toBeCloseTo(1, 4);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.2));
   });
 
   it("builds a twisted ellipse as two flat ends and four quarters, read back from a STEP file as the same solid", () => {
@@ -364,16 +383,39 @@ describe("tapered and leaning shapes: exact lofts", () => {
     expect(cad.getVolume(back) / (Math.PI * 10 * 5 * 30)).toBeCloseTo(1, 4);
   });
 
-  it("takes a fillet and a chamfer on a twisted ellipse's rim, a fillet on its seams and a shell", () => {
-    const { solid } = body(roundTwistCases[1][1]);
+  const twistedEllipseTopRim = (solid: ShapeHandle) => {
     const top = cad.getSubShapes(solid, "face").reduce((best, face) => (cad.getBoundingBox(face).ymin > cad.getBoundingBox(best).ymin ? face : best));
     const rim = cad.getSubShapes(top, "edge");
     expect(rim).toHaveLength(4);
-    for (const treated of [cad.fillet(solid, rim, 1), cad.chamfer(solid, rim, 1), cad.fillet(solid, cad.getSubShapes(solid, "edge"), 0.5)]) {
-      expect(cad.isValid(treated)).toBe(true);
-      expect(cad.getVolume(treated)).toBeLessThan(cad.getVolume(solid));
-      expect(cad.getVolume(treated)).toBeGreaterThan(cad.getVolume(solid) * 0.9);
-    }
+    return rim;
+  };
+
+  it("takes a fillet on a twisted ellipse's rim", () => {
+    const { solid } = body(roundTwistCases[1][1]);
+    const treated = cad.fillet(solid, twistedEllipseTopRim(solid), 1);
+    expect(cad.isValid(treated)).toBe(true);
+    expect(cad.getVolume(treated)).toBeLessThan(cad.getVolume(solid));
+    expect(cad.getVolume(treated)).toBeGreaterThan(cad.getVolume(solid) * 0.9);
+  }, 300_000);
+
+  it("takes a chamfer on a twisted ellipse's rim", () => {
+    const { solid } = body(roundTwistCases[1][1]);
+    const treated = cad.chamfer(solid, twistedEllipseTopRim(solid), 1);
+    expect(cad.isValid(treated)).toBe(true);
+    expect(cad.getVolume(treated)).toBeLessThan(cad.getVolume(solid));
+    expect(cad.getVolume(treated)).toBeGreaterThan(cad.getVolume(solid) * 0.9);
+  }, 300_000);
+
+  it("takes a fillet on a twisted ellipse's seams and rims", () => {
+    const { solid } = body(roundTwistCases[1][1]);
+    const treated = cad.fillet(solid, cad.getSubShapes(solid, "edge"), 0.5);
+    expect(cad.isValid(treated)).toBe(true);
+    expect(cad.getVolume(treated)).toBeLessThan(cad.getVolume(solid));
+    expect(cad.getVolume(treated)).toBeGreaterThan(cad.getVolume(solid) * 0.9);
+  }, 300_000);
+
+  it("takes a shell on a twisted ellipse", () => {
+    const { solid } = body(roundTwistCases[1][1]);
     const shelled = shellSolid(cad, solid, 1.5, "top");
     expect(cad.isValid(shelled)).toBe(true);
     expect(cad.getVolume(shelled)).toBeLessThan(cad.getVolume(solid) * 0.7);

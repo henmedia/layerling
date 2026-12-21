@@ -128,7 +128,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |
-| `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
+| `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
 | `layerling_make_cable_channel` | menjalankan saluran bulat untuk kabel melalui jasad dari pintu masuk ke pintu keluar, mencari laluannya sendiri dengan selekoh lembut (Saluran kabel) |
 | `layerling_loft_sketches` | menyambungkan dua jasad lakaran menjadi bentuk loteng dari satu garis luar ke garis luar yang lain (Loteng lakaran) |
 | `layerling_separate_parts` | mengasingkan bentuk kepada bahagian longgarnya, jasad lakaran kepada satu jasad bagi setiap garis luar |
@@ -152,6 +152,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_create_sbc_board` | meletakkan papan SBC mengikut saiz sebenar, seperti {{ui:shape.sbcBoard}} dalam pustaka bentuk - 27 papan termasuk Raspberry Pi, Pico, Arduino, ESP32 dan BIGTREETECH Pi, bersama lubang dan penyambungnya, kelegaan di sekeliling penyambung tepi, kedudukannya serta sebagai lubang untuk memotong bekas |
 | `layerling_create_fan` | meletakkan kipas mengikut saiz sebenar, seperti {{ui:shape.fan}} dalam pustaka bentuk - 16 penghembus jejarian dan kipas paksi (seperti penghembus 5015 atau kipas paksi 30 x 10); salur masuk, salur keluar dan lubang skrunya boleh memanjang keluar untuk menembusi dinding |
 | `layerling_create_folding_handle` | meletakkan pemegang bawa lipat, seperti {{ui:shape.foldingHandle}} dalam pustaka bentuk: dicetak terus di tempat bersama cuping dan pinnya, di atas permukaan atau terbenam dalam dulangnya sendiri |
+| `layerling_create_energy_chain` | meletakkan rantai kabel, seperti {{ui:shape.energyChain}} dalam pustaka bentuk: mata rantainya dalam pilin dicetak sekeping, 10 × 15 atau 15 × 20, dengan kepingan hujung dan pintu jika mahu |
 | `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya |
 | `layerling_measure_section` | mengukur pada satah pemotongan antara dua titik yang melekap pada garis luar - ketebalan dinding, jurang, padanan |
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
@@ -164,6 +165,9 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_add_reference_points` | menandakan titik rujukan - di tengah, bucu atau pertengahan tepi objek, atau pada kedudukan tepat - tempat bentuk boleh melekap |
 | `layerling_list_reference_points` | menyenaraikan titik rujukan bersama id dan kedudukannya |
 | `layerling_remove_reference_points` | memadamkan titik rujukan mengikut id, atau kesemuanya |
+| `layerling_add_guide_lines` | menambah garis panduan putus-putus selari dengan tepi muka atas (dengan ofset dalam mm) atau antara koordinat tepat |
+| `layerling_list_guide_lines` | menyenaraikan garis panduan dengan id dan titik hujungnya |
+| `layerling_remove_guide_lines` | memadam garis panduan mengikut id atau kesemuanya |
 | `layerling_list_notes` | membaca nota pengguna bersama teksnya, jasad yang dipinkan kepadanya dan sama ada ia merupakan permintaan untuk AI |
 | `layerling_wait_for_notes` | menunggu sehingga anda menanda {{ui:note.forAi}} pada nota, dan menyerahkan permintaan itu serta-merta |
 | `layerling_add_note` | meletakkan nota pada model, dipinkan pada objek atau bebas di atas plat |
@@ -182,6 +186,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh) |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |
@@ -192,14 +197,14 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_history_steps` | memadamkan keadaan tunggal dalam sejarah buat selama-lamanya, tidak sesekali keadaan semasa, seperti tong sampah di sebelah langkah dalam senarai paparan Sejarah; memerlukan `steps` dan `confirm: true` |
 | `layerling_list_backups` | menyenaraikan sandaran automatik (Versi terdahulu) bagi reka bentuk yang terbuka, atau dengan `all: true` bagi setiap reka bentuk dalam pelayar ini |
 | `layerling_open_backup` | membuka sandaran mengikut `id` tersebut sebagai reka bentuk baharu, tidak pernah terikat dengan fail asal |
-| `layerling_set_history_view` | meninjau kembali keadaan projek yang terdahulu, seperti paparan Sejarah (reka bentuk sebenar kekal tidak disentuh; alat pengubahsuaian menunggu sehingga ia ditutup) |
+| `layerling_set_history_view` | meninjau kembali keadaan projek yang terdahulu, seperti paparan Sejarah (reka bentuk sebenar kekal tidak disentuh; alat yang mengubah reka bentuk memulangkan ralat sehingga ia ditutup) |
 | `layerling_restore_from_history` | membawa objek (juga bahagian dalam kumpulan) kembali daripada keadaan terdahulu ke dalam reka bentuk sebagai salinan, seperti Bawa ke dalam reka bentuk dalam paparan Sejarah - satu langkah yang boleh dibatalkan oleh buat asal |
 | `layerling_export_section_svg` | mengembalikan garis luar pada satah pemotongan sebagai SVG pada skala 1:1, daripada jasad yang sama seperti eksport |
 | `layerling_sketch_from_section` | membuat lakaran daripada garis luar pada satah pemotongan, terbaring di atas potongan itu: dibuka dalam editor untuk diubah, atau dibina serta-merta menjadi jasad dengan ketinggian yang diberikan |
 | `layerling_sketch_from_face` | membuat lakaran daripada garis luar satu sisi rata objek, termasuk lubang, terbaring di atas sisi itu: dibuka dalam editor untuk diubah, atau dibina serta-merta menjadi jasad dengan ketinggian yang diberikan |
 | `layerling_sketch_from_outline` | membuat lakaran daripada garis luar keseluruhan objek yang dilihat terus ke atas satah kerja semasa, terbaring di atasnya: dibuka dalam editor untuk diubah, atau dibina serta-merta menjadi jasad dengan ketinggian yang diberikan |
 | `layerling_export_drawing` | membuat lukisan bengkel bagi eksport "2D": tiga paparan pada skala 1:1 di atas helaian ISO dengan saiz keseluruhan dan jadual gerek bulat, sebagai teks SVG atau PDF |
-| `layerling_export_mesh` | menulis fail tetingkap eksport sebagai STL, 3MF, OBJ, STEP, SVG (pandangan atas, tapak, tepi kelihatan atau paparan semasa sebagai garisan) atau DXF untuk pemotongan laser, daripada jasad yang sama; ke laluan pada komputer ini, atau sebagai base64 |
+| `layerling_export_mesh` | menulis fail tetingkap eksport sebagai STL, 3MF, OBJ, STEP, SVG (pandangan atas, tapak, tepi kelihatan atau paparan semasa sebagai garisan) atau DXF untuk pemotongan laser, daripada jasad yang sama; ke laluan pada komputer ini, atau sebagai base64; fail sedia ada hanya diganti dengan `overwrite` |
 | `layerling_save_project` | menyimpan keseluruhan reka bentuk boleh sunting sebagai fail .lyl pada laluan di komputer tempat pelayan MCP berjalan, tanpa dialog; fail sedia ada hanya diganti dengan `overwrite`, ia ditulis melalui fail sementara, dan sasaran Ctrl+S dalam editor kekal seperti sedia ada |
 | `layerling_open_project` | membuka fail .lyl yang disimpan daripada laluan di komputer tempat pelayan MCP berjalan sebagai reka bentuk baharu, seperti apabila anda membuka fail itu sendiri; reka bentuk baharu tidak terikat pada fail tersebut, jadi perubahan ditulis semula dengan `layerling_save_project` ke laluan yang sama dengan `overwrite` |
 | `layerling_list_attachments` | menyenaraikan fail yang dilampirkan pada reka bentuk (nama, jenis, saiz), seperti yang ditunjukkan oleh panel Lampiran |

@@ -5,7 +5,7 @@ summary: Başkalarının layerling hakkında hazırladığı videolar.
 
 ## Başkaları tarafından yapılanlar
 
-Bu videolar bu projeye ait değildir. Bağlantılar YouTube'u yeni bir sekmede açar; siz tıklayana kadar oradan hiçbir şey yüklenmez.
+Bu videolar bu projeye ait değildir. Bağlantılar YouTube'u açar; siz tıklayana kadar oradan hiçbir şey yüklenmez.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (İngilizce). Bir Tinkercad kullanıcısının hazırladığı, şimdiye kadar layerling'e yaklaşık 23 dakikalık bir bakış (Tinkercad'i genişleten, tarayıcı tabanlı ücretsiz CAD), özelliklerine daha derin bir inceleme ve 3D baskı vida dişleri üzerine kısa bir güncelleme içeren oynatma listesi.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (İngilizce). layerling hakkında bir seri; şimdiye kadar "Tinkercad alternative / upgrade? Introducing Layerling!", Tinkercad'den gelenler için bir genel bakış ve çizim araçları üzerine "Layerling Sketch Tools!" videolarını içeriyor.

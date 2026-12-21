@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
@@ -335,6 +336,9 @@ export function ObjectListPanel({
     if (shape.name?.trim()) return displayShapeName(shape);
     if (shape.groupedShapes?.length) return t("shape.group");
     if (shape.importedMesh) return t("shape.importedMesh");
+    if (shape.kind === "archPart" || (shape.kind === "polygon" && shape.polygonRoof) || ((shape.kind === "tube" || shape.kind === "ring") && shape.washer)) {
+      return displayShapeName(shape);
+    }
     const key = `shape.${shape.kind}` as MessageKey;
     const translated = t(key);
     return translated || shape.kind;
@@ -542,9 +546,24 @@ export function ObjectListPanel({
       ...list.filter((entry) => entry.folder === undefined),
     ];
   }, [listedShapes, foldersOn, order, language]);
-  const folderOpen = (folder: string) => Boolean(query) || !closedFolders.includes(folder);
+  const closedFolderSet = useMemo(() => new Set(closedFolders), [closedFolders]);
+  const folderOpen = (folder: string) => Boolean(query) || !closedFolderSet.has(folder);
+  const allByFolder = useMemo(() => {
+    const map = new Map<string, WorkplaneShape[]>();
+    for (const shape of shapes) {
+      const folder = shape.listFolder;
+      if (!folder) continue;
+      const list = map.get(folder);
+      if (list) list.push(shape);
+      else map.set(folder, [shape]);
+    }
+    return map;
+  }, [shapes]);
   /** The objects with a row of their own on screen, top to bottom: what a Shift-click runs over. */
-  const shownIds = entries.flatMap((entry) => (entry.folder === undefined ? [entry.shape.id] : folderOpen(entry.folder) ? entry.shapes.map((shape) => shape.id) : []));
+  const shownIds = useMemo(
+    () => entries.flatMap((entry) => (entry.folder === undefined ? [entry.shape.id] : Boolean(query) || !closedFolderSet.has(entry.folder) ? entry.shapes.map((shape) => shape.id) : [])),
+    [entries, query, closedFolderSet],
+  );
 
   // The handle on each row puts a shape elsewhere in the design's own order; a sorted or filtered list has no such order to change.
   const canReorder = Boolean(onMoveShape) && order === "added" && !query && !plateFilter
@@ -556,7 +575,7 @@ export function ObjectListPanel({
   const [dropTarget, setDropTarget] = useState<DropTarget | undefined>(undefined);
   const dropIntoId = dropTarget && "into" in dropTarget ? dropTarget.into : undefined;
   // The same as a ref, so a quick press and release still finds it before the next render; `fromGroup` for a group's part.
-  const draggedRef = useRef<{ id: string; fromGroup?: string; folder?: string } | null>(null);
+  const draggedRef = useRef<{ id: string; pointerId: number; fromGroup?: string; folder?: string } | null>(null);
   const listWrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const shownIdsRef = useRef(shownIds);
@@ -655,14 +674,14 @@ export function ObjectListPanel({
     if (e.button !== 0) return;
     e.stopPropagation();
     capturePointer(e.currentTarget, e.pointerId);
-    draggedRef.current = { id, fromGroup, folder };
+    draggedRef.current = { id, pointerId: e.pointerId, fromGroup, folder };
     setDraggedId(id);
     setDraggedFrom(fromGroup);
     setDropTarget(undefined);
   };
 
   const moveDrag = (e: PointerEvent<HTMLElement>) => {
-    if (!draggedRef.current) return;
+    if (!draggedRef.current || draggedRef.current.pointerId !== e.pointerId) return;
     const next = dropTargetAt(e.clientY, draggedRef.current);
     // The same place as before keeps the list as it is: no render on every move of the pointer.
     setDropTarget((previous) => (previous && sameDropTarget(previous, next) ? previous : next));
@@ -670,11 +689,12 @@ export function ObjectListPanel({
 
   const endDrag = (e: PointerEvent<HTMLElement>, drop: boolean) => {
     const dragged = draggedRef.current;
+    if (!dragged || dragged.pointerId !== e.pointerId) return;
     draggedRef.current = null;
     setDraggedId(null);
     setDraggedFrom(undefined);
     setDropTarget(undefined);
-    if (!dragged || !drop) return;
+    if (!drop) return;
     const target = dropTargetAt(e.clientY, dragged);
     const { id, fromGroup, folder } = dragged;
     if (folder !== undefined) {
@@ -821,6 +841,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
             >
               <GripVertical size={12} />
             </button>
@@ -862,7 +883,7 @@ export function ObjectListPanel({
     const open = folderOpen(folder);
     // Everything in it, also what a search or the plate filter leaves out: the buttons act on the whole folder.
     // A click on the row selects only what is listed, so Delete takes nothing that is out of sight.
-    const all = shapes.filter((shape) => shape.listFolder === folder);
+    const all = allByFolder.get(folder) ?? members;
     const allSelected = members.every((shape) => selectedSet.has(shape.id));
     const allHidden = all.every((shape) => shape.hidden);
     const allLocked = all.every((shape) => shape.locked);
@@ -881,13 +902,17 @@ export function ObjectListPanel({
         role="option"
         aria-selected={allSelected}
         onMouseDown={(e) => {
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // The folder's row selects what it lists; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
           const ids = members.map((shape) => shape.id);
           const adding = e.ctrlKey || e.metaKey || e.shiftKey || multiSelect;
-          const next = !adding ? ids : allSelected ? selectedIds.filter((id) => !ids.includes(id)) : [...selectedIds.filter((id) => !ids.includes(id)), ...ids];
+          const idSet = adding ? new Set(ids) : null;
+          const next = !idSet ? ids : allSelected ? selectedIds.filter((id) => !idSet.has(id)) : [...selectedIds.filter((id) => !idSet.has(id)), ...ids];
           onSelectShape(next, "replace");
         }}
       >
@@ -903,6 +928,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
               onKeyDown={(e) => {
                 if (e.key.startsWith("Arrow")) {
                   e.stopPropagation();
@@ -1046,7 +1072,10 @@ export function ObjectListPanel({
         aria-selected={isSelected}
         onMouseDown={(e) => {
           // Shift- and Ctrl-click would otherwise highlight text across the rows.
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // Not on to the folder's row around it, which would select the whole folder.
@@ -1067,6 +1096,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
               onKeyDown={(e) => handleKeyDown(shape.id, e)}
             >
               <GripVertical size={14} />

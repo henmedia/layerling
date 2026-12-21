@@ -96,7 +96,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### layerling 没有网络能用吗？
 
-能。首次访问之后，没有网络也能启动，最好安装为应用。只有一样东西要到第一次需要时才加载：首次导出 STEP 时用到的 CAD 内核，约 22 MB。
+能。首次访问之后，没有网络也能启动，最好安装为应用——离线副本在后台保存完毕后，CAD 内核也会保留在你的电脑上。只有日文和中文字符集以及指南中的图片会按需获取。
 
 更多：[安装为应用](chapter:offline-and-install#installing-as-an-app)
 
@@ -120,7 +120,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### 我的 3D 鼠标无法识别，或者旋转方向反了，怎么办？
 
-在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。
+在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驱动程序 3DxWare 时，请改为勾选 {{ui:workspace.spaceMouse3dx}}：这样 3DxWare 会在所有浏览器中移动视图，鼠标按键也可以运行在 3DxWare 设置中指定的 layerling 命令。
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
@@ -129,6 +129,30 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 顶面总是把视图转到打印板正面朝下的方向。如果你之前是从后面或侧面看的，设计就会为此转过来。要让视图保持当前的旋转，请打开设置，在{{ui:workspace.appearance}}下开启{{ui:workspace.viewCubeKeepsTurn}}：之后顶面和底面以及 [[5]] 和 [[6]] 键会正对下方或上方，并保留旋转，取整到最近的四分之一圈。
 
 更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
+### 点击视图立方体的侧面后会锁定视图，如何自由旋转？
+
+开启 {{ui:workspace.viewCubeLocksSideView}} 后（默认关闭），点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击立方体上的锁图标或再次点击同一侧面解除。如果希望转向后立即自由旋转，请打开设置，在 {{ui:workspace.appearance}} 下关闭 {{ui:workspace.viewCubeLocksSideView}}。适用于此浏览器中的所有设计。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
+### 为什么两个共面表面会闪烁，或者如何看出两个面处于同一平面？
+
+打开设置，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。默认设置为 {{ui:workspace.flushFacesHatch}}，既可防止共面表面闪烁，又会用平稳的斜向剖面线标出所选物体与所有其他可见物体重叠的平面（超过 20,000 个三角形的非常精细的网格会被跳过）。如果希望画面稳定且不显示任何标记，请选择 {{ui:workspace.flushFacesCalm}}；选择 {{ui:workspace.flushFacesFlicker}} 则恢复之前的闪烁效果（因显卡和浏览器而异）。
+
+更多： [外观：坐标轴箭头与边线](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
+### 尺寸或手柄挡住了我的小零件，怎样隐藏？
+
+按 [[Q]] 隐藏尺寸，按 [[Shift+Q]] 隐藏选中项周围的手柄；再按一次即可恢复。此时方向键和拖动仍然可用，按住 [[V]] 可暂时显示全部内容。如需隐藏更多内容（如网格或参考线），请使用视图栏中的{{ui:detail.title}}。
+
+更多：[细节级别](chapter:view-and-workplane#detail-level)
+
+### 我可以把工具面板或菜单移到第二个显示器上吗？
+
+不行。因为 layerling 运行在浏览器中，而不是原生桌面应用，浏览器不允许将面板拖出浏览器窗口放到另一块屏幕上，并且由于弹窗和独立窗口常被滥用，浏览器会对它们加以限制，而且各浏览器的处理方式也不同。将交互式菜单放到独立的浏览器窗口中，还会导致无法把形状拖到工作平面上、抢走快捷键的键盘焦点，并引入因浏览器而异的错误。双屏使用时，可以点击视图栏中的 {{ui:camera.secondView}}，在单独的窗口中打开设计的第二个 3D 视图；在主窗口内，工具面板也可以自由移动或折叠，为工作平面留出空间。
+
+更多：[在单独的窗口中显示第二视图](chapter:view-and-workplane#a-second-view-in-its-own-window)
 
 ## AI
 
@@ -190,13 +214,13 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 浏览器的存储空间满了怎么办？
 
-不要关闭或重新加载标签页：最新的更改只存在于那里。先通过导出为 .lyl 保留一份副本。然后腾出空间：在历史记录视图中删除步骤，移除不再需要的设计，或者先备份再删除它们。
+不要关闭或重新加载标签页：最新的更改只存在于那里。先通过导出为 .lyl 保留一份副本。编辑器中的红色提示为此提供了按钮 {{ui:notice.designNotSavedSaveCopy}}：它会下载设计当前的样子，不含历史记录，即使存储空间已满也能使用。然后腾出空间：在历史记录视图中删除步骤，移除不再需要的设计，或者先备份再删除它们。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
 ### 存储空间几乎是空的，设计却保存不了，怎么办？
 
-这说明浏览器为 layerling.com 保留的存储已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
+这说明浏览器为 layerling.com 保留的存储可能已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -258,7 +282,7 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 怎样正确导入 SVG？
 
-SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式中修改。导入前请在导入窗口中输入以毫米为单位的宽度；不填数字则保持它自身的尺寸。自相交的轮廓无法成为实体，会被略过并计数：请在绘图程序中合并重叠的部分并闭合轮廓，然后重新导入。如果轮廓无法构建成精确实体，SVG 会以网格形式导入，编辑器会提示：网格没有填充设置，也没有 {{ui:nameTag.makeLayers}}。
+SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式中修改。导入前请在导入窗口中输入以毫米为单位的宽度；不填数字则保持它自身的尺寸。自相交的轮廓无法成为实体，会被略过并计数：请在绘图程序中合并重叠的部分并闭合轮廓，然后重新导入。如果轮廓无法构建成精确实体，SVG 会以网格形式导入，编辑器会提示：网格没有填充设置，也没有 {{ui:nameTag.makeLayers}}。请先在绘图软件中把文字转换为路径：仍是文本的字母不会被读取。
 
 更多：[导入](chapter:files-and-saving#importing)
 
@@ -318,7 +342,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么拉一侧时圆柱仍然是圆的？
 
-圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，以及旋转过或已分组的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
+圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，经过包裹、切块或分组的圆柱，以及已经转为网格的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
 
 更多：[形状的设置](chapter:shapes#the-shape-s-settings)
 
@@ -368,9 +392,15 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 怎样在三角形正中间开孔？
 
-{{ui:editor.tool.align}}是按包住形状的外框来居中的。对三角形来说，这个外框的中心并不是到三个角距离相等的点，而轴或螺丝正应该放在那一点。对于三条边相等的{{ui:shape.polygon}}：先用{{ui:editor.tool.align}}让孔在左右和前后方向居中，再把孔朝沿{{ui:prop.width}}方向的那条平边移动{{ui:prop.length}}除以 6 的距离。请在旋转三角形之前完成。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时三条边相等：宽 30 mm 时长为 25.98 mm，孔移动 4.33 mm。
+{{ui:editor.tool.align}}已经会按三边{{ui:shape.polygon}}自身的自然几何中心（即到三个角距离相等、轴或螺丝正应该放置的那一点）来居中。只需用{{ui:editor.tool.align}}让孔在左右和前后方向居中，孔就会正好落在正中间，无需额外移动。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时，{{ui:shape.polygon}}的三条边相等：宽 30 mm 时长为 25.98 mm。
 
 更多：[放置与调整形状](chapter:shapes#adding-a-shape)
+
+### 为什么我的草图线条又细又是虚线，而且生成不出实体？
+
+{{ui:sketch.group.draw}}组里的{{ui:sketch.construction}}处于开启状态：此时新画的线是构造线，以细虚线显示，永远不会成为实体的一部分。用它的按钮或按 [[6]]（没有正在画线时）将其关闭。已经画好的线，单击它并选择{{ui:sketch.makeSolid}}即可变回普通线；多条线请先用{{ui:sketch.select}}框选。然后闭合轮廓，单击{{ui:sketch.finishSketch}}。
+
+更多：[构造线](chapter:sketches#construction-lines)
 
 ### 由草图生成的实体有多高，怎样修改？
 
@@ -420,11 +450,35 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[包裹到圆柱](chapter:shapes#wrapping-around-a-cylinder)
 
+### 我找不到某个零件了，它在哪里？
+
+它很可能在离平台很远的地方。打开对象列表（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），点击该零件并按 [[F]]：无论多远，视图都会转到它那里。要把它移回平台，请在其设置的 {{ui:inspector.position}} 中将 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填为 0。如果名称旁的眼睛带有斜线，说明该零件只是被隐藏了；点击眼睛即可重新显示。
+
+更多：[对象列表](chapter:select-and-arrange#the-object-list)
+
+### 如何在尺寸输入框中输入单位或百分比？
+
+任意长度字段都支持在数字后加单位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）并自动换算为当前字段的单位，也支持英寸分数（`1 5/8 in`）、多单位组合（`1 ft 2 in`）以及加减运算（`1 in + 3 mm`）。百分比按当前值计算：`50%` 减半，`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 这样带百分号的加法不会被读取，因为它既可能表示 10.1 也可能表示 11——请改输入 `110%` 或 `10*1.1`。
+
+更多：[形状](chapter:shapes#the-shape-s-settings)
+
+### 如何把文字平齐地嵌入另一个零件?
+
+放好文字,让它伸入零件的深度等于你想要的嵌入深度,并使它的顶面与表面齐平。选中文字和零件,点击{{ui:editor.tool.cutOut}},让{{ui:cutOut.clearance}}保持为 0,再点击{{ui:cutOut.apply}}:零件上会出现一个字形的凹槽,文字作为独立的实体平齐地留在其中,你可以给它换一种颜色,或用另一种耗材打印。徽标或任何其他实心体也是同样的做法。
+
+更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？
 
 给打印机用 3MF 或 STL。3MF 把每个实体保留为一个带名称和颜色的部件；STL 是单一颜色的一个网格。OBJ 也能携带颜色。STEP 用于其他 CAD 程序：它包含带圆角和倒角的精确几何。
+
+更多：[导出](chapter:files-and-saving#exporting)
+
+### 为什么我的 STL 大了或小了十倍？
+
+STL 文件不带单位，只有数字。layerling 按毫米写入。若某个程序把这些数字当作厘米读取，模型就会大十倍。在该程序导入时选择毫米，或导出会写明单位的 3MF。如果 3MF 也偏大，请检查 layerling 中的单位：在{{ui:workspace.title}}中选择{{ui:scale.centimeters}}时，10 表示 100 毫米。 如果程序把这些数字当作英寸读取,模型会显得大 25.4 倍:一个高 3.5 英寸(88.9 毫米)的零件会以约 90 英寸导入。请在那里同样选择毫米。
 
 更多：[导出](chapter:files-and-saving#exporting)
 
@@ -440,7 +494,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 任意另外两种颜色可在 {{ui:export.colors.combine}} 下合并：选择要去掉的颜色和它变成的颜色。这样也能去掉一种几乎处处都被涂盖、最后一点残留却仍成为单独耗材的颜色。
 要把 3MF 导入已经打开的 Bambu Studio 项目吗？这时 Bambu Studio 会保留项目的耗材，并按文件中的编号给上色的面上色：文件中为耗材 2 的粉色，会落在项目的耗材 2 上。所以请在导出窗口中为每种颜色选择它在打印机中所在耗材的编号。设计会记住这些编号；没有颜色使用的编号在文件中成为未使用的耗材，{{ui:export.colors.renumber}} 会把颜色恢复为原来的顺序。
 
-如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。
+如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。如果扁平的彩色层上下叠放，最好保持为独立实体或捆绑：组合后，切片软件中的颜色可能渗到下面的层。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 

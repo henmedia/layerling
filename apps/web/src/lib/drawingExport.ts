@@ -61,6 +61,68 @@ export function drawingBoreRows(drawing: Pick<GeneratedDrawing, "views">): Drawi
   })));
 }
 
+/** The circle [x, y, radius] through the point at `start` and the two that stand farthest off it, if every point is on it. */
+function circleFrom(ring: readonly THREE.Vector3[], start: number): [number, number, number] | null {
+  const a = ring[start]!;
+  const b = ring.reduce((best, p) => p.distanceToSquared(a) > best.distanceToSquared(a) ? p : best, a);
+  const c = ring.reduce((best, p) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x))
+    > Math.abs((b.x - a.x) * (best.y - a.y) - (b.y - a.y) * (best.x - a.x)) ? p : best, a);
+  const bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y;
+  const determinant = 2 * (bx * cy - by * cx);
+  if (Math.abs(determinant) < 1e-9) return null;
+  const x = a.x + (cy * (bx * bx + by * by) - by * (cx * cx + cy * cy)) / determinant;
+  const y = a.y + (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by)) / determinant;
+  const radius = Math.hypot(a.x - x, a.y - y);
+  return radius < 1e-4 || ring.some((p) => Math.abs(Math.hypot(p.x - x, p.y - y) - radius) > Math.max(0.001, radius * 0.0001)) ? null : [x, y, radius];
+}
+
+/**
+ * Fallback bore fit when a curved surface or cross-bore slices mid-facet across a polygonal cylinder,
+ * placing intersection vertices inside the circumscribed circle by up to the chord sagitta R*(1-cos(pi/N)).
+ * Every wall face of a regular N-gon bore still lies at the same inward apothem from its centre.
+ */
+function circleFromWalls(
+  componentWalls: readonly { normal: THREE.Vector3; midpoint: THREE.Vector3 }[],
+  ring: readonly THREE.Vector3[],
+): [number, number, number] | null {
+  if (componentWalls.length < 8) return null;
+  let mx0 = 0, my0 = 0;
+  for (const wall of componentWalls) { mx0 += wall.midpoint.x; my0 += wall.midpoint.y; }
+  mx0 /= componentWalls.length;
+  my0 /= componentWalls.length;
+  let s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (const wall of componentWalls) {
+    const nx = wall.normal.x, ny = wall.normal.y;
+    const rhs = nx * (wall.midpoint.x - mx0) + ny * (wall.midpoint.y - my0);
+    s00 += nx * nx; s01 += nx * ny; s02 += nx;
+    s11 += ny * ny; s12 += ny; s22 += 1;
+    b0 += nx * rhs; b1 += ny * rhs; b2 += rhs;
+  }
+  const det = s00 * (s11 * s22 - s12 * s12) - s01 * (s01 * s22 - s12 * s02) + s02 * (s01 * s12 - s11 * s02);
+  if (Math.abs(det) < 1e-9) return null;
+  const x = mx0 + (b0 * (s11 * s22 - s12 * s12) - s01 * (b1 * s22 - s12 * b2) + s02 * (b1 * s12 - s11 * b2)) / det;
+  const y = my0 + (s00 * (b1 * s22 - s12 * b2) - b0 * (s01 * s22 - s12 * s02) + s02 * (s01 * b2 - b1 * s02)) / det;
+  const apothem = -(s00 * (s11 * b2 - b1 * s12) - s01 * (s01 * b2 - b1 * s02) + b0 * (s01 * s12 - s11 * s02)) / det;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(apothem) || apothem < 1e-4) return null;
+  const planeTol = Math.max(0.001, apothem * 0.0002);
+  const normalAngles = new Set<number>();
+  for (const wall of componentWalls) {
+    const dist = wall.normal.x * (x - wall.midpoint.x) + wall.normal.y * (y - wall.midpoint.y);
+    if (Math.abs(dist - apothem) > planeTol) return null;
+    normalAngles.add(Math.round(Math.atan2(wall.normal.y, wall.normal.x) * 100));
+  }
+  if (normalAngles.size < 8) return null;
+  let minR = Infinity, maxR = 0;
+  for (const p of ring) {
+    const r = Math.hypot(p.x - x, p.y - y);
+    if (r < minR) minR = r;
+    if (r > maxR) maxR = r;
+  }
+  if (minR < apothem - planeTol || maxR > apothem / Math.cos(Math.PI / 8) + planeTol) return null;
+  return [x, y, maxR];
+}
+
 /** Recognize complete, inward-facing cylindrical walls, not outside bosses.
  * Connected walls are fitted in view space so booleans/imported meshes work too.
  * Only round bores parallel to a standard view axis are called out. */
@@ -121,50 +183,65 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       }
       return point;
     };
-    const walls: { ids: number[]; normal: THREE.Vector3; midpoint: THREE.Vector3 }[] = [];
-    const adjacent = new Map<number, number[]>();
-    wallFaces.forEach((f, index) => {
+    const walls = wallFaces.map((f, index) => {
       const face = mesh.faces[f]!;
-      const faceIds = [ids[face[0]]!, ids[face[1]]!, ids[face[2]]!];
-      walls.push({ ids: faceIds, normal: wallNormals[index]!, midpoint: wallMidpoints[index]! });
-      faceIds.forEach((id) => { const list = adjacent.get(id) ?? []; list.push(index); adjacent.set(id, list); });
+      return { ids: [ids[face[0]]!, ids[face[1]]!, ids[face[2]]!], normal: wallNormals[index]!, midpoint: wallMidpoints[index]! };
     });
-    const visited = new Set<number>();
-    for (let start = 0; start < walls.length; start++) {
-      if (visited.has(start)) continue;
-      const component = [start]; visited.add(start);
-      for (let i = 0; i < component.length; i++) {
-        for (const id of walls[component[i]]!.ids) for (const neighbor of adjacent.get(id) ?? []) {
-          if (!visited.has(neighbor)) { visited.add(neighbor); component.push(neighbor); }
+    /** The walls of `among` in connected pieces, two walls being neighbours when they share one of their keys. */
+    const connected = (among: readonly number[], keysOf: (wall: number) => readonly number[]) => {
+      const adjacent = new Map<number, number[]>();
+      for (const wall of among) for (const key of keysOf(wall)) { const list = adjacent.get(key); if (list) list.push(wall); else adjacent.set(key, [wall]); }
+      const visited = new Set<number>();
+      const components: number[][] = [];
+      for (const start of among) {
+        if (visited.has(start)) continue;
+        const component = [start]; visited.add(start);
+        for (let i = 0; i < component.length; i++) {
+          for (const key of keysOf(component[i]!)) for (const neighbor of adjacent.get(key)!) {
+            if (!visited.has(neighbor)) { visited.add(neighbor); component.push(neighbor); }
+          }
         }
+        components.push(component);
       }
+      return components;
+    };
+    /** Whether these walls are one round hole, which is then listed. */
+    const takeHole = (component: readonly number[]) => {
       const points = new Map<string, THREE.Vector3>();
       component.forEach((i) => walls[i]!.ids.forEach((id) => {
         const p = vertices(id);
         points.set(`${Math.round(p.x * 100000)},${Math.round(p.y * 100000)}`, p);
       }));
       const ring = [...points.values()];
-      if (ring.length < 8) continue;
-      // Three well-separated points determine the circle; every vertex must fit.
-      const a = ring[0]!;
-      const b = ring.reduce((best, p) => p.distanceToSquared(a) > best.distanceToSquared(a) ? p : best, a);
-      const c = ring.reduce((best, p) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x))
-        > Math.abs((b.x - a.x) * (best.y - a.y) - (b.y - a.y) * (best.x - a.x)) ? p : best, a);
-      const bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y;
-      const determinant = 2 * (bx * cy - by * cx);
-      if (Math.abs(determinant) < 1e-9) continue;
-      const x = a.x + (cy * (bx * bx + by * by) - by * (cx * cx + cy * cy)) / determinant;
-      const y = a.y + (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by)) / determinant;
-      const radius = Math.hypot(a.x - x, a.y - y);
-      if (radius < 1e-4 || ring.some((p) => Math.abs(Math.hypot(p.x - x, p.y - y) - radius) > Math.max(0.001, radius * 0.0001))) continue;
+      if (ring.length < 8) return false;
+      // Three well-separated points determine the circle; every vertex must fit. From another start when they do not: a
+      // corner beside the bore that nicks its rim leaves a point a hair off the circle, and one drawn through it misses.
+      // When a curved surface or cross-bore cuts mid-facet across a polygonal cylinder, fall back to fitting the wall planes.
+      const circle = [0, 1 / 3, 2 / 3].reduce<[number, number, number] | null>((found, share) => found ?? circleFrom(ring, Math.floor(ring.length * share)), null)
+        ?? circleFromWalls(component.map((i) => walls[i]!), ring);
+      if (!circle) return false;
+      const [x, y, radius] = circle;
       const angles = ring.map((p) => Math.atan2(p.y - y, p.x - x)).sort((a, b) => a - b);
-      if (angles.some((angle, i) => (i + 1 < angles.length ? angles[i + 1]! : angles[0]! + 2 * Math.PI) - angle > Math.PI / 2)) continue;
+      if (angles.some((angle, i) => (i + 1 < angles.length ? angles[i + 1]! : angles[0]! + 2 * Math.PI) - angle > Math.PI / 2)) return false;
       if (!component.every((i) => {
         const wall = walls[i]!;
         return wall.normal.x * (wall.midpoint.x - x) + wall.normal.y * (wall.midpoint.y - y) < -radius * 0.5;
-      })) continue;
+      })) return false;
       const hole: DrawingHole = { center: [x, -y], diameter: radius * 2 };
       if (!holes.some((h) => Math.hypot(h.center[0] - x, h.center[1] + y) < 0.001 && Math.abs(h.diameter - hole.diameter) < 0.001)) holes.push(hole);
+      return true;
+    };
+    const edgesOf = (wall: number) => {
+      const [a, b, c] = walls[wall]!.ids as [number, number, number];
+      const key = (u: number, v: number) => (u < v ? u * count + v : v * count + u);
+      return [key(a, b), key(b, c), key(c, a)];
+    };
+    for (const component of connected(walls.map((_, index) => index), (wall) => walls[wall]!.ids)) {
+      if (takeHole(component)) continue;
+      // Not round as a whole: a bore may touch another wall in a single corner. Walls joined by an edge are tried alone;
+      // not from the start, since an imported mesh may hold the halves of one bore together by corners only.
+      const pieces = connected(component, edgesOf);
+      if (pieces.length > 1) pieces.forEach(takeHole);
     }
   }
   if (holes.length > 200) throw new Error("This drawing has more than 200 circular holes. Select a smaller part.");
@@ -469,7 +546,7 @@ function drawSheet(
 const textWidth = sheetTextWidth;
 
 function xml(value: string) {
-  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
 export function drawingToSvg(drawing: GeneratedDrawing): string {

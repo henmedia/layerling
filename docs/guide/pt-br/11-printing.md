@@ -27,6 +27,8 @@ Um sólido que passa da borda da mesa de impressão fica marcado. Uma mensagem d
 
 O aviso não impede você de continuar trabalhando. É uma dica, para você não descobrir só no fatiador que a peça é grande demais. Uma peça grande demais muitas vezes pode ser dividida: corte-a em duas com {{ui:editor.tool.split}} e imprima as duas metades separadamente.
 
+O botão {{ui:status.bedOverhangMove}} na mensagem recoloca na mesa os corpos que passam da lateral, em volta de todo o resto; [[Ctrl+Z]] desfaz.
+
 Se você deixa peças ao lado da mesa de propósito, clique no pequeno X da mensagem. O aviso então some só para esses sólidos. Se um deles voltar a caber e depois você o tirar da mesa de novo, ou se outro sólido passar da borda, a mensagem volta. Sólidos ocultos nunca contam, então ocultar as peças deixadas ao lado também funciona.
 
 ## Deitando a peça do jeito certo
@@ -52,13 +54,15 @@ A inclinação que a sua impressora aguenta é definida nas configurações, em 
 
 Uma peça impressa inclinada sobre uma aresta, a 45° por exemplo, muitas vezes não precisa de suportes: as faces são íngremes o bastante. Mas ela se apoia numa aresta fina e pode tombar. A {{ui:supportRib.title}} a segura: uma nervura fina fica sob a face inferior a uma pequena distância, sobre um pé oval, e pontes minúsculas prendem a peça. Gire primeiro a peça sobre a aresta e deixe-a apoiada na mesa.
 
+![Uma placa impressa inclinada a 45°, sustentada por uma nervura de suporte sob sua face inferior.](shot:support-rib)
+
 1. Selecione a peça e clique em {{ui:supportRib.title}} no grupo {{ui:editor.section.splitShape}} da faixa, clique com o botão direito na peça ou encontre-a com [[Ctrl]]+[[K]].
 2. Clique na face inferior onde a nervura deve ficar. A face precisa estar voltada para baixo, inclinada entre 15° e 75° e chegar até a mesa; a nervura desce reta pela face a partir do seu clique. Se a aresta de baixo da peça for arredondada ou chanfrada, a face pode terminar até 3 mm acima da mesa: clique na face plana acima do arredondamento.
 3. Ajuste {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} e {{ui:supportRib.firstLayer}} como no seu fatiador. A nervura tem duas linhas de bico de espessura e a folga até a peça meia linha; cada ponte tem uma linha de largura e exatamente uma camada de altura e fica sobre uma camada da impressão, para que o fatiador a imprima como uma única linha fina que se quebra de forma limpa. {{ui:supportRib.height}} diz até onde a nervura sobe pela face (até a metade no início) e {{ui:supportRib.bridgeSpacing}} a distância entre as pontes, em camadas inteiras.
 4. Em {{ui:supportRib.more}} dá para ajustar à mão a espessura, a folga, a largura das pontes e a espessura do pé (até lá eles seguem o bico e as camadas), além da largura do pé e dos arredondamentos no pé e em cima. Com {{ui:supportRib.bridgeGap}} acima de 0, as pontes não entram mais na peça, mas param a essa distância antes dela, medida na camada: o fatiador então imprime cada uma como um caminho próprio, que segura a peça pelo achatamento da linha e se solta sem marca (meia linha, 0,2 mm com um bico de 0,4 mm, é um bom começo). Aumente também {{ui:supportRib.gap}}, para que as pontes ainda atravessem parte dela.
-5. {{ui:supportRib.apply}} adiciona a nervura. Com {{ui:supportRib.bundle}} (ligado no início) nervura e peça ficam agrupadas: movem-se juntas e vão para o fatiador como dois sólidos lado a lado, unidos pelas pontes na impressão.
+5. {{ui:supportRib.apply}} adiciona a nervura. Com {{ui:supportRib.bundle}} (ligado no início) nervura e peça formam um conjunto: movem-se juntas e vão para o fatiador como dois sólidos lado a lado, unidos pelas pontes na impressão.
 
-A nervura é um sólido de malha: para mudá-la, apague-a e faça de novo. Cada clique faz uma nervura; para mais, clique em {{ui:supportRib.repick}} ou repita-a com {{ui:editor.tool.array}}. A nervura não pode entrar na peça em lugar nenhum, e a peça precisa estar sobre a mesa - senão a janela diz por quê. Seus ajustes ficam guardados neste navegador para a próxima nervura.
+A nervura é um sólido de malha: para mudá-la, apague-a e faça de novo. Cada uso faz uma nervura; para escolher outra face antes de criá-la, clique em {{ui:supportRib.repick}}, e para mais nervuras abra a ferramenta novamente ou repita a nervura com {{ui:editor.tool.array}}. A nervura não pode entrar na peça em lugar nenhum, e a peça precisa estar sobre a mesa - senão a janela diz por quê. Seus ajustes ficam guardados neste navegador para a próxima nervura.
 
 {{ui:clearance.title}} e {{ui:printCheck.title}} conhecem a nervura: que suas pontes entrem na peça e que a nervura e as pontes sejam finas e fiquem a uma camada de altura sobre a folga é proposital e não é avisado. Uma nervura feita no layerling 1.148.0 ainda não tem essa marca; faça-a de novo e as verificações a deixam de fora.
 
@@ -92,7 +96,7 @@ O que o papel não mostra é quanto a sua impressora desvia: o plástico encolhe
 
 ## Verificar a impressão
 
-{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.combine}}, examina os objetos selecionados, ou todos os visíveis quando nada está selecionado, e diz numa janela o que daria errado na impressão. Cada uma das cinco linhas fica verde quando não encontrou nada, e laranja com o quê e onde quando encontrou:
+{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.print}}, examina os objetos selecionados, ou todos os visíveis quando nada está selecionado, e diz numa janela o que daria errado na impressão. Cada uma das cinco linhas fica verde quando não encontrou nada, e laranja com o quê e onde quando encontrou:
 
 - **{{ui:printCheck.thin.title}}**: lugares mais finos que duas linhas do bico - 0,8 mm com um bico de 0,4 mm. O fatiador omite uma parede assim ou a imprime como uma única linha fraca. No alto da janela você escolhe o seu bico em {{ui:printCheck.nozzle}} (de 0,2 a 0,8 com um clique, qualquer outro no campo). Os lugares finos são pintados de vermelho com uma grade clara sobre os corpos, e a linha diz o lugar mais fino e quanta superfície está fina demais. Lugares com menos de 1 mm² e arestas vivas, como a de uma cunha, ficam de fora.
 - **{{ui:printCheck.floating.title}}**: um corpo, ou uma parte separada de um corpo, que não toca nem a mesa nem outra peça (com margem de 0,05 mm). Ele seria impresso no ar. Uma peça apoiada numa peça que está de pé não é problema.
@@ -107,6 +111,8 @@ O que o papel não mostra é quanto a sua impressora desvia: o plástico encolhe
 ### Análise de impressão e visualização de camadas
 
 {{ui:editor.tool.layerCheck}}, ao lado de {{ui:editor.tool.printCheck}}, vai um passo além: corta os objetos selecionados (ou todos os visíveis) nas camadas que a sua impressora deposita e compara cada camada com a de baixo, tudo de uma vez. Você não precisa folhear camada por camada para achar um problema: a janela lista as suas **constatações**, primeiro os problemas (vermelho), depois as dicas (amarelo), de baixo para cima. Cada linha diz onde e quão grave, por exemplo "Camada 83–97 (16,6–19,4 mm): Balanço 62°, 1,4 cm²", e o que ajuda. Camadas seguidas com o mesmo problema no mesmo lugar formam uma única constatação.
+
+![A análise de impressão de uma esfera.](shot:layer-view)
 
 Antes de olhar as camadas, ela verifica o todo: uma peça que entra na mesa de impressão ({{ui:finding.kind.inBed}}; as camadas abaixo do plano de trabalho não contam), uma peça que flutua acima dela, uma malha que não é fechada, uma peça maior que a impressora escolhida nas configurações. Depois, camada por camada: {{ui:finding.kind.unsupported}} (um lugar que começa sem nada embaixo, como os braços de um T), {{ui:finding.kind.overhang}} (dica a partir de 45°, problema a partir de 60° em relação à vertical), {{ui:finding.kind.bridge}} (dica a partir de um vão de 10 mm), {{ui:finding.kind.thinWall}} (menos de duas linhas do bico), {{ui:finding.kind.smallIsland}} (um lugar separado com menos de 2 mm² que continua por 2 mm ou mais) e {{ui:finding.kind.adhesion}}. Escolha {{ui:layerCheck.layerHeight}} e {{ui:layerCheck.nozzle}} no alto; os limites ficam em {{ui:layerCheck.advanced}}. Lugares com menos de 0,05 mm², como uma ponta ou a última camada, não são avaliados. A verificação roda em segundo plano com uma barra; {{ui:layerCheck.stop}} a interrompe na hora.
 

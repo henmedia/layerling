@@ -9,6 +9,7 @@
  * seconds, and the editor stays usable meanwhile.
  */
 
+import { shapeFlare } from "@/lib/shapeFlare";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
@@ -37,6 +38,7 @@ import {
   type SurfaceTextureMask,
   type SurfaceTextureMaskMode,
   type SurfaceTexturePattern,
+  type SurfaceTexturePatternGroup,
   type SurfaceTextureProfile,
   type SurfaceTextureProjection,
   type SurfaceTextureSettings,
@@ -54,6 +56,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -139,6 +142,7 @@ export function isSurfacePatternBundle(shape: WorkplaneShape | null | undefined)
 /** The words for every choice, as the panel and the status line show them. */
 export const SURFACE_TEXTURE_LABELS: {
   pattern: Record<SurfaceTexturePattern, MessageKey>;
+  patternGroup: Record<SurfaceTexturePatternGroup, MessageKey>;
   profile: Record<SurfaceTextureProfile, MessageKey>;
   /** The same profiles as the shape of a bump. */
   bumpShape: Record<SurfaceTextureProfile, MessageKey>;
@@ -197,6 +201,14 @@ export const SURFACE_TEXTURE_LABELS: {
     image: "surfaceTexture.image",
     cracks: "surfaceTexture.cracks",
     text: "surfaceTexture.text",
+  },
+  patternGroup: {
+    grip: "inspector.surfacePatternGroupGrip",
+    geometric: "inspector.surfacePatternGroupGeometric",
+    fabric: "inspector.surfacePatternGroupFabric",
+    material: "inspector.surfacePatternGroupMaterial",
+    building: "inspector.surfacePatternGroupBuilding",
+    own: "inspector.surfacePatternGroupOwn",
   },
   profile: { round: "surfaceTexture.round", pointed: "surfaceTexture.pointed", flat: "surfaceTexture.flat", dome: "surfaceTexture.dome" },
   bumpShape: { dome: "surfaceTexture.bumpDome", pointed: "surfaceTexture.bumpCone", round: "surfaceTexture.bumpSoft", flat: "surfaceTexture.bumpFlat" },
@@ -336,6 +348,7 @@ function isConvexMask(shape: WorkplaneShape) {
     !shapeHasTaper(shape) &&
     !shapeHasExtrudeDeform(shape) &&
     !shapeBoxFrame(shape) &&
+    !shapeFlare(shape) &&
     (shapeCylinderSlice(shape) ?? 0) <= 180 &&
     !(shapeCornerReliefDiameter(shape) > 0)
   );
@@ -653,7 +666,7 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
   // The body under the relief is kept as a fillet keeps the body before it, with the frame the
   // textured body stands in: moved, turned or scaled later, the body comes back the same way. Built again under its own
   // id, it keeps its folder in the object list, its look and its links (Antigravity round 33).
-  return carryPreservedShapeMetadata(shape, canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
     ...textured,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -665,7 +678,7 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
         appliedFrame: edgeTreatmentAppliedFrame(textured),
       },
     ],
-  }));
+  })));
 }
 
 /**
@@ -691,7 +704,15 @@ export function surfacePatternBundle(
   if (!way || shape.hole || positions.length < 9 || part.length < 9) return null;
   // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh.
   const body = way === "outward"
-    ? canonicalizeShape({ ...shape, id: createLocalId(shape.kind), locked: false, hidden: false, pinnedSizes: undefined, pinnedSelections: undefined })
+    ? canonicalizeShape({
+      ...shape,
+      id: createLocalId(shape.kind),
+      locked: false,
+      hidden: false,
+      pinnedSizes: undefined,
+      pinnedSelections: undefined,
+      ...(shape.rotationPivot !== undefined ? { rotationPivot: undefined } : {}),
+    })
     : canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false });
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
   const group = groupedShape([body, pattern]);
@@ -709,7 +730,7 @@ export function surfacePatternBundle(
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
   });
-  return carryPreservedShapeMetadata(shape, canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
     ...bundle,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -721,7 +742,7 @@ export function surfacePatternBundle(
         appliedFrame: edgeTreatmentAppliedFrame(bundle),
       },
     ],
-  }));
+  })));
 }
 
 /** The pattern part of such a bundle (its second part), or null. */
@@ -791,6 +812,14 @@ function ensureWorker() {
   next.onmessageerror = failWorker;
   worker = next;
   return next;
+}
+
+/** Terminates the surface texture worker when no job is pending so its cached images are freed. */
+export function releaseIdleSurfaceTextureWorker() {
+  if (pending.size > 0 || !worker) return false;
+  worker.terminate();
+  worker = null;
+  return true;
 }
 
 /** Texture a body's triangles on the worker; where none can run, right here. */

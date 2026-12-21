@@ -832,3 +832,310 @@ scenes["loft"] = async (ctx) => {
   await quiet(ctx, 2000);
   await ctx.shot("loft");
 };
+// Pictures for sections that had none: a tool or a shape a reader wants to see before reading about it.
+
+/** Brings the selected part into the middle of the picture and as large as it fits. */
+async function frameSelection(ctx) {
+  await ctx.click(ctx.t("camera.focusSelection"));
+  await ctx.wait(1500);
+}
+
+/** One shape of the library with its settings beside it. */
+function shapeScene(name, params) {
+  scenes[name] = async (ctx) => {
+    await freshEditor(ctx);
+    const id = await create(ctx, { x: 0, z: 0, ...params });
+    await ctx.wait(2500);
+    await select(ctx, [id]);
+    await frameSelection(ctx);
+    await quiet(ctx);
+    await ctx.shot(name);
+  };
+}
+
+// Chapter 3
+shapeScene("vase", { kind: "vase", color: BLUE });
+shapeScene("picture-frame", { kind: "pictureFrame", color: ORANGE });
+shapeScene("pipe-clamp", { kind: "pipeClamp", color: ORANGE });
+
+scenes["surface-texture"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "cylinder", x: -28, z: 0, width: 40, depth: 40, height: 45, color: BLUE });
+  const cup = await create(ctx, { kind: "cylinder", x: 28, z: 0, width: 40, depth: 40, height: 45, color: ORANGE });
+  await ctx.mcp("texture_surface", { id: box, pattern: "honeycomb" });
+  await ctx.mcp("texture_surface", { id: cup, pattern: "knurl" });
+  await ctx.wait(3000);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("surface-texture");
+};
+
+// Chapter 4
+scenes["hole-pattern"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "box", x: 0, z: 0, width: 70, depth: 50, height: 6, color: BLUE });
+  await ctx.mcp("perforate_face", { targetId: plate, targetFace: "top", form: "hexagon", size: 6, spacing: 8, arrangement: "staggered", margin: 4 });
+  await ctx.wait(3000);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("hole-pattern");
+};
+
+scenes["history-view"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box, cylinder } = await sampleParts(ctx);
+  await ctx.mcp("update_object", { id: box, height: 34 });
+  await ctx.mcp("move_object", { id: cylinder, x: 30, z: -12 });
+  await create(ctx, { kind: "cone", x: 0, z: 34, width: 20, depth: 20, height: 24, color: GREEN });
+  await ctx.mcp("set_history_view", { index: 3 });
+  await ctx.wait(1500);
+  await ctx.shot("history-view");
+  await ctx.mcp("set_history_view", { open: false });
+};
+
+// Chapter 2
+scenes["build-plates"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { cylinder } = await sampleParts(ctx);
+  await ctx.mcp("build_plates", { action: "add" });
+  await ctx.mcp("build_plates", { action: "move_objects", ids: [cylinder], plate: 2 });
+  await select(ctx, []);
+  await ctx.click(ctx.t("camera.home"));
+  for (let step = 0; step < 4; step += 1) await ctx.click(ctx.t("camera.zoomOut"));
+  await quiet(ctx);
+  await ctx.shot("build-plates");
+  await ctx.mcp("build_plates", { action: "remove", plate: 2 });
+};
+
+// Chapter 6
+scenes["lid"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: -30, z: 0, width: 50, depth: 40, height: 26, color: BLUE });
+  const hollow = await ctx.mcp("hollow_object", { id: box, thickness: 2, openings: ["top"] });
+  await ctx.mcp("make_lid", { ids: [hollow.object?.id ?? hollow.id ?? box] });
+  await ctx.wait(3000);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("lid");
+};
+
+scenes["mold"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ball = await create(ctx, { kind: "sphere", x: 0, z: 0, width: 36, depth: 36, height: 36, color: ORANGE });
+  await ctx.mcp("make_mold", { ids: [ball], kind: "twoPart" });
+  await ctx.wait(4000);
+  await select(ctx, ((await ctx.mcp("get_scene")).shapes ?? []).map((shape) => shape.id));
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("mold");
+};
+
+// Chapter 8
+scenes["stencil"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "box", x: 0, z: 0, width: 90, depth: 36, height: 2, color: BLUE });
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 6, text: "BOAT", color: ORANGE });
+  await ctx.mcp("update_object", { id: text, hole: true });
+  await ctx.mcp("stencil_bridges", { ids: [plate, text] });
+  await ctx.wait(2500);
+  await select(ctx, [(await ctx.mcp("get_scene")).shapes?.[0]?.id]);
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("stencil");
+};
+
+scenes["icon-tag"] = async (ctx) => {
+  await freshEditor(ctx);
+  const heart = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21 C5 15 2 12 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 12 19 15 12 21 Z"/></svg>`;
+  await ctx.mcp("layer_icon", { svg: heart, name: ctx.t("shape.iconTag"), width: 40, keyring: true });
+  await ctx.wait(3000);
+  const tag = (await ctx.mcp("get_scene")).shapes?.[0]?.id;
+  await select(ctx, [tag]);
+  await frameSelection(ctx);
+  await quiet(ctx);
+  await ctx.shot("icon-tag");
+};
+
+// Chapter 9
+shapeScene("gear", { kind: "gear", color: ORANGE });
+shapeScene("gridfinity", { kind: "gridfinity", color: BLUE });
+shapeScene("hinge", { kind: "hinge", color: BLUE });
+shapeScene("snap-fit", { kind: "snapFit", rotation: 90, color: ORANGE });
+
+scenes["flexi-joints"] = async (ctx) => {
+  await freshEditor(ctx);
+  const body = await create(ctx, { kind: "box", x: 0, z: 0, width: 110, depth: 22, height: 10, color: GREEN });
+  await ctx.mcp("flexi_joints", { ids: [body] });
+  await ctx.wait(4000);
+  await select(ctx, [(await ctx.mcp("get_scene")).shapes?.[0]?.id]);
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("flexi-joints");
+};
+
+// Chapter 10
+scenes["notes"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box } = await sampleParts(ctx);
+  await ctx.mcp("add_note", { objectId: box, text: "M4 × 12" });
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("notes");
+};
+
+// Chapter 11
+scenes["support-rib"] = async (ctx) => {
+  await freshEditor(ctx);
+  // A plate standing on its long edge at 45 degrees, as such a part prints; the rib goes under the face that looks down.
+  const part = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 50, height: 5, rotationZ: 45, color: BLUE });
+  await ctx.mcp("update_object", { id: part, elevation: (45 * Math.SQRT1_2 - 5) / 2 });
+  await ctx.mcp("support_rib", { targetId: part, targetFace: "bottom" });
+  await ctx.wait(2500);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("support-rib");
+};
+
+scenes["layer-view"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ball = await create(ctx, { kind: "sphere", x: 0, z: 0, width: 50, depth: 50, height: 50, color: BLUE });
+  await select(ctx, [ball]);
+  await ctx.click(ctx.t("editor.tool.layerCheck"));
+  await ctx.wait(4000);
+  await ctx.shot("layer-view");
+};
+
+// Chapter 3
+shapeScene("keyhole", { kind: "keyhole", color: ORANGE });
+
+// Chapter 6
+scenes["outward-fillet"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 30, depth: 30, height: 24, color: BLUE });
+  await ctx.mcp("apply_edge_treatment", { id: box, kind: "fillet", edgeIds: "bottom", amount: 4, outward: true });
+  await ctx.wait(3000);
+  await select(ctx, [box]);
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("outward-fillet");
+};
+
+// Chapter 13
+scenes["command-search"] = async (ctx) => {
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await ctx.key("k", 2);
+  await ctx.wait(1500);
+  await ctx.shot("command-search");
+};
+
+// New in December: a building brick with its settings, the preview mode, and text on its own curve.
+scenes["building-bricks"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "brick", x: 0, z: 14, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 1, color: GREEN });
+  const brick = await create(ctx, { kind: "brick", x: 0, z: -6, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 3, color: ORANGE });
+  await select(ctx, [brick]);
+  await ctx.wait(2000);
+  await quiet(ctx, 1500);
+  await ctx.shot("building-bricks");
+};
+
+scenes["preview-mode"] = async (ctx) => {
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await select(ctx, []);
+  await ctx.key("p", 3);
+  await ctx.wait(2500);
+  await ctx.shot("preview-mode");
+  await ctx.key("Escape");
+  await ctx.wait(800);
+};
+
+scenes["text-path"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 3, text: "layerling", color: ORANGE });
+  await ctx.mcp("update_object", { id: text, textPath: { points: [[-40, 0], [-20, 10], [0, 0], [20, -10], [40, 0]] } });
+  await select(ctx, [text]);
+  await ctx.click(ctx.t("view.top"));
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.textPath"));
+  await quiet(ctx, 1500);
+  await ctx.shot("text-path");
+};
+// December: more shapes with their settings, the handles of a shape, and the tool insert window.
+shapeScene("skadis", { kind: "skadis", color: BLUE });
+shapeScene("port", { kind: "port", color: ORANGE });
+shapeScene("counterbore", { kind: "counterbore", color: ORANGE });
+shapeScene("arch-part", { kind: "archPart", color: BLUE });
+
+scenes["handles"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 30, height: 22, color: BLUE });
+  await select(ctx, [box]);
+  for (let step = 0; step < 2; step += 1) await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  await quiet(ctx, 2000);
+  await ctx.shot("handles");
+};
+
+scenes["tool-insert"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.toolInsert"));
+  await ctx.wait(2000);
+  await ctx.shot("tool-insert");
+};
+// December, second batch: scaling by percent, pushing a face out, and the intersection of two bodies.
+scenes["scale-percent"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
+  await ctx.key("k", 2);
+  await ctx.wait(1000);
+  await ctx.evaluate(`(() => { const input = [...document.querySelectorAll('input')].filter((candidate) => (candidate.type === 'text' || candidate.type === 'search') && candidate.getBoundingClientRect().width > 0).pop(); if (!input) return false; input.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; setter.call(input, ${JSON.stringify(ctx.t("scalePercent.title"))}); input.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+  await ctx.wait(1000);
+  await ctx.key("Enter");
+  await ctx.wait(2000);
+  await ctx.shot("scale-percent");
+};
+
+scenes["face-tool"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 18, color: BLUE });
+  await select(ctx, [box]);
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("faceTool.title"));
+  await ctx.wait(1000);
+  await ctx.mouse(640, 360);
+  await ctx.wait(2000);
+  await ctx.shot("face-tool");
+};
+
+scenes["intersect"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: -6, z: 0, width: 36, depth: 36, height: 24, color: BLUE });
+  const ball = await create(ctx, { kind: "sphere", x: 8, z: 0, width: 40, depth: 40, height: 40, color: ORANGE });
+  await select(ctx, [box, ball]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("editor.tool.intersect"));
+  await ctx.wait(3000);
+  await quiet(ctx, 1500);
+  await ctx.shot("intersect");
+};
+// The side count of a round shape: eight sides beside a smooth cylinder, with the Sides slider in the settings.
+scenes["side-count"] = async (ctx) => {
+  await freshEditor(ctx);
+  const rough = await create(ctx, { kind: "cylinder", x: -24, z: 0, width: 36, depth: 36, height: 26, color: ORANGE });
+  await create(ctx, { kind: "cylinder", x: 24, z: 0, width: 36, depth: 36, height: 26, color: BLUE });
+  await ctx.mcp("update_object", { id: rough, sides: 8 });
+  await select(ctx, [rough]);
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.sides"));
+  await quiet(ctx, 1500);
+  await ctx.shot("side-count");
+};

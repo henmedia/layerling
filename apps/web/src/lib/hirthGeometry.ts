@@ -266,20 +266,25 @@ export function createHirthGeometry(width: number, height: number, depth: number
     }
     normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
   };
-  // Which flat of a bore with flats a piece of its wall between two bottom points lies on: 1 on +x, -1 on -x,
-  // 0 on the round part. Both ends decide, so the round part's ends at a corner stay round.
+  // Which flat of a bore with flats a piece of its wall between two bottom points lies on: 1 on the flat's
+  // rotated +x direction, -1 on the opposite side, 0 on the round part. Both ends decide, so the round part's ends at a corner stay round.
+  const flatRot = shapedBore?.flat?.rotation ?? 0;
+  const flatCos = Math.cos(flatRot);
+  const flatSin = Math.sin(flatRot);
   const flatSide = (b1: [number, number, number], b2: [number, number, number]) => {
     const flat = shapedBore?.flat;
     if (!flat) return 0;
-    if (b1[0] >= flat.offset - 1e-6 && b2[0] >= flat.offset - 1e-6) return 1;
-    if (flat.double && b1[0] <= -flat.offset + 1e-6 && b2[0] <= -flat.offset + 1e-6) return -1;
+    const p1 = b1[0] * flatCos + b1[2] * flatSin;
+    const p2 = b2[0] * flatCos + b2[2] * flatSin;
+    if (p1 >= flat.offset - 1e-6 && p2 >= flat.offset - 1e-6) return 1;
+    if (flat.double && p1 <= -flat.offset + 1e-6 && p2 <= -flat.offset + 1e-6) return -1;
     return 0;
   };
   const pushRadial = (px: number, pz: number, sign: number, side: number) => {
     // The wall of a bore with flats faces in from the flat, or from the round part as a true circle.
     if (shapedBore && sign < 0) {
       if (side !== 0) {
-        normals.push(-side, 0, 0);
+        normals.push(-side * flatCos, 0, -side * flatSin);
         return;
       }
       const length = Math.hypot(px, pz);
@@ -303,6 +308,12 @@ export function createHirthGeometry(width: number, height: number, depth: number
   // has to pass through. Fanned from the bottom corner across from that side.
   const wall = (b1: P, b2: P, t1: P, t2: P, sign: number, low1?: P, low2?: P) => {
     const polygon: P[] = low1 ? [b2, t2, t1, low1, b1] : low2 ? [b1, b2, low2, t2, t1] : [b1, b2, t2, t1];
+    if (sign < 0 && shapedBore?.flat?.spline) {
+      // A splined bore (Discussion #1681): every piece of its wall faces as it lies, towards the axis.
+      const inward: P = [-(b1[0] + b2[0]), 0, -(b1[2] + b2[2])];
+      for (let corner = 1; corner + 1 < polygon.length; corner += 1) flat(polygon[0], polygon[corner], polygon[corner + 1], inward);
+      return;
+    }
     const side = sign < 0 ? flatSide(b1, b2) : 0;
     const a = polygon[0];
     for (let corner = 1; corner + 1 < polygon.length; corner += 1) {
@@ -319,7 +330,8 @@ export function createHirthGeometry(width: number, height: number, depth: number
       let fx = 0, fz = 0;
       if (shapedBore && sign < 0) {
         if (side !== 0) {
-          fx = -side;
+          fx = -side * flatCos;
+          fz = -side * flatSin;
         } else {
           const length = Math.hypot(mx, mz);
           if (length > 1e-12) {

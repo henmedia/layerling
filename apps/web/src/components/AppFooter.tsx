@@ -120,7 +120,7 @@ export function AppFooter({
   const language = useLanguage();
   const simpleMode = useSimpleMode();
   const sponsor = supportLink(SUPPORT_SETTINGS, language);
-  const { update: hookUpdate } = useAppUpdate(version);
+  const { update: hookUpdate } = useAppUpdate(version, updateInfo === undefined && !simpleMode);
   const update = updateInfo !== undefined ? updateInfo : hookUpdate;
   // On someone's own computer the release page does not say how to update,
   // so the notice points at the steps instead. Decided after mount: the

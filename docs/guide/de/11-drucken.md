@@ -27,6 +27,8 @@ Ein Körper, der über den Rand der Druckplatte hinausragt, wird markiert. Dazu 
 
 Die Warnung hindert dich nicht am Weiterarbeiten. Sie ist ein Hinweis, damit du nicht erst im Slicer feststellst, dass das Teil zu groß ist. Ein zu großes Teil lässt sich oft aufteilen: schneide es mit {{ui:editor.tool.split}} in zwei Hälften und drucke beide getrennt.
 
+Der Knopf {{ui:status.bedOverhangMove}} in der Meldung legt die Körper, die seitlich hinausragen, wieder auf die Platte, um alles andere herum; [[Strg+Z]] nimmt das zurück.
+
 Legst du Teile absichtlich neben der Platte ab, klick auf das kleine Kreuz in der Meldung. Dann ist die Warnung für genau diese Körper weg. Passt einer davon wieder und du schiebst ihn später erneut hinaus, oder ragt ein anderer Körper über, erscheint die Meldung wieder. Ausgeblendete Körper zählen nie mit, das Ausblenden der abgelegten Teile hilft also auch.
 
 ## Das Teil richtig hinlegen
@@ -52,13 +54,15 @@ Wie steil dein Drucker schafft, stellst du in den Einstellungen unter {{ui:works
 
 Ein Teil, das schräg auf einer Kante gedruckt wird, etwa mit 45°, braucht oft gar keine Stützen: Seine Flächen sind steil genug. Es steht aber auf einer schmalen Kante und kann umkippen. Die {{ui:supportRib.title}} hält es: Unter seiner unteren Fläche steht mit etwas Abstand eine dünne Rippe auf einem ovalen Fuß, und winzige Brücken halten das Teil an ihr fest. Dreh das Teil vorher auf seine Kante und lass es auf der Platte stehen.
 
+![Eine Platte, die unter 45° stehend gedruckt wird, gehalten von einer Stützrippe unter ihrer unteren Fläche.](shot:support-rib)
+
 1. Wähle das Teil und klicke im Menüband in der Gruppe {{ui:editor.section.splitShape}} auf {{ui:supportRib.title}}, mach einen Rechtsklick auf das Teil oder finde es mit [[Strg]]+[[K]].
 2. Klicke die untere Fläche dort an, wo die Rippe stehen soll. Die Fläche muss nach unten zeigen, zwischen 15° und 75° geneigt sein und bis zur Platte hinunterreichen; die Rippe steht von deinem Klick aus gerade die Fläche hinunter. Ist die Unterkante des Teils gerundet oder gefast, darf die Fläche bis zu 3 mm über der Platte enden: Klicke die ebene Fläche über der Rundung an.
 3. Stelle {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} und {{ui:supportRib.firstLayer}} so ein wie in deinem Slicer. Die Rippe ist zwei Düsenbahnen dick, der Spalt zum Teil eine halbe Bahn; jede Brücke ist eine Bahn breit und genau eine Schicht hoch und liegt auf einer Schicht des Drucks, damit der Slicer sie als eine dünne Bahn druckt, die sich sauber abbrechen lässt. {{ui:supportRib.height}} sagt, wie weit die Rippe an der Fläche hinaufreicht (zu Beginn bis zur Hälfte), {{ui:supportRib.bridgeSpacing}}, wie weit die Brücken auseinanderliegen, in ganzen Schichten.
 4. Unter {{ui:supportRib.more}} lassen sich Dicke, Spalt, Breite der Brücken und Dicke des Fußes von Hand einstellen (bis dahin folgen sie Düse und Schichten), dazu die Breite des Fußes und die Rundungen am Fuß und oben an der Rippe. Mit {{ui:supportRib.bridgeGap}} über 0 reichen die Brücken nicht mehr ins Teil, sondern enden so weit davor, gemessen in der Schicht: Der Slicer druckt dann jede als eigene Bahn, die das Teil über die gequetschte Linie hält und sich ohne Spur löst (eine halbe Linie, 0,2 mm bei einer 0,4-mm-Düse, ist ein guter Anfang). Mach dazu den {{ui:supportRib.gap}} breiter, damit die Brücken noch ein Stück davon überspannen.
 5. {{ui:supportRib.apply}} legt die Rippe an. Mit {{ui:supportRib.bundle}} (zu Beginn an) sind Rippe und Teil gebündelt: Sie bewegen sich zusammen und kommen als zwei Körper nebeneinander in den Slicer, im Druck durch die Brücken verbunden.
 
-Die Rippe ist ein Netzkörper: Um sie zu ändern, lösche sie und leg sie neu an. Jeder Klick macht eine Rippe; für weitere klicke {{ui:supportRib.repick}} oder wiederhole sie mit {{ui:editor.tool.array}}. Die Rippe darf nirgends in das Teil laufen, und das Teil muss auf der Platte stehen - sonst sagt das Fenster, warum es nicht geht. Deine Einstellungen merkt sich dieser Browser für die nächste Rippe.
+Die Rippe ist ein Netzkörper: Um sie zu ändern, lösche sie und leg sie neu an. Jeder Durchgang macht eine Rippe; für eine andere Fläche vor dem Erstellen klicke {{ui:supportRib.repick}}, für weitere Rippen rufe das Werkzeug neu auf oder wiederhole die Rippe mit {{ui:editor.tool.array}}. Die Rippe darf nirgends in das Teil laufen, und das Teil muss auf der Platte stehen - sonst sagt das Fenster, warum es nicht geht. Deine Einstellungen merkt sich dieser Browser für die nächste Rippe.
 
 {{ui:clearance.title}} und {{ui:printCheck.title}} kennen die Rippe: Dass ihre Brücken ins Teil reichen und dass Rippe und Brücken dünn sind und eine Schicht hoch über dem Spalt liegen, ist so gewollt und wird nicht gemeldet. Eine Rippe aus layerling 1.148.0 trägt diese Kennung noch nicht; leg sie neu an, dann lassen die Prüfungen sie aus.
 
@@ -92,7 +96,7 @@ Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunsts
 
 ## Druck prüfen
 
-{{ui:editor.tool.printCheck}} neben {{ui:editor.tool.clearance}} unter {{ui:editor.group.combine}} sieht sich die ausgewählten Objekte an oder, wenn nichts ausgewählt ist, alle sichtbaren, und sagt in einem Fenster, was beim Drucken schiefginge. Jede seiner fünf Zeilen ist grün, wenn sie nichts gefunden hat, und orange mit Was und Wo, wenn doch:
+{{ui:editor.tool.printCheck}} neben {{ui:editor.tool.clearance}} unter {{ui:editor.group.print}} sieht sich die ausgewählten Objekte an oder, wenn nichts ausgewählt ist, alle sichtbaren, und sagt in einem Fenster, was beim Drucken schiefginge. Jede seiner fünf Zeilen ist grün, wenn sie nichts gefunden hat, und orange mit Was und Wo, wenn doch:
 
 - **{{ui:printCheck.thin.title}}**: Stellen, die dünner sind als zwei Linien der Düse - 0,8 mm bei einer 0,4-mm-Düse. Der Slicer lässt so eine Wand weg oder druckt sie als eine schwache Linie. Oben im Fenster wählst du unter {{ui:printCheck.nozzle}} deine Düse (0,2 bis 0,8 mit einem Klick, jede andere im Feld). Die dünnen Stellen werden rot mit einem hellen Gitter auf die Körper gemalt, und die Zeile nennt die dünnste Stelle und wie viel Fläche zu dünn ist. Stellen unter 1 mm² und scharfe Kanten, etwa die eines Keils, bleiben außen vor.
 - **{{ui:printCheck.floating.title}}**: ein Körper oder ein getrenntes Teil davon, das weder die Platte noch ein anderes Teil berührt (bis auf 0,05 mm). Es würde in der Luft gedruckt. Ein Teil, das auf einem stehenden Teil liegt, ist in Ordnung.
@@ -107,6 +111,8 @@ Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunsts
 ### Druckanalyse und Schichtansicht
 
 {{ui:editor.tool.layerCheck}} neben {{ui:editor.tool.printCheck}} geht einen Schritt weiter: Sie zerlegt die ausgewählten Objekte (oder alle sichtbaren) in die Schichten, die dein Drucker aufträgt, und vergleicht jede Schicht mit der darunter, alles in einem Durchgang. Du musst nicht durch Schichten blättern, um ein Problem zu finden: Das Fenster listet seine **Befunde**, zuerst die Probleme (rot), dann die Hinweise (gelb), von unten nach oben. Jede Zeile sagt, wo und wie schlimm, zum Beispiel „Schicht 83–97 (16,6–19,4 mm): Überhang 62°, 1,4 cm²“, und was hilft. Aufeinanderfolgende Schichten mit demselben Problem an derselben Stelle ergeben einen Befund.
+
+![Die Druckanalyse einer Kugel.](shot:layer-view)
 
 Bevor sie Schichten ansieht, prüft sie das Ganze: ein Teil, das in die Druckplatte ragt ({{ui:finding.kind.inBed}}; Schichten unter der Arbeitsebene zählen nicht), ein Teil, das darüber schwebt, ein Netz, das nicht geschlossen ist, ein Teil, das größer ist als der in den Einstellungen gewählte Drucker. Dann Schicht für Schicht: {{ui:finding.kind.unsupported}} (eine Stelle, die ohne etwas darunter beginnt, wie die Arme eines T), {{ui:finding.kind.overhang}} (ab 45° zur Senkrechten ein Hinweis, ab 60° ein Problem), {{ui:finding.kind.bridge}} (ab 10 mm Spannweite ein Hinweis), {{ui:finding.kind.thinWall}} (unter zwei Bahnen der Düse), {{ui:finding.kind.smallIsland}} (ein getrennter Bereich unter 2 mm², der 2 mm oder höher geht) und {{ui:finding.kind.adhesion}}. Oben wählst du {{ui:layerCheck.layerHeight}} und {{ui:layerCheck.nozzle}}; die Grenzwerte stehen unter {{ui:layerCheck.advanced}}. Flächen unter 0,05 mm², etwa eine Spitze oder die letzte Schicht, werden nicht bewertet. Die Prüfung läuft im Hintergrund mit einem Balken; {{ui:layerCheck.stop}} beendet sie sofort.
 

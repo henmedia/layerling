@@ -18,9 +18,10 @@ export type ObjectListSelection = { ids: string | string[]; mode: "replace" | "t
  * selected last that the list shows (a part picked in the view), else none.
  */
 export function objectListAnchor(listedIds: readonly string[], selectedIds: readonly string[], lastClicked: string | null): string | null {
-  if (lastClicked && listedIds.includes(lastClicked) && selectedIds.includes(lastClicked)) return lastClicked;
+  const listedSet = new Set(listedIds);
+  if (lastClicked && listedSet.has(lastClicked) && selectedIds.includes(lastClicked)) return lastClicked;
   for (let index = selectedIds.length - 1; index >= 0; index -= 1) {
-    if (listedIds.includes(selectedIds[index])) return selectedIds[index];
+    if (listedSet.has(selectedIds[index])) return selectedIds[index];
   }
   return null;
 }
@@ -43,7 +44,8 @@ export function objectListClickSelection(
       const run = listedIds.slice(Math.min(from, to), Math.max(from, to) + 1);
       if (!click.toggle) return { ids: run, mode: "replace" };
       // Ctrl+Shift adds the run and takes nothing away: the toggle only gets what is not selected yet.
-      const added = run.filter((id) => !selectedIds.includes(id));
+      const selectedSet = new Set(selectedIds);
+      const added = run.filter((id) => !selectedSet.has(id));
       return { ids: added, mode: "toggle" };
     }
     // No start: nothing the list shows is selected, so this adds the one entry.

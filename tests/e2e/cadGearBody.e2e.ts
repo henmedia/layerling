@@ -95,7 +95,8 @@ describe("the helical and bevel gears' exact bodies", () => {
     const box = cad.getBoundingBox(solid);
     expect(Math.max(box.xmax - box.xmin, box.zmax - box.zmin)).toBeLessThanOrEqual(shape.width + 0.01);
     expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.01);
-    expect(seconds).toBeLessThan(20);
+    // A guard against minutes of building (#679), not a stopwatch: 500 teeth take up to 20 s on a busy CI machine.
+    expect(seconds).toBeLessThan(40);
   });
 
   it.each<[string, Partial<WorkplaneShape>]>([

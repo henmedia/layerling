@@ -27,6 +27,8 @@ Egy test, amely túlnyúlik a tárgyasztal szélén, jelölést kap. Egy üzenet
 
 A figyelmeztetés nem akadályoz meg abban, hogy tovább dolgozz. Csak jelzés, hogy ne a szeletelőben derüljön ki, hogy az alkatrész túl nagy. Egy túl nagy alkatrész gyakran kettévágható: vágd ketté a {{ui:editor.tool.split}} paranccsal, és nyomtasd ki a két felét külön.
 
+Az üzenet {{ui:status.bedOverhangMove}} gombja az oldalt túlnyúló testeket visszateszi a tárgyasztalra, minden más köré; a [[Ctrl+Z]] visszavonja.
+
 Ha szándékosan teszel részeket a tárgyasztal mellé, kattints az üzenetben a kis keresztre. A figyelmeztetés ekkor pontosan ezeknél a testeknél eltűnik. Ha valamelyikük újra elfér, és később ismét kitolod, vagy egy másik test lóg ki, az üzenet visszatér. A rejtett testek sosem számítanak, így a félretett részek elrejtése is működik.
 
 ## Az alkatrész helyes fektetése
@@ -52,13 +54,15 @@ Hogy a nyomtatód milyen meredeket bír, azt a beállításokban a {{ui:workspac
 
 Egy élére döntve, például 45°-ban nyomtatott alkatrésznek gyakran nem kell támasz: a lapjai elég meredekek. Viszont vékony élen áll, és felborulhat. A {{ui:supportRib.title}} megtartja: alsó lapja alatt kis réssel vékony borda áll ovális talpon, és apró hidak tartják az alkatrészt. Előbb fordítsd az alkatrészt az élére, és állítsd a tálcára.
 
+![Egy 45°-ban állva nyomtatott lap, amelyet az alsó lapja alatt egy támasztóborda tart.](shot:support-rib)
+
 1. Jelöld ki az alkatrészt, és kattints a szalag {{ui:editor.section.splitShape}} csoportjában a {{ui:supportRib.title}} gombra, kattints jobb gombbal az alkatrészre, vagy keresd meg [[Ctrl]]+[[K]] segítségével.
 2. Kattints az alsó lapra ott, ahol a bordának állnia kell. A lapnak lefelé kell néznie, 15° és 75° között dőlnie, és le kell érnie a tálcáig; a borda a kattintástól egyenesen lefelé fut a lapon. Ha az alkatrész alsó éle le van kerekítve vagy törve, a lap legfeljebb 3 mm-rel a tálca felett is végződhet: kattints a lekerekítés feletti sík lapra.
 3. Állítsd be a {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} és {{ui:supportRib.firstLayer}} értékét úgy, mint a szeletelődben. A borda két fúvókavonal vastag, a rés az alkatrészig fél vonal; minden híd egy vonal széles és pontosan egy réteg magas, és a nyomat egy rétegén fekszik, így a szeletelő egyetlen vékony vonalként nyomtatja, ami tisztán letörik. A {{ui:supportRib.height}} megadja, milyen magasra ér a borda a lapon (kezdetben a feléig), a {{ui:supportRib.bridgeSpacing}} pedig, milyen messze vannak egymástól a hidak, egész rétegekben.
 4. A {{ui:supportRib.more}} alatt kézzel állítható a vastagság, a rés, a hidak szélessége és a talp vastagsága (addig a fúvókát és a rétegeket követik), valamint a talp szélessége és a lekerekítések a talpnál és felül. Ha a(z) {{ui:supportRib.bridgeGap}} nagyobb 0-nál, a hidak már nem nyúlnak bele az alkatrészbe, hanem ennyivel előtte érnek véget, a rétegben mérve: a szeletelő ekkor mindegyiket külön pályaként nyomtatja, amely a szétnyomott vonallal tartja az alkatrészt, és nyom nélkül leválik (fél vonal, 0,4 mm-es fúvókánál 0,2 mm, jó kiindulás). Ehhez növeld a(z) {{ui:supportRib.gap}} értékét is, hogy a hidak még áthidaljanak egy részt belőle.
 5. A {{ui:supportRib.apply}} hozzáadja a bordát. A {{ui:supportRib.bundle}} beállítással (kezdetben be) a borda és az alkatrész kötegben van: együtt mozognak, és két testként egymás mellett kerülnek a szeletelőbe, a nyomatban a hidakkal összekötve.
 
-A borda hálós test: módosításához töröld, és készítsd el újra. Minden kattintás egy bordát készít; továbbiakhoz kattints a {{ui:supportRib.repick}} gombra, vagy ismételd meg az {{ui:editor.tool.array}} eszközzel. A borda sehol sem futhat bele az alkatrészbe, és az alkatrésznek a tálcán kell állnia - különben az ablak megmondja, miért nem megy. A beállításaidat ez a böngésző megjegyzi a következő bordához.
+A borda hálós test: módosításához töröld, és készítsd el újra. Minden használat egy bordát készít; létrehozás előtt másik felület választásához kattints a {{ui:supportRib.repick}} gombra, további bordákhoz pedig nyisd meg újra az eszközt, vagy ismételd meg a bordát az {{ui:editor.tool.array}} eszközzel. A borda sehol sem futhat bele az alkatrészbe, és az alkatrésznek a tálcán kell állnia - különben az ablak megmondja, miért nem megy. A beállításaidat ez a böngésző megjegyzi a következő bordához.
 
 A {{ui:clearance.title}} és a {{ui:printCheck.title}} ismeri a bordát: hogy a hídjai belenyúlnak az alkatrészbe, és hogy a borda és a hidak vékonyak, és egy rétegnyi magasan ívelnek át a résen, szándékos, és nem jelzik. A layerling 1.148.0-ban készült borda még nem hordozza ezt a jelölést; készítsd el újra, és az ellenőrzések kihagyják.
 
@@ -92,7 +96,7 @@ A papír nem mutatja a 3D nyomtatód eltéréseit: a műanyag kissé zsugorodik,
 
 ## A nyomtatás ellenőrzése
 
-A {{ui:editor.tool.printCheck}} a {{ui:editor.group.combine}} csoportban, a {{ui:editor.tool.clearance}} mellett megnézi a kijelölt objektumokat, vagy ha nincs kijelölés, az összes láthatót, és egy ablakban megmondja, mi romlana el nyomtatáskor. Öt sora közül az zöld, amelyik nem talált semmit, és narancssárga, azzal együtt, hogy mit és hol, amelyik talált:
+A {{ui:editor.tool.printCheck}} a {{ui:editor.group.print}} csoportban, a {{ui:editor.tool.clearance}} mellett megnézi a kijelölt objektumokat, vagy ha nincs kijelölés, az összes láthatót, és egy ablakban megmondja, mi romlana el nyomtatáskor. Öt sora közül az zöld, amelyik nem talált semmit, és narancssárga, azzal együtt, hogy mit és hol, amelyik talált:
 
 - **{{ui:printCheck.thin.title}}**: a fúvóka két vonalánál vékonyabb helyek - 0,4 mm-es fúvókánál 0,8 mm. A szeletelő az ilyen falat kihagyja, vagy egyetlen gyenge vonalként nyomtatja ki. Az ablak tetején, a {{ui:printCheck.nozzle}} résznél válaszd ki a fúvókádat (0,2-től 0,8-ig egy kattintással, bármely mást a mezőben). A vékony helyeket a testeken piros színnel, világos ráccsal jelöli, a sor pedig megadja a legvékonyabb helyet és azt, mekkora felület túl vékony. Az 1 mm²-nél kisebb helyek és az éles élek, például egy ék éle, kimaradnak.
 - **{{ui:printCheck.floating.title}}**: egy test vagy egy test különálló része, amely sem a tálcához, sem más alkatrészhez nem ér hozzá (0,05 mm-en belül). A levegőben nyomtatódna. Az az alkatrész, amely egy álló alkatrészen fekszik, rendben van.
@@ -107,6 +111,8 @@ Egy sor {{ui:printCheck.show}} gombja odaviszi a kamerát; kijelöli a lebegő a
 ### Nyomtatáselemzés és rétegnézet
 
 A(z) {{ui:editor.tool.layerCheck}} a(z) {{ui:editor.tool.printCheck}} mellett egy lépéssel tovább megy: a kijelölt objektumokat (vagy az összes láthatót) felszeleteli azokra a rétegekre, amelyeket a nyomtatód lerak, és minden réteget összevet az alatta lévővel, mindezt egyszerre. Nem kell rétegről rétegre lapozgatnod, hogy megtalálj egy hibát: az ablak felsorolja a **találatait**, előbb a hibákat (piros), aztán a figyelmeztetéseket (sárga), alulról felfelé. Minden sor megmondja, hol és mennyire súlyos, például „83–97. réteg (16,6–19,4 mm): Túlnyúlás 62°, 1,4 cm²”, és hogy mi segít. Az egymás utáni rétegek, amelyekben ugyanazon a helyen ugyanaz a hiba van, egyetlen találatot alkotnak.
+
+![Egy gömb nyomtatáselemzése.](shot:layer-view)
 
 Mielőtt a rétegeket nézné, az egészet ellenőrzi: egy részt, amely belelóg a tárgyasztalba ({{ui:finding.kind.inBed}}; a munkasík alatti rétegek nem számítanak), egy részt, amely fölötte lebeg, egy nem zárt hálót, egy részt, amely nagyobb a beállításokban kiválasztott nyomtatónál. Aztán rétegről rétegre: {{ui:finding.kind.unsupported}} (egy hely, amely alatt semmi sincs, amikor elkezdődik, például egy T karjai), {{ui:finding.kind.overhang}} (45°-tól figyelmeztetés, 60°-tól hiba a függőlegeshez képest), {{ui:finding.kind.bridge}} (10 mm-es fesztávtól figyelmeztetés), {{ui:finding.kind.thinWall}} (a fúvóka két vonala alatt), {{ui:finding.kind.smallIsland}} (2 mm²-nél kisebb különálló hely, amely 2 mm-en vagy annál tovább tart) és {{ui:finding.kind.adhesion}}. Felül válaszd ki a(z) {{ui:layerCheck.layerHeight}} és a(z) {{ui:layerCheck.nozzle}} értékét; a határértékek a(z) {{ui:layerCheck.advanced}} alatt vannak. A 0,05 mm²-nél kisebb helyeket, például egy csúcsot vagy az utolsó réteget, nem értékeli. Az ellenőrzés a háttérben fut egy sávval; a(z) {{ui:layerCheck.stop}} azonnal leállítja.
 

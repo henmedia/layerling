@@ -128,7 +128,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_cookie_cutter` | cria um cortador de bolachas a partir dos objetos: uma parede com rebordo cortante e uma aba à volta do contorno espelhado (Cookie cutter) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no local que oscilam para os lados ou dobram para cima e para baixo (Flexi joints) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, por cima ou plana, com o ajuste que escolheres e ímanes se quiseres (Lid) |
-| `layerling_make_mold` | faz um molde ou uma matriz a partir de um modelo mestre: um molde de duas partes para vazar (também em quatro partes, vazado pela junta, com furo para pavio), uma caixa de vazamento em silicone, um molde de pele em silicone com a sua concha, um molde de núcleo para um recipiente, duas caixas para vazar as metades de um molde, um molde aberto, ou um cunho e matriz para chapa; responde com o que deves misturar (Mold & die) |
+| `layerling_make_mold` | faz um molde ou uma matriz a partir de um modelo mestre: um molde de duas partes para vazar (também em quatro partes, vazado pela junta, com furo para pavio), uma caixa de vazamento em silicone, um molde de pele em silicone com a sua concha, um molde de núcleo para um recipiente, duas caixas para vazar as metades de um molde, um molde de gesso em peças para enchimento com barbotina com caixas impressas para as vazar, um molde aberto, ou um cunho e matriz para chapa; responde com o que deves misturar (Mold & die) |
 | `layerling_make_cable_channel` | abre um canal redondo para um cabo através de um corpo, de uma entrada até uma saída, encontrando o caminho por si próprio com curvas suaves (Cable channel) |
 | `layerling_loft_sketches` | une dois corpos de esboço numa transição de um contorno para o outro (Loft sketches) |
 | `layerling_separate_parts` | separa uma forma nas suas partes soltas, um corpo de esboço num corpo por contorno |
@@ -152,6 +152,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_create_sbc_board` | coloca uma placa SBC nas dimensões reais, como {{ui:shape.sbcBoard}} na biblioteca de formas — 27 placas incluindo Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, com os respetivos furos e conectores, a folga à volta dos conectores da extremidade, a posição e como furo para cortar uma caixa |
 | `layerling_create_fan` | coloca uma ventoinha nas dimensões reais, como {{ui:shape.fan}} na biblioteca de formas — 16 sopradores radiais e ventoinhas axiais (como a turbina 5015 ou a ventoinha axial 30 × 10); a entrada, a saída e os furos dos parafusos podem prolongar-se para cortar através de uma parede |
 | `layerling_create_folding_handle` | coloca uma pega dobrável de transporte, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no local com as suas patilhas e pinos, numa face ou embutida num tabuleiro próprio |
+| `layerling_create_energy_chain` | coloca uma calha porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa só peça, 10 × 15 ou 15 × 20, com terminais e portas se pretendido |
 | `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela |
 | `layerling_measure_section` | mede num plano de corte entre dois pontos que se encaixam ao contorno — espessura de parede, folgas, encaixes |
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |
@@ -164,6 +165,9 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_add_reference_points` | marca pontos de referência — no centro, cantos ou meios das arestas dos objetos, ou em posições exatas — aos quais as formas se encaixam |
 | `layerling_list_reference_points` | lista os pontos de referência com os respetivos ids e posições |
 | `layerling_remove_reference_points` | elimina pontos de referência por id, ou todos eles |
+| `layerling_add_guide_lines` | adiciona linhas guia tracejadas paralelas às arestas da face superior (com deslocamento em mm) ou entre coordenadas exatas |
+| `layerling_list_guide_lines` | lista as linhas guia com os seus ids e extremidades |
+| `layerling_remove_guide_lines` | elimina linhas guia por id ou todas de uma vez |
 | `layerling_list_notes` | lê as notas do utilizador com o respetivo texto, o corpo a que cada uma está fixada e se é um pedido para a IA |
 | `layerling_wait_for_notes` | aguarda até marcares {{ui:note.forAi}} numa nota e entrega o pedido de imediato |
 | `layerling_add_note` | coloca uma nota no modelo, fixada a um objeto ou solta na base |
@@ -182,6 +186,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |
 | `layerling_show_workplane` | oculta e mostra a base com a sua grelha, para uma imagem da parte inferior por exemplo (apenas a vista) |
 | `layerling_focus_mode` | ativa e desativa o modo de foco: oculta a barra de título e o rodapé para dar mais espaço (apenas a moldura do editor) |
+| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro) |
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos auxiliares são desenhados à volta do modelo (apenas a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |
@@ -192,14 +197,14 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_history_steps` | elimina definitivamente estados individuais do histórico, nunca o atual, como o caixote do lixo ao lado de um passo na lista da vista Histórico; requer `steps` e `confirm: true` |
 | `layerling_list_backups` | lista as cópias de segurança automáticas (Versões anteriores) do desenho aberto ou, com `all: true`, de todos os desenhos neste navegador |
 | `layerling_open_backup` | abre uma cópia de segurança pelo seu `id` como um novo desenho, nunca ligado ao ficheiro original |
-| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o desenho real mantém-se intacto; as ferramentas de alteração aguardam até ser fechada) |
+| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o desenho real mantém-se intacto; as ferramentas de alteração devolvem um erro até ser fechada) |
 | `layerling_restore_from_history` | traz objetos (também partes dentro de grupos) de um estado anterior de volta para o desenho como cópias, tal como "Trazer para o desenho" na vista Histórico — um único passo que a anulação desfaz |
 | `layerling_export_section_svg` | devolve os contornos num plano de corte como um SVG à escala 1:1, a partir dos mesmos corpos que a exportação |
 | `layerling_sketch_from_section` | cria um esboço a partir dos contornos num plano de corte, assente no corte: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_sketch_from_face` | cria um esboço a partir do contorno de um lado plano de um objeto, furos incluídos, assente nesse lado: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_sketch_from_outline` | cria um esboço a partir do contorno de objetos inteiros vistos diretamente sobre o plano de trabalho atual, assente nele: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_export_drawing` | cria o desenho técnico da exportação "2D": três vistas à escala 1:1 numa folha ISO com medidas gerais e uma tabela dos furos redondos, como texto SVG ou PDF |
-| `layerling_export_mesh` | grava o ficheiro da janela de exportação como STL, 3MF, OBJ, STEP, SVG (vista superior, projeção na base, arestas visíveis ou a vista atual em linhas) ou DXF para corte a laser, a partir dos mesmos corpos; num caminho neste computador ou em base64 |
+| `layerling_export_mesh` | grava o ficheiro da janela de exportação como STL, 3MF, OBJ, STEP, SVG (vista superior, projeção na base, arestas visíveis ou a vista atual em linhas) ou DXF para corte a laser, a partir dos mesmos corpos; num caminho neste computador ou em base64; um ficheiro existente só é substituído com `overwrite` |
 | `layerling_save_project` | guarda todo o desenho editável como um ficheiro .lyl num caminho do computador onde o servidor MCP corre, sem caixa de diálogo; um ficheiro existente só é substituído com `overwrite`, é gravado através de um ficheiro temporário e o destino de Ctrl+S no editor mantém-se tal como está |
 | `layerling_open_project` | abre um ficheiro .lyl guardado a partir de um caminho do computador onde o servidor MCP corre como um novo desenho, tal como quando abres o ficheiro manualmente; o novo desenho não fica ligado ao ficheiro, pelo que as alterações são gravadas de volta com `layerling_save_project` para o mesmo caminho com `overwrite` |
 | `layerling_list_attachments` | lista os ficheiros anexados ao desenho (nome, tipo, tamanho), tal como o painel Anexos os mostra |

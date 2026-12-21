@@ -72,15 +72,18 @@ export function historyFreedBytes(entries: readonly EditorHistoryEntry[], indice
   const table = entries.map(resourcesOf);
   const counts = referenceCounts(table);
   const inChosen = new Map<string, number>();
+  const sizes = new Map<string, number>();
   let bytes = 0;
   chosen.forEach((index) => {
     bytes += table[index].sceneBytes;
-    table[index].resources.forEach((_size, key) => inChosen.set(key, (inChosen.get(key) ?? 0) + 1));
+    table[index].resources.forEach((size, key) => {
+      inChosen.set(key, (inChosen.get(key) ?? 0) + 1);
+      if (!sizes.has(key)) sizes.set(key, size);
+    });
   });
   inChosen.forEach((count, key) => {
     if (count === counts.get(key)) {
-      const size = table.find(({ resources }) => resources.has(key))?.resources.get(key) ?? 0;
-      bytes += size;
+      bytes += sizes.get(key) ?? 0;
     }
   });
   return bytes;

@@ -48,6 +48,8 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
+  // Remember what held focus before the menu opened (captured during initial render, before useLayoutEffect moves focus inside).
+  const [before] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
   // Another set of items (the list of "Select other") is placed and focused anew.
   const itemsKey = items.map((item) => item.key).join(" ");
 
@@ -91,6 +93,16 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
       window.removeEventListener("blur", onClose);
     };
   }, [onClose]);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    return () => {
+      const now = document.activeElement;
+      if (before?.isConnected && (!now || now === document.body || menu?.contains(now))) {
+        before.focus({ preventScroll: true });
+      }
+    };
+  }, [before]);
 
   const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -136,7 +148,7 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
           <span>
             {item.hole
               ? <i className="shape-context-menu-swatch swatch-hole" aria-hidden="true" />
-              : item.color ? <i className="shape-context-menu-swatch" style={{ background: item.color }} aria-hidden="true" /> : null}
+              : item.color ? <i className="shape-context-menu-swatch" style={{ backgroundColor: item.color }} aria-hidden="true" /> : null}
             {item.label}
           </span>
           {item.note ? <small className="shape-context-menu-note">{item.note}</small> : null}

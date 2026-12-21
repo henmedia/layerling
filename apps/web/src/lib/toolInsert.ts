@@ -758,7 +758,7 @@ export function svgUnitInMm(source: string) {
   // stroke-width (as svgPageOfDrawing reads the page).
   const tag = openingSvgTag(source) ?? "";
   const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
-  const length = /^\s*(\d*\.?\d+(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(attribute("width") ?? "");
+  const length = /^\s*((?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(attribute("width") ?? "");
   const viewBox = (attribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
   const unit = SVG_UNITS_IN_MM[(length?.[2] ?? "").toLowerCase()];
   if (!length || !(Number(length[1]) > 0)) return SVG_UNITS_IN_MM.px;

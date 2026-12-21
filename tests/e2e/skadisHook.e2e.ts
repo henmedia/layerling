@@ -73,6 +73,30 @@ describe("a Skådis bin in the editor's kernel", () => {
   });
 });
 
+describe("a Nordic Box with hooks in every row in the editor's kernel (Discussion #2533)", () => {
+  it("keeps the lips of the lower rows when the kernel cuts it", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const bin = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisHookEveryRow: true }), id: "bin", elevation: 0, height: 120 } as WorkplaneShape;
+    expect(bin.skadisHookEveryRow).toBe(true);
+    const front = bin.depth! / 2;
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front - 1, elevation: 20, size: 10, width: 10, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bin, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const drawnVolume = (shape: WorkplaneShape) => {
+      const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+      let drawn = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+        drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      }
+      return drawn / 6;
+    };
+    // The kernel takes the box with all its lips: more than the same box with pegs below the top row.
+    expect(volume(result.group!)).toBeCloseTo(drawnVolume(bin) - 10 * 10 * 2, 0);
+    expect(drawnVolume(bin)).toBeGreaterThan(drawnVolume({ ...bin, skadisHookEveryRow: undefined }) + 1);
+  });
+});
+
 describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", () => {
   it("is the slotted plate Manifold builds, and a recess in its front takes only the material in front of the slots", async () => {
     const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRail")!;
@@ -235,7 +259,7 @@ describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
     // The joiner whole, through the kernel with the same hole moved clear of it.
     const clear = await buildGroupedShapeFromSelection([joiner, { ...hole, id: "clear", x: 200 } as WorkplaneShape], 250_000);
     const whole = volume(clear.group!);
-    expect(whole).toBeGreaterThan(60 * 120 * plate);
+    expect(whole).toBeGreaterThan(joiner.width! * joiner.height! * plate);
     expect(volume(result.group!)).toBeCloseTo(whole - 4 * 4 * plate, 0);
   });
 });
@@ -318,4 +342,24 @@ describe("openGrid connectors between two boards in the editor's kernel (Discuss
     const tight = await buildGroupedShapeFromSelection([left, right, ...lifted, away], 600_000);
     expect(volume(tight.group!)).toBeLessThan(expected - 1);
   }, 120_000);
+});
+
+describe("the Nordic Box's dividers in the editor's kernel (Discussion #2751)", () => {
+  it("joins fixed dividers to the box and keeps a loose insert a part of its own", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const make = (customization: Record<string, unknown>, id: string) => ({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, customization), id, elevation: 0 }) as WorkplaneShape;
+    const plain = make({}, "bin-plain");
+    const fixed = make({ skadisDividersX: 2, skadisDividersZ: 1 }, "bin-fixed");
+    const insert = make({ skadisDividersX: 2, skadisDividersZ: 1, skadisDividerInsert: true }, "bin-insert");
+    expect(fixed.skadisDividersX).toBe(2);
+    expect(meshPartCount(meshForShape(plain), 0.0005)).toBe(1);
+    expect(meshPartCount(meshForShape(fixed), 0.0005)).toBe(1);
+    expect(meshPartCount(meshForShape(insert), 0.0005)).toBe(2);
+    expect(meshForShape(fixed).faces.length).toBeGreaterThan(meshForShape(plain).faces.length);
+  });
 });

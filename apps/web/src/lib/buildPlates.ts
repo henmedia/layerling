@@ -174,6 +174,15 @@ export function plateOfShapes(workspace: PlateWorkspace, shapes: readonly Workpl
   return plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
 }
 
+/**
+ * The middle of the plate the bodies stand on, on X and Z: where a circle pattern turns round when no centre is given,
+ * as the Pattern window starts (the origin, the first plate's middle, with one plate).
+ */
+export function plateMiddleOfShapes(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): { x: number; z: number } {
+  const index = plateOfShapes(workspace, shapes);
+  return { x: plateCenterX(workspace, index), z: plateCenterZ(workspace, index) };
+}
+
 /** What the plates `from` to `to` cover together, on X and Z. */
 export function platesBounds(workspace: PlateWorkspace, from: number, to: number) {
   const bounds = { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minZ: Number.POSITIVE_INFINITY, maxZ: Number.NEGATIVE_INFINITY };
@@ -239,10 +248,10 @@ export function plateOverhangs(
   }
   const result: BedOverhang[] = [];
   for (const [index, onPlate] of [...byPlate.entries()].sort((a, b) => a[0] - b[0])) {
-    const originals = new Map(onPlate.map((shape) => [shape.id, shape]));
-    const moved = onPlate.map((shape) => shapeMovedBetweenPlates(workspace, shape, index, 0));
-    for (const overhang of bedOverhangs(moved, printer.width, printer.depth, printer.height, printer.round)) {
-      result.push({ ...overhang, shape: originals.get(overhang.shape.id) ?? overhang.shape });
+    const ox = plateCenterX(workspace, index);
+    const oz = plateCenterZ(workspace, index);
+    for (const overhang of bedOverhangs(onPlate, printer.width, printer.depth, printer.height, printer.round, ox, oz)) {
+      result.push(overhang);
     }
   }
   return result;
@@ -329,6 +338,15 @@ export function platesLieAlike(before: PlateWorkspace, after: PlateWorkspace): b
 }
 
 /**
+ * Whether changing the workspace from `before` to `after` changes the build-plate layout for the undo history:
+ * only when multiple plates are present and at least one plate's centre moves (a visible row or size change),
+ * so no-op `platesPerRow` updates do not record empty undo steps.
+ */
+export function plateLayoutChangesHistory(before: PlateWorkspace, after: PlateWorkspace): boolean {
+  return plateCount(before) > 1 && plateCount(after) > 1 && !platesLieAlike(before, after);
+}
+
+/**
  * When the plates change size (another printer) or stand in other rows, the middles of the plates move: the
  * bodies on the plates after the first move with theirs, so each keeps its spot on its own plate.
  */
@@ -385,7 +403,7 @@ export function packOntoPlates(
   const chosen = solid.filter(packedOnItsOwn);
   const looseHoles = solid.filter((shape) => shape.hole && !shape.locked && !shape.hidden);
   const baseHeld = shapes
-    .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
+    .filter((shape) => !isNonSolidShape(shape) && !shape.hidden && (!ids.has(shape.id) || shape.locked))
     .map((shape) => shapeBedFootprint(shape));
   const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
   const own = chosen.map((shape) => ({ shape, footprint: shapeBedFootprint(shape) }));
@@ -402,6 +420,7 @@ export function packOntoPlates(
       if (area > 0 && (!best || area > best.area)) best = { id: item.shape.id, area };
     }
     if (best) hostOf.set(hole.id, best.id);
+    else baseHeld.push(footprint);
   }
   const sized = own.map(({ shape, footprint: bodyFootprint }) => {
     const footprint = { ...bodyFootprint };
@@ -440,7 +459,8 @@ export function packOntoPlates(
       for (;;) {
         if (cursorX + item.width > usableWidth - margin + 1e-6) {
           cursorX = margin;
-          rowTop += rowDepth + margin;
+          // At least 1 mm on: with no gap and nothing in the row, a body in the way would hold it here for ever.
+          rowTop += Math.max(rowDepth + margin, 1);
           rowDepth = 0;
         }
         if (rowTop + item.depth > usableDepth - margin + 1e-6) {
@@ -489,22 +509,12 @@ export function packOntoPlates(
   const { placed, usedPlates } = packing;
   const leftOver = sized.filter((item) => stays.has(item.shape.id)).map((item) => item.shape.id);
   const noRoom = leftOver.filter((id) => !tooLarge.has(id));
-  // A loose hole goes with the packed body it lies over most, so it still cuts that body; when that one stayed, with
-  // the packed one it lies over most.
+  // A loose hole goes with the chosen body it lies over most; if that host stayed, the hole stays with it
+  // (and its room is already held in that host's footprint).
   for (const hole of looseHoles) {
-    const hostMove = placed.get(hostOf.get(hole.id) ?? "");
-    if (hostMove) {
-      placed.set(hole.id, hostMove);
-      continue;
-    }
-    const footprint = holeFootprints.get(hole.id) as BedFootprint;
-    let best: { move: { dx: number; dz: number }; area: number } | null = null;
-    for (const item of sized) {
-      const move = placed.get(item.shape.id);
-      const area = move ? overlap(footprint, item.footprint) : 0;
-      if (move && area > 0 && (!best || area > best.area)) best = { move, area };
-    }
-    if (best) placed.set(hole.id, best.move);
+    const hostId = hostOf.get(hole.id);
+    const hostMove = hostId ? placed.get(hostId) : undefined;
+    if (hostMove) placed.set(hole.id, hostMove);
   }
   const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Math.round(value * 1e6) / 1e6);
   return {
@@ -603,3 +613,66 @@ export function piecesOntoOwnPlates(
   return shapesOntoOwnPlates({ ...workspace, plates: names(packed.plateCount) }, packed.shapes, packed.leftOver, bed);
 }
 
+/**
+ * The warning's "Move onto the plate" (Discussion #2622): each body is packed onto its own plate, or a later one where
+ * that is full, rather than all onto one. The gap shrinks for a body that only just fits the plate, for that one alone.
+ */
+export function packBackOntoPlates(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  ids: ReadonlySet<string>,
+  options: { round?: boolean } = {},
+): PlatePacking {
+  const width = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
+  const depth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
+  const chosen = shapes.filter((shape) => ids.has(shape.id) && packedOnItsOwn(shape));
+  const looseHoles = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && shape.hole && !shape.locked && !shape.hidden);
+  const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
+  const bodyFootprints = new Map(chosen.map((shape) => [shape.id, shapeBedFootprint(shape)]));
+  const hostFootprints = new Map(chosen.map((shape) => [shape.id, { ...bodyFootprints.get(shape.id)! }]));
+  const holesOfHost = new Map<string, string[]>();
+  for (const hole of looseHoles) {
+    const holeFootprint = shapeBedFootprint(hole);
+    let best: { id: string; area: number } | null = null;
+    for (const shape of chosen) {
+      const area = overlap(holeFootprint, bodyFootprints.get(shape.id)!);
+      if (area > 0 && (!best || area > best.area)) best = { id: shape.id, area };
+    }
+    if (best) {
+      const list = holesOfHost.get(best.id);
+      if (list) list.push(hole.id);
+      else holesOfHost.set(best.id, [hole.id]);
+      const combined = hostFootprints.get(best.id)!;
+      combined.minX = Math.min(combined.minX, holeFootprint.minX);
+      combined.maxX = Math.max(combined.maxX, holeFootprint.maxX);
+      combined.minZ = Math.min(combined.minZ, holeFootprint.minZ);
+      combined.maxZ = Math.max(combined.maxZ, holeFootprint.maxZ);
+    }
+  }
+  // The widest gap a body can keep to the plate's edges: the usual one, less for one that only just fits.
+  const gapFor = (shape: WorkplaneShape) => {
+    const footprint = hostFootprints.get(shape.id) ?? shapeBedFootprint(shape);
+    return Math.max(0, Math.min(PLATE_PACK_MARGIN, (width - (footprint.maxX - footprint.minX)) / 2, (depth - (footprint.maxZ - footprint.minZ)) / 2));
+  };
+  const home = new Map(chosen.map((shape) => [shape.id, plateOfShape(workspace, shape)]));
+  let result: PlatePacking = { shapes: [...shapes], plateCount: plateCount(workspace), leftOver: [], noRoom: [] };
+  for (const plate of [...new Set(home.values())].sort((a, b) => a - b)) {
+    const own = chosen.filter((shape) => home.get(shape.id) === plate);
+    const onto = Array.from({ length: MAX_BUILD_PLATES - plate }, (_, index) => plate + index);
+    // Those with the usual gap together, then each tight one by itself with its own.
+    const batches = [own.filter((shape) => gapFor(shape) >= PLATE_PACK_MARGIN), ...own.filter((shape) => gapFor(shape) < PLATE_PACK_MARGIN).map((shape) => [shape])];
+    for (const batch of batches) {
+      if (!batch.length) continue;
+      const grown = { ...workspace, plates: Array.from({ length: result.plateCount }, (_, index) => workspace.plates?.[index] ?? "") };
+      const batchIds = new Set(batch.flatMap((shape) => [shape.id, ...(holesOfHost.get(shape.id) ?? [])]));
+      const packed = packOntoPlates(grown, result.shapes, batchIds, { round: options.round, onto, margin: gapFor(batch[0]) });
+      result = {
+        shapes: packed.shapes,
+        plateCount: Math.max(result.plateCount, packed.plateCount),
+        leftOver: [...result.leftOver, ...packed.leftOver],
+        noRoom: [...result.noRoom, ...packed.noRoom],
+      };
+    }
+  }
+  return result;
+}

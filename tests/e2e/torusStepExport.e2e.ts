@@ -49,8 +49,9 @@ describe("the torus in the STEP export", () => {
   it.each<[string, Partial<WorkplaneShape>, string]>([
     ["a torus", {}, "TOROIDAL_SURFACE"],
     ["a torus turned and lifted", { rotationX: 30, rotation: 20, elevation: 12, x: 15 }, "TOROIDAL_SURFACE"],
-    // Only the arc outside the axis is turned, so the kernel writes it as a surface of revolution.
-    ["a spindle torus, its tube wider than its ring (#2187)", { height: 32, torusTubeRatio: 0.8 }, "SURFACE_OF_REVOLUTION"],
+    // OCCT's STEP writer corrupts a revolved circle that crosses the axis (self-intersecting volume / dropped wall),
+    // so spindle tori are converted to exact rational B-splines before writing.
+    ["a spindle torus, its tube wider than its ring (#2187)", { height: 32, torusTubeRatio: 0.8 }, "B_SPLINE_SURFACE_WITH_KNOTS"],
   ])("writes %s as one exact solid", async (_name, extra, surface) => {
     const { blob, exportedCount, skipped } = await exportShapesToStep([torus(extra)]);
     expect(skipped).toEqual([]);

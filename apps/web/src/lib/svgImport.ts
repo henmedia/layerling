@@ -22,6 +22,7 @@ const svgLoader = new SVGLoader();
 type SvgPathStyle = {
   fill?: string;
   fillOpacity?: number;
+  fillRule?: string;
   opacity?: number;
   stroke?: string;
   strokeOpacity?: number;
@@ -267,11 +268,51 @@ function useTarget(use: Element) {
  * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
  * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
  */
-export function expandSvgUseElements(source: string) {
-  if (!/<(?:use|symbol)\b/i.test(source) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean };
+
+/** Whether the SVG contains a nested `<svg>` element outside XML comments. */
+export function svgHasNestedSvg(source: string) {
+  const first = openingSvgTagAt(source);
+  if (!first) return false;
+  return openingSvgTagAt(source.slice(first.index + first.tag.length)) !== null;
+}
+
+function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean) {
+  const placed = document.createElementNS(ns, "g");
+  for (const attribute of Array.from(element.attributes)) {
+    if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
+      placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+    }
+  }
+  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x")) ?? 0) : 0;
+  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y")) ?? 0) : 0;
+  const fitted = [
+    ownX || ownY ? `translate(${ownX} ${ownY})` : "",
+    symbolViewBoxTransform(element, boxSource),
+    placed.getAttribute("transform")?.trim(),
+  ].filter(Boolean).join(" ");
+  if (fitted) placed.setAttribute("transform", fitted);
+  while (element.firstChild) placed.appendChild(element.firstChild);
+  return placed;
+}
+
+export function expandSvgUseElements(source: string, options: SvgReadOptions = {}) {
+  return expandSvgUseElementsInternal(source, options).source;
+}
+
+function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean } {
+  const legacyNestedSvg = Boolean(options.legacyNestedSvg);
+  const hasNestedSvg = !legacyNestedSvg && svgHasNestedSvg(source);
+  if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+    return { source, unwrappedNestedSvg: false };
+  }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
-  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
+    return { source, unwrappedNestedSvg: false };
+  }
+  let changed = false;
+  let unwrappedNestedSvg = false;
 
   const byId = new Map<string, Element>();
   for (const element of Array.from(root.getElementsByTagName("*"))) {
@@ -292,6 +333,7 @@ export function expandSvgUseElements(source: string) {
       if (!template) {
         parent.removeChild(use);
         elementCount -= 1;
+        changed = true;
         continue;
       }
       if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
@@ -311,22 +353,15 @@ export function expandSvgUseElements(source: string) {
       elementCount += copy.getElementsByTagName("*").length + 2;
       if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
       let placed: Element = copy;
-      if (copy.localName === "symbol") {
-        // A symbol is drawn as a group of what it holds, as SVGLoader drew it.
-        placed = document.createElementNS(root.namespaceURI, "g");
-        for (const attribute of Array.from(copy.attributes)) {
-          if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
-            placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
-          }
-        }
-        // Its viewBox fitted into the use's box: an icon sprite drawn on 512 units shown 24 wide (Antigravity round 30).
-        const fitted = [symbolViewBoxTransform(copy, use), placed.getAttribute("transform")?.trim()].filter(Boolean).join(" ");
-        if (fitted) placed.setAttribute("transform", fitted);
-        while (copy.firstChild) placed.appendChild(copy.firstChild);
+      if (copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg")) {
+        // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
+        if (copy.localName === "svg") unwrappedNestedSvg = true;
+        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false);
       }
       group.appendChild(placed);
       parent.replaceChild(group, use);
       elementCount -= 1;
+      changed = true;
       expandWithin(placed, [...chain, id]);
     }
   };
@@ -335,7 +370,22 @@ export function expandSvgUseElements(source: string) {
   // What only a use draws: the symbols themselves are not part of the picture.
   for (const symbol of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "symbol")) {
     symbol.parentNode?.removeChild(symbol);
+    changed = true;
   }
+  if (!legacyNestedSvg) {
+    // Inline nested <svg> elements: SVGLoader ignores their x/y/width/height/viewBox, so unwrap them into <g> (innermost first).
+    const nestedSvgs = Array.from(root.getElementsByTagName("*"))
+      .filter((element) => element.localName === "svg" && !elementOrAncestorSuppressesRendering(element.parentElement))
+      .reverse();
+    for (const nested of nestedSvgs) {
+      if (!nested.parentNode) continue;
+      const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true);
+      nested.parentNode.replaceChild(group, nested);
+      changed = true;
+      unwrappedNestedSvg = true;
+    }
+  }
+  if (!changed) return { source, unwrappedNestedSvg };
   const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
     /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
   ).length;
@@ -346,7 +396,7 @@ export function expandSvgUseElements(source: string) {
   if (pathCommandsOver(root, MAX_SVG_PATH_COMMANDS)) {
     throw new Error(`SVG has too many path commands (maximum ${MAX_SVG_PATH_COMMANDS})`);
   }
-  return new XMLSerializer().serializeToString(document);
+  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg };
 }
 
 /** The style properties the import reads, which a `<style>` rule may set. */
@@ -418,41 +468,108 @@ function svgCssRules(root: Element): SvgCssRule[] {
  *   `rx="999"` as a loop crossing itself, nearly two metres across.
  * Returns the source unchanged when it has neither or is not well-formed XML (the parse then says so).
  */
-export function resolveSvgStylesAndRects(source: string) {
+export function resolveSvgStylesAndRects(source: string, options: SvgReadOptions = {}) {
+  return resolveSvgStylesAndRectsInternal(source, options).source;
+}
+
+function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOptions = {}): { source: string; convertedRotatedArc: boolean } {
   const hasStyle = /<style\b/i.test(source);
   const hasRect = /<rect\b/i.test(source);
   const hasPoly = /<poly(?:gon|line)\b/i.test(source);
   const hasSkewableArc = /\btransform\s*=/i.test(source) && /<path\b[^>]*\bd\s*=\s*(["'])[^"']*[Aa]/i.test(source);
-  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+    return { source, convertedRotatedArc: false };
+  }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
-  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
+    return { source, convertedRotatedArc: false };
+  }
   let changed = false;
+  let convertedRotatedArc = false;
 
   const rules = hasStyle ? svgCssRules(root) : [];
   if (rules.length) {
-    for (const element of Array.from(root.getElementsByTagName("*"))) {
-      if (element.localName === "style") continue;
-      const classes = new Set((element.getAttribute("class") ?? "").split(/\s+/).filter(Boolean));
-      const id = element.getAttribute("id");
-      const tag = element.localName.toLowerCase();
-      const winners = new Map<string, { value: string; specificity: number; order: number }>();
-      for (const rule of rules) {
-        const { selector } = rule;
-        const matches = selector.tag ? selector.tag === tag : selector.className ? classes.has(selector.className) : selector.id === id;
-        if (!matches) continue;
-        for (const [property, value] of rule.declarations) {
-          const won = winners.get(property);
-          if (!won || rule.specificity > won.specificity || (rule.specificity === won.specificity && rule.order > won.order)) {
-            winners.set(property, { value, specificity: rule.specificity, order: rule.order });
+    // Collapse each selector bucket to at most one entry per property (<= 12 entries per selector) while
+    // preserving first-seen declaration order so matching stays O(rules + elements) with identical output.
+    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number };
+    const byTag = new Map<string, Map<string, BucketDecl>>();
+    const byClass = new Map<string, Map<string, BucketDecl>>();
+    const byId = new Map<string, Map<string, BucketDecl>>();
+    let declOrder = 0;
+    for (const rule of rules) {
+      const { selector } = rule;
+      const index = selector.tag ? byTag : selector.className ? byClass : byId;
+      const key = selector.tag ?? selector.className ?? selector.id!;
+      let bucket = index.get(key);
+      if (!bucket) index.set(key, (bucket = new Map()));
+      for (const [property, value] of rule.declarations) {
+        const orderHere = declOrder++;
+        const existing = bucket.get(property);
+        if (!existing) {
+          bucket.set(property, { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere });
+        } else if (rule.order > existing.order) {
+          existing.value = value;
+          existing.order = rule.order;
+        }
+      }
+    }
+    const applyBucket = (
+      winners: Map<string, BucketDecl>,
+      bucket: Map<string, BucketDecl> | undefined,
+    ) => {
+      if (!bucket) return;
+      for (const [property, entry] of bucket) {
+        const won = winners.get(property);
+        if (!won) {
+          winners.set(property, { ...entry });
+        } else {
+          const firstDeclOrder = Math.min(won.firstDeclOrder, entry.firstDeclOrder);
+          if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
+            winners.set(property, { ...entry, firstDeclOrder });
+          } else {
+            won.firstDeclOrder = firstDeclOrder;
           }
         }
       }
-      winners.forEach(({ value }, property) => {
-        if (element.getAttribute(property) === value) return;
+    };
+    for (const element of Array.from(root.getElementsByTagName("*"))) {
+      if (element.localName === "style") continue;
+      const tag = element.localName.toLowerCase();
+      const classAttr = element.getAttribute("class");
+      const id = element.getAttribute("id");
+      const tagBucket = byTag.get(tag);
+      const idBucket = id ? byId.get(id) : undefined;
+      let winners: Map<string, BucketDecl> | null = null;
+      if (tagBucket) {
+        winners = new Map();
+        applyBucket(winners, tagBucket);
+      }
+      if (classAttr) {
+        const seenClasses = new Set<string>();
+        for (const className of classAttr.split(/\s+/)) {
+          if (!className || seenClasses.has(className)) continue;
+          seenClasses.add(className);
+          const classBucket = byClass.get(className);
+          if (classBucket) {
+            winners ??= new Map();
+            applyBucket(winners, classBucket);
+          }
+        }
+      }
+      if (idBucket) {
+        winners ??= new Map();
+        applyBucket(winners, idBucket);
+      }
+      if (!winners) continue;
+      const ordered = winners.size > 1
+        ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
+        : Array.from(winners.entries());
+      for (const [property, { value }] of ordered) {
+        if (element.getAttribute(property) === value) continue;
         element.setAttribute(property, value);
         changed = true;
-      });
+      }
     }
   }
 
@@ -500,20 +617,25 @@ export function resolveSvgStylesAndRects(source: string) {
   // were, so the arc came out in the wrong place and the outline crossed itself (Antigravity round 39). Such an arc
   // is given to it as Bézier curves, which it transforms point by point. Arcs under any other transform stay arcs.
   if (hasSkewableArc) {
+    const legacyRotatedArcs = Boolean(options.legacyRotatedArcs);
     for (const path of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "path")) {
       const d = path.getAttribute("d");
-      if (!d || !/[Aa]/.test(d) || !svgTransformSkews(cumulativeSvgTransform(path))) continue;
-      const curved = svgPathArcsAsCurves(d);
+      if (!d || !/[Aa]/.test(d)) continue;
+      const linear = cumulativeSvgTransform(path);
+      const skews = svgTransformSkews(linear);
+      if (!skews && (legacyRotatedArcs || !svgTransformBreaksRotatedArc(linear))) continue;
+      const curved = svgPathArcsAsCurves(d, !skews);
       if (curved === null || curved === d) continue;
       path.setAttribute("d", curved);
       changed = true;
+      if (!skews) convertedRotatedArc = true;
     }
   }
-  return changed ? new XMLSerializer().serializeToString(document) : source;
+  return { source: changed ? new XMLSerializer().serializeToString(document) : source, convertedRotatedArc };
 }
 
-/** A pair of numbers as SVGLoader reads them from `points`. */
-const SVG_POINT_PAIR = /([+-]?\d*\.?\d+(?:e[+-]?\d+)?)(?:,|\s)([+-]?\d*\.?\d+(?:e[+-]?\d+)?)/;
+/** Whether `points` holds a pair of numbers as SVGLoader reads them: a digit, one comma or blank, the next number. Told without a capture it stays linear. */
+const SVG_POINT_PAIR = /\d[,\s][+-]?\.?\d/;
 
 /** The linear part [a, b, c, d] of an SVG transform list (x' = a·x + c·y, y' = b·x + d·y); translations do not matter here. */
 type SvgLinear = [number, number, number, number];
@@ -557,6 +679,14 @@ function svgTransformSkews([a, b, c, d]: SvgLinear) {
   return Math.abs(basisDot / (Math.hypot(a, b) * Math.hypot(c, d))) > Number.EPSILON;
 }
 
+/** Whether SVGLoader's transfEllipseNoSkew mis-transforms arcs whose x-axis rotation is non-zero (flip or non-uniform scale). */
+function svgTransformBreaksRotatedArc([a, b, c, d]: SvgLinear) {
+  if (a * d - b * c < 0) return true;
+  const sx = Math.hypot(a, b);
+  const sy = Math.hypot(c, d);
+  return Math.abs(sx - sy) > 1e-6 * Math.max(sx, sy, 1);
+}
+
 const SVG_PATH_PARAMETERS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
 
 /**
@@ -564,7 +694,7 @@ const SVG_PATH_PARAMETERS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c:
  * quarter turn each), the rest as it was, one command each. A smooth curve right after an arc keeps the current point
  * as its first control point, as it had after the arc. Null when the data cannot be read (SVGLoader then has it as it is).
  */
-export function svgPathArcsAsCurves(d: string): string | null {
+export function svgPathArcsAsCurves(d: string, onlyRotatedArcs = false): string | null {
   let at = 0;
   const skip = () => { while (at < d.length && /[\s,]/.test(d[at])) at += 1; };
   const numberPattern = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
@@ -586,6 +716,7 @@ export function svgPathArcsAsCurves(d: string): string | null {
   let x = 0, y = 0, startX = 0, startY = 0;
   let command = "";
   let afterArc = false;
+  let convertedAny = false;
   for (;;) {
     skip();
     if (at >= d.length) break;
@@ -608,11 +739,19 @@ export function svgPathArcsAsCurves(d: string): string | null {
       const rx = numberAt(), ry = numberAt(), turn = numberAt(), large = flagAt(), sweep = flagAt(), ex = numberAt(), ey = numberAt();
       if (rx === null || ry === null || turn === null || large === null || sweep === null || ex === null || ey === null) return null;
       const toX = relative ? x + ex : ex, toY = relative ? y + ey : ey;
+      if (onlyRotatedArcs && Math.abs(Math.sin((turn % 180) * Math.PI / 180)) <= 1e-9) {
+        out.push(`${command} ${rx} ${ry} ${turn} ${large ? 1 : 0} ${sweep ? 1 : 0} ${ex} ${ey}`);
+        x = toX;
+        y = toY;
+        afterArc = false;
+        continue;
+      }
       const curves = svgArcCubics(x, y, rx, ry, turn, large, sweep, toX, toY);
       out.push(curves.length ? curves.map((c) => `C ${c.join(" ")}`).join(" ") : `L ${toX} ${toY}`);
       x = toX;
       y = toY;
       afterArc = true;
+      convertedAny = true;
       continue;
     }
     const values: number[] = [];
@@ -640,6 +779,7 @@ export function svgPathArcsAsCurves(d: string): string | null {
     }
     afterArc = false;
   }
+  if (onlyRotatedArcs && !convertedAny) return d;
   return out.join(" ");
 }
 
@@ -885,7 +1025,13 @@ function extrusionProfileFromPath(path: THREE.ShapePath) {
   profile.color.copy(path.color);
   profile.subPaths.push(...closedSubPaths);
   const userData = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData;
-  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = userData;
+  // A closed-stroke path has fill="none", so fill-rule was never visually relevant in the drawing; ShapePath.toShapes
+  // defaults to "nonzero" and would drop a same-winding inner hole unless we default stroke profiles to "evenodd"
+  // (matching pre-r185 SVGLoader.createShapes and separate closed-stroke elements).
+  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = {
+    ...userData,
+    style: { ...userData?.style, fillRule: userData?.style?.fillRule ?? "evenodd" },
+  };
   return profile;
 }
 
@@ -1467,16 +1613,27 @@ export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubP
 }
 
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
-export function parseSvgForImport(raw: string) {
+export function parseSvgForImport(raw: string, options: SvgReadOptions = {}) {
+  return parseSvgForImportInternal(raw, options).parsed;
+}
+
+function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))))));
+  const expanded = expandSvgUseElementsInternal(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))), options);
+  const resolved = resolveSvgStylesAndRectsInternal(expanded.source, options);
+  let parsed: ReturnType<typeof svgLoader.parse>;
+  try {
+    parsed = svgLoader.parse(resolved.source);
+  } catch {
+    throw new Error("SVG has no readable visible filled or closed-stroke paths");
+  }
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
     throw new Error("SVG is not valid XML");
   }
-  return parsed;
+  return { parsed, usedModernReading: expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
 }
 
 /**
@@ -1725,6 +1882,58 @@ function extrudeShapesWithKernel(
   }
 }
 
+function holeRingKey(hole: THREE.Path): string {
+  const pts = hole.getPoints(SVG_CURVE_SEGMENTS);
+  let n = pts.length;
+  if (n > 1 && pts[0].x === pts[n - 1].x && pts[0].y === pts[n - 1].y) n -= 1;
+  if (n === 0) return "";
+  let minIdx = 0;
+  for (let i = 1; i < n; i += 1) {
+    if (pts[i].x < pts[minIdx].x || (pts[i].x === pts[minIdx].x && pts[i].y < pts[minIdx].y)) minIdx = i;
+  }
+  const forward: string[] = [];
+  const backward: string[] = [];
+  for (let i = 0; i < n; i += 1) {
+    const pf = pts[(minIdx + i) % n];
+    forward.push(`${pf.x},${pf.y}`);
+    const pb = pts[(minIdx - i + n) % n];
+    backward.push(`${pb.x},${pb.y}`);
+  }
+  const fKey = forward.join(";");
+  const bKey = backward.join(";");
+  return fKey < bKey ? fKey : bKey;
+}
+
+/**
+ * Resolves exact coincident holes under EvenOdd parity before passing a shape to Three.js ExtrudeGeometry (Earcut).
+ * Repeated identical holes otherwise hang Earcut (>20 s on 4x repeats) and fail solid validation; cancelling even
+ * multiplicities and deduplicating odd ones matches Manifold's EvenOdd CrossSection (e.g. stacked bodies exported by
+ * toSvgTopEdges where the base's cutout coincides with the boss's outer ring). Shapes without duplicate holes are
+ * returned unchanged.
+ */
+function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
+  if (shape.holes.length <= 1) return null;
+  const counts = new Map<string, { hole: THREE.Path; count: number }>();
+  let hasDuplicates = false;
+  for (const hole of shape.holes) {
+    const key = holeRingKey(hole);
+    const entry = counts.get(key);
+    if (entry) {
+      entry.count += 1;
+      hasDuplicates = true;
+    } else {
+      counts.set(key, { hole, count: 1 });
+    }
+  }
+  if (!hasDuplicates) return null;
+  const resolved = shape.clone();
+  resolved.holes = [];
+  for (const { hole, count } of counts.values()) {
+    if (count % 2 === 1) resolved.holes.push(hole);
+  }
+  return resolved;
+}
+
 export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const profilePaths = svgProfilePaths(paths);
   if (!profilePaths.length) {
@@ -1734,7 +1943,20 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
 
-  const sourceShapes = profilePaths.flatMap((path) => SVGLoader.createShapes(path));
+  // A damaged path that cannot be read is left out and counted with the others below. three.js before r185 threw on
+  // one whose numbers run out of range (a radius of 1e400); ShapePath.toShapes gives it back with points at infinity.
+  let unreadablePaths = 0;
+  const finite = (outline: THREE.Path) => outline.getPoints().every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  const sourceShapes = profilePaths.flatMap((path) => {
+    try {
+      const pathShapes = path.toShapes();
+      if (!pathShapes.every((shape) => finite(shape) && shape.holes.every(finite))) throw new Error("The path has points out of range");
+      return pathShapes;
+    } catch {
+      unreadablePaths += 1;
+      return [];
+    }
+  });
   const shapes = composeNestedRings(sourceShapes);
   const rawPositions: number[] = [];
   const acceptedAnalyses: TriangleSoupAnalysis[] = [];
@@ -1757,7 +1979,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     skippedShapes = kernelBuild.skippedShapes;
   }
 
-  for (const shape of kernelAnalysis ? [] : shapes) {
+  const extrudeFallbackShape = (shape: THREE.Shape): boolean => {
     const rawGeometry = new THREE.ExtrudeGeometry(shape, {
       depth: SVG_EXTRUSION_DEPTH,
       bevelEnabled: false,
@@ -1786,11 +2008,28 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       // A loop, not push(...list): a detailed outline has more numbers than a call can take (#340).
       for (let index = 0; index < candidatePositions.length; index += 1) rawPositions.push(candidatePositions[index]);
       acceptedAnalyses.push(candidateAnalysis);
-    } else {
-      skippedShapes += 1;
     }
     if (geometry !== rawGeometry) geometry.dispose();
     rawGeometry.dispose();
+    return Boolean(candidateAnalysis);
+  };
+
+  const duplicateHoleShapes: THREE.Shape[] = [];
+  for (const shape of kernelAnalysis ? [] : shapes) {
+    const resolved = shapeWithEvenOddHoles(shape);
+    if (resolved) {
+      duplicateHoleShapes.push(resolved);
+      skippedShapes += 1;
+      continue;
+    }
+    if (!extrudeFallbackShape(shape)) skippedShapes += 1;
+  }
+  // Only when skipping duplicate-hole shapes left nothing at all (e.g. stacked bodies exported by toSvgTopEdges where
+  // the base's cutout coincides with the boss's outer ring), retry them with EvenOdd-resolved holes as Manifold does.
+  if (!rawPositions.length && duplicateHoleShapes.length) {
+    for (const resolved of duplicateHoleShapes) {
+      if (extrudeFallbackShape(resolved)) skippedShapes -= 1;
+    }
   }
 
   if (!rawPositions.length) throw new Error("SVG has no filled contours that can be converted into a solid");
@@ -1811,11 +2050,11 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths };
 }
 
-export function importedShapeFromSvg(fileName: string, source: string): WorkplaneShape {
-  return importedShapeFromSvgWithReport(fileName, source).shape;
+export function importedShapeFromSvg(fileName: string, source: string, options: SvgReadOptions = {}): WorkplaneShape {
+  return importedShapeFromSvgWithReport(fileName, source, options).shape;
 }
 
 /** The page a drawing is made on, in its own units: its viewBox, or a width and a height in pixels. */
@@ -1857,24 +2096,32 @@ export function svgPageOfDrawing(source: string): SvgPage | null {
 export function importedShapeFromSvgWithReport(
   fileName: string,
   source: string,
-  options: { keepPagePosition?: boolean } = {},
-): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number } } {
-  const parsed = parseSvgForImport(source);
+  options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
+): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
+  const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
   const { shape, skippedShapes, middle } = svgMeshShape(fileName, buildSvgExtrusionFromPaths(parsed.paths));
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
     const page = svgPageOfDrawing(source);
-    pageKept = page !== null;
     if (page) {
       // The drawing's middle, and the middle of its page, in the drawing's own units with y running
       // down; the page's middle goes where a centred drawing's middle goes, so every file of a page
       // meets there and the drawing sits where it was drawn. The mesh lies mirrored (z = -y) until
       // the import turns it back, so a drawing's y is the shape's z.
-      shape.x += middle.x - (page.x + page.width / 2);
-      shape.z += middle.y - (page.y + page.height / 2);
+      const dx = middle.x - (page.x + page.width / 2);
+      const dz = middle.y - (page.y + page.height / 2);
+      if (Number.isFinite(dx) && Number.isFinite(dz)) {
+        shape.x += dx;
+        shape.z += dz;
+        pageKept = true;
+      } else {
+        pageKept = false;
+      }
+    } else {
+      pageKept = false;
     }
   }
-  return { shape, skippedShapes, pageKept, middle };
+  return { shape, skippedShapes, pageKept, middle, usedModernReading };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */

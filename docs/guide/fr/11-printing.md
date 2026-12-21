@@ -27,6 +27,8 @@ Un corps qui dépasse du bord de la plaque d'impression est marqué. Un message 
 
 L'avertissement ne vous empêche pas de travailler. C'est un indice pour que vous ne découvriez pas seulement dans la trancheuse que la pièce est trop grosse. Une pièce trop grande peut souvent être divisée : coupez-la en deux avec {{ui:editor.tool.split}} et imprimez les deux moitiés séparément.
 
+Le bouton {{ui:status.bedOverhangMove}} du message replace sur le plateau les corps qui dépassent sur le côté, autour de tout le reste ; [[Ctrl+Z]] annule.
+
 Si vous rangez exprès des pièces à côté du plateau, cliquez sur la petite croix du message. L'avertissement disparaît alors pour exactement ces corps. Dès que l'un d'eux tient de nouveau et que vous le sortez plus tard, ou qu'un autre corps dépasse, le message revient. Les corps masqués ne comptent jamais, donc masquer les pièces rangées fonctionne aussi.
 
 ## Poser correctement la pièce
@@ -52,13 +54,15 @@ La pente que gère votre imprimante est définie dans les paramètres sous {{ui:
 
 Une pièce imprimée inclinée sur une arête, à 45° par exemple, n'a souvent besoin d'aucun support : ses faces sont assez raides. Mais elle repose sur une arête fine et peut basculer. La {{ui:supportRib.title}} la tient : une fine nervure se place sous sa face inférieure à petite distance, sur un pied ovale, et de minuscules ponts la retiennent. Posez d'abord la pièce sur son arête, sur le plateau.
 
+![Une plaque imprimée debout à 45°, maintenue par une nervure de support sous sa face inférieure.](shot:support-rib)
+
 1. Sélectionnez la pièce et cliquez sur {{ui:supportRib.title}} dans le groupe {{ui:editor.section.splitShape}} du ruban, faites un clic droit sur la pièce ou trouvez-la avec [[Ctrl]]+[[K]].
 2. Cliquez sur la face inférieure là où la nervure doit se trouver. La face doit regarder vers le bas, être inclinée entre 15° et 75° et descendre jusqu'au plateau ; la nervure descend tout droit le long de la face depuis votre clic. Si l'arête inférieure de la pièce est arrondie ou chanfreinée, la face peut s'arrêter jusqu'à 3 mm au-dessus du plateau : cliquez sur la face plane au-dessus de l'arrondi.
 3. Réglez {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} et {{ui:supportRib.firstLayer}} comme dans votre slicer. La nervure fait deux lignes de buse d'épaisseur, l'écart avec la pièce une demi-ligne ; chaque pont fait une ligne de large et exactement une couche de haut, posé sur une couche de l'impression, pour que le slicer l'imprime comme une seule ligne fine qui se casse proprement. {{ui:supportRib.height}} indique jusqu'où la nervure monte le long de la face (à mi-hauteur au départ), {{ui:supportRib.bridgeSpacing}} l'écart entre les ponts, en couches entières.
 4. Sous {{ui:supportRib.more}}, l'épaisseur, l'écart, la largeur des ponts et l'épaisseur du pied se règlent à la main (jusque-là ils suivent la buse et les couches), ainsi que la largeur du pied et les arrondis au pied et en haut. Avec {{ui:supportRib.bridgeGap}} au-dessus de 0, les ponts n’entrent plus dans la pièce mais s’arrêtent à cette distance avant elle, mesurée dans la couche : le trancheur imprime alors chacun comme un trajet à part, qui tient la pièce par l’écrasement de sa ligne et se détache sans trace (une demi-ligne, 0,2 mm pour une buse de 0,4 mm, est un bon début). Augmentez aussi {{ui:supportRib.gap}}, pour que les ponts en franchissent encore une partie.
-5. {{ui:supportRib.apply}} ajoute la nervure. Avec {{ui:supportRib.bundle}} (activé au départ), nervure et pièce sont regroupées : elles bougent ensemble et arrivent dans le slicer comme deux corps côte à côte, reliés par les ponts à l'impression.
+5. {{ui:supportRib.apply}} ajoute la nervure. Avec {{ui:supportRib.bundle}} (activé au départ), nervure et pièce forment un lot : elles bougent ensemble et arrivent dans le slicer comme deux corps côte à côte, reliés par les ponts à l'impression.
 
-La nervure est un corps maillé : pour la modifier, supprimez-la et refaites-la. Chaque clic crée une nervure ; pour d'autres, cliquez sur {{ui:supportRib.repick}} ou répétez-la avec {{ui:editor.tool.array}}. La nervure ne doit entrer nulle part dans la pièce, et la pièce doit reposer sur le plateau - sinon la fenêtre dit pourquoi. Vos réglages sont gardés dans ce navigateur pour la prochaine nervure.
+La nervure est un corps maillé : pour la modifier, supprimez-la et refaites-la. Chaque utilisation crée une nervure ; pour changer de face avant de la créer, cliquez sur {{ui:supportRib.repick}}, et pour d'autres nervures rouvrez l'outil ou répétez la nervure avec {{ui:editor.tool.array}}. La nervure ne doit entrer nulle part dans la pièce, et la pièce doit reposer sur le plateau - sinon la fenêtre dit pourquoi. Vos réglages sont gardés dans ce navigateur pour la prochaine nervure.
 
 {{ui:clearance.title}} et {{ui:printCheck.title}} connaissent la nervure : que ses ponts entrent dans la pièce, et que la nervure et ses ponts soient fins et posés à une couche de hauteur au-dessus de l'écart, c'est voulu et ce n'est pas signalé. Une nervure faite avec layerling 1.148.0 ne porte pas encore cette marque ; refaites-la, et les vérifications la laissent de côté.
 
@@ -92,7 +96,7 @@ Le papier ne montre pas les écarts de votre imprimante 3D : le plastique rétr�
 
 ## Vérifier l'impression
 
-{{ui:editor.tool.printCheck}}, à côté de {{ui:editor.tool.clearance}} dans {{ui:editor.group.combine}}, examine les objets sélectionnés, ou tous les objets visibles si rien n'est sélectionné, et dit dans une fenêtre ce qui raterait à l'impression. Chacune de ses cinq lignes est verte quand elle n'a rien trouvé, et orange avec quoi et où dans le cas contraire :
+{{ui:editor.tool.printCheck}}, à côté de {{ui:editor.tool.clearance}} dans {{ui:editor.group.print}}, examine les objets sélectionnés, ou tous les objets visibles si rien n'est sélectionné, et dit dans une fenêtre ce qui raterait à l'impression. Chacune de ses cinq lignes est verte quand elle n'a rien trouvé, et orange avec quoi et où dans le cas contraire :
 
 - **{{ui:printCheck.thin.title}}** : les endroits plus fins que deux lignes de la buse - 0,8 mm avec une buse de 0,4 mm. Le trancheur omet une telle paroi ou l'imprime en une seule ligne fragile. Choisissez votre buse sous {{ui:printCheck.nozzle}} en haut de la fenêtre (de 0,2 à 0,8 en un clic, toute autre dans le champ). Les endroits fins sont peints en rouge avec une grille claire sur les corps, et la ligne indique l'endroit le plus fin et la surface trop fine. Les endroits de moins de 1 mm² et les arêtes vives, comme celle d'un coin, sont ignorés.
 - **{{ui:printCheck.floating.title}}** : un corps, ou une pièce séparée d'un corps, qui ne touche ni le plateau ni une autre pièce (à 0,05 mm près). Il serait imprimé dans le vide. Une pièce posée sur une pièce qui tient debout ne pose pas de problème.
@@ -107,6 +111,8 @@ Le papier ne montre pas les écarts de votre imprimante 3D : le plastique rétr�
 ### Analyse d'impression et vue des couches
 
 {{ui:editor.tool.layerCheck}}, à côté de {{ui:editor.tool.printCheck}}, va un pas plus loin : il découpe les objets sélectionnés (ou tous les objets visibles) en couches telles que votre imprimante les dépose et compare chaque couche à celle du dessous, en une seule fois. Vous n'avez pas à feuilleter les couches pour trouver un problème : la fenêtre énumère ses **constats**, d'abord les problèmes (rouge), puis les remarques (jaune), de bas en haut. Chaque ligne dit où et à quel point, par exemple « Couches 83–97 (16,6–19,4 mm) : Surplomb 62°, 1,4 cm² », et ce qui aide. Des couches successives avec le même problème au même endroit forment un seul constat.
+
+![L'analyse d'impression d'une boule.](shot:layer-view)
 
 Avant de regarder les couches, il vérifie l'ensemble : une pièce qui entre dans le plateau ({{ui:finding.kind.inBed}} ; les couches sous le plan de travail ne sont pas comptées), une pièce qui flotte au-dessus, un maillage qui n'est pas fermé, une pièce plus grande que l'imprimante choisie dans les réglages. Puis, couche par couche : {{ui:finding.kind.unsupported}} (un endroit qui commence sans rien en dessous, comme les bras d'un T), {{ui:finding.kind.overhang}} (remarque à partir de 45°, problème à partir de 60° par rapport à la verticale), {{ui:finding.kind.bridge}} (remarque à partir d'une portée de 10 mm), {{ui:finding.kind.thinWall}} (moins de deux lignes de la buse), {{ui:finding.kind.smallIsland}} (un endroit séparé de moins de 2 mm² qui se poursuit sur 2 mm ou plus) et {{ui:finding.kind.adhesion}}. Choisissez {{ui:layerCheck.layerHeight}} et {{ui:layerCheck.nozzle}} en haut ; les seuils sont sous {{ui:layerCheck.advanced}}. Les endroits de moins de 0,05 mm², comme une pointe ou la dernière couche, ne sont pas évalués. La vérification tourne en arrière-plan avec une barre ; {{ui:layerCheck.stop}} l'arrête aussitôt.
 

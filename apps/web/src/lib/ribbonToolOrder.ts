@@ -16,7 +16,7 @@ export type RibbonToolOrder = Readonly<Record<string, readonly string[]>>;
 
 // "modify" is the one list of the four groups Modify became (#1551), kept as it was saved: each of them takes its
 // buttons' order from it until it gets a list of its own (`ribbonToolOrderFor`).
-const GROUPS = ["clipboard", "history", "visibility", "combine", ...MODIFY_GROUPS, LEGACY_MODIFY_GROUP, "arrange", "manage"] as const;
+const GROUPS = ["clipboard", "history", "visibility", "combine", ...MODIFY_GROUPS, LEGACY_MODIFY_GROUP, "arrange", "print", "manage"] as const;
 
 /** The saved order of a group's buttons; one of Modify's four groups falls back to the list Modify had. */
 export function ribbonToolOrderFor(order: RibbonToolOrder, group: string): readonly string[] | undefined {
