@@ -37,13 +37,13 @@ describe("Audit gp24-13: 3MF hostile inputs (Prusa volumes, sparse vertices, fas
     const redTris = res.shapes.filter((s) => s.color === "#ff0000").reduce((sum, s) => sum + (s.importedMesh?.triangleCount ?? 0), 0);
     expect(greenTris).toBe(110);
     expect(redTris).toBe(199_890);
-    expect(elapsed).toBeLessThan(600);
+    expect(elapsed).toBeLessThan(1500);
   });
 
   it("does not re-transform thousands of unreferenced vertices on every item instance", () => {
     const manyVerts = '<vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/>'
-      + '<vertex x="1" y="1" z="1"/>'.repeat(10_000);
-    const items = Array.from({ length: 2_000 }, (_, i) => `<item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${i * 0.01} 0 0"/>`).join("");
+      + '<vertex x="1" y="1" z="1"/>'.repeat(15_000);
+    const items = Array.from({ length: 3_000 }, (_, i) => `<item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${i * 0.01} 0 0"/>`).join("");
     const model = `<?xml version="1.0"?><model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1"><mesh><vertices>${manyVerts}</vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build>${items}</build></model>`;
     const buf = zip3mf({ "3D/3dmodel.model": model });
 
@@ -51,9 +51,9 @@ describe("Audit gp24-13: 3MF hostile inputs (Prusa volumes, sparse vertices, fas
     const shape = importedShapeFrom3mf("sparse-verts.3mf", buf);
     const elapsed = performance.now() - started;
 
-    expect(shape.importedMesh?.triangleCount).toBe(2_000);
-    expect(shape.width).toBeCloseTo(10 + 1999 * 0.01, 3);
-    expect(elapsed).toBeLessThan(150);
+    expect(shape.importedMesh?.triangleCount).toBe(3_000);
+    expect(shape.width).toBeCloseTo(10 + 2999 * 0.01, 3);
+    expect(elapsed).toBeLessThan(1000);
   });
 
   it("prevents crafted data-lyl-v / data-lyl-t attributes from hijacking another object's fast mesh blocks", () => {

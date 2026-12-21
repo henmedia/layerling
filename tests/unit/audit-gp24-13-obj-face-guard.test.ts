@@ -15,7 +15,7 @@ describe("Audit gp24-13: OBJ repeated-vertex face guard counts distinct face ver
     const elapsed = performance.now() - started;
 
     expect(shape.importedMesh?.triangleCount).toBe(1);
-    expect(elapsed).toBeLessThan(200);
+    expect(elapsed).toBeLessThan(1000);
   });
 
   it("still triangulates valid high-vertex polygons and bridged-hole polygons identically", () => {

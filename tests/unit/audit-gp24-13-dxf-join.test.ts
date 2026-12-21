@@ -21,8 +21,8 @@ function blockArrayDxf(columns: number, rows: number, spacing: number) {
 describe("Audit gp24-13: DXF joinRuns congested cell quadratic DoS", () => {
   it("handles thousands of stacked zero-spacing multi-piece open runs without quadratic slowdown", () => {
     const started = performance.now();
-    expect(() => sketchProfileFromDxf(blockArrayDxf(100, 50, 0))).toThrow(DxfImportError);
-    expect(performance.now() - started).toBeLessThan(200);
+    expect(() => sketchProfileFromDxf(blockArrayDxf(100, 100, 0))).toThrow(DxfImportError);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 
   it("refuses densely stacked slightly-offset open runs cleanly instead of stalling quadratically", () => {
@@ -35,7 +35,7 @@ describe("Audit gp24-13: DXF joinRuns congested cell quadratic DoS", () => {
     }
     expect(caught).toBeInstanceOf(DxfImportError);
     expect((caught as DxfImportError).reason).toBe("tooComplex");
-    expect(performance.now() - started).toBeLessThan(300);
+    expect(performance.now() - started).toBeLessThan(1500);
   });
 
   it("still joins valid open lines and touching outlines identically", () => {

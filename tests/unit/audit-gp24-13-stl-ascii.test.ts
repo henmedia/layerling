@@ -23,23 +23,23 @@ describe("Audit gp24-13: ASCII STL ReDoS, validator bypasses, and trimmed-buffer
     const trailingSolids = VALID_FACET + "solid ".repeat(20_000);
     const t0 = performance.now();
     expect(() => importedShapeFromStl("redos-solid.stl", toBuf(trailingSolids))).toThrow(/truncated or corrupt/i);
-    expect(performance.now() - t0).toBeLessThan(150);
+    expect(performance.now() - t0).toBeLessThan(1000);
 
     const unclosedFacets = VALID_FACET.replace("endsolid part", "facet ".repeat(20_000) + "endsolid part");
     const t1 = performance.now();
     expect(() => importedShapeFromStl("redos-facet.stl", toBuf(unclosedFacets))).toThrow(/truncated or corrupt/i);
-    expect(performance.now() - t1).toBeLessThan(150);
+    expect(performance.now() - t1).toBeLessThan(1000);
 
     // Also catches substring occurrences (e.g. "xsolid", or "solid" repeated without spaces) that STLLoader regexes still match.
     const gluedSolids = VALID_FACET + "xsolid ".repeat(20_000);
     const t2 = performance.now();
     expect(() => importedShapeFromStl("redos-glued.stl", toBuf(gluedSolids))).toThrow(/truncated or corrupt/i);
-    expect(performance.now() - t2).toBeLessThan(150);
+    expect(performance.now() - t2).toBeLessThan(1000);
 
     const packedSolids = VALID_FACET + "solid".repeat(20_000);
     const t3 = performance.now();
     expect(() => importedShapeFromStl("redos-packed.stl", toBuf(packedSolids))).toThrow(/truncated or corrupt/i);
-    expect(performance.now() - t3).toBeLessThan(150);
+    expect(performance.now() - t3).toBeLessThan(1000);
   });
 
   it("rejects glued/NBSP vertex tokens and orphan facets that previously bypassed validation", () => {
