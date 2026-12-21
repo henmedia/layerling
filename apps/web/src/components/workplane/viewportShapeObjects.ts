@@ -2561,6 +2561,44 @@ function applySectionClippingToObject(object: THREE.Object3D, plane: THREE.Plane
   });
 }
 
+const SECTION_CAP_SHADE = 0.78;
+
+/**
+ * Updates filled/hatched section-view cut caps in `state.sectionCapGroup` so their colour matches the
+ * active swatch hover preview (and restores each cap's own colour when preview ends or suspends).
+ * A merged cap owned by several distinct shapes only previews when every owning shape is previewed.
+ */
+export function syncSectionCapColorPreview(state: ThreeState | null) {
+  if (!state?.sectionCapGroup) return false;
+  const preview = activeColorPreview.get(state) ?? null;
+  const previewIds = previewedColorIds.get(state);
+  let changed = false;
+  state.sectionCapGroup.traverse((child) => {
+    if (!(child instanceof THREE.Mesh) || Array.isArray(child.material)) return;
+    const baseColor = child.userData.sectionCapColor as string | undefined;
+    if (!baseColor) return;
+    const owners = child.userData.sectionCapOwnerIds as readonly string[] | undefined;
+    const mat = child.material as THREE.MeshBasicMaterial;
+    const previewed = Boolean(
+      preview
+      && previewIds
+      && owners?.length
+      && owners.every((id) => {
+        if (!previewIds.has(id)) return false;
+        const record = state.shapeRecords.get(id);
+        return Boolean(record && !drawnForTextureLook(record.shape));
+      }),
+    );
+    const wanted = new THREE.Color(previewed ? preview!.color : baseColor).multiplyScalar(SECTION_CAP_SHADE);
+    if (!mat.color.equals(wanted)) {
+      mat.color.copy(wanted);
+      changed = true;
+    }
+  });
+  if (changed) state.needsRender = true;
+  return changed;
+}
+
 /**
  * Shows a hovered colour from the properties panel's colour card on the selected shape objects
  * without mutating `record.shape` or rebuilding any geometry (Discussion #2917).
@@ -2612,6 +2650,7 @@ export function setShapeColorPreview(state: ThreeState | null, preview: ColorPre
   } else {
     previewedColorIds.delete(state);
   }
+  if (syncSectionCapColorPreview(state)) touched = true;
   if (touched) state.needsRender = true;
 }
 

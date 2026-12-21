@@ -417,7 +417,8 @@ import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, expandBundles, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, expandBundles, exportBundleScopeOf, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -20743,9 +20744,28 @@ export function LayerlingEditor({
     // Counted before bundles are opened into their parts: after, a name tag of three layers counted -2 (Antigravity round 33).
     const { visible, hiddenNote, hiddenCount } = visibleExportShapes(shapesNow);
     const { solids, meshes: cut, cut: wasCut } = await exportBodiesWithLooseHoles(visible);
-    if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], gescheitert: 0, hiddenNote, hiddenCount };
-    const { meshes, quellen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
-    return { solids, meshes, quellen, gescheitert, hiddenNote, hiddenCount };
+    if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], ownerGroups: [] as string[][], gescheitert: 0, hiddenNote, hiddenCount };
+    const { meshes, quellen, verschmolzen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
+    const ownerOf = (shape: WorkplaneShape) => exportBundleScopeOf(shape) ?? shape.id;
+    const ownerGroups = meshes.map((mesh, index) => {
+      const source = solids[quellen[index]];
+      if (!source) return [];
+      const primary = ownerOf(source);
+      if (verschmolzen === 0) return [primary];
+      const color = resolvedExportColor(source);
+      const box = meshBounds(mesh.vertices);
+      if (!box) return [primary];
+      const owners = new Set<string>([primary]);
+      solids.forEach((other, solidIndex) => {
+        if (resolvedExportColor(other) !== color) return;
+        const otherOwner = ownerOf(other);
+        if (owners.has(otherOwner)) return;
+        const otherBox = meshBounds(cut[solidIndex].vertices);
+        if (otherBox && boundsOverlap(box, otherBox, -1e-4)) owners.add(otherOwner);
+      });
+      return [...owners];
+    });
+    return { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount };
   }, []);
   const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
   // Drop the cached scene and its exported section meshes once the scene or History view changes.
@@ -20770,13 +20790,14 @@ export function LayerlingEditor({
     return cache.made;
   }, [makeSectionMeshes]);
   const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
-    const { solids, meshes, quellen, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
+    const { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
     if (solids.length === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
       const source = solids[quellen[index]];
       return {
         name: source ? displayShapeName(source) : mesh.name,
         sourceId: source?.id ?? null,
+        ownerIds: ownerGroups[index] ?? [],
         color: resolvedExportColor(source) ?? "#000000",
         seeThrough: Boolean(source?.transparent) && !source?.hole,
         // A turned plane (#644) slices the bodies moved into its frame; the outlines are then in the frame's terms.

@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
+  applySectionClipping,
   rebuildShapes,
   setShapeColorPreview,
+  syncSectionCapColorPreview,
+  withColorPreviewSuspended,
 } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -46,6 +49,7 @@ function viewState(): ThreeState {
     helperLayer: new THREE.Group(),
     flushHatchLayer: new THREE.Group(),
     shapeRecords: new Map(),
+    raycaster: new THREE.Raycaster(),
     sectionPlane: null,
     sectionCapGroup: null,
     officialShapeLayerActive: false,
@@ -115,5 +119,82 @@ describe("audit gp26-02: viewport colour preview fixes", () => {
     const modifierBranch = src.slice(branchStart, branchEnd);
     expect(modifierBranch).toContain("activeColorPreview.delete(state)");
     expect(modifierBranch).not.toContain("activeColorPreview.get(state)");
+  });
+
+  it("previews and restores section-view cut caps in sync with hovered bodies, bundles, shared caps and capture suspension", () => {
+    const shaded = (hex: string) => `#${new THREE.Color(hex).multiplyScalar(0.78).getHexString()}`;
+    const makeCap = (color: string, ownerIds: string[]) => {
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.78) });
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      mesh.name = "SectionCap";
+      mesh.userData.sectionCapColor = color;
+      mesh.userData.sectionCapOwnerIds = ownerIds;
+      return mesh;
+    };
+    const capHex = (mesh: THREE.Mesh) => `#${(mesh.material as THREE.MeshBasicMaterial).color.getHexString()}`;
+
+    const state = viewState();
+    const box1 = makeBox("box-1", "#3b82f6");
+    const box2 = makeBox("box-2", "#22c55e", { x: 30 });
+    const bundle = canonicalizeShape({
+      ...makeBox("bundle-1", "#888888", { x: 60 }),
+      kind: "group",
+      groupOperation: "bundle",
+      multicolor: true,
+      groupedShapes: [makeBox("b-a", "#3b82f6"), makeBox("b-b", "#facc15", { x: 25 })],
+    } as WorkplaneShape);
+    const shapes = [box1, box2, bundle];
+    state.sectionPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
+    rebuildShapes(state, shapes, ["box-1"]);
+
+    const cap1 = makeCap("#3b82f6", ["box-1"]);
+    const cap2 = makeCap("#22c55e", ["box-2"]);
+    const capShared = makeCap("#3b82f6", ["box-1", "box-2"]);
+    const capBundleA = makeCap("#3b82f6", ["bundle-1"]);
+    const capBundleB = makeCap("#facc15", ["bundle-1"]);
+    const capGroup = new THREE.Group();
+    capGroup.add(cap1, cap2, capShared, capBundleA, capBundleB);
+    state.sectionCapGroup = capGroup;
+
+    // Hovering only box-1 tints cap1, leaves cap2 and the shared (box-1 + box-2) cap untouched.
+    setShapeColorPreview(state, { ids: ["box-1"], color: "#ef4444" }, shapes);
+    expect(capHex(cap1)).toBe(shaded("#ef4444"));
+    expect(capHex(cap2)).toBe(shaded("#22c55e"));
+    expect(capHex(capShared)).toBe(shaded("#3b82f6"));
+
+    // Capturing suspends section cap preview too, then restores it afterwards.
+    const suspended = withColorPreviewSuspended(state, () => capHex(cap1));
+    expect(suspended).toBe(shaded("#3b82f6"));
+    expect(capHex(cap1)).toBe(shaded("#ef4444"));
+
+    // Hovering both box-1 and box-2 tints cap1, cap2 and the shared cap.
+    setShapeColorPreview(state, { ids: ["box-1", "box-2"], color: "#a855f7" }, shapes);
+    expect(capHex(cap1)).toBe(shaded("#a855f7"));
+    expect(capHex(cap2)).toBe(shaded("#a855f7"));
+    expect(capHex(capShared)).toBe(shaded("#a855f7"));
+
+    // Hovering a multicolor bundle tints all of its caps and restores each child's own colour on leave.
+    setShapeColorPreview(state, { ids: ["bundle-1"], color: "#ef4444" }, shapes);
+    expect(capHex(cap1)).toBe(shaded("#3b82f6"));
+    expect(capHex(cap2)).toBe(shaded("#22c55e"));
+    expect(capHex(capShared)).toBe(shaded("#3b82f6"));
+    expect(capHex(capBundleA)).toBe(shaded("#ef4444"));
+    expect(capHex(capBundleB)).toBe(shaded("#ef4444"));
+
+    setShapeColorPreview(state, null, shapes);
+    expect(capHex(capBundleA)).toBe(shaded("#3b82f6"));
+    expect(capHex(capBundleB)).toBe(shaded("#facc15"));
+
+    // Async section-cap arrival while a hover preview is already active immediately takes the preview colour.
+    setShapeColorPreview(state, { ids: ["box-1"], color: "#22c55e" }, shapes);
+    const lateCap = makeCap("#3b82f6", ["box-1"]);
+    const lateGroup = new THREE.Group();
+    lateGroup.add(lateCap);
+    state.sectionCapGroup = lateGroup;
+    expect(syncSectionCapColorPreview(state)).toBe(true);
+    expect(capHex(lateCap)).toBe(shaded("#22c55e"));
+
+    setShapeColorPreview(state, null, shapes);
+    applySectionClipping(state, null);
   });
 });
