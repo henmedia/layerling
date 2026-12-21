@@ -151,10 +151,12 @@ describe("Audit gp24-03: height handle snap landed face after parametric clamps"
 
     // Moving bounds come from transform.items startShape, not live mutated shapesRef.current.
     expect(heightBody).toContain("liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))");
-    // Landed face is computed from canonicalized patches before deciding whether to show height-snap guides.
+    // Landed face is computed from canonicalized patches only when height snap is active (objectSnap on, Keep proportions off).
+    const landedGuardIdx = heightBody.indexOf("transform.heightResizeSnap && workspaceRef.current.objectSnap && !proportionLockRef.current");
     const landedCalcIdx = heightBody.indexOf("heightResizeLandedFaceY(");
     const syncGuidesIdx = heightBody.indexOf("syncHeightSnapGuides(");
-    expect(landedCalcIdx).toBeGreaterThan(-1);
+    expect(landedGuardIdx).toBeGreaterThan(-1);
+    expect(landedCalcIdx).toBeGreaterThan(landedGuardIdx);
     expect(syncGuidesIdx).toBeGreaterThan(landedCalcIdx);
     expect(heightBody).toContain("faceLanded");
 

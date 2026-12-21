@@ -7202,7 +7202,9 @@ export function WorkplaneViewport({
             patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
           }));
           const finalPatches = centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
-          transform.lastHeightLandedFace = heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom);
+          transform.lastHeightLandedFace = transform.heightResizeSnap && workspaceRef.current.objectSnap && !proportionLockRef.current
+            ? heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom)
+            : null;
           updateShapeBatch(finalPatches);
         }
         // The outline and pane show only where the face really landed: not when the size limits, parametric clamps, the least size or the wheel moved it off.
