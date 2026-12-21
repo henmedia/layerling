@@ -6913,6 +6913,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "Le court message en haut à gauche de la vue après une étape comme une union, avec son bouton Annuler. À désactiver s'il gêne ; les messages qui attendent quelque chose de vous ou signalent un problème s'affichent toujours, et Annuler dans le ruban nomme toujours l'étape quand vous le survolez.",
   "workspace.viewCubeKeepsTurn": "Haut et Bas gardent la rotation de la vue",
   "workspace.viewCubeKeepsTurnHint": "Un clic sur Haut ou Bas du cube de vue, ou les touches 5 et 6, regarde droit vers le bas ou vers le haut mais garde la vue tournée comme elle est, arrondie au quart de tour le plus proche. Désactivé, l'avant est toujours en bas.",
+  "workspace.viewCubeLocksSideView": "Les faces du cube de vue verrouillent la vue",
+  "workspace.viewCubeLocksSideViewHint": "Un clic sur une face du cube de vue, ou les touches 1 à 6, maintient la vue à plat sur ce côté jusqu'à ce que vous la libériez avec Échap, le cadenas ou la même face. Désactivé, la vue tourne vers ce côté et reste libre immédiatement.",
   "workspace.startView": "Vue de départ",
   "workspace.startViewHint": "L’angle dans lequel s’ouvrent les nouveaux designs et auquel revient Accueil. Tournez la vue comme vous l’aimez, puis prenez la vue actuelle. Vaut pour tous les designs de ce navigateur.",
   "workspace.startViewUseCurrent": "Prendre la vue actuelle",

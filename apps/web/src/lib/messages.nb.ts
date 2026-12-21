@@ -6910,6 +6910,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "Den korte meldingen øverst til venstre i visningen etter et trinn som for eksempel en sammenslåing, med sin «Angre»-knapp. Slå av hvis den er i veien; meldinger som ber om noe fra deg eller melder om et problem, vises fortsatt, og «Angre» i verktøybåndet nevner fortsatt trinnet når du peker på den.",
   "workspace.viewCubeKeepsTurn": "Topp og Bunn beholder dreiningen av visningen",
   "workspace.viewCubeKeepsTurnHint": "Et klikk på Topp eller Bunn på visningskuben, eller tastene 5 og 6, ser rett ned eller opp, men beholder visningen dreid slik den står, avrundet til nærmeste kvart omdreining. Når dette er av, er forsiden alltid nederst.",
+  "workspace.viewCubeLocksSideView": "Sidene på visningskuben låser visningen",
+  "workspace.viewCubeLocksSideViewHint": "Et klikk på en side av visningskuben, eller tastene 1 til 6, holder visningen flat mot den siden til du slipper den med Esc, låsen eller samme side igjen. Slått av kan visningen roteres fritt med en gang.",
   "workspace.startView": "Startvisning",
   "workspace.startViewHint": "Vinkelen nye design åpnes i og Hjem går tilbake til. Drei visningen slik du vil ha den, og bruk deretter gjeldende visning. Gjelder for alle design i denne nettleseren.",
   "workspace.startViewUseCurrent": "Bruk gjeldende visning",

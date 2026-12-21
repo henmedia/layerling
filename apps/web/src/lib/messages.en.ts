@@ -6929,6 +6929,8 @@ export const MESSAGES_EN = {
   "workspace.showStepNoticesHint": "The short message at the top left of the view after a step such as a union, with its Undo button. Switch off if it gets in the way; messages that want something from you or report a problem still appear, and Undo in the ribbon still names the step when you point at it.",
   "workspace.viewCubeKeepsTurn": "Top and Bottom keep the view's turn",
   "workspace.viewCubeKeepsTurnHint": "A click on Top or Bottom of the view cube, or the keys 5 and 6, looks straight down or up but keeps the view turned as it stands, rounded to the nearest quarter turn. Off, the front is always at the bottom.",
+  "workspace.viewCubeLocksSideView": "View cube sides lock the view",
+  "workspace.viewCubeLocksSideViewHint": "A click on a side of the view cube, or the keys 1 to 6, holds the view flat to that side until you release it with Esc, the lock or the same side again. Off, the view turns to that side and stays free to orbit right away.",
   "workspace.startView": "Start view",
   "workspace.startViewHint": "The angle new designs open in and Home goes back to. Turn the view the way you like it, then use the current view. Applies to every design in this browser.",
   "workspace.startViewUseCurrent": "Use current view",

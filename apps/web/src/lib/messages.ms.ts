@@ -6910,6 +6910,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "Mesej ringkas di bahagian kiri atas paparan selepas langkah seperti gabungan, bersama butang Buat asal. Matikan jika mengganggu; mesej yang memerlukan tindakan anda atau melaporkan masalah tetap dipaparkan. Butang Buat asal pada reben juga masih menunjukkan nama langkah apabila penunjuk diletakkan di atasnya.",
   "workspace.viewCubeKeepsTurn": "Pandangan Atas dan Bawah mengekalkan putaran paparan",
   "workspace.viewCubeKeepsTurnHint": "Klik Atas atau Bawah pada kubus pandangan, atau tekan kekunci 5 dan 6, akan melihat lurus dari atas atau bawah sambil mengekalkan putaran paparan semasa, dibundarkan kepada putaran suku terdekat. Jika dimatikan, bahagian hadapan sentiasa berada di bawah.",
+  "workspace.viewCubeLocksSideView": "Sisi kiub paparan mengunci paparan",
+  "workspace.viewCubeLocksSideViewHint": "Klik pada sisi kiub paparan, atau kekunci 1 hingga 6, mengekalkan paparan rata pada sisi itu sehingga anda melepaskannya dengan Esc, ikon kunci atau sisi yang sama lagi. Apabila dimatikan, paparan terus bebas diputar.",
   "workspace.startView": "Paparan permulaan",
   "workspace.startViewHint": "Sudut paparan ketika reka bentuk baharu dibuka dan apabila Paparan utama dipilih. Putar paparan mengikut kehendak anda, kemudian gunakan paparan semasa. Digunakan untuk semua reka bentuk dalam pelayar ini.",
   "workspace.startViewUseCurrent": "Gunakan paparan semasa",

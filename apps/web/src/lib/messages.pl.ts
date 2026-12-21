@@ -7237,6 +7237,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showStepNoticesHint": "Krótki komunikat w lewym górnym rogu widoku po kroku takim jak połączenie, z przyciskiem Cofnij. Wyłącz, jeśli przeszkadza; komunikaty, które czegoś od ciebie chcą lub zgłaszają problem, nadal się pojawiają, a Cofnij na wstążce nadal podaje krok po najechaniu.",
   "workspace.viewCubeKeepsTurn": "Góra i Dół zachowują obrót widoku",
   "workspace.viewCubeKeepsTurnHint": "Kliknięcie Góra lub Dół na kostce widoku albo klawisze 5 i 6 patrzą prosto w dół lub w górę, ale zostawiają widok obrócony tak, jak stoi, zaokrąglony do najbliższej ćwierci obrotu. Wyłączone: przód jest zawsze na dole.",
+  "workspace.viewCubeLocksSideView": "Ściany kostki widoku blokują widok",
+  "workspace.viewCubeLocksSideViewHint": "Kliknięcie ściany kostki widoku lub klawisze od 1 do 6 utrzymują widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem Esc, kłódką lub ponownym kliknięciem tej samej ściany. Wyłączone pozwala od razu swobodnie obracać widok.",
   "workspace.startView": "Widok startowy",
   "workspace.startViewHint": "Kąt, w jakim otwierają się nowe projekty i do którego wraca Widok początkowy. Obróć widok tak, jak lubisz, a potem użyj bieżącego widoku. Dotyczy wszystkich projektów w tej przeglądarce.",
   "workspace.startViewUseCurrent": "Użyj bieżącego widoku",

@@ -6916,6 +6916,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "A rövid üzenet a nézet bal felső részén egy lépés, például egy egyesítés után, a Visszavonás gombjával. Kapcsold ki, ha zavar; azok az üzenetek, amelyek tőled várnak valamit vagy hibát jeleznek, továbbra is megjelennek, és a szalagon a Visszavonás továbbra is megnevezi a lépést, ha rámutatsz.",
   "workspace.viewCubeKeepsTurn": "A Felül és Alul megtartja a nézet elforgatását",
   "workspace.viewCubeKeepsTurnHint": "A nézetkocka Felül vagy Alul lapjára kattintás, vagy az 5 és 6 billentyű, egyenesen lefelé vagy felfelé néz, de a nézetet úgy elforgatva hagyja, ahogy áll, a legközelebbi negyedfordulatra kerekítve. Kikapcsolva az eleje mindig alul van.",
+  "workspace.viewCubeLocksSideView": "A nézetkocka oldalai rögzítik a nézetet",
+  "workspace.viewCubeLocksSideViewHint": "A nézetkocka egy oldalára kattintva, vagy az 1–6 billentyűkkel, a nézet laposan rögzítve marad azon az oldalon, amíg az Esc gombbal, a lakattal vagy ugyanazzal az oldallal fel nem oldod. Kikapcsolva a nézet azonnal szabadon forgatható.",
   "workspace.startView": "Indulási nézet",
   "workspace.startViewHint": "Az a szög, amelyben az új tervek megnyílnak, és ahová a Kezdőnézet visszatér. Forgasd a nézetet tetszés szerint, majd vedd át az aktuális nézetet. Minden tervre érvényes ebben a böngészőben.",
   "workspace.startViewUseCurrent": "Aktuális nézet használata",

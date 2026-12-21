@@ -5711,6 +5711,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showStepNoticesHint": "Kratko sporočilo zgoraj levo v pogledu po koraku, kot je združitev, z gumbom Razveljavi. Izklopite, če moti; sporočila, ki od vas nekaj želijo ali sporočajo težavo, se še vedno prikažejo, gumb Razveljavi na traku pa ob premiku miške še vedno navede korak.",
   "workspace.viewCubeKeepsTurn": "Zgoraj in Spodaj ohranita zasuk pogleda",
   "workspace.viewCubeKeepsTurnHint": "Klik na Zgoraj ali Spodaj na kocki pogleda ali tipki 5 in 6 pogleda naravnost navzdol ali navzgor, a pusti pogled zasukan, kot stoji, zaokroženo na najbližjo četrtino obrata. Izklopljeno je sprednja stran vedno spodaj.",
+  "workspace.viewCubeLocksSideView": "Stranice kocke pogleda zaklenejo pogled",
+  "workspace.viewCubeLocksSideViewHint": "Klik na stranico kocke pogleda ali tipke od 1 do 6 zadrži pogled ravno na tej strani, dokler ga ne sprostiš z Esc, ključavnico ali ponovnim klikom na isto stran. Izklopljeno je pogled takoj prost za vrtenje.",
   "workspace.startView": "Začetni pogled",
   "workspace.startViewHint": "Kot, v katerem se odprejo novi osnutki in kamor se vrne Domov. Zasukajte pogled po svoje in nato uporabite trenutni pogled. Velja za vse osnutke v tem brskalniku.",
   "workspace.startViewUseCurrent": "Uporabi trenutni pogled",

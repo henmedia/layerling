@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **View cube: setting to turn the side-view lock on or off:** Under Settings → Appearance, **View cube sides lock the view** (on by default) lets you switch off the automatic flat side-view lock when clicking a face of the view cube or pressing keys 1 to 6, so the view turns to that side and stays free to orbit right away. Turning it off while a side view is locked releases the lock immediately. Translated in all 27 languages.
+
 - **Holes made from a copy of a body: no more skins along the old walls (Discussion #2904, reported by @noviceJosh):** A curved body copied, cut at its ends, set to hole and moved back flush onto the original left wafer-thin skins and broken edges along the walls the two shared, because the copy's mesh and the body's differ in the last digits. A hole made from a sketch, an imported mesh, a group or a text now stands a thousandth of a millimetre proud of its walls (along the surface, as holes of the simple shapes already did at their ends), so such a cut comes out clean. A test pins it.
 
 - **Import panel on a low window (Discussion #2909, reported by @dlguess):** The panel ran off the bottom of a low browser window, and its last rows (colour of imported bodies, width, keep for the next imports) could not be reached, as the scroll bar beside it belonged to the work area. It now ends above the status bar and scrolls, as the Export panel does. Moved by its title bar, it no longer squeezes its cards so their texts run into each other.

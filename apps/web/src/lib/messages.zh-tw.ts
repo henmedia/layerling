@@ -6918,6 +6918,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "在合併等步驟之後，視圖左上角出現的簡短提示及其復原按鈕。如果礙事可以關閉；需要你操作或回報問題的提示仍會出現，指向功能區中的復原按鈕時仍會顯示該步驟。",
   "workspace.viewCubeKeepsTurn": "頂面和底面保留視圖的旋轉",
   "workspace.viewCubeKeepsTurnHint": "點擊視圖立方體的頂面或底面，或按 5 和 6 鍵，會正對下方或上方，但保留視圖目前的旋轉，取整到最近的 90°。關閉時前面總在下方。",
+  "workspace.viewCubeLocksSideView": "檢視立方體側面鎖定檢視",
+  "workspace.viewCubeLocksSideViewHint": "點擊檢視立方體的側面或按 1 到 6 鍵，會將檢視以平面鎖定在該側面，直到按 Esc、點擊鎖圖示或再次點擊同一側面解除。關閉時，轉向該側面後可立即自由旋轉。",
   "workspace.startView": "起始視圖",
   "workspace.startViewHint": "新設計開啟時的角度，也是「回到預設視角」返回的角度。先把視圖轉到你喜歡的樣子，再使用目前視圖。適用於此瀏覽器中的所有設計。",
   "workspace.startViewUseCurrent": "使用目前視圖",

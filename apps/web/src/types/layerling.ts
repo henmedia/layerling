@@ -1084,6 +1084,8 @@ export type WorkplaneWorkspaceSettings = {
   showStepNotices: boolean;
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
+  /** A click on a side of the view cube (or keys 1 to 6) locks the view flat to that side until released; on by default. */
+  viewCubeLocksSideView: boolean;
   zoomSpeed: number;
   /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
   wheelFieldStep: number;

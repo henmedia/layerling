@@ -6929,6 +6929,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.showStepNoticesHint": "De korte melding linksboven in de weergave na een stap zoals samenvoegen, met de knop Ongedaan maken. Zet uit als hij in de weg zit; meldingen die iets van je vragen of een probleem melden verschijnen nog steeds, en Ongedaan maken in het lint noemt de stap nog als je erop wijst.",
   "workspace.viewCubeKeepsTurn": "Boven en Onder houden de draaiing van de weergave",
   "workspace.viewCubeKeepsTurnHint": "Een klik op Boven of Onder van de weergavekubus, of de toetsen 5 en 6, kijkt recht omlaag of omhoog maar laat de weergave gedraaid zoals ze staat, afgerond op de dichtstbijzijnde kwartslag. Uit ligt de voorkant altijd onderaan.",
+  "workspace.viewCubeLocksSideView": "Zijden van de weergavekubus vergrendelen het beeld",
+  "workspace.viewCubeLocksSideViewHint": "Een klik op een zijde van de weergavekubus, of de toetsen 1 t/m 6, houdt het beeld vlak op die zijde totdat je het loslaat met Esc, het slotje of dezelfde zijde opnieuw. Uit draait het beeld naar die zijde en blijft meteen vrij te draaien.",
   "workspace.startView": "Startweergave",
   "workspace.startViewHint": "De hoek waarin nieuwe ontwerpen openen en waar Startpositie naar terugkeert. Draai de weergave zoals je wilt en neem dan de huidige weergave. Geldt voor alle ontwerpen in deze browser.",
   "workspace.startViewUseCurrent": "Huidige weergave nemen",

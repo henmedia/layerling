@@ -7009,6 +7009,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "El mensaje breve en la esquina superior izquierda de la vista tras un paso como una unión, con su botón Deshacer. Desactívalo si estorba; los mensajes que te piden algo o informan de un problema siguen apareciendo, y Deshacer en la cinta sigue nombrando el paso al señalarlo.",
   "workspace.viewCubeKeepsTurn": "Superior e Inferior conservan el giro de la vista",
   "workspace.viewCubeKeepsTurnHint": "Un clic en Superior o Inferior del cubo de vista, o las teclas 5 y 6, mira recto hacia abajo o hacia arriba pero deja la vista girada como está, redondeada al cuarto de vuelta más cercano. Desactivado, el frente queda siempre abajo.",
+  "workspace.viewCubeLocksSideView": "Las caras del cubo de vista bloquean la vista",
+  "workspace.viewCubeLocksSideViewHint": "Un clic en una cara del cubo de vista, o las teclas 1 a 6, mantiene la vista plana en ese lado hasta que la sueltas con Esc, el candado o la misma cara otra vez. Desactivado, la vista gira a ese lado y se puede orbitar de inmediato.",
   "workspace.startView": "Vista de arranque",
   "workspace.startViewHint": "El ángulo en que se abren los diseños nuevos y al que vuelve Vista inicial. Gira la vista como te guste y luego usa la vista actual. Vale para todos los diseños de este navegador.",
   "workspace.startViewUseCurrent": "Usar la vista actual",

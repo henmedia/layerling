@@ -6918,6 +6918,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "結合などの操作のあとにビューの左上に出る短いメッセージと「元に戻す」ボタンです。じゃまなときはオフにしてください。操作を求めるメッセージやエラーはそのまま表示され、リボンの「元に戻す」にポインターを合わせるとステップ名も出ます。",
   "workspace.viewCubeKeepsTurn": "上・下のビューでも向きを保つ",
   "workspace.viewCubeKeepsTurnHint": "ビューキューブの「上」や「下」をクリックするか 5・6 キーを押したとき、真上・真下から見つつ、いまの向きに近い90度ごとの回転を保ちます。オフにすると、いつでも前が下になります。",
+  "workspace.viewCubeLocksSideView": "ビューキューブの面でビューを固定",
+  "workspace.viewCubeLocksSideViewHint": "ビューキューブの面をクリックするか 1〜6 キーを押すと、Esc や鍵アイコン、同じ面の再クリックで解除するまでその面に平行投影で固定します。オフにすると、その面に向いたあとすぐに自由に回転できます。",
   "workspace.startView": "開始ビュー",
   "workspace.startViewHint": "新しいデザインを開くときの角度で、ホームでもどる角度です。好みの向きにビューを回してから、現在のビューを使ってください。このブラウザーのすべてのデザインに適用されます。",
   "workspace.startViewUseCurrent": "現在のビューを使う",

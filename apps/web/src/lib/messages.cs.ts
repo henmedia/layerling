@@ -7083,6 +7083,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.showStepNoticesHint": "Krátká zpráva vlevo nahoře v pohledu po kroku, jako je sjednocení, s tlačítkem Zpět. Vypněte, pokud překáží; zprávy, které od vás něco chtějí nebo hlásí problém, se zobrazují dál a Zpět na pásu karet po najetí myší stále uvádí krok.",
   "workspace.viewCubeKeepsTurn": "Shora a Zdola zachovají natočení pohledu",
   "workspace.viewCubeKeepsTurnHint": "Klik na Shora nebo Zdola na kostce pohledu, nebo klávesy 5 a 6, se podívá přímo dolů nebo nahoru, ale ponechá pohled natočený tak, jak stojí, zaokrouhleně na nejbližší čtvrtotáčku. Vypnuto je přední strana vždy dole.",
+  "workspace.viewCubeLocksSideView": "Strany kostky pohledu zamknou pohled",
+  "workspace.viewCubeLocksSideViewHint": "Klik na stranu kostky pohledu, nebo klávesy 1 až 6, podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou Esc, kliknutím na zámek nebo na stejnou stranu. Vypnuto lze pohledem hned otáčet.",
   "workspace.startView": "Úvodní pohled",
   "workspace.startViewHint": "Úhel, ve kterém se otevírají nové návrhy a na který se vrací Domů. Natočte pohled podle sebe a pak použijte aktuální pohled. Platí pro všechny návrhy v tomto prohlížeči.",
   "workspace.startViewUseCurrent": "Použít aktuální pohled",

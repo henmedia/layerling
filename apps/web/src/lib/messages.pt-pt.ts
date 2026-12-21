@@ -6910,6 +6910,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "A mensagem breve no canto superior esquerdo da vista após um passo, como uma união, com o botão Anular. Desativa-a se atrapalhar; as mensagens que pedem uma ação ou indicam um problema continuam a aparecer e o botão Anular na faixa de ferramentas continua a indicar o passo ao passar o rato.",
   "workspace.viewCubeKeepsTurn": "Cima e Baixo mantêm a rotação da vista",
   "workspace.viewCubeKeepsTurnHint": "Um clique em Cima ou Baixo do cubo de vista, ou as teclas 5 e 6, olha a direito para baixo ou para cima, mas mantém a vista rodada como está, arredondada ao quarto de volta mais próximo. Desligado, a frente fica sempre em baixo.",
+  "workspace.viewCubeLocksSideView": "Lados do cubo de vista bloqueiam a vista",
+  "workspace.viewCubeLocksSideViewHint": "Um clique num lado do cubo de vista, ou as teclas 1 a 6, mantém a vista plana desse lado até a libertar com Esc, no cadeado ou no mesmo lado novamente. Desligado, a vista roda para esse lado e fica logo livre para orbitar.",
   "workspace.startView": "Vista inicial",
   "workspace.startViewHint": "O ângulo em que os novos projetos abrem e ao qual o botão Início regressa. Roda a vista como preferires e depois usa a vista atual. Aplica-se a todos os projetos neste navegador.",
   "workspace.startViewUseCurrent": "Usar vista atual",

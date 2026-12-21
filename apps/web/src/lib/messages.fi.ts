@@ -6910,6 +6910,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "Lyhyt ilmoitus näkymän vasemmassa yläkulmassa vaiheen, kuten yhdistämisen, jälkeen ja sen Kumoa-painike. Kytke pois päältä, jos se on tiellä; sinulta valintaa pyytävät tai ongelmasta kertovat ilmoitukset näkyvät yhä, ja valintanauhan Kumoa-painike nimeää vaiheen, kun osoitat sitä.",
   "workspace.viewCubeKeepsTurn": "Ylä- ja Alanäkymä säilyttävät näkymän kierron",
   "workspace.viewCubeKeepsTurnHint": "Näkymäkuution Ylhäältä- tai Alhaalta-kohdan napsautus tai näppäimet 5 ja 6 katsovat suoraan alas tai ylös, mutta pitävät näkymän käännettynä nykyiseen suuntaansa pyöristettynä lähimpään neljänneskierrokseen. Pois päältä etupuoli on aina alareunassa.",
+  "workspace.viewCubeLocksSideView": "Näkymäkuution sivut lukitsevat näkymän",
+  "workspace.viewCubeLocksSideViewHint": "Näkymäkuution sivun napsautus tai näppäimet 1–6 pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen Esc-näppäimellä, lukosta tai samalta sivulta uudelleen. Pois päältä näkymää voi kääntää heti vapaasti.",
   "workspace.startView": "Aloitusnäkymä",
   "workspace.startViewHint": "Kulma, jossa uudet suunnitelmat avautuvat ja johon Home-näppäin palaa. Käännä näkymä haluamaasi kulmaan ja käytä sitten nykyistä näkymää. Koskee jokaista suunnitelmaa tässä selaimessa.",
   "workspace.startViewUseCurrent": "Käytä nykyistä näkymää",

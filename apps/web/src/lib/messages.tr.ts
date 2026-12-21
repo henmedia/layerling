@@ -6910,6 +6910,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "Birleştirme gibi bir adımdan sonra görünümün sol üst köşesinde Geri al düğmesiyle birlikte çıkan kısa mesaj. Engel oluyorsa kapatın; sizden bir işlem isteyen veya sorun bildiren mesajlar görünmeye devam eder ve şeritteki Geri al düğmesi üzerine geldiğinizde adımın adını göstermeyi sürdürür.",
   "workspace.viewCubeKeepsTurn": "Üst ve Alt görünümün dönüşünü korur",
   "workspace.viewCubeKeepsTurnHint": "Görünüm küpünde Üst veya Alt'a tıklamak ya da 5 ve 6 tuşları doğrudan aşağı veya yukarı bakar, ancak görünümü en yakın çeyrek tura yuvarlayarak bulunduğu dönüşte tutar. Kapalıyken ön taraf her zaman alttadır.",
+  "workspace.viewCubeLocksSideView": "Görünüm küpü yüzleri görünümü kilitler",
+  "workspace.viewCubeLocksSideViewHint": "Görünüm küpünün bir yüzüne tıklamak veya 1–6 tuşları, Esc, kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Kapalıyken görünüm o yüze döner ve hemen serbestçe döndürülebilir.",
   "workspace.startView": "Başlangıç görünümü",
   "workspace.startViewHint": "Yeni tasarımların açıldığı ve Başlangıç düğmesinin döndüğü açı. Görünümü istediğin gibi çevir, sonra mevcut görünümü kullan. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
   "workspace.startViewUseCurrent": "Mevcut görünümü kullan",

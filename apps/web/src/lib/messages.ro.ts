@@ -7089,6 +7089,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showStepNoticesHint": "Mesajul scurt din colțul din stânga sus al vizualizării după un pas, de exemplu o unire, cu butonul lui Anulează. Oprește-l dacă te incomodează; mesajele care cer ceva de la tine sau raportează o problemă apar în continuare, iar Anulează din panglică tot numește pasul când treci cu mouse-ul peste el.",
   "workspace.viewCubeKeepsTurn": "Sus și Jos păstrează rotirea vederii",
   "workspace.viewCubeKeepsTurnHint": "Un clic pe Sus sau Jos pe cubul de vizualizare, sau tastele 5 și 6, privește drept în jos sau în sus, dar păstrează vederea rotită așa cum e, rotunjită la cel mai apropiat sfert de rotire. Oprit, fața din față e mereu jos.",
+  "workspace.viewCubeLocksSideView": "Fețele cubului de vizualizare blochează vederea",
+  "workspace.viewCubeLocksSideViewHint": "Un clic pe o față a cubului de vizualizare, sau tastele 1–6, menține vederea plană pe acea latură până o eliberezi cu Esc, lacătul sau aceeași față din nou. Oprit, vederea se întoarce spre acea latură și rămâne liberă imediat.",
   "workspace.startView": "Vedere de start",
   "workspace.startViewHint": "Unghiul în care se deschid proiectele noi și la care revine Acasă. Rotește vederea cum îți place, apoi folosește vederea curentă. Se aplică tuturor proiectelor din acest browser.",
   "workspace.startViewUseCurrent": "Folosește vederea curentă",

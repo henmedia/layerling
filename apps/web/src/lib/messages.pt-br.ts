@@ -6916,6 +6916,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.showStepNoticesHint": "A mensagem curta no canto superior esquerdo da visualização após um passo como uma união, com seu botão Desfazer. Desative se atrapalhar; mensagens que pedem algo de você ou relatam um problema continuam aparecendo, e Desfazer na faixa de opções ainda nomeia o passo quando você aponta para ele.",
   "workspace.viewCubeKeepsTurn": "Superior e Inferior mantêm o giro da vista",
   "workspace.viewCubeKeepsTurnHint": "Um clique em Superior ou Inferior do cubo de vista, ou as teclas 5 e 6, olha direto para baixo ou para cima, mas mantém a vista girada como está, arredondada ao quarto de volta mais próximo. Desligado, a frente fica sempre embaixo.",
+  "workspace.viewCubeLocksSideView": "Lados do cubo de visualização travam a vista",
+  "workspace.viewCubeLocksSideViewHint": "Um clique em um lado do cubo de visualização, ou as teclas 1 a 6, mantém a vista plana naquele lado até você soltar com Esc, no cadeado ou no mesmo lado novamente. Desligado, a vista gira para esse lado e fica livre para orbitar na hora.",
   "workspace.startView": "Vista inicial",
   "workspace.startViewHint": "O ângulo em que novos projetos abrem e ao qual Início volta. Gire a vista como preferir e depois use a vista atual. Vale para todos os projetos deste navegador.",
   "workspace.startViewUseCurrent": "Usar a vista atual",
