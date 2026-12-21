@@ -1,5 +1,5 @@
 import { MAX_SPLIT_PIECES, modelSplitPlane, splitPiecePositions, type ModelSplitPlane } from "@/lib/modelSplit";
-import { connectorEndPlay, plugHeight, snapFinMeasures, splitMagnetPocket, type SplitConnectorKind, type SplitConnectorOptions } from "@/lib/splitConnectors";
+import { connectorEndPlay, dovetailGrooveDepth, plugHeight, snapFinMeasures, splitMagnetPocket, type SplitConnectorKind, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { AlignAxis } from "@/types/layerling";
 
 /*
@@ -105,6 +105,9 @@ export function splitFitConnectorReach(options: SplitConnectorOptions) {
   if (options.kind === "magnets") return splitMagnetPocket(options).totalDepth;
   if (options.kind === "dowels" || options.kind === "plugs") return options.depth + connectorEndPlay(options.clearance);
   if (options.kind === "snaps") return snapFinMeasures(options).slotDepth;
+  if (options.kind === "dovetail") return dovetailGrooveDepth(options);
+  if (options.kind === "lip") return options.depth;
+  if (options.kind === "teeth") return options.teethDepth / 2;
   return 0;
 }
 
@@ -153,7 +156,8 @@ export function splitFitBedRoom(bed: SplitFitBed, axis: AlignAxis, margin: numbe
  */
 export function splitFitPlan(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number, keepClear: readonly SplitFitKeepClear[] = []): SplitFitPlan | null {
   const straight = splitFitPlanAsLaid(points, bed, margin, overhang);
-  if (bed.round || bed.width === bed.depth) return splitFitPlanClearOf(points, straight, keepClear);
+  const circle = bed.round ? { reach: Math.min(bed.width, bed.depth) - 2 * clampSplitFitMargin(margin), stand: Math.max(0, overhang) } : undefined;
+  if (bed.round || bed.width === bed.depth) return splitFitPlanClearOf(points, straight, keepClear, circle);
   const turned = splitFitPlanAsLaid(points, { ...bed, width: bed.depth, depth: bed.width }, margin, overhang);
   const usable = (plan: SplitFitPlan | null) => plan?.status === "ready" || plan?.status === "fits" ? plan : null;
   const [asLaid, across] = [usable(straight), usable(turned)];
@@ -198,13 +202,30 @@ export function splitFitPositionsClearOf(positions: readonly number[], min: numb
 }
 
 /** The plan with its planes moved out of the stretches to keep clear of (splitFitPositionsClearOf). */
-function splitFitPlanClearOf<Plan extends SplitFitPlan | null>(points: ReadonlyArray<readonly [number, number, number]>, plan: Plan, keepClear: readonly SplitFitKeepClear[]): Plan {
+function splitFitPlanClearOf<Plan extends SplitFitPlan | null>(
+  points: ReadonlyArray<readonly [number, number, number]>,
+  plan: Plan,
+  keepClear: readonly SplitFitKeepClear[],
+  circle?: { reach: number; stand: number },
+): Plan {
   if (plan?.status !== "ready" || !keepClear.length) return plan;
   let changed = false;
+  let xPieceWithConnector: number | null = null;
   const axes = plan.axes.map((entry) => {
-    const positions = splitFitPositionsClearOf(entry.positions, entry.min, entry.max, entry.room, keepClear.filter((span) => span.axis === entry.axis));
+    let room = entry.room;
+    // On a round plate X and Z share one circle: once X shifts and grows, Z's room shrinks to keep the corner piece's diagonal inside it.
+    if (circle && entry.axis === "z" && xPieceWithConnector !== null) {
+      const beside = Math.sqrt(Math.max(0, circle.reach * circle.reach - xPieceWithConnector * xPieceWithConnector)) - (entry.count > 1 ? circle.stand : 0);
+      room = Math.min(room, Math.max(0, beside));
+    }
+    const positions = splitFitPositionsClearOf(entry.positions, entry.min, entry.max, room, keepClear.filter((span) => span.axis === entry.axis));
     if (positions.some((position, index) => position !== entry.positions[index])) changed = true;
-    return { ...entry, positions };
+    if (circle && entry.axis === "x") {
+      const ends = [entry.min, ...positions, entry.max];
+      const longest = Math.max(...ends.slice(1).map((end, index) => end - ends[index]));
+      xPieceWithConnector = longest + (entry.count > 1 ? circle.stand : 0);
+    }
+    return { ...entry, room, positions };
   });
   return changed ? { ...finishedSplitFitPlan(points, axes), ...(plan.turned ? { turned: true } : {}) } as Plan : plan;
 }
