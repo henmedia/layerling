@@ -8,6 +8,7 @@ import {
 } from "@/components/workplane/viewportResize";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -155,5 +156,87 @@ describe("Audit gp24-03: height handle flip sign and parametric clamp anchoring"
       expect(top.height).toBeCloseTo(target, 4);
       expect(top.elevation ?? 0).toBeCloseTo(0, 4);
     }
+  });
+
+  it("scales pulley (lying and upright), bearing, gridfinity, Wall-System board, and pipeClamp proportionally in multi-selection with a 150 mm box", () => {
+    const wp = horizontalPlacementWorkplane();
+    const tallBox = makeAsset("box", { id: "tall-box", x: 120, height: 150, elevation: 0 });
+    const multiResize = (part: WorkplaneShape, nextFrameHeight: number) => {
+      const frame = selectionFrameForShapes([part, tallBox], [part.id, tallBox.id], wp)!;
+      expect(frame.height).toBeCloseTo(150, 3);
+      return canonicalizeShape({ ...part, ...resizeShapeAlongFrameNormal(part, frame, nextFrameHeight, false) });
+    };
+
+    // Lying GT2 pulley (20 teeth, diameter ~15.22) + 150 mm box: grows proportionally at 160 and 200, shrinks at 140, clamps at -20.
+    const basePulley = makeAsset("pulley");
+    const lyingPulley = canonicalizeShape({ ...basePulley, rotationX: 90, elevation: (basePulley.width - basePulley.height) / 2 });
+    const lp140 = multiResize(lyingPulley, 140);
+    const lp160 = multiResize(lyingPulley, 160);
+    const lp200 = multiResize(lyingPulley, 200);
+    const lpNeg20 = multiResize(lyingPulley, -20);
+    expect(lp140.teeth!).toBeLessThan(lyingPulley.teeth!);
+    expect(lp160.teeth!).toBeGreaterThan(lyingPulley.teeth!);
+    expect(lp160.width).toBeGreaterThan(lyingPulley.width);
+    expect(lp200.teeth!).toBeGreaterThan(lp160.teeth!);
+    expect(lp200.width).toBeCloseTo(lyingPulley.width * (200 / 150), 0);
+    expect(worldYRange(lp140).min).toBeCloseTo(0, 3);
+    expect(worldYRange(lp160).min).toBeCloseTo(0, 3);
+    expect(worldYRange(lp200).min).toBeCloseTo(0, 3);
+    expect(lpNeg20.teeth).toBe(10);
+    expect(worldYRange(lpNeg20).max).toBeCloseTo(0, 3);
+
+    // Upright GT2 pulley (height 15) + 150 mm box: grows from 15 to 16 at 160 and 20 at 200.
+    const uprightPulley = makeAsset("pulley", { elevation: 0 });
+    const up160 = multiResize(uprightPulley, 160);
+    const up200 = multiResize(uprightPulley, 200);
+    expect(up160.height).toBeCloseTo(uprightPulley.height * (160 / 150), 3);
+    expect(up200.height).toBeCloseTo(uprightPulley.height * (200 / 150), 3);
+    expect(worldYRange(up160).min).toBeCloseTo(0, 3);
+    expect(worldYRange(up200).min).toBeCloseTo(0, 3);
+
+    // Upright and lying bearing + 150 mm box.
+    const uprightBearing = makeAsset("bearing", { elevation: 0 }); // height 7
+    const ub160 = multiResize(uprightBearing, 160);
+    const ub20 = multiResize(uprightBearing, 20);
+    expect(ub160.height).toBeCloseTo(uprightBearing.height * (160 / 150), 3);
+    expect(worldYRange(ub160).min).toBeCloseTo(0, 3);
+    expect(ub20.height).toBeCloseTo(2, 3);
+    expect(worldYRange(ub20).min).toBeCloseTo(0, 3);
+
+    const lyingBearing = makeAsset("bearing", { rotationX: 90, elevation: 7.5 }); // diameter 22, y = 0..22
+    const lb200 = multiResize(lyingBearing, 200);
+    const lb30 = multiResize(lyingBearing, 30);
+    expect(lb200.bearingOuterDiameter).toBeCloseTo(22 * (200 / 150), 3);
+    expect(worldYRange(lb200).min).toBeCloseTo(0, 3);
+    expect(lb30.bearingOuterDiameter).toBeCloseTo(8, 3);
+    expect(worldYRange(lb30).min).toBeCloseTo(0, 3);
+
+    // Upright Gridfinity bin + 150 mm box.
+    const bin = makeAsset("gridfinity", { gridfinityType: "bin", elevation: 0 }); // 25.4 mm
+    const bin200 = multiResize(bin, 200);
+    const bin30 = multiResize(bin, 30);
+    expect(bin200.height).toBeGreaterThan(bin.height);
+    expect(worldYRange(bin200).min).toBeCloseTo(0, 3);
+    expect(bin30.height).toBeCloseTo(11.4, 3);
+    expect(worldYRange(bin30).min).toBeCloseTo(0, 3);
+
+    // Upright Wall-System board + 150 mm box.
+    const board = makeAsset("skadisBoard", { width: 80, height: 40, elevation: 0 });
+    const board200 = multiResize(board, 200);
+    const board60 = multiResize(board, 60);
+    expect(board200.height).toBeCloseTo(40 * (200 / 150), 3);
+    expect(worldYRange(board200).min).toBeCloseTo(0, 3);
+    expect(board60.height).toBeCloseTo(30, 3);
+    expect(worldYRange(board60).min).toBeCloseTo(0, 3);
+
+    // Upright pipeClamp + 150 mm box.
+    const clamp = makeAsset("pipeClamp", { height: 20, elevation: 0 });
+    const clampMin = pipeClampPlan(clamp).minHeight;
+    const clamp200 = multiResize(clamp, 200);
+    const clamp40 = multiResize(clamp, 40);
+    expect(clamp200.height).toBeCloseTo(20 * (200 / 150), 3);
+    expect(worldYRange(clamp200).min).toBeCloseTo(0, 3);
+    expect(clamp40.height).toBeCloseTo(clampMin, 3);
+    expect(worldYRange(clamp40).min).toBeCloseTo(0, 3);
   });
 });

@@ -1045,6 +1045,24 @@ export function resizeImportedShapeAlongFrameNormal(
   };
 }
 
+function ownAxisSize(shape: WorkplaneShape, axis: "width" | "height" | "depth") {
+  return axis === "width" ? shapeWidth(shape) : axis === "depth" ? shapeDepth(shape) : shape.height;
+}
+
+function mappedParametricFrameHeight(
+  frame: SelectionFrame,
+  ownCurrent: number,
+  nextFrameHeight: number,
+  quantizeOwn: (askedOwn: number) => number,
+) {
+  const absFrameHeight = Math.abs(nextFrameHeight);
+  const isWholeFrame = Math.abs(ownCurrent - frame.height) < 1e-4;
+  const askedOwn = isWholeFrame ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
+  const keptOwn = quantizeOwn(askedOwn);
+  const mappedAbs = isWholeFrame ? keptOwn : keptOwn * (frame.height / Math.max(MIN_SHAPE_SIZE, ownCurrent));
+  return Math.sign(nextFrameHeight || 1) * mappedAbs;
+}
+
 export function resizeShapeAlongFrameNormal(
   shape: WorkplaneShape,
   frame: SelectionFrame,
@@ -1055,24 +1073,44 @@ export function resizeShapeAlongFrameNormal(
   if (shape.kind === "pulley") {
     const own = ownMeasureAlong(shape, frame.yAxis);
     if (own === "height") {
-      const height = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
-      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        shape.height,
+        nextFrameHeight,
+        (asked) => pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { height: asked }) }).height,
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
     if (own === "width" || own === "depth") {
-      const diameter = pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { width: Math.abs(nextFrameHeight) }) }).width;
-      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * diameter, resizingFromBottom));
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => pulleyFootprint({ ...shape, ...pulleyFromSize(shape, { width: asked }) }).width,
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
   // A bearing (Discussion #2894) keeps its axial width and outer diameter within limits before anchoring.
   if (shape.kind === "bearing") {
     const own = ownMeasureAlong(shape, frame.yAxis);
     if (own === "height") {
-      const height = bearingFootprint({ ...shape, ...bearingFromSize(shape, { height: Math.abs(nextFrameHeight) }) }).height;
-      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        shape.height,
+        nextFrameHeight,
+        (asked) => bearingFootprint({ ...shape, ...bearingFromSize(shape, { height: asked }) }).height,
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
     if (own === "width" || own === "depth") {
-      const diameter = bearingFootprint({ ...shape, ...bearingFromSize(shape, { width: Math.abs(nextFrameHeight) }) }).width;
-      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * diameter, resizingFromBottom));
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => bearingFootprint({ ...shape, ...bearingFromSize(shape, { width: asked }) }).width,
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
   return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));
@@ -1098,25 +1136,29 @@ function resizeShapeAlongFrameNormalBox(
   // before the fixed face is kept, preserving negative sign when flipped past the opposite face (GP24-03).
   // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
   // Clamped Wall-System parts (board, openGrid, bin, cup, rail, label, joiners) likewise stop at canonicalizeShape's box.
-  const sign = Math.sign(nextFrameHeight || 1);
-  const absFrameHeight = Math.abs(nextFrameHeight);
   const ownAxis = shape.kind === "gridfinity" || isParametricClampedSkadis(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
-  const clampedFrameHeight = (clampedOwn: number, ownCurrent: number) =>
-    Math.abs(ownCurrent - frame.height) < 1e-4 ? clampedOwn : clampedOwn * (frame.height / Math.max(MIN_SHAPE_SIZE, ownCurrent));
   let frameHeight = nextFrameHeight;
   if (shape.kind === "gridfinity" && ownAxis) {
-    const ownCurrent = ownAxis === "width" ? shapeWidth(shape) : ownAxis === "depth" ? shapeDepth(shape) : shape.height;
-    const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
-    const footprint = gridfinityFootprintPatch({ ...shape, [ownAxis]: askedOwn });
-    frameHeight = sign * clampedFrameHeight(footprint[ownAxis], ownCurrent);
+    frameHeight = mappedParametricFrameHeight(
+      frame,
+      ownAxisSize(shape, ownAxis),
+      nextFrameHeight,
+      (asked) => gridfinityFootprintPatch({ ...shape, [ownAxis]: asked })[ownAxis],
+    );
   } else if (pipeClampMeasure === "height") {
-    frameHeight = sign * pipeClampPlan({ ...shape, height: absFrameHeight }).height;
+    frameHeight = mappedParametricFrameHeight(
+      frame,
+      shape.height,
+      nextFrameHeight,
+      (asked) => pipeClampPlan({ ...shape, height: asked }).height,
+    );
   } else if (isParametricClampedSkadis(shape) && ownAxis) {
-    const ownCurrent = ownAxis === "width" ? shapeWidth(shape) : ownAxis === "depth" ? shapeDepth(shape) : shape.height;
-    const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
-    const canonical = canonicalizeShape({ ...shape, [ownAxis]: askedOwn });
-    const keptOwn = ownAxis === "width" ? shapeWidth(canonical) : ownAxis === "depth" ? shapeDepth(canonical) : canonical.height;
-    frameHeight = sign * clampedFrameHeight(keptOwn, ownCurrent);
+    frameHeight = mappedParametricFrameHeight(
+      frame,
+      ownAxisSize(shape, ownAxis),
+      nextFrameHeight,
+      (asked) => ownAxisSize(canonicalizeShape({ ...shape, [ownAxis]: asked }), ownAxis),
+    );
   }
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
   const scale = frameHeight / Math.max(MIN_SHAPE_SIZE, frame.height);
