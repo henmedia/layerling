@@ -110,7 +110,7 @@ import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCod
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
-import { energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
+import { energyChainFootprint, energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
 import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, MAX_CHAIN_TOTAL_MM, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
@@ -20275,18 +20275,24 @@ export function LayerlingEditor({
    * plate (never on a face: it is printed as it lies), selected.
    */
   const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("energyChain.building"), true);
     try {
       // The printer's measured play, where there is one, held to the chain's limits.
       const play = getPrinterPlay();
-      const built = await energyChainShape({ ...DEFAULT_ENERGY_CHAIN, ...(play === null ? {} : { pinPlay: chainPinPlay(play) }) }, { width: workspaceSettings.width, depth: workspaceSettings.depth });
+      const built = await energyChainShape(
+        { ...DEFAULT_ENERGY_CHAIN, ...(play === null ? {} : { pinPlay: chainPinPlay(play) }) },
+        { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth },
+      );
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("energyChain.failed"), true);
     }
-  }, [commitShapes, newShapeOrigin, setNotice, workspaceSettings.depth, workspaceSettings.width]);
+  }, [commitShapes, newShapeOrigin, setNotice]);
   placeEnergyChainRef.current = placeEnergyChain;
 
   /**
@@ -20364,16 +20370,17 @@ export function LayerlingEditor({
     const current = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
     if (!current || !energyChainOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
-    const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettings.width, depth: workspaceSettings.depth });
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (!currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) return;
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) return;
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.energyChainRegenerated", { name: displayShapeName(next) }));
-  }, [commitShapes, selectedShape, selectedShapes.length, workspaceSettings.depth, workspaceSettings.width]);
+  }, [commitShapes, selectedShape, selectedShapes.length]);
 
   const energyChainControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? energyChainOf(selectedShape) : null;
     return settings && selectedShape
-      ? { settings, footprint: { width: selectedShape.width, depth: selectedShape.depth }, plate: { width: workspaceSettings.width, depth: workspaceSettings.depth }, onRegenerate: regenerateSelectedEnergyChain }
+      ? { settings, footprint: energyChainFootprint(selectedShape), plate: { width: workspaceSettings.width, depth: workspaceSettings.depth }, onRegenerate: regenerateSelectedEnergyChain }
       : null;
   }, [regenerateSelectedEnergyChain, selectedShape, selectedShapes.length, workspaceSettings.depth, workspaceSettings.width]);
 
