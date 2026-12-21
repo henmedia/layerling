@@ -16166,6 +16166,7 @@ export function SelectionInspector({
   const outlinePlates = shapes.length === 2 ? shapes.filter((shape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) === "baseplate") : [];
   const outlineSource = outlinePlates.length === 1 ? shapes.find((shape) => shape !== outlinePlates[0]) : undefined;
   const pick = (color: string) => {
+    if (anyColorLocked) return;
     colorHover.clear();
     onSetColor(color);
     rememberColor(color);
@@ -16204,7 +16205,7 @@ export function SelectionInspector({
               if (noHoles) setColorOpen((open) => !open);
               else onSetHole(false);
             }}
-            disabled={anyLocked}
+            disabled={anyColorLocked}
             aria-pressed={noHoles}
             aria-expanded={colorOpen && noHoles}
           >
@@ -16217,7 +16218,7 @@ export function SelectionInspector({
               onSetHole(true);
               setColorOpen(false);
             }}
-            disabled={anyLocked}
+            disabled={anyColorLocked}
             aria-pressed={allHoles}
           >
             <span className="large-hole-swatch" />
@@ -16250,8 +16251,9 @@ export function SelectionInspector({
             <HexColorField
               color={sharedColor ?? undefined}
               placeholder={t("inspector.selectionMixedColors")}
-              disabled={anyLocked}
+              disabled={anyColorLocked}
               onCommit={(color) => {
+                if (anyColorLocked) return;
                 colorHover.clear();
                 onSetColor(color);
                 rememberColor(color);
@@ -16268,15 +16270,15 @@ export function SelectionInspector({
                 style={{ "--shape-swatch": color } as CSSProperties}
                 title={color.toUpperCase()}
                 aria-label={t("aria.setColor", { color })}
-                disabled={anyLocked}
+                disabled={anyColorLocked}
                 onPointerEnter={(event) => colorHover.enter(color, event)}
                 onPointerLeave={() => colorHover.leave(color)}
                 onPointerCancel={() => colorHover.leave(color)}
                 onClick={() => pick(color)}
               />
             ))}
-            <label className={anyLocked ? "custom-color disabled" : "custom-color"} title={t("inspector.customColor")}>
-              <CustomColorInput color={swatch} disabled={anyLocked} onCommit={pick} onInteractionActiveChange={onInteractionActiveChange} />
+            <label className={anyColorLocked ? "custom-color disabled" : "custom-color"} title={t("inspector.customColor")}>
+              <CustomColorInput color={swatch} disabled={anyColorLocked} onCommit={pick} onInteractionActiveChange={onInteractionActiveChange} />
               <span>{t("inspector.custom")}</span>
             </label>
           </div>
@@ -16285,7 +16287,7 @@ export function SelectionInspector({
             kept={keptColors}
             current={sharedColor}
             palette={SOLID_COLORS}
-            disabled={anyLocked}
+            disabled={anyColorLocked}
             isSelected={(color) => sharedColor?.toLowerCase() === color}
             onPick={pick}
             onToggleKeep={toggleKeptColor}

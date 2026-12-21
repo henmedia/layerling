@@ -291,13 +291,15 @@ describe("colour card hover preview e2e (Discussion #2917)", () => {
     expect(picked).toEqual([hoverColor]);
     expect(container.querySelector(".color-card")).toBeNull();
 
-    // When one body is shape-locked, hovering previews nothing (matching click refusal).
+    // When one body is shape-locked, controls disable and hovering an open card previews nothing (matching click refusal).
+    act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
     const lockedSelection = [box1, { ...box2, shapeLocked: true }];
     rebuildShapes(state, lockedSelection, [box1.id, box2.id]);
     renderSelection(lockedSelection);
-    act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+    expect(container!.querySelector<HTMLButtonElement>("button.solid-choice")!.disabled).toBe(true);
     const swatchLocked = Array.from(container.querySelectorAll<HTMLButtonElement>(".color-card > .color-grid > button"))
       .find((btn) => btn.title.toLowerCase() === hoverColor.toLowerCase())!;
+    expect(swatchLocked.disabled).toBe(true);
     firePointer(swatchLocked, "pointerenter", "mouse", 0);
     expect(surfaceColorHex(state, box1.id)).toBe("#3b82f6");
     expect(surfaceColorHex(state, box2.id)).toBe("#22c55e");
