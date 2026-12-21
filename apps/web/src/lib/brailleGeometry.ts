@@ -116,6 +116,7 @@ function manifoldTriangles(rt: Runtime, fields: BrailleFields): Float32Array | n
 /** Direct Three.js triangles (spherical cap domes + optional plate box), used before Manifold loads or in unit tests. */
 function directBrailleTriangles(layout: BrailleLayout): Float32Array {
   const { settings, dots, dotBaseRadius, sphereRadius, width, depth, baseY } = layout;
+  if (!settings.braillePlate && dots.length === 0) return new Float32Array(0);
   const h = settings.brailleDotHeight;
   const radial = dots.length > MANY_DOTS ? DOME_FEW_RADIAL_SEGMENTS : DOME_RADIAL_SEGMENTS;
   const rings = dots.length > MANY_DOTS ? DOME_FEW_RINGS : DOME_RINGS;
@@ -142,8 +143,7 @@ function directBrailleTriangles(layout: BrailleLayout): Float32Array {
   // Per dome: bottom fan (radial tris) + (rings - 1) quads (2 * radial tris each) + apex fan (radial tris).
   const trisPerDome = radial * (2 * rings);
   const plateTris = settings.braillePlate ? 12 : 0;
-  const fallbackTris = !settings.braillePlate && dots.length === 0 ? 12 : 0;
-  const out = new Float32Array((plateTris + fallbackTris + dots.length * trisPerDome) * 9);
+  const out = new Float32Array((plateTris + dots.length * trisPerDome) * 9);
   let ptr = 0;
 
   const pushTri = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number) => {
@@ -152,8 +152,8 @@ function directBrailleTriangles(layout: BrailleLayout): Float32Array {
     out[ptr++] = cx; out[ptr++] = cy; out[ptr++] = cz;
   };
 
-  if (settings.braillePlate || fallbackTris > 0) {
-    const boxH = settings.braillePlate ? settings.braillePlateThickness : h;
+  if (settings.braillePlate) {
+    const boxH = settings.braillePlateThickness;
     const box = new THREE.BoxGeometry(width, boxH, depth).toNonIndexed();
     box.translate(0, boxH / 2, 0);
     const arr = box.getAttribute("position").array as ArrayLike<number>;
@@ -215,6 +215,7 @@ type Sized = BrailleFields & { width?: number; depth?: number; height?: number; 
 export function brailleTriangles(shape: Sized): Float32Array {
   const settings = brailleSettings(shape);
   const layout = brailleLayout(settings);
+  if (!settings.braillePlate && layout.dots.length === 0) return new Float32Array(0);
   let runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
