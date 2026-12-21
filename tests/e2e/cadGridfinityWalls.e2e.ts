@@ -27,18 +27,20 @@ describe("exact Gridfinity bins with a set wall", () => {
     return solid;
   };
 
-  it("builds thin, thick and square-cornered walls as one valid solid with the mesh's volume and box", () => {
-    for (const part of [
-      bin({ gridfinityWallThickness: 0.8 }),
-      bin({ gridfinityWallThickness: 1.75, gridfinityOpenFront: true }),
-      bin({ gridfinityWallThickness: 2.5 }),
-      bin({ gridfinityWallThickness: 2.5, gridfinityScoopFront: true, gridfinityLabelBack: true, gridfinityMagnets: true }),
-      bin({ gridfinityWallThickness: 3.7, gridfinityScoopFront: true }),
-      bin({ gridfinityWallThickness: 3.75 }),
-      bin({ gridfinityWallThickness: 6, gridfinityLip: false, height: 21 }),
-      bin({ gridfinityWallThickness: 6, gridfinityHalfGrid: true, width: 20.5, depth: 41.5 }),
-      bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityWallThickness: 2.5 }),
-    ]) expectBuilt(part);
+  const wallCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["0.8 mm wall", bin({ gridfinityWallThickness: 0.8 })],
+    ["1.75 mm wall, open front", bin({ gridfinityWallThickness: 1.75, gridfinityOpenFront: true })],
+    ["2.5 mm wall", bin({ gridfinityWallThickness: 2.5 })],
+    ["2.5 mm wall with scoop, label and magnets", bin({ gridfinityWallThickness: 2.5, gridfinityScoopFront: true, gridfinityLabelBack: true, gridfinityMagnets: true })],
+    ["3.7 mm wall with front scoop", bin({ gridfinityWallThickness: 3.7, gridfinityScoopFront: true })],
+    ["3.75 mm wall", bin({ gridfinityWallThickness: 3.75 })],
+    ["6 mm wall without lip", bin({ gridfinityWallThickness: 6, gridfinityLip: false, height: 21 })],
+    ["6 mm wall on half-grid bin", bin({ gridfinityWallThickness: 6, gridfinityHalfGrid: true, width: 20.5, depth: 41.5 })],
+    ["2.5 mm wall on 1-unit 1U bin", bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityWallThickness: 2.5 })],
+  ];
+
+  it.each(wallCases)("builds set wall (%s) as one valid solid with the mesh's volume and box", (_name, part) => {
+    expectBuilt(part);
   });
 
   it("builds compartments with their scoops and labels under a ledge and with square corners, the dividers flush with it", () => {
@@ -77,12 +79,14 @@ describe("exact Gridfinity bins with a set wall", () => {
     }
   });
 
-  it("builds the tightest cases at the thinnest wall: 6 mm compartments, adjacent scoops and label ends near the rounding", () => {
-    // Sixteen compartments' polygon corners in the mesh: 0.18 % off the exact body at 0.95 mm, 0.21 % at 0.8 with corners of 2.95.
-    for (const part of [
-      bin({ width: 41.5, depth: 41.5, gridfinityWallThickness: 0.8, gridfinityCompartmentsX: 4, gridfinityCompartmentsZ: 4, gridfinityScoopFront: true, gridfinityScoopLeft: true, gridfinityDividerPositionsX: [6.6, 13.8, 21], gridfinityDividerPositionsZ: [6.6, 13.8, 21] }),
-      bin({ width: 41.5, depth: 41.5, gridfinityWallThickness: 0.8, gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", length: 90, align: "start" }, { column: 1, row: 0, side: "left", length: 50, align: "end" }] }),
-    ]) expectBuilt(part, 0.0025);
+  // Sixteen compartments' polygon corners in the mesh: 0.18 % off the exact body at 0.95 mm, 0.21 % at 0.8 with corners of 2.95.
+  const tightThinWallCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["16 compartments with adjacent scoops at 0.8 mm wall", bin({ width: 41.5, depth: 41.5, gridfinityWallThickness: 0.8, gridfinityCompartmentsX: 4, gridfinityCompartmentsZ: 4, gridfinityScoopFront: true, gridfinityScoopLeft: true, gridfinityDividerPositionsX: [6.6, 13.8, 21], gridfinityDividerPositionsZ: [6.6, 13.8, 21] })],
+    ["2 compartments with label ends near rounding at 0.8 mm wall", bin({ width: 41.5, depth: 41.5, gridfinityWallThickness: 0.8, gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", length: 90, align: "start" }, { column: 1, row: 0, side: "left", length: 50, align: "end" }] })],
+  ];
+
+  it.each(tightThinWallCases)("builds tightest thin-wall case (%s)", (_name, part) => {
+    expectBuilt(part, 0.0025);
   });
 
   it("builds the smallest finger scoop at the thinnest wall, its floor rounded by 2.95 mm", () => {
@@ -116,42 +120,46 @@ describe("exact Gridfinity bins with a lip chamfer", () => {
     return cad.chamfer(solid, cad.getSubShapes(solid, "edge").filter((edge) => cad.getBoundingBox(edge).ymin > top - 1e-6), size);
   };
 
-  it("builds chamfered bins as one valid solid with the mesh's volume and box", () => {
-    for (const fields of [
-      {},
-      { gridfinityOpenFront: true },
-      { gridfinityOpenLeft: true, gridfinityOpenBack: true },
-      { gridfinityOpenBack: true, gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenRight: true },
-      { gridfinityHalfGrid: true, width: 20.5, depth: 41.5 },
-      { gridfinityMagnets: true, gridfinityScoopFront: true, gridfinityLabelBack: true },
-      { gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopFront: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" as const }] },
-      { width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT },
-    ]) {
-      for (const gridfinityLipChamfer of [0.25, 1]) {
-        const part = bin({ ...fields, gridfinityLipChamfer });
-        const context = JSON.stringify(part);
-        const solid = gridfinityPartSolid(cad, part);
-        expect(cad.isValid(solid), context).toBe(true);
-        expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, context).toBe(1);
-        const exact = Math.abs(cad.getVolume(solid));
-        expect(Math.abs(exact - meshVolume(part)) / exact, context).toBeLessThan(0.002);
-        const box = cad.getBoundingBox(solid);
-        const { min, max } = meshBounds(part);
-        [box.xmin - min[0], box.ymin - min[1], box.zmin - min[2], box.xmax - max[0], box.ymax - max[1], box.zmax - max[2]].forEach((d) => expect(Math.abs(d), context).toBeLessThan(0.01));
-      }
-    }
+  const chamferedBinCases: Array<[string, Partial<CadModifierGridfinityPart>, number]> = ([
+    ["plain bin", {}],
+    ["open front", { gridfinityOpenFront: true }],
+    ["open left and back", { gridfinityOpenLeft: true, gridfinityOpenBack: true }],
+    ["all sides open", { gridfinityOpenBack: true, gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenRight: true }],
+    ["half-grid", { gridfinityHalfGrid: true, width: 20.5, depth: 41.5 }],
+    ["magnets, scoop and label", { gridfinityMagnets: true, gridfinityScoopFront: true, gridfinityLabelBack: true }],
+    ["3x2 compartments with scoop and label", { gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopFront: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" as const }] }],
+    ["1-unit 1U bin", { width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT }],
+  ] as Array<[string, Partial<CadModifierGridfinityPart>]>).flatMap(([name, fields]) =>
+    ([0.25, 1] as const).map((gridfinityLipChamfer): [string, Partial<CadModifierGridfinityPart>, number] => [`${name}, ${gridfinityLipChamfer} mm`, fields, gridfinityLipChamfer]),
+  );
+
+  it.each(chamferedBinCases)("builds chamfered bin (%s) as one valid solid with the mesh's volume and box", (_name, fields, gridfinityLipChamfer) => {
+    const part = bin({ ...fields, gridfinityLipChamfer });
+    const context = JSON.stringify(part);
+    const solid = gridfinityPartSolid(cad, part);
+    expect(cad.isValid(solid), context).toBe(true);
+    expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, context).toBe(1);
+    const exact = Math.abs(cad.getVolume(solid));
+    expect(Math.abs(exact - meshVolume(part)) / exact, context).toBeLessThan(0.002);
+    const box = cad.getBoundingBox(solid);
+    const { min, max } = meshBounds(part);
+    [box.xmin - min[0], box.ymin - min[1], box.zmin - min[2], box.xmax - max[0], box.ymax - max[1], box.zmax - max[2]].forEach((d) => expect(Math.abs(d), context).toBeLessThan(0.01));
   });
 
-  it("chamfers the lip as the edge tool does, closed and beside an open side, from the smallest chamfer kept", () => {
-    for (const fields of [{}, { gridfinityOpenFront: true }, { gridfinityOpenLeft: true, gridfinityOpenBack: true }]) {
-      for (const size of [0.01, 0.25, 1]) {
-        const context = `${JSON.stringify(fields)} ${size}`;
-        const built = gridfinityPartSolid(cad, bin({ ...fields, gridfinityLipChamfer: size }));
-        const chamfered = edgeTool(bin(fields), size);
-        expect(Math.abs(Math.abs(cad.getVolume(built)) - Math.abs(cad.getVolume(chamfered))), context).toBeLessThan(1e-3);
-        expect(overlap(built, chamfered) / Math.abs(cad.getVolume(chamfered)), context).toBeGreaterThan(1 - 1e-6);
-      }
-    }
+  const edgeToolMatchCases: Array<[string, Partial<CadModifierGridfinityPart>, number]> = ([
+    ["closed", {}],
+    ["open front", { gridfinityOpenFront: true }],
+    ["open left and back", { gridfinityOpenLeft: true, gridfinityOpenBack: true }],
+  ] as Array<[string, Partial<CadModifierGridfinityPart>]>).flatMap(([name, fields]) =>
+    ([0.01, 0.25, 1] as const).map((size): [string, Partial<CadModifierGridfinityPart>, number] => [`${name}, ${size} mm`, fields, size]),
+  );
+
+  it.each(edgeToolMatchCases)("chamfers the lip as the edge tool does (%s)", (_name, fields, size) => {
+    const context = `${JSON.stringify(fields)} ${size}`;
+    const built = gridfinityPartSolid(cad, bin({ ...fields, gridfinityLipChamfer: size }));
+    const chamfered = edgeTool(bin(fields), size);
+    expect(Math.abs(Math.abs(cad.getVolume(built)) - Math.abs(cad.getVolume(chamfered))), context).toBeLessThan(1e-3);
+    expect(overlap(built, chamfered) / Math.abs(cad.getVolume(chamfered)), context).toBeGreaterThan(1 - 1e-6);
   });
 
   it("still stacks a bin 0.35 mm into a chamfered lip", () => {
@@ -186,22 +194,25 @@ describe("exact Gridfinity bins with a lip chamfer on a set wall", () => {
     return cad.chamfer(solid, cad.getSubShapes(solid, "edge").filter((edge) => cad.getBoundingBox(edge).ymin > top - 1e-6), size);
   };
 
-  it("builds a chamfered lip over a thick wall and its ledge as the edge tool does, with the mesh's volume and box", () => {
-    for (const fields of [{ gridfinityWallThickness: 2.5 }, { gridfinityWallThickness: 4, gridfinityOpenFront: true }]) {
-      const part = bin({ ...fields, gridfinityLipChamfer: 0.25 });
-      const context = JSON.stringify(part);
-      const solid = gridfinityPartSolid(cad, part);
-      expect(cad.isValid(solid), context).toBe(true);
-      expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, context).toBe(1);
-      const exact = Math.abs(cad.getVolume(solid));
-      expect(Math.abs(exact - meshVolume(part)) / exact, context).toBeLessThan(0.002);
-      const box = cad.getBoundingBox(solid);
-      const { min, max } = meshBounds(part);
-      [box.xmin - min[0], box.ymin - min[1], box.zmin - min[2], box.xmax - max[0], box.ymax - max[1], box.zmax - max[2]].forEach((d) => expect(Math.abs(d), context).toBeLessThan(0.01));
-      const chamfered = edgeTool(bin(fields), 0.25);
-      expect(Math.abs(exact - Math.abs(cad.getVolume(chamfered))), context).toBeLessThan(1e-3);
-      expect(overlap(solid, chamfered) / Math.abs(cad.getVolume(chamfered)), context).toBeGreaterThan(1 - 1e-6);
-    }
+  const thickWallLipChamferCases: Array<[string, Partial<CadModifierGridfinityPart>]> = [
+    ["2.5 mm wall", { gridfinityWallThickness: 2.5 }],
+    ["4 mm wall, open front", { gridfinityWallThickness: 4, gridfinityOpenFront: true }],
+  ];
+
+  it.each(thickWallLipChamferCases)("builds a chamfered lip over a thick wall (%s) as the edge tool does, with the mesh's volume and box", (_name, fields) => {
+    const part = bin({ ...fields, gridfinityLipChamfer: 0.25 });
+    const context = JSON.stringify(part);
+    const solid = gridfinityPartSolid(cad, part);
+    expect(cad.isValid(solid), context).toBe(true);
+    expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, context).toBe(1);
+    const exact = Math.abs(cad.getVolume(solid));
+    expect(Math.abs(exact - meshVolume(part)) / exact, context).toBeLessThan(0.002);
+    const box = cad.getBoundingBox(solid);
+    const { min, max } = meshBounds(part);
+    [box.xmin - min[0], box.ymin - min[1], box.zmin - min[2], box.xmax - max[0], box.ymax - max[1], box.zmax - max[2]].forEach((d) => expect(Math.abs(d), context).toBeLessThan(0.01));
+    const chamfered = edgeTool(bin(fields), 0.25);
+    expect(Math.abs(exact - Math.abs(cad.getVolume(chamfered))), context).toBeLessThan(1e-3);
+    expect(overlap(solid, chamfered) / Math.abs(cad.getVolume(chamfered)), context).toBeGreaterThan(1 - 1e-6);
   });
 
   it("still stacks a bin 0.35 mm into a chamfered lip over a thick wall, clear of its ledge", () => {
@@ -215,24 +226,28 @@ describe("exact Gridfinity bins with a lip chamfer on a set wall", () => {
 describe("exact Gridfinity bins opened partly", () => {
   const front = (opening: Record<string, unknown>, extra: Partial<CadModifierGridfinityPart> = {}) => bin({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", ...opening }], ...extra });
 
-  it("builds notches, slots and lowered walls as one valid solid with the mesh's volume and box", () => {
-    for (const part of [
-      front({ width: 30, depth: 10 }),
-      front({ width: 20 }, { gridfinityWallThickness: 2.5, gridfinityMagnets: true }),
-      front({ depth: 8 }, { gridfinityWallThickness: 4, gridfinityLipChamfer: 0.5 }),
-      front({ width: 20, depth: 10 }, { gridfinityLip: false, height: 21 }),
-      bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 10 }] }),
-      bin({ gridfinityHalfGrid: true, width: 20.5, depth: 41.5, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "left", width: 12, depth: 6, align: "start", distance: 1.4 }] }),
-      bin({ gridfinityOpenLeft: true, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityScoopRight: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 10, align: "end", distance: 3 }, { side: "back", depth: 5 }] }),
-    ]) expectBuilt(part);
+  const partialOpeningCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["front notch 30x10", front({ width: 30, depth: 10 })],
+    ["front slot 20 on 2.5 mm wall with magnets", front({ width: 20 }, { gridfinityWallThickness: 2.5, gridfinityMagnets: true })],
+    ["lowered front wall 8 mm on 4 mm wall with lip chamfer", front({ depth: 8 }, { gridfinityWallThickness: 4, gridfinityLipChamfer: 0.5 })],
+    ["front notch 20x10 without lip", front({ width: 20, depth: 10 }, { gridfinityLip: false, height: 21 })],
+    ["1U bin with front slot 10", bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 10 }] })],
+    ["half-grid bin with left notch", bin({ gridfinityHalfGrid: true, width: 20.5, depth: 41.5, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "left", width: 12, depth: 6, align: "start", distance: 1.4 }] })],
+    ["open left with front notch, lowered back and right scoop", bin({ gridfinityOpenLeft: true, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityScoopRight: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 10, align: "end", distance: 3 }, { side: "back", depth: 5 }] })],
+  ];
+
+  it.each(partialOpeningCases)("builds partial opening (%s) as one valid solid with the mesh's volume and box", (_name, part) => {
+    expectBuilt(part);
   });
 
-  it("cuts a notch to the floor of a divided bin, under a ledge and with square corners", () => {
-    for (const part of [
-      front({ width: 40 }, { gridfinityCompartmentsX: 3 }),
-      front({ width: 20, depth: 12 }, { gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true }),
-      front({ width: 40 }, { gridfinityWallThickness: 4, gridfinityCompartmentsX: 3 }),
-    ]) expectBuilt(part);
+  const dividedNotchCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["3x1 compartments, slot 40", front({ width: 40 }, { gridfinityCompartmentsX: 3 })],
+    ["3x2 compartments, 2.5 mm wall, notch 20x12 and back scoop", front({ width: 20, depth: 12 }, { gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true })],
+    ["3x1 compartments, 4 mm wall, slot 40", front({ width: 40 }, { gridfinityWallThickness: 4, gridfinityCompartmentsX: 3 })],
+  ];
+
+  it.each(dividedNotchCases)("cuts a notch to the floor of a divided bin (%s)", (_name, part) => {
+    expectBuilt(part);
   });
 
   it("takes out only the wall over the notch: the wall under it and beside it stays", () => {
@@ -281,34 +296,39 @@ describe("exact Gridfinity bins opened partly", () => {
 describe("exact Gridfinity bins with notch corners", () => {
   const front = (opening: Record<string, unknown>, extra: Partial<CadModifierGridfinityPart> = {}) => bin({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", ...opening }], gridfinityOpeningCornerSize: 2, ...extra });
 
-  it("builds rounded and chamfered notch corners as one valid solid with the mesh's volume and box", () => {
-    for (const gridfinityOpeningCorner of ["round", "chamfer"] as const) {
-      for (const part of [
-        front({ width: 30, depth: 10 }),
-        front({ width: 20 }, { gridfinityWallThickness: 2.5, gridfinityMagnets: true, gridfinityOpeningCornerSize: 3 }),
-        front({ depth: 8 }, { gridfinityWallThickness: 4, gridfinityLipChamfer: 0.5 }),
-        front({ width: 20, depth: 10 }, { gridfinityLip: false, height: 21 }),
-        front({ width: 20, depth: 10, align: "start", distance: 1 }, { gridfinityOpenLeft: true }),
-        front({ width: 20, depth: 10, align: "end", distance: 0.5 }, { gridfinityLipChamfer: 1 }),
-        // The top corner at the start takes 9.5 of the 10 mm depth and the bottom one the rest: the two meet.
-        front({ width: 20, depth: 10, align: "end", distance: 3 }, { gridfinityLipChamfer: 1, gridfinityOpeningCornerSize: 9.5 }),
-        bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 10, depth: 2 }], gridfinityOpeningCornerSize: 3 }),
-        bin({ gridfinityHalfGrid: true, width: 20.5, depth: 41.5, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "left", width: 12, depth: 6, align: "start", distance: 1.4 }], gridfinityOpeningCornerSize: 1 }),
-        bin({ gridfinityOpenBack: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "back", width: 20, depth: 10 }, { side: "right", width: 10, depth: 6 }], gridfinityOpeningCornerSize: 1 }),
-      ]) expectBuilt({ ...part, gridfinityOpeningCorner });
-    }
+  const notchCornerCases: Array<[string, CadModifierGridfinityPart]> = (["round", "chamfer"] as const).flatMap((gridfinityOpeningCorner) => ([
+    ["front notch 30x10", front({ width: 30, depth: 10 })],
+    ["front slot 20, 2.5 mm wall, magnets, corner 3", front({ width: 20 }, { gridfinityWallThickness: 2.5, gridfinityMagnets: true, gridfinityOpeningCornerSize: 3 })],
+    ["lowered front 8, 4 mm wall, lip chamfer", front({ depth: 8 }, { gridfinityWallThickness: 4, gridfinityLipChamfer: 0.5 })],
+    ["front notch 20x10 without lip", front({ width: 20, depth: 10 }, { gridfinityLip: false, height: 21 })],
+    ["front notch start-aligned beside open left", front({ width: 20, depth: 10, align: "start", distance: 1 }, { gridfinityOpenLeft: true })],
+    ["front notch end-aligned 0.5 mm with lip chamfer", front({ width: 20, depth: 10, align: "end", distance: 0.5 }, { gridfinityLipChamfer: 1 })],
+    // The top corner at the start takes 9.5 of the 10 mm depth and the bottom one the rest: the two meet.
+    ["front notch with meeting 9.5 mm corners", front({ width: 20, depth: 10, align: "end", distance: 3 }, { gridfinityLipChamfer: 1, gridfinityOpeningCornerSize: 9.5 })],
+    ["1U bin with front notch 10x2, corner 3", bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 10, depth: 2 }], gridfinityOpeningCornerSize: 3 })],
+    ["half-grid bin with left notch 12x6, corner 1", bin({ gridfinityHalfGrid: true, width: 20.5, depth: 41.5, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "left", width: 12, depth: 6, align: "start", distance: 1.4 }], gridfinityOpeningCornerSize: 1 })],
+    ["back and right notches, corner 1", bin({ gridfinityOpenBack: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "back", width: 20, depth: 10 }, { side: "right", width: 10, depth: 6 }], gridfinityOpeningCornerSize: 1 })],
+  ] as Array<[string, CadModifierGridfinityPart]>).map(([name, part]): [string, CadModifierGridfinityPart] => [`${gridfinityOpeningCorner}: ${name}`, { ...part, gridfinityOpeningCorner }]));
+
+  it.each(notchCornerCases)("builds notch corners (%s) as one valid solid with the mesh's volume and box", (_name, part) => {
+    expectBuilt(part);
   });
 
-  it("builds notch corners on a divided bin's slot to the floor, under a ledge, its dividers checked", () => {
-    for (const part of [
-      front({ width: 40 }, { gridfinityCompartmentsX: 3, gridfinityOpeningCornerSize: 10 }),
-      front({ width: 20, depth: 12 }, { gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true }),
-      front({ width: 40 }, { gridfinityWallThickness: 4, gridfinityCompartmentsX: 3, gridfinityOpeningCorner: "chamfer" }),
-    ]) expectBuilt(part);
+  const dividedNotchCornerCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["3x1 compartments, slot 40, corner 10", front({ width: 40 }, { gridfinityCompartmentsX: 3, gridfinityOpeningCornerSize: 10 })],
+    ["3x2 compartments, 2.5 mm wall, notch 20x12 and back scoop", front({ width: 20, depth: 12 }, { gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true })],
+    ["3x1 compartments, 4 mm wall, chamfered slot 40", front({ width: 40 }, { gridfinityWallThickness: 4, gridfinityCompartmentsX: 3, gridfinityOpeningCorner: "chamfer" })],
     // A slot at the right end with its corner there, built clean (the unit test checks it is at the size set).
-    for (const gridfinityOpeningCornerSize of [1, 2, 3.5]) {
-      for (const gridfinityOpeningCorner of ["round", "chamfer"] as const) expectBuilt(front({ width: 20, align: "end", distance: 0 }, { gridfinityCompartmentsX: 3, gridfinityOpeningCorner, gridfinityOpeningCornerSize }));
-    }
+    ...[1, 2, 3.5].flatMap((gridfinityOpeningCornerSize) =>
+      (["round", "chamfer"] as const).map((gridfinityOpeningCorner): [string, CadModifierGridfinityPart] => [
+        `3x1 compartments end slot, ${gridfinityOpeningCorner} ${gridfinityOpeningCornerSize} mm`,
+        front({ width: 20, align: "end", distance: 0 }, { gridfinityCompartmentsX: 3, gridfinityOpeningCorner, gridfinityOpeningCornerSize }),
+      ]),
+    ),
+  ];
+
+  it.each(dividedNotchCornerCases)("builds notch corners on a divided bin's slot (%s)", (_name, part) => {
+    expectBuilt(part);
   });
 
   it("takes the wall off at a top corner and keeps it in a bottom corner, rounded or chamfered", () => {
@@ -348,8 +368,9 @@ describe("exact Gridfinity bins with notch corners", () => {
     }
   });
 
-  it("builds forty notches of any size, place and corner on any bin as one valid solid, no edge under 0.01 mm", () => {
-    // The same forty each run: a small generator with a fixed seed (mulberry32).
+  // The same forty each run: a small generator with a fixed seed (mulberry32).
+  const seededNotches: Array<[number, CadModifierGridfinityPart]> = [];
+  {
     let seed = 455;
     const random = () => {
       seed = (seed + 0x6d2b79f5) | 0;
@@ -359,7 +380,6 @@ describe("exact Gridfinity bins with notch corners", () => {
     };
     const pick = <T,>(options: readonly T[]) => options[Math.floor(random() * options.length)];
     const on = (low: number, high: number, step: number) => Math.round((low + random() * (high - low)) / step) * step;
-    let built = 0;
     for (let i = 0; i < 40; i += 1) {
       const side = pick(["back", "front", "left", "right"] as const);
       const [width, depth] = pick([[41.5, 41.5], [83.5, 41.5], [41.5, 83.5]]);
@@ -375,10 +395,16 @@ describe("exact Gridfinity bins with notch corners", () => {
         gridfinityOpeningCornerSize: on(0.5, 10, 0.01),
       });
       if (gridfinityPlan(part).notches.length === 0) continue;
-      expectBuilt(part);
-      built += 1;
+      seededNotches.push([i, part]);
     }
-    expect(built).toBeGreaterThan(30);
+  }
+
+  it("generates more than 30 notched bins from the 40 seeded cases", () => {
+    expect(seededNotches.length).toBeGreaterThan(30);
+  });
+
+  it.each(seededNotches)("builds seeded notch #%i as one valid solid, no edge under 0.01 mm", (_index, part) => {
+    expectBuilt(part);
   });
 
   it("rounds the corners alike in the mesh and the exact body: within 3 % on a lowered wall, 0.01 mm³ at 1 mm", () => {
@@ -443,47 +469,53 @@ describe("exact Gridfinity trays", () => {
     expect(material(solid, -40 + 0.6, 0, 0, 20)).toBeCloseTo(0.3 * 0.3 * 20, 6);
   });
 
-  it("builds trays with compartments, scoops, shelves, labels, open sides and openings, small and large", () => {
-    for (const part of [
-      tray({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true, gridfinityScoopFront: true, gridfinityScoopLeft: true, gridfinityScoopRight: true }),
-      tray({ gridfinityCompartmentsX: 3, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back" }, { column: 2, row: 0, side: "left" }] }),
-      tray({ gridfinityScoopFront: true, gridfinityScoopBack: true }),
-      tray({ gridfinityLabelBack: true, gridfinityLabelLeft: true }),
-      tray({ gridfinityOpenFront: true }),
-      tray({ gridfinityOpenBack: true, gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenRight: true }),
-      tray({ gridfinityOpenFront: true, gridfinityCompartmentsX: 2, gridfinityLabelBack: true }),
-      tray({ gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 8 }, { side: "back", width: 20, depth: 8 }, { side: "left", width: 10, depth: 8 }, { side: "right", width: 10 }], gridfinityOpeningCornerSize: 2 }),
-      tray({ gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 2, gridfinityScoopFront: true }),
-      tray({ gridfinityFloorHeight: 8, gridfinityScoopFront: true, gridfinityLabelBack: true }),
-    ]) expectBuilt(part);
+  const trayFeatureCases: Array<[string, CadModifierGridfinityPart, number | undefined]> = [
+    ["3x2 compartments with four scoops", tray({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopBack: true, gridfinityScoopFront: true, gridfinityScoopLeft: true, gridfinityScoopRight: true }), undefined],
+    ["3x1 compartments with compartment labels", tray({ gridfinityCompartmentsX: 3, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back" }, { column: 2, row: 0, side: "left" }] }), undefined],
+    ["front and back scoops", tray({ gridfinityScoopFront: true, gridfinityScoopBack: true }), undefined],
+    ["back and left labels", tray({ gridfinityLabelBack: true, gridfinityLabelLeft: true }), undefined],
+    ["open front", tray({ gridfinityOpenFront: true }), undefined],
+    ["all four sides open", tray({ gridfinityOpenBack: true, gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenRight: true }), undefined],
+    ["open front, 2x1 compartments, back label", tray({ gridfinityOpenFront: true, gridfinityCompartmentsX: 2, gridfinityLabelBack: true }), undefined],
+    ["openings on all four sides with rounded corners", tray({ gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 8 }, { side: "back", width: 20, depth: 8 }, { side: "left", width: 10, depth: 8 }, { side: "right", width: 10 }], gridfinityOpeningCornerSize: 2 }), undefined],
+    ["2.5 mm wall, 2x1 compartments, front scoop", tray({ gridfinityWallThickness: 2.5, gridfinityCompartmentsX: 2, gridfinityScoopFront: true }), undefined],
+    ["8 mm floor, front scoop, back label", tray({ gridfinityFloorHeight: 8, gridfinityScoopFront: true, gridfinityLabelBack: true }), undefined],
     // Small ones: the mesh's polygon corners are 0.57 of the smallest's 157.8 mm³ (0.36 %), and the compartments' floors,
     // drawn by the mesh as balls of 32 sides as in a bin, 16 of a low tray's 6223 mm³ (0.24 %).
-    expectBuilt(tray({ width: 10, depth: 10, height: 3 }), 0.004);
-    expectBuilt(tray({ width: 92.5, depth: 31.2, height: 7.3, gridfinityCompartmentsX: 4 }), 0.003);
+    ["tiny 10x10x3 tray", tray({ width: 10, depth: 10, height: 3 }), 0.004],
+    ["low 4x1 compartment tray", tray({ width: 92.5, depth: 31.2, height: 7.3, gridfinityCompartmentsX: 4 }), 0.003],
     // Forty compartments: the same balls under each, on a tray with no feet to take up the difference, are 0.55 % (up to
     // 0.62 % on a smaller tray with scoops as well).
-    expectBuilt(tray({ gridfinityCompartmentsX: 8, gridfinityCompartmentsZ: 5 }), 0.006);
+    ["40 compartments (8x5)", tray({ gridfinityCompartmentsX: 8, gridfinityCompartmentsZ: 5 }), 0.006],
+  ];
+
+  it.each(trayFeatureCases)("builds tray (%s) as one valid solid", (_name, part, tolerance) => {
+    expectBuilt(part, tolerance);
   });
 
-  it("builds a tray with compartments and an opening cut partly, as one solid", () => {
-    // The compartments' cutters stand apart up to the top, so the box over them joins them to the notch.
-    for (const part of [
-      tray({ width: 120, depth: 60, height: 25, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }] }),
-      tray({ gridfinityCompartmentsZ: 2, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }] }),
-      tray({ gridfinityCompartmentsX: 3, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20 }] }),
-      tray({ width: 120, depth: 60, height: 25, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopFront: true, gridfinityScoopBack: true, gridfinityLabelBack: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" }], gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }], gridfinityOpeningCornerSize: 2, gridfinityWallThickness: 1.6 }),
-    ]) expectBuilt(part);
+  // The compartments' cutters stand apart up to the top, so the box over them joins them to the notch.
+  const trayPartialOpeningCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["120x60x25, 3x2 compartments, front notch 20x10", tray({ width: 120, depth: 60, height: 25, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }] })],
+    ["1x2 compartments, front notch 20x10", tray({ gridfinityCompartmentsZ: 2, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }] })],
+    ["3x1 compartments, front slot 20", tray({ gridfinityCompartmentsX: 3, gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 20 }] })],
+    ["120x60x25, 3x2 compartments, scoops, labels, open left, front notch", tray({ width: 120, depth: 60, height: 25, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityScoopFront: true, gridfinityScoopBack: true, gridfinityLabelBack: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" }], gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityOpenings: [{ side: "front", width: 20, depth: 10 }], gridfinityOpeningCornerSize: 2, gridfinityWallThickness: 1.6 })],
+  ];
+
+  it.each(trayPartialOpeningCases)("builds a tray with compartments and an opening cut partly (%s), as one solid", (_name, part) => {
+    expectBuilt(part);
   });
 
-  it("builds a low tray with compartments and openings down to the floor", () => {
-    // Each notch down to the floor takes the floor's rounding as the section draws it, in chords, a little more than the
-    // arc: the dividers' check counts it so, or it would refuse these trays, whose short dividers leave it no slack.
-    const four = { gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true, gridfinityOpenRight: true };
-    for (const part of [
-      tray({ width: 37.3, depth: 21.9, height: 4.2, ...four, gridfinityOpenings: [{ side: "front", width: 10, depth: 3 }, { side: "back", width: 10, depth: 3 }, { side: "left", width: 6, depth: 3 }, { side: "right", width: 6 }], gridfinityCompartmentsX: 5, gridfinityCompartmentsZ: 2 }),
-      tray({ width: 57.4, depth: 89.1, height: 6.2, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenings: [{ side: "front", width: 8, align: "middle", distance: 3 }, { side: "back", width: 34, depth: 10.5, align: "start", distance: 4 }], gridfinityCompartmentsX: 7, gridfinityDividerThickness: 2.8, gridfinityLabelFront: true }),
-      tray({ width: 45.3, depth: 70.5, height: 8.2, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "front", width: 18, align: "end", distance: 3 }, { side: "back", width: 6, align: "middle", distance: 3 }, { side: "right", width: 32, depth: 8.5, align: "start", distance: 3 }], gridfinityOpeningCorner: "chamfer", gridfinityCompartmentsX: 8, gridfinityCompartmentsZ: 2, gridfinityLabelRight: true, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "front" }] }),
-    ]) expectBuilt(part, 0.006);
+  // Each notch down to the floor takes the floor's rounding as the section draws it, in chords, a little more than the
+  // arc: the dividers' check counts it so, or it would refuse these trays, whose short dividers leave it no slack.
+  const fourOpen = { gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true, gridfinityOpenRight: true };
+  const lowTrayCases: Array<[string, CadModifierGridfinityPart]> = [
+    ["37.3x21.9x4.2, 5x2 compartments, four-side openings", tray({ width: 37.3, depth: 21.9, height: 4.2, ...fourOpen, gridfinityOpenings: [{ side: "front", width: 10, depth: 3 }, { side: "back", width: 10, depth: 3 }, { side: "left", width: 6, depth: 3 }, { side: "right", width: 6 }], gridfinityCompartmentsX: 5, gridfinityCompartmentsZ: 2 })],
+    ["57.4x89.1x6.2, 7x1 compartments, front/back openings", tray({ width: 57.4, depth: 89.1, height: 6.2, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenings: [{ side: "front", width: 8, align: "middle", distance: 3 }, { side: "back", width: 34, depth: 10.5, align: "start", distance: 4 }], gridfinityCompartmentsX: 7, gridfinityDividerThickness: 2.8, gridfinityLabelFront: true })],
+    ["45.3x70.5x8.2, 8x2 compartments, chamfered three-side openings", tray({ width: 45.3, depth: 70.5, height: 8.2, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenRight: true, gridfinityOpenings: [{ side: "front", width: 18, align: "end", distance: 3 }, { side: "back", width: 6, align: "middle", distance: 3 }, { side: "right", width: 32, depth: 8.5, align: "start", distance: 3 }], gridfinityOpeningCorner: "chamfer", gridfinityCompartmentsX: 8, gridfinityCompartmentsZ: 2, gridfinityLabelRight: true, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "front" }] })],
+  ];
+
+  it.each(lowTrayCases)("builds a low tray with compartments and openings down to the floor (%s)", (_name, part) => {
+    expectBuilt(part, 0.006);
   });
 
   it("builds a tray whose finger scoop ends under an opening's rounded corner, as one solid", () => {
