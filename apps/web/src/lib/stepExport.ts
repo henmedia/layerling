@@ -1138,14 +1138,9 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return [part];
-    let cut: BrepSolid | null;
-    if (overlapping.some((hole) => hole.madeFrom)) {
-      cut = cutWithMeshHoles(brep, part.solid, overlapping, skipped);
-    } else {
-      const cutters = overlapping.map((hole) => hole.solid);
-      // Retry with checkedCut only when cutBodies returns null, so working STEP exports stay byte-for-byte unchanged.
-      cut = cutBodies(brep, part.solid, cutters) ?? checkedCut(brep, part.solid, cutters);
-    }
+    const cut = overlapping.some((hole) => hole.madeFrom)
+      ? cutWithMeshHoles(brep, part.solid, overlapping, skipped)
+      : cutExactHoles(brep, part.solid, overlapping.map((hole) => hole.solid));
     if (cut) {
       // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
       if (brep.getSolids(cut).length === 0) return [];
@@ -1184,6 +1179,65 @@ function isSound(solid: BrepSolid): boolean {
   }
 }
 
+function deleteSolid(solid: BrepSolid) {
+  if ("delete" in solid && typeof (solid as { delete?: () => void }).delete === "function") {
+    try {
+      (solid as { delete: () => void }).delete();
+    } catch {
+      // Already released or kernel dropped.
+    }
+  }
+}
+
+/**
+ * Clones a solid before a plain boolean cut so OCCT's in-place tolerance widening on the input handles cannot
+ * corrupt a later checkedCut retry (or another body sharing the same hole).
+ */
+function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
+  try {
+    const copy = brep.clone(solid);
+    return copy.ok ? copy.value as BrepSolid : solid;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return solid;
+  }
+}
+
+/**
+ * Runs cutBodies on temporary copies and releases them afterwards so OCCT's in-place tolerance widening during a
+ * failed or unsound plain cut cannot poison the original body/cutter handles passed to checkedCut or later parts.
+ */
+function cutBodiesIsolated(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
+  const kernelBefore = occtKernel();
+  const bodyCopy = cloneForCut(brep, body);
+  const cutterCopies = cutters.map((cutter) => cloneForCut(brep, cutter));
+  try {
+    return cutBodies(brep, bodyCopy, cutterCopies);
+  } finally {
+    if (kernelBefore && occtKernel() === kernelBefore) {
+      if (bodyCopy !== body) deleteSolid(bodyCopy);
+      cutterCopies.forEach((copy, index) => {
+        if (copy !== cutters[index]) deleteSolid(copy);
+      });
+    }
+  }
+}
+
+/**
+ * The body less pure exact cutters: keeps the plain cut when it took the body away whole, came out sound, or the body
+ * itself is not sound; otherwise retries with checkedCut and falls back to the plain result if that gives null.
+ */
+function cutExactHoles(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
+  const plain = cutBodiesIsolated(brep, body, cutters);
+  if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(body))) return plain;
+  const checked = checkedCut(brep, body, cutters);
+  if (checked) {
+    if (plain) deleteSolid(plain);
+    return checked;
+  }
+  return plain;
+}
+
 /**
  * The body less cutters some of which are meshes made exact. Such a cutter lies a few ten-thousandths off the faces it
  * meets, and the plain cut then left a box with a slide lid's grooves a body the kernel itself calls broken: it is cut
@@ -1191,15 +1245,20 @@ function isSound(solid: BrepSolid): boolean {
  * from meshes stay out and are named.
  */
 function cutWithMeshHoles(brep: Brep, body: BrepSolid, cutters: ScopeHole[], skipped: SkippedShape[]): BrepSolid | null {
-  const plain = cutBodies(brep, body, cutters.map((hole) => hole.solid));
+  const solids = cutters.map((hole) => hole.solid);
+  const plain = cutBodiesIsolated(brep, body, solids);
   if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(body))) return plain;
-  const checked = checkedCut(brep, body, cutters.map((hole) => hole.solid));
-  if (checked) return checked;
+  const checked = checkedCut(brep, body, solids);
+  if (checked) {
+    if (plain) deleteSolid(plain);
+    return checked;
+  }
+  if (plain) deleteSolid(plain);
   for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
     if (!skipped.includes(name)) skipped.push(name);
   }
   const exact = cutters.filter((hole) => !hole.madeFrom).map((hole) => hole.solid);
-  return exact.length > 0 ? (cutBodies(brep, body, exact) ?? checkedCut(brep, body, exact)) : body;
+  return exact.length > 0 ? cutExactHoles(brep, body, exact) : body;
 }
 
 /** The body less the cutters one after another, each cut checked (checkedHoleCut), or null where one does not come out sound. */
@@ -1213,10 +1272,12 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSoli
   let text: string;
   try {
     const merges = {};
-    // Copy the caller's body and run fuzzy cuts on a copy so a near-flush hole that fuzzyCut misses
-    // does not widen tolerances on the body and break the plain cut fallback (#2847).
+    // Copy the caller's body and each tool and run fuzzy cuts on a copy so a near-flush hole that fuzzyCut misses
+    // does not widen tolerances on the body or shared holes (#2847).
     let current = kernel.copy(start as ShapeHandle);
-    for (const tool of tools) current = checkedHoleCut(kernel, current, tool as ShapeHandle, (cad, shape) => Boolean(cad.isValid(shape)), merges, true);
+    for (const tool of tools) {
+      current = checkedHoleCut(kernel, current, kernel.copy(tool as ShapeHandle), (cad, shape) => Boolean(cad.isValid(shape)), merges, true);
+    }
     text = kernel.toBREP(current);
   } catch (error) {
     throwIfKernelBroken(error);

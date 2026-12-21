@@ -8,10 +8,13 @@ import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { sceneShape } from "@/lib/shapeCatalog";
 
 /*
- * Audit gp27-04: In stepExport.ts `buildScope`, pure exact holes (`!hole.madeFrom`) called `cutBodies`
- * (`brep.cutAll`) without falling back to `checkedCut` when `cutBodies` returned null (failed or threw).
- * Retrying with `checkedCut` only when `cutBodies` returns null rescues failed exact-hole cuts while
- * leaving every STEP export that succeeds under `cutBodies` byte-for-byte unchanged.
+ * Audit gp27-04: In stepExport.ts `buildScope` (and the exact-hole retry in `cutWithMeshHoles`), pure exact holes
+ * (`!hole.madeFrom`) called `cutBodies` (`brep.cutAll`) without falling back to `checkedCut` when `cutBodies`
+ * returned null or an unsound solid on a sound body, and passed live handles to `cutAll` where OCCT's in-place
+ * tolerance widening could poison a subsequent `checkedCut` retry. Mirroring `cutWithMeshHoles` via `cutExactHoles`
+ * (running plain `cutAll` on isolated copies, keeping 0-solid / sound / unsound-body results, otherwise trying
+ * `checkedCut` and keeping plain if that returns null) rescues both failed and unsound exact-hole cuts while leaving
+ * every sound STEP export unchanged.
  */
 
 let rawKernel: OcctKernel | null = null;
@@ -112,6 +115,39 @@ function stepShapeFromHandle(cad: OcctKernel, handle: number, id: string, name: 
       brepStep: stepText,
     },
   });
+}
+
+function bakedBrepShapeFromHandle(cad: OcctKernel, handle: number, id: string, name: string, hole = false): WorkplaneShape {
+  const box = cad.getBoundingBox(handle as never);
+  const w = box.xmax - box.xmin;
+  const h = box.ymax - box.ymin;
+  const d = box.zmax - box.zmin;
+  const cx = (box.xmin + box.xmax) / 2;
+  const cz = (box.zmin + box.zmax) / 2;
+  return {
+    ...sceneShape({
+      id,
+      name,
+      kind: "mesh",
+      hole,
+      x: cx,
+      z: cz,
+      elevation: box.ymin,
+      width: w,
+      depth: d,
+      height: h,
+      size: Math.max(w, d, h),
+      importedMesh: {
+        positions: boxMeshPositions(w, h, d),
+        baseWidth: w,
+        baseDepth: d,
+        baseHeight: h,
+        triangleCount: 12,
+        sourceFormat: "stl",
+      },
+    }),
+    cadBrep: cad.toBREP(handle as never),
+  };
 }
 
 describe("STEP export checkedCut fallback for pure exact holes (Audit gp27-04)", () => {
@@ -296,6 +332,157 @@ describe("STEP export checkedCut fallback for pure exact holes (Audit gp27-04)",
       expect(dropKernelCalls).toBeGreaterThan(dropsBefore);
     } finally {
       cutAllMode = "normal";
+      boolSpy.mockRestore();
+    }
+  });
+
+  it("falls back to checkedCut when plain cutAll returns an unsound solid on a sound body (sphere R10 minus cyl R5 at x=5.00001)", async () => {
+    const cad = rawKernel!;
+    const sph = cad.makeSphere(10);
+    const cyl = cad.translate(cad.makeCylinder(5, 30), 5 + 1e-5, 0, -15);
+    const bodyShape = bakedBrepShapeFromHandle(cad, sph, "sph-r10", "SphereR10", false);
+    const holeShape = bakedBrepShapeFromHandle(cad, cyl, "cyl-r5", "CylR5", true);
+    cad.release(sph);
+    cad.release(cyl);
+
+    const boolSpy = vi.spyOn(cad, "booleanOp");
+    try {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([bodyShape, holeShape]);
+      expect(boolSpy).toHaveBeenCalled();
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      const read = cad.importStep(await blob.text());
+      expect(cad.isValid(read)).toBe(true);
+      expect(cad.subShapeCount(read, "solid")).toBe(1);
+      // Plain cutAll returned an unsound 4160.58 mm³ solid; checkedCut returns the sound ~2983.28 mm³ solid.
+      expect(Math.abs(Math.abs(cad.getVolume(read)) - 2983.2845)).toBeLessThan(1);
+      cad.release(read);
+    } finally {
+      boolSpy.mockRestore();
+    }
+  });
+
+  it("isolates cutBodies inputs so in-place cutter tolerance widening does not break checkedCut (box_minus_rotFlushCyl_1e-7)", async () => {
+    const cad = rawKernel!;
+    const box = cad.makeBox(20, 20, 20);
+    const rotCyl = cad.rotate(
+      cad.translate(cad.makeCylinder(10, 20), 10, 10, 0),
+      { point: { x: 10, y: 10, z: 10 }, direction: { x: 1, y: 0, z: 0 } },
+      1e-7,
+    );
+    const bodyShape = bakedBrepShapeFromHandle(cad, box, "box-20", "Box20", false);
+    const holeShape = bakedBrepShapeFromHandle(cad, rotCyl, "rotcyl", "RotFlushCyl", true);
+    cad.release(box);
+    cad.release(rotCyl);
+
+    const boolSpy = vi.spyOn(cad, "booleanOp");
+    try {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([bodyShape, holeShape]);
+      expect(boolSpy).toHaveBeenCalled();
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      const read = cad.importStep(await blob.text());
+      expect(cad.isValid(read)).toBe(true);
+      expect(cad.subShapeCount(read, "solid")).toBe(2);
+      // 20^3 - pi * 10^2 * 20 = 1716.8147 mm³; without isolated clones, plain cutAll widened a cutter vertex tolerance to ~10 mm.
+      expect(Math.abs(Math.abs(cad.getVolume(read)) - 1716.8147)).toBeLessThan(1);
+      cad.release(read);
+    } finally {
+      boolSpy.mockRestore();
+    }
+  });
+
+  it("falls back to checkedCut when plain cutAll returns an unsound solid on fillet_self_copy_1e-6", async () => {
+    const cad = rawKernel!;
+    const box = cad.makeBox(20, 20, 20);
+    const fil = cad.fillet(box, cad.getSubShapes(box, "edge"), 3);
+    const filShift = cad.translate(cad.copy(fil), 1e-6, 0, 0);
+    const bodyShape = bakedBrepShapeFromHandle(cad, fil, "fil-body", "FilletBody", false);
+    const holeShape = bakedBrepShapeFromHandle(cad, filShift, "fil-hole", "FilletHole", true);
+    cad.release(filShift);
+    cad.release(fil);
+    cad.release(box);
+
+    const boolSpy = vi.spyOn(cad, "booleanOp");
+    try {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([bodyShape, holeShape]);
+      expect(boolSpy).toHaveBeenCalled();
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      const read = cad.importStep(await blob.text());
+      expect(cad.isValid(read)).toBe(true);
+      expect(cad.subShapeCount(read, "solid")).toBe(1);
+      // Plain cutAll left an unsound 7572.62 mm³ solid; checkedCut leaves only the tiny sound sliver (< 1 mm³).
+      expect(Math.abs(cad.getVolume(read))).toBeLessThan(1);
+      cad.release(read);
+    } finally {
+      boolSpy.mockRestore();
+    }
+  });
+
+  it("keeps the plain cutBodies result without skipping when plain is unsound and checkedCut returns null", async () => {
+    const cad = rawKernel!;
+    const sph = cad.makeSphere(10);
+    const cyl = cad.translate(cad.makeCylinder(5, 30), 5 + 1e-5, 0, -15);
+    const bodyShape = bakedBrepShapeFromHandle(cad, sph, "sph-fb", "SphereFallback", false);
+    const holeShape = bakedBrepShapeFromHandle(cad, cyl, "cyl-fb", "CylFallback", true);
+    cad.release(sph);
+    cad.release(cyl);
+
+    const boolSpy = vi.spyOn(cad, "booleanOp").mockImplementation(() => {
+      throw new Error("simulated checkedCut fuzzy failure");
+    });
+    const cutSpy = vi.spyOn(cad, "cut").mockImplementation(() => {
+      throw new Error("simulated checkedCut plain failure");
+    });
+    try {
+      const { skipped, exportedCount } = await exportShapesToStep([bodyShape, holeShape]);
+      expect(boolSpy).toHaveBeenCalled();
+      expect(exportedCount).toBe(1);
+      expect(skipped).toEqual([]);
+    } finally {
+      boolSpy.mockRestore();
+      cutSpy.mockRestore();
+    }
+  });
+
+  it("keeps a 0-solid plain cut result without calling checkedCut when a hole consumes the body whole", async () => {
+    const cad = rawKernel!;
+    const consumed = sceneShape({ id: "gone", name: "Gone", kind: "box", x: 0, width: 10, depth: 10, height: 10 });
+    const kept = sceneShape({ id: "kept", name: "Kept", kind: "box", x: 40, width: 10, depth: 10, height: 10 });
+    const bigHole = sceneShape({ id: "big", name: "BigHole", kind: "box", hole: true, x: 0, width: 20, depth: 20, height: 20, elevation: -5 });
+
+    const boolSpy = vi.spyOn(cad, "booleanOp");
+    try {
+      const { skipped, exportedCount } = await exportShapesToStep([consumed, kept, bigHole]);
+      expect(boolSpy).not.toHaveBeenCalled();
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+    } finally {
+      boolSpy.mockRestore();
+    }
+  });
+
+  it("keeps the plain cutBodies result without calling checkedCut when the input body itself is not sound", async () => {
+    const cad = rawKernel!;
+    const plate = sceneShape({ id: "pl-unsound", name: "UnsoundBody", kind: "box", width: 20, depth: 20, height: 10 });
+    const bore = sceneShape({ id: "h-unsound", name: "Bore", kind: "cylinder", hole: true, width: 6, depth: 6, height: 14, elevation: -2 });
+
+    const validSpy = vi.spyOn(cad, "isValid").mockReturnValue(false);
+    const boolSpy = vi.spyOn(cad, "booleanOp");
+    try {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([plate, bore]);
+      expect(validSpy).toHaveBeenCalledTimes(2);
+      expect(boolSpy).not.toHaveBeenCalled();
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      validSpy.mockRestore();
+      const read = cad.importStep(await blob.text());
+      const expected = 20 * 20 * 10 - Math.PI * 3 * 3 * 10;
+      expect(Math.abs(cad.getVolume(read) - expected)).toBeLessThan(1);
+      cad.release(read);
+    } finally {
+      validSpy.mockRestore();
       boolSpy.mockRestore();
     }
   });
