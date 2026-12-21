@@ -122,7 +122,8 @@ describe("slip cast mold", () => {
     expect(names[12]).toMatch(/^slipClips\d+$/);
     const report = cases.slip!.cases!;
     expect(report.panels).toBe(12);
-    expect(report.pair).toBeCloseTo(6, 6);
+    // The thickened base plate (key radius 6 + 1.2 backing = 7.2) + 3 mm ring flange = 10.2 mm.
+    expect(report.pair).toBeCloseTo(10.2, 4);
     const groups = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]];
     groups.forEach((group, g) => {
       const piece = plaster.parts[g].solid;
@@ -263,6 +264,65 @@ describe("slip cast mold", () => {
     expect(optimal.sides).toBeGreaterThan(1);
     expect(sided.slip!.optimalOnRidges).toBe(true);
     expect(optimal.turn % 60).toBe(0);
+  }, 120000);
+  it("thickens the base plate so full base keys sit inside it and it prints flat with no bosses or flange overhang", async () => {
+    const { k, body } = await pot();
+    const runLaidOut = (o: Partial<MoldOptions>) => {
+      const result = moldForSolid(k, body, normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 8, keySize: 12, keyFit: 0.3, ...o }), true);
+      if ("error" in result) throw new Error(`${result.error} ${result.message ?? ""}`);
+      return result;
+    };
+    const noKeys = runLaidOut({ slipSides: 3, slipBase: true, keys: false, keySize: 12, wall: 4, slipMake: "cases", slipClips: "printed" });
+    const thick = runLaidOut({ slipSides: 3, slipBase: true, keys: true, keySize: 12, wall: 4, slipMake: "cases", slipClips: "printed", slipThickBase: true });
+    const bossed = runLaidOut({ slipSides: 3, slipBase: true, keys: true, keySize: 12, wall: 4, slipMake: "cases", slipClips: "printed", slipThickBase: false });
+    const plasterThick = await run({ slipSides: 3, slipBase: true, keys: true, keySize: 12, wall: 4, slipMake: "plaster", slipThickBase: true });
+    const plasterBossed = await run({ slipSides: 3, slipBase: true, keys: true, keySize: 12, wall: 4, slipMake: "plaster", slipThickBase: false });
+    const plateOf = (res: ReturnType<typeof runLaidOut>) => res.parts.find((part) => part.role === "slipBasePlate")!.solid.rotate([90, 0, 0]);
+    const heightOf = (solid: any) => { const box = solid.boundingBox(); return box.max[2] - box.min[2]; };
+    const bedArea = (solid: any) => solid.slice(solid.boundingBox().min[2] + 0.1).area();
+
+    // Base plaster keys stay full-sized and identical regardless of slipThickBase.
+    const baseThick = plasterThick.parts.find((part) => part.role === "slipBase")!.solid;
+    const baseBossed = plasterBossed.parts.find((part) => part.role === "slipBase")!.solid;
+    expect(baseThick.volume()).toBeCloseTo(baseBossed.volume(), 2);
+
+    const noKeyPlate = plateOf(noKeys);
+    const thickPlate = plateOf(thick);
+    const bossedPlate = plateOf(bossed);
+
+    expect(thick.slip!.keys).toBe(bossed.slip!.keys);
+    expect(thick.slip!.keys).toBeGreaterThan(noKeys.slip!.keys);
+    // Key radius 6 + 1.2 backing = 7.2 mm plate vs 4 mm wall -> +3.2 mm taller, flat across the entire plate & flange.
+    expect(heightOf(thickPlate) - heightOf(noKeyPlate)).toBeCloseTo(3.2, 2);
+    expect(bedArea(thickPlate)).toBeCloseTo(bedArea(noKeyPlate), 0);
+    expect(bodies(thickPlate)).toBe(1);
+    expect(badEdges(thickPlate)).toBe(0);
+    // Matching wider clips reported for the base ring-to-plate joint (7.2 + 4 = 11.2 mm), laid out in their own row.
+    expect(thick.slip!.cases!.pair).toBeCloseTo(11.2, 4);
+    const clipsSolid = thick.parts.find((part) => part.role === "slipClips")!.solid;
+    expect(badEdges(clipsSolid)).toBe(0);
+    const clipBodies = clipsSolid.decompose().filter((part: any) => part.volume() > 0);
+    expect(clipBodies.length).toBe(thick.slip!.cases!.clips);
+    // In editor coords (Y up), the clip grid lies in XZ; wider clips share one Z row separate from the standard clips.
+    const wideClips = clipBodies.filter((clip: any) => { const b = clip.boundingBox(); return b.max[2] - b.min[2] > 14; });
+    const stdClips = clipBodies.filter((clip: any) => { const b = clip.boundingBox(); return b.max[2] - b.min[2] <= 14; });
+    expect(wideClips.length).toBeGreaterThan(0);
+    expect(stdClips.length).toBeGreaterThan(0);
+    const wideRowCenters = new Set(wideClips.map((clip: any) => { const b = clip.boundingBox(); return Math.round((b.min[2] + b.max[2]) / 2); }));
+    expect(wideRowCenters.size).toBe(1);
+    const wideZ = [...wideRowCenters][0];
+    const stdRowMin = Math.min(...stdClips.map((clip: any) => clip.boundingBox().min[2]));
+    const stdRowMax = Math.max(...stdClips.map((clip: any) => clip.boundingBox().max[2]));
+    expect(wideZ < stdRowMin || wideZ > stdRowMax).toBe(true);
+
+    // With slipThickBase turned off, bosses still protrude below the plate.
+    expect(heightOf(bossedPlate)).toBeGreaterThan(heightOf(noKeyPlate) + 5);
+    expect(bedArea(bossedPlate)).toBeLessThan(bedArea(noKeyPlate) * 0.25);
+    expect(bossed.slip!.cases!.pair).toBeCloseTo(8, 4);
+
+    // Keys that just reach the plate's face still get their boss when it is not thickened: no hole, no thin skin.
+    const small = runLaidOut({ slipSides: 3, slipBase: true, keys: true, keySize: 8, wall: 4, slipMake: "cases", slipClips: "printed", slipThickBase: false });
+    expect(heightOf(plateOf(small))).toBeGreaterThan(heightOf(noKeyPlate) + 1);
   }, 120000);
   it("prints a frame with no level ceiling: its flange for the floor lies on the bed", async () => {
     for (const slipSides of [2, 3]) for (const frame of await vaseCases({ slipSides, slipBase: true })) {

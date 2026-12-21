@@ -43,6 +43,7 @@ import {
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
+import { didFolderViewChange, isFolderDoubleClickExemptTarget, isFolderDoubleClickTail } from "@/lib/folderDoubleClick";
 import dynamic from "next/dynamic";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
@@ -920,15 +921,28 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
 /** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
 type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true };
 
-async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, superseded?: () => boolean): Promise<ProjectShapesSaveResult> {
+async function saveProjectShapes(
+  projectId: string,
+  entry: ProjectShapeCacheEntry,
+  context: ProjectShapeSaveContext,
+  options?: { superseded?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void },
+): Promise<ProjectShapesSaveResult> {
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
+  const superseded = options?.superseded;
   const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes);
   return saveWithLessHistoryIfNeeded(
     entry.history,
     entry.historyIndex,
     (history, historyIndex) => packProjectEntry(projectId, entry, context, history, historyIndex),
-    superseded ? retryQuotaWrite(write, superseded, reportBugReportError) : write,
+    options?.retryQuota === false
+      ? write
+      : retryQuotaWrite(
+          write,
+          superseded ?? (() => false),
+          reportBugReportError,
+          options?.onQuotaRetryFailed ? { onRetryFailed: options.onQuotaRetryFailed } : undefined,
+        ),
     superseded,
   );
 }
@@ -980,7 +994,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
         resolve({ skipped: true });
         return;
       }
-      void saveProjectShapes(projectId, entry, context, superseded).then(resolve, (error) => {
+      void saveProjectShapes(projectId, entry, context, { superseded }).then(resolve, (error) => {
         if (superseded()) resolve({ skipped: true });
         else reject(error);
       });
@@ -4197,7 +4211,10 @@ export default function Home() {
   // A backup brings every design back as a new design of this browser; the
   // editor stays closed, so the whole set lands on the start page at once.
   const restoreBackup = useCallback(async (file: File) => {
-    if (restoreBusyRef.current) return;
+    if (restoreBusyRef.current) {
+      setDashboardNotice(t("notice.restoreBackupRunning"));
+      return;
+    }
     restoreBusyRef.current = true;
     try {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
@@ -4328,6 +4345,15 @@ export default function Home() {
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
     };
+    // Retry a transient QuotaExceededError once in a batch restore; once a retry still fails, stop waiting 350 ms on
+    // every further design that hits full or refused storage.
+    let allowQuotaRetry = true;
+    const restoreSaveOptions = () => ({
+      retryQuota: allowQuotaRetry,
+      onQuotaRetryFailed: () => {
+        allowQuotaRetry = false;
+      },
+    });
     for (let index = 0; index < entries.length; index += 1) {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
       try {
@@ -4367,7 +4393,7 @@ export default function Home() {
             // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
-            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
             if (activeProjectId === refilled.id) setActiveProjectId(null);
             setProjectShapesById((current) => {
               const next = { ...current };
@@ -4432,7 +4458,7 @@ export default function Home() {
         if (restored.description) writeDesignDescription(local.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
-        await saveProjectShapes(local.id, entry, projectShapeSaveContext(local));
+        await saveProjectShapes(local.id, entry, projectShapeSaveContext(local), restoreSaveOptions());
         let project = local;
         // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
         const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
@@ -4494,7 +4520,7 @@ export default function Home() {
           // after the backup (a saved view, a named selection, a measurement) goes with the version it belonged to.
           writeDesignView(taken.id, restored.view ?? null);
           writeReplacedSidecars(taken.id, restored);
-          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
+          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
             void deleteDesignThumbnail(taken.id);
@@ -4667,6 +4693,10 @@ export default function Home() {
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.
   const restoreBackupFromFolder = useCallback(async () => {
+    if (restoreBusyRef.current) {
+      setDashboardNotice(t("notice.restoreBackupRunning"));
+      return;
+    }
     const picked = await pickBackupFromFolder().catch(() => "unavailable" as const);
     if (picked === "unavailable") {
       backupRestoreInputRef.current?.click();
@@ -5689,6 +5719,16 @@ function Dashboard({
     else window.scrollBy(0, shift);
   }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId, openFavoriteMenuKey]);
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
+  // The second click of a double click on a folder is not meant for what that folder shows (Discussion #2915).
+  const folderChangedAtRef = useRef(Number.NEGATIVE_INFINITY);
+  const searching = query.trim() !== "";
+  const prevFolderViewRef = useRef({ openFolderId, sharedPath, searching });
+  useLayoutEffect(() => {
+    const prev = prevFolderViewRef.current;
+    const next = { openFolderId, sharedPath, searching };
+    prevFolderViewRef.current = next;
+    if (didFolderViewChange(prev, next)) folderChangedAtRef.current = performance.now();
+  }, [openFolderId, sharedPath, searching]);
   const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId || openFavoriteMenuKey);
   useEffect(() => {
     if (!anyCardMenuOpen) return;
@@ -6516,7 +6556,15 @@ function Dashboard({
   const designTabs = !sharedProjectsEnabled ? [browserTab] : !showBrowserTab ? [serverTab] : serverTabFirst ? [serverTab, browserTab] : [browserTab, serverTab];
 
   return (
-    <main className="dashboard-shell">
+    <main
+      className="dashboard-shell"
+      onClickCapture={(event) => {
+        if (isFolderDoubleClickExemptTarget(event.target)) return;
+        if (!isFolderDoubleClickTail(event.detail, performance.now(), folderChangedAtRef.current)) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
       <header className="dashboard-topbar">
         <a className="dashboard-brand" href="./" aria-label={t("brand.home")}>
           <img src={brandLogoSrc} alt="" />

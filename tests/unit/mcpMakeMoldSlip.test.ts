@@ -19,12 +19,15 @@ describe("layerling_make_mold and the slip cast mold", () => {
   });
 
   it("takes every slip setting, described, with the choices and ranges the editor keeps", () => {
-    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout"] as const;
+    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout", "slipThickBase"] as const;
     for (const key of slipKeys) {
       expect(props[key], key).toBeDefined();
       expect(props[key].description, key).toMatch(/^slip/);
       expect(key in MOLD_DEFAULTS, key).toBe(true);
     }
+    expect(normalizeMoldOptions({ kind: "slip" }).slipThickBase).toBe(true);
+    expect(normalizeMoldOptions({ kind: "slip" }, { ...MOLD_DEFAULTS, slipThickBase: false }).slipThickBase).toBe(false);
+    expect(normalizeMoldOptions({ kind: "slip", slipThickBase: true }, { ...MOLD_DEFAULTS, slipThickBase: false }).slipThickBase).toBe(true);
     expect(props.slipMake.enum).toEqual([...SLIP_MAKES]);
     expect(props.slipClips.enum).toEqual([...SLIP_CLIPS]);
     // The ranges given are the ones normalizeMoldOptions keeps a value to.

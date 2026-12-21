@@ -1,5 +1,6 @@
 "use client";
 
+import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY } from "@/lib/viewHabits";
 import { useEffect, useRef, useState } from "react";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
@@ -15,7 +16,7 @@ import {
   writeEditorViewPreference,
 } from "@/lib/editorViewPreferences";
 import { useAppTheme } from "@/lib/useAppTheme";
-import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveWorkspaceDefault } from "@/lib/workplaneSettings";
+import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveWorkspaceDefault, WORKSPACE_DEFAULT_STORAGE_KEY } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
@@ -43,6 +44,12 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
       setStartInPerspective(readStartInPerspective());
     };
     const syncStartView = () => setHasStartView(readStartView() !== null);
+    const syncViewHabits = () => {
+      const habits = readViewHabits();
+      if (Object.entries(habits).every(([name, value]) => latest.current.workspace[name as keyof typeof habits] === value)) return;
+      latest.current = { ...latest.current, workspace: { ...latest.current.workspace, ...habits } };
+      setWorkspace(latest.current.workspace);
+    };
     const onStorage = (event: StorageEvent) => {
       if (
         event.key === null
@@ -53,13 +60,18 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         syncViewPrefs();
       }
       if (event.key === null || event.key === START_VIEW_STORAGE_KEY) syncStartView();
+      if (event.key === null || event.key === VIEW_HABITS_STORAGE_KEY || event.key === WORKSPACE_DEFAULT_STORAGE_KEY) {
+        syncViewHabits();
+      }
     };
     window.addEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
     window.addEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+    window.addEventListener(VIEW_HABITS_CHANGED_EVENT, syncViewHabits);
     window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
       window.removeEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
+      window.removeEventListener(VIEW_HABITS_CHANGED_EVENT, syncViewHabits);
       window.removeEventListener("storage", onStorage);
     };
   }, []);

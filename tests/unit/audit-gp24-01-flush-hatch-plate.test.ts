@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildFlushHatchMesh, collectShapeSurfaceMeshes, computeFlushHatch } from "@/lib/flushHatch";
 import { RENDER_LAYER_PREVIEWS } from "@/components/workplane/viewportPicking";
+import { setObjectRenderLayer } from "@/components/workplane/ViewportOverlays";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import {
   renderFrame,
@@ -79,10 +80,11 @@ function makeScene(shapes: WorkplaneShape[], selectedIds: string[], withHatch: b
     }));
     const result = computeFlushHatch(bodies, selectedIds);
     expect(result.triangleCount).toBeGreaterThan(0);
-    hatchMesh = buildFlushHatchMesh(result);
-    expect(hatchMesh).not.toBeNull();
-    hatchMesh!.layers.set(RENDER_LAYER_PREVIEWS);
-    flushHatchLayer.add(hatchMesh!);
+    const hatchOverlay = buildFlushHatchMesh(result);
+    expect(hatchOverlay).not.toBeNull();
+    setObjectRenderLayer(hatchOverlay!, RENDER_LAYER_PREVIEWS);
+    flushHatchLayer.add(hatchOverlay!);
+    hatchMesh = hatchOverlay!.children[0] as THREE.Mesh;
   }
 
   scene.updateMatrixWorld(true);
@@ -251,7 +253,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
       expect(hatchSnap.plates[0].depthWrite).toBe(true);
       expect(hatchSnap.edgeLines.every((line) => line.drawsAfterDepthWritingPlate)).toBe(true);
 
-      // Hatch lies wholly behind the plate from below -> drawn BEFORE WorkplaneBase (-21 < -10) so it shows through faded.
+      // Hatch lies wholly behind the plate from below -> drawn BEFORE WorkplaneBase (-19 < -10) so it shows through faded.
       expect(hatchSnap.hatchDraws).toHaveLength(1);
       expect(hatchSnap.hatchDraws[0].renderOrder).toBeLessThan(hatchSnap.plates[0].renderOrder);
       expect(hatchSnap.hatchDraws[0].depthTest).toBe(true);
@@ -260,7 +262,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
 
       // Scene and mesh renderOrder restored cleanly after renderFrame.
       expect(withHatch.scene.children.length).toBe(childrenBefore);
-      expect(withHatch.hatchMesh!.renderOrder).toBe(-1);
+      expect(withHatch.hatchMesh!.renderOrder).toBe(1);
     }
   });
 
@@ -322,13 +324,13 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
     const withHatch = makeScene(shapes, ["a"], true);
     const geo = withHatch.hatchMesh!.geometry;
 
-    // From above: wholly on camera side -> single draw at renderOrder -1, no clipping.
+    // From above: wholly on camera side -> single draw at renderOrder 1, no clipping.
     const aboveSnap = captureRenderSnapshot(withHatch.scene, withHatch.shapeLayer, withHatch.shapeRecords, perspectiveCameraAt(30, 60, 40), geo);
     expect(aboveSnap.hatchDraws).toHaveLength(1);
-    expect(aboveSnap.hatchDraws[0].renderOrder).toBe(-1);
+    expect(aboveSnap.hatchDraws[0].renderOrder).toBe(1);
     expect(aboveSnap.hatchDraws[0].clippingPlanes).toHaveLength(0);
 
-    // From below: y = 0 bottom stays in near half (renderOrder -1), y > 0 side/top goes to far half (< -10).
+    // From below: y = 0 bottom stays in near half (renderOrder 1), y > 0 side/top goes to far half (< -10).
     const belowSnap = captureRenderSnapshot(withHatch.scene, withHatch.shapeLayer, withHatch.shapeRecords, perspectiveCameraAt(30, -60, 40), geo);
     expect(belowSnap.plates[0].depthWrite).toBe(true);
     expect(belowSnap.hatchDraws).toHaveLength(2);
@@ -341,7 +343,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
   });
 
   it("handles WorkplaneBaseReference from below (renderOrder 10) and simultaneous non-coplanar WorkplaneBase + WorkplaneBaseReference splits without double-draw", () => {
-    // WorkplaneBaseReference alone from below: orderPlatesForView moves it to renderOrder 10 (> -1), so FlushHatch already draws before it.
+    // WorkplaneBaseReference alone from below: orderPlatesForView moves it to renderOrder 10 (> 1), so FlushHatch already draws before it.
     const refOnly = makeScene(
       [makeBox("a", { elevation: 5 }), makeBox("b", { width: 10, depth: 10, elevation: 5 })],
       ["a"],
@@ -358,7 +360,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
     expect(refSnap.plates[0].renderOrder).toBe(10);
     expect(refSnap.plates[0].depthWrite).toBe(true);
     expect(refSnap.hatchDraws).toHaveLength(1);
-    expect(refSnap.hatchDraws[0].renderOrder).toBe(-1);
+    expect(refSnap.hatchDraws[0].renderOrder).toBe(1);
     expect(refSnap.hatchDraws[0].renderOrder).toBeLessThan(refSnap.plates[0].renderOrder);
 
     // Active vertical WorkplaneBase (x = 0) + horizontal WorkplaneBaseReference (y = 0) both at renderOrder -10 from (60, 60, 60).
@@ -385,7 +387,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
     expect(dualSnap.hatchDraws).toHaveLength(3);
 
     // Every quadrant of (x, y) on the flush face must be kept by exactly one draw call:
-    // (+3, +3) is in front of both plates -> renderOrder -1; all other 3 quadrants -> renderOrder < -10.
+    // (+3, +3) is in front of both plates -> renderOrder 1; all other 3 quadrants -> renderOrder < -10.
     const quadrants: Array<[THREE.Vector3, boolean]> = [
       [new THREE.Vector3(3, 3, 10), false],
       [new THREE.Vector3(-3, 3, 10), true],
@@ -398,7 +400,7 @@ describe("audit gp24-01: FlushHatch draws through plates without disabling plate
       if (expectBehind) {
         expect(keepers[0].renderOrder).toBeLessThan(-10);
       } else {
-        expect(keepers[0].renderOrder).toBe(-1);
+        expect(keepers[0].renderOrder).toBe(1);
       }
     }
   });

@@ -66,7 +66,9 @@ describe("chamfer angle from one face, scoops round inner corners (real OCCT ker
     expect(x).toBeCloseTo(18, 6);
     expect(z).toBeCloseTo(18, 6);
     // Measured: 1.000 mm up the walls before, tan(60) = 1.732 now, on every wall.
-    for (const wall of facesWhere(result, (b) => b.ymax > 19.99 && (b.xmax - b.xmin < 1e-6 || b.zmax - b.zmin < 1e-6))) {
+    const walls = facesWhere(result, (b) => b.ymax > 19.99 && (b.xmax - b.xmin < 1e-6 || b.zmax - b.zmin < 1e-6));
+    expect(walls).toHaveLength(4);
+    for (const wall of walls) {
       expect(kernel.getBoundingBox(wall, false).ymin).toBeCloseTo(Math.sqrt(3), 6);
     }
   });

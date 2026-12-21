@@ -130,6 +130,12 @@ Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian 
 
 Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
+### Mengklik sisi kiub paparan mengunci paparan. Bagaimanakah saya memutarnya secara bebas?
+
+Secara lalai, klik pada sisi kiub paparan atau kekunci [[1]] hingga [[6]] mengekalkan paparan rata pada sisi itu sehingga anda melepaskannya dengan [[Esc]], ikon kunci pada kiub atau sisi yang sama lagi. Untuk memutar paparan secara bebas serta-merta, buka tetapan dan di bawah {{ui:workspace.appearance}} matikan {{ui:workspace.viewCubeLocksSideView}}. Terpakai untuk semua reka bentuk dalam pelayar ini.
+
+Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
+
 ### Mengapakah dua permukaan sejajar berkelip, atau bagaimanakah cara melihat dua permukaan sejajar?
 
 Buka tetapan dan cari {{ui:workspace.flushFaces}} di bawah {{ui:workspace.appearance}}. Secara lalai ia ditetapkan kepada {{ui:workspace.flushFacesHatch}}, yang menghalang permukaan sejajar daripada berkelip dan menandakan permukaan rata bertindih bagi jasad dipilih berbanding semua jasad kelihatan lain dengan lorekan pepenjuru yang tenang (jaringan sangat halus melebihi 20,000 segi tiga dilangkau). Pilih {{ui:workspace.flushFacesCalm}} jika anda lebih suka paparan tenang tanpa sebarang tanda, atau {{ui:workspace.flushFacesFlicker}} untuk mengembalikan kelipan dahulu (berbeza mengikut kad grafik dan pelayar).

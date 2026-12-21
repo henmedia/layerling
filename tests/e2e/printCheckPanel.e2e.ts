@@ -101,7 +101,9 @@ describe("the print check's window", () => {
 
   it("says when nothing was found, and shows no Show at all", () => {
     const { panel } = mount({ result: clean });
-    expect(rows(panel).every((row) => row.classList.contains("ok"))).toBe(true);
+    const list = rows(panel);
+    expect(list).toHaveLength(5);
+    expect(list.every((row) => row.classList.contains("ok"))).toBe(true);
     expect(panel.querySelector(".print-check-row .print-check-show")).toBeNull();
     expect(panel.textContent).toContain("Nothing found: ready for the slicer.");
     expect(panel.textContent).toContain("No wall thinner than 0");
@@ -117,7 +119,9 @@ describe("the print check's window", () => {
     const { panel, calls } = mount({ stale: true });
     const stale = panel.querySelector<HTMLButtonElement>(".clearance-stale")!;
     expect(stale.textContent).toContain("Changed – check again");
-    expect([...panel.querySelectorAll<HTMLButtonElement>(".print-check-row .print-check-show")].every((button) => button.disabled)).toBe(true);
+    const shows = [...panel.querySelectorAll<HTMLButtonElement>(".print-check-row .print-check-show")];
+    expect(shows).toHaveLength(4);
+    expect(shows.every((button) => button.disabled)).toBe(true);
     expect(panel.querySelector(".print-check-list")!.classList.contains("stale")).toBe(true);
     click(stale);
     expect(calls).toEqual(["check"]);

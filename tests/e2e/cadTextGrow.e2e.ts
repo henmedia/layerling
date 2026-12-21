@@ -52,6 +52,7 @@ describe("a widened text as an exact body (#215, real OCCT kernel)", () => {
   it("the letters with counters, 1.5 mm wider: a few dozen faces, not hundreds", () => {
     const shape = text({ textStroke: grow(1.5) });
     const found = parts(shape);
+    expect(found.length).toBeGreaterThan(0);
     expect(found.every((part) => part.grow)).toBe(true);
     found.forEach((part) => {
       const exact = grownProfileSolid(cad, part);
@@ -101,8 +102,12 @@ describe("a widened text as an exact body (#215, real OCCT kernel)", () => {
   });
 
   it("a key ring tab or a bevelled corner keeps the polygon outline", () => {
-    expect(parts(text({ textStroke: { ...grow(1.5), join: "bevel" } })).every((part) => !part.grow)).toBe(true);
-    expect(parts(text({ textStroke: grow(1.5), textKeyring: { side: "left", diameter: 3, offset: 0, ear: true } })).every((part) => !part.grow)).toBe(true);
+    const bevel = parts(text({ textStroke: { ...grow(1.5), join: "bevel" } }));
+    expect(bevel.length).toBeGreaterThan(0);
+    expect(bevel.every((part) => !part.grow)).toBe(true);
+    const keyring = parts(text({ textStroke: grow(1.5), textKeyring: { side: "left", diameter: 3, offset: 0, ear: true } }));
+    expect(keyring.length).toBeGreaterThan(0);
+    expect(keyring.every((part) => !part.grow)).toBe(true);
   });
 
   it("the letters the kernel's offset trips over, offset as a fill instead (Discussion #1037)", () => {

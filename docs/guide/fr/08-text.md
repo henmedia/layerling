@@ -222,3 +222,15 @@ Le texte doit suivre une vague ou le contour d'une pièce plutôt qu'un cercle ?
 - Un texte trop long pour la ligne reçoit des lettres plus petites. Dans les virages serrés, des lettres peuvent se toucher ou se chevaucher ; une courbe plus large ou davantage de {{ui:prop.textSpacing}} aide.
 
 La ligne reste en place quand vous changez les mots ou la taille des lettres. Elle n'est visible que tant que le texte est sélectionné et ne fait jamais partie du modèle.
+
+## Braille
+
+{{ui:shape.braille}} transforme votre texte en dômes de braille anglais intégral (grade 1) conformes à la norme ISO 17049. Saisissez une ou plusieurs lignes dans {{ui:braille.text}} : les signes de majuscule, de chiffre, de lettre après les chiffres et la ponctuation courante sont générés automatiquement, et les caractères absents du tableau sont omis et signalés juste sous le champ.
+
+Les réglages démarrent aux valeurs ISO 17049 : 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm d’{{ui:braille.dotSpacing}}, 6,0 mm d’{{ui:braille.cellSpacing}} et 10,0 mm d’{{ui:braille.lineSpacing}}. Si une valeur sort de la plage ISO 17049, un discret rappel apparaît sans bloquer, et {{ui:braille.resetIso}} remet les cinq mesures à la norme.
+
+Avec {{ui:braille.plate}} activée (par défaut), les points reposent sur une plaque plate (2 mm d’épaisseur, 3 mm de marge) à poser sur un modèle en dernière étape. Désactivez {{ui:braille.plate}} pour n’obtenir que les points posés sur le plan de travail, prêts à être fusionnés avec une surface.
+
+Pour respecter la norme braille, les poignées de taille n’étirent jamais les points : avec {{ui:braille.plate}} activée, faire glisser ou saisir la largeur ou la profondeur modifie uniquement la plaque sur cet axe (jamais moins que la grille de points, les points restant centrés) et la poignée de hauteur modifie uniquement {{ui:braille.plateThickness}}. Modifier {{ui:braille.text}} conserve une taille de plaque personnalisée tant que les points y tiennent et l’agrandit si nécessaire ; modifier {{ui:braille.margin}} rétablit une bordure uniforme sur les quatre côtés. Sans {{ui:braille.plate}}, aucune poignée de taille n’est affichée. Le corps est un solide CAO exact à dômes sphériques : l’export STEP et les outils d’arêtes fonctionnent directement dessus.
+
+> **Conseil :** Imprimez avec une buse de 0,4 mm en posant la plaque à plat, points vers le haut, pour obtenir les dômes les plus nets et agréables au toucher.

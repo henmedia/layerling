@@ -372,6 +372,20 @@ A {{ui:library.section.connections}} alatti {{ui:shape.foldingHandle}} laposra l
 
 A {{ui:foldingHandle.mount}} alatt a {{ui:foldingHandle.mount.external}} a füleket arra a felületre teszi, amelyre a fogantyút ejted: csoportosítsd a testtel, és a fülek egybeolvadnak vele, a fogantyú pedig szabad marad. A {{ui:foldingHandle.mount.recessed}} a fogantyút saját tálcába teszi, egy fenékbe és peremmel körülvett mélyedésbe, amelyben a lehajtott fogantyú fekszik, egy síkban a peremmel és hellyel az ujjaknak a kengyel előtt. A kártya mutatja a tálca méretét: süllyeszd egy ugyanolyan vastag falba, vagy vágj ekkora nyílást egy téglatest lyukkal, és tedd bele a tálcát. Minden változtatás a csapjai körül építi újra a fogantyút, így ott marad, ahol van.
 
+## Energialánc
+
+A {{ui:library.section.systems}} alatti {{ui:shape.energyChain}} egyben nyomtatott kábellánc, az oldalán fekve, spirálban; a szemek az első rétegtől a csapjukon fordulnak. Minden szem alsó belső lapján egy csőr fekszik a következő szem alján: egyenesben megtartja a láncot, kicsit az egyenesen túl, hogy soha ne nyekljen át a másik irányba, és csak egy irányba engedi hajlani, a legkisebb sugárig (10 × 15-nél R18, 15 × 20-nál R27). A 15 × 20 a 10 × 15 nagyítása: oldalnézetben minden 1,5-szeres, keresztben 20/15-szörös.
+
+A kártyáján választod ki a {{ui:energyChain.size}} és a {{ui:energyChain.length}} értékét: a csúszka szemenként lép, a mezőbe hosszt írhatsz mm-ben, amit egész szemekre kerekít. Alatta a kártya kiírja, hány szem ez, és milyen hosszú a lánc: {{ui:energyChain.ends}} esetén a két végelem külső szélétől, nélkülük a lánc két végétől; legfeljebb 1500 mm. A {{ui:energyChain.pinPlay}} a csap körüli rés a furatban: a furat marad, a csap vékonyabb vagy vastagabb lesz, és az egyenes ütköző ehhez igazodik, így a lánc minden értéknél egyenes marad. Az {{ui:energyChain.windows}} ablakot vág a csatorna oldalfalaiba, könnyebb láncért. A {{ui:energyChain.ends}} bekapcsolva a spirál két végére egy-egy végelem kerül, U tartó négy süllyesztett csavarfurattal (M3, 15 × 20-nál M4), a két tolóajtójuk pedig a lánc mellett áll. Ha a lánc mellett nincs hely, az ajtók a tálca szabad sarkaiba kerülnek; ha az egész lánc nem fér a tálcára, a kártya szól.
+
+PETG-ből nyomtasd: PLA-ból a szemek fülei szétszedéskor letörnek. A láncszemek támasz nélkül nyomtathatók. Szép áthidaláshoz a Bambu Studióban: Folyamat → Minőség → Haladó: Áthidalás áramlási sebessége 1,6 (1,5–1,8), és Folyamat → Sebesség: Áthidalás 10 mm/s. Ezek PETG-vel kipróbált értékek, a saját gépeden próbadarabbal finomítsd.
+
+A végelemekhez támasz kell, ezt a szeletelőben kézzel kell rájuk festeni: mindkét végelemen a U alakú tartó felső fala alá. Végelemek nélkül a lánc utolsó (legkülső) szeme alá kell támasz: alulra, a csap köré. A támasz beállításai: Z távolság 0,1 mm, Alap mintázata: Vonalrács. Az ajtók a végükre állítva, támasz nélkül nyomtatódnak.
+
+![Felszeletelve, a festett támaszokkal: balra a lánc utolsó szeme végelem nélkül (támasz alul, a csap körül), jobbra egy végelem (támasz a U tartó felső fala alatt).](still:energy-chain-end-supports)
+
+![Hová kell a támaszt festeni: balra az utolsó szemnél alul a csap köré, jobbra a végelemnél a U tartó felső fala alá.](still:energy-chain-support-paint)
+
 ## Flexi csuklók
 
 A {{ui:editor.tool.flexi}} egy lapos testből mozgatható figurát készít, például halat, kígyót vagy sárkányt, amely egy darabban nyomtatódik (print-in-place). A testet te rajzolod vagy építed meg, például egy vázlatból vagy egy kihúzott SVG-ből. Az eszköz a hosszára merőlegesen tagokra vágja, és minden vágásba csuklót tesz: az egyik tag egy függőleges csapot hordoz, amely középen vastagabb, mint fent és lent, a következő hézaggal körülöleli. Így a csukló tart, de nem nő össze, és minden ferde felület 45°-os, tehát támasz nélkül nyomtatható. A tagok között nyitott ék marad, olyan széles, amennyire a tagoknak oldalra kell fordulniuk.

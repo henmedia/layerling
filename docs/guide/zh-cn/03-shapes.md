@@ -17,7 +17,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 选择一个形状。它会跟随鼠标指针，并在你单击的位置落下。把它移到某个实体上方，它会贴到指针下的面上，斜面也一样，就像 Tinkercad 的 Cruise；在空白平台上方，它会落在工作平面上。[[Esc]] 取消放置。等待单击的工具（例如卷尺、直角尺、便签、{{ui:camera.placeWorkplane}}、{{ui:editor.tool.layFlat}} 或边缘工具）在你选择形状时会被关闭，因此单击会放置形状。反过来，开启其中某个工具会把形状放下。如果你更希望形状直接出现在平台中央，可以在设置中关闭单击放置（{{ui:workspace.controls}} 区域，{{ui:workspace.cruise}} 开关）。
 
-在一个面上,指针靠近面中心时形状会吸附到该面的中心,就像吸附到角或边一样;按住 [[Alt]] 可放在任意位置。如果从形状库把它拖到一个面上,它总是落在面的中心,按住 [[Alt]] 则落在松开的位置。
+在一个面上,指针靠近面中心时形状会吸附到该面的中心,就像吸附到角或边一样;按住 [[Alt]] 可放在任意位置。如果从形状库把它拖到一个面上,它总是落在面的中心,按住 [[Alt]] 则落在松开的位置。它也会以同样的方式吸附到孔的中心。
 
 形状库提供：
 
@@ -29,7 +29,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}} 和 {{ui:shape.bearing}}。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收纳盒和底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一块按实际尺寸做的单板计算机，用来围绕它设计外壳）、{{ui:shape.fan}}（离心和轴流风扇，其螺丝孔和风口可以穿过墙壁），以及 {{ui:shape.vesaPlate75}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用于槽为 5 × 15 mm、间距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}} 和 {{ui:shape.skadisEdgeJoiner}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
-- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 和 {{ui:shape.qrCode}}。更多见[文字](chapter:text)。
+- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 和 {{ui:shape.qrCode}}。更多见[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用于握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
@@ -94,7 +94,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ### 选择颜色
 
-单击实体属性中的 {{ui:inspector.solid}} 会打开颜色卡片，标题为 {{ui:inspector.shapeColor}}。顶部显示实体当前颜色的十六进制值。单击它即可键入或粘贴颜色代码，例如 #5EBDDB（5ebddb 和简写 #5bd 也可以），然后按 [[Enter]]：实体就会变成这个颜色；选中多个实体时，它们全部变色。[[Esc]] 保留原来的颜色。下面是调色板中的现成颜色；单击一种即可给实体上色并关闭卡片。
+单击实体属性中的 {{ui:inspector.solid}} 会打开颜色卡片，标题为 {{ui:inspector.shapeColor}}。顶部显示实体当前颜色的十六进制值。单击它即可键入或粘贴颜色代码，例如 #5EBDDB（5ebddb 和简写 #5bd 也可以），然后按 [[Enter]]：实体就会变成这个颜色；选中多个实体时，它们全部变色。[[Esc]] 保留原来的颜色。下面是调色板中的现成颜色；单击一种即可给实体上色并关闭卡片。将指针停留在调色板、已保存颜色或最近使用颜色的色块上时，视图中的实体会立即预览该颜色，点击之前不会改动模型。
 
 {{ui:inspector.custom}} 会打开浏览器的颜色选择器，用于自定义颜色。它提供什么取决于浏览器：在 Chrome 和 Edge 中，它有颜色字段、色相滑块、可从屏幕任意位置取色的吸管，以及以 HEX、RGB 或 HSL 表示的值，可用旁边的箭头切换。关闭选择器或单击其外部时，颜色才会生效。
 
@@ -229,6 +229,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 卡片会记住你最后做的纹理：下一个物体以相同的图案和全部设置开始，点一下 {{ui:inspector.surfaceApply}} 就能得到同样的纹理。选中的面、画出的区域和辅助物体属于制作它们的那个物体，不会被带过去。这会一直保持到编辑器关闭或重新加载；之后卡片又从常规设置开始。
 
+要长期保留一种纹理，比如你在 1:87 建筑上总用的砖块，在卡片中设置好，然后点击下方的 {{ui:inspector.saveDefaults}}。此后每个没有纹理的物体都以该图案及其全部设置开始，在新设计中和重新加载后也一样；它保存在此浏览器中。期间新做的纹理在编辑器关闭前优先。{{ui:inspector.resetDefaults}} 恢复常规设置。
+
 要把另一个物体的纹理给已经有纹理的物体，就像格式刷一样：选择带有想要纹理的物体，单击 {{ui:inspector.surfaceCopy}}，然后选择另一个物体并单击 {{ui:inspector.surfacePaste}}。它的纹理会立即用复制的图案和全部设置重新生成，放在它原有纹理所在的面或区域上；它上面的其他纹理组保留。没有纹理的物体不需要粘贴：它直接以复制的纹理开始，单击 {{ui:inspector.surfaceApply}} 即可生成。撤销可以取回粘贴的纹理。
 
 不用卡片，更快：选中带有所需纹理的实体并按 [[Alt+C]]，然后选中一个或多个其他实体并按 [[Alt+V]]。每个实体都会得到复制的纹理：已有纹理的实体保留原纹理的位置，没有纹理的实体整体加上纹理。这两个命令也在右键菜单和命令搜索中，可以在命令搜索中为它们设置自己的按键。撤销一次即可撤回整个粘贴。[[Alt+X]] 会像卡片中的 **移除纹理** 一样,把所选实体的纹理去掉;右键菜单里也有。
@@ -268,6 +270,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 要让实体的一部分保持光滑，或只给一部分加纹理，请用辅助实体：把盒子、圆柱或球放到相应位置，选中它，在 {{ui:inspector.surfaceMask}} 下选 {{ui:surfaceTexture.maskExclude}} 或 {{ui:surfaceTexture.maskOnly}}。它会变成透明，在另一个实体生成纹理时起作用，隐藏时也一样。打印前请隐藏或删除它。任何其他实体也可以作为遮罩，管子或圆环也可以：它的孔不属于遮罩，因此套在空心圆柱上的管子只给外壁加纹理，内壁和壁厚保持不变。
 
 结果是一个网格，就像导入的模型一样，并保留生成它时所用的实体。之后再选中它（保存后也可以），卡片会显示生成时的设置：修改后单击 {{ui:inspector.surfaceChange}}，纹理会在该实体上重新生成，位置和大小与纹理实体现在的一致。{{ui:inspector.surfaceRemove}} 恢复光滑的实体。更改纹理时遮罩实体会再次起作用：如果以后可能还要改，请隐藏而不是删除它们。撤销同样可以撤回其中每一步。点击 {{ui:inspector.surfaceChange}} 之后，卡片会停留在你正在处理的图案组上；滚动设置时，按钮始终显示在面板底部。白色实体上的图案不容易看清：{{ui:inspector.surfaceLook}} 会以素灰色显示实体。这只改变视图，实体、颜色和导出都保持不变。
+带纹理的物体保留其下方物体的倾斜和收窄：{{ui:inspector.slope}} 和 {{ui:inspector.narrow}} 卡片以灰色显示它们。要修改，请点击 {{ui:inspector.surfaceRemove}}，修改后再重新添加纹理。
 
 要用两种颜色打印，请打开 {{ui:inspector.surfacePatternPart}}，适用于任何图案：图案会成为独立零件，{{ui:inspector.surfacePatternColor}} 决定它的颜色——第一次是与实体形成对比的颜色，下一次是你上次选的颜色。凸出实体时，零件就是凸出的部分，实体保持原样；凹入实体时，实体被刻入图案，零件把凹槽一直填到表面，就像裂纹里的金色填充。两者一起放在捆绑中：它们一起移动，各自保留颜色，3MF 文件中它们是交给切片软件的两个零件。像往常一样修改或取下纹理；图案零件会随之一起变化。有多个图案组时，它们必须朝同一方向，凸出或凹入实体；两侧居中的图案仍与实体为一体。
 
@@ -356,10 +359,13 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框条的尺寸，{{ui:pictureFrame.relief}} 是其形状的深度，{{ui:pictureFrame.edgeBreak}} 让两条可见的棱边不再锋利。
 - {{ui:pictureFrame.edge}}：{{ui:pictureFrame.edge.plain}}、{{ui:pictureFrame.edge.waves}}、{{ui:pictureFrame.edge.scallops}}、{{ui:pictureFrame.edge.pearls}} 或 {{ui:pictureFrame.edge.zigzag}}，并可设置 {{ui:pictureFrame.edgeAmplitude}} 和 {{ui:pictureFrame.edgePitch}}。花边的间距会自动调整，使它绕相框一圈均匀闭合。
 - {{ui:pictureFrame.hangers}}：选 {{ui:pictureFrame.hangers.center}} 或 {{ui:pictureFrame.hangers.two}}，会在上边框背面开钥匙孔形槽。在墙上钉一颗钉头不超过 8 mm 的钉子或螺丝，把钉头穿过圆孔，再让相框向下滑。槽口朝向打印平台，所以相框仍然无需支撑即可打印。
+- {{ui:pictureFrame.turnButtons}}：选 {{ui:pictureFrame.turnButtons.one}} 或 {{ui:pictureFrame.turnButtons.two}}，背面会有固定背板的小旋转扣，背板不必再粘。旋转扣与边框在原位一起打印，各自躺在止口旁的凹槽里。放入玻璃、照片和背板后，把每个旋转扣转四分之一圈，让它压在背板上；要取出照片时再转回去。
 
 设置下方的一行说明玻璃、卡纸和背板最大能有多大、图片能露出多少，以及裁口有多深。如果裁口需要的空间比框条多，框条会做得更高或更宽，这一行也会说明。
 
 比打印平台大的相框：相框设置下方的 {{ui:pictureFrame.split}} 会以 {{ui:split.modeFit}} 打开 {{ui:editor.tool.split}}，把相框切成能放上平台、用连接件拼接的块。按钮上方的一行会说明相框能否整块放下，或会被切成几块。外缘平滑的相框是精确实体：支持倒圆、倒角和开孔，并可随 STEP 导出。带花纹外缘的相框会保持为网格，仍可成组、切割并导出为 STL 或 3MF。
+
+顶边中间只有一个挂孔时，只要打印床还有余地，切口会稍微移到锁孔槽旁边，这样两块都能得到连接件，锁孔槽也保持完整。
 
 ## 模型房屋的建筑部件
 
@@ -479,4 +485,4 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。
 - {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。
 
-外框跟随设置。拖动外框只会拉伸零件，之后它就不再适配其他积木。打印时凸点朝上，无需支撑。
+外框跟随设置。拖动外框或输入尺寸会取最接近的整颗凸点和整层薄板，因此零件永远不会被拉伸，依然适配其他积木。打印时凸点朝上，无需支撑。

@@ -18,7 +18,7 @@ import {
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { cameraMaxDistanceOf, stopCameraTurn } from "@/components/workplane/cameraRig";
 import { spaceMouseHeld } from "@/lib/editorKeyTargets";
-import { onSpaceMouseDriverChange, spaceMouseDriverActive } from "@/lib/spaceMouseConnection";
+import { onSpaceMouseDriverChange, onSpaceMouseDriverSettingsChange, spaceMouseDriverActive, spaceMouseDriverClaimsMouse } from "@/lib/spaceMouseConnection";
 
 /** The parts of WebHID used here; TypeScript's own library does not describe it yet. */
 type HidCollection = { usagePage: number; usage: number };
@@ -79,13 +79,14 @@ export async function connectSpaceMouse(): Promise<string | null> {
 export const SPACE_MOUSE_WAY_EVENT = "layerling:spacemouse-way";
 
 /**
- * The way the 3D mouse is read right now (#1871, #2257): through 3DxWare while its server drives the view, else over
+ * The way the 3D mouse is read right now (#1871, #2257): through 3DxWare while it has the mouse to itself (ticked and
+ * connected, or still looking for the first time), else over
  * WebHID when the site holds one open, else as a game controller when the browser shows one, else over WebHID when the
  * site may use one; null with no mouse at all. The editor reads it the same way: 3DxWare first, then WebHID, the game
  * controller only without either.
  */
 export async function spaceMouseWay(): Promise<SpaceMouseWay | null> {
-  if (spaceMouseDriverActive()) return "3dx";
+  if (spaceMouseDriverClaimsMouse() || spaceMouseDriverActive()) return "3dx";
   let allowed: HidDevice[] = [];
   try {
     allowed = ((await webHid()?.getDevices()) ?? []).filter(isSpaceMouse);
@@ -116,11 +117,19 @@ export async function knownSpaceMice(): Promise<string[]> {
   return names;
 }
 
+/** Devices on their way shut: `opened` stays true until the close is done, so opening waits for it. */
+const closingDevices = new WeakMap<HidDevice, Promise<void>>();
+
+function closeDevice(device: HidDevice) {
+  closingDevices.set(device, device.close().catch(() => {}));
+}
+
 /**
  * Steers the 3D view with a 3D mouse the site may use (#1013): the cap's last position is applied every frame while it is
  * held off its rest, scaled by the time that passed, so the view moves as smoothly as the screen draws. Only a visible tab
- * moves its view; a turn of the view cube still running gives way. While 3DxWare drives the view through its own server
- * (`spaceMouseConnection.ts`), the same device seen over WebHID or as a game controller is left alone.
+ * moves its view; a turn of the view cube still running gives way. While "Through 3DxWare" is ticked and 3DxWare answers
+ * (`spaceMouseDriverClaimsMouse`), the same device is not read over WebHID or as a game controller at all: no device is
+ * opened, no game controller polled (Issue #2257). Ticked but not found, both are read as when it is unticked.
  */
 export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
   useEffect(() => {
@@ -136,6 +145,9 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       way = next;
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
     };
+    // "Through 3DxWare" ticked and 3DxWare there (or the first look still under way): the page leaves the mouse to it
+    // alone (Issue #2257). Ticked but not found, the page reads the mouse itself.
+    const leftToDriver = () => spaceMouseDriverClaimsMouse() || spaceMouseDriverActive();
     let invert = { hid: readSpaceMouseInvert("hid"), pad: readSpaceMouseInvert("pad") };
     let speed = spaceMouseSpeedFactor(readSpaceMouseSpeed());
     const onInvert = () => {
@@ -155,7 +167,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       // is in front (Issue #2474), and a visible tab beside it is not the one the person is working in. Nor while a drag
       // of the mouse holds the view (a gizmo, a pick, the brush), a blocking dialog holds the keys or the start page is in
       // front (Antigravity, round 28); the editor's workspace settings stay open so directions and speed can be tested live (#2257).
-      if (!state || document.visibilityState !== "visible" || !document.hasFocus() || state.controls.enabled === false || spaceMouseHeld() || spaceMouseDriverActive()) {
+      if (!state || document.visibilityState !== "visible" || !document.hasFocus() || state.controls.enabled === false || spaceMouseHeld() || leftToDriver()) {
         axes = SPACE_MOUSE_REST;
         smoothed = SPACE_MOUSE_REST;
         return;
@@ -175,7 +187,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     };
     const onReport = (event: Event) => {
       // 3DxWare moves the view itself: its device's reports would move it a second time.
-      if (!document.hasFocus() || spaceMouseDriverActive()) return;
+      if (!document.hasFocus() || leftToDriver()) return;
       const report = event as HidInputReportEvent;
       axes = readSpaceMouseReport(axes, report.reportId, report.data);
       setActiveWay("hid");
@@ -185,7 +197,13 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       }
     };
     const attach = async (device: HidDevice) => {
-      if (disposed || devices.has(device) || !isSpaceMouse(device)) return;
+      if (disposed || devices.has(device) || !isSpaceMouse(device) || leftToDriver()) return;
+      const closing = closingDevices.get(device);
+      if (closing) {
+        await closing;
+        closingDevices.delete(device);
+        if (disposed || devices.has(device) || leftToDriver()) return;
+      }
       const openingHere = !device.opened;
       try {
         if (openingHere) await device.open();
@@ -193,9 +211,10 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
         // Held by another program, or unplugged meanwhile: the next scan tries again.
         return;
       }
-      // Gone while it opened: closed again, as the clean-up would have done, unless it was open before.
-      if (disposed) {
-        if (openingHere) void device.close().catch(() => {});
+      // Gone while it opened, or 3DxWare was ticked meanwhile: closed again, as the clean-up would have done, unless it
+      // was open before.
+      if (disposed || leftToDriver()) {
+        if (openingHere) closeDevice(device);
         return;
       }
       devices.add(device);
@@ -223,7 +242,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect). So it does while
       // 3DxWare drives the view, and starts again when 3DxWare goes.
       if (devices.size) return;
-      if (spaceMouseDriverActive()) {
+      if (leftToDriver()) {
         axes = SPACE_MOUSE_REST;
         return;
       }
@@ -273,17 +292,32 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     window.addEventListener("focus", startPads);
     window.addEventListener(SPACE_MOUSE_EVENT, scan);
     window.addEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
-    // 3DxWare took the view over: what was under way stops. It went: the game controller is read again.
-    const stopDriverChange = onSpaceMouseDriverChange(() => {
-      if (spaceMouseDriverActive()) {
-        onBlur();
+    // "Through 3DxWare" ticked: what was under way stops, the devices opened over WebHID are let go and the game
+    // controller is no longer polled. Unticked: both ways are read again.
+    const release = () => {
+      onBlur();
+      cancelAnimationFrame(padFrame);
+      padFrame = 0;
+      devices.forEach((device) => {
+        device.removeEventListener("inputreport", onReport);
+        closeDevice(device);
+      });
+      devices.clear();
+    };
+    const onDriverChange = () => {
+      if (leftToDriver()) {
+        release();
       } else {
+        scan();
         startPads();
       }
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
-    });
+    };
+    const stopDriverChange = onSpaceMouseDriverChange(onDriverChange);
+    const stopDriverSettingsChange = onSpaceMouseDriverSettingsChange(onDriverChange);
     return () => {
       stopDriverChange();
+      stopDriverSettingsChange();
       disposed = true;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(padFrame);
@@ -296,7 +330,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       window.removeEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
       devices.forEach((device) => {
         device.removeEventListener("inputreport", onReport);
-        void device.close().catch(() => {});
+        closeDevice(device);
       });
     };
   }, [threeRef]);

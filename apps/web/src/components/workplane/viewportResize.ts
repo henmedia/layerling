@@ -8,6 +8,8 @@ import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfini
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
+import { brailleLayout } from "@/lib/braille";
+import { brailleFromSize, brailleSizeAlong, brailleSizedPatch } from "@/lib/brailleResize";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -59,13 +61,53 @@ function isParametricClampedSkadis(shape: WorkplaneShape) {
     && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
+/** A building brick built from its settings (never stretched): whole studs and plates. */
+function isParametricBrick(shape: WorkplaneShape) {
+  return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** A Braille body built from its settings (never stretched): plate dimensions clamp around ISO dots. */
+function isParametricBraille(shape: WorkplaneShape) {
+  return shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Parametric shapes whose box resizes go through `pulleySizedPatch` (rounding or clamping dimensions). */
+function isParametricSized(shape: WorkplaneShape) {
+  return isParametricBrick(shape)
+    || isParametricBraille(shape)
+    || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+}
+
+/** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
+function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const keys = Object.keys(patch);
+  if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
+  if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
+  if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
+  if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
+  return false;
+}
+
+function fittedParametricBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  if (!isParametricSized(shape)) return patch;
+  if (!("width" in patch || "depth" in patch || "height" in patch)) return patch;
+  if (hasOwnParametricSetting(shape, patch)) return patch;
+  return pulleySizedPatch(shape, patch);
+}
+
+/** Whether a brick's size along one of its own axes is fixed by its type (e.g. an axle's depth/height or a pin's collar). */
+function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "height") {
+  return Math.abs(brickSizeAlong(shape, axis, MIN_SHAPE_SIZE) - brickSizeAlong(shape, axis, 1000)) < 1e-6;
+}
+
 /**
  * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
- * clamp's or a clamped Wall-System part's sizes, so a frame measured from the size asked placed it off the plate
- * (Antigravity round 33, GP24-03). Other bodies are measured as asked, as before.
+ * clamp's or a clamped Wall-System part's sizes, and pulleySizedPatch rounds/clamps building bricks, Braille plates,
+ * bearings and pulleys, so a frame measured from the size asked placed it off the plate (Antigravity round 33, GP24-03, GP25-08, GP26-07).
  */
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
-  const draft = { ...shape, ...patch } as WorkplaneShape;
+  const sizedPatch = fittedParametricBoxPatch(shape, patch);
+  const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
   return isParametricPipeClamp(shape) || isParametricClampedSkadis(shape) ? canonicalizeShape(draft) : draft;
 }
 
@@ -206,12 +248,14 @@ const WORLD_ORIGIN = new THREE.Vector3();
  * World Y coordinate where the dragged face of a standing height-handle drag actually landed after applying `patches`
  * and canonicalizing each shape. Lets the viewport suppress the height-snap outline and pane when a shape's parametric
  * limits, quantization, or fixed axis prevented the face from reaching the snapped target height.
+ * `upSign` is the sign of `frame.yAxis.y` (`+1` upright, `-1` upside down).
  */
 export function heightResizeLandedFaceY(
   items: readonly TransformDragItem[],
   patches: readonly { id: string; patch: Partial<WorkplaneShape> }[],
   nextFrameHeight: number,
   resizingFromBottom: boolean,
+  upSign = 1,
 ): number | null {
   if (items.length === 0) return null;
   let minY = Number.POSITIVE_INFINITY;
@@ -224,7 +268,8 @@ export function heightResizeLandedFaceY(
     if (max.y > maxY) maxY = max.y;
   }
   if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
-  const movedBottom = nextFrameHeight < 0 ? !resizingFromBottom : resizingFromBottom;
+  const draggedBottom = resizingFromBottom === (upSign >= 0);
+  const movedBottom = nextFrameHeight < 0 ? !draggedBottom : draggedBottom;
   return movedBottom ? minY : maxY;
 }
 
@@ -426,7 +471,8 @@ export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<
   // Standing upright and only turned about the vertical: the side picked at the handles is held by patchWithResizeAnchor.
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
   if (Math.abs(up.y) >= 1 - 1e-6) return patch;
-  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, patch, keep));
+  const fitted = fittedParametricBoxPatch(shape, patch);
+  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, fitted, keep));
 }
 
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
@@ -454,6 +500,10 @@ export function patchWithResizeAnchor(
       ...("height" in patch ? { height: plan.height } : {}),
       ...("size" in patch || Math.abs(plan.depth - shapeDepth(shape)) > 1e-6 ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
     };
+  }
+  // Parametric bodies that quantize or clamp box sizes (brick, braille, bearing, pulley) fit typed sizes before the anchored edge/face is placed.
+  if (axis !== undefined && !("elevation" in patch || "x" in patch || "z" in patch)) {
+    patch = fittedParametricBoxPatch(shape, patch);
   }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante
   // festzuhalten wuerde die neue Hoehe gleich wieder zuruecksetzen.
@@ -696,10 +746,31 @@ function resizeShapeFromFrameHandleBox(
   }
   // A building brick is whole studs (it is never stretched): the sides are rounded to them before the middle is placed,
   // so the side that is not dragged stays where it is. A round one has one diameter, so a side takes the other along.
-  if (!lying && shape.kind === "brick" && (signs.x || signs.z)) {
-    const fitted = brickSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+  if (!lying && isParametricBrick(shape) && (signs.x || signs.z)) {
+    const fitted = brickSizedPatch(shape, {
+      ...(signs.x || sideKeepsProportions ? { width: nextWidth } : {}),
+      ...(signs.z || sideKeepsProportions ? { depth: nextDepth } : {}),
+    });
     nextWidth = fitted.width ?? nextWidth;
     nextDepth = fitted.depth ?? nextDepth;
+    if (signs.x && brickAxisIsFixed(shape, "width")) flipX = false;
+    if (signs.z && brickAxisIsFixed(shape, "depth")) flipZ = false;
+    if (uniformScale !== 1) {
+      if (Math.abs(nextWidth - width) < 1e-6 && Math.abs(nextDepth - depth) < 1e-6) {
+        uniformScale = 1;
+      } else if (Boolean(signs.x) !== Boolean(signs.z)) {
+        uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+      } else {
+        uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
+      }
+    }
+  }
+  // Braille keeps its ISO 17049 dots untouched: width/depth handles size the plate independently on each axis (or nothing when plate is off).
+  if (!lying && shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
+    const fitted = brailleSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+    nextWidth = fitted.width ?? nextWidth;
+    nextDepth = fitted.depth ?? nextDepth;
+    uniformScale = 1;
   }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
@@ -743,6 +814,36 @@ function resizeShapeFromFrameHandleBox(
     };
     if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
     if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
+  }
+  if (lying && isParametricBrick(shape) && (signs.x || signs.z)) {
+    const ownX = ownMeasureAlong(shape, frame.xAxis);
+    const ownZ = ownMeasureAlong(shape, frame.zAxis);
+    const wanted: Partial<WorkplaneShape> = {};
+    if (ownX && (signs.x || sideKeepsProportions)) wanted[ownX] = nextWidth;
+    if (ownZ && (signs.z || sideKeepsProportions)) wanted[ownZ] = nextDepth;
+    const fitted = brickSizedPatch(shape, wanted);
+    if (ownX && fitted[ownX] !== undefined) nextWidth = fitted[ownX] as number;
+    if (ownZ && fitted[ownZ] !== undefined) nextDepth = fitted[ownZ] as number;
+    if (signs.x && ownX && brickAxisIsFixed(shape, ownX)) flipX = false;
+    if (signs.z && ownZ && brickAxisIsFixed(shape, ownZ)) flipZ = false;
+    if (uniformScale !== 1) {
+      if (Math.abs(nextWidth - width) < 1e-6 && Math.abs(nextDepth - depth) < 1e-6) {
+        uniformScale = 1;
+      } else if (Boolean(signs.x) !== Boolean(signs.z)) {
+        uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+      } else {
+        uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
+      }
+    }
+  }
+  if (lying && shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
+    const clampAxis = (axis: THREE.Vector3, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      return own ? brailleSizeAlong(shape, own, next) : next;
+    };
+    if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
+    if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
+    uniformScale = 1;
   }
   const least = leastOwnSizes(shape);
   if (least && (signs.x || signs.z)) {
@@ -854,14 +955,19 @@ export function resizeKeepingProportionsFromHeight(
   const least = Math.max(0, ...items.map(({ startShape }) => {
     const own = leastOwnSizes(startShape);
     if (own) return Math.max(own.height / startShape.height, own.width / shapeWidth(startShape), own.depth / shapeDepth(startShape));
-    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity") return 0;
+    const braillePlate = startShape.kind === "braille" && startShape.braillePlate !== false && !startShape.importedMesh && !startShape.cadBrep && !startShape.groupedShapes?.length;
+    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity" && !braillePlate && !isParametricBrick(startShape)) return 0;
     const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
     const size = startShape.kind === "pulley"
       ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
       : startShape.kind === "bearing"
         ? bearingFootprint({ ...startShape, ...bearingFromSize(startShape, small) })
-        : gridfinityFootprintPatch({ ...startShape, ...small });
-    return Math.max(size.height / startShape.height, size.width / shapeWidth(startShape), size.depth / shapeDepth(startShape));
+        : braillePlate
+          ? brailleLayout({ ...startShape, ...brailleFromSize(startShape, small) })
+          : isParametricBrick(startShape)
+            ? brickSizedPatch(startShape, small)
+            : gridfinityFootprintPatch({ ...startShape, ...small });
+    return Math.max((size.height ?? startShape.height) / startShape.height, (size.width ?? shapeWidth(startShape)) / shapeWidth(startShape), (size.depth ?? shapeDepth(startShape)) / shapeDepth(startShape));
   }));
   const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
   // The middle of the face that stays where it is: everything grows away from it. A body whose height runs along the
@@ -873,6 +979,34 @@ export function resizeKeepingProportionsFromHeight(
     const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
     const sized = (size: number) => Math.round(Math.max(MIN_SHAPE_SIZE, size) * 1e6) / 1e6;
     const patch = turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.y, sized);
+    if (isParametricBrick(item.startShape) && Math.abs(up.y) > 0.999) {
+      const own = ownMeasureAlong(item.startShape, frame.yAxis);
+      const ownCurrent = own ? ownAxisSize(item.startShape, own) : frame.height;
+      const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? Math.abs(nextFrameHeight) : ownCurrent * (Math.abs(nextFrameHeight) / Math.max(MIN_SHAPE_SIZE, frame.height));
+      const leastOwn = own ? brickSizeAlong(item.startShape, own, MIN_SHAPE_SIZE) : frame.height * factor;
+      const flipped = nextFrameHeight < 0 && askedOwn >= leastOwn - 1e-6;
+      const startBox = worldBoxOfShapes([item.startShape]);
+      const builtBox = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
+      const anchorIsTop = up.y > 0 ? resizingFromBottom : !resizingFromBottom;
+      let deltaY = 0;
+      if (anchorIsTop && !flipped) {
+        const wantedTop = anchor.y + (startBox.max.y - anchor.y) * factor;
+        deltaY = wantedTop - builtBox.max.y;
+      } else if (!anchorIsTop && !flipped) {
+        const wantedBottom = anchor.y + (startBox.min.y - anchor.y) * factor;
+        deltaY = wantedBottom - builtBox.min.y;
+      } else if (!anchorIsTop && flipped) {
+        const wantedTop = anchor.y - (startBox.min.y - anchor.y) * factor;
+        deltaY = wantedTop - builtBox.max.y;
+      } else {
+        const wantedBottom = anchor.y + (anchor.y - startBox.max.y) * factor;
+        deltaY = wantedBottom - builtBox.min.y;
+      }
+      if (Math.abs(deltaY) > 1e-9) {
+        patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + deltaY, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+      }
+      return { id: item.id, patch };
+    }
     if (nextFrameHeight < 0) {
       // Dragged past the face that stays: the body stands on the other side of it, as without the switch.
       const across = up.clone().multiplyScalar(-2 * center.clone().sub(anchor).dot(up));
@@ -1128,10 +1262,33 @@ export function resizeShapeAlongFrameNormal(
       return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
-  // A building brick standing up is whole plates high: the height is rounded before the fixed face is kept.
-  if (shape.kind === "brick" && !shape.rotationX && !shape.rotationZ) {
-    const height = brickSizeAlong(shape, "height", Math.abs(nextFrameHeight));
-    return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+  // A building brick rounds along whichever of its own axes runs along the frame normal (plates when standing or
+  // upside down, studs when lying on its side), using mappedParametricFrameHeight for multi-selection scaling and
+  // GP24-03 negative flip clamping.
+  if (isParametricBrick(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => brickSizeAlong(shape, own, asked),
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
+  }
+  // Braille clamps along whichever of its own axes runs along the frame normal (plate thickness when standing up, plate width/depth when mounted on a side).
+  if (shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => brailleSizeAlong(shape, own, asked),
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
   }
   return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));
 }
@@ -1385,8 +1542,8 @@ export function scaleSelectionItems(
  * stretched one fills its box), as gridfinityFootprintPatch and textFitScale decide.
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
-  // A pipe clamp keeps its width and depth (Discussion #2523).
-  if (keepsRoundFootprint(shape) || shape.kind === "thread" || isParametricPipeClamp(shape)) return false;
+  // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
+  if (keepsRoundFootprint(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));

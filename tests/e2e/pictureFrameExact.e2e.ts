@@ -7,6 +7,7 @@ import { shellSolid, shellFrame } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
+import { pictureFrameTurnLayout, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
@@ -33,6 +34,9 @@ describe("Picture frame as a CAD body", () => {
     { outline: "arch", artWidth: 240 },
     { hangers: "two" },
     { outline: "rounded", hangers: "center" },
+    // Turn buttons that hold the backing (Discussion #2883): the frame and its buttons as one compound.
+    { turnButtons: "one" },
+    { outline: "oval", turnButtons: "two", hangers: "two" },
   ])("matches the mesh for %j", (settings) => {
     const mark = cad.checkpoint();
     try {
@@ -57,6 +61,25 @@ describe("Picture frame as a CAD body", () => {
     expect(inside(3.2, 1, hole.travel)).toBe(true);
     expect(inside(3.2, hole.lip + 1, hole.travel)).toBe(false);
     expect(inside(0, hole.lip + hole.chamber + 0.5, hole.travel)).toBe(true);
+  });
+
+  it("keeps each turn button apart from the frame, on its pin under the pocket's ceiling (Discussion #2883)", () => {
+    const shape = frame({ turnButtons: "one" });
+    const { buttons, heights } = pictureFrameTurnLayout(shape.pictureFrame);
+    const solid = exact(shape);
+    expect(cad.getSubShapes(solid, "solid").length).toBe(1 + buttons.length);
+    const bottom = buttons.find((button) => button.ny < -0.5)!;
+    // The bottom bar's button: dy runs out of the opening (down the picture), dx along the rabbet's wall.
+    const inside = (dy: number, y: number, dx = 0) => cad.containsPoint(solid, { x: bottom.x + dx, y, z: -(bottom.y - dy) });
+    // The bar on the bed along the wall, its pocket round it, the neck round the pin, and the head in its chamber.
+    expect(inside(0, 1)).toBe(true);
+    expect(inside(0, heights.barTop / 2, bottom.half - 1)).toBe(true);
+    expect(inside(bottom.half - 1, 1)).toBe(false);
+    expect(inside(0, heights.barTop + 0.15, bottom.half - 1)).toBe(false);
+    expect(inside(PICTURE_FRAME_TURN.pin + 0.15, heights.ceiling + 0.5)).toBe(false);
+    expect(inside(PICTURE_FRAME_TURN.pin + 0.6, heights.ceiling + 0.5)).toBe(true);
+    expect(inside(0, heights.headTop - 0.1)).toBe(true);
+    expect(inside(0, heights.chamberTop - 0.1)).toBe(false);
   });
 
   it("keeps its requested wall on the default moulding, including the rabbet", () => {

@@ -387,6 +387,7 @@ describe("end plugs for a flush hinge (Discussion #1387, real Manifold kernel)",
       expect(narrow.hinge!.pinLength).toBeCloseTo(60 - 2 * (width - 1.5) - 1, 6);
       const pieces = narrow.hinge!.plugs!.decompose();
       created.push(...pieces);
+      expect(pieces).toHaveLength(2);
       pieces.forEach((piece) => expect(piece.volume()).toBeCloseTo(1.85 * 1.85 * (width - 1.5), 2));
       // On 50 mm they are 3.05 mm wide, too short for a plug of 2 mm.
       const short = openBox(kernel, created, 0, 50);

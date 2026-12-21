@@ -354,6 +354,8 @@ Seinämät viettävät nyt sekä ulko- että sisäpuolelta. Kavennus skaalaa kok
 
 Toiminnolla {{ui:sketch.addImage}} asetat valokuvan tai piirustuksen luonnoksen alle ja jäljennät sen milloin tahansa, myös ennen ensimmäistä viivaa. Voit säätää sen kokoa, peittävyyttä ja sijaintia. Kun kuva on oikealla paikallaan, lukitse se näppäinyhdistelmällä [[Ctrl]]+[[L]], jottet siirrä sitä vahingossa piirtäessäsi. Lukittu kuva ei ole tiellä: napsautukset menevät sen läpi, joten voit valita sen päältä viivoja ja pisteitä sekä vetää niiden yli valintakehyksen. Kulmassa oleva riippulukko avaa lukituksen yhdellä napsautuksella; [[Alt]]+napsautus valitsee kuvan avaamatta lukitusta. Jos oikeassa reunassa olevat kuvan asetukset peittävät kuvaa, vedä ne sivuun otsikkopalkista; otsikkopalkin kaksoisnapsautus telakoi ne takaisin.
 
+{{ui:sketch.imageBrightness}} ja {{ui:sketch.imageContrast}} helpottavat haalean tai tumman valokuvan jäljentämistä käsin. Ne muuttavat vain näyttöä, eivät itse kuvaa eivätkä sitä, mitä automaattinen jäljitys lukee.
+
 Kohdassa {{ui:sketch.imageAlign}} suoristat valokuvan, jota ei ole otettu kohtisuoraan:
 
 - **{{ui:sketch.imageRotation}}:** Käännä kuvaa sen keskipisteen ympäri kulmien ulkopuolella olevilla kaarevilla nuolilla tai asteina numerona. Näppäimellä [[Shift]] nuolet kohdistuvat 15° askelin. Kääntäessä näkyvän renkaan sisäpuolella ne kohdistuvat 22,5° askelin ja ulkopuolella kokonaisina asteina.

@@ -387,6 +387,8 @@ const bodyCenter = new THREE.Vector3();
 // dropped with it.
 const farHalfMaterials = new WeakMap<THREE.Material, THREE.MeshStandardMaterial>();
 const farHalves = new WeakMap<THREE.Mesh, THREE.Mesh>();
+const EMPTY_SPLIT_GEOMETRY = new THREE.BufferGeometry();
+const EMPTY_SPLIT_MATERIAL = new THREE.MeshBasicMaterial();
 // A face lying on the plate - the floor of a body standing on it - belongs to the near half for sure.
 const NEAR_HALF_TOLERANCE = 1e-3;
 
@@ -475,7 +477,11 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
     });
   });
   return () => {
-    halves.forEach((half) => state.scene.remove(half));
+    halves.forEach((half) => {
+      state.scene.remove(half);
+      half.geometry = EMPTY_SPLIT_GEOMETRY;
+      half.material = EMPTY_SPLIT_MATERIAL;
+    });
     clipped.forEach((material) => {
       material.clippingPlanes = section ? [section] : null;
     });
@@ -484,9 +490,12 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
 
 const PLATE_NAMES = new Set(["WorkplaneBase", "WorkplaneBaseReference"]);
 
-// Far-side FlushHatch draws just before far-side see-through bodies (-20) and plates (-10),
-// mirroring near-side FlushHatch (-1) before near-side see-through bodies and edge lines (0).
-const FLUSH_HATCH_FAR_RENDER_ORDER = -21;
+// Far-side same-facing FlushHatch draws after far-side see-through bodies (-20) and before plates (-10),
+// mirroring near-side same-facing FlushHatch (1) after near-side see-through bodies (0) and before selected edges (2).
+// Far-side opposite-facing contact FlushHatch draws before far-side see-through bodies (-20),
+// mirroring near-side contact FlushHatch (-1) so a hole in front blends over the contact face instead of occluding it.
+const FLUSH_HATCH_FAR_SAME_FACING_RENDER_ORDER = -19;
+const FLUSH_HATCH_FAR_CONTACT_RENDER_ORDER = -21;
 const flushHatchFarMaterials = new WeakMap<THREE.Material, THREE.MeshBasicMaterial[]>();
 const flushHatchFarHalves = new WeakMap<THREE.Mesh, THREE.Mesh[]>();
 const hatchPlateNormal = new THREE.Vector3();
@@ -630,9 +639,13 @@ export function splitFlushHatchAtPlates(state: Pick<FrameState, "scene" | "camer
       straddling.push(entry);
     }
 
+    const farRenderOrder = mesh.renderOrder < 0
+      ? FLUSH_HATCH_FAR_CONTACT_RENDER_ORDER
+      : FLUSH_HATCH_FAR_SAME_FACING_RENDER_ORDER;
+
     if (whollyBehind) {
       reordered.push({ mesh, renderOrder: mesh.renderOrder });
-      mesh.renderOrder = FLUSH_HATCH_FAR_RENDER_ORDER;
+      mesh.renderOrder = farRenderOrder;
       continue;
     }
     if (straddling.length === 0) continue;
@@ -659,7 +672,7 @@ export function splitFlushHatchAtPlates(state: Pick<FrameState, "scene" | "camer
       half.material = halfMaterial;
       half.matrixWorld.copy(mesh.matrixWorld);
       half.layers.mask = mesh.layers.mask;
-      half.renderOrder = FLUSH_HATCH_FAR_RENDER_ORDER;
+      half.renderOrder = farRenderOrder;
       halves.push(half);
       state.scene.add(half);
     });
@@ -670,7 +683,11 @@ export function splitFlushHatchAtPlates(state: Pick<FrameState, "scene" | "camer
     reordered.forEach(({ mesh, renderOrder }) => {
       mesh.renderOrder = renderOrder;
     });
-    halves.forEach((half) => state.scene.remove(half));
+    halves.forEach((half) => {
+      state.scene.remove(half);
+      half.geometry = EMPTY_SPLIT_GEOMETRY;
+      half.material = EMPTY_SPLIT_MATERIAL;
+    });
     clipped.forEach(({ material, clippingPlanes }) => {
       material.clippingPlanes = clippingPlanes;
     });

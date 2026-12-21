@@ -354,6 +354,8 @@ The walls now slope outside and inside. Taper scales the whole outline, so this 
 
 With {{ui:sketch.addImage}} you put a photo or a drawing under the sketch and trace it, at any time, also before the first line. You can set its size, opacity and position. Once the picture sits right, lock it with [[Ctrl]]+[[L]] so you do not move it by accident while drawing. A locked image is out of the way: clicks go through it, so you can pick lines and points on top of it and drag a frame over them. The padlock in its corner unlocks it with one click; [[Alt]]+click selects it without unlocking it. If its settings at the right edge cover the picture, drag them away by their title bar; a double-click on it docks them again.
 
+{{ui:sketch.imageBrightness}} and {{ui:sketch.imageContrast}} make a washed-out or dark photo easier to trace by hand. They only change how the picture is shown, not the picture itself or what {{ui:sketch.traceImage}} reads.
+
 Under {{ui:sketch.imageAlign}} you line up a photo that was not taken straight:
 
 - **{{ui:sketch.imageRotation}}:** Turn the picture about its centre, with the curved arrows beyond its corners or as a number in degrees. With [[Shift]] the arrows snap in 15° steps. Inside the ring that appears while turning they snap to 22.5°, outside it to whole degrees.

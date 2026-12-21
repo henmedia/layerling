@@ -354,6 +354,8 @@ A falak most kívül és belül is lejtenek. A kúposítás az egész körvonala
 
 A {{ui:sketch.addImage}} segítségével egy fényképet vagy rajzot teszel a vázlat alá, és körberajzolod. Beállíthatod a méretét, az átlátszatlanságát és a helyzetét. Ha a kép a helyén van, zárold a [[Ctrl]]+[[L]] billentyűkkel, hogy rajzolás közben véletlenül se mozdítsd el. A zárolt kép nincs útban: a kattintások átmennek rajta, így a rajta lévő vonalakat és pontokat kiválaszthatod, és keretet húzhatsz föléjük. A sarkában lévő lakatra kattintva feloldod; az [[Alt]] nyomva tartásával kattintva feloldás nélkül jelölöd ki. Ha a jobb szélen lévő beállításai eltakarják a képet, húzd el őket a címsoruknál fogva; egy dupla kattintás rajta újra rögzíti őket.
 
+A {{ui:sketch.imageBrightness}} és a {{ui:sketch.imageContrast}} megkönnyíti a kifakult vagy sötét fotó kézi átrajzolását. Csak a megjelenítést módosítják, magát a képet és az automatikus körvonalkövetés bemenetét nem.
+
 Az {{ui:sketch.imageAlign}} alatt egy nem egyenesen készült fényképet igazítasz be:
 
 - **{{ui:sketch.imageRotation}}:** A kép elforgatása a közepe körül, a sarkainál lévő ívelt nyilakkal vagy fokban megadott számként. [[Shift]] billentyűvel a nyilak 15°-os lépésekben illeszkednek. A forgatáskor megjelenő gyűrűn belül 22,5°-os lépésekben illeszkednek, kívüle egész fokokban.

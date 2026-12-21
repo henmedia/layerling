@@ -40,7 +40,9 @@ const SHAPE_DEFAULT_FIELDS = [
   // A flare at the foot or top (#2486).
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
-  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth"
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth",
+  // Grade 1 English Braille (Discussion #2908).
+  "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -103,7 +105,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // a hook with a holder style carries the arm reach inside depth while the style itself is not stored.
   const skadisOtherPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook";
   const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
-  const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "bentTube" || skadisOtherPart;
+  const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || skadisOtherPart;
   if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
     take("width", shapeWidth(shape), shapeWidth(app));
     if (!skadisWithHolder) take("depth", shapeDepth(shape), shapeDepth(app));

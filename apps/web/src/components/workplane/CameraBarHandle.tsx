@@ -32,6 +32,7 @@ const PEEK_FOLD_DELAY_MS = 400;
 export function useCameraBarPeek(options: { enabled: boolean; collapsed: boolean; onOpen: () => void; onFold: () => void; keepOpen?: () => boolean }) {
   const [peeking, setPeeking] = useState(false);
   const peekingRef = useRef(false);
+  const pendingFoldRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
@@ -49,10 +50,21 @@ export function useCameraBarPeek(options: { enabled: boolean; collapsed: boolean
   useEffect(() => {
     if (options.enabled && !options.collapsed) return;
     clearTimer();
+    pendingFoldRef.current = false;
     if (peekingRef.current) setPeek(false);
   }, [options.enabled, options.collapsed]);
+  // The pointer left past the fold delay while a tool or drag held the bar open: fold once keepOpen turns false.
+  useEffect(() => {
+    const current = optionsRef.current;
+    if (!peekingRef.current || !pendingFoldRef.current || !current.enabled || current.collapsed || current.keepOpen?.()) return;
+    pendingFoldRef.current = false;
+    clearTimer();
+    setPeek(false);
+    current.onFold();
+  });
   const onPointerEnter = (event: ReactPointerEvent) => {
     clearTimer();
+    pendingFoldRef.current = false;
     const current = optionsRef.current;
     if (!current.enabled || !current.collapsed || event.pointerType !== "mouse" || event.buttons !== 0) return;
     setPeek(true);
@@ -61,10 +73,15 @@ export function useCameraBarPeek(options: { enabled: boolean; collapsed: boolean
   const onPointerLeave = (event: ReactPointerEvent) => {
     if (!peekingRef.current || event.pointerType !== "mouse") return;
     clearTimer();
+    pendingFoldRef.current = false;
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       const current = optionsRef.current;
-      if (!peekingRef.current || current.keepOpen?.()) return;
+      if (!peekingRef.current) return;
+      if (current.keepOpen?.()) {
+        pendingFoldRef.current = true;
+        return;
+      }
       setPeek(false);
       current.onFold();
     }, PEEK_FOLD_DELAY_MS);
@@ -76,6 +93,7 @@ export function useCameraBarPeek(options: { enabled: boolean; collapsed: boolean
       return;
     }
     clearTimer();
+    pendingFoldRef.current = false;
     setPeek(false);
   };
   return { peeking, barProps: { onPointerEnter, onPointerLeave }, toggle };

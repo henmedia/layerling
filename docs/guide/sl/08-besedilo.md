@@ -222,3 +222,15 @@ Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklop
 - Besedilo, ki je za črto predolgo, dobi manjše črke. V ostrih zavojih se črke lahko dotikajo ali prekrivajo; pomaga širši zavoj ali večji {{ui:prop.textSpacing}}.
 
 Črta ostane na mestu, ko spremeniš besede ali velikost črk. Vidna je le, dokler je besedilo izbrano, in nikoli ni del modela.
+
+## Braillova pisava
+
+{{ui:shape.braille}} pretvori besedilo v izbočene kupole angleške Braillove pisave (1. stopnja) po standardu ISO 17049. V polje {{ui:braille.text}} vnesi eno ali več vrstic: znaki za velike črke, številke, črke za številkami in običajna ločila se dodajo samodejno, nepodprti znaki pa se izpustijo in navedejo pod poljem.
+
+Privzete mere sledijo standardu ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} in 10,0 mm {{ui:braille.lineSpacing}}. Vrednost zunaj območja ISO 17049 prikaže tih namig brez blokiranja, gumb {{ui:braille.resetIso}} pa vse pet vrednosti povrne na standard.
+
+Z vključeno možnostjo {{ui:braille.plate}} (privzeto) pike sedijo na ravni ploščici (debelina 2 mm, rob 3 mm), ki jo kot zadnji korak položiš na model. Izklopi {{ui:braille.plate}}, če želiš le pike na delovni ravnini, pripravljene za združitev s površino.
+
+Za ohranitev standarda brajice ročice za velikost nikoli ne raztegnejo pik: z vključeno {{ui:braille.plate}} vlečenje ali vnos širine oziroma globine spremeni samo ploščo vzdolž te osi (nikoli manj od mreže pik, pike ostanejo na sredini), ročica za višino pa spremeni le {{ui:braille.plateThickness}}. Urejanje {{ui:braille.text}} ohrani lastno velikost plošče, dokler pike ustrezajo, in jo po potrebi poveča; sprememba {{ui:braille.margin}} povrne enakomeren rob na vseh štirih straneh. Z izključeno {{ui:braille.plate}} ročice za velikost niso prikazane. Telo je natančno CAD-telo s sferičnimi kupolami, zato izvoz STEP in orodja za robove delujejo neposredno.
+
+> **Namig:** Tiskaj s šobo 0,4 mm in položi ploščico ravno na podlago s pikami navzgor — tako bodo kupole najbolj gladke in najbolje berljive.

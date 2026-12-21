@@ -103,11 +103,12 @@ function waitForRetry() {
   });
 }
 
-/** One extra transaction per autosave, reusing the packed bytes before sacrificing any undo steps (#2565). */
+/** One extra transaction per save, reusing the packed bytes before sacrificing any undo steps (#2565). */
 export function retryQuotaWrite(
   write: (bytes: Uint8Array) => Promise<void>,
   superseded: () => boolean,
   report: (text: string) => void,
+  options?: { onRetryFailed?: () => void },
 ) {
   const requireCurrent = () => {
     if (superseded()) throw new Error("Save superseded during retry");
@@ -130,6 +131,7 @@ export function retryQuotaWrite(
         report(`${detail} failed: ${describeSaveError(retryError)}`);
         // A newer state came in while the second try ran: stop here, before the history is trimmed and packed again for nothing.
         requireCurrent();
+        options?.onRetryFailed?.();
         throw retryError;
       }
       report(`${detail} succeeded`);
