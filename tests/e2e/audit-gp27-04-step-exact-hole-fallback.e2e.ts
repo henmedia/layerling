@@ -11,10 +11,10 @@ import { sceneShape } from "@/lib/shapeCatalog";
  * Audit gp27-04: In stepExport.ts `buildScope` (and the exact-hole retry in `cutWithMeshHoles`), pure exact holes
  * (`!hole.madeFrom`) called `cutBodies` (`brep.cutAll`) without falling back to `checkedCut` when `cutBodies`
  * returned null or an unsound solid on a sound body, and passed live handles to `cutAll` where OCCT's in-place
- * tolerance widening could poison a subsequent `checkedCut` retry. Mirroring `cutWithMeshHoles` via `cutExactHoles`
- * (running plain `cutAll` on isolated copies, keeping 0-solid / sound / unsound-body results, otherwise trying
- * `checkedCut` and keeping plain if that returns null) rescues both failed and unsound exact-hole cuts while leaving
- * every sound STEP export unchanged.
+ * tolerance widening could poison a subsequent `checkedCut` retry or a later body sharing the same hole. Mirroring
+ * `cutWithMeshHoles` via `cutExactHoles` (running plain `cutAll` on the originals to stay byte-identical on working
+ * exports while holding untouched pre-cut spares for `checkedCut` retries and later bodies sharing a poisoned hole)
+ * rescues both failed and unsound exact-hole cuts while leaving every sound STEP export byte-identical.
  */
 
 let rawKernel: OcctKernel | null = null;
@@ -484,6 +484,52 @@ describe("STEP export checkedCut fallback for pure exact holes (Audit gp27-04)",
     } finally {
       validSpy.mockRestore();
       boolSpy.mockRestore();
+    }
+  });
+
+  it("keeps untouched pre-loop hole spares when two bodies share a cutter widened by body 1's plain cut (shared rotFlushCyl_1e-7)", async () => {
+    const cad = rawKernel!;
+    const box1 = cad.makeBox(20, 20, 20);
+    const box2 = cad.makeBox(20, 20, 20);
+    const widePlate = cad.translate(cad.makeBox(30, 30, 10), -5, -5, 5);
+    const rotCyl = cad.rotate(
+      cad.translate(cad.makeCylinder(10, 20), 10, 10, 0),
+      { point: { x: 10, y: 10, z: 10 }, direction: { x: 1, y: 0, z: 0 } },
+      1e-7,
+    );
+    const body1 = bakedBrepShapeFromHandle(cad, box1, "box1-shared", "Box20A", false);
+    const body2 = bakedBrepShapeFromHandle(cad, box2, "box2-shared", "Box20B", false);
+    const plate = bakedBrepShapeFromHandle(cad, widePlate, "plate-shared", "WidePlate", false);
+    const holeShape = bakedBrepShapeFromHandle(cad, rotCyl, "rotcyl-shared", "SharedRotFlushCyl", true);
+    cad.release(box1);
+    cad.release(box2);
+    cad.release(widePlate);
+    cad.release(rotCyl);
+
+    // Case 1: two bodies both needing checkedCut retry on the same shared hole (body 1 widens original cutter to ~10 mm).
+    {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([body1, body2, holeShape]);
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(2);
+      const read = cad.importStep(await blob.text());
+      expect(cad.isValid(read)).toBe(true);
+      expect(cad.subShapeCount(read, "solid")).toBe(4);
+      // Two copies of (20^3 - pi * 10^2 * 20) = 2 * 1716.8147 = 3433.6294 mm³.
+      expect(Math.abs(Math.abs(cad.getVolume(read)) - 2 * 1716.8147)).toBeLessThan(2);
+      cad.release(read);
+    }
+
+    // Case 2: body 1 widens the shared cutter in-place, then body 2 (a wider plate whose plain cut silently returns
+    // an uncut 9000 mm³ solid if given the widened cutter) still cuts cleanly using a fresh copy of the untouched spare.
+    {
+      const { blob, skipped, exportedCount } = await exportShapesToStep([body1, plate, holeShape]);
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(2);
+      const read = cad.importStep(await blob.text());
+      expect(cad.isValid(read)).toBe(true);
+      // 1716.8147 + (30*30*10 - pi*10^2*10) = 1716.8147 + 5858.4073 = 7575.2220 mm³ (uncut plate would be ~10716.8).
+      expect(Math.abs(Math.abs(cad.getVolume(read)) - (1716.8147 + 5858.4073))).toBeLessThan(2);
+      cad.release(read);
     }
   });
 });
