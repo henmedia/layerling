@@ -2762,42 +2762,87 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
-  // Padded like a grouped cut, so a hole flush with a face goes cleanly through it.
-  const cutters = holes.map((hole) => cutterMeshData(runtime, paddedCutterShape(hole)));
-  const cutterBounds = cutters.map((mesh) => meshBounds(mesh.vertices));
+  const solidBounds = meshes.map((mesh) => meshBounds(mesh.vertices));
   // A hole of a bundle passes the bundle's own parts by (expandBundles), as in the STEP export: a bundled peg with a
   // wider hole round it went out cut away entirely (Antigravity round 35).
+  const solidScopes = solids.map(exportBundleScopeOf);
   const holeScopes = holes.map(exportBundleScopeOf);
-  const reaching = meshes.map((mesh, solidIndex) => {
-    const bounds = meshBounds(mesh.vertices);
-    const scope = exportBundleScopeOf(solids[solidIndex]);
-    return cutters.filter((_, index) => (scope === undefined || holeScopes[index] !== scope)
-      && Boolean(bounds && cutterBounds[index] && boundsOverlap(bounds, cutterBounds[index]!, -1e-4)));
-  });
-  if (reaching.every((list) => list.length === 0)) return untouched;
-  const keptSolids: WorkplaneShape[] = [];
-  const keptMeshes: MeshData[] = [];
-  const keptCut: boolean[] = [];
-  let holeCutsFailed = 0;
   // Build each overlapping hole's Manifold solid once and reuse it across every solid it touches.
-  const cachedCutters = new Map<MeshData, ManifoldSolid | null>();
   const sharedCutterCreated: ManifoldSolid[] = [];
-  const cutterManifold = (source: MeshData): ManifoldSolid | null => {
-    if (!runtime) return null;
-    if (cachedCutters.has(source)) return cachedCutters.get(source)!;
-    let built: ManifoldSolid | null = null;
-    try {
-      built = normalizedMeshManifold(runtime, source, sharedCutterCreated);
-    } catch {
-      built = null;
-    }
-    cachedCutters.set(source, built);
-    return built;
-  };
   try {
+    // Padded like a grouped cut, so a hole flush with a face goes cleanly through it.
+    // A wall-widened cutter only needs widening when its loose bounds can reach at least one solid outside its own
+    // bundle scope; deferring widening until a solid actually builds its body preserves Manifold originalID ordering
+    // (for unpainted and painted cuts alike) and reuses the widened solid instead of rebuilding a third Manifold.
+    const roughMargin = CUTTER_LATERAL_PADDING + CUTTER_PADDING + 1e-2;
+    type LooseCutterEntry = {
+      padded: WorkplaneShape;
+      wallWidened: boolean;
+      roughBounds: ReturnType<typeof meshBounds>;
+      exactBounds: ReturnType<typeof meshBounds>;
+      data: MeshData | null;
+      solid: ManifoldSolid | null;
+      built: boolean;
+    };
+    const cutters: (LooseCutterEntry | null)[] = holes.map((hole, holeIndex) => {
+      const padded = paddedCutterShape(hole);
+      const holeScope = holeScopes[holeIndex];
+      if (wallWidenedCutters.has(padded)) {
+        const roughBounds = boundsForShapesOfVertices([hole]);
+        const maybeReaches = solidBounds.some((bounds, solidIndex) => {
+          const scope = solidScopes[solidIndex];
+          return (scope === undefined || holeScope !== scope)
+            && Boolean(bounds && boundsOverlap(bounds, roughBounds, roughMargin));
+        });
+        if (!maybeReaches) return null;
+        return { padded, wallWidened: true, roughBounds, exactBounds: null, data: null, solid: null, built: false };
+      }
+      const data = meshForShape(padded);
+      const bounds = meshBounds(data.vertices);
+      return { padded, wallWidened: false, roughBounds: bounds, exactBounds: bounds, data, solid: null, built: false };
+    });
+    const candidates = solidBounds.map((bounds, solidIndex) => {
+      const scope = solidScopes[solidIndex];
+      return cutters.filter((entry, index): entry is LooseCutterEntry => Boolean(
+        entry
+        && (scope === undefined || holeScopes[index] !== scope)
+        && bounds
+        && (entry.exactBounds
+          ? boundsOverlap(bounds, entry.exactBounds, -1e-4)
+          : entry.roughBounds && boundsOverlap(bounds, entry.roughBounds, roughMargin)),
+      ));
+    });
+    if (candidates.every((list) => list.length === 0)) return untouched;
+    const keptSolids: WorkplaneShape[] = [];
+    const keptMeshes: MeshData[] = [];
+    const keptCut: boolean[] = [];
+    let holeCutsFailed = 0;
+    const resolveCutter = (entry: LooseCutterEntry): LooseCutterEntry => {
+      if (entry.built) return entry;
+      entry.built = true;
+      if (entry.wallWidened) {
+        const wide = widenedCutter(runtime, entry.padded);
+        if (wide) {
+          sharedCutterCreated.push(wide.solid);
+          entry.data = wide.data;
+          entry.solid = wide.solid;
+          entry.exactBounds = meshBounds(wide.data.vertices);
+          return entry;
+        }
+        entry.data = meshForShape(entry.padded);
+        entry.exactBounds = meshBounds(entry.data.vertices);
+      }
+      if (!runtime || !entry.data) return entry;
+      try {
+        entry.solid = normalizedMeshManifold(runtime, entry.data, sharedCutterCreated);
+      } catch {
+        entry.solid = null;
+      }
+      return entry;
+    };
     meshes.forEach((mesh, index) => {
-      const cutting = reaching[index];
-      if (cutting.length === 0) {
+      const possible = candidates[index];
+      if (possible.length === 0) {
         keptSolids.push(solids[index]);
         keptMeshes.push(mesh);
         keptCut.push(false);
@@ -2806,10 +2851,30 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       const created: ManifoldSolid[] = [];
       let result: MeshData | null = null;
       let emptied = false;
+      let hadOverlap = false;
       try {
+        let body: ManifoldSolid | null = null;
+        if (runtime) {
+          try {
+            body = normalizedMeshManifold(runtime, mesh, created);
+          } catch {
+            body = null;
+          }
+        }
+        const bounds = solidBounds[index];
+        const cutting = possible.filter((entry) => {
+          resolveCutter(entry);
+          return Boolean(bounds && entry.exactBounds && boundsOverlap(bounds, entry.exactBounds, -1e-4));
+        });
+        if (cutting.length === 0) {
+          keptSolids.push(solids[index]);
+          keptMeshes.push(mesh);
+          keptCut.push(false);
+          return;
+        }
+        hadOverlap = true;
         if (!runtime) throw new Error("no manifold runtime");
-        const body = normalizedMeshManifold(runtime, mesh, created);
-        const tools = cutting.map(cutterManifold);
+        const tools = cutting.map((entry) => entry.solid);
         if (body && tools.every(Boolean)) {
           const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
           if (tools.length > 1) created.push(cutter);
@@ -2828,16 +2893,17 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       } finally {
         Array.from(new Set(created)).forEach(disposeManifold);
       }
+      if (!hadOverlap) return;
       if (emptied) return;
       if (!result) holeCutsFailed += 1;
       keptSolids.push(solids[index]);
       keptMeshes.push(result ?? mesh);
       keptCut.push(Boolean(result));
     });
+    return { solids: keptSolids, meshes: keptMeshes, cut: keptCut, holeCutsFailed };
   } finally {
     Array.from(new Set(sharedCutterCreated)).forEach(disposeManifold);
   }
-  return { solids: keptSolids, meshes: keptMeshes, cut: keptCut, holeCutsFailed };
 }
 
 export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
