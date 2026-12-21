@@ -339,7 +339,7 @@ export async function previewStretchOffThread(targets: readonly WorkplaneShape[]
   if (signal.aborted) return new Promise<WorkplaneShape[] | null>(() => {});
   if (containsText([...targets])) return null;
   const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch, options) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true, options), undefined, length, undefined, stretchOptions);
-  if (signal.aborted || outcome.status === "cancelled") return new Promise<WorkplaneShape[] | null>(() => {});
+  if (signal.aborted || outcome.status === "stale") return new Promise<WorkplaneShape[] | null>(() => {});
   if (outcome.status !== "done" || outcome.splitCount === 0) return null;
   return [...outcome.replacements.values()].flat();
 }

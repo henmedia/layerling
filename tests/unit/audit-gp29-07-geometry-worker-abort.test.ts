@@ -21,7 +21,7 @@ vi.mock("@/lib/editorBooleans", () => ({
   splitShapeIfCrossed: async () => ({ parts: null }),
   splitShapesByPlane: async (_targets: unknown, _plane: unknown, stillCurrent: () => boolean) => {
     mocks.splitCalls += 1;
-    if (!stillCurrent()) return { status: "cancelled" };
+    if (!stillCurrent()) return { status: "stale" };
     return mocks.splitOutcome;
   },
 }));
@@ -106,7 +106,7 @@ describe("Audit gp29-07: remaining geometryWorker abort paths", () => {
     vi.resetModules();
   });
 
-  it("previewStretchOffThread never settles when already aborted or when splitShapesByPlane is cancelled", async () => {
+  it("previewStretchOffThread never settles when already aborted or when splitShapesByPlane returns stale", async () => {
     const { previewStretchOffThread } = await load();
 
     // 1. Already aborted on a text target (must not resolve to null)
@@ -115,8 +115,8 @@ describe("Audit gp29-07: remaining geometryWorker abort paths", () => {
     const textPreview = trackSettled(previewStretchOffThread([text], plane, 10, aborted.signal));
     const boxPreview = trackSettled(previewStretchOffThread([box], plane, 10, aborted.signal));
 
-    // 2. Cancelled mid-flight (splitShapesByPlane returns { status: "cancelled" })
-    mocks.splitOutcome = { status: "cancelled" };
+    // 2. Cancelled mid-flight (splitShapesByPlane returns { status: "stale" })
+    mocks.splitOutcome = { status: "stale" };
     const mid = new AbortController();
     const cancelledPreview = trackSettled(previewStretchOffThread([box], plane, 10, mid.signal));
 
