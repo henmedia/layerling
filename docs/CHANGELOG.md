@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
 
+- **Whole-project check, twenty-fourth pass, part 12 (flush hatch speed):** Faster hatching of flush faces: large or round bodies lying flush on each other are compared many times faster (up to 60 times on spheres), and an unchanged scene is no longer recomputed on every view update.
+
 - **Whole-project check, twenty-fourth pass, part 15 (guide and texts):** Guide and texts brought up to date in all languages: the stud button that only appears when needed, snapping when lifting and with the height handle, the sort field on the start page, and the export hint when the browser storage is broken.
 
 - **Whole-project check, twenty-fourth pass, part 6 (shape rules and AI bridge):** Shapes with their own size rules behave: Match size on a Wall-System board, Gridfinity bin or pulley no longer crushes the other side or moves the fixed edge, scaling a tilted Gridfinity bin or a thread by percent past its limit keeps it on the plate, saved defaults of a pulley or Wall-System part no longer turn new hooks and bins into giants, and the AI bridge creates a pulley or gear from its depth alone and clears settings that no longer apply when a pulley, gear, hinge or Wall-System part is changed.
