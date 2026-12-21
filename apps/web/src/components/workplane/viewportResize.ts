@@ -8,6 +8,7 @@ import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfini
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
+import { brailleSizeAlong, brailleSizedPatch } from "@/lib/brailleResize";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -701,6 +702,13 @@ function resizeShapeFromFrameHandleBox(
     nextWidth = fitted.width ?? nextWidth;
     nextDepth = fitted.depth ?? nextDepth;
   }
+  // Braille keeps its ISO 17049 dots untouched: width/depth handles size the plate independently on each axis (or nothing when plate is off).
+  if (!lying && shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
+    const fitted = brailleSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+    nextWidth = fitted.width ?? nextWidth;
+    nextDepth = fitted.depth ?? nextDepth;
+    uniformScale = 1;
+  }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
   if (!lying && shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
@@ -743,6 +751,15 @@ function resizeShapeFromFrameHandleBox(
     };
     if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
     if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
+  }
+  if (lying && shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
+    const clampAxis = (axis: THREE.Vector3, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      return own ? brailleSizeAlong(shape, own, next) : next;
+    };
+    if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
+    if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
+    uniformScale = 1;
   }
   const least = leastOwnSizes(shape);
   if (least && (signs.x || signs.z)) {
@@ -1132,6 +1149,19 @@ export function resizeShapeAlongFrameNormal(
   if (shape.kind === "brick" && !shape.rotationX && !shape.rotationZ) {
     const height = brickSizeAlong(shape, "height", Math.abs(nextFrameHeight));
     return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, Math.sign(nextFrameHeight || 1) * height, resizingFromBottom));
+  }
+  // Braille clamps along whichever of its own axes runs along the frame normal (plate thickness when standing up, plate width/depth when mounted on a side).
+  if (shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => brailleSizeAlong(shape, own, asked),
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
   }
   return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));
 }

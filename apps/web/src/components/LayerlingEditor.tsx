@@ -375,6 +375,8 @@ import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
+import { BRAILLE_KEYS } from "@/lib/braille";
+import { brailleCreatePatch, brailleUpdatePatch } from "@/lib/brailleEdit";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -21509,6 +21511,17 @@ export function LayerlingEditor({
           }
           // A building brick asked for at a size takes the whole studs and plates nearest to it, never stretched.
           if (shape.kind === "brick") shape = { ...shape, ...brickCreatePatch(shape, { width: requestedWidth, depth: requestedDepth, height: requestedHeight }) };
+          // Braille keeps ISO 17049 dots untouched; an optional size adjusts plate width, depth or thickness independently.
+          if (shape.kind === "braille") {
+            shape = {
+              ...shape,
+              ...brailleCreatePatch(shape, {
+                width: params.braillePlateWidth !== undefined ? undefined : requestedWidth,
+                depth: params.braillePlateDepth !== undefined ? undefined : requestedDepth,
+                height: params.braillePlateThickness !== undefined ? undefined : requestedHeight,
+              }),
+            };
+          }
           if (shape.kind === "pipeClamp") {
             const clamp = pipeClampPlan(shape);
             shape = { ...shape, width: clamp.width, depth: clamp.depth, height: clamp.height, size: resizedShapeSize(clamp.width, clamp.depth) };
@@ -22069,6 +22082,10 @@ export function LayerlingEditor({
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
           // asked for becomes the whole studs and plates nearest to it, so the part is never stretched.
           Object.assign(patch, brickUpdatePatch(target, patch));
+        }
+        if (target.kind === "braille" && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+          // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
+          Object.assign(patch, brailleUpdatePatch(target, patch));
         }
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);

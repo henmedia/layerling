@@ -1,4 +1,5 @@
 import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize } from "@/lib/skadisGeometry";
+import { brailleNaturalSize } from "@/lib/braille";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
@@ -273,7 +274,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -811,7 +812,8 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 }
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
-export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
+export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate"> | null | undefined) {
+  if (shape?.kind === "braille" && shape.braillePlate === false) return true;
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
@@ -913,6 +915,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.height = clamp.height;
     next.size = resizedShapeSize(clamp.width, clamp.depth);
     if (clamp.parts === "strap" && next.pipeClampDiameter2) next.pipeClampDiameter2 = 0;
+  }
+  // Braille (ISO 17049, Discussion #2908): its box always follows its text, dot settings, margin, explicit plate width/depth and plate thickness.
+  if (shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = brailleNaturalSize(next);
+    next.width = box.width;
+    next.depth = box.depth;
+    next.height = box.height;
+    next.size = resizedShapeSize(box.width, box.depth);
   }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
@@ -1504,6 +1514,17 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickPlay === b.brickPlay &&
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&
+    a.brailleText === b.brailleText &&
+    a.brailleDotDiameter === b.brailleDotDiameter &&
+    a.brailleDotHeight === b.brailleDotHeight &&
+    a.brailleDotSpacing === b.brailleDotSpacing &&
+    a.brailleCellSpacing === b.brailleCellSpacing &&
+    a.brailleLineSpacing === b.brailleLineSpacing &&
+    a.braillePlate === b.braillePlate &&
+    a.braillePlateThickness === b.braillePlateThickness &&
+    a.brailleMargin === b.brailleMargin &&
+    a.braillePlateWidth === b.braillePlateWidth &&
+    a.braillePlateDepth === b.braillePlateDepth &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

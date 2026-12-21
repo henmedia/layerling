@@ -222,3 +222,15 @@ Soll die Schrift einer Welle oder dem Umriss eines Teils folgen statt einem Krei
 - Ein Text, der für die Linie zu lang ist, bekommt kleinere Buchstaben. In engen Biegungen können sich Buchstaben berühren oder überlappen; eine weitere Biegung oder mehr {{ui:prop.textSpacing}} hilft.
 
 Die Linie bleibt an ihrer Stelle, wenn du den Text oder die Buchstabengröße änderst. Sie ist nur zu sehen, solange der Text ausgewählt ist, und nie Teil des Modells.
+
+## Braille
+
+{{ui:shape.braille}} verwandelt Text in erhabene Kuppeln der englischen Brailleschrift (Grad 1) nach ISO 17049. Tippe eine oder mehrere Zeilen in {{ui:braille.text}}; Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie gängige Satzzeichen werden automatisch gesetzt, und Zeichen außerhalb der Tabelle werden ausgelassen und direkt unter dem Feld genannt.
+
+Die Punktmaße starten mit den ISO-17049-Standardwerten: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} und 10,0 mm {{ui:braille.lineSpacing}}. Liegt ein Wert außerhalb des ISO-17049-Bereichs, erscheint ein ruhiger Hinweis ohne Sperre, und {{ui:braille.resetIso}} setzt alle fünf Werte auf die Norm zurück.
+
+Mit eingeschalteter {{ui:braille.plate}} (Standard) stehen die Punkte auf einer flachen Platte (2 mm dick, 3 mm Rand), die du als letzten Schritt auf ein Modell setzen kannst. Schalte {{ui:braille.plate}} aus, um nur die Punkte auf der Arbeitsebene zu erhalten und direkt auf eine Fläche zu setzen und zu gruppieren.
+
+Damit die Norm erhalten bleibt, verzerren die Größengriffe niemals die Punkte: Mit {{ui:braille.plate}} ändert Ziehen oder Eintippen von Breite oder Tiefe nur die Platte entlang dieser Achse (nie schmaler als das Punktraster, die Punkte bleiben mittig), und der Höhengriff ändert nur {{ui:braille.plateThickness}}. Beim Ändern von {{ui:braille.text}} bleibt eine eigene Plattengröße erhalten, solange die Punkte passen, und wächst bei Bedarf mit; eine Änderung von {{ui:braille.margin}} stellt wieder einen gleichmäßigen Rand auf allen vier Seiten her. Ohne Platte werden keine Größengriffe angezeigt. Der Körper ist ein exakter CAD-Körper mit Kugelkalotten, sodass STEP-Export und Kantenwerkzeuge direkt funktionieren.
+
+> **Tipp:** Drucke mit einer 0,4-mm-Düse und lege die Platte flach mit den Punkten nach oben auf das Druckbett – so werden die Kuppeln am saubersten und am besten lesbar.

@@ -222,3 +222,15 @@ A felirat kör helyett egy hullámot vagy egy alkatrész körvonalát kövesse? 
 - A vonalhoz túl hosszú szöveg kisebb betűket kap. Szűk kanyarokban a betűk összeérhetnek vagy átfedhetik egymást; tágabb kanyar vagy nagyobb {{ui:prop.textSpacing}} segít.
 
 A vonal a helyén marad, ha a szavakat vagy a betűméretet módosítod. Csak addig látszik, amíg a szöveg ki van jelölve, és soha nem része a modellnek.
+
+## Braille-írás
+
+A(z) {{ui:shape.braille}} a szöveget az ISO 17049 szabvány szerinti, angol 1. fokozatú domború Braille-pontokká alakítja. Írj egy vagy több sort a(z) {{ui:braille.text}} mezőbe: a nagybetű-, szám-, számjegyek utáni betűjel és a gyakori írásjelek automatikusan létrejönnek, a táblázatban nem szereplő karakterek pedig kimaradnak, és a mező alatt megjelennek.
+
+Az alapértelmezett méretek az ISO 17049 értékei: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} és 10,0 mm {{ui:braille.lineSpacing}}. Ha egy érték kívül esik az ISO 17049 tartományon, halk figyelmeztetés jelenik meg tiltás nélkül, a(z) {{ui:braille.resetIso}} gomb pedig mind az öt értéket visszaállítja.
+
+Bekapcsolt {{ui:braille.plate}} mellett (alapértelmezett) a pontok egy lapos lemezen (2 mm vastagság, 3 mm margó) állnak, amelyet utolsó lépésként a modellre helyezhetsz. Kikapcsolva csak a munkasíkon álló pontokat kapod meg, amelyek a felülettel egyesíthetők.
+
+A Braille-szabvány védelme érdekében a méretező fogantyúk sosem nyújtják meg a pontokat: bekapcsolt {{ui:braille.plate}} mellett a szélesség vagy a mélység húzása vagy beírása csak a lapot változtatja az adott tengelyen (sosem kisebbre a pontrácsnál, a pontok középen maradnak), a magasságfogantyú pedig csak a {{ui:braille.plateThickness}} értékét állítja. A {{ui:braille.text}} szerkesztése megőrzi az egyedi lapméretet, amíg a pontok elférnek, és szükség esetén nagyítja; a {{ui:braille.margin}} módosítása visszaállítja az egyenletes keretet mind a négy oldalon. Kikapcsolt {{ui:braille.plate}} mellett nem jelennek meg méretező fogantyúk. A test pontos CAD-szilárdtest gömbkupolákkal, így a STEP-export és az éleszközök közvetlenül működnek rajta.
+
+> **Tipp:** Nyomtass 0,4 mm-es fúvókával, a lemezt laposan az asztalra fektetve, pontokkal felfelé — így lesznek a legsimábbak és legjobban tapinthatók a pontok.

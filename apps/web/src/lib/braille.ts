@@ -1,0 +1,430 @@
+/*
+ * Grade 1 English Braille generator (ISO 17049), Discussion #2908.
+ *
+ * Dots inside each 2 × 3 cell are numbered down the left column (1, 2, 3) and down the right column (4, 5, 6).
+ * Reading direction runs left to right along +X; lines run top to bottom along +Z (tops towards -Z, matching textBlock).
+ * Domes are spherical caps with base diameter `brailleDotDiameter` and height `brailleDotHeight`:
+ * sphere radius R = (r² + h²) / (2h). Standing on the plate (y = braillePlateThickness) or directly on y = 0 when plate is off.
+ */
+
+export type BrailleDotNumber = 1 | 2 | 3 | 4 | 5 | 6;
+export type BrailleCell = readonly BrailleDotNumber[];
+
+/** ISO 17049 nominal values (mm). */
+export const BRAILLE_ISO_DEFAULTS = {
+  brailleDotDiameter: 1.5,
+  brailleDotHeight: 0.5,
+  brailleDotSpacing: 2.5,
+  brailleCellSpacing: 6.0,
+  brailleLineSpacing: 10.0,
+} as const;
+
+export const BRAILLE_DEFAULTS = {
+  brailleText: "Braille",
+  ...BRAILLE_ISO_DEFAULTS,
+  braillePlate: true,
+  braillePlateThickness: 2.0,
+  brailleMargin: 3.0,
+} as const;
+
+/** ISO 17049:2013 recommended ranges (mm) for quiet out-of-range hints (never blocking). */
+export const BRAILLE_ISO_RANGES = {
+  brailleDotDiameter: { min: 1.0, max: 1.7 },
+  brailleDotHeight: { min: 0.3, max: 0.7 },
+  brailleDotSpacing: { min: 2.2, max: 2.8 },
+  brailleCellSpacing: { min: 5.1, max: 6.8 },
+  brailleLineSpacing: { min: 10.0, max: 15.0 },
+} as const;
+
+export type BrailleIsoKey = keyof typeof BRAILLE_ISO_RANGES;
+
+export const BRAILLE_LIMITS = {
+  brailleDotDiameter: { min: 0.5, max: 4.0 },
+  brailleDotHeight: { min: 0.15, max: 2.0 },
+  brailleDotSpacing: { min: 1.2, max: 6.0 },
+  brailleCellSpacing: { min: 3.0, max: 16.0 },
+  brailleLineSpacing: { min: 6.0, max: 25.0 },
+  braillePlateThickness: { min: 0.4, max: 50.0 },
+  brailleMargin: { min: 0, max: 50.0 },
+} as const;
+
+export type BrailleNumberKey = keyof typeof BRAILLE_LIMITS;
+
+export const BRAILLE_MAX_TEXT_LENGTH = 500;
+export const BRAILLE_PLATE_MAX_SIZE = 5000;
+
+export const BRAILLE_PLATE_SIZE_KEYS = ["braillePlateWidth", "braillePlateDepth"] as const;
+export type BraillePlateSizeKey = (typeof BRAILLE_PLATE_SIZE_KEYS)[number];
+
+export type BrailleSettings = {
+  brailleText: string;
+  brailleDotDiameter: number;
+  brailleDotHeight: number;
+  brailleDotSpacing: number;
+  brailleCellSpacing: number;
+  brailleLineSpacing: number;
+  braillePlate: boolean;
+  braillePlateThickness: number;
+  brailleMargin: number;
+  /** Optional explicit plate width (mm); unset = gridWidth + 2 × brailleMargin (never smaller than gridWidth). */
+  braillePlateWidth?: number;
+  /** Optional explicit plate depth (mm); unset = gridDepth + 2 × brailleMargin (never smaller than gridDepth). */
+  braillePlateDepth?: number;
+};
+
+export type BrailleFields = Partial<BrailleSettings>;
+
+export const BRAILLE_KEYS: readonly (keyof BrailleSettings)[] = [
+  "brailleText",
+  "brailleDotDiameter",
+  "brailleDotHeight",
+  "brailleDotSpacing",
+  "brailleCellSpacing",
+  "brailleLineSpacing",
+  "braillePlate",
+  "braillePlateThickness",
+  "brailleMargin",
+  "braillePlateWidth",
+  "braillePlateDepth",
+];
+
+export const BRAILLE_NUMBER_KEYS: readonly BrailleNumberKey[] = [
+  "brailleDotDiameter",
+  "brailleDotHeight",
+  "brailleDotSpacing",
+  "brailleCellSpacing",
+  "brailleLineSpacing",
+  "braillePlateThickness",
+  "brailleMargin",
+];
+
+export const BRAILLE_ISO_KEYS: readonly BrailleIsoKey[] = [
+  "brailleDotDiameter",
+  "brailleDotHeight",
+  "brailleDotSpacing",
+  "brailleCellSpacing",
+  "brailleLineSpacing",
+];
+
+/** Grade 1 English braille letters a–z (dots 1-2-3 left column, 4-5-6 right column). */
+export const BRAILLE_LETTERS: Readonly<Record<string, BrailleCell>> = {
+  a: [1],
+  b: [1, 2],
+  c: [1, 4],
+  d: [1, 4, 5],
+  e: [1, 5],
+  f: [1, 2, 4],
+  g: [1, 2, 4, 5],
+  h: [1, 2, 5],
+  i: [2, 4],
+  j: [2, 4, 5],
+  k: [1, 3],
+  l: [1, 2, 3],
+  m: [1, 3, 4],
+  n: [1, 3, 4, 5],
+  o: [1, 3, 5],
+  p: [1, 2, 3, 4],
+  q: [1, 2, 3, 4, 5],
+  r: [1, 2, 3, 5],
+  s: [2, 3, 4],
+  t: [2, 3, 4, 5],
+  u: [1, 3, 6],
+  v: [1, 2, 3, 6],
+  w: [2, 4, 5, 6],
+  x: [1, 3, 4, 6],
+  y: [1, 3, 4, 5, 6],
+  z: [1, 3, 5, 6],
+};
+
+/** Digits 1–9, 0 reuse letters a–j preceded by the number sign (3456). */
+export const BRAILLE_DIGITS: Readonly<Record<string, BrailleCell>> = {
+  "1": BRAILLE_LETTERS.a,
+  "2": BRAILLE_LETTERS.b,
+  "3": BRAILLE_LETTERS.c,
+  "4": BRAILLE_LETTERS.d,
+  "5": BRAILLE_LETTERS.e,
+  "6": BRAILLE_LETTERS.f,
+  "7": BRAILLE_LETTERS.g,
+  "8": BRAILLE_LETTERS.h,
+  "9": BRAILLE_LETTERS.i,
+  "0": BRAILLE_LETTERS.j,
+};
+
+export const BRAILLE_CAPITAL_SIGN: BrailleCell = [6];
+export const BRAILLE_NUMBER_SIGN: BrailleCell = [3, 4, 5, 6];
+export const BRAILLE_LETTER_SIGN: BrailleCell = [5, 6];
+
+export const BRAILLE_PUNCTUATION: Readonly<Record<string, BrailleCell>> = {
+  ",": [2],
+  ";": [2, 3],
+  ":": [2, 5],
+  ".": [2, 5, 6],
+  "!": [2, 3, 5],
+  "?": [2, 3, 6],
+  "'": [3],
+  "-": [3, 6],
+  "(": [2, 3, 5, 6],
+  ")": [2, 3, 5, 6],
+  " ": [],
+};
+
+function round3(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+export function normalizeBrailleText(value: unknown): string {
+  if (typeof value !== "string") return BRAILLE_DEFAULTS.brailleText;
+  return value.replace(/\r\n?/g, "\n").slice(0, BRAILLE_MAX_TEXT_LENGTH);
+}
+
+export function normalizeBrailleNumber(key: BrailleNumberKey, value: unknown): number {
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric)) return BRAILLE_DEFAULTS[key];
+  const { min, max } = BRAILLE_LIMITS[key];
+  return round3(Math.min(max, Math.max(min, numeric)));
+}
+
+export function normalizeBraillePlate(value: unknown): boolean {
+  return typeof value === "boolean" ? value : BRAILLE_DEFAULTS.braillePlate;
+}
+
+/** Optional plate width/depth override in mm; unset or <= 0 means automatic (grid + 2 × margin). */
+export function normalizeBraillePlateSize(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return undefined;
+  return round3(Math.min(BRAILLE_PLATE_MAX_SIZE, numeric));
+}
+
+export function brailleSettings(fields?: BrailleFields | null): BrailleSettings {
+  return {
+    brailleText: fields?.brailleText === undefined ? BRAILLE_DEFAULTS.brailleText : normalizeBrailleText(fields.brailleText),
+    brailleDotDiameter: normalizeBrailleNumber("brailleDotDiameter", fields?.brailleDotDiameter),
+    brailleDotHeight: normalizeBrailleNumber("brailleDotHeight", fields?.brailleDotHeight),
+    brailleDotSpacing: normalizeBrailleNumber("brailleDotSpacing", fields?.brailleDotSpacing),
+    brailleCellSpacing: normalizeBrailleNumber("brailleCellSpacing", fields?.brailleCellSpacing),
+    brailleLineSpacing: normalizeBrailleNumber("brailleLineSpacing", fields?.brailleLineSpacing),
+    braillePlate: normalizeBraillePlate(fields?.braillePlate),
+    braillePlateThickness: normalizeBrailleNumber("braillePlateThickness", fields?.braillePlateThickness),
+    brailleMargin: normalizeBrailleNumber("brailleMargin", fields?.brailleMargin),
+    braillePlateWidth: normalizeBraillePlateSize(fields?.braillePlateWidth),
+    braillePlateDepth: normalizeBraillePlateSize(fields?.braillePlateDepth),
+  };
+}
+
+export type BrailleEncoded = {
+  lines: BrailleCell[][];
+  /** Unique characters that are not in the Grade 1 English braille table, in order of first appearance. */
+  skipped: string[];
+};
+
+/** Encodes multi-line text into Grade 1 English braille cells. Unknown characters are omitted and reported in `skipped`. */
+export function encodeBraille(text: string): BrailleEncoded {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const rawLines = normalized.split("\n");
+  const lines: BrailleCell[][] = [];
+  const skipped: string[] = [];
+  const skippedSeen = new Set<string>();
+
+  for (const rawLine of rawLines) {
+    const cells: BrailleCell[] = [];
+    let inNumber = false;
+    for (const ch of rawLine) {
+      if (ch >= "0" && ch <= "9") {
+        if (!inNumber) {
+          cells.push(BRAILLE_NUMBER_SIGN);
+          inNumber = true;
+        }
+        cells.push(BRAILLE_DIGITS[ch]);
+      } else if (ch >= "a" && ch <= "z") {
+        if (inNumber) {
+          if (ch <= "j") cells.push(BRAILLE_LETTER_SIGN);
+          inNumber = false;
+        }
+        cells.push(BRAILLE_LETTERS[ch]);
+      } else if (ch >= "A" && ch <= "Z") {
+        const lower = ch.toLowerCase();
+        if (inNumber) {
+          if (lower <= "j") cells.push(BRAILLE_LETTER_SIGN);
+          inNumber = false;
+        }
+        cells.push(BRAILLE_CAPITAL_SIGN);
+        cells.push(BRAILLE_LETTERS[lower]);
+      } else if (ch in BRAILLE_PUNCTUATION) {
+        inNumber = false;
+        cells.push(BRAILLE_PUNCTUATION[ch]);
+      } else {
+        if (!skippedSeen.has(ch)) {
+          skippedSeen.add(ch);
+          skipped.push(ch);
+        }
+      }
+    }
+    lines.push(cells);
+  }
+  return { lines, skipped };
+}
+
+/** Sphere radius R = (r² + h²) / (2h) of a spherical cap with base radius `r` and height `h`. */
+export function brailleDomeSphereRadius(baseRadius: number, height: number): number {
+  return (baseRadius * baseRadius + height * height) / (2 * height);
+}
+
+/** Exact volume of one spherical cap dome: V = (π h / 6) * (3 r² + h²). */
+export function brailleDomeVolume(baseRadius: number, height: number): number {
+  return (Math.PI * height / 6) * (3 * baseRadius * baseRadius + height * height);
+}
+
+export type BrailleDotPoint = { x: number; z: number };
+
+export type BrailleLayout = {
+  settings: BrailleSettings;
+  encoded: BrailleEncoded;
+  dots: BrailleDotPoint[];
+  /** Base radius r = dotDiameter / 2. */
+  dotBaseRadius: number;
+  /** Maximum horizontal radius of a dome (equals dotBaseRadius when h <= r, or sphereRadius when h > r). */
+  dotOuterRadius: number;
+  /** Sphere radius R = (r² + h²) / (2h). */
+  sphereRadius: number;
+  /** Cell grid width without plate margin. */
+  gridWidth: number;
+  /** Cell grid depth without plate margin. */
+  gridDepth: number;
+  /** Total bounding-box width along X (mm). */
+  width: number;
+  /** Total bounding-box depth along Z (mm). */
+  depth: number;
+  /** Total bounding-box height along Y (mm). */
+  height: number;
+  /** Elevation of the dot bases (plateThickness when plate is on, 0 when off). */
+  baseY: number;
+  /** Total number of cells across all lines. */
+  cellCount: number;
+  /** True when two neighbouring domes touch or overlap horizontally. */
+  dotsOverlap: boolean;
+};
+
+export function brailleLayout(fields?: BrailleFields | null): BrailleLayout {
+  const settings = brailleSettings(fields);
+  const encoded = encodeBraille(settings.brailleText);
+  const dotBaseRadius = settings.brailleDotDiameter / 2;
+  const h = settings.brailleDotHeight;
+  const sphereRadius = brailleDomeSphereRadius(dotBaseRadius, h);
+  const dotOuterRadius = h > dotBaseRadius ? sphereRadius : dotBaseRadius;
+
+  const rawDots: Array<{ u: number; v: number }> = [];
+  let cellCount = 0;
+  let maxCells = 1;
+  for (let lineIndex = 0; lineIndex < encoded.lines.length; lineIndex += 1) {
+    const cells = encoded.lines[lineIndex];
+    cellCount += cells.length;
+    if (cells.length > maxCells) maxCells = cells.length;
+    for (let cellIndex = 0; cellIndex < cells.length; cellIndex += 1) {
+      const cell = cells[cellIndex];
+      for (const dot of cell) {
+        const col = dot <= 3 ? 0 : 1;
+        const row = (dot - 1) % 3;
+        rawDots.push({
+          u: cellIndex * settings.brailleCellSpacing + col * settings.brailleDotSpacing,
+          v: lineIndex * settings.brailleLineSpacing + row * settings.brailleDotSpacing,
+        });
+      }
+    }
+  }
+
+  const lineCount = Math.max(1, encoded.lines.length);
+  const gridSpanU = (maxCells - 1) * settings.brailleCellSpacing + settings.brailleDotSpacing;
+  const gridSpanV = (lineCount - 1) * settings.brailleLineSpacing + 2 * settings.brailleDotSpacing;
+  const gridWidth = round3(gridSpanU + 2 * dotOuterRadius);
+  const gridDepth = round3(gridSpanV + 2 * dotOuterRadius);
+
+  let width: number;
+  let depth: number;
+  let height: number;
+  let baseY: number;
+  let shiftU: number;
+  let shiftV: number;
+
+  if (settings.braillePlate) {
+    const autoWidth = round3(gridWidth + 2 * settings.brailleMargin);
+    const autoDepth = round3(gridDepth + 2 * settings.brailleMargin);
+    width = settings.braillePlateWidth !== undefined ? round3(Math.max(gridWidth, settings.braillePlateWidth)) : autoWidth;
+    depth = settings.braillePlateDepth !== undefined ? round3(Math.max(gridDepth, settings.braillePlateDepth)) : autoDepth;
+    height = round3(settings.braillePlateThickness + h);
+    baseY = settings.braillePlateThickness;
+    shiftU = gridSpanU / 2;
+    shiftV = gridSpanV / 2;
+  } else {
+    height = round3(h);
+    baseY = 0;
+    if (rawDots.length > 0) {
+      let minU = Infinity;
+      let maxU = -Infinity;
+      let minV = Infinity;
+      let maxV = -Infinity;
+      for (const d of rawDots) {
+        if (d.u < minU) minU = d.u;
+        if (d.u > maxU) maxU = d.u;
+        if (d.v < minV) minV = d.v;
+        if (d.v > maxV) maxV = d.v;
+      }
+      width = round3(maxU - minU + 2 * dotOuterRadius);
+      depth = round3(maxV - minV + 2 * dotOuterRadius);
+      shiftU = (minU + maxU) / 2;
+      shiftV = (minV + maxV) / 2;
+    } else {
+      width = gridWidth;
+      depth = gridDepth;
+      shiftU = gridSpanU / 2;
+      shiftV = gridSpanV / 2;
+    }
+  }
+
+  const dots: BrailleDotPoint[] = rawDots.map((d) => ({
+    x: round3(d.u - shiftU),
+    z: round3(d.v - shiftV),
+  }));
+
+  // Check if any two domes could touch or overlap (minimum horizontal separation vs 2 * dotOuterRadius).
+  const minClear = 2 * dotOuterRadius + 1e-3;
+  const dotsOverlap =
+    settings.brailleDotSpacing <= minClear ||
+    (maxCells > 1 && settings.brailleCellSpacing - settings.brailleDotSpacing <= minClear) ||
+    (lineCount > 1 && settings.brailleLineSpacing - 2 * settings.brailleDotSpacing <= minClear);
+
+  return {
+    settings,
+    encoded,
+    dots,
+    dotBaseRadius,
+    dotOuterRadius,
+    sphereRadius,
+    gridWidth,
+    gridDepth,
+    width,
+    depth,
+    height,
+    baseY,
+    cellCount,
+    dotsOverlap,
+  };
+}
+
+export function brailleNaturalSize(fields?: BrailleFields | null): { width: number; depth: number; height: number } {
+  const layout = brailleLayout(fields);
+  return { width: layout.width, depth: layout.depth, height: layout.height };
+}
+
+/** ISO 17049 keys whose current value lies outside the standard range (for quiet inspector hints). */
+export function brailleIsoOutOfRangeKeys(fields?: BrailleFields | null): BrailleIsoKey[] {
+  const s = brailleSettings(fields);
+  const eps = 1e-6;
+  return BRAILLE_ISO_KEYS.filter((key) => s[key] < BRAILLE_ISO_RANGES[key].min - eps || s[key] > BRAILLE_ISO_RANGES[key].max + eps);
+}
+
+/** Whether all five ISO 17049 dot/spacing values match the ISO defaults. */
+export function brailleIsIsoDefault(fields?: BrailleFields | null): boolean {
+  const s = brailleSettings(fields);
+  return BRAILLE_ISO_KEYS.every((key) => Math.abs(s[key] - BRAILLE_ISO_DEFAULTS[key]) <= 1e-6);
+}

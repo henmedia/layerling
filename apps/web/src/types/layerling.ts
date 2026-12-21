@@ -65,6 +65,7 @@ export type ShapeKind =
   | "entryStairs"
   | "gratingPlatform"
   | "brick"
+  | "braille"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -484,6 +485,18 @@ export type ShapeCustomization = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
+  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  brailleText?: string;
+  brailleDotDiameter?: number;
+  brailleDotHeight?: number;
+  brailleDotSpacing?: number;
+  brailleCellSpacing?: number;
+  brailleLineSpacing?: number;
+  braillePlate?: boolean;
+  braillePlateThickness?: number;
+  brailleMargin?: number;
+  braillePlateWidth?: number;
+  braillePlateDepth?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2020,6 +2033,18 @@ export type WorkplaneShape = {
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
+  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  brailleText?: string;
+  brailleDotDiameter?: number;
+  brailleDotHeight?: number;
+  brailleDotSpacing?: number;
+  brailleCellSpacing?: number;
+  brailleLineSpacing?: number;
+  braillePlate?: boolean;
+  braillePlateThickness?: number;
+  brailleMargin?: number;
+  braillePlateWidth?: number;
+  braillePlateDepth?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**

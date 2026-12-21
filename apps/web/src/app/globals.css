@@ -12898,6 +12898,21 @@ html[data-theme="dark"] .property-defaults-actions button {
   box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
 }
 
+.text-property textarea {
+  width: 100%;
+  min-height: 68px;
+  resize: vertical;
+  padding: 8px 10px;
+  color: #746352;
+  font: 600 14px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  background: #fff;
+  border: 1px solid #daccbe;
+  border-radius: 10px;
+  outline: 0;
+  box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
+}
+
 .select-property select {
   cursor: pointer;
   /*
@@ -14488,15 +14503,23 @@ html[data-theme="dark"] .pattern-picker-empty {
 }
 
 .text-property input:focus,
+.text-property textarea:focus,
 .select-property select:focus {
   border-color: #ea953d;
   box-shadow: 0 0 0 3px rgba(161, 83, 0, 0.14);
 }
 
 .text-property input:disabled,
+.text-property textarea:disabled,
 .select-property select:disabled {
   cursor: default;
   opacity: 0.52;
+}
+
+html[data-theme="dark"] .text-property textarea {
+  border-color: #5a4d3d;
+  background: #2a2520;
+  color: #f1e9dc;
 }
 
 .range-control {

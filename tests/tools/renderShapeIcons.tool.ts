@@ -47,6 +47,7 @@ import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
 import { createBrickGeometry } from "@/lib/brickGeometry";
+import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1457,6 +1458,32 @@ describe("palette icon of the VESA plate", () => {
       lay: false,
       azimuth: 20,
       elevation: 50,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of Braille", () => {
+  it("renders a compact braille plate with bold spherical domes so the dots read at icon size", () => {
+    const geometry = createBrailleGeometry({
+      brailleText: "hi",
+      brailleDotDiameter: 2.2,
+      brailleDotHeight: 1.0,
+      brailleDotSpacing: 3.0,
+      brailleCellSpacing: 7.2,
+      braillePlate: true,
+      braillePlateThickness: 2.2,
+      brailleMargin: 2.2,
+    });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/braille.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 18,
+      elevation: 52,
       build: () => flat,
     });
   });

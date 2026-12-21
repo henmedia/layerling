@@ -12,6 +12,7 @@ import type { SkadisCadPart } from "@/lib/skadisGeometry";
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
+import type { BrailleSettings } from "@/lib/braille";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -564,6 +565,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
+  | { kind: "braille"; fields: BrailleSettings }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {

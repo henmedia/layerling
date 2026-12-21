@@ -1,6 +1,24 @@
 [
   {
     "title": {
+      "en": "New shape: Braille (ISO 17049)",
+      "de": "Neue Form: Braille (ISO 17049)"
+    },
+    "body": {
+      "en": "Under Lettering, right next to Text, a new Braille shape turns one or more lines of text into raised Grade 1 English braille domes following ISO 17049 (1.5 mm base diameter, 0.5 mm height, 2.5 mm dot spacing, 6.0 mm cell spacing, 10.0 mm line spacing), with automatic capital signs, number signs, letter signs after digits and common punctuation. Place it on a flat backing plate or switch the plate off to drop dots directly onto a model. Size handles never distort the dots: width and depth size the plate, each on its own, and height sets its thickness. Built as an exact CAD solid with spherical domes for STEP export and edge tools.",
+      "de": "Unter Beschriftung, direkt neben Text, wandelt die neue Form Braille eine oder mehrere Zeilen Text in erhabene Kuppeln der englischen Brailleschrift (Grad 1) nach ISO 17049 um (1,5 mm Basisdurchmesser, 0,5 mm Höhe, 2,5 mm Punktabstand, 6,0 mm Zellenabstand, 10,0 mm Zeilenabstand) – mit automatischen Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie gängigen Satzzeichen. Wahlweise auf einer flachen Trägerplatte oder ohne Platte als einzelne Punkte direkt auf einem Modell. Die Größengriffe verzerren niemals die Punkte: Breite und Tiefe stellen die Platte ein, jede für sich, die Höhe ihre Dicke. Als exakter CAD-Körper mit Kugelkalotten für STEP-Export und Kantenwerkzeuge."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "chapter": "text",
+      "section": "braille"
+    }
+  },
+  {
+    "title": {
       "en": "The height handles snap too",
       "de": "Auch die Höhengriffe rasten ein"
     },
