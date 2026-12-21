@@ -5,14 +5,17 @@
       {
         "title": {
           "en": "New shape: Braille (ISO 17049)",
+          "da": "Ny form: Punktskrift (ISO 17049)",
           "de": "Neue Form: Braille (ISO 17049)"
         },
         "body": {
           "en": "Under Lettering, right next to Text, a new Braille shape turns one or more lines of text into raised Grade 1 English braille domes following ISO 17049 (1.5 mm base diameter, 0.5 mm height, 2.5 mm dot spacing, 6.0 mm cell spacing, 10.0 mm line spacing), with automatic capital signs, number signs, letter signs after digits and common punctuation. Place it on a flat backing plate or switch the plate off to drop dots directly onto a model. Size handles never distort the dots: width and depth size the plate, each on its own, and height sets its thickness. Built as an exact CAD solid with spherical domes for STEP export and edge tools.",
+          "da": "Under Tekst og skilte, lige ved siden af Tekst, omdanner den nye form Punktskrift én eller flere linjer tekst til forhøjede kupler i engelsk punktskrift (grad 1) efter ISO 17049 (1,5 mm bunddiameter, 0,5 mm højde, 2,5 mm punktafstand, 6,0 mm celleafstand, 10,0 mm linjeafstand), hvor stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og almindelige tegnsætningstegn tilføjes automatisk. Læg den på en flad bagplade, eller slå pladen fra, så kuplerne drykkes direkte på en model. Størrelseshåndtagene strækker aldrig punkterne: bredde og dybde bestemmer pladens størrelse, hver for sig, og højden sætter dens tykkelse. Emnet er et eksakt CAD-legeme med sfæriske kupler, så STEP-eksport og kantværktøjer virker direkte på det.",
           "de": "Unter Beschriftung, direkt neben Text, wandelt die neue Form Braille eine oder mehrere Zeilen Text in erhabene Kuppeln der englischen Brailleschrift (Grad 1) nach ISO 17049 um (1,5 mm Basisdurchmesser, 0,5 mm Höhe, 2,5 mm Punktabstand, 6,0 mm Zellenabstand, 10,0 mm Zeilenabstand) – mit automatischen Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie gängigen Satzzeichen. Wahlweise auf einer flachen Trägerplatte oder ohne Platte als einzelne Punkte direkt auf einem Modell. Die Größengriffe verzerren niemals die Punkte: Breite und Tiefe stellen die Platte ein, jede für sich, die Höhe ihre Dicke. Als exakter CAD-Körper mit Kugelkalotten für STEP-Export und Kantenwerkzeuge."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -23,14 +26,17 @@
       {
         "title": {
           "en": "Wall-System boards with open patterns",
+          "da": "Wall-System-plader med åbne mønstre",
           "de": "Wall-System-Platten mit offenen Mustern"
         },
         "body": {
           "en": "The Wall-System board has a new Pattern row: Solid, Diamond mesh, Octagons or Voronoi. The openings sit between the slots, so hooks fit as before, and every slot and screw hole keeps a solid ring.\n\nRib width sets how much material stays. A 200 x 200 mm board needs about half the filament with the mesh or Voronoi, about a third less with octagons.",
+          "da": "Wall-System-pladen har fået en ny række Mønster: Massiv, Rudenet, Ottekanter eller Voronoi. Åbningerne sidder mellem slidserne, så krogene passer som før, og hver slids og hvert skruehul beholder en massiv ring.\n\nRibbebredden bestemmer, hvor meget materiale der bliver. Et 200 x 200 mm bræt kræver omkring halvt så meget filament med rudenet eller Voronoi, omkring en tredjedel mindre med ottekanter.",
           "de": "Die Wall-System-Platte hat eine neue Zeile „Muster“: Massiv, Rautengitter, Achtecke oder Voronoi. Die Öffnungen liegen zwischen den Schlitzen, die Haken passen also wie bisher, und um jeden Schlitz und jedes Schraubloch bleibt ein fester Ring.\n\nDie Stegbreite bestimmt, wie viel Material stehen bleibt. Eine Platte mit 200 x 200 mm braucht mit Gitter oder Voronoi etwa die Hälfte an Filament, mit Achtecken etwa ein Drittel weniger."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -40,14 +46,17 @@
       {
         "title": {
           "en": "Picture frame: turn buttons for the backing",
+          "da": "Billedramme: drejelåse til bagpladen",
           "de": "Bilderrahmen: Drehriegel für die Rückwand"
         },
         "body": {
           "en": "Choose Turn buttons, one or two on each side, and small bars print in place on the back of the frame. Put in glass, picture and backing and give each bar a quarter turn: nothing has to be glued.\n\nAlso, a large frame with a single hanger now keeps its connectors on the top piece when you split it to fit the printer.",
+          "da": "Vælg Drejelåse, en eller to på hver side, så trykkes små bjælker på plads på bagsiden af rammen. Læg glas, billede og bagplade i, og drej hver bjælke en kvart omgang: intet skal limes.\n\nEn stor ramme med én ophængning beholder desuden sine forbindelser på det øverste stykke, når du deler den for at få den til at passe på printeren.",
           "de": "Wähle „Drehriegel“, einen oder zwei je Seite, und kleine Riegel werden auf der Rückseite des Rahmens gleich mitgedruckt. Glas, Bild und Rückwand einlegen und jeden Riegel eine Vierteldrehung drehen: Nichts muss geklebt werden.\n\nAußerdem behält ein großer Rahmen mit nur einem Aufhänger jetzt auch am oberen Stück seine Verbinder, wenn du ihn passend zum Drucker teilst."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -57,14 +66,17 @@
       {
         "title": {
           "en": "Building bricks always keep real sizes",
+          "da": "Byggeklodser beholder altid deres rigtige mål",
           "de": "Bausteine behalten immer echte Maße"
         },
         "body": {
           "en": "Resizing a building brick now picks the nearest whole studs and plates, with the handles, typed sizes and the AI alike. The part is no longer stretched, so it still fits other bricks.",
+          "da": "Når du ændrer størrelsen på en byggeklods, vælger den nu de nærmeste hele knapper og plader — både med håndtagene, med indtastede mål og med AI'en. Delen strækkes ikke længere, så den passer stadig til andre klodser.",
           "de": "Beim Größe-Ändern nimmt ein Baustein jetzt die nächsten ganzen Noppen und Platten, mit den Griffen, getippten Maßen und über die KI. Er wird nicht mehr gezerrt und passt weiter zu anderen Steinen."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -74,14 +86,17 @@
       {
         "title": {
           "en": "Save your own surface texture as default",
+          "da": "Gem din egen overfladestruktur som standard",
           "de": "Eigene Oberfläche als Vorgabe speichern"
         },
         "body": {
           "en": "Set up a texture once, for example your brick size and joint, and click Save as default at the bottom of the texture card. Every body without a texture then starts with it, in new designs too. Reset defaults goes back.",
+          "da": "Sæt en struktur op én gang, for eksempel din klodsstørrelse og samling, og klik på Gem som standard nederst i strukturkortet. Alle legemer uden struktur starter så med den — også i nye designs. Nulstil standarder fører tilbage.",
           "de": "Stelle eine Oberfläche einmal ein, zum Beispiel deine Steingröße und Fuge, und klicke unten auf der Karte auf „Als Vorgabe“. Jeder Körper ohne Oberfläche startet dann damit, auch in neuen Entwürfen. Zurücksetzen geht daneben."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -91,14 +106,17 @@
       {
         "title": {
           "en": "Slope Along and Narrow Along stay in sight on a textured body",
+          "da": "Hældning på langs og Indsnævring på langs bliver stående på et legeme med struktur",
           "de": "Gefälle und Zulaufen bleiben bei einem Körper mit Oberfläche sichtbar"
         },
         "body": {
           "en": "Once a body with a slope or a narrowing carried a texture, the Slope Along and Narrow Along cards were gone. They now stay, greyed, with the values of the body under the texture and a line on how to change them: click Remove texture (Alt+X), change them and put the texture back on.",
+          "da": "Før forsvandt kortene Hældning på langs og Indsnævring på langs, når et legeme med en hældning eller en indsnævring havde en overfladestruktur. Nu bliver de stående, nedtonede, med værdierne fra legemet under strukturen og en linje om, hvordan du ændrer dem: klik på Fjern struktur (Alt+X), ændr dem, og læg strukturen på igen.",
           "de": "Sobald ein Körper mit Gefälle oder Zulaufen eine Oberfläche trug, waren die Karten „Gefälle in der Länge“ und „Zulaufen in der Länge“ verschwunden. Jetzt bleiben sie ausgegraut stehen, mit den Werten des Körpers unter der Oberfläche und einem Satz, wie man sie ändert: „Oberfläche entfernen“ (Alt+X), ändern und die Oberfläche wieder auflegen."
         },
         "topic": {
           "en": "Shapes",
+          "da": "Former",
           "de": "Formen"
         },
         "guide": {
@@ -109,14 +127,17 @@
       {
         "title": {
           "en": "Flush faces: calm, classic flicker or diagonal hatching",
+          "da": "Flugtende flader: rolig, klassisk flimren eller diagonal skravering",
           "de": "Bündige Flächen: ruhig, wie früher oder mit Schraffur"
         },
         "body": {
           "en": "Unselected bodies lying flush on each other now stay calm without flickering too — including inside bundles and groups. Under Appearance in the workspace settings, Flush faces defaults to Hatching, which highlights overlapping flat faces of selected bodies against all other visible bodies with calm diagonal stripes (very fine meshes over 20,000 triangles are skipped). Choose Calm if you prefer no marks at all, or As before for the classic flicker (varying by graphics card and browser). Beside the snap grid, the stud unit button now appears only when you work with building bricks or already use stud units.",
+          "da": "Ikke-valgte legemer, der ligger flugtende med hinanden, holder nu også roligt uden at flimre — også inde i bundter og grupper. Under Udseende i arbejdsområdeindstillingerne står Flugtende flader som standard på Skravering, som markerer overlappende plane flader på valgte legemer mod alle andre synlige legemer med rolige diagonale striber (meget fine net med over 20.000 trekanter springes over). Vælg Rolig, hvis du foretrækker slet ingen markeringer, eller Som før for den klassiske flimren (varierer efter grafikkort og browser). Ved siden af snap-gitteret vises knappen for stud-enheden nu kun, når du arbejder med byggeklodser eller allerede bruger stud-enheder.",
           "de": "Ungewählte Körper, die bündig aufeinanderliegen, bleiben jetzt ebenfalls ruhig ohne Flackern — auch in Bündeln und Gruppen. Unter Darstellung in den Einstellungen steht „Bündige Flächen“ standardmäßig auf Schraffur: Überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt Ruhig; für das frühere Flackern gibt es Wie früher (je nach Grafikkarte und Browser unterschiedlich). Neben dem Rastermaß erscheint der Knopf „stud“ jetzt nur noch, wenn im Entwurf Bausteine liegen oder stud aktiv ist."
         },
         "topic": {
           "en": "Editing and view",
+          "da": "Redigering og visning",
           "de": "Bearbeiten und Ansicht"
         },
         "guide": {
@@ -126,14 +147,17 @@
       {
         "title": {
           "en": "The height handles snap too",
+          "da": "Højdehåndtagene snapser også",
           "de": "Auch die Höhengriffe rasten ein"
         },
         "body": {
           "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
+          "da": "Når du ændrer et legemes højde med håndtaget ovenpå eller det på undersiden, trækkes den flade, du trækker i, nu til undersiden, midten eller oversiden af et andet legeme, så den ender helt i samme højde som en nabo. En kontur og, når \"Fremhæv justerede flader\" er slået til, en gennemsigtig rude viser den højde, som med løftepilen. \"Bevar proportioner\" lader det gå frit. En højde, der snapser, kommer uden for gitteret.",
           "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
         },
         "topic": {
           "en": "Editing and view",
+          "da": "Redigering og visning",
           "de": "Bearbeiten und Ansicht"
         },
         "guide": {
@@ -143,14 +167,17 @@
       {
         "title": {
           "en": "View cube: keep the view free",
+          "da": "Visningskuben: hold visningen fri",
           "de": "Ansichtswürfel: Ansicht frei lassen"
         },
         "body": {
           "en": "A click on a side of the view cube holds the view flat to that side. Settings → Appearance now has a switch to turn this off, so the view turns there and stays free to orbit.",
+          "da": "Et klik på en side af visningskuben holder visningen fladt til den side. Indstillinger → Udseende har nu en kontakt til at slå det fra, så visningen drejer der og frit kan kredse rundt.",
           "de": "Ein Klick auf eine Seite des Ansichtswürfels hält die Ansicht flach auf dieser Seite. Unter Einstellungen → Darstellung lässt sich das jetzt abschalten: Die Ansicht dreht dorthin und bleibt frei drehbar."
         },
         "topic": {
           "en": "Editing and view",
+          "da": "Redigering og visning",
           "de": "Bearbeiten und Ansicht"
         },
         "guide": {
@@ -160,28 +187,34 @@
       {
         "title": {
           "en": "Fixed: shaky clicks, hidden menus and more",
+          "da": "Rettet: rystende klik, skjulte menuer og mere",
           "de": "Behoben: zittrige Klicks, verdeckte Menüs und mehr"
         },
         "body": {
           "en": "– A click with a slightly moving mouse now puts the shape in.\n– Holes made from a copy of a curved body leave no thin skins behind.\n– The language and colour scheme menus open above tool windows.\n– The Import panel can be scrolled on a low window.",
+          "da": "– Et klik med en mus, der ryster en anelse, sætter nu formen ind.\n– Huller lavet ud fra en kopi af et kurvet legeme efterlader ingen tynde hinder.\n– Menuerne for sprog og farveskema åbner oven på værktøjsvinduer.\n– Importpanelet kan rulles, selv når vinduet er lavt.",
           "de": "– Ein Klick mit leicht bewegter Maus fügt die Form jetzt ein.\n– Löcher aus der Kopie eines gebogenen Körpers hinterlassen keine dünnen Häute mehr.\n– Die Menüs für Sprache und Farbschema öffnen über den Werkzeugfenstern.\n– Das Import-Fenster lässt sich bei niedrigem Fenster rollen."
         },
         "topic": {
           "en": "Editing and view",
+          "da": "Redigering og visning",
           "de": "Bearbeiten und Ansicht"
         }
       },
       {
         "title": {
           "en": "Brightness and contrast for sketch pictures",
+          "da": "Lysstyrke og kontrast for skitsebilleder",
           "de": "Helligkeit und Kontrast für Skizzenbilder"
         },
         "body": {
           "en": "A picture you put under a sketch now has Brightness and Contrast sliders beside its opacity, so the edges of a washed-out or dark photo are easier to see while you draw over it. Only the view changes, not the picture or what Trace reads, and the values are saved with the design.",
+          "da": "Et billede, du lægger under en skitse, har nu skyderne Lysstyrke og Kontrast ved siden af sin gennemsigtighed, så er kanterne af et udvasket eller mørkt foto lettere at se, mens du tegner ovenpå. Kun visningen ændrer sig — ikke billedet og ikke det, som Optegn læser — og værdierne gemmes med designet.",
           "de": "Ein Bild unter der Skizze hat jetzt neben der Deckkraft die Regler Helligkeit und Kontrast. So erkennst du die Kanten auf einem zu hellen oder dunklen Foto beim Nachzeichnen besser. Nur die Anzeige ändert sich, nicht das Bild und nicht, was „Nachzeichnen“ liest, und die Werte werden mit dem Entwurf gespeichert."
         },
         "topic": {
           "en": "Sketches",
+          "da": "Skitser",
           "de": "Skizzen"
         },
         "guide": {
@@ -192,28 +225,34 @@
       {
         "title": {
           "en": "Start page and saving",
+          "da": "Startside og gemning",
           "de": "Startseite und Speichern"
         },
         "body": {
           "en": "– A double click on a folder no longer opens a design by accident.\n– The sort field now says what it is.\n– If the browser refuses to save, layerling tries once more before it gives up older undo steps.",
+          "da": "– Et dobbeltklik på en mappe åbner ikke længere et design ved et uheld.\n– Sortéringsfeltet siger nu, hvad det er.\n– Hvis browseren nægter at gemme, prøver layerling igen, før den giver op ældre fortrydelsestrin.",
           "de": "– Ein Doppelklick auf einen Ordner öffnet nicht mehr aus Versehen einen Entwurf.\n– Das Sortierfeld sagt jetzt, was es ist.\n– Lehnt der Browser das Speichern ab, versucht layerling es noch einmal, bevor ältere Rückgängig-Schritte wegfallen."
         },
         "topic": {
           "en": "Start page and saving",
+          "da": "Startside og gemning",
           "de": "Startseite und Speichern"
         }
       },
       {
         "title": {
           "en": "Some steps are much faster",
+          "da": "Nogle trin går meget hurtigere",
           "de": "Einige Schritte sind deutlich schneller"
         },
         "body": {
           "en": "This is about single steps, not layerling as a whole:\n– Large Gridfinity baseplates build about 3 times faster (16 x 16: 16 instead of 50 seconds).\n– Placing grip fins on a small face is far quicker (a blink instead of 1.6 seconds).\n– Making imported meshes exact and building gears and bins got faster too.",
+          "da": "Det her handler om enkelte trin, ikke om layerling som helhed:\n– Store Gridfinity-bundplader bygges omkring 3 gange hurtigere (16 x 16: 16 i stedet for 50 sekunder).\n– At placere klemfinner på en lille flade går langt hurtigere (ét blink i stedet for 1,6 sekunder).\n– At gøre importerede net præcise og at bygge tandhjul og kasser blev også hurtigere.",
           "de": "Es geht um einzelne Schritte, nicht um layerling insgesamt:\n– Große Gridfinity-Grundplatten entstehen etwa 3-mal schneller (16 x 16: 16 statt 50 Sekunden).\n– Klemmrippen auf einer kleinen Fläche sitzen sofort (statt nach 1,6 Sekunden).\n– Auch „Exakt machen“ bei importierten Netzen sowie Zahnräder und Boxen wurden schneller."
         },
         "topic": {
           "en": "Speed",
+          "da": "Hastighed",
           "de": "Tempo"
         }
       }
@@ -225,14 +264,17 @@
       {
         "title": {
           "en": "Gears and pulleys: rotate the shaft bore",
+          "da": "Tandhjul og remskiver: drej akselhullet",
           "de": "Zahnräder und Riemenscheiben: Achsbohrung drehen"
         },
         "body": {
           "en": "D, double D and splined shaft bores on gears, pulleys and Hirth joints can now be rotated about the axis in degrees without moving the teeth. On gears, a one-click Half tooth button next to Rotate axle hole sets 360° ÷ (2 × teeth) — for example 7.5° on a 24-tooth gear — so paired gears align on their shafts.",
+          "da": "D-, dobbelt-D- og fortandede akselhuller på tandhjul, remskiver og Hirth-led kan nu drejes omkring aksen i grader uden at flytte tænderne. På tandhjul sætter knappen \"Halv tand\" ved siden af \"Drej akselhul\" 360° ÷ (2 × tænder) med ét klik — for eksempel 7,5° på et tandhjul med 24 tænder — så parrede tandhjul griber sammen på deres aksler.",
           "de": "D-, Doppel-D- und verzahnte Achsbohrungen an Zahnrädern, Riemenscheiben und Hirth-Verzahnungen lassen sich jetzt in Grad um die Achse drehen, ohne die Zähne zu bewegen. Bei Zahnrädern stellt der Knopf „Halber Zahn“ neben „Achsbohrung drehen“ mit einem Klick 360° ÷ (2 × Zähnezahl) ein – etwa 7,5° bei 24 Zähnen –, damit gepaarte Zahnräder auf ihren Achsen sauber fluchten."
         },
         "topic": {
           "en": "Mechanics",
+          "da": "Mekanik",
           "de": "Mechanik"
         },
         "guide": {
@@ -242,14 +284,17 @@
       {
         "title": {
           "en": "Print-in-place bearing (608 and custom sizes)",
+          "da": "Leje, der printes på stedet (608 og egne størrelser)",
           "de": "Lager zum Drucken in einem Stück (608 und eigene Maße)"
         },
         "body": {
           "en": "Under Mechanics, the new Bearing shape builds a print-in-place plain bearing from two separate concentric rings lying flat on the build plate with a 45° V-ridge and V-groove so both rings stay captive without supports. It starts at the common 608 size (8 × 22 × 7 mm) with size presets, editable bore, outer diameter, width, clearance (following your printer's play when measured, or 0.4 mm) and ridge depth, and exports both rings as separate exact CAD solids in STEP.",
+          "da": "Under Mekanik bygger den nye form Leje et glat leje, der printes på stedet, af to adskilte koncentriske ringe, der ligger fladt på byggepladen med en 45° V-vulst og V-rille, så begge ringe bliver holdt på plads uden støtte. Den starter ved den almindelige 608-størrelse (8 × 22 × 7 mm) med standardstørrelser, redigerbar boring, ydre diameter, bredde, spillerum (følger din printers spillerum, når det er målt, ellers 0,4 mm) og vulstdybde, og eksporterer begge ringe som separate præcise CAD-sols i STEP.",
           "de": "Unter Mechanik erzeugt die neue Form Lager ein in einem Stück druckbares Gleitlager aus zwei getrennten konzentrischen Ringen, die flach auf dem Druckbett liegen und über einen 45°-V-Wulst mit passender Nut ohne Stützen zusammenhalten. Es startet im gängigen Maß 608 (8 × 22 × 7 mm) mit Größenvorgaben, frei wählbarer Bohrung, Außendurchmesser, Breite, Spiel (aus dem Druckerspiel des Arbeitsbereichs oder 0,4 mm) und Wulsttiefe und gibt beide Ringe im STEP-Export als getrennte exakte CAD-Körper aus."
         },
         "topic": {
           "en": "Mechanics",
+          "da": "Mekanik",
           "de": "Mechanik"
         },
         "guide": {
@@ -279,14 +324,17 @@
       {
         "title": {
           "en": "The unit switch shows your scale and bricks",
+          "da": "Enhedskontakten viser din skala og byggeklodser",
           "de": "Der Einheiten-Schalter zeigt den Maßstab und Bausteine"
         },
         "body": {
           "en": "The small switch beside the snap step used to offer only mm and in, and said mm even when the workspace ran on the 1:10 centimetre scale. It now has a third button, stud, for building bricks, and the button of the unit in use names your scale: cm, m, ft or stud. Its tooltip gives the whole scale, for example 1:10 (centimeters). The chosen unit is a filled button, easy to see in the dark theme too.",
+          "da": "Den lille kontakt ved siden af fangtrinnet havde tidligere kun mm og in, og sagde mm, selv når arbejdsområdet kørte i skalaen 1:10 (centimeter). Nu har den en tredje knap, stud, til byggeklodser, og knappen for den enhed, du bruger, navngiver din skala: cm, m, ft eller stud. Dens værktøjstip giver hele skalaen, for eksempel 1:10 (centimeter). Den valgte enhed er en udfyldt knap, som også er let at se i det mørke tema.",
           "de": "Der kleine Schalter neben der Fangstufe bot nur mm und in an und sagte auch dann mm, wenn der Arbeitsbereich im Maßstab 1:10 (Zentimeter) lief. Jetzt gibt es einen dritten Knopf, stud, für Bausteine, und der Knopf der gewählten Einheit nennt deinen Maßstab: cm, m, ft oder stud. Sein Hinweistext zeigt den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter). Die gewählte Einheit ist ein gefüllter Knopf, auch im dunklen Modus gut zu sehen."
         },
         "topic": {
           "en": "Interface",
+          "da": "Brugerflade",
           "de": "Oberfläche"
         },
         "guide": {
@@ -363,14 +411,17 @@
       {
         "title": {
           "en": "The lift arrow snaps in height",
+          "da": "Løftepilen snapser i højde",
           "de": "Der Hebe-Pfeil rastet in der Höhe ein"
         },
         "body": {
           "en": "When you lift a body with the blue arrow, its bottom, middle or top is now pulled onto the bottom, middle or top of another body, so a part can be set exactly flush with, or level to, a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height. Hold Alt to lift freely. The panes of that highlight now show through the bodies and reach a little past the face they mark.",
+          "da": "Når du løfter et legeme med den blå pil, snapper dets underside, midte eller overside nu til undersiden, midten eller oversiden af et andet legeme, så en del kan sættes helt i flugt med eller i samme højde som en nabo. En kontur og, når \"Fremhæv justerede flader\" er slået til, en gennemsigtig rude viser den højde. Hold Alt for at løfte frit. Ruderne i den fremhævning viser nu gennem legemerne og rækker lidt forbi den flade, de markerer.",
           "de": "Wenn du einen Körper mit dem blauen Pfeil hebst, rastet jetzt sein Boden, seine Mitte oder seine Oberseite am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sich ein Teil genau bündig oder auf gleicher Höhe zu einem Nachbarn setzen lässt. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche. Mit gehaltener Alt-Taste hebst du frei. Die Flächen dieser Hervorhebung scheinen jetzt durch die Körper hindurch und reichen ein wenig über die markierte Fläche hinaus."
         },
         "topic": {
           "en": "Editing and measuring",
+          "da": "Redigering og måling",
           "de": "Bearbeiten und Messen"
         },
         "guide": {
@@ -380,14 +431,17 @@
       {
         "title": {
           "en": "Sketch: bend lines directly with Alt + drag",
+          "da": "Skitse: bøj linjer direkte med Alt + træk",
           "de": "Skizze: Linien direkt mit Alt + Ziehen biegen"
         },
         "body": {
           "en": "With Select, hold Alt (Option on a Mac) and drag anywhere along a line to bend a straight side into a curve or reshape an existing curve with a live preview. Hovering highlights the line with a bend hint; endpoints stay put, smooth points keep their opposite handles in line, Escape cancels, and releasing saves one undo step. A plain drag still moves the line.",
+          "da": "Med Vælg holder du Alt nede (Option på en Mac) og trækker hvor som helst langs en linje for at bøje en lige side til en kurve eller omforme en kurve direkte med liveforhåndsvisning. Når du holder markøren over linjen, markeres den med et bøjetip: \"Træk for at bøje\"; endepunkterne bliver stående, bløde punkter holder deres modsatte håndtag på én linje, Esc afbryder, og når du slipper, gemmes trækket som ét fortrydelsestrin. Et almindeligt træk flytter stadig linjen.",
           "de": "Mit Auswählen: Halte Alt (am Mac Option) und ziehe irgendwo entlang einer Linie, um eine gerade Seite direkt zu einer Kurve zu biegen oder eine bestehende Kurve mit Live-Vorschau umzuformen. Beim Überfahren wird die Linie mit einem Biegehinweis hervorgehoben; die Endpunkte bleiben stehen, glatte Punkte halten den gegenüberliegenden Griff auf einer Linie, Esc bricht ab, und beim Loslassen entsteht ein einziger Rückgängig-Schritt. Ein normales Ziehen verschiebt die Linie weiterhin."
         },
         "topic": {
           "en": "Sketches",
+          "da": "Skitser",
           "de": "Skizzen"
         },
         "guide": {
@@ -397,14 +451,17 @@
       {
         "title": {
           "en": "View cube: a side view holds until you let it go",
+          "da": "Visningskuben: en sidevisning holder, indtil du slipper den",
           "de": "Ansichtswürfel: eine Seitenansicht bleibt, bis du sie loslässt"
         },
         "body": {
           "en": "A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc, a click on the lock or the same side once more bring back the view from before, projection and zoom included.",
+          "da": "Et klik på en side af visningskuben, eller tasterne 1 til 6, holder nu også visningen fast på den side, så dele kan rettes ind: siden vises fladt, uden perspektiv, musen og en 3D-mus drejer den ikke længere, og panorering og zoom virker stadig. En lås på kubens hjørne viser det. Esc, et klik på låsen eller den samme side igen bringer visningen fra før tilbage, projektion og zoom med.",
           "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 halten die Ansicht jetzt auch an dieser Seite fest, zum Ausrichten von Teilen: Die Seite erscheint flach, ohne Perspektive, Maus und 3D-Maus drehen sie nicht mehr, Verschieben und Zoomen gehen weiter. Ein Schloss an der Ecke des Würfels zeigt es an. Esc, ein Klick auf das Schloss oder auf dieselbe Seite noch einmal bringen die Ansicht von vorher zurück, mit Projektion und Zoom."
         },
         "topic": {
           "en": "View",
+          "da": "Visning",
           "de": "Ansicht"
         },
         "guide": {
@@ -414,14 +471,17 @@
       {
         "title": {
           "en": "Presentation and History view: a left drag turns the view",
+          "da": "Præsentation og historikvisning: et venstretræk drejer visningen",
           "de": "Präsentation und Verlaufsansicht: Ziehen mit links dreht die Ansicht"
         },
         "body": {
           "en": "With a mouse scheme that turns the view with another button, such as Bambu Studio, a drag with the left button did nothing in the presentation (Ctrl+Alt+F) and in the History view. In both views a plain left drag now turns the view, whichever scheme you chose.",
+          "da": "Med museknapperne sat til en ordning, der drejer visningen med en anden knap, som Bambu Studio, gjorde et træk med venstre knap intet i præsentationen (Ctrl+Alt+F) og i historikvisningen. I begge visninger drejer et almindeligt venstretræk nu visningen, uanset hvilken ordning du har valgt.",
           "de": "Bei einem Mausschema, das die Ansicht mit einer anderen Taste dreht, etwa Bambu Studio, tat ein Ziehen mit der linken Taste in der Präsentation (Strg+Alt+F) und in der Verlaufsansicht nichts. In beiden Ansichten dreht ein einfaches Ziehen mit links die Ansicht jetzt, welches Schema du auch gewählt hast."
         },
         "topic": {
           "en": "Fixed",
+          "da": "Rettet",
           "de": "Behoben"
         },
         "guide": {
@@ -431,14 +491,17 @@
       {
         "title": {
           "en": "Several parts: single-part switches no longer reach in",
+          "da": "Flere dele: kontakter for en enkelt del rækker ikke længere ind",
           "de": "Mehrere Teile: Schalter für ein einzelnes Teil wirken nicht mehr hinein"
         },
         "body": {
           "en": "The card of several parts of one kind has neither Keep proportions nor Grow from the middle, yet a switch left on after working on a single part still applied there: changing only the height of two bodies stretched their other measures, or the bodies grew round their middle instead of keeping their place. The card now ignores both; each part gets the value and stays where it stands.",
+          "da": "Kortet med flere dele af én slags har hverken \"Bevar proportioner\" eller \"Vokse fra midten\", men en kontakt, der var slået til efter arbejde med en enkelt del, virkede stadig dér: hvis du kun ændrede højden på to legemer, blev deres andre mål strakt, eller legemerne voksede omkring deres midte i stedet for at blive, hvor de var. Kortet ignorerer nu begge dele; hver del får værdien og bliver, hvor den står.",
           "de": "Die Karte mehrerer Teile einer Art hat weder „Proportionen beibehalten“ noch „Von der Mitte aus wachsen“, trotzdem galt dort ein Schalter, der nach der Arbeit an einem einzelnen Teil noch an war: Wer nur die Höhe von zwei Körpern änderte, dehnte auch ihre anderen Maße, oder die Körper wuchsen um ihre Mitte, statt an ihrem Platz zu bleiben. Die Karte ignoriert beide jetzt; jedes Teil bekommt den Wert und bleibt, wo es steht."
         },
         "topic": {
           "en": "Fixed",
+          "da": "Rettet",
           "de": "Behoben"
         },
         "guide": {
@@ -448,28 +511,34 @@
       {
         "title": {
           "en": "Holes and selected bodies no longer flicker on another body",
+          "da": "Huller og valgte legemer flimrer ikke længere på et andet legeme",
           "de": "Aussparungen und gewählte Körper flackern nicht mehr auf einem anderen Körper"
         },
         "body": {
           "en": "When a hole or a selected shape lay flush on another body, the two faces fought over the same pixels and flickered, most of all in Chrome and Edge on Windows. Holes and the selected solid now carry a small depth bias, so the face you work on stays in front, and the tints, lines and marks drawn on faces stay on top of it.",
+          "da": "Når et hul eller en valgt form lå i flugt med et andet legeme, kæmpede de to flader om de samme pixels og flimrede, mest i Chrome og Edge på Windows. Huller og den valgte solid har nu en lille dybdeforskydning, så den flade, du arbejder på, bliver forrest, og de farveflader, linjer og markeringer, der tegnes på flader, ligger ovenpå den.",
           "de": "Lag eine Aussparung oder eine gewählte Form bündig auf einem anderen Körper, stritten beide Flächen um dieselben Bildpunkte und flackerten, vor allem in Chrome und Edge unter Windows. Aussparungen und der gewählte Körper tragen jetzt einen kleinen Tiefenvorsprung, sodass die Fläche, an der du arbeitest, vorn bleibt und die Farbflächen, Linien und Markierungen auf den Flächen darüber liegen."
         },
         "topic": {
           "en": "Fixed",
+          "da": "Rettet",
           "de": "Behoben"
         }
       },
       {
         "title": {
           "en": "Split: Grip fins hold the halves without glue",
+          "da": "Del form: Klemfinner holder halvdelene uden lim",
           "de": "Teilen: Klemmfinnen halten die Hälften ohne Kleber"
         },
         "body": {
           "en": "Split has a new connector, Grip fins: two thin fins stand on one half and go into a slot in the other, bending towards each other on the way in, and a bump on each snaps into the slot's wall. The halves hold without glue and sit without play, whatever your printer's tolerance. Set the fin length, thickness and hold; the panel warns when a cut face is too small, leans, or the fins would be stretched more than your filament takes. Print the fins on an upright face, without supports.",
+          "da": "Del har fået en ny samling, Klemfinner: to tynde finner står på den ene halvdel og går ind i en not i den anden, bøjer mod hinanden på vejen ind, og en knast på hver finne klikker fast i notens væg. Halvdelene holder uden lim og sidder uden slør, uanset din printers tolerance. Sæt finnelængden, finnetykkelsen og fastholdelsen; panelet advarer, når en snitflade er for lille, hælder, eller finnerne ville blive strakt mere end dit filament tåler. Print finnerne på en lodret flade, uden støtte.",
           "de": "Teilen hat einen neuen Verbinder, die Klemmfinnen: Zwei dünne Finnen stehen auf der einen Hälfte und gehen in einen Schlitz der anderen, biegen sich beim Einschieben zueinander, und je eine Nase rastet in der Schlitzwand ein. Die Hälften halten ohne Kleber und sitzen ohne Spiel, fast unabhängig von der Toleranz deines Druckers. Länge, Dicke und Haltetiefe der Finnen sind einstellbar; das Feld warnt, wenn eine Schnittfläche zu klein ist, schräg liegt oder die Finnen stärker gedehnt würden, als dein Filament verträgt. Die Finnen am besten auf einer stehenden Fläche drucken, ohne Stützen."
         },
         "topic": {
           "en": "Split",
+          "da": "Deling",
           "de": "Teilen"
         },
         "guide": {
