@@ -43,6 +43,7 @@ import {
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
+import { isFolderDoubleClickTail } from "@/lib/folderDoubleClick";
 import dynamic from "next/dynamic";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
@@ -5718,6 +5719,12 @@ function Dashboard({
     else window.scrollBy(0, shift);
   }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId, openFavoriteMenuKey]);
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
+  // The second click of a double click on a folder is not meant for what that folder shows (Discussion #2915).
+  const folderChangedAtRef = useRef(Number.NEGATIVE_INFINITY);
+  const searching = query.trim() !== "";
+  useLayoutEffect(() => {
+    folderChangedAtRef.current = performance.now();
+  }, [openFolderId, sharedPath, searching]);
   const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId || openFavoriteMenuKey);
   useEffect(() => {
     if (!anyCardMenuOpen) return;
@@ -6545,7 +6552,14 @@ function Dashboard({
   const designTabs = !sharedProjectsEnabled ? [browserTab] : !showBrowserTab ? [serverTab] : serverTabFirst ? [serverTab, browserTab] : [browserTab, serverTab];
 
   return (
-    <main className="dashboard-shell">
+    <main
+      className="dashboard-shell"
+      onClickCapture={(event) => {
+        if (!isFolderDoubleClickTail(event.detail, performance.now(), folderChangedAtRef.current)) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
       <header className="dashboard-topbar">
         <a className="dashboard-brand" href="./" aria-label={t("brand.home")}>
           <img src={brandLogoSrc} alt="" />
