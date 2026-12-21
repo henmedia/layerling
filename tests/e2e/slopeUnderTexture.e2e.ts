@@ -48,6 +48,10 @@ const ellipse = (extra: Partial<WorkplaneShape> = {}): WorkplaneShape =>
 /** The textured body: a mesh, with the body under it kept in its history as the texture tool keeps it. */
 const textured = (under: WorkplaneShape): WorkplaneShape => ({
   ...under,
+  // As surfaceTexturedShape makes it: the mesh keeps neither the base's settings nor its formulas.
+  slopeEnd: undefined,
+  narrowEnd: undefined,
+  formulas: undefined,
   kind: "mesh",
   importedMesh: { positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], baseWidth: 50, baseDepth: 40, baseHeight: 30, triangleCount: 1, sourceFormat: "stl" },
   surfaceTexture: normalizeSurfaceTexture({ pattern: "grooves" }),
