@@ -3674,6 +3674,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Buet fra midten (skråningen beholdes)",
   "slope.fromArchHint": "Skråningen forblir som den er; krumningen nedenfor buer den jevnt rundt midten.",
   "inspector.narrow": "Avsmalning langs",
+  "inspector.deformUnderTexture": "Legemet har en overflatestruktur, så disse verdiene kan ikke endres. Klikk «Fjern overflatestruktur» (Alt+X), endre dem, og legg strukturen på igjen.",
   "prop.narrowSide": "Smal ende",
   "prop.narrowEnd": "Endebredde",
   "prop.narrowStart": "Starter ved (%)",

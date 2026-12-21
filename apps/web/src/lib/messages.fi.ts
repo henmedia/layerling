@@ -3674,6 +3674,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Kaareva keskeltä (kaltevuus säilyy)",
   "slope.fromArchHint": "Kaltevuus säilyy ennallaan; alla oleva kaarevuus kaartaa sitä tasaisesti keskikohdan ympäri.",
   "inspector.narrow": "Kapeneminen",
+  "inspector.deformUnderTexture": "Kappaleessa on pintakuviointi, joten näitä arvoja ei voi muuttaa. Valitse ”Poista pintakuviointi” (Alt+X), muuta ne ja lisää pintakuviointi uudelleen.",
   "prop.narrowSide": "Kapea pää",
   "prop.narrowEnd": "Pään leveys",
   "prop.narrowStart": "Alkaa kohdasta (%)",

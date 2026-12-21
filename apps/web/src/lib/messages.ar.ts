@@ -4184,6 +4184,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "مقوّس من المنتصف (يبقى الميل)",
   "slope.fromArchHint": "يبقى الميل كما هو؛ والتقوّس أدناه يحنيه بالتساوي حول منتصفه.",
   "inspector.narrow": "التضيّق على الطول",
+  "inspector.deformUnderTexture": "هذا الجسم عليه نسيج، لذا لا يمكن تغيير هذه القيم. انقر «إزالة النسيج» (Alt+X)، غيّرها، ثم ضع النسيج من جديد.",
   "prop.narrowSide": "الطرف الضيّق",
   "prop.narrowEnd": "عرض الطرف",
   "prop.narrowStart": "يبدأ عند (%)",

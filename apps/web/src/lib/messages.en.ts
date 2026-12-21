@@ -3691,6 +3691,7 @@ export const MESSAGES_EN = {
   "slope.from.arch": "Arched from the middle (slope kept)",
   "slope.fromArchHint": "The slope stays as it is; the curve below arches it evenly around its middle.",
   "inspector.narrow": "Narrow Along",
+  "inspector.deformUnderTexture": "The body carries a texture, so these values cannot change. Click \"Remove texture\" (Alt+X), change them, then put the texture back on.",
   "prop.narrowSide": "Narrow End",
   "prop.narrowEnd": "End Width",
   "prop.narrowStart": "Starts at (%)",

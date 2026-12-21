@@ -3642,6 +3642,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "从中间拱起（保留坡度）",
   "slope.fromArchHint": "坡度保持不变；下方的弧度让它围绕自身中点均匀拱起。",
   "inspector.narrow": "沿长度收窄",
+  "inspector.deformUnderTexture": "此物体带有纹理，因此无法更改这些数值。点击“移除纹理”(Alt+X)，修改后再重新添加纹理。",
   "prop.narrowSide": "收窄的一端",
   "prop.narrowEnd": "末端宽度",
   "prop.narrowStart": "起始位置 (%)",

@@ -4092,6 +4092,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "Дугой от середины (наклон сохраняется)",
   "slope.fromArchHint": "Наклон сохраняется; кривая ниже изгибает его симметрично от середины.",
   "inspector.narrow": "Сужение по длине",
+  "inspector.deformUnderTexture": "На теле есть текстура, поэтому эти значения нельзя изменить. Нажмите «Убрать текстуру» (Alt+X), измените их и снова наложите текстуру.",
   "prop.narrowSide": "Узкий конец",
   "prop.narrowEnd": "Ширина конца",
   "prop.narrowStart": "Начало (%)",

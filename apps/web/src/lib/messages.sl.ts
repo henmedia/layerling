@@ -2992,6 +2992,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "Obok iz sredine (naklon ostane)",
   "slope.fromArchHint": "Naklon ostane; krivulja spodaj ga simetrično ukrivi iz njegove sredine.",
   "inspector.narrow": "Zoženje po dolžini",
+  "inspector.deformUnderTexture": "Telo ima teksturo, zato teh vrednosti ni mogoče spremeniti. Kliknite »Odstrani teksturo« (Alt+X), jih spremenite in nato znova dodajte teksturo.",
   "prop.narrowSide": "Ožji konec",
   "prop.narrowEnd": "Širina konca",
   "prop.narrowStart": "Začne se pri (%)",

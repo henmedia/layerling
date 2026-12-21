@@ -37,6 +37,24 @@
   },
   {
     "title": {
+      "en": "Slope Along and Narrow Along stay in sight on a textured body",
+      "de": "Gefälle und Zulaufen bleiben bei einem Körper mit Oberfläche sichtbar"
+    },
+    "body": {
+      "en": "Once a body with a slope or a narrowing carried a texture, the Slope Along and Narrow Along cards were gone. They now stay, greyed, with the values of the body under the texture and a line on how to change them: click Remove texture (Alt+X), change them and put the texture back on.",
+      "de": "Sobald ein Körper mit Gefälle oder Zulaufen eine Oberfläche trug, waren die Karten „Gefälle in der Länge“ und „Zulaufen in der Länge“ verschwunden. Jetzt bleiben sie ausgegraut stehen, mit den Werten des Körpers unter der Oberfläche und einem Satz, wie man sie ändert: „Oberfläche entfernen“ (Alt+X), ändern und die Oberfläche wieder auflegen."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "chapter": "shapes",
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "The height handles snap too",
       "de": "Auch die Höhengriffe rasten ein"
     },

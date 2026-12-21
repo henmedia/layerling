@@ -3927,6 +3927,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "Łuk od środka (spadek zostaje)",
   "slope.fromArchHint": "Spadek zostaje bez zmian; wygięcie poniżej wygina go równo wokół jego środka.",
   "inspector.narrow": "Zwężenie wzdłuż",
+  "inspector.deformUnderTexture": "Bryła ma teksturę, więc tych wartości nie można zmienić. Kliknij „Usuń teksturę” (Alt+X), zmień je, a potem nałóż teksturę ponownie.",
   "prop.narrowSide": "Węższy koniec",
   "prop.narrowEnd": "Szerokość końca",
   "prop.narrowStart": "Zaczyna się od (%)",

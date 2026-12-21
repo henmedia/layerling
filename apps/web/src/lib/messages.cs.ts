@@ -3946,6 +3946,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "slope.from.arch": "Obloukem od středu (sklon zůstává)",
   "slope.fromArchHint": "Sklon zůstane; oblouk níže ho souměrně prohne od jeho středu.",
   "inspector.narrow": "Zúžení po délce",
+  "inspector.deformUnderTexture": "Těleso má texturu, proto tyto hodnoty nelze měnit. Klikněte na „Odebrat texturu“ (Alt+X), změňte je a texturu nasaďte znovu.",
   "prop.narrowSide": "Užší konec",
   "prop.narrowEnd": "Šířka konce",
   "prop.narrowStart": "Začíná na (%)",

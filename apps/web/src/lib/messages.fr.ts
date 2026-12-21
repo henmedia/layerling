@@ -3677,6 +3677,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Cintré depuis le milieu (la pente reste)",
   "slope.fromArchHint": "La pente reste ; la courbe ci-dessous la cintre symétriquement depuis son milieu.",
   "inspector.narrow": "Rétrécissement en longueur",
+  "inspector.deformUnderTexture": "Le corps porte une texture, ces valeurs ne peuvent donc pas changer. Cliquez sur « Retirer la texture » (Alt+X), modifiez-les, puis remettez la texture.",
   "prop.narrowSide": "Extrémité étroite",
   "prop.narrowEnd": "Largeur au bout",
   "prop.narrowStart": "Commence à (%)",

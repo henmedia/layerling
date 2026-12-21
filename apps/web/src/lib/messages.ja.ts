@@ -3682,6 +3682,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "まん中からアーチ（勾配はそのまま）",
   "slope.fromArchHint": "勾配はそのままで、下のカーブがまん中を中心に同じようにアーチ形にします。",
   "inspector.narrow": "長さ方向の絞り",
+  "inspector.deformUnderTexture": "この形状にはテクスチャがあるため、これらの値は変更できません。「テクスチャを外す」(Alt+X) をクリックして変更し、テクスチャを付け直してください。",
   "prop.narrowSide": "細くなるはし",
   "prop.narrowEnd": "はしの幅",
   "prop.narrowStart": "開始位置 (%)",

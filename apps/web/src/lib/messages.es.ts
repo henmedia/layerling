@@ -3771,6 +3771,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Arqueada desde el centro (se mantiene la pendiente)",
   "slope.fromArchHint": "La pendiente se mantiene; la curva de abajo la arquea por igual en torno a su centro.",
   "inspector.narrow": "Estrechamiento a lo largo",
+  "inspector.deformUnderTexture": "El cuerpo tiene una textura, así que estos valores no se pueden cambiar. Haz clic en «Quitar textura» (Alt+X), cámbialos y vuelve a poner la textura.",
   "prop.narrowSide": "Extremo estrecho",
   "prop.narrowEnd": "Ancho del extremo",
   "prop.narrowStart": "Empieza en (%)",

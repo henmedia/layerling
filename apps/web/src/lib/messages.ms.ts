@@ -3674,6 +3674,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Melengkung dari tengah (kecerunan dikekalkan)",
   "slope.fromArchHint": "Kecerunan kekal seperti sedia ada; lengkungan di bawah membentuk lengkungan simetri di sekeliling bahagian tengahnya.",
   "inspector.narrow": "Meruncing sepanjang",
+  "inspector.deformUnderTexture": "Jasad ini mempunyai tekstur, jadi nilai ini tidak boleh diubah. Klik \"Buang tekstur\" (Alt+X), ubahnya, kemudian letakkan tekstur semula.",
   "prop.narrowSide": "Hujung tirus",
   "prop.narrowEnd": "Lebar hujung",
   "prop.narrowStart": "Bermula pada (%)",

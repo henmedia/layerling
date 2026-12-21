@@ -3680,6 +3680,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Ívelve a lejtő közepéről",
   "slope.fromArchHint": "A lejtő megmarad; az alábbi ív a közepéből indulva, szimmetrikusan hajlítja meg.",
   "inspector.narrow": "Szűkülés hosszában",
+  "inspector.deformUnderTexture": "A testen textúra van, ezért ezek az értékek nem módosíthatók. Kattintson a „Textúra eltávolítása” gombra (Alt+X), módosítsa őket, majd tegye vissza a textúrát.",
   "prop.narrowSide": "Szűkülő vég",
   "prop.narrowEnd": "Vég szélessége",
   "prop.narrowStart": "Kezdete (%)",

@@ -3674,6 +3674,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "โค้งจากกึ่งกลาง (คงความลาด)",
   "slope.fromArchHint": "ความลาดคงเดิม ส่วนความโค้งด้านล่างจะดัดให้โค้งเท่ากันรอบกึ่งกลาง",
   "inspector.narrow": "เรียวไปตามแนว",
+  "inspector.deformUnderTexture": "ชิ้นงานนี้มีลวดลายอยู่ จึงเปลี่ยนค่าเหล่านี้ไม่ได้ คลิก \"เอาลวดลายออก\" (Alt+X) เปลี่ยนค่า แล้วใส่ลวดลายกลับเข้าไปใหม่",
   "prop.narrowSide": "ปลายด้านแคบ",
   "prop.narrowEnd": "ความกว้างปลาย",
   "prop.narrowStart": "เริ่มที่ (%)",

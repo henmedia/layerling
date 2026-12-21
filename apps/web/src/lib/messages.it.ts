@@ -3756,6 +3756,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Arcuata dal centro (la pendenza resta)",
   "slope.fromArchHint": "La pendenza resta com'è; la curva qui sotto la incurva in modo uguale attorno al suo centro.",
   "inspector.narrow": "Restringi lungo",
+  "inspector.deformUnderTexture": "Il corpo ha una texture, quindi questi valori non si possono cambiare. Fai clic su «Rimuovi texture» (Alt+X), cambiali e rimetti la texture.",
   "prop.narrowSide": "Estremità più stretta",
   "prop.narrowEnd": "Larghezza dell'estremità",
   "prop.narrowStart": "Inizia da (%)",

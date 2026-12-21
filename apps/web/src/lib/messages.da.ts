@@ -4220,6 +4220,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Buet fra midten (hældningen bliver)",
   "slope.fromArchHint": "Hældningen bliver, som den er; kurven nedenfor buer den jævnt om dens midte.",
   "inspector.narrow": "Indsnævring på langs",
+  "inspector.deformUnderTexture": "Kroppen har en struktur, så disse værdier kan ikke ændres. Klik på \"Fjern struktur\" (Alt+X), ændr dem, og læg strukturen på igen.",
   "prop.narrowSide": "Smal ende",
   "prop.narrowEnd": "Bredde i enden",
   "prop.narrowStart": "Starter ved (%)",

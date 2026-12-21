@@ -3690,6 +3690,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "slope.from.arch": "Gewölbt aus der Mitte (Neigung bleibt)",
   "slope.fromArchHint": "Die Neigung bleibt; die Krümmung unten biegt sie symmetrisch von ihrer Mitte aus.",
   "inspector.narrow": "Zulaufen in der Länge",
+  "inspector.deformUnderTexture": "Der Körper trägt eine Oberfläche, darum lassen sich diese Werte nicht ändern. „Oberfläche entfernen“ (Alt+X), ändern, dann die Oberfläche wieder auflegen.",
   "prop.narrowSide": "Schmales Ende",
   "prop.narrowEnd": "Breite am Ende",
   "prop.narrowStart": "Beginnt bei (%)",

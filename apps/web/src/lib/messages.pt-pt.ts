@@ -3674,6 +3674,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Arqueado a partir do meio (mantém a inclinação)",
   "slope.fromArchHint": "A inclinação mantém-se; a curvatura definida abaixo cria um arco simétrico em torno do meio.",
   "inspector.narrow": "Estreitar ao longo",
+  "inspector.deformUnderTexture": "O corpo tem uma textura, por isso estes valores não podem mudar. Clique em \"Remover textura\" (Alt+X), altere-os e volte a aplicar a textura.",
   "prop.narrowSide": "Extremidade mais estreita",
   "prop.narrowEnd": "Largura da extremidade",
   "prop.narrowStart": "Início em (%)",

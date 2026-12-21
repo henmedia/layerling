@@ -3674,6 +3674,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "가운데 기준 아치형 (경사 유지)",
   "slope.fromArchHint": "경사는 그대로 유지한 채 아래 곡률 값에 따라 가운데를 중심으로 고르게 아치형을 만듭니다.",
   "inspector.narrow": "길이 방향 폭 좁히기",
+  "inspector.deformUnderTexture": "이 몸체에는 텍스처가 있어 이 값들을 바꿀 수 없습니다. \"텍스처 제거\"(Alt+X)를 누르고 값을 바꾼 뒤 텍스처를 다시 적용하세요.",
   "prop.narrowSide": "좁은 쪽 끝",
   "prop.narrowEnd": "끝 너비",
   "prop.narrowStart": "시작 위치 (%)",

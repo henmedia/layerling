@@ -3763,6 +3763,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Välvd från mitten (lutningen behålls)",
   "slope.fromArchHint": "Lutningen behålls som den är; kurvan nedan välver den jämnt runt mitten.",
   "inspector.narrow": "Smalna av längs med",
+  "inspector.deformUnderTexture": "Kroppen har en struktur, så de här värdena kan inte ändras. Klicka på ”Ta bort struktur” (Alt+X), ändra dem och lägg sedan på strukturen igen.",
   "prop.narrowSide": "Smal ände",
   "prop.narrowEnd": "Ändbredd",
   "prop.narrowStart": "Börjar vid (%)",

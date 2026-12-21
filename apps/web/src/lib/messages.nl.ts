@@ -3691,6 +3691,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "slope.from.arch": "Gewelfd vanuit het midden (helling blijft)",
   "slope.fromArchHint": "De helling blijft; de kromming hieronder buigt haar symmetrisch vanuit het midden.",
   "inspector.narrow": "Versmalling in de lengte",
+  "inspector.deformUnderTexture": "Het lichaam heeft een structuur, dus deze waarden kunnen niet veranderen. Klik op ‘Structuur verwijderen’ (Alt+X), wijzig ze en breng de structuur daarna opnieuw aan.",
   "prop.narrowSide": "Smal uiteinde",
   "prop.narrowEnd": "Breedte aan het eind",
   "prop.narrowStart": "Begint bij (%)",

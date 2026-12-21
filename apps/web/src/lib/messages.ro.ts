@@ -3833,6 +3833,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "Arcuit de la mijloc (panta se păstrează)",
   "slope.fromArchHint": "Panta rămâne așa cum este; curba de dedesubt o arcuiește uniform în jurul mijlocului ei.",
   "inspector.narrow": "Îngustare pe lungime",
+  "inspector.deformUnderTexture": "Corpul are o textură, deci aceste valori nu se pot schimba. Faceți clic pe „Elimină textura” (Alt+X), schimbați-le, apoi puneți textura din nou.",
   "prop.narrowSide": "Capătul îngust",
   "prop.narrowEnd": "Lățimea capătului",
   "prop.narrowStart": "Începe la (%)",

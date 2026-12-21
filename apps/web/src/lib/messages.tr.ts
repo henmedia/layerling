@@ -3674,6 +3674,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "slope.from.arch": "Ortadan kemerli (eğim korunur)",
   "slope.fromArchHint": "Eğim olduğu gibi kalır; alttaki eğri ortası etrafında eşit şekilde kemer oluşturur.",
   "inspector.narrow": "Boyunca daralma",
+  "inspector.deformUnderTexture": "Gövdede doku var, bu yüzden bu değerler değiştirilemez. \"Dokuyu kaldır\"a (Alt+X) tıklayın, değiştirin, sonra dokuyu yeniden uygulayın.",
   "prop.narrowSide": "Dar uç",
   "prop.narrowEnd": "Uç genişliği",
   "prop.narrowStart": "Başlangıç (%)",

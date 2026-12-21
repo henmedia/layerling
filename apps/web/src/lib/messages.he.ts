@@ -3826,6 +3826,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "slope.from.arch": "קשת מהאמצע (השיפוע נשמר)",
   "slope.fromArchHint": "השיפוע נשאר כמו שהוא; העקומה שמתחתיו מקשתת אותו באופן שווה סביב האמצע שלו.",
   "inspector.narrow": "היצרות לאורך",
+  "inspector.deformUnderTexture": "על הגוף יש מרקם, ולכן אי אפשר לשנות ערכים אלה. לחצו על „הסרת מרקם” (Alt+X), שנו אותם ואז החילו את המרקם מחדש.",
   "prop.narrowSide": "הקצה הצר",
   "prop.narrowEnd": "רוחב הקצה",
   "prop.narrowStart": "מתחיל ב- (%)",
