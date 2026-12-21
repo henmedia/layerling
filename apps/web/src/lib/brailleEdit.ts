@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { BRAILLE_KEYS, brailleNaturalSize, brailleSettings, type BrailleFields } from "@/lib/braille";
+import { BRAILLE_KEYS, brailleNaturalSize, brailleSettings, normalizeBrailleNumber, type BrailleFields } from "@/lib/braille";
 import { brailleFromSize } from "@/lib/brailleResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -8,8 +8,9 @@ function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
   return transformMesh({ name: "point", vertices: [point], faces: [] }, shape).vertices[0];
 }
 
-function marginResetPatch(change: BrailleFields): BrailleFields {
+function marginResetPatch(shape: BrailleFields, change: BrailleFields): BrailleFields {
   if (!("brailleMargin" in change)) return {};
+  if (Math.abs(normalizeBrailleNumber("brailleMargin", change.brailleMargin) - brailleSettings(shape).brailleMargin) <= 1e-6) return {};
   return {
     ...("braillePlateWidth" in change ? {} : { braillePlateWidth: undefined }),
     ...("braillePlateDepth" in change ? {} : { braillePlateDepth: undefined }),
@@ -23,7 +24,7 @@ function marginResetPatch(change: BrailleFields): BrailleFields {
  * changing the text or dot spacing keeps explicit plate sizes (growing to fit if the grid exceeds them).
  */
 export function brailleSettingsPatch(shape: WorkplaneShape, change: BrailleFields): Partial<WorkplaneShape> {
-  const settings = brailleSettings({ ...shape, ...marginResetPatch(change), ...change });
+  const settings = brailleSettings({ ...shape, ...marginResetPatch(shape, change), ...change });
   const after = brailleNaturalSize(settings);
   const sized = {
     ...shape,
@@ -50,7 +51,7 @@ export function brailleSettingsPatch(shape: WorkplaneShape, change: BrailleField
 /** MCP `update_object` patch for a braille shape: normalizes settings, maps optional size requests to independent plate width/depth/thickness, keeps explicit placement. */
 export function brailleUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const change = Object.fromEntries(BRAILLE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrailleFields;
-  const reset = marginResetPatch(change);
+  const reset = marginResetPatch(shape, change);
   const baseFields: BrailleFields = { ...shape, ...reset, ...change };
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
