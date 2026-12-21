@@ -18,8 +18,8 @@ const INVERTS = [
  * directions shown and ticked are those of the way the mouse is read right now, WebHID or game controller (#1871, #2257).
  * Its own speed slider sits below them (#2010): Zoom speed and Pan speed are for the regular mouse only.
  *
- * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While its
- * server drives the view it is the way the directions and the speed are set for.
+ * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While it is
+ * ticked the page reads the mouse no other way (Issue #2257), so it is the way the directions and the speed are set for.
  */
 export function SpaceMouseSetting() {
   const [supported, setSupported] = useState(false);
@@ -31,9 +31,9 @@ export function SpaceMouseSetting() {
   const driverSettings = useSpaceMouseDriverSettings();
   const driver = useSpaceMouseDriverStatus();
   const driverActive = driverSettings.enabled && driver.state === "connected";
-  // 3DxWare comes first, as in the editor: then the directions shown and ticked are its own.
-  const activeWay: SpaceMouseWay = driverActive ? "3dx" : way;
-  const controlsVisible = supported || driverActive || activeWay === "pad";
+  // 3DxWare ticked leaves no other way, as in the editor: then the directions shown and ticked are its own.
+  const activeWay: SpaceMouseWay = driverSettings.enabled ? "3dx" : way;
+  const controlsVisible = supported || driverSettings.enabled || activeWay === "pad";
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);

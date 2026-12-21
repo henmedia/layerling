@@ -260,10 +260,22 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
   }
 }
 
+/** Calls the listener whenever "Through 3DxWare" is ticked or unticked; returns the way to stop. */
+export function onSpaceMouseDriverSettingsChange(listener: () => void): () => void {
+  settingsListeners.add(listener);
+  return () => { settingsListeners.delete(listener); };
+}
+
+/**
+ * Whether "Through 3DxWare" is ticked. Then the page does not read the 3D mouse itself at all, over WebHID or as a game
+ * controller, whether 3DxWare is connected yet or not: nobody steers with a game controller and a 3D mouse at once, and
+ * a second reader beside 3DxWare could move the view twice for one push of the cap (Issue #2257). Unticked, the page
+ * reads the mouse itself again.
+ */
+export function spaceMouseDriverEnabled(): boolean {
+  return currentSpaceMouseDriverSettings().enabled;
+}
+
 export function useSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
-  return useSyncExternalStore(
-    (listener) => { settingsListeners.add(listener); return () => { settingsListeners.delete(listener); }; },
-    currentSpaceMouseDriverSettings,
-    () => OFF_SETTINGS,
-  );
+  return useSyncExternalStore(onSpaceMouseDriverSettingsChange, currentSpaceMouseDriverSettings, () => OFF_SETTINGS);
 }
