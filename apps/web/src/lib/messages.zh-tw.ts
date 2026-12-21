@@ -6978,7 +6978,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "檢視立方體側面鎖定檢視",
   "workspace.viewCubeLocksSideViewHint": "點擊檢視立方體的側面或按 1 到 6 鍵，會將檢視以平面鎖定在該側面，直到按 Esc、點擊鎖圖示或再次點擊同一側面解除。關閉時，轉向該側面後可立即自由旋轉。適用於此瀏覽器中的所有設計。",
   "workspace.viewCentredOnOpenArea": "視圖置中於未遮擋區域",
-  "workspace.viewCentredOnOpenAreaHint": "3D 視圖以屬性面板未遮擋部分的中心為中心，讓模型位於可見區域的正中，線條筆直向前延伸，而不是偏向面板後方。面板開啟、關閉或移動時，視圖會平順跟隨。適用於此瀏覽器中的所有設計。",
+  "workspace.viewCentredOnOpenAreaHint": "3D 視圖以屬性面板未遮擋部分的中心為中心，讓模型位於可見區域的正中，線條筆直向前延伸，而不是偏向面板後方。未選取任何物件時也會為面板保留位置，因此選取時視圖保持不動；只有最小化或移動面板時，視圖才會平順移動。適用於此瀏覽器中的所有設計。",
   "workspace.startView": "起始視圖",
   "workspace.startViewHint": "新設計開啟時的角度，也是「回到預設視角」返回的角度。先把視圖轉到你喜歡的樣子，再使用目前視圖。適用於此瀏覽器中的所有設計。",
   "workspace.startViewUseCurrent": "使用目前視圖",

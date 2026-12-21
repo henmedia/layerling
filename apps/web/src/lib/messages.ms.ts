@@ -6970,7 +6970,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Sisi kiub paparan mengunci paparan",
   "workspace.viewCubeLocksSideViewHint": "Klik pada sisi kiub paparan, atau kekunci 1 hingga 6, mengekalkan paparan rata pada sisi itu sehingga anda melepaskannya dengan Esc, ikon kunci atau sisi yang sama lagi. Apabila dimatikan, paparan terus bebas diputar. Terpakai untuk semua reka bentuk dalam pelayar ini.",
   "workspace.viewCentredOnOpenArea": "Pusatkan paparan pada kawasan terbuka",
-  "workspace.viewCentredOnOpenAreaHint": "Paparan 3D berpusat pada bahagian yang dibiarkan terbuka oleh panel sifat, jadi model berada di tengah-tengah apa yang anda lihat dan garisannya lurus ke hadapan, bukan ke belakang panel. Paparan meluncur apabila panel dibuka, ditutup atau dialihkan. Terpakai untuk semua reka bentuk dalam pelayar ini.",
+  "workspace.viewCentredOnOpenAreaHint": "Paparan 3D berpusat pada bahagian yang dibiarkan terbuka oleh panel sifat, jadi model berada di tengah-tengah apa yang anda lihat dan garisannya lurus ke hadapan, bukan ke belakang panel. Ruang panel dikekalkan walaupun tiada apa dipilih, jadi paparan tidak bergerak apabila anda memilih; ia meluncur hanya apabila anda mengecilkan atau mengalihkan panel. Terpakai untuk semua reka bentuk dalam pelayar ini.",
   "workspace.startView": "Paparan permulaan",
   "workspace.startViewHint": "Sudut paparan ketika reka bentuk baharu dibuka dan apabila Paparan utama dipilih. Putar paparan mengikut kehendak anda, kemudian gunakan paparan semasa. Digunakan untuk semua reka bentuk dalam pelayar ini.",
   "workspace.startViewUseCurrent": "Gunakan paparan semasa",

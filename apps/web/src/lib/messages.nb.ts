@@ -6970,7 +6970,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Sidene på visningskuben låser visningen",
   "workspace.viewCubeLocksSideViewHint": "Et klikk på en side av visningskuben, eller tastene 1 til 6, holder visningen flat mot den siden til du slipper den med Esc, låsen eller samme side igjen. Slått av kan visningen roteres fritt med en gang. Gjelder alle design i denne nettleseren.",
   "workspace.viewCentredOnOpenArea": "Sentrer visningen på det frie området",
-  "workspace.viewCentredOnOpenAreaHint": "3D-visningen sentreres på delen egenskapspanelet lar være fri, så modellen ligger midt i det du ser, og linjene går rett fram i stedet for inn bak panelet. Visningen glir med når panelet åpnes, lukkes eller flyttes. Gjelder alle design i denne nettleseren.",
+  "workspace.viewCentredOnOpenAreaHint": "3D-visningen sentreres på delen egenskapspanelet lar være fri, så modellen ligger midt i det du ser, og linjene går rett fram i stedet for inn bak panelet. Plassen holdes fri også når ingenting er merket, så ingenting flytter seg når du merker; visningen glir bare når du minimerer eller flytter panelet. Gjelder alle design i denne nettleseren.",
   "workspace.startView": "Startvisning",
   "workspace.startViewHint": "Vinkelen nye design åpnes i og Hjem går tilbake til. Drei visningen slik du vil ha den, og bruk deretter gjeldende visning. Gjelder for alle design i denne nettleseren.",
   "workspace.startViewUseCurrent": "Bruk gjeldende visning",

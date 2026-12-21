@@ -6989,7 +6989,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.viewCubeLocksSideView": "Zijden van de weergavekubus vergrendelen het beeld",
   "workspace.viewCubeLocksSideViewHint": "Een klik op een zijde van de weergavekubus, of de toetsen 1 t/m 6, houdt het beeld vlak op die zijde totdat je het loslaat met Esc, het slotje of dezelfde zijde opnieuw. Uit draait het beeld naar die zijde en blijft meteen vrij te draaien. Geldt voor alle ontwerpen in deze browser.",
   "workspace.viewCentredOnOpenArea": "Weergave centreren op het vrije gebied",
-  "workspace.viewCentredOnOpenAreaHint": "De 3D-weergave centreert op het deel dat het eigenschappenpaneel vrijlaat, zodat het model midden in wat je ziet staat en de lijnen recht naar voren lopen in plaats van achter het paneel. De weergave glijdt mee als het paneel opent, sluit of verplaatst wordt. Geldt voor alle ontwerpen in deze browser.",
+  "workspace.viewCentredOnOpenAreaHint": "De 3D-weergave centreert op het deel dat het eigenschappenpaneel vrijlaat, zodat het model midden in wat je ziet staat en de lijnen recht naar voren lopen in plaats van achter het paneel. De ruimte blijft ook vrij als er niets is geselecteerd, dus bij het selecteren verschuift er niets; de weergave glijdt alleen als je het paneel minimaliseert of verplaatst. Geldt voor alle ontwerpen in deze browser.",
   "workspace.startView": "Startweergave",
   "workspace.startViewHint": "De hoek waarin nieuwe ontwerpen openen en waar Startpositie naar terugkeert. Draai de weergave zoals je wilt en neem dan de huidige weergave. Geldt voor alle ontwerpen in deze browser.",
   "workspace.startViewUseCurrent": "Huidige weergave nemen",

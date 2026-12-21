@@ -7145,7 +7145,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.viewCubeLocksSideView": "Strany kostky pohledu zamknou pohled",
   "workspace.viewCubeLocksSideViewHint": "Klik na stranu kostky pohledu, nebo klávesy 1 až 6, podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou Esc, kliknutím na zámek nebo na stejnou stranu. Vypnuto lze pohledem hned otáčet. Platí pro všechny návrhy v tomto prohlížeči.",
   "workspace.viewCentredOnOpenArea": "Vystředit pohled na volnou plochu",
-  "workspace.viewCentredOnOpenAreaHint": "3D pohled se vystředí na část, kterou panel vlastností nechává volnou, takže model leží uprostřed toho, co vidíte, a jeho čáry vedou rovně dopředu místo za panel. Pohled se plynule posune, když se panel otevře, zavře nebo přesune. Platí pro všechny návrhy v tomto prohlížeči.",
+  "workspace.viewCentredOnOpenAreaHint": "3D pohled se vystředí na část, kterou panel vlastností nechává volnou, takže model leží uprostřed toho, co vidíte, a jeho čáry vedou rovně dopředu místo za panel. Místo pro panel zůstává volné, i když není nic vybráno, takže se při výběru nic nepohne; pohled se posune jen tehdy, když panel minimalizujete nebo přesunete. Platí pro všechny návrhy v tomto prohlížeči.",
   "workspace.startView": "Úvodní pohled",
   "workspace.startViewHint": "Úhel, ve kterém se otevírají nové návrhy a na který se vrací Domů. Natočte pohled podle sebe a pak použijte aktuální pohled. Platí pro všechny návrhy v tomto prohlížeči.",
   "workspace.startViewUseCurrent": "Použít aktuální pohled",

@@ -6970,7 +6970,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Näkymäkuution sivut lukitsevat näkymän",
   "workspace.viewCubeLocksSideViewHint": "Näkymäkuution sivun napsautus tai näppäimet 1–6 pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen Esc-näppäimellä, lukosta tai samalta sivulta uudelleen. Pois päältä näkymää voi kääntää heti vapaasti. Koskee kaikkia tämän selaimen malleja.",
   "workspace.viewCentredOnOpenArea": "Keskitä näkymä vapaalle alueelle",
-  "workspace.viewCentredOnOpenAreaHint": "3D-näkymä keskittyy siihen osaan, jonka ominaisuuspaneeli jättää vapaaksi: malli on keskellä näkemääsi ja sen viivat jatkuvat suoraan eteenpäin eivätkä katoa paneelin taakse. Näkymä liukuu mukana, kun paneeli avautuu, sulkeutuu tai sitä siirretään. Koskee kaikkia tämän selaimen malleja.",
+  "workspace.viewCentredOnOpenAreaHint": "3D-näkymä keskittyy siihen osaan, jonka ominaisuuspaneeli jättää vapaaksi: malli on keskellä näkemääsi ja sen viivat jatkuvat suoraan eteenpäin eivätkä katoa paneelin taakse. Paneelin tila pidetään vapaana myös silloin, kun mitään ei ole valittu, joten näkymä ei liiku valitessa; se liukuu vain, kun pienennät tai siirrät paneelin. Koskee kaikkia tämän selaimen malleja.",
   "workspace.startView": "Aloitusnäkymä",
   "workspace.startViewHint": "Kulma, jossa uudet suunnitelmat avautuvat ja johon Home-näppäin palaa. Käännä näkymä haluamaasi kulmaan ja käytä sitten nykyistä näkymää. Koskee jokaista suunnitelmaa tässä selaimessa.",
   "workspace.startViewUseCurrent": "Käytä nykyistä näkymää",

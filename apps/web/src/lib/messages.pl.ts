@@ -7301,7 +7301,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.viewCubeLocksSideView": "Ściany kostki widoku blokują widok",
   "workspace.viewCubeLocksSideViewHint": "Kliknięcie ściany kostki widoku lub klawisze od 1 do 6 utrzymują widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem Esc, kłódką lub ponownym kliknięciem tej samej ściany. Wyłączone pozwala od razu swobodnie obracać widok. Obowiązuje dla wszystkich projektów w tej przeglądarce.",
   "workspace.viewCentredOnOpenArea": "Wyśrodkuj widok na wolnym obszarze",
-  "workspace.viewCentredOnOpenAreaHint": "Widok 3D wyśrodkowuje się na części, którą panel właściwości zostawia wolną, więc model leży pośrodku tego, co widzisz, a jego linie biegną prosto przed siebie zamiast za panel. Widok płynnie się przesuwa, gdy panel się otwiera, zamyka lub zostaje przesunięty. Obowiązuje dla wszystkich projektów w tej przeglądarce.",
+  "workspace.viewCentredOnOpenAreaHint": "Widok 3D wyśrodkowuje się na części, którą panel właściwości zostawia wolną, więc model leży pośrodku tego, co widzisz, a jego linie biegną prosto przed siebie zamiast za panel. Miejsce na panel pozostaje wolne także wtedy, gdy nic nie jest zaznaczone, więc przy zaznaczaniu nic się nie przesuwa; widok przesuwa się tylko po zminimalizowaniu lub przeniesieniu panelu. Obowiązuje dla wszystkich projektów w tej przeglądarce.",
   "workspace.startView": "Widok startowy",
   "workspace.startViewHint": "Kąt, w jakim otwierają się nowe projekty i do którego wraca Widok początkowy. Obróć widok tak, jak lubisz, a potem użyj bieżącego widoku. Dotyczy wszystkich projektów w tej przeglądarce.",
   "workspace.startViewUseCurrent": "Użyj bieżącego widoku",

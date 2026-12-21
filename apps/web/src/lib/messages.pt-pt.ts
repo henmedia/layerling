@@ -6970,7 +6970,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Lados do cubo de vista bloqueiam a vista",
   "workspace.viewCubeLocksSideViewHint": "Um clique num lado do cubo de vista, ou as teclas 1 a 6, mantém a vista plana desse lado até a libertar com Esc, no cadeado ou no mesmo lado novamente. Desligado, a vista roda para esse lado e fica logo livre para orbitar. Aplica-se a todos os projetos neste navegador.",
   "workspace.viewCentredOnOpenArea": "Centrar a vista na área livre",
-  "workspace.viewCentredOnOpenAreaHint": "A vista 3D centra-se na parte que o painel de propriedades deixa livre, para que o modelo fique no meio do que se vê e as suas linhas sigam em frente em vez de desaparecerem atrás do painel. A vista desliza quando o painel abre, fecha ou é movido. Aplica-se a todos os projetos neste navegador.",
+  "workspace.viewCentredOnOpenAreaHint": "A vista 3D centra-se na parte que o painel de propriedades deixa livre, para que o modelo fique no meio do que se vê e as suas linhas sigam em frente em vez de desaparecerem atrás do painel. O espaço dele fica reservado mesmo sem nada selecionado, por isso a vista não se mexe ao selecionar; só desliza quando minimiza ou move o painel. Aplica-se a todos os projetos neste navegador.",
   "workspace.startView": "Vista inicial",
   "workspace.startViewHint": "O ângulo em que os novos projetos abrem e ao qual o botão Início regressa. Roda a vista como preferires e depois usa a vista atual. Aplica-se a todos os projetos neste navegador.",
   "workspace.startViewUseCurrent": "Usar vista atual",

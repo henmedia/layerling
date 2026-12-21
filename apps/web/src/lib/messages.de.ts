@@ -6988,7 +6988,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.viewCubeLocksSideView": "Seiten im Ansichtswürfel halten die Ansicht fest",
   "workspace.viewCubeLocksSideViewHint": "Ein Klick auf eine Seite des Ansichtswürfels, oder die Tasten 1 bis 6, hält die Ansicht flach auf dieser Seite, bis du sie mit Esc, dem Schloss oder derselben Seite wieder löst. Aus lässt sich die Ansicht sofort frei drehen. Gilt für alle Entwürfe in diesem Browser.",
   "workspace.viewCentredOnOpenArea": "Ansicht auf den freien Bereich zentrieren",
-  "workspace.viewCentredOnOpenAreaHint": "Die 3D-Ansicht zentriert sich auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und seine Linien laufen geradeaus statt hinter das Feld. Die Ansicht gleitet mit, wenn das Feld auf- oder zugeht oder verschoben wird. Gilt für alle Entwürfe in diesem Browser.",
+  "workspace.viewCentredOnOpenAreaHint": "Die 3D-Ansicht zentriert sich auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und seine Linien laufen geradeaus statt hinter das Feld. Der Platz bleibt auch frei, solange nichts ausgewählt ist, sodass beim Auswählen nichts wandert; die Ansicht gleitet nur, wenn du das Feld einklappst oder verschiebst. Gilt für alle Entwürfe in diesem Browser.",
   "workspace.startView": "Startansicht",
   "workspace.startViewHint": "Der Blickwinkel, in dem neue Entwürfe öffnen und zu dem die Ausgangsansicht zurückkehrt. Dreh die Ansicht, wie du sie magst, und übernimm dann die aktuelle Ansicht. Gilt für alle Entwürfe in diesem Browser.",
   "workspace.startViewUseCurrent": "Aktuelle Ansicht nehmen",

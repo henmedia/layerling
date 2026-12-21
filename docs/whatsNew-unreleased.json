@@ -111,9 +111,9 @@
       "de": "Die Ansicht zentriert sich auf den freien Bereich"
     },
     "body": {
-      "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. It glides along when the panel opens or closes. Switch it off under Settings → Appearance: Centre the view on the open area.",
-      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Visningen glider med, når panelet åbnes eller lukkes. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
-      "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Sie gleitet mit, wenn das Feld auf- oder zugeht. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
+      "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. Selecting a part moves nothing: the panel's room is kept free all along. Switch it off under Settings → Appearance: Centre the view on the open area.",
+      "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Intet flytter sig, når du markerer: pladsen til panelet holdes fri hele tiden. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
+      "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Beim Auswählen wandert nichts: Der Platz für das Feld bleibt die ganze Zeit frei. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
     },
     "guide": {
       "section": "settingsAppearance"

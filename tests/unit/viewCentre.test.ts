@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyViewCentre, cameraRightInset, coveredRightInset, glideInset, LENS_HOLD_AFTER_POINTER_MS, lensMayGlide, MAX_COVERED_SHARE, withLensCentred } from "@/components/workplane/viewCentre";
+import { applyViewCentre, cameraRightInset, coveredRightInset, glideInset, LENS_HOLD_AFTER_POINTER_MS, lensMayGlide, MAX_COVERED_SHARE, withLensCentred, DOCKED_PANEL_WIDTH, INSPECTOR_POSITION_KEY, reservedRightInset, watchViewCover } from "@/components/workplane/viewCentre";
 import { frameBoundsToView, updateCameraViewport, type CameraRig } from "@/components/workplane/cameraRig";
 import { useHeldPointers } from "@/components/workplane/TransformOverlay";
 import { act, createElement } from "react";
@@ -66,6 +66,43 @@ describe("the view centred on its open area", () => {
     expect(coveredRightInset(view, [{ left: 300, right: 620, top: 0, bottom: 600 }])).toBe(0);
     expect(coveredRightInset(view, [{ left: 680, right: 1000, top: 0, bottom: 600 }, { left: 600, right: 1001, top: 0, bottom: 500 }])).toBe(400);
     expect(coveredRightInset(view, [{ left: 0, right: 1000, top: 0, bottom: 600 }])).toBe(1000 * MAX_COVERED_SHARE);
+  });
+
+  it("keeps the panel's room while nothing is selected, unless it is loose, away or too wide for the view", () => {
+    const view = { left: 0, right: 1000, top: 0, bottom: 600 };
+    expect(reservedRightInset(view)).toBe(DOCKED_PANEL_WIDTH);
+    expect(reservedRightInset({ ...view, right: DOCKED_PANEL_WIDTH * 2 - 1 })).toBe(0);
+    window.localStorage.setItem(INSPECTOR_POSITION_KEY, JSON.stringify({ left: 40, top: 60 }));
+    expect(reservedRightInset(view)).toBe(0);
+    window.localStorage.removeItem(INSPECTOR_POSITION_KEY);
+    document.documentElement.setAttribute("data-view-mode", "presentation");
+    expect(reservedRightInset(view)).toBe(0);
+    document.documentElement.removeAttribute("data-view-mode");
+    expect(reservedRightInset(view)).toBe(DOCKED_PANEL_WIDTH);
+  });
+
+  it("reports the same width before and after a panel comes, and none for a minimized one", async () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    const stage = document.createElement("main");
+    const view = document.createElement("div");
+    stage.append(view);
+    view.getBoundingClientRect = () => ({ left: 0, right: 1000, top: 0, bottom: 600 } as DOMRect);
+    const seen: number[] = [];
+    const stop = watchViewCover(view, stage, (inset) => seen.push(inset));
+    const panel = document.createElement("aside");
+    panel.className = "shape-inspector";
+    panel.getBoundingClientRect = () => ({ left: 680, right: 1000, top: 0, bottom: 600 } as DOMRect);
+    stage.append(panel);
+    await Promise.resolve();
+    panel.remove();
+    await Promise.resolve();
+    expect(seen).toEqual([320]);
+    panel.classList.add("minimized");
+    stage.append(panel);
+    await Promise.resolve();
+    expect(seen).toEqual([320, 0]);
+    stop();
+    vi.unstubAllGlobals();
   });
 
   it("glides to a new width and settles on it", () => {

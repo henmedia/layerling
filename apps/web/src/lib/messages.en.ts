@@ -6989,7 +6989,7 @@ export const MESSAGES_EN = {
   "workspace.viewCubeLocksSideView": "View cube sides lock the view",
   "workspace.viewCubeLocksSideViewHint": "A click on a side of the view cube, or the keys 1 to 6, holds the view flat to that side until you release it with Esc, the lock or the same side again. Off, the view turns to that side and stays free to orbit right away. Holds for every design in this browser.",
   "workspace.viewCentredOnOpenArea": "Centre the view on the open area",
-  "workspace.viewCentredOnOpenAreaHint": "The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what you see and its lines run straight ahead instead of off behind the panel. The view glides along when the panel opens, closes or is moved. Holds for every design in this browser.",
+  "workspace.viewCentredOnOpenAreaHint": "The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what you see and its lines run straight ahead instead of off behind the panel. Its room is kept while nothing is selected too, so the view stays put when you select; it glides only when you minimize the panel or move it. Holds for every design in this browser.",
   "workspace.startView": "Start view",
   "workspace.startViewHint": "The angle new designs open in and Home goes back to. Turn the view the way you like it, then use the current view. Applies to every design in this browser.",
   "workspace.startViewUseCurrent": "Use current view",

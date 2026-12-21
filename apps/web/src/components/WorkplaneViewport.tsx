@@ -5314,6 +5314,11 @@ export function WorkplaneViewport({
     const stopWatchingCover = stage instanceof HTMLElement
       ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.needsRender = true; })
       : () => {};
+    // The view opens centred already: only what changes later glides.
+    if (workspaceRef.current.viewCentredOnOpenArea !== false && coverTarget > 0) {
+      coverShown = coverTarget;
+      applyViewCentre(state.camera, host.clientWidth, host.clientHeight, coverShown);
+    }
 
     // A 3D mouse through 3DxWare moves this view (spaceMouseConnection.ts): 3DxWare reads the camera and hands back the
     // next one. It follows the same rules as the other ways of the 3D mouse (useSpaceMouse): not while a drag of the

@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { parsePanelPosition } from "@/lib/panelPosition";
+import { VIEW_MODE_ATTRIBUTE } from "@/lib/viewMode";
 
 /**
  * The 3D view centred on the part of it that is not covered. The properties panel lies over the right side of the
@@ -6,8 +8,9 @@ import * as THREE from "three";
  * vanishing point behind the panel, so the horizon looks tilted although the camera is not rolled. The lens is
  * shifted instead (three.js' view offset): the middle of the open area becomes the middle of the picture, without
  * moving the camera or changing the size things are drawn at. Picking, the pointer and the overlays go through the
- * camera's projection and follow on their own. The shift follows the panel: it glides when the panel opens, closes,
- * is minimized or dragged loose. Setting "Centre the view on the open area" (on by default).
+ * camera's projection and follow on their own. The panel's room is kept while nothing is selected too, so selecting
+ * never moves the picture (quadcom, on #2927); it glides only when the panel is minimized, dragged loose or docked
+ * again. Setting "Centre the view on the open area" (on by default).
  */
 
 /** Pixels the open area's middle lies left of the view's middle; kept on the camera so a resize or a switch of the projection keeps it. */
@@ -67,6 +70,11 @@ export function withLensCentred<T>(camera: THREE.PerspectiveCamera | THREE.Ortho
 /** At most this share of the view counts as covered, so a panel on a narrow window does not push the centre off the edge. */
 export const MAX_COVERED_SHARE = 0.6;
 
+/** The properties panel's width where the stylesheet docks it (globals.css, `.shape-inspector`). */
+export const DOCKED_PANEL_WIDTH = 320;
+/** Where a properties panel dragged loose keeps its spot; docked, there is none. */
+export const INSPECTOR_POSITION_KEY = "layerling.editor.inspectorPosition";
+
 type Box = { left: number; right: number; top: number; bottom: number };
 
 /**
@@ -87,6 +95,22 @@ export function coveredRightInset(view: Box, panels: Box[]): number {
   return THREE.MathUtils.clamp(inset, 0, width * MAX_COVERED_SHARE);
 }
 
+/**
+ * The width to keep free while no panel is there: what the docked panel will cover when something is selected.
+ * Nothing while the panel was dragged loose, in the preview and the presentation (they have none), and in a view too
+ * narrow to give it up (on a phone the panel lies over the whole view instead).
+ */
+export function reservedRightInset(view: Box): number {
+  if (document.documentElement.hasAttribute(VIEW_MODE_ATTRIBUTE)) return 0;
+  if (view.right - view.left < DOCKED_PANEL_WIDTH * 2) return 0;
+  try {
+    if (parsePanelPosition(window.localStorage.getItem(INSPECTOR_POSITION_KEY))) return 0;
+  } catch {
+    // Storage is not to be had: the panel is docked.
+  }
+  return coveredRightInset(view, [{ ...view, left: view.right - DOCKED_PANEL_WIDTH }]);
+}
+
 /** The shift a frame later: it glides to the panel's new width in about a tenth of a second, as the panel's own changes take. */
 export function glideInset(current: number, target: number, seconds: number): number {
   if (!(seconds > 0)) return current;
@@ -97,16 +121,18 @@ export function glideInset(current: number, target: number, seconds: number): nu
 /**
  * Watches the panels that lie over the view inside `container` (elements with the class `shape-inspector` that are
  * not dragged loose or minimized) and calls `onChange` with the covered width whenever it may have changed: a panel
- * comes or goes, is minimized, dragged loose or resized, or the view itself is resized. Returns the way to stop.
+ * comes or goes, is minimized, dragged loose or resized, the view itself is resized, or the preview or presentation
+ * starts or ends. With no panel there at all, it reports the room the panel will take. Returns the way to stop.
  */
 export function watchViewCover(view: HTMLElement, container: HTMLElement, onChange: (inset: number) => void): () => void {
   if (typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return () => {};
   let watched: Element[] = [];
   let last = -1;
   const measure = () => {
-    const panels = Array.from(container.querySelectorAll(".shape-inspector"))
-      .filter((panel) => !panel.classList.contains("floating") && !panel.classList.contains("minimized"));
-    const inset = coveredRightInset(view.getBoundingClientRect(), panels.map((panel) => panel.getBoundingClientRect()));
+    const all = Array.from(container.querySelectorAll(".shape-inspector"));
+    const panels = all.filter((panel) => !panel.classList.contains("floating") && !panel.classList.contains("minimized"));
+    const box = view.getBoundingClientRect();
+    const inset = all.length === 0 ? reservedRightInset(box) : coveredRightInset(box, panels.map((panel) => panel.getBoundingClientRect()));
     if (Math.abs(inset - last) >= 0.5) {
       last = inset;
       onChange(inset);
@@ -125,10 +151,13 @@ export function watchViewCover(view: HTMLElement, container: HTMLElement, onChan
   };
   const children = new MutationObserver(rewatch);
   children.observe(container, { childList: true });
+  const modes = new MutationObserver(measure);
+  modes.observe(document.documentElement, { attributes: true, attributeFilter: [VIEW_MODE_ATTRIBUTE] });
   sizes.observe(view);
   rewatch();
   return () => {
     children.disconnect();
+    modes.disconnect();
     classes.disconnect();
     sizes.disconnect();
   };

@@ -6970,7 +6970,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "뷰 큐브 면 클릭 시 보기 고정",
   "workspace.viewCubeLocksSideViewHint": "뷰 큐브의 면을 클릭하거나 1~6 키를 누르면 Esc, 자물쇠 또는 같은 면을 다시 클릭해 해제할 때까지 해당 면에 평면으로 고정됩니다. 끄면 해당 면으로 회전한 뒤 바로 자유롭게 회전할 수 있습니다. 이 브라우저의 모든 디자인에 적용됩니다.",
   "workspace.viewCentredOnOpenArea": "보기를 가려지지 않은 영역 가운데로",
-  "workspace.viewCentredOnOpenAreaHint": "3D 보기의 중심을 속성 패널이 가리지 않는 부분의 가운데에 맞춥니다. 모델이 보이는 영역 한가운데에 오고, 선이 패널 뒤로 빠지지 않고 똑바로 앞으로 뻗습니다. 패널을 열거나 닫거나 옮기면 보기도 부드럽게 따라 움직입니다. 이 브라우저의 모든 디자인에 적용됩니다.",
+  "workspace.viewCentredOnOpenAreaHint": "3D 보기의 중심을 속성 패널이 가리지 않는 부분의 가운데에 맞춥니다. 모델이 보이는 영역 한가운데에 오고, 선이 패널 뒤로 빠지지 않고 똑바로 앞으로 뻗습니다. 아무것도 선택하지 않았을 때도 패널 자리를 비워 두므로 선택해도 보기가 움직이지 않습니다. 패널을 최소화하거나 옮길 때만 부드럽게 이동합니다. 이 브라우저의 모든 디자인에 적용됩니다.",
   "workspace.startView": "시작 시점",
   "workspace.startViewHint": "새 디자인이 열릴 때와 홈 버튼을 눌렀을 때 돌아가는 각도입니다. 원하는 방향으로 시점을 돌린 뒤 “현재 시점 사용”을 클릭하세요. 이 브라우저의 모든 디자인에 적용됩니다.",
   "workspace.startViewUseCurrent": "현재 시점 사용",

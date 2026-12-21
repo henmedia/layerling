@@ -6970,7 +6970,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Görünüm küpü yüzleri görünümü kilitler",
   "workspace.viewCubeLocksSideViewHint": "Görünüm küpünün bir yüzüne tıklamak veya 1–6 tuşları, Esc, kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Kapalıyken görünüm o yüze döner ve hemen serbestçe döndürülebilir. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
   "workspace.viewCentredOnOpenArea": "Görünümü boş alana ortala",
-  "workspace.viewCentredOnOpenAreaHint": "3D görünüm, özellikler panelinin açık bıraktığı kısma ortalanır; böylece model gördüğün alanın ortasında durur ve çizgileri panelin arkasına kaçmak yerine dümdüz ileri gider. Panel açıldığında, kapandığında veya taşındığında görünüm de kayar. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
+  "workspace.viewCentredOnOpenAreaHint": "3D görünüm, özellikler panelinin açık bıraktığı kısma ortalanır; böylece model gördüğün alanın ortasında durur ve çizgileri panelin arkasına kaçmak yerine dümdüz ileri gider. Hiçbir şey seçili değilken de panelin yeri ayrılır, bu yüzden seçim yaptığında görünüm yerinden oynamaz; yalnızca paneli küçülttüğünde veya taşıdığında kayar. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
   "workspace.startView": "Başlangıç görünümü",
   "workspace.startViewHint": "Yeni tasarımların açıldığı ve Başlangıç düğmesinin döndüğü açı. Görünümü istediğin gibi çevir, sonra mevcut görünümü kullan. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
   "workspace.startViewUseCurrent": "Mevcut görünümü kullan",

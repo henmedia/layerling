@@ -7069,7 +7069,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.viewCubeLocksSideView": "Las caras del cubo de vista bloquean la vista",
   "workspace.viewCubeLocksSideViewHint": "Un clic en una cara del cubo de vista, o las teclas 1 a 6, mantiene la vista plana en ese lado hasta que la sueltas con Esc, el candado o la misma cara otra vez. Desactivado, la vista gira a ese lado y se puede orbitar de inmediato. Vale para todos los diseños de este navegador.",
   "workspace.viewCentredOnOpenArea": "Centrar la vista en el área libre",
-  "workspace.viewCentredOnOpenAreaHint": "La vista 3D se centra en la parte que deja libre el panel de propiedades, para que el modelo quede en medio de lo que ves y sus líneas vayan de frente en lugar de perderse detrás del panel. La vista se desliza cuando el panel se abre, se cierra o se mueve. Vale para todos los diseños de este navegador.",
+  "workspace.viewCentredOnOpenAreaHint": "La vista 3D se centra en la parte que deja libre el panel de propiedades, para que el modelo quede en medio de lo que ves y sus líneas vayan de frente en lugar de perderse detrás del panel. Su sitio se reserva también cuando no hay nada seleccionado, así que la vista no se mueve al seleccionar; solo se desliza cuando minimizas o mueves el panel. Vale para todos los diseños de este navegador.",
   "workspace.startView": "Vista de arranque",
   "workspace.startViewHint": "El ángulo en que se abren los diseños nuevos y al que vuelve Vista inicial. Gira la vista como te guste y luego usa la vista actual. Vale para todos los diseños de este navegador.",
   "workspace.startViewUseCurrent": "Usar la vista actual",
