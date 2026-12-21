@@ -3093,6 +3093,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "historyView.delete": "Smazat historii",
   "historyView.deleteHint": "Trvale odstranit všechny předchozí kroky; aktuální stav projektu se zachová",
   "memoryMeter.label": "Paměť historie",
+  "memoryMeter.storageLabel": "Úložiště prohlížeče",
   "memoryMeter.green": "Spousta místa",
   "memoryMeter.yellow": "Plní se",
   "memoryMeter.orange": "Čas uklidit",

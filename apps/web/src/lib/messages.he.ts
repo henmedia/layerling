@@ -2895,6 +2895,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "historyView.delete": "מחיקת ההיסטוריה",
   "historyView.deleteHint": "הסרת כל שלב קודם לצמיתות; העיצוב שומר על מצבו הנוכחי",
   "memoryMeter.label": "זיכרון ההיסטוריה",
+  "memoryMeter.storageLabel": "אחסון הדפדפן",
   "memoryMeter.green": "יש הרבה מקום",
   "memoryMeter.yellow": "מתמלא",
   "memoryMeter.orange": "הגיע הזמן לסדר",

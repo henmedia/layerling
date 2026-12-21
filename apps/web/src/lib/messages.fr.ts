@@ -2811,6 +2811,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Supprimer l'historique",
   "historyView.deleteHint": "Supprimez définitivement toutes les étapes précédentes ; le design garde son état actuel",
   "memoryMeter.label": "Mémoire de l'historique",
+  "memoryMeter.storageLabel": "Stockage du navigateur",
   "memoryMeter.green": "Beaucoup de place",
   "memoryMeter.yellow": "Ça se remplit",
   "memoryMeter.orange": "Il est temps de faire le ménage",

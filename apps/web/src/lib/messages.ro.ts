@@ -2893,6 +2893,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "historyView.delete": "Șterge istoricul",
   "historyView.deleteHint": "Elimină definitiv toți pașii anteriori; proiectul își păstrează starea curentă",
   "memoryMeter.label": "Memoria istoricului",
+  "memoryMeter.storageLabel": "Spațiul browserului",
   "memoryMeter.green": "Mult spațiu",
   "memoryMeter.yellow": "Se umple",
   "memoryMeter.orange": "E timpul pentru ordine",

@@ -2817,6 +2817,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "履歴を削除",
   "historyView.deleteHint": "前のステップをすべて完全に消します。デザインは今の状態のまま残ります",
   "memoryMeter.label": "履歴のメモリー",
+  "memoryMeter.storageLabel": "ブラウザーの保存場所",
   "memoryMeter.green": "十分な空き",
   "memoryMeter.yellow": "増えてきました",
   "memoryMeter.orange": "整理のタイミング",

@@ -2809,6 +2809,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Geçmişi sil",
   "historyView.deleteHint": "Önceki tüm adımları kalıcı olarak kaldır; tasarım güncel durumunu korur",
   "memoryMeter.label": "Geçmiş belleği",
+  "memoryMeter.storageLabel": "Tarayıcı depolama alanı",
   "memoryMeter.green": "Bol yer var",
   "memoryMeter.yellow": "Doluyor",
   "memoryMeter.orange": "Toparlama zamanı",

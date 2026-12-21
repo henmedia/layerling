@@ -2809,6 +2809,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "ลบประวัติ",
   "historyView.deleteHint": "ลบทุกขั้นตอนก่อนหน้าถาวร ดีไซน์ยังคงสถานะปัจจุบัน",
   "memoryMeter.label": "หน่วยความจำของประวัติ",
+  "memoryMeter.storageLabel": "พื้นที่เก็บของเบราว์เซอร์",
   "memoryMeter.green": "พื้นที่เหลือเยอะ",
   "memoryMeter.yellow": "เริ่มเต็ม",
   "memoryMeter.orange": "ถึงเวลาจัดระเบียบ",

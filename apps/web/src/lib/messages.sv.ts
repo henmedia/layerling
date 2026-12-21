@@ -2896,6 +2896,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Ta bort historik",
   "historyView.deleteHint": "Ta bort alla tidigare steg för gott; designen behåller sitt nuvarande tillstånd",
   "memoryMeter.label": "Historikens minne",
+  "memoryMeter.storageLabel": "Webbläsarens lagring",
   "memoryMeter.green": "Gott om plats",
   "memoryMeter.yellow": "Fylls på",
   "memoryMeter.orange": "Dags att städa",

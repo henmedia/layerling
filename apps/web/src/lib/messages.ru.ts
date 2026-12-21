@@ -3028,6 +3028,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "historyView.delete": "Удалить историю",
   "historyView.deleteHint": "Безвозвратно удалить все предыдущие шаги; проект сохранит текущее состояние",
   "memoryMeter.label": "Память истории",
+  "memoryMeter.storageLabel": "Хранилище браузера",
   "memoryMeter.green": "Места много",
   "memoryMeter.yellow": "Заполняется",
   "memoryMeter.orange": "Пора навести порядок",

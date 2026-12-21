@@ -12,7 +12,7 @@ import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
@@ -102,6 +102,8 @@ export type { SketchSelection } from "@/lib/sketchSelection";
 export type SketchMeasurement = { start: SketchPoint; end: SketchPoint } | null;
 
 type SketchWorkspaceProps = {
+  /** The memory bar at the foot of the view, where the footer has no room for it (PR #2817). */
+  memoryMeter?: ReactNode;
   profile: SketchProfile;
   operation?: SketchOperation;
   /** What the sketch becomes changed from the badge at the top (#655). */
@@ -971,6 +973,7 @@ export function SketchWorkspace({
   onAddNote,
   onUpdateNote,
   onRemoveNote,
+  memoryMeter,
 }: SketchWorkspaceProps) {
   useLanguage();
   const toneFilterPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -5084,6 +5087,7 @@ export function SketchWorkspace({
       <div className="grid-settings">
         <SnapGridControl units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={chooseSnap} onSnapOpenChange={setSnapOpen} />
       </div>
+      {memoryMeter}
       {snapMenuAt ? (
         <SnapGridPointerMenu x={snapMenuAt.x} y={snapMenuAt.y} units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} onSnapChange={chooseSnap} onClose={closeSnapMenuAt} />
       ) : null}

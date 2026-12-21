@@ -526,6 +526,8 @@ type WorkplaneViewportProps = {
   onWorkspaceSettingsChange?: (settings: { workspace: WorkplaneWorkspaceSettings; snap: GridSize }) => void;
   /** The bar of build plates (Discussion #456), drawn at the foot of the view. */
   plateBar?: ReactNode;
+  /** The memory bar at the foot of the view, where the footer has no room for it (PR #2817). */
+  memoryMeter?: ReactNode;
   projectName?: string;
   /** The design on screen, null behind the overview. The viewport outlives a design, so its tools reset when this changes. */
   projectId?: string | null;
@@ -2672,6 +2674,7 @@ export function WorkplaneViewport({
   onNoteModeChange,
   onWorkspaceSettingsChange,
   plateBar,
+  memoryMeter,
   projectName = "",
   projectId = null,
   onWorkplaneModeChange,
@@ -13734,6 +13737,8 @@ export function WorkplaneViewport({
           />
         </div>
       ) : null}
+
+      {memoryMeter}
 
       {snapMenuAt ? (
         <SnapGridPointerMenu

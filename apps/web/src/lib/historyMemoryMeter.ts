@@ -2,10 +2,10 @@ import { VERY_LARGE_HISTORY_BYTES } from "@/lib/historyStepSizes";
 import type { MessageKey } from "@/lib/i18n";
 
 /**
- * The memory bar beside the brand in the editor's title row (Facebook user group, 16.12.2026). The notes at
- * 200 and 400 MB of history come once per design and are easy to miss; the bar is always there, so a design that is
- * filling up shows it long before saving fails. It fills in small steps from green through yellow and orange to red,
- * the colours of the brand's own layers, and glows once it is red.
+ * The memory bar in the editor's footer (Facebook user group, 16.12.2026). The notes at 200 and 400 MB of history come
+ * once per design and are easy to miss; the bar is always there, so a design that is filling up shows it long before
+ * saving fails. It fills in small steps from green through yellow and orange to red, the colours of the brand's own
+ * layers, and glows once it is red.
  *
  * Two things fill it, whichever is fuller: the design's history against VERY_LARGE_HISTORY_BYTES (the urgent note), and
  * the browser's storage for the site against what the browser grants it. The second is the case where deleting the
@@ -20,13 +20,29 @@ export type MemoryMeterZone = "green" | "yellow" | "orange" | "red";
 /** The browser's storage for the site, as `navigator.storage.estimate()` gives it; unknown where it gives none. */
 export type BrowserStorageUse = { usage: number; quota: number };
 
-/** How full the bar is, 0 to 1. A storage figure the browser did not give (or gave as 0) does not count. */
-export function memoryMeterLevel(historyBytes: number, storage?: BrowserStorageUse | null): number {
+/** How full each of the two is, from 0 on. A figure that is not one, or a storage the browser did not give, counts as 0. */
+function memoryMeterShares(historyBytes: number, storage?: BrowserStorageUse | null): { history: number; browser: number } {
   const history = Number.isFinite(historyBytes) && historyBytes > 0 ? historyBytes / VERY_LARGE_HISTORY_BYTES : 0;
   const browser = storage && Number.isFinite(storage.usage) && Number.isFinite(storage.quota) && storage.quota > 0 && storage.usage > 0
     ? storage.usage / storage.quota
     : 0;
+  return { history, browser };
+}
+
+/** How full the bar is, 0 to 1. A storage figure the browser did not give (or gave as 0) does not count. */
+export function memoryMeterLevel(historyBytes: number, storage?: BrowserStorageUse | null): number {
+  const { history, browser } = memoryMeterShares(historyBytes, storage);
   return Math.min(1, Math.max(history, browser));
+}
+
+/**
+ * The line under the bar, so nobody has to ask what it shows: the history's memory. Only where the browser's storage is
+ * what drove the bar out of the green does it name that instead, as deleting history steps would not empty it. While
+ * all is well the line stays the same, whichever of two small figures is the larger.
+ */
+export function memoryMeterCaption(historyBytes: number, storage?: BrowserStorageUse | null): MessageKey {
+  const { history, browser } = memoryMeterShares(historyBytes, storage);
+  return browser > history && memoryMeterZone(Math.min(1, browser)) !== "green" ? "memoryMeter.storageLabel" : "memoryMeter.label";
 }
 
 /**

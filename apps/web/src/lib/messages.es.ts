@@ -2904,6 +2904,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Eliminar historial",
   "historyView.deleteHint": "Elimina para siempre todos los pasos anteriores; el diseño se queda en su estado actual",
   "memoryMeter.label": "Memoria del historial",
+  "memoryMeter.storageLabel": "Almacenamiento del navegador",
   "memoryMeter.green": "Mucho espacio",
   "memoryMeter.yellow": "Se va llenando",
   "memoryMeter.orange": "Hora de ordenar",

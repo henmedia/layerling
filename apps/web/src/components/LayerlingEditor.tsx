@@ -236,6 +236,7 @@ import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModi
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
+import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
@@ -253,6 +254,7 @@ import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
+import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -4407,6 +4409,7 @@ export function LayerlingEditor({
   }, []);
   // Preview and presentation (Discussion #2858): the screen for the model for a while, by Ctrl+Alt+P and Ctrl+Alt+F.
   const viewMode = useViewMode();
+  const footerRoom = useFooterRoom();
   const viewModeRef = useRef(viewMode.mode);
   viewModeRef.current = viewMode.mode;
   /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
@@ -10059,7 +10062,7 @@ export function LayerlingEditor({
   const firstLargeNoticeTextRef = useRef<string | null>(null);
   const noticeTextRef = useRef<string | null>(null);
   noticeTextRef.current = notice ? String(notice) : null;
-  // The memory bar beside the brand (Facebook, 16.12.2026) takes the same figure, and the browser's storage for the site
+  // The memory bar in the footer (Facebook, 16.12.2026) takes the same figure, and the browser's storage for the site
   // beside it: the case where deleting the history frees nothing. It follows every change of the history a second
   // later, in the history view too (steps deleted there make it lighter at once), and the notes below take the figure
   // it counted for the same history instead of counting again.
@@ -30025,6 +30028,12 @@ export function LayerlingEditor({
     setTopPanel((panel) => (panel === "import" ? null : panel));
   }, [simpleMode, closeSplit, closeClearanceCheck, closeLayerCheck]);
 
+  // In the middle of the footer. The focus mode has none, and in a narrow window its links fill it: there the bar stands in
+  // the same spot over the foot of the view, of the 3D view as of the sketch (PR #2817). The preview shows neither.
+  const meterInFooter = !focusMode.active && (simpleMode || footerRoom);
+  const memoryMeter = <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />;
+  const viewMemoryMeter = meterInFooter || viewMode.mode ? null : memoryMeter;
+
   return (
     <div className={`layerling-editor ${historyViewState ? "history-view-active" : ""} ${focusMode.active ? "focus-mode" : ""}`}>
       <SecondaryToolbar
@@ -30094,9 +30103,6 @@ export function LayerlingEditor({
         onUndoRedoHover={refreshUndoRedoHints}
         canHistoryView={historyViewIndex !== null || (!splitSession && !projectInteractionActive && !sketchActive && !edgeModifier && !deleteFaceTool && !openGroup && history.length > 1)}
         historyViewActive={historyViewIndex !== null}
-        historyBytes={historyBytes}
-        browserStorage={browserStorage}
-        onShowHistorySteps={showHistorySteps}
         onHistoryView={historyViewIndex === null ? openHistoryView : closeHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
         canIntersect={!selectionLocked && canIntersectShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
@@ -30409,6 +30415,7 @@ export function LayerlingEditor({
         ) : null}
         {toolbarMode === "sketch" && sketchActive ? (
           <SketchWorkspace
+            memoryMeter={viewMemoryMeter}
             profile={sketchProfile}
             operation={sketchOperation}
             onOperationChange={editingTextPath ? undefined : switchSketchOperation}
@@ -30769,6 +30776,7 @@ export function LayerlingEditor({
           onNoteRemove={removeNote}
           onNoteModeChange={setNoteMode}
           onWorkspaceSettingsChange={updateProjectWorkspaceSettings}
+          memoryMeter={viewMemoryMeter}
           plateBar={buildPlates.barOpen ? (
             <PlateBar
               plates={buildPlates.plates}
@@ -30820,7 +30828,7 @@ export function LayerlingEditor({
         />
       ) : null}
       {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
-      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
+      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
           index={historyViewState.index}

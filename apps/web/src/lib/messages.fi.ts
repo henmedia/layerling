@@ -2809,6 +2809,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Poista historia",
   "historyView.deleteHint": "Poista kaikki aiemmat vaiheet pysyvästi; suunnitelma säilyttää nykyisen tilansa",
   "memoryMeter.label": "Historian muisti",
+  "memoryMeter.storageLabel": "Selaimen tallennustila",
   "memoryMeter.green": "Runsaasti tilaa",
   "memoryMeter.yellow": "Täyttyy",
   "memoryMeter.orange": "Aika siivota",

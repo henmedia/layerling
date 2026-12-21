@@ -2823,6 +2823,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "historyView.delete": "Geschiedenis verwijderen",
   "historyView.deleteHint": "Verwijder alle eerdere stappen definitief; het ontwerp behoudt zijn huidige toestand",
   "memoryMeter.label": "Geheugen van de geschiedenis",
+  "memoryMeter.storageLabel": "Opslag van de browser",
   "memoryMeter.green": "Ruim plaats",
   "memoryMeter.yellow": "Wordt voller",
   "memoryMeter.orange": "Tijd om op te ruimen",

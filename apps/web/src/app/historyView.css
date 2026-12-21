@@ -11,7 +11,8 @@
    ------------------------------------------------------------------------- */
 .history-view-bar {
   position: fixed;
-  bottom: calc(var(--editor-footer-height) + 16px);
+  /* Above the memory bar, which gets lighter as steps are deleted here. */
+  bottom: calc(var(--editor-footer-height) + 16px + var(--memory-bar-room, 0px));
   /* Centred by arithmetic, not by auto margins: the movable-panel hook reads
      the docked spot from left/top, and a margin that goes away when the bar
      floats would shift it. */
@@ -571,6 +572,8 @@
 
 @media (max-width: 640px) {
   .history-view-bar {
+    /* A small screen has no room to spare: here the memory bar waits behind it. */
+    bottom: calc(var(--editor-footer-height) + 16px);
     left: 8px;
     width: calc(100vw - 16px);
     padding: 10px 12px 12px;

@@ -7,8 +7,6 @@ import { FocusModeBar } from "@/components/workplane/FocusModeBar";
 import { FavoriteContextMenu, FavoritesFloatingBar, FavoritesRibbonGroup, TOUCH_HOLD_MS, TOUCH_SLOP, type FavoriteItem, type FavoriteMenuState } from "@/components/workplane/FavoritesBar";
 import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
-import { HistoryMemoryMeter } from "@/components/workplane/HistoryMemoryMeter";
-import type { BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
@@ -330,9 +328,6 @@ export function SecondaryToolbar({
   canHistoryView,
   historyViewActive,
   onHistoryView,
-  historyBytes,
-  browserStorage,
-  onShowHistorySteps,
   hasClipboard,
   hasSelection,
   selectionFacts,
@@ -551,12 +546,6 @@ export function SecondaryToolbar({
   canHistoryView: boolean;
   historyViewActive: boolean;
   onHistoryView: () => void;
-  /** How much room the design's history takes, in bytes, for the memory bar beside the brand (Facebook, 16.12.2026). */
-  historyBytes?: number;
-  /** The browser's storage for the site, where the browser tells it. */
-  browserStorage?: BrowserStorageUse | null;
-  /** Opens the History view with its list of steps and their sizes; without it there is no memory bar. */
-  onShowHistorySteps?: () => void;
   hasClipboard: boolean;
   hasSelection: boolean;
   /** What the selection is, for the tooltip of a greyed-out tool to say what is missing. */
@@ -1223,8 +1212,6 @@ export function SecondaryToolbar({
   // falls sie spaeter einmal memoisiert wird.
   const toolbarLanguage = useLanguage();
   const brandLogoSrc = useBrandLogoSrc();
-  // The memory bar beside the brand, and in the focus mode's bar while that hides the title row (Facebook, 16.12.2026).
-  const memoryMeter = onShowHistorySteps ? <HistoryMemoryMeter historyBytes={historyBytes ?? 0} storage={browserStorage} onOpen={onShowHistorySteps} /> : null;
   // The simple mode (#695) shows the tools of a workshop only; the others stay in the lists the command search and the keys read.
   const profile = getEditorProfile();
   const availableInRibbon = (id: string) => profileToolVisible(profile, id, !simpleMode || simpleModeKeepsTool(id));
@@ -1911,7 +1898,6 @@ export function SecondaryToolbar({
             <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
             <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
           </span>
-          {memoryMeter}
         </div>
         {/* Back to the start page, before the tabs rather than as a group of its own in the ribbon, which needs the room
             (Stefan, 29.10.2026). An open sketch is finished or left first, as before, when the button was only in 3D. */}
@@ -2560,7 +2546,6 @@ export function SecondaryToolbar({
           onLeave={() => onFocusModeChange(false)}
           showSearch={!simpleMode}
           nameField={<ProjectNameField className="focus-mode-bar-name" projectName={projectName} onProjectNameChange={onProjectNameChange} />}
-          memoryMeter={memoryMeter}
         />
       ) : null}
     </div>

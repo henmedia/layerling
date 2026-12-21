@@ -2809,6 +2809,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Padam sejarah",
   "historyView.deleteHint": "Buang semua langkah terdahulu secara kekal; reka bentuk kekal pada keadaan semasa",
   "memoryMeter.label": "Memori sejarah",
+  "memoryMeter.storageLabel": "Storan pelayar",
   "memoryMeter.green": "Banyak ruang",
   "memoryMeter.yellow": "Semakin penuh",
   "memoryMeter.orange": "Masa untuk mengemas",

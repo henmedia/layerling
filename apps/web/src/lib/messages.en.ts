@@ -2824,6 +2824,7 @@ export const MESSAGES_EN = {
   "historyView.delete": "Delete history",
   "historyView.deleteHint": "Remove every earlier step for good; the design keeps its current state",
   "memoryMeter.label": "History memory",
+  "memoryMeter.storageLabel": "Browser storage",
   "memoryMeter.green": "Plenty of room",
   "memoryMeter.yellow": "Getting fuller",
   "memoryMeter.orange": "Time to tidy up",

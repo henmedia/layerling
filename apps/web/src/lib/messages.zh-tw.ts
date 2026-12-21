@@ -2777,6 +2777,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "刪除歷史記錄",
   "historyView.deleteHint": "永久移除所有更早的步驟；設計保留目前狀態",
   "memoryMeter.label": "歷史記錄佔用",
+  "memoryMeter.storageLabel": "瀏覽器儲存空間",
   "memoryMeter.green": "空間充足",
   "memoryMeter.yellow": "漸漸變滿",
   "memoryMeter.orange": "該整理了",

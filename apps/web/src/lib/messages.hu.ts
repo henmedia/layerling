@@ -2815,6 +2815,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Előzmények törlése",
   "historyView.deleteHint": "Minden korábbi lépés végleges eltávolítása; a terv megtartja a jelenlegi állapotát",
   "memoryMeter.label": "Az előzmények tárhelye",
+  "memoryMeter.storageLabel": "A böngésző tárhelye",
   "memoryMeter.green": "Bőven van hely",
   "memoryMeter.yellow": "Telik",
   "memoryMeter.orange": "Ideje rendet rakni",

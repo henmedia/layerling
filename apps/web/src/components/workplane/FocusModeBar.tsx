@@ -35,7 +35,6 @@ export function FocusModeBar({
   onLeave,
   showSearch,
   nameField,
-  memoryMeter,
 }: {
   toolbarMode: "geometry" | "sketch";
   sketchDisabled: boolean;
@@ -48,8 +47,6 @@ export function FocusModeBar({
   showSearch: boolean;
   /** The design's name, editable as in the title row. */
   nameField?: ReactNode;
-  /** The memory bar of the title row (Facebook, 16.12.2026): focus mode hides that row, not what the bar tells. */
-  memoryMeter?: ReactNode;
 }) {
   const move = useMovablePanel<HTMLDivElement>("layerling.editor.focusBarPosition", FOCUS_BAR_PANEL);
   const { moved, panelRef } = move;
@@ -120,7 +117,6 @@ export function FocusModeBar({
         </button>
       </div>
       {nameField}
-      {memoryMeter}
       {showSearch ? (
         <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
           <Search className="toolbar-search-icon" aria-hidden="true" />

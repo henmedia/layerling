@@ -3533,6 +3533,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Slet historik",
   "historyView.deleteHint": "Fjern alle tidligere trin for evigt; designet beholder sin aktuelle tilstand",
   "memoryMeter.label": "Historikkens hukommelse",
+  "memoryMeter.storageLabel": "Browserens lager",
   "memoryMeter.green": "Masser af plads",
   "memoryMeter.yellow": "Bliver fyldt",
   "memoryMeter.orange": "Tid til at rydde op",

@@ -8347,6 +8347,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "historyView.delete": "Izbriši zgodovino",
   "historyView.deleteHint": "Za vedno odstrani vse prejšnje korake; načrt ohrani trenutno stanje",
   "memoryMeter.label": "Pomnilnik zgodovine",
+  "memoryMeter.storageLabel": "Shramba brskalnika",
   "memoryMeter.green": "Veliko prostora",
   "memoryMeter.yellow": "Se polni",
   "memoryMeter.orange": "Čas za pospravljanje",

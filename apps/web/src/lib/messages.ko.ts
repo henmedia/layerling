@@ -2809,6 +2809,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "작업 내역 삭제",
   "historyView.deleteHint": "이전의 모든 단계를 영구적으로 삭제합니다. 디자인의 현재 상태는 유지됩니다.",
   "memoryMeter.label": "기록 메모리",
+  "memoryMeter.storageLabel": "브라우저 저장 공간",
   "memoryMeter.green": "공간 넉넉함",
   "memoryMeter.yellow": "차오르는 중",
   "memoryMeter.orange": "정리할 때",

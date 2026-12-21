@@ -3119,6 +3119,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "historyView.delete": "حذف السجل",
   "historyView.deleteHint": "إزالة كل الخطوات السابقة نهائيًا؛ ويحتفظ التصميم بحالته الحالية",
   "memoryMeter.label": "ذاكرة السجل",
+  "memoryMeter.storageLabel": "تخزين المتصفح",
   "memoryMeter.green": "مساحة وفيرة",
   "memoryMeter.yellow": "يمتلئ تدريجيًا",
   "memoryMeter.orange": "حان وقت الترتيب",

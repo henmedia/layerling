@@ -2891,6 +2891,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "historyView.delete": "Elimina cronologia",
   "historyView.deleteHint": "Rimuovi definitivamente tutti i passaggi precedenti; il progetto manterrà lo stato corrente",
   "memoryMeter.label": "Memoria della cronologia",
+  "memoryMeter.storageLabel": "Spazio del browser",
   "memoryMeter.green": "Molto spazio",
   "memoryMeter.yellow": "Si sta riempiendo",
   "memoryMeter.orange": "È ora di fare ordine",
