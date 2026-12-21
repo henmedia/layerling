@@ -5948,14 +5948,20 @@ export function WorkplaneViewport({
     state.needsRender = true;
   }, [cruiseTarget]);
 
-  // Shift pressed or let go with the pointer still: the ghost goes into the face, or back onto it, at once (#940).
+  // Shift or Alt pressed or let go with the pointer still: the ghost sinks/rises (#940) or frees/resnaps at once.
   useEffect(() => {
     if (!cruiseAsset && !carryIds?.length) return;
     const follow = (event: KeyboardEvent) => {
-      if (event.key !== "Shift" || cruiseSinkRef.current === event.shiftKey) return;
-      cruiseSinkRef.current = event.shiftKey;
-      if (cruiseAssetRef.current && cruisePointerRef.current) moveCruiseGhost(cruisePointerRef.current.x, cruisePointerRef.current.y);
-      if (carryIdsRef.current && carryPointerRef.current) moveCarry(carryPointerRef.current.x, carryPointerRef.current.y);
+      if (event.key === "Shift") {
+        if (cruiseSinkRef.current === event.shiftKey) return;
+        cruiseSinkRef.current = event.shiftKey;
+        if (cruiseAssetRef.current && cruisePointerRef.current) moveCruiseGhost(cruisePointerRef.current.x, cruisePointerRef.current.y);
+        if (carryIdsRef.current && carryPointerRef.current) moveCarry(carryPointerRef.current.x, carryPointerRef.current.y);
+      } else if (event.key === "Alt") {
+        if (cruiseFreeRef.current === event.altKey) return;
+        cruiseFreeRef.current = event.altKey;
+        if (cruiseAssetRef.current && cruisePointerRef.current) moveCruiseGhost(cruisePointerRef.current.x, cruisePointerRef.current.y);
+      }
     };
     window.addEventListener("keydown", follow);
     window.addEventListener("keyup", follow);
@@ -8631,7 +8637,11 @@ export function WorkplaneViewport({
       const previews = shapesRef.current.filter((shape) => shape.previewOnly).map((shape) => shape.id);
       const ignoreOcclusion = previews.length ? new Set([...(passed ?? []), ...previews]) : passed;
       // true: a body that shows no edge lines offers the rims of its holes all the same.
-      const spot = tapeCentresNear(state, ids, clientX, clientY, true, true, { holesOnly: true, ignoreOcclusion }).snap?.candidate;
+      const spot = tapeCentresNear(state, ids, clientX, clientY, true, true, {
+        holesOnly: true,
+        insideOpening: faceCentre === "always",
+        ignoreOcclusion,
+      }).snap?.candidate;
       // The search looks at the rims to see whether a body hides them; the ray goes back under the pointer.
       aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
       // Only open rims (holes or a tube's bore) snap here; flat faces and solid caps have their own snap below.

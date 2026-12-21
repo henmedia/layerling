@@ -323,4 +323,61 @@ describe("Audit gp26-01: hole-centre placement snap (#2926)", () => {
     expect(fullSpot?.centre).toBe("hole");
     expect(fullSpot?.y).toBeCloseTo(6, 4);
   });
+
+  it("snaps inside a large hole opening when insideOpening is true ('always' drop), without leaking onto the face or through a lid", () => {
+    const plate = plateWithHoleShape("plate", { x: 0, z: 0, elevation: 0, holeR: 15, size: 80, thickness: 6 });
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+    camera.position.set(0, 140, 60);
+    camera.lookAt(0, 3, 0);
+    const state = makeState([plate], camera);
+    const c = screenOf(state, new THREE.Vector3(0, 6, 0));
+    const e = screenOf(state, new THREE.Vector3(15, 6, 0));
+    const rPx = Math.hypot(e.x - c.x, e.y - c.y);
+    expect(rPx).toBeGreaterThan(50);
+
+    // 1. Inside the opening, far beyond 14 px reach (~65 px from centre):
+    //    "near" (insideOpening: false) must NOT snap; "always" (insideOpening: true) MUST snap to top rim (y=6).
+    const insideX = c.x + rPx * 0.5;
+    expect(tapeCentresNear(state, ["plate"], insideX, c.y, true, true, { holesOnly: true }).snap).toBeNull();
+    const dropInside = tapeCentresNear(state, ["plate"], insideX, c.y, true, true, { holesOnly: true, insideOpening: true }).snap?.candidate;
+    expect(dropInside?.centre).toBe("hole");
+    expect(dropInside?.y).toBeCloseTo(6, 4);
+
+    // 2. Outside the opening on the surrounding top face: must NOT snap to the hole even with insideOpening: true.
+    const outsideX = c.x + rPx + 8;
+    expect(tapeCentresNear(state, ["plate"], outsideX, c.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+
+    // 3. An opaque lid covering the right side of the hole (x >= 5): dropping on the lid must NOT snap through to the hole.
+    const lid = {
+      id: "lid", name: "Lid", kind: "box", color: "#1a73e8",
+      x: 20, z: 0, elevation: 8, size: 30, width: 30, depth: 30, height: 4, rotation: 0,
+    } as WorkplaneShape;
+    const stateWithLid = makeState([plate, lid], camera);
+    const onLid = screenOf(stateWithLid, new THREE.Vector3(10, 12, 0));
+    expect(tapeCentresNear(stateWithLid, ["plate", "lid"], onLid.x, onLid.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+
+    // 4. Section plane cutting vertically at x <= 0: dropping on the cut-away half (x > 0) must NOT snap, kept half (x < 0) DOES snap.
+    const section = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+    const stateSec = makeState([plate], camera, new Set(), section);
+    const cutSide = screenOf(stateSec, new THREE.Vector3(8, 6, 0));
+    const keptSide = screenOf(stateSec, new THREE.Vector3(-8, 6, 0));
+    expect(tapeCentresNear(stateSec, ["plate"], cutSide.x, cutSide.y, true, true, { holesOnly: true, insideOpening: true }).snap).toBeNull();
+    expect(tapeCentresNear(stateSec, ["plate"], keptSide.x, keptSide.y, true, true, { holesOnly: true, insideOpening: true }).snap?.candidate.y).toBeCloseTo(6, 4);
+  });
+
+  it("wires insideOpening for faceCentre === 'always' and refreshes cruise ghost when Alt toggles with pointer still", () => {
+    const source = fs.readFileSync(
+      path.resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"),
+      "utf8",
+    );
+    const pickAnchor = source.indexOf("const pickPlacementSurface = useCallback(");
+    const pickBody = source.slice(pickAnchor, source.indexOf("const hit = firstShapeHit(", pickAnchor));
+    expect(pickBody).toContain('insideOpening: faceCentre === "always"');
+
+    const followAnchor = source.indexOf("if (!cruiseAsset && !carryIds?.length) return;");
+    expect(followAnchor).toBeGreaterThan(-1);
+    const followBody = source.slice(followAnchor, source.indexOf("window.addEventListener(\"keydown\", follow);", followAnchor));
+    expect(followBody).toContain('event.key === "Alt"');
+    expect(followBody).toContain("cruiseFreeRef.current = event.altKey");
+  });
 });

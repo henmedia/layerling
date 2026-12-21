@@ -537,6 +537,8 @@ export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "ce
 export type TapeCentresOptions = {
   /** Only open rims (holes, tube bores) count, skipping solid cylinder/boss caps and edge-on rims (#2926). */
   holesOnly?: boolean;
+  /** Also snap when the pointer ray passes anywhere inside an open hole's opening (drag-and-drop "always" mode). */
+  insideOpening?: boolean;
   /** Shapes ignored when testing whether a surface hides a rim (reference images, previews). */
   ignoreOcclusion?: ReadonlySet<string>;
 };
@@ -546,6 +548,7 @@ const HOLE_EDGE_ON_SINE = 0.05;
 
 export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number, allEdges = false, rimsOnly = false, options?: TapeCentresOptions): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
   const holesOnly = options?.holesOnly === true;
+  const insideOpening = options?.insideOpening === true;
   const ignoreOcclusion = options?.ignoreOcclusion;
   // The surfaces that can hide a rim or a face's middle, gathered once for the whole pick.
   let opaque: THREE.Mesh[] | undefined;
@@ -579,7 +582,15 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // The rims around or near the pointer, the nearest first; of two the same distance away, the one in front.
   const isPerspective = state.camera instanceof THREE.PerspectiveCamera;
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
+  let rayOrigin: THREE.Vector3 | null = null;
+  let rayDir: THREE.Vector3 | null = null;
+  if (insideOpening) {
+    aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+    rayOrigin = state.raycaster.ray.origin.clone();
+    rayDir = state.raycaster.ray.direction.clone();
+  }
   const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number; screenRadius: number }> = [];
+  const insideRims: Array<{ entry: (typeof rims)[number]; t: number; hit: THREE.Vector3 }> = [];
   const considerRim = (rim: TapeRim, target: THREE.Object3D) => {
     if (!notClipped(rim.center)) return;
     if (holesOnly) {
@@ -591,8 +602,23 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     if (!centre || !side) return;
     const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
     const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
-    if (distance > screenRadius + edgeReach) return;
-    rims.push({ rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius });
+    let insideHitPoint: { t: number; hit: THREE.Vector3 } | null = null;
+    if (insideOpening && rayOrigin && rayDir) {
+      const denom = rim.normal.dot(rayDir);
+      if (Math.abs(denom) >= 1e-6) {
+        const t = rim.center.clone().sub(rayOrigin).dot(rim.normal) / denom;
+        if (t > 0) {
+          const hit = rayOrigin.clone().addScaledVector(rayDir, t);
+          if (hit.distanceTo(rim.center) <= (rim.inner ?? rim.radius) && notClipped(hit)) {
+            insideHitPoint = { t, hit };
+          }
+        }
+      }
+    }
+    if (distance > screenRadius + edgeReach && !insideHitPoint) return;
+    const entry = { rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius };
+    if (distance <= screenRadius + edgeReach) rims.push(entry);
+    if (insideHitPoint) insideRims.push({ entry, t: insideHitPoint.t, hit: insideHitPoint.hit });
   };
   targets.forEach((target) => {
     const cadByParent = new Map<THREE.Object3D, THREE.Line[]>();
@@ -637,6 +663,19 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     if (needsOpen(entry.rim) && !(entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))) continue;
     if (!first) first = entry;
     chosen = entry;
+  }
+  let insideSnap = false;
+  if (insideOpening && (!chosen || chosen.distance > reach) && insideRims.length > 0) {
+    insideRims.sort((a, b) => a.t - b.t || a.entry.rim.radius - b.entry.rim.radius);
+    for (const candidate of insideRims) {
+      const { entry, hit } = candidate;
+      if (needsOpen(entry.rim) && entry.rim.open === false) continue;
+      if (worldPointHidden(entry.rim.center, state, undefined, surfaces()) || worldPointHidden(hit, state, undefined, surfaces())) continue;
+      if (needsOpen(entry.rim) && !(entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))) continue;
+      chosen = entry;
+      insideSnap = true;
+      break;
+    }
   }
   for (const entry of chosen ? [chosen] : []) {
     entry.rim.open ??= tapeRimOpen(entry.target, entry.rim);
@@ -692,7 +731,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   }
   const offers = found.map((entry) => ({ x: entry.point.x, y: entry.point.y, z: entry.point.z, kind: entry.kind }));
   const nearest = found
-    .filter((entry) => entry.distance <= reach)
+    .filter((entry) => entry.distance <= reach || (insideSnap && entry === rimFound))
     .sort((a, b) => Math.round(a.distance) - Math.round(b.distance) || a.depth - b.depth)[0];
   const attachment = nearest ? tapeAttachmentFromWorld(state, nearest.shapeId, nearest.point) : null;
   if (!nearest || !attachment) return { offers, snap: null };
