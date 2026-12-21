@@ -55,21 +55,21 @@ describe("a cone's base radius in the settings panel", () => {
   it("sets width and length both to its diameter", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount({ width: 20, depth: 20, size: 20, baseRadius: 10, topRadius: 0 }, (patch) => patches.push(patch));
-    type(field(panel, "Base Radius"), "20");
+    type(field(panel, "Bottom Radius"), "20");
     expect(patches.at(-1)).toMatchObject({ baseRadius: 20, width: 40, depth: 40 });
   });
 
-  it("says under Top Radius that width and length count the base circle, once the top is the wider one (#1477)", () => {
+  it("says under Top Radius that width and length count the bottom circle, once the top is the wider one (#1477)", () => {
     const hint = (panel: HTMLElement) => rowNamed(panel, "Top Radius")!.nextElementSibling?.textContent ?? "";
-    expect(hint(mount({ width: 20, depth: 20, baseRadius: 10, topRadius: 5 }, () => {}))).not.toContain("base circle");
+    expect(hint(mount({ width: 20, depth: 20, baseRadius: 10, topRadius: 5 }, () => {}))).not.toContain("bottom circle");
     act(() => root?.unmount());
-    expect(hint(mount({ width: 20, depth: 20, baseRadius: 10, topRadius: 20 }, () => {}))).toBe("Width and length count the base circle. For a cone wider at the top, set the larger radius as Base Radius and turn the cone over.");
+    expect(hint(mount({ width: 20, depth: 20, baseRadius: 10, topRadius: 20 }, () => {}))).toBe("Width and length count the bottom circle. For a cone wider at the top, set the larger radius as Bottom Radius and turn the cone over.");
   });
 
   it("makes an oval cone round again", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount({ width: 30, depth: 16, baseRadius: 15, topRadius: 0 }, (patch) => patches.push(patch));
-    type(field(panel, "Base Radius"), "12");
+    type(field(panel, "Bottom Radius"), "12");
     expect(patches.at(-1)).toMatchObject({ baseRadius: 12, width: 24, depth: 24 });
   });
 });
