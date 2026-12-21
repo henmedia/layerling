@@ -64,7 +64,7 @@ import { resizeSketchPoints, resizeSketchPointsToSize, type ResizeHandle, type S
 import { alignSketchSelection, canAlignSketchSelection, sketchPointsBounds, type SketchAlignMode } from "@/lib/sketchAlign";
 import { changesLockedOutline, lockedCornerTurn, lockedLengthAnchor, sketchLockState } from "@/lib/sketchLock";
 import { dragRotationDegrees, rotateSketchPointsAbout, sketchPointsPivot, sketchTurnRing, sketchTurnStep, SKETCH_TURN_RING_STEP } from "@/lib/sketchRotation";
-import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, imageCropViewBox, imageHandlePositions, normalizeImageRotation, imageToneCurve, resizeImage, rotateImage, sketchImageSizeLimits, uncropImage } from "@/lib/sketchImageTransform";
+import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, imageCropViewBox, imageHandlePositions, normalizeImageRotation, imageTone, imageToneCurve, resizeImage, rotateImage, sketchImageSizeLimits, uncropImage } from "@/lib/sketchImageTransform";
 import { MAX_TRACE_CORNER_ANGLE, MIN_TRACE_CORNER_ANGLE, type PictureTrace, type TracePart } from "@/lib/pictureTrace";
 import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane, tracePreviewPath, type TracedSize } from "@/lib/sketchImageTrace";
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
@@ -5260,8 +5260,8 @@ function SketchImageInspector({
           <SketchImageRange label={t("sketch.imageWidth")} value={image.width} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateWidth} />
           <SketchImageRange label={t("sketch.imageHeight")} value={image.depth} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateDepth} />
           <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} onChange={(opacity) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"))} />
-          <SketchImageRange label={t("sketch.imageBrightness")} value={(image.brightness ?? 0) * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(brightness) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"))} />
-          <SketchImageRange label={t("sketch.imageContrast")} value={(image.contrast ?? 1) * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(contrast) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"))} />
+          <SketchImageRange label={t("sketch.imageBrightness")} value={imageTone(image).brightness * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(brightness) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"))} />
+          <SketchImageRange label={t("sketch.imageContrast")} value={imageTone(image).contrast * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(contrast) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"))} />
           <SketchImagePositionField label={t("sketch.imagePositionX")} value={image.x} accuracy={accuracy} disabled={image.locked} onChange={(x) => onUpdate({ x }, t("sketch.imageMoved"))} />
           <SketchImagePositionField label={t("sketch.imagePositionY")} value={displayY(image.z)} accuracy={accuracy} disabled={image.locked} onChange={(y) => onUpdate({ z: insideZ(y) }, t("sketch.imageMoved"))} />
           <button className={`sketch-image-aspect-toggle ${image.lockAspect !== false ? "active" : ""}`} type="button" disabled={image.locked} onClick={() => onUpdate({ lockAspect: image.lockAspect === false }, t("sketch.imageAspectUpdated"))}>

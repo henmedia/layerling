@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calibrateImage, cropImage, imageCorners, imageHandlePositions, imageToLocal, imageToWorld, normalizeImageCrop, normalizeImageRotation, resizeImage, rotateImage, uncropImage, imageCropViewBox, imageAngleTo, sketchImageSizeLimits, imageToneCurve } from "@/lib/sketchImageTransform";
+import { calibrateImage, cropImage, imageCorners, imageHandlePositions, imageToLocal, imageToWorld, normalizeImageCrop, normalizeImageRotation, resizeImage, rotateImage, uncropImage, imageCropViewBox, imageAngleTo, sketchImageSizeLimits, imageTone, imageToneCurve } from "@/lib/sketchImageTransform";
 import type { SketchImage } from "@/types/layerling";
 
 // #216: the reference image turned, cropped, calibrated and centred.
@@ -89,6 +89,12 @@ describe("sketch image transform (#216)", () => {
 });
 
 describe("imageToneCurve", () => {
+  it("reads a value that is no number as unchanged, for the picture and its sliders alike", () => {
+    const broken = { brightness: "0.5", contrast: Number.NaN } as unknown as SketchImage;
+    expect(imageTone(broken)).toEqual({ brightness: 0, contrast: 1 });
+    expect(imageToneCurve(broken)).toBeNull();
+  });
+
   it("is nothing for a picture shown as it is, and keeps to its limits", () => {
     expect(imageToneCurve({})).toBeNull();
     expect(imageToneCurve({ brightness: 0, contrast: 1 })).toBeNull();
