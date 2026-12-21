@@ -7954,6 +7954,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "Nie udało się wyświetlić tego widoku. Projekty zapisane w przeglądarce nie zostały przez to usunięte.",
   "crash.details": "Komunikat błędu",
   "crash.backupMissing": "W przeglądarce nie ma jeszcze zapisanego stanu tego projektu.",
+  "crash.backupUnanswered": "Pamięć przeglądarki nie odpowiedziała. Spróbuj ponownie za chwilę albo najpierw zamknij inne karty layerling.",
   "crash.projectHint": "Dotyczy projektu: {name}",
   "crash.goToDashboard": "Wróć do przeglądu projektów",
   "crash.downloadBackup": "Zapisz ostatni zapisany stan jako .lyl",

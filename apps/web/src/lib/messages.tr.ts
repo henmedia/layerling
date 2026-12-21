@@ -7588,6 +7588,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "crash.description": "Bu görünüm gösterilemedi. Tarayıcında kayıtlı tasarımlar bundan dolayı silinmez.",
   "crash.details": "Hata mesajı",
   "crash.backupMissing": "Tarayıcıda bu tasarımın henüz kayıtlı bir durumu yok.",
+  "crash.backupUnanswered": "Tarayıcı depolaması yanıt vermedi. Birazdan yeniden dene veya önce diğer layerling sekmelerini kapat.",
   "crash.projectHint": "Etkilenen tasarım: {name}",
   "crash.goToDashboard": "Genel bakışa dön",
   "crash.downloadBackup": "Son kayıtlı durumu .lyl olarak kaydet",

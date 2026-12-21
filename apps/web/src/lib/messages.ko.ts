@@ -7588,6 +7588,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "crash.description": "이 화면을 표시할 수 없습니다. 브라우저에 저장된 디자인은 이로 인해 삭제되지 않습니다.",
   "crash.details": "오류 메시지",
   "crash.backupMissing": "이 디자인의 저장된 상태가 아직 브라우저에 없습니다.",
+  "crash.backupUnanswered": "브라우저 저장소가 응답하지 않았습니다. 잠시 후 다시 시도하거나 다른 layerling 탭을 먼저 닫으세요.",
   "crash.projectHint": "영향받은 디자인: {name}",
   "crash.goToDashboard": "개요로 돌아가기",
   "crash.downloadBackup": "마지막 저장 상태를 .lyl로 저장",

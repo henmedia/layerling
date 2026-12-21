@@ -7785,6 +7785,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "Această vedere nu a putut fi afișată. Proiectele salvate în browser nu sunt șterse din această cauză.",
   "crash.details": "Mesajul de eroare",
   "crash.backupMissing": "Nu există încă nicio stare salvată a acestui proiect în browser.",
+  "crash.backupUnanswered": "Stocarea browserului nu a răspuns. Încearcă din nou peste câteva momente sau închide mai întâi celelalte file layerling.",
   "crash.projectHint": "Proiect afectat: {name}",
   "crash.goToDashboard": "Înapoi la Prezentare generală",
   "crash.downloadBackup": "Salvează ultima stare memorată ca .lyl",

@@ -7769,6 +7769,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "לא ניתן היה להציג את התצוגה הזו. העיצובים שנשמרו בדפדפן לא נמחקים בגלל זה.",
   "crash.details": "הודעת שגיאה",
   "crash.backupMissing": "אין עדיין מצב שמור של העיצוב הזה בדפדפן.",
+  "crash.backupUnanswered": "אחסון הדפדפן לא הגיב. יש לנסות שוב בעוד רגע, או לסגור קודם כרטיסיות layerling אחרות.",
   "crash.projectHint": "העיצוב שנפגע: {name}",
   "crash.goToDashboard": "חזרה לסקירה",
   "crash.downloadBackup": "שמירת המצב השמור האחרון כ-.lyl",

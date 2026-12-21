@@ -7591,6 +7591,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "crash.description": "Cette vue n'a pas pu être affichée. Les designs stockés dans votre navigateur ne sont pas supprimés.",
   "crash.details": "Message d'erreur",
   "crash.backupMissing": "Il n'y a pas encore d'état enregistré de cette conception dans le navigateur.",
+  "crash.backupUnanswered": "Le stockage du navigateur n'a pas répondu. Réessayez dans un instant ou fermez d'abord les autres onglets layerling.",
   "crash.projectHint": "Conception concernée : {name}",
   "crash.goToDashboard": "Retour à l'aperçu",
   "crash.downloadBackup": "Enregistrez le dernier état stocké sous .lyl",

@@ -7594,6 +7594,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "crash.description": "Ezt a nézetet nem sikerült megjeleníteni. A böngésződben tárolt tervek emiatt nem törlődnek.",
   "crash.details": "Hibaüzenet",
   "crash.backupMissing": "Ennek a tervnek még nincs mentett állapota a böngészőben.",
+  "crash.backupUnanswered": "A böngésző tárhelye nem válaszolt. Próbáld újra egy kicsit később, vagy előbb zárd be a többi layerling lapot.",
   "crash.projectHint": "Érintett terv: {name}",
   "crash.goToDashboard": "Vissza az áttekintéshez",
   "crash.downloadBackup": "Az utolsó tárolt állapot mentése .lyl-ként",

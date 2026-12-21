@@ -7588,6 +7588,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "crash.description": "แสดงมุมมองนี้ไม่ได้ ดีไซน์ที่เก็บไว้ในเบราว์เซอร์ของคุณไม่ถูกลบ",
   "crash.details": "ข้อความข้อผิดพลาด",
   "crash.backupMissing": "ยังไม่มีสถานะที่บันทึกไว้ของดีไซน์นี้ในเบราว์เซอร์",
+  "crash.backupUnanswered": "พื้นที่เก็บข้อมูลของเบราว์เซอร์ไม่ตอบสนอง ลองอีกครั้งในอีกสักครู่ หรือปิดแท็บ layerling อื่นก่อน",
   "crash.projectHint": "ดีไซน์ที่ได้รับผลกระทบ: {name}",
   "crash.goToDashboard": "กลับไปที่ภาพรวม",
   "crash.downloadBackup": "บันทึกสถานะที่เก็บไว้ล่าสุดเป็น .lyl",

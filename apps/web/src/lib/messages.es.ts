@@ -7692,6 +7692,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "crash.description": "No se ha podido mostrar esta vista. Esto no borra los diseños guardados en tu navegador.",
   "crash.details": "Mensaje de error",
   "crash.backupMissing": "Todavía no hay ningún estado guardado de este diseño en el navegador.",
+  "crash.backupUnanswered": "El almacenamiento del navegador no respondió. Vuelve a intentarlo en un momento o cierra primero otras pestañas de layerling.",
   "crash.projectHint": "Diseño afectado: {name}",
   "crash.goToDashboard": "Volver a la página de inicio",
   "crash.downloadBackup": "Descargar el último estado guardado como .lyl",

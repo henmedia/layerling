@@ -7588,6 +7588,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "crash.description": "Denne visningen kunne ikke vises. Designene som er lagret i nettleseren din, blir ikke slettet av dette.",
   "crash.details": "Feilmelding",
   "crash.backupMissing": "Det finnes ingen lagret tilstand av dette designet i nettleseren ennå.",
+  "crash.backupUnanswered": "Nettleserens lagring svarte ikke. Prøv igjen om et øyeblikk, eller lukk andre layerling-faner først.",
   "crash.projectHint": "Berørt design: {name}",
   "crash.goToDashboard": "Tilbake til oversikten",
   "crash.downloadBackup": "Lagre siste lagrede tilstand som .lyl",

@@ -7756,6 +7756,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "crash.description": "Tento pohled nelze zobrazit. Projekty uložené v prohlížeči tím nejsou smazány.",
   "crash.details": "Chybová zpráva",
   "crash.backupMissing": "V prohlížeči zatím není uložený stav tohoto projektu.",
+  "crash.backupUnanswered": "Úložiště prohlížeče neodpovědělo. Zkus to znovu za chvíli, nebo nejprve zavři ostatní karty layerling.",
   "crash.projectHint": "Dotčený projekt: {name}",
   "crash.goToDashboard": "Zpět do přehledu",
   "crash.downloadBackup": "Uložit poslední uložený stav jako .lyl",

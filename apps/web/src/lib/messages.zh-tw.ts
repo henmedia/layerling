@@ -7596,6 +7596,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "crash.description": "無法顯示此視圖。瀏覽器中儲存的設計不會因此被刪除。",
   "crash.details": "錯誤訊息",
   "crash.backupMissing": "瀏覽器中尚無此設計的儲存狀態。",
+  "crash.backupUnanswered": "瀏覽器儲存空間沒有回應。請稍後再試，或先關閉其他 layerling 分頁。",
   "crash.projectHint": "受影響的設計：{name}",
   "crash.goToDashboard": "返回起始頁",
   "crash.downloadBackup": "將最後一次儲存的狀態另存新檔為 .lyl",

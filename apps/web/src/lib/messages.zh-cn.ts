@@ -7596,6 +7596,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "crash.description": "无法显示此视图。浏览器中保存的设计不会因此被删除。",
   "crash.details": "错误信息",
   "crash.backupMissing": "浏览器中尚无可保存的设计状态。",
+  "crash.backupUnanswered": "浏览器存储没有响应。请稍后再试，或先关闭其他 layerling 标签页。",
   "crash.projectHint": "受影响的设计：{name}",
   "crash.goToDashboard": "返回起始页",
   "crash.downloadBackup": "将最后保存的状态存为 .lyl",

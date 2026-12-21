@@ -8192,6 +8192,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "تعذر عرض هذه الشاشة. ولم تُحذف التصاميم المحفوظة في متصفحك بسبب ذلك.",
   "crash.details": "رسالة الخطأ",
   "crash.backupMissing": "لا توجد حالة محفوظة لهذا التصميم في المتصفح بعد.",
+  "crash.backupUnanswered": "لم يستجب تخزين المتصفح. حاول مرة أخرى بعد قليل، أو أغلق علامات تبويب layerling الأخرى أولًا.",
   "crash.projectHint": "التصميم المتأثر: {name}",
   "crash.goToDashboard": "العودة إلى النظرة العامة",
   "crash.downloadBackup": "حفظ آخر حالة محفوظة بصيغة .lyl",

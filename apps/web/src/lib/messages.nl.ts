@@ -7612,6 +7612,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "crash.description": "Deze weergave kon niet worden getoond. De ontwerpen die in je browser zijn opgeslagen, worden hierdoor niet verwijderd.",
   "crash.details": "Foutmelding",
   "crash.backupMissing": "Er is nog geen opgeslagen toestand van dit ontwerp in de browser.",
+  "crash.backupUnanswered": "De browseropslag reageerde niet. Probeer het zo meteen opnieuw of sluit eerst andere layerling-tabbladen.",
   "crash.projectHint": "Betreft ontwerp: {name}",
   "crash.goToDashboard": "Terug naar het overzicht",
   "crash.downloadBackup": "Laatst opgeslagen toestand bewaren als .lyl",

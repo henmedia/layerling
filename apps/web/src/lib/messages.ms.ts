@@ -7588,6 +7588,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "crash.description": "Paparan ini tidak dapat ditunjukkan. Reka bentuk yang disimpan dalam pelayar anda tidak dipadamkan.",
   "crash.details": "Mesej ralat",
   "crash.backupMissing": "Belum ada keadaan reka bentuk ini yang disimpan dalam pelayar.",
+  "crash.backupUnanswered": "Storan pelayar tidak memberi respons. Cuba lagi sebentar lagi, atau tutup tab layerling yang lain dahulu.",
   "crash.projectHint": "Reka bentuk terjejas: {name}",
   "crash.goToDashboard": "Kembali ke Gambaran Keseluruhan",
   "crash.downloadBackup": "Simpan keadaan terakhir yang tersimpan sebagai .lyl",

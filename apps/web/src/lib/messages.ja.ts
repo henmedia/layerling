@@ -7596,6 +7596,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "crash.description": "この画面を表示できませんでした。ブラウザーに保存されたデザインは、これで消えることはありません。",
   "crash.details": "エラーメッセージ",
   "crash.backupMissing": "このデザインの保存された状態は、まだブラウザーにありません。",
+  "crash.backupUnanswered": "ブラウザーのストレージから応答がありませんでした。少し待ってからもう一度お試しいただくか、ほかの layerling のタブを先に閉じてください。",
   "crash.projectHint": "影響を受けたデザイン：{name}",
   "crash.goToDashboard": "ホームにもどる",
   "crash.downloadBackup": "最後に保存された状態を.lylとして保存",

@@ -7684,6 +7684,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "crash.description": "Den här vyn kunde inte visas. De designer som lagras i din webbläsare raderas inte av detta.",
   "crash.details": "Felmeddelande",
   "crash.backupMissing": "Det finns inget sparat tillstånd av den här designen i webbläsaren ännu.",
+  "crash.backupUnanswered": "Webbläsarens lagring svarade inte. Försök igen om en stund, eller stäng andra layerling-flikar först.",
   "crash.projectHint": "Berörd design: {name}",
   "crash.goToDashboard": "Tillbaka till startsidan",
   "crash.downloadBackup": "Spara det senast lagrade tillståndet som .lyl",

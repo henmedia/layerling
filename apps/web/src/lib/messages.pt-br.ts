@@ -7594,6 +7594,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "crash.description": "Esta vista não pôde ser mostrada. Os projetos guardados no seu navegador não são excluídos por isso.",
   "crash.details": "Mensagem de erro",
   "crash.backupMissing": "Ainda não há nenhum estado salvo deste projeto no navegador.",
+  "crash.backupUnanswered": "O armazenamento do navegador não respondeu. Tente de novo daqui a pouco ou feche primeiro outras abas do layerling.",
   "crash.projectHint": "Projeto afetado: {name}",
   "crash.goToDashboard": "Voltar à página inicial",
   "crash.downloadBackup": "Salvar o último estado guardado como .lyl",

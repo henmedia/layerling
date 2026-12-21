@@ -7612,6 +7612,7 @@ export const MESSAGES_EN = {
   "crash.description": "This view could not be shown. The designs stored in your browser are not deleted by this.",
   "crash.details": "Error message",
   "crash.backupMissing": "There is no saved state of this design in the browser yet.",
+  "crash.backupUnanswered": "The browser storage did not answer. Try again in a moment, or close other layerling tabs first.",
   "crash.projectHint": "Design affected: {name}",
   "crash.goToDashboard": "Back to Overview",
   "crash.downloadBackup": "Save the last stored state as .lyl",

@@ -7120,6 +7120,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "Tega pogleda ni bilo mogoče prikazati. Projekti, shranjeni v brskalniku, se zaradi tega ne izbrišejo.",
   "crash.details": "Sporočilo o napaki",
   "crash.backupMissing": "Za ta projekt v brskalniku še ni shranjenega stanja.",
+  "crash.backupUnanswered": "Shramba brskalnika se ni odzvala. Poskusi znova čez trenutek ali najprej zapri druge zavihke layerling.",
   "crash.projectHint": "Prizadet projekt: {name}",
   "crash.goToDashboard": "Nazaj na pregled",
   "crash.downloadBackup": "Shrani zadnje shranjeno stanje kot .lyl",

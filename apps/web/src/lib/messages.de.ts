@@ -7611,6 +7611,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "crash.description": "Diese Ansicht ließ sich nicht darstellen. Deine im Browser gespeicherten Entwürfe werden dadurch nicht gelöscht.",
   "crash.details": "Fehlermeldung",
   "crash.backupMissing": "Für diesen Entwurf ist im Browser noch kein gespeicherter Stand vorhanden.",
+  "crash.backupUnanswered": "Der Browserspeicher hat nicht geantwortet. Versuche es gleich noch einmal oder schließe zuerst andere layerling-Tabs.",
   "crash.projectHint": "Betroffener Entwurf: {name}",
   "crash.goToDashboard": "Zurück zur Übersicht",
   "crash.downloadBackup": "Zuletzt gespeicherten Stand als .lyl sichern",

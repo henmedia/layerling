@@ -7266,6 +7266,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "crash.description": "Denne visning kunne ikke vises. De designs der er gemt i din browser slettes ikke af dette.",
   "crash.details": "Fejlmeddelelse",
   "crash.backupMissing": "Der er ingen gemt tilstand af dette design i browseren endnu.",
+  "crash.backupUnanswered": "Browserens lager svarede ikke. Prøv igen om et øjeblik, eller luk andre layerling-faner først.",
   "crash.projectHint": "Berørt design: {name}",
   "crash.goToDashboard": "Tilbage til overblikket",
   "crash.downloadBackup": "Gem den sidst gemte tilstand som .lyl",

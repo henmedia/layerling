@@ -7977,6 +7977,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "crash.description": "Не удалось отобразить этот вид. Проекты, сохранённые в браузере, при этом не удаляются.",
   "crash.details": "Сообщение об ошибке",
   "crash.backupMissing": "В браузере пока нет сохранённого состояния этого проекта.",
+  "crash.backupUnanswered": "Хранилище браузера не ответило. Попробуйте ещё раз чуть позже или сначала закройте другие вкладки layerling.",
   "crash.projectHint": "Затронут проект: {name}",
   "crash.goToDashboard": "На главную",
   "crash.downloadBackup": "Сохранить последнее сохранённое состояние как .lyl",

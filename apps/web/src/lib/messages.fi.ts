@@ -7588,6 +7588,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "crash.description": "Tätä näkymää ei voitu näyttää. Selaimeesi tallennettuja suunnitelmia ei poisteta tämän vuoksi.",
   "crash.details": "Virheilmoitus",
   "crash.backupMissing": "Tästä suunnitelmasta ei ole vielä tallennettua tilaa selaimessa.",
+  "crash.backupUnanswered": "Selaimen tallennustila ei vastannut. Yritä hetken kuluttua uudelleen tai sulje ensin muut layerling-välilehdet.",
   "crash.projectHint": "Kyseinen suunnitelma: {name}",
   "crash.goToDashboard": "Takaisin yleiskatsaukseen",
   "crash.downloadBackup": "Tallenna viimeisin tallennettu tila .lyl-tiedostona",

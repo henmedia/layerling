@@ -7670,6 +7670,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "crash.description": "Impossibile visualizzare questa schermata. I progetti salvati nel browser non vengono eliminati.",
   "crash.details": "Messaggio di errore",
   "crash.backupMissing": "Non è ancora presente nel browser uno stato salvato di questo progetto.",
+  "crash.backupUnanswered": "L'archiviazione del browser non ha risposto. Riprova tra un momento o chiudi prima le altre schede di layerling.",
   "crash.projectHint": "Progetto interessato: {name}",
   "crash.goToDashboard": "Torna alla panoramica",
   "crash.downloadBackup": "Salva l'ultimo stato memorizzato come .lyl",
