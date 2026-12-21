@@ -24,7 +24,7 @@ import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, 
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
-import { hingeMaxLeafThickness, MIN_HINGE_LEAF_THICKNESS, normalizeHingeClearance, normalizeHingePinDiameter, normalizeHingeStyle } from "@/lib/hingeGeometry";
+import { hingePlan } from "@/lib/hingeGeometry";
 import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisPartWithoutHooks } from "@/lib/skadisGeometry";
 
 /**
@@ -896,49 +896,44 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
  * shank wider than the head hole or a lip thicker than the pocket and read it back via read_scene.
  */
 /**
- * Normalizes hinge style/pinless transitions on MCP update_object (matching ShapeInspector & makeShapeFromAsset),
- * clears stale cone/snap/screw fields, and clamps pin diameter and leaf thickness to what the resulting hinge allows.
+ * Normalizes hinge style/pinless transitions and zero screw-hole resets on MCP update_object
+ * (matching ShapeInspector: keeps stored cone/snap fields across style switches and leaves
+ * unsent pin/leaf values intact so geometry clamps at build time), and clamps pin diameter /
+ * leaf thickness only when sent in the same update using hingePlan's own clearance and leaf style.
  */
 export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   if (target.kind !== "hinge") return {};
   const out: Partial<WorkplaneShape> = {};
-  const clearIfPresent = (key: keyof WorkplaneShape) => {
-    if (key in patch || target[key] !== undefined) Object.assign(out, { [key]: undefined });
-  };
-  let style = normalizeHingeStyle(patch.hingeStyle ?? target.hingeStyle, patch.hingePinless ?? target.hingePinless);
-  if (params.hingeStyle !== undefined) {
-    style = normalizeHingeStyle(typeof params.hingeStyle === "string" ? params.hingeStyle : undefined);
-    out.hingeStyle = style === "pin" ? undefined : style;
+  const requestedStyle = params.hingeStyle === "cone" || params.hingeStyle === "pinless" || params.hingeStyle === "pin" || params.hingeStyle === "liftOff" || params.hingeStyle === "snap"
+    ? params.hingeStyle
+    : undefined;
+  if (requestedStyle !== undefined) {
+    out.hingeStyle = requestedStyle === "pin" ? undefined : requestedStyle;
     if (target.hingePinless === true || patch.hingePinless === true) out.hingePinless = undefined;
   } else if (typeof params.hingePinless === "boolean") {
     if (params.hingePinless) {
-      style = "pinless";
       out.hingeStyle = "pinless";
       out.hingePinless = undefined;
     } else {
       if (target.hingePinless === true) out.hingePinless = undefined;
       if (target.hingeStyle === "pinless") {
-        style = "pin";
         out.hingeStyle = undefined;
-      } else {
-        style = normalizeHingeStyle(target.hingeStyle, false);
+        out.hingePinless = undefined;
       }
     }
   }
-  if (style !== "cone") clearIfPresent("hingeConeSize");
-  if (style !== "snap") clearIfPresent("hingeSnapGrip");
-  if (params.hingeScrewHoles === 0) clearIfPresent("hingeScrewHoles");
-  const nextHeight = patch.height ?? target.height;
-  const nextClearance = normalizeHingeClearance(patch.hingeClearance ?? target.hingeClearance);
-  const nextRaised = (patch.hingeLeafStyle ?? target.hingeLeafStyle) === "raised";
-  const currentPin = patch.hingePinDiameter ?? target.hingePinDiameter;
-  const nextPin = normalizeHingePinDiameter(currentPin, nextHeight, nextClearance);
-  if (currentPin !== undefined && Math.abs(nextPin - currentPin) > 1e-9) out.hingePinDiameter = nextPin;
-  const currentLeaf = patch.hingeLeafThickness ?? target.hingeLeafThickness;
-  if (currentLeaf !== undefined) {
-    const maxLeaf = hingeMaxLeafThickness(nextHeight, nextPin, nextClearance, style, nextRaised);
-    const clampedLeaf = Math.min(maxLeaf, Math.max(Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf), currentLeaf));
-    if (Math.abs(clampedLeaf - currentLeaf) > 1e-9) out.hingeLeafThickness = clampedLeaf;
+  if (params.hingeScrewHoles === 0 && ("hingeScrewHoles" in patch || target.hingeScrewHoles !== undefined)) {
+    out.hingeScrewHoles = undefined;
+  }
+  if (params.hingePinDiameter !== undefined || params.hingeLeafThickness !== undefined) {
+    const plan = hingePlan({ ...target, ...patch, ...out });
+    if (params.hingePinDiameter !== undefined && patch.hingePinDiameter !== undefined) {
+      const pin = plan.pinRadius * 2;
+      if (Math.abs(pin - patch.hingePinDiameter) > 1e-9) out.hingePinDiameter = pin;
+    }
+    if (params.hingeLeafThickness !== undefined && patch.hingeLeafThickness !== undefined) {
+      if (Math.abs(plan.leaf - patch.hingeLeafThickness) > 1e-9) out.hingeLeafThickness = plan.leaf;
+    }
   }
   return out;
 }

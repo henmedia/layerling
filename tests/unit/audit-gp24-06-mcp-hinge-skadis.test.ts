@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brickUpdatePatch } from "@/lib/brickEdit";
-import { hingeMaxLeafThickness, normalizeHingeClearance, normalizeHingePinDiameter } from "@/lib/hingeGeometry";
+import { hingeMaxLeafThickness, hingePlan, normalizeHingeClearance, normalizeHingePinDiameter } from "@/lib/hingeGeometry";
 import { mcpHingeUpdatePatch, mcpPulleySizePatch, mcpSkadisUpdatePatch } from "@/lib/mcpShapeSettings";
 import { makeShapeFromAsset, skadisBinAsset, skadisBoardAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_SKADIS_SPACER } from "@/lib/skadisGeometry";
@@ -39,6 +39,10 @@ function makeBin(custom: Record<string, unknown> = {}): WorkplaneShape {
 function applyHingeMcp(target: WorkplaneShape, params: Record<string, unknown>) {
   const settings = normalizeShapeCustomizations({ hinge: params }).hinge ?? {};
   const patch: Partial<WorkplaneShape> = { ...settings };
+  if (typeof params.x === "number") patch.x = params.x;
+  if (typeof params.z === "number") patch.z = params.z;
+  if (typeof params.height === "number") patch.height = params.height;
+  if (typeof params.width === "number") patch.width = params.width;
   if (params.hingeKnuckleWidth === 0) patch.hingeKnuckleWidth = undefined;
   Object.assign(patch, mcpHingeUpdatePatch(target, patch, params));
   return canonicalizeShape({ ...target, ...patch } as WorkplaneShape);
@@ -52,31 +56,69 @@ function applySkadisMcp(target: WorkplaneShape, params: Record<string, unknown>)
 }
 
 describe("Audit gp24-06: MCP update_object for hinge and skadis (plus bearing/brick idempotence)", () => {
-  it("normalizes hingeStyle/hingePinless, clears stale cone/snap fields, and clamps leaf/pin on hinge updates", () => {
-    // Switching cone hinge (leaf 6 mm) back to pin clears hingeStyle, hingeConeSize and clamps hingeLeafThickness.
+  it("normalizes hingeStyle/hingePinless like ShapeInspector, keeps stored cone/snap/pin/leaf across unrelated updates, and clamps sent pin/leaf via hingePlan", () => {
+    // Switching cone hinge (coneSize 2.5, leaf 6) to pin clears hingeStyle (matching inspector) but keeps stored
+    // hingeConeSize and hingeLeafThickness so switching back to cone restores them; build-time hingePlan clamps leaf while pin.
     const cone = makeHinge({ hingeStyle: "cone", hingeConeSize: 2.5, hingeLeafThickness: 6 });
     expect(cone.hingeStyle).toBe("cone");
     expect(cone.hingeLeafThickness).toBe(6);
 
     const toPin = applyHingeMcp(cone, { hingeStyle: "pin" });
     expect(toPin.hingeStyle).toBeUndefined();
-    expect(toPin.hingeConeSize).toBeUndefined();
+    expect(toPin.hingeConeSize).toBe(2.5);
+    expect(toPin.hingeLeafThickness).toBe(6);
     const clearance = normalizeHingeClearance(toPin.hingeClearance);
     const pin = normalizeHingePinDiameter(toPin.hingePinDiameter, toPin.height, clearance);
-    expect(toPin.hingeLeafThickness).toBeCloseTo(hingeMaxLeafThickness(toPin.height, pin, clearance, "pin", false), 6);
+    expect(hingePlan(toPin).leaf).toBeCloseTo(hingeMaxLeafThickness(toPin.height, pin, clearance, "pin", false), 6);
 
-    // Setting hingePinless: true on a cone hinge switches style to pinless instead of being ignored.
+    // Plain move {x: 5} on a pin hinge with stored hingeConeSize and hingeSnapGrip keeps both untouched.
+    const pinWithStored = canonicalizeShape({ ...toPin, hingeSnapGrip: 0.45 });
+    const moved = applyHingeMcp(pinWithStored, { x: 5 });
+    expect(moved.x).toBe(5);
+    expect(moved.hingeConeSize).toBe(2.5);
+    expect(moved.hingeSnapGrip).toBe(0.45);
+    const backToCone = applyHingeMcp(moved, { hingeStyle: "cone" });
+    expect(backToCone.hingeStyle).toBe("cone");
+    expect(backToCone.hingeConeSize).toBe(2.5);
+    expect(backToCone.hingeLeafThickness).toBe(6);
+
+    // Setting hingePinless: true on a cone hinge switches style to pinless instead of being ignored, keeping hingeConeSize.
     const toPinless = applyHingeMcp(cone, { hingePinless: true });
     expect(toPinless.hingeStyle).toBe("pinless");
     expect(toPinless.hingePinless).toBeUndefined();
-    expect(toPinless.hingeConeSize).toBeUndefined();
+    expect(toPinless.hingeConeSize).toBe(2.5);
 
-    // Setting hingeStyle: "pin" clears legacy hingePinless: true and snap grip; hingeScrewHoles: 0 clears to undefined.
+    // Setting hingeStyle: "pin" clears legacy hingePinless: true and keeps hingeSnapGrip; hingeScrewHoles: 0 clears to undefined.
     const snap = makeHinge({ hingeStyle: "snap", hingeSnapGrip: 0.4, hingeScrewHoles: 2 });
     const clearedSnap = applyHingeMcp(snap, { hingeStyle: "pin", hingeScrewHoles: 0 });
     expect(clearedSnap.hingeStyle).toBeUndefined();
-    expect(clearedSnap.hingeSnapGrip).toBeUndefined();
+    expect(clearedSnap.hingeSnapGrip).toBe(0.4);
     expect(clearedSnap.hingeScrewHoles).toBeUndefined();
+
+    // Shrinking height 10 -> 4 does not overwrite stored pin 3 / leaf 2; growing back to 10 restores them.
+    const tall = makeHinge({ height: 10, hingePinDiameter: 3, hingeLeafThickness: 2 });
+    expect(tall.height).toBe(10);
+    expect(tall.hingePinDiameter).toBe(3);
+    expect(tall.hingeLeafThickness).toBe(2);
+    const short = applyHingeMcp(tall, { height: 4 });
+    expect(short.hingePinDiameter).toBe(3);
+    expect(short.hingeLeafThickness).toBe(2);
+    expect(hingePlan(short).pinRadius * 2).toBeCloseTo(2.4, 6);
+    expect(hingePlan(short).leaf).toBeCloseTo(0.4, 6);
+    const tallAgain = applyHingeMcp(short, { height: 10 });
+    expect(tallAgain.hingePinDiameter).toBe(3);
+    expect(tallAgain.hingeLeafThickness).toBe(2);
+    expect(hingePlan(tallAgain).pinRadius * 2).toBeCloseTo(3, 6);
+    expect(hingePlan(tallAgain).leaf).toBeCloseTo(2, 6);
+
+    // Explicitly sending out-of-range pin or leaf in an update clamps them with hingePlan's own clearance and leaf style.
+    const raisedCone = applyHingeMcp(cone, { hingeLeafStyle: "raised", hingeLeafThickness: 6 });
+    expect(raisedCone.hingeLeafThickness).toBeCloseTo(hingePlan(raisedCone).leaf, 6);
+    expect(raisedCone.hingeLeafThickness).toBeCloseTo((cone.height - clearance) / 2, 6);
+    const tiny = makeHinge({ width: 1.2, height: 1.5, hingeClearance: 0.5 });
+    const tinySent = applyHingeMcp(tiny, { hingePinDiameter: 1, hingeLeafThickness: 1 });
+    expect(tinySent.hingePinDiameter).toBeCloseTo(hingePlan(tinySent).pinRadius * 2, 6);
+    expect(tinySent.hingeLeafThickness).toBeCloseTo(hingePlan(tinySent).leaf, 6);
 
     // Idempotence: sending the same hinge settings back leaves the hinge unchanged.
     const sameCone = applyHingeMcp(cone, { hingeStyle: "cone", hingeConeSize: 2.5, hingeLeafThickness: 6, hingePinless: false });
