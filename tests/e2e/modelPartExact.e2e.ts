@@ -98,35 +98,33 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape; budgetMs?: nu
 ];
 
 describe("exact bodies of the grating platform, the entry stairs and the caged ladder", () => {
-  it("builds each as the mesh the editor draws: same volume and size", () => {
-    for (const { name, shape: make, budgetMs } of VARIANTS) {
-      const shape = make();
-      const mark = cad.checkpoint();
-      try {
-        expect(stepSourceForShape(shape), name).toBe("enclosure");
-        const part = cadModifierEnclosureForShape(shape);
-        expect(part, name).not.toBeNull();
-        const t0 = performance.now();
-        const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
-        const ms = Math.round(performance.now() - t0);
-        const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-        const disp = meshMetrics(meshForShape(shape));
-        const vol = cad.getVolume(solid);
-        const box = cad.getBoundingBox(solid, { precise: true });
-        note(`${name}: ${solids.length} solid(s), ${cad.getSubShapes(solid, "face").length} faces, ${ms} ms, volume ${vol.toFixed(2)} vs mesh ${disp.vol.toFixed(2)}`);
-        expect(solids.length, name).toBe(1);
-        if (budgetMs) expect(ms, `${name} time`).toBeLessThan(budgetMs);
-        expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.01);
-        expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
-        expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
-        expect(Math.abs((box.zmax - box.zmin) - disp.dz), `${name} dz`).toBeLessThan(0.05);
-        expect(Math.abs(box.xmin - disp.xmin), `${name} x`).toBeLessThan(0.05);
-        expect(Math.abs(box.zmin - disp.zmin), `${name} z`).toBeLessThan(0.05);
-      } finally {
-        cad.releaseSince(mark);
-      }
+  it.each(VARIANTS)("builds $name as the mesh the editor draws: same volume and size", ({ name, shape: make, budgetMs }) => {
+    const shape = make();
+    const mark = cad.checkpoint();
+    try {
+      expect(stepSourceForShape(shape), name).toBe("enclosure");
+      const part = cadModifierEnclosureForShape(shape);
+      expect(part, name).not.toBeNull();
+      const t0 = performance.now();
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
+      const ms = Math.round(performance.now() - t0);
+      const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+      const disp = meshMetrics(meshForShape(shape));
+      const vol = cad.getVolume(solid);
+      const box = cad.getBoundingBox(solid, { precise: true });
+      note(`${name}: ${solids.length} solid(s), ${cad.getSubShapes(solid, "face").length} faces, ${ms} ms, volume ${vol.toFixed(2)} vs mesh ${disp.vol.toFixed(2)}`);
+      expect(solids.length, name).toBe(1);
+      if (budgetMs) expect(ms, `${name} time`).toBeLessThan(budgetMs);
+      expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.01);
+      expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
+      expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
+      expect(Math.abs((box.zmax - box.zmin) - disp.dz), `${name} dz`).toBeLessThan(0.05);
+      expect(Math.abs(box.xmin - disp.xmin), `${name} x`).toBeLessThan(0.05);
+      expect(Math.abs(box.zmin - disp.zmin), `${name} z`).toBeLessThan(0.05);
+    } finally {
+      cad.releaseSince(mark);
     }
-  }, 120_000);
+  }, 60_000);
 
   it("leaves a very dense grating to its mesh, whose exact body would take the kernel minutes", () => {
     const base = makeShape("gratingPlatform", { platformLength: 100, platformWidth: 100, platformBar: 0.3, platformGap: 0.5, platformCrossSpacing: 0.8 } as Partial<WorkplaneShape>);
@@ -151,71 +149,69 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
     }
   });
 
-  it("goes into a STEP file, as a part and as a hole", async () => {
-    for (const kind of ["gratingPlatform", "entryStairs", "cagedLadder"] as ShapeKind[]) {
-      const shape = makeShape(kind);
-      const disp = meshMetrics(meshForShape(shape));
-      const res = await exportShapesToStep([shape]);
-      expect(res.skipped, kind).toEqual([]);
-      expect(res.exportedCount, kind).toBe(1);
-      const back = await brep.importSTEP(res.blob);
-      expect(back.ok, kind).toBe(true);
-      if (!back.ok) continue;
-      const volume = brep.measureVolume(back.value);
-      expect(volume.ok, kind).toBe(true);
-      if (volume.ok) expect(Math.abs(volume.value - disp.vol) / disp.vol, kind).toBeLessThan(0.01);
+  const MODEL_KINDS: ShapeKind[] = ["gratingPlatform", "entryStairs", "cagedLadder"];
 
-      const pad = 3;
-      const host = sceneShape({
-        name: "Host", kind: "box", color: "#cccccc",
-        x: (disp.xmin + disp.xmax) / 2, z: (disp.zmin + disp.zmax) / 2, elevation: disp.ymin - pad,
-        width: disp.dx + pad * 2, depth: disp.dz + pad * 2, height: disp.dy + pad * 2,
-      });
-      const hostVolume = (disp.dx + pad * 2) * (disp.dy + pad * 2) * (disp.dz + pad * 2);
-      const cut = await exportShapesToStep([host, { ...shape, hole: true }]);
-      expect(cut.skipped, `${kind} as hole`).toEqual([]);
-      const cutBack = await brep.importSTEP(cut.blob);
-      expect(cutBack.ok, `${kind} as hole`).toBe(true);
-      if (!cutBack.ok) continue;
-      const left = brep.measureVolume(cutBack.value);
-      expect(left.ok, `${kind} as hole`).toBe(true);
-      if (left.ok) expect(Math.abs(hostVolume - left.value - disp.vol) / disp.vol, `${kind} as hole`).toBeLessThan(0.01);
-    }
-  }, 120_000);
+  it.each(MODEL_KINDS)("goes into a STEP file, as a part and as a hole (%s)", async (kind) => {
+    const shape = makeShape(kind);
+    const disp = meshMetrics(meshForShape(shape));
+    const res = await exportShapesToStep([shape]);
+    expect(res.skipped, kind).toEqual([]);
+    expect(res.exportedCount, kind).toBe(1);
+    const back = await brep.importSTEP(res.blob);
+    expect(back.ok, kind).toBe(true);
+    if (!back.ok) return;
+    const volume = brep.measureVolume(back.value);
+    expect(volume.ok, kind).toBe(true);
+    if (volume.ok) expect(Math.abs(volume.value - disp.vol) / disp.vol, kind).toBeLessThan(0.01);
 
-  it("takes a fillet and a chamfer, and hollowing does not keep the editor waiting", () => {
-    for (const kind of ["gratingPlatform", "entryStairs", "cagedLadder"] as ShapeKind[]) {
-      const mark = cad.checkpoint();
-      try {
-        const part = cadModifierEnclosureForShape(makeShape(kind))!;
-        const solid = applyCadTransform(cad, enclosurePartSolid(cad, part), part.transform);
-        const edges = cad.getSubShapes(solid, "edge").sort((a, b) => cad.getLength(b) - cad.getLength(a));
-        let filleted = false;
-        let chamfered = false;
-        for (const edge of edges.slice(0, 40)) {
-          if (!filleted) try { filleted = cadHasSolidBody(cad, cad.fillet(solid, [edge], 0.1)); } catch { /* the next edge */ }
-          if (!chamfered) try { chamfered = cadHasSolidBody(cad, cad.chamfer(solid, [edge], 0.1)); } catch { /* the next edge */ }
-        }
-        expect(filleted, kind).toBe(true);
-        expect(chamfered, kind).toBe(true);
-        if (kind !== "entryStairs") {
-          // Nothing to hollow in bars and hoops: the editor says so at once.
-          expect(pulleyShellPlanOf([{ enclosure: part }]), kind).toEqual({ kind: "refuse" });
-          continue;
-        }
-        const t0 = performance.now();
-        let hollow = "refused";
-        try {
-          hollow = cadHasSolidBody(cad, shellSolid(cad, solid, 0.2, "top")) ? "hollowed" : "no body";
-        } catch (error) {
-          hollow = `refused: ${error instanceof Error ? error.message : String(error)}`;
-        }
-        const ms = Math.round(performance.now() - t0);
-        note(`${kind} hollow: ${hollow} (${ms} ms)`);
-        expect(ms, kind).toBeLessThan(6000);
-      } finally {
-        cad.releaseSince(mark);
+    const pad = 3;
+    const host = sceneShape({
+      name: "Host", kind: "box", color: "#cccccc",
+      x: (disp.xmin + disp.xmax) / 2, z: (disp.zmin + disp.zmax) / 2, elevation: disp.ymin - pad,
+      width: disp.dx + pad * 2, depth: disp.dz + pad * 2, height: disp.dy + pad * 2,
+    });
+    const hostVolume = (disp.dx + pad * 2) * (disp.dy + pad * 2) * (disp.dz + pad * 2);
+    const cut = await exportShapesToStep([host, { ...shape, hole: true }]);
+    expect(cut.skipped, `${kind} as hole`).toEqual([]);
+    const cutBack = await brep.importSTEP(cut.blob);
+    expect(cutBack.ok, `${kind} as hole`).toBe(true);
+    if (!cutBack.ok) return;
+    const left = brep.measureVolume(cutBack.value);
+    expect(left.ok, `${kind} as hole`).toBe(true);
+    if (left.ok) expect(Math.abs(hostVolume - left.value - disp.vol) / disp.vol, `${kind} as hole`).toBeLessThan(0.01);
+  }, 60_000);
+
+  it.each(MODEL_KINDS)("takes a fillet and a chamfer, and hollowing does not keep the editor waiting (%s)", (kind) => {
+    const mark = cad.checkpoint();
+    try {
+      const part = cadModifierEnclosureForShape(makeShape(kind))!;
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part), part.transform);
+      const edges = cad.getSubShapes(solid, "edge").sort((a, b) => cad.getLength(b) - cad.getLength(a));
+      let filleted = false;
+      let chamfered = false;
+      for (const edge of edges.slice(0, 40)) {
+        if (!filleted) try { filleted = cadHasSolidBody(cad, cad.fillet(solid, [edge], 0.1)); } catch { /* the next edge */ }
+        if (!chamfered) try { chamfered = cadHasSolidBody(cad, cad.chamfer(solid, [edge], 0.1)); } catch { /* the next edge */ }
       }
+      expect(filleted, kind).toBe(true);
+      expect(chamfered, kind).toBe(true);
+      if (kind !== "entryStairs") {
+        // Nothing to hollow in bars and hoops: the editor says so at once.
+        expect(pulleyShellPlanOf([{ enclosure: part }]), kind).toEqual({ kind: "refuse" });
+        return;
+      }
+      const t0 = performance.now();
+      let hollow = "refused";
+      try {
+        hollow = cadHasSolidBody(cad, shellSolid(cad, solid, 0.2, "top")) ? "hollowed" : "no body";
+      } catch (error) {
+        hollow = `refused: ${error instanceof Error ? error.message : String(error)}`;
+      }
+      const ms = Math.round(performance.now() - t0);
+      note(`${kind} hollow: ${hollow} (${ms} ms)`);
+      expect(ms, kind).toBeLessThan(6000);
+    } finally {
+      cad.releaseSince(mark);
     }
-  }, 120_000);
+  }, 60_000);
 });
