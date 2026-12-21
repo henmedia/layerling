@@ -171,7 +171,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       pendingCloseTimers.delete(popup);
     }
     const remember = () => {
-      if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      if (popup.closed) return;
+      try {
+        writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      } catch {
+        // Cross-origin popup: keep closing cleanly without storing placement.
+      }
     };
     const closeWithEditor = () => {
       remember();
@@ -249,8 +254,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       setContainer(null);
       const timer = window.setTimeout(() => {
         if (pendingCloseTimers.get(popup) === timer) pendingCloseTimers.delete(popup);
-        if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
-        popup.close();
+        remember();
+        try {
+          popup.close();
+        } catch {
+          // Popup already gone or inaccessible.
+        }
       });
       pendingCloseTimers.set(popup, timer);
     };
@@ -260,7 +269,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
   useEffect(() => {
     const host = hostRef.current;
     const main = threeRef.current;
-    if (!container || !host || !main) return;
+    if (!container || !host || !main || popup.closed) return;
 
     const canvas = popup.document.createElement("canvas");
     installSafariBufferUploads();
