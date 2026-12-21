@@ -10785,7 +10785,7 @@ export function ShapeInspector({
       ) : null}
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} scale={workspace.scale} showStuds={showStuds || shape.kind === "brick" || hasBrickShape(shape.groupedShapes)} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
+          <SnapGridControl units={workspace.units} scale={workspace.scale} showStuds={showStuds || hasBrickShape([shape])} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
         </>

@@ -1,14 +1,25 @@
 import { t } from "@/lib/i18n";
 import { lengthDisplayUnit, measurementOptionLabel, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
 
-type BrickCheckShape = { kind: string; groupedShapes?: readonly BrickCheckShape[] };
+type BrickCheckShape = {
+  kind: string;
+  parametricSource?: { kind?: string } | null;
+  groupedShapes?: readonly BrickCheckShape[];
+  edgeTreatmentHistory?: readonly { before?: BrickCheckShape | null }[] | null;
+};
 
-/** Whether the list contains at least one building-brick body (including inside groups or bundles). */
+function isBrickShape(shape: BrickCheckShape): boolean {
+  if (shape.kind === "brick" || shape.parametricSource?.kind === "brick") return true;
+  if (shape.groupedShapes?.length && hasBrickShape(shape.groupedShapes)) return true;
+  if (shape.edgeTreatmentHistory?.some((entry) => Boolean(entry.before && isBrickShape(entry.before)))) return true;
+  return false;
+}
+
+/** Whether the list contains at least one building-brick body (including inside groups, baked sources, or edge-treatment history). */
 export function hasBrickShape(shapes: readonly BrickCheckShape[] | undefined | null): boolean {
   if (!shapes?.length) return false;
   for (const shape of shapes) {
-    if (shape.kind === "brick") return true;
-    if (shape.groupedShapes?.length && hasBrickShape(shape.groupedShapes)) return true;
+    if (isBrickShape(shape)) return true;
   }
   return false;
 }
