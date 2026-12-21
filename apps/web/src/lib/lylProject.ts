@@ -2171,6 +2171,21 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       }
     }
   }
+  // An energy chain's settings: a known size, a whole number of links, and two switches.
+  if (definition.energyChain !== undefined) {
+    const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
+    if (!chain || typeof chain !== "object" || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
+    if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
+    if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
+  }
+  // A chain piece's note of what it is and where it lay, for its exact body.
+  if (definition.energyChainPart !== undefined) {
+    const part = definition.energyChainPart as { piece?: unknown; origin?: unknown; place?: unknown; settings?: unknown } | null;
+    const numbers = (value: unknown, count: number) => Array.isArray(value) && value.length === count && value.every((item) => typeof item === "number" && Number.isFinite(item));
+    if (!part || typeof part !== "object" || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !part.place || typeof part.place !== "object" || !part.settings || typeof part.settings !== "object") {
+      throw new Error(`${label}.energyChainPart is not a chain piece`);
+    }
+  }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
   // unknown corner is refused rather than read as sharp.
   const textJoin = (definition.textStroke as { join?: unknown } | undefined)?.join;

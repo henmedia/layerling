@@ -8,7 +8,8 @@ import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
-import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
+import { energyChainPartSolid } from "@/lib/energyChainSolid";
+import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
@@ -92,7 +93,7 @@ function unsupportedReason(): string {
  *   ist danach kein Quader mehr, sondern ein Netz, und ein Netz kann STEP
  *   nicht tragen - obwohl die exakte Form die ganze Zeit danebenlag.
  */
-export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "enclosure" | "unsupported";
+export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "unsupported";
 
 function hasExactProfile(shape: WorkplaneShape) {
   try {
@@ -129,6 +130,14 @@ function hasExactHelicalGear(shape: WorkplaneShape) {
 function hasExactHirth(shape: WorkplaneShape) {
   try {
     return cadModifierHirthForShape(shape) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function hasExactEnergyChain(shape: WorkplaneShape) {
+  try {
+    return cadModifierEnergyChainForShape(shape) !== null;
   } catch {
     return false;
   }
@@ -205,6 +214,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHelicalGear(shape)) return "helicalGear";
   if (hasExactGridfinity(shape)) return "gridfinity";
   if (hasExactHirth(shape)) return "hirth";
+  if (hasExactEnergyChain(shape)) return "energyChain";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
   if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
@@ -658,6 +668,12 @@ function buildHirthBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   return buildPlacedBody(brep, part, (kernel) => hirthPartSolid(kernel, part!));
 }
 
+/** A link, end piece or door of an energy chain as its exact body, built and placed as the CAD worker does. */
+function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  const part = cadModifierEnergyChainForShape(shape);
+  return buildPlacedBody(brep, part, (kernel) => energyChainPartSolid(kernel, part!));
+}
+
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
 function buildEnclosureBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierEnclosureForShape(shape);
@@ -946,6 +962,7 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
     case "helicalGear": return buildHelicalGearBody(brep, shape);
     case "gridfinity": return buildGridfinityBody(brep, shape);
     case "hirth": return buildHirthBody(brep, shape);
+    case "energyChain": return buildEnergyChainBody(brep, shape);
     case "enclosure": return buildEnclosureBody(brep, shape);
     default: return null;
   }

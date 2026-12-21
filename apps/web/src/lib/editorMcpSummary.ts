@@ -261,6 +261,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.qrCode ? { qrCode: shape.qrCode } : {}),
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
+    ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
     ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),

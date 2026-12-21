@@ -226,6 +226,7 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   foldingHandle?: unknown;
+  energyChain?: unknown;
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -243,6 +244,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.fan) return "addShape";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
+  if (shape.energyChain) return "addShape";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.

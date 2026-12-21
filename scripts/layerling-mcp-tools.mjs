@@ -2694,6 +2694,23 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_energy_chain",
+    description: "An energy chain (cable chain), like Energy chain in the editor's shape library: closed links printed in one piece, lying on their side in a spiral with no supports, a beak stop on each link that holds it straight (2.1 degrees past straight) and lets it bend one way only, to R18 (10x15) or R27 (15x20). `size` 10x15 (default) or 15x20 (the 10x15 scaled). `lengthMm` the length, from one end piece's outer edge to the other's (without end pieces from end to end), made of whole links, at most 1500 mm. `windows` true cuts windows in the channel walls (lighter). `ends` (default true) adds the two end pieces, a U bracket with four countersunk screw holes (M3, M4 on 15x20) each, printed with the chain, and their two sliding doors beside it. `x` and `z` move its middle (mm). The settings stay on the group (summary `energyChain`) and its properties card makes it again. One undo step.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        size: { type: "string", enum: ["10x15", "15x20"], description: "Inner height x inner width in mm (default 10x15)." },
+        lengthMm: { type: "number", minimum: 0, maximum: 1500, description: "The chain's length in mm, made of whole links." },
+        windows: { type: "boolean", description: "Windows in the channel walls (default false)." },
+        ends: { type: "boolean", description: "The two end pieces and their doors (default true)." },
+        x: { type: "number", description: "Move its middle to this x (mm)." },
+        z: { type: "number", description: "Move its middle to this z (mm)." },
+        name: { type: "string", description: "The object's name (default: Energy chain 10 × 15)." },
+      },
+    },
+  },
+  {
     name: "layerling_reference_image",
     description: "A reference image (#680), like Reference image in the editor's import window: a picture laid on the workplane - the plate, or the face it was set on - to line parts up on, a photo of a circuit board under its case, say. It is a guide, not a body: never exported (STL, 3MF, OBJ, STEP, SVG), never part of a group, bundle, cut or intersection, never in the print estimate or the build volume warning, and kept once in the .lyl file as a project asset. Without `id`, `base64` (and `fileName`, whose extension .png, .jpg, .jpeg, .webp, .gif or .bmp gives the format) adds one, `width` mm wide (1 to 2000; left out, its longer side 100 mm), half see-through, selected. With `id` it changes that one. Either way: `x` and `z` move its middle (editor coordinates, mm), `rotation` turns it about the vertical in degrees, `opacity` 0.1 to 1 sets how solid it is drawn, `calibrate` { from: { x, y }, to: { x, y }, distance } scales it as the sketch's calibration does - two points in the picture's own pixels (0 at its left and top edge) that lie `distance` mm apart in reality; its proportions stay and its middle stays put - and `locked` true keeps it in place and lets clicks through, false unlocks it. A locked image is refused any other change unless `locked: false` comes with it. layerling_update_object and layerling_delete_objects work on it as on any object. `trace` (true or { part, threshold, height }) traces the picture into a sketch body standing on it (#1060): the dark or light part of the picture becomes its outline, exactly where the picture lies, `height` mm high (default 2), an extruded sketch whose lines can be edited in sketch mode; the answer then also has `traced` (the new body), `outlines` and `lines`. Returns the object; its summary has `referenceImage` with opacity and the picture's pixel size. One undo step.",
     inputSchema: {
