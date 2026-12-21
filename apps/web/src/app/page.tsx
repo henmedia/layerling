@@ -1429,6 +1429,7 @@ export default function Home() {
   // One backup at a time: a second tap on Back up while the first is packing or its share sheet is open would ask for a
   // second sheet, which iOS refuses.
   const backupBusyRef = useRef(false);
+  const restoreBusyRef = useRef(false);
   // The hourly backup into the folder (backupAllIntoFolder below) while it packs or writes. A backup by hand does not
   // start beside it: the two together would hold every design twice in memory (#887; review of #2396). It is not
   // made to wait either, as a save dialog or share sheet may only open soon after the tap: it says so instead.
@@ -1737,7 +1738,19 @@ export default function Home() {
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
-  const [unsavedDesign, setUnsavedDesign] = useState<(UnsavedDesign & { projectId: string }) | null>(null);
+  const [unsavedDesignsById, setUnsavedDesignsById] = useState<Record<string, UnsavedDesign>>({});
+  const clearUnsavedProject = useCallback((projectId: string, revision: number) => {
+    const failedAt = unsavedProjectsRef.current.get(projectId);
+    if (failedAt !== undefined && failedAt <= revision) {
+      unsavedProjectsRef.current.delete(projectId);
+      setUnsavedDesignsById((current) => {
+        if (!(projectId in current)) return current;
+        const next = { ...current };
+        delete next[projectId];
+        return next;
+      });
+    }
+  }, []);
   /**
    * The error with what the browser says about its storage and whether a tiny write gets through (#1639), for the
    * note, the console and the bug report. A failing design fails at every change, so the storage is asked once a
@@ -2286,17 +2299,29 @@ export default function Home() {
             [activeProjectId]: reconciled,
           };
         });
-        if (record && "relievedMeshes" in record && record.relievedMeshes > 0) {
-          // The lighter meshes are saved, so the design opens light from now on (Discussion #1042).
-          void saveProjectShapesWhenIdle(activeProjectId, loadedEntry, projectShapeSaveContext(activeProject)).catch(() => {
-            // The stored design stays as it was and is lightened again on the next opening.
-          });
-        } else if (record && !record.lylPackage && !record.skfPackage && loadedRevision > 0) {
-          // Migrate the data at the revision it was actually read from disk. Using the
-          // newer project metadata revision here can let stale shapes outrank a live edit.
-          void saveProjectShapesWhenIdle(activeProjectId, loadedEntry, projectShapeSaveContext(activeProject)).catch(() => {
-            // The legacy record remains readable and migration can retry on the next load.
-          });
+        if ((record && "relievedMeshes" in record && record.relievedMeshes > 0)
+          || (record && !record.lylPackage && !record.skfPackage && loadedRevision > 0)) {
+          // The lighter meshes (Discussion #1042) or legacy record are saved at the revision read from disk, serialized
+          // in the project's save queue so deletion/backup waits for it and live edits outrank it.
+          const projectId = activeProjectId;
+          const supersededAlready = (newestRequestedRevision.get(projectId) ?? 0) > loadedEntry.revision;
+          if (!supersededAlready && !deletedProjectIdsRef.current.has(projectId)) {
+            const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
+            const saveContext = projectShapeSaveContext(activeProject);
+            const queuedSave = previousSave.catch(() => undefined).then(() => (
+              deletedProjectIdsRef.current.has(projectId)
+                ? { skipped: true as const }
+                : saveProjectShapesWhenIdle(projectId, loadedEntry, saveContext)
+            ));
+            projectShapeSaveQueuesRef.current[projectId] = queuedSave;
+            void queuedSave.catch(() => {
+              // The stored design stays as it was and can retry on the next opening.
+            }).finally(() => {
+              if (projectShapeSaveQueuesRef.current[projectId] === queuedSave) {
+                delete projectShapeSaveQueuesRef.current[projectId];
+              }
+            });
+          }
         }
       })
       .catch((error) => {
@@ -2621,11 +2646,7 @@ export default function Home() {
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
         // A save that got through holds every change up to its revision, the failed one before it too.
-        const failedAt = unsavedProjectsRef.current.get(snapshot.projectId);
-        if (failedAt !== undefined && failedAt <= revision) {
-          unsavedProjectsRef.current.delete(snapshot.projectId);
-          setUnsavedDesign((current) => (current?.projectId === snapshot.projectId ? null : current));
-        }
+        clearUnsavedProject(snapshot.projectId, revision);
         // Said once per design and session: the stored copy keeps only the newest steps of a very large history (#475).
         const trimmed = result?.historyTrimmed;
         if (trimmed && !trimmedHistoryToldRef.current.has(snapshot.projectId)) {
@@ -2657,14 +2678,34 @@ export default function Home() {
           const detail = describeSaveError(error);
           console.error(`layerling: could not save the design: ${detail}`, error);
           // Kept while the browser's storage is probed again: dropping it flipped the note's reason and opened it folded away.
-          setUnsavedDesign((current) => ({ projectId: snapshot.projectId, message, kind, detail, writeRefused: current?.projectId === snapshot.projectId && current.kind === kind && current.writeRefused ? true : undefined }));
+          setUnsavedDesignsById((current) => {
+            const existing = current[snapshot.projectId];
+            return {
+              ...current,
+              [snapshot.projectId]: {
+                message,
+                kind,
+                detail,
+                writeRefused: existing && existing.kind === kind && existing.writeRefused ? true : undefined,
+              },
+            };
+          });
           void diagnoseSaveFailure(detail).then(({ text, writeRefused }) => {
             if (unsavedProjectsRef.current.get(snapshot.projectId) !== revision) return;
-            setUnsavedDesign((current) => (current?.projectId === snapshot.projectId ? {
-              ...current, detail: text, writeRefused,
-              message: kind === "storageFull" && !writeRefused ? t("notice.projectShapesSaveFailedWhy", { reason: t("error.storageFull") }) : message,
-            } : current));
-          });
+            setUnsavedDesignsById((current) => {
+              const existing = current[snapshot.projectId];
+              if (!existing) return current;
+              return {
+                ...current,
+                [snapshot.projectId]: {
+                  ...existing,
+                  detail: text,
+                  writeRefused,
+                  message: kind === "storageFull" && !writeRefused ? t("notice.projectShapesSaveFailedWhy", { reason: t("error.storageFull") }) : message,
+                },
+              };
+            });
+          }).catch(() => undefined);
         }
       })
       .finally(() => {
@@ -2676,7 +2717,7 @@ export default function Home() {
           lylProjectModuleLoaded?.forgetProjectPackingCaches();
         }
       });
-  }, [diagnoseSaveFailure]);
+  }, [clearUnsavedProject, diagnoseSaveFailure]);
 
   /**
    * A revision for writing a design's stored copy from the start page (a backup restored over it, the design cut to its
@@ -2764,12 +2805,19 @@ export default function Home() {
       ...current,
       [project.id]: entry,
     }));
-    void saveProjectShapes(
-      project.id,
-      entry,
-      projectShapeSaveContext(project),
-    ).then((saved) => markEntryStored(entry, saved)).catch(() => {
+    const previousSave = projectShapeSaveQueuesRef.current[project.id] ?? Promise.resolve();
+    const queuedSave = previousSave.catch(() => undefined).then(() => (
+      deletedProjectIdsRef.current.has(project.id)
+        ? { skipped: true as const }
+        : saveProjectShapes(project.id, entry, projectShapeSaveContext(project))
+    ));
+    projectShapeSaveQueuesRef.current[project.id] = queuedSave;
+    void queuedSave.then((saved) => markEntryStored(entry, saved)).catch(() => {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"));
+    }).finally(() => {
+      if (projectShapeSaveQueuesRef.current[project.id] === queuedSave) {
+        delete projectShapeSaveQueuesRef.current[project.id];
+      }
     });
     setProjects((current) => [project, ...current]);
     openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
@@ -2845,6 +2893,7 @@ export default function Home() {
         writeReplacedSidecars(project.id, restored);
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
+      clearUnsavedProject(project.id, writeRevision);
       step = 4;
       // A file opened as a new design goes where new designs go; a server design is there already.
       const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
@@ -2874,7 +2923,7 @@ export default function Home() {
     } finally {
       window.clearInterval(slowTimer);
     }
-  }, [claimStoredWriteRevision, openFolderId, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, refreshSharedProjects]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
@@ -2977,7 +3026,17 @@ export default function Home() {
       unsavedProjectsRef.current.delete(projectId);
       trimmedHistoryToldRef.current.delete(projectId);
     });
-    setUnsavedDesign((current) => (current && ids.has(current.projectId) ? null : current));
+    setUnsavedDesignsById((current) => {
+      let changed = false;
+      const next = { ...current };
+      ids.forEach((projectId) => {
+        if (projectId in next) {
+          delete next[projectId];
+          changed = true;
+        }
+      });
+      return changed ? next : current;
+    });
   }, []);
 
   /** Takes designs out of this browser for good: the card, the shapes and the thumbnail. */
@@ -3295,6 +3354,7 @@ export default function Home() {
         writeReplacedSidecars(project.id, restored);
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
+      clearUnsavedProject(project.id, writeRevision);
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -3321,7 +3381,7 @@ export default function Home() {
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.takeIntoBrowserFailed"));
     }
-  }, [claimStoredWriteRevision, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects]);
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
     const projectId = activeProjectId;
@@ -4137,6 +4197,9 @@ export default function Home() {
   // A backup brings every design back as a new design of this browser; the
   // editor stays closed, so the whole set lands on the start page at once.
   const restoreBackup = useCallback(async (file: File) => {
+    if (restoreBusyRef.current) return;
+    restoreBusyRef.current = true;
+    try {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     let entries;
     let emptyFolderPaths: string[][] = [];
@@ -4311,6 +4374,7 @@ export default function Home() {
               delete next[refilled.id];
               return next;
             });
+            clearUnsavedProject(refilled.id, now);
             warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
@@ -4399,9 +4463,12 @@ export default function Home() {
           const design = readBackupDesign(bytes, entries[index]);
           const { importLylProject } = await loadLylProject();
           const restored = await importLylProject(design.bytes);
-          if (choice === "replace" && !(await keepBeforeReplacing(card))) {
-            notKept += 1;
-            continue;
+          if (choice === "replace") {
+            await settledProjectSaves(projectShapeSaveQueuesRef.current, card.id);
+            if (!(await keepBeforeReplacing(card))) {
+              notKept += 1;
+              continue;
+            }
           }
           const now = choice === "replace" ? await claimStoredWriteRevision(card.id, Math.max(Date.now(), (card.revision ?? 0) + 1)) : Math.max(Date.now(), (card.revision ?? 0) + 1);
           // Replacing keeps the card, its folder and the file it saves into; a copy is a card of its own beside it.
@@ -4440,6 +4507,7 @@ export default function Home() {
               delete next[taken.id];
               return next;
             });
+            clearUnsavedProject(taken.id, now);
             replaced += 1;
           } else {
             copied += 1;
@@ -4494,7 +4562,10 @@ export default function Home() {
       : "";
     const restoredWithVersions = withVersions(restoredText);
     setDashboardNotice(restoredWithVersions + (emptyNote && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
-  }, [activeProjectId, claimStoredWriteRevision, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+    } finally {
+      restoreBusyRef.current = false;
+    }
+  }, [activeProjectId, claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
@@ -4748,6 +4819,7 @@ export default function Home() {
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
       markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
+      clearUnsavedProject(projectId, revision);
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));
       setDashboardNotice("");
@@ -5152,7 +5224,7 @@ export default function Home() {
               onProjectSnapshot={updateProjectSnapshot}
               isProjectThumbnailMissing={isProjectThumbnailMissing}
               projectSaveFailure={projectSaveFailure}
-              projectUnsaved={unsavedDesign && unsavedDesign.projectId === activeProjectId ? unsavedDesign : null}
+              projectUnsaved={activeProjectId ? unsavedDesignsById[activeProjectId] ?? null : null}
               onProjectWorkspaceChange={updateProjectWorkspace}
               onProjectNameChange={(name) => {
                 if (activeProjectId) renameProject(activeProjectId, name);

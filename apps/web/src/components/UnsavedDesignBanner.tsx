@@ -74,6 +74,9 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
   // Don't offer to discard undo steps while the independent write test is pending.
   const mayBenefitFromTrim = unsaved.kind === "storageFull" ? unsaved.writeRefused === false : lighter && unsaved.kind !== "partTooLarge";
   const canDeleteHistory = mayBenefitFromTrim && !unsaved.writeRefused && historyLength > 1;
+  useEffect(() => {
+    if (!canDeleteHistory && deleteAsked) setDeleteAsked(false);
+  }, [canDeleteHistory, deleteAsked]);
   const classes = `unsaved-design-banner${folded ? " folded" : ""}${movable.moved ? " floating" : ""}${movable.dragging ? " moving" : ""}`;
 
   if (folded) {
@@ -106,7 +109,10 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
           data-testid="unsaved-design-fold"
           aria-label={t("notice.designNotSavedFold")}
           title={t("notice.designNotSavedFold")}
-          onClick={() => setFoldedFor(reason)}
+          onClick={() => {
+            setDeleteAsked(false);
+            setFoldedFor(reason);
+          }}
         >
           <ChevronDown size={16} aria-hidden="true" />
         </button>
