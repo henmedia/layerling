@@ -26,7 +26,7 @@ const highlightLayers = new WeakMap<ThreeState, Map<string, THREE.Group>>();
 export function resizePickHighlights(state: ThreeState, width: number, height: number) {
   highlightLayers.get(state)?.forEach((layer) => {
     (layer.userData.materials as THREE.Material[] | undefined)?.forEach((material) => {
-      if (material instanceof LineMaterial) material.resolution.set(width, height);
+      if (material instanceof LineMaterial) material.resolution.set(Math.max(1, width), Math.max(1, height));
     });
   });
 }
@@ -84,7 +84,7 @@ export function syncPickHighlight(state: ThreeState, ids: readonly string[], nam
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetUnits: -3,
       side: THREE.DoubleSide,
       clippingPlanes,
     });

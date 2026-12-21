@@ -9,11 +9,27 @@ import { readSpaceMouseInvert, saveSpaceMouseInvert, SPACE_MOUSE_NO_INVERT } fro
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const driver = vi.hoisted(() => ({ active: false }));
+const driver = vi.hoisted(() => ({ active: false, enabled: false, listeners: new Set<() => void>() }));
 vi.mock("@/lib/spaceMouseConnection", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/spaceMouseConnection")>();
-  return { ...actual, spaceMouseDriverActive: () => driver.active };
+  return {
+    ...actual,
+    spaceMouseDriverActive: () => driver.active,
+    spaceMouseDriverClaimsMouse: () => driver.enabled,
+    onSpaceMouseDriverSettingsChange: (listener: () => void) => {
+      driver.listeners.add(listener);
+      return () => { driver.listeners.delete(listener); };
+    },
+  };
 });
+
+/** 3DxWare takes the mouse (ticked, and found or still looked for) or lets it go, without a real server. */
+async function tick3dx(enabled: boolean) {
+  driver.enabled = enabled;
+  await act(async () => {
+    driver.listeners.forEach((listener) => listener());
+  });
+}
 
 /** The same device over WebHID while 3DxWare may or may not drive the view through its own server. */
 describe("the 3D mouse through 3DxWare comes first", () => {
@@ -30,6 +46,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
 
   beforeEach(async () => {
     driver.active = false;
+    driver.enabled = false;
     frames = [];
     update = vi.fn();
     vi.spyOn(document, "hasFocus").mockImplementation(() => true);
@@ -38,7 +55,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
       return frames.length;
     });
     vi.stubGlobal("cancelAnimationFrame", () => {});
-    device = Object.assign(new EventTarget(), { opened: true, productName: "SpaceMouse", collections: [{ usagePage: 1, usage: 8 }], open: async () => {}, close: async () => {} });
+    device = Object.assign(new EventTarget(), { opened: true, productName: "SpaceMouse", collections: [{ usagePage: 1, usage: 8 }], open: async () => {}, close: vi.fn(async () => {}) });
     Object.defineProperty(navigator, "hid", { configurable: true, value: Object.assign(new EventTarget(), { getDevices: async () => [device], requestDevice: async () => [device] }) });
     const camera = new THREE.PerspectiveCamera();
     camera.position.set(0, 0, 100);
@@ -55,6 +72,7 @@ describe("the 3D mouse through 3DxWare comes first", () => {
     await act(async () => root.unmount());
     host.remove();
     Reflect.deleteProperty(navigator, "hid");
+    Reflect.deleteProperty(navigator, "getGamepads");
     window.localStorage.clear();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -82,6 +100,37 @@ describe("the 3D mouse through 3DxWare comes first", () => {
     push();
     expect(update).not.toHaveBeenCalled();
     expect(await spaceMouseWay()).toBe("3dx");
+  });
+
+  it("reads the mouse no other way while 3DxWare has it, during the first look for it too (Issue #2257)", async () => {
+    await tick3dx(true);
+    expect(device.close).toHaveBeenCalled();
+    push();
+    expect(update).not.toHaveBeenCalled();
+    expect(await spaceMouseWay()).toBe("3dx");
+  });
+
+  it("does not poll the game controller while 3DxWare has the mouse (Issue #2257)", async () => {
+    const pad = { id: "SpaceMouse Compact (Vendor: 256f Product: c635)", index: 0, connected: true, mapping: "", axes: [0, -1, 0, 0, 0, 0], buttons: [] };
+    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+    await tick3dx(true);
+    // The WebHID device goes, so only the game controller is left: before, it was read as soon as WebHID let go.
+    (navigator as unknown as { hid: EventTarget }).hid.dispatchEvent(Object.assign(new Event("disconnect"), { device }));
+    window.dispatchEvent(new Event("gamepadconnected"));
+    for (let round = 0; round < 3; round += 1) {
+      const pending = frames;
+      frames = [];
+      pending.forEach((callback) => callback(performance.now() + 16 * (round + 1)));
+    }
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("reads the mouse over WebHID again once 3DxWare lets it go (unticked, or not found)", async () => {
+    await tick3dx(true);
+    await tick3dx(false);
+    push();
+    expect(update).toHaveBeenCalled();
+    expect(await spaceMouseWay()).toBe("hid");
   });
 
   it("keeps the directions reversed for 3DxWare apart, starting from none", () => {

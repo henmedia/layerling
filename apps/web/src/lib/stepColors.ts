@@ -136,20 +136,51 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     else if (/^PRODUCT\s*\(/i.test(body)) products.push([id, body]);
   }
 
-  // `tried`: how near the top an entity was already looked through without a colour. Nothing more is found in it from as
-  // deep or deeper; without this, a style that names itself several times was followed five to the ninth times.
+  const refCache = new Map<number, number[]>();
+  const entityRefs = (id: number) => {
+    let cached = refCache.get(id);
+    if (!cached) {
+      cached = references(entities.get(id) ?? "");
+      refCache.set(id, cached);
+    }
+    return cached;
+  };
+
+  // `globalMissDepth`: minimum depth at which an entity was exhaustively explored across prior STYLED_ITEMs and
+  // yielded no colour; a later search at the same or greater depth cannot reach a colour through it either.
+  // `topColorCache`: cached top-level colour per style entity id.
+  const globalMissDepth = new Map<number, number>();
+  const topColorCache = new Map<number, string | undefined>();
   const colorOf = (id: number, depth = 0, tried = new Map<number, number>()): string | undefined => {
-    if ((tried.get(id) ?? Infinity) <= depth) return undefined;
+    if (depth === 0 && topColorCache.has(id)) return topColorCache.get(id);
+    if ((tried.get(id) ?? Infinity) <= depth || (globalMissDepth.get(id) ?? Infinity) <= depth) return undefined;
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
     tried.set(id, depth);
     const rgb = COLOUR_RGB.exec(body);
-    if (rgb) return normalizeHexColor(`#${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}${channel(Number(rgb[4]))}`);
+    if (rgb) {
+      const value = normalizeHexColor(`#${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}${channel(Number(rgb[4]))}`);
+      if (depth === 0) topColorCache.set(id, value);
+      return value;
+    }
     const named = /^DRAUGHTING_PRE_DEFINED_COLOUR\s*\(\s*'([^']*)'\s*\)/i.exec(body);
-    if (named) return NAMED_COLORS[named[1].toLowerCase()];
-    for (const reference of references(body)) {
+    if (named) {
+      const value = NAMED_COLORS[named[1].toLowerCase()];
+      if (depth === 0) topColorCache.set(id, value);
+      return value;
+    }
+    for (const reference of entityRefs(id)) {
       const found = colorOf(reference, depth + 1, tried);
-      if (found) return found;
+      if (found) {
+        if (depth === 0) topColorCache.set(id, found);
+        return found;
+      }
+    }
+    if (depth === 0) {
+      topColorCache.set(id, undefined);
+      for (const [node, visitedDepth] of tried) {
+        if (visitedDepth < (globalMissDepth.get(node) ?? Infinity)) globalMissDepth.set(node, visitedDepth);
+      }
     }
     return undefined;
   };
@@ -203,12 +234,24 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     const name = unquoted(rawName);
     if (!id && !name) continue;
     const representations = new Set<number>();
+    const seenFormations = new Set<number>();
+    const seenDefinitions = new Set<number>();
+    const seenShapes = new Set<number>();
+    const seenLinks = new Set<number>();
     for (const formation of referring(product, /^PRODUCT_DEFINITION_FORMATION/i)) {
+      if (seenFormations.has(formation)) continue;
+      seenFormations.add(formation);
       for (const definition of referring(formation, /^PRODUCT_DEFINITION\s*\(/i)) {
+        if (seenDefinitions.has(definition)) continue;
+        seenDefinitions.add(definition);
         for (const shape of referring(definition, /^PRODUCT_DEFINITION_SHAPE\s*\(/i)) {
+          if (seenShapes.has(shape)) continue;
+          seenShapes.add(shape);
           for (const link of referring(shape, /^SHAPE_DEFINITION_REPRESENTATION\s*\(/i)) {
-            const ids = references(entities.get(link)!);
-            representations.add(ids[ids.length - 1]);
+            if (seenLinks.has(link)) continue;
+            seenLinks.add(link);
+            const ids = entityRefs(link);
+            if (ids.length) representations.add(ids[ids.length - 1]);
           }
         }
       }
@@ -219,7 +262,7 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     for (const representation of [...representations]) {
       for (const link of referring(representation, SRR_KIND)) {
         if (assemblyLinks.has(link)) continue;
-        references(entities.get(link)!).forEach((other) => {
+        entityRefs(link).forEach((other) => {
           if (!ownedReps.has(other) && /REPRESENTATION\s*\(/i.test(entities.get(other) ?? "")) representations.add(other);
         });
       }

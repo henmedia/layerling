@@ -132,6 +132,9 @@ export const MAX_SKADIS_DIVIDERS = 30;
 export const MIN_SKADIS_DIVIDER_THICKNESS = 0.8;
 export const MAX_SKADIS_DIVIDER_THICKNESS = 5;
 export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
+/** The Nordic Board's open pattern: the narrowest and the widest rib between two openings, in mm. */
+export const MIN_SKADIS_PATTERN_RIB = 2;
+export const MAX_SKADIS_PATTERN_RIB = 8;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */
@@ -145,3 +148,14 @@ export const MAX_SKADIS_FILLET = SKADIS_TOP_MARGIN;
  * wide at 0.2 mm room), lip (3 mm thick) and peg keep a flat face, and the lip still reaches 4.5 mm below the slot.
  */
 export const MAX_SKADIS_ROUND = Math.min(SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_SLOT_WIDTH - 2 * 1) / 2;
+
+export const MIN_BEARING_BORE = 2;
+export const MAX_BEARING_BORE = 200;
+export const MIN_BEARING_OUTER_DIAMETER = 8;
+export const MAX_BEARING_OUTER_DIAMETER = 300;
+export const MIN_BEARING_WIDTH = 2;
+export const MAX_BEARING_WIDTH = 100;
+export const MIN_BEARING_CLEARANCE = 0.05;
+export const MAX_BEARING_CLEARANCE = 2;
+export const MIN_BEARING_RIDGE_DEPTH = 0.2;
+export const MAX_BEARING_RIDGE_DEPTH = 10;

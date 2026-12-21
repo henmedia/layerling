@@ -60,7 +60,7 @@ Maintenez [[Shift]] tout en faisant glisser pour conserver le déplacement sur u
 
 Ou tirez la flèche rouge ou verte en haut de la sélection : elle déplace uniquement le long de X ou de Y, et la forme suit la souris sur cette ligne même dans une vue basse, où un glisser libre part loin. Les flèches s'alignent comme un glisser, [[Alt]] les libère, et ensuite vous pouvez cliquer sur la distance parcourue et saisir la valeur exacte.
 
-Avec [[Alt]] déjà maintenu lorsque le glisser commence, vous faites glisser une copie, comme dans Tinkercad : la forme reste là où elle est et la copie atterrit là où vous la lâchez. Appuyer sur [[Alt]] uniquement en cours de route interrompt la capture ; la forme suit alors uniquement la grille. Une copie également ne se prend qu'une fois que vous lâchez [[Alt]] en cours de route. Pour désactiver définitivement l'accrochage, utilisez le menu grille en bas à droite ({{ui:inspector.objectSnap}}) ou les paramètres. Sur le plan de travail normal, le déplacement, les poignées latérales et les poignées d'angle s'alignent ; le soulèvement et la poignée sur la face du dessus non.
+Avec [[Alt]] déjà maintenu lorsque le glisser commence, vous faites glisser une copie, comme dans Tinkercad : la forme reste là où elle est et la copie atterrit là où vous la lâchez. Appuyer sur [[Alt]] uniquement en cours de route interrompt la capture ; la forme suit alors uniquement la grille. Une copie également ne se prend qu'une fois que vous lâchez [[Alt]] en cours de route. Pour désactiver définitivement l'accrochage, utilisez le menu grille en bas à droite ({{ui:inspector.objectSnap}}) ou les paramètres. Sur le plan de travail normal, le déplacement, les poignées latérales et d'angle, le soulèvement avec la flèche bleue et les poignées de hauteur sur les faces supérieure et inférieure s'alignent tous : le soulèvement et les poignées de hauteur s'alignent en hauteur sur le bas, le milieu et le haut des autres corps (avec un contour à cette hauteur et un panneau translucide lorsque {{ui:inspector.snapHighlight}} est activé) ; [[Alt]] suspend l'accrochage pendant le soulèvement, et {{ui:inspector.keepProportions}} le désactive sur les poignées de hauteur.
 
 ## Alignement
 
@@ -68,7 +68,7 @@ Deux formes sélectionnées ou plus sont alignées avec {{ui:editor.tool.align}}
 
 Une forme tournée selon un angle, disons de 45°, a sa boîte autour d'elle pour s'aligner, et non ses propres bords. Pour aligner les bords, définissez d'abord un plan de travail sur une face de cette forme ({{ui:camera.placeWorkplane}}, puis cliquez sur la face) : les points se trouvent ensuite sur les axes de ce plan, et les formes sont mesurées et déplacées le long d'eux, comme dans Tinkercad. Réinitialisez le plan de travail pour l'aligner à nouveau le long de la plaque.
 
-![Align affiche les cibles possibles sous forme de points autour de la sélection.](shot:align)
+![Aligner affiche les cibles possibles sous forme de points autour de la sélection.](shot:align)
 
 La touche est [[L]]. [[Esc]] annule.
 
@@ -137,7 +137,7 @@ Pour les grilles de trous, les cercles de boulons et les anneaux de dents, il ex
 
 ![Le motif en mode "Cercle" : les copies apparaissent d'abord en aperçu.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}} :** La sélection est répétée à distances égales. La rangée suit les trois axes à la fois, avec {{ui:array.spacingX}}, {{ui:array.spacingY}} et {{ui:array.spacingZ}} : l'un d'eux donne une rangée droite, deux ou trois une rangée diagonale ou un escalier. Un espacement négatif place la rangée dans l’autre sens.
+- **{{ui:array.mode.row}} :** La sélection est répétée à distances égales. La rangée suit les trois axes à la fois, avec {{ui:array.spacingX}}, {{ui:array.spacingY}} et {{ui:array.spacingZ}} : l'un d'eux donne une rangée droite, deux ou trois une rangée diagonale ou un escalier. Un espacement négatif place la rangée dans l’autre sens. Une colonne est une rangée avec {{ui:array.spacingX}} à 0 et {{ui:array.spacingY}} réglé sur le pas. Sélectionnez d’abord une rangée entière et ses copies remplissent une surface : quatre pièces en ligne deviennent 4 × 4.
 - **{{ui:array.fit}} :** Pour des trous le long d'une plaque, un porte-clés ou un portemanteau. Pose la première pièce sur ou dans le corps, choisis {{ui:array.fit.x}} ou {{ui:array.fit.y}} et règle l'{{ui:array.fitGap}} : l'original se décale d'autant depuis le bout le plus proche (du bord au côté de la pièce), et la dernière copie garde le même écart jusqu'à l'autre bout. L'espacement suit alors le {{ui:array.count}} : cinq trous ou neuf, ils remplissent toujours la plaque régulièrement.
 - **{{ui:array.mode.grid}} :** Pour les trous d'une plaque perforée ou un champ de pièces identiques. {{ui:array.columns}} et {{ui:array.spacingX}} placent les colonnes côte à côte, {{ui:array.rows}} et {{ui:array.spacingY}} les rangées de l'avant vers l'arrière. Une seule colonne ou une seule rangée donne une ligne. Une grille compte au plus 100 pièces ; au-delà, les rangées sont réduites et la fenêtre l'indique.
 - **{{ui:array.layers}} :** Une grille et un cercle peuvent être répétés en couches les unes au-dessus des autres, pour un treillis ou une pile d'anneaux. {{ui:array.layers}} fixe le nombre de couches (la première comprise), {{ui:array.layerSpacing}} la hauteur d'une couche à l'autre ; un écart négatif construit vers le bas. Toutes les couches réunies comptent au plus 100 pièces ; au-delà, les couches sont réduites.
@@ -219,6 +219,8 @@ Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.
 
 Pour une paroi plus épaisse, un bossage sur une face ou une poche creusée dedans, l'outil {{ui:faceTool.title}} travaille sur une face plane, ou sur plusieurs faces d'un même corps à la fois. Il fonctionne aussi sur un STL importé, qui n'a pas d'esquisse à modifier. Sélectionnez exactement un corps et cliquez sur {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}} du ruban, à côté du motif de trous. Vous pouvez également cliquer avec le bouton droit sur le corps ou le trouver avec [[Ctrl]]+[[K]].
 
+![La fenêtre de l'outil Face une fois une face de boîte choisie : direction vers l'extérieur ou l'intérieur, retrait, rayon d'angle, profondeur et le bouton Créer.](shot:face-tool)
+
 1. Cliquez sur une face plane du corps. Comme pour le motif de trous, toute la face plane autour de votre clic compte ; une face courbe ne fonctionne pas ici, une paroi ronde non plus. Sur un groupe ou un lot, la face se prolonge sur les pièces qui se touchent, comme pour le motif de trous. La sélection reste ouverte : un clic sur une autre face du corps l'ajoute, et un clic sur une face choisie, ou sur la pièce qui en sort à l'aperçu, la retire. Une seule face suffit.
 2. Dans la fenêtre, pour toutes les faces choisies à la fois :
    - **{{ui:faceTool.direction}} :** {{ui:faceTool.direction.out}} pour de la matière sur la face, ou {{ui:faceTool.direction.in}} pour une poche creusée dedans. Une poche ne va pas plus loin que le corps derrière la face ; dans un corps évidé, elle peut quand même atteindre la cavité. Avec plusieurs faces, toutes les poches ont la même profondeur : c'est donc la face qui a le moins de corps derrière elle qui fixe la limite.
@@ -242,6 +244,8 @@ Si toutes les pièces sélectionnées sont du même type, par exemple plusieurs 
 ## Mise à l'échelle en pourcentage
 
 Pour agrandir ou réduire une ou plusieurs parties d'un même partage, disons toutes les parties d'un fichier d'impression de 20 %, utilisez {{ui:scalePercent.title}}. Sélectionnez les pièces, cliquez dessus avec le bouton droit et choisissez {{ui:scalePercent.title}}, ou recherchez-la avec [[Ctrl]]+[[K]].
+
+![La fenêtre Échelle en pourcentage pour deux pièces sélectionnées : Pourcentage ou Échelle, la nouvelle taille et Ensemble ou Chacun en place.](shot:scale-percent)
 
 Sous {{ui:scalePercent.percent}}, vous saisissez la nouvelle taille en pourcentage de la taille actuelle : 120 % correspond à un cinquième de plus, 50 % à la moitié de la taille. La largeur, la profondeur et la hauteur changent de la même manière, donc les proportions restent. Le fond reste là où il est, donc rien ne coule dans l'assiette.
 

@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 const tooLarge: UnsavedDesign = { message: "This design is too big to save.", kind: "tooLarge", detail: "QuotaExceededError" };
-const broken: UnsavedDesign = { message: "storage", kind: "storageFull", detail: "QuotaExceededError", broken: true };
+const broken: UnsavedDesign = { message: "storage", kind: "storageFull", detail: "QuotaExceededError", writeRefused: true };
 
 function render(unsaved: UnsavedDesign, onDeleteHistory: () => void = () => {}, copy: { onSaveCopy?: () => void; savingCopy?: boolean; historyLength?: number } = {}) {
   container ??= document.body.appendChild(document.createElement("div"));
@@ -74,6 +74,9 @@ describe("the note 'This design is not saved'", () => {
     render(broken);
     expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
     expect(view.textContent).toContain("Keep this design with Export");
+    // The cure that helped in #1639 and #2565 stays in the note, said as a likely cause, not a certain one.
+    expect(view.textContent).toContain("probably damaged");
+    expect(view.textContent).toContain("delete the site data");
   });
 
   it("does not fold itself when the first reason comes back after another one opened it", () => {
@@ -84,6 +87,20 @@ describe("the note 'This design is not saved'", () => {
     render(tooLarge);
     expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
     expect(view.textContent).toContain("This design is too big to save.");
+  });
+
+  it("puts the rescue copy before diagnostics and waits for the storage probe before offering deletion (#2565)", () => {
+    const onSaveCopy = vi.fn();
+    const view = render({ ...broken, writeRefused: undefined }, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    render(broken, () => {}, { onSaveCopy });
+    const copy = byTestId("unsaved-design-save-copy")!;
+    expect(copy.compareDocumentPosition(view.querySelector(".unsaved-design-detail")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(byTestId("unsaved-design-delete-history")).toBeNull();
+    click(copy);
+    expect(onSaveCopy).toHaveBeenCalledOnce();
+    render({ ...broken, writeRefused: false }, () => {}, { onSaveCopy });
+    expect(byTestId("unsaved-design-delete-history")).not.toBeNull();
   });
 
   it("still deletes the history after the question", () => {

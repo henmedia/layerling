@@ -134,7 +134,9 @@ describe("stored edge treatment editing and relaying after resize, mirror, or tu
       const before = await prepareShape(made);
       const after = await prepareShape({ ...made, width: width * 3, depth: (made.depth ?? made.size) * (kind === "crescent" ? 3 : 1), size: width * 3 });
       const heights = new Map(after.map((edge) => [edge.id, edgeMid(edge)[1]]));
-      for (const id of pick(before)) {
+      const picked = pick(before);
+      expect(picked.length, kind).toBeGreaterThan(0);
+      for (const id of picked) {
         const found = sameNumberedEdgeIds(before, [id], after, pick(after), pick(before)) ?? matchingEdgeIds(before, [id], after, pick(after));
         expect(found, `${kind} ${id}`).toHaveLength(1);
         if (kind === "crescent") expect(found).toEqual([id]);

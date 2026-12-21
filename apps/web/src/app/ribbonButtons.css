@@ -214,6 +214,8 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  /* A long single row on a narrow screen ran past the right edge of the stage, clipping trailing buttons and the resize grip. */
+  max-width: max(80px, calc(100cqw - 16px));
 }
 
 .workplane-stage > .camera-controls.measure-bar.favorites-bar > .camera-group.favorites-tools {
@@ -223,7 +225,7 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
      and column grip) was cut off below, and it stayed up there when the window grew again. Its buttons scroll instead. */
   /* Handle, foot, padding and the 56 px below come to 150 px at full size (large controls, tall window). */
   max-height: max(80px, calc(100cqh - 160px));
-  overflow-y: auto;
+  overflow: auto;
 }
 
 .camera-controls.favorites-bar .favorite-slot {

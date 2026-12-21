@@ -25,7 +25,7 @@ export function showAxisLockLine(state: ThreeState, axis: AxisLock, origin: { x:
     depthWrite: false,
   });
   const size = viewScreenSize(state);
-  material.resolution.set(size.width, size.height);
+  material.resolution.set(Math.max(1, size.width), Math.max(1, size.height));
   const line = new LineSegments2(geometry, material);
   line.name = "axis-lock-line";
   line.renderOrder = 1000;
@@ -33,7 +33,10 @@ export function showAxisLockLine(state: ThreeState, axis: AxisLock, origin: { x:
   setObjectRenderLayer(line, RENDER_LAYER_HELPERS);
   state.scene.add(line);
   state.needsRender = true;
+  let disposed = false;
   return () => {
+    if (disposed) return;
+    disposed = true;
     state.scene.remove(line);
     geometry.dispose();
     material.dispose();

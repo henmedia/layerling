@@ -159,6 +159,7 @@ describe("STEP export checkedCut on near-flush body (#2847, Audit gp15-03)", () 
     failNextCutAll = true;
     try {
       const { blob, skipped, exportedCount } = await exportShapesToStep([bodyShape, capsuleHole, smallMeshHole]);
+      expect(failNextCutAll).toBe(false);
       expect(skipped).toEqual([]);
       expect(exportedCount).toBe(1);
       const read = cad.importStep(await blob.text());

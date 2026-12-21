@@ -130,6 +130,18 @@ Superior siempre gira la vista para que el frente de la placa quede abajo. Si an
 
 Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
+### Al hacer clic en una cara del cubo de vista la vista queda bloqueada. ¿Cómo la giro libremente?
+
+Con {{ui:workspace.viewCubeLocksSideView}} activado (por defecto está desactivado), un clic en una cara del cubo de vista o las teclas [[1]] a [[6]] mantienen la vista plana en ese lado hasta que la sueltas con [[Esc]], el candado del cubo o la misma cara otra vez. Si prefieres girar la vista libremente de inmediato, abre los ajustes y bajo {{ui:workspace.appearance}} desactiva {{ui:workspace.viewCubeLocksSideView}}. Vale para todos los diseños de este navegador.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
+
+### ¿Por qué parpadean dos caras enrasadas o cómo veo si dos caras están enrasadas?
+
+Abre los ajustes y busca {{ui:workspace.flushFaces}} en {{ui:workspace.appearance}}. De forma predeterminada está en {{ui:workspace.flushFacesHatch}}, que evita el parpadeo de las caras enrasadas y resalta con un rayado diagonal tranquilo las caras planas superpuestas de los cuerpos seleccionados frente a todos los demás cuerpos visibles (se omiten las mallas muy finas de más de 20.000 triángulos). Elige {{ui:workspace.flushFacesCalm}} si prefieres una vista estable sin ninguna marca, o {{ui:workspace.flushFacesFlicker}} para recuperar el parpadeo anterior (que varía según la tarjeta gráfica y el navegador).
+
+Más información: [Aspecto: flechas de ejes y líneas de arista](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Las cotas o los tiradores tapan mi pieza pequeña. ¿Cómo los oculto?
 
 [[Q]] oculta las medidas y [[Mayús+Q]] los tiradores alrededor de la selección; la misma tecla los devuelve. Las flechas y el arrastre siguen funcionando, y si mantienes [[V]] se ve todo un momento. Para quitar más cosas, como la cuadrícula o las líneas guía, usa {{ui:detail.title}} en la barra de vista.
@@ -208,7 +220,7 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
 
-Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
+Entonces el almacenamiento del navegador para layerling.com probablemente está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -449,6 +461,12 @@ Más información: [La lista de objetos](chapter:select-and-arrange#the-object-l
 Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) y la convierte a la unidad del campo, incluidas fracciones de pulgada (`1 5/8 in`), varias unidades (`1 ft 2 in`) y sumas (`1 in + 3 mm`). Un porcentaje se aplica al valor actual: `50%` lo reduce a la mitad, `110%` añade una décima parte y `(40+10)%` también funciona. Una suma con signo de porcentaje como `10+10%` se deja sin leer porque podría significar 10,1 u 11: escribe `110%` o `10*1.1`.
 
 Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
+
+### ¿Cómo embuto un texto a ras en otra pieza?
+
+Coloca el texto de modo que entre en la pieza tanto como quieras que quede embutido y su cara superior quede a ras de la superficie. Selecciona el texto y la pieza, haz clic en {{ui:editor.tool.cutOut}}, deja {{ui:cutOut.clearance}} en 0 y haz clic en {{ui:cutOut.apply}}: la pieza recibe un hueco con la forma de las letras y el texto queda dentro, a ras, como un cuerpo propio al que puedes dar otro color o imprimir con otro filamento. Un logotipo o cualquier otro sólido funciona igual.
+
+Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Impresión y exportación
 

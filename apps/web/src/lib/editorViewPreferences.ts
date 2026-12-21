@@ -4,6 +4,8 @@ export const MOVE_DIMENSIONS_ENABLED_STORAGE_KEY = "layerling.editor.moveDimensi
 export const ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY = "layerling.editor.originDimensionsEnabled";
 /** How the editor opens a design: perspective (default) or orthographic. */
 export const START_IN_PERSPECTIVE_STORAGE_KEY = "layerling.editor.startInPerspective";
+/** Fired on the window when one of these view preferences changes in this tab. */
+export const EDITOR_VIEW_PREFERENCE_EVENT = "layerling:editor-view-preference";
 
 function readPreference(key: string) {
   if (typeof window === "undefined") return true;
@@ -23,5 +25,8 @@ export function writeEditorViewPreference(key: string, on: boolean) {
     window.localStorage.setItem(key, String(on));
   } catch {
     // Without storage the preference still applies to this editor session.
+  }
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(EDITOR_VIEW_PREFERENCE_EVENT, { detail: { key, on } }));
   }
 }

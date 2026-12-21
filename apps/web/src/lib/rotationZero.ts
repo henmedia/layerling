@@ -61,8 +61,8 @@ export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
     && !groupHeld(shape)
     // A part of locked shape inside: the group's box changes with its new frame, which the lock refuses on commit.
     && !holdsShapeLock(shape)
-    // A QR code, SBC board, fan or folding handle is made again from its card in its own frame: with the turn in its parts it would lose it.
-    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle
+    // A QR code, SBC board, fan, folding handle or tool insert is made again from its card in its own frame: with the turn in its parts it would lose it.
+    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle && !shape.energyChain && !shape.toolInsert
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
     && !shape.previewOnly

@@ -78,11 +78,11 @@ Nazwa projektu ({{ui:confirm.projectName}}) stoi na samej górze. Kliknij ją, w
 
 ### Siatka przyciągania
 
-{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in | stud** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
 
 ### Jednostka i skala
 
-Przełącznik **mm | in | stud** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania.
+Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania. Gdy projekt zawiera klocki lub używa jednostki **stud**, obok pojawia się trzeci przycisk **stud**. Przycisk wybranej jednostki pokazuje skalę ustawioną w ustawieniach (cm, m lub ft zamiast mm lub in), a jego podpowiedź podaje pełną skalę, na przykład 1:10 (centymetry).
 
 ### Stopka
 
@@ -96,6 +96,8 @@ Pasek pokazuje też nazwę projektu; kliknij ją, aby zmienić nazwę bez wychod
 ### Podgląd i prezentacja
 
 Aby obejrzeć model bez edytora dookoła, [[Ctrl]]+[[Alt]]+[[P]] włącza {{ui:viewMode.preview}}: znikają wstążka, wiersz tytułu, stopka, lista obiektów, właściwości i pasek kamery, a płaszczyzna robocza z siatką i kostka widoku zostają. [[Ctrl]]+[[Alt]]+[[F]] włącza {{ui:viewMode.presentation}}: zostaje sam model, bez płaszczyzny roboczej i zaznaczenia, a przeglądarka wypełnia ekran, by pokazać projekt albo zrobić czysty zrzut ekranu. Ten sam klawisz, [[Esc]] lub przycisk w prawym górnym rogu przywraca wszystko jak było; oba są też w wyszukiwarce poleceń. Działają w edytorze 3D, nie w szkicu. W prezentacji [[T]] lub przycisk {{ui:viewMode.turntable}} powoli obraca widok wokół modelu, do pokazania go lub krótkiego nagrania ekranu; przeciąganie myszą go zatrzymuje.
+
+![Tryb podglądu: zostaje tylko płaszczyzna robocza z siatką, kostka widoku i model, a w prawym górnym rogu przycisk Wyjdź z podglądu.](shot:preview-mode)
 
 ## Twoja pierwsza część
 

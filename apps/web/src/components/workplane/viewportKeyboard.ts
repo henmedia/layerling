@@ -65,13 +65,15 @@ export function useViewportKeyboardHooks(threeRef: RefObject<ThreeState | null>)
       // takes the same step, so the bodies stay where they are on screen. Only for a body that was in
       // the picture and would leave it: one that already lies outside simply moves.
       // Following that too made the body stand still and everything else slide past (#486).
+      state.camera.updateMatrixWorld();
       const canvas = state.renderer.domElement;
       const area = visibleWorkArea(canvas, canvas.clientWidth, canvas.clientHeight);
       const isInPicture = (point: THREE.Vector3) => {
         const projected = point.clone().project(state.camera);
+        if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) return false;
         const px = (projected.x + 1) / 2 * canvas.clientWidth;
         const py = (1 - projected.y) / 2 * canvas.clientHeight;
-        return projected.z < 1 && px >= area.left && px <= area.right && py >= area.top && py <= area.bottom;
+        return px >= area.left && px <= area.right && py >= area.top && py <= area.bottom;
       };
       if (!isInPicture(center) || isInPicture(moved)) return;
       const step = new THREE.Vector3(translation.x, translation.y, translation.z);

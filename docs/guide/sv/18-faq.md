@@ -130,6 +130,18 @@ Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du inna
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
+### Ett klick på en sida av vykuben låser vyn. Hur roterar jag den fritt?
+
+Med {{ui:workspace.viewCubeLocksSideView}} påslaget (från början är det av) håller ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] vyn platt mot den sidan tills du släpper den med [[Esc]], låset på kuben eller samma sida igen. Om du vill kunna rotera vyn fritt direkt öppnar du inställningarna och stänger av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gäller alla designer i den här webbläsaren.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
+### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
+
+Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrar flimmer på ytor i samma plan och lugnt markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering (mycket fina nät med över 20 000 trianglar hoppas över). Välj {{ui:workspace.flushFacesCalm}} om du föredrar en lugn vy helt utan markeringar, eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
+
+Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
 
 [[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
@@ -208,7 +220,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -449,6 +461,12 @@ Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
+
+### Hur fäller jag in en text i jämnhöjd i en annan del?
+
+Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
+
+Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## Utskrift och export
 

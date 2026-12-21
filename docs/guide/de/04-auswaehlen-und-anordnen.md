@@ -60,7 +60,7 @@ Hältst du beim Ziehen [[Umschalt]] gedrückt, bleibt die Bewegung auf einer Ach
 
 Oder du ziehst am roten oder grünen Pfeil oben auf der Auswahl: Er verschiebt nur entlang X oder nur entlang Y, und die Form folgt der Maus auf dieser Linie, auch in einer flachen Ansicht, in der freies Ziehen weit davonläuft. Die Pfeile rasten ein wie beim Ziehen, [[Alt]] lässt los, und danach klickst du den gefahrenen Weg an und tippst den genauen Wert ein.
 
-Ist [[Alt]] schon gedrückt, wenn das Ziehen beginnt, ziehst du eine Kopie, wie in Tinkercad: Die Form bleibt, wo sie ist, und die Kopie landet dort, wo du loslässt. Drückst du [[Alt]] erst unterwegs, setzt das Fangen aus und die Form folgt nur dem Raster. Auch beim Ziehen einer Kopie fängt sie erst, wenn du [[Alt]] unterwegs loslässt. Ganz abschalten lässt sich das Fangen im Rastermenü unten rechts ({{ui:inspector.objectSnap}}) oder in den Einstellungen. Auf der normalen Arbeitsebene fangen das Verschieben, die Seitengriffe und die Eckgriffe; das Anheben und der Griff auf der Oberseite fangen nicht.
+Ist [[Alt]] schon gedrückt, wenn das Ziehen beginnt, ziehst du eine Kopie, wie in Tinkercad: Die Form bleibt, wo sie ist, und die Kopie landet dort, wo du loslässt. Drückst du [[Alt]] erst unterwegs, setzt das Fangen aus und die Form folgt nur dem Raster. Auch beim Ziehen einer Kopie fängt sie erst, wenn du [[Alt]] unterwegs loslässt. Ganz abschalten lässt sich das Fangen im Rastermenü unten rechts ({{ui:inspector.objectSnap}}) oder in den Einstellungen. Auf der normalen Arbeitsebene fangen das Verschieben, die Seiten- und Eckgriffe sowie das Anheben mit dem blauen Pfeil und die Höhengriffe oben und an der Unterseite: Anheben und Höhengriffe rasten in der Höhe am Boden, an der Mitte und an der Oberseite anderer Körper ein (mit einem Umriss in dieser Höhe und, bei eingeschaltetem {{ui:inspector.snapHighlight}}, einer durchscheinenden Fläche); [[Alt]] setzt das Fangen beim Anheben aus, und {{ui:inspector.keepProportions}} schaltet es an den Höhengriffen ab.
 
 ## Ausrichten
 
@@ -137,7 +137,7 @@ Für Lochraster, Lochkreise und Zahnkränze gibt es das {{ui:editor.tool.array}}
 
 ![Das Muster im Modus „Kreis“: Die Kopien erscheinen zuerst als Vorschau.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Die Auswahl wird mit gleichem Abstand wiederholt. Die Reihe läuft in allen drei Achsen zugleich, mit {{ui:array.spacingX}}, {{ui:array.spacingY}} und {{ui:array.spacingZ}}: Einer allein gibt eine gerade Reihe, zwei oder drei eine schräge Reihe oder eine Treppe. Ein negativer Abstand legt die Reihe in die andere Richtung.
+- **{{ui:array.mode.row}}:** Die Auswahl wird mit gleichem Abstand wiederholt. Die Reihe läuft in allen drei Achsen zugleich, mit {{ui:array.spacingX}}, {{ui:array.spacingY}} und {{ui:array.spacingZ}}: Einer allein gibt eine gerade Reihe, zwei oder drei eine schräge Reihe oder eine Treppe. Ein negativer Abstand legt die Reihe in die andere Richtung. Eine Spalte ist eine Reihe mit {{ui:array.spacingX}} auf 0 und {{ui:array.spacingY}} auf dem Schrittmaß. Wer vorher eine ganze Reihe auswählt, füllt damit ein Feld: Aus vier Teilen in einer Reihe wird so 4 × 4.
 - **{{ui:array.fit}}:** Für Löcher entlang einer Platte, ein Schlüsselbrett oder eine Garderobe. Setze das erste Stück auf oder in den Körper, wähle {{ui:array.fit.x}} oder {{ui:array.fit.y}} und stelle den {{ui:array.fitGap}} ein: Das Original rückt so weit vom näheren Ende ein (vom Rand bis zur Seite des Stücks), und die letzte Kopie hält zum anderen Ende denselben Abstand. Der Abstand der Stücke folgt dann der {{ui:array.count}}: Ob fünf Löcher oder neun, sie füllen die Platte immer gleichmäßig.
 - **{{ui:array.mode.grid}}:** Für die Löcher einer Lochplatte oder ein Feld gleicher Teile. {{ui:array.columns}} und {{ui:array.spacingX}} legen die Spalten nebeneinander, {{ui:array.rows}} und {{ui:array.spacingY}} die Reihen von vorn nach hinten. Eine Spalte oder eine Reihe ergibt eine einzelne Linie. Ein Raster hat höchstens 100 Teile; darüber werden die Reihen gekürzt, und das Fenster sagt es.
 - **{{ui:array.layers}}:** Raster und Kreis lassen sich in Lagen übereinander wiederholen, für ein Gitter oder einen Stapel aus Ringen. {{ui:array.layers}} legt fest, wie viele Lagen es sind (die erste eingerechnet), {{ui:array.layerSpacing}} die Höhe von Lage zu Lage; ein negativer Abstand baut nach unten. Alle Lagen zusammen haben höchstens 100 Teile; darüber werden die Lagen gekürzt.
@@ -219,6 +219,8 @@ Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das L
 
 Für eine dickere Wand, eine Erhebung auf einer Fläche oder eine hineingeschnittene Tasche arbeitet das Werkzeug {{ui:faceTool.title}} an einer ebenen Fläche oder an mehreren eines Körpers zugleich. Es geht auch bei einem importierten STL, an dem es keine Skizze zu ändern gibt. Wähle genau einen Körper aus und klicke in der Gruppe {{ui:editor.section.mirrorPattern}} des Menübands auf {{ui:faceTool.title}}, gleich neben dem Lochmuster. Du kannst auch mit der rechten Maustaste auf den Körper klicken oder es mit [[Strg]]+[[K]] suchen.
 
+![Das Fenster des Flächenwerkzeugs, nachdem eine Fläche eines Quaders gewählt ist: Richtung heraus oder hinein, Einzug, Eckenradius, Tiefe und der Knopf Erstellen.](shot:face-tool)
+
 1. Klicke eine ebene Fläche des Körpers an. Wie beim Lochmuster zählt die ganze ebene Fläche um deinen Klick; eine gewölbte Fläche geht hier nicht, auch keine runde Wand. Bei einer Gruppe oder einem Bündel geht die Fläche wie beim Lochmuster über Teile hinweg, die sich berühren. Das Wählen bleibt offen: Ein Klick auf eine weitere Fläche des Körpers nimmt sie dazu, ein Klick auf eine gewählte Fläche, oder auf das Teil, das dort herauskommt, nimmt sie wieder heraus. Eine Fläche genügt.
 2. Im Fenster, für alle gewählten Flächen zugleich:
    - **{{ui:faceTool.direction}}:** {{ui:faceTool.direction.out}} für Material auf der Fläche oder {{ui:faceTool.direction.in}} für eine hineingeschnittene Tasche. Eine Tasche geht nicht tiefer als der Körper hinter der Fläche; bei einem ausgehöhlten Körper kann sie trotzdem bis in den Hohlraum reichen. Bei mehreren Flächen werden alle Taschen gleich tief; die Fläche mit dem wenigsten Körper dahinter setzt also die Grenze.
@@ -242,6 +244,8 @@ Sind alle gewählten Teile von derselben Art, etwa mehrere Zylinder oder mehrere
 ## Um Prozent skalieren
 
 Sollen ein oder mehrere Teile um denselben Anteil größer oder kleiner werden, etwa alle Teile einer Druckdatei um 20 %, nimmst du {{ui:scalePercent.title}}. Wähle die Teile aus, klicke mit der rechten Maustaste darauf und wähle {{ui:scalePercent.title}}, oder suche es mit [[Strg]]+[[K]].
+
+![Das Fenster Um Prozent skalieren für zwei gewählte Teile: Prozent oder Maßstab, die neue Größe und Zusammen oder Jedes für sich.](shot:scale-percent)
 
 Bei {{ui:scalePercent.percent}} gibst du die neue Größe in Prozent der jetzigen ein: 120 % ist ein Fünftel größer, 50 % halb so groß. Breite, Tiefe und Höhe ändern sich dabei gleich, die Proportionen bleiben also erhalten. Die Unterseite bleibt, wo sie ist, so dass nichts in die Platte rutscht.
 

@@ -213,6 +213,8 @@ Dokud je text vybraný, ukazuje tenký modrý kruh kružnici, po které běží 
 
 Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{ui:prop.textPath}} v nastavení textu. Text nejprve vede po mírné vlně. Klikněte na {{ui:inspector.editTextPath}} nebo na text poklepejte a čára se otevře v pohledu náčrtu s ostatními tělesy okolo. Nakreslete ji, jak chcete, z úseček, oblouků nebo křivek, a náčrt dokončete.
 
+![Text, který sleduje vlastní vlnitou čáru, pohled shora, se zapnutým přepínačem Na vlastní křivce v nastavení.](shot:text-path)
+
 - Musí to být jediná čára, otevřená nebo uzavřená.
 - Text stojí uprostřed čáry a čte se zleva doprava. Na uzavřené čáře vede po vnější straně ve směru hodinových ručiček, středem nahoře.
 - **{{ui:prop.textPathUpright}}:** Písmena zůstávají svisle, místo aby se nakláněla podle čáry.
@@ -220,3 +222,15 @@ Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{u
 - Text příliš dlouhý pro čáru dostane menší písmena. V těsných ohybech se písmena mohou dotýkat nebo překrývat; pomůže mírnější ohyb nebo větší {{ui:prop.textSpacing}}.
 
 Čára zůstává na místě, když změníte slova nebo velikost písmen. Je vidět, jen když je text vybraný, a nikdy není součástí modelu.
+
+## Braillovo písmo
+
+{{ui:shape.braille}} převede text na vypouklé body anglického Braillova písma (stupeň 1) podle normy ISO 17049. Zadejte jeden nebo více řádků do {{ui:braille.text}}: znaky velkých písmen, číslic, písmen po číslicích i běžná interpunkce se doplní automaticky a nepodporované znaky se vynechají a vypíšou pod polem.
+
+Výchozí hodnoty odpovídají normě ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} a 10,0 mm {{ui:braille.lineSpacing}}. Hodnota mimo rozsah ISO 17049 zobrazí nenápadné upozornění bez blokování a {{ui:braille.resetIso}} vrátí všech pět hodnot na normu.
+
+Se zapnutou volbou {{ui:braille.plate}} (výchozí) stojí body na ploché destičce (tloušťka 2 mm, okraj 3 mm), kterou můžete jako poslední krok položit na model. Vypnutím {{ui:braille.plate}} získáte jen samotné body na pracovní rovině, připravené ke spojení s povrchem.
+
+Aby byla norma Braillova písma zachována, úchyty velikosti body nikdy neroztahují: při zapnuté {{ui:braille.plate}} mění tažení nebo zadání šířky či hloubky pouze desku v dané ose (nikdy méně než mřížka bodů, body zůstávají uprostřed) a úchyt výšky mění jen {{ui:braille.plateThickness}}. Úprava {{ui:braille.text}} zachová vlastní rozměr desky, dokud se body vejdou, a v případě potřeby jej zvětší; změna {{ui:braille.margin}} vrátí rovnoměrný okraj ze všech čtyř stran. Bez desky se úchyty velikosti nezobrazují. Těleso je přesné CAD těleso s kulovými vrchlíky, takže export STEP a nástroje hran na něm fungují přímo.
+
+> **Tip:** Tiskněte tryskou 0,4 mm s destičkou položenou naplocho body nahoru – tak vyjdou nejhladší a nejlépe čitelné body.

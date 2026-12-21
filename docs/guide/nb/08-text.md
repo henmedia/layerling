@@ -213,6 +213,8 @@ Så lenge teksten er valgt, viser en tynn blå sirkel sirkelen som grunnlinjen g
 
 Skal teksten følge en bølge eller omrisset av en del i stedet for en sirkel? Slå på {{ui:prop.textPath}} i tekstens innstillinger. Teksten følger først en myk bølge. Klikk på {{ui:inspector.editTextPath}}, eller dobbeltklikk på teksten, så åpnes linjen i skissevisningen med de andre legemene rundt. Tegn den som du vil, med rette linjer, buer eller kurver, og fullfør skissen.
 
+![En tekst som følger sin egen bølgete linje, sett ovenfra, med bryteren På egen kurve slått på i innstillingene.](shot:text-path)
+
 - Det må være én enkelt linje, åpen eller lukket.
 - Teksten står midt på linjen og leses fra venstre mot høyre. På en lukket linje går den med klokka langs utsiden, med midten øverst.
 - **{{ui:prop.textPathUpright}}:** Bokstavene står oppreist i stedet for å helle med linjen.
@@ -220,3 +222,15 @@ Skal teksten følge en bølge eller omrisset av en del i stedet for en sirkel? S
 - En tekst som er for lang for linjen, får mindre bokstaver. I krappe svinger kan bokstaver berøre eller overlappe hverandre; en slakere sving eller mer {{ui:prop.textSpacing}} hjelper.
 
 Linjen blir der den er når du endrer teksten eller bokstavstørrelsen. Den vises bare mens teksten er valgt, og er aldri en del av modellen.
+
+## Punktskrift
+
+{{ui:shape.braille}} gjør tekst om til opphøyde kupler i engelsk punktskrift (grad 1) etter ISO 17049. Skriv én eller flere linjer i {{ui:braille.text}}: stor-bokstav-tegn, talltegn, bokstavtegn etter sifre og vanlig tegnsetting legges til automatisk, og tegn utenfor tabellen utelates og vises under feltet.
+
+Standardmålene følger ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} og 10,0 mm {{ui:braille.lineSpacing}}. En verdi utenfor ISO 17049-området viser et stille hint uten å blokkere, og {{ui:braille.resetIso}} tilbakestiller alle fem til standarden.
+
+Med {{ui:braille.plate}} på (standard) står punktene på en flat plate (2 mm tykk, 3 mm marg) som du kan legge på en modell til slutt. Slå av {{ui:braille.plate}} for bare punktene på arbeidsplanet, klare til å grupperes med en flate.
+
+For å bevare punktskriftstandarden strekker størrelseshåndtakene aldri punktene: med {{ui:braille.plate}} på endrer draing eller inntasting av bredde eller dybde bare platen langs den aksen (aldri mindre enn punktrutenettet, med punktene midtstilt), og høydehåndtaket endrer bare {{ui:braille.plateThickness}}. Redigering av {{ui:braille.text}} beholder en egendefinert platestørrelse så lenge punktene får plass og utvider den ved behov; å endre {{ui:braille.margin}} gjenoppretter jevn kant på alle fire sider. Med {{ui:braille.plate}} av vises ingen størrelseshåndtak. Kroppen er en eksakt CAD-solid med sfæriske kupler, så STEP-eksport og kantverktøy virker direkte på den.
+
+> **Tips:** Skriv ut med en 0,4 mm dyse og legg platen flatt på byggeplaten med punktene opp – det gir de jevneste og mest lesbare kuplene.

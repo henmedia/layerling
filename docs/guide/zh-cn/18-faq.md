@@ -130,6 +130,18 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
 
+### 点击视图立方体的侧面后会锁定视图，如何自由旋转？
+
+开启 {{ui:workspace.viewCubeLocksSideView}} 后（默认关闭），点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击立方体上的锁图标或再次点击同一侧面解除。如果希望转向后立即自由旋转，请打开设置，在 {{ui:workspace.appearance}} 下关闭 {{ui:workspace.viewCubeLocksSideView}}。适用于此浏览器中的所有设计。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
+### 为什么两个共面表面会闪烁，或者如何看出两个面处于同一平面？
+
+打开设置，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。默认设置为 {{ui:workspace.flushFacesHatch}}，既可防止共面表面闪烁，又会用平稳的斜向剖面线标出所选物体与所有其他可见物体重叠的平面（超过 20,000 个三角形的非常精细的网格会被跳过）。如果希望画面稳定且不显示任何标记，请选择 {{ui:workspace.flushFacesCalm}}；选择 {{ui:workspace.flushFacesFlicker}} 则恢复之前的闪烁效果（因显卡和浏览器而异）。
+
+更多： [外观：坐标轴箭头与边线](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
+
 ### 尺寸或手柄挡住了我的小零件，怎样隐藏？
 
 按 [[Q]] 隐藏尺寸，按 [[Shift+Q]] 隐藏选中项周围的手柄；再按一次即可恢复。此时方向键和拖动仍然可用，按住 [[V]] 可暂时显示全部内容。如需隐藏更多内容（如网格或参考线），请使用视图栏中的{{ui:detail.title}}。
@@ -208,7 +220,7 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 存储空间几乎是空的，设计却保存不了，怎么办？
 
-这说明浏览器为 layerling.com 保留的存储已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
+这说明浏览器为 layerling.com 保留的存储可能已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -449,6 +461,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 任意长度字段都支持在数字后加单位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）并自动换算为当前字段的单位，也支持英寸分数（`1 5/8 in`）、多单位组合（`1 ft 2 in`）以及加减运算（`1 in + 3 mm`）。百分比按当前值计算：`50%` 减半，`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 这样带百分号的加法不会被读取，因为它既可能表示 10.1 也可能表示 11——请改输入 `110%` 或 `10*1.1`。
 
 更多：[形状](chapter:shapes#the-shape-s-settings)
+
+### 如何把文字平齐地嵌入另一个零件?
+
+放好文字,让它伸入零件的深度等于你想要的嵌入深度,并使它的顶面与表面齐平。选中文字和零件,点击{{ui:editor.tool.cutOut}},让{{ui:cutOut.clearance}}保持为 0,再点击{{ui:cutOut.apply}}:零件上会出现一个字形的凹槽,文字作为独立的实体平齐地留在其中,你可以给它换一种颜色,或用另一种耗材打印。徽标或任何其他实心体也是同样的做法。
+
+更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
 ## 打印与导出
 

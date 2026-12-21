@@ -215,11 +215,26 @@ export function ArrayPanel({
         </>
       ) : settings.mode === "row" ? (
         <>
+          {ROW_AXES.map(({ key, label }) => (
+            <EdgeModifierSlider
+              key={key}
+              label={t(label)}
+              value={settings[key]}
+              min={-MAX_SPACING}
+              max={MAX_SPACING}
+              step={0.5}
+              workspace={workspace}
+              length
+              // Spread over a body, the spacing follows the count and the gap.
+              disabled={Boolean(settings.fit && fitBody)}
+              onChange={(value) => onChange({ [key]: value })}
+            />
+          ))}
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.fit")}>
             <span>{t("array.fit")}</span>
             <div className="shell-opening-options">
               {FIT_OPTIONS.map((option) => {
-                const active = (settings.fit?.axis ?? null) === option;
+                const active = (fitBody ? (settings.fit?.axis ?? null) : null) === option;
                 return (
                   <button
                     key={option ?? "off"}
@@ -256,21 +271,6 @@ export function ArrayPanel({
           ) : fitBody ? null : (
             <span className="shell-openings-summary">{t("array.fitNone")}</span>
           )}
-          {ROW_AXES.map(({ key, label }) => (
-            <EdgeModifierSlider
-              key={key}
-              label={t(label)}
-              value={settings[key]}
-              min={-MAX_SPACING}
-              max={MAX_SPACING}
-              step={0.5}
-              workspace={workspace}
-              length
-              // Spread over a body, the spacing follows the count and the gap.
-              disabled={Boolean(settings.fit && fitBody)}
-              onChange={(value) => onChange({ [key]: value })}
-            />
-          ))}
         </>
       ) : (
         <>

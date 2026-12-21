@@ -27,13 +27,7 @@ The MCP server talks to the app through `/api/layerling-mcp`. Open editor tabs h
 
 ## Client Compatibility
 
-Codex can use this folder as a skill and the MCP server as tools. Install the folder under `~/.codex/skills/layerling-mcp-skill` and configure the MCP server in Codex.
-
-Claude Code reads this same file directly from the repo: it looks for skills under `.claude/skills/<name>/SKILL.md`, so a copy lives at `.claude/skills/layerling-mcp-skill/SKILL.md` (kept identical by a test, not a symlink - on Windows without Developer Mode a symlink checks out as a text file holding the path). The repo's `.mcp.json` registers the stdio server project-scoped, so Claude Code starts it automatically; nothing needs installing by hand.
-
-Claude Desktop does not read either kind of skill file, but it can use the same `scripts/layerling-mcp-server.mjs` MCP server through Claude's `mcpServers` JSON config. Use the repository README for client setup examples.
-
-Antigravity (the app, and `agy` on the command line) can use this MCP server as tools. The skill is auto-discovered in `.agents/skills/layerling-mcp-skill`, or can be installed globally under `~/.gemini/config/skills/layerling-mcp-skill`. Configure the server in Antigravity's global `~/.gemini/config/mcp_config.json` with the absolute path to `scripts/layerling-mcp-server.mjs` (template: `docs/mcp/antigravity-config.example.json`); Antigravity does not read an MCP config from the workspace. Gemini CLI no longer works for personal Google accounts since June 2026.
+Client setup (Claude Code, Claude Desktop, Codex, Antigravity, Grok Build) is documented in `README.md` (`#layerling-mcp-skill`) and `docs/mcp/`.
 
 ## Targeting Editors
 
@@ -55,7 +49,7 @@ layerling_list_objects({ editorNumber })
 
 - Check the project name (`layerling_list_editors`, `layerling_read_scene`) before changing a design, so the shapes land in the right project; `layerling_rename_project` names a new one so it is easy to find later.
 - For object edits, use exact object `id` values from the scene. Do not invent object names; names are helpful labels only. Ids change when an operation replaces objects (group, cut, split, separate, take out of a group): use the ids the answer returns.
-- Every object carries a `settings` block beside its dimensions (side count, thread size and pitch, spring turns, taper, lettering ...). `layerling_create_shape` and `layerling_update_object` take such settings in their `settings` object: read the block, change what is asked, and send it back. Only a few common ones are fields of their own; for all others, call `layerling_shape_settings` with the kind first - never guess names. Size and everything beyond it are optional on create and fall back to what the editor uses for a shape placed by hand.
+- Every object carries a `settings` block beside its dimensions (side count, thread size and pitch, spring turns, taper, lettering ...). `layerling_create_shape` and `layerling_update_object` take such settings in their `settings` object: read the block, change what is asked, and send it back. Only a few common ones are fields of their own; call `layerling_shape_settings` for a kind before its first use - never guess names - it returns its settings with units and limits and also says how that kind is placed and used. Size and everything beyond it are optional on create and fall back to what the editor uses for a shape placed by hand.
 - Load a tool's description before using it for the first time: the limits, defaults and order of steps for each tool and each field are there, not here.
 
 ### Units and axes
@@ -85,12 +79,8 @@ layerling_list_objects({ editorNumber })
 - **Walls come from hollowing.** For a box, cup, case or any body with walls, build the outside shape and hollow it with `layerling_hollow_object` (walls grow inward, with `outward` round it). Do not fake walls by subtracting a smaller copy of the shape - that gives uneven walls on anything but a box. Lids come from `layerling_make_lid` on the hollowed body.
 - **Take features off by deleting faces.** To remove a fillet, a hole, a boss or a step from an exact body, `layerling_list_faces` then `layerling_delete_faces` with every face of the feature; never guess face ids.
 - **Repeat, don't copy by hand.** For a row of holes, a hole grid, a bolt circle or the teeth of a ring, build one piece and repeat it with `layerling_array_objects` (`count` includes the original; a circle turns about `centerX`/`centerY`, so place the first piece at the radius you want). Group the pattern with the body afterwards when the pieces are holes (`group: true` groups originals and copies in the same step).
-- **Meshes versus exact bodies.** Shapes built in layerling, sketches, STEP imports and bodies from `layerling_make_exact` are exact CAD bodies: edge treatments, face deletion and STEP export work on them. Meshes are not: an imported STL, OBJ or 3MF (triangles, even of a CAD part), and what a split, wrap, simplify, surface texture, support rib, vase, caged ladder, entry stairs, grating platform or pattern plate (`patties`) leaves. A plain round vase is the exception: with a circle as its section, no pattern, a straight rim and foot and nothing cut into it (no drain holes, open wall, lid, lamp, plug-in or moulded legs, wall rail), it is an exact body of revolution. On a mesh, `layerling_list_edges` finds a bore's rim as dozens of short edges: call `layerling_make_exact` first (up to 400,000 triangles; above that `layerling_simplify_mesh` with `keepEdges` first). A mesh too dense to cut ("too complex to cut") or that makes the editor slow goes through `layerling_simplify_mesh`. Any other vase rounds its rim and foot through its own `rimEdge`/`baseEdge` settings, since the edge tools cannot work on it; STEP export leaves a pattern plate out.
+- **Meshes versus exact bodies.** Shapes built in layerling, sketches, STEP imports and bodies from `layerling_make_exact` are exact CAD bodies: edge treatments, face deletion and STEP export work on them. Meshes are not: an imported STL, OBJ or 3MF (triangles, even of a CAD part), and what a split, wrap, simplify, surface texture or support rib leaves, a vase (except a plain round one), a picture frame with a patterned edge and a very large pattern plate; see `layerling_shape_settings` for per-kind mesh rules. On a mesh, `layerling_list_edges` finds a bore's rim as dozens of short edges: call `layerling_make_exact` first (up to 400,000 triangles; above that `layerling_simplify_mesh` with `keepEdges` first). A mesh too dense to cut ("too complex to cut") or that makes the editor slow goes through `layerling_simplify_mesh`.
 - **Texture last.** `layerling_texture_surface` turns the body into a mesh: do it after sizes, holes and edge treatments.
-- **Picture frames:** `kind: "pictureFrame"` with `pictureFrame: { artWidth, artHeight, outline, profile, edge, glass, mat, ... }`, flat on its back; `update_object` changes only the settings given. `hangers`: keyholes. Too big for the plate: `split_objects` with `fitPrinter`.
-- **Window frames:** `kind: "windowFrame"` with `windowFrame*`; the box is the window, on its back.
-- **Pipe clamps:** `kind: "pipeClamp"`, `pipeClamp*` (`pipeClampParts`: `onePiece`, `twoHalves`, `strap`, `pClip`; `…SingleEar`; `…Spacer[Thickness]`; `…Slots`, `…SlotWidth/Pitch/Depth`); lies flat (`height` = width along pipe).
-- **Building parts before the wall's texture.** A door, window, dormer, chimney, sign, brick arch or wall capping for a model house is `create_shape` with `kind: "archPart"` and `archPartModel` (62 parts in 9 styles; `archPartWidth`/`archPartHeight` build it anew, the box only stretches it; `archPartScale` is the model scale as the number behind 1:, 87 for H0, 120 for TT, 160 for N, 45 for O as the catalogue is drawn, and the part's sizes follow it). It lies on its back: set it onto the wall or roof with `layerling_place_on_face`, then texture the wall - bricks, stones and boards end cleanly round every part on it (`archPartSmoothTexture`). `archPartTextBothSides: true`: sign text on both sides. The opening behind it (light, dormer, flue) is laid beside it in the editor with Add the cutout; group that hole with the wall.
 - **Order of steps that rebuild.** Resizing a hollowed body hollows it again a moment later (wait a second before measuring walls); a lid made for a body is remade when the body is hollowed again. A box textured after it got a lid keeps both: `layerling_make_lid` on it changes the lid on the body under the texture (hinge and all) and lays the texture on again with the same settings. An edge treatment cannot be changed once a hollowing, offset, face deletion or texture was laid after it.
 - **The history view blocks changes.** While `layerling_set_history_view` is open, tools that change the design answer with an error: close it first (`open: false`). Reading, pictures, exports and the section view read the shown state.
 - **Open groups.** `layerling_open_group` lets the parts be changed one by one; close it with `layerling_close_group` (rebuilt as the same group) before working elsewhere - other groups are refused while one is open.
@@ -122,49 +112,49 @@ One line per tool or family, names without the `layerling_` prefix. Load the too
 
 Editors, scene, selection
 - `list_editors`, `open_editor` (another tab), `rename_project` - targets and project name.
-- `read_scene` (scene, selection, units, settings, named selections), `list_objects` (exact sizes, positions, ids; `sort: "name"` for the A-Z list).
-- `select_objects` (invert, same colour, a build plate, named selections), `hide_others`, `delete_objects`, `move_object` (place in the object list), `inspect_errors`.
+- `read_scene` (scene, units, `settings`, named selections), `list_objects` (exact sizes, positions, ids).
+- `select_objects` (by id, invert, same colour, build plate or named set), `hide_others`, `delete_objects`, `move_object` (object-list order), `inspect_errors`.
 
 Creating
-- `shape_settings` - the settings of a shape kind; ask before using any beyond the ones `create_shape` shows.
-- `create_shape` - every shape: basics (incl. `trapezohedron`, `head`, `flareBottom`/`flareTop`, `narrowBoth`), threads (incl. round nut), springs, gears (`worm`/`wormWheel`, `q` 6–24, `ratchet`), Hirth joints, pulleys (`pulleyGroove` gt2/v/round, ring/bearing; `boreForm` incl. `spline` for servos), hinges (`hingeTeardrop`, `pinless` with `hingePinTight`), Gridfinity (`gridfinityLipStoppers`, `gridfinityLabelOutside*`), Wall-System (`skadis` with `skadisPart`: hook, bin with `skadisDividersX`/`Z`, cup, `skadisHookEveryRow` for a hook in every row, board, `tClip`/`tClipSeat`, `skadisSplitBed`, `skadisSlotChamfer`, `skadisScrewSpacing`, `skadisScrewSize`; `rail` with `skadisRailSlot` round/octagon, `railPeg`; `openGrid{,Snap,Connector}`), screw holes, `keyhole`, ports, enclosure parts, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), building bricks (`brick` with `brickType` block/slope/invertedSlope/ridge/round/cone/corner/pinHole/arch/window/door/fence/axle/pin/gear/wheel/hinge/axleHole/beam/crank/gutter/steps, `brickLength`/`brickWidth` in studs, `brickPlates`, `brickStuds` all/none/center, `brickHollow`, `brickScale` normal/large/mini, `brickPlay`, `brickArm`), `pictureFrame`, loft (`loftBottomLip`/`loftTopLip`), vase, pattern plate, text, sketch (`sketchProfile`).
-- `text_block` (several lines), `layer_text` / `layer_icon` (layered multicolour text or SVG icon tag), `create_qr_code`, `create_sbc_board` (Raspberry Pi, ESP32, Arduino ... true to size), `create_fan`, `create_folding_handle` (a carry handle that folds flat, printed in place with its lugs and pins, on a face or in a tray of its own), `create_tool_insert` (a tray with pockets fitted to tools, from a photo of them on paper or from an SVG; box insert or Gridfinity block, `magnets`), `reference_image`.
-- `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline), `sketch_from_outline` (whole objects seen onto the workplane).
+- `shape_settings` - settings, orientation and usage notes of a shape kind; call before a kind's first use.
+- `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), `brick`, `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille`, `sketch`.
+- `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity, `magnets`), `reference_image`.
+- `sweep_sketch`, `loft_sketches`, `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
 - `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
-- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs; `new_design_from_selection` - makes a new design holding only the selected bodies (or `ids`), leaving the open design untouched.
+- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - reusable shapes; `new_design_from_selection` - copy selection into a new design.
 
 Changing and placing
-- `update_object` - size, position, rotation, colour, hole, lock, hide, pivot, sketch (`sketchProfile`/fill), text (`textPath` for own curve, fill), settings. `finish` sets a view-only material look (matte, glossy, metal, brushed, wood, stone; standard clears it).
-- `align_objects` (align, same size, equal gaps), `mate_faces` (face to face, concentric, point to point), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or face `point`/`normal`).
+- `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.
+- `align_objects` (align, same size, equal gaps), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
 - `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
 
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts` (building parts split into one mesh per colour), `split_objects` (plane cut with dowels, plugs, lip, dovetail (0°–30°, `dovetailStop`), teeth or magnets, `connectorSpots`, `pieces` up to 10, `fitPrinter`, `byColor`; `stretch` with `stretchFill` "pattern"/"replace"), `split_bolt`, `cut_out` (with clearance or `keepBoth`), `punch` (outline through a body), `offset_object` (`copyAs: "solid"` makes original a hole).
+- `separate_parts` (building parts split into one mesh per colour), `split_objects` (plane cut with connectors, `fitPrinter`, `byColor`, or `stretch`), `split_bolt`, `cut_out` (with clearance or `keepBoth`), `punch` (silhouette through a body), `offset_object` (`copyAs: "solid"` makes original a hole).
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (inward or `outward` walls, stacking foot, dividers up to 30 each way, `dividerInsert` tray/drawer with `insertKnob`/`insertKnobSize`, shelf ledges, Gridfinity floor, `openWall` Voronoi with `openWallSupportFree`), `make_lid` (plug, cap, screw with `gripNotches`, screw-in/`openThrough`, bayonet, slide/`slideOver`, `split`/`splitCounts`, `clickBumpsOn`, `labelTurn`/`labelSize`/`labelSpacing`, hinges/`hingeSnap`, latches, `notches`, magnets/screws, `centreOnPlate`), `list_faces` / `delete_faces`.
-- `push_face` (`targetFaces` for several), `perforate_face` (`perRow`/`rows`, `random` with `count`/`seed`), `thread_insert`, `magnet_pocket`, `make_cable_channel`.
-- `paint` (multicolour regions), `texture_surface` (reliefs, `squares` with `tileChecker` checkerboard, `auto` uses `even` on domes, `projection: "even"` with `topFree: 0`), `wrap_around_cylinder` (`fullCircle: true`, `standing: true`).
-- `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).
+- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert, shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide, slide-over, split lids, hinges, latches, magnets/screws), `list_faces` / `delete_faces`.
+- `push_face` (single or multiple flat faces), `perforate_face` (grid/staggered/perimeter/random holes), `thread_insert`, `magnet_pocket`, `make_cable_channel`.
+- `paint` (multicolour regions), `texture_surface` (reliefs; `projection: "even"` with `topFree: 0` on domes/balls), `wrap_around_cylinder` (flat or standing, optional closed ring).
+- `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `make_mold` (moulds and dies from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
 - `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
-- `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - dashed construction lines along edges (with offset) or between coordinates, never printed; shapes snap to them and to their crossings.
+- `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.
 - `list_notes`, `wait_for_notes`, `add_note`, `update_note`, `remove_notes`.
 
 View and pictures
-- `capture_image`, `set_section_view`, `show_workplane`, `detail_level`, `focus_mode`, `saved_view`.
+- `capture_image`, `set_section_view`, `show_workplane`, `detail_level`, `focus_mode`, `view_mode`, `saved_view`.
 
 History and files
-- `set_history_view` (look back, list steps), `restore_from_history` (bring objects back), `delete_history_steps`, `clear_history`, `list_backups` / `open_backup` (automatic backups in this browser).
-- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...; `filaments` maps colours to printer filament numbers in 3MF; `keepOverlaps: true` writes overlapping bodies whole, neither merged nor cut for each other, to work on in another program), `export_drawing` (workshop drawing, with the dimensions picked by hand in the 2D tab or given as `dimensions`), `export_section_svg` (a cut as SVG at 1:1).
-- `list_attachments`, `get_attachment`, `add_attachment`, `rename_attachment`, `remove_attachment` - files kept inside the design (the user finds them under the paperclip in the Manage toolbar), moved as base64; decoding, encoding and names are up to you.
+- `set_history_view` (inspect earlier states, list steps), `restore_from_history`, `delete_history_steps`, `clear_history`, `list_backups` / `open_backup` (browser backups).
+- `save_project` / `open_project` (.lyl on MCP server host), `export_mesh` (STL, 3MF with `filaments`, OBJ, STEP, SVG, DXF; `keepOverlaps`), `export_drawing` (1:1 workshop drawing), `export_section_svg` (1:1 cut SVG).
+- `list_attachments`, `get_attachment`, `add_attachment`, `rename_attachment`, `remove_attachment` - files kept inside the `.lyl` (base64; encoding/decoding is up to you).
 
 ## Safety
 

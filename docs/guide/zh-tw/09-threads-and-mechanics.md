@@ -105,9 +105,11 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
-齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請測量你的軸,並先列印一個薄的試件。
+齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請測量你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉 D 形、雙 D 形或花鍵軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
 
 ![馬達軸設為 NEMA 17 的 GT2 同步輪：孔形狀 D 與平面到對側的尺寸已自動填好。](shot:motor-shaft-bore)
+
+{{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 會建立由獨立內環與外環組成的一體列印滑動軸承，平放在列印平台上無需支撐即可列印。預設為常見的 608 規格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支援 {{ui:prop.bearingPreset}} 並可自由調整各項尺寸。內環上的 45° V形凸脊扣入外環凹槽（{{ui:prop.bearingRidgeDepth}}），以設定的徑向{{ui:prop.bearingClearance}}（依印表機間隙，未設定時為 0.4 mm）在軸向互不脫落且自由轉動。兩環在精確 CAD 實體、STEP 匯出與間隙檢查（{{ui:clearance.splitParts}}）中皆維持為兩個獨立零件。
 
 {{ui:gear.rack}} 是半徑無窮大的齒輪：一根單側帶齒的條，使用漸開線齒時齒面是壓力角下的直線。寬度（沿 X）為齒數 × 齒距，齒距為 π × 模數，所以同模數的齒條可以首尾相接，每一端都落在齒槽中。長度（沿 Y）是齒條的厚度，可自由設定，只要齒與半公釐的條身放得下。齒朝前，即朝向主視圖的觀察者；視需要轉動齒條。相同模數的齒輪要在其上滾動，中心必須位於節線前方齒數 × 模數 / 2 處；節線在齒頂後方一個模數處，圓齒則為 0.6 個模數。齒圈與齒條有漸開線齒與圓齒兩種，沒有簡單齒；切換齒輪類型會保留模數。
 
@@ -231,6 +233,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 形狀庫中 {{ui:shape.gridfinity}} 旁邊的 {{ui:shape.toolInsert}} 會做出一個托盤，為每件工具都留有一個貼合工具本身輪廓的凹槽——可用於工具箱、抽屜或 Gridfinity 底板。輪廓來自照片或 SVG 圖形；兩者都可以用 {{ui:toolInsert.browse}} 選取。
 
+![工具內襯視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
+
 用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並輸入兩邊的長度（mm）。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
 
 - 盡量從高處拍照，需要時用變焦拉近。只有平放在紙上的部分才符合比例：從近處看，厚的工具看起來比實際大，還會露出側面。
@@ -268,6 +272,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.skadis}}（形狀庫，位於{{ui:library.section.wallSystem}}）用來把東西掛在洞洞板上。它按掛在牆上的樣子擺放：一塊背面帶掛鉤的板，掛鉤插入洞洞板的槽中——槽為 5 × 15 mm，間距 40 mm，板厚約 5 mm。寬度和高度就是這塊板的尺寸。頂部有一排間距 40 mm 的掛鉤，寬度能放幾個就放幾個：30 mm 一個，80 mm 兩個。板子每向下延伸 40 mm，就多一排銷，防止它傾斜。{{ui:prop.skadisPlate}} 設定板的厚度，{{ui:prop.skadisClearance}} 設定每側在槽中的間隙，預設 0.2 mm：掛鉤難以掛入時調大，晃動時調小。
 
+![用於掛板的 Nordic Hook 形狀：掛鉤板及右側設定（零件、掛鉤樣式、寬度與高度）。](shot:skadis)
+
 {{ui:prop.skadisFillet}}把每個掛鉤和插銷從板上伸出處的上方內角做成圓角，這樣板上的負載就不會拉扯一個尖銳的缺口；新掛鉤為 1 mm。只有上側做圓角：下側靠在槽的邊緣上，鉤唇貼著洞洞板的背面，所以它們保持直角。圓角會隨掛鉤一起進入槽中，因此最大 2 mm，槽內間隙小時更小，例如間隙 0.1 mm 時為 1 mm。
 
 {{ui:prop.skadisRound}} 只把掛鉤的外邊緣倒圓，預設 0 mm：插入槽中的掛鉤、卡舌和插銷的邊與角，以及掛鉤樣式的臂；板、盒子和杯子保留原有邊緣。它只去除材料，所以掛鉤仍能穿過槽；最大 1.5 mm，即 3 mm 厚卡舌的一半，讓每個掛鉤都保留可以貼靠的平面。兩種圓角也都適用於盒子和杯子。
@@ -295,6 +301,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 在大板上，{{ui:prop.skadisScrewSpacing}} 可在四個角之外增加螺絲孔：橫向和縱向大約相隔這麼多毫米，在最外側的欄和列之間均勻分布。每個孔都和角上的一樣，位於所在欄沒有槽的位置，因此不會擋住任何槽。設為 0 時只保留四個角；下面一行顯示板上有多少個螺絲孔。
 
 {{ui:prop.skadisScrewSize}} 選擇孔所配合的木螺絲，直徑 3 到 6 公釐（不改則為 4 公釐）。孔和沉頭孔隨之變化，螺絲頭齊平；大板或重物請用更粗的螺絲。
+
+{{ui:prop.skadisBoardPattern}} 讓板輕很多：{{ui:skadis.patternMesh}} 和 {{ui:skadis.patternVoronoi}} 約節省一半耗材，{{ui:skadis.patternOctagon}} 約節省三分之一。每個槽孔和螺絲孔周圍保留實心圓環，板的邊緣保留實心邊框，寬度為 {{ui:prop.skadisPatternRib}} 的 1.5 倍（不修改時為 3 mm），所以掛鉤和螺絲和實心板一樣牢固。圖案跟隨槽孔和螺絲孔，改變尺寸或螺絲孔時會自動重新排布。
 
 {{ui:prop.skadisSlotChamfer}} 在槽口正面邊緣做 45° 倒角，最大 1.5 mm，且不超過板厚的一半：正面朝下列印時，首層不會被擠進槽口，掛鉤也更容易插入。比印表機熱床更大的洞洞板也可以直接在這裡分割：打開 {{ui:prop.skadisSplit}}，在 {{ui:prop.skadisSplitBed}} 中填入你的熱床尺寸，起始為 256 mm。洞洞板會被切成每塊連同榫舌都能放上熱床的小塊；每道切口都從兩欄或兩列槽口的正中間穿過，因此不會切到槽口。各塊在板面內用燕尾榫像拼圖一樣連接，留 0.2 mm 間隙，切口上大約每 60 mm 一個，相鄰兩塊之間至少一個。下面一行顯示塊數和最大一塊的尺寸。各塊保持在原位，所以洞洞板看起來是完整的；{{ui:inspector.separateParts}} 會把它們分開擺放以便列印。平放後從正面把它們拼在一起。
 
@@ -366,6 +374,18 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提把的面上：將它與主體群組，支座就會與主體連成一體，而提把保持活動。{{ui:foldingHandle.mount.recessed}} 把提把放進自帶的托槽：底板和邊框圍成一個凹槽，折疊的提把躺在其中，頂面與邊框齊平，橫桿前留有放手指的空間。卡片會顯示托槽的尺寸：把它沉入同樣厚度的壁中，或用方塊孔切出同樣大小的開口再放入托槽。每次修改都會繞著銷軸重新產生提把，所以它會留在原處。
 
+## 拖鏈
+
+{{ui:library.section.systems}} 中的 {{ui:shape.energyChain}} 是一體列印的拖鏈,側躺成螺旋形,鏈環從第一層起就在銷軸上轉動。每節鏈環下側內板上的鳥嘴搭在下一節的底面上:它讓拖鏈保持筆直,略微超過筆直,這樣永遠不會往另一側下垂,而且只能往一個方向彎曲,直到最小半徑(10 × 15 為 R18,15 × 20 為 R27)。15 × 20 是放大的 10 × 15:側面看到的尺寸全部 1.5 倍,寬度方向 20/15 倍。
+
+在它的卡片上選擇 {{ui:energyChain.size}} 和 {{ui:energyChain.length}}:滑桿每次增加或減少一節,輸入框接受所選單位的長度,依整節取整。下方卡片顯示共幾節以及拖鏈長度:開啟 {{ui:energyChain.ends}} 時從一個端件外緣量到另一個,關閉時首尾之間;最多 1500 mm。{{ui:energyChain.pinPlay}} 是每根銷軸在孔中的間隙:孔不變,銷軸變細或變粗,直線止擋隨之調整,因此任何間隙下拖鏈都保持筆直。{{ui:energyChain.windows}} 在通道側壁上開窗,讓拖鏈更輕。開啟 {{ui:energyChain.ends}} 時,螺旋兩端各有一個端件——帶四個沉頭螺絲孔的 U 形支架(M3,15 × 20 為 M4),兩扇滑門立在拖鏈旁邊。那裡放不下時,會放到列印板的空角上;整條拖鏈放不下列印板時,卡片會提示。
+
+請用 PETG 列印:PLA 的鏈板在拆開時會斷裂。鏈環不需支撐。在 Bambu Studio 中想要乾淨的橋接:製程 → 品質 → 進階:Bridge flow 1.6(1.5 到 1.8),製程 → 速度:Bridge 10 mm/s;這些是用 PETG 試過的數值,請在自己的印表機上用試件微調。端件需要在切片軟體中手動塗畫支撐,兩個都在 U 形支架頂壁下方。沒有端件時,則是拖鏈最後(最外側)一節需要支撐,在底部、銷軸周圍。使用 支撐 → Top Z distance 0.1 mm 和 Base pattern Grid。門豎立在端面上列印,不需支撐。
+
+![塗畫支撐後切片:左為沒有端件時拖鏈的最後一節(底部銷軸周圍有支撐);右為端件(U 形支架頂壁下方有支撐)。](still:energy-chain-end-supports)
+
+![支撐塗畫位置:左為最後一節底部、銷軸周圍;右為端件 U 形支架頂壁下方。](still:energy-chain-support-paint)
+
 ## 彈性關節（Flexi）
 
 {{ui:editor.tool.flexi}} 把一個扁平的實體變成可以活動的小玩偶，例如魚、蛇或龍，一次列印成型（print-in-place）。實體由你自己畫或搭建，例如用草圖或擠出的 SVG。工具沿實體長度橫向把它切成若干節，並在每個切口處加一個關節：一節帶著一根直立的軸，中間比上下兩端粗，下一節帶間隙地把它包住。這樣關節既能卡住又不會黏連，所有斜面都是 45°，不需支撐即可列印。各節之間留出一道楔形缺口，寬度對應各節向兩側擺動的角度。
@@ -402,6 +422,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 電子產品外殼需要為線材留開孔。{{ui:shape.port}} 就是這種開孔：一個橫放、帶圓角的挖空體。在 {{ui:prop.portPreset}} 中選擇接頭（{{ui:port.usbC}}、{{ui:port.microUsb}} 或 {{ui:port.usbA}}），它就會取得該接頭的尺寸，並在每邊多留約 0.25 mm 間隙。{{ui:port.usbCPlug}} 用於裝在壁後方的接頭，插頭外殼需要伸進來。寬度、高度和 {{ui:prop.portCorner}} 都可以手動修改，此時清單會顯示 {{ui:port.custom}}。{{ui:port.hdmi}}、{{ui:port.miniHdmi}}、{{ui:port.microHdmi}}、{{ui:port.displayPort}} 和 {{ui:port.miniDisplayPort}} 像接頭本身一樣把下方的角斜切掉，DisplayPort 只切左下角；{{ui:port.rj45}} 適用於網路接頭。這些尺寸來自廠商建議的面板開孔和 VESA 圖紙。 {{ui:prop.portClearance}} 會在此基礎上在每一側再加間隙，清單仍顯示該接頭：列印的盒子用 0.2 到 0.5 mm，讓電路板能滑進去。
 
+![連接埠開口，是側躺的孔，設定中有插座清單（這裡是 USB-C）與尺寸。](shot:port)
+
 對於航模電池和馬達，清單裡有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，橫放，四周比插頭大約寬 0.25 mm，讓插頭能穿過——尺寸取自 Amass 和 Multiplex 的圖紙。{{ui:port.dsub9}}是序列埠（RS-232 或 RS-485）插頭的面板開孔，兩側像插頭一樣傾斜。它的兩個螺絲孔（3.18 mm）一併帶上，相距 24.99 mm，位於開口的中間高度：開口和孔是一個群組，會一起移動和旋轉，與牆壁成組後三者一起被切開。
 
 對於 Anderson Powerpole（PP15、PP30 和 PP45），清單裡有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外殼並排拼插，每極 7.9 mm，留出燕尾榫凸舌的位置，四周約有 0.25 mm 餘量——尺寸來自 Anderson 的圖紙。
@@ -419,6 +441,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 ## 沉頭孔與錐形沉頭孔
 
 螺絲頭常常不該凸出。{{ui:shape.counterbore}} 為內六角螺絲（DIN 912）切出圓形沉頭孔，{{ui:shape.countersink}} 為沉頭螺絲（DIN 7991）切出錐形沉頭孔。兩者都以頭部一端朝上：{{ui:prop.screwHoleHead}} 是沉頭孔或錐面的直徑，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是總長度。沉頭孔上你設定 {{ui:prop.screwHoleHeadDepth}}，錐形沉頭孔上設定 {{ui:prop.screwHoleAngle}}（90° 適合沉頭螺絲）。預設值適合 M3 螺絲。
+
+![作為孔形狀的沉頭孔：頭部與桿在同一個實體中，設定中有螺絲規格、頭部直徑、桿直徑與頭部深度。](shot:counterbore)
 
 {{ui:shape.doubleCountersink}} 是兩面都倒角的孔，用於正面與背面都要整潔的板件。它在形狀庫裡沒有獨立項目：取用 {{ui:shape.countersink}}，並在其屬性中開啟 {{ui:prop.screwHoleBothSides}}（本身就是雙面錐形沉頭孔的實體已顯示該開關開啟）：兩端各有一個錐面張開到 {{ui:prop.screwHoleHead}}，中間是 {{ui:prop.screwHoleShaft}}。你照舊設定 {{ui:prop.screwHoleAngle}} 與 {{ui:prop.screwHoleLength}}。如果孔太短，容不下兩個完整的錐面，它們會以該角度在中央相接，桿部會比你設定的更寬：10 mm 的頭部、6 mm 的桿部、90° 與 2 mm 的長度，會形成兩個從 10 mm 收窄到 8 mm 的錐面。作為孔，它像其他孔一樣被推穿零件。
 

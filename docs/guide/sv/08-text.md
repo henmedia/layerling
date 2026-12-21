@@ -213,6 +213,8 @@ Så länge texten är markerad visar en tunn blå cirkel den cirkel som baslinje
 
 Ska texten följa en våg eller konturen av en del i stället för en cirkel? Slå på {{ui:prop.textPath}} i textens inställningar. Texten följer först en mjuk våg. Klicka på {{ui:inspector.editTextPath}} eller dubbelklicka på texten, så öppnas linjen i skissvyn med de andra kropparna runt omkring. Rita den som du vill, med raka linjer, bågar eller kurvor, och avsluta skissen.
 
+![En text som följer sin egen vågiga linje, sedd uppifrån, med omkopplaren På egen kurva påslagen i inställningarna.](shot:text-path)
+
 - Det måste vara en enda linje, öppen eller sluten.
 - Texten står mitt på linjen och läses från vänster till höger. På en sluten linje löper den medurs längs utsidan, med mitten överst.
 - **{{ui:prop.textPathUpright}}:** Bokstäverna står upprätt i stället för att luta med linjen.
@@ -220,3 +222,15 @@ Ska texten följa en våg eller konturen av en del i stället för en cirkel? Sl
 - En text som är för lång för linjen får mindre bokstäver. I snäva böjar kan bokstäver vidröra eller överlappa varandra; en vidare böj eller mer {{ui:prop.textSpacing}} hjälper.
 
 Linjen ligger kvar när du ändrar orden eller bokstavsstorleken. Den visas bara medan texten är markerad och är aldrig en del av modellen.
+
+## Punktskrift
+
+{{ui:shape.braille}} förvandlar text till upphöjda kupoler i engelsk punktskrift (grad 1) enligt ISO 17049. Skriv en eller flera rader i {{ui:braille.text}}: versaltecken, siffertecken, bokstavstecken efter siffror och vanlig interpunktion läggs till automatiskt, och tecken utanför tabellen utelämnas och listas under fältet.
+
+Standardmåtten följer ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} och 10,0 mm {{ui:braille.lineSpacing}}. Ett värde utanför ISO 17049-intervallet visar en diskret påminnelse utan att blockera, och {{ui:braille.resetIso}} återställer alla fem till standarden.
+
+Med {{ui:braille.plate}} på (standard) sitter punkterna på en plan platta (2 mm tjock, 3 mm marginal) som du kan placera på en modell som sista steg. Stäng av {{ui:braille.plate}} för enbart punkterna stående på arbetsplanet, redo att grupperas med en yta.
+
+För att skydda punktskriftsstandarden sträcker storlekshandtagen aldrig ut punkterna: med {{ui:braille.plate}} på ändrar dragning eller inmatning av bredd eller djup bara plattan längs den axeln (aldrig mindre än punktrutnätet, med punkterna centrerade) och höjdhandtaget ändrar bara {{ui:braille.plateThickness}}. Ändring av {{ui:braille.text}} behåller en egen plattstorlek så länge punkterna får plats och utökar den vid behov; att ändra {{ui:braille.margin}} återställer en jämn kant på alla fyra sidor. Med {{ui:braille.plate}} av visas inga storlekshandtag. Kroppen är en exakt CAD-solid med sfäriska kupoler, så STEP-export och kantverktyg fungerar direkt.
+
+> **Tips:** Skriv ut med ett 0,4 mm munstycke och lägg plattan plant på byggplattan med punkterna uppåt – det ger de jämnaste och mest lättlästa kupolerna.

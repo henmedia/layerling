@@ -213,6 +213,8 @@ While the text is selected, a thin blue circle shows the circle the baseline run
 
 Should the lettering follow a wave or the outline of a part instead of a circle? Switch on {{ui:prop.textPath}} in the text's settings. The text first follows a gentle wave. Click {{ui:inspector.editTextPath}}, or double-click the text, and the line opens in the sketch view with the other bodies around it. Draw it as you like, with straight lines, arcs or curves, and finish the sketch.
 
+![A text that follows its own wavy line, seen from above, with the switch On your own curve turned on in the settings.](shot:text-path)
+
 - It must be a single line, open or closed.
 - The text is centred on the line and reads from left to right. On a closed line it runs clockwise round the outside, its middle at the top.
 - **{{ui:prop.textPathUpright}}:** The letters stay upright instead of leaning along the line.
@@ -220,3 +222,15 @@ Should the lettering follow a wave or the outline of a part instead of a circle?
 - A text too long for the line gets smaller letters. In tight bends letters can touch or overlap; a wider bend or more {{ui:prop.textSpacing}} helps.
 
 The line stays where it is when you change the words or the letter size. It shows only while the text is selected and is never part of the model.
+
+## Braille
+
+{{ui:shape.braille}} turns text into raised Grade 1 English braille domes that follow ISO 17049. Type one or more lines in {{ui:braille.text}}; capital signs, number signs, letter signs after digits and common punctuation are added automatically, and any character outside the table is omitted and named right under the field.
+
+The dot settings start at the ISO 17049 defaults: 1.5 mm {{ui:braille.dotDiameter}}, 0.5 mm {{ui:braille.dotHeight}}, 2.5 mm {{ui:braille.dotSpacing}}, 6.0 mm {{ui:braille.cellSpacing}} and 10.0 mm {{ui:braille.lineSpacing}}. Changing a value outside the ISO 17049 range shows a quiet hint without blocking you, and {{ui:braille.resetIso}} brings all five back to the standard.
+
+With {{ui:braille.plate}} on (the default), the domes sit on a flat plate (2 mm thick with a 3 mm margin) that you can place onto a model as a last step. Switch {{ui:braille.plate}} off to get only the dots standing on the workplane, ready to drop onto a surface and group with it.
+
+To protect the braille standard, the size handles never stretch the dots: with {{ui:braille.plate}} on, dragging or typing the width or depth changes only the plate along that axis (never smaller than the dot grid, with the dots centred) and the height handle changes only {{ui:braille.plateThickness}}. Editing {{ui:braille.text}} keeps a custom plate size as long as the dots fit and widens or deepens the plate if needed; changing {{ui:braille.margin}} returns to an even border on all four sides. With {{ui:braille.plate}} off, no size handles are shown. The body is an exact CAD solid with spherical domes, so STEP export and edge tools work on it directly.
+
+> **Tip:** Print with a 0.4 mm nozzle and lay the plate flat on the build bed with the dots facing up — that gives the smoothest, most readable domes.

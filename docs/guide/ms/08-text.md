@@ -213,6 +213,8 @@ Selagi teks dipilih, bulatan biru nipis menunjukkan bulatan yang diikuti garis d
 
 Adakah tulisan perlu mengikut ombak atau garis luar sesuatu bahagian, bukannya bulatan? Hidupkan {{ui:prop.textPath}} dalam tetapan teks. Pada mulanya teks mengikut ombak yang lembut. Klik {{ui:inspector.editTextPath}}, atau dwiklik teks, dan garisan dibuka dalam paparan lakaran dengan jasad lain di sekelilingnya. Lukis mengikut kehendak anda, dengan garis lurus, lengkok atau lengkung, kemudian selesaikan lakaran.
 
+![Teks yang mengikut garisan beralunnya sendiri, dilihat dari atas, dengan suis Pada lengkung sendiri dihidupkan dalam tetapan.](shot:text-path)
+
 - Ia mesti satu garisan sahaja, terbuka atau tertutup.
 - Teks berada di tengah garisan dan dibaca dari kiri ke kanan. Pada garisan tertutup, teks bergerak ikut arah jam di bahagian luar, dengan bahagian tengahnya di atas.
 - **{{ui:prop.textPathUpright}}:** Huruf kekal tegak dan tidak condong mengikut garisan.
@@ -220,3 +222,15 @@ Adakah tulisan perlu mengikut ombak atau garis luar sesuatu bahagian, bukannya b
 - Teks yang terlalu panjang untuk garisan mendapat huruf yang lebih kecil. Pada selekoh tajam, huruf boleh bersentuhan atau bertindih; selekoh yang lebih luas atau lebih banyak {{ui:prop.textSpacing}} membantu.
 
 Garisan kekal di tempatnya apabila anda menukar perkataan atau saiz huruf. Ia hanya kelihatan semasa teks dipilih dan tidak pernah menjadi sebahagian daripada model.
+
+## Braille
+
+{{ui:shape.braille}} menukar teks kepada kubah braille Inggeris Gred 1 yang mematuhi ISO 17049. Taip satu atau lebih baris dalam {{ui:braille.text}}: tanda huruf besar, tanda nombor, tanda huruf selepas digit dan tanda baca biasa ditambah secara automatik, manakala aksara di luar jadual ditinggalkan dan disenaraikan di bawah medan.
+
+Tetapan lalai mengikut piawaian ISO 17049: 1.5 mm {{ui:braille.dotDiameter}}, 0.5 mm {{ui:braille.dotHeight}}, 2.5 mm {{ui:braille.dotSpacing}}, 6.0 mm {{ui:braille.cellSpacing}} dan 10.0 mm {{ui:braille.lineSpacing}}. Nilai di luar julat ISO 17049 memaparkan petunjuk ringkas tanpa menyekat, dan {{ui:braille.resetIso}} menetapkan semula kelima-limanya kepada piawaian.
+
+Dengan {{ui:braille.plate}} hidup (lalai), titik berdiri di atas plat rata (tebal 2 mm, jidar 3 mm) untuk diletakkan pada model sebagai langkah terakhir. Matikan {{ui:braille.plate}} untuk titik sahaja di atas satah kerja agar bersatu dengan permukaan yang disentuh.
+
+Untuk melindungi piawaian braille, pemegang saiz tidak pernah meregangkan titik: apabila {{ui:braille.plate}} hidup, menyeret atau menaip lebar atau kedalaman hanya mengubah plat sepanjang paksi itu (tidak pernah lebih kecil daripada grid titik, dengan titik kekal di tengah) dan pemegang ketinggian hanya mengubah {{ui:braille.plateThickness}}. Mengedit {{ui:braille.text}} mengekalkan saiz plat tersuai selagi titik muat dan meluaskannya jika perlu; menukar {{ui:braille.margin}} kembali kepada sempadan sekata pada keempat-empat sisi. Apabila {{ui:braille.plate}} mati, tiada pemegang saiz dipaparkan. Jasad ini ialah pepejal CAD tepat dengan kubah sfera, jadi eksport STEP dan alat tepi berfungsi terus padanya.
+
+> **Petua:** Cetak dengan muncung 0.4 mm dan letakkan plat rata di atas tapak cetak dengan titik menghala ke atas untuk menghasilkan kubah yang paling licin dan jelas disentuh.

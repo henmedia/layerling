@@ -354,6 +354,8 @@ Stěny nyní mají sklon zvenku i zevnitř. Zúžení škáluje celý obrys, pro
 
 {{ui:sketch.addImage}} vloží fotografii či kresbu pod náčrt pro obkreslení. Nastavte rozměry, průhlednost a polohu. Poté ji zamkněte [[Ctrl]]+[[L]], abyste ji nechtěně neposouvali. Kliknutí i rámeček procházejí zamčeným obrázkem a vybírají body a čáry nad ním. Klik na zámek v jeho rohu ho odemkne; [[Alt]]+klik ho vybere bez odemknutí. Překážející pravý panel lze přesunout za záhlaví a dvojklikem znovu ukotvit.
 
+{{ui:sketch.imageBrightness}} a {{ui:sketch.imageContrast}} usnadní ruční obkreslování přesvětlené nebo tmavé fotky. Mění jen zobrazení, ne samotný obrázek ani to, co čte automatické obkreslení.
+
 {{ui:sketch.imageAlign}} upravuje nepřesně vyfotografovaný podklad:
 
 - **{{ui:sketch.imageRotation}}:** otáčí kolem středu zahnutými šipkami u rohů nebo číselně; [[Shift]] přichytává po 15°. Uvnitř kruhu, který se při otáčení objeví, se přichytávají po 22,5°, venku po celých stupních.

@@ -1032,3 +1032,110 @@ scenes["command-search"] = async (ctx) => {
   await ctx.wait(1500);
   await ctx.shot("command-search");
 };
+
+// New in December: a building brick with its settings, the preview mode, and text on its own curve.
+scenes["building-bricks"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "brick", x: 0, z: 14, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 1, color: GREEN });
+  const brick = await create(ctx, { kind: "brick", x: 0, z: -6, brickType: "block", brickLength: 4, brickWidth: 2, brickPlates: 3, color: ORANGE });
+  await select(ctx, [brick]);
+  await ctx.wait(2000);
+  await quiet(ctx, 1500);
+  await ctx.shot("building-bricks");
+};
+
+scenes["preview-mode"] = async (ctx) => {
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await select(ctx, []);
+  await ctx.key("p", 3);
+  await ctx.wait(2500);
+  await ctx.shot("preview-mode");
+  await ctx.key("Escape");
+  await ctx.wait(800);
+};
+
+scenes["text-path"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 3, text: "layerling", color: ORANGE });
+  await ctx.mcp("update_object", { id: text, textPath: { points: [[-40, 0], [-20, 10], [0, 0], [20, -10], [40, 0]] } });
+  await select(ctx, [text]);
+  await ctx.click(ctx.t("view.top"));
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.textPath"));
+  await quiet(ctx, 1500);
+  await ctx.shot("text-path");
+};
+// December: more shapes with their settings, the handles of a shape, and the tool insert window.
+shapeScene("skadis", { kind: "skadis", color: BLUE });
+shapeScene("port", { kind: "port", color: ORANGE });
+shapeScene("counterbore", { kind: "counterbore", color: ORANGE });
+shapeScene("arch-part", { kind: "archPart", color: BLUE });
+
+scenes["handles"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 30, height: 22, color: BLUE });
+  await select(ctx, [box]);
+  for (let step = 0; step < 2; step += 1) await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  await quiet(ctx, 2000);
+  await ctx.shot("handles");
+};
+
+scenes["tool-insert"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.toolInsert"));
+  await ctx.wait(2000);
+  await ctx.shot("tool-insert");
+};
+// December, second batch: scaling by percent, pushing a face out, and the intersection of two bodies.
+scenes["scale-percent"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
+  await ctx.key("k", 2);
+  await ctx.wait(1000);
+  await ctx.evaluate(`(() => { const input = [...document.querySelectorAll('input')].filter((candidate) => (candidate.type === 'text' || candidate.type === 'search') && candidate.getBoundingClientRect().width > 0).pop(); if (!input) return false; input.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; setter.call(input, ${JSON.stringify(ctx.t("scalePercent.title"))}); input.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+  await ctx.wait(1000);
+  await ctx.key("Enter");
+  await ctx.wait(2000);
+  await ctx.shot("scale-percent");
+};
+
+scenes["face-tool"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 18, color: BLUE });
+  await select(ctx, [box]);
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("faceTool.title"));
+  await ctx.wait(1000);
+  await ctx.mouse(640, 360);
+  await ctx.wait(2000);
+  await ctx.shot("face-tool");
+};
+
+scenes["intersect"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: -6, z: 0, width: 36, depth: 36, height: 24, color: BLUE });
+  const ball = await create(ctx, { kind: "sphere", x: 8, z: 0, width: 40, depth: 40, height: 40, color: ORANGE });
+  await select(ctx, [box, ball]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("editor.tool.intersect"));
+  await ctx.wait(3000);
+  await quiet(ctx, 1500);
+  await ctx.shot("intersect");
+};
+// The side count of a round shape: eight sides beside a smooth cylinder, with the Sides slider in the settings.
+scenes["side-count"] = async (ctx) => {
+  await freshEditor(ctx);
+  const rough = await create(ctx, { kind: "cylinder", x: -24, z: 0, width: 36, depth: 36, height: 26, color: ORANGE });
+  await create(ctx, { kind: "cylinder", x: 24, z: 0, width: 36, depth: 36, height: 26, color: BLUE });
+  await ctx.mcp("update_object", { id: rough, sides: 8 });
+  await select(ctx, [rough]);
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("prop.sides"));
+  await quiet(ctx, 1500);
+  await ctx.shot("side-count");
+};

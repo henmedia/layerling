@@ -60,7 +60,7 @@ Pidä [[Shift]] pohjassa vetämisen aikana pitääksesi liikkeen yhdellä akseli
 
 Tai vedä valinnan päällä olevasta punaisesta tai vihreästä nuolesta: se liikuttaa vain X- tai Y-suunnassa, ja muoto seuraa hiirtä kyseistä linjaa pitkin myös matalasta kulmasta katsottaessa, jossa vapaa veto karkaa helposti kauas. Nuolet tarttuvat samoin kuin vetäminen, [[Alt]] päästää irti, ja jälkikäteen voit napsauttaa siirrettyä matkaa ja kirjoittaa tarkan arvon.
 
-Kun [[Alt]] on jo pohjassa vetämisen alkaessa, vedät kopion kuten Tinkercadissä: alkuperäinen muoto jää paikalleen ja kopio laskeutuu siihen, missä päästät irti. Jos painat näppäintä [[Alt]] vasta kesken vedon, tarttuminen keskeytyy tilapäisesti ja muoto seuraa vain ruudukkoa. Myös kopio tarttuu vasta, kun päästät näppäimen [[Alt]] irti matkan varrella. Kytkeäksesi tarttumisen pysyvästi pois päältä käytä oikean alakulman ruudukkovalikkoa ({{ui:inspector.objectSnap}}) tai asetuksia. Tavallisella työtasolla tarttuvat siirtäminen sekä sivu- ja kulmakahvat; nostaminen ja yläpinnan kahva eivät tartu.
+Kun [[Alt]] on jo pohjassa vetämisen alkaessa, vedät kopion kuten Tinkercadissä: alkuperäinen muoto jää paikalleen ja kopio laskeutuu siihen, missä päästät irti. Jos painat näppäintä [[Alt]] vasta kesken vedon, tarttuminen keskeytyy tilapäisesti ja muoto seuraa vain ruudukkoa. Myös kopio tarttuu vasta, kun päästät näppäimen [[Alt]] irti matkan varrella. Kytkeäksesi tarttumisen pysyvästi pois päältä käytä oikean alakulman ruudukkovalikkoa ({{ui:inspector.objectSnap}}) tai asetuksia. Tavallisella työtasolla tarttuvat siirtäminen, sivu- ja kulmakahvat sekä nostaminen sinisellä nuolella ja ylä- ja alapinnan korkeuskahvat: nostaminen ja korkeuskahvat tarttuvat korkeussuunnassa muiden kappaleiden pohjaan, keskikohtaan ja yläreunaan (kyseisellä korkeudella näkyy ääriviiva ja {{ui:inspector.snapHighlight}} -asetuksen ollessa päällä läpikuultava taso); [[Alt]] keskeyttää tarttumisen nostettaessa ja {{ui:inspector.keepProportions}} poistaa sen käytöstä korkeuskahvoissa.
 
 ## Tasaaminen
 
@@ -137,7 +137,7 @@ Reikäruudukoita, pulttikehiä ja hammaskehiä varten on työkalu {{ui:editor.to
 
 ![Kuvio tilassa ”Ympyrä”: kopiot näkyvät ensin esikatseluna.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Valinta toistetaan tasavälein. Rivi etenee halutessasi kaikilla kolmella akselilla yhtä aikaa arvoilla {{ui:array.spacingX}}, {{ui:array.spacingY}} ja {{ui:array.spacingZ}}: yhdellä syntyy suora rivi, kahdella tai kolmella vino rivi tai portaikko. Negatiivinen väli tekee rivin vastakkaiseen suuntaan.
+- **{{ui:array.mode.row}}:** Valinta toistetaan tasavälein. Rivi etenee halutessasi kaikilla kolmella akselilla yhtä aikaa arvoilla {{ui:array.spacingX}}, {{ui:array.spacingY}} ja {{ui:array.spacingZ}}: yhdellä syntyy suora rivi, kahdella tai kolmella vino rivi tai portaikko. Negatiivinen väli tekee rivin vastakkaiseen suuntaan. Sarake on rivi, jossa {{ui:array.spacingX}} on 0 ja {{ui:array.spacingY}} on askeleen suuruinen. Kun valitset ensin kokonaisen rivin, sen kopiot täyttävät alueen: neljästä peräkkäisestä osasta tulee 4 × 4.
 - **{{ui:array.fit}}:** Levyyn, avainnaulakkoon tai vaatenaulakkoon tulevia reikiä varten. Aseta ensimmäinen kappale kappaleen päälle tai sisään, valitse {{ui:array.fit.x}} tai {{ui:array.fit.y}} ja aseta arvo {{ui:array.fitGap}}: alkuperäinen siirtyy tuon verran sisäänpäin lähemmästä päästä (reunasta kappaleen sivuun), ja viimeinen kopio säilyttää saman välin kauempaan päähän. Väli määräytyy tällöin asetuksen {{ui:array.count}} mukaan: viisi tai yhdeksän reikää, ne täyttävät levyn aina tasaisesti.
 - **{{ui:array.mode.grid}}:** Reikälevyn rei’ille tai samanlaisten osien kentälle. Asetukset {{ui:array.columns}} ja {{ui:array.spacingX}} asettelevat sarakkeet rinnakkain, {{ui:array.rows}} ja {{ui:array.spacingY}} rivit edestä taaksepäin. Yksi sarake tai yksi rivi tekee yksittäisen linjan. Ruudukossa voi olla enintään 100 osaa; sen yli meneviä rivejä karsitaan, ja ikkuna kertoo siitä.
 - **{{ui:array.layers}}:** Ruudukon ja ympyrän voi toistaa kerroksina päällekkäin, ristikkoa tai rengaspinoa varten. {{ui:array.layers}} määrää kerrosten määrän (ensimmäinen mukaan lukien), {{ui:array.layerSpacing}} korkeuden kerroksesta toiseen; negatiivinen väli rakentaa alaspäin. Kaikissa kerroksissa on yhteensä enintään 100 kappaletta; sen yli kerroksia lyhennetään.
@@ -219,6 +219,8 @@ Jokainen tasku on tavallinen reikä ryhmiteltynä osansa kanssa, kuten kierrehol
 
 Paksumpaa seinämää, pinnalle nousevaa koroketta tai siihen leikattavaa taskua varten työkalu {{ui:faceTool.title}} toimii yhdelle tasaiselle pinnalle tai useammalle saman kappaleen pinnalle kerralla. Se toimii myös tuodussa STL-kappaleessa, jossa ei ole muokattavaa luonnosta. Valitse tasan yksi kappale ja napsauta työkalua {{ui:faceTool.title}} valintanauhan ryhmässä {{ui:editor.section.mirrorPattern}} reikäkuvion vieressä. Voit myös napsauttaa kappaletta hiiren oikealla painikkeella tai etsiä sen yhdistelmällä [[Ctrl]]+[[K]].
 
+![Pintatyökalun ikkuna, kun laatikon yksi pinta on valittu: suunta ulos tai sisään, sisennys, kulmasäde, syvyys ja Luo-painike.](shot:face-tool)
+
 1. Napsauta kappaleen tasaista pintaa. Kuten reikäkuviossa, koko napsauttamasi kohdan ympärillä oleva tasopinta lasketaan mukaan; kaareva pinta ei toimi tässä, eikä pyöreä seinämäkään. Ryhmässä tai nipussa pinta jatkuu yhtenäisenä koskettavien osien yli, kuten reikäkuviossa. Valinta pysyy auki: kappaleen toisen pinnan napsautus lisää sen mukaan, ja valitun pinnan – tai siitä ulos työntyvän osan – napsautus poistaa sen jälleen. Yksi pinta riittää.
 2. Ikkunassa kaikille valituille pinnoille kerralla:
    - **{{ui:faceTool.direction}}:** valitse {{ui:faceTool.direction.out}} lisätäksesi materiaalia pinnalle tai {{ui:faceTool.direction.in}} leikataksesi siihen taskun. Tasku ei mene pinnan takana olevaa kappaletta syvemmälle; ontossa kappaleessa se voi silti yltää onteloon saakka. Useammalla pinnalla kaikki taskut ovat yhtä syviä, joten pinta, jonka takana on vähiten kappaletta, määrää rajan.
@@ -242,6 +244,8 @@ Kun kaikki valitut osat ovat samaa lajia, kuten useita sylintereitä tai useita 
 ## Skaalaaminen prosenteilla
 
 Kun haluat suurentaa tai pienentää yhtä tai useampaa osaa samassa suhteessa, vaikkapa kaikkia tulostustiedoston osia 20 %, käytä työkalua {{ui:scalePercent.title}}. Valitse osat, napsauta niitä hiiren oikealla painikkeella ja valitse {{ui:scalePercent.title}}, tai etsi se yhdistelmällä [[Ctrl]]+[[K]].
+
+![Skaalaa prosenteilla -ikkuna kahdelle valitulle osalle: Prosentti tai Pienoismallin mittakaava, uusi koko ja Yhdessä tai Kukin paikallaan.](shot:scale-percent)
 
 Kohtaan {{ui:scalePercent.percent}} kirjoitat uuden koon prosentteina nykyisestä: 120 % on viidenneksen suurempi, 50 % puolet koosta. Leveys, syvyys ja korkeus muuttuvat samassa suhteessa, joten mittasuhteet säilyvät. Pohja pysyy paikallaan, joten mikään ei uppoa tulostusalustaan.
 

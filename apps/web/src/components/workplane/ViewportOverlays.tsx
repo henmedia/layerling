@@ -71,6 +71,8 @@ export type ShapeRenderRecord = {
 export type ThreeState = {
   /** How far the orbit pivot may travel (the plate), as the camera clamp last saw it; the wheel zoom stays within it. */
   pivotLimits?: { halfWidth: number; halfDepth: number; minY: number; maxY: number };
+  /** Real 3D diagonal of all build plates, shown bodies and focus reach, in mm; drives camera reach and depth range. */
+  sceneSpan?: number;
   /** Where "Center view" last went: a part beyond the plate edge may be centred, so the pivot may reach as far as that part. */
   focusReach?: THREE.Box3 | null;
   /** Colour set on top of light/dark; only the canvas reads it. */
@@ -98,6 +100,13 @@ export type ThreeState = {
   /** The arms, ticks and arrows of the corner ruler as lines in the room, so a body can hide them (forum). */
   cornerRulerLayer: THREE.Group;
   modifierLayer: THREE.Group;
+  /** Quiet diagonal hatch marking overlapping coplanar faces against the current selection (#2902). */
+  flushHatchLayer: THREE.Group;
+  /** Throttling metadata for flush-hatch updates during interactive dragging. */
+  flushHatchLastSyncMs?: number;
+  flushHatchLastDurationMs?: number;
+  /** Last real selection synced to FlushHatch (distinct from rebuildShapes' shapeOutlineIds). */
+  flushHatchSelectedIds?: readonly string[];
   shapeRecords: Map<string, ShapeRenderRecord>;
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;
@@ -2534,7 +2543,7 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
       // Lines on a plane that a plate or a body also lies in: the lines win the tie.
       material.polygonOffset = true;
       material.polygonOffsetFactor = -2;
-      material.polygonOffsetUnits = -2;
+      material.polygonOffsetUnits = -4;
       material.toneMapped = false;
       material.userData.cached = true;
       sharedOverlayMaterials.set(key, material);
@@ -3147,7 +3156,18 @@ function disposeSharedShapeGeometry(geometry: THREE.BufferGeometry) {
 }
 
 function sharedGeometryVertexCount(geometry: THREE.BufferGeometry) {
-  return geometry.getAttribute("position")?.count ?? 0;
+  let count = geometry.getAttribute("position")?.count ?? 0;
+  const edges = sharedEdgesGeometryCache.get(geometry);
+  if (edges && edges.size > 0) {
+    // calmEdgesGeometry aliases CALM_EDGES_KEY (-1) to the same EdgesGeometry stored under its threshold; count each unique buffer once.
+    const seen = new Set<THREE.BufferGeometry>();
+    for (const entry of edges.values()) {
+      if (seen.has(entry)) continue;
+      seen.add(entry);
+      count += entry.getAttribute("position")?.count ?? 0;
+    }
+  }
+  return count;
 }
 
 /**

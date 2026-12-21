@@ -1,8 +1,18 @@
 "use client";
 
+import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
+import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
+import { writeStartView } from "@/lib/designView";
+import {
+  MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
+  ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY,
+  START_IN_PERSPECTIVE_STORAGE_KEY,
+  writeEditorViewPreference,
+} from "@/lib/editorViewPreferences";
 import { writeFavoriteTools } from "@/lib/favoriteTools";
+import { writeFileBackupSettings } from "@/lib/fileBackups";
 import { replacePrinterPlays, setPrinterPlayFor } from "@/lib/printerPlay";
 import { writeRibbonFold } from "@/lib/ribbonFold";
 import { writeRibbonHidden } from "@/lib/ribbonHidden";
@@ -11,6 +21,7 @@ import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
 import { setShapeColors } from "@/lib/shapeColors";
+import { writeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
@@ -25,6 +36,7 @@ import { DEFAULT_SNAP_GRID, normalizeWorkspaceSettings, readWorkspaceDefault, sa
  * not touched here; "Import settings" puts the file on it by itself.
  */
 export function applySettingsFile(file: SettingsFile) {
+  storeViewHabits(file.workspace);
   saveWorkspaceDefault(file.workspace, file.snap);
   setAppTheme(file.browser.theme);
   setToolbarSize(file.browser.toolbarSize);
@@ -44,6 +56,22 @@ export function applySettingsFile(file: SettingsFile) {
   if (file.browser.viewBars) writeViewBars(file.browser.viewBars);
   if (file.browser.favoriteTools) writeFavoriteTools(file.browser.favoriteTools);
   if (typeof file.browser.confirmTabClose === "boolean") setConfirmTabClose(file.browser.confirmTabClose);
+  if (typeof file.browser.moveDimensionsEnabled === "boolean") {
+    writeEditorViewPreference(MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, file.browser.moveDimensionsEnabled);
+  }
+  if (typeof file.browser.originDimensionsEnabled === "boolean") {
+    writeEditorViewPreference(ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, file.browser.originDimensionsEnabled);
+  }
+  if (typeof file.browser.startInPerspective === "boolean") {
+    writeEditorViewPreference(START_IN_PERSPECTIVE_STORAGE_KEY, file.browser.startInPerspective);
+  }
+  if (file.browser.startView !== undefined) writeStartView(file.browser.startView);
+  if (typeof file.browser.startWithCornerRuler === "boolean") writeStartWithCornerRuler(file.browser.startWithCornerRuler);
+  if (file.browser.startCornerRulerPlace === "origin" || file.browser.startCornerRulerPlace === "plateCorner") {
+    writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
+  }
+  if (file.browser.fileBackupSettings) writeFileBackupSettings(file.browser.fileBackupSettings);
+  if (file.browser.surfaceTextureDefault !== undefined) writeStoredSurfaceTextureDefault(file.browser.surfaceTextureDefault);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This
   // browser's own stay in any case: when both together are more than the list holds, it is the file's new
   // ones at the end that do not fit, not your own.

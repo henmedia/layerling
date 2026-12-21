@@ -14,6 +14,9 @@ import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, sp
 /** The name 3DxWare lists the page under in its own settings, where its buttons are set. */
 const APP_NAME = "Layerling";
 const RETRY_GAP_MS = 30_000;
+const INFO_TIMEOUT_MS = 3_000;
+// The info answer proves 3DxWare runs, so its handshake gets more time: a first start or a busy PC may take several seconds.
+const HANDSHAKE_TIMEOUT_MS = 15_000;
 
 export type SpaceMouseDriverState = "off" | "searching" | "connected" | "notFound";
 
@@ -36,14 +39,21 @@ let socket: WebSocket | null = null;
 let session: NavlibSession | null = null;
 let lastAttempt = -Infinity;
 let connecting = false;
+let connectGeneration = 0;
+let fetchAbort: AbortController | null = null;
+let handshakeTimer: ReturnType<typeof setTimeout> | null = null;
 const models: NavlibModel[] = [];
 const commandListeners = new Set<(id: string) => void>();
 const commandSets = new Map<string, NavlibActionSet>();
 let activeSet: string | null = null;
 let sentCommands = "";
+// The last look found no 3DxWare: a later look (on the window's focus) keeps the page reading the mouse itself meanwhile.
+let missing = false;
 
 function setStatus(patch: Partial<SpaceMouseDriverStatus>) {
   status = { ...status, ...patch };
+  if (patch.state === "notFound") missing = true;
+  else if (patch.state === "connected" || patch.state === "off") missing = false;
   statusListeners.forEach((listener) => listener());
 }
 
@@ -58,7 +68,11 @@ export function spaceMouseDriverActive(): boolean {
 /** Calls the listener whenever the connection to 3DxWare changes; returns the way to stop. */
 export function onSpaceMouseDriverChange(listener: () => void): () => void {
   statusListeners.add(listener);
-  return () => { statusListeners.delete(listener); };
+  syncStorageListener();
+  return () => {
+    statusListeners.delete(listener);
+    syncStorageListener();
+  };
 }
 
 let motion: NavlibMotion | null = null;
@@ -75,12 +89,15 @@ function sendFocus() {
 
 /** Sends the button panel's commands when they changed since the last time this connection sent them. */
 function sendCommands() {
-  if (!session?.ready || !commandSets.size) return;
+  const current = session;
+  if (!current?.ready || !commandSets.size) return;
   const sets = [...commandSets.values()];
   const signature = JSON.stringify([sets, activeSet]);
   if (signature === sentCommands) return;
   sentCommands = signature;
-  session.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => { sentCommands = ""; });
+  current.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => {
+    if (session === current) sentCommands = "";
+  });
 }
 
 /** Takes back what 3DxWare switched on in a view (the pivot ball, the paused turntable) when it can no longer switch it off. */
@@ -90,12 +107,58 @@ function releaseView(model: NavlibModel | null) {
   model.write("motion", false);
 }
 
+function clearHandshakeTimer() {
+  if (handshakeTimer !== null) {
+    clearTimeout(handshakeTimer);
+    handshakeTimer = null;
+  }
+}
+
+async function fetchNavlibInfo(controller: AbortController | null, timeoutMs: number): Promise<ReturnType<typeof parseNavlibInfo>> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let onAbort: (() => void) | null = null;
+  const stopped = new Promise<null>((resolve) => {
+    onAbort = () => resolve(null);
+    controller?.signal.addEventListener("abort", onAbort, { once: true });
+    timer = setTimeout(() => {
+      controller?.abort();
+      resolve(null);
+    }, timeoutMs);
+  });
+  const request = (async () => {
+    try {
+      const response = await fetch(NAVLIB_INFO_URL, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      return response.ok ? parseNavlibInfo(await response.text()) : null;
+    } catch {
+      return null;
+    }
+  })();
+  try {
+    return await Promise.race([request, stopped]);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    if (onAbort) controller?.signal.removeEventListener("abort", onAbort);
+  }
+}
+
 function closeConnection() {
+  connectGeneration += 1;
+  connecting = false;
+  const pendingFetch = fetchAbort;
+  fetchAbort = null;
+  pendingFetch?.abort();
+  clearHandshakeTimer();
   releaseView(models[models.length - 1] ?? null);
-  session?.close();
+  const currentSession = session;
   session = null;
+  currentSession?.close();
   sentCommands = "";
   if (socket) {
+    socket.onmessage = null;
     socket.onclose = null;
     socket.close();
   }
@@ -103,49 +166,75 @@ function closeConnection() {
 }
 
 async function connect() {
-  if (connecting || !currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (!currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (connecting) {
+    // Unticked and ticked again while the look before is still out: that look answers for this one too.
+    if (status.state === "off") setStatus({ state: "searching", error: null });
+    return;
+  }
+  const generation = ++connectGeneration;
   connecting = true;
   try {
-    await openConnection();
+    await openConnection(generation);
   } finally {
-    connecting = false;
+    if (connectGeneration === generation) connecting = false;
   }
 }
 
-async function openConnection() {
+async function openConnection(generation: number) {
   lastAttempt = performance.now();
   setStatus({ state: "searching", error: null });
-  let info: ReturnType<typeof parseNavlibInfo> = null;
-  try {
-    const response = await fetch(NAVLIB_INFO_URL, { cache: "no-store", headers: { Accept: "application/json" } });
-    info = response.ok ? parseNavlibInfo(await response.text()) : null;
-  } catch {
-    info = null;
-  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  fetchAbort = controller;
+  const info = await fetchNavlibInfo(controller, INFO_TIMEOUT_MS);
+  if (fetchAbort === controller) fetchAbort = null;
+  if (connectGeneration !== generation) return;
   if (!info || !currentSpaceMouseDriverSettings().enabled || socket) {
     if (!socket) setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
     return;
   }
   setStatus({ serverVersion: info.version });
-  const opened = new WebSocket(navlibSocketUrl(info.port), ["wamp"]);
+  if (connectGeneration !== generation || !currentSpaceMouseDriverSettings().enabled || socket) return;
+  let opened: WebSocket;
+  try {
+    opened = new WebSocket(navlibSocketUrl(info.port), ["wamp"]);
+  } catch {
+    setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+    return;
+  }
   socket = opened;
-  session = new NavlibSession(APP_NAME, window.location.href, {
-    send: (message) => { if (opened.readyState === WebSocket.OPEN) opened.send(JSON.stringify(message)); },
+  let current: NavlibSession | null = null;
+  current = new NavlibSession(APP_NAME, window.location.href, {
+    send: (message) => { if (socket === opened && opened.readyState === WebSocket.OPEN) opened.send(JSON.stringify(message)); },
     model: () => models[models.length - 1] ?? null,
     ready: () => {
+      if (session !== current) return;
+      clearHandshakeTimer();
       setStatus({ state: "connected", error: null });
       sendFocus();
       sendCommands();
     },
-    command: (id) => commandListeners.forEach((listener) => listener(id)),
+    command: (id) => {
+      if (session !== current) return;
+      commandListeners.forEach((listener) => listener(id));
+    },
     failed: (reason) => {
+      if (session !== current) return;
       setStatus({ error: reason });
       closeConnection();
-      setStatus({ state: "notFound" });
+      setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
     },
   });
-  const current = session;
-  opened.onmessage = (event) => current.handle(String(event.data));
+  session = current;
+  handshakeTimer = setTimeout(() => {
+    if (session !== current || current.ready) return;
+    closeConnection();
+    setStatus({ state: currentSpaceMouseDriverSettings().enabled ? "notFound" : "off" });
+  }, HANDSHAKE_TIMEOUT_MS);
+  opened.onmessage = (event) => {
+    if (socket !== opened || session !== current) return;
+    current.handle(String(event.data));
+  };
   opened.onclose = () => {
     if (socket !== opened) return;
     closeConnection();
@@ -183,9 +272,11 @@ export function registerSpaceMouseDriverView(model: NavlibModel): () => void {
   // The view moved so far gives back its pivot ball and turntable: 3DxWare now talks to the new one.
   releaseView(models[models.length - 1] ?? null);
   models.push(model);
+  syncStorageListener();
   return () => {
     const index = models.lastIndexOf(model);
     if (index >= 0) models.splice(index, 1);
+    syncStorageListener();
   };
 }
 
@@ -229,28 +320,24 @@ export function parseSpaceMouseDriverSettings(raw: unknown, browserHasWebHid: bo
 const OFF_SETTINGS: SpaceMouseDriverSettings = { enabled: false };
 let settings: SpaceMouseDriverSettings | null = null;
 const settingsListeners = new Set<() => void>();
+let storageListening = false;
 
 const browserHasWebHid = () => typeof navigator !== "undefined" && "hid" in navigator;
 
-export function currentSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
-  if (settings) return settings;
+function readStoredDriverSettings(): SpaceMouseDriverSettings {
   if (typeof window === "undefined") return OFF_SETTINGS;
   try {
-    settings = parseSpaceMouseDriverSettings(JSON.parse(window.localStorage.getItem(SPACE_MOUSE_DRIVER_STORAGE_KEY) ?? "null"), browserHasWebHid());
+    return parseSpaceMouseDriverSettings(
+      JSON.parse(window.localStorage.getItem(SPACE_MOUSE_DRIVER_STORAGE_KEY) ?? "null"),
+      browserHasWebHid(),
+    );
   } catch {
-    settings = parseSpaceMouseDriverSettings(null, browserHasWebHid());
+    return parseSpaceMouseDriverSettings(null, browserHasWebHid());
   }
-  return settings;
 }
 
-export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSettings>) {
-  settings = parseSpaceMouseDriverSettings({ ...currentSpaceMouseDriverSettings(), ...patch }, browserHasWebHid());
-  try {
-    window.localStorage.setItem(SPACE_MOUSE_DRIVER_STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Blocked storage: the setting holds until the page is closed.
-  }
-  settingsListeners.forEach((listener) => listener());
+function applyDriverSettings(next: SpaceMouseDriverSettings) {
+  settings = next;
   if (settings.enabled) {
     startSpaceMouseDriver();
     void connect();
@@ -258,12 +345,79 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
     closeConnection();
     setStatus({ state: "off", error: null });
   }
+  settingsListeners.forEach((listener) => listener());
+}
+
+const onDriverSettingsStorage = (event: StorageEvent) => {
+  if (event.key !== SPACE_MOUSE_DRIVER_STORAGE_KEY && event.key !== null) return;
+  try {
+    if (event.storageArea && event.storageArea !== window.localStorage) return;
+  } catch {
+    // Blocked storage access: still apply the event payload below.
+  }
+  let next: SpaceMouseDriverSettings;
+  if (event.key === null) {
+    next = readStoredDriverSettings();
+  } else {
+    try {
+      next = parseSpaceMouseDriverSettings(JSON.parse(event.newValue ?? "null"), browserHasWebHid());
+    } catch {
+      next = parseSpaceMouseDriverSettings(null, browserHasWebHid());
+    }
+  }
+  if (settings && settings.enabled === next.enabled) return;
+  applyDriverSettings(next);
+};
+
+function syncStorageListener() {
+  if (typeof window === "undefined") return;
+  const needed = settingsListeners.size > 0 || statusListeners.size > 0 || models.length > 0;
+  if (needed === storageListening) return;
+  storageListening = needed;
+  if (needed) window.addEventListener("storage", onDriverSettingsStorage);
+  else window.removeEventListener("storage", onDriverSettingsStorage);
+}
+
+export function currentSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
+  if (settings) return settings;
+  if (typeof window === "undefined") return OFF_SETTINGS;
+  settings = readStoredDriverSettings();
+  return settings;
+}
+
+export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSettings>) {
+  const next = parseSpaceMouseDriverSettings({ ...currentSpaceMouseDriverSettings(), ...patch }, browserHasWebHid());
+  try {
+    window.localStorage.setItem(SPACE_MOUSE_DRIVER_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Blocked storage: the setting holds until the page is closed.
+  }
+  applyDriverSettings(next);
+}
+
+/** Calls the listener whenever "Through 3DxWare" is ticked or unticked; returns the way to stop. */
+export function onSpaceMouseDriverSettingsChange(listener: () => void): () => void {
+  settingsListeners.add(listener);
+  syncStorageListener();
+  return () => {
+    settingsListeners.delete(listener);
+    syncStorageListener();
+  };
+}
+
+/**
+ * Whether 3DxWare has the 3D mouse to itself: "Through 3DxWare" is ticked and 3DxWare is connected, or the first look for
+ * it is still under way. Then the page does not read the mouse itself at all, over WebHID or as a game controller: nobody
+ * steers with a game controller and a 3D mouse at once, and a second reader beside 3DxWare could move the view twice for
+ * one push of the cap (Issue #2257). Ticked but not found (not installed, not running, its certificate not trusted yet),
+ * the page reads the mouse itself, as unticked: Firefox and Safari have the box ticked from the start, and a mouse there
+ * without 3DxWare must still work. A later look while it is missing does not take the mouse away again until 3DxWare answers.
+ */
+export function spaceMouseDriverClaimsMouse(): boolean {
+  if (!currentSpaceMouseDriverSettings().enabled) return false;
+  return status.state === "connected" || (status.state === "searching" && !missing);
 }
 
 export function useSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
-  return useSyncExternalStore(
-    (listener) => { settingsListeners.add(listener); return () => { settingsListeners.delete(listener); }; },
-    currentSpaceMouseDriverSettings,
-    () => OFF_SETTINGS,
-  );
+  return useSyncExternalStore(onSpaceMouseDriverSettingsChange, currentSpaceMouseDriverSettings, () => OFF_SETTINGS);
 }

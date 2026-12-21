@@ -41,6 +41,7 @@ export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_
     const finish = () => {
       if (timer !== undefined) clearTimeout(timer);
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", check);
+      if (typeof window !== "undefined") window.removeEventListener("pagehide", finish);
       resolve();
     };
     function check() {
@@ -57,6 +58,7 @@ export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_
       timer = setTimeout(check, Math.max(16, Math.min(quietMs - quietFor, maxMs - waited)));
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", check);
+    if (typeof window !== "undefined") window.addEventListener("pagehide", finish);
     check();
   });
 }

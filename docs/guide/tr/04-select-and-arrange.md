@@ -60,7 +60,7 @@ Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basıl�
 
 Veya seçimin üzerindeki kırmızı ya da yeşil oku çekin: bu yalnızca X veya Y boyunca hareket eder ve serbest sürüklemenin çok uzağa kaçtığı alçak bir bakış açısında bile şekil o çizgi boyunca fareyi takip eder. Oklar da sürükleme gibi yakalanır, [[Alt]] yakalamayı bırakır ve sonrasında kat edilen mesafeye tıklayıp tam değeri yazabilirsiniz.
 
-Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gibi bir kopya sürüklemiş olursunuz: şekil yerinde kalır ve kopya bıraktığınız yere konar. [[Alt]] tuşuna yalnızca yol sırasında basmak yakalamayı duraklatır; şekil o zaman yalnızca ızgarayı izler. Bir kopya da yalnızca yol sırasında [[Alt]] tuşunu bıraktığınızda yakalanır. Yakalamayı kalıcı olarak kapatmak için sağ alttaki ızgara menüsünü ({{ui:inspector.objectSnap}}) veya ayarları kullanın. Normal çalışma düzleminde taşıma ile yan ve köşe tutamaçları yakalanır; kaldırma ve üst yüzeydeki tutamaç yakalanmaz.
+Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gibi bir kopya sürüklemiş olursunuz: şekil yerinde kalır ve kopya bıraktığınız yere konar. [[Alt]] tuşuna yalnızca yol sırasında basmak yakalamayı duraklatır; şekil o zaman yalnızca ızgarayı izler. Bir kopya da yalnızca yol sırasında [[Alt]] tuşunu bıraktığınızda yakalanır. Yakalamayı kalıcı olarak kapatmak için sağ alttaki ızgara menüsünü ({{ui:inspector.objectSnap}}) veya ayarları kullanın. Normal çalışma düzleminde taşıma, yan ve köşe tutamaçlarının yanı sıra mavi okla kaldırma ve üst ile alt yüzeydeki yükseklik tutamaçları da yakalanır: kaldırma ve yükseklik tutamaçları, yükseklikte diğer gövdelerin tabanına, ortasına ve üstüne yakalanır (o yükseklikte bir dış hat ve {{ui:inspector.snapHighlight}} açıkken yarı saydam bir düzlem görünür); kaldırma sırasında [[Alt]] yakalamayı duraklatır, yükseklik tutamaçlarında ise {{ui:inspector.keepProportions}} yakalamayı kapatır.
 
 ## Hizalama
 
@@ -137,7 +137,7 @@ Delik ızgaraları, cıvata daireleri ve diş halkaları için {{ui:editor.tool.
 
 !["Daire" modundaki dizi: kopyalar ilk olarak önizleme şeklinde görünür.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Seçim eşit aralıklarla tekrarlanır. Sıra, {{ui:array.spacingX}}, {{ui:array.spacingY}} ve {{ui:array.spacingZ}} ile aynı anda üç eksen boyunca ilerler: bunlardan biri düz bir sıra, ikisi veya üçü ise çapraz bir sıra ya da merdiven oluşturur. Negatif bir aralık değeri sırayı ters yönde yerleştirir.
+- **{{ui:array.mode.row}}:** Seçim eşit aralıklarla tekrarlanır. Sıra, {{ui:array.spacingX}}, {{ui:array.spacingY}} ve {{ui:array.spacingZ}} ile aynı anda üç eksen boyunca ilerler: bunlardan biri düz bir sıra, ikisi veya üçü ise çapraz bir sıra ya da merdiven oluşturur. Negatif bir aralık değeri sırayı ters yönde yerleştirir. Sütun, {{ui:array.spacingX}} 0 ve {{ui:array.spacingY}} adım değerinde olan bir sıradır. Önce bütün bir sırayı seçerseniz kopyaları bir alanı doldurur: sıradaki dört parça 4 × 4 olur.
 - **{{ui:array.fit}}:** Bir plaka, anahtarlık veya askılık boyunca delikler açmak için kullanılır. İlk parçayı gövdenin üzerine veya içine yerleştirin, {{ui:array.fit.x}} veya {{ui:array.fit.y}} seçeneğini seçin ve {{ui:array.fitGap}} değerini ayarlayın: orijinal parça yakın uçtan o kadar içeri kayar (kenardan parçanın yanına kadar) ve son kopya da uzak uca aynı boşluğu korur. Aralık daha sonra {{ui:array.count}} değerine göre belirlenir: ister beş ister dokuz delik olsun, plakayı her zaman eşit şekilde doldururlar.
 - **{{ui:array.mode.grid}}:** Delikli bir plakanın delikleri veya eşit parçalardan oluşan bir alan için kullanılır. {{ui:array.columns}} ve {{ui:array.spacingX}} sütunları yan yana, {{ui:array.rows}} ve {{ui:array.spacingY}} ise satırları önden arkaya yerleştirir. Tek bir sütun veya tek bir satır tek bir çizgi verir. Bir ızgarada en fazla 100 parça bulunur; bu sınırı aşan satırlar kırpılır ve pencere bunu bildirir.
 - **{{ui:array.layers}}:** Izgara ve daire, bir kafes ya da halka yığını için üst üste katmanlar halinde tekrarlanabilir. {{ui:array.layers}} katman sayısını (ilki dahil), {{ui:array.layerSpacing}} katmandan katmana yüksekliği belirler; negatif aralık aşağı doğru kurar. Tüm katmanlar birlikte en çok 100 parçadır; fazlasında katmanlar kısaltılır.
@@ -219,6 +219,8 @@ Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bi
 
 Daha kalın bir duvar, bir yüzey üzerinde yükseltilmiş bir çıkıntı ya da içine oyulmuş bir cep oluşturmak için {{ui:faceTool.title}} aracı tek bir düz yüzeyde veya aynı gövdenin birden fazla düz yüzeyinde aynı anda çalışır. Değiştirilecek bir eskizi olmayan içe aktarılmış bir STL üzerinde de çalışır. Tam olarak bir gövde seçin ve şeridin {{ui:editor.section.mirrorPattern}} grubunda, delik dizisinin yanındaki {{ui:faceTool.title}} aracına tıklayın. Gövdeye sağ tıklayabilir veya [[Ctrl]]+[[K]] ile de bulabilirsiniz.
 
+![Bir kutunun bir yüzü seçildikten sonra Yüz aracının penceresi: dışa veya içe yön, içeri çekme, köşe yarıçapı, derinlik ve Oluştur düğmesi.](shot:face-tool)
+
 1. Gövdenin düz bir yüzeyine tıklayın. Delik dizisinde olduğu gibi, tıkladığınız yerin etrafındaki tüm düz yüzey geçerli olur; kavisli bir yüzey ya da yuvarlak bir duvar burada çalışmaz. Bir grupta veya bir pakette yüzey, delik dizisinde olduğu gibi birbirine değen parçalar boyunca devam eder. Seçim açık kalır: gövdenin başka bir yüzeyine tıklamak onu ekler; seçilmiş bir yüzeye veya ondan dışarı doğru gösterilen parçaya tıklamak onu yeniden çıkarır. Tek bir yüzey yeterlidir.
 2. Pencerede, seçilen tüm yüzeyler için aynı anda:
    - **{{ui:faceTool.direction}}:** Yüzey üzerinde duran bir malzeme için {{ui:faceTool.direction.out}}, yüzeyin içine oyulmuş bir cep için {{ui:faceTool.direction.in}} seçin. Bir cep, yüzeyin arkasındaki gövdeden daha derine gidemez; içi boş bir gövdede yine de boşluğa ulaşabilir. Birden fazla yüzeyde tüm cepler eşit derinliktedir; bu nedenle arkasında en az gövde bulunan yüzey sınırı belirler.
@@ -242,6 +244,8 @@ Seçilen tüm parçalar aynı türden olduğunda (örneğin birkaç silindir vey
 ## Yüzdeyle ölçekleme
 
 Bir veya birden fazla parçayı aynı oranda büyütmek veya küçültmek için — örneğin bir baskı dosyasındaki tüm parçaları %20 büyütmek için — {{ui:scalePercent.title}} aracını kullanın. Parçaları seçin, üzerlerine sağ tıklayıp {{ui:scalePercent.title}} seçeneğini seçin veya [[Ctrl]]+[[K]] ile arayın.
+
+![İki seçili parça için Yüzdeyle ölçekle penceresi: Yüzde veya Model ölçeği, yeni boyut ve Birlikte veya Her biri yerinde.](shot:scale-percent)
 
 {{ui:scalePercent.percent}} altında yeni boyutu mevcut boyutun yüzdesi olarak yazarsınız: %120 beşte bir daha büyük, %50 ise yarı boyuttadır. Genişlik, derinlik ve yükseklik aynı oranda değişir, böylece oranlar korunur. Alt kenar olduğu yerde kalır, bu nedenle hiçbir şey tablanın içine batmaz.
 

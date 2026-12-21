@@ -2,6 +2,7 @@ import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, type BrickNumberKey } from "@/lib/brick";
+import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -109,13 +110,18 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
 const PULLEY_NUMBER_KEYS = [
   "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight",
   "pulleyThrustRingDiameter", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter",
+] as const;
+
+/** A print-in-place bearing's number settings (types/layerling.ts), checked on reading a design. */
+const BEARING_NUMBER_KEYS = [
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth",
 ] as const;
 
 const FEATURE_TYPES = new Set([
@@ -476,8 +482,10 @@ function finiteNumber(value: unknown, label: string) {
   return value;
 }
 
+const MAX_DATE_MS = 8.64e15;
+
 function safeTimestamp(value: number, fallback: number) {
-  return Number.isFinite(value) && value > 0 ? value : fallback;
+  return Number.isFinite(value) && value > 0 && value <= MAX_DATE_MS ? value : fallback;
 }
 
 function safeIsoTimestamp(value: number, fallback: number) {
@@ -714,12 +722,18 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
 }
 
 function decodeDataUrl(dataUrl: string) {
+  if (typeof dataUrl !== "string") throw new Error("Embedded image has an invalid data URL");
   const match = dataUrl.match(/^data:([^;,]+)?((?:;[^;,]+)*),([\s\S]*)$/);
   if (!match) throw new Error("Embedded image has an invalid data URL");
   const mediaType = match[1] || "application/octet-stream";
   const params = match[2] ?? "";
   if (/(?:^|;)base64$/i.test(params)) {
-    const binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    let binary: string;
+    try {
+      binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    } catch {
+      throw new Error("Embedded image has an invalid data URL");
+    }
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return { mediaType, bytes };
@@ -1592,7 +1606,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       stateId,
       selectedObjectIds: [...entry.selectedIds],
       ...(entry.placementWorkplane ? { workplane: entry.placementWorkplane } : {}),
-      ...(typeof entry.at === "number" && Number.isFinite(entry.at) ? { recordedAt: new Date(entry.at).toISOString() } : {}),
+      ...(typeof entry.at === "number" && Number.isFinite(entry.at) && Math.abs(entry.at) <= MAX_DATE_MS ? { recordedAt: new Date(entry.at).toISOString() } : {}),
       ...(entry.plateChange ? { plates: entry.plateChange } : {}),
     });
   }
@@ -1856,6 +1870,31 @@ function validateSketchProfile(value: unknown, label: string) {
   // A line that ends at a point the sketch does not have (#2259: the editor once saved such lines)
   // never drew anything. It is left out here, so the project opens instead of being refused whole.
   if (dangling.size) profile.segments = profile.segments.filter((segment) => !dangling.has(segment));
+  if (profile.images !== undefined) {
+    if (!Array.isArray(profile.images)) throw new Error(`${label}.images must be a list`);
+    const imageIds = new Set<string>();
+    profile.images.forEach((rawImage, index) => {
+      const imageLabel = `${label}.images[${index}]`;
+      const image = objectRecord(rawImage, imageLabel);
+      const id = stringValue(image.id, `${imageLabel}.id`);
+      if (imageIds.has(id)) throw new Error(`${label} contains duplicate image ID '${id}'`);
+      imageIds.add(id);
+      if (image.name !== undefined && typeof image.name !== "string") throw new Error(`${imageLabel}.name must be a string`);
+      if (image.mimeType !== undefined && typeof image.mimeType !== "string") throw new Error(`${imageLabel}.mimeType must be a string`);
+      finiteNumber(image.x, `${imageLabel}.x`);
+      finiteNumber(image.z, `${imageLabel}.z`);
+      if (finiteNumber(image.width, `${imageLabel}.width`) <= 0 || finiteNumber(image.depth, `${imageLabel}.depth`) <= 0) {
+        throw new Error(`${imageLabel} has non-positive dimensions`);
+      }
+      // A picture without its own pixel size (an SVG reports 0 x 0) is drawn as 1 x 1 pixels everywhere: it stays readable.
+      if (finiteNumber(image.pixelWidth, `${imageLabel}.pixelWidth`) < 0 || finiteNumber(image.pixelHeight, `${imageLabel}.pixelHeight`) < 0) {
+        throw new Error(`${imageLabel} has negative pixel dimensions`);
+      }
+      if (image.lockAspect !== undefined && typeof image.lockAspect !== "boolean") throw new Error(`${imageLabel}.lockAspect must be true or false`);
+      if (image.locked !== undefined && typeof image.locked !== "boolean") throw new Error(`${imageLabel}.locked must be true or false`);
+      if (image.opacity !== undefined) finiteNumber(image.opacity, `${imageLabel}.opacity`);
+    });
+  }
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.
@@ -2131,6 +2170,35 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) {
         throw new Error(`${label}.foldingHandle.${key} is outside the supported range`);
       }
+    }
+  }
+  // An energy chain's settings: a known size, a whole number of links, and two switches.
+  if (definition.energyChain !== undefined) {
+    const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
+    if (!chain || typeof chain !== "object" || Array.isArray(chain) || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
+    if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
+    if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
+    const pinPlay = (chain as { pinPlay?: unknown }).pinPlay;
+    if (pinPlay !== undefined && !(typeof pinPlay === "number" && Number.isFinite(pinPlay) && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
+  }
+  // A chain piece's note of what it is and where it lay, for its exact body.
+  if (definition.energyChainPart !== undefined) {
+    const part = definition.energyChainPart as { piece?: unknown; origin?: unknown; place?: unknown; settings?: unknown } | null;
+    const numbers = (value: unknown, count: number) => Array.isArray(value) && value.length === count && value.every((item) => typeof item === "number" && Number.isFinite(item));
+    const place = part?.place as { x?: unknown; y?: unknown; angle?: unknown; upright?: unknown } | null | undefined;
+    const placeOk = Boolean(place && typeof place === "object" && !Array.isArray(place))
+      && typeof place!.x === "number" && Number.isFinite(place!.x)
+      && typeof place!.y === "number" && Number.isFinite(place!.y)
+      && typeof place!.angle === "number" && Number.isFinite(place!.angle)
+      && (place!.upright === undefined || typeof place!.upright === "boolean");
+    const settings = part?.settings as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown; pinPlay?: unknown } | null | undefined;
+    const settingsOk = Boolean(settings && typeof settings === "object" && !Array.isArray(settings))
+      && ["10x15", "15x20"].includes(settings!.size as string)
+      && Number.isInteger(settings!.links) && (settings!.links as number) >= 2 && (settings!.links as number) <= 200
+      && typeof settings!.windows === "boolean" && typeof settings!.ends === "boolean"
+      && (settings!.pinPlay === undefined || (typeof settings!.pinPlay === "number" && Number.isFinite(settings!.pinPlay) && settings!.pinPlay >= 0.2 && settings!.pinPlay <= 0.4));
+    if (!part || typeof part !== "object" || Array.isArray(part) || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !placeOk || !settingsOk) {
+      throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
   }
   // A tool insert's settings and pockets (Discussion #2427): at least one closed pocket of finite points. Old projects have none.
@@ -2692,7 +2760,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // The centre hole's form (lib/shaftBore) and a Hirth joint's or pulley's teeth are brought within their limits, and a form it
     // does not know reads as round, when the body is built; so only a value of the wrong type is refused (Antigravity round 38).
     // Null reads as not set (a number that was NaN is written as null). A gear's teeth and hole are checked above.
-    const numbers = kind === "gear" ? (["boreFlat", "boreTeeth", "boreClearance"] as const) : (["teeth", "toothSize", "centerHoleSize", "boreFlat", "boreTeeth", "boreClearance", "hirthSteepFlank"] as const);
+    const numbers = kind === "gear" ? (["boreFlat", "boreTeeth", "boreClearance", "boreRotation"] as const) : (["teeth", "toothSize", "centerHoleSize", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank"] as const);
     for (const key of numbers) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
@@ -2757,6 +2825,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     for (const key of ["pulleyGroove", "pulleyBearing"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
+    }
+  }
+  if (kind === "bearing") {
+    for (const key of BEARING_NUMBER_KEYS) {
+      if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
   }
   if (kind === "vesaPlate") {
@@ -2827,6 +2900,28 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
       throw new Error(`${label}.brickV2 must be true or false`);
+    }
+  }
+  if (kind === "braille") {
+    for (const key of BRAILLE_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (key === "brailleText") {
+        if (typeof value !== "string") throw new Error(`${label}.brailleText must be a string`);
+      } else if (key === "braillePlate") {
+        if (typeof value !== "boolean") throw new Error(`${label}.braillePlate must be a boolean`);
+      } else if (key === "braillePlateWidth" || key === "braillePlateDepth") {
+        const number = finiteNumber(value, `${label}.${key}`);
+        if (number < 0 || number > BRAILLE_PLATE_MAX_SIZE) {
+          throw new Error(`${label}.${key} must be between 0 and ${BRAILLE_PLATE_MAX_SIZE}`);
+        }
+      } else {
+        const number = finiteNumber(value, `${label}.${key}`);
+        const limits = BRAILLE_LIMITS[key as BrailleNumberKey];
+        if (number < limits.min || number > limits.max) {
+          throw new Error(`${label}.${key} must be between ${limits.min} and ${limits.max}`);
+        }
+      }
     }
   }
   if (kind === "pipeClamp") {
@@ -2958,7 +3053,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
       throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, openGridConnector, tClip, tClipSeat, joiner or edgeJoiner`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
@@ -2971,6 +3066,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // The slot back's slots (Discussion #2844): round or eight-sided.
     if (definition.skadisRailSlot !== undefined && !["round", "octagon"].includes(definition.skadisRailSlot as string)) {
       throw new Error(`${label}.skadisRailSlot must be round or octagon`);
+    }
+    // The board's open pattern: solid, a diamond mesh, octagons or Voronoi cells.
+    if (definition.skadisBoardPattern !== undefined && !["solid", "mesh", "octagon", "voronoi"].includes(definition.skadisBoardPattern as string)) {
+      throw new Error(`${label}.skadisBoardPattern must be solid, mesh, octagon or voronoi`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.
@@ -3074,15 +3173,27 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   });
   const visiting = new Set<string>();
   const visited = new Set<string>();
-  const visit = (id: string) => {
-    if (visiting.has(id)) throw new Error(`Cyclic feature dependency detected at '${id}'`);
-    if (visited.has(id)) return;
-    visiting.add(id);
-    ((byId.get(id)?.dependsOnFeatureIds as string[] | undefined) ?? []).forEach(visit);
-    visiting.delete(id);
-    visited.add(id);
-  };
-  byId.forEach((_feature, id) => visit(id));
+  for (const startId of byId.keys()) {
+    if (visited.has(startId)) continue;
+    const stack: Array<{ id: string; depIndex: number; deps: string[] }> = [
+      { id: startId, depIndex: 0, deps: (byId.get(startId)?.dependsOnFeatureIds as string[] | undefined) ?? [] },
+    ];
+    visiting.add(startId);
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1];
+      if (frame.depIndex < frame.deps.length) {
+        const dep = frame.deps[frame.depIndex++];
+        if (visiting.has(dep)) throw new Error(`Cyclic feature dependency detected at '${dep}'`);
+        if (visited.has(dep)) continue;
+        visiting.add(dep);
+        stack.push({ id: dep, depIndex: 0, deps: (byId.get(dep)?.dependsOnFeatureIds as string[] | undefined) ?? [] });
+      } else {
+        visiting.delete(frame.id);
+        visited.add(frame.id);
+        stack.pop();
+      }
+    }
+  }
 }
 
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
@@ -3185,24 +3296,65 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     });
     const roots = stringArray(state.rootNodeIds, `state '${stateId}'.rootNodeIds`);
     const visiting = new Set<string>();
-    const visited = new Set<string>();
+    const historySubtreeSize = new Map<string, number>();
     const primaryObjectIds = new Set<string>();
-    const walk = (nodeId: string, primary: boolean) => {
-      if (visiting.has(nodeId)) throw new Error(`Cyclic group or history reference detected at '${nodeId}'`);
-      if (!primary && visited.has(`history:${nodeId}`)) return;
-      const node = nodeById.get(nodeId);
-      if (!node) throw new Error(`State '${stateId}' references missing node '${nodeId}'`);
-      visiting.add(nodeId);
-      if (primary) {
-        if (primaryObjectIds.has(node.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${node.objectId}'`);
-        primaryObjectIds.add(node.objectId);
+    let expandedTotal = 0;
+    const expandedLimit = LYL_LIMITS.objectsPerState;
+    for (const root of roots) {
+      const rootNode = nodeById.get(root);
+      if (!rootNode) throw new Error(`State '${stateId}' references missing node '${root}'`);
+      if (primaryObjectIds.has(rootNode.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${rootNode.objectId}'`);
+      primaryObjectIds.add(rootNode.objectId);
+      const stack: Array<{ nodeId: string; primary: boolean; node: LylShapeNodeV1; groupIndex: number; historyIndex: number; size: number }> = [
+        { nodeId: root, primary: true, node: rootNode, groupIndex: 0, historyIndex: 0, size: 1 },
+      ];
+      visiting.add(root);
+      while (stack.length > 0) {
+        const frame = stack[stack.length - 1];
+        const groups = frame.node.groupedShapeNodeIds ?? [];
+        const history = frame.node.edgeTreatmentHistory ?? [];
+        let childId: string | undefined;
+        let childPrimary = false;
+        if (frame.groupIndex < groups.length) {
+          childId = groups[frame.groupIndex++];
+          childPrimary = frame.primary;
+        } else if (frame.historyIndex < history.length) {
+          childId = history[frame.historyIndex++].beforeNodeId;
+          childPrimary = false;
+        }
+        if (childId !== undefined) {
+          if (visiting.has(childId)) throw new Error(`Cyclic group or history reference detected at '${childId}'`);
+          if (!childPrimary) {
+            const cachedSize = historySubtreeSize.get(childId);
+            if (cachedSize !== undefined) {
+              frame.size += cachedSize;
+              if (frame.size > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+              continue;
+            }
+          }
+          const childNode = nodeById.get(childId);
+          if (!childNode) throw new Error(`State '${stateId}' references missing node '${childId}'`);
+          if (childPrimary) {
+            if (primaryObjectIds.has(childNode.objectId)) throw new Error(`State '${stateId}' contains duplicate object ID '${childNode.objectId}'`);
+            primaryObjectIds.add(childNode.objectId);
+          }
+          visiting.add(childId);
+          stack.push({ nodeId: childId, primary: childPrimary, node: childNode, groupIndex: 0, historyIndex: 0, size: 1 });
+        } else {
+          visiting.delete(frame.nodeId);
+          if (!frame.primary) historySubtreeSize.set(frame.nodeId, frame.size);
+          stack.pop();
+          if (stack.length > 0) {
+            const parent = stack[stack.length - 1];
+            parent.size += frame.size;
+            if (parent.size > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+          } else {
+            expandedTotal += frame.size;
+            if (expandedTotal > expandedLimit) throw new Error(`State '${stateId}' has too many objects`);
+          }
+        }
       }
-      (node.groupedShapeNodeIds ?? []).forEach((child) => walk(child, primary));
-      (node.edgeTreatmentHistory ?? []).forEach((entry) => walk(entry.beforeNodeId, false));
-      visiting.delete(nodeId);
-      if (!primary) visited.add(`history:${nodeId}`);
-    };
-    roots.forEach((root) => walk(root, true));
+    }
     if (stateId === document.sceneStateId) primaryObjectIds.forEach((id) => activeObjectIds.add(id));
     stateById.set(stateId, state);
   }
@@ -3402,24 +3554,25 @@ async function restoreShapeFromNode(
   const node = nodeById.get(nodeId);
   if (!node) throw new Error(`Missing shape node '${nodeId}'`);
   restoring.add(nodeId);
+  if (restoring.size > 0 && restoring.size % 64 === 0) await Promise.resolve();
   const definition = withSettingPicturesRestored({ ...node.definition } as Record<string, unknown>, assetById, files, node.objectId);
   // A name tag's logo comes back as the normal form, so a file with a short ring or a wild size cannot reach the layout (Discussion #2604).
   if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
   // A text's own curve too: points written as [x, z] are read as such, but the layout only knows { x, z } (Discussion #1853).
   if (definition.textPath !== undefined) definition.textPath = normalizeTextPath(definition.textPath);
-  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
-  if (serializedPlate?.assetId) {
-    const record = assetById.get(serializedPlate.assetId);
+  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: unknown }) | undefined;
+  if (serializedPlate) {
+    const record = typeof serializedPlate.assetId === "string" ? assetById.get(serializedPlate.assetId) : undefined;
     if (!record || record.kind !== "image") throw new Error(`Object '${node.objectId}' has a missing image asset`);
     const { assetId: _assetId, ...plate } = serializedPlate;
     definition.imagePlate = { ...plate, dataUrl: archiveDataUrl(files, record) };
   }
-  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: string }> }) | undefined;
+  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: unknown }> }) | undefined;
   if (serializedProfile?.images) {
     definition.sketchProfile = {
       ...serializedProfile,
       images: serializedProfile.images.map((image) => {
-        const record = image.assetId ? assetById.get(image.assetId) : undefined;
+        const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
         if (!record || record.kind !== "image") throw new Error(`Sketch '${node.objectId}' has a missing image asset`);
         const { assetId: _assetId, ...rest } = image;
         return { ...rest, dataUrl: archiveDataUrl(files, record) };
@@ -3514,15 +3667,17 @@ async function restoreShapeFromNode(
     }));
   }
 
+  const singleGroupChild = node.groupedShapeNodeIds?.length === 1 && !node.edgeTreatmentHistory?.length;
+  const singleHistoryChild = !node.groupedShapeNodeIds?.length && node.edgeTreatmentHistory?.length === 1;
   const groupedShapes = node.groupedShapeNodeIds?.length
-    ? await Promise.all(node.groupedShapeNodeIds.map((childId) => restoreShapeFromNode(childId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring))))
+    ? await Promise.all(node.groupedShapeNodeIds.map((childId) => restoreShapeFromNode(childId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, singleGroupChild ? restoring : new Set(restoring))))
     : undefined;
   const edgeTreatmentHistory = node.edgeTreatmentHistory?.length
     ? await Promise.all(node.edgeTreatmentHistory.map(async (entry) => ({
         id: entry.id,
         createdAt: entry.createdAt,
         feature: withSettingPicturesRestored(entry.feature, assetById, files, node.objectId) as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["feature"],
-        before: await restoreShapeFromNode(entry.beforeNodeId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring)),
+        before: await restoreShapeFromNode(entry.beforeNodeId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, singleHistoryChild ? restoring : new Set(restoring)),
         ...(entry.appliedFrame ? { appliedFrame: entry.appliedFrame as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["appliedFrame"] } : {}),
       })))
     : undefined;

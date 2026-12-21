@@ -62,7 +62,7 @@ Hold [[Shift]] mens du trækker for at holde flytningen på én akse: formen fø
 
 Eller træk i den røde eller grønne pil oven på markeringen: den flytter kun langs X eller kun langs Y, og formen følger musen langs den linje, også i en lav visning, hvor frit træk løber langt væk. Pilene snapper som ved træk, [[Alt]] slipper, og bagefter kan du klikke på den tilbagelagte afstand og skrive den nøjagtige værdi.
 
-Med [[Alt]] allerede holdt når trækket begynder, trækker du en kopi, som i Tinkercad: formen bliver hvor den er, og kopien lander hvor du slap. At trykke [[Alt]] først på vejen pauserer snap; formen følger så kun gitteret. En kopi snapper også først når du slipper [[Alt]] på vejen. For at slå snap helt fra, brug gittermenuen nederst til højre ({{ui:inspector.objectSnap}}) eller indstillingerne. På det almindelige arbejdsplan snapper flytning, sidehåndtagene og hjørnehåndtagene, ikke løft og håndtaget på overfladen.
+Med [[Alt]] allerede holdt når trækket begynder, trækker du en kopi, som i Tinkercad: formen bliver hvor den er, og kopien lander hvor du slap. At trykke [[Alt]] først på vejen pauserer snap; formen følger så kun gitteret. En kopi snapper også først når du slipper [[Alt]] på vejen. For at slå snap helt fra, brug gittermenuen nederst til højre ({{ui:inspector.objectSnap}}) eller indstillingerne. På det almindelige arbejdsplan snapper flytning, side- og hjørnehåndtagene samt løft med den blå pil og højdehåndtagene på over- og undersiden: løft og højdehåndtag snapper i højden til bund, midte og top på andre kroppe (med et omrids i den højde og en gennemsigtig flade, når {{ui:inspector.snapHighlight}} er slået til); [[Alt]] pauserer snap under løft, og {{ui:inspector.keepProportions}} slår det fra på højdehåndtagene.
 
 ## Justering
 
@@ -140,7 +140,7 @@ Til hulgitre, boltecirkler og ringe af tænder er der {{ui:editor.tool.array}}. 
 
 ![Mønsteret i "Cirkel"-tilstand: kopierne vises først som en forhåndsvisning.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** Markeringen gentages med lige afstande. Rækken skrider frem langs alle tre akser på én gang, med {{ui:array.spacingX}}, {{ui:array.spacingY}} og {{ui:array.spacingZ}}: én af dem giver en lige række, to eller tre en diagonal række eller en trappe. En negativ afstand lægger rækken den anden vej.
+- **{{ui:array.mode.row}}:** Markeringen gentages med lige afstande. Rækken skrider frem langs alle tre akser på én gang, med {{ui:array.spacingX}}, {{ui:array.spacingY}} og {{ui:array.spacingZ}}: én af dem giver en lige række, to eller tre en diagonal række eller en trappe. En negativ afstand lægger rækken den anden vej. En kolonne er en række med {{ui:array.spacingX}} på 0 og {{ui:array.spacingY}} sat til trinnet. Markér først en hel række, så fylder kopierne et felt: fire dele i en række bliver til 4 × 4.
 - **{{ui:array.fit}}:** Til huller langs en plade, en nøgleholder eller et knagerække. Sæt det første stykke på eller ind i legemet, vælg {{ui:array.fit.x}} eller {{ui:array.fit.y}} og indstil {{ui:array.fitGap}}: originalen rykker så langt ind fra den nærmeste ende (fra kanten til stykkets side), og den sidste kopi holder samme afstand til den anden ende. Afstanden følger så {{ui:array.count}}: fem huller eller ni, de fylder altid pladen jævnt.
 - **{{ui:array.mode.grid}}:** Til hullerne i en hulplade eller et felt af ens dele. {{ui:array.columns}} og {{ui:array.spacingX}} lægger kolonnerne side om side, {{ui:array.rows}} og {{ui:array.spacingY}} rækkerne forfra og bagud. Én kolonne eller én række giver en enkelt linje. Et gitter har højst 100 dele; derover skæres rækkerne ned, og vinduet siger det.
 - **{{ui:array.layers}}:** Et gitter og en cirkel kan gentages i lag oven på hinanden, til et gitterværk eller en stak ringe. {{ui:array.layers}} bestemmer, hvor mange lag der er (det første medregnet), {{ui:array.layerSpacing}} højden fra lag til lag; en negativ afstand bygger nedad. Alle lag tilsammen har højst 100 dele; derudover bliver lagene skåret ned.
@@ -148,7 +148,7 @@ Til hulgitre, boltecirkler og ringe af tænder er der {{ui:editor.tool.array}}. 
 
 Tip: sæt først rotationspunktet på en flade med {{ui:editor.tool.rotationPivot}}, så ligger cirklens centrum præcis der. Uden rotationspunkt er centrum midten af pladen ({{ui:array.centerX}} og {{ui:array.centerY}} på 0), så en del uden for midten får en stor cirkel; sæt begge felter til delens egen position, så bliver ringen tæt.
 
-Bagefter beholder stykkerne cirklens centrum som deres rotationspunkt, også når de er grupperet. Det er der, en anden del hører hjemme, en bold midt i tre ben for eksempel: midten af den kasse, stykkerne fylder, er ikke centrum, fordi tre ben fylder den bredere den ene vej end den anden. Højreklik på stykkerne og vælg {{ui:contextMenu.markPivot}}, så snapser midten af den del, du trækker, til det.
+Bagefter beholder stykkerne cirklens centrum som deres rotationspunkt, også når de er grupperet. Det er der, en anden del hører hjemme, en bold midt i tre ben for eksempel: midten af den kasse, stykkerne fylder, er ikke centrum, fordi tre ben fylder den bredere den ene vej end den anden. Højreklik på stykkerne og vælg {{ui:contextMenu.markPivot}}, så snapper midten af den del, du trækker, til det.
 
 ![Mønsteret i "Cirkel"-tilstand med stigning og radiusændring pr. kopi: kopierne klatrer op og bliver bredere som en spiral.](shot:pattern-spiral)
 
@@ -222,6 +222,8 @@ Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup
 
 Til en tykkere væg, et hævet stykke på en flade eller en lomme skåret ind i den arbejder {{ui:faceTool.title}} på én flad flade, eller på flere på samme form på én gang. Det virker også på en importeret STL, hvor der ingen skitse er at ændre. Vælg præcis én form og klik på {{ui:faceTool.title}} i {{ui:editor.section.mirrorPattern}}-gruppen i båndet, ved siden af hulmønsteret. Du kan også højreklikke på formen, eller finde den med [[Ctrl]]+[[K]].
 
+![Vinduet Fladeværktøj efter valg af en flade på en kasse: retning ud eller ind, indrykning, hjørneradius, dybde og knappen Opret.](shot:face-tool)
+
 1. Klik en flad flade af formen. Som med hulmønsteret tæller hele fladen omkring dit klik, ikke kun trekanten under markøren; en krum flade virker ikke her, heller ikke en rund væg. På en gruppe eller et bundt løber fladen videre på tværs af de dele der mødes, som med hulmønsteret. Valget forbliver åbent: et klik på en anden flade af formen føjer den til, og et klik på en valgt flade, eller på den del der vises ud fra den, fjerner den igen. Én flade er nok.
 2. I vinduet, for alle valgte flader på én gang:
    - **{{ui:faceTool.direction}}:** vælg {{ui:faceTool.direction.out}} for materiale der står på fladen, eller {{ui:faceTool.direction.in}} for en lomme skåret ind i den. En lomme går ikke dybere end legemet bag fladen; på en udhulet form kan den stadig nå hulrummet. Med flere flader bliver alle lommer lige dybe, så fladen med mindst legeme bag sig sætter grænsen.
@@ -245,6 +247,8 @@ Er alle valgte dele af samme slags, f.eks. flere cylindre eller flere skruehulle
 ## Skalér med procent
 
 For at gøre en eller flere dele større eller mindre med den samme andel, for eksempel alle dele i en printfil med 20 %, brug {{ui:scalePercent.title}}. Vælg delene, højreklik på dem og vælg {{ui:scalePercent.title}}, eller søg efter den med [[Ctrl]]+[[K]].
+
+![Vinduet Skalér med procent for to valgte dele: Procent eller Modelskala, den nye størrelse og Sammen eller Hver på stedet.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} taster du den nye størrelse som en procent af den aktuelle: 120 % er en femtedel større, 50 % halv størrelse. Bredde, dybde og højde ændres ens, så proportionerne bevares. Bunden bliver hvor den er, så intet synker ned i pladen.
 

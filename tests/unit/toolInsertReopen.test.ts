@@ -9,7 +9,9 @@ import { exportLylProject, importLylProject, type LylProjectDocumentV1 } from "@
 import { MESSAGES_DE as de } from "@/lib/messages.de";
 import { MESSAGES_EN as en } from "@/lib/messages.en";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { canTakeGroupRotationAsZero } from "@/lib/rotationZero";
 import { MAX_KEPT_POCKETS, normalizeToolInsertRecord, normalizeToolInsertSettings, TOOL_INSERT_DEFAULTS, type ToolInsertRecord } from "@/lib/toolInsert";
+import { hasGroupsInside } from "@/lib/ungroupAllLevels";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { workplaneShapesEqual as shapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -110,6 +112,17 @@ describe("the kept tool insert", () => {
     const deeper = { ...shape, toolInsert: { ...record(), settings: { ...record().settings, pocketDepth: 20 } } };
     expect(shapesEqual(shape, { ...shape, toolInsert: record() })).toBe(true);
     expect(shapesEqual(shape, deeper)).toBe(false);
+  });
+
+  it("stays whole: its turn is not taken as zero, and ungrouping every level leaves it one part", () => {
+    // Made anew, an insert takes the turn of the old one; with the turn moved into its parts it would come back unturned.
+    const part = (id: string, x: number) => ({ ...insertShape(), id, x, toolInsert: undefined });
+    const group: WorkplaneShape = { ...insertShape(), groupOperation: "group", groupedShapes: [part("a", -10), part("b", 10)] };
+    expect(canTakeGroupRotationAsZero({ ...group, toolInsert: undefined })).toBe(true);
+    expect(canTakeGroupRotationAsZero(group)).toBe(false);
+    const around: WorkplaneShape = { ...group, id: "around", toolInsert: undefined, groupedShapes: [group, part("c", 40)] };
+    expect(hasGroupsInside(around)).toBe(false);
+    expect(hasGroupsInside({ ...around, groupedShapes: [{ ...group, toolInsert: undefined }, part("c", 40)] })).toBe(true);
   });
 
   it("shows in the MCP summary as its settings and the number of pockets", () => {

@@ -627,7 +627,9 @@ describe("the lid's panel with a slide-in lid (Discussion #1443)", () => {
     expect(texts(on)).toContain("Four grooves across the lid's top near its end at the wall it slides in through, for a thumb to push it out.");
     expect(texts(on)).not.toContain("A recess in the body's front wall");
     const handles = on.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Handle"]')!;
-    expect([...handles.querySelectorAll<HTMLButtonElement>('[role="radio"]')].every((button) => !button.disabled)).toBe(true);
+    const handleButtons = [...handles.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(handleButtons).toHaveLength(3);
+    expect(handleButtons.every((button) => !button.disabled)).toBe(true);
     act(() => root?.unmount());
     expect(texts(mount({ type: "slide", handle: "tab" }).panel)).toContain("A tab as thick as the plate, 6 mm out from the lid's end at the wall it slides in through, to pull it out by.");
     act(() => root?.unmount());

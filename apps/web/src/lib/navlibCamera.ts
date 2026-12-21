@@ -77,6 +77,15 @@ const PLANE_UP = Object.freeze([0, 1, 0, 0]);
 
 const boxArray = (box: THREE.Box3) => [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
 
+/**
+ * How far the camera's lens is shifted sideways, as a share of the picture's width: the view centred on its open part
+ * (viewCentre.ts) moves its window onto the frustum by `offsetX` of `fullWidth`. 0 without a shift.
+ */
+function lensShare(camera: THREE.Camera & { view?: { enabled: boolean; offsetX: number; fullWidth: number } | null }) {
+  const view = camera.view;
+  return view?.enabled && view.fullWidth > 0 ? view.offsetX / view.fullWidth : 0;
+}
+
 function isVector(value: unknown): value is [number, number, number] {
   return Array.isArray(value) && value.length >= 3 && value.slice(0, 3).every((entry) => typeof entry === "number" && Number.isFinite(entry));
 }
@@ -209,18 +218,23 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (!(camera instanceof THREE.PerspectiveCamera)) return null;
         const halfHeight = camera.near * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2);
         const halfWidth = halfHeight * camera.aspect;
-        return [-halfWidth, halfWidth, -halfHeight, halfHeight, camera.near, camera.far];
+        // A shifted lens looks through a window moved to the right of the frustum's middle.
+        const shift = 2 * halfWidth * lensShare(camera);
+        return [-halfWidth + shift, halfWidth + shift, -halfHeight, halfHeight, camera.near, camera.far];
       }
       case "view.extents": {
         if (camera instanceof THREE.OrthographicCamera) {
           const halfWidth = (camera.right - camera.left) / (2 * camera.zoom);
           const halfHeight = (camera.top - camera.bottom) / (2 * camera.zoom);
-          return [-halfWidth, -halfHeight, -camera.far, halfWidth, halfHeight, camera.far];
+          const shift = 2 * halfWidth * lensShare(camera);
+          return [-halfWidth + shift, -halfHeight, -camera.far, halfWidth + shift, halfHeight, camera.far];
         }
         // What the normal view shows at the target's depth.
         const depth = camera.position.distanceTo(host.target());
         const halfHeight = depth * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2);
-        return [-halfHeight * camera.aspect, -halfHeight, -camera.far, halfHeight * camera.aspect, halfHeight, camera.far];
+        const halfWidth = halfHeight * camera.aspect;
+        const shift = 2 * halfWidth * lensShare(camera);
+        return [-halfWidth + shift, -halfHeight, -camera.far, halfWidth + shift, halfHeight, camera.far];
       }
       case "view.target":
         return host.target().toArray();
@@ -252,7 +266,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         return point ? point.toArray() : null;
       }
       case "pointer.position": {
-        const at = host.pointer() ?? { x: 0, y: 0 };
+        const share = lensShare(camera);
+        const at = host.pointer() ?? { x: share ? -2 * share : 0, y: 0 };
         camera.updateMatrixWorld();
         return new THREE.Vector3(at.x, at.y, -1).unproject(camera).toArray();
       }

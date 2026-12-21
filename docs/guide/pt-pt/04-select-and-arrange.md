@@ -60,7 +60,7 @@ Mantém [[Shift]] premido enquanto arrastas para restringir o movimento a um ún
 
 Em alternativa, puxa a seta vermelha ou a seta verde no topo da seleção: move apenas ao longo de X ou de Y, e a forma acompanha o rato ao longo dessa linha mesmo numa vista baixa, onde um arrasto livre foge para longe. As setas encaixam como um arrasto, [[Alt]] solta o encaixe e, depois, podes clicar na distância percorrida e introduzir o valor exato.
 
-Com [[Alt]] já premido quando o arrasto começa, arrastas uma cópia, como no Tinkercad: a forma fica onde está e a cópia assenta onde a largares. Premir [[Alt]] apenas durante o caminho suspende o encaixe; a forma passa então a seguir apenas a grelha. Uma cópia também só encaixa depois de largares [[Alt]] pelo caminho. Para desligar o encaixe de vez, usa o menu da grelha no canto inferior direito ({{ui:inspector.objectSnap}}) ou as definições. No plano de trabalho normal, o movimento e as pegas laterais e de canto encaixam; elevar e a pega na face superior não encaixam.
+Com [[Alt]] já premido quando o arrasto começa, arrastas uma cópia, como no Tinkercad: a forma fica onde está e a cópia assenta onde a largares. Premir [[Alt]] apenas durante o caminho suspende o encaixe; a forma passa então a seguir apenas a grelha. Uma cópia também só encaixa depois de largares [[Alt]] pelo caminho. Para desligar o encaixe de vez, usa o menu da grelha no canto inferior direito ({{ui:inspector.objectSnap}}) ou as definições. No plano de trabalho normal, mover, as pegas laterais e de canto, elevar com a seta azul e as pegas de altura nas faces superior e inferior encaixam: elevar e as pegas de altura encaixam em altura na base, no meio e no topo de outros corpos (com um contorno nessa altura e um plano translúcido quando {{ui:inspector.snapHighlight}} está ativo); [[Alt]] suspende o encaixe ao elevar, e {{ui:inspector.keepProportions}} desativa-o nas pegas de altura.
 
 ## Alinhar
 
@@ -137,7 +137,7 @@ Para grelhas de furos, círculos de parafusos e coroas de dentes existe {{ui:edi
 
 ![O padrão no modo "Círculo": as cópias aparecem primeiro como pré-visualização.](shot:pattern-tool)
 
-- **{{ui:array.mode.row}}:** A seleção é repetida a distâncias iguais. A fila avança ao longo dos três eixos em simultâneo, com {{ui:array.spacingX}}, {{ui:array.spacingY}} e {{ui:array.spacingZ}}: um deles dá uma fila reta, dois ou três dão uma fila diagonal ou uma escada. Um espaçamento negativo dispõe a fila no sentido oposto.
+- **{{ui:array.mode.row}}:** A seleção é repetida a distâncias iguais. A fila avança ao longo dos três eixos em simultâneo, com {{ui:array.spacingX}}, {{ui:array.spacingY}} e {{ui:array.spacingZ}}: um deles dá uma fila reta, dois ou três dão uma fila diagonal ou uma escada. Um espaçamento negativo dispõe a fila no sentido oposto. Uma coluna é uma fila com {{ui:array.spacingX}} a 0 e {{ui:array.spacingY}} com o passo. Selecione primeiro uma fila inteira e as cópias preenchem uma área: quatro peças em fila passam a 4 × 4.
 - **{{ui:array.fit}}:** Para furos ao longo de uma placa, de um porta-chaves ou de um cabide. Coloca a primeira peça sobre ou dentro do corpo, escolhe {{ui:array.fit.x}} ou {{ui:array.fit.y}} e define {{ui:array.fitGap}}: o original recua essa distância a partir da extremidade mais próxima (da borda até ao lado da peça) e a última cópia mantém a mesma distância até à outra extremidade. O espaçamento ajusta-se então ao valor de {{ui:array.count}}: sejam cinco ou nove furos, preenchem sempre a placa de forma uniforme.
 - **{{ui:array.mode.grid}}:** Para os furos de uma placa perfurada ou um conjunto de peças iguais. {{ui:array.columns}} e {{ui:array.spacingX}} dispõem as colunas lado a lado, {{ui:array.rows}} e {{ui:array.spacingY}} as linhas da frente para trás. Uma coluna ou uma linha dá uma fila simples. Uma grelha tem no máximo 100 peças; acima disso, as linhas são reduzidas e a janela indica-o.
 - **{{ui:array.layers}}:** Uma grelha e um círculo podem ser repetidos em camadas umas sobre as outras, para uma treliça ou uma pilha de anéis. {{ui:array.layers}} define quantas camadas há (a primeira incluída), {{ui:array.layerSpacing}} a altura de uma camada à outra; um espaçamento negativo constrói para baixo. Todas as camadas juntas têm no máximo 100 peças; acima disso as camadas são cortadas.
@@ -219,6 +219,8 @@ Cada alojamento é um furo normal agrupado com a sua peça, tal como o furo do i
 
 Para uma parede mais espessa, uma saliência numa face ou um rebaixo cortado nela, a ferramenta {{ui:faceTool.title}} funciona numa face plana ou em várias de um mesmo corpo de uma só vez. Também funciona num STL importado, onde não existe esboço para alterar. Seleciona exatamente um corpo e clica em {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}} do friso, ao lado do padrão de furos. Também podes clicar com o botão direito do rato no corpo ou procurá-la com [[Ctrl]]+[[K]].
 
+![A janela da ferramenta Face depois de escolher uma face de uma caixa: direção para fora ou para dentro, recuo, raio dos cantos, profundidade e o botão Criar.](shot:face-tool)
+
 1. Clica numa face plana do corpo. Tal como no padrão de furos, conta toda a face plana em redor do teu clique; uma face curva não funciona aqui, nem uma parede redonda. Num grupo ou num conjunto, a face continua pelas peças que se tocam, tal como no padrão de furos. A seleção mantém-se aberta: um clique noutra face do corpo adiciona-a, e um clique numa face selecionada, ou na parte mostrada a sair dela, volta a removê-la. Uma face chega.
 2. Na janela, para todas as faces selecionadas em simultâneo:
    - **{{ui:faceTool.direction}}:** escolhe {{ui:faceTool.direction.out}} para acrescentar material sobre a face ou {{ui:faceTool.direction.in}} para cortar um rebaixo nela. Um rebaixo não vai mais fundo do que o corpo atrás da face; num corpo oco ainda pode alcançar a cavidade. Com várias faces, todos os rebaixos têm a mesma profundidade, pelo que a face com menos corpo atrás de si define o limite.
@@ -242,6 +244,8 @@ Quando todas as peças selecionadas são do mesmo tipo, como vários cilindros o
 ## Escalar por percentagem
 
 Para aumentar ou diminuir uma ou várias peças na mesma proporção, por exemplo todas as peças de um ficheiro de impressão em 20 %, usa {{ui:scalePercent.title}}. Seleciona as peças, clica nelas com o botão direito do rato e escolhe {{ui:scalePercent.title}}, ou procura a ferramenta com [[Ctrl]]+[[K]].
+
+![A janela Redimensionar por percentagem com duas peças selecionadas: Percentagem ou Escala, o novo tamanho e Em conjunto ou Cada uma no seu lugar.](shot:scale-percent)
 
 Em {{ui:scalePercent.percent}} escreves o novo tamanho como percentagem do atual: 120 % é um quinto maior, 50 % é metade do tamanho. A largura, a profundidade e a altura mudam por igual, mantendo as proporções. A base fica onde está, para nada se afundar na placa.
 

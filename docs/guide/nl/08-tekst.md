@@ -213,6 +213,8 @@ Zolang de tekst is geselecteerd, toont een dunne blauwe cirkel de cirkel waarop 
 
 Moet de tekst een golf of de omtrek van een onderdeel volgen in plaats van een cirkel? Zet {{ui:prop.textPath}} aan in de instellingen van de tekst. De tekst volgt eerst een zachte golf. Klik op {{ui:inspector.editTextPath}} of dubbelklik op de tekst en de lijn opent in de schetsweergave, met de andere lichamen eromheen. Teken hem zoals je wilt, met rechte lijnen, bogen of curven, en rond de schets af.
 
+![Een tekst die zijn eigen golflijn volgt, van boven gezien, met de schakelaar Op eigen curve aangezet in de instellingen.](shot:text-path)
+
 - Het moet één enkele lijn zijn, open of gesloten.
 - De tekst staat midden op de lijn en leest van links naar rechts. Op een gesloten lijn loopt hij met de klok mee langs de buitenkant, met zijn midden bovenaan.
 - **{{ui:prop.textPathUpright}}:** De letters blijven rechtop staan in plaats van met de lijn mee te hellen.
@@ -220,3 +222,15 @@ Moet de tekst een golf of de omtrek van een onderdeel volgen in plaats van een c
 - Een tekst die te lang is voor de lijn krijgt kleinere letters. In scherpe bochten kunnen letters elkaar raken of overlappen; een ruimere bocht of meer {{ui:prop.textSpacing}} helpt.
 
 De lijn blijft op zijn plaats als je de woorden of de lettergrootte verandert. Hij is alleen te zien zolang de tekst geselecteerd is en hoort nooit bij het model.
+
+## Braille
+
+{{ui:shape.braille}} zet tekst om in verhoogde koepels van Engels graad 1-braille volgens ISO 17049. Typ een of meer regels in {{ui:braille.text}}: hoofdletter-, cijfer- en lettertekens na cijfers en gebruikelijke leestekens worden automatisch toegevoegd, en tekens die niet in de tabel staan worden overgeslagen en onder het veld vermeld.
+
+De puntmaten starten op de standaardwaarden van ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} en 10,0 mm {{ui:braille.lineSpacing}}. Buiten het ISO 17049-bereik verschijnt een rustige melding zonder te blokkeren, en {{ui:braille.resetIso}} zet alle vijf terug op de norm.
+
+Met {{ui:braille.plate}} aan (standaard) staan de punten op een vlakke plaat (2 mm dik, 3 mm marge) die je als laatste stap op een model kunt plaatsen. Zet {{ui:braille.plate}} uit voor alleen de punten op het werkvlak, klaar om met een oppervlak te groeperen.
+
+Om de braillenorm te beschermen rekken de formaatgrepen de punten nooit uit: met {{ui:braille.plate}} aan verandert het slepen of typen van breedte of diepte alleen de plaat langs die as (nooit kleiner dan het puntenraster, met de punten gecentreerd) en verandert de hoogtegreep alleen {{ui:braille.plateThickness}}. Bij het aanpassen van {{ui:braille.text}} blijft een eigen plaatafmeting behouden zolang de punten passen en groeit ze zo nodig mee; het wijzigen van {{ui:braille.margin}} herstelt weer een gelijke rand aan alle vier de zijden. Met {{ui:braille.plate}} uit worden geen formaatgrepen getoond. Het lichaam is een exacte CAD-solid met bolvormige koepels, zodat STEP-export en randgereedschappen er rechtstreeks op werken.
+
+> **Tip:** Print met een 0,4 mm-nozzle en leg de plaat vlak met de punten omhoog op het printbed voor de mooiste en best voelbare koepels.

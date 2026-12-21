@@ -25,7 +25,7 @@ export function isRoundHole(part: WorkplaneShape) {
 
 /** Whether the holes inside this part may be changed through the group around it. */
 export function opensForHoles(part: WorkplaneShape) {
-  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.foldingHandle && !part.qrCode && !part.layeredText && !part.layeredIcon && !shapeHasShapeDeform(part) && !part.cylinderWrap;
+  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.foldingHandle && !part.energyChain && !part.qrCode && !part.layeredText && !part.layeredIcon && !shapeHasShapeDeform(part) && !part.cylinderWrap;
 }
 
 export function groupRoundHoles(group: WorkplaneShape, prefix: number[] = []): GroupHole[] {

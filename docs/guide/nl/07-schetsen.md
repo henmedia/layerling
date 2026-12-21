@@ -354,6 +354,8 @@ De wanden lopen nu buiten en binnen schuin. Tapsheid schaalt de hele omtrek, dus
 
 Met {{ui:sketch.addImage}} leg je een foto of tekening onder de schets en trek je die over. Je kunt de grootte, de doorzichtigheid en de positie instellen. Zodra de afbeelding goed ligt, vergrendel je hem met [[Ctrl]]+[[L]], zodat je hem niet per ongeluk verschuift tijdens het tekenen. Een vergrendelde afbeelding zit niet in de weg: klikken gaan erdoorheen, zodat je lijnen en punten erop kunt kiezen en er een kader overheen kunt slepen. Een klik op het slotje in zijn hoek ontgrendelt hem; met [[Alt]] ingedrukt klikken selecteert hem zonder hem te ontgrendelen. Bedekken de instellingen aan de rechterrand de afbeelding, sleep ze dan aan hun titelbalk weg; een dubbelklik daarop zet ze weer vast.
 
+Met {{ui:sketch.imageBrightness}} en {{ui:sketch.imageContrast}} trek je een flauwe of donkere foto makkelijker met de hand over. Ze veranderen alleen de weergave, niet de afbeelding zelf of wat automatisch overtrekken leest.
+
 Onder {{ui:sketch.imageAlign}} lijn je een foto uit die niet recht genomen is:
 
 - **{{ui:sketch.imageRotation}}:** Draai de afbeelding om haar midden, met de gebogen pijlen bij haar hoeken of als getal in graden. Met [[Shift]] klikken de pijlen vast in stappen van 15°. Binnen de ring die bij het draaien verschijnt klikken ze vast in stappen van 22,5°, erbuiten in hele graden.

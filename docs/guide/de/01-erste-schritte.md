@@ -78,11 +78,11 @@ Der Name des Entwurfs ({{ui:confirm.projectName}}) steht ganz oben. Klicke ihn a
 
 ### Raster
 
-{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in | stud** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
+{{ui:inspector.snapGrid}}, unten in den Eigenschaften, ist die Stufe, auf die Verschieben und Größenändern einrasten. Daneben ändert der kleine Schalter **mm | in** die Einheit. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
 
 ### Einheit und Maßstab
 
-Der Schalter **mm | in | stud** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. **stud** ist für Bausteine. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
+Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. Enthält der Entwurf Bausteine oder nutzt er die Einheit **stud**, erscheint daneben eine dritte Taste **stud**. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
 
 ### Die Fußzeile
 
@@ -96,6 +96,8 @@ Die Leiste zeigt auch den Namen des Entwurfs; ein Klick darauf benennt ihn um, o
 ### Vorschau und Präsentation
 
 Um das Modell ohne den Editor drumherum anzusehen, schaltet [[Strg]]+[[Alt]]+[[P]] die {{ui:viewMode.preview}} ein: Menüband, Titelzeile, Fußzeile, Objektliste, Eigenschaften und Kameraleiste verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben. [[Strg]]+[[Alt]]+[[F]] schaltet die {{ui:viewMode.presentation}} ein: Nur das Modell bleibt, ohne Arbeitsebene und Auswahl, und der Browser füllt den Bildschirm, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto. Dieselbe Taste, [[Esc]] oder der Knopf oben rechts stellt alles wieder her, wie es war; beide stehen auch in der Befehlssuche. Sie gehen im 3D-Editor, nicht in einer Skizze. In der Präsentation dreht [[T]] oder der Knopf {{ui:viewMode.turntable}} die Ansicht langsam um das Modell, zum Vorführen oder für ein kurzes Bildschirmvideo; Ziehen mit der Maus hält sie an.
+
+![Der Vorschau-Modus: nur die Arbeitsebene mit Raster, der Ansichtswürfel und das Modell bleiben, oben rechts der Knopf zum Verlassen der Vorschau.](shot:preview-mode)
 
 ## Dein erstes Teil
 
