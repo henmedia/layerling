@@ -226,6 +226,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
     };
     const scan = () => {
+      if (disposed || leftToDriver()) return;
       hid?.getDevices().then((list) => list.forEach((device) => void attach(device))).catch(() => {});
     };
     // The same mouse as a game controller (#1013): the browser shows it with no question once it is moved, so it works
@@ -261,7 +262,8 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       }
     };
     const startPads = () => {
-      if (!padFrame && spaceMousePads().length) padFrame = requestAnimationFrame(padPoll);
+      if (disposed || padFrame || devices.size || leftToDriver()) return;
+      if (spaceMousePads().length) padFrame = requestAnimationFrame(padPoll);
     };
     startPads();
     window.addEventListener("gamepadconnected", startPads);
@@ -304,8 +306,12 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       });
       devices.clear();
     };
+    let driverClaimed = leftToDriver();
     const onDriverChange = () => {
-      if (leftToDriver()) {
+      const claimed = leftToDriver();
+      if (claimed === driverClaimed) return;
+      driverClaimed = claimed;
+      if (claimed) {
         release();
       } else {
         scan();

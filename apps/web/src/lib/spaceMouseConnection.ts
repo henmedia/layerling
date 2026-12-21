@@ -259,7 +259,6 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
   } catch {
     // Blocked storage: the setting holds until the page is closed.
   }
-  settingsListeners.forEach((listener) => listener());
   if (settings.enabled) {
     startSpaceMouseDriver();
     void connect();
@@ -267,6 +266,7 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
     closeConnection();
     setStatus({ state: "off", error: null });
   }
+  settingsListeners.forEach((listener) => listener());
 }
 
 /** Calls the listener whenever "Through 3DxWare" is ticked or unticked; returns the way to stop. */
