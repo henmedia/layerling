@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { flipSpaceMouseInvert, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
@@ -29,6 +29,7 @@ export function SpaceMouseSetting() {
   const [way, setWay] = useState<SpaceMouseWay>("hid");
   const [invert, setInvert] = useState<SpaceMouseInvert>(() => readSpaceMouseInvert("hid"));
   const [speed, setSpeed] = useState(SPACE_MOUSE_SPEED_DEFAULT);
+  const lookSeqRef = useRef(0);
   const driverSettings = useSpaceMouseDriverSettings();
   const driver = useSpaceMouseDriverStatus();
   const driverActive = driverSettings.enabled && driver.state === "connected";
@@ -50,11 +51,12 @@ export function SpaceMouseSetting() {
     setSpeed(readSpaceMouseSpeed());
     let gone = false;
     const look = () => {
+      const seq = ++lookSeqRef.current;
       void knownSpaceMice().then((found) => {
-        if (!gone) setNames(found);
+        if (!gone && seq === lookSeqRef.current) setNames(found);
       });
       void spaceMouseWay().then((found) => {
-        if (gone) return;
+        if (gone || seq !== lookSeqRef.current) return;
         const active = found === "3dx" || !found ? "hid" : found;
         setWay(active);
       });
@@ -78,6 +80,7 @@ export function SpaceMouseSetting() {
     try {
       const name = await connectSpaceMouse();
       if (name) {
+        lookSeqRef.current += 1;
         setNames((current) => (current.includes(name) ? current : [...current, name]));
         // From here on the mouse is read over WebHID, with the directions ticked for it (unless 3DxWare drives the view).
         setWay("hid");
