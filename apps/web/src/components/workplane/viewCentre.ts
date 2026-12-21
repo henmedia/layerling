@@ -102,13 +102,16 @@ export function coveredRightInset(view: Box, panels: Box[]): number {
  */
 export function reservedRightInset(view: Box): number {
   if (document.documentElement.hasAttribute(VIEW_MODE_ATTRIBUTE)) return 0;
-  if (view.right - view.left < DOCKED_PANEL_WIDTH * 2) return 0;
+  // The stylesheet's phone layout (`max-width: 640px`) begins at this width.
+  if (view.right - view.left <= DOCKED_PANEL_WIDTH * 2) return 0;
   try {
     if (parsePanelPosition(window.localStorage.getItem(INSPECTOR_POSITION_KEY))) return 0;
   } catch {
     // Storage is not to be had: the panel is docked.
   }
-  return coveredRightInset(view, [{ ...view, left: view.right - DOCKED_PANEL_WIDTH }]);
+  // Small or large controls and Simple Mode zoom the panel by `--toolbar-scale`.
+  const scale = Number.parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue("--toolbar-scale")) || 1;
+  return coveredRightInset(view, [{ ...view, left: view.right - DOCKED_PANEL_WIDTH * scale }]);
 }
 
 /** The shift a frame later: it glides to the panel's new width in about a tenth of a second, as the panel's own changes take. */
@@ -122,7 +125,7 @@ export function glideInset(current: number, target: number, seconds: number): nu
  * Watches the panels that lie over the view inside `container` (elements with the class `shape-inspector` that are
  * not dragged loose or minimized) and calls `onChange` with the covered width whenever it may have changed: a panel
  * comes or goes, is minimized, dragged loose or resized, the view itself is resized, or the preview or presentation
- * starts or ends. With no panel there at all, it reports the room the panel will take. Returns the way to stop.
+ * starts or ends, or the size of the controls changes. With no panel there at all, it reports the room the panel will take. Returns the way to stop.
  */
 export function watchViewCover(view: HTMLElement, container: HTMLElement, onChange: (inset: number) => void): () => void {
   if (typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return () => {};
@@ -152,7 +155,7 @@ export function watchViewCover(view: HTMLElement, container: HTMLElement, onChan
   const children = new MutationObserver(rewatch);
   children.observe(container, { childList: true });
   const modes = new MutationObserver(measure);
-  modes.observe(document.documentElement, { attributes: true, attributeFilter: [VIEW_MODE_ATTRIBUTE] });
+  modes.observe(document.documentElement, { attributes: true, attributeFilter: [VIEW_MODE_ATTRIBUTE, "data-toolbar-size", "data-simple-mode", "data-simple-mode-enlarge"] });
   sizes.observe(view);
   rewatch();
   return () => {

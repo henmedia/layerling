@@ -71,7 +71,10 @@ describe("the view centred on its open area", () => {
   it("keeps the panel's room while nothing is selected, unless it is loose, away or too wide for the view", () => {
     const view = { left: 0, right: 1000, top: 0, bottom: 600 };
     expect(reservedRightInset(view)).toBe(DOCKED_PANEL_WIDTH);
-    expect(reservedRightInset({ ...view, right: DOCKED_PANEL_WIDTH * 2 - 1 })).toBe(0);
+    expect(reservedRightInset({ ...view, right: DOCKED_PANEL_WIDTH * 2 })).toBe(0);
+    document.documentElement.style.setProperty("--toolbar-scale", "1.25");
+    expect(reservedRightInset(view)).toBe(400);
+    document.documentElement.style.removeProperty("--toolbar-scale");
     window.localStorage.setItem(INSPECTOR_POSITION_KEY, JSON.stringify({ left: 40, top: 60 }));
     expect(reservedRightInset(view)).toBe(0);
     window.localStorage.removeItem(INSPECTOR_POSITION_KEY);
