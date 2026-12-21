@@ -9464,7 +9464,9 @@ export function ShapeInspector({
    * A textured body is a mesh, so its slope and narrowing can no longer change (Issue #2918): they were simply gone.
    * They are shown greyed instead, read from the body under the texture, with a line on how to change them.
    */
-  const textureBase = surfaceTextureEntry(shape) && !shapeSupportsSlope(shape) ? shapeUnderSurfaceTexture(shape) : null;
+  // Only a body under the texture that could slope at all is rebuilt (a textured import or group never can).
+  const textureEntry = shapeSupportsSlope(shape) ? null : surfaceTextureEntry(shape);
+  const textureBase = textureEntry && shapeSupportsSlope(textureEntry.before) ? shapeUnderSurfaceTexture(shape) : null;
   const slopeUnderTexture = Boolean(textureBase && (shapeHasSlope(textureBase) || shapeHasSideDrop(textureBase)));
   const narrowUnderTexture = Boolean(textureBase && shapeHasNarrow(textureBase));
   const deformBody = textureBase && (slopeUnderTexture || narrowUnderTexture) ? textureBase : shape;
@@ -10647,7 +10649,7 @@ export function ShapeInspector({
           </button>
           {slopeOpen ? (
             <div className="property-list" id={`slope-${shape.id}`}>
-              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={slopeProperties} defaults={slopeDefaults} workspace={workspace} disabled={frozen || slopeUnderTexture} onInteractionActiveChange={onInteractionActiveChange} />
+              <ShapePropertyRows formulas={deformBody.formulas} onFormula={noteFormula} properties={slopeProperties} defaults={slopeDefaults} workspace={workspace} disabled={frozen || slopeUnderTexture} onInteractionActiveChange={onInteractionActiveChange} />
               {slopeUnderTexture ? <p className="cylinder-wrap-hint">{t("inspector.deformUnderTexture")}</p> : null}
             </div>
           ) : null}
@@ -10667,7 +10669,7 @@ export function ShapeInspector({
           </button>
           {narrowOpen ? (
             <div className="property-list" id={`narrow-${shape.id}`}>
-              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={narrowProperties} defaults={narrowDefaults} workspace={workspace} disabled={frozen || narrowUnderTexture} onInteractionActiveChange={onInteractionActiveChange} />
+              <ShapePropertyRows formulas={deformBody.formulas} onFormula={noteFormula} properties={narrowProperties} defaults={narrowDefaults} workspace={workspace} disabled={frozen || narrowUnderTexture} onInteractionActiveChange={onInteractionActiveChange} />
               {narrowUnderTexture ? <p className="cylinder-wrap-hint">{t("inspector.deformUnderTexture")}</p> : null}
             </div>
           ) : null}

@@ -94,6 +94,12 @@ describe("slope and narrowing on a textured body (#2918)", () => {
     expect(panel.querySelector('[aria-controls="narrow-e1"]')).toBeNull();
   });
 
+  it("keeps the formula of a field of the body under the texture", () => {
+    const panel = mount(textured(ellipse({ slopeEnd: 18, formulas: { slopeEnd: "30 - 12" } })));
+    const list = openCard(panel, "slope");
+    expect(list!.querySelector("[data-formula]")).not.toBeNull();
+  });
+
   it("shows the narrowing greyed the same way", () => {
     const panel = mount(textured(ellipse({ narrowEnd: 20 })));
     const list = openCard(panel, "narrow");
