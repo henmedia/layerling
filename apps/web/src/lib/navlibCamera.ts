@@ -232,7 +232,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         // What the normal view shows at the target's depth.
         const depth = camera.position.distanceTo(host.target());
         const halfHeight = depth * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2);
-        return [-halfHeight * camera.aspect, -halfHeight, -camera.far, halfHeight * camera.aspect, halfHeight, camera.far];
+        const halfWidth = halfHeight * camera.aspect;
+        const shift = 2 * halfWidth * lensShare(camera);
+        return [-halfWidth + shift, -halfHeight, -camera.far, halfWidth + shift, halfHeight, camera.far];
       }
       case "view.target":
         return host.target().toArray();
@@ -264,7 +266,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         return point ? point.toArray() : null;
       }
       case "pointer.position": {
-        const at = host.pointer() ?? { x: 0, y: 0 };
+        const share = lensShare(camera);
+        const at = host.pointer() ?? { x: share ? -2 * share : 0, y: 0 };
         camera.updateMatrixWorld();
         return new THREE.Vector3(at.x, at.y, -1).unproject(camera).toArray();
       }
