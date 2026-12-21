@@ -227,7 +227,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setSupportRibTool(null)",
       "setStencilBridgeTool(null)",
       "setPaintTool(null)",
-      "setThreadInsertTool(null)",
+      "setThreadInsertTool((current) =>",
       "invalidateCadModifierSession()",
       "closeSplit()",
     ]) {
@@ -287,5 +287,13 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         expect(body, `${guard.name} guard missing ${tool}`).toContain(tool);
       }
     }
+  });
+});
+
+describe("Audit gp24-07 review: a running thread insert survives other tools", () => {
+  it("closeConflictingTools leaves a busy magnet pocket / thread insert open instead of dropping its result", () => {
+    const block = sliceBetween(editorSource(), "const closeConflictingTools = useCallback(", "const modifierAvailableEdgeIds = useMemo(");
+    expect(block).toContain("if (current?.busy) return current;");
+    expect(block).not.toMatch(/threadInsertRunRef\.current \+= 1;\n\s*setThreadInsertTool\(null\);/);
   });
 });

@@ -5407,8 +5407,13 @@ export function LayerlingEditor({
     setSupportRibTool(null);
     setStencilBridgeTool(null);
     setPaintTool(null);
-    threadInsertRunRef.current += 1;
-    setThreadInsertTool(null);
+    // A magnet pocket or thread insert still being laid in stays open, as its own guard leaves it: closing it would drop
+    // the result without a word (GP24-07 review).
+    setThreadInsertTool((current) => {
+      if (current?.busy) return current;
+      if (current) threadInsertRunRef.current += 1;
+      return null;
+    });
   }, [closeSplit, invalidateCadModifierSession, stopCruise]);
   const modifierAvailableEdgeIds = useMemo(
     () => edgeModifier ? edgeModifier.edges.filter((edge) => selectableCadModifierEdge(edge, edgeModifier.sharpAngle)).map((edge) => edge.id) : [],
