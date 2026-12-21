@@ -991,9 +991,9 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     return area;
   };
   const [plateWide, plateDeep, plateHigh] = input.plate;
-  /** Whether a part this large (as it lies to print) goes on the plate, turned square to it either way. */
-  const fits = (x: number, y: number, z: number) =>
-    ((x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide)) && (plateHigh <= 0 || z <= plateHigh);
+  /** Whether a part this wide and deep (as it lies to print) goes on the plate, turned square to it either way. */
+  const fitsXY = (x: number, y: number) =>
+    (x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide);
   const sizeOf = (solid: ManifoldSolid, turn: [number, number, number]) => {
     const bounds = keep(created, solid.rotate(turn)).boundingBox();
     return [0, 1, 2].map((k) => bounds.max[k] - bounds.min[k]);
@@ -1049,7 +1049,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     let across = 1;
     for (; across < 8; across += 1) {
       const angle = Math.min(Math.PI, sweep / across);
-      if (fits(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2, 1)) break;
+      if (fitsXY(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2)) break;
     }
     const tall = z1 - z0;
     const up = plateHigh > 0 && tall > plateHigh ? Math.ceil(tall / Math.max(20, plateHigh - 2)) : 1;
@@ -1313,9 +1313,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       // the outer wall and the floor in pieces if they do not go on it.
       const arcs = roundPieces(arc, a0, input.span, zBot, high, false, true);
       let floors = [{ solid: floor, middle }];
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(floor, square(middle, false)) as [number, number, number])); count += 1) {
-        floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
-        if (floors.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, false)) as [number, number, number])))) break;
+      const floorSize = sizeOf(floor, square(middle, false));
+      if (!fitsXY(floorSize[0], floorSize[1])) {
+        for (let count = 2; count <= 8; count += 1) {
+          floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
+          if (floors.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, false)); return fitsXY(s[0], s[1]); })) break;
+        }
       }
       counted(startPairs);
       parts.push({ name: "frame", number: index + 1, solid: back(frame), row: index, turn: square(middle, over) });
@@ -1493,9 +1496,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         }
         return cuts;
       };
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(plate, plateTurn) as [number, number, number])); count += 1) {
-        plates = flatPieces(plate, baseCuts(count), true, plateOnTop ? joint + plateW / 2 : joint - plateW / 2, plateOnTop);
-        if (plates.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, plateOnTop)) as [number, number, number])))) break;
+      const plateSize = sizeOf(plate, plateTurn);
+      if (!fitsXY(plateSize[0], plateSize[1])) {
+        for (let count = 2; count <= 8; count += 1) {
+          plates = flatPieces(plate, baseCuts(count), true, plateOnTop ? joint + plateW / 2 : joint - plateW / 2, plateOnTop);
+          if (plates.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); })) break;
+        }
       }
     }
     plates.forEach((piece, k) => parts.push({

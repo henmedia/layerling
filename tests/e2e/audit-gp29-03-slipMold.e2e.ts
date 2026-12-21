@@ -143,4 +143,46 @@ describe("audit gp29-03: slip mold thick base, split plates, and clip counts", (
     const tallBase = run({ slipSides: 1, slipBase: true, slipBaseSeam: 80, slipPlate: [256, 256, 50] });
     expect(tallBase.perCase).toBeGreaterThanOrEqual(24);
   }, 60000);
+
+  it("does not chop an XY-fitting base plate into 8 pieces when only its height exceeds plateHigh", async () => {
+    const { k, body } = await pot();
+    const run = (extra: Partial<MoldOptions>) => {
+      const res = moldForSolid(
+        k,
+        body,
+        normalizeMoldOptions({
+          ...MOLD_DEFAULTS,
+          kind: "slip",
+          gap: 30,
+          shrinkage: 8,
+          slipSides: 3,
+          slipBase: true,
+          keys: true,
+          keySize: 12,
+          wall: 4,
+          slipMake: "cases",
+          slipClips: "printed",
+          slipThickBase: true,
+          ...extra,
+        }),
+        false,
+      );
+      if ("error" in res) throw new Error(res.error);
+      res.parts.forEach((p) => p.solid.delete?.());
+      return res.slip!.cases!.sizes.filter((s) => s.name === "basePlate");
+    };
+    // Fits 256×256 in XY, only Z (~92.2 mm) exceeds plateHigh (90 mm): must stay 1 piece.
+    const tallFitsXY = run({ slipBaseSeam: 85, slipPlate: [256, 256, 90] });
+    expect(tallFitsXY).toHaveLength(1);
+    expect(tallFitsXY[0].z).toBeGreaterThan(90);
+    // Oversized in XY AND taller than plateHigh: splits to minimum XY count (5), not 8.
+    const tallOversizedXY = run({ slipBaseSeam: 85, slipPlate: [170, 170, 90] });
+    expect(tallOversizedXY).toHaveLength(5);
+    for (const piece of tallOversizedXY) {
+      expect(Math.max(piece.x, piece.y)).toBeLessThanOrEqual(170);
+    }
+    // Normal height within plateHigh still splits the same way when XY exceeds plate.
+    const normalOversizedXY = run({ slipBaseSeam: 8, slipPlate: [170, 170, 200] });
+    expect(normalOversizedXY).toHaveLength(5);
+  }, 60000);
 });
