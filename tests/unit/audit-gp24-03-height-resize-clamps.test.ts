@@ -12,7 +12,7 @@ import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { MIN_SKADIS_HEIGHT } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_HEIGHT, MIN_SKADIS_JOINER } from "@/lib/skadisGeometry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -41,22 +41,48 @@ function worldYRange(shape: WorkplaneShape) {
 }
 
 describe("Audit gp24-03: height handle flip sign and parametric clamp anchoring", () => {
-  it("flips Gridfinity bin, pipe clamp, and Wall-System joiners across the fixed face when dragged negative", () => {
-    const cases: Array<[string, WorkplaneShape, number]> = [
-      ["gridfinity bin", makeAsset("gridfinity", { gridfinityType: "bin", elevation: 0 }), -30],
-      ["pipeClamp", makeAsset("pipeClamp", { height: 20, elevation: 0 }), -25],
-      ["skadis joiner", makeAsset("skadisJoiner", { height: 40, elevation: 0 }), -35],
-      ["skadis edgeJoiner", makeAsset("skadisEdgeJoiner", { height: 30, elevation: 0 }), -30],
+  it("stops on the original side below least height and flips past the opposite face once |next| reaches least height", () => {
+    const wp = horizontalPlacementWorkplane();
+    const clamp = makeAsset("pipeClamp", { height: 20, elevation: 0 });
+    const clampMin = pipeClampPlan(clamp).minHeight;
+    const cases: Array<{ label: string; shape: WorkplaneShape; least: number; past: number }> = [
+      { label: "gridfinity bin", shape: makeAsset("gridfinity", { gridfinityType: "bin", elevation: 0 }), least: 11.4, past: -30 },
+      { label: "pipeClamp", shape: clamp, least: clampMin, past: -25 },
+      { label: "skadis joiner", shape: makeAsset("skadisJoiner", { height: 60, elevation: 0 }), least: MIN_SKADIS_JOINER, past: -50 },
+      { label: "skadis edgeJoiner", shape: makeAsset("skadisEdgeJoiner", { height: 30, elevation: 0 }), least: MIN_SKADIS_EDGE_JOINER_HEIGHT, past: -30 },
+      { label: "skadis board", shape: makeAsset("skadisBoard", { width: 80, height: 40, elevation: 0 }), least: 30, past: -40 },
+      { label: "bearing", shape: makeAsset("bearing", { elevation: 0 }), least: 2, past: -10 },
     ];
-    for (const [label, shape, targetHeight] of cases) {
-      const frame = selectionFrameForShapes([shape], [shape.id], horizontalPlacementWorkplane())!;
+    for (const { label, shape, least, past } of cases) {
+      const frame = selectionFrameForShapes([shape], [shape.id], wp)!;
       const before = selectionWorldYBounds(frame);
-      const patch = resizeShapeAlongFrameNormal(shape, frame, targetHeight, false);
-      const after = canonicalizeShape({ ...shape, ...patch });
-      const range = worldYRange(after);
-      expect(range.max, `${label}: flipped top should sit at original bottom`).toBeCloseTo(before.min, 3);
-      expect(range.min, `${label}: flipped body should extend below original bottom`).toBeLessThan(before.min - 1);
+
+      // Below least height (both -0.5 and just short of -least): stops at least height on the original side [0..least].
+      for (const stayTarget of [-0.5, -(least - 0.5)]) {
+        const stayAfter = canonicalizeShape({ ...shape, ...resizeShapeAlongFrameNormal(shape, frame, stayTarget, false) });
+        const stayRange = worldYRange(stayAfter);
+        expect(stayRange.min, `${label} @ ${stayTarget}: stays on original side bottom`).toBeCloseTo(before.min, 3);
+        expect(stayRange.max, `${label} @ ${stayTarget}: stops at least height on original side`).toBeCloseTo(before.min + least, 3);
+      }
+
+      // At -least and further past (-past): flips cleanly across the opposite face.
+      for (const flipTarget of [-least, past]) {
+        const flipAfter = canonicalizeShape({ ...shape, ...resizeShapeAlongFrameNormal(shape, frame, flipTarget, false) });
+        const flipRange = worldYRange(flipAfter);
+        expect(flipRange.max, `${label} @ ${flipTarget}: flipped top sits at original bottom`).toBeCloseTo(before.min, 3);
+        expect(flipRange.min, `${label} @ ${flipTarget}: flipped body extends below original bottom`).toBeLessThanOrEqual(before.min - least + 1e-3);
+      }
     }
+
+    // Bottom handle drag on skadis joiner (0..60): -0.5 stays on original side [17..60], -43 flips to [60..103].
+    const joiner = makeAsset("skadisJoiner", { height: 60, elevation: 0 });
+    const joinerFrame = selectionFrameForShapes([joiner], [joiner.id], wp)!;
+    const bottomStay = canonicalizeShape({ ...joiner, ...resizeShapeAlongFrameNormal(joiner, joinerFrame, -0.5, true) });
+    expect(worldYRange(bottomStay).min).toBeCloseTo(60 - MIN_SKADIS_JOINER, 3);
+    expect(worldYRange(bottomStay).max).toBeCloseTo(60, 3);
+    const bottomFlip = canonicalizeShape({ ...joiner, ...resizeShapeAlongFrameNormal(joiner, joinerFrame, -MIN_SKADIS_JOINER, true) });
+    expect(worldYRange(bottomFlip).min).toBeCloseTo(60, 3);
+    expect(worldYRange(bottomFlip).max).toBeCloseTo(60 + MIN_SKADIS_JOINER, 3);
   });
 
   it("keeps Wall-System board, openGrid, and bin anchored on bottom-height and Alt symmetric drags at limits", () => {

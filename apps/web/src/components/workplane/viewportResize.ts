@@ -1054,13 +1054,20 @@ function mappedParametricFrameHeight(
   ownCurrent: number,
   nextFrameHeight: number,
   quantizeOwn: (askedOwn: number) => number,
+  leastOwn?: () => number,
 ) {
   const absFrameHeight = Math.abs(nextFrameHeight);
   const isWholeFrame = Math.abs(ownCurrent - frame.height) < 1e-4;
   const askedOwn = isWholeFrame ? absFrameHeight : ownCurrent * (absFrameHeight / Math.max(MIN_SHAPE_SIZE, frame.height));
   const keptOwn = quantizeOwn(askedOwn);
   const mappedAbs = isWholeFrame ? keptOwn : keptOwn * (frame.height / Math.max(MIN_SHAPE_SIZE, ownCurrent));
-  return Math.sign(nextFrameHeight || 1) * mappedAbs;
+  // Only flip past the opposite face once the drag reaches at least the part's least size;
+  // smaller negative values stop at the least size on the original side (6cf61dfcb / GP24-03).
+  if (nextFrameHeight < 0) {
+    const threshold = leastOwn ? leastOwn() : quantizeOwn(MIN_SHAPE_SIZE);
+    if (absFrameHeight >= threshold - 1e-6) return -mappedAbs;
+  }
+  return mappedAbs;
 }
 
 export function resizeShapeAlongFrameNormal(
@@ -1146,11 +1153,17 @@ function resizeShapeAlongFrameNormalBox(
       (asked) => gridfinityFootprintPatch({ ...shape, [ownAxis]: asked })[ownAxis],
     );
   } else if (pipeClampMeasure === "height") {
+    let minHeight = 0;
     frameHeight = mappedParametricFrameHeight(
       frame,
       shape.height,
       nextFrameHeight,
-      (asked) => pipeClampPlan({ ...shape, height: asked }).height,
+      (asked) => {
+        const plan = pipeClampPlan({ ...shape, height: asked });
+        minHeight = plan.minHeight;
+        return plan.height;
+      },
+      () => minHeight,
     );
   } else if (isParametricClampedSkadis(shape) && ownAxis) {
     frameHeight = mappedParametricFrameHeight(
