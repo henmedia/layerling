@@ -167,6 +167,10 @@ describe("the view centred on its open area", () => {
     expect(held.current.size).toBe(1);
     send("pointermove", 0);
     expect(held.current.size).toBe(0);
+    // A Mac trackpad's tap-and-drag names no button at all: it stays held (#2838).
+    send("pointerdown", 0);
+    send("pointermove", 0);
+    expect(held.current.size).toBe(1);
     act(() => root.unmount());
   });
 

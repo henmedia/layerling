@@ -87,11 +87,18 @@ export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, 
 export function useHeldPointers(held: { current: Set<number> }) {
   useEffect(() => {
     const pointers = held.current;
-    const down = (event: PointerEvent) => { pointers.add(event.pointerId); heldPointerIds.add(event.pointerId); };
+    // Pointers that named a button when they went down: a Mac trackpad's tap-and-drag names none all along (#2838).
+    const namedButton = new Set<number>();
+    const down = (event: PointerEvent) => {
+      pointers.add(event.pointerId);
+      heldPointerIds.add(event.pointerId);
+      if (event.buttons) namedButton.add(event.pointerId);
+      else namedButton.delete(event.pointerId);
+    };
     const up = (event: PointerEvent) => { pointers.delete(event.pointerId); heldPointerIds.delete(event.pointerId); };
     const clear = () => { pointers.clear(); heldPointerIds.clear(); };
     // A release outside the window or under a context menu never arrives: a mouse that moves with no button is let go.
-    const moved = (event: PointerEvent) => { if (event.pointerType === "mouse" && event.buttons === 0) up(event); };
+    const moved = (event: PointerEvent) => { if (event.pointerType === "mouse" && event.buttons === 0 && namedButton.has(event.pointerId)) up(event); };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
