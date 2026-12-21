@@ -10,6 +10,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-seventh pass, part 7 (old stretched bricks):** Building bricks: a brick saved stretched, from before whole-stud bricks, keeps its size when a setting such as studs, hollow or fit is changed in the panel or by an AI, and goes to whole studs only when its own size is changed.
+
 - **Whole-project check, twenty-seventh pass, part 5 (AI resize of baked parts):** Shape settings: an AI resizing a building brick or Braille plate that was made textured, exact or grouped now scales it like any other body instead of snapping it back to its natural size.
 
 - **Whole-project check, twenty-seventh pass, part 1 (folder double click and cone hint):** My Shapes and cones: a double click on a My Shapes folder opens it once instead of opening and closing it, and a cone standing on its tip explains that its width and length follow the top circle.
