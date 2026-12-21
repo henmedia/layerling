@@ -84,7 +84,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
-import { applyViewCentre, glideInset, lensMayGlide, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
+import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
@@ -5315,8 +5315,8 @@ export function WorkplaneViewport({
       ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.needsRender = true; })
       : () => {};
     // The view opens centred already: only what changes later glides.
-    if (workspaceRef.current.viewCentredOnOpenArea !== false && coverTarget > 0) {
-      coverShown = coverTarget;
+    if (workspaceRef.current.viewCentredOnOpenArea !== false && coverTarget > 0 && host.clientWidth > 0 && host.clientHeight > 0) {
+      coverShown = Math.min(coverTarget, Math.max(1, Math.round(host.clientWidth)) * MAX_COVERED_SHARE);
       applyViewCentre(state.camera, host.clientWidth, host.clientHeight, coverShown);
     }
 
@@ -5425,9 +5425,19 @@ export function WorkplaneViewport({
       const wantedCover = workspaceRef.current.viewCentredOnOpenArea === false ? 0 : coverTarget;
       // It waits while a pointer is down and a moment after: a drag measures from the lens it began with.
       if (pointersHeldRef.current.size > 0) pointerReleasedAt = now;
-      if (coverShown !== wantedCover && lensMayGlide(pointersHeldRef.current.size, pointerReleasedAt, now)) {
-        coverShown = glideInset(coverShown, wantedCover, Math.min(0.1, (now - lastFrameAt) / 1000));
-        applyViewCentre(state.camera, host.clientWidth, host.clientHeight, coverShown);
+      const steppedCover = stepViewCentreCover(
+        state.camera,
+        host.clientWidth,
+        host.clientHeight,
+        coverShown,
+        wantedCover,
+        pointersHeldRef.current.size,
+        pointerReleasedAt,
+        now,
+        Math.min(0.1, (now - lastFrameAt) / 1000),
+      );
+      if (steppedCover.changed) {
+        coverShown = steppedCover.coverShown;
         state.needsRender = true;
       }
       const turning = stepCameraTurn(state, now);
@@ -13861,6 +13871,28 @@ function createSpaceMousePivot() {
   setObjectRenderLayer(marker, RENDER_LAYER_HELPERS);
   marker.visible = false;
   return marker;
+}
+
+export function stepViewCentreCover(
+  camera: THREE.PerspectiveCamera | THREE.OrthographicCamera,
+  width: number,
+  height: number,
+  coverShown: number,
+  wantedCover: number,
+  pointersDown: number,
+  pointerReleasedAt: number,
+  now: number,
+  deltaSeconds: number,
+): { coverShown: number; changed: boolean } {
+  if (!(width > 0) || !(height > 0)) return { coverShown, changed: false };
+  const target = Math.min(wantedCover, Math.max(1, Math.round(width)) * MAX_COVERED_SHARE);
+  const applied = cameraRightInset(camera);
+  if ((coverShown === target && Math.abs(applied - target) < 0.5) || !lensMayGlide(pointersDown, pointerReleasedAt, now)) {
+    return { coverShown, changed: false };
+  }
+  const next = glideInset(applied, target, deltaSeconds);
+  applyViewCentre(camera, width, height, next);
+  return { coverShown: next, changed: true };
 }
 
 export function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
