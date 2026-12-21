@@ -67,7 +67,11 @@ export function spaceMouseDriverActive(): boolean {
 /** Calls the listener whenever the connection to 3DxWare changes; returns the way to stop. */
 export function onSpaceMouseDriverChange(listener: () => void): () => void {
   statusListeners.add(listener);
-  return () => { statusListeners.delete(listener); };
+  syncStorageListener();
+  return () => {
+    statusListeners.delete(listener);
+    syncStorageListener();
+  };
 }
 
 let motion: NavlibMotion | null = null;
@@ -267,9 +271,11 @@ export function registerSpaceMouseDriverView(model: NavlibModel): () => void {
   // The view moved so far gives back its pivot ball and turntable: 3DxWare now talks to the new one.
   releaseView(models[models.length - 1] ?? null);
   models.push(model);
+  syncStorageListener();
   return () => {
     const index = models.lastIndexOf(model);
     if (index >= 0) models.splice(index, 1);
+    syncStorageListener();
   };
 }
 
@@ -313,27 +319,24 @@ export function parseSpaceMouseDriverSettings(raw: unknown, browserHasWebHid: bo
 const OFF_SETTINGS: SpaceMouseDriverSettings = { enabled: false };
 let settings: SpaceMouseDriverSettings | null = null;
 const settingsListeners = new Set<() => void>();
+let storageListening = false;
 
 const browserHasWebHid = () => typeof navigator !== "undefined" && "hid" in navigator;
 
-export function currentSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
-  if (settings) return settings;
+function readStoredDriverSettings(): SpaceMouseDriverSettings {
   if (typeof window === "undefined") return OFF_SETTINGS;
   try {
-    settings = parseSpaceMouseDriverSettings(JSON.parse(window.localStorage.getItem(SPACE_MOUSE_DRIVER_STORAGE_KEY) ?? "null"), browserHasWebHid());
+    return parseSpaceMouseDriverSettings(
+      JSON.parse(window.localStorage.getItem(SPACE_MOUSE_DRIVER_STORAGE_KEY) ?? "null"),
+      browserHasWebHid(),
+    );
   } catch {
-    settings = parseSpaceMouseDriverSettings(null, browserHasWebHid());
+    return parseSpaceMouseDriverSettings(null, browserHasWebHid());
   }
-  return settings;
 }
 
-export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSettings>) {
-  settings = parseSpaceMouseDriverSettings({ ...currentSpaceMouseDriverSettings(), ...patch }, browserHasWebHid());
-  try {
-    window.localStorage.setItem(SPACE_MOUSE_DRIVER_STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Blocked storage: the setting holds until the page is closed.
-  }
+function applyDriverSettings(next: SpaceMouseDriverSettings) {
+  settings = next;
   if (settings.enabled) {
     startSpaceMouseDriver();
     void connect();
@@ -344,10 +347,61 @@ export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSetti
   settingsListeners.forEach((listener) => listener());
 }
 
+const onDriverSettingsStorage = (event: StorageEvent) => {
+  if (event.key !== SPACE_MOUSE_DRIVER_STORAGE_KEY && event.key !== null) return;
+  try {
+    if (event.storageArea && event.storageArea !== window.localStorage) return;
+  } catch {
+    // Blocked storage access: still apply the event payload below.
+  }
+  let next: SpaceMouseDriverSettings;
+  if (event.key === null) {
+    next = readStoredDriverSettings();
+  } else {
+    try {
+      next = parseSpaceMouseDriverSettings(JSON.parse(event.newValue ?? "null"), browserHasWebHid());
+    } catch {
+      next = parseSpaceMouseDriverSettings(null, browserHasWebHid());
+    }
+  }
+  if (settings && settings.enabled === next.enabled) return;
+  applyDriverSettings(next);
+};
+
+function syncStorageListener() {
+  if (typeof window === "undefined") return;
+  const needed = settingsListeners.size > 0 || statusListeners.size > 0 || models.length > 0;
+  if (needed === storageListening) return;
+  storageListening = needed;
+  if (needed) window.addEventListener("storage", onDriverSettingsStorage);
+  else window.removeEventListener("storage", onDriverSettingsStorage);
+}
+
+export function currentSpaceMouseDriverSettings(): SpaceMouseDriverSettings {
+  if (settings) return settings;
+  if (typeof window === "undefined") return OFF_SETTINGS;
+  settings = readStoredDriverSettings();
+  return settings;
+}
+
+export function setSpaceMouseDriverSettings(patch: Partial<SpaceMouseDriverSettings>) {
+  const next = parseSpaceMouseDriverSettings({ ...currentSpaceMouseDriverSettings(), ...patch }, browserHasWebHid());
+  try {
+    window.localStorage.setItem(SPACE_MOUSE_DRIVER_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Blocked storage: the setting holds until the page is closed.
+  }
+  applyDriverSettings(next);
+}
+
 /** Calls the listener whenever "Through 3DxWare" is ticked or unticked; returns the way to stop. */
 export function onSpaceMouseDriverSettingsChange(listener: () => void): () => void {
   settingsListeners.add(listener);
-  return () => { settingsListeners.delete(listener); };
+  syncStorageListener();
+  return () => {
+    settingsListeners.delete(listener);
+    syncStorageListener();
+  };
 }
 
 /**
