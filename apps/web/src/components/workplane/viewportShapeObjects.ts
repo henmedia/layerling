@@ -2275,7 +2275,7 @@ type FlushHatchOverlayCache = {
   totalCachedPlaneTriangles: number;
 };
 
-const flushHatchOverlayCaches = new WeakMap<ThreeState, FlushHatchOverlayCache>();
+export const flushHatchOverlayCaches = new WeakMap<ThreeState, FlushHatchOverlayCache>();
 
 function attributeVersion(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null | undefined): number {
   if (!attr) return -1;
@@ -2685,6 +2685,7 @@ export function rebuildShapes(
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
     previewedColorIds.delete(state);
+    flushHatchOverlayCaches.delete(state);
     disposeChildren(state.shapeLayer);
     if (state.flushHatchLayer?.children.length) {
       disposeChildren(state.flushHatchLayer);
