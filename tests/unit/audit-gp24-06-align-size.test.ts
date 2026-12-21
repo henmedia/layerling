@@ -4,6 +4,8 @@ import { sizedShapesForSelection, withOwnSizeScaled } from "@/lib/alignSize";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { loadTextFonts } from "@/lib/textFonts";
+import { curvedTextPatch } from "@/lib/textGeometry";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -11,6 +13,7 @@ beforeAll(async () => {
   const runtime = await manifoldModule();
   runtime.setup();
   rememberManifoldRuntime(runtime);
+  await loadTextFonts();
 });
 
 function box(id: string, x: number, z: number, width: number, depth = 10, height = 10, extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -71,6 +74,26 @@ function threadRod(id: string, x: number, z: number, diameter = 10): WorkplaneSh
   const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
   return canonicalizeShape({
     ...makeShapeFromAsset(asset, { x, z, elevation: 0 }, { threadDiameter: diameter }),
+    id,
+  } as WorkplaneShape);
+}
+
+function curvedText(id: string, x: number, z: number, text = "HELLO"): WorkplaneShape {
+  const asset = toolbarShapeAssets.find((entry) => entry.kind === "text")!;
+  const straight = canonicalizeShape({
+    ...makeShapeFromAsset(asset, { x, z, elevation: 0 }, { text }),
+    id,
+  } as WorkplaneShape);
+  return canonicalizeShape({
+    ...straight,
+    ...curvedTextPatch(straight, { textCurved: true }),
+  } as WorkplaneShape);
+}
+
+function toolbarShape(kind: "cylinder" | "polygon" | "star", id: string, x: number, z: number): WorkplaneShape {
+  const asset = toolbarShapeAssets.find((entry) => entry.kind === kind)!;
+  return canonicalizeShape({
+    ...makeShapeFromAsset(asset, { x, z, elevation: 0 }),
     id,
   } as WorkplaneShape);
 }
@@ -165,5 +188,58 @@ describe("Audit gp24-06: alignSize clamping and anchoring", () => {
     const after = byId(res.nextShapes, "brg");
     expect(meshAabb(after).minX).toBeCloseTo(0, 2);
     expect(meshAabb(after).maxX).toBeCloseTo(8, 2);
+  });
+
+  it("scales curved text via the both-ways fallback and matches main on box, cylinder, polygon, and star controls", () => {
+    // Curved "HELLO" grows along X on center, max, and min targets instead of being skipped.
+    const label = curvedText("label", 0, 0, "HELLO");
+    const labelBefore = meshAabb(label);
+    const anchor = box("anchor", 200, 0, 200); // spans 100..300
+
+    const centerRes = sizedShapesForSelection([label, anchor], ["label", "anchor"], [label, anchor], "anchor", "x", "center", null);
+    expect(centerRes.resized).toBe(1);
+    expect(centerRes.skipped).toBe(0);
+    const centerLabel = byId(centerRes.nextShapes, "label");
+    const centerBox = meshAabb(centerLabel);
+    expect(centerBox.maxX - centerBox.minX).toBeCloseTo(200, 0);
+    expect((centerBox.minX + centerBox.maxX) / 2).toBeCloseTo((labelBefore.minX + labelBefore.maxX) / 2, 1);
+
+    const maxRes = sizedShapesForSelection([label, anchor], ["label", "anchor"], [label, anchor], "anchor", "x", "max", null);
+    expect(maxRes.resized).toBe(1);
+    expect(maxRes.skipped).toBe(0);
+    const maxBox = meshAabb(byId(maxRes.nextShapes, "label"));
+    expect(maxBox.minX).toBeCloseTo(labelBefore.minX, 1);
+    expect(maxBox.maxX).toBeCloseTo(300, 0);
+
+    const leftAnchor = box("left-anchor", -200, 0, 200); // spans -300..-100
+    const minRes = sizedShapesForSelection([label, leftAnchor], ["label", "left-anchor"], [label, leftAnchor], "left-anchor", "x", "min", null);
+    expect(minRes.resized).toBe(1);
+    expect(minRes.skipped).toBe(0);
+    const minBox = meshAabb(byId(minRes.nextShapes, "label"));
+    expect(minBox.maxX).toBeCloseTo(labelBefore.maxX, 1);
+    expect(minBox.minX).toBeCloseTo(-300, 0);
+
+    // Controls matching main: box and polygon stretch one axis; cylinder and star stay round.
+    const ctrlAnchor = box("ctrl-anchor", 100, 0, 60); // spans 70..130
+    const ctrlBox = box("ctrl-box", 0, 0, 20, 12, 10);
+    const ctrlBoxAfter = byId(sizedShapesForSelection([ctrlBox, ctrlAnchor], ["ctrl-box", "ctrl-anchor"], [ctrlBox, ctrlAnchor], "ctrl-anchor", "x", "center", null).nextShapes, "ctrl-box");
+    expect(shapeWidth(ctrlBoxAfter)).toBeCloseTo(60, 4);
+    expect(shapeDepth(ctrlBoxAfter)).toBeCloseTo(12, 4);
+
+    const ctrlPoly = toolbarShape("polygon", "ctrl-poly", 0, 0);
+    const polyDepthBefore = shapeDepth(ctrlPoly);
+    const ctrlPolyAfter = byId(sizedShapesForSelection([ctrlPoly, ctrlAnchor], ["ctrl-poly", "ctrl-anchor"], [ctrlPoly, ctrlAnchor], "ctrl-anchor", "x", "center", null).nextShapes, "ctrl-poly");
+    expect(meshAabb(ctrlPolyAfter).maxX - meshAabb(ctrlPolyAfter).minX).toBeCloseTo(60, 2);
+    expect(shapeDepth(ctrlPolyAfter)).toBeCloseTo(polyDepthBefore, 4);
+
+    const ctrlCyl = toolbarShape("cylinder", "ctrl-cyl", 0, 0);
+    const ctrlCylAfter = byId(sizedShapesForSelection([ctrlCyl, ctrlAnchor], ["ctrl-cyl", "ctrl-anchor"], [ctrlCyl, ctrlAnchor], "ctrl-anchor", "x", "center", null).nextShapes, "ctrl-cyl");
+    expect(meshAabb(ctrlCylAfter).maxX - meshAabb(ctrlCylAfter).minX).toBeCloseTo(60, 2);
+    expect(shapeDepth(ctrlCylAfter)).toBeCloseTo(shapeWidth(ctrlCylAfter), 6);
+
+    const ctrlStar = toolbarShape("star", "ctrl-star", 0, 0);
+    const ctrlStarAfter = byId(sizedShapesForSelection([ctrlStar, ctrlAnchor], ["ctrl-star", "ctrl-anchor"], [ctrlStar, ctrlAnchor], "ctrl-anchor", "x", "center", null).nextShapes, "ctrl-star");
+    expect(meshAabb(ctrlStarAfter).maxX - meshAabb(ctrlStarAfter).minX).toBeCloseTo(60, 2);
+    expect(shapeDepth(ctrlStarAfter)).toBeCloseTo(shapeWidth(ctrlStarAfter), 6);
   });
 });

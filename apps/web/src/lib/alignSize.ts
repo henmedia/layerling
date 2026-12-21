@@ -187,7 +187,8 @@ export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: 
   const scaleX = size === "width" || round ? factor : 1;
   const scaleZ = size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
-  if (shape.kind !== "thread") return sized;
+  // Gridfinity and Skadis snap/clamp horizontal axes independently, so a clamped axis must not trigger a uniform fallback.
+  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;
