@@ -2673,7 +2673,6 @@ export const MESSAGES_EN = {
   "status.importMtlAlone": "An .mtl file only holds colours. Select it together with its .obj.",
   "status.importZipEmpty": "The ZIP holds no file layerling can import",
   "status.importZipUnreadable": "The ZIP could not be opened",
-  "status.import3mfPainted": "Faces in {name} were painted in the slicer; layerling does not read that painting, the parts come in the colour of their filament.",
   "heightColours.title": "Colour changes by height",
   "heightColours.ask": "{name} changes filament at these heights, from the bed up: {heights}. Cut it there into a body per colour? Without it, it comes in in one colour, as before.",
   "heightColours.cut": "Cut into colours",

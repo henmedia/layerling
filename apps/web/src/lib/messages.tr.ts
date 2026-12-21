@@ -2659,7 +2659,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "Bir .mtl dosyası sadece renkleri tutar. Onu .obj dosyasıyla birlikte seç.",
   "status.importZipEmpty": "ZIP, layerling'in içe aktarabileceği bir dosya içermiyor",
   "status.importZipUnreadable": "ZIP açılamadı",
-  "status.import3mfPainted": "{name} içindeki yüzeyler dilimleyicide boyanmış; layerling bu boyamayı okumaz, parçalar filamentlerinin renginde gelir.",
   "heightColours.title": "Yüksekliğe göre renk değişimleri",
   "heightColours.ask": "{name}, tabladan yukarıya doğru şu yüksekliklerde filament değiştiriyor: {heights}. Buralardan kesilip her renk ayrı bir gövdeye ayrılsın mı? Ayrılmazsa eskisi gibi tek renkte gelir.",
   "heightColours.cut": "Renklere böl",

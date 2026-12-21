@@ -2745,7 +2745,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "En .mtl-fil innehåller bara färger. Markera den tillsammans med dess .obj.",
   "status.importZipEmpty": "ZIP-filen innehåller ingen fil som layerling kan importera",
   "status.importZipUnreadable": "ZIP-filen kunde inte öppnas",
-  "status.import3mfPainted": "Ytor i {name} var målade i slicern; layerling läser inte den målningen, utan delarna kommer in i sitt filaments färg.",
   "heightColours.title": "Färgbyten efter höjd",
   "heightColours.ask": "{name} byter filament på dessa höjder, från bädden och uppåt: {heights}. Ska den skäras där i en kropp per färg? Annars kommer den in i en färg som tidigare.",
   "heightColours.cut": "Skär i färger",

@@ -2728,7 +2728,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "Un fișier .mtl conține doar culori. Selectează-l împreună cu .obj-ul lui.",
   "status.importZipEmpty": "ZIP-ul nu conține niciun fișier pe care layerling îl poate importa",
   "status.importZipUnreadable": "ZIP-ul nu a putut fi deschis",
-  "status.import3mfPainted": "Fețele din {name} au fost colorate în slicer; layerling nu citește acea colorare, piesele intră în culoarea filamentului lor.",
   "heightColours.title": "Schimbări de culoare în funcție de înălțime",
   "heightColours.ask": "{name} schimbă filamentul la aceste înălțimi, de la platformă în sus: {heights}. Îl tai acolo într-un corp pentru fiecare culoare? Fără asta, intră într-o singură culoare, ca înainte.",
   "heightColours.cut": "Taie în culori",

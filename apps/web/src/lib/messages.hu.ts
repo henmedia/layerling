@@ -2665,7 +2665,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "Egy .mtl fájl csak színeket tartalmaz. A hozzá tartozó .obj fájllal együtt jelöld ki.",
   "status.importZipEmpty": "A ZIP-ben nincs olyan fájl, amelyet a layerling importálni tud",
   "status.importZipUnreadable": "A ZIP-et nem sikerült megnyitni",
-  "status.import3mfPainted": "{name}: a lapokat a szeletelőben festették; a layerling ezt a festést nem olvassa be, a részek a filamentjük színében érkeznek.",
   "heightColours.title": "Színváltás magasság szerint",
   "heightColours.ask": "{name}: ezeknél a magasságoknál vált filamentet, a tálcától felfelé: {heights}. Fel legyen vágva ott színenként külön testekre? Ha nem, egy színben érkezik, mint eddig.",
   "heightColours.cut": "Felvágás színekre",

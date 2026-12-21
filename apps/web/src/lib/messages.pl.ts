@@ -2751,7 +2751,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "Plik .mtl zawiera tylko kolory. Zaznacz go razem z jego plikiem .obj.",
   "status.importZipEmpty": "ZIP nie zawiera żadnego pliku, który layerling umie zaimportować",
   "status.importZipUnreadable": "Nie udało się otworzyć pliku ZIP",
-  "status.import3mfPainted": "Ściany w {name} zostały pomalowane w slicerze. layerling nie odczytuje tego malowania, części trafiają w kolorze swojego filamentu.",
   "heightColours.title": "Zmiany koloru według wysokości",
   "heightColours.ask": "{name} zmienia filament na tych wysokościach, od stołu w górę: {heights}. Pociąć go tam na bryłę na kolor? Bez tego wejdzie w jednym kolorze, jak dotąd.",
   "heightColours.cut": "Potnij na kolory",

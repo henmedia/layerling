@@ -3394,7 +3394,6 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "En .mtl-fil indeholder kun farver. Vælg den sammen med dens .obj.",
   "status.importZipEmpty": "ZIP'en indeholder ingen filer layerling kan importere",
   "status.importZipUnreadable": "ZIP'en kunne ikke åbnes",
-  "status.import3mfPainted": "Flader i {name} var malet i sliceren; layerling læser ikke den maling, delene kommer ind i farven for deres filament.",
   "heightColours.title": "Farveskift efter højde",
   "heightColours.ask": "{name} skifter filament i disse højder, fra pladen og op: {heights}. Skære det dér i ét legeme pr. farve? Ellers kommer det i én farve som hidtil.",
   "heightColours.cut": "Skær i farver",

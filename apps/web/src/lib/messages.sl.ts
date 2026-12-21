@@ -1961,7 +1961,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "Datoteka .mtl vsebuje samo barve. Izberi jo skupaj z ustrezno datoteko .obj.",
   "status.importZipEmpty": "ZIP ne vsebuje datoteke, ki bi jo Layerling lahko uvozil",
   "status.importZipUnreadable": "ZIP-a ni bilo mogoče odpreti",
-  "status.import3mfPainted": "Ploskve v {name} so bile pobarvane v rezalniku; Layerling tega barvanja ne prebere, deli se uvozijo v barvi svojega filamenta.",
   "heightColours.title": "Menjave barve po višini",
   "heightColours.ask": "{name} menja filament na teh višinah, od plošče navzgor: {heights}. Ga tam razrežem na telo za vsako barvo? Sicer se uvozi v eni barvi kot doslej.",
   "heightColours.cut": "Razreži po barvah",

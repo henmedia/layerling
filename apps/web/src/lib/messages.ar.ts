@@ -2929,7 +2929,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "ملف .mtl يحمل الألوان فقط. حدده مع ملف .obj الخاص به.",
   "status.importZipEmpty": "ملف ZIP لا يحتوي على أي ملف يستطيع layerling استيراده",
   "status.importZipUnreadable": "تعذر فتح ملف ZIP",
-  "status.import3mfPainted": "الأوجه في {name} لُوّنت في برنامج التقطيع؛ لا يقرأ layerling هذا التلوين، فتأتي الأجزاء بلون خيط الطباعة الخاص بها.",
   "heightColours.title": "تغييرات اللون حسب الارتفاع",
   "heightColours.ask": "يغيّر {name} الخيط عند هذه الارتفاعات، من سطح الطباعة صعودًا: {heights}. هل تريد قصّه هناك إلى جسم لكل لون؟ بدون ذلك يأتي بلون واحد كما من قبل.",
   "heightColours.cut": "قصّ حسب الألوان",

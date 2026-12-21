@@ -2659,7 +2659,6 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "En .mtl-fil inneholder bare farger. Velg den sammen med tilhørende .obj-fil.",
   "status.importZipEmpty": "ZIP-filen inneholder ingen filer som layerling kan importere",
   "status.importZipUnreadable": "ZIP-filen kunne ikke åpnes",
-  "status.import3mfPainted": "Flater i {name} ble malt i sliceren; layerling leser ikke denne malingen, så delene kommer inn i fargen til filamentet sitt.",
   "heightColours.title": "Fargebytter etter høyde",
   "heightColours.ask": "{name} bytter filament ved disse høydene, regnet fra utskriftsplaten og opp: {heights}. Vil du dele den der til ett legeme per farge? Uten oppdeling kommer den inn i én farge, som før.",
   "heightColours.cut": "Del etter farger",

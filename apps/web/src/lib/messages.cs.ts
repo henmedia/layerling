@@ -2943,7 +2943,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.importMtlAlone": "Soubor .mtl obsahuje jen barvy. Vyberte jej společně s .obj.",
   "status.importZipEmpty": "ZIP neobsahuje žádný soubor, který layerling umí importovat",
   "status.importZipUnreadable": "ZIP se nepodařilo otevřít",
-  "status.import3mfPainted": "Plochy v {name} byly obarvené ve sliceru. Layerling toto malování nenačítá; díly použijí barvu svého filamentu.",
   "heightColours.title": "Změny barvy podle výšky",
   "heightColours.ask": "{name} mění filament v těchto výškách, od podložky nahoru: {heights}. Rozřezat ho tam na těleso pro každou barvu? Jinak se načte v jedné barvě jako dosud.",
   "heightColours.cut": "Rozřezat na barvy",
