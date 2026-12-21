@@ -2174,17 +2174,29 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // An energy chain's settings: a known size, a whole number of links, and two switches.
   if (definition.energyChain !== undefined) {
     const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
-    if (!chain || typeof chain !== "object" || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
+    if (!chain || typeof chain !== "object" || Array.isArray(chain) || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
     if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
     if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
     const pinPlay = (chain as { pinPlay?: unknown }).pinPlay;
-    if (pinPlay !== undefined && !(typeof pinPlay === "number" && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
+    if (pinPlay !== undefined && !(typeof pinPlay === "number" && Number.isFinite(pinPlay) && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
   }
   // A chain piece's note of what it is and where it lay, for its exact body.
   if (definition.energyChainPart !== undefined) {
     const part = definition.energyChainPart as { piece?: unknown; origin?: unknown; place?: unknown; settings?: unknown } | null;
     const numbers = (value: unknown, count: number) => Array.isArray(value) && value.length === count && value.every((item) => typeof item === "number" && Number.isFinite(item));
-    if (!part || typeof part !== "object" || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !part.place || typeof part.place !== "object" || !part.settings || typeof part.settings !== "object") {
+    const place = part?.place as { x?: unknown; y?: unknown; angle?: unknown; upright?: unknown } | null | undefined;
+    const placeOk = Boolean(place && typeof place === "object" && !Array.isArray(place))
+      && typeof place!.x === "number" && Number.isFinite(place!.x)
+      && typeof place!.y === "number" && Number.isFinite(place!.y)
+      && typeof place!.angle === "number" && Number.isFinite(place!.angle)
+      && (place!.upright === undefined || typeof place!.upright === "boolean");
+    const settings = part?.settings as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown; pinPlay?: unknown } | null | undefined;
+    const settingsOk = Boolean(settings && typeof settings === "object" && !Array.isArray(settings))
+      && ["10x15", "15x20"].includes(settings!.size as string)
+      && Number.isInteger(settings!.links) && (settings!.links as number) >= 2 && (settings!.links as number) <= 200
+      && typeof settings!.windows === "boolean" && typeof settings!.ends === "boolean"
+      && (settings!.pinPlay === undefined || (typeof settings!.pinPlay === "number" && Number.isFinite(settings!.pinPlay) && settings!.pinPlay >= 0.2 && settings!.pinPlay <= 0.4));
+    if (!part || typeof part !== "object" || Array.isArray(part) || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !placeOk || !settingsOk) {
       throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
   }

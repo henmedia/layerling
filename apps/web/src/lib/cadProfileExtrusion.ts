@@ -2692,6 +2692,9 @@ export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }
 export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
   const ref = shape.energyChainPart;
   if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
+  if (!["link", "start", "end", "door"].includes(ref.piece)) return null;
+  if (!ref.place || typeof ref.place !== "object" || ![ref.place.x, ref.place.y, ref.place.angle].every((value) => typeof value === "number" && Number.isFinite(value))) return null;
+  if (!Array.isArray(ref.origin) || ref.origin.length !== 3 || !ref.origin.every((value) => typeof value === "number" && Number.isFinite(value))) return null;
   const mesh = shape.importedMesh;
   const same = (a: number, b: number | undefined) => b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
   if (!same(shapeWidth(shape), mesh.baseWidth) || !same(shapeDepth(shape), mesh.baseDepth) || !same(shape.height, mesh.baseHeight)) return null;
