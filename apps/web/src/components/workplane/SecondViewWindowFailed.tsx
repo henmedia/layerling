@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { t } from "@/lib/i18n";
 import { viewPageReady } from "@/components/workplane/secondViewWindowSupport";
 
-/** The window waits for this before it closes, so a component mounted again at once keeps it. */
-let closeTimer: number | undefined;
+/** Pending close timers keyed by popup Window, so a rapid unmount+remount reusing the same window cancels only its own close. */
+const pendingCloseTimers = new WeakMap<Window, number>();
 
 /**
  * In place of the second view whose code did not load (Antigravity round 22): the window opened from the click says so
@@ -13,14 +13,25 @@ let closeTimer: number | undefined;
  * its button no longer shows it open. Switched off with that button, the window closes.
  */
 export function SecondViewWindowFailed({ popup, onClosed }: { popup: Window; onClosed: () => void }) {
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
+
   useEffect(() => {
     // Mounted again at once (React's checks in development): the window stays.
-    window.clearTimeout(closeTimer);
+    const pendingClose = pendingCloseTimers.get(popup);
+    if (pendingClose !== undefined) {
+      window.clearTimeout(pendingClose);
+      pendingCloseTimers.delete(popup);
+    }
+    const closeWithEditor = () => {
+      if (!popup.closed) popup.close();
+    };
+    window.addEventListener("pagehide", closeWithEditor);
     let written = false;
     const check = () => {
       if (popup.closed) {
         window.clearInterval(timer);
-        onClosed();
+        onClosedRef.current();
         return;
       }
       if (written || !viewPageReady(popup)) return;
@@ -37,11 +48,14 @@ export function SecondViewWindowFailed({ popup, onClosed }: { popup: Window; onC
     check();
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("pagehide", closeWithEditor);
       // Switched off with the view's button: the window goes, as the view's own does.
-      closeTimer = window.setTimeout(() => {
+      const closeTimer = window.setTimeout(() => {
+        if (pendingCloseTimers.get(popup) === closeTimer) pendingCloseTimers.delete(popup);
         if (!popup.closed) popup.close();
       });
+      pendingCloseTimers.set(popup, closeTimer);
     };
-  }, [popup, onClosed]);
+  }, [popup]);
   return null;
 }
