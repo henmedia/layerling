@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clickIfWiggle, endedNearStart, noteDragStart, WIGGLE_CLICK_PX } from "@/lib/wiggleClick";
+import { clickIfWiggle, endedNearStart, noteDragOver, noteDragStart, WIGGLE_CLICK_MS, WIGGLE_CLICK_PX } from "@/lib/wiggleClick";
 
 function end(clientX: number, clientY: number, dropEffect: string) {
   let clicks = 0;
@@ -23,5 +23,13 @@ describe("a drag that barely moved is a click (#2920)", () => {
     expect(endedNearStart({ clientX: 5, clientY: 5 })).toBe(false);
     noteDragStart({ clientX: 4, clientY: 4 });
     expect(endedNearStart({ clientX: 0, clientY: 0 })).toBe(false);
+  });
+
+  it("is no click when the drag left and came back, or lasted", () => {
+    noteDragStart({ clientX: 100, clientY: 100 });
+    noteDragOver({ clientX: 300, clientY: 100 });
+    expect(endedNearStart({ clientX: 100, clientY: 100 })).toBe(false);
+    noteDragStart({ clientX: 100, clientY: 100 }, 1000);
+    expect(endedNearStart({ clientX: 100, clientY: 100 }, 1001 + WIGGLE_CLICK_MS)).toBe(false);
   });
 });

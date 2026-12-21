@@ -165,7 +165,9 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
           }}
           onDragEnd={(event) => {
             setOver(null);
-            if (endedNearStart(event) && !reorderedRef.current) pressedRef.current?.click();
+            const pressed = pressedRef.current;
+            pressedRef.current = null;
+            if (endedNearStart(event) && !reorderedRef.current && pressed && event.currentTarget.contains(pressed)) pressed.click();
           }}
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;
