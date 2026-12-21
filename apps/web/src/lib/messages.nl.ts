@@ -8618,6 +8618,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "mold.spare": "Gietkanaal op de bovenkant van het origineel",
   "mold.natches": "Centreernoppen in de hoeken",
   "mold.slipSeamKeys": "Centreernoppen op de naden tussen de delen",
+  "mold.slipThickBase": "Bodemplaat verdikken (zonder supports)",
+  "mold.slipThickBaseHint": "Behoudt de volledige bodemnoppen en verdikt de bodemplaat (en de flens) zodat deze plat zonder supports print. Voor de bodemnaad worden bredere geprinte clips gemaakt.",
   "mold.castMaterial.wax": "Was",
   "mold.castMaterial.soap": "Zeep",
   "mold.castMaterial.concrete": "Beton",

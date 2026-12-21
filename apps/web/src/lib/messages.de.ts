@@ -8617,6 +8617,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "mold.spare": "Eingusskanal an der Oberseite des Urmodells",
   "mold.natches": "Zentriernoppen in den Ecken",
   "mold.slipSeamKeys": "Zentriernoppen an den Nähten zwischen den Teilen",
+  "mold.slipThickBase": "Bodenplatte verstärken (ohne Stützen)",
+  "mold.slipThickBaseHint": "Behält die vollen Bodennoppen bei und verdickt die Bodenplatte (samt Flansch), damit sie flach ohne Stützen gedruckt wird. Für die Bodenfuge werden passende breitere gedruckte Clips erzeugt.",
   "mold.castMaterial.wax": "Wachs",
   "mold.castMaterial.soap": "Seife",
   "mold.castMaterial.concrete": "Beton",

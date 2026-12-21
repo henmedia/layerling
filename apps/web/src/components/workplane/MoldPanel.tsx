@@ -428,7 +428,17 @@ export function MoldPanel({
           </label>
           {settings.slipStraps && slip ? hint(slip.straps ? t("mold.slipStrapsHint", { count: slip.straps }) : t("mold.slipStrapsNone")) : null}
           {check("keys", false, t("mold.slipSeamKeys"))}
-          {settings.keys ? (<>{slider("keySize", 0.5)}{slider("keyFit", 0.05)}</>) : null}
+          {settings.keys ? (<>
+            {slider("keySize", 0.5)}
+            {slider("keyFit", 0.05)}
+            {settings.slipBase ? (<>
+              <label className="edge-modifier-field offset-copy">
+                <input type="checkbox" checked={settings.slipThickBase} disabled={busy} onChange={(event) => onChange({ slipThickBase: event.target.checked })} />
+                <span>{t("mold.slipThickBase")}</span>
+              </label>
+              {settings.slipThickBase ? hint(t("mold.slipThickBaseHint")) : null}
+            </>) : null}
+          </>) : null}
           {slider("shrinkage", 0.1, t("mold.clayShrinkage"), "%")}
           {slider("plasterExpansion", 0.01, t("mold.plasterExpansion"), "%")}
           {hint(t("mold.slipShrinkageHint", { percent: formatEstimateNumber((1 / ((1 - settings.shrinkage / 100) * (1 + settings.plasterExpansion / 100)) - 1) * 100, 2) }))}
