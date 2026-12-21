@@ -20,6 +20,19 @@ beforeAll(async () => {
 const dispose = (values: { delete?: () => void }[]) => Array.from(new Set(values)).forEach((value) => value.delete?.());
 const plugs: SplitConnectorOptions = normalizeSplitConnectorOptions({ ...SPLIT_CONNECTOR_DEFAULTS, kind: "plugs" });
 
+function expectOriginalVerticesPreserved(original: ManifoldSolid, result: ManifoldSolid) {
+  const origMesh = original.getMesh();
+  const resMesh = result.getMesh();
+  const resVerts = new Set<string>();
+  for (let i = 0; i < resMesh.vertProperties.length; i += resMesh.numProp) {
+    resVerts.add(`${resMesh.vertProperties[i]},${resMesh.vertProperties[i + 1]},${resMesh.vertProperties[i + 2]}`);
+  }
+  for (let i = 0; i < origMesh.vertProperties.length; i += origMesh.numProp) {
+    const key = `${origMesh.vertProperties[i]},${origMesh.vertProperties[i + 1]},${origMesh.vertProperties[i + 2]}`;
+    expect(resVerts.has(key), `original vertex (${key}) missing or drifted`).toBe(true);
+  }
+}
+
 describe("audit gp24-05: plug peg foot stays inside the minus half", () => {
   it("does not poke out the back of a thin 0.3 mm minus half", () => {
     const created: ManifoldSolid[] = [];
@@ -36,6 +49,7 @@ describe("audit gp24-05: plug peg foot stays inside the minus half", () => {
       expect(applied.negative.boundingBox().min[0]).toBeGreaterThanOrEqual(-0.3 - 1e-4);
       // Pegs still stand out on the plus side to their full plug height.
       expect(applied.negative.boundingBox().max[0]).toBeCloseTo(plugHeight(plugs), 2);
+      expectOriginalVerticesPreserved(neg, applied.negative);
     } finally {
       dispose(created);
     }
@@ -63,6 +77,7 @@ describe("audit gp24-05: plug peg foot stays inside the minus half", () => {
       expect(shells.filter((shell) => shell.volume() > 0)).toHaveLength(1);
       expect(shells.filter((shell) => shell.volume() < 0)).toHaveLength(1);
       expect(applied.negative.boundingBox().max[0]).toBeCloseTo(plugHeight(plugs), 2);
+      expectOriginalVerticesPreserved(neg, applied.negative);
     } finally {
       dispose(created);
     }
@@ -86,6 +101,41 @@ describe("audit gp24-05: plug peg foot stays inside the minus half", () => {
       expect(applied.negative.status()).toBe("NoError");
       expect(applied.negative.decompose()).toHaveLength(1);
       expect(outsideNeg.volume()).toBeLessThan(1e-6);
+      expectOriginalVerticesPreserved(neg, applied.negative);
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("keeps all minus-half vertices untouched on 3D tilted off-origin thin halves with features", () => {
+    const created: ManifoldSolid[] = [];
+    try {
+      const rot: [number, number, number] = [17, 29, 37];
+      const shift: [number, number, number] = [53.7, -27.3, 41.9];
+      const slab = runtime.Manifold.cube([30.3, 40, 30]).translate([-0.3, -20, -15]);
+      const boss = runtime.Manifold.cylinder(12, 4, 4, 16).rotate([0, -90, 0]).translate([-0.3, 14, 8]);
+      const body = slab.add(boss).rotate(rot).translate(shift);
+      const probe = runtime.Manifold.cube([1e-4, 1e-4, 1e-4]).translate([10, 0, 0]).rotate(rot);
+      const pbb = probe.boundingBox();
+      const nx = (pbb.min[0] + pbb.max[0]) / 2;
+      const ny = (pbb.min[1] + pbb.max[1]) / 2;
+      const nz = (pbb.min[2] + pbb.max[2]) / 2;
+      const nl = Math.hypot(nx, ny, nz);
+      const normal: [number, number, number] = [nx / nl, ny / nl, nz / nl];
+      const offset = normal[0] * shift[0] + normal[1] * shift[1] + normal[2] * shift[2];
+      const pos = body.trimByPlane(normal, offset);
+      const neg = body.trimByPlane([-normal[0], -normal[1], -normal[2]], -offset);
+      created.push(slab, boss, body, probe, pos, neg);
+      const plan = planSplitConnectors(runtime, pos, neg, normal, offset, plugs, created);
+      expect(plan.points.length).toBeGreaterThan(0);
+      const applied = applySplitConnectors(runtime, pos, neg, plan, plugs, body.boundingBox(), created);
+      const minusSide = applied.negative.trimByPlane([-normal[0], -normal[1], -normal[2]], -offset);
+      const outsideNeg = minusSide.subtract(neg);
+      created.push(minusSide, outsideNeg);
+      expect(applied.negative.status()).toBe("NoError");
+      expect(applied.negative.decompose()).toHaveLength(1);
+      expect(outsideNeg.volume()).toBeLessThan(1e-6);
+      expectOriginalVerticesPreserved(neg, applied.negative);
     } finally {
       dispose(created);
     }
@@ -110,6 +160,7 @@ describe("audit gp24-05: plug peg foot stays inside the minus half", () => {
       expect(applied.negative.decompose()).toHaveLength(1);
       expect(outsideNeg.volume()).toBeLessThan(1e-6);
       expect(applied.negative.boundingBox().max[0]).toBeCloseTo(plugHeight(plugs), 2);
+      expectOriginalVerticesPreserved(neg, applied.negative);
     } finally {
       dispose(created);
     }

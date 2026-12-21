@@ -1598,8 +1598,11 @@ export function dovetailSizeOf(plan: Pick<SplitConnectorPlan, "dovetail">) {
 /**
  * Unions a connector solid whose foot reaches `-CONNECTOR_OVERLAP` below `plan.position` onto `negative`.
  * When the entire foot stays inside `negative`, takes the original direct `negative.add(moved)` path so thick
- * halves stay bit-identical; only when part of the foot protrudes past a thin wall, internal cavity, or undercut
- * behind the cut face is that protruding portion trimmed before joining in the cut plane's frame.
+ * halves stay bit-identical. When part of the foot protrudes past a thin wall, internal cavity, or undercut behind
+ * the cut face, trims only the connector in the cut frame (leaving a `SECTION_STEP / 2` clearance inside `negative`
+ * so the trimmed foot never grazes `negative`'s back face after transforming back) and joins with
+ * `negative.add(trimmed.transform(toWorld))` so `negative`'s own vertices stay untouched without a frame round-trip
+ * or running `dropSplitSlivers` over the minus half.
  */
 function joinConnectorWithFootTrim(
   runtime: ManifoldToplevel,
@@ -1615,18 +1618,44 @@ function joinConnectorWithFootTrim(
   created.push(below);
   const outsideBelow = below.subtract(framedNegative);
   created.push(outsideBelow);
+  let connector = connectorsInFrame;
   if (outsideBelow.volume() > 1e-6) {
-    const trimmed = connectorsInFrame.subtract(outsideBelow);
+    const footClearance = SECTION_STEP / 2;
+    const shiftedNegative = framedNegative.translate([0, 0, footClearance]);
+    created.push(shiftedNegative);
+    const box = connectorsInFrame.boundingBox();
+    const rawAbove = runtime.Manifold.cube([
+      box.max[0] - box.min[0] + 2,
+      box.max[1] - box.min[1] + 2,
+      Math.max(1, box.max[2] - plan.position + 1),
+    ]);
+    created.push(rawAbove);
+    const aboveBox = rawAbove.translate([box.min[0] - 1, box.min[1] - 1, plan.position]);
+    created.push(aboveBox);
+    const keep = aboveBox.add(shiftedNegative);
+    created.push(keep);
+    let trimmed = connectorsInFrame.intersect(keep);
     created.push(trimmed);
-    const joinedFramed = framedNegative.add(trimmed);
-    created.push(joinedFramed);
-    const cleaned = dropSplitSlivers(runtime, joinedFramed);
+    const trimmedBelow = trimmed.trimByPlane([0, 0, -1], -plan.position);
+    created.push(trimmedBelow);
+    if (trimmedBelow.volume() <= 1e-6) {
+      const flush = connectorsInFrame.subtract(outsideBelow);
+      created.push(flush);
+      trimmed = flush;
+    } else {
+      const stillOutside = trimmedBelow.subtract(framedNegative);
+      created.push(stillOutside);
+      if (stillOutside.volume() > 1e-6) {
+        const tighter = trimmed.subtract(stillOutside);
+        created.push(tighter);
+        trimmed = tighter;
+      }
+    }
+    const cleaned = dropSplitSlivers(runtime, trimmed);
     created.push(...cleaned.created);
-    const result = (cleaned.solid ?? joinedFramed).transform(toWorld);
-    created.push(result);
-    return result;
+    connector = cleaned.solid ?? trimmed;
   }
-  const moved = connectorsInFrame.transform(toWorld);
+  const moved = connector.transform(toWorld);
   created.push(moved);
   const joined = negative.add(moved);
   created.push(joined);
