@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Slip mold: a base plate that prints without supports (Discussion #2903, geordielad):** with keys on the seams and a separate base piece, **Thicken base plate (no supports)** keeps the full keys and makes the base case's plate and flange thick enough to hold them, so it prints flat; the wider printed clips for that joint come in a row of their own. On for new molds, saved molds stay as they were; `slipThickBase` in `layerling_make_mold`.
 
+- **One file per plate: no plate is lost with a long Windows-reserved name (PR #2934, Hainlein4711):** With a design name like "CON." followed by a very long rest, the plate number was cut off after the protective underscore was added, so two plates got the same file name and one silently replaced the other in the ZIP.
+
 - **Antigravity review of #2932 (energy chain):** the pieces have their exact CAD bodies right after a file is opened, a change made on the card while the chain is still rebuilding is no longer dropped, and length and pin play follow the unit (mm or inches).
 
 - **Antigravity review of #2927 and #2928:** Framing (F, the view cube's frame-all) fits a part into what the properties panel leaves open, the zoom buttons aim at the middle of that open part, a mouse released outside the window no longer keeps the view from gliding, and the 3D mouse comes back after **Through 3DxWare** is ticked and unticked in quick succession.

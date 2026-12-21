@@ -77,7 +77,9 @@ export function projectExportFileName(projectName: string, format: ProjectExport
 export function projectNameWithSuffix(projectName: string, suffix: string) {
   const tail = `${/^\s/.test(suffix) ? " " : ""}${cleanExportName(suffix)}`;
   const room = Math.max(1, MAX_EXPORT_BASE_LENGTH - tail.length);
-  const head = sliceStartSafe(cleanExportName(projectName), room).replace(/[. ]+$/g, "");
+  const base = cleanExportName(projectName);
+  // Adding the Windows prefix after truncation would push the plate number past the limit.
+  const head = sliceStartSafe(WINDOWS_RESERVED_NAME.test(base + tail) ? `_${base}` : base, room).replace(/[. ]+$/g, "");
   return `${head || "layerling design"}${tail}`;
 }
 
