@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { MOLD_DEFAULTS, moldForSolid, normalizeMoldOptions, type MoldOptions } from "@/lib/moldTool";
+import { slipMold } from "@/lib/slipMold";
 
 const kernel = (async () => { const k = await Module(); k.setup(); return k; })();
 const scene = (body: any) => body.rotate([-90, 0, 0]);
@@ -106,6 +107,56 @@ describe("audit gp29-03: slip mold thick base, split plates, and clip counts", (
       assembled.delete?.();
       plates.forEach((p) => p.delete?.());
       res.parts.forEach((p) => p.solid.delete?.());
+    }
+  }, 120000);
+
+  it("keeps default straight Math.PI / 2 base-plate cuts unchanged when no through-hole opens", async () => {
+    const { k, body } = await pot();
+    const upright = body.rotate([90, 0, 0]);
+    const soundCases: Array<[string, { sides: number; turn: number; keySize: number; caseWall: number; plate: [number, number, number]; thickBase: boolean }]> = [
+      ["2 sides turn 0 key 6 wall 2 plate 120 thick (socket on butt cut s=0)", { sides: 2, turn: 0, keySize: 6, caseWall: 2, plate: [120, 120, 0], thickBase: true }],
+      ["3 sides turn 0 key 12 wall 8 plate 200 bossed (socket on butt cut s=0)", { sides: 3, turn: 0, keySize: 12, caseWall: 8, plate: [200, 200, 0], thickBase: false }],
+      ["3 sides turn 5 key 6 wall 8 plate 170 bossed (shallow socket below plateMid)", { sides: 3, turn: 5, keySize: 6, caseWall: 8, plate: [170, 170, 0], thickBase: false }],
+    ];
+    try {
+      for (const [label, extra] of soundCases) {
+        const created: { delete?: () => void }[] = [];
+        try {
+          const res = slipMold(k, created, upright, {
+            base: true,
+            baseSeam: 8,
+            clayShrinkage: 8,
+            plasterExpansion: 0.21,
+            plaster: 30,
+            spare: 30,
+            keys: true,
+            keyFit: 0.3,
+            make: "cases",
+            clips: "printed",
+            fitTest: false,
+            play: 0.25,
+            straps: true,
+            spout: false,
+            ...extra,
+          });
+          const plates = res.parts.filter((part) => part.name === "basePlate");
+          expect(plates.length, `${label} split`).toBeGreaterThan(1);
+          const step = 360 / plates.length;
+          plates.forEach((part, idx) => {
+            expect(part.turn?.[0], `${label} piece ${idx + 1} turn[0]`).toBe(180);
+            expect(part.turn?.[1], `${label} piece ${idx + 1} turn[1]`).toBe(0);
+            expect(part.turn?.[2], `${label} piece ${idx + 1} straight Math.PI/2 cut`).toBeCloseTo(180 + (idx + 0.5) * step, 6);
+          });
+          const assembled = k.Manifold.union(plates.map((part) => part.solid));
+          expect(projectionHoleAreas(assembled), `${label} daylight through-holes`).toEqual([]);
+          assembled.delete?.();
+        } finally {
+          created.forEach((item) => item.delete?.());
+        }
+      }
+    } finally {
+      upright.delete?.();
+      body.delete?.();
     }
   }, 120000);
 

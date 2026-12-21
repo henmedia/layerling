@@ -1428,79 +1428,144 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     const plateTurn: [number, number, number] = plateOnTop ? [180, 0, 0] : [0, 0, 0];
     let plates = [{ solid: plate, middle: Math.PI / 2 }];
     if (ringName === "baseRing") {
-      // Keep radial cuts and their [0, LAP + LAP_PLAY] lap zones clear of base key sockets so no lap play slot opens a through-hole.
-      const baseKeys = knobsOf === -1
-        ? keys.filter((key) => key.knobOn === -1).map((key) => {
-          const kbox = key.knob.boundingBox();
-          return {
-            x: (kbox.min[0] + kbox.max[0]) / 2,
-            y: (kbox.min[1] + kbox.max[1]) / 2,
-            r: Math.max(kbox.max[0] - kbox.min[0], kbox.max[1] - kbox.min[1]) / 2,
-          };
-        })
-        : [];
-      const cutClearance = (angle: number) => {
-        const ca = Math.cos(angle);
-        const sa = Math.sin(angle);
-        let best = Infinity;
-        for (const k of baseKeys) {
-          if (k.x * ca + k.y * sa + k.r <= 0) continue;
-          const s = -k.x * sa + k.y * ca;
-          const margin = s < 0 ? -s - k.r : s > LAP + LAP_PLAY ? s - (LAP + LAP_PLAY) - k.r : -k.r;
-          if (margin < best) best = margin;
-        }
-        return best;
-      };
-      const baseCuts = (count: number) => {
-        const step = (2 * Math.PI) / count;
-        const uniform = (start: number) => Array.from({ length: count + 1 }, (_, k) => start + k * step);
-        const plain = uniform(Math.PI / 2);
-        if (!baseKeys.length || plain.slice(0, count).every((angle) => cutClearance(angle) >= 0.5)) return plain;
-        const samples = Math.max(36, Math.round(360 / count));
-        let bestStart = Math.PI / 2;
-        let bestHits = Infinity;
-        let bestClear = -Infinity;
-        for (let i = 0; i < samples; i += 1) {
-          const start = Math.PI / 2 + (i * step) / samples;
-          let hits = 0;
-          let minClear = Infinity;
-          for (let k = 0; k < count; k += 1) {
-            const c = cutClearance(start + k * step);
-            if (c < 0.5) hits += 1;
-            if (c < minClear) minClear = c;
-          }
-          if (hits < bestHits || (hits === bestHits && minClear > bestClear)) {
-            bestHits = hits;
-            bestClear = minClear;
-            bestStart = start;
-          }
-        }
-        const cuts = uniform(bestStart);
-        if (bestHits === 0) return cuts;
-        const minGap = Math.asin(Math.min(0.95, (LAP + LAP_PLAY + 1) / (2 * LAP)));
-        const deg = Math.PI / 180;
-        for (let k = 0; k < count; k += 1) {
-          if (cutClearance(cuts[k]) >= 0.5) continue;
-          const prev = k === 0 ? cuts[count - 1] - 2 * Math.PI : cuts[k - 1];
-          const lo = prev + minGap;
-          const hi = cuts[k + 1] - minGap;
-          if (lo > hi) continue;
-          for (let d = 1; d <= 90; d += 1) {
-            const hit = [cuts[k] + d * deg, cuts[k] - d * deg].find((c) => c >= lo && c <= hi && cutClearance(c) >= 0.5);
-            if (hit !== undefined) {
-              cuts[k] = hit;
-              if (k === 0) cuts[count] = hit + 2 * Math.PI;
-              break;
+      const plateSize = sizeOf(plate, plateTurn);
+      if (!fitsXY(plateSize[0], plateSize[1])) {
+        const plateMid = plateOnTop ? joint + plateW / 2 : joint - plateW / 2;
+        const uniform = (count: number, start: number) => Array.from({ length: count + 1 }, (_, k) => start + (k * 2 * Math.PI) / count);
+        const allFit = (pieces: { solid: ManifoldSolid; middle: number }[]) =>
+          pieces.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); });
+        // Only base key sockets that reach plateMid can meet the outer-half lap play gap and open a daylight through-hole.
+        const deepKeys: { x: number; y: number; r: number }[] = [];
+        if (knobsOf === -1) {
+          for (const key of keys) {
+            if (key.knobOn !== -1) continue;
+            const kbox = key.knob.boundingBox();
+            if (plateOnTop ? kbox.max[2] <= plateMid : kbox.min[2] >= plateMid) continue;
+            const cut = key.knob.slice(plateMid);
+            try {
+              if (cut.isEmpty()) continue;
+              const b = cut.bounds();
+              deepKeys.push({
+                x: (b.min[0] + b.max[0]) / 2,
+                y: (b.min[1] + b.max[1]) / 2,
+                r: Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]) / 2,
+              });
+            } finally {
+              cut.delete?.();
             }
           }
         }
-        return cuts;
-      };
-      const plateSize = sizeOf(plate, plateTurn);
-      if (!fitsXY(plateSize[0], plateSize[1])) {
+        const hasPlanHole = (pieces: { solid: ManifoldSolid }[]) => {
+          const projs = pieces.map((piece) => piece.solid.project());
+          try {
+            const combined = runtime.CrossSection.union(projs);
+            try {
+              const polys = combined.toPolygons() as unknown as [number, number][][];
+              for (const poly of polys) {
+                let area = 0;
+                for (let i = 0; i < poly.length; i += 1) {
+                  const a = poly[i];
+                  const b = poly[(i + 1) % poly.length];
+                  area += (a[0] * b[1] - b[0] * a[1]) / 2;
+                }
+                if (area < -1e-4) return true;
+              }
+              return false;
+            } finally {
+              combined.delete?.();
+            }
+          } finally {
+            for (const proj of projs) proj.delete?.();
+          }
+        };
+        const near = 2 * LAP;
+        const rectDist = (x: number, y: number, x0: number, x1: number, y0: number, y1: number) => {
+          const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0;
+          const dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
+          return Math.hypot(dx, dy);
+        };
+        const gapClearance = (angle: number) => {
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+          let best = Infinity;
+          for (const k of deepKeys) {
+            const r = k.x * ca + k.y * sa;
+            const s = -k.x * sa + k.y * ca;
+            const d1 = rectDist(r, s, near - LAP_PLAY, Infinity, LAP, LAP + LAP_PLAY);
+            const d2 = rectDist(r, s, near - LAP_PLAY, near, 0, LAP);
+            const margin = Math.min(d1, d2) - k.r;
+            if (margin < best) best = margin;
+          }
+          return best;
+        };
+        const clearCuts = (count: number) => {
+          const step = (2 * Math.PI) / count;
+          const samples = Math.max(72, Math.round(360 / count));
+          let bestStart = Math.PI / 2;
+          let bestHits = Infinity;
+          let bestClear = -Infinity;
+          for (let i = 0; i < samples; i += 1) {
+            const start = Math.PI / 2 + (i * step) / samples;
+            let hits = 0;
+            let minClear = Infinity;
+            for (let k = 0; k < count; k += 1) {
+              const c = gapClearance(start + k * step);
+              if (c < 0.5) hits += 1;
+              if (c < minClear) minClear = c;
+            }
+            if (hits < bestHits || (hits === bestHits && minClear > bestClear)) {
+              bestHits = hits;
+              bestClear = minClear;
+              bestStart = start;
+            }
+          }
+          const cuts = uniform(count, bestStart);
+          if (bestHits === 0) return cuts;
+          const minGap = Math.asin(Math.min(0.95, (LAP + LAP_PLAY + 1) / (2 * LAP)));
+          const deg = Math.PI / 180;
+          for (let k = 0; k < count; k += 1) {
+            if (gapClearance(cuts[k]) >= 0.5) continue;
+            const prev = k === 0 ? cuts[count - 1] - 2 * Math.PI : cuts[k - 1];
+            const lo = prev + minGap;
+            const hi = cuts[k + 1] - minGap;
+            if (lo > hi) continue;
+            let fallbackAngle = cuts[k];
+            let fallbackClear = gapClearance(cuts[k]);
+            let found = false;
+            for (let d = 1; d <= 90; d += 1) {
+              for (const c of [cuts[k] + d * deg, cuts[k] - d * deg]) {
+                if (c < lo || c > hi) continue;
+                const clear = gapClearance(c);
+                if (clear >= 0.5) {
+                  cuts[k] = c;
+                  if (k === 0) cuts[count] = c + 2 * Math.PI;
+                  found = true;
+                  break;
+                }
+                if (clear > fallbackClear) {
+                  fallbackClear = clear;
+                  fallbackAngle = c;
+                }
+              }
+              if (found) break;
+            }
+            if (!found && fallbackAngle !== cuts[k]) {
+              cuts[k] = fallbackAngle;
+              if (k === 0) cuts[count] = fallbackAngle + 2 * Math.PI;
+            }
+          }
+          return cuts;
+        };
         for (let count = 2; count <= 8; count += 1) {
-          plates = flatPieces(plate, baseCuts(count), true, plateOnTop ? joint + plateW / 2 : joint - plateW / 2, plateOnTop);
-          if (plates.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); })) break;
+          plates = flatPieces(plate, uniform(count, Math.PI / 2), true, plateMid, plateOnTop);
+          const fits = allFit(plates);
+          if (!fits && count < 8) continue;
+          if (!deepKeys.length || !hasPlanHole(plates)) break;
+          const nudged = flatPieces(plate, clearCuts(count), true, plateMid, plateOnTop);
+          if (!hasPlanHole(nudged) && (allFit(nudged) || count === 8)) {
+            plates = nudged;
+            break;
+          }
         }
       }
     }
