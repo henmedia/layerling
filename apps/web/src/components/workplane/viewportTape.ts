@@ -308,6 +308,54 @@ export function tapeMeshFaces(mesh: THREE.Mesh) {
 export type TapeRim = { center: THREE.Vector3; radius: number; normal: THREE.Vector3; open?: boolean; inner?: number };
 
 const tapeRimCache = new WeakMap<THREE.Vector3[][], Array<TapeRim | null>>();
+const tapeCadEdgeRimCache = new WeakMap<THREE.Object3D, { key: string; rims: TapeRim[] }>();
+
+/**
+ * The closed round and regular-polygon rims across a selected exact body's separate CAD display edges:
+ * each OCCT edge is its own `THREE.Line`, so straight sides of a polygon hole or two half-circle arcs
+ * only form a closed rim when read together.
+ */
+function tapeCadEdgeRims(parent: THREE.Object3D, lines: readonly THREE.Line[]): TapeRim[] {
+  const first = lines[0];
+  const last = lines[lines.length - 1];
+  const firstPos = first.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+  const lastPos = last.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+  const key = `${lines.length}:${first.geometry.uuid}:${firstPos?.version ?? 0}:${last.geometry.uuid}:${lastPos?.version ?? 0}:${first.matrixWorld.elements.join(",")}`;
+  const cached = tapeCadEdgeRimCache.get(parent);
+  if (cached && cached.key === key) return cached.rims;
+  const rims: TapeRim[] = [];
+  const openPaths: THREE.Vector3[][] = [];
+  const openSegments: Array<[THREE.Vector3, THREE.Vector3]> = [];
+  for (const child of lines) {
+    const position = child.geometry.getAttribute("position");
+    if (!position || position.count < 2) continue;
+    for (const points of tapeWorldPaths(child, position)) {
+      if (points.length >= 4 && roundEdgeMeasure(points)?.full) {
+        const circle = circleOfEdgePoints(points);
+        if (circle) {
+          rims.push({ center: circle.center, radius: circle.radius, normal: circle.normal });
+          continue;
+        }
+      }
+      if (points.length >= 2) {
+        openPaths.push(points);
+        for (let index = 0; index + 1 < points.length; index += 1) {
+          openSegments.push([points[index], points[index + 1]]);
+        }
+      }
+    }
+  }
+  if (openSegments.length > 0) {
+    for (const chained of chainTapeLineSegments(openSegments)) {
+      if (chained.length < 4 || !roundEdgeMeasure(chained)?.full) continue;
+      const circle = circleOfEdgePoints(chained);
+      if (circle) rims.push({ center: circle.center, radius: circle.radius, normal: circle.normal });
+    }
+    regularPolygonLoops(openPaths).forEach((loop) => rims.push({ center: loop.center, radius: loop.radius, normal: loop.normal, inner: loop.inner }));
+  }
+  tapeCadEdgeRimCache.set(parent, { key, rims });
+  return rims;
+}
 
 /** The closed round edges among a line's edge paths, kept with the paths, which stay while the line and its matrix do. */
 function tapePathRims(paths: THREE.Vector3[][]) {
@@ -532,24 +580,37 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   const isPerspective = state.camera instanceof THREE.PerspectiveCamera;
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
   const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number; screenRadius: number }> = [];
+  const considerRim = (rim: TapeRim, target: THREE.Object3D) => {
+    if (!notClipped(rim.center)) return;
+    if (holesOnly) {
+      const sight = isPerspective ? rim.center.clone().sub(cameraPosition).normalize() : viewDirection;
+      if (Math.abs(rim.normal.dot(sight)) < HOLE_EDGE_ON_SINE) return;
+    }
+    const centre = screenOf(rim.center);
+    const side = screenOf(rim.center.clone().addScaledVector(cameraRight, rim.radius));
+    if (!centre || !side) return;
+    const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
+    const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
+    if (distance > screenRadius + edgeReach) return;
+    rims.push({ rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius });
+  };
   targets.forEach((target) => {
+    const cadByParent = new Map<THREE.Object3D, THREE.Line[]>();
     tapeLinesOf(target, allEdges).forEach((child) => {
+      if (child.userData.cadDisplayEdge && child.parent) {
+        const group = cadByParent.get(child.parent);
+        if (group) group.push(child);
+        else cadByParent.set(child.parent, [child]);
+        return;
+      }
       const position = child.geometry.getAttribute("position");
       if (!position || position.count < 4) return;
       tapePathRims(tapeWorldPaths(child, position)).forEach((rim) => {
-        if (!rim || !notClipped(rim.center)) return;
-        if (holesOnly) {
-          const sight = isPerspective ? rim.center.clone().sub(cameraPosition).normalize() : viewDirection;
-          if (Math.abs(rim.normal.dot(sight)) < HOLE_EDGE_ON_SINE) return;
-        }
-        const centre = screenOf(rim.center);
-        const side = screenOf(rim.center.clone().addScaledVector(cameraRight, rim.radius));
-        if (!centre || !side) return;
-        const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
-        const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
-        if (distance > screenRadius + edgeReach) return;
-        rims.push({ rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius });
+        if (rim) considerRim(rim, target);
       });
+    });
+    cadByParent.forEach((cadLines, parent) => {
+      tapeCadEdgeRims(parent, cadLines).forEach((rim) => considerRim(rim, target));
     });
   });
   // Of two round one middle in one plane, the smaller: the hole in a nut, not the nut's own outline.
@@ -564,12 +625,19 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   let rimFound: Found | null = null;
   // A polygon only as the rim of a hole: the top of a box or a prism has the middle of its face already.
   // With holesOnly, solid cylinder/boss caps are left out too so flat faces keep their own placement snap (#2926).
-  const seen = rims.slice(0, 4).filter((entry) => !worldPointHidden(entry.rim.center, state, undefined, surfaces())
-    && ((!holesOnly && entry.rim.inner === undefined) || (entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))));
-  const first = seen[0];
-  // Of the rims seen, the first; or a rim of the same hole in front of it, about as near the pointer.
-  const chosen = first ? seen.reduce((best, entry) => (entry.target === first.target && coaxial(first.rim, entry.rim)
-    && Math.abs(entry.distance - first.distance) <= 2 && entry.depth < best.depth ? entry : best), first) : undefined;
+  // Walk past hidden or closed rims instead of truncating at 4, stopping once no coaxial front rim can still be within 2 px.
+  const needsOpen = (rim: TapeRim) => holesOnly || rim.inner !== undefined;
+  let first: (typeof rims)[number] | undefined;
+  let chosen: (typeof rims)[number] | undefined;
+  for (const entry of rims) {
+    if (first && Math.round(entry.distance) - Math.round(first.distance) > 3) break;
+    if (first && (entry.target !== first.target || !coaxial(first.rim, entry.rim) || Math.abs(entry.distance - first.distance) > 2 || entry.depth >= chosen!.depth)) continue;
+    if (needsOpen(entry.rim) && entry.rim.open === false) continue;
+    if (worldPointHidden(entry.rim.center, state, undefined, surfaces())) continue;
+    if (needsOpen(entry.rim) && !(entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))) continue;
+    if (!first) first = entry;
+    chosen = entry;
+  }
   for (const entry of chosen ? [chosen] : []) {
     entry.rim.open ??= tapeRimOpen(entry.target, entry.rim);
     rimFound = {

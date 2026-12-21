@@ -200,4 +200,127 @@ describe("Audit gp26-01: hole-centre placement snap (#2926)", () => {
     expect(body).toContain("aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES)");
     expect(body).toContain("state.camera instanceof THREE.PerspectiveCamera");
   });
+
+  it("does not drop a visible hole behind 4 hidden rims or closed polygon/cylinder rims", () => {
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+    camera.position.set(0, 200, 0);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(0, 0, 0);
+
+    // 4 hidden rims (two stacked plates with holes behind an opaque wall) slightly closer to the pointer than the front hole.
+    const plate = plateWithHoleShape("plate", { x: 0, z: 0, elevation: 10, holeR: 6, size: 60, thickness: 4 });
+    const wall = {
+      id: "wall", name: "Wall", kind: "box", color: "#555555",
+      x: 0, z: 0, elevation: 6, size: 60, width: 60, depth: 60, height: 2, rotation: 0,
+    } as WorkplaneShape;
+    const back1 = plateWithHoleShape("back1", { x: 0.5, z: 0, elevation: 0, holeR: 5, thickness: 2 });
+    const back2 = plateWithHoleShape("back2", { x: 0.5, z: 0, elevation: 3, holeR: 5, thickness: 2 });
+    const stateHidden = makeState([plate, wall, back1, back2], camera);
+    const backScreen = screenOf(stateHidden, new THREE.Vector3(0.5, 5, 0));
+    const foundHidden = tapeCentresNear(stateHidden, ["plate", "wall", "back1", "back2"], backScreen.x, backScreen.y, true, true, { holesOnly: true }).snap?.candidate;
+    expect(foundHidden?.attachment?.shapeId).toBe("plate");
+    expect(foundHidden?.centre).toBe("hole");
+    expect(foundHidden?.y).toBeCloseTo(14, 4);
+
+    // Also in tape measure mode (rimsOnly = false): visible hole must still be offered.
+    const tapeFound = tapeCentresNear(stateHidden, ["plate", "wall", "back1", "back2"], backScreen.x, backScreen.y, true, false).snap?.candidate;
+    expect(tapeFound?.attachment?.shapeId).toBe("plate");
+    expect(tapeFound?.centre).toBe("hole");
+
+    // 2 plain cubes (4 closed square polygons) stacked under a plate with a hole.
+    const cube1 = { id: "c1", name: "C1", kind: "box", color: "#888888", x: 0.5, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20, rotation: 0 } as WorkplaneShape;
+    const cube2 = { id: "c2", name: "C2", kind: "box", color: "#888888", x: 0.5, z: 0, elevation: 22, size: 20, width: 20, depth: 20, height: 20, rotation: 0 } as WorkplaneShape;
+    const topPlate = plateWithHoleShape("top", { x: 0, z: 0, elevation: 44, holeR: 6, thickness: 4 });
+    const stateCubes = makeState([cube1, cube2, topPlate], camera);
+    const pt = screenOf(stateCubes, new THREE.Vector3(0.5, 48, 0));
+    const foundOverCubes = tapeCentresNear(stateCubes, ["c1", "c2", "top"], pt.x, pt.y, true, true, { holesOnly: true }).snap?.candidate;
+    expect(foundOverCubes?.attachment?.shapeId).toBe("top");
+    expect(foundOverCubes?.centre).toBe("hole");
+    expect(foundOverCubes?.y).toBeCloseTo(48, 4);
+  });
+
+  it("finds hexagon and split-arc circular holes on selected exact bodies with cadDisplayEdges", () => {
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+    camera.position.set(0, 140, 60);
+    camera.lookAt(0, 3, 0);
+
+    // 1. Hexagonal hole: 6 separate 2-vertex cadDisplayEdges on top and bottom.
+    const hexOutline = new THREE.Shape([
+      new THREE.Vector2(-30, -30),
+      new THREE.Vector2(30, -30),
+      new THREE.Vector2(30, 30),
+      new THREE.Vector2(-30, 30),
+    ]);
+    const hex = new THREE.Path();
+    for (let i = 0; i <= 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2;
+      if (i === 0) hex.moveTo(8 * Math.cos(a), 8 * Math.sin(a));
+      else hex.lineTo(8 * Math.cos(a), 8 * Math.sin(a));
+    }
+    hexOutline.holes.push(hex);
+    const hexGeom = new THREE.ExtrudeGeometry(hexOutline, { depth: 6, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    const hexPositions = Array.from(hexGeom.getAttribute("position").array);
+    const hexEdges: Array<{ id: number; points: number[] }> = [];
+    let eid = 1;
+    for (const y of [0, 6]) {
+      for (let i = 0; i < 6; i += 1) {
+        const a1 = (i / 6) * Math.PI * 2;
+        const a2 = ((i + 1) / 6) * Math.PI * 2;
+        hexEdges.push({ id: eid++, points: [8 * Math.cos(a1), y, -8 * Math.sin(a1), 8 * Math.cos(a2), y, -8 * Math.sin(a2)] });
+      }
+    }
+    const hexPlate = {
+      id: "hexPlate", name: "HexPlate", kind: "mesh", color: "#d41721",
+      x: 0, z: 0, elevation: 0, size: 60, width: 60, depth: 60, height: 6, rotation: 0,
+      importedMesh: { positions: hexPositions, baseWidth: 60, baseDepth: 60, baseHeight: 6, triangleCount: hexPositions.length / 9, sourceFormat: "json" },
+      cadDisplayEdges: hexEdges,
+      cadDisplayEdgesVersion: 2 as const,
+    } as WorkplaneShape;
+
+    const stateHexSel = makeState([hexPlate], camera, new Set(["hexPlate"]));
+    const atTop = screenOf(stateHexSel, new THREE.Vector3(0, 6, 0));
+    const hexSpot = tapeCentresNear(stateHexSel, ["hexPlate"], atTop.x, atTop.y, true, true, { holesOnly: true }).snap?.candidate;
+    expect(hexSpot?.centre).toBe("hole");
+    expect(hexSpot?.y).toBeCloseTo(6, 4);
+
+    // 2. Circular hole split into two 180-degree cadDisplayEdge arcs.
+    const roundPlate = plateWithHoleShape("splitCircle", { x: 0, z: 0, elevation: 0, holeR: 6, thickness: 6 });
+    const arcPoints = (y: number, start: number, end: number) => {
+      const pts: number[] = [];
+      for (let s = 0; s <= 16; s += 1) {
+        const a = start + ((end - start) * s) / 16;
+        pts.push(6 * Math.cos(a), y, 6 * Math.sin(a));
+      }
+      return pts;
+    };
+    const splitShape = {
+      ...roundPlate,
+      cadDisplayEdges: [
+        { id: 1, points: arcPoints(6, 0, Math.PI) },
+        { id: 2, points: arcPoints(6, Math.PI, Math.PI * 2) },
+        { id: 3, points: arcPoints(0, 0, Math.PI) },
+        { id: 4, points: arcPoints(0, Math.PI, Math.PI * 2) },
+      ],
+      cadDisplayEdgesVersion: 2 as const,
+    } as WorkplaneShape;
+    const stateSplitSel = makeState([splitShape], camera, new Set(["splitCircle"]));
+    const splitSpot = tapeCentresNear(stateSplitSel, ["splitCircle"], atTop.x, atTop.y, true, true, { holesOnly: true }).snap?.candidate;
+    expect(splitSpot?.centre).toBe("hole");
+    expect(splitSpot?.y).toBeCloseTo(6, 4);
+
+    // 3. Positive control: full-circle single cadDisplayEdge still works when selected.
+    const fullCircleShape = {
+      ...roundPlate,
+      id: "fullCircle",
+      cadDisplayEdges: [
+        { id: 1, points: arcPoints(6, 0, Math.PI * 2) },
+        { id: 2, points: arcPoints(0, 0, Math.PI * 2) },
+      ],
+      cadDisplayEdgesVersion: 2 as const,
+    } as WorkplaneShape;
+    const stateFullSel = makeState([fullCircleShape], camera, new Set(["fullCircle"]));
+    const fullSpot = tapeCentresNear(stateFullSel, ["fullCircle"], atTop.x, atTop.y, true, true, { holesOnly: true }).snap?.candidate;
+    expect(fullSpot?.centre).toBe("hole");
+    expect(fullSpot?.y).toBeCloseTo(6, 4);
+  });
 });
