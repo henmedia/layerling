@@ -16,6 +16,51 @@ const P = BRAILLE_PUNCTUATION;
 const NUM = BRAILLE_NUMBER_SIGN;
 const G1 = BRAILLE_LETTER_SIGN;
 const CAP = BRAILLE_CAPITAL_SIGN;
+const TERM: BrailleCell[] = [[6], [3]];
+
+/** Exact pre-audit main encoder (from commit 08b21ee39) for old-vs-new comparison on texts that were already right. */
+function encodeBrailleMain(text: string): { lines: BrailleCell[][]; skipped: string[] } {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const rawLines = normalized.split("\n");
+  const lines: BrailleCell[][] = [];
+  const skipped: string[] = [];
+  const skippedSeen = new Set<string>();
+  for (const rawLine of rawLines) {
+    const cells: BrailleCell[] = [];
+    let inNumber = false;
+    for (const ch of rawLine) {
+      if (ch >= "0" && ch <= "9") {
+        if (!inNumber) {
+          cells.push(NUM);
+          inNumber = true;
+        }
+        cells.push(D[ch]);
+      } else if (ch >= "a" && ch <= "z") {
+        if (inNumber) {
+          if (ch <= "j") cells.push(G1);
+          inNumber = false;
+        }
+        cells.push(L[ch]);
+      } else if (ch >= "A" && ch <= "Z") {
+        const lower = ch.toLowerCase();
+        if (inNumber) {
+          if (lower <= "j") cells.push(G1);
+          inNumber = false;
+        }
+        cells.push(CAP);
+        cells.push(L[lower]);
+      } else if (ch in P) {
+        inNumber = false;
+        cells.push(P[ch]);
+      } else if (!skippedSeen.has(ch)) {
+        skippedSeen.add(ch);
+        skipped.push(ch);
+      }
+    }
+    lines.push(cells);
+  }
+  return { lines, skipped };
+}
 
 describe("Audit gp27-06: UEB Grade 1 numeric mode (ICEB Rules of Unified English Braille, Section 6)", () => {
   it("continues numeric mode across decimal points and commas between digits (UEB 6.2.1)", () => {
@@ -92,5 +137,212 @@ describe("Audit gp27-06: UEB Grade 1 numeric mode (ICEB Rules of Unified English
     for (const [input, expected] of cases) {
       expect(encodeBraille(input).lines, input).toEqual(expected);
     }
+  });
+});
+
+describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified English Braille, Section 8)", () => {
+  it("uses single capital sign (dot 6) for single capital letters (UEB 8.3.1)", () => {
+    // UEB 8.3.1: a single capital letter takes one dot-6 cell, matching main.
+    expect(encodeBraille("A").lines).toEqual([[CAP, L.a]]);
+    expect(encodeBraille("Braille").lines).toEqual([[CAP, L.b, L.r, L.a, L.i, L.l, L.l, L.e]]);
+    expect(encodeBraille("McDonald").lines).toEqual([[CAP, L.m, L.c, CAP, L.d, L.o, L.n, L.a, L.l, L.d]]);
+    expect(encodeBraille("iPhone").lines).toEqual([[L.i, CAP, L.p, L.h, L.o, L.n, L.e]]);
+    expect(encodeBraille("U.S.A.").lines).toEqual([[CAP, L.u, P["."], CAP, L.s, P["."], CAP, L.a, P["."]]]);
+    expect(encodeBraille("A-B").lines).toEqual([[CAP, L.a, P["-"], CAP, L.b]]);
+    expect(encodeBraille("A B C").lines).toEqual([[CAP, L.a, P[" "], CAP, L.b, P[" "], CAP, L.c]]);
+  });
+
+  it("uses capitalised word indicator (dots 6, 6) for words of two or more capitals and terminates at non-alphabetic symbols (UEB 8.4.1, 8.4.2, 8.7.1)", () => {
+    // UEB 8.4.1: two or more consecutive capitals take dots 6, 6.
+    expect(encodeBraille("OK").lines).toEqual([[CAP, CAP, L.o, L.k]]);
+    expect(encodeBraille("EXIT").lines).toEqual([[CAP, CAP, L.e, L.x, L.i, L.t]]);
+    // Two capitalised words (< 3) each take dots 6, 6, not a passage indicator (UEB 8.4.1 & 8.5.2).
+    expect(encodeBraille("HELLO WORLD").lines).toEqual([
+      [CAP, CAP, L.h, L.e, L.l, L.l, L.o, P[" "], CAP, CAP, L.w, L.o, L.r, L.l, L.d],
+    ]);
+    // UEB 8.4.2: non-alphabetic punctuation (!, ', -) terminates capitalised word mode.
+    expect(encodeBraille("NO ENTRY!").lines).toEqual([
+      [CAP, CAP, L.n, L.o, P[" "], CAP, CAP, L.e, L.n, L.t, L.r, L.y, P["!"]],
+    ]);
+    expect(encodeBraille("DON'T").lines).toEqual([
+      [CAP, CAP, L.d, L.o, L.n, P["'"], CAP, L.t],
+    ]);
+    expect(encodeBraille("CO-OP").lines).toEqual([
+      [CAP, CAP, L.c, L.o, P["-"], CAP, CAP, L.o, L.p],
+    ]);
+    expect(encodeBraille("O'BRIEN").lines).toEqual([
+      [CAP, L.o, P["'"], CAP, CAP, L.b, L.r, L.i, L.e, L.n],
+    ]);
+    // UEB 8.7.1: capitalised word indicator sits immediately before the first capital letter (after '(').
+    expect(encodeBraille("(EXIT)").lines).toEqual([[P["("], CAP, CAP, L.e, L.x, L.i, L.t, P[")"]]]);
+    // UEB 8.4.1: applies to the remainder of a letters-sequence (myAPP).
+    expect(encodeBraille("myAPP").lines).toEqual([[L.m, L.y, CAP, CAP, L.a, L.p, L.p]]);
+    // UEB 6.3.1, 6.5.2 & 8.4.1: capitalised word indicator terminates numeric mode without grade-1 indicator.
+    expect(encodeBraille("10AM").lines).toEqual([[NUM, D["1"], D["0"], CAP, CAP, L.a, L.m]]);
+    expect(encodeBraille("2ND").lines).toEqual([[NUM, D["2"], CAP, CAP, L.n, L.d]]);
+    // Only two capitalised words separated by a number -> word mode, not a passage (UEB 8.5.2).
+    expect(encodeBraille("ROOM 101 OPEN").lines).toEqual([
+      [CAP, CAP, L.r, L.o, L.o, L.m, P[" "], NUM, D["1"], D["0"], D["1"], P[" "], CAP, CAP, L.o, L.p, L.e, L.n],
+    ]);
+    // Skipped characters inside an all-caps word are omitted without splitting the word.
+    const skippedWord = encodeBraille("GRÜSSE");
+    expect(skippedWord.skipped).toEqual(["Ü"]);
+    expect(skippedWord.lines).toEqual([[CAP, CAP, L.g, L.r, L.s, L.s, L.e]]);
+  });
+
+  it("inserts capitals terminator (dots 6, 3) when a capitalised run returns to lowercase mid-word (UEB 8.4.1, 8.4.2, 8.6.1)", () => {
+    expect(encodeBraille("ABCs").lines).toEqual([[CAP, CAP, L.a, L.b, L.c, ...TERM, L.s]]);
+    expect(encodeBraille("CDs").lines).toEqual([[CAP, CAP, L.c, L.d, ...TERM, L.s]]);
+    expect(encodeBraille("GIFTwrap").lines).toEqual([
+      [CAP, CAP, L.g, L.i, L.f, L.t, ...TERM, L.w, L.r, L.a, L.p],
+    ]);
+    expect(encodeBraille("HTTPServer").lines).toEqual([
+      [CAP, CAP, L.h, L.t, L.t, L.p, L.s, ...TERM, L.e, L.r, L.v, L.e, L.r],
+    ]);
+  });
+
+  it("uses capitalised passage indicator (dots 6, 6, 6) and terminator (dots 6, 3) for three or more capitalised words (UEB 8.5.1-8.5.3, 8.6.1-8.6.2, 8.7.1)", () => {
+    // UEB 8.5.1-8.5.3: 3+ consecutive capitalised words.
+    expect(encodeBraille("DO NOT ENTER").lines).toEqual([
+      [CAP, CAP, CAP, L.d, L.o, P[" "], L.n, L.o, L.t, P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM],
+    ]);
+    // UEB 8.5.2 & 8.6.1-8.6.2: punctuation inside and at end of passage.
+    expect(encodeBraille("CAUTION: WET PAINT!").lines).toEqual([
+      [
+        CAP, CAP, CAP,
+        L.c, L.a, L.u, L.t, L.i, L.o, L.n, P[":"], P[" "],
+        L.w, L.e, L.t, P[" "],
+        L.p, L.a, L.i, L.n, L.t, ...TERM, P["!"],
+      ],
+    ]);
+    // UEB 8.6.2 & 8.7.1: nested cleanly inside paired parentheses.
+    expect(encodeBraille("(DO NOT ENTER)").lines).toEqual([
+      [P["("], CAP, CAP, CAP, L.d, L.o, P[" "], L.n, L.o, L.t, P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM, P[")"]],
+    ]);
+    // Embedded capitalised passage in a mixed-case sentence (UEB 8.5 rulebook example).
+    expect(encodeBraille("Please KEEP OFF THE GRASS now.").lines).toEqual([
+      [
+        CAP, L.p, L.l, L.e, L.a, L.s, L.e, P[" "],
+        CAP, CAP, CAP, L.k, L.e, L.e, L.p, P[" "], L.o, L.f, L.f, P[" "], L.t, L.h, L.e, P[" "], L.g, L.r, L.a, L.s, L.s, ...TERM,
+        P[" "], L.n, L.o, L.w, P["."],
+      ],
+    ]);
+    // Passage starting with single-letter word "I" (UEB 8.5.2 example: "I WILL NOT!").
+    expect(encodeBraille("I WILL NOT!").lines).toEqual([
+      [CAP, CAP, CAP, L.i, P[" "], L.w, L.i, L.l, L.l, P[" "], L.n, L.o, L.t, ...TERM, P["!"]],
+    ]);
+    // Apostrophe inside a passage does not terminate passage mode (UEB 8.5.2 & 8.5.3).
+    expect(encodeBraille("DON'T DO THAT").lines).toEqual([
+      [CAP, CAP, CAP, L.d, L.o, L.n, P["'"], L.t, P[" "], L.d, L.o, P[" "], L.t, L.h, L.a, L.t, ...TERM],
+    ]);
+    // Two separate passages on one line.
+    expect(encodeBraille("DO NOT ENTER; keep out; STOP RIGHT HERE").lines).toEqual([
+      [
+        CAP, CAP, CAP, L.d, L.o, P[" "], L.n, L.o, L.t, P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM, P[";"], P[" "],
+        L.k, L.e, L.e, L.p, P[" "], L.o, L.u, L.t, P[";"], P[" "],
+        CAP, CAP, CAP, L.s, L.t, L.o, L.p, P[" "], L.r, L.i, L.g, L.h, L.t, P[" "], L.h, L.e, L.r, L.e, ...TERM,
+      ],
+    ]);
+    // UEB 8.5.6: separate lines (headings/labels) are capitalised separately.
+    expect(encodeBraille("MAIN OFFICE\nSECOND FLOOR").lines).toEqual([
+      [CAP, CAP, L.m, L.a, L.i, L.n, P[" "], CAP, CAP, L.o, L.f, L.f, L.i, L.c, L.e],
+      [CAP, CAP, L.s, L.e, L.c, L.o, L.n, L.d, P[" "], CAP, CAP, L.f, L.l, L.o, L.o, L.r],
+    ]);
+  });
+
+  it("handles numbers inside and around capitalised passages accurately (UEB 6.2.1, 6.5.2, 8.5.2, 8.7.1)", () => {
+    // Decimal number inside a 3-word passage.
+    expect(encodeBraille("ROOM 3.5 IS OPEN").lines).toEqual([
+      [
+        CAP, CAP, CAP, L.r, L.o, L.o, L.m, P[" "],
+        NUM, D["3"], P["."], D["5"], P[" "],
+        L.i, L.s, P[" "], L.o, L.p, L.e, L.n, ...TERM,
+      ],
+    ]);
+    // Inside a passage, no dot-6 precedes A in 5A, so A-J after a digit needs grade-1 dots 56 (UEB 6.5.2).
+    expect(encodeBraille("ROOM 5A IS OPEN").lines).toEqual([
+      [
+        CAP, CAP, CAP, L.r, L.o, L.o, L.m, P[" "],
+        NUM, D["5"], G1, L.a, P[" "],
+        L.i, L.s, P[" "], L.o, L.p, L.e, L.n, ...TERM,
+      ],
+    ]);
+    // K-Z inside a passage after a digit does not need dots 56 (UEB 6.5.2).
+    expect(encodeBraille("ROOM 5K IS OPEN").lines).toEqual([
+      [
+        CAP, CAP, CAP, L.r, L.o, L.o, L.m, P[" "],
+        NUM, D["5"], L.k, P[" "],
+        L.i, L.s, P[" "], L.o, L.p, L.e, L.n, ...TERM,
+      ],
+    ]);
+    // UEB 8.7.1: passage starting on 5A places dots 6,6,6 right before A, terminating numeric mode (no dots 56).
+    expect(encodeBraille("5A ROOM IS OPEN").lines).toEqual([
+      [
+        NUM, D["5"], CAP, CAP, CAP, L.a, P[" "],
+        L.r, L.o, L.o, L.m, P[" "], L.i, L.s, P[" "], L.o, L.p, L.e, L.n, ...TERM,
+      ],
+    ]);
+    // Leading and trailing pure numbers stay outside the passage.
+    expect(encodeBraille("3.5 DO NOT ENTER 1,000").lines).toEqual([
+      [
+        NUM, D["3"], P["."], D["5"], P[" "],
+        CAP, CAP, CAP, L.d, L.o, P[" "], L.n, L.o, L.t, P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM,
+        P[" "], NUM, D["1"], P[","], D["0"], D["0"], D["0"],
+      ],
+    ]);
+  });
+
+  it("matches main bit-identically across 10,000 random texts that were already right", () => {
+    // Seeded PRNG generating texts without multi-capital runs, without ./, inside numbers,
+    // without leading decimals .digit, and without uppercase A-J right after digits.
+    let seed = 0x5eed2706;
+    const next = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed;
+    };
+    const words = [
+      "Braille", "Hello", "World", "Toy", "Line", "Room", "Floor", "Exit", "Open",
+      "a", "b", "c", "j", "k", "m", "z", "the", "and", "of", "in", "to", "for",
+      "McDonald", "iPhone", "Grüße", "Käse", "123", "4a", "5j", "5k", "12:30", "1-2",
+      "7", "0", "42", "99", "A", "B", "I", "X", "€5", "äöü",
+    ];
+    const seps = [" ", " ", " ", " ", ", ", ". ", ": ", "; ", "! ", "? ", "\n", " - ", " (", ") "];
+
+    let compared = 0;
+    let diffs = 0;
+    for (let i = 0; i < 10_000; i += 1) {
+      const count = 1 + (next() % 8);
+      let text = "";
+      let prevWasSingleCap = false;
+      let singleCapRun = 0;
+      for (let w = 0; w < count; w += 1) {
+        let token = words[next() % words.length];
+        // Avoid 5+ consecutive single-capital tokens (which legitimately form a 5-letter passage).
+        const isSingleCap = /^[A-Z]$/.test(token);
+        if (isSingleCap && singleCapRun >= 2) token = "the";
+        if (isSingleCap) singleCapRun += 1;
+        else if (!/^[0-9:.-]+$/.test(token)) singleCapRun = 0;
+        if (w > 0) {
+          let sep = seps[next() % seps.length];
+          // Avoid joining two single capitals without space or creating leading decimal ".digit".
+          if (prevWasSingleCap && /^[A-Z]/.test(token) && sep.trim() === "") sep = " ";
+          if (sep.endsWith(".") && /^[0-9]/.test(token)) sep = ". ";
+          text += sep;
+        }
+        text += token;
+        prevWasSingleCap = isSingleCap;
+      }
+      const actual = encodeBraille(text);
+      const expected = encodeBrailleMain(text);
+      compared += 1;
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        diffs += 1;
+        if (diffs === 1) {
+          expect(actual, `first diff on ${JSON.stringify(text)}`).toEqual(expected);
+        }
+      }
+    }
+    expect(compared).toBe(10_000);
+    expect(diffs).toBe(0);
   });
 });

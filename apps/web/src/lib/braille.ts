@@ -209,12 +209,99 @@ export type BrailleEncoded = {
   skipped: string[];
 };
 
+const BRAILLE_CAPITALS_TERMINATOR: readonly BrailleCell[] = [[6], [3]];
+
 function isAsciiDigit(ch: string | undefined): boolean {
   return ch !== undefined && ch >= "0" && ch <= "9";
 }
 
+function isAsciiLower(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "a" && ch <= "z";
+}
+
+function isAsciiUpper(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "A" && ch <= "Z";
+}
+
 function isAsciiLetter(ch: string | undefined): boolean {
-  return ch !== undefined && ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z"));
+  return isAsciiLower(ch) || isAsciiUpper(ch);
+}
+
+type CapitalisedPassage = { start: number; end: number };
+
+/**
+ * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.3, 8.6.1, 8.7.1):
+ * maximal spans of 3+ space-delimited all-caps symbols-sequences (allowing neutral numbers/punctuation inside,
+ * trimmed to the first and last capital letter) where passage mode does not add extra indicator cells over single signs.
+ */
+function findCapitalisedPassages(line: string): CapitalisedPassage[] {
+  type Token = {
+    firstUpper: number;
+    lastUpper: number;
+    upperCount: number;
+    lowerCount: number;
+    indicatorCells: number;
+  };
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] === " ") {
+      i += 1;
+      continue;
+    }
+    let firstUpper = -1;
+    let lastUpper = -1;
+    let upperCount = 0;
+    let lowerCount = 0;
+    let indicatorCells = 0;
+    let upperRun = 0;
+    while (i < line.length && line[i] !== " ") {
+      const ch = line[i];
+      if (isAsciiUpper(ch)) {
+        if (firstUpper < 0) firstUpper = i;
+        lastUpper = i;
+        upperCount += 1;
+        upperRun += 1;
+      } else {
+        if (upperRun > 0) {
+          indicatorCells += upperRun === 1 ? 1 : 2;
+          upperRun = 0;
+        }
+        if (isAsciiLower(ch)) lowerCount += 1;
+      }
+      i += 1;
+    }
+    if (upperRun > 0) indicatorCells += upperRun === 1 ? 1 : 2;
+    tokens.push({ firstUpper, lastUpper, upperCount, lowerCount, indicatorCells });
+  }
+
+  const passages: CapitalisedPassage[] = [];
+  let idx = 0;
+  while (idx < tokens.length) {
+    if (tokens[idx].lowerCount > 0) {
+      idx += 1;
+      continue;
+    }
+    let runStart = idx;
+    while (idx < tokens.length && tokens[idx].lowerCount === 0) idx += 1;
+    let runEnd = idx - 1;
+    while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
+    while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+    if (runStart > runEnd) continue;
+
+    let allCapsWords = 0;
+    let nonPassageCells = 0;
+    for (let k = runStart; k <= runEnd; k += 1) {
+      if (tokens[k].upperCount > 0) {
+        allCapsWords += 1;
+        nonPassageCells += tokens[k].indicatorCells;
+      }
+    }
+    if (allCapsWords >= 3 && nonPassageCells >= 5) {
+      passages.push({ start: tokens[runStart].firstUpper, end: tokens[runEnd].lastUpper });
+    }
+  }
+  return passages;
 }
 
 /** Encodes multi-line text into Grade 1 English braille cells. Unknown characters are omitted and reported in `skipped`. */
@@ -236,28 +323,61 @@ export function encodeBraille(text: string): BrailleEncoded {
       }
     }
 
+    const passages = findCapitalisedPassages(cleanLine);
+    let passageIndex = 0;
+    let inPassage = false;
     const cells: BrailleCell[] = [];
     let inNumber = false;
+
     for (let i = 0; i < cleanLine.length; i += 1) {
+      if (passageIndex < passages.length && i === passages[passageIndex].start) {
+        // UEB 8.5.1 & 8.7.1: capitalised passage indicator (dots 6, 6, 6) immediately before the first capital letter.
+        // UEB 6.3.1: capital indicator also terminates numeric mode.
+        cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+        inNumber = false;
+        inPassage = true;
+      }
+
       const ch = cleanLine[i];
-      if (ch >= "0" && ch <= "9") {
+      if (isAsciiDigit(ch)) {
         if (!inNumber) {
           cells.push(BRAILLE_NUMBER_SIGN);
           inNumber = true;
         }
         cells.push(BRAILLE_DIGITS[ch]);
-      } else if (ch >= "a" && ch <= "z") {
+      } else if (isAsciiLower(ch)) {
         if (inNumber) {
           // UEB 6.5.2: lowercase a-j immediately following a digit, period or comma in numeric mode needs dots 56.
           if (ch <= "j") cells.push(BRAILLE_LETTER_SIGN);
           inNumber = false;
         }
         cells.push(BRAILLE_LETTERS[ch]);
-      } else if (ch >= "A" && ch <= "Z") {
-        // UEB 6.3.1 & 6.5.2: capital indicator (dot 6) terminates numeric mode; no grade-1 indicator precedes A-J.
-        inNumber = false;
-        cells.push(BRAILLE_CAPITAL_SIGN);
-        cells.push(BRAILLE_LETTERS[ch.toLowerCase()]);
+      } else if (isAsciiUpper(ch)) {
+        if (inPassage) {
+          const lower = ch.toLowerCase();
+          if (inNumber) {
+            // Inside a capitalised passage, no dot-6 cell precedes the letter, so A-J after a digit/./, needs dots 56 (UEB 6.5.2).
+            if (lower <= "j") cells.push(BRAILLE_LETTER_SIGN);
+            inNumber = false;
+          }
+          cells.push(BRAILLE_LETTERS[lower]);
+        } else {
+          let end = i + 1;
+          while (end < cleanLine.length && isAsciiUpper(cleanLine[end])) end += 1;
+          // UEB 6.3.1 & 6.5.2: capital indicator (dot 6 or dots 6, 6) terminates numeric mode; no grade-1 indicator precedes A-J.
+          inNumber = false;
+          if (end - i === 1) {
+            // UEB 8.3.1: single capital letter takes dot 6.
+            cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_LETTERS[ch.toLowerCase()]);
+          } else {
+            // UEB 8.4.1: sequence of 2+ capitals takes the capitalised word indicator (dots 6, 6).
+            cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+            for (let k = i; k < end; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+            // UEB 8.4.2 & 8.6.1: returning to lowercase mid-word requires the capitals terminator (dots 6, 3).
+            if (isAsciiLower(cleanLine[end])) cells.push(...BRAILLE_CAPITALS_TERMINATOR);
+            i = end - 1;
+          }
+        }
       } else if (inNumber && (ch === "." || ch === ",")) {
         // UEB 6.2.1: full stop (decimal point) and comma continue numeric mode.
         cells.push(BRAILLE_PUNCTUATION[ch]);
@@ -270,6 +390,13 @@ export function encodeBraille(text: string): BrailleEncoded {
         // UEB 6.3.1: spaces, colons, hyphens and other punctuation terminate numeric mode.
         inNumber = false;
         cells.push(BRAILLE_PUNCTUATION[ch]);
+      }
+
+      if (inPassage && i === passages[passageIndex].end) {
+        // UEB 8.5.3, 8.6.1 & 8.6.2: capitals terminator (dots 6, 3) immediately after the final capitalised letter.
+        cells.push(...BRAILLE_CAPITALS_TERMINATOR);
+        inPassage = false;
+        passageIndex += 1;
       }
     }
     lines.push(cells);
