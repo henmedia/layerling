@@ -11498,7 +11498,6 @@ export function WorkplaneViewport({
   const focusSelection = useCallback((): boolean => {
     const state = threeRef.current;
     if (!state) return false;
-    stopCameraTurn(state);
     // The real selection, not renderSelectionIds: the workplane and edge tools hide
     // the outline while they are open, but the objects are still what to look at.
     const bounds = selectionBounds(state, selectedIdsRef.current);

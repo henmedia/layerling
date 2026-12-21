@@ -559,9 +559,9 @@ function cameraBasisForDirection(direction: THREE.Vector3, cameraUp: THREE.Vecto
   };
 }
 
-/** Zooms to a box from the side the camera looks from now (F). */
+/** Zooms to a box from the side the camera looks from now (F), after finishing any view-cube turn under way. */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
-  stopCameraTurn(state);
+  if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
   const center = bounds.getCenter(new THREE.Vector3());
   const boundsSpan = bounds.getSize(new THREE.Vector3()).length();
   const radius = Math.max(boundsSpan / 2, 0.5);
