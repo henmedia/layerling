@@ -485,4 +485,4 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi.
 - {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj.
 
-Okvir sledi nastavitvam. Vlečenje okvirja del le raztegne in potem ne ustreza več drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
+Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.

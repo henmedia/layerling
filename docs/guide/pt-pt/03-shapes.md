@@ -485,4 +485,4 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade.
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua.
 
-A caixa segue as definições. Arrastar a caixa só estica a peça, e então ela já não encaixa noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
+A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.

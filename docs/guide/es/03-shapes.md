@@ -485,4 +485,4 @@ Encaja en los tetones de las piezas de construcción que ya tienes.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad.
 - {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo.
 
-El recuadro sigue los ajustes. Arrastrar el recuadro solo estira la pieza, y entonces ya no encaja en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
+El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.

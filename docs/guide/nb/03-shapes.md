@@ -485,4 +485,4 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det.
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk.
 
-Rammen følger innstillingene. Drar du i rammen, strekkes delen bare, og da passer den ikke lenger på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
+Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse, tar delen nærmeste hele knotter og plater, så den aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.

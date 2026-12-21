@@ -485,4 +485,4 @@ Zaten sahip olduğun yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} her şeyi iki katına çıkarır, {{ui:brick.scale.mini}} yarıya indirir.
 - {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar: önce 2 × 2 bir blok yazdırın ve elinizdeki bloklarda deneyin. Çok sıkıysa 0,05 artırın; çok gevşekse azaltın.
 
-Çerçeve ayarları izler. Çerçeveyi sürüklemek parçayı yalnızca uzatır ve bu durumda diğer bloklara artık oturmaz. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.
+Çerçeve ayarları izler. Çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.

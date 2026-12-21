@@ -485,4 +485,4 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę.
 - {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz.
 
-Ramka podąża za ustawieniami. Przeciąganie ramki tylko rozciąga część i wtedy nie pasuje już do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
+Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.

@@ -487,4 +487,4 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det.
 - {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den.
 
-Rammen følger indstillingerne. Trækker du i rammen, strækkes delen kun, og så passer den ikke længere på andre klodser. Print klodser med knopperne opad og uden støtter.
+Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrelse, tager delen de nærmeste hele knopper og plader, så den aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.

@@ -485,4 +485,4 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
 
-Kotak mengikut tetapan. Menyeret kotak hanya meregangkan bahagian itu, dan ia tidak lagi muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.

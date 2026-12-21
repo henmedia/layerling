@@ -485,4 +485,4 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} kaksinkertaistaa kaiken, {{ui:brick.scale.mini}} puolittaa sen.
 - {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
 
-Kehys seuraa asetuksia. Kehyksen vetäminen vain venyttää osaa, eikä se sen jälkeen enää sovi muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
+Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.

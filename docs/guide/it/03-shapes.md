@@ -485,4 +485,4 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza.
 - {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo.
 
-Il riquadro segue le impostazioni. Trascinando il riquadro il pezzo si limita a stirarsi e poi non si incastra più sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
+Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.

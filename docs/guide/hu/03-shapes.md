@@ -485,4 +485,4 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez.
 - {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd.
 
-A keret követi a beállításokat. A keret húzása csak nyújtja az alkatrészt, és akkor már nem illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
+A keret követi a beállításokat. A keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.

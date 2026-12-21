@@ -485,4 +485,4 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux.
 - {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez.
 
-Le cadre suit les réglages. Tirer sur le cadre ne fait qu'étirer la pièce, qui ne s'adapte alors plus aux autres briques. Imprimez les briques tenons vers le haut, sans supports.
+Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.

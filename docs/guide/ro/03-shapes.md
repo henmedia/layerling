@@ -485,4 +485,4 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește.
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează.
 
-Cadrul urmează setările. Tragerea cadrului doar întinde piesa și apoi ea nu se mai potrivește pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
+Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
