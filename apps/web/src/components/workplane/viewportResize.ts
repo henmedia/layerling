@@ -8,7 +8,8 @@ import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfini
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
-import { brailleSizeAlong, brailleSizedPatch } from "@/lib/brailleResize";
+import { brailleLayout } from "@/lib/braille";
+import { brailleFromSize, brailleSizeAlong, brailleSizedPatch } from "@/lib/brailleResize";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -874,13 +875,16 @@ export function resizeKeepingProportionsFromHeight(
   const least = Math.max(0, ...items.map(({ startShape }) => {
     const own = leastOwnSizes(startShape);
     if (own) return Math.max(own.height / startShape.height, own.width / shapeWidth(startShape), own.depth / shapeDepth(startShape));
-    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity") return 0;
+    const braillePlate = startShape.kind === "braille" && startShape.braillePlate !== false && !startShape.importedMesh && !startShape.cadBrep && !startShape.groupedShapes?.length;
+    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity" && !braillePlate) return 0;
     const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
     const size = startShape.kind === "pulley"
       ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
       : startShape.kind === "bearing"
         ? bearingFootprint({ ...startShape, ...bearingFromSize(startShape, small) })
-        : gridfinityFootprintPatch({ ...startShape, ...small });
+        : braillePlate
+          ? brailleLayout({ ...startShape, ...brailleFromSize(startShape, small) })
+          : gridfinityFootprintPatch({ ...startShape, ...small });
     return Math.max(size.height / startShape.height, size.width / shapeWidth(startShape), size.depth / shapeDepth(startShape));
   }));
   const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
