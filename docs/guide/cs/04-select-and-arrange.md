@@ -60,7 +60,7 @@ Přichytávání funguje i při změně velikosti: když táhneš za boční úc
 
 Nebo táhněte za červenou či zelenou šipku nahoře na výběru: posouvá jen ve směru X nebo jen ve směru Y a tvar sleduje myš po této přímce i v pohledu z nízkého úhlu, kde volné tažení uteče daleko. Šipky se přichytávají jako při tažení, [[Alt]] přichytávání vypne a ujetou vzdálenost pak můžete kliknout a zadat přesně.
 
-Přidržíte-li [[Alt]] už před zahájením tažení, přesouváte kopii jako v Tinkercadu. Originál zůstane a kopie dopadne na místo uvolnění. Stisknutí [[Alt]] až během tažení pozastaví přichytávání k objektům, zůstane jen krok mřížky. I kopie se začne přichytávat po uvolnění [[Alt]] během pohybu. Trvale přichytávání vypnete přes {{ui:inspector.objectSnap}} v nabídce mřížky vpravo dole nebo v nastavení. Na běžné pracovní rovině se přichytávají posouvání, boční a rohové úchyty; zvedání a úchyt na horní stěně ne.
+Přidržíte-li [[Alt]] už před zahájením tažení, přesouváte kopii jako v Tinkercadu. Originál zůstane a kopie dopadne na místo uvolnění. Stisknutí [[Alt]] až během tažení pozastaví přichytávání k objektům, zůstane jen krok mřížky. I kopie se začne přichytávat po uvolnění [[Alt]] během pohybu. Trvale přichytávání vypnete přes {{ui:inspector.objectSnap}} v nabídce mřížky vpravo dole nebo v nastavení. Na běžné pracovní rovině se přichytávají posouvání, boční a rohové úchyty i zvedání modrou šipkou a výškové úchyty nahoře a zespodu: zvedání a výškové úchyty se výškově přichytávají ke spodní straně, středu a horní straně ostatních těles (v této výšce se zobrazí obrys a při zapnutém {{ui:inspector.snapHighlight}} i průsvitná plocha); při zvedání přichytávání pozastaví [[Alt]], u výškových úchytů ho vypíná {{ui:inspector.keepProportions}}.
 
 ## Zarovnání
 

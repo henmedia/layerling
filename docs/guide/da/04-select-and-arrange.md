@@ -62,7 +62,7 @@ Hold [[Shift]] mens du trækker for at holde flytningen på én akse: formen fø
 
 Eller træk i den røde eller grønne pil oven på markeringen: den flytter kun langs X eller kun langs Y, og formen følger musen langs den linje, også i en lav visning, hvor frit træk løber langt væk. Pilene snapper som ved træk, [[Alt]] slipper, og bagefter kan du klikke på den tilbagelagte afstand og skrive den nøjagtige værdi.
 
-Med [[Alt]] allerede holdt når trækket begynder, trækker du en kopi, som i Tinkercad: formen bliver hvor den er, og kopien lander hvor du slap. At trykke [[Alt]] først på vejen pauserer snap; formen følger så kun gitteret. En kopi snapper også først når du slipper [[Alt]] på vejen. For at slå snap helt fra, brug gittermenuen nederst til højre ({{ui:inspector.objectSnap}}) eller indstillingerne. På det almindelige arbejdsplan snapper flytning, sidehåndtagene og hjørnehåndtagene, ikke løft og håndtaget på overfladen.
+Med [[Alt]] allerede holdt når trækket begynder, trækker du en kopi, som i Tinkercad: formen bliver hvor den er, og kopien lander hvor du slap. At trykke [[Alt]] først på vejen pauserer snap; formen følger så kun gitteret. En kopi snapper også først når du slipper [[Alt]] på vejen. For at slå snap helt fra, brug gittermenuen nederst til højre ({{ui:inspector.objectSnap}}) eller indstillingerne. På det almindelige arbejdsplan snapper flytning, side- og hjørnehåndtagene samt løft med den blå pil og højdehåndtagene på over- og undersiden: løft og højdehåndtag snapper i højden til bund, midte og top på andre kroppe (med et omrids i den højde og en gennemsigtig flade, når {{ui:inspector.snapHighlight}} er slået til); [[Alt]] pauserer snap under løft, og {{ui:inspector.keepProportions}} slår det fra på højdehåndtagene.
 
 ## Justering
 
