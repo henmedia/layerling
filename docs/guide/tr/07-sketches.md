@@ -354,6 +354,8 @@ Artık duvarlar hem dıştan hem içten eğimlidir. Koniklik tüm dış hattı �
 
 {{ui:sketch.addImage}} ile eskizin altına dilediğiniz zaman, hatta ilk çizgiden bile önce bir fotoğraf veya çizim yerleştirip üzerinden geçebilirsiniz. Resmin boyutunu, opaklığını ve konumunu ayarlayabilirsiniz. Resim tam yerine oturduğunda, çizim yaparken yanlışlıkla kaydırmamak için [[Ctrl]]+[[L]] ile kilitleyin. Kilitli bir resim aradan çekilir: tıklamalar altından geçer; böylece üzerindeki çizgileri ve noktaları seçebilir ve üzerlerinden seçim çerçevesi sürükleyebilirsiniz. Köşesindeki asma kilit tek tıkla kilidi açar; [[Alt]]+tıklama ise kilidi açmadan resmi seçer. Sağ kenardaki ayarları resmi kapatıyorsa başlık çubuğundan tutup sürükleyerek kenara alın; başlık çubuğuna çift tıkladığınızda yeniden yerine sabitlenir.
 
+{{ui:sketch.imageBrightness}} ve {{ui:sketch.imageContrast}}, soluk veya karanlık bir fotoğrafın elle üzerinden çizilmesini kolaylaştırır. Yalnızca görüntülemeyi değiştirir; resmin kendisini ve otomatik izlemenin okuduğunu değiştirmez.
+
 {{ui:sketch.imageAlign}} altında düz çekilmemiş bir fotoğrafı hizalayabilirsiniz:
 
 - **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22,5° adımlara, dışında ise tam derecelere kilitlenir.

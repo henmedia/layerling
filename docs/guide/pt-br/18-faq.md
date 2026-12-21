@@ -130,6 +130,12 @@ Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estav
 
 Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Clicar em um lado do cubo de visualização trava a vista. Como girar livremente?
+
+Por padrão, clicar em um lado do cubo de visualização ou pressionar [[1]] a [[6]] mantém a vista plana naquele lado até você soltar com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferir girar a vista livremente na hora, abra as configurações e em {{ui:workspace.appearance}} desative {{ui:workspace.viewCubeLocksSideView}}. Vale para todos os projetos neste navegador.
+
+Saiba mais: [Aparência: a vista](chapter:view-and-workplane#appearance-the-view)
+
 ### Por que duas faces niveladas cintilam, ou como vejo se duas faces estão niveladas?
 
 Abra as configurações e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por padrão ela fica em {{ui:workspace.flushFacesHatch}}, que evita a cintilação em faces niveladas e destaca com hachura diagonal calma as faces planas sobrepostas de corpos selecionados em relação aos outros corpos visíveis (malhas muito finas acima de 20.000 triângulos são ignoradas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma visualização estável sem nenhuma marca, ou {{ui:workspace.flushFacesFlicker}} para voltar à cintilação anterior (que varia conforme a placa de vídeo e o navegador).

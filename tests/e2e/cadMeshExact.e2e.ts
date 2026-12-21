@@ -371,12 +371,14 @@ describe("making a mesh exact", () => {
   // within 8 seconds now, so the time here is too short for the ring on purpose.
   it("keeps to the time it is given", () => {
     const fine = { linearDeflection: 0.002, angularDeflection: 0.05 };
+    let timedOut = 0;
     for (const shape of [cad.makeTorus(20, 6), cad.makeSphere(10)]) {
       const mesh = cad.tessellate(shape, fine);
       const started = performance.now();
       try {
         exactSolidFromMesh(cad, mesh.positions, mesh.indices, { budgetMs: 2000, refuseFreeform: true });
       } catch (error) {
+        timedOut += 1;
         // Out of time, not free-form: what the search had not reached yet is not the mesh's fault (PR #2048).
         expect(String(error)).toContain(EXACT_MESH_TIME_MESSAGE);
         expect(exactMeshFreeformShare(String(error))).toBeNull();
@@ -385,6 +387,7 @@ describe("making a mesh exact", () => {
       // machine may be busy: about half a second over on the ring's 180,000 triangles, three times that allowed.
       expect(performance.now() - started).toBeLessThan(6000);
     }
+    expect(timedOut).toBeGreaterThanOrEqual(1);
   });
 
   it("says when the time ran out, and only then", () => {

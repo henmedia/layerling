@@ -25,6 +25,7 @@ import {
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/viewportScene";
+import { applyViewCentre } from "@/components/workplane/viewCentre";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
@@ -171,7 +172,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       pendingCloseTimers.delete(popup);
     }
     const remember = () => {
-      if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      if (popup.closed) return;
+      try {
+        writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      } catch {
+        // Cross-origin popup: keep closing cleanly without storing placement.
+      }
     };
     const closeWithEditor = () => {
       remember();
@@ -249,8 +255,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       setContainer(null);
       const timer = window.setTimeout(() => {
         if (pendingCloseTimers.get(popup) === timer) pendingCloseTimers.delete(popup);
-        if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
-        popup.close();
+        remember();
+        try {
+          popup.close();
+        } catch {
+          // Popup already gone or inaccessible.
+        }
       });
       pendingCloseTimers.set(popup, timer);
     };
@@ -260,7 +270,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
   useEffect(() => {
     const host = hostRef.current;
     const main = threeRef.current;
-    if (!container || !host || !main) return;
+    if (!container || !host || !main || popup.closed) return;
 
     const canvas = popup.document.createElement("canvas");
     installSafariBufferUploads();
@@ -277,7 +287,9 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     host.appendChild(canvas);
 
     // It opens looking where the 3D view looks.
+    // Nothing lies over this window, so the shift the main view has for its properties panel does not come along.
     const camera = main.camera.clone();
+    applyViewCentre(camera, main.renderer.domElement.clientWidth, main.renderer.domElement.clientHeight, 0);
     const controls = new OrbitControls(camera, canvas);
     installDragZoom(controls);
     controls.minDistance = main.controls.minDistance;

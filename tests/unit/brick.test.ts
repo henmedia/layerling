@@ -170,11 +170,14 @@ describe("building bricks", () => {
     const stretched = shape({ x: 10, z: 5, elevation: 3, rotation: 90, rotationX: 30, rotationZ: 15 } as never);
     stretched.width *= 2;
     stretched.size = stretched.width;
+    // An unrelated setting keeps a legacy stretched brick's size; a size change snaps it to whole studs and plates.
+    const unrelated = { ...stretched, ...brickSettingsPatch(stretched, { brickHollow: false }) } as WorkplaneShape;
+    expect(unrelated.width).toBeCloseTo(stretched.width, 6);
+    foot(unrelated).forEach((value, i) => expect(value).toBeCloseTo(foot(stretched)[i], 6));
     const patch = brickSettingsPatch(stretched, { brickLength: 6, brickPlates: 1 });
     const after = { ...stretched, ...patch } as WorkplaneShape;
     expect(after.brickLength).toBe(6);
-    // The old box stretched the part to twice its length; the new one keeps that.
-    expect(after.width).toBeCloseTo(2 * brickNaturalSize({ brickLength: 6 }).width, 6);
+    expect(after.width).toBeCloseTo(brickNaturalSize({ brickLength: 6 }).width, 6);
     expect(after.height).toBeCloseTo(brickNaturalSize({ brickPlates: 1 }).height, 6);
     foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(stretched)[i], 6));
     // Out of range comes back within its limits.

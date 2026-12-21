@@ -66,6 +66,7 @@ export const GUIDE_SECTIONS = {
   textLayers: { chapter: "text", "pt-br": "camadas-e-etiquetas-de-nome", de: "schichten-und-namensschilder", en: "layers-and-name-tags", nl: "lagen-en-naambordjes", ru: "sloi-i-birki-s-imenem", cs: "vrstvy-a-jmenovky", sl: "plasti-in-napisi-z-imenom", hu: "retegek-es-nevcimkek", es: "capas-y-placas-con-nombre", sv: "lager-och-namnskyltar" },
   iconTag: { chapter: "text", "pt-br": "etiquetas-de-icone", de: "symbolschilder", en: "icon-tags", nl: "icoonbordjes", ru: "birki-so-znachkom", cs: "stitky-se-symbolem", sl: "simbolne-oznake", hu: "ikoncimkek", es: "placas-con-icono", sv: "ikonskyltar" },
   qrCode: { chapter: "text", "pt-br": "qr-codes", de: "qr-codes", en: "qr-codes", nl: "qr-codes", fr: "codes-qr", ru: "qr-kody", cs: "qr-kody", sl: "kode-qr", hu: "qr-kodok", es: "codigos-qr", sv: "qr-koder" },
+  braille: { chapter: "text", en: "braille", de: "braille", cs: "braillovo-pismo", da: "punktskrift", es: "braille", fi: "pistekirjoitus", fr: "braille", hu: "braille-iras", it: "braille", ms: "braille", nb: "punktskrift", nl: "braille", pl: "pismo-braille-a", "pt-br": "braille", "pt-pt": "braille", ro: "braille", ru: "shrift-braylya", sl: "braillova-pisava", sv: "punktskrift", tr: "braille" },
   myShapes: { chapter: "shapes", "pt-br": "formas-personalizadas", de: "eigene-formen", en: "custom-shapes", nl: "eigen-vormen", ru: "sobstvennye-figury", cs: "vlastni-tvary", sl: "oblike-po-meri", hu: "sajat-alakzatok", es: "formas-personalizadas", sv: "egna-former" },
   newFromSelection: { chapter: "shapes", cs: "novy-navrh-z-vyberu", da: "nyt-design-fra-markering", de: "neuer-entwurf-aus-der-auswahl", en: "new-design-from-selection", es: "nuevo-diseno-desde-la-seleccion", fi: "uusi-malli-valinnasta", fr: "nouveau-projet-depuis-la-selection", hu: "uj-terv-a-kijeloelesbol", it: "nuovo-progetto-dalla-selezione", ms: "reka-bentuk-baharu-daripada-pilihan", nb: "nytt-design-fra-utvalg", nl: "nieuw-ontwerp-uit-selectie", pl: "nowy-projekt-z-zaznaczenia", "pt-br": "novo-projeto-da-selecao", "pt-pt": "novo-desenho-a-partir-da-selecao", ro: "proiect-nou-din-selectie", ru: "novyy-proekt-iz-vydelennogo", sl: "nov-nacrt-iz-izbora", sv: "ny-design-fran-markering", tr: "secimden-yeni-tasar-m" },
   objectList: { chapter: "select", "pt-br": "a-lista-de-objetos", de: "die-objektliste", en: "the-object-list", nl: "de-objectlijst", ru: "spisok-obektov", cs: "seznam-objektu", sl: "seznam-objektov", hu: "az-objektumlista", es: "la-lista-de-objetos", sv: "objektlistan" },
@@ -95,6 +96,7 @@ export const GUIDE_SECTIONS = {
   deleteFace: { chapter: "edges", "pt-br": "excluindo-faces", de: "flaechen-loeschen", en: "deleting-faces", nl: "vlakken-verwijderen", fr: "supprimer-des-faces", ru: "udalenie-graney", cs: "mazani-ploch", sl: "brisanje-ploskev", es: "eliminar-caras", sv: "ta-bort-ytor" },
   threads: { chapter: "threads", "pt-br": "roscas", de: "gewinde", en: "threads", nl: "schroefdraad", ru: "rezba", cs: "zavity", sl: "navoj", hu: "menetek", es: "roscas", sv: "gaengor" },
   gears: { chapter: "threads", "pt-br": "engrenagens", de: "zahnraeder", en: "gears", nl: "tandwielen", ru: "shesterni", cs: "ozubena-kola", sl: "zobniki", hu: "fogaskerekek", es: "engranajes", sv: "kugghjul" },
+  energyChain: { chapter: "threads", ar: "energy-chain", cs: "energeticky-retez", da: "kabelk-de", de: "energiekette", en: "energy-chain", es: "cadena-portacables", fi: "kaapeliketju", fr: "chaine-porte-cables", he: "energy-chain", hu: "energialanc", it: "catena-portacavi", ja: "energy-chain", ko: "energy-chain", ms: "rantai-kabel", nb: "kabelkjede", nl: "kabelrups", pl: "prowadnik-kabli", "pt-br": "esteira-porta-cabos", "pt-pt": "calha-porta-cabos", ro: "lant-portcablu", ru: "kabel-kanal", sl: "energijska-veriga", sv: "kabelkedja", th: "energy-chain", tr: "kablo-zinciri", "zh-cn": "energy-chain", "zh-tw": "energy-chain" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer" },
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft" },
@@ -225,6 +227,7 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   foldingHandle?: unknown;
+  energyChain?: unknown;
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -242,6 +245,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.fan) return "addShape";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
+  if (shape.energyChain) return "energyChain";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.
@@ -291,6 +295,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "gratingPlatform";
     case "brick":
       return "brick";
+    case "braille":
+      return "braille";
     case "archPart":
       return "modelHouses";
     case "honeycomb":

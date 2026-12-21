@@ -130,6 +130,12 @@ Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si pr
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
+### Klik na stranico kocke pogleda zaklene pogled. Kako ga spet prosto vrtim?
+
+Privzeto klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico na kocki ali ponovnim klikom na isto stran. Če želiš pogled takoj prosto vrteti, odpri nastavitve in pod {{ui:workspace.appearance}} izklopi {{ui:workspace.viewCubeLocksSideView}}. Velja za vse zasnove v tem brskalniku.
+
+Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
+
 ### Zakaj dve poravnani ploskvi utripata ali kako vidim, da sta dve ploskvi v isti ravnini?
 
 Odpri nastavitve in pod {{ui:workspace.appearance}} poišči {{ui:workspace.flushFaces}}. Privzeto je nastavljeno na {{ui:workspace.flushFacesHatch}}, kar prepreči utripanje poravnanih ploskev in s poševno šrafuro mirno označi prekrivajoče se ravne ploskve izbranih teles glede na vsa druga vidna telesa (zelo fine mreže z več kot 20.000 trikotniki se preskočijo). Izberi {{ui:workspace.flushFacesCalm}}, če raje delaš z mirnim pogledom brez kakršnihkoli oznak, ali {{ui:workspace.flushFacesFlicker}} za vrnitev prejšnjega utripanja (ki se razlikuje glede na grafično kartico in brskalnik).

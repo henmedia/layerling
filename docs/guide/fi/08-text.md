@@ -222,3 +222,15 @@ Pitäisikö tekstin seurata aaltoa tai osan ääriviivaa ympyrän sijaan? Kytke 
 - Viivalle liian pitkä teksti saa pienemmät kirjaimet. Tiukoissa mutkissa kirjaimet voivat koskettaa toisiaan tai mennä päällekkäin; loivempi mutka tai suurempi {{ui:prop.textSpacing}} auttaa.
 
 Viiva pysyy paikallaan, kun muutat sanoja tai kirjainkokoa. Se näkyy vain, kun teksti on valittuna, eikä se ole koskaan osa mallia.
+
+## Pistekirjoitus
+
+{{ui:shape.braille}} muuntaa tekstin ISO 17049 -standardin mukaisiksi englannin 1. asteen kohopisteiksi. Kirjoita yksi tai useampi rivi kenttään {{ui:braille.text}}: isojen kirjainten merkit, numeromerkit, kirjainmerkit numeroiden jälkeen sekä tavalliset välimerkit lisätään automaattisesti, ja taulukon ulkopuoliset merkit jätetään pois ja mainitaan kentän alla.
+
+Oletusmitat noudattavat ISO 17049 -standardia: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} ja 10,0 mm {{ui:braille.lineSpacing}}. Alueen ulkopuolinen arvo näyttää hiljaisen vihjeen estämättä käyttöä, ja {{ui:braille.resetIso}} palauttaa kaikki viisi standardiarvoihin.
+
+Kun {{ui:braille.plate}} on päällä (oletus), pisteet lepäävät tasaisella levyllä (paksuus 2 mm, reuna 3 mm), jonka voi lisätä malliin viimeisenä vaiheena. Kytke {{ui:braille.plate}} pois, jos haluat pelkät työtasolla seisovat pisteet pintaan yhdistettäviksi.
+
+Pistekirjoitusstandardin suojelemiseksi kokokahvat eivät koskaan venytä pisteitä: kun {{ui:braille.plate}} on päällä, leveyden tai syvyyden vetäminen tai kirjoittaminen muuttaa vain levyä kyseisellä akselilla (ei koskaan pisteruudukkoa pienemmäksi, pisteet pysyvät keskellä) ja korkeuskahva muuttaa vain asetusta {{ui:braille.plateThickness}}. Asetuksen {{ui:braille.text}} muokkaaminen säilyttää mukautetun levyn koon niin kauan kuin pisteet mahtuvat ja suurentaa sitä tarvittaessa; asetuksen {{ui:braille.margin}} muuttaminen palauttaa tasaisen reunan kaikille neljälle sivulle. Kun {{ui:braille.plate}} on pois päältä, kokokahvoja ei näytetä. Kappale on tarkka CAD-kiintokappale pallomaisilla kuvuilla, joten STEP-vienti ja reunatyökalut toimivat siihen suoraan.
+
+> **Vinkki:** Tulosta 0,4 mm suuttimella levy tasaisena tulostusalustalla pisteet ylöspäin — näin pisteistä tulee sileimmät ja helppolukuisimmat.

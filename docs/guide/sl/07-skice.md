@@ -354,6 +354,8 @@ Stene so zdaj poševne zunaj in znotraj. Zožitev spremeni merilo celotnega obri
 
 Z {{ui:sketch.addImage}} položiš fotografijo ali risbo pod skico in jo obrišeš. Nastaviš lahko velikost, prekrivnost in lego. Ko slika leži prav, jo zakleneš s [[Ctrl]]+[[L]], da je pri risanju nehote ne premakneš. Zaklenjena slika je iz poti: kliki gredo skozi njo, torej na njej izbiraš črte in točke ter čez njo povlečeš okvir. Klik na ključavnico v njenem kotu jo odklene; klik z [[Alt]] jo izbere, ne da bi jo odklenil. Če njene nastavitve ob desnem robu zakrivajo sliko, jih povlečeš stran za naslovno vrstico; dvoklik nanjo jih spet zasidra.
 
+{{ui:sketch.imageBrightness}} in {{ui:sketch.imageContrast}} olajšata ročno obrisovanje zbledele ali temne fotografije. Spremenita le prikaz, ne pa same slike ali tega, kar bere samodejno obrisovanje.
+
 Pod {{ui:sketch.imageAlign}} poravnaš fotografijo, ki ni bila posneta naravnost:
 
 - **{{ui:sketch.imageRotation}}:** Zavrti sliko okoli njene sredine, z ukrivljenimi puščicami ob njenih vogalih ali kot številka v stopinjah. S [[Shift]] se puščice zaskočijo v korakih po 15°. V obroču, ki se pokaže med vrtenjem, se zaskočijo po 22,5°, zunaj njega po celih stopinjah.

@@ -182,10 +182,12 @@ describe("flushHatch detection (#2902)", () => {
     const a = boxBody("a", 20, 10, 20, [0, 5, 0]);
     const b = boxBody("b", 10, 8, 10, [0, 6, 0]);
     const res = computeFlushHatch([a, b], ["a"]);
-    const mesh = buildFlushHatchMesh(res);
-    expect(mesh).not.toBeNull();
-    expect(mesh!.renderOrder).toBe(-1);
-    const mat = mesh!.material as THREE.MeshBasicMaterial;
+    const overlay = buildFlushHatchMesh(res);
+    expect(overlay).not.toBeNull();
+    expect(overlay!.children).toHaveLength(1);
+    const mesh = overlay!.children[0] as THREE.Mesh;
+    expect(mesh.renderOrder).toBe(1);
+    const mat = mesh.material as THREE.MeshBasicMaterial;
     expect(mat.transparent).toBe(true);
     expect(mat.depthWrite).toBe(false);
     expect(mat.depthTest).toBe(true);

@@ -281,24 +281,72 @@ describe("hollowing a solid with the real OCCT kernel", () => {
 
   it("builds sharp inner corners when the rounded ones cannot be built (forum 618422)", () => {
     // A traced outline of many short pieces defeated the arc joins at every wall thickness while sharp
-    // joins worked; a kernel whose arc joins always fail stands in for it.
-    const arcsFail = new Proxy(kernel, {
-      get(target, property) {
-        if (property === "shell") {
-          return (solid: ShapeHandle, faces: ShapeHandle[], wall: number, tolerance: number, join: JoinType) => {
-            if (join === JoinType.Arc) throw new Error("the arc joins failed");
-            return target.shell(solid, faces, wall, tolerance, join);
-          };
+    // joins worked; a kernel whose arc joins always fail stands in for it across both the 3D shell/offset
+    // path (front opening) and the 2D outline path (top opening).
+    const makeArcsFail = () => {
+      let arcRejected = 0;
+      let sharpCalls = 0;
+      const proxy = new Proxy(kernel, {
+        get(target, property) {
+          if (property === "shell") {
+            return (solid: ShapeHandle, faces: ShapeHandle[], wall: number, tolerance: number, join: JoinType) => {
+              if (join === JoinType.Arc) {
+                arcRejected += 1;
+                throw new Error("the arc joins failed");
+              }
+              sharpCalls += 1;
+              return target.shell(solid, faces, wall, tolerance, join);
+            };
+          }
+          if (property === "offset") {
+            return (solid: ShapeHandle, distance: number, tolerance: number, join: JoinType) => {
+              if (join === JoinType.Arc) {
+                arcRejected += 1;
+                throw new Error("the arc joins failed");
+              }
+              sharpCalls += 1;
+              return target.offset(solid, distance, tolerance, join);
+            };
+          }
+          if (property === "offsetWire2D") {
+            return (wire: ShapeHandle, distance: number, join: JoinType) => {
+              if (join === JoinType.Arc) {
+                arcRejected += 1;
+                throw new Error("the arc joins failed");
+              }
+              sharpCalls += 1;
+              return target.offsetWire2D(wire, distance, join);
+            };
+          }
+          const value = Reflect.get(target, property) as unknown;
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+      return { proxy, counts: () => ({ arcRejected, sharpCalls }) };
+    };
+    const solid = lShape();
+    try {
+      for (const openings of [["front"] as const, "top" as const]) {
+        const { proxy, counts } = makeArcsFail();
+        const result = shellSolid(proxy, solid, 3, Array.isArray(openings) ? [...openings] : openings, "round");
+        const sharp = shellSolid(kernel, solid, 3, Array.isArray(openings) ? [...openings] : openings, "sharp");
+        try {
+          const { arcRejected, sharpCalls } = counts();
+          expect(arcRejected, String(openings)).toBeGreaterThan(0);
+          expect(sharpCalls, String(openings)).toBeGreaterThan(0);
+          expect(kernel.isValid(result), String(openings)).toBe(true);
+          const types = surfaceTypes(result);
+          expect(types.length, String(openings)).toBeGreaterThan(0);
+          expect(types.every((type) => type === "plane"), String(openings)).toBe(true);
+          expect(kernel.getVolume(result), String(openings)).toBeCloseTo(kernel.getVolume(sharp), 2);
+        } finally {
+          kernel.release(result);
+          kernel.release(sharp);
         }
-        const value = Reflect.get(target, property) as unknown;
-        return typeof value === "function" ? value.bind(target) : value;
-      },
-    });
-    const solid = box();
-    const result = shellSolid(arcsFail, solid, 2, "top", "round");
-    expectHollow(result, 40 * 30 * 20 - 36 * 26 * 18);
-    kernel.release(result);
-    kernel.release(solid);
+      }
+    } finally {
+      kernel.release(solid);
+    }
   });
 
   it("takes sliver faces out of the body before hollowing it (forum 618422)", () => {

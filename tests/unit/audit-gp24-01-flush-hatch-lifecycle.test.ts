@@ -196,7 +196,7 @@ describe("audit gp24-01: collectShapeSurfaceMeshes visibility, modifier lifecycl
     rebuildShapes(state, [a, b], ["a"]);
     syncFlushHatchOverlay(state, true, ["a"]);
 
-    const initialMat = (state.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    const initialMat = (state.flushHatchLayer.children[0].children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
     expect(initialMat.clippingPlanes).toBeNull();
 
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 5);
@@ -207,12 +207,12 @@ describe("audit gp24-01: collectShapeSurfaceMeshes visibility, modifier lifecycl
     // gp24-12 keeps the overlay material across rebuilds (so renderFrame's plate-split clones stay),
     // so force a real recompute with another selection and check the planes, not the material identity.
     syncFlushHatchOverlay(state, true, ["a", "b"]);
-    const rebuiltMat = (state.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    const rebuiltMat = (state.flushHatchLayer.children[0].children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
     expect(rebuiltMat.clippingPlanes).toEqual([plane]);
     // A rebuild from scratch (overlay layer cleared, e.g. by the modifier mode) attaches the plane as well.
     disposeChildren(state.flushHatchLayer);
     syncFlushHatchOverlay(state, true, ["a"]);
-    const freshMat = (state.flushHatchLayer.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    const freshMat = (state.flushHatchLayer.children[0].children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial;
     expect(freshMat).not.toBe(initialMat);
     expect(freshMat.clippingPlanes).toEqual([plane]);
 

@@ -65,69 +65,67 @@ function makeGrating(overrides: Partial<WorkplaneShape>): WorkplaneShape {
 }
 
 describe("grating platform exact solid with many railing posts (Audit gp13-04)", () => {
-  it("builds a 404-post railing well within 10 s and matches the display mesh across railing styles", () => {
-    const variants: Array<{ name: string; overrides: Partial<WorkplaneShape> }> = [
-      {
-        name: "open, midrail + toe plate",
-        overrides: {
-          platformGrating: "open", platformLength: 200, platformWidth: 200, platformFrame: 10,
-          platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
-          platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
-          platformMidrail: true, platformToePlate: true, platformOpening: "none",
-        },
+  const variants: Array<{ name: string; overrides: Partial<WorkplaneShape> }> = [
+    {
+      name: "open, midrail + toe plate",
+      overrides: {
+        platformGrating: "open", platformLength: 200, platformWidth: 200, platformFrame: 10,
+        platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
+        platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
+        platformMidrail: true, platformToePlate: true, platformOpening: "none",
       },
-      {
-        name: "relief, midrail only (no toe plate)",
-        overrides: {
-          platformGrating: "relief", platformLength: 200, platformWidth: 200, platformFrame: 10,
-          platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
-          platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
-          platformMidrail: true, platformToePlate: false, platformOpening: "none",
-        },
+    },
+    {
+      name: "relief, midrail only (no toe plate)",
+      overrides: {
+        platformGrating: "relief", platformLength: 200, platformWidth: 200, platformFrame: 10,
+        platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
+        platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
+        platformMidrail: true, platformToePlate: false, platformOpening: "none",
       },
-      {
-        name: "open, top rail only (no midrail, no toe plate)",
-        overrides: {
-          platformGrating: "open", platformLength: 200, platformWidth: 200, platformFrame: 10,
-          platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
-          platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
-          platformMidrail: false, platformToePlate: false, platformOpening: "none",
-        },
+    },
+    {
+      name: "open, top rail only (no midrail, no toe plate)",
+      overrides: {
+        platformGrating: "open", platformLength: 200, platformWidth: 200, platformFrame: 10,
+        platformBar: 10, platformGap: 50, platformCrossBar: 10, platformCrossSpacing: 50,
+        platformPostSpacing: 2, platformRailFront: true, platformRailBack: true, platformRailLeft: true, platformRailRight: true,
+        platformMidrail: false, platformToePlate: false, platformOpening: "none",
       },
-      {
-        name: "open, rail thicker than frame (comb bottom without toe plate)",
-        overrides: {
-          platformGrating: "open", platformLength: 60, platformWidth: 60, platformFrame: 1,
-          platformBar: 4, platformGap: 12, platformCrossBar: 4, platformCrossSpacing: 15,
-          platformPostSpacing: 5, platformRailThickness: 3, platformRailFront: true, platformRailBack: true, platformRailLeft: false, platformRailRight: false,
-          platformMidrail: true, platformToePlate: false, platformOpening: "none",
-        },
+    },
+    {
+      name: "open, rail thicker than frame (comb bottom without toe plate)",
+      overrides: {
+        platformGrating: "open", platformLength: 60, platformWidth: 60, platformFrame: 1,
+        platformBar: 4, platformGap: 12, platformCrossBar: 4, platformCrossSpacing: 15,
+        platformPostSpacing: 5, platformRailThickness: 3, platformRailFront: true, platformRailBack: true, platformRailLeft: false, platformRailRight: false,
+        platformMidrail: true, platformToePlate: false, platformOpening: "none",
       },
-    ];
+    },
+  ];
 
-    for (const { name, overrides } of variants) {
-      const shape = makeGrating(overrides);
-      const part = cadModifierEnclosureForShape(shape);
-      expect(part, name).not.toBeNull();
-      const mark = cad.checkpoint();
-      try {
-        const t0 = performance.now();
-        const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
-        const ms = Math.round(performance.now() - t0);
-        const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-        const vol = cad.getVolume(solid);
-        const box = cad.getBoundingBox(solid, { precise: true });
-        const disp = meshMetrics(meshForShape(shape));
-        expect(solids.length, name).toBe(1);
-        // Alone 3 to 4.5 s, beside a full parallel test run 14 s; the old join of every post took 14 s alone and past 30 s beside it.
-        expect(ms, `${name} build time (${ms} ms)`).toBeLessThan(25000);
-        expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.005);
-        expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
-        expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
-        expect(Math.abs((box.zmax - box.zmin) - disp.dz), `${name} dz`).toBeLessThan(0.05);
-      } finally {
-        cad.releaseSince(mark);
-      }
+  it.each(variants)("builds a 404-post railing well within 10 s and matches the display mesh ($name)", ({ name, overrides }) => {
+    const shape = makeGrating(overrides);
+    const part = cadModifierEnclosureForShape(shape);
+    expect(part, name).not.toBeNull();
+    const mark = cad.checkpoint();
+    try {
+      const t0 = performance.now();
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
+      const ms = Math.round(performance.now() - t0);
+      const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+      const vol = cad.getVolume(solid);
+      const box = cad.getBoundingBox(solid, { precise: true });
+      const disp = meshMetrics(meshForShape(shape));
+      expect(solids.length, name).toBe(1);
+      // Alone 3 to 4.5 s, beside a full parallel test run 14 s; the old join of every post took 14 s alone and past 30 s beside it.
+      expect(ms, `${name} build time (${ms} ms)`).toBeLessThan(25000);
+      expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.005);
+      expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
+      expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
+      expect(Math.abs((box.zmax - box.zmin) - disp.dz), `${name} dz`).toBeLessThan(0.05);
+    } finally {
+      cad.releaseSince(mark);
     }
   }, 60_000);
 });

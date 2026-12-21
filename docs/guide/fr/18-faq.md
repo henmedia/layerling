@@ -130,6 +130,12 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Cliquer sur une face du cube de vue verrouille la vue. Comment la tourner librement ?
+
+Par défaut, un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
 ### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
 
 Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesHatch}}, ce qui empêche le scintillement des faces alignées et met en évidence par des hachures diagonales calmes les faces planes superposées des corps sélectionnés par rapport aux autres corps visibles (les maillages très fins de plus de 20 000 triangles sont ignorés). Choisissez {{ui:workspace.flushFacesCalm}} si vous préférez une vue calme sans aucun repère, ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).

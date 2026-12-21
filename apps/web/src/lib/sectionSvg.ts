@@ -31,6 +31,8 @@ export type SectionBody = {
   loops: SectionLoop[];
   /** The body is see-through in the 3D view; its filled cut face is then see-through too (#575). */
   seeThrough?: boolean;
+  /** Top-level shape id(s) owning this cut body, used to preview hovered colours on section caps. */
+  ownerIds?: readonly string[];
 };
 
 const AXIS_INDEX: Record<SectionPlaneAxis, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };

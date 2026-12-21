@@ -1,5 +1,6 @@
 "use client";
 
+import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
 import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
@@ -20,6 +21,7 @@ import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
 import { setShapeColors } from "@/lib/shapeColors";
+import { writeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
@@ -34,6 +36,7 @@ import { DEFAULT_SNAP_GRID, normalizeWorkspaceSettings, readWorkspaceDefault, sa
  * not touched here; "Import settings" puts the file on it by itself.
  */
 export function applySettingsFile(file: SettingsFile) {
+  storeViewHabits(file.workspace);
   saveWorkspaceDefault(file.workspace, file.snap);
   setAppTheme(file.browser.theme);
   setToolbarSize(file.browser.toolbarSize);
@@ -68,6 +71,7 @@ export function applySettingsFile(file: SettingsFile) {
     writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
   }
   if (file.browser.fileBackupSettings) writeFileBackupSettings(file.browser.fileBackupSettings);
+  if (file.browser.surfaceTextureDefault !== undefined) writeStoredSurfaceTextureDefault(file.browser.surfaceTextureDefault);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This
   // browser's own stay in any case: when both together are more than the list holds, it is the file's new
   // ones at the end that do not fit, not your own.

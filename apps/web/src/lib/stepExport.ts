@@ -8,7 +8,8 @@ import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
-import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
+import { energyChainPartSolid } from "@/lib/energyChainSolid";
+import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
@@ -92,7 +93,7 @@ function unsupportedReason(): string {
  *   ist danach kein Quader mehr, sondern ein Netz, und ein Netz kann STEP
  *   nicht tragen - obwohl die exakte Form die ganze Zeit danebenlag.
  */
-export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "enclosure" | "unsupported";
+export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "unsupported";
 
 function hasExactProfile(shape: WorkplaneShape) {
   try {
@@ -129,6 +130,14 @@ function hasExactHelicalGear(shape: WorkplaneShape) {
 function hasExactHirth(shape: WorkplaneShape) {
   try {
     return cadModifierHirthForShape(shape) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function hasExactEnergyChain(shape: WorkplaneShape) {
+  try {
+    return cadModifierEnergyChainForShape(shape) !== null;
   } catch {
     return false;
   }
@@ -205,6 +214,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHelicalGear(shape)) return "helicalGear";
   if (hasExactGridfinity(shape)) return "gridfinity";
   if (hasExactHirth(shape)) return "hirth";
+  if (hasExactEnergyChain(shape)) return "energyChain";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
   if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
@@ -658,6 +668,12 @@ function buildHirthBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   return buildPlacedBody(brep, part, (kernel) => hirthPartSolid(kernel, part!));
 }
 
+/** A link, end piece or door of an energy chain as its exact body, built and placed as the CAD worker does. */
+function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  const part = cadModifierEnergyChainForShape(shape);
+  return buildPlacedBody(brep, part, (kernel) => energyChainPartSolid(kernel, part!));
+}
+
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
 function buildEnclosureBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierEnclosureForShape(shape);
@@ -946,6 +962,7 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
     case "helicalGear": return buildHelicalGearBody(brep, shape);
     case "gridfinity": return buildGridfinityBody(brep, shape);
     case "hirth": return buildHirthBody(brep, shape);
+    case "energyChain": return buildEnergyChainBody(brep, shape);
     case "enclosure": return buildEnclosureBody(brep, shape);
     default: return null;
   }
@@ -1116,23 +1133,62 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   }
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
-  const cutParts = parts.flatMap((part) => {
-    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
+  const partOverlaps = parts.map((part) => ({
+    part,
+    overlapping: holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
-      && aabbsOverlap(part.box, hole.box));
-    if (overlapping.length === 0) return [part];
-    const cut = overlapping.some((hole) => hole.madeFrom)
-      ? cutWithMeshHoles(brep, part.solid, overlapping, skipped)
-      : cutBodies(brep, part.solid, overlapping.map((hole) => hole.solid));
-    if (cut) {
-      // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
-      if (brep.getSolids(cut).length === 0) return [];
-      // The box of what is left, so joining asks what is really there.
-      return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box }];
+      && aabbsOverlap(part.box, hole.box)),
+  }));
+  // Clone each hole that reaches a body once before any plain cut runs, so OCCT's in-place tolerance widening on an
+  // earlier body cannot poison the untouched spare used by a later body's checkedCut retry (or a later body's cut).
+  const kernelBefore = occtKernel();
+  const holeSpares = new Map<ScopeHole, BrepSolid>();
+  const poisonedHoles = new Set<ScopeHole>();
+  let cutParts: ScopePart[];
+  try {
+    for (const { overlapping } of partOverlaps) {
+      for (const hole of overlapping) {
+        if (!holeSpares.has(hole)) holeSpares.set(hole, cloneForCut(brep, hole.solid));
+      }
     }
-    skipped.push(holeCutSkipped(part));
-    return [part];
-  });
+    cutParts = partOverlaps.flatMap(({ part, overlapping }) => {
+      if (overlapping.length === 0) return [part];
+      const spares = overlapping.map((hole) => holeSpares.get(hole) ?? hole.solid);
+      const tempCutters: BrepSolid[] = [];
+      try {
+        const originals = overlapping.map((hole, index) => {
+          if (!poisonedHoles.has(hole)) return hole.solid;
+          const fresh = cloneForCut(brep, spares[index]);
+          if (fresh !== spares[index]) tempCutters.push(fresh);
+          return fresh;
+        });
+        const onPlainUnsound = () => {
+          for (const hole of overlapping) poisonedHoles.add(hole);
+        };
+        const cut = overlapping.some((hole) => hole.madeFrom)
+          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, spares, skipped, onPlainUnsound)
+          : cutExactHoles(brep, part.solid, originals, spares, undefined, onPlainUnsound);
+        if (cut) {
+          // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
+          if (brep.getSolids(cut).length === 0) return [];
+          // The box of what is left, so joining asks what is really there.
+          return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box }];
+        }
+        skipped.push(holeCutSkipped(part));
+        return [part];
+      } finally {
+        if (kernelBefore && occtKernel() === kernelBefore) {
+          for (const temp of tempCutters) deleteSolid(temp);
+        }
+      }
+    });
+  } finally {
+    if (kernelBefore && occtKernel() === kernelBefore) {
+      for (const [hole, spare] of holeSpares) {
+        if (spare !== hole.solid) deleteSolid(spare);
+      }
+    }
+  }
   const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
   // A bundle's parts keep their mark, so a group further out leaves them apart as well.
   return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
@@ -1162,26 +1218,119 @@ function isSound(solid: BrepSolid): boolean {
   }
 }
 
+function deleteSolid(solid: BrepSolid) {
+  if ("delete" in solid && typeof (solid as { delete?: () => void }).delete === "function") {
+    try {
+      (solid as { delete: () => void }).delete();
+    } catch {
+      // Already released or kernel dropped.
+    }
+  }
+}
+
+/**
+ * Clones a solid as an untouched spare before a plain boolean cut so OCCT's in-place tolerance widening on the
+ * original input handles cannot corrupt a later checkedCut retry (or another body sharing the same hole).
+ */
+function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
+  try {
+    const copy = brep.clone(solid);
+    return copy.ok ? copy.value as BrepSolid : solid;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return solid;
+  }
+}
+
+/**
+ * The body less pure exact cutters: runs the plain cut on the originals (keeping 0-solid, sound, or unsound-body
+ * results byte-identical to plain cutBodies) and retries on untouched spares with checkedCut when plain fails or
+ * comes out unsound, keeping plain if checkedCut gives null.
+ */
+function cutExactHoles(
+  brep: Brep,
+  body: BrepSolid,
+  cutters: BrepSolid[],
+  cutterSpares: readonly BrepSolid[],
+  existingBodySpare?: BrepSolid,
+  onPlainUnsound?: () => void,
+): BrepSolid | null {
+  const kernelBefore = occtKernel();
+  const spareBody = existingBodySpare ?? cloneForCut(brep, body);
+  try {
+    const plain = cutBodies(brep, body, cutters);
+    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(spareBody))) return plain;
+    onPlainUnsound?.();
+    const checked = checkedCut(brep, spareBody, cutterSpares);
+    if (checked) {
+      if (plain) deleteSolid(plain);
+      return checked;
+    }
+    return plain;
+  } finally {
+    if (!existingBodySpare && kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
+      deleteSolid(spareBody);
+    }
+  }
+}
+
 /**
  * The body less cutters some of which are meshes made exact. Such a cutter lies a few ten-thousandths off the faces it
  * meets, and the plain cut then left a box with a slide lid's grooves a body the kernel itself calls broken: it is cut
  * once more as the edge tool cuts, checked and with that much play. Where that gives no sound body either, the holes
  * from meshes stay out and are named.
  */
-function cutWithMeshHoles(brep: Brep, body: BrepSolid, cutters: ScopeHole[], skipped: SkippedShape[]): BrepSolid | null {
-  const plain = cutBodies(brep, body, cutters.map((hole) => hole.solid));
-  if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(body))) return plain;
-  const checked = checkedCut(brep, body, cutters.map((hole) => hole.solid));
-  if (checked) return checked;
-  for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
-    if (!skipped.includes(name)) skipped.push(name);
+function cutWithMeshHoles(
+  brep: Brep,
+  body: BrepSolid,
+  cutters: ScopeHole[],
+  cutterOriginals: BrepSolid[],
+  cutterSpares: readonly BrepSolid[],
+  skipped: SkippedShape[],
+  onPlainUnsound?: () => void,
+): BrepSolid | null {
+  const kernelBefore = occtKernel();
+  const spareBody = cloneForCut(brep, body);
+  try {
+    const plain = cutBodies(brep, body, cutterOriginals);
+    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(spareBody))) return plain;
+    onPlainUnsound?.();
+    const checked = checkedCut(brep, spareBody, cutterSpares);
+    if (checked) {
+      if (plain) deleteSolid(plain);
+      return checked;
+    }
+    if (plain) deleteSolid(plain);
+    for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
+      if (!skipped.includes(name)) skipped.push(name);
+    }
+    const exactIndices = cutters.flatMap((hole, index) => (hole.madeFrom ? [] : [index]));
+    if (exactIndices.length === 0) return body;
+    const tempSolids: BrepSolid[] = [];
+    try {
+      const retryBody = cloneForCut(brep, spareBody);
+      if (retryBody !== spareBody) tempSolids.push(retryBody);
+      const exactSpares = exactIndices.map((index) => cutterSpares[index]);
+      const retryCutters = exactSpares.map((spare) => {
+        const fresh = cloneForCut(brep, spare);
+        if (fresh !== spare) tempSolids.push(fresh);
+        return fresh;
+      });
+      return cutExactHoles(brep, retryBody, retryCutters, exactSpares, spareBody);
+    } finally {
+      if (kernelBefore && occtKernel() === kernelBefore) {
+        for (const temp of tempSolids) deleteSolid(temp);
+      }
+    }
+  } finally {
+    if (kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
+      deleteSolid(spareBody);
+    }
   }
-  const exact = cutters.filter((hole) => !hole.madeFrom).map((hole) => hole.solid);
-  return exact.length > 0 ? cutBodies(brep, body, exact) : body;
 }
 
 /** The body less the cutters one after another, each cut checked (checkedHoleCut), or null where one does not come out sound. */
-function checkedCut(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
+function checkedCut(brep: Brep, body: BrepSolid, cutters: readonly BrepSolid[]): BrepSolid | null {
   const kernel = occtKernel();
   const ids = [body, ...cutters].map((solid) => (solid as { wrapped?: { id?: unknown } }).wrapped?.id);
   if (!kernel || !ids.every((id) => typeof id === "number")) return null;
@@ -1191,10 +1340,12 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSoli
   let text: string;
   try {
     const merges = {};
-    // Copy the caller's body and run fuzzy cuts on a copy so a near-flush hole that fuzzyCut misses
-    // does not widen tolerances on the body and break the plain cut fallback (#2847).
+    // Copy the caller's body and each tool and run fuzzy cuts on a copy so a near-flush hole that fuzzyCut misses
+    // does not widen tolerances on the body or shared holes (#2847).
     let current = kernel.copy(start as ShapeHandle);
-    for (const tool of tools) current = checkedHoleCut(kernel, current, tool as ShapeHandle, (cad, shape) => Boolean(cad.isValid(shape)), merges, true);
+    for (const tool of tools) {
+      current = checkedHoleCut(kernel, current, kernel.copy(tool as ShapeHandle), (cad, shape) => Boolean(cad.isValid(shape)), merges, true);
+    }
     text = kernel.toBREP(current);
   } catch (error) {
     throwIfKernelBroken(error);

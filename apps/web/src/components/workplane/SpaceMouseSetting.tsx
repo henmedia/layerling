@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { flipSpaceMouseInvert, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
-import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, SPACE_MOUSE_DRIVER_PAGE, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
+import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
 
 const INVERTS = [
   ["shift", "workspace.spaceMouseInvertShift"],
@@ -18,8 +18,9 @@ const INVERTS = [
  * directions shown and ticked are those of the way the mouse is read right now, WebHID or game controller (#1871, #2257).
  * Its own speed slider sits below them (#2010): Zoom speed and Pan speed are for the regular mouse only.
  *
- * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While its
- * server drives the view it is the way the directions and the speed are set for.
+ * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While it is
+ * ticked and 3DxWare answers, the page reads the mouse no other way (Issue #2257), so it is the way the directions and the
+ * speed are set for; ticked but not found, the mouse is read as without it.
  */
 export function SpaceMouseSetting() {
   const [supported, setSupported] = useState(false);
@@ -31,9 +32,11 @@ export function SpaceMouseSetting() {
   const driverSettings = useSpaceMouseDriverSettings();
   const driver = useSpaceMouseDriverStatus();
   const driverActive = driverSettings.enabled && driver.state === "connected";
-  // 3DxWare comes first, as in the editor: then the directions shown and ticked are its own.
-  const activeWay: SpaceMouseWay = driverActive ? "3dx" : way;
-  const controlsVisible = supported || driverActive || activeWay === "pad";
+  // 3DxWare holding the mouse leaves no other way, as in the editor: then the directions shown and ticked are its own.
+  // Read on every change of the status (useSpaceMouseDriverStatus above re-renders).
+  const driverHasMouse = driverSettings.enabled && spaceMouseDriverClaimsMouse();
+  const activeWay: SpaceMouseWay = driverHasMouse ? "3dx" : way;
+  const controlsVisible = supported || driverHasMouse || activeWay === "pad";
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);

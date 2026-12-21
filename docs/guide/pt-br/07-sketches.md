@@ -354,6 +354,8 @@ As paredes agora são inclinadas por fora e por dentro. O afunilamento escala o 
 
 Com {{ui:sketch.addImage}} você coloca uma foto ou um desenho sob o esboço e o contorna, a qualquer momento, inclusive antes da primeira linha. Você pode ajustar tamanho, opacidade e posição. Assim que a imagem estiver no lugar certo, bloqueie-a com [[Ctrl]]+[[L]] para não movê-la sem querer enquanto desenha. Uma imagem bloqueada não atrapalha: os cliques passam por ela, então você seleciona linhas e pontos por cima dela e arrasta uma moldura sobre eles. O cadeado no canto dela a desbloqueia com um clique; [[Alt]]+clique a seleciona sem desbloquear. Se as configurações dela na borda direita cobrirem a imagem, arraste-as pela barra de título; um clique duplo nela as encaixa de novo.
 
+{{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} facilitam contornar à mão uma foto muito clara ou escura. Eles mudam só a exibição, não a imagem em si nem o que o contorno automático lê.
+
 Em {{ui:sketch.imageAlign}} você alinha uma foto que não foi tirada reta:
 
 - **{{ui:sketch.imageRotation}}:** gire a imagem em torno do centro dela, com as setas curvas além dos cantos ou digitando em graus. Com [[Shift]], as setas giram em passos de 15°. Dentro do anel que aparece ao girar elas se ajustam a 22,5°; fora dele, em graus inteiros.

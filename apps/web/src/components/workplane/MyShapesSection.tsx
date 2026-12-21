@@ -10,6 +10,7 @@ import { cleanMyShapeName, MY_SHAPE_NAME_MAX } from "@/lib/myShapes";
 import { orderCustomShapes, searchCustomShapes, type CustomShapeOrder } from "@/lib/customShapeSearch";
 import { STORE_FOLDER_NAME_LIMIT, storeFolderNameProblem } from "@/lib/storeFolderName";
 import { MY_SHAPES_COLLAPSED_EVENT, readMyShapesCollapsed, storeMyShapesCollapsed } from "@/lib/shapeLibrarySections";
+import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 const OPEN_FOLDERS_STORAGE_KEY = "layerling.myShapesOpenFolders";
 const ORDER_STORAGE_KEY = "layerling.myShapesOrder";
@@ -81,8 +82,12 @@ export function MyShapeTileButton({
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = "copy";
         event.dataTransfer.setData("application/x-layerling-my-shape", shape.id);
+        noteDragStart(event);
       }}
-      onDragEnd={onDragDone}
+      onDragEnd={(event) => {
+        clickIfWiggle(event);
+        onDragDone();
+      }}
     >
       {shape.thumbnail ? <img src={shape.thumbnail} alt="" draggable={false} /> : <span className="my-shape-no-preview" />}
       <span translate="no">{shape.name}</span>
@@ -494,7 +499,16 @@ export function MyShapesSection(props: MyShapesSectionProps) {
             </form>
           ) : (
             <>
-              <button className="my-shapes-folder-toggle" type="button" aria-expanded={open} onClick={() => setFolderOpen(folder.id, !open)}>
+              <button
+                className="my-shapes-folder-toggle"
+                type="button"
+                aria-expanded={open}
+                onClick={(event) => {
+                  // A double click on a folder opens it once instead of opening and closing at once.
+                  if (event.detail > 1) return;
+                  setFolderOpen(folder.id, !open);
+                }}
+              >
                 {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
                 <Folder aria-hidden="true" />
                 <span className="my-shapes-folder-name" translate="no">{folder.name}</span>

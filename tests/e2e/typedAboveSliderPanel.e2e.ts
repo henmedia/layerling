@@ -70,7 +70,7 @@ describe("a diameter or radius typed beyond the slider", () => {
   it("gives a cone the radii typed", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount("cone", { width: 20, depth: 20, baseRadius: 10, topRadius: 0 }, (patch) => patches.push(patch));
-    type(field(panel, "Base Radius"), "99");
+    type(field(panel, "Bottom Radius"), "99");
     expect(patches.at(-1)).toMatchObject({ baseRadius: 99, width: 198, depth: 198 });
     type(field(panel, "Top Radius"), "60");
     expect(patches.at(-1)).toMatchObject({ topRadius: 60 });
