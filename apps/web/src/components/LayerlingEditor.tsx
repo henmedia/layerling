@@ -21819,9 +21819,10 @@ export function LayerlingEditor({
             patch[key] = params[key];
           }
         });
+        const targetBaked = Boolean(target.importedMesh || target.cadBrep || target.groupedShapes?.length);
         // size on its own is the footprint, as in create_shape: without it a catalogue shape, which keeps a width and
-        // a depth, worked the size out of those again and nothing changed. A thread, bent tube, building brick and Braille plate read size themselves.
-        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube" && target.kind !== "brick" && target.kind !== "braille") {
+        // a depth, worked the size out of those again and nothing changed. A parametric thread, bent tube, building brick and Braille plate read size themselves; baked brick/Braille bodies scale like any mesh.
+        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube" && (targetBaked || (target.kind !== "brick" && target.kind !== "braille"))) {
           // A profiled tube's size is across flats: a hexagon is wider than deep (#2556).
           const box = (target.kind === "tube" || target.kind === "ring") && patch.width === undefined && patch.depth === undefined
             ? tubeProfileFootprint(tubeProfilesOf({ bentTubeProfile: (params.bentTubeProfile ?? target.bentTubeProfile) as WorkplaneShape["bentTubeProfile"] }).profile, patch.size)
@@ -22105,12 +22106,12 @@ export function LayerlingEditor({
           // Discussion #2637: the platform's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, gratingPlatformUpdatePatch(target, patch));
         }
-        if (target.kind === "brick" && (BRICK_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+        if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
           // asked for becomes the whole studs and plates nearest to it, so the part is never stretched.
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
-        if (target.kind === "braille" && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+        if (target.kind === "braille" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // braillePlateWidth/Depth 0 resets that axis back to automatic (grid + 2 * brailleMargin); normalizeShapeCustomizations maps 0 to undefined and omits it above.
           if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
           if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;

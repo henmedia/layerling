@@ -4487,6 +4487,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "Raza superioară",
   "prop.baseRadius": "Raza inferioară",
   "prop.coneTopRadiusHint": "Lățimea și lungimea se referă la cercul de jos. Pentru un con mai lat sus, setează raza mai mare ca Raza inferioară și întoarce conul.",
+  "prop.coneTopRadiusTipDownHint": "Când conul stă pe vârf, lățimea și lungimea urmează cercul de sus.",
   "prop.curvedConeTop": "Diametrul superior",
   "prop.curvedConeTopHint": "Peste fața plană de sus, cel mult lățimea bazei; 0 merge până într-un vârf. Își păstrează proporția față de bază când conul este redimensionat.",
   "prop.curvedConeBend": "Curbură",

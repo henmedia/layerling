@@ -6224,7 +6224,12 @@ function getShapePropertiesWithAppLimits(
             : { topRadius },
         ),
         // Width and length are the base circle's; a top wider than the base reaches past them (#1477).
-        ...((shape.topRadius ?? 0) > (shape.baseRadius ?? baseWidth / 2) ? { hint: t("prop.coneTopRadiusHint") } : {}),
+        // On a tip-down cone (baseRadius 0) there is no base circle, so width and length follow the top circle.
+        ...(shape.baseRadius === 0
+          ? { hint: t("prop.coneTopRadiusTipDownHint") }
+          : (shape.topRadius ?? 0) > (shape.baseRadius ?? baseWidth / 2)
+            ? { hint: t("prop.coneTopRadiusHint") }
+            : {}),
       },
       { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE, max: 80, onChange: setBaseRadius },
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },

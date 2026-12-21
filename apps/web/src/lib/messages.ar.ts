@@ -4845,6 +4845,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "نصف القطر العلوي",
   "prop.baseRadius": "نصف القطر السفلي",
   "prop.coneTopRadiusHint": "العرض والطول يقيسان الدائرة السفلية. لمخروط أعرض من الأعلى، اجعل نصف القطر الأكبر نصف القطر السفلي واقلب المخروط.",
+  "prop.coneTopRadiusTipDownHint": "عندما تكون القمة في الأسفل، يتبع العرض والطول الدائرة العلوية.",
   "prop.curvedConeTop": "القطر العلوي",
   "prop.curvedConeTopHint": "عبر السطح العلوي المستوي، بحد أقصى عرض القاعدة؛ القيمة 0 تنتهي برأس مدبب. تبقى نسبته إلى القاعدة ثابتة عند تغيير حجم المخروط.",
   "prop.curvedConeBend": "الانحناء",

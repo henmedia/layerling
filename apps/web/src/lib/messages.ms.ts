@@ -4320,6 +4320,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Jejari Atas",
   "prop.baseRadius": "Jejari Bawah",
   "prop.coneTopRadiusHint": "Lebar dan panjang merujuk kepada bulatan bawah. Untuk kon yang lebih lebar di bahagian atas, tetapkan jejari yang lebih besar sebagai Jejari Bawah dan terbalikkan kon.",
+  "prop.coneTopRadiusTipDownHint": "Apabila hujung di bawah, lebar dan panjang mengikut bulatan atas.",
   "prop.curvedConeTop": "Diameter atas",
   "prop.curvedConeTopHint": "Merentasi permukaan atas yang rata, paling besar selebar tapak; 0 menghasilkan hujung runcing. Nisbah terhadap tapak dikekalkan apabila kon diubah saiz.",
   "prop.curvedConeBend": "Lenturan",

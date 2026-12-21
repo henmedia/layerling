@@ -4320,6 +4320,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Üst yarıçap",
   "prop.baseRadius": "Alt yarıçap",
   "prop.coneTopRadiusHint": "Genişlik ve uzunluk alt daireyi esas alır. Üstü daha geniş bir koni için büyük yarıçapı Alt yarıçap olarak ayarlayın ve koniyi ters çevirin.",
+  "prop.coneTopRadiusTipDownHint": "Ucu aşağıya bakan konide genişlik ve uzunluk üst daireyi izler.",
   "prop.curvedConeTop": "Üst çap",
   "prop.curvedConeTopHint": "Düz üst kısım boyunca en fazla taban genişliği kadar; 0 sivri bir uca gider. Koni yeniden boyutlandırıldığında tabana oranını korur.",
   "prop.curvedConeBend": "Kavis",

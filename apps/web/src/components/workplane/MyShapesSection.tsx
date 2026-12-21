@@ -499,7 +499,16 @@ export function MyShapesSection(props: MyShapesSectionProps) {
             </form>
           ) : (
             <>
-              <button className="my-shapes-folder-toggle" type="button" aria-expanded={open} onClick={() => setFolderOpen(folder.id, !open)}>
+              <button
+                className="my-shapes-folder-toggle"
+                type="button"
+                aria-expanded={open}
+                onClick={(event) => {
+                  // A double click on a folder opens it once instead of opening and closing at once.
+                  if (event.detail > 1) return;
+                  setFolderOpen(folder.id, !open);
+                }}
+              >
                 {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
                 <Folder aria-hidden="true" />
                 <span className="my-shapes-folder-name" translate="no">{folder.name}</span>

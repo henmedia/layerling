@@ -4477,6 +4477,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "רדיוס עליון",
   "prop.baseRadius": "רדיוס תחתון",
   "prop.coneTopRadiusHint": "רוחב ואורך נמדדים לפי המעגל התחתון. לחרוט רחב יותר למעלה, יש לקבוע את הרדיוס הגדול כרדיוס תחתון ולהפוך את החרוט.",
+  "prop.coneTopRadiusTipDownHint": "כשהחוד למטה, הרוחב והאורך נקבעים לפי המעגל העליון.",
   "prop.curvedConeTop": "קוטר עליון",
   "prop.curvedConeTopHint": "לרוחב החלק העליון השטוח, לכל היותר רוחב התחתית; 0 מסתיים בחוד. הוא שומר על היחס שלו לתחתית כשמשנים את גודל החרוט.",
   "prop.curvedConeBend": "כיפוף",

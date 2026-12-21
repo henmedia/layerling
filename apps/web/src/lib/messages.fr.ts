@@ -4323,6 +4323,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.topRadius": "Rayon supérieur",
   "prop.baseRadius": "Rayon inférieur",
   "prop.coneTopRadiusHint": "La largeur et la longueur comptent le cercle inférieur. Pour un cône plus large en haut, mets le plus grand rayon comme rayon inférieur et retourne le cône.",
+  "prop.coneTopRadiusTipDownHint": "Lorsque le cône repose sur la pointe, la largeur et la longueur suivent le cercle supérieur.",
   "prop.curvedConeTop": "Diamètre du haut",
   "prop.curvedConeTopHint": "En travers du dessus plat, au plus la largeur du bas ; 0 se termine en pointe. Il garde sa part du bas quand le cône est redimensionné.",
   "prop.curvedConeBend": "Courbure",

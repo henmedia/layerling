@@ -12,6 +12,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-seventh pass, part 5 (AI resize of baked parts):** Shape settings: an AI resizing a building brick or Braille plate that was made textured, exact or grouped now scales it like any other body instead of snapping it back to its natural size.
+
+- **Whole-project check, twenty-seventh pass, part 1 (folder double click and cone hint):** My Shapes and cones: a double click on a My Shapes folder opens it once instead of opening and closing it, and a cone standing on its tip explains that its width and length follow the top circle.
+
+- **Whole-project check, twenty-seventh pass, part 2 (resized textured bodies):** Textures: a sloped or narrowed body that was resized after getting a texture keeps its slope and narrowing in proportion when the texture is removed, and a flat body no longer gets a slope it never had.
+
 - **Whole-project check, twenty-sixth pass, part 4 (widened holes):** Holes: a partial ring up to half a turn and an upside-down cone or pyramid used as a flush hole leave no skin, hole parts that meet only at a corner are widened properly, and a loose hole touching nothing costs almost nothing when exporting (64 ms to 0.3 ms).
 
 - **Whole-project check, twenty-sixth pass, part 7 (shape settings and AI tools):** Shape settings: a picture frame's settings read back by an AI go back in unchanged, an AI resizing a Braille plate by size keeps its proportions and a plate shrunk below its dots stops at its least size, typed or dragged sizes of Braille, bearing, pulley and brick that hit a limit keep the held edge in place, and a cone's Bottom Radius default and a tip-down cone's Top Radius keep the cone round.

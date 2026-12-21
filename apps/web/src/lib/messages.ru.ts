@@ -4753,6 +4753,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topRadius": "Радиус верха",
   "prop.baseRadius": "Радиус низа",
   "prop.coneTopRadiusHint": "Ширина и длина считаются по нижнему кругу. Для конуса, который шире сверху, задай больший радиус как «Радиус низа» и переверни конус.",
+  "prop.coneTopRadiusTipDownHint": "Когда конус стоит на вершине, ширина и длина задаются по верхнему кругу.",
   "prop.curvedConeTop": "Диаметр верха",
   "prop.curvedConeTopHint": "Поперёк плоского верха, не больше ширины основания; 0 сходится в точку. При изменении размера сохраняет долю от основания.",
   "prop.curvedConeBend": "Изгиб",
