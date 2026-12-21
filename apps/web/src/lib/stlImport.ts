@@ -284,11 +284,31 @@ function stlWordIs(bytes: Uint8Array, start: number, end: number, word: string, 
   return true;
 }
 
+/** Counts non-overlapping occurrences of lower-case ASCII `needle` in `bytes[start..end)`. */
+function stlWordCount(bytes: Uint8Array, start: number, end: number, needle: string) {
+  const limit = end - needle.length;
+  if (limit < start) return 0;
+  const first = needle.charCodeAt(0);
+  let count = 0;
+  for (let at = start; at <= limit; at += 1) {
+    if (bytes[at] !== first) continue;
+    let index = 1;
+    while (index < needle.length && bytes[at + index] === needle.charCodeAt(index)) index += 1;
+    if (index === needle.length) {
+      count += 1;
+      at += needle.length - 1;
+    }
+  }
+  return count;
+}
+
 /**
  * Checks a text STL (its keywords in lower case) before STLLoader reads it: STLLoader takes a facet with a corner
  * missing, one too many or one that is not a number, and every triangle after it is put together wrongly; a last solid
- * cut off is dropped without a word. Word by word, not line by line: several words may stand on one line. A name may hold
- * any word, so a "facet" counts only once corners follow it.
+ * cut off is dropped without a word; and long runs of unclosed "solid" or "facet" markers make STLLoader's lazy
+ * regular expressions backtrack quadratically. Word by word, not line by line: several words may stand on one line.
+ * A name may hold any word, so a "facet" counts only once corners follow it. Returns the validated vertex count so
+ * callers can reject any discrepancy against STLLoader's output.
  */
 function validateAsciiStlBytes(bytes: Uint8Array) {
   const corrupt = () => new Error("STL file is truncated or corrupt");
@@ -305,34 +325,56 @@ function validateAsciiStlBytes(bytes: Uint8Array) {
   // Facets since the last "endsolid": STLLoader reads only those an "endsolid" follows.
   let openFacets = 0;
   let facets = 0;
+  let totalVertices = 0;
+  // Trailing unclosed solid/facet tokens after the last matching endsolid/endfacet make STLLoader backtrack O(N^2).
+  let trailingSolids = 0;
+  let trailingFacets = 0;
   while (next()) {
     const first = bytes[start];
-    if (first === 0x76 /* v */) {
-      if (!inFacet || !stlWordIs(bytes, start, at, "vertex")) continue;
+    if (first === 0x76 /* v */ && inFacet && stlWordIs(bytes, start, at, "vertex")) {
       for (let axis = 0; axis < 3; axis += 1) if (!next() || !isAsciiStlFloat(bytes, start, at)) throw corrupt();
       corners += 1;
-    } else if (first === 0x66 /* f */) {
-      if (!stlWordIs(bytes, start, at, "facet")) continue;
+      continue;
+    }
+    if (first === 0x66 /* f */ && stlWordIs(bytes, start, at, "facet")) {
       if (inFacet && corners > 0) throw corrupt();
       inFacet = true;
       corners = 0;
-    } else if (first === 0x65 /* e */) {
+      trailingFacets += 1;
+      continue;
+    }
+    if (first === 0x65 /* e */) {
       if (stlWordIs(bytes, start, at, "endfacet")) {
         if (corners % 3 !== 0) throw corrupt();
         if (corners > 0) {
           openFacets += 1;
           facets += 1;
+          totalVertices += corners;
         }
         inFacet = false;
         corners = 0;
-      } else if (stlWordIs(bytes, start, at, "endsolid", true)) {
+        trailingFacets = 0;
+        continue;
+      }
+      if (stlWordIs(bytes, start, at, "endsolid", true)) {
         if (inFacet && corners > 0) throw corrupt();
+        if (trailingFacets > 8) throw corrupt();
         openFacets = 0;
+        inFacet = false;
+        corners = 0;
+        trailingSolids = 0;
+        trailingFacets = 0;
+        continue;
       }
     }
+    if (at - start >= 5) {
+      trailingSolids += stlWordCount(bytes, start, at, "solid");
+      trailingFacets += stlWordCount(bytes, start, at, "facet");
+    }
   }
-  if (openFacets > 0 || corners > 0) throw corrupt();
+  if (openFacets > 0 || corners > 0 || trailingSolids > 8 || trailingFacets > 8) throw corrupt();
   if (facets === 0) throw new Error("STL geometry is empty");
+  return totalVertices;
 }
 
 export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): WorkplaneShape {
@@ -352,17 +394,29 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
     // Bytes, not a text: STLLoader turns a text back into a byte list of its length before it decodes it again. Only a
     // file whose keywords are not all lower case is lowered (in one byte copy): a capital in a name ("solid Part1") or
     // an exponent ("1.5E+01") needs nothing, and lowering every such file cost two copies of it more.
-    const asciiInput = solid?.uppercase || hasUppercaseStlKeyword(bytes, offset)
+    let asciiInput = solid?.uppercase || hasUppercaseStlKeyword(bytes, offset)
       ? lowercasedAsciiBytes(bytes, offset)
       : offset > 0 ? buffer.slice(offset) : buffer;
     if (asciiInput.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }
-    if (!options.saved) validateAsciiStlBytes(new Uint8Array(asciiInput));
+    // Trimming leading whitespace/BOM can leave a buffer whose bytes 80..83 accidentally match STLLoader's binary size formula.
+    if (offset > 0 && STL_BINARY_HEADER_BYTES + new DataView(asciiInput).getUint32(80, true) * STL_BINARY_TRIANGLE_BYTES === asciiInput.byteLength) {
+      const padded = new Uint8Array(asciiInput.byteLength + 1);
+      padded.set(new Uint8Array(asciiInput));
+      padded[asciiInput.byteLength] = 0x0a;
+      asciiInput = padded.buffer;
+    }
+    const validatedVertices = options.saved ? null : validateAsciiStlBytes(new Uint8Array(asciiInput));
     const rawGeometry = stlLoader.parse(asciiInput);
     // Only read: the loader's own geometry, not a copy of it.
     const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
     const position = geometry.getAttribute("position");
+    if (validatedVertices !== null && position.count !== validatedVertices) {
+      if (geometry !== rawGeometry) geometry.dispose();
+      rawGeometry.dispose();
+      throw new Error("STL file is truncated or corrupt");
+    }
     // The file's numbers are Float32, and turning them Z-up only changes their places and a sign: a Float32 list holds
     // them as they are, in half the room of a plain list and without that list's growing.
     rawPositions = new Float32Array(position.count * 3);
