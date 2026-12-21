@@ -21,12 +21,14 @@ function browserStorage(): Store | null {
   }
 }
 
-/** The two values as a settings object states them; anything else is left out. */
+/** The two values as a settings object states them (including legacy flushHatch/flushFlicker); anything else is left out. */
 export function viewHabitsIn(value: unknown): ViewHabits {
   const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const habits: ViewHabits = {};
   const flush = source.flushFaces;
   if (flush === "calm" || flush === "flicker" || flush === "hatch") habits.flushFaces = flush;
+  else if (source.flushHatch === true) habits.flushFaces = "hatch";
+  else if (source.flushFlicker === true) habits.flushFaces = "flicker";
   if (typeof source.viewCubeLocksSideView === "boolean") habits.viewCubeLocksSideView = source.viewCubeLocksSideView;
   return habits;
 }
