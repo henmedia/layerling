@@ -212,6 +212,8 @@ export type BrailleEncoded = {
 };
 
 const BRAILLE_CAPITALS_TERMINATOR: readonly BrailleCell[] = [[6], [3]];
+/** English inflectional/ordinal suffixes that keep capitals word mode + terminator on 2-cap runs (UEB 8.8.1: CDs, OKd, XIth, RVing). */
+const BRAILLE_CAP_WORD_SUFFIXES = new Set(["s", "d", "ed", "ing", "st", "nd", "rd", "th"]);
 
 function isAsciiDigit(ch: string | undefined): boolean {
   return ch !== undefined && ch >= "0" && ch <= "9";
@@ -366,17 +368,64 @@ export function encodeBraille(text: string): BrailleEncoded {
         } else {
           let end = i + 1;
           while (end < cleanLine.length && isAsciiUpper(cleanLine[end])) end += 1;
+          const runLen = end - i;
           // UEB 6.3.1 & 6.5.2: capital indicator (dot 6 or dots 6, 6) terminates numeric mode; no grade-1 indicator precedes A-J.
           inNumber = false;
-          if (end - i === 1) {
+          if (runLen === 1) {
             // UEB 8.3.1: single capital letter takes dot 6.
             cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_LETTERS[ch.toLowerCase()]);
+          } else if (isAsciiLower(cleanLine[end])) {
+            let lowEnd = end + 1;
+            while (lowEnd < cleanLine.length && isAsciiLower(cleanLine[lowEnd])) lowEnd += 1;
+            const lowerTail = cleanLine.slice(end, lowEnd);
+            const endsLettersSeq = !isAsciiLetter(cleanLine[lowEnd]);
+
+            if (runLen === 2) {
+              if (endsLettersSeq && BRAILLE_CAP_WORD_SUFFIXES.has(lowerTail)) {
+                // UEB 8.8.1: retain capitals word mode + terminator for inflected 2-letter acronyms/numerals (CDs, OKd, XIth, RVing).
+                cells.push(
+                  BRAILLE_CAPITAL_SIGN,
+                  BRAILLE_CAPITAL_SIGN,
+                  BRAILLE_LETTERS[cleanLine[i].toLowerCase()],
+                  BRAILLE_LETTERS[cleanLine[i + 1].toLowerCase()],
+                  ...BRAILLE_CAPITALS_TERMINATOR,
+                );
+              } else {
+                // UEB 8.8.2 & 8.8.3: a 2-capital run before lowercase in a mixed-case expression takes single capital signs (MHz, BSc, KBr, KCl, ATandT).
+                cells.push(
+                  BRAILLE_CAPITAL_SIGN,
+                  BRAILLE_LETTERS[cleanLine[i].toLowerCase()],
+                  BRAILLE_CAPITAL_SIGN,
+                  BRAILLE_LETTERS[cleanLine[i + 1].toLowerCase()],
+                );
+              }
+            } else {
+              const lastCap = cleanLine[end - 1];
+              const isCamelCaseNext = isAsciiUpper(cleanLine[lowEnd]) && isAsciiLower(cleanLine[lowEnd + 1]);
+              const isConsonantAcronymPrefix =
+                !isAsciiLetter(cleanLine[i - 1]) && !/[AEIOUY]/.test(cleanLine.slice(i, end - 1));
+              const splitLastCap =
+                lowerTail.length >= 2 &&
+                lastCap.toLowerCase() !== lowerTail[0] &&
+                !BRAILLE_CAP_WORD_SUFFIXES.has(lowerTail) &&
+                (isCamelCaseNext || isConsonantAcronymPrefix);
+
+              cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+              if (splitLastCap) {
+                // UEB 8.4.2, 8.8.1 & 8.8.2: single capital sign terminates word mode before a Title-Case subunit (TVOntario, www.BLASTSoundMachine.com).
+                for (let k = i; k < end - 1; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+                cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_LETTERS[lastCap.toLowerCase()]);
+              } else {
+                // UEB 8.4.2, 8.6.3, 8.8.1 & 8.8.2: returning to lowercase mid-word requires the capitals terminator (ABCs, WALKing, unSELFish, PRESent).
+                for (let k = i; k < end; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+                cells.push(...BRAILLE_CAPITALS_TERMINATOR);
+              }
+            }
+            i = end - 1;
           } else {
-            // UEB 8.4.1: sequence of 2+ capitals takes the capitalised word indicator (dots 6, 6).
+            // UEB 8.4.1: sequence of 2+ capitals not followed by lowercase takes the capitalised word indicator (dots 6, 6).
             cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
             for (let k = i; k < end; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
-            // UEB 8.4.2 & 8.6.1: returning to lowercase mid-word requires the capitals terminator (dots 6, 3).
-            if (isAsciiLower(cleanLine[end])) cells.push(...BRAILLE_CAPITALS_TERMINATOR);
             i = end - 1;
           }
         }

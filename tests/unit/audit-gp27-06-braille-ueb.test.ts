@@ -242,15 +242,81 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
     expect(skippedWord.lines).toEqual([[CAP, CAP, L.g, L.r, L.s, L.s, L.e]]);
   });
 
-  it("inserts capitals terminator (dots 6, 3) when a capitalised run returns to lowercase mid-word (UEB 8.4.1, 8.4.2, 8.6.1)", () => {
-    expect(encodeBraille("ABCs").lines).toEqual([[CAP, CAP, L.a, L.b, L.c, ...TERM, L.s]]);
-    expect(encodeBraille("CDs").lines).toEqual([[CAP, CAP, L.c, L.d, ...TERM, L.s]]);
-    expect(encodeBraille("GIFTwrap").lines).toEqual([
-      [CAP, CAP, L.g, L.i, L.f, L.t, ...TERM, L.w, L.r, L.a, L.p],
-    ]);
-    expect(encodeBraille("HTTPServer").lines).toEqual([
-      [CAP, CAP, L.h, L.t, L.t, L.p, L.s, ...TERM, L.e, L.r, L.v, L.e, L.r],
-    ]);
+  it("matches all UEB 8.4, 8.6.3 and 8.8 rulebook examples for mixed-case abbreviations and word-mode termination (Grade 1)", () => {
+    // UEB 8.4.2 (3rd ed. 2024 p. 90-92): word indicator terminated by space, single capital, nonalphabetic symbol, or terminator.
+    expect(encodeUnicode("PARLIAMENT")).toBe("⠠⠠⠏⠁⠗⠇⠊⠁⠍⠑⠝⠞");
+    expect(encodeUnicode("DipTP")).toBe("⠠⠙⠊⠏⠠⠠⠞⠏");
+    expect(encodeUnicode("NEW YORK")).toBe("⠠⠠⠝⠑⠺ ⠠⠠⠽⠕⠗⠅");
+    expect(encodeUnicode("TVOntario")).toBe("⠠⠠⠞⠧⠠⠕⠝⠞⠁⠗⠊⠕");
+    expect(encodeUnicode("GO quickly and TAKE CARE!")).toBe("⠠⠠⠛⠕ ⠟⠥⠊⠉⠅⠇⠽ ⠁⠝⠙ ⠠⠠⠞⠁⠅⠑ ⠠⠠⠉⠁⠗⠑⠖");
+    expect(encodeUnicode("ANGLO-SAXON")).toBe("⠠⠠⠁⠝⠛⠇⠕⠤⠠⠠⠎⠁⠭⠕⠝");
+    expect(encodeUnicode("McGRAW-HILL")).toBe("⠠⠍⠉⠠⠠⠛⠗⠁⠺⠤⠠⠠⠓⠊⠇⠇");
+    expect(encodeUnicode("MERRY-GO-ROUND")).toBe("⠠⠠⠍⠑⠗⠗⠽⠤⠠⠠⠛⠕⠤⠠⠠⠗⠕⠥⠝⠙");
+    expect(encodeUnicode("UPPERCASE-lowercase")).toBe("⠠⠠⠥⠏⠏⠑⠗⠉⠁⠎⠑⠤⠇⠕⠺⠑⠗⠉⠁⠎⠑");
+    expect(encodeUnicode("LITTLE-RED-RIDING-HOOD-type tales")).toBe(
+      "⠠⠠⠇⠊⠞⠞⠇⠑⠤⠠⠠⠗⠑⠙⠤⠠⠠⠗⠊⠙⠊⠝⠛⠤⠠⠠⠓⠕⠕⠙⠤⠞⠽⠏⠑ ⠞⠁⠇⠑⠎",
+    );
+    expect(encodeUnicode("The d'ARTAGNAN Romances")).toBe("⠠⠞⠓⠑ ⠙⠄⠠⠠⠁⠗⠞⠁⠛⠝⠁⠝ ⠠⠗⠕⠍⠁⠝⠉⠑⠎");
+    expect(encodeUnicode("O'SULLIVAN")).toBe("⠠⠕⠄⠠⠠⠎⠥⠇⠇⠊⠧⠁⠝");
+    expect(encodeUnicode("DON'T")).toBe("⠠⠠⠙⠕⠝⠄⠠⠞");
+    expect(encodeUnicode("THAT'S")).toBe("⠠⠠⠞⠓⠁⠞⠄⠠⠎");
+    expect(encodeUnicode("SHE'LL")).toBe("⠠⠠⠎⠓⠑⠄⠠⠠⠇⠇");
+    expect(encodeUnicode("JACK'S FO'C'S'LE")).toBe("⠠⠠⠚⠁⠉⠅⠄⠠⠎ ⠠⠠⠋⠕⠄⠠⠉⠄⠠⠎⠄⠠⠠⠇⠑");
+    expect(encodeUnicode("WELCOME TO McDONALD'S")).toBe("⠠⠠⠺⠑⠇⠉⠕⠍⠑ ⠠⠠⠞⠕ ⠠⠍⠉⠠⠠⠙⠕⠝⠁⠇⠙⠄⠠⠎");
+    expect(encodeUnicode("OK'd")).toBe("⠠⠠⠕⠅⠄⠙");
+    expect(encodeUnicode("RSVP or R.S.V.P.")).toBe("⠠⠠⠗⠎⠧⠏ ⠕⠗ ⠠⠗⠲⠠⠎⠲⠠⠧⠲⠠⠏⠲");
+    expect(encodeUnicode("HOTELS.COM")).toBe("⠠⠠⠓⠕⠞⠑⠇⠎⠲⠠⠠⠉⠕⠍");
+    expect(encodeUnicode("The N.A.S.D.A.Q. News")).toBe("⠠⠞⠓⠑ ⠠⠝⠲⠠⠁⠲⠠⠎⠲⠠⠙⠲⠠⠁⠲⠠⠟⠲ ⠠⠝⠑⠺⠎");
+    expect(encodeUnicode("BA(Oxon)")).toBe("⠠⠠⠃⠁⠐⠣⠠⠕⠭⠕⠝⠐⠜");
+    expect(encodeUnicode("(R)AC")).toBe("⠐⠣⠠⠗⠐⠜⠠⠠⠁⠉");
+    expect(encodeUnicode("WIND(ward)")).toBe("⠠⠠⠺⠊⠝⠙⠐⠣⠺⠁⠗⠙⠐⠜");
+    expect(encodeUnicode("I/O")).toBe("⠠⠊⠸⠌⠠⠕");
+
+    // UEB 8.6.3 (p. 96-97): terminating capitals word mode before the end of a symbols-sequence.
+    expect(encodeUnicode("ABCs")).toBe("⠠⠠⠁⠃⠉⠠⠄⠎");
+    expect(encodeUnicode("WASPs")).toBe("⠠⠠⠺⠁⠎⠏⠠⠄⠎");
+    expect(encodeUnicode("WALKing")).toBe("⠠⠠⠺⠁⠇⠅⠠⠄⠊⠝⠛");
+    expect(encodeUnicode("unSELFish")).toBe("⠥⠝⠠⠠⠎⠑⠇⠋⠠⠄⠊⠎⠓");
+    expect(encodeUnicode("XXIInd")).toBe("⠠⠠⠭⠭⠊⠊⠠⠄⠝⠙");
+    expect(encodeUnicode("VIIb")).toBe("⠠⠠⠧⠊⠊⠠⠄⠃");
+    expect(encodeUnicode("The two CEOs met in our CEO's office.")).toBe(
+      "⠠⠞⠓⠑ ⠞⠺⠕ ⠠⠠⠉⠑⠕⠠⠄⠎ ⠍⠑⠞ ⠊⠝ ⠕⠥⠗ ⠠⠠⠉⠑⠕⠄⠎ ⠕⠋⠋⠊⠉⠑⠲",
+    );
+
+    // UEB 8.8.1 (p. 98): retain the usual braille form for inflected acronyms/numerals and domain names.
+    expect(encodeUnicode("XI XIth")).toBe("⠠⠠⠭⠊ ⠠⠠⠭⠊⠠⠄⠞⠓");
+    expect(encodeUnicode("XXXI XXXIst")).toBe("⠠⠠⠭⠭⠭⠊ ⠠⠠⠭⠭⠭⠊⠠⠄⠎⠞");
+    expect(encodeUnicode("OK OKd")).toBe("⠠⠠⠕⠅ ⠠⠠⠕⠅⠠⠄⠙");
+    expect(encodeUnicode("CD CDs")).toBe("⠠⠠⠉⠙ ⠠⠠⠉⠙⠠⠄⠎");
+    expect(encodeUnicode("RV: Recreational Vehicle - Let's go RVing.")).toBe(
+      "⠠⠠⠗⠧⠒ ⠠⠗⠑⠉⠗⠑⠁⠞⠊⠕⠝⠁⠇ ⠠⠧⠑⠓⠊⠉⠇⠑ ⠤ ⠠⠇⠑⠞⠄⠎ ⠛⠕ ⠠⠠⠗⠧⠠⠄⠊⠝⠛⠲",
+    );
+    expect(encodeUnicode("www.BLASTSoundMachine.com")).toBe(
+      "⠺⠺⠺⠲⠠⠠⠃⠇⠁⠎⠞⠠⠎⠕⠥⠝⠙⠠⠍⠁⠉⠓⠊⠝⠑⠲⠉⠕⠍",
+    );
+    expect(encodeUnicode("www.BLASTsoundmachine.com")).toBe(
+      "⠺⠺⠺⠲⠠⠠⠃⠇⠁⠎⠞⠠⠄⠎⠕⠥⠝⠙⠍⠁⠉⠓⠊⠝⠑⠲⠉⠕⠍",
+    );
+
+    // UEB 8.8.2 & 8.8.3 (p. 98-99): avoid indicators/terminators inside natural subunits.
+    expect(encodeUnicode("KBr (potassium bromide)")).toBe("⠠⠅⠠⠃⠗ ⠐⠣⠏⠕⠞⠁⠎⠎⠊⠥⠍ ⠃⠗⠕⠍⠊⠙⠑⠐⠜");
+    expect(encodeUnicode("BSc (Bachelor of Science)")).toBe(
+      "⠠⠃⠠⠎⠉ ⠐⠣⠠⠃⠁⠉⠓⠑⠇⠕⠗ ⠕⠋ ⠠⠎⠉⠊⠑⠝⠉⠑⠐⠜",
+    );
+    expect(encodeUnicode("preSENT")).toBe("⠏⠗⠑⠠⠠⠎⠑⠝⠞");
+    expect(encodeUnicode("PRESent")).toBe("⠠⠠⠏⠗⠑⠎⠠⠄⠑⠝⠞");
+    expect(encodeUnicode("WoooooooOOOOOOOOooooooo")).toBe(
+      "⠠⠺⠕⠕⠕⠕⠕⠕⠕⠠⠠⠕⠕⠕⠕⠕⠕⠕⠕⠠⠄⠕⠕⠕⠕⠕⠕⠕",
+    );
+    expect(encodeUnicode("MHz")).toBe("⠠⠍⠠⠓⠵");
+    expect(encodeUnicode("ATandT")).toBe("⠠⠁⠠⠞⠁⠝⠙⠠⠞");
+    expect(encodeUnicode("KCl")).toBe("⠠⠅⠠⠉⠇");
+
+    // Additional mixed-case compound cases:
+    expect(encodeUnicode("GIFTwrap")).toBe("⠠⠠⠛⠊⠋⠞⠠⠄⠺⠗⠁⠏");
+    expect(encodeUnicode("HTTPServer")).toBe("⠠⠠⠓⠞⠞⠏⠠⠎⠑⠗⠧⠑⠗");
+    expect(encodeUnicode("100MHz")).toBe("⠼⠁⠚⠚⠠⠍⠠⠓⠵");
+    expect(encodeUnicode("5BSc")).toBe("⠼⠑⠠⠃⠠⠎⠉");
   });
 
   it("uses capitalised passage indicator (dots 6, 6, 6) and terminator (dots 6, 3) for three or more capitalised words (UEB 8.5.1-8.5.3, 8.6.1-8.6.2, 8.7.1)", () => {
