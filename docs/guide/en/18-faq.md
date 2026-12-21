@@ -130,6 +130,12 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Clicking a side of the view cube locks the view. How do I turn it freely?
+
+By default, clicking a side of the view cube, or pressing [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under {{ui:workspace.appearance}} switch off {{ui:workspace.viewCubeLocksSideView}}. This holds for every design in this browser.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ### Why do two flush faces flicker, or how do I see that two faces are flush?
 
 Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesHatch}}, which keeps flush faces from flickering and marks overlapping flat faces of selected bodies against all other visible bodies with calm diagonal hatching (very fine meshes over 20,000 triangles are skipped). Choose {{ui:workspace.flushFacesCalm}} if you prefer a calm view without any marks, or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).

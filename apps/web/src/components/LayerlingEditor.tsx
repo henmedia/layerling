@@ -1,5 +1,6 @@
 "use client";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
+import { previewShapeColor } from "@/lib/colorPreviewEvents";
 import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
@@ -416,7 +417,8 @@ import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, expandBundles, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, expandBundles, exportBundleScopeOf, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -9869,6 +9871,7 @@ export function LayerlingEditor({
   }, [restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
 
   const undo = useCallback(() => {
+    previewShapeColor(null);
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -9898,6 +9901,7 @@ export function LayerlingEditor({
   }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
 
   const redo = useCallback(() => {
+    previewShapeColor(null);
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -15122,6 +15126,7 @@ export function LayerlingEditor({
 
   const setSelectionHoleMode = useCallback(
     (hole: boolean) => {
+      previewShapeColor(null);
       if (!hasSelection) {
         setNotice(t("status.selectShapeFirst"));
         return;
@@ -20739,9 +20744,30 @@ export function LayerlingEditor({
     // Counted before bundles are opened into their parts: after, a name tag of three layers counted -2 (Antigravity round 33).
     const { visible, hiddenNote, hiddenCount } = visibleExportShapes(shapesNow);
     const { solids, meshes: cut, cut: wasCut } = await exportBodiesWithLooseHoles(visible);
-    if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], gescheitert: 0, hiddenNote, hiddenCount };
-    const { meshes, quellen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
-    return { solids, meshes, quellen, gescheitert, hiddenNote, hiddenCount };
+    if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], ownerGroups: [] as string[][], gescheitert: 0, hiddenNote, hiddenCount };
+    const { meshes, quellen, verschmolzen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
+    const ownerOf = (shape: WorkplaneShape) => exportBundleScopeOf(shape) ?? shape.id;
+    // Each cut solid's box once, not once per section body (only needed when bodies were joined).
+    const solidBoxes = verschmolzen === 0 ? [] : cut.map((part) => meshBounds(part.vertices));
+    const ownerGroups = meshes.map((mesh, index) => {
+      const source = solids[quellen[index]];
+      if (!source) return [];
+      const primary = ownerOf(source);
+      if (verschmolzen === 0) return [primary];
+      const color = resolvedExportColor(source);
+      const box = meshBounds(mesh.vertices);
+      if (!box) return [primary];
+      const owners = new Set<string>([primary]);
+      solids.forEach((other, solidIndex) => {
+        if (resolvedExportColor(other) !== color) return;
+        const otherOwner = ownerOf(other);
+        if (owners.has(otherOwner)) return;
+        const otherBox = solidBoxes[solidIndex];
+        if (otherBox && boundsOverlap(box, otherBox, -1e-4)) owners.add(otherOwner);
+      });
+      return [...owners];
+    });
+    return { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount };
   }, []);
   const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
   // Drop the cached scene and its exported section meshes once the scene or History view changes.
@@ -20766,13 +20792,14 @@ export function LayerlingEditor({
     return cache.made;
   }, [makeSectionMeshes]);
   const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
-    const { solids, meshes, quellen, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
+    const { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
     if (solids.length === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
       const source = solids[quellen[index]];
       return {
         name: source ? displayShapeName(source) : mesh.name,
         sourceId: source?.id ?? null,
+        ownerIds: ownerGroups[index] ?? [],
         color: resolvedExportColor(source) ?? "#000000",
         seeThrough: Boolean(source?.transparent) && !source?.hole,
         // A turned plane (#644) slices the bodies moved into its frame; the outlines are then in the frame's terms.
@@ -21793,8 +21820,8 @@ export function LayerlingEditor({
           }
         });
         // size on its own is the footprint, as in create_shape: without it a catalogue shape, which keeps a width and
-        // a depth, worked the size out of those again and nothing changed. A thread, bent tube and building brick read size themselves.
-        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube" && target.kind !== "brick") {
+        // a depth, worked the size out of those again and nothing changed. A thread, bent tube, building brick and Braille plate read size themselves.
+        if (patch.size !== undefined && target.kind !== "thread" && target.kind !== "bentTube" && target.kind !== "brick" && target.kind !== "braille") {
           // A profiled tube's size is across flats: a hexagon is wider than deep (#2556).
           const box = (target.kind === "tube" || target.kind === "ring") && patch.width === undefined && patch.depth === undefined
             ? tubeProfileFootprint(tubeProfilesOf({ bentTubeProfile: (params.bentTubeProfile ?? target.bentTubeProfile) as WorkplaneShape["bentTubeProfile"] }).profile, patch.size)

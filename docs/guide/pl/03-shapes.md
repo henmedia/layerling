@@ -17,7 +17,7 @@ Biblioteka zamyka się po każdym wybranym kształcie. Za pasek tytułu można j
 
 Wybierz kształt. Zawiśnie teraz na wskaźniku myszy i wyląduje tam, gdzie klikniesz. Przesuń go nad bryłę, a położy się na ścianie pod wskaźnikiem, także na skośnej, jak Cruise w Tinkercadzie. Nad pustą płytą ląduje na płaszczyźnie roboczej. [[Esc]] anuluje umieszczanie. Narzędzie, które czeka na kliknięcie, takie jak narzędzie Zmierz, kątownik, notatka, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} albo narzędzia krawędzi, wyłącza się, gdy wybierzesz kształt, więc kliknięcie umieszcza kształt. I odwrotnie: włączenie jednego z tych narzędzi odkłada kształt. Jeśli wolisz, żeby kształt pojawiał się na środku płyty, wyłącz umieszczanie kliknięciem w ustawieniach (sekcja {{ui:workspace.controls}}, przełącznik {{ui:workspace.cruise}}).
 
-Na ścianie kształt przyciąga się do jej środka, gdy wskaźnik się zbliży, tak jak do narożnika czy krawędzi; przytrzymaj [[Alt]], aby postawić go gdziekolwiek. Przeciągnięty z biblioteki na ścianę zawsze ląduje na jej środku, a z [[Alt]] tam, gdzie go puścisz.
+Na ścianie kształt przyciąga się do jej środka, gdy wskaźnik się zbliży, tak jak do narożnika czy krawędzi; przytrzymaj [[Alt]], aby postawić go gdziekolwiek. Przeciągnięty z biblioteki na ścianę zawsze ląduje na jej środku, a z [[Alt]] tam, gdzie go puścisz. Tak samo przyciąga go środek otworu.
 
 Co oferuje biblioteka:
 
@@ -94,7 +94,7 @@ Wpisywanie jest dokładniejsze niż przeciąganie. Wszystkie pola liczbowe przyj
 
 ### Wybieranie kolorów
 
-Kliknięcie {{ui:inspector.solid}} we właściwościach bryły otwiera kartę kolorów z nagłówkiem {{ui:inspector.shapeColor}}. Na górze pokazuje wartość szesnastkową koloru, który bryła ma teraz. Po kliknięciu w nią możesz wpisać lub wkleić kod koloru, np. #5EBDDB (działa też 5ebddb i krótkie #5bd), i nacisnąć [[Enter]]: bryła dostaje ten kolor, a przy kilku zaznaczonych bryłach dostają go wszystkie. [[Esc]] zostawia stary kolor. Pod nią są gotowe kolory palety. Kliknięcie jednego z nich koloruje bryłę i zamyka kartę.
+Kliknięcie {{ui:inspector.solid}} we właściwościach bryły otwiera kartę kolorów z nagłówkiem {{ui:inspector.shapeColor}}. Na górze pokazuje wartość szesnastkową koloru, który bryła ma teraz. Po kliknięciu w nią możesz wpisać lub wkleić kod koloru, np. #5EBDDB (działa też 5ebddb i krótkie #5bd), i nacisnąć [[Enter]]: bryła dostaje ten kolor, a przy kilku zaznaczonych bryłach dostają go wszystkie. [[Esc]] zostawia stary kolor. Pod nią są gotowe kolory palety. Kliknięcie jednego z nich koloruje bryłę i zamyka kartę. Najechanie wskaźnikiem na próbkę z palety lub z zapisanych czy ostatnich kolorów pokazuje ten kolor jako podgląd na bryle w widoku, bez wprowadzania zmian, dopóki nie klikniesz.
 
 {{ui:inspector.custom}} otwiera wybór koloru w przeglądarce, do własnego koloru. To, co oferuje, zależy od przeglądarki: w Chrome i Edge ma pole koloru, suwak odcienia, pipetę, która bierze kolor z dowolnego miejsca na ekranie, oraz wartość jako HEX, RGB albo HSL, przełączaną strzałkami obok. Kolor obowiązuje, gdy zamkniesz wybór albo klikniesz poza nim.
 

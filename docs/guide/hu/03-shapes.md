@@ -17,7 +17,7 @@ A könyvtár minden kiválasztott alakzat után bezárul. A címsorral áthelyez
 
 Válassz egy alakzatot. Most az egérmutatón lóg, és oda kerül, ahová kattintasz. Ha egy test fölé viszed, a mutató alatti lapra fekszik, a ferdékre is, mint a Cruise a Tinkercadben; az üres tárgyasztal fölött a munkasíkra kerül. Az [[Esc]] megszakítja az elhelyezést. Egy kattintásra váró eszköz, például a mérőszalag, a derékszögvonalzó, egy jegyzet, a {{ui:camera.placeWorkplane}}, a {{ui:editor.tool.layFlat}} vagy az élműveleti eszközök kikapcsolnak, amikor alakzatot választasz, így a kattintás az alakzatot helyezi el. Fordítva is igaz: ha bekapcsolod valamelyik ilyen eszközt, az alakzat újra lekerül. Ha inkább azt szeretnéd, hogy az alakzat a tárgyasztal közepén jelenjen meg, a kattintással történő elhelyezést kikapcsolhatod a beállításokban ({{ui:workspace.controls}} rész, {{ui:workspace.cruise}} kapcsoló).
 
-Egy lapon az alakzat a lap közepére ugrik, amint a mutató a közelébe ér, ahogy egy sarokra vagy élre is; tartsd lenyomva az [[Alt]] billentyűt, hogy bárhová letedd. Ha a könyvtárból húzod egy lapra, mindig a közepére kerül, [[Alt]] mellett oda, ahol elengeded.
+Egy lapon az alakzat a lap közepére ugrik, amint a mutató a közelébe ér, ahogy egy sarokra vagy élre is; tartsd lenyomva az [[Alt]] billentyűt, hogy bárhová letedd. Ha a könyvtárból húzod egy lapra, mindig a közepére kerül, [[Alt]] mellett oda, ahol elengeded. Ugyanígy rátapad egy furat közepére is.
 
 Amit a tár kínál:
 
@@ -94,7 +94,7 @@ A begépelés pontosabb, mint a húzás. Minden számmező milliméterben vár �
 
 ### Színek választása
 
-Egy test tulajdonságai között a {{ui:inspector.solid}} gombra kattintva megnyílik a színkártya, fölötte a(z) {{ui:inspector.shapeColor}} felirattal. Legfelül annak a színnek a hexa értéke áll, amilyen a test most. Kattints rá, írj be vagy illessz be egy színkódot, például #5EBDDB (az 5ebddb és a rövid #5bd is működik), és nyomd meg az [[Enter]] billentyűt: a test ezt a színt kapja, több kijelölt test esetén mindegyik. Az [[Esc]] megtartja a régi színt. Alatta a paletta kész színei vannak; egy kattintás valamelyikre átszínezi a testet és bezárja a kártyát.
+Egy test tulajdonságai között a {{ui:inspector.solid}} gombra kattintva megnyílik a színkártya, fölötte a(z) {{ui:inspector.shapeColor}} felirattal. Legfelül annak a színnek a hexa értéke áll, amilyen a test most. Kattints rá, írj be vagy illessz be egy színkódot, például #5EBDDB (az 5ebddb és a rövid #5bd is működik), és nyomd meg az [[Enter]] billentyűt: a test ezt a színt kapja, több kijelölt test esetén mindegyik. Az [[Esc]] megtartja a régi színt. Alatta a paletta kész színei vannak; egy kattintás valamelyikre átszínezi a testet és bezárja a kártyát. Ha az egérmutatót a paletta, a megtartott vagy a legutóbbi színek valamelyik mezője fölé viszed, a test előnézetben máris ezt a színt mutatja a nézetben anélkül, hogy kattintásig megváltozna.
 
 A(z) {{ui:inspector.custom}} a böngésződ színválasztóját nyitja meg, egy saját színhez. Hogy mit kínál, az a böngészőtől függ: Chrome-ban és Edge-ben van benne egy színmező, egy csúszka a színárnyalathoz, egy pipetta, amely a képernyő bármely pontjáról átvesz egy színt, és az érték HEX, RGB vagy HSL formában, amelyek között a mellette lévő nyilakkal váltasz. A szín akkor érvényes, amikor bezárod a színválasztót vagy mellé kattintasz.
 

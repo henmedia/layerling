@@ -17,7 +17,7 @@ The library closes after each shape you pick. Its title bar moves it, so you can
 
 Pick a shape. It now hangs on the mouse pointer and lands where you click. Move it over a body and it lies down on the face under the pointer, sloped ones too, like Cruise in Tinkercad; over the empty plate it lands on the workplane. [[Esc]] cancels placing. A tool that waits for a click, such as the tape measure, the framing square, a note, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} or the edge tools, is switched off when you pick a shape, so the click places the shape. The other way round, switching one of those tools on puts the shape down again. If you would rather have the shape appear in the middle of the plate, you can switch off placing by click in the settings (area {{ui:workspace.controls}}, switch {{ui:workspace.cruise}}).
 
-On a face the shape snaps to the middle of that face when the pointer comes near it, as a corner or an edge snaps; hold [[Alt]] to set it down anywhere. Dragged from the library onto a face instead, it always lands in the middle of the face, or with [[Alt]] where you let go.
+On a face the shape snaps to the middle of that face when the pointer comes near it, as a corner or an edge snaps; hold [[Alt]] to set it down anywhere. Dragged from the library onto a face instead, it always lands in the middle of the face, or with [[Alt]] where you let go. The middle of a hole catches it the same way.
 
 What the library offers:
 
@@ -94,7 +94,7 @@ Typing is more exact than dragging. All number fields take millimetres, but also
 
 ### Choosing colours
 
-A click on {{ui:inspector.solid}} in the properties of a body opens the colour card, headed {{ui:inspector.shapeColor}}. On top it shows the hex value of the colour the body has now. Click it to type or paste a colour code such as #5EBDDB (5ebddb and the short #5bd work too) and press [[Enter]]: the body takes that colour, and with several bodies selected all of them do. [[Esc]] keeps the old colour. Under it are the ready colours of the palette; a click on one colours the body and closes the card.
+A click on {{ui:inspector.solid}} in the properties of a body opens the colour card, headed {{ui:inspector.shapeColor}}. On top it shows the hex value of the colour the body has now. Click it to type or paste a colour code such as #5EBDDB (5ebddb and the short #5bd work too) and press [[Enter]]: the body takes that colour, and with several bodies selected all of them do. [[Esc]] keeps the old colour. Under it are the ready colours of the palette; a click on one colours the body and closes the card. Pointing at a swatch in the palette or in your kept or recent colours previews that colour on the body in the view without changing it until you click.
 
 {{ui:inspector.custom}} opens the colour picker of your browser, for a colour of your own. What it offers depends on the browser: in Chrome and Edge it has a colour field, a slider for the hue, an eyedropper that takes a colour from anywhere on the screen, and the value as HEX, RGB or HSL, which you switch with the arrows beside it. The colour counts when you close the picker or click outside it.
 

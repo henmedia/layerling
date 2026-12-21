@@ -17,7 +17,7 @@ Knjižnica se zapre po vsaki izbrani obliki. Z naslovno vrstico jo premakneš tj
 
 Izberi obliko. Zdaj visi na kazalcu miške in pristane tja, kamor klikneš. Če pri tem zapelješ čez telo, se položi na ploskev pod kazalcem, tudi na poševno, kot pri Cruiseu v Tinkercadu; nad prazno ploščo pristane na delovni ravnini. Če pritisneš [[Esc]], se odlaganje prekine. Orodje, ki čaka na klik, na primer merilni trak, kotomer, opomba, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} ali robna orodja, se ob izbiri oblike izklopi, da klik odloži obliko. Obratno vklop enega teh orodij obliko spet odloži. Kdor želi obliko raje kar na sredino plošče, lahko odlaganje s klikom izklopi v nastavitvah (področje {{ui:workspace.controls}}, stikalo {{ui:workspace.cruise}}).
 
-Na ploskvi se oblika pripne na njeno sredino, ko se ji kazalec približa, tako kot na vogal ali rob; držite [[Alt]], da jo odložite kamor koli. Če jo iz knjižnice povlečete na ploskev, vedno pristane na sredini, z [[Alt]] tam, kjer jo spustite.
+Na ploskvi se oblika pripne na njeno sredino, ko se ji kazalec približa, tako kot na vogal ali rob; držite [[Alt]], da jo odložite kamor koli. Če jo iz knjižnice povlečete na ploskev, vedno pristane na sredini, z [[Alt]] tam, kjer jo spustite. Sredina luknje jo ujame na enak način.
 
 Kaj ponuja knjižnica:
 
@@ -94,7 +94,7 @@ Vpisovanje je natančnejše od vlečenja. Vsa številska polja sprejemajo milime
 
 ### Izbira barv
 
-Klik na {{ui:inspector.solid}} v lastnostih telesa odpre barvno kartico z naslovom {{ui:inspector.shapeColor}}. Zgoraj pokaže šestnajstiško vrednost barve, ki jo ima telo zdaj. S klikom nanjo lahko vtipkate ali prilepite kodo barve, na primer #5EBDDB (delujeta tudi 5ebddb in kratka #5bd), in pritisnete [[Enter]]: telo dobi to barvo, ob več izbranih telesih pa jo dobijo vsa. [[Esc]] ohrani staro barvo. Pod njo so pripravljene barve palete; klik na eno pobarva telo in zapre kartico.
+Klik na {{ui:inspector.solid}} v lastnostih telesa odpre barvno kartico z naslovom {{ui:inspector.shapeColor}}. Zgoraj pokaže šestnajstiško vrednost barve, ki jo ima telo zdaj. S klikom nanjo lahko vtipkate ali prilepite kodo barve, na primer #5EBDDB (delujeta tudi 5ebddb in kratka #5bd), in pritisnete [[Enter]]: telo dobi to barvo, ob več izbranih telesih pa jo dobijo vsa. [[Esc]] ohrani staro barvo. Pod njo so pripravljene barve palete; klik na eno pobarva telo in zapre kartico. Če s kazalcem pokažete na barvno polje v paleti ali med shranjenimi oziroma nedavnimi barvami, telo to barvo takoj pokaže v predogledu, ne da bi se spremenilo, dokler ne kliknete.
 
 {{ui:inspector.custom}} odpre izbirnik barv tvojega brskalnika, za lastno barvo. Kaj ponuja, je odvisno od brskalnika: v Chromu in Edgeu ima barvno polje, drsnik za odtenek, kapalko, ki vzame barvo s katerega koli mesta na zaslonu, in vrednost kot HEX, RGB ali HSL, med katerimi preklapljaš s puščicami ob njej. Barva velja, ko zapreš izbirnik ali klikneš zunaj njega.
 

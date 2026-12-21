@@ -599,7 +599,11 @@ export function similarSettingNames(wanted, names) {
 }
 
 /** Read-only status markers that read_scene reports inside settings: accepted on round-trip and stripped before sending. */
-const readOnlySettingKeys = new Set(["pictureFrameHangersNoRoom"]);
+const readOnlySettingKeys = new Set([
+  "pictureFrameHangersNoRoom",
+  "pictureFrameTurnButtons",
+  "pictureFrameTurnButtonsNoRoom",
+]);
 
 /** Die Namen im settings-Objekt, die es weder als Einstellung noch als Angabe des Werkzeugs gibt. */
 export function unknownShapeSettings(args, { schema, toolProperties }) {

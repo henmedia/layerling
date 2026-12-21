@@ -130,6 +130,12 @@ Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. K
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
+### Een klik op een zijde van de weergavekubus vergrendelt het beeld. Hoe draai ik het weer vrij?
+
+Standaard houdt een klik op een zijde van de weergavekubus of de toetsen [[1]] t/m [[6]] het beeld vlak op die zijde totdat je het loslaat met [[Esc]], het slotje op de kubus of dezelfde zijde opnieuw. Wil je het beeld in plaats daarvan meteen vrij draaien, open dan de instellingen en zet onder {{ui:workspace.appearance}} de optie {{ui:workspace.viewCubeLocksSideView}} uit. Geldt voor alle ontwerpen in deze browser.
+
+Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
+
 ### Waarom flikkeren twee gelijke vlakken, of hoe zie ik dat twee vlakken precies gelijk liggen?
 
 Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesHatch}}, waardoor gelijke vlakken niet flikkeren en overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen rustig diagonaal worden gearceerd (zeer fijne meshes boven 20.000 driehoeken worden overgeslagen). Kies {{ui:workspace.flushFacesCalm}} als je liever een rustig beeld zonder markeringen wilt, of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).

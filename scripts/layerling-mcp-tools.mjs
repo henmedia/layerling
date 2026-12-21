@@ -71,7 +71,7 @@ export const shapeSettingSchema = {
   bevel: { type: "number", description: "Tube: wall thickness. Text: rounding of the lettering." },
   segments: { type: "number", description: "Text only: steps in the rounding." },
   topRadius: { type: "number", description: "Cone only: radius of the flat top. 0 runs to a point." },
-  baseRadius: { type: "number", description: "Cone only: radius at the base." },
+  baseRadius: { type: "number", description: "Cone only: radius at the bottom." },
   curvedConeTop: { type: "number", description: "Curved cone only: the top's diameter as a share of the bottom's (the width), 0 to 1; 0 runs to a point, 1 is a cylinder. Default 0.25." },
   curvedConeBend: { type: "number", description: "Curved cone only: how far the side bends, -1 to 1. Negative bends it inward into a trumpet like a pseudosphere, 0 is a straight cone, positive bulges it outward into a dome with a flat top. Default -0.8." },
   screwBossFastener: { type: "string", enum: ["insert", "selfTapping", "custom"], description: "Screw boss only: what goes into its hole - a heat-set insert (default), a self-tapping screw for plastics, or a hole of your own (screwBossHole and screwBossHoleDepth)." },

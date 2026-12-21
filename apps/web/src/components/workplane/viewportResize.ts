@@ -66,6 +66,35 @@ function isParametricBrick(shape: WorkplaneShape) {
   return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
+/** A Braille body built from its settings (never stretched): plate dimensions clamp around ISO dots. */
+function isParametricBraille(shape: WorkplaneShape) {
+  return shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Parametric shapes whose box resizes go through `pulleySizedPatch` (rounding or clamping dimensions). */
+function isParametricSized(shape: WorkplaneShape) {
+  return isParametricBrick(shape)
+    || isParametricBraille(shape)
+    || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+}
+
+/** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
+function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const keys = Object.keys(patch);
+  if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
+  if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
+  if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
+  if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
+  return false;
+}
+
+function fittedParametricBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  if (!isParametricSized(shape)) return patch;
+  if (!("width" in patch || "depth" in patch || "height" in patch)) return patch;
+  if (hasOwnParametricSetting(shape, patch)) return patch;
+  return pulleySizedPatch(shape, patch);
+}
+
 /** Whether a brick's size along one of its own axes is fixed by its type (e.g. an axle's depth/height or a pin's collar). */
 function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "height") {
   return Math.abs(brickSizeAlong(shape, axis, MIN_SHAPE_SIZE) - brickSizeAlong(shape, axis, 1000)) < 1e-6;
@@ -73,11 +102,11 @@ function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "heig
 
 /**
  * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
- * clamp's or a clamped Wall-System part's sizes, and brickSizedPatch rounds a building brick to whole studs and plates,
- * so a frame measured from the size asked placed it off the plate (Antigravity round 33, GP24-03, GP25-08).
+ * clamp's or a clamped Wall-System part's sizes, and pulleySizedPatch rounds/clamps building bricks, Braille plates,
+ * bearings and pulleys, so a frame measured from the size asked placed it off the plate (Antigravity round 33, GP24-03, GP25-08, GP26-07).
  */
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
-  const sizedPatch = isParametricBrick(shape) ? brickSizedPatch(shape, patch) : patch;
+  const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
   return isParametricPipeClamp(shape) || isParametricClampedSkadis(shape) ? canonicalizeShape(draft) : draft;
 }
@@ -442,7 +471,7 @@ export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<
   // Standing upright and only turned about the vertical: the side picked at the handles is held by patchWithResizeAnchor.
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
   if (Math.abs(up.y) >= 1 - 1e-6) return patch;
-  const fitted = isParametricBrick(shape) ? brickSizedPatch(shape, patch) : patch;
+  const fitted = fittedParametricBoxPatch(shape, patch);
   return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, fitted, keep));
 }
 
@@ -472,9 +501,9 @@ export function patchWithResizeAnchor(
       ...("size" in patch || Math.abs(plan.depth - shapeDepth(shape)) > 1e-6 ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
     };
   }
-  // A building brick rounds typed sizes to whole studs and plates before the anchored edge/face is placed.
-  if (isParametricBrick(shape) && ("width" in patch || "depth" in patch || "height" in patch)) {
-    patch = brickSizedPatch(shape, patch);
+  // Parametric bodies that quantize or clamp box sizes (brick, braille, bearing, pulley) fit typed sizes before the anchored edge/face is placed.
+  if (axis !== undefined && !("elevation" in patch || "x" in patch || "z" in patch)) {
+    patch = fittedParametricBoxPatch(shape, patch);
   }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante
   // festzuhalten wuerde die neue Hoehe gleich wieder zuruecksetzen.

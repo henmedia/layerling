@@ -387,6 +387,8 @@ const bodyCenter = new THREE.Vector3();
 // dropped with it.
 const farHalfMaterials = new WeakMap<THREE.Material, THREE.MeshStandardMaterial>();
 const farHalves = new WeakMap<THREE.Mesh, THREE.Mesh>();
+const EMPTY_SPLIT_GEOMETRY = new THREE.BufferGeometry();
+const EMPTY_SPLIT_MATERIAL = new THREE.MeshBasicMaterial();
 // A face lying on the plate - the floor of a body standing on it - belongs to the near half for sure.
 const NEAR_HALF_TOLERANCE = 1e-3;
 
@@ -475,7 +477,11 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
     });
   });
   return () => {
-    halves.forEach((half) => state.scene.remove(half));
+    halves.forEach((half) => {
+      state.scene.remove(half);
+      half.geometry = EMPTY_SPLIT_GEOMETRY;
+      half.material = EMPTY_SPLIT_MATERIAL;
+    });
     clipped.forEach((material) => {
       material.clippingPlanes = section ? [section] : null;
     });
@@ -677,7 +683,11 @@ export function splitFlushHatchAtPlates(state: Pick<FrameState, "scene" | "camer
     reordered.forEach(({ mesh, renderOrder }) => {
       mesh.renderOrder = renderOrder;
     });
-    halves.forEach((half) => state.scene.remove(half));
+    halves.forEach((half) => {
+      state.scene.remove(half);
+      half.geometry = EMPTY_SPLIT_GEOMETRY;
+      half.material = EMPTY_SPLIT_MATERIAL;
+    });
     clipped.forEach(({ material, clippingPlanes }) => {
       material.clippingPlanes = clippingPlanes;
     });

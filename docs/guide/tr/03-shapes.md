@@ -17,7 +17,7 @@ Seçtiğiniz her şekilden sonra kütüphane kapanır. Başlık çubuğundan sü
 
 Bir şekil seçin. Artık fare işaretçisine asılıdır ve tıkladığınız yere konar. Bir gövdenin üzerine getirdiğinizde, Tinkercad'deki Cruise gibi eğimli olanlar da dahil işaretçinin altındaki yüzeye oturur; boş plakanın üzerindeyken çalışma düzlemine konar. [[Esc]] yerleştirmeyi iptal eder. Şerit metre, gönye, not, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} veya kenar araçları gibi tıklama bekleyen bir araç, siz bir şekil seçtiğinizde kapatılır; böylece tıklama şekli yerleştirir. Tersine, bu araçlardan birini açtığınızda seçili şekil bırakılır. Şeklin bunun yerine plakanın ortasında belirmesini isterseniz, ayarlardan tıklamayla yerleştirmeyi kapatabilirsiniz ({{ui:workspace.controls}} alanı, {{ui:workspace.cruise}} anahtarı).
 
-Bir yüzeyin üzerinde işaretçi merkeze yaklaştığında, tıpkı bir köşe veya kenarın yakalanması gibi şekil o yüzeyin ortasına yakalanır; istediğiniz herhangi bir yere bırakmak için [[Alt]] tuşunu basılı tutun. Kütüphaneden bir yüzeyin üzerine sürüklendiğinde ise her zaman yüzeyin ortasına, [[Alt]] ile sürüklendiğinde bıraktığınız yere konar.
+Bir yüzeyin üzerinde işaretçi merkeze yaklaştığında, tıpkı bir köşe veya kenarın yakalanması gibi şekil o yüzeyin ortasına yakalanır; istediğiniz herhangi bir yere bırakmak için [[Alt]] tuşunu basılı tutun. Kütüphaneden bir yüzeyin üzerine sürüklendiğinde ise her zaman yüzeyin ortasına, [[Alt]] ile sürüklendiğinde bıraktığınız yere konar. Bir deliğin ortasına da aynı şekilde yapışır.
 
 Kütüphanenin sundukları:
 
@@ -94,7 +94,7 @@ Değer yazmak sürüklemekten daha hassastır. Tüm sayı alanları milimetreyi 
 
 ### Renk seçimi
 
-Bir gövdenin özelliklerinde {{ui:inspector.solid}} seçeneğine tıklamak {{ui:inspector.shapeColor}} başlıklı renk kartını açar. En üstte gövdenin o anki renginin hex kodu gösterilir. #5EBDDB (5ebddb ve kısa #5bd de çalışır) gibi bir renk kodu yazmak veya yapıştırmak için üzerine tıklayın ve [[Enter]] tuşuna basın: gövde o rengi alır; birden fazla gövde seçiliyse hepsi alır. [[Esc]] eski rengi korur. Altında paletin hazır renkleri vardır; birine tıklamak gövdeyi boyar ve kartı kapatır.
+Bir gövdenin özelliklerinde {{ui:inspector.solid}} seçeneğine tıklamak {{ui:inspector.shapeColor}} başlıklı renk kartını açar. En üstte gövdenin o anki renginin hex kodu gösterilir. #5EBDDB (5ebddb ve kısa #5bd de çalışır) gibi bir renk kodu yazmak veya yapıştırmak için üzerine tıklayın ve [[Enter]] tuşuna basın: gövde o rengi alır; birden fazla gövde seçiliyse hepsi alır. [[Esc]] eski rengi korur. Altında paletin hazır renkleri vardır; birine tıklamak gövdeyi boyar ve kartı kapatır. Paletten, kaydedilenlerden veya son kullanılan renklerden birinin üzerine imleci getirdiğinizde, siz tıklayana kadar gövdeyi değiştirmeden bu renk görünümde önizlenir.
 
 {{ui:inspector.custom}}, kendi renginizi seçmek için tarayıcınızın renk seçicisini açar. Sunduğu seçenekler tarayıcıya bağlıdır: Chrome ve Edge'de bir renk alanı, renk tonu kaydırıcısı, ekranın herhangi bir yerinden renk alan bir damlalık ve yanındaki oklarla değiştirebileceğiniz HEX, RGB veya HSL değeri bulunur. Seçiciyi kapattığınızda veya dışına tıkladığınızda renk geçerli olur.
 

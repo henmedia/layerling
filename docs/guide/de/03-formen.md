@@ -17,7 +17,7 @@ Die Bibliothek schließt sich nach jeder gewählten Form. Mit der Titelleiste ve
 
 Wähle eine Form aus. Sie hängt jetzt am Mauszeiger und landet dort, wo du klickst. Fährst du dabei über einen Körper, legt sie sich auf die Fläche unter dem Zeiger, auch auf eine schräge, wie beim Cruise in Tinkercad; über der leeren Platte landet sie auf der Arbeitsebene. Drückst du [[Esc]], wird das Absetzen abgebrochen. Ein Werkzeug, das auf einen Klick wartet, etwa das Maßband, das Winkellineal, eine Notiz, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} oder die Kantenwerkzeuge, wird beim Wählen einer Form abgeschaltet, damit der Klick die Form absetzt. Umgekehrt legt das Einschalten eines dieser Werkzeuge die Form wieder weg. Wer die Form lieber direkt in der Mitte der Platte haben möchte, kann das Absetzen per Klick in den Einstellungen abschalten (Bereich {{ui:workspace.controls}}, Schalter {{ui:workspace.cruise}}).
 
-Auf einer Fläche rastet die Form in deren Mitte ein, sobald der Zeiger in die Nähe kommt, so wie an einer Ecke oder Kante; mit gedrückter [[Alt]]-Taste setzt du sie irgendwo ab. Ziehst du sie stattdessen aus der Bibliothek auf eine Fläche, landet sie immer in deren Mitte, mit [[Alt]] dort, wo du loslässt.
+Auf einer Fläche rastet die Form in deren Mitte ein, sobald der Zeiger in die Nähe kommt, so wie an einer Ecke oder Kante; mit gedrückter [[Alt]]-Taste setzt du sie irgendwo ab. Ziehst du sie stattdessen aus der Bibliothek auf eine Fläche, landet sie immer in deren Mitte, mit [[Alt]] dort, wo du loslässt. Die Mitte eines Lochs fängt sie genauso.
 
 Was die Bibliothek bietet:
 
@@ -94,7 +94,7 @@ Tippen ist genauer als Ziehen. Alle Zahlenfelder nehmen Millimeter, aber auch Pr
 
 ### Farben wählen
 
-Ein Klick auf {{ui:inspector.solid}} in den Eigenschaften eines Körpers öffnet die Farbkarte mit der Überschrift {{ui:inspector.shapeColor}}. Oben zeigt sie den Hex-Wert der Farbe, die der Körper jetzt hat. Ein Klick darauf, und du kannst einen Farbcode wie #5EBDDB eintippen oder einfügen (5ebddb und das kurze #5bd gehen auch); mit [[Enter]] bekommt der Körper diese Farbe, bei mehreren ausgewählten Körpern alle. [[Esc]] behält die alte Farbe. Darunter liegen die fertigen Farben der Palette; ein Klick auf eine färbt den Körper und schließt die Karte.
+Ein Klick auf {{ui:inspector.solid}} in den Eigenschaften eines Körpers öffnet die Farbkarte mit der Überschrift {{ui:inspector.shapeColor}}. Oben zeigt sie den Hex-Wert der Farbe, die der Körper jetzt hat. Ein Klick darauf, und du kannst einen Farbcode wie #5EBDDB eintippen oder einfügen (5ebddb und das kurze #5bd gehen auch); mit [[Enter]] bekommt der Körper diese Farbe, bei mehreren ausgewählten Körpern alle. [[Esc]] behält die alte Farbe. Darunter liegen die fertigen Farben der Palette; ein Klick auf eine färbt den Körper und schließt die Karte. Fährst du mit der Maus über ein Farbfeld der Palette, deiner gemerkten oder der zuletzt benutzten Farben, zeigt der Körper die Farbe schon vorab in der Ansicht, bis du klickst oder den Zeiger wieder wegnimmst.
 
 {{ui:inspector.custom}} öffnet den Farbwähler deines Browsers, für eine Farbe nach eigenem Geschmack. Was er bietet, hängt vom Browser ab: In Chrome und Edge hat er ein Farbfeld, einen Regler für den Farbton, eine Pipette, die eine Farbe von irgendwo auf dem Bildschirm aufnimmt, und den Wert als HEX, RGB oder HSL, zwischen denen du mit den Pfeilen daneben wechselst. Die Farbe gilt, wenn du den Farbwähler schließt oder außerhalb klickst.
 

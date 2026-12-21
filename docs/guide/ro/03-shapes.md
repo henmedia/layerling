@@ -17,7 +17,7 @@ Biblioteca se închide după fiecare formă aleasă. Bara ei de titlu o mută, a
 
 Alege o formă. Acum atârnă de cursorul mouse-ului și aterizează unde faci clic. Mută-o peste un corp și se așază pe fața de sub cursor, și pe cele înclinate, ca Cruise în Tinkercad; peste platforma goală aterizează pe planul de lucru. [[Esc]] anulează plasarea. O unealtă care așteaptă un clic, cum sunt ruleta, echerul, o notă, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} sau uneltele pentru muchii, se oprește când alegi o formă, astfel încât clicul să plaseze forma. Invers, pornirea uneia dintre aceste unelte pune forma jos din nou. Dacă preferi ca forma să apară în mijlocul platformei, poți dezactiva plasarea prin clic în setări (zona {{ui:workspace.controls}}, comutatorul {{ui:workspace.cruise}}).
 
-Pe o față, forma se fixează în mijlocul acelei fețe când cursorul se apropie de el, la fel cum se fixează un colț sau o muchie; ține apăsat [[Alt]] ca să o pui oriunde. Dacă o tragi din bibliotecă pe o față, ea aterizează întotdeauna în mijlocul feței, sau, cu [[Alt]], acolo unde dai drumul.
+Pe o față, forma se fixează în mijlocul acelei fețe când cursorul se apropie de el, la fel cum se fixează un colț sau o muchie; ține apăsat [[Alt]] ca să o pui oriunde. Dacă o tragi din bibliotecă pe o față, ea aterizează întotdeauna în mijlocul feței, sau, cu [[Alt]], acolo unde dai drumul. La fel se prinde și de mijlocul unei găuri.
 
 Ce oferă biblioteca:
 
@@ -94,7 +94,7 @@ Scrierea este mai exactă decât tragerea. Toate câmpurile numerice acceptă mi
 
 ### Alegerea culorilor
 
-Un clic pe {{ui:inspector.solid}} în proprietățile unui corp deschide cardul de culori, intitulat {{ui:inspector.shapeColor}}. Sus arată valoarea hex a culorii pe care o are corpul acum. Fă clic pe ea ca să scrii sau să lipești un cod de culoare precum #5EBDDB (și 5ebddb, și forma scurtă #5bd funcționează) și apasă [[Enter]]: corpul preia acea culoare, iar dacă sunt selectate mai multe corpuri, o preiau toate. [[Esc]] păstrează culoarea veche. Dedesubt sunt culorile gata făcute ale paletei; un clic pe una colorează corpul și închide cardul.
+Un clic pe {{ui:inspector.solid}} în proprietățile unui corp deschide cardul de culori, intitulat {{ui:inspector.shapeColor}}. Sus arată valoarea hex a culorii pe care o are corpul acum. Fă clic pe ea ca să scrii sau să lipești un cod de culoare precum #5EBDDB (și 5ebddb, și forma scurtă #5bd funcționează) și apasă [[Enter]]: corpul preia acea culoare, iar dacă sunt selectate mai multe corpuri, o preiau toate. [[Esc]] păstrează culoarea veche. Dedesubt sunt culorile gata făcute ale paletei; un clic pe una colorează corpul și închide cardul. Dacă treci cu indicatorul peste o culoare din paletă ori dintre culorile păstrate sau recente, corpul o arată în previzualizare în vedere fără a se schimba până nu faci clic.
 
 {{ui:inspector.custom}} deschide selectorul de culori al browserului tău, pentru o culoare proprie. Ce oferă depinde de browser: în Chrome și Edge are un câmp de culoare, un cursor pentru nuanță, o pipetă care preia o culoare de oriunde de pe ecran și valoarea ca HEX, RGB sau HSL, pe care le comuți cu săgețile de lângă ea. Culoarea se ia în calcul când închizi selectorul sau faci clic în afara lui.
 

@@ -130,6 +130,12 @@ Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagf
 
 Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Et klik på en side af visningsterningen låser visningen. Hvordan drejer jeg den frit?
+
+Som standard holder et klik på en side af visningsterningen eller tasterne [[1]] til [[6]] visningen flad på den side, indtil du slipper den med [[Esc]], låsen på terningen eller samme side igen. Vil du i stedet dreje visningen frit med det samme, så åbn indstillingerne og slå {{ui:workspace.viewCubeLocksSideView}} fra under {{ui:workspace.appearance}}. Gælder for alle designs i denne browser.
+
+Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
+
 ### Hvorfor flimrer to flugtende flader, eller hvordan ser jeg, at to flader flugter?
 
 Åbn indstillingerne og find {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som forhindrer flimren på flugtende flader og roligt markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering (meget fine net over 20.000 trekanter springes over). Vælg {{ui:workspace.flushFacesCalm}}, hvis du foretrækker en rolig visning helt uden markeringer, eller {{ui:workspace.flushFacesFlicker}} for at få den tidligere flimren tilbage (varierer efter grafikkort og browser).

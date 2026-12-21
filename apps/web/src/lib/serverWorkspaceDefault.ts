@@ -1,5 +1,5 @@
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
-import { viewHabitsIn } from "@/lib/viewHabits";
+import { VIEW_HABITS_CHANGED_EVENT, viewHabitsIn } from "@/lib/viewHabits";
 import {
   DEFAULT_SNAP_GRID,
   normalizeSnapGrid,
@@ -76,6 +76,13 @@ export async function syncWorkspaceDefaultWithServer(storage: Storage | null | u
         workspace: { ...normalizeWorkspaceSettings(server.workspace), ...viewHabitsIn(server.workspace) },
         snap: normalizeSnapGrid(server.snap, DEFAULT_SNAP_GRID),
       }));
+      try {
+        if (typeof window !== "undefined" && storage === window.localStorage) {
+          window.dispatchEvent(new Event(VIEW_HABITS_CHANGED_EVENT));
+        }
+      } catch {
+        // Ignore restricted localStorage access when notifying same-tab listeners.
+      }
       return "pulled";
     } catch {
       return "none";

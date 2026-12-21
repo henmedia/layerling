@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyViewCentre, cameraRightInset, coveredRightInset, glideInset, MAX_COVERED_SHARE } from "@/components/workplane/viewCentre";
+import { applyViewCentre, cameraRightInset, coveredRightInset, glideInset, LENS_HOLD_AFTER_POINTER_MS, lensMayGlide, MAX_COVERED_SHARE, withLensCentred } from "@/components/workplane/viewCentre";
 import { updateCameraViewport } from "@/components/workplane/cameraRig";
 import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
 import { readViewHabits, storeViewHabits } from "@/lib/viewHabits";
@@ -90,6 +90,36 @@ describe("the view centred on its open area", () => {
     // A fifth of the width (200 of 1000 pixels) moved to the right.
     expect(shiftedLeft).toBeCloseTo(left + (right - left) * 0.2);
     expect(shiftedRight).toBeCloseTo(right + (right - left) * 0.2);
+  });
+
+  // A drag measures from the lens it began with: moved under it, a 20 px drag threw a body about 25 mm (#2927).
+  it("does not move the lens while a pointer is down, nor between the two clicks of a double click", () => {
+    expect(lensMayGlide(1, -Infinity, 10_000)).toBe(false);
+    expect(lensMayGlide(0, 10_000, 10_000 + LENS_HOLD_AFTER_POINTER_MS - 1)).toBe(false);
+    expect(lensMayGlide(0, 10_000, 10_000 + LENS_HOLD_AFTER_POINTER_MS)).toBe(true);
+    expect(lensMayGlide(0, -Infinity, 0)).toBe(true);
+  });
+
+  it("draws a picture with the lens in the middle and puts the shift back, also when drawing fails", () => {
+    const camera = lookingAtOrigin(new THREE.PerspectiveCamera(38, 1000 / 500, 0.1, 6000));
+    applyViewCentre(camera, 1000, 500, 300);
+    expect(withLensCentred(camera, 1000, 500, () => screenX(camera, new THREE.Vector3(), 1000))).toBeCloseTo(500);
+    expect(cameraRightInset(camera)).toBe(300);
+    expect(screenX(camera, new THREE.Vector3(), 1000)).toBeCloseTo(350);
+    expect(() => withLensCentred(camera, 1000, 500, () => { throw new Error("no picture"); })).toThrow("no picture");
+    expect(cameraRightInset(camera)).toBe(300);
+  });
+
+  // The second view's window has no panel over it, but a clone carries the main view's shift along.
+  it("takes the shift off a cloned camera", () => {
+    const main = lookingAtOrigin(new THREE.PerspectiveCamera(38, 1000 / 500, 0.1, 6000));
+    applyViewCentre(main, 1000, 500, 300);
+    const second = main.clone();
+    expect(cameraRightInset(second)).toBe(300);
+    applyViewCentre(second, 1000, 500, 0);
+    updateCameraViewport(second, 800, 500);
+    expect(screenX(second, new THREE.Vector3(), 800)).toBeCloseTo(400);
+    expect(cameraRightInset(main)).toBe(300);
   });
 
   it("is on by default and, once switched, holds for every design in this browser", () => {

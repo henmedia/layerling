@@ -17,7 +17,7 @@ Knihovna se zavře po každém vybraném tvaru. Záhlavím ji přesunete tam, kd
 
 Vybraný tvar sleduje myš a položí se kliknutím. Nad tělesem se orientuje podle plochy pod ukazatelem, i šikmé, podobně jako Cruise v Tinkercadu. Nad prázdnou podložkou dopadne na pracovní rovinu. [[Esc]] umísťování zruší. Nástroje čekající na kliknutí, například měření, úhelník, poznámka, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} nebo úpravy hran, se při výběru tvaru vypnou. Kliknutí pak skutečně umístí tvar. Obráceně zapnutí takového nástroje ukončí umísťování tvaru. Chcete-li nové tvary rovnou uprostřed podložky, vypněte {{ui:workspace.cruise}} v části {{ui:workspace.controls}}.
 
-Na ploše se tvar přichytí k jejímu středu, jakmile se ukazatel přiblíží, stejně jako k rohu nebo hraně; podržte [[Alt]] a položíte ho kamkoli. Přetažený z knihovny na plochu přistane vždy v jejím středu, s [[Alt]] tam, kde ho pustíte.
+Na ploše se tvar přichytí k jejímu středu, jakmile se ukazatel přiblíží, stejně jako k rohu nebo hraně; podržte [[Alt]] a položíte ho kamkoli. Přetažený z knihovny na plochu přistane vždy v jejím středu, s [[Alt]] tam, kde ho pustíte. Stejně se přichytí i na střed otvoru.
 
 Knihovna nabízí:
 
@@ -94,7 +94,7 @@ Zúžený či nakloněný kvádr, válec, elipsa, mnohoúhelník, trubka a prste
 
 ### Výběr barev
 
-Kliknutí na {{ui:inspector.solid}} ve vlastnostech tělesa otevře kartu barev s nadpisem {{ui:inspector.shapeColor}}. Nahoře ukazuje hexadecimální hodnotu barvy, kterou těleso právě má. Kliknutím do ní můžete napsat nebo vložit kód barvy, třeba #5EBDDB (funguje i 5ebddb a krátké #5bd), a stisknout [[Enter]]: těleso dostane tuto barvu, a je-li vybráno více těles, dostanou ji všechna. [[Esc]] ponechá starou barvu. Pod ní jsou hotové barvy palety; kliknutí na jednu z nich těleso obarví a kartu zavře.
+Kliknutí na {{ui:inspector.solid}} ve vlastnostech tělesa otevře kartu barev s nadpisem {{ui:inspector.shapeColor}}. Nahoře ukazuje hexadecimální hodnotu barvy, kterou těleso právě má. Kliknutím do ní můžete napsat nebo vložit kód barvy, třeba #5EBDDB (funguje i 5ebddb a krátké #5bd), a stisknout [[Enter]]: těleso dostane tuto barvu, a je-li vybráno více těles, dostanou ji všechna. [[Esc]] ponechá starou barvu. Pod ní jsou hotové barvy palety; kliknutí na jednu z nich těleso obarví a kartu zavře. Když najedete ukazatelem na políčko barvy v paletě nebo mezi uloženými či nedávno použitými barvami, těleso ji v náhledu hned ukáže, aniž by se změnilo, dokud nekliknete.
 
 {{ui:inspector.custom}} otevře výběr barev vašeho prohlížeče pro vlastní barvu. Co nabízí, závisí na prohlížeči: v Chrome a Edge má barevné pole, posuvník odstínu, pipetu, která převezme barvu odkudkoli na obrazovce, a hodnotu jako HEX, RGB nebo HSL, mezi nimiž přepínáte šipkami vedle. Barva platí, jakmile výběr zavřete nebo kliknete mimo něj.
 

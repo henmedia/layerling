@@ -17,7 +17,7 @@ Biblioteket stängs efter varje form du väljer. Dess rubrikrad flyttar det så 
 
 Välj en form. Den hänger nu på muspekaren och landar där du klickar. För den över en kropp så lägger den sig på ytan under pekaren, även lutande ytor, precis som Cruise i Tinkercad; över den tomma plattan landar den på arbetsytan. [[Esc]] avbryter placeringen. Ett verktyg som väntar på ett klick, som måttbandet, vinkelhaken, en anteckning, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} eller kantverktygen, stängs av när du väljer en form så att klicket placerar formen. Omvänt läggs formen ned igen om du slår på ett av de verktygen. Om du hellre vill att formen ska dyka upp mitt på plattan kan du stänga av placering med klick i inställningarna (området {{ui:workspace.controls}}, reglaget {{ui:workspace.cruise}}).
 
-På en yta fäster formen mot mitten av den ytan när pekaren kommer nära den, precis som ett hörn eller en kant fäster; håll ned [[Alt]] för att sätta ned den var som helst. Drar du den i stället från biblioteket till en yta landar den alltid mitt på ytan, eller med [[Alt]] där du släpper.
+På en yta fäster formen mot mitten av den ytan när pekaren kommer nära den, precis som ett hörn eller en kant fäster; håll ned [[Alt]] för att sätta ned den var som helst. Drar du den i stället från biblioteket till en yta landar den alltid mitt på ytan, eller med [[Alt]] där du släpper. Mitten av ett hål fångar den på samma sätt.
 
 Vad biblioteket erbjuder:
 
@@ -94,7 +94,7 @@ Att skriva är mer exakt än att dra. Alla sifferfält tar emot millimeter, men 
 
 ### Välja färger
 
-Ett klick på {{ui:inspector.solid}} i en kropps egenskaper öppnar färgkortet med rubriken {{ui:inspector.shapeColor}}. Överst visar det hex-värdet för den färg kroppen har nu. Klicka på det för att skriva eller klistra in en färgkod som #5EBDDB (5ebddb och den korta #5bd fungerar också) och tryck [[Enter]]: kroppen får den färgen, och med flera kroppar markerade får alla den. [[Esc]] behåller den gamla färgen. Nedanför ligger palettens färdiga färger; ett klick på en av dem färgar kroppen och stänger kortet.
+Ett klick på {{ui:inspector.solid}} i en kropps egenskaper öppnar färgkortet med rubriken {{ui:inspector.shapeColor}}. Överst visar det hex-värdet för den färg kroppen har nu. Klicka på det för att skriva eller klistra in en färgkod som #5EBDDB (5ebddb och den korta #5bd fungerar också) och tryck [[Enter]]: kroppen får den färgen, och med flera kroppar markerade får alla den. [[Esc]] behåller den gamla färgen. Nedanför ligger palettens färdiga färger; ett klick på en av dem färgar kroppen och stänger kortet. Pekar du på en färgruta i paletten eller bland dina sparade eller senaste färger förhandsvisas den färgen på kroppen i vyn utan att ändra den förrän du klickar.
 
 {{ui:inspector.custom}} öppnar webbläsarens färgväljare för en egen färg. Vad den erbjuder beror på webbläsaren: i Chrome och Edge har den ett färgfält, ett reglage för färgtonen, en pipett som hämtar en färg var som helst på skärmen samt värdet som HEX, RGB eller HSL som du växlar mellan med pilarna bredvid. Färgen gäller när du stänger väljaren eller klickar utanför.
 

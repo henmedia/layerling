@@ -721,12 +721,18 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
 }
 
 function decodeDataUrl(dataUrl: string) {
+  if (typeof dataUrl !== "string") throw new Error("Embedded image has an invalid data URL");
   const match = dataUrl.match(/^data:([^;,]+)?((?:;[^;,]+)*),([\s\S]*)$/);
   if (!match) throw new Error("Embedded image has an invalid data URL");
   const mediaType = match[1] || "application/octet-stream";
   const params = match[2] ?? "";
   if (/(?:^|;)base64$/i.test(params)) {
-    const binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    let binary: string;
+    try {
+      binary = globalThis.atob(match[3].replace(/\s/g, ""));
+    } catch {
+      throw new Error("Embedded image has an invalid data URL");
+    }
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return { mediaType, bytes };
@@ -1863,6 +1869,31 @@ function validateSketchProfile(value: unknown, label: string) {
   // A line that ends at a point the sketch does not have (#2259: the editor once saved such lines)
   // never drew anything. It is left out here, so the project opens instead of being refused whole.
   if (dangling.size) profile.segments = profile.segments.filter((segment) => !dangling.has(segment));
+  if (profile.images !== undefined) {
+    if (!Array.isArray(profile.images)) throw new Error(`${label}.images must be a list`);
+    const imageIds = new Set<string>();
+    profile.images.forEach((rawImage, index) => {
+      const imageLabel = `${label}.images[${index}]`;
+      const image = objectRecord(rawImage, imageLabel);
+      const id = stringValue(image.id, `${imageLabel}.id`);
+      if (imageIds.has(id)) throw new Error(`${label} contains duplicate image ID '${id}'`);
+      imageIds.add(id);
+      if (image.name !== undefined && typeof image.name !== "string") throw new Error(`${imageLabel}.name must be a string`);
+      if (image.mimeType !== undefined && typeof image.mimeType !== "string") throw new Error(`${imageLabel}.mimeType must be a string`);
+      finiteNumber(image.x, `${imageLabel}.x`);
+      finiteNumber(image.z, `${imageLabel}.z`);
+      if (finiteNumber(image.width, `${imageLabel}.width`) <= 0 || finiteNumber(image.depth, `${imageLabel}.depth`) <= 0) {
+        throw new Error(`${imageLabel} has non-positive dimensions`);
+      }
+      // A picture without its own pixel size (an SVG reports 0 x 0) is drawn as 1 x 1 pixels everywhere: it stays readable.
+      if (finiteNumber(image.pixelWidth, `${imageLabel}.pixelWidth`) < 0 || finiteNumber(image.pixelHeight, `${imageLabel}.pixelHeight`) < 0) {
+        throw new Error(`${imageLabel} has negative pixel dimensions`);
+      }
+      if (image.lockAspect !== undefined && typeof image.lockAspect !== "boolean") throw new Error(`${imageLabel}.lockAspect must be true or false`);
+      if (image.locked !== undefined && typeof image.locked !== "boolean") throw new Error(`${imageLabel}.locked must be true or false`);
+      if (image.opacity !== undefined) finiteNumber(image.opacity, `${imageLabel}.opacity`);
+    });
+  }
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.
@@ -3495,19 +3526,19 @@ async function restoreShapeFromNode(
   if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
   // A text's own curve too: points written as [x, z] are read as such, but the layout only knows { x, z } (Discussion #1853).
   if (definition.textPath !== undefined) definition.textPath = normalizeTextPath(definition.textPath);
-  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
-  if (serializedPlate?.assetId) {
-    const record = assetById.get(serializedPlate.assetId);
+  const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: unknown }) | undefined;
+  if (serializedPlate) {
+    const record = typeof serializedPlate.assetId === "string" ? assetById.get(serializedPlate.assetId) : undefined;
     if (!record || record.kind !== "image") throw new Error(`Object '${node.objectId}' has a missing image asset`);
     const { assetId: _assetId, ...plate } = serializedPlate;
     definition.imagePlate = { ...plate, dataUrl: archiveDataUrl(files, record) };
   }
-  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: string }> }) | undefined;
+  const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: unknown }> }) | undefined;
   if (serializedProfile?.images) {
     definition.sketchProfile = {
       ...serializedProfile,
       images: serializedProfile.images.map((image) => {
-        const record = image.assetId ? assetById.get(image.assetId) : undefined;
+        const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
         if (!record || record.kind !== "image") throw new Error(`Sketch '${node.objectId}' has a missing image asset`);
         const { assetId: _assetId, ...rest } = image;
         return { ...rest, dataUrl: archiveDataUrl(files, record) };

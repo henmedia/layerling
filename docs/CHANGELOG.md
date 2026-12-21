@@ -6,7 +6,39 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **The 3D view centres on the open area (#2927, quadcom):** The properties panel lies over the right side of the view, so a model sat left of the middle and its lines ran off behind the panel. The lens now shifts so the middle of the open part is the middle of the picture; **Settings > Appearance: Centre the view on the open area** (on from the start) switches it off. The view waits while a pointer is down and a moment after, so a drag does not throw the body and a double click finds it again; saved pictures, previews and the second view stay centred on the whole width.
+
+- **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
+
+- **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
+
+- **Whole-project check, twenty-sixth pass, part 4 (widened holes):** Holes: a partial ring up to half a turn and an upside-down cone or pyramid used as a flush hole leave no skin, hole parts that meet only at a corner are widened properly, and a loose hole touching nothing costs almost nothing when exporting (64 ms to 0.3 ms).
+
+- **Whole-project check, twenty-sixth pass, part 7 (shape settings and AI tools):** Shape settings: a picture frame's settings read back by an AI go back in unchanged, an AI resizing a Braille plate by size keeps its proportions and a plate shrunk below its dots stops at its least size, typed or dragged sizes of Braille, bearing, pulley and brick that hit a limit keep the held edge in place, and a cone's Bottom Radius default and a tip-down cone's Top Radius keep the cone round.
+
+- **Whole-project check, twenty-sixth pass, part 9 (memory in long sessions):** Memory: the see-through and flush hatch halves drawn at each plate no longer hold on to the last frame's meshes, and the flush hatch caches are let go when an edge treatment takes over the view.
+
+- **Whole-project check, twenty-sixth pass, part 1 (placing at holes):** Placing shapes at holes: a new shape snaps only to the middle of an open, visible hole (no longer beside a small cylinder, onto a back rim or an edge-on side hole), finds holes behind hidden rims and on selected exact bodies, a library shape dropped anywhere inside a large through-hole lands in its middle while one dropped into a cup still lands on its floor, Alt in Cruise updates the ghost at once, and the first move over a large design takes 5 ms instead of over a second.
+
+- **Whole-project check, twenty-sixth pass, part 8 (error texts and file checks):** Errors and files: more build errors of exact bodies (latch, pipe clamp, wall hook, brick, Braille, pulley with bearing hole, widened text) show a translated message, a .lyl file with broken sketch pictures or picture data is refused with a clear reason instead of a raw error, and tools stopped while they ran on the page no longer answer late.
+
+- **Whole-project check, twenty-sixth pass, part 10 (guide and translations):** Guide and translations: the cone's Bottom Radius is named so in every language and in the AI tools, the view cube side lock is found by the settings search and explained in the guide with a new FAQ entry, and the German, Dutch and Slovenian guides describe the hole-centre snap and the browser-wide flush faces.
+
+- **Whole-project check, twenty-sixth pass, part 2 (colour preview):** Colour preview: hovering a swatch also tints the cut faces of the section view, ends when the card is left by keyboard, Esc, a finish or a pin, makes no new materials for guides and holes, and the colour buttons are off while a locked body is selected.
+
+- **Whole-project check, twenty-sixth pass, part 3 (view habits):** View habits: an older settings file or server default keeps its flush face mode, saving the default keeps the chosen habits, open tabs and the start page follow a habit change at once, blocked storage keeps the choice for the open page, and Shift+1 to 6 frames from the end of the turn when the view cube lock is off.
+
+- **Whole-project check, twenty-sixth pass, part 5 (sketch picture tone and textured inspector):** Sketch pictures: brightness and contrast now show on pictures whose name holds spaces or brackets and only inside a crop, and one slider drag is one undo step; the inspector of a textured body no longer rebuilds the body under the texture at every redraw.
+
+- **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
+
+- **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
+
+- **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
+
 - **Flush faces and the view cube lock hold for the whole browser (Discussion #2902):** Both describe how someone works, not a model, yet every design kept its own values, so older designs had to be switched one by one. Now the choice made once holds for every design in the browser, and a design or file no longer changes it; a settings file still brings its values along.
+
+- **Colour card: preview colour on hover (Discussion #2917):** Hovering over a colour swatch in the properties panel's colour card (palette, kept and recent colours, for single and multi-selection) previews that colour live on the selected bodies in the 3D view without changing the design or adding an undo step; moving off restores the current look, and clicking applies it.
 
 ## 1.210.0
 

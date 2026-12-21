@@ -14,6 +14,58 @@
   },
   {
     "title": {
+      "en": "Preview a colour before clicking",
+      "de": "Farbvorschau beim Überfahren"
+    },
+    "body": {
+      "en": "Point at a swatch in the colour card — from the palette, your kept colours or your recent colours — and the selected body (or every selected body) shows that colour live in the 3D view. Move the pointer away and the old look is back, with no undo step and no change to the design until you click.",
+      "de": "Fährst du in der Farbkarte mit der Maus über ein Farbfeld — aus der Palette, den gemerkten oder den zuletzt benutzten Farben — zeigt der ausgewählte Körper (oder alle ausgewählten) die Farbe direkt in der 3D-Ansicht. Nimmst du den Zeiger wieder weg, ist das alte Aussehen sofort zurück, ohne Rückgängig-Schritt und ohne Änderung am Entwurf, bis du klickst."
+    },
+    "guide": {
+      "section": "colorCard"
+    }
+  },
+  {
+    "title": {
+      "en": "New shapes snap to the middle of a hole",
+      "de": "Neue Formen rasten auf der Lochmitte ein"
+    },
+    "body": {
+      "en": "Bring a new shape near the middle of a hole and it lands exactly there, upright in the direction of the hole. Hold Alt to set it down anywhere.",
+      "de": "Führe eine neue Form in die Nähe der Mitte eines Lochs, und sie landet genau dort, in Richtung des Lochs ausgerichtet. Mit Alt setzt du sie frei ab."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "title": {
+      "en": "Pattern: spacing comes first",
+      "de": "Muster: Abstände stehen oben"
+    },
+    "body": {
+      "en": "In a row, Spacing X, Y and Z now stand above Spread over a body. For a column set Spacing X to 0 and Spacing Y to the step: a selected row of four then becomes 4 × 4.",
+      "de": "Bei einer Reihe stehen Abstand X, Y und Z jetzt über „Über einen Körper verteilen“. Für eine Spalte Abstand X auf 0 und Abstand Y auf das Schrittmaß setzen: Aus einer ausgewählten Viererreihe wird so 4 × 4."
+    },
+    "guide": {
+      "section": "pattern"
+    }
+  },
+  {
+    "title": {
+      "en": "Favourites can leave the ribbon",
+      "de": "Favoriten aus dem Menüband nehmen"
+    },
+    "body": {
+      "en": "Settings → Ribbon → Favourites has a new tick, Show this group. Without it the favourite shapes stay in the shape library only.",
+      "de": "Einstellungen → Menüband → Favoriten hat einen neuen Haken, „Diese Gruppe zeigen“. Ohne ihn stehen die Lieblingsformen nur noch in der Formenbibliothek."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
       "en": "The view centres on the open area",
       "de": "Die Ansicht zentriert sich auf den freien Bereich"
     },

@@ -17,7 +17,7 @@ Biblioteket lukker seg etter hver form du velger. Du kan flytte det i tittellinj
 
 Velg en form. Den henger nå på musepekeren og lander der du klikker. Flytter du den over et legeme, legger den seg ned på flaten under pekeren, også skrå flater, slik som Cruise i Tinkercad; over den tomme platen lander den på arbeidsplanet. [[Esc]] avbryter plasseringen. Et verktøy som venter på et klikk, som målebåndet, vinkelhaken, et notat, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} eller kantverktøyene, slås av når du velger en form, slik at klikket plasserer formen. Omvendt legges formen ned igjen hvis du slår på et av disse verktøyene. Vil du heller at formen skal dukke opp midt på platen, kan du slå av plassering med klikk i innstillingene (området {{ui:workspace.controls}}, bryteren {{ui:workspace.cruise}}).
 
-På en flate fester formen seg til midten av flaten når pekeren nærmer seg den, på samme måte som et hjørne eller en kant fester seg; hold inne [[Alt]] for å sette den ned hvor som helst. Drar du den fra biblioteket og slipper den på en flate i stedet, lander den alltid midt på flaten, eller der du slipper hvis du holder inne [[Alt]].
+På en flate fester formen seg til midten av flaten når pekeren nærmer seg den, på samme måte som et hjørne eller en kant fester seg; hold inne [[Alt]] for å sette den ned hvor som helst. Drar du den fra biblioteket og slipper den på en flate i stedet, lander den alltid midt på flaten, eller der du slipper hvis du holder inne [[Alt]]. Midten av et hull fanger den på samme måte.
 
 Dette tilbyr biblioteket:
 
@@ -94,7 +94,7 @@ En konisk eller skråstilt boks, sylinder, ellipse, et polygon, et rør eller en
 
 ### Velge farger
 
-Et klikk på {{ui:inspector.solid}} i egenskapene til et legeme åpner fargekortet med overskriften {{ui:inspector.shapeColor}}. Øverst viser det hex-verdien til fargen legemet har nå. Klikk på den for å skrive inn eller lime inn en fargekode som #5EBDDB (5ebddb og den korte formen #5bd fungerer også) og trykk [[Enter]]: legemet får den fargen, og når flere legemer er valgt, får alle den. [[Esc]] beholder den gamle fargen. Nedenfor ligger de ferdige fargene i paletten; et klikk på en av dem farger legemet og lukker kortet.
+Et klikk på {{ui:inspector.solid}} i egenskapene til et legeme åpner fargekortet med overskriften {{ui:inspector.shapeColor}}. Øverst viser det hex-verdien til fargen legemet har nå. Klikk på den for å skrive inn eller lime inn en fargekode som #5EBDDB (5ebddb og den korte formen #5bd fungerer også) og trykk [[Enter]]: legemet får den fargen, og når flere legemer er valgt, får alle den. [[Esc]] beholder den gamle fargen. Nedenfor ligger de ferdige fargene i paletten; et klikk på en av dem farger legemet og lukker kortet. Peker du på et fargefelt i paletten eller blant lagrede eller nylige farger, forhåndsvises fargen på legemet i visningen uten å endre det før du klikker.
 
 {{ui:inspector.custom}} åpner fargevelgeren i nettleseren din, for en farge du blander selv. Hva den tilbyr avhenger av nettleseren: i Chrome og Edge har den et fargefelt, en glidebryter for fargetonen, en pipette som henter en farge fra hvor som helst på skjermen, og verdien som HEX, RGB eller HSL, som du bytter mellom med pilene ved siden av. Fargen gjelder når du lukker velgeren eller klikker utenfor den.
 

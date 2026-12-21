@@ -53,9 +53,6 @@ export type BrailleNumberKey = keyof typeof BRAILLE_LIMITS;
 export const BRAILLE_MAX_TEXT_LENGTH = 500;
 export const BRAILLE_PLATE_MAX_SIZE = 5000;
 
-export const BRAILLE_PLATE_SIZE_KEYS = ["braillePlateWidth", "braillePlateDepth"] as const;
-export type BraillePlateSizeKey = (typeof BRAILLE_PLATE_SIZE_KEYS)[number];
-
 export type BrailleSettings = {
   brailleText: string;
   brailleDotDiameter: number;

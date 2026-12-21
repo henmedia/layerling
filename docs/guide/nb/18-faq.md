@@ -130,6 +130,12 @@ Topp dreier alltid visningen slik at forsiden av platen ligger nederst. Hvis du 
 
 Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Et klikk på en side av visningskuben låser visningen. Hvordan roterer jeg den fritt?
+
+Som standard holder et klikk på en side av visningskuben eller tastene [[1]] til [[6]] visningen flat mot den siden til du slipper den med [[Esc]], låsen på kuben eller samme side igjen. Hvis du heller vil rotere visningen fritt med en gang, åpner du innstillingene og slår av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gjelder alle design i denne nettleseren.
+
+Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
+
 ### Hvorfor flimrer to fluktende flater, eller hvordan ser jeg at to flater er fluktende?
 
 Åpne innstillingene og finn {{ui:workspace.flushFaces}} under {{ui:workspace.appearance}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrer flimring på fluktende flater og rolig markerer overlappende plane flater på valgte kropper mot alle andre synlige kropper med diagonal skravering (svært fine nett over 20 000 trekanter hoppes over). Velg {{ui:workspace.flushFacesCalm}} hvis du foretrekker en rolig visning helt uten merker, eller {{ui:workspace.flushFacesFlicker}} for å få tilbake den tidligere flimringen (varierer etter grafikkort og nettleser).

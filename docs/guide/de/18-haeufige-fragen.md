@@ -130,6 +130,12 @@ Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Ha
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
+### Ein Klick auf eine Seite des Ansichtswürfels sperrt die Ansicht. Wie drehe ich wieder frei?
+
+Standardmäßig hält ein Klick auf eine Seite des Ansichtswürfels oder die Tasten [[1]] bis [[6]] die Ansicht flach auf dieser Seite fest, bis du sie mit [[Esc]], dem Schloss am Würfel oder derselben Seite wieder löst. Wenn sich die Ansicht stattdessen sofort frei drehen lassen soll, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} die Option {{ui:workspace.viewCubeLocksSideView}} aus. Gilt für alle Entwürfe in diesem Browser.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
 ### Warum flackern zwei bündige Flächen, oder wie sehe ich, dass zwei Flächen bündig liegen?
 
 Öffne die Einstellungen und wähle unter {{ui:workspace.appearance}} die Einstellung {{ui:workspace.flushFaces}}. Standardmäßig steht sie auf {{ui:workspace.flushFacesHatch}}: Bündige Flächen flackern nicht, und überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt {{ui:workspace.flushFacesCalm}}; {{ui:workspace.flushFacesFlicker}} schaltet das frühere Flackern wieder ein (je nach Grafikkarte und Browser unterschiedlich).

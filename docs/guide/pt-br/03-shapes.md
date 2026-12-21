@@ -17,7 +17,7 @@ A biblioteca fecha depois de cada forma que você escolhe. A barra de título de
 
 Escolha uma forma. Ela agora fica presa ao ponteiro do mouse e pousa onde você clicar. Passe-a sobre um sólido e ela se deita sobre a face sob o ponteiro, inclusive nas inclinadas, como o Cruise no Tinkercad; sobre a mesa vazia, pousa no plano de trabalho. [[Esc]] cancela a colocação. Uma ferramenta que espera um clique, como a trena, o esquadro, uma anotação, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} ou as ferramentas de aresta, é desligada quando você escolhe uma forma, para que o clique coloque a forma. Do outro lado, ligar uma dessas ferramentas larga a forma de volta. Se você preferir que a forma apareça no meio da mesa, pode desligar a colocação por clique nas configurações (área {{ui:workspace.controls}}, chave {{ui:workspace.cruise}}).
 
-Sobre uma face, a forma se encaixa no meio dela quando o ponteiro chega perto, assim como um canto ou uma aresta se encaixa; segure [[Alt]] para colocá-la em qualquer lugar. Arrastada da biblioteca direto sobre uma face, ela sempre pousa no meio da face, ou com [[Alt]] onde você soltar.
+Sobre uma face, a forma se encaixa no meio dela quando o ponteiro chega perto, assim como um canto ou uma aresta se encaixa; segure [[Alt]] para colocá-la em qualquer lugar. Arrastada da biblioteca direto sobre uma face, ela sempre pousa no meio da face, ou com [[Alt]] onde você soltar. Do mesmo modo, ela se encaixa no centro de um furo.
 
 O que a biblioteca oferece:
 
@@ -94,7 +94,7 @@ Digitar é mais exato do que arrastar. Todos os campos numéricos aceitam milím
 
 ### Escolhendo cores
 
-Um clique em {{ui:inspector.solid}} nas propriedades de um sólido abre o cartão de cores, intitulado {{ui:inspector.shapeColor}}. No alto ele mostra o valor hexadecimal da cor que o sólido tem agora. Clique nele para digitar ou colar um código de cor como #5EBDDB (5ebddb e o curto #5bd também funcionam) e pressione [[Enter]]: o sólido assume essa cor, e com vários sólidos selecionados todos eles assumem. [[Esc]] mantém a cor anterior. Abaixo estão as cores prontas da paleta; um clique em uma delas pinta o sólido e fecha o cartão.
+Um clique em {{ui:inspector.solid}} nas propriedades de um sólido abre o cartão de cores, intitulado {{ui:inspector.shapeColor}}. No alto ele mostra o valor hexadecimal da cor que o sólido tem agora. Clique nele para digitar ou colar um código de cor como #5EBDDB (5ebddb e o curto #5bd também funcionam) e pressione [[Enter]]: o sólido assume essa cor, e com vários sólidos selecionados todos eles assumem. [[Esc]] mantém a cor anterior. Abaixo estão as cores prontas da paleta; um clique em uma delas pinta o sólido e fecha o cartão. Passar o ponteiro sobre uma amostra da paleta ou das cores salvas ou recentes mostra uma prévia dessa cor no sólido na vista sem alterá-lo até você clicar.
 
 {{ui:inspector.custom}} abre o seletor de cores do seu navegador, para uma cor própria. O que ele oferece depende do navegador: no Chrome e no Edge tem um campo de cor, um controle deslizante para o matiz, um conta-gotas que pega uma cor de qualquer lugar da tela e o valor em HEX, RGB ou HSL, que você troca pelas setas ao lado. A cor passa a valer quando você fecha o seletor ou clica fora dele.
 

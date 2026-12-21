@@ -17,7 +17,7 @@ La libreria si chiude dopo aver scelto una forma. Puoi spostarla trascinando la 
 
 Scegli una forma. Ora segue il puntatore del mouse e viene posizionata dove fai clic. Passa sopra un corpo e si appoggia alla faccia sottostante, anche se inclinata, come con Cruise in Tinkercad; sopra la piastra vuota si appoggia al piano di lavoro. [[Esc]] annulla il posizionamento. Gli strumenti che aspettano un clic, come il metro a nastro, la squadra, una nota, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} o gli strumenti per gli spigoli, si disattivano quando scegli una forma, così il clic la posiziona. Al contrario, attivando uno di quegli strumenti la forma viene posizionata. Se preferisci che le forme appaiano al centro della piastra, puoi disattivare il posizionamento con un clic nelle impostazioni, nella sezione {{ui:workspace.controls}}, usando l’interruttore {{ui:workspace.cruise}}.
 
-Su una faccia la forma si aggancia al centro della faccia quando il puntatore si avvicina, come a uno spigolo o a un bordo; tieni premuto [[Alt]] per posarla ovunque. Trascinata dalla libreria su una faccia, finisce sempre al centro, oppure con [[Alt]] dove la rilasci.
+Su una faccia la forma si aggancia al centro della faccia quando il puntatore si avvicina, come a uno spigolo o a un bordo; tieni premuto [[Alt]] per posarla ovunque. Trascinata dalla libreria su una faccia, finisce sempre al centro, oppure con [[Alt]] dove la rilasci. Allo stesso modo si aggancia al centro di un foro.
 
 La libreria contiene:
 
@@ -94,7 +94,7 @@ Digitare è più preciso che trascinare. Tutti i campi numerici accettano millim
 
 ### Scegliere i colori
 
-Facendo clic su {{ui:inspector.solid}} nelle proprietà di un corpo si apre il riquadro dei colori, intitolato {{ui:inspector.shapeColor}}. In alto mostra il valore esadecimale del colore corrente. Facendoci clic puoi scrivere o incollare un codice colore come #5EBDDB (vanno bene anche 5ebddb e la forma breve #5bd) e premere [[Enter]]: il corpo prende quel colore, e con più corpi selezionati lo prendono tutti. [[Esc]] mantiene il colore precedente. Sotto trovi i colori predefiniti della palette: facendo clic su uno, il corpo cambia colore e il riquadro si chiude.
+Facendo clic su {{ui:inspector.solid}} nelle proprietà di un corpo si apre il riquadro dei colori, intitolato {{ui:inspector.shapeColor}}. In alto mostra il valore esadecimale del colore corrente. Facendoci clic puoi scrivere o incollare un codice colore come #5EBDDB (vanno bene anche 5ebddb e la forma breve #5bd) e premere [[Enter]]: il corpo prende quel colore, e con più corpi selezionati lo prendono tutti. [[Esc]] mantiene il colore precedente. Sotto trovi i colori predefiniti della palette: facendo clic su uno, il corpo cambia colore e il riquadro si chiude. Passando il puntatore su un campione della palette o tra i colori salvati o recenti, il corpo mostra subito quell'anteprima nella vista senza cambiare finché non fai clic.
 
 {{ui:inspector.custom}} apre il selettore di colori del browser, per scegliere un colore personalizzato. Le opzioni dipendono dal browser: Chrome ed Edge offrono un campo colore, un cursore per la tonalità, un contagocce per prelevare un colore da qualsiasi punto dello schermo e il valore in formato HEX, RGB o HSL, selezionabile con le frecce accanto. Il colore viene applicato quando chiudi il selettore o fai clic al di fuori.
 

@@ -38,6 +38,32 @@ export function applyViewCentre(camera: THREE.PerspectiveCamera | THREE.Orthogra
   camera.setViewOffset(w, h, inset / 2, 0, w, h);
 }
 
+/**
+ * How long after the last pointer is let go the lens still waits before it moves: a drag measures from the lens it
+ * began with, and the second click of a double click has to find the body where the first one left it.
+ */
+export const LENS_HOLD_AFTER_POINTER_MS = 450;
+
+/** Whether the lens may move now: no pointer is down and the last release is long enough ago. */
+export function lensMayGlide(pointersDown: number, releasedAt: number, now: number): boolean {
+  return pointersDown <= 0 && now - releasedAt >= LENS_HOLD_AFTER_POINTER_MS;
+}
+
+/**
+ * Draws or frames something with the lens centred on the whole picture and puts the shift back: a saved picture or a
+ * thumbnail has no panel over it, so its model belongs in its middle.
+ */
+export function withLensCentred<T>(camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, width: number, height: number, work: () => T): T {
+  const inset = cameraRightInset(camera);
+  if (inset <= 0) return work();
+  applyViewCentre(camera, width, height, 0);
+  try {
+    return work();
+  } finally {
+    applyViewCentre(camera, width, height, inset);
+  }
+}
+
 /** At most this share of the view counts as covered, so a panel on a narrow window does not push the centre off the edge. */
 export const MAX_COVERED_SHARE = 0.6;
 

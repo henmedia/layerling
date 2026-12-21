@@ -17,7 +17,7 @@ Kirjasto sulkeutuu jokaisen valitun muodon jälkeen. Otsikkopalkista vetämäll�
 
 Valitse muoto. Se roikkuu nyt hiiren osoittimessa ja laskeutuu siihen, mihin napsautat. Vie se kappaleen päälle, niin se asettuu osoittimen alla olevalle pinnalle – myös kalteville pinnoille, kuten Tinkercadin Cruise-toiminto; tyhjällä tulostusalustalla se asettuu työtasolle. Näppäin [[Esc]] peruuttaa asettamisen. Napsautusta odottava työkalu – kuten mittanauha, suorakulma, muistiinpano, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} tai särmätyökalut – kytkeytyy pois päältä, kun valitset muodon, jotta napsautus asettaa muodon paikalleen. Vastaavasti jonkin näistä työkaluista ottaminen käyttöön laskee muodon pois osoittimesta. Jos haluat muodon ilmestyvän mieluummin tulostusalustan keskelle, voit poistaa napsautuksella asettamisen käytöstä asetuksissa (alue {{ui:workspace.controls}}, kytkin {{ui:workspace.cruise}}).
 
-Pinnalla muoto tarttuu pinnan keskikohtaan, kun osoitin tulee lähelle sitä, aivan kuten kulma tai särmä tarttuu; pidä [[Alt]] pohjassa laskeaksesi sen mihin tahansa kohtaan. Jos taas vedät muodon kirjastosta suoraan pinnalle, se laskeutuu aina pinnan keskelle, tai pitämällä [[Alt]] pohjassa siihen kohtaan, jossa päästät irti.
+Pinnalla muoto tarttuu pinnan keskikohtaan, kun osoitin tulee lähelle sitä, aivan kuten kulma tai särmä tarttuu; pidä [[Alt]] pohjassa laskeaksesi sen mihin tahansa kohtaan. Jos taas vedät muodon kirjastosta suoraan pinnalle, se laskeutuu aina pinnan keskelle, tai pitämällä [[Alt]] pohjassa siihen kohtaan, jossa päästät irti. Samalla tavalla se tarttuu reiän keskelle.
 
 Mitä kirjasto tarjoaa:
 
@@ -94,7 +94,7 @@ Kirjoittaminen on tarkempaa kuin vetäminen. Kaikki numerokentät hyväksyvät m
 
 ### Värien valitseminen
 
-Napsautus kappaleen ominaisuuksissa olevaan kohtaan {{ui:inspector.solid}} avaa värikortin, jonka otsikko on {{ui:inspector.shapeColor}}. Ylimpänä se näyttää kappaleen nykyisen värin heksadesimaaliarvon. Napsauta sitä kirjoittaaksesi tai liittääksesi värikoodin, kuten #5EBDDB (myös 5ebddb ja lyhyt #5bd toimivat), ja paina [[Enter]]: kappale saa kyseisen värin, ja jos valittuna on useita kappaleita, ne kaikki saavat sen. Näppäin [[Esc]] säilyttää vanhan värin. Sen alla ovat valmiin paletin värit; yhden napsauttaminen värjää kappaleen ja sulkee kortin.
+Napsautus kappaleen ominaisuuksissa olevaan kohtaan {{ui:inspector.solid}} avaa värikortin, jonka otsikko on {{ui:inspector.shapeColor}}. Ylimpänä se näyttää kappaleen nykyisen värin heksadesimaaliarvon. Napsauta sitä kirjoittaaksesi tai liittääksesi värikoodin, kuten #5EBDDB (myös 5ebddb ja lyhyt #5bd toimivat), ja paina [[Enter]]: kappale saa kyseisen värin, ja jos valittuna on useita kappaleita, ne kaikki saavat sen. Näppäin [[Esc]] säilyttää vanhan värin. Sen alla ovat valmiin paletin värit; yhden napsauttaminen värjää kappaleen ja sulkee kortin. Kun viet osoittimen paletin, tallennettujen tai viimeksi käytettyjen värien väriruudun päälle, kappale näyttää värin heti esikatseluna näkymässä muuttumatta ennen kuin napsautat.
 
 Painike {{ui:inspector.custom}} avaa selaimesi värivalitsimen omaa väriä varten. Sen tarjonta riippuu selaimesta: Chromessa ja Edgessä siinä on värikenttä, sävyliukusäädin, pipetti värin poimimiseksi mistä tahansa näytöltä sekä arvo muodossa HEX, RGB tai HSL, jota vaihdat sen vieressä olevilla nuolilla. Väri tulee voimaan, kun suljet valitsimen tai napsautat sen ulkopuolelle.
 
