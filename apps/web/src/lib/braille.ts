@@ -243,12 +243,14 @@ function tokenEndsSentence(line: string, start: number, end: number): boolean {
 }
 
 /**
- * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.4, 8.6.1, 8.7.1):
+ * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.4, 8.6.1-8.6.3, 8.7.1):
  * maximal spans of 3+ space-delimited all-caps symbols-sequences (allowing neutral numbers/punctuation inside,
- * trimmed per UEB 8.5.4 so 1-2 capitalised words closing/opening an adjacent mixed-case sentence stay outside)
- * where passage mode does not add extra indicator cells over single/word signs (UEB 8.6.2 "I WILL NOT!" ties at 5).
+ * trimmed per UEB 8.5.4 so 1-2 capitalised words closing/opening an adjacent mixed-case sentence stay outside,
+ * extending across attached closing punctuation and nested parentheses per UEB 8.6.2, and supporting mid-token
+ * termination before '/' per UEB 8.6.3) where passage mode does not add extra indicator cells over single/word signs.
  */
 function findCapitalisedPassages(line: string): CapitalisedPassage[] {
+  type SlashPrefix = { lastUpper: number; slashIndex: number; indicatorCells: number };
   type Token = {
     start: number;
     end: number;
@@ -258,6 +260,7 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
     lowerCount: number;
     indicatorCells: number;
     endsSentence: boolean;
+    slashPrefix: SlashPrefix | null;
   };
   const tokens: Token[] = [];
   let i = 0;
@@ -273,6 +276,10 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
     let lowerCount = 0;
     let indicatorCells = 0;
     let upperRun = 0;
+    let slashBeforeLower = -1;
+    let prefixUpperCount = 0;
+    let prefixLastUpper = -1;
+    let prefixIndicatorCells = 0;
     while (i < line.length && line[i] !== " ") {
       const ch = line[i];
       if (isAsciiUpper(ch)) {
@@ -285,12 +292,23 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
           indicatorCells += upperRun === 1 ? 1 : 2;
           upperRun = 0;
         }
-        if (isAsciiLower(ch)) lowerCount += 1;
+        if (ch === "/" && lowerCount === 0 && slashBeforeLower < 0) {
+          slashBeforeLower = i;
+          prefixUpperCount = upperCount;
+          prefixLastUpper = lastUpper;
+          prefixIndicatorCells = indicatorCells;
+        } else if (isAsciiLower(ch)) {
+          lowerCount += 1;
+        }
       }
       i += 1;
     }
     if (upperRun > 0) indicatorCells += upperRun === 1 ? 1 : 2;
     const tokEnd = i - 1;
+    const slashPrefix: SlashPrefix | null =
+      lowerCount > 0 && slashBeforeLower > tokStart && prefixUpperCount >= 2
+        ? { lastUpper: prefixLastUpper, slashIndex: slashBeforeLower, indicatorCells: prefixIndicatorCells }
+        : null;
     tokens.push({
       start: tokStart,
       end: tokEnd,
@@ -300,6 +318,7 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
       lowerCount,
       indicatorCells,
       endsSentence: tokenEndsSentence(line, tokStart, tokEnd),
+      slashPrefix,
     });
   }
 
@@ -313,8 +332,15 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
     let runStart = idx;
     while (idx < tokens.length && tokens[idx].lowerCount === 0) idx += 1;
     let runEnd = idx - 1;
+    // UEB 8.6.3 ("INITIALS OF WRITER/initials of secretary"): a mixed-case token starting with an
+    // all-caps word (2+ capitals) immediately before '/' can close a passage right before '/'.
+    let endingSlashPrefix: SlashPrefix | null =
+      idx < tokens.length && runEnd >= runStart && !tokens[runEnd].endsSentence ? tokens[idx].slashPrefix : null;
+
     while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
-    while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+    if (!endingSlashPrefix) {
+      while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+    }
     if (runStart > runEnd) continue;
 
     // UEB 8.5.4: a 1-2 word all-caps tail closing a preceding mixed-case sentence (e.g.
@@ -331,7 +357,8 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
     }
     if (prevIdx >= 0 && tokens[prevIdx].lowerCount > 0 && !tokens[prevIdx].endsSentence) {
       let wordsBefore = 0;
-      for (let k = runStart; k < runEnd; k += 1) {
+      const limit = endingSlashPrefix ? runEnd : runEnd - 1;
+      for (let k = runStart; k <= limit; k += 1) {
         if (tokens[k].upperCount > 0) wordsBefore += 1;
         if (wordsBefore > 2) break;
         if (tokens[k].endsSentence) {
@@ -344,26 +371,28 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
 
     // Symmetrically (UEB 8.5.4): a 1-2 word all-caps head opening a following mixed-case sentence
     // after sentence-ending punctuation stays outside the preceding passage.
-    let nextIdx = runEnd + 1;
-    while (nextIdx < tokens.length && tokens[nextIdx].upperCount === 0 && tokens[nextIdx].lowerCount === 0) {
-      nextIdx += 1;
-    }
-    if (nextIdx < tokens.length && tokens[nextIdx].lowerCount > 0 && !tokens[runEnd].endsSentence) {
-      let wordsAfter = 0;
-      for (let k = runEnd; k > runStart; k -= 1) {
-        if (tokens[k].upperCount > 0) wordsAfter += 1;
-        if (wordsAfter > 2) break;
-        if (tokens[k - 1].endsSentence) {
-          runEnd = k - 1;
-          while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
-          break;
+    if (!endingSlashPrefix) {
+      let nextIdx = runEnd + 1;
+      while (nextIdx < tokens.length && tokens[nextIdx].upperCount === 0 && tokens[nextIdx].lowerCount === 0) {
+        nextIdx += 1;
+      }
+      if (nextIdx < tokens.length && tokens[nextIdx].lowerCount > 0 && !tokens[runEnd].endsSentence) {
+        let wordsAfter = 0;
+        for (let k = runEnd; k > runStart; k -= 1) {
+          if (tokens[k].upperCount > 0) wordsAfter += 1;
+          if (wordsAfter > 2) break;
+          if (tokens[k - 1].endsSentence) {
+            runEnd = k - 1;
+            while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+            break;
+          }
         }
       }
     }
     if (runStart > runEnd) continue;
 
-    let allCapsWords = 0;
-    let nonPassageCells = 0;
+    let allCapsWords = endingSlashPrefix ? 1 : 0;
+    let nonPassageCells = endingSlashPrefix ? endingSlashPrefix.indicatorCells : 0;
     for (let k = runStart; k <= runEnd; k += 1) {
       if (tokens[k].upperCount > 0) {
         allCapsWords += 1;
@@ -371,7 +400,46 @@ function findCapitalisedPassages(line: string): CapitalisedPassage[] {
       }
     }
     if (allCapsWords >= 3 && nonPassageCells >= 5) {
-      passages.push({ start: tokens[runStart].firstUpper, end: tokens[runEnd].lastUpper });
+      const start = tokens[runStart].firstUpper;
+      const lastUpper = endingSlashPrefix ? endingSlashPrefix.lastUpper : tokens[runEnd].lastUpper;
+      const tokenLimit = endingSlashPrefix ? endingSlashPrefix.slashIndex - 1 : tokens[runEnd].end;
+
+      // UEB 8.6.2: place the capitals terminator after closing punctuation belonging to the passage,
+      // nesting paired parentheses in reverse order of opening ("CAUTION: WET PAINT!" -> ...⠖⠠⠄,
+      // "IT'S A HOAX! (APRIL FOOL!)" -> ...⠖⠐⠜⠠⠄, "(DO NOT ENTER!)" -> ⠐⠣...⠖⠠⠄⠐⠜).
+      let openParensInside = 0;
+      for (let p = start; p <= lastUpper; p += 1) {
+        if (line[p] === "(") openParensInside += 1;
+        else if (line[p] === ")" && openParensInside > 0) openParensInside -= 1;
+      }
+      let end = lastUpper;
+      while (end < tokenLimit) {
+        const nextCh = line[end + 1];
+        if (nextCh === ")") {
+          if (openParensInside > 0) {
+            openParensInside -= 1;
+            end += 1;
+          } else {
+            break;
+          }
+        } else if (nextCh === ".") {
+          // Include a single full stop, but stop before an ellipsis (".." / "...").
+          if (end + 2 <= tokenLimit && line[end + 2] === ".") break;
+          end += 1;
+        } else if (
+          nextCh === "!" ||
+          nextCh === "?" ||
+          nextCh === "," ||
+          nextCh === ";" ||
+          nextCh === ":" ||
+          nextCh === "'"
+        ) {
+          end += 1;
+        } else {
+          break;
+        }
+      }
+      passages.push({ start, end });
     }
   }
   return passages;

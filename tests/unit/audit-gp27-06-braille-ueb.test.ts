@@ -324,20 +324,20 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
     expect(encodeBraille("DO NOT ENTER").lines).toEqual([
       [CAP, CAP, CAP, L.d, L.o, ...P[" "], L.n, L.o, L.t, ...P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM],
     ]);
-    // UEB 8.5.2 & 8.6.1-8.6.2: punctuation inside and at end of passage.
+    // UEB 8.5.3 & 8.6.2 (p. 93, 96): closing punctuation belonging to the passage precedes the terminator.
     expect(encodeBraille("CAUTION: WET PAINT!").lines).toEqual([
       [
         CAP, CAP, CAP,
         L.c, L.a, L.u, L.t, L.i, L.o, L.n, ...P[":"], ...P[" "],
         L.w, L.e, L.t, ...P[" "],
-        L.p, L.a, L.i, L.n, L.t, ...TERM, ...P["!"],
+        L.p, L.a, L.i, L.n, L.t, ...P["!"], ...TERM,
       ],
     ]);
-    // UEB 8.6.2 & 8.7.1: nested cleanly inside paired parentheses.
+    // UEB 8.6.2 & 8.7.1: nested cleanly inside paired parentheses opened before the passage.
     expect(encodeBraille("(DO NOT ENTER)").lines).toEqual([
       [...P["("], CAP, CAP, CAP, L.d, L.o, ...P[" "], L.n, L.o, L.t, ...P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM, ...P[")"]],
     ]);
-    // Embedded capitalised passage in a mixed-case sentence (UEB 8.5 rulebook example).
+    // Embedded capitalised passage in a mixed-case sentence (UEB 8.5.3 rulebook example).
     expect(encodeBraille("Please KEEP OFF THE GRASS now.").lines).toEqual([
       [
         CAP, L.p, L.l, L.e, L.a, L.s, L.e, ...P[" "],
@@ -345,18 +345,18 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
         ...P[" "], L.n, L.o, L.w, ...P["."],
       ],
     ]);
-    // Passage starting with single-letter word "I" (UEB 8.5.2 example: "I WILL NOT!").
+    // Passage starting with single-letter word "I" (UEB 8.6.2 p. 96 example: He shouted "I WILL NOT!").
     expect(encodeBraille("I WILL NOT!").lines).toEqual([
-      [CAP, CAP, CAP, L.i, ...P[" "], L.w, L.i, L.l, L.l, ...P[" "], L.n, L.o, L.t, ...TERM, ...P["!"]],
+      [CAP, CAP, CAP, L.i, ...P[" "], L.w, L.i, L.l, L.l, ...P[" "], L.n, L.o, L.t, ...P["!"], ...TERM],
     ]);
     // Apostrophe inside a passage does not terminate passage mode (UEB 8.5.2 & 8.5.3).
     expect(encodeBraille("DON'T DO THAT").lines).toEqual([
       [CAP, CAP, CAP, L.d, L.o, L.n, ...P["'"], L.t, ...P[" "], L.d, L.o, ...P[" "], L.t, L.h, L.a, L.t, ...TERM],
     ]);
-    // Two separate passages on one line.
+    // Two separate passages on one line (semicolon belongs to first passage per UEB 8.6.2).
     expect(encodeBraille("DO NOT ENTER; keep out; STOP RIGHT HERE").lines).toEqual([
       [
-        CAP, CAP, CAP, L.d, L.o, ...P[" "], L.n, L.o, L.t, ...P[" "], L.e, L.n, L.t, L.e, L.r, ...TERM, ...P[";"], ...P[" "],
+        CAP, CAP, CAP, L.d, L.o, ...P[" "], L.n, L.o, L.t, ...P[" "], L.e, L.n, L.t, L.e, L.r, ...P[";"], ...TERM, ...P[" "],
         L.k, L.e, L.e, L.p, ...P[" "], L.o, L.u, L.t, ...P[";"], ...P[" "],
         CAP, CAP, CAP, L.s, L.t, L.o, L.p, ...P[" "], L.r, L.i, L.g, L.h, L.t, ...P[" "], L.h, L.e, L.r, L.e, ...TERM,
       ],
@@ -389,11 +389,14 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
     expect(encodeUnicode("... (See Attachment A). A CSP (Carriage Service Provider) has ...")).toBe(
       "⠲⠲⠲ ⠐⠣⠠⠎⠑⠑ ⠠⠁⠞⠞⠁⠉⠓⠍⠑⠝⠞ ⠠⠁⠐⠜⠲ ⠠⠁ ⠠⠠⠉⠎⠏ ⠐⠣⠠⠉⠁⠗⠗⠊⠁⠛⠑ ⠠⠎⠑⠗⠧⠊⠉⠑ ⠠⠏⠗⠕⠧⠊⠙⠑⠗⠐⠜ ⠓⠁⠎ ⠲⠲⠲",
     );
-    expect(encodeUnicode("Go to point A. BUT NOT YET")).toBe(
-      "⠠⠛⠕ ⠞⠕ ⠏⠕⠊⠝⠞ ⠠⠁⠲ ⠠⠠⠠⠃⠥⠞ ⠝⠕⠞ ⠽⠑⠞⠠⠄",
+    expect(encodeUnicode("Go to point A. BUT NOT YET!")).toBe(
+      "⠠⠛⠕ ⠞⠕ ⠏⠕⠊⠝⠞ ⠠⠁⠲ ⠠⠠⠠⠃⠥⠞ ⠝⠕⠞ ⠽⠑⠞⠖⠠⠄",
+    );
+    expect(encodeUnicode("STOP RUNNING NOW! It's dangerous.")).toBe(
+      "⠠⠠⠠⠎⠞⠕⠏ ⠗⠥⠝⠝⠊⠝⠛ ⠝⠕⠺⠖⠠⠄ ⠠⠊⠞⠄⠎ ⠙⠁⠝⠛⠑⠗⠕⠥⠎⠲",
     );
     expect(encodeUnicode("STOP RUNNING NOW. A BBC journalist")).toBe(
-      "⠠⠠⠠⠎⠞⠕⠏ ⠗⠥⠝⠝⠊⠝⠛ ⠝⠕⠺⠠⠄⠲ ⠠⠁ ⠠⠠⠃⠃⠉ ⠚⠕⠥⠗⠝⠁⠇⠊⠎⠞",
+      "⠠⠠⠠⠎⠞⠕⠏ ⠗⠥⠝⠝⠊⠝⠛ ⠝⠕⠺⠲⠠⠄ ⠠⠁ ⠠⠠⠃⠃⠉ ⠚⠕⠥⠗⠝⠁⠇⠊⠎⠞",
     );
     // UEB 8.5.6 & 8.5.7 (p. 95-96): headings and standalone passages
     expect(encodeUnicode("ON HEALTH AND MEDICINE")).toBe("⠠⠠⠠⠕⠝ ⠓⠑⠁⠇⠞⠓ ⠁⠝⠙ ⠍⠑⠙⠊⠉⠊⠝⠑⠠⠄");
@@ -404,6 +407,36 @@ describe("Audit gp27-06: UEB Grade 1 capitalisation (ICEB Rules of Unified Engli
     expect(encodeUnicode("LIST OF SURVEY RECIPIENTS ORGANISED BY COUNTRY")).toBe(
       "⠠⠠⠠⠇⠊⠎⠞ ⠕⠋ ⠎⠥⠗⠧⠑⠽ ⠗⠑⠉⠊⠏⠊⠑⠝⠞⠎ ⠕⠗⠛⠁⠝⠊⠎⠑⠙ ⠃⠽ ⠉⠕⠥⠝⠞⠗⠽⠠⠄",
     );
+  });
+
+  it("places capitals terminator after closing passage punctuation, nests parentheses per UEB 8.6.2, and terminates mid-token before '/' per UEB 8.6.3", () => {
+    // UEB 8.5.3 (p. 93): "CAUTION: WET PAINT!" -> ...⠏⠁⠊⠝⠞⠖⠠⠄
+    expect(encodeUnicode("CAUTION: WET PAINT!")).toBe("⠠⠠⠠⠉⠁⠥⠞⠊⠕⠝⠒ ⠺⠑⠞ ⠏⠁⠊⠝⠞⠖⠠⠄");
+    // UEB 8.6.2 (p. 96): He shouted "I WILL NOT!", ROMEO AND JULIET, IT'S A HOAX! (APRIL FOOL!)
+    expect(encodeUnicode("He shouted I WILL NOT!")).toBe("⠠⠓⠑ ⠎⠓⠕⠥⠞⠑⠙ ⠠⠠⠠⠊ ⠺⠊⠇⠇ ⠝⠕⠞⠖⠠⠄");
+    expect(encodeUnicode("ROMEO AND JULIET")).toBe("⠠⠠⠠⠗⠕⠍⠑⠕ ⠁⠝⠙ ⠚⠥⠇⠊⠑⠞⠠⠄");
+    expect(encodeUnicode("IT'S A HOAX! (APRIL FOOL!)")).toBe(
+      "⠠⠠⠠⠊⠞⠄⠎ ⠁ ⠓⠕⠁⠭⠖ ⠐⠣⠁⠏⠗⠊⠇ ⠋⠕⠕⠇⠖⠐⠜⠠⠄",
+    );
+    // UEB 8.6.2 reverse-order parenthesis nesting: '(' before passage keeps ')' after terminator;
+    // '(' inside passage keeps ')' before terminator.
+    expect(encodeUnicode("(DO NOT ENTER)")).toBe("⠐⠣⠠⠠⠠⠙⠕ ⠝⠕⠞ ⠑⠝⠞⠑⠗⠠⠄⠐⠜");
+    expect(encodeUnicode("(DO NOT ENTER!)")).toBe("⠐⠣⠠⠠⠠⠙⠕ ⠝⠕⠞ ⠑⠝⠞⠑⠗⠖⠠⠄⠐⠜");
+    expect(encodeUnicode("(DO NOT ENTER)!")).toBe("⠐⠣⠠⠠⠠⠙⠕ ⠝⠕⠞ ⠑⠝⠞⠑⠗⠠⠄⠐⠜⠖");
+    expect(encodeUnicode("(IT'S A HOAX! (APRIL FOOL!))")).toBe(
+      "⠐⠣⠠⠠⠠⠊⠞⠄⠎ ⠁ ⠓⠕⠁⠭⠖ ⠐⠣⠁⠏⠗⠊⠇ ⠋⠕⠕⠇⠖⠐⠜⠠⠄⠐⠜",
+    );
+    // UEB 8.7.1 (p. 97): "V-NECK SWEATERS FOR SALE!"
+    expect(encodeUnicode("V-NECK SWEATERS FOR SALE!")).toBe(
+      "⠠⠠⠠⠧⠤⠝⠑⠉⠅ ⠎⠺⠑⠁⠞⠑⠗⠎ ⠋⠕⠗ ⠎⠁⠇⠑⠖⠠⠄",
+    );
+    // UEB 8.6.3 (p. 97): "INITIALS OF WRITER/initials of secretary"
+    expect(encodeUnicode("INITIALS OF WRITER/initials of secretary")).toBe(
+      "⠠⠠⠠⠊⠝⠊⠞⠊⠁⠇⠎ ⠕⠋ ⠺⠗⠊⠞⠑⠗⠠⠄⠸⠌⠊⠝⠊⠞⠊⠁⠇⠎ ⠕⠋ ⠎⠑⠉⠗⠑⠞⠁⠗⠽",
+    );
+    // Single period belongs to passage; ellipsis stays outside (UEB 9.7.2).
+    expect(encodeUnicode("DO NOT ENTER.")).toBe("⠠⠠⠠⠙⠕ ⠝⠕⠞ ⠑⠝⠞⠑⠗⠲⠠⠄");
+    expect(encodeUnicode("DO NOT ENTER...")).toBe("⠠⠠⠠⠙⠕ ⠝⠕⠞ ⠑⠝⠞⠑⠗⠠⠄⠲⠲⠲");
   });
 
   it("handles numbers inside and around capitalised passages accurately (UEB 6.2.1, 6.5.2, 8.5.2, 8.7.1)", () => {
