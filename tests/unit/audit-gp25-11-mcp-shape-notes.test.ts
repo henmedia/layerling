@@ -77,8 +77,14 @@ describe("audit gp25-11: shape placement/usage notes live in layerling_shape_set
     expect(vase.settings.vase?.description ?? "").toContain("exact body of revolution");
 
     const patties = lookup(["patties"]);
-    expect(patties.notes?.patties ?? "").toContain("STEP");
-    expect(patties.settings.patties?.description ?? "").toContain("STEP");
+    expect(patties.notes?.patties ?? "").toContain("exact body");
+    expect(patties.settings.patties?.description ?? "").toContain("exact body");
+    expect(patties.notes?.patties ?? "").not.toContain("leaves a pattern plate out");
+    const frame = lookup(["pictureFrame"]);
+    expect(frame.notes?.pictureFrame ?? "").toContain("plain outer edge it is an exact body");
+    expect(frame.settings.pictureFrame?.description ?? "").not.toContain("no exact body");
+    const part = lookup(["archPart"]);
+    expect(part.notes?.archPart ?? "").not.toContain("no exact body");
   });
 
   it("omits notes when no requested kind defines a note", () => {
