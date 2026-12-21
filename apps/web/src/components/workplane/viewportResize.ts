@@ -207,12 +207,14 @@ const WORLD_ORIGIN = new THREE.Vector3();
  * World Y coordinate where the dragged face of a standing height-handle drag actually landed after applying `patches`
  * and canonicalizing each shape. Lets the viewport suppress the height-snap outline and pane when a shape's parametric
  * limits, quantization, or fixed axis prevented the face from reaching the snapped target height.
+ * `upSign` is the sign of `frame.yAxis.y` (`+1` upright, `-1` upside down).
  */
 export function heightResizeLandedFaceY(
   items: readonly TransformDragItem[],
   patches: readonly { id: string; patch: Partial<WorkplaneShape> }[],
   nextFrameHeight: number,
   resizingFromBottom: boolean,
+  upSign = 1,
 ): number | null {
   if (items.length === 0) return null;
   let minY = Number.POSITIVE_INFINITY;
@@ -225,7 +227,8 @@ export function heightResizeLandedFaceY(
     if (max.y > maxY) maxY = max.y;
   }
   if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
-  const movedBottom = nextFrameHeight < 0 ? !resizingFromBottom : resizingFromBottom;
+  const draggedBottom = resizingFromBottom === (upSign >= 0);
+  const movedBottom = nextFrameHeight < 0 ? !draggedBottom : draggedBottom;
   return movedBottom ? minY : maxY;
 }
 

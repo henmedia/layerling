@@ -7156,7 +7156,7 @@ export function WorkplaneViewport({
         const heightState = threeRef.current;
         if (heightState && workspaceRef.current.objectSnap && !proportionLockRef.current) {
           const frame = transform.selectionFrame;
-          const standing = Math.abs(frame.yAxis.y) > 0.9999 && frame.yAxis.y > 0;
+          const standing = Math.abs(frame.yAxis.y) > 0.9999;
           if (transform.heightResizeSnap === undefined) {
             transform.heightResizeSnap = standing && isWorldHorizontalWorkplane(placementWorkplaneRef.current)
               ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))
@@ -7164,11 +7164,12 @@ export function WorkplaneViewport({
           }
           const snapBox = transform.heightResizeSnap;
           if (snapBox) {
+            const upSign = Math.sign(frame.yAxis.y);
             const bounds = selectionWorldYBounds(frame);
-            const face = (resizingFromBottom ? bounds.min : bounds.max) + rawDelta;
+            const face = (resizingFromBottom === (upSign > 0) ? bounds.min : bounds.max) + rawDelta * upSign;
             const pull = heightSnapOffset({ ...snapBox.moving, minY: face, maxY: face }, snapBox.targets, objectSnapThreshold(heightState, transform.liftHandlePoint ?? frame.center));
             if (pull.dy !== null) {
-              heightPull = pull.dy;
+              heightPull = pull.dy * upSign;
               heightSnapped = true;
               heightGuides = pull.guides;
             }
@@ -7214,7 +7215,7 @@ export function WorkplaneViewport({
           }));
           const finalPatches = centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
           transform.lastHeightLandedFace = transform.heightResizeSnap && workspaceRef.current.objectSnap && !proportionLockRef.current
-            ? heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom)
+            ? heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom, Math.sign(transform.selectionFrame.yAxis.y))
             : null;
           updateShapeBatch(finalPatches);
         }
