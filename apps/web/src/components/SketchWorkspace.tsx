@@ -12,7 +12,7 @@ import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
@@ -973,6 +973,7 @@ export function SketchWorkspace({
   onRemoveNote,
 }: SketchWorkspaceProps) {
   useLanguage();
+  const toneFilterPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const cameraBarMove = useMovablePanel<HTMLDivElement>("layerling.sketch.cameraBarPosition", CAMERA_BAR_PANEL);
   const [cameraBarCollapsed, setCameraBarCollapsed] = useState(false);
   // The buttons taken out of the view bar in the settings (Discussion #2645) stay out of the sketch's view bar as well,
@@ -3776,8 +3777,10 @@ export function SketchWorkspace({
             </g>
           ) : null}
           <g className="sketch-reference-images">
-            {displayImages.map((image) => {
+            {displayImages.map((image, index) => {
               const tone = imageToneCurve(image);
+              const cropBox = imageCropViewBox(image);
+              const toneFilterId = `sketch-image-tone-${toneFilterPrefix}-${index}`;
               return (
               // Turned about its centre and, when cropped, shown through a window onto the part that is left (#216).
               <g key={image.id} transform={image.rotation ? `rotate(${-image.rotation} ${image.x} ${image.z})` : undefined}>
@@ -3786,13 +3789,21 @@ export function SketchWorkspace({
                 y={image.z - image.depth / 2}
                 width={image.width}
                 height={image.depth}
-                viewBox={imageCropViewBox(image).join(" ")}
+                viewBox={cropBox.join(" ")}
                 preserveAspectRatio="none"
                 overflow="hidden"
                 pointerEvents="none"
               >
               {tone ? (
-                <filter id={`sketch-image-tone-${image.id}`} colorInterpolationFilters="sRGB">
+                <filter
+                  id={toneFilterId}
+                  filterUnits="userSpaceOnUse"
+                  x={cropBox[0]}
+                  y={cropBox[1]}
+                  width={cropBox[2]}
+                  height={cropBox[3]}
+                  colorInterpolationFilters="sRGB"
+                >
                   <feComponentTransfer>
                     <feFuncR type="linear" slope={tone.slope} intercept={tone.intercept} />
                     <feFuncG type="linear" slope={tone.slope} intercept={tone.intercept} />
@@ -3801,7 +3812,7 @@ export function SketchWorkspace({
                 </filter>
               ) : null}
               <image
-                filter={tone ? `url(#sketch-image-tone-${image.id})` : undefined}
+                filter={tone ? `url(#${toneFilterId})` : undefined}
                 data-sketch-entity={image.locked ? undefined : "image"}
                 className={tracing && (imageTrace.picking || imageTrace.drawing) && image.id === traceImageId ? "trace-picking" : image.locked ? "locked" : calibration?.imageId === image.id ? "calibrating" : undefined}
                 aria-label={image.name}
