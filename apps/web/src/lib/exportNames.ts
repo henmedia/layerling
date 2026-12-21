@@ -44,12 +44,14 @@ export function shortenPickerFileName(fileName: string): string {
   const rawBase = dot > 0 ? fileName.slice(0, dot) : fileName;
   const ext = dot > 0 ? fileName.slice(dot) : "";
   const cleanBase = rawBase.replace(/[. ]+$/g, "");
-  if (cleanBase.length <= MAX_PICKER_BASE_LENGTH) {
-    return `${safeExportBase(cleanBase, MAX_PICKER_BASE_LENGTH)}${ext}`;
+  // Count the Windows device-name prefix before shortening so it cannot slice off the tail (e.g. "- Plate 2").
+  const safeBase = WINDOWS_RESERVED_NAME.test(cleanBase) ? `_${cleanBase}` : cleanBase;
+  if (safeBase.length <= MAX_PICKER_BASE_LENGTH) {
+    return `${safeExportBase(safeBase, MAX_PICKER_BASE_LENGTH)}${ext}`;
   }
-  const tail = sliceEndSafe(cleanBase, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
+  const tail = sliceEndSafe(safeBase, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
   const headBudget = MAX_PICKER_BASE_LENGTH - PICKER_ELLIPSIS.length - tail.length;
-  const head = sliceStartSafe(cleanBase, headBudget).replace(/[. ]+$/g, "");
+  const head = sliceStartSafe(safeBase, headBudget).replace(/[. ]+$/g, "");
   const shortened = (head ? `${head}${PICKER_ELLIPSIS}${tail}` : tail).replace(/[. ]+$/g, "");
   return `${safeExportBase(shortened, MAX_PICKER_BASE_LENGTH)}${ext}`;
 }
@@ -75,12 +77,26 @@ export function projectExportFileName(projectName: string, format: ProjectExport
  * the same file name in the ZIP (round 35, 20.2).
  */
 export function projectNameWithSuffix(projectName: string, suffix: string) {
-  const tail = `${/^\s/.test(suffix) ? " " : ""}${cleanExportName(suffix)}`;
-  const room = Math.max(1, MAX_EXPORT_BASE_LENGTH - tail.length);
+  const cleanedSuffix = cleanExportName(suffix);
+  const tail = cleanedSuffix ? `${/^\s/.test(suffix) ? " " : ""}${cleanedSuffix}` : "";
+  if (tail.length >= MAX_EXPORT_BASE_LENGTH) {
+    const safeTail = WINDOWS_RESERVED_NAME.test(cleanedSuffix) ? `_${cleanedSuffix}` : cleanedSuffix;
+    if (safeTail.length <= MAX_EXPORT_BASE_LENGTH) return safeTail;
+    const end = sliceEndSafe(safeTail, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
+    const startBudget = MAX_EXPORT_BASE_LENGTH - PICKER_ELLIPSIS.length - end.length;
+    const start = sliceStartSafe(safeTail, startBudget).replace(/[. ]+$/g, "");
+    const shortened = (start ? `${start}${PICKER_ELLIPSIS}${end}` : end).replace(/[. ]+$/g, "");
+    return safeExportBase(shortened, MAX_EXPORT_BASE_LENGTH);
+  }
+  const room = MAX_EXPORT_BASE_LENGTH - tail.length;
   const base = cleanExportName(projectName);
-  // Adding the Windows prefix after truncation would push the plate number past the limit.
-  const head = sliceStartSafe(WINDOWS_RESERVED_NAME.test(base + tail) ? `_${base}` : base, room).replace(/[. ]+$/g, "");
-  return `${head || "layerling design"}${tail}`;
+  // Check after truncation too: cutting the name before a dot-prefixed suffix can expose CON/NUL/COM1.
+  let head = sliceStartSafe(base, room).replace(/[. ]+$/g, "");
+  if (head && WINDOWS_RESERVED_NAME.test(`${head}${tail}`)) {
+    head = sliceStartSafe(`_${base}`, room).replace(/[. ]+$/g, "");
+  }
+  const fallback = sliceStartSafe("layerling design", room).replace(/[. ]+$/g, "");
+  return `${head || fallback}${tail}`;
 }
 
 /** Whether a design's name is still one the start page gave it: "Untitled design {number}" in the language shown. */
