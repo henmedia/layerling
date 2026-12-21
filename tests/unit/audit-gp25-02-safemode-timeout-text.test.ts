@@ -233,6 +233,58 @@ describe("Audit gp25-02 (c): SafeModeScreen shows unanswered-storage notice on o
     if (unansweredText) expect(host.textContent).not.toContain(unansweredText);
   });
 
+  it("shows crash.backupUnanswered when the read fails after the database opened (GP25-02 review)", async () => {
+    const close = vi.fn();
+    Object.defineProperty(window, "indexedDB", {
+      configurable: true,
+      value: {
+        open: vi.fn(() => {
+          const fakeDb = {
+            close,
+            objectStoreNames: { contains: () => true },
+            transaction: () => ({
+              objectStore: () => ({
+                get: () => {
+                  const getReq = {
+                    result: undefined,
+                    error: new Error("read failed"),
+                    onsuccess: null,
+                    onerror: null as null | (() => void),
+                  };
+                  queueMicrotask(() => getReq.onerror?.());
+                  return getReq;
+                },
+              }),
+              onerror: null,
+              onabort: null,
+            }),
+          };
+          const req = {
+            result: fakeDb,
+            error: null,
+            onsuccess: null as null | (() => void),
+            onerror: null,
+            onblocked: null,
+            onupgradeneeded: null,
+          };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        }),
+      },
+    });
+
+    const host = mountScreen();
+    const button = host.querySelector<HTMLButtonElement>("button.primary")!;
+    await act(async () => {
+      button.click();
+      await flushMicrotasks();
+    });
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain((MESSAGES_EN as Record<string, string>)[unansweredKey]);
+    expect(host.textContent).not.toContain(MESSAGES_EN["crash.backupMissing"]);
+  });
+
   it("defines crash.backupUnanswered in all 27 languages without placeholders, stray bidi marks, or untranslated English", () => {
     const enText = (MESSAGES_EN as Record<string, string>)[unansweredKey];
     expect(enText).toBeTruthy();

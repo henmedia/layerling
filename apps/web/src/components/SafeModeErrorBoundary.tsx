@@ -60,14 +60,25 @@ async function storedProjectPackage(projectId: string): Promise<StoredProjectPac
     const db = opened;
     try {
       if (!db.objectStoreNames.contains("projectShapes")) return { status: "missing" };
-      const record = await new Promise<ProjectRecord | undefined>((resolve, reject) => {
-        const transaction = db.transaction("projectShapes", "readonly");
-        const request = transaction.objectStore("projectShapes").get(projectId);
-        request.onsuccess = () => resolve(request.result as ProjectRecord | undefined);
-        request.onerror = () => reject(request.error ?? new Error("Could not read project shape storage"));
-        transaction.onerror = () => reject(transaction.error ?? new Error("Could not read project shape storage"));
-        transaction.onabort = () => reject(transaction.error ?? new Error("Project shape storage read was aborted"));
+      // The database opened, so a read that fails or hangs is storage not answering, not a design never saved (GP25-02 review).
+      const record = await new Promise<ProjectRecord | undefined | "unanswered">((resolve) => {
+        const timer = setTimeout(() => resolve("unanswered"), SAFE_MODE_DB_OPEN_TIMEOUT_MS);
+        const done = (value: ProjectRecord | undefined | "unanswered") => {
+          clearTimeout(timer);
+          resolve(value);
+        };
+        try {
+          const transaction = db.transaction("projectShapes", "readonly");
+          const request = transaction.objectStore("projectShapes").get(projectId);
+          request.onsuccess = () => done(request.result as ProjectRecord | undefined);
+          request.onerror = () => done("unanswered");
+          transaction.onerror = () => done("unanswered");
+          transaction.onabort = () => done("unanswered");
+        } catch {
+          done("unanswered");
+        }
       });
+      if (record === "unanswered") return { status: "unanswered" };
       const stored = record?.lylPackage ?? record?.skfPackage;
       if (!stored) return { status: "missing" };
       const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
