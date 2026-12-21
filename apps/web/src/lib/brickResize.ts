@@ -1,4 +1,4 @@
-import { BRICK_LIMITS, brickNaturalSize, brickSettings, type BrickFields, type BrickSettings } from "@/lib/brick";
+import { BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickBodyHeight, brickNaturalSize, brickSettings, type BrickFields, type BrickSettings } from "@/lib/brick";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type BrickBox = { width: number; depth: number; height: number };
@@ -18,11 +18,29 @@ function differs(a: number, b: number) {
   return Math.abs(a - b) > 1e-6;
 }
 
+/** Valid integer range of a size setting for this brick type, matching brickSettings clamping. */
+function keyBounds(settings: BrickSettings, key: BrickSizeKey): { min: number; max: number } {
+  const base = BRICK_LIMITS[key];
+  if (key === "brickLength") {
+    if (settings.brickType === "gear") return { min: BRICK_GEAR_MIN_SIZE, max: BRICK_GEAR_MAX_SIZE };
+    if (settings.brickType === "pin") return { min: base.min, max: BRICK_PIN_MAX_LENGTH };
+    if (settings.brickType === "crank") return { min: 2, max: base.max };
+  }
+  if (key === "brickWidth" && settings.brickType === "steps") return { min: 2, max: base.max };
+  return base;
+}
+
+/** One side of brickNaturalSize, skipping gear tooth-outline trig when only height is queried. */
+function naturalSide(settings: BrickSettings, axis: (typeof AXES)[number]): number {
+  if (axis === "height" && settings.brickType === "gear") return brickBodyHeight(settings);
+  return brickNaturalSize(settings)[axis];
+}
+
 /** Whether changing one setting by a step changes the part's size along a side. */
 function sets(settings: BrickSettings, key: BrickSizeKey, axis: (typeof AXES)[number]) {
-  const { min, max } = BRICK_LIMITS[key];
-  const own = brickNaturalSize(settings)[axis];
-  return [settings[key] + 1, settings[key] - 1].some((value) => value >= min && value <= max && differs(brickNaturalSize({ ...settings, [key]: value })[axis], own));
+  const { min, max } = keyBounds(settings, key);
+  const own = naturalSide(settings, axis);
+  return [settings[key] + 1, settings[key] - 1].some((value) => value >= min && value <= max && differs(naturalSide(brickSettings({ ...settings, [key]: value }), axis), own));
 }
 
 /**
@@ -45,14 +63,15 @@ export function brickFromSize(fields: BrickFields, wanted: Partial<BrickBox>): B
   const used = new Set<BrickSizeKey>();
   for (const axis of asked) {
     const target = wanted[axis] as number;
-    if (axis === "height" && !differs(target, brickNaturalSize(settings).height)) continue;
+    if (axis === "height" && !differs(target, naturalSide(settings, "height"))) continue;
     const key = AXIS_KEYS[axis].find((candidate) => !used.has(candidate) && sets(settings, candidate, axis));
     if (!key) continue;
     used.add(key);
+    const { min, max } = keyBounds(settings, key);
     let best = settings[key];
-    let bestOff = Math.abs(brickNaturalSize(settings)[axis] - target);
-    for (let value = BRICK_LIMITS[key].min; value <= BRICK_LIMITS[key].max; value += 1) {
-      const off = Math.abs(brickNaturalSize({ ...settings, [key]: value })[axis] - target);
+    let bestOff = Math.abs(naturalSide(settings, axis) - target);
+    for (let value = min; value <= max; value += 1) {
+      const off = Math.abs(naturalSide(brickSettings({ ...settings, [key]: value }), axis) - target);
       if (off < bestOff - 1e-9) {
         best = value;
         bestOff = off;

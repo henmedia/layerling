@@ -593,6 +593,33 @@ export function brickSlopeAngle(settings: BrickSettings) {
   return (Math.atan2(Math.max(0, rise), run) * 180) / Math.PI;
 }
 
+/** Whether these settings place at least one stud on top (equivalent to brickStudCentres(settings).length > 0 without allocating the stud list). */
+function brickHasStuds(settings: BrickSettings): boolean {
+  if (settings.brickStuds === "none") return false;
+  const type = settings.brickType;
+  if (brickHasNoStuds(type)) return false;
+  if (type === "cone") return true;
+  if (settings.brickStuds === "center") {
+    if (type === "slope" || type === "ridge") return brickFlatRows(settings) > 0;
+    if (type === "corner") return true;
+    if (type === "axleHole" && settings.brickLength % 2 === 0 && settings.brickWidth % 2 === 0) {
+      const m = brickMeasures(settings);
+      if (m.stud <= Math.min(Math.SQRT2 * m.crossArm, m.crossSpan) + 1e-6) return false;
+    }
+    return true;
+  }
+  if (type === "round") {
+    const m = brickMeasures(settings);
+    const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+    // The cell closest to (0, 0) has minimum distance to the centre: 0 when odd, pitch / 2 when even.
+    const minX = settings.brickLength % 2 === 1 ? 0 : m.pitch / 2;
+    const minZ = settings.brickWidth % 2 === 1 ? 0 : m.pitch / 2;
+    return Math.hypot(minX, minZ) <= radius - m.stud / 4 + 1e-6;
+  }
+  if ((type === "slope" || type === "ridge") && brickFlatRows(settings) === 0) return false;
+  return true;
+}
+
 /** The box's width (length, x), depth (width, z) and height (studs included) for these settings. */
 export function brickNaturalSize(fields: BrickFields) {
   const s = brickSettings(fields);
@@ -601,7 +628,7 @@ export function brickNaturalSize(fields: BrickFields) {
   if (s.brickType === "pin") return { width: m.collar, depth: m.collar, height: brickBodyHeight(s) };
   if (s.brickType === "hinge") {
     const plan = brickHingePlan(s, m)!;
-    const studs = brickStudCentres(s).length ? m.studHeight : 0;
+    const studs = brickHasStuds(s) ? m.studHeight : 0;
     return { width: s.brickLength * m.pitch - 2 * m.gap, depth: s.brickWidth * m.pitch - 2 * m.gap + 2 * plan.radius, height: Math.max(brickBodyHeight(s) + studs, 2 * plan.radius) };
   }
   // A crank's handle stands a stud high on its arm.
@@ -614,7 +641,7 @@ export function brickNaturalSize(fields: BrickFields) {
   return {
     width: s.brickLength * m.pitch - 2 * m.gap,
     depth: s.brickWidth * m.pitch - 2 * m.gap,
-    height: brickBodyHeight(s) + (brickStudCentres(s).length ? m.studHeight : 0),
+    height: brickBodyHeight(s) + (brickHasStuds(s) ? m.studHeight : 0),
   };
 }
 
