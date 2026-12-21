@@ -111,7 +111,7 @@ import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/edito
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
 import { energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
-import { DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, normalizeEnergyChain } from "@/lib/energyChain";
+import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
@@ -20277,7 +20277,9 @@ export function LayerlingEditor({
   const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
     setNotice(t("energyChain.building"), true);
     try {
-      const built = await energyChainShape(DEFAULT_ENERGY_CHAIN, { width: workspaceSettings.width, depth: workspaceSettings.depth });
+      // The printer's measured play, where there is one, held to the chain's limits.
+      const play = getPrinterPlay();
+      const built = await energyChainShape({ ...DEFAULT_ENERGY_CHAIN, ...(play === null ? {} : { pinPlay: chainPinPlay(play) }) }, { width: workspaceSettings.width, depth: workspaceSettings.depth });
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
@@ -24040,6 +24042,7 @@ export function LayerlingEditor({
           size,
           ends,
           windows: (params.windows as boolean | undefined) ?? DEFAULT_ENERGY_CHAIN.windows,
+          pinPlay: typeof params.pinPlay === "number" ? chainPinPlay(params.pinPlay) : (getPrinterPlay() === null ? DEFAULT_ENERGY_CHAIN.pinPlay : chainPinPlay(getPrinterPlay())),
           ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
         })!;
         const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });

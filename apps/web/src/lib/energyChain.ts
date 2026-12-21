@@ -25,7 +25,18 @@ const SCALE: Record<EnergyChainSize, { fp: number; fw: number }> = {
 export const MAX_CHAIN_TOTAL_MM = 1500;
 export const MIN_CHAIN_LINKS = 2;
 
-export const DEFAULT_ENERGY_CHAIN: EnergyChainSettings = { size: "10x15", links: 20, windows: false, ends: true };
+/** The play round each pin in its hole, per side, on the 10 x 15 (the 15 x 20 has 1.5 times it): 0.3 printed well; 0.15 fused. */
+export const MIN_CHAIN_PIN_PLAY = 0.2;
+export const MAX_CHAIN_PIN_PLAY = 0.4;
+export const DEFAULT_CHAIN_PIN_PLAY = 0.3;
+
+export const DEFAULT_ENERGY_CHAIN: EnergyChainSettings = { size: "10x15", links: 20, windows: false, ends: true, pinPlay: DEFAULT_CHAIN_PIN_PLAY };
+
+/** A play the panel or the printer's measured play gives, held to the limits and to 0.05 mm steps. */
+export function chainPinPlay(value: unknown) {
+  const play = typeof value === "number" && Number.isFinite(value) ? value : DEFAULT_CHAIN_PIN_PLAY;
+  return Math.round(Math.min(MAX_CHAIN_PIN_PLAY, Math.max(MIN_CHAIN_PIN_PLAY, play)) * 20) / 20;
+}
 
 const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 
@@ -37,7 +48,7 @@ export function normalizeEnergyChain(input: Partial<EnergyChainSettings> | null 
   const windows = typeof input.windows === "boolean" ? input.windows : DEFAULT_ENERGY_CHAIN.windows;
   const max = maxChainLinks(size, ends);
   const links = Math.round(Math.min(max, Math.max(MIN_CHAIN_LINKS, finite(input.links, DEFAULT_ENERGY_CHAIN.links))));
-  return { size, links, windows, ends };
+  return { size, links, windows, ends, pinPlay: chainPinPlay(input.pinPlay) };
 }
 
 export type ChainSlab = "S0" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
@@ -115,8 +126,9 @@ export type EnergyChainSpec = {
 
 const SIZE_OF: Record<EnergyChainSize, { h: number; w: number }> = { "10x15": { h: 10, w: 15 }, "15x20": { h: 15, w: 20 } };
 
-export function energyChainSpec(settings: Pick<EnergyChainSettings, "size">): EnergyChainSpec {
+export function energyChainSpec(settings: Pick<EnergyChainSettings, "size"> & { pinPlay?: number }): EnergyChainSpec {
   const size = settings.size;
+  const pinPlay0 = chainPinPlay(settings.pinPlay);
   const { fp, fw } = SCALE[size];
   // The 10 x 15 link, in mm, then scaled.
   const h0 = 10, H0 = 15, P0 = 20, Ro0 = 7.5, play0 = 0.4, T0 = 1.8, W0 = 23;
@@ -140,11 +152,15 @@ export function energyChainSpec(settings: Pick<EnergyChainSettings, "size">): En
     bendRadius: bendRadius0 * fp, thetaMax,
     th0: (play0 / (Ro0 + 0.5)) * deg,
     th1: thetaMax - (play0 / (Ro0 + 0.8)) * deg,
-    pinD: 5.5 * fp, pinPlay: 0.3 * fp,
+    // The hole stays Ø6.1; the pin is the hole less the play on both sides.
+    pinD: (6.1 - 2 * pinPlay0) * fp, pinPlay: pinPlay0 * fp,
     tipChamferR: 0.3 * fp, tipChamferZ: 0.3 * fw,
     flatDepth: 1.25 * fw, flatAngle: 30,
     free: 10.5 * fp, rounding: 1 * fp,
-    beakTip: 10 * fp, beakTop: (h0 / 2) * fp, beakAngle: thetaMax - 1.1, stopGap: 0.15 * fp, preload: 2.1,
+    beakTip: 10 * fp, beakTop: (h0 / 2) * fp, beakAngle: thetaMax - 1.1, stopGap: 0.15 * fp,
+    // The straight stop past straight by as much as the pin can drop in its play, so the chain never tips the other way:
+    // 2.1 degrees for 0.3 mm (printed), 1.2 for 0.15; between and beyond on the same line, checked at every step.
+    preload: 0.3 + 6 * pinPlay0,
     topPlateEnd: (Math.sqrt(Ro0 * Ro0 - (h0 * h0) / 4) + 1.2) * fp, pinRing: 1.5 * fp,
     window: [12.2 * fp, 19 * fp],
     z,

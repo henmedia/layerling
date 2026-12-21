@@ -2177,6 +2177,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (!chain || typeof chain !== "object" || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
     if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
     if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
+    const pinPlay = (chain as { pinPlay?: unknown }).pinPlay;
+    if (pinPlay !== undefined && !(typeof pinPlay === "number" && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
   }
   // A chain piece's note of what it is and where it lay, for its exact body.
   if (definition.energyChainPart !== undefined) {

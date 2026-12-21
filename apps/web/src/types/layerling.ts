@@ -3157,6 +3157,8 @@ export type EnergyChainSettings = {
   windows: boolean;
   /** The two end pieces printed with the chain, and their two doors beside it. */
   ends: boolean;
+  /** The play round each pin in its hole, per side, in mm on the 10 x 15 (1.5 times it on the 15 x 20). */
+  pinPlay: number;
 };
 
 /** A folding handle's measures in mm (foldingHandle.ts). */

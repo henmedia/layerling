@@ -2704,6 +2704,7 @@ export const tools = [
         lengthMm: { type: "number", minimum: 0, maximum: 1500, description: "The chain's length in mm, made of whole links." },
         windows: { type: "boolean", description: "Windows in the channel walls (default false)." },
         ends: { type: "boolean", description: "The two end pieces and their doors (default true)." },
+        pinPlay: { type: "number", minimum: 0.2, maximum: 0.4, description: "The play round each pin in its hole, per side, in mm on the 10x15 (1.5 times on 15x20); default the printer's play, else 0.3. The straight stop follows it." },
         x: { type: "number", description: "Move its middle to this x (mm)." },
         z: { type: "number", description: "Move its middle to this z (mm)." },
         name: { type: "string", description: "The object's name (default: Energy chain 10 × 15)." },

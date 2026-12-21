@@ -96,6 +96,7 @@ export const GUIDE_SECTIONS = {
   deleteFace: { chapter: "edges", "pt-br": "excluindo-faces", de: "flaechen-loeschen", en: "deleting-faces", nl: "vlakken-verwijderen", fr: "supprimer-des-faces", ru: "udalenie-graney", cs: "mazani-ploch", sl: "brisanje-ploskev", es: "eliminar-caras", sv: "ta-bort-ytor" },
   threads: { chapter: "threads", "pt-br": "roscas", de: "gewinde", en: "threads", nl: "schroefdraad", ru: "rezba", cs: "zavity", sl: "navoj", hu: "menetek", es: "roscas", sv: "gaengor" },
   gears: { chapter: "threads", "pt-br": "engrenagens", de: "zahnraeder", en: "gears", nl: "tandwielen", ru: "shesterni", cs: "ozubena-kola", sl: "zobniki", hu: "fogaskerekek", es: "engranajes", sv: "kugghjul" },
+  energyChain: { chapter: "threads", en: "energy-chain", hu: "energialanc" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer" },
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft" },
@@ -244,7 +245,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.fan) return "addShape";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
-  if (shape.energyChain) return "addShape";
+  if (shape.energyChain) return "energyChain";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.
