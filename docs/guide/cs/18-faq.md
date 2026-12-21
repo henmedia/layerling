@@ -132,7 +132,7 @@ Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
 ### Kliknutí na stranu kostky pohledu pohled zamkne. Jak jím volně otáčet?
 
-Ve výchozím stavu kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
+Se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} (na začátku je vypnutá) kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 

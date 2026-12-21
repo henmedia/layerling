@@ -1,6 +1,19 @@
 [
   {
     "title": {
+      "en": "View cube: the side lock is now off at first",
+      "de": "Ansichtswürfel: Die Seitensperre ist jetzt anfangs aus"
+    },
+    "body": {
+      "en": "A click on a side of the view cube, or the keys 1 to 6, turns the view there and you can orbit on right away. To hold a side view flat instead, switch on \"View cube sides lock the view\" under Settings, Appearance.",
+      "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 dreht die Ansicht dorthin, und du kannst gleich weiterdrehen. Soll die Seitenansicht flach festgehalten werden, schalte unter Einstellungen, Darstellung „Seiten im Ansichtswürfel halten die Ansicht fest“ ein."
+    },
+    "guide": {
+      "section": "viewCube"
+    }
+  },
+  {
+    "title": {
       "en": "Slip mold: the base plate prints without supports",
       "da": "Støbeform: bundpladen printes uden støtter",
       "de": "Schlickergussform: Bodenplatte druckt ohne Stützen"

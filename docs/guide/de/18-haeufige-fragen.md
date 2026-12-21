@@ -132,7 +132,7 @@ Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellu
 
 ### Ein Klick auf eine Seite des Ansichtswürfels sperrt die Ansicht. Wie drehe ich wieder frei?
 
-Standardmäßig hält ein Klick auf eine Seite des Ansichtswürfels oder die Tasten [[1]] bis [[6]] die Ansicht flach auf dieser Seite fest, bis du sie mit [[Esc]], dem Schloss am Würfel oder derselben Seite wieder löst. Wenn sich die Ansicht stattdessen sofort frei drehen lassen soll, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} die Option {{ui:workspace.viewCubeLocksSideView}} aus. Gilt für alle Entwürfe in diesem Browser.
+Mit eingeschalteter Option {{ui:workspace.viewCubeLocksSideView}} (anfangs ist sie aus) hält ein Klick auf eine Seite des Ansichtswürfels oder die Tasten [[1]] bis [[6]] die Ansicht flach auf dieser Seite fest, bis du sie mit [[Esc]], dem Schloss am Würfel oder derselben Seite wieder löst. Wenn sich die Ansicht stattdessen sofort frei drehen lassen soll, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} die Option {{ui:workspace.viewCubeLocksSideView}} aus. Gilt für alle Entwürfe in diesem Browser.
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 

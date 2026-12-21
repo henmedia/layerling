@@ -132,7 +132,7 @@ Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearan
 
 ### Görünüm küpünün bir yüzüne tıklayınca görünüm kilitleniyor. Nasıl serbestçe döndürebilirim?
 
-Varsayılan olarak görünüm küpünün bir yüzüne tıklamak veya [[1]]–[[6]] tuşlarına basmak, [[Esc]], küpteki kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Görünümü hemen serbestçe döndürmek için ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.viewCubeLocksSideView}} seçeneğini kapatın. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.
+{{ui:workspace.viewCubeLocksSideView}} açıkken (varsayılan olarak kapalıdır) görünüm küpünün bir yüzüne tıklamak veya [[1]]–[[6]] tuşlarına basmak, [[Esc]], küpteki kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Görünümü hemen serbestçe döndürmek için ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.viewCubeLocksSideView}} seçeneğini kapatın. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.
 
 Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
 

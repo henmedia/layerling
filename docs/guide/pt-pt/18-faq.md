@@ -132,7 +132,7 @@ Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-
 
 ### Clicar num lado do cubo de vista bloqueia a vista. Como rodá-la livremente?
 
-Por predefinição, clicar num lado do cubo de vista ou premir [[1]] a [[6]] mantém a vista plana desse lado até a libertares com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferires rodar a vista livremente de imediato, abre as definições e em {{ui:workspace.appearance}} desativa {{ui:workspace.viewCubeLocksSideView}}. Aplica-se a todos os projetos neste navegador.
+Com {{ui:workspace.viewCubeLocksSideView}} ativo (por predefinição está desligado), clicar num lado do cubo de vista ou premir [[1]] a [[6]] mantém a vista plana desse lado até a libertares com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferires rodar a vista livremente de imediato, abre as definições e em {{ui:workspace.appearance}} desativa {{ui:workspace.viewCubeLocksSideView}}. Aplica-se a todos os projetos neste navegador.
 
 Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 

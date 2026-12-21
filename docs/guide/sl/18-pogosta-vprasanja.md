@@ -132,7 +132,7 @@ Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
 ### Klik na stranico kocke pogleda zaklene pogled. Kako ga spet prosto vrtim?
 
-Privzeto klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico na kocki ali ponovnim klikom na isto stran. Če želiš pogled takoj prosto vrteti, odpri nastavitve in pod {{ui:workspace.appearance}} izklopi {{ui:workspace.viewCubeLocksSideView}}. Velja za vse zasnove v tem brskalniku.
+Če je vklopljeno {{ui:workspace.viewCubeLocksSideView}} (privzeto ni), klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico na kocki ali ponovnim klikom na isto stran. Če želiš pogled takoj prosto vrteti, odpri nastavitve in pod {{ui:workspace.appearance}} izklopi {{ui:workspace.viewCubeLocksSideView}}. Velja za vse zasnove v tem brskalniku.
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 

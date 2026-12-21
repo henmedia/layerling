@@ -11,7 +11,7 @@ export const VIEW_HABITS_CHANGED_EVENT = "layerling:view-habits-changed";
 /** The saved default workplane (workplaneSettings.ts), read for what was chosen there before this store existed. */
 const SAVED_DEFAULT_KEY = "layerling.workspaceDefault.global";
 
-export type ViewHabits = { flushFaces?: FlushFacesMode; viewCubeLocksSideView?: boolean; viewCentredOnOpenArea?: boolean };
+export type ViewHabits = { flushFaces?: FlushFacesMode; viewCubeSideLock?: boolean; viewCentredOnOpenArea?: boolean };
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -31,7 +31,7 @@ export function viewHabitsIn(value: unknown): ViewHabits {
   if (flush === "calm" || flush === "flicker" || flush === "hatch") habits.flushFaces = flush;
   else if (source.flushHatch === true) habits.flushFaces = "hatch";
   else if (source.flushFlicker === true) habits.flushFaces = "flicker";
-  if (typeof source.viewCubeLocksSideView === "boolean") habits.viewCubeLocksSideView = source.viewCubeLocksSideView;
+  if (typeof source.viewCubeSideLock === "boolean") habits.viewCubeSideLock = source.viewCubeSideLock;
   if (typeof source.viewCentredOnOpenArea === "boolean") habits.viewCentredOnOpenArea = source.viewCentredOnOpenArea;
   return habits;
 }
@@ -65,7 +65,7 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
     // app starts counts as chosen.
     const before = viewHabitsIn((parsed(saved) as { workspace?: unknown } | null)?.workspace);
     if (before.flushFaces === "hatch") delete before.flushFaces;
-    if (before.viewCubeLocksSideView === true) delete before.viewCubeLocksSideView;
+    if (before.viewCubeSideLock === false) delete before.viewCubeSideLock;
     if (before.viewCentredOnOpenArea === true) delete before.viewCentredOnOpenArea;
     const habits = { ...before, ...viewHabitsIn(parsed(own)) };
     memo = { own, saved, habits };

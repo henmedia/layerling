@@ -132,7 +132,7 @@ Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-vie
 
 ### A nézetkocka oldalára kattintva rögzül a nézet. Hogyan forgathatom szabadon?
 
-Alapból a nézetkocka egy oldalára kattintva vagy az [[1]]–[[6]] billentyűkkel a nézet laposan rögzítve marad azon az oldalon, amíg az [[Esc]] gombbal, a kockán lévő lakattal vagy ugyanazzal az oldallal fel nem oldod. Ha inkább rögtön szabadon forgatnád a nézetet, nyisd meg a beállításokat, és a {{ui:workspace.appearance}} alatt kapcsold ki a {{ui:workspace.viewCubeLocksSideView}} opciót. A böngésző minden tervére érvényes.
+Ha a {{ui:workspace.viewCubeLocksSideView}} be van kapcsolva (alapból nincs), a nézetkocka egy oldalára kattintva vagy az [[1]]–[[6]] billentyűkkel a nézet laposan rögzítve marad azon az oldalon, amíg az [[Esc]] gombbal, a kockán lévő lakattal vagy ugyanazzal az oldallal fel nem oldod. Ha inkább rögtön szabadon forgatnád a nézetet, nyisd meg a beállításokat, és a {{ui:workspace.appearance}} alatt kapcsold ki a {{ui:workspace.viewCubeLocksSideView}} opciót. A böngésző minden tervére érvényes.
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 

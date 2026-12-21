@@ -132,7 +132,7 @@ Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
 ### Kliknięcie ściany kostki widoku blokuje widok. Jak obracać go swobodnie?
 
-Domyślnie kliknięcie ściany kostki widoku lub naciśnięcie [[1]]–[[6]] utrzymuje widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem [[Esc]], kłódką na kostce lub ponownym kliknięciem tej samej ściany. Aby od razu swobodnie obracać widok, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} wyłącz {{ui:workspace.viewCubeLocksSideView}}. Obowiązuje dla wszystkich projektów w tej przeglądarce.
+Przy włączonej opcji {{ui:workspace.viewCubeLocksSideView}} (domyślnie jest wyłączona) kliknięcie ściany kostki widoku lub naciśnięcie [[1]]–[[6]] utrzymuje widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem [[Esc]], kłódką na kostce lub ponownym kliknięciem tej samej ściany. Aby od razu swobodnie obracać widok, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} wyłącz {{ui:workspace.viewCubeLocksSideView}}. Obowiązuje dla wszystkich projektów w tej przeglądarce.
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 

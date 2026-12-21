@@ -132,7 +132,7 @@ Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
 ### Ett klick på en sida av vykuben låser vyn. Hur roterar jag den fritt?
 
-Som standard håller ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] vyn platt mot den sidan tills du släpper den med [[Esc]], låset på kuben eller samma sida igen. Om du vill kunna rotera vyn fritt direkt öppnar du inställningarna och stänger av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gäller alla designer i den här webbläsaren.
+Med {{ui:workspace.viewCubeLocksSideView}} påslaget (från början är det av) håller ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] vyn platt mot den sidan tills du släpper den med [[Esc]], låset på kuben eller samma sida igen. Om du vill kunna rotera vyn fritt direkt öppnar du inställningarna och stänger av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gäller alla designer i den här webbläsaren.
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 

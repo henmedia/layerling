@@ -132,7 +132,7 @@ Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
 ### Un clic pe o față a cubului de vizualizare blochează vederea. Cum o rotesc liber?
 
-Implicit, un clic pe o față a cubului de vizualizare sau tastele [[1]]–[[6]] mențin vederea plană pe acea latură până o eliberezi cu [[Esc]], lacătul de pe cub sau aceeași față din nou. Dacă preferi să rotești vederea liber imediat, deschide setările și la {{ui:workspace.appearance}} dezactivează {{ui:workspace.viewCubeLocksSideView}}. Se aplică tuturor proiectelor din acest browser.
+Cu {{ui:workspace.viewCubeLocksSideView}} pornit (implicit este oprit), un clic pe o față a cubului de vizualizare sau tastele [[1]]–[[6]] mențin vederea plană pe acea latură până o eliberezi cu [[Esc]], lacătul de pe cub sau aceeași față din nou. Dacă preferi să rotești vederea liber imediat, deschide setările și la {{ui:workspace.appearance}} dezactivează {{ui:workspace.viewCubeLocksSideView}}. Se aplică tuturor proiectelor din acest browser.
 
 Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 

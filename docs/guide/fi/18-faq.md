@@ -132,7 +132,7 @@ Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view
 
 ### Näkymäkuution sivun napsauttaminen lukitsee näkymän. Miten käännän sitä vapaasti?
 
-Oletuksena näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, kuution lukosta tai samalta sivulta uudelleen. Jos haluat kääntää näkymää heti vapaasti, avaa asetukset ja poista {{ui:workspace.viewCubeLocksSideView}} käytöstä kohdassa {{ui:workspace.appearance}}. Koskee kaikkia tämän selaimen malleja.
+Kun {{ui:workspace.viewCubeLocksSideView}} on käytössä (oletuksena se ei ole), näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, kuution lukosta tai samalta sivulta uudelleen. Jos haluat kääntää näkymää heti vapaasti, avaa asetukset ja poista {{ui:workspace.viewCubeLocksSideView}} käytöstä kohdassa {{ui:workspace.appearance}}. Koskee kaikkia tämän selaimen malleja.
 
 Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
 

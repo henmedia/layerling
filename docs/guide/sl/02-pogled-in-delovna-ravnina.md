@@ -43,7 +43,7 @@ Kocka zgoraj levo kaže, kam trenutno gledaš. Klik na eno od njenih stranic sko
 
 Če kocko vlečeš, vrtiš pogled, popolnoma enako kot pri vlečenju z desnim gumbom. Če ni nič izbrano, pogled vrtijo tudi smerne tipke: 15° na pritisk, 90° s [[Shift]]. Model zavrtijo v svojo smer – [[→]] zavrti njegovo sprednjo stran v desno, [[↑]] nagne njegovo sprednjo stran navzgor. Ob pridržani tipki [[Ctrl]] puščice namesto tega premikajo pogled po zaslonu: za desetino slike na pritisk, s [[Shift]] povrhu za polovico. Model se premakne v smer puščice. Če je nekaj izbrano, najprej klikni v prazno; sicer puščice premaknejo izbor. Na zaslonu na dotik to gre z enim prstom, tudi brez vklopa {{ui:camera.touchRotate}}.
 
-Klik na stranico kocke ali ena od tipk od [[1]] do [[6]] pogled tudi zaklene na to stran, za poravnavanje delov: stran je prikazana ploska, brez perspektive, pogled pa se ne vrti več; premikanje in povečava še delujeta. To pokaže ključavnica v kotu kocke. [[Esc]], klik na ključavnico ali ista stranica še enkrat te vrnejo na pogled, ki si ga imel prej. {{ui:camera.home}}, kot ali rob kocke, vlečenje kocke in puščične tipke zaklep prav tako sprostijo, a brez vrnitve. Če želiš pogled raje takoj prosto vrteti, v nastavitvah pod {{ui:workspace.appearance}} izklopi {{ui:workspace.viewCubeLocksSideView}}.
+Naslednje velja, ko je v nastavitvah pod {{ui:workspace.appearance}} vklopljeno {{ui:workspace.viewCubeLocksSideView}}; na začetku je izklopljeno. Klik na stranico kocke ali ena od tipk od [[1]] do [[6]] pogled tudi zaklene na to stran, za poravnavanje delov: stran je prikazana ploska, brez perspektive, pogled pa se ne vrti več; premikanje in povečava še delujeta. To pokaže ključavnica v kotu kocke. [[Esc]], klik na ključavnico ali ista stranica še enkrat te vrnejo na pogled, ki si ga imel prej. {{ui:camera.home}}, kot ali rob kocke, vlečenje kocke in puščične tipke zaklep prav tako sprostijo, a brez vrnitve.
 
 ### Vrstica pogleda
 
@@ -283,7 +283,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Zgoraj ali Spodaj na kocki pogleda ali tipki 5 in 6 pogleda naravnost navzdol ali navzgor in pusti pogled zasukan, kot stoji, zaokroženo na najbližjo četrtino obrata. Če si ploščo gledal z desne, ostane desna stran spodaj. Izklopljeno, kot na začetku, je sprednja stran vedno spodaj.
 
-{{ui:workspace.viewCubeLocksSideView}}: privzeto vklopljeno, zato klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico ali ponovnim klikom na isto stran. Izklopljeno se pogled obrne na to stran in je takoj prost za vrtenje. Velja za vse zasnove v tem brskalniku.
+{{ui:workspace.viewCubeLocksSideView}}: privzeto izklopljeno. Ko je vklopljeno, klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico ali ponovnim klikom na isto stran. Izklopljeno se pogled obrne na to stran in je takoj prost za vrtenje. Velja za vse zasnove v tem brskalniku.
 
 {{ui:workspace.startView}} določa kot, pod katerim se odpre nov načrt in na katerega se vrne {{ui:camera.home}}. Zavrti in približaj pogled, kot ti je všeč, nato klikni {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} vrne običajni pogled od spredaj desno. Velja za vsak načrt v tem brskalniku. Načrt, ki ga znova odpreš, se še vedno odpre tako, kot si ga zapustil.
 

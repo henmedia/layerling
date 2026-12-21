@@ -132,7 +132,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 點擊檢視立方體的側面後會鎖定檢視，如何自由旋轉？
 
-預設情況下，點擊檢視立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊立方體上的鎖圖示或再次點擊同一側面解除。如果希望轉向後立即自由旋轉，請開啟設定，在 {{ui:workspace.appearance}} 下關閉 {{ui:workspace.viewCubeLocksSideView}}。適用於此瀏覽器中的所有設計。
+開啟 {{ui:workspace.viewCubeLocksSideView}} 後（預設關閉），點擊檢視立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊立方體上的鎖圖示或再次點擊同一側面解除。如果希望轉向後立即自由旋轉，請開啟設定，在 {{ui:workspace.appearance}} 下關閉 {{ui:workspace.viewCubeLocksSideView}}。適用於此瀏覽器中的所有設計。
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 

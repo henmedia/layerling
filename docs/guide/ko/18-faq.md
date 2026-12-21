@@ -132,7 +132,7 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 
 ### 뷰 큐브의 면을 클릭하면 보기가 고정됩니다. 바로 자유롭게 회전하려면 어떻게 하나요?
 
-기본적으로 뷰 큐브의 면을 클릭하거나 [[1]]~[[6]] 키를 누르면 [[Esc]], 큐브의 자물쇠 또는 같은 면을 다시 클릭해 해제할 때까지 해당 면에 평면으로 고정됩니다. 대신 바로 자유롭게 회전하려면 설정을 열고 {{ui:workspace.appearance}}에서 {{ui:workspace.viewCubeLocksSideView}}을 끄세요. 이 브라우저의 모든 디자인에 적용됩니다.
+{{ui:workspace.viewCubeLocksSideView}}을 켜면(기본값은 꺼짐) 뷰 큐브의 면을 클릭하거나 [[1]]~[[6]] 키를 누르면 [[Esc]], 큐브의 자물쇠 또는 같은 면을 다시 클릭해 해제할 때까지 해당 면에 평면으로 고정됩니다. 대신 바로 자유롭게 회전하려면 설정을 열고 {{ui:workspace.appearance}}에서 {{ui:workspace.viewCubeLocksSideView}}을 끄세요. 이 브라우저의 모든 디자인에 적용됩니다.
 
 자세히 보기: [모양: 보기](chapter:view-and-workplane#appearance-the-view)
 

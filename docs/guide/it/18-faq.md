@@ -132,7 +132,7 @@ Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-
 
 ### Fare clic su una faccia del cubo della vista blocca la vista. Come la ruoto liberamente?
 
-Per impostazione predefinita, un clic su una faccia del cubo della vista o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto sul cubo o la stessa faccia. Per ruotare subito liberamente la vista, apri le impostazioni e sotto {{ui:workspace.appearance}} disattiva {{ui:workspace.viewCubeLocksSideView}}. Vale per tutti i progetti di questo browser.
+Con {{ui:workspace.viewCubeLocksSideView}} attivato (di norma è disattivato), un clic su una faccia del cubo della vista o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto sul cubo o la stessa faccia. Per ruotare subito liberamente la vista, apri le impostazioni e sotto {{ui:workspace.appearance}} disattiva {{ui:workspace.viewCubeLocksSideView}}. Vale per tutti i progetti di questo browser.
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 

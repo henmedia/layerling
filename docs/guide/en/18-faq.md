@@ -132,7 +132,7 @@ More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
 ### Clicking a side of the view cube locks the view. How do I turn it freely?
 
-By default, clicking a side of the view cube, or pressing [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under {{ui:workspace.appearance}} switch off {{ui:workspace.viewCubeLocksSideView}}. This holds for every design in this browser.
+With {{ui:workspace.viewCubeLocksSideView}} switched on (it is off by default), clicking a side of the view cube, or pressing [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under {{ui:workspace.appearance}} switch off {{ui:workspace.viewCubeLocksSideView}}. This holds for every design in this browser.
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 

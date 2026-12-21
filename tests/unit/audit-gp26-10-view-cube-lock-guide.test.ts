@@ -36,13 +36,13 @@ function headingIndexBeforeLine(lines: string[], lineIndex: number): number {
   return headingIndex;
 }
 
-describe("audit gp26-10: workspace.viewCubeLocksSideView documented in chapter 2 and FAQ in all 27 languages", () => {
-  it("documents workspace.viewCubeLocksSideView in chapter 2 under The view cube and Appearance: the view at the same headings as English", () => {
+describe("audit gp26-10: workspace.viewCubeSideLock documented in chapter 2 and FAQ in all 27 languages", () => {
+  it("documents workspace.viewCubeSideLock in chapter 2 under The view cube and Appearance: the view at the same headings as English", () => {
     const enText = readChapter("en", "02").text;
     const enLines = enText.split("\n");
     const enLevels = headingLevels(enText);
     const enHitLines = enLines.map((l, i) => (l.includes("{{ui:workspace.viewCubeLocksSideView}}") ? i : -1)).filter((i) => i >= 0);
-    expect(enHitLines.length, "en/02: two mentions of viewCubeLocksSideView").toBe(2);
+    expect(enHitLines.length, "en/02: two mentions of viewCubeSideLock").toBe(2);
     const enHeadingIndices = enHitLines.map((i) => headingIndexBeforeLine(enLines, i));
 
     for (const language of LANGUAGES) {
@@ -50,7 +50,7 @@ describe("audit gp26-10: workspace.viewCubeLocksSideView documented in chapter 2
       const lines = text.split("\n");
       expect(headingLevels(text), `${language}/${file}: heading levels`).toEqual(enLevels);
       const hits = lines.map((l, i) => (l.includes("{{ui:workspace.viewCubeLocksSideView}}") ? i : -1)).filter((i) => i >= 0);
-      expect(hits.length, `${language}/${file}: two mentions of viewCubeLocksSideView`).toBe(2);
+      expect(hits.length, `${language}/${file}: two mentions of viewCubeSideLock`).toBe(2);
       expect(hits.map((i) => headingIndexBeforeLine(lines, i)), `${language}/${file}: same headings as EN`).toEqual(enHeadingIndices);
       for (let i = 0; i < lines.length; i += 1) {
         if (/\((?:shot|still):[\w-]+\)/.test(lines[i]) && i + 1 < lines.length) {
@@ -65,7 +65,7 @@ describe("audit gp26-10: workspace.viewCubeLocksSideView documented in chapter 2
     const enLines = enText.split("\n");
     const enLevels = headingLevels(enText);
     const enIdx = enLines.findIndex((l) => l.includes("{{ui:workspace.viewCubeLocksSideView}}"));
-    expect(enIdx, "en/18: FAQ mentions viewCubeLocksSideView").toBeGreaterThan(-1);
+    expect(enIdx, "en/18: FAQ mentions viewCubeSideLock").toBeGreaterThan(-1);
     const enHeadingIdx = headingIndexBeforeLine(enLines, enIdx);
     const enKeepsIdx = enLines.findIndex((l) => l.includes("{{ui:workspace.viewCubeKeepsTurn}}"));
     expect(enHeadingIdx, "en/18: right after viewCubeKeepsTurn FAQ").toBe(headingIndexBeforeLine(enLines, enKeepsIdx) + 1);
@@ -75,7 +75,7 @@ describe("audit gp26-10: workspace.viewCubeLocksSideView documented in chapter 2
       const lines = text.split("\n");
       expect(headingLevels(text), `${language}/${file}: heading levels`).toEqual(enLevels);
       const idx = lines.findIndex((l) => l.includes("{{ui:workspace.viewCubeLocksSideView}}"));
-      expect(idx, `${language}/${file}: FAQ mentions viewCubeLocksSideView`).toBeGreaterThan(-1);
+      expect(idx, `${language}/${file}: FAQ mentions viewCubeSideLock`).toBeGreaterThan(-1);
       expect(headingIndexBeforeLine(lines, idx), `${language}/${file}: same heading as EN`).toBe(enHeadingIdx);
       expect(lines[idx], `${language}/${file}: names workspace.appearance`).toContain("{{ui:workspace.appearance}}");
     }

@@ -132,7 +132,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### 点击视图立方体的侧面后会锁定视图，如何自由旋转？
 
-默认情况下，点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击立方体上的锁图标或再次点击同一侧面解除。如果希望转向后立即自由旋转，请打开设置，在 {{ui:workspace.appearance}} 下关闭 {{ui:workspace.viewCubeLocksSideView}}。适用于此浏览器中的所有设计。
+开启 {{ui:workspace.viewCubeLocksSideView}} 后（默认关闭），点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击立方体上的锁图标或再次点击同一侧面解除。如果希望转向后立即自由旋转，请打开设置，在 {{ui:workspace.appearance}} 下关闭 {{ui:workspace.viewCubeLocksSideView}}。适用于此浏览器中的所有设计。
 
 更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
 

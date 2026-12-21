@@ -25,11 +25,11 @@ describe("audit gp26-03: view habits under blocked/full storage and in-tab/cross
       get() { throw new DOMException("blocked", "SecurityError"); },
     });
     try {
-      viewHabits.storeViewHabits({ flushFaces: "calm", viewCubeLocksSideView: false });
-      expect(viewHabits.readViewHabits()).toEqual({ flushFaces: "calm", viewCubeLocksSideView: false });
+      viewHabits.storeViewHabits({ flushFaces: "calm", viewCubeSideLock: false });
+      expect(viewHabits.readViewHabits()).toEqual({ flushFaces: "calm", viewCubeSideLock: false });
       expect(normalizeWorkspaceSettings({})).toMatchObject({
         flushFaces: "calm",
-        viewCubeLocksSideView: false,
+        viewCubeSideLock: false,
       });
     } finally {
       if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
@@ -74,7 +74,7 @@ describe("audit gp26-03: view habits under blocked/full storage and in-tab/cross
       // Pulling a server default into window.localStorage also notifies same-tab listeners.
       const fetchServer = (async () => new Response(JSON.stringify({
         enabled: true,
-        settings: { workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, viewCubeLocksSideView: false }, snap: "1.0 mm" },
+        settings: { workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, viewCubeSideLock: false }, snap: "1.0 mm" },
       }))) as typeof fetch;
       expect(await syncWorkspaceDefaultWithServer(window.localStorage, fetchServer)).toBe("pulled");
       expect(fired).toBe(2);

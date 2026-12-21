@@ -132,7 +132,7 @@ Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance
 
 ### Cliquer sur une face du cube de vue verrouille la vue. Comment la tourner librement ?
 
-Par défaut, un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
+Avec {{ui:workspace.viewCubeLocksSideView}} activé (désactivé par défaut), un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 

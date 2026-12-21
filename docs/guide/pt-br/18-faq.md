@@ -132,7 +132,7 @@ Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-vie
 
 ### Clicar em um lado do cubo de visualização trava a vista. Como girar livremente?
 
-Por padrão, clicar em um lado do cubo de visualização ou pressionar [[1]] a [[6]] mantém a vista plana naquele lado até você soltar com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferir girar a vista livremente na hora, abra as configurações e em {{ui:workspace.appearance}} desative {{ui:workspace.viewCubeLocksSideView}}. Vale para todos os projetos neste navegador.
+Com {{ui:workspace.viewCubeLocksSideView}} ativado (por padrão fica desativado), clicar em um lado do cubo de visualização ou pressionar [[1]] a [[6]] mantém a vista plana naquele lado até você soltar com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferir girar a vista livremente na hora, abra as configurações e em {{ui:workspace.appearance}} desative {{ui:workspace.viewCubeLocksSideView}}. Vale para todos os projetos neste navegador.
 
 Saiba mais: [Aparência: a vista](chapter:view-and-workplane#appearance-the-view)
 

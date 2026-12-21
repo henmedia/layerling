@@ -132,7 +132,7 @@ Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
 ### Mengklik sisi kiub paparan mengunci paparan. Bagaimanakah saya memutarnya secara bebas?
 
-Secara lalai, klik pada sisi kiub paparan atau kekunci [[1]] hingga [[6]] mengekalkan paparan rata pada sisi itu sehingga anda melepaskannya dengan [[Esc]], ikon kunci pada kiub atau sisi yang sama lagi. Untuk memutar paparan secara bebas serta-merta, buka tetapan dan di bawah {{ui:workspace.appearance}} matikan {{ui:workspace.viewCubeLocksSideView}}. Terpakai untuk semua reka bentuk dalam pelayar ini.
+Dengan {{ui:workspace.viewCubeLocksSideView}} dihidupkan (secara lalai ia dimatikan), klik pada sisi kiub paparan atau kekunci [[1]] hingga [[6]] mengekalkan paparan rata pada sisi itu sehingga anda melepaskannya dengan [[Esc]], ikon kunci pada kiub atau sisi yang sama lagi. Untuk memutar paparan secara bebas serta-merta, buka tetapan dan di bawah {{ui:workspace.appearance}} matikan {{ui:workspace.viewCubeLocksSideView}}. Terpakai untuk semua reka bentuk dalam pelayar ini.
 
 Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 

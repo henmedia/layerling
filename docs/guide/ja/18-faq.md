@@ -132,7 +132,7 @@ Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にあ
 
 ### ビューキューブの面をクリックするとビューが固定されます。すぐ自由に回転させるには？
 
-初期設定では、ビューキューブの面をクリックするか [[1]]〜[[6]] キーを押すと、[[Esc]] やキューブ上の鍵アイコン、同じ面の再クリックで解除するまでその面に平行投影で固定されます。その面に向いたあとすぐ自由に回転したい場合は、設定を開いて {{ui:workspace.appearance}} の {{ui:workspace.viewCubeLocksSideView}} をオフにしてください。このブラウザのすべてのデザインに適用されます。
+{{ui:workspace.viewCubeLocksSideView}} をオンにすると（初期設定はオフ）、ビューキューブの面をクリックするか [[1]]〜[[6]] キーを押すと、[[Esc]] やキューブ上の鍵アイコン、同じ面の再クリックで解除するまでその面に平行投影で固定されます。その面に向いたあとすぐ自由に回転したい場合は、設定を開いて {{ui:workspace.appearance}} の {{ui:workspace.viewCubeLocksSideView}} をオフにしてください。このブラウザのすべてのデザインに適用されます。
 
 くわしくは：[外観：ビュー](chapter:view-and-workplane#appearance-the-view)
 

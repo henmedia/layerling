@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { SETTINGS_KEYWORDS } from "@/lib/settingsKeywords";
 import { applySettingsSearch } from "@/lib/settingsSearch";
 
-describe("audit gp26-10: settings search keywords for workspace.viewCubeLocksSideView", () => {
-  it("lists English and German keywords for workspace.viewCubeLocksSideView", () => {
+describe("audit gp26-10: settings search keywords for workspace.viewCubeSideLock", () => {
+  it("lists English and German keywords for workspace.viewCubeSideLock", () => {
     const words = SETTINGS_KEYWORDS["workspace.viewCubeLocksSideView"];
     expect(words).toBeDefined();
     expect(words).toEqual(expect.arrayContaining(["view cube", "lock", "side view", "orbit", "ansichtswürfel", "sperren", "seitenansicht"]));

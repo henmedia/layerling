@@ -32,12 +32,12 @@ function lookDirection(view: CameraRig) {
   return view.camera.position.clone().sub(view.controls.target).normalize();
 }
 
-describe("audit gp26-03: Shift+1..6 framing with viewCubeLocksSideView: false and SecondViewWindow", () => {
+describe("audit gp26-03: Shift+1..6 framing with viewCubeSideLock: false and SecondViewWindow", () => {
   it("frames from the requested side after an unlocked setCameraToViewFace turn", () => {
     const view = rig();
     const box = new THREE.Box3(new THREE.Vector3(10, 0, -5), new THREE.Vector3(30, 20, 15));
 
-    // Unlocked (viewCubeLocksSideView: false, and always in SecondViewWindow): enableRotate stays true.
+    // Unlocked (viewCubeSideLock: false, and always in SecondViewWindow): enableRotate stays true.
     setCameraToViewFace(view, "front");
     expect(view.controls.enableRotate).toBe(true);
     expect(view.cameraTurn).not.toBeNull();

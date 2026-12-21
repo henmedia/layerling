@@ -1392,8 +1392,8 @@ export function WorkspaceSettingsModal({
                   <WorkspaceToggle
                     label={t("workspace.viewCubeLocksSideView")}
                     description={t("workspace.viewCubeLocksSideViewHint")}
-                    checked={workspace.viewCubeLocksSideView}
-                    onChange={(viewCubeLocksSideView) => patchWorkspace({ viewCubeLocksSideView })}
+                    checked={workspace.viewCubeSideLock}
+                    onChange={(viewCubeSideLock) => patchWorkspace({ viewCubeSideLock })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.viewCentredOnOpenArea")}

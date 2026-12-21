@@ -4972,7 +4972,7 @@ export function WorkplaneViewport({
     workspaceRef.current = workspace;
     setMeasureUnit(workspace);
     setViewCubeKeepsTurn(workspace.viewCubeKeepsTurn);
-    if (!workspace.viewCubeLocksSideView && heldViewRef.current) {
+    if (!workspace.viewCubeSideLock && heldViewRef.current) {
       letGoOfHeldView();
     }
     if (threeRef.current) threeRef.current.palette = appThemePalette(themePreference);
@@ -11586,7 +11586,7 @@ export function WorkplaneViewport({
     if (!state) {
       return;
     }
-    if (!workspaceRef.current.viewCubeLocksSideView) {
+    if (!workspaceRef.current.viewCubeSideLock) {
       if (heldViewRef.current) letGoOfHeldView();
       setCameraToViewFace(state, face);
       syncViewCube(state, viewCubeRef.current);

@@ -132,7 +132,7 @@ Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 ### Et klikk på en side av visningskuben låser visningen. Hvordan roterer jeg den fritt?
 
-Som standard holder et klikk på en side av visningskuben eller tastene [[1]] til [[6]] visningen flat mot den siden til du slipper den med [[Esc]], låsen på kuben eller samme side igjen. Hvis du heller vil rotere visningen fritt med en gang, åpner du innstillingene og slår av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gjelder alle design i denne nettleseren.
+Med {{ui:workspace.viewCubeLocksSideView}} slått på (i starten er den av) holder et klikk på en side av visningskuben eller tastene [[1]] til [[6]] visningen flat mot den siden til du slipper den med [[Esc]], låsen på kuben eller samme side igjen. Hvis du heller vil rotere visningen fritt med en gang, åpner du innstillingene og slår av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gjelder alle design i denne nettleseren.
 
 Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 

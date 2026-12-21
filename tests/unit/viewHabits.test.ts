@@ -10,18 +10,18 @@ describe("view habits", () => {
   afterEach(() => window.localStorage.clear());
 
   it("leaves a design its own values until the browser has chosen", () => {
-    const workspace = normalizeWorkspaceSettings({ flushFaces: "calm", viewCubeLocksSideView: false });
+    const workspace = normalizeWorkspaceSettings({ flushFaces: "calm", viewCubeSideLock: false });
     expect(workspace.flushFaces).toBe("calm");
-    expect(workspace.viewCubeLocksSideView).toBe(false);
+    expect(workspace.viewCubeSideLock).toBe(false);
   });
 
   it("puts the chosen values over every design, old and new", () => {
     storeViewHabits({ flushFaces: "flicker" });
-    storeViewHabits({ viewCubeLocksSideView: false, showShadows: true });
-    for (const stored of [{}, { flushFaces: "hatch", viewCubeLocksSideView: true }, { flushHatch: true }]) {
+    storeViewHabits({ viewCubeSideLock: false, showShadows: true });
+    for (const stored of [{}, { flushFaces: "hatch", viewCubeSideLock: true }, { flushHatch: true }]) {
       const workspace = normalizeWorkspaceSettings(stored);
       expect(workspace.flushFaces).toBe("flicker");
-      expect(workspace.viewCubeLocksSideView).toBe(false);
+      expect(workspace.viewCubeSideLock).toBe(false);
     }
   });
 
@@ -38,16 +38,16 @@ describe("view habits", () => {
   });
 
   it("lets a settings file bring its values although the browser had chosen others", () => {
-    storeViewHabits({ flushFaces: "flicker", viewCubeLocksSideView: true });
+    storeViewHabits({ flushFaces: "flicker", viewCubeSideLock: true });
     const file = parseSettingsFile(JSON.stringify({
       format: "layerling-settings",
       version: 1,
-      workspace: { flushFaces: "calm", viewCubeLocksSideView: false },
+      workspace: { flushFaces: "calm", viewCubeSideLock: false },
     }));
     expect(file.workspace.flushFaces).toBe("calm");
     applySettingsFile(file);
     // The file's workspace is read whole, so the view centring it leaves out comes with its default.
-    expect(readViewHabits()).toEqual({ flushFaces: "calm", viewCubeLocksSideView: false, viewCentredOnOpenArea: true });
+    expect(readViewHabits()).toEqual({ flushFaces: "calm", viewCubeSideLock: false, viewCentredOnOpenArea: true });
   });
 
   it("keeps the newer choice for the open page when it cannot be written", () => {

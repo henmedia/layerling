@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
+
 - **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
 
 - **Antigravity review of #2931 (slip mold):** a base plate that is not thickened has its bosses over small base keys again (no holes in saved molds made again), the wider clips break into further rows on a small printer, and the box shows only when the printed cases are made.

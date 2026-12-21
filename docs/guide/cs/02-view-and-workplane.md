@@ -43,7 +43,7 @@ Krychle vlevo nahoře ukazuje směr pohledu. Kliknutí na její stranu přepne n
 
 Tažením krychle otáčíte pohledem jako pravým tlačítkem myši. Není-li nic vybráno, otáčejí pohledem i šipky: o 15° na stisknutí, se [[Shift]] o 90°. Model se otáčí ve směru šipky, tedy [[→]] obrací přední stranu doprava a [[↑]] ji naklání vzhůru. S podrženou klávesou [[Ctrl]] šipky místo toho posouvají pohled po obrazovce: o desetinu obrazu na stisknutí, se [[Shift]] navíc o polovinu. Model se posouvá ve směru šipky. Při aktivním výběru šipky přesouvají objekty; pro otáčení nejprve klikněte na prázdné místo. Dotykem lze krychli otáčet jedním prstem i bez {{ui:camera.touchRotate}}.
 
-Kliknutí na stranu krychle nebo jedna z kláves [[1]] až [[6]] také uzamkne pohled na tuto stranu, aby šly díly zarovnat: strana se zobrazí naplocho, bez perspektivy, a pohled se už neotáčí; posouvání a zoom fungují dál. Ukazuje to zámek v rohu krychle. [[Esc]], kliknutí na zámek nebo na stejnou stranu znovu vrátí předchozí pohled. {{ui:camera.home}}, roh nebo hrana krychle, tažení krychle a šipky zámek také zruší, ale bez návratu. Chcete-li místo toho pohledem hned volně otáčet, vypněte v nastavení v části {{ui:workspace.appearance}} volbu {{ui:workspace.viewCubeLocksSideView}}.
+Následující platí jen se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} v nastavení v části {{ui:workspace.appearance}}; na začátku je vypnutá. Kliknutí na stranu krychle nebo jedna z kláves [[1]] až [[6]] také uzamkne pohled na tuto stranu, aby šly díly zarovnat: strana se zobrazí naplocho, bez perspektivy, a pohled se už neotáčí; posouvání a zoom fungují dál. Ukazuje to zámek v rohu krychle. [[Esc]], kliknutí na zámek nebo na stejnou stranu znovu vrátí předchozí pohled. {{ui:camera.home}}, roh nebo hrana krychle, tažení krychle a šipky zámek také zruší, ale bez návratu.
 
 ### Lišta pohledu
 
@@ -283,7 +283,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Shora nebo Zdola na kostce pohledu, nebo klávesy 5 a 6, se podívá přímo dolů nebo nahoru a ponechá pohled natočený tak, jak stojí, zaokrouhleně na nejbližší čtvrtotáčku. Díval-li ses na desku zprava, zůstane pravá strana dole. Vypnuto, jak je na začátku, je přední strana vždy dole.
 
-{{ui:workspace.viewCubeLocksSideView}}: ve výchozím stavu zapnuto, takže klik na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], kliknutím na zámek nebo na stejnou stranu. Vypnuto se pohled otočí na danou stranu a lze jím hned volně otáčet. Platí pro všechny návrhy v tomto prohlížeči.
+{{ui:workspace.viewCubeLocksSideView}}: ve výchozím stavu vypnuto. Po zapnutí platí, že klik na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], kliknutím na zámek nebo na stejnou stranu. Vypnuto se pohled otočí na danou stranu a lze jím hned volně otáčet. Platí pro všechny návrhy v tomto prohlížeči.
 
 {{ui:workspace.startView}} určuje úhel, ve kterém se otevře nový projekt a ke kterému se vrací {{ui:camera.home}}. Otočte a přibližte pohled, jak se vám líbí, a pak klikněte na {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} vrátí obvyklý pohled zepředu zprava. Platí pro každý projekt v tomto prohlížeči. Projekt, který znovu otevřete, se stále otevře tak, jak jste ho opustili.
 
