@@ -354,6 +354,8 @@ Väggarna lutar nu både på utsidan och insidan. Avsmalning skalar hela konture
 
 Med {{ui:sketch.addImage}} lägger du ett foto eller en ritning under skissen och ritar av den, när som helst, även före den första linjen. Du kan ställa in storlek, opacitet och position. När bilden sitter rätt låser du den med [[Ctrl]]+[[L]] så att du inte flyttar den av misstag medan du ritar. En låst bild är ur vägen: klick går rakt igenom den, så du kan markera linjer och punkter ovanpå den och dra en ram över dem. Hänglåset i dess hörn låser upp den med ett klick; [[Alt]]+klick markerar den utan att låsa upp den. Om bildinställningarna vid högra kanten skymmer bilden drar du bort dem i rubrikraden; ett dubbelklick på den dockar dem igen.
 
+{{ui:sketch.imageBrightness}} och {{ui:sketch.imageContrast}} gör det lättare att rita av ett urblekt eller mörkt foto för hand. De ändrar bara visningen, inte själva bilden eller det som den automatiska spårningen läser.
+
 Under {{ui:sketch.imageAlign}} riktar du upp ett foto som inte tagits rakt:
 
 - **{{ui:sketch.imageRotation}}:** Vrid bilden runt sin mitt, med de böjda pilarna utanför hörnen eller som ett tal i grader. Med [[Shift]] fäster pilarna i steg om 15°. Innanför ringen som visas när du vrider fäster de i steg om 22,5°, utanför i hela grader.

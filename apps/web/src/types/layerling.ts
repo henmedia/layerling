@@ -1196,6 +1196,10 @@ export type SketchImage = {
   width: number;
   depth: number;
   opacity?: number;
+  /** How the picture is shown, to see it better while drawing over it (#2914): added to each colour before the contrast, -1 to 1, none is 0. */
+  brightness?: number;
+  /** The same, as a factor around mid grey, 0.1 to 4, none is 1. Neither changes the picture or what Trace reads. */
+  contrast?: number;
   lockAspect?: boolean;
   locked?: boolean;
   /** Turned on the plate by this many degrees, counter-clockwise (#216). */

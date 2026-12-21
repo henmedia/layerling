@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Sketch pictures: brightness and contrast (Discussion #2914, wished by @uninteressant2026):** A picture put under a sketch now has Brightness (-100 to 100 %) and Contrast (10 to 400 %) sliders below its opacity, so the edges of a washed-out or dark photo can be seen while drawing over it by hand. Only the view changes: the picture itself stays as it is and Trace reads it as before. The values are saved with the design. Texts and guide chapter 7 in all 27 languages.
+
 - **Cone: Base Radius is now called Bottom Radius (Discussion #2916, @uninteressant2026):** The label says Bottom, as the Loft shape does, and the hint under Top Radius speaks of the bottom circle. A few translations of that hint now quote the field's own name.
 
 - **Start page: a double click on a folder no longer opens a design (Discussion #2915, @uninteressant2026):** A folder opens on the first click, so the second click of a double click landed in the folder's list and opened whatever design lay under the pointer. The second click right after a folder change is now dropped, for folders in the browser and on a server alike; single clicks react as before.

@@ -1,6 +1,24 @@
 [
   {
     "title": {
+      "en": "Brightness and contrast for sketch pictures",
+      "de": "Helligkeit und Kontrast für Skizzenbilder"
+    },
+    "body": {
+      "en": "A picture you put under a sketch now has Brightness and Contrast sliders beside its opacity, so the edges of a washed-out or dark photo are easier to see while you draw over it. Only the view changes, not the picture or what Trace reads, and the values are saved with the design.",
+      "de": "Ein Bild unter der Skizze hat jetzt neben der Deckkraft die Regler Helligkeit und Kontrast. So erkennst du die Kanten auf einem zu hellen oder dunklen Foto beim Nachzeichnen besser. Nur die Anzeige ändert sich, nicht das Bild und nicht, was „Nachzeichnen“ liest, und die Werte werden mit dem Entwurf gespeichert."
+    },
+    "topic": {
+      "en": "Sketches",
+      "de": "Skizzen"
+    },
+    "guide": {
+      "chapter": "sketches",
+      "section": "sketchImage"
+    }
+  },
+  {
+    "title": {
       "en": "New shape: Braille (ISO 17049)",
       "de": "Neue Form: Braille (ISO 17049)"
     },

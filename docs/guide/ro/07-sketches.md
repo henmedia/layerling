@@ -354,6 +354,8 @@ Pereții sunt acum înclinați în exterior și în interior. Conicitatea scalea
 
 Cu {{ui:sketch.addImage}} pui o fotografie sau un desen sub schiță și îl urmărești, oricând, chiar și înainte de prima linie. Îi poți seta dimensiunea, opacitatea și poziția. Când imaginea stă bine, blochează-o cu [[Ctrl]]+[[L]] ca să nu o muți din greșeală în timp ce desenezi. O imagine blocată nu stă în cale: clicurile trec prin ea, deci poți alege linii și puncte deasupra ei și poți trage un cadru peste ele. Lacătul din colțul ei o deblochează cu un singur clic; [[Alt]]+clic o selectează fără a o debloca. Dacă setările ei de la marginea din dreapta acoperă imaginea, trage-le de lângă ea de bara de titlu; un dublu clic pe ea le fixează la loc.
 
+{{ui:sketch.imageBrightness}} și {{ui:sketch.imageContrast}} ușurează conturarea manuală a unei fotografii șterse sau întunecate. Ele schimbă doar afișarea, nu imaginea în sine și nici ce citește conturarea automată.
+
 La {{ui:sketch.imageAlign}} aliniezi o fotografie care nu a fost făcută drept:
 
 - **{{ui:sketch.imageRotation}}:** Rotește imaginea în jurul centrului ei, cu săgețile curbe de dincolo de colțurile ei sau ca un număr în grade. Cu [[Shift]] săgețile se fixează în pași de 15°. În interiorul inelului care apare în timpul rotirii se fixează la 22,5°, în exteriorul lui la grade întregi.

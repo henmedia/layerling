@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calibrateImage, cropImage, imageCorners, imageHandlePositions, imageToLocal, imageToWorld, normalizeImageCrop, normalizeImageRotation, resizeImage, rotateImage, uncropImage, imageCropViewBox, imageAngleTo, sketchImageSizeLimits } from "@/lib/sketchImageTransform";
+import { calibrateImage, cropImage, imageCorners, imageHandlePositions, imageToLocal, imageToWorld, normalizeImageCrop, normalizeImageRotation, resizeImage, rotateImage, uncropImage, imageCropViewBox, imageAngleTo, sketchImageSizeLimits, imageToneCurve } from "@/lib/sketchImageTransform";
 import type { SketchImage } from "@/types/layerling";
 
 // #216: the reference image turned, cropped, calibrated and centred.
@@ -85,5 +85,14 @@ describe("sketch image transform (#216)", () => {
     close(scaled, { x: 25, z: -12.5 });
     expect(calibrateImage(image(), { x: 0, z: 0 }, { x: 0, z: 0 }, 25)).toBeNull();
     expect(calibrateImage(image(), { x: 0, z: 0 }, { x: 1, z: 0 }, 0)).toBeNull();
+  });
+});
+
+describe("imageToneCurve", () => {
+  it("is nothing for a picture shown as it is, and keeps to its limits", () => {
+    expect(imageToneCurve({})).toBeNull();
+    expect(imageToneCurve({ brightness: 0, contrast: 1 })).toBeNull();
+    expect(imageToneCurve({ brightness: -0.2, contrast: 2 })).toEqual({ slope: 2, intercept: expect.closeTo(-0.9, 10) });
+    expect(imageToneCurve({ brightness: 5, contrast: 0 })).toEqual({ slope: 0.1, intercept: expect.closeTo(0.55, 10) });
   });
 });

@@ -354,6 +354,8 @@ As paredes ficam agora inclinadas por fora e por dentro. A conicidade escala tod
 
 Com {{ui:sketch.addImage}}, colocas uma fotografia ou um desenho por baixo do esboço e traças o seu contorno, a qualquer momento, mesmo antes da primeira linha. Podes definir o tamanho, a opacidade e a posição. Quando a imagem estiver no sítio certo, bloqueia-a com [[Ctrl]]+[[L]] para não a moveres por acidente enquanto desenhas. Uma imagem bloqueada não interfere: os cliques passam através dela, para que possas escolher linhas e pontos por cima dela e arrastar uma moldura sobre eles. O cadeado no canto desbloqueia-a com um clique; [[Alt]]+clique seleciona-a sem a desbloquear. Se as respetivas definições na margem direita taparem a imagem, arrasta-as pela barra de título; um duplo clique volta a encaixá-las.
 
+{{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} facilitam o contorno à mão de uma fotografia muito clara ou escura. Só alteram a apresentação, não a imagem em si nem o que o contorno automático lê.
+
 Em {{ui:sketch.imageAlign}}, alinhas uma fotografia que não foi tirada a direito:
 
 - **{{ui:sketch.imageRotation}}:** Roda a imagem em torno do seu centro, com as setas curvas para lá dos cantos ou introduzindo um número em graus. Com [[Shift]], as setas encaixam em passos de 15°. Dentro do anel que aparece ao rodar, encaixam a 22,5°; fora dele, em graus inteiros.
