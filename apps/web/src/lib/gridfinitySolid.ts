@@ -230,7 +230,7 @@ function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: 
     });
     cutter = own(cad.fillet(cutter, floorEdges, plan.floorRounding));
   }
-  if (scoops) cutter = scoopedCutter(cad, own, cutter, scoops);
+  if (scoops) cutter = scoopedCutter(cad, own, cutter, scoops).cutter;
   if (upper) cutter = oneSolid(cad, own, own(cad.fuse(cutter, upper)), "bin's inside");
   // A side opened partly has its notch cut with the inside, in the one cut (#455).
   const opening = gridfinityOpeningInside(plan, compartments);
@@ -245,31 +245,40 @@ function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: 
     else apart = notches;
   }
   // The whole inside without the compartments, the floor's rounding or the scoops, for the dividers' check and a rim tray's shelves.
-  const loft = upper ? oneSolid(cad, own, own(cad.fuse(below, upper)), "bin's inside") : below;
+  const needLoft = compartments !== null || gridfinityFloorInRimFoot(plan);
+  const loft = needLoft ? (upper ? oneSolid(cad, own, own(cad.fuse(below, upper)), "bin's inside") : below) : null;
   const block = body;
   // A bin whose floor is raised to the top (with the lip, the lip's top; #1126) is one solid block, with no inside to cut.
   if (plan.floor < wallTop) body = oneSolid(cad, own, own(apart.length > 0 ? cad.cutAll(own(cad.cut(body, cutter)), apart) : cad.cut(body, cutter)), "bin");
   // Checked before the magnet holes, which take volume the bound does not count; the loft's PAST over the top cuts nothing.
+  let bodyVolume: number | null = null;
   if (compartments) {
     const [inset] = inside[inside.length - 1];
     const over = (4 * (hx - inset) * (hz - inset) - (4 - Math.PI) * Math.max(0, GRIDFINITY_BIN_RADIUS - inset) ** 2) * PAST;
     const bound = gridfinityDividerBound(plan, compartments) + gridfinityCompartmentFloorBound(plan, compartments) - gridfinityOpeningFloorCut(plan, compartments);
     // Through an open side the inside runs on past the block, and a notch takes the wall, so what they would leave is measured by cutting it.
-    const plain = notches.length > 0 ? cad.getVolume(own(cad.cut(block, own(cad.fuseAll([loft, ...notches]))))) : opened ? cad.getVolume(own(cad.cut(block, loft))) : cad.getVolume(block) - cad.getVolume(loft) + over;
-    if (cad.getVolume(body) < plain + bound - PIECE_MISSED) throw new Error("The Gridfinity bin's dividers could not be cut");
+    const plain = notches.length > 0 ? cad.getVolume(own(cad.cut(block, own(cad.fuseAll([loft!, ...notches]))))) : opened ? cad.getVolume(own(cad.cut(block, loft!))) : cad.getVolume(block) - cad.getVolume(loft!) + over;
+    bodyVolume = cad.getVolume(body);
+    if (bodyVolume < plain + bound - PIECE_MISSED) throw new Error("The Gridfinity bin's dividers could not be cut");
   }
   if (stoppers) {
-    const before = cad.getVolume(body);
+    const before = bodyVolume ?? cad.getVolume(body);
     body = oneSolid(cad, own, own(cad.fuseAll([body, ...lipStopperSolids(cad, own, stoppers)])), "bin with its lip stoppers");
+    bodyVolume = cad.getVolume(body);
     // A fuse that lost the stoppers would leave the lip without them in the STEP export, without a word.
-    if (cad.getVolume(body) - before < PIECE_MISSED) throw new Error("The Gridfinity bin's lip stoppers could not be joined");
+    if (bodyVolume - before < PIECE_MISSED) throw new Error("The Gridfinity bin's lip stoppers could not be joined");
   }
-  if (plan.lipChamfer > 0) body = oneSolid(cad, own, own(cad.common(body, lipChamferKeeper(cad, own, plan, hx, hz, wallTop))), "bin");
+  if (plan.lipChamfer > 0) {
+    body = oneSolid(cad, own, own(cad.common(body, lipChamferKeeper(cad, own, plan, hx, hz, wallTop))), "bin");
+    bodyVolume = null;
+  }
   if (plan.magnetHoles.length > 0) {
-    const holes = plan.magnetHoles.map((hole) => own(cad.translate(own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST)), hole.x, -hole.z, -PAST)));
+    const holeCylinder = own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST));
+    const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder, hole.x, -hole.z, -PAST)));
     body = oneSolid(cad, own, own(cad.cutAll(body, holes)), "bin");
+    bodyVolume = null;
   }
-  return { body, inside: loft, block };
+  return { body, bodyVolume, inside: loft, block };
 }
 
 /**
@@ -339,6 +348,7 @@ function lipChamferKeeper(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, 
  */
 function compartmentCutter(cad: OcctKernel, own: OwnShape, loft: ShapeHandle, pieces: GridfinityCompartmentPieces, hx: number, hz: number, wallTop: number, withAbove = true) {
   const above = withAbove ? own(cad.makeBoxFromCorners({ x: -hx - 1, y: -hz - 1, z: pieces.top }, { x: hx + 1, y: hz + 1, z: wallTop + 1 })) : null;
+  const cutterVolumes: number[] = [];
   const cutters = pieces.cells.map((cell) => {
     // A compartment on an open side runs out through it as the inside does.
     const grown = gridfinityOpenGrown(cell.inside.hx, cell.inside.hz, cell.open, pieces.reach);
@@ -351,12 +361,19 @@ function compartmentCutter(cad: OcctKernel, own: OwnShape, loft: ShapeHandle, pi
       });
       cutter = own(cad.fillet(cutter, floorEdges, pieces.floorRounding));
     }
-    if (cell.scoops) cutter = scoopedCutter(cad, own, cutter, cell.scoops);
-    return own(cad.translate(cutter, cell.centre.x, -cell.centre.z, 0));
+    let volume: number | null = null;
+    if (cell.scoops) {
+      const scooped = scoopedCutter(cad, own, cutter, cell.scoops);
+      cutter = scooped.cutter;
+      volume = scooped.volume;
+    }
+    const placed = own(cad.translate(cutter, cell.centre.x, -cell.centre.z, 0));
+    cutterVolumes.push(volume ?? cad.getVolume(placed));
+    return placed;
   });
   const fused = own(cad.fuseAll([...(above ? [above] : []), ...cutters]));
   // A fuse the kernel gets wrong can leave a compartment out, which would be left solid without a word.
-  if (cad.getVolume(fused) < gridfinityCompartmentCutBound(pieces, { box: above ? cad.getVolume(above) : 0, cutters: cutters.map((cutter) => cad.getVolume(cutter)) }) - PIECE_MISSED) {
+  if (cad.getVolume(fused) < gridfinityCompartmentCutBound(pieces, { box: above ? cad.getVolume(above) : 0, cutters: cutterVolumes }) - PIECE_MISSED) {
     throw new Error("The Gridfinity bin's compartments could not be cut");
   }
   return own(cad.common(fused, loft));
@@ -401,7 +418,8 @@ function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
   const body = puzzle.fills.length > 0 ? own(cad.fuseAll([slab, ...puzzle.fills.map((part) => puzzleSolid(part, 0, height))])) : slab;
   const adds = puzzle.adds.map((part) => puzzleSolid(part, -PAST, height + PAST));
   const room = puzzle.cuts.map((part) => own(cad.cutAll(puzzleSolid(part, -PAST, height + PAST), adds)));
-  const holes = plan.magnetHoles.map((hole) => own(cad.translate(own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST)), hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH)));
+  const holeCylinder = plan.magnetHoles.length > 0 ? own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST)) : null;
+  const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder!, hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH)));
   const cut = own(cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]));
   const within = own(cad.makeBoxFromCorners({ x: -plan.size.width / 2, y: -plan.size.depth / 2, z: -1 }, { x: plan.size.width / 2, y: plan.size.depth / 2, z: height + 1 }));
   const out = adds.map((add) => own(cad.cut(own(cad.common(add, own(cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })))), within))).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
@@ -447,8 +465,9 @@ function labelSolids(cad: OcctKernel, own: OwnShape, pieces: GridfinityLabelPiec
  * The cutter for the inside less the finger scoops, so the cut leaves them standing: each scoop is its section, with a
  * true arc, pushed along its wall. Built in the kernel's frame (z up) from the shape's points (y up).
  */
-function scoopedCutter(cad: OcctKernel, own: OwnShape, cutter: ShapeHandle, pieces: GridfinityScoopPieces) {
+function scoopedCutter(cad: OcctKernel, own: OwnShape, cutter: ShapeHandle, pieces: GridfinityScoopPieces): { cutter: ShapeHandle; volume: number } {
   const { outline, arc } = gridfinityScoopSection(pieces);
+  let before = cad.getVolume(cutter);
   for (const scoop of pieces.scoops) {
     const point = ([v, y]: [number, number]) => {
       const [x, py, z] = gridfinityScoopPoint(pieces, scoop, scoop.from, [v, y]);
@@ -465,34 +484,36 @@ function scoopedCutter(cad: OcctKernel, own: OwnShape, cutter: ShapeHandle, piec
     const end = gridfinityScoopPoint(pieces, scoop, scoop.to, [0, 0]);
     const start = gridfinityScoopPoint(pieces, scoop, scoop.from, [0, 0]);
     const scoopSolid = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), end[0] - start[0], start[2] - end[2], 0));
-    const before = cad.getVolume(cutter);
     const next = own(cad.cut(cutter, scoopSolid));
+    const after = cad.getVolume(next);
     // A cut the kernel gets wrong can leave the cutter as it was; the STEP export would then lose the scoop without a word.
-    if (before - cad.getVolume(next) < SCOOP_MISSED) throw new Error("The Gridfinity bin's finger scoop could not be cut");
+    if (before - after < SCOOP_MISSED) throw new Error("The Gridfinity bin's finger scoop could not be cut");
     cutter = next;
+    before = after;
   }
-  return cutter;
+  return { cutter, volume: before };
 }
 
 /** The bin with dividers joined to its compartments' labels, each cut to its compartment and moved into place. */
-function labelledCompartments(cad: OcctKernel, own: OwnShape, standing: ShapeHandle, pieces: GridfinityCompartmentPieces, within: ShapeHandle | null) {
+function labelledCompartments(cad: OcctKernel, own: OwnShape, standing: ShapeHandle, standingVolume: number, pieces: GridfinityCompartmentPieces, within: ShapeHandle | null): { solid: ShapeHandle; volume: number } {
   const solids = pieces.cells.flatMap((cell) => (cell.labels ? labelSolids(cad, own, cell.labels).map((solid, i) => {
     const placed = own(cad.translate(solid, cell.centre.x, 0, cell.centre.z));
     return { solid: within ? own(cad.common(placed, within)) : placed, shelf: i < cell.labels!.shelves.length };
   }) : []));
-  if (solids.length === 0) return standing;
+  if (solids.length === 0) return { solid: standing, volume: standingVolume };
   // A shelf the kernel's cut to its compartment lost, or a fuse that dropped them all, would leave a label out without a word.
   if (solids.some(({ solid, shelf }) => shelf && !(cad.getVolume(solid) > PIECE_MISSED))) throw new Error("The Gridfinity bin's labels could not be joined");
   const labelled = oneSolid(cad, own, own(cad.fuseAll([standing, ...solids.map(({ solid }) => solid)])), "bin with labels");
-  if (cad.getVolume(labelled) - cad.getVolume(standing) < PIECE_MISSED) throw new Error("The Gridfinity bin's labels could not be joined");
+  const labelledVolume = cad.getVolume(labelled);
+  if (labelledVolume - standingVolume < PIECE_MISSED) throw new Error("The Gridfinity bin's labels could not be joined");
   if (!cad.isValid(labelled)) throw new Error("The Gridfinity body is not a valid solid");
-  return labelled;
+  return { solid: labelled, volume: labelledVolume };
 }
 
 /** The bin with the letters on its shelves (#1308) fused on; a fuse that loses some of them throws. */
-function letteredSolid(cad: OcctKernel, own: OwnShape, body: ShapeHandle, part: CadModifierGridfinityPart) {
+function letteredSolid(cad: OcctKernel, own: OwnShape, body: ShapeHandle, bodyVolume: number | null, part: CadModifierGridfinityPart): { solid: ShapeHandle; volume: number | null } {
   const letters = part.gridfinityLetters ?? [];
-  if (letters.length === 0) return body;
+  if (letters.length === 0) return { solid: body, volume: bodyVolume };
   const height = GRIDFINITY_LABEL_TEXT_HEIGHT + GRIDFINITY_LABEL_TEXT_SINK;
   let area = 0;
   const glyphs = letters.flatMap(({ top, glyphs: outlines }) => outlines.map((loops) => {
@@ -501,11 +522,12 @@ function letteredSolid(cad: OcctKernel, own: OwnShape, body: ShapeHandle, part: 
     return own(cad.translate(own(profileExtrusionSolid(cad, profile)), 0, top - GRIDFINITY_LABEL_TEXT_SINK, 0));
   }));
   const joined = oneSolid(cad, own, own(cad.fuseAll([body, ...glyphs])), "bin with letters");
+  const joinedVolume = cad.getVolume(joined);
   // A fuse that lost a tenth of the letters or more, which the STEP export would leave out without a word: letters running
   // into one another share far less of their area than that.
-  if (cad.getVolume(joined) - cad.getVolume(body) < 0.9 * area * GRIDFINITY_LABEL_TEXT_HEIGHT) throw new Error("The Gridfinity bin's letters could not be joined");
+  if (joinedVolume - (bodyVolume ?? cad.getVolume(body)) < 0.9 * area * GRIDFINITY_LABEL_TEXT_HEIGHT) throw new Error("The Gridfinity bin's letters could not be joined");
   if (!cad.isValid(joined)) throw new Error("The Gridfinity body is not a valid solid");
-  return joined;
+  return { solid: joined, volume: joinedVolume };
 }
 
 
@@ -522,12 +544,12 @@ function sideSection(cad: OcctKernel, own: OwnShape, side: GridfinityWall, polyg
  * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls joined. A join or cut the kernel
  * misses throws, as the STEP export would lose the pockets or wedges without a word.
  */
-function withOutsideLabels(cad: OcctKernel, own: OwnShape, { pockets, labelWedges }: { pockets: GridfinityLabelPocket[]; labelWedges: GridfinityLabelWedge[] }, body: ShapeHandle) {
+function withOutsideLabels(cad: OcctKernel, own: OwnShape, { pockets, labelWedges }: { pockets: GridfinityLabelPocket[]; labelWedges: GridfinityLabelWedge[] }, body: ShapeHandle, bodyVolume: number | null) {
   const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => own(cad.extrude(polygonFace(cad, own, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0));
   const pieces = [...pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, own, wall, pad.section, pad.along)] : [])), ...labelWedges.map(({ wall, section, along }) => sideSection(cad, own, wall, section, along))];
   const padded = pieces.length > 0 ? oneSolid(cad, own, own(cad.fuseAll([body, ...pieces])), "bin with its label pads and wedges") : body;
-  let volume = cad.getVolume(padded);
-  if (pieces.length > 0 && volume - cad.getVolume(body) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads or wedges could not be joined");
+  let volume = pieces.length > 0 ? cad.getVolume(padded) : (bodyVolume ?? cad.getVolume(padded));
+  if (pieces.length > 0 && volume - (bodyVolume ?? cad.getVolume(body)) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads or wedges could not be joined");
   // The wedges' channels, each the slot's section pushed down its slope.
   const channel = ({ channel: { outline, origin, across, out, down, length } }: GridfinityLabelWedge) => {
     const at = (a: number, t: number) => ({ x: origin[0] + across[0] * a + out[0] * t, y: origin[1] + across[1] * a + out[1] * t, z: origin[2] + across[2] * a + out[2] * t });
@@ -616,7 +638,7 @@ function buildGridfinityPartSolid(cad: OcctKernel, own: OwnShape, part: CadModif
   const outside = gridfinityLabelOutsidePieces(part);
   const overhang = gridfinityOverhangPieces(plan, outside?.labelWedges);
   const built = gridfinityInnerPartSolid(cad, own, part, plan);
-  const inner = outside ? withOutsideLabels(cad, own, outside, built) : built;
+  const inner = outside ? withOutsideLabels(cad, own, outside, built.solid, built.volume) : built.solid;
   // A plate with the GridFlock puzzle, or a bin with a wall label's wedge, is built round its body's middle and set off
   // in its box, which takes the tabs or the wedges in.
   const placed = (solid: ShapeHandle) => (plan.offset.x !== 0 || plan.offset.z !== 0 ? own(cad.translate(solid, plan.offset.x, 0, plan.offset.z)) : solid);
@@ -626,23 +648,29 @@ function buildGridfinityPartSolid(cad: OcctKernel, own: OwnShape, part: CadModif
   return placed(solid);
 }
 
-function gridfinityInnerPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierGridfinityPart, plan: GridfinityPlan): ShapeHandle {
+function gridfinityInnerPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierGridfinityPart, plan: GridfinityPlan): { solid: ShapeHandle; volume: number | null } {
   const scoopPieces = gridfinityScoopPieces(part);
   const compartments = gridfinityCompartmentPieces(part);
   // A bin with dividers has its scoops in its compartments.
   // A tray (#837) is built as a bin, standing on y = 0.
-  const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, own, plan), inside: null, block: null } : binSolid(cad, own, plan, compartments ? null : scoopPieces, compartments, gridfinityLipStoppers(part));
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The Gridfinity body is not a valid solid");
+  const { body: solid, bodyVolume, inside, block } = plan.type === "baseplate"
+    ? { body: baseplateSolid(cad, own, plan), bodyVolume: null, inside: null, block: null }
+    : binSolid(cad, own, plan, compartments ? null : scoopPieces, compartments, gridfinityLipStoppers(part));
+  const solidVolume = bodyVolume ?? cad.getVolume(solid);
+  if (!cad.isValid(solid) || !(solidVolume > 0)) throw new Error("The Gridfinity body is not a valid solid");
   const standing = own(cad.transform(solid, Z_TO_Y_UP));
   // A rim's foot narrows the inside down to a floor in it: the label shelves are cut to the inside's loft too, and under an
   // open side, where the floor stands back on the foot, to the block (Discussion #2399).
   const within = () => (inside && block && gridfinityFloorInRimFoot(plan) ? own(cad.transform(gridfinityRimOpen(plan) ? own(cad.common(inside, block)) : inside, Z_TO_Y_UP)) : null);
-  if (compartments) return letteredSolid(cad, own, labelledCompartments(cad, own, standing, compartments, compartments.cells.some((cell) => cell.labels) ? within() : null), part);
+  if (compartments) {
+    const labelled = labelledCompartments(cad, own, standing, solidVolume, compartments, compartments.cells.some((cell) => cell.labels) ? within() : null);
+    return letteredSolid(cad, own, labelled.solid, labelled.volume, part);
+  }
   const pieces = gridfinityLabelPieces(part);
-  if (!pieces) return standing;
+  if (!pieces) return { solid: standing, volume: solidVolume };
   const cut = within();
   const shelves = labelSolids(cad, own, pieces).map((solid) => (cut ? own(cad.common(solid, cut)) : solid));
   const labelled = oneSolid(cad, own, own(cad.fuseAll([standing, ...shelves])), "bin with label shelves");
   if (!cad.isValid(labelled)) throw new Error("The Gridfinity body is not a valid solid");
-  return letteredSolid(cad, own, labelled, part);
+  return letteredSolid(cad, own, labelled, null, part);
 }
