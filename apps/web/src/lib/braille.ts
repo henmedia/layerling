@@ -141,18 +141,20 @@ export const BRAILLE_CAPITAL_SIGN: BrailleCell = [6];
 export const BRAILLE_NUMBER_SIGN: BrailleCell = [3, 4, 5, 6];
 export const BRAILLE_LETTER_SIGN: BrailleCell = [5, 6];
 
-export const BRAILLE_PUNCTUATION: Readonly<Record<string, BrailleCell>> = {
-  ",": [2],
-  ";": [2, 3],
-  ":": [2, 5],
-  ".": [2, 5, 6],
-  "!": [2, 3, 5],
-  "?": [2, 3, 6],
-  "'": [3],
-  "-": [3, 6],
-  "(": [2, 3, 5, 6],
-  ")": [2, 3, 5, 6],
-  " ": [],
+/** UEB punctuation cells (ICEB Rules of Unified English Braille, Section 7). */
+export const BRAILLE_PUNCTUATION: Readonly<Record<string, readonly BrailleCell[]>> = {
+  ",": [[2]],
+  ";": [[2, 3]],
+  ":": [[2, 5]],
+  ".": [[2, 5, 6]],
+  "!": [[2, 3, 5]],
+  "?": [[2, 3, 6]],
+  "'": [[3]],
+  "-": [[3, 6]],
+  "(": [[5], [1, 2, 6]],
+  ")": [[5], [3, 4, 5]],
+  "/": [[4, 5, 6], [3, 4]],
+  " ": [[]],
 };
 
 function round3(value: number): number {
@@ -380,16 +382,16 @@ export function encodeBraille(text: string): BrailleEncoded {
         }
       } else if (inNumber && (ch === "." || ch === ",")) {
         // UEB 6.2.1: full stop (decimal point) and comma continue numeric mode.
-        cells.push(BRAILLE_PUNCTUATION[ch]);
+        cells.push(...BRAILLE_PUNCTUATION[ch]);
       } else if (!inNumber && ch === "." && isAsciiDigit(cleanLine[i + 1]) && !isAsciiLetter(cleanLine[i - 1]) && cleanLine[i - 1] !== ".") {
         // UEB 6.2.1 / 6.7: leading decimal point before a digit starts numeric mode before dots 256.
         cells.push(BRAILLE_NUMBER_SIGN);
         inNumber = true;
-        cells.push(BRAILLE_PUNCTUATION[ch]);
+        cells.push(...BRAILLE_PUNCTUATION[ch]);
       } else {
-        // UEB 6.3.1: spaces, colons, hyphens and other punctuation terminate numeric mode.
+        // UEB 6.3.1: spaces, colons, hyphens, slashes, parentheses and other punctuation terminate numeric mode.
         inNumber = false;
-        cells.push(BRAILLE_PUNCTUATION[ch]);
+        cells.push(...BRAILLE_PUNCTUATION[ch]);
       }
 
       if (inPassage && i === passages[passageIndex].end) {

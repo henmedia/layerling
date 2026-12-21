@@ -111,24 +111,25 @@ describe("Grade 1 English braille letter table (one by one)", () => {
     expect(encodeBraille("1 a").lines).toEqual([[BRAILLE_NUMBER_SIGN, [1], [], [1]]]);
   });
 
-  const expectedPunctuation: Array<[string, number[]]> = [
-    [",", [2]],
-    [";", [2, 3]],
-    [":", [2, 5]],
-    [".", [2, 5, 6]],
-    ["!", [2, 3, 5]],
-    ["?", [2, 3, 6]],
-    ["'", [3]],
-    ["-", [3, 6]],
-    ["(", [2, 3, 5, 6]],
-    [")", [2, 3, 5, 6]],
-    [" ", []],
+  const expectedPunctuation: Array<[string, number[][]]> = [
+    [",", [[2]]],
+    [";", [[2, 3]]],
+    [":", [[2, 5]]],
+    [".", [[2, 5, 6]]],
+    ["!", [[2, 3, 5]]],
+    ["?", [[2, 3, 6]]],
+    ["'", [[3]]],
+    ["-", [[3, 6]]],
+    ["(", [[5], [1, 2, 6]]],
+    [")", [[5], [3, 4, 5]]],
+    ["/", [[4, 5, 6], [3, 4]]],
+    [" ", [[]]],
   ];
 
-  it.each(expectedPunctuation)("encodes punctuation %j as dots %j", (ch, dots) => {
+  it.each(expectedPunctuation)("encodes punctuation %j as cells %j", (ch, cells) => {
     const res = encodeBraille(ch);
     expect(res.skipped).toEqual([]);
-    expect(res.lines).toEqual([[dots]]);
+    expect(res.lines).toEqual([cells]);
   });
 
   it("omits unknown characters without guessing and lists each unique skipped character", () => {
