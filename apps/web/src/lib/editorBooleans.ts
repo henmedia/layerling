@@ -4922,7 +4922,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
   if (stretchesCurvedText(group)) return false;
   const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
-  return group.groupedShapes.every((child) => {
+  let restoredChildren: WorkplaneShape[] | null = null;
+  return group.groupedShapes.every((child, index) => {
     if (child.hidden) return true;
     if (hasFixedSize(child)) return false;
     const axes = groupPartAxes(child);
@@ -4938,28 +4939,23 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // so a group that stretches it does not draw what restoreGroupedChildren produces.
     if (child.kind === "bearing" && !child.importedMesh && !child.cadBrep) return false;
-    // Any single-level parametric leaf whose canonicalized restored box diverges from the stretched box
-    // (clamped Wall-System parts, snapped thread/Gridfinity/pipeClamp/pulley sizes, or round-only shapes
-    // such as involute gear/star/knurl/hirth stretched unevenly) cannot open as drawn.
+    // Any single-level parametric leaf whose restored box diverges from the stretched box (clamped
+    // Wall-System parts, snapped thread/Gridfinity/pipeClamp sizes, or round-only shapes such as
+    // involute gear/star/knurl/hirth/sliced cylinder stretched unevenly) cannot open as drawn.
+    // Compare against the real restoreGroupedChildren box so cone radii, star settings, tapers,
+    // pulley sizing, and curved text stay in lockstep.
     if (!child.groupedShapes?.length && !child.importedMesh && !child.cadBrep) {
+      restoredChildren ??= restoreGroupedChildren(group);
+      const restored = restoredChildren[index];
       const wantedWidth = shapeWidth(child) * partScale.width;
       const wantedDepth = shapeDepth(child) * partScale.depth;
       const wantedHeight = child.height * partScale.height;
-      const asEllipse = Math.abs(wantedWidth - wantedDepth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
-      const parametricSizePatch = child.kind === "pulley" || child.kind === "hinge"
-        ? pulleySizedPatch(child, { width: wantedWidth, depth: wantedDepth, height: wantedHeight })
-        : null;
-      const clamped = canonicalizeShape({
-        ...child,
-        ...asEllipse,
-        width: wantedWidth,
-        depth: wantedDepth,
-        height: wantedHeight,
-        size: resizedShapeSize(wantedWidth, wantedDepth),
-        ...(parametricSizePatch ?? {}),
-      });
-      const close = (a: number, b: number) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(a), Math.abs(b));
-      if (!close(shapeWidth(clamped), wantedWidth) || !close(shapeDepth(clamped), wantedDepth) || !close(clamped.height, wantedHeight)) return false;
+      // Uniformly stretched GT2 pulleys snap to integer teeth (at most half a tooth = 1/pi ~ 0.318 mm
+      // in diameter); allow 0.35 mm on width/depth when X/Z stretch evenly so uniformly scaled pulley
+      // groups keep opening as exact CAD bodies while clamped or unevenly stretched pulleys stay closed.
+      const pulleyTol = child.kind === "pulley" && even(partScale.width, partScale.depth) ? 0.35 : 0;
+      const close = (a: number, b: number, absTol = 0) => Math.abs(a - b) <= Math.max(absTol, 1e-3 * Math.max(1, Math.abs(a), Math.abs(b)));
+      if (!close(shapeWidth(restored), wantedWidth, pulleyTol) || !close(shapeDepth(restored), wantedDepth, pulleyTol) || !close(restored.height, wantedHeight)) return false;
     }
     return true;
   });

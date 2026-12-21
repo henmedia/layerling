@@ -80,6 +80,31 @@ describe("Audit gp24-07: groupOpensAsDrawn keeps resized groups with clamped or 
     const cylGroup = groupedShape([cyl, makeBox("lug", { x: 25, width: 10, depth: 10 })])!;
     const ovalCylGroup = canonicalizeShape({ ...cylGroup, width: shapeWidth(cylGroup) * 1.5, size: shapeWidth(cylGroup) * 1.5 });
     expect(groupOpensAsDrawn(ovalCylGroup)).toBe(true);
+
+    // Uniformly scaled GT2 pulley and rope pulley keep opening as drawn despite integer tooth snapping (<= 0.32 mm).
+    const gt2Group = groupedShape([fromAsset("pulley", "pl-u"), makeBox("lug", { x: 40, width: 10, depth: 10 })])!;
+    for (const factor of [0.7, 1.021, 1.1, 1.5]) {
+      const scaled = canonicalizeShape({
+        ...gt2Group,
+        width: shapeWidth(gt2Group) * factor,
+        depth: shapeDepth(gt2Group) * factor,
+        height: gt2Group.height * factor,
+        size: shapeWidth(gt2Group) * factor,
+      });
+      expect(groupOpensAsDrawn(scaled), `GT2 uniform x${factor}`).toBe(true);
+    }
+
+    const ropeGroup = groupedShape([fromAsset("ropePulley", "rp-u"), makeBox("lug", { x: 50, width: 10, depth: 10 })])!;
+    for (const factor of [0.7, 1.1, 1.5]) {
+      const scaled = canonicalizeShape({
+        ...ropeGroup,
+        width: shapeWidth(ropeGroup) * factor,
+        depth: shapeDepth(ropeGroup) * factor,
+        height: ropeGroup.height * factor,
+        size: shapeWidth(ropeGroup) * factor,
+      });
+      expect(groupOpensAsDrawn(scaled), `ropePulley uniform x${factor}`).toBe(true);
+    }
   });
 
   it("keeps resized groups closed when canonicalizeShape snaps or clamps thread, gridfinity, pipeClamp, or pulley", () => {
@@ -122,7 +147,7 @@ describe("Audit gp24-07: groupOpensAsDrawn keeps resized groups with clamped or 
     });
     expect(groupOpensAsDrawn(stretchedClamp)).toBe(false);
 
-    // Pulley stretched unevenly in X vs Z: pulleyFootprint keeps it circular.
+    // Pulley stretched unevenly in X vs Z or scaled down into minimum clamps stays closed.
     const pulleyBase = groupedShape([fromAsset("pulley", "pl1"), makeBox("lug", { x: 40, width: 10, depth: 10 })])!;
     const unevenPulley = canonicalizeShape({
       ...pulleyBase,
@@ -130,6 +155,48 @@ describe("Audit gp24-07: groupOpensAsDrawn keeps resized groups with clamped or 
       size: shapeWidth(pulleyBase) * 1.5,
     });
     expect(groupOpensAsDrawn(unevenPulley)).toBe(false);
+
+    const clampedPulley = canonicalizeShape({
+      ...pulleyBase,
+      width: shapeWidth(pulleyBase) * 0.5,
+      depth: shapeDepth(pulleyBase) * 0.5,
+      height: pulleyBase.height * 0.5,
+      size: shapeWidth(pulleyBase) * 0.5,
+    });
+    expect(groupOpensAsDrawn(clampedPulley)).toBe(false);
+
+    // Rope pulley stretched unevenly in X or Y stays closed.
+    const ropeBase = groupedShape([fromAsset("ropePulley", "rp1"), makeBox("lug", { x: 50, width: 10, depth: 10 })])!;
+    const unevenRope = canonicalizeShape({
+      ...ropeBase,
+      width: shapeWidth(ropeBase) * 1.5,
+      size: shapeWidth(ropeBase) * 1.5,
+    });
+    expect(groupOpensAsDrawn(unevenRope)).toBe(false);
+
+    // Sliced cylinder cannot convert to ellipse in restoreGroupedChildren, so uneven stretch stays closed.
+    const slicedCyl = canonicalizeShape({
+      id: "sc1",
+      name: "sc1",
+      kind: "cylinder",
+      color: "#3b82f6",
+      x: 0,
+      z: 0,
+      elevation: 0,
+      width: 20,
+      depth: 20,
+      height: 10,
+      size: 20,
+      rotation: 0,
+      cylinderAngle: 180,
+    });
+    const slicedBase = groupedShape([slicedCyl, makeBox("lug", { x: 25, width: 10, depth: 10 })])!;
+    const unevenSliced = canonicalizeShape({
+      ...slicedBase,
+      width: shapeWidth(slicedBase) * 1.5,
+      size: shapeWidth(slicedBase) * 1.5,
+    });
+    expect(groupOpensAsDrawn(unevenSliced)).toBe(false);
   });
 
   it("keeps unevenly stretched groups closed for round-only shapes (gear, star, knurl, hirth) that cannot become ovals", () => {
