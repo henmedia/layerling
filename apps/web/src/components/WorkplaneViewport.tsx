@@ -8640,6 +8640,7 @@ export function WorkplaneViewport({
       const spot = tapeCentresNear(state, ids, clientX, clientY, true, true, {
         holesOnly: true,
         insideOpening: faceCentre === "always",
+        snapOnly: faceCentre === "near",
         ignoreOcclusion,
       }).snap?.candidate;
       // The search looks at the rims to see whether a body hides them; the ray goes back under the pointer.

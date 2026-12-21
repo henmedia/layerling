@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
-import { tapeCentresNear } from "@/components/workplane/viewportTape";
+import { createShapeObject, updateShapeObjectTransform } from "@/components/workplane/viewportShapeObjects";
+import { tapeCentresNear, tapePathCache } from "@/components/workplane/viewportTape";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -379,5 +379,76 @@ describe("Audit gp26-01: hole-centre placement snap (#2926)", () => {
     const followBody = source.slice(followAnchor, source.indexOf("window.addEventListener(\"keydown\", follow);", followAnchor));
     expect(followBody).toContain('event.key === "Alt"');
     expect(followBody).toContain("cruiseFreeRef.current = event.altKey");
+  });
+
+  it("matches snapOnly bit-for-bit across tilted, mirrored, bundled and tiny-mesh scenes and culls distant meshes", () => {
+    const tinyTri = [0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 5, 0, 10, 5, 0, 0, 5, 10];
+    const tube = {
+      id: "tube", name: "Tube", kind: "tube", color: "#d41721",
+      x: -15, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 10, rotation: 0, wallThickness: 3, sides: 24,
+    } as WorkplaneShape;
+    const box = {
+      id: "box", name: "Box", kind: "box", color: "#1a73e8",
+      x: 15, z: 0, elevation: 0, size: 16, width: 16, depth: 16, height: 10, rotation: 25,
+    } as WorkplaneShape;
+    const bundle: WorkplaneShape = {
+      id: "bundle", name: "Bundle", kind: "box", color: "#d41721",
+      x: -55, z: -30, elevation: 4, size: 50, width: 50, depth: 20, height: 10, rotation: 20,
+      groupOperation: "bundle", mirrorX: true, groupedShapes: [tube, box],
+    };
+    const distant = plateWithHoleShape("distant", { x: 400, z: -400, elevation: 0, holeR: 6, thickness: 6 });
+    const shapes: WorkplaneShape[] = [
+      plateWithHoleShape("p1", { x: 0, z: 0, elevation: 0, holeR: 8, thickness: 6 }),
+      plateWithHoleShape("p2", { x: 45, z: 30, elevation: 12, holeR: 5, thickness: 8, rotX: 35, rotZ: -20 }),
+      {
+        id: "tiny", name: "Tiny", kind: "mesh", color: "#888888",
+        x: 75, z: -20, elevation: 0, size: 10, width: 10, depth: 10, height: 5, rotation: 0,
+        importedMesh: { positions: tinyTri, baseWidth: 10, baseDepth: 10, baseHeight: 5, triangleCount: 2, sourceFormat: "json" },
+      } as WorkplaneShape,
+      bundle,
+      distant,
+    ];
+    const ids = shapes.map((s) => s.id);
+    const cameras: THREE.Camera[] = [
+      (() => { const c = new THREE.PerspectiveCamera(35, 1, 0.1, 2000); c.position.set(60, 170, 150); c.lookAt(0, 5, 0); return c; })(),
+      (() => { const c = new THREE.OrthographicCamera(-120, 120, 120, -120, 0.1, 2000); c.position.set(-80, 180, 120); c.lookAt(0, 5, 0); return c; })(),
+    ];
+    const anchors = [
+      new THREE.Vector3(0, 6, 0),
+      new THREE.Vector3(45, 16, 30),
+      new THREE.Vector3(-40, 14, -30),
+    ];
+
+    for (const camera of cameras) {
+      const state = makeState(shapes, camera);
+      for (const anchor of anchors) {
+        const s = screenOf(state, anchor);
+        for (const [dx, dy] of [[0, 0], [5, -4], [-11, 8], [15, 0], [30, -25]]) {
+          const full = tapeCentresNear(state, ids, s.x + dx, s.y + dy, true, true, { holesOnly: true }).snap?.candidate ?? null;
+          const fast = tapeCentresNear(state, ids, s.x + dx, s.y + dy, true, true, { holesOnly: true, snapOnly: true }).snap?.candidate ?? null;
+          expect(fast).toEqual(full);
+        }
+      }
+      // Distant plate off-screen must never have its edge paths built while hovering over p1.
+      const distantObj = state.shapeRecords.get("distant")!.object;
+      let distantCached = false;
+      distantObj.traverse((child) => {
+        if (child instanceof THREE.Line && tapePathCache.has(child)) distantCached = true;
+      });
+      expect(distantCached).toBe(false);
+    }
+
+    // Moving a culled shape under the pointer immediately finds its hole.
+    const moveCam = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+    moveCam.position.set(0, 150, 120);
+    moveCam.lookAt(0, 3, 0);
+    const moveState = makeState([distant], moveCam);
+    const centerScreen = screenOf(moveState, new THREE.Vector3(0, 6, 0));
+    expect(tapeCentresNear(moveState, ["distant"], centerScreen.x, centerScreen.y, true, true, { holesOnly: true, snapOnly: true }).snap).toBeNull();
+    updateShapeObjectTransform(moveState.shapeRecords.get("distant")!.object, { ...distant, x: 0, z: 0 });
+    const afterMove = tapeCentresNear(moveState, ["distant"], centerScreen.x, centerScreen.y, true, true, { holesOnly: true, snapOnly: true }).snap?.candidate;
+    expect(afterMove?.centre).toBe("hole");
+    expect(afterMove?.x).toBeCloseTo(0, 4);
+    expect(afterMove?.y).toBeCloseTo(6, 4);
   });
 });
