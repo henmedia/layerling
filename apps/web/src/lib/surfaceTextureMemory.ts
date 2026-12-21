@@ -26,7 +26,7 @@ export function onSurfaceTextureRemembered(listener: () => void): () => void {
  * A surface texture stripped of what belongs only to one body or one render: picked faces, drawn regions, helper
  * masks, computed glyph outlines (always rebuilt on apply) and a custom height image when the pattern does not use it.
  */
-export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>): SurfaceTextureSettings {
+export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>, keepUnusedImage = false): SurfaceTextureSettings {
   const normalized = normalizeSurfaceTexture({
     ...settings,
     faces: [],
@@ -36,9 +36,11 @@ export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>
     masks: [],
     textOutline: [],
   });
-  return normalized.pattern === "image" && normalized.image === "own"
+  // Normalized again without the picture, so a pattern left on "own" falls back as it does on reload and a second
+  // pass gives the same result (GP25-09 review). The remembered texture of this tab keeps the picture, as before.
+  return keepUnusedImage || (normalized.pattern === "image" && normalized.image === "own")
     ? normalized
-    : { ...normalized, imageOwn: null };
+    : normalizeSurfaceTexture({ ...normalized, imageOwn: null });
 }
 
 /**
@@ -46,7 +48,7 @@ export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>
  * the region drawn and the helper bodies are of no use on another body, so the next one starts on all its faces.
  */
 export function rememberSurfaceTexture(settings: SurfaceTextureSettings): void {
-  remembered = portableSurfaceTexture(settings);
+  remembered = portableSurfaceTexture(settings, true);
   for (const listener of listeners) listener();
 }
 

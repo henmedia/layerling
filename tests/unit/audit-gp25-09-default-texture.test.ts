@@ -191,3 +191,21 @@ describe("audit gp25-09: portable default surface texture normalization and vali
     }
   });
 });
+
+describe("Audit gp25-09 review: portable texture is stable and the tab keeps an unused own picture", () => {
+  it("gives the same result when run twice on a non-image pattern left on an own picture", async () => {
+    const { portableSurfaceTexture } = await import("@/lib/surfaceTextureMemory");
+    const start = normalizeSurfaceTexture({ pattern: "image", image: "own", imageOwn: tinyOwnImage() } as Partial<SurfaceTextureSettings>);
+    const once = portableSurfaceTexture({ ...start, pattern: "bricks" });
+    expect(portableSurfaceTexture(once)).toEqual(once);
+    expect(once.imageOwn ?? null).toBeNull();
+  });
+
+  it("keeps the own picture in the texture remembered in this tab", async () => {
+    const { copiedSurfaceTexture } = await import("@/lib/surfaceTextureMemory");
+    const start = normalizeSurfaceTexture({ pattern: "image", image: "own", imageOwn: tinyOwnImage() } as Partial<SurfaceTextureSettings>);
+    rememberSurfaceTexture({ ...start, pattern: "bricks" });
+    expect(copiedSurfaceTexture()?.imageOwn).toBeTruthy();
+    forgetSurfaceTexture();
+  });
+});
