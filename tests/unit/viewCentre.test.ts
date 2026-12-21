@@ -2,7 +2,10 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyViewCentre, cameraRightInset, coveredRightInset, glideInset, LENS_HOLD_AFTER_POINTER_MS, lensMayGlide, MAX_COVERED_SHARE, withLensCentred } from "@/components/workplane/viewCentre";
-import { updateCameraViewport } from "@/components/workplane/cameraRig";
+import { frameBoundsToView, updateCameraViewport, type CameraRig } from "@/components/workplane/cameraRig";
+import { useHeldPointers } from "@/components/workplane/TransformOverlay";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
 import { readViewHabits, storeViewHabits } from "@/lib/viewHabits";
 import { DEFAULT_WORKPLANE_WORKSPACE, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
@@ -120,6 +123,51 @@ describe("the view centred on its open area", () => {
     updateCameraViewport(second, 800, 500);
     expect(screenX(second, new THREE.Vector3(), 800)).toBeCloseTo(400);
     expect(cameraRightInset(main)).toBe(300);
+  });
+
+  it("frames a wide body into the open part, not under the panel", () => {
+    const camera = lookingAtOrigin(new THREE.PerspectiveCamera(38, 1000 / 600, 0.1, 6000));
+    applyViewCentre(camera, 1000, 600, 320);
+    const state = {
+      camera,
+      controls: { target: new THREE.Vector3(), update: () => {} },
+      renderer: { domElement: { clientWidth: 1000, clientHeight: 600 } },
+      cameraTurn: null, sceneSpan: 0, focusReach: null, needsRender: false,
+    } as unknown as CameraRig;
+    frameBoundsToView(state, new THREE.Box3(new THREE.Vector3(-100, -10, -20), new THREE.Vector3(100, 10, 20)));
+    camera.updateMatrixWorld();
+    for (const x of [-100, 100]) {
+      for (const y of [-10, 10]) {
+        for (const z of [-20, 20]) {
+          const at = screenX(camera, new THREE.Vector3(x, y, z), 1000);
+          expect(at).toBeGreaterThanOrEqual(0);
+          expect(at).toBeLessThanOrEqual(680);
+        }
+      }
+    }
+  });
+
+  // A release outside the window never arrives; the lens must not wait for it forever.
+  it("lets go of a mouse that moves with no button down", () => {
+    const held = { current: new Set<number>() };
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    const root = createRoot(document.createElement("div"));
+    function Watch() {
+      useHeldPointers(held);
+      return null;
+    }
+    act(() => root.render(createElement(Watch)));
+    const send = (type: string, buttons: number) => {
+      const event = new Event(type);
+      Object.assign(event, { pointerId: 1, pointerType: "mouse", buttons });
+      window.dispatchEvent(event);
+    };
+    send("pointerdown", 1);
+    send("pointermove", 1);
+    expect(held.current.size).toBe(1);
+    send("pointermove", 0);
+    expect(held.current.size).toBe(0);
+    act(() => root.unmount());
   });
 
   it("is on by default and, once switched, holds for every design in this browser", () => {

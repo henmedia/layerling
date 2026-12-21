@@ -117,6 +117,13 @@ export async function knownSpaceMice(): Promise<string[]> {
   return names;
 }
 
+/** Devices on their way shut: `opened` stays true until the close is done, so opening waits for it. */
+const closingDevices = new WeakMap<HidDevice, Promise<void>>();
+
+function closeDevice(device: HidDevice) {
+  closingDevices.set(device, device.close().catch(() => {}));
+}
+
 /**
  * Steers the 3D view with a 3D mouse the site may use (#1013): the cap's last position is applied every frame while it is
  * held off its rest, scaled by the time that passed, so the view moves as smoothly as the screen draws. Only a visible tab
@@ -191,6 +198,12 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     };
     const attach = async (device: HidDevice) => {
       if (disposed || devices.has(device) || !isSpaceMouse(device) || leftToDriver()) return;
+      const closing = closingDevices.get(device);
+      if (closing) {
+        await closing;
+        closingDevices.delete(device);
+        if (disposed || devices.has(device) || leftToDriver()) return;
+      }
       const openingHere = !device.opened;
       try {
         if (openingHere) await device.open();
@@ -201,7 +214,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       // Gone while it opened, or 3DxWare was ticked meanwhile: closed again, as the clean-up would have done, unless it
       // was open before.
       if (disposed || leftToDriver()) {
-        if (openingHere) void device.close().catch(() => {});
+        if (openingHere) closeDevice(device);
         return;
       }
       devices.add(device);
@@ -287,7 +300,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       padFrame = 0;
       devices.forEach((device) => {
         device.removeEventListener("inputreport", onReport);
-        void device.close().catch(() => {});
+        closeDevice(device);
       });
       devices.clear();
     };
@@ -317,7 +330,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       window.removeEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
       devices.forEach((device) => {
         device.removeEventListener("inputreport", onReport);
-        void device.close().catch(() => {});
+        closeDevice(device);
       });
     };
   }, [threeRef]);

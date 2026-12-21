@@ -90,9 +90,12 @@ export function useHeldPointers(held: { current: Set<number> }) {
     const down = (event: PointerEvent) => { pointers.add(event.pointerId); heldPointerIds.add(event.pointerId); };
     const up = (event: PointerEvent) => { pointers.delete(event.pointerId); heldPointerIds.delete(event.pointerId); };
     const clear = () => { pointers.clear(); heldPointerIds.clear(); };
+    // A release outside the window or under a context menu never arrives: a mouse that moves with no button is let go.
+    const moved = (event: PointerEvent) => { if (event.pointerType === "mouse" && event.buttons === 0) up(event); };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
+    window.addEventListener("pointermove", moved, true);
     window.addEventListener("blur", clear);
     const hide = () => { if (document.visibilityState !== "visible") clear(); };
     heldPointerUsers += 1;
@@ -107,6 +110,7 @@ export function useHeldPointers(held: { current: Set<number> }) {
       window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
+      window.removeEventListener("pointermove", moved, true);
       window.removeEventListener("blur", clear);
     };
   }, [held]);

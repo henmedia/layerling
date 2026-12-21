@@ -561,6 +561,11 @@ function cameraBasisForDirection(direction: THREE.Vector3, cameraUp: THREE.Vecto
   };
 }
 
+/** The shape of the part of the view a box has to fit into: the whole view less what the properties panel covers (viewCentre.ts). */
+function framingAspect(state: CameraRig, canvas: HTMLCanvasElement) {
+  return Math.max(1, canvas.clientWidth - cameraRightInset(state.camera)) / Math.max(1, canvas.clientHeight);
+}
+
 /** Zooms to a box from the side the camera looks from now (F), after finishing any view-cube turn under way. */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
@@ -568,7 +573,7 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   const boundsSpan = bounds.getSize(new THREE.Vector3()).length();
   const radius = Math.max(boundsSpan / 2, 0.5);
   const canvas = state.renderer.domElement;
-  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const aspect = framingAspect(state, canvas);
   const offset = state.camera.position.clone().sub(state.controls.target);
   const direction = offset.lengthSq() > 0
     ? offset.clone().normalize()
@@ -616,7 +621,7 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
     ? [0.5, 0.5, 0.5]
     : [Math.max(0, size.x / 2), Math.max(0, size.y / 2), Math.max(0, size.z / 2)];
   const canvas = state.renderer.domElement;
-  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const aspect = framingAspect(state, canvas);
   const offset = state.camera.position.clone().sub(state.controls.target);
   const direction = offset.lengthSq() > 0
     ? offset.clone().normalize()

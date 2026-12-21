@@ -55,4 +55,11 @@ describe("3DxWare has the 3D mouse only while it is there", () => {
     connection.setSpaceMouseDriverSettings({ enabled: true });
     expect(connection.spaceMouseDriverClaimsMouse()).toBe(true);
   });
+
+  it("has it when the box is ticked again while the look before is still out", () => {
+    connection.setSpaceMouseDriverSettings({ enabled: true });
+    connection.setSpaceMouseDriverSettings({ enabled: false });
+    connection.setSpaceMouseDriverSettings({ enabled: true });
+    expect(connection.spaceMouseDriverClaimsMouse()).toBe(true);
+  });
 });

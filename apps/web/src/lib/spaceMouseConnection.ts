@@ -107,7 +107,12 @@ function closeConnection() {
 }
 
 async function connect() {
-  if (connecting || !currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (!currentSpaceMouseDriverSettings().enabled || socket || typeof WebSocket === "undefined") return;
+  if (connecting) {
+    // Unticked and ticked again while the look before is still out: that look answers for this one too.
+    if (status.state === "off") setStatus({ state: "searching", error: null });
+    return;
+  }
   connecting = true;
   try {
     await openConnection();

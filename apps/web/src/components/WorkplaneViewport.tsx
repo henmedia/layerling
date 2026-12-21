@@ -84,7 +84,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
-import { applyViewCentre, glideInset, lensMayGlide, watchViewCover, withLensCentred } from "@/components/workplane/viewCentre";
+import { applyViewCentre, glideInset, lensMayGlide, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
@@ -11601,7 +11601,8 @@ export function WorkplaneViewport({
     }
     stopCameraTurn(state);
 
-    if (zoomDistanceScale(scale) < 1) movePivotToDepthUnder(state, 0, 0);
+    // The middle of the open part, which the lens shift puts left of the canvas's own middle (viewCentre.ts).
+    if (zoomDistanceScale(scale) < 1) movePivotToDepthUnder(state, -cameraRightInset(state.camera) / Math.max(1, state.renderer.domElement.clientWidth), 0);
     zoomCameraBy(state, scale);
   }, []);
 
