@@ -8129,6 +8129,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "La copia de seguridad es demasiado grande para descomprimirla (límite 2 GB)",
   "notice.backupNoDesigns": "{name} no contiene ningún diseño de layerling",
   "notice.restoringBackup": "Restaurando diseños… {index} de {total}",
+  "notice.restoreBackupRunning": "Ya se está restaurando una copia de seguridad. Vuelve a intentarlo en un momento.",
   "notice.backupRestored": "{count} diseños restaurados desde {name}",
   "notice.backupRestoredPartly": "{count} diseños restaurados desde {name}; {failed} no se han podido leer",
   "notice.backupAlreadyThere": "{count} ya estaban y no se han vuelto a añadir.",

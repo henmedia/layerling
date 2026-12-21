@@ -6871,6 +6871,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "Varnostna kopija je prevelika za razpakiranje (omejitev 2 GB)",
   "notice.backupNoDesigns": "{name} ne vsebuje nobenega projekta Layerling",
   "notice.restoringBackup": "Obnavljanje projektov … {index} od {total}",
+  "notice.restoreBackupRunning": "Varnostna kopija se že obnavlja. Poskusi znova čez trenutek.",
   "notice.backupRestored": "Obnovljenih projektov: {count}, iz: {name}",
   "notice.backupRestored.few": "Obnovljeni {count} projekti iz {name}",
   "notice.backupRestored.two": "Obnovljena {count} projekta iz {name}",

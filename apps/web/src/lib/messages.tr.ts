@@ -8022,6 +8022,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Yedek açmak için çok büyük (sınır 2 GB)",
   "notice.backupNoDesigns": "{name} hiç layerling tasarımı içermiyor",
   "notice.restoringBackup": "Tasarımlar geri yükleniyor … {total} tasarımdan {index}.",
+  "notice.restoreBackupRunning": "Bir yedek zaten geri yükleniyor. Birazdan yeniden dene.",
   "notice.backupRestored": "{name} dosyasından {count} tasarım geri yüklendi",
   "notice.backupRestoredPartly": "{name} dosyasından {count} tasarım geri yüklendi; {failed} tanesi okunamadı",
   "notice.backupAlreadyThere": "{count} tanesi zaten vardı, yeniden eklenmedi.",

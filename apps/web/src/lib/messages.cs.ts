@@ -8222,6 +8222,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.backupTooLarge": "Záloha je příliš velká na rozbalení (limit 2 GB)",
   "notice.backupNoDesigns": "{name} neobsahuje projekt layerlingu",
   "notice.restoringBackup": "Obnovování projektů… {index} z {total}",
+  "notice.restoreBackupRunning": "Obnovení ze zálohy už běží. Zkus to znovu za chvíli.",
   "notice.backupRestored": "Obnoveno {count} projektů z {name}",
   "notice.backupRestored.few": "Obnoveny {count} projekty z {name}",
   "notice.backupRestoredPartly": "Obnoveno {count} projektů z {name}; nelze přečíst: {failed}",

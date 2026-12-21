@@ -8731,6 +8731,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "النسخة الاحتياطية كبيرة جدًا ولا يمكن فك ضغطها (الحد الأقصى 2 غيغابايت)",
   "notice.backupNoDesigns": "{name} لا يحتوي على أي تصميم لـ layerling",
   "notice.restoringBackup": "جارٍ استعادة التصاميم … {index} من {total}",
+  "notice.restoreBackupRunning": "تجري استعادة نسخة احتياطية بالفعل. حاول مرة أخرى بعد قليل.",
   "notice.backupRestored": "تمت استعادة التصاميم ({count}) من {name}",
   "notice.backupRestored.many": "تمت استعادة {count} تصميمًا من {name}",
   "notice.backupRestored.few": "تمت استعادة {count} تصاميم من {name}",

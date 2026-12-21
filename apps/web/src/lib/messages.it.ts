@@ -8104,6 +8104,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Il backup è troppo grande per essere estratto (limite 2 GB)",
   "notice.backupNoDesigns": "{name} non contiene alcun progetto layerling",
   "notice.restoringBackup": "Ripristino dei progetti in corso … {index} di {total}",
+  "notice.restoreBackupRunning": "È già in corso il ripristino di un backup. Riprova tra un momento.",
   "notice.backupRestored": "Ripristinati {count} progetti da {name}",
   "notice.backupRestoredPartly": "Ripristinati {count} progetti da {name}; impossibile leggerne {failed}",
   "notice.backupAlreadyThere": "{count} già presenti, non aggiunti di nuovo.",

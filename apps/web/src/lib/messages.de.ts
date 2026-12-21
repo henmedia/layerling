@@ -8048,6 +8048,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.backupTooLarge": "Die Sicherung ist zum Entpacken zu groß (Grenze 2 GB)",
   "notice.backupNoDesigns": "In {name} steckt kein layerling-Entwurf",
   "notice.restoringBackup": "Stelle Entwürfe wieder her … {index} von {total}",
+  "notice.restoreBackupRunning": "Eine Sicherung wird gerade schon wiederhergestellt. Versuche es gleich noch einmal.",
   "notice.backupRestored": "{count} Entwürfe aus {name} wiederhergestellt",
   "notice.backupRestoredPartly": "{count} Entwürfe aus {name} wiederhergestellt, {failed} ließen sich nicht lesen",
   "notice.backupAlreadyThere": "{count} waren schon da und wurden nicht noch einmal angelegt.",

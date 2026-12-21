@@ -8459,6 +8459,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "Kopia zapasowa jest za duża do rozpakowania (limit 2 GB)",
   "notice.backupNoDesigns": "{name} nie zawiera projektu layerling",
   "notice.restoringBackup": "Przywracanie projektów … {index} z {total}",
+  "notice.restoreBackupRunning": "Trwa już przywracanie kopii zapasowej. Spróbuj ponownie za chwilę.",
   "notice.backupRestored": "Przywrócono projekty z {name}: {count}",
   "notice.backupRestored.many": "Przywrócono {count} projektów z {name}",
   "notice.backupRestored.few": "Przywrócono {count} projekty z {name}",

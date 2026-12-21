@@ -8254,6 +8254,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "Copia de rezervă este prea mare pentru a fi despachetată (limită 2 GB)",
   "notice.backupNoDesigns": "{name} nu conține niciun proiect layerling",
   "notice.restoringBackup": "Se restaurează proiectele … {index} din {total}",
+  "notice.restoreBackupRunning": "Un backup este deja în curs de restaurare. Încearcă din nou peste câteva momente.",
   "notice.backupRestored": "S-au restaurat {count} de proiecte din {name}",
   "notice.backupRestored.few": "S-au restaurat {count} proiecte din {name}",
   "notice.backupRestored.one": "S-a restaurat {count} proiect din {name}",

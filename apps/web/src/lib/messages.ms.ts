@@ -8022,6 +8022,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Sandaran terlalu besar untuk dinyahmampat (had 2 GB)",
   "notice.backupNoDesigns": "{name} tidak mengandungi reka bentuk Layerling",
   "notice.restoringBackup": "Memulihkan reka bentuk … {index} daripada {total}",
+  "notice.restoreBackupRunning": "Pemulihan sandaran sedang berjalan. Cuba lagi sebentar lagi.",
   "notice.backupRestored": "{count} reka bentuk dipulihkan daripada {name}",
   "notice.backupRestoredPartly": "{count} reka bentuk dipulihkan daripada {name}; {failed} tidak dapat dibaca",
   "notice.backupAlreadyThere": "{count} sudah tersedia, tidak ditambah sekali lagi.",

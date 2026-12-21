@@ -8030,6 +8030,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "備份檔案過大，無法解壓縮（上限 2 GB）",
   "notice.backupNoDesigns": "{name} 不含任何 layerling 設計",
   "notice.restoringBackup": "正在還原設計……{index}/{total}",
+  "notice.restoreBackupRunning": "已在還原備份，請稍後再試。",
   "notice.backupRestored": "已還原 {count} 個設計（來自 {name}）",
   "notice.backupRestoredPartly": "已還原 {count} 個設計（來自 {name}）；{failed} 個無法讀取",
   "notice.backupAlreadyThere": "{count} 個已存在，未再次新增。",

@@ -8049,6 +8049,7 @@ export const MESSAGES_EN = {
   "notice.backupTooLarge": "Backup is too large to unpack (limit 2 GB)",
   "notice.backupNoDesigns": "{name} contains no layerling design",
   "notice.restoringBackup": "Restoring designs … {index} of {total}",
+  "notice.restoreBackupRunning": "A backup is already being restored. Try again in a moment.",
   "notice.backupRestored": "Restored {count} designs from {name}",
   "notice.backupRestoredPartly": "Restored {count} designs from {name}; {failed} could not be read",
   "notice.backupAlreadyThere": "{count} already there, not added again.",

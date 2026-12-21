@@ -8022,6 +8022,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "A cópia de segurança é demasiado grande para descompactar (limite de 2 GB)",
   "notice.backupNoDesigns": "{name} não contém nenhum projeto do layerling",
   "notice.restoringBackup": "A restaurar projetos … {index} de {total}",
+  "notice.restoreBackupRunning": "Já está a ser restaurada uma cópia de segurança. Tenta novamente daqui a pouco.",
   "notice.backupRestored": "{count} projetos restaurados de {name}",
   "notice.backupRestoredPartly": "{count} projetos restaurados de {name}; não foi possível ler {failed}",
   "notice.backupAlreadyThere": "{count} já existentes, não foram adicionados novamente.",

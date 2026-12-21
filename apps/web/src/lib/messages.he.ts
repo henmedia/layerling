@@ -8237,6 +8237,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "הגיבוי גדול מדי לפריסה (מגבלה של 2 GB)",
   "notice.backupNoDesigns": "{name} לא מכיל עיצוב layerling",
   "notice.restoringBackup": "משחזר עיצובים… {index} מתוך {total}",
+  "notice.restoreBackupRunning": "שחזור גיבוי כבר פועל כעת. יש לנסות שוב בעוד רגע.",
   "notice.backupRestored": "שוחזרו {count} עיצובים מ-{name}",
   "notice.backupRestored.two": "שוחזרו שני עיצובים ({count}) מ-{name}",
   "notice.backupRestoredPartly": "שוחזרו {count} עיצובים מ-{name}; {failed} לא ניתן היה לקרוא",

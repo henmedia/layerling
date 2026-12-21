@@ -8022,6 +8022,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "백업이 너무 커서 압축을 풀 수 없습니다(제한 2 GB).",
   "notice.backupNoDesigns": "{name} 파일에 layerling 디자인이 포함되어 있지 않습니다.",
   "notice.restoringBackup": "디자인을 복원하는 중입니다… {total}개 중 {index}번째",
+  "notice.restoreBackupRunning": "백업 복원이 이미 진행 중입니다. 잠시 후 다시 시도하세요.",
   "notice.backupRestored": "{name} 파일에서 {count}개의 디자인을 복원했습니다.",
   "notice.backupRestoredPartly": "{name} 파일에서 {count}개의 디자인을 복원했습니다. {failed}개는 읽을 수 없습니다.",
   "notice.backupAlreadyThere": "{count}개는 이미 있으므로 다시 추가하지 않았습니다.",

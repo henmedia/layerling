@@ -8022,6 +8022,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Sikkerhetskopien er for stor til å pakke ut (grense 2 GB)",
   "notice.backupNoDesigns": "{name} inneholder ingen layerling-design",
   "notice.restoringBackup": "Gjenoppretter design … {index} av {total}",
+  "notice.restoreBackupRunning": "En sikkerhetskopi blir allerede gjenopprettet. Prøv igjen om et øyeblikk.",
   "notice.backupRestored": "Gjenopprettet {count} design fra {name}",
   "notice.backupRestoredPartly": "Gjenopprettet {count} design fra {name}; {failed} stk. kunne ikke leses",
   "notice.backupAlreadyThere": "{count} stk. fantes fra før og ble ikke lagt til på nytt.",

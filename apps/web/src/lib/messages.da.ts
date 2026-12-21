@@ -7698,6 +7698,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Sikkerhedskopien er for stor til at udpakke (grænse 2 GB)",
   "notice.backupNoDesigns": "{name} indeholder intet layerling-design",
   "notice.restoringBackup": "Gendanner designs … {index} af {total}",
+  "notice.restoreBackupRunning": "En sikkerhedskopi er allerede ved at blive gendannet. Prøv igen om et øjeblik.",
   "notice.backupRestored": "Gendannede {count} designs fra {name}",
   "notice.backupRestoredPartly": "Gendannede {count} designs fra {name}; {failed} kunne ikke læses",
   "notice.oneBackupAtATime": "Åbn kun én sikkerhedskopi ad gangen, uden andre filer",

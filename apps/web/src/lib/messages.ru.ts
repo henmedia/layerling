@@ -8148,6 +8148,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupTooLarge": "Резервная копия слишком велика для распаковки (лимит 2 ГБ)",
   "notice.backupNoDesigns": "В {name} нет ни одного проекта layerling",
   "notice.restoringBackup": "Восстановление проектов… {index} из {total}",
+  "notice.restoreBackupRunning": "Восстановление из резервной копии уже выполняется. Попробуйте ещё раз чуть позже.",
   "notice.backupRestored": "Из файла {name} восстановлено проектов: {count}",
   "notice.backupRestored.many": "Из файла {name} восстановлено {count} проектов",
   "notice.backupRestored.few": "Из файла {name} восстановлены {count} проекта",

@@ -8022,6 +8022,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "ไฟล์สำรองข้อมูลมีขนาดใหญ่เกินกว่าจะแตกไฟล์ได้ (จำกัด 2 GB)",
   "notice.backupNoDesigns": "{name} ไม่มีดีไซน์ของ layerling",
   "notice.restoringBackup": "กำลังกู้คืนดีไซน์ … {index} จาก {total}",
+  "notice.restoreBackupRunning": "กำลังกู้คืนข้อมูลสำรองอยู่แล้ว ลองอีกครั้งในอีกสักครู่",
   "notice.backupRestored": "กู้คืน {count} ดีไซน์จาก {name} แล้ว",
   "notice.backupRestoredPartly": "กู้คืน {count} ดีไซน์จาก {name} แล้ว อ่านไม่ได้ {failed} ดีไซน์",
   "notice.backupAlreadyThere": "มีอยู่แล้ว {count} ดีไซน์ จึงไม่เพิ่มซ้ำ",

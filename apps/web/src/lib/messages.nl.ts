@@ -8049,6 +8049,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.backupTooLarge": "De back-up is te groot om uit te pakken (limiet 2 GB)",
   "notice.backupNoDesigns": "{name} bevat geen layerling-ontwerp",
   "notice.restoringBackup": "Ontwerpen terugzetten … {index} van {total}",
+  "notice.restoreBackupRunning": "Er wordt al een back-up teruggezet. Probeer het zo meteen opnieuw.",
   "notice.backupRestored": "{count} ontwerpen teruggezet uit {name}",
   "notice.backupRestoredPartly": "{count} ontwerpen teruggezet uit {name}; {failed} konden niet worden gelezen",
   "notice.backupAlreadyThere": "{count} waren er al en zijn niet nog eens toegevoegd.",

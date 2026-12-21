@@ -8030,6 +8030,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "バックアップが大きすぎて展開できません（上限 2 GB）",
   "notice.backupNoDesigns": "{name}にはlayerlingのデザインが含まれていません",
   "notice.restoringBackup": "デザインを復元中 … {total}件中{index}件目",
+  "notice.restoreBackupRunning": "バックアップの復元がすでに実行中です。少し待ってからもう一度お試しください。",
   "notice.backupRestored": "{name}から{count}件のデザインを復元しました",
   "notice.backupRestoredPartly": "{name}から{count}件のデザインを復元しました。{failed}件は読み取れませんでした",
   "notice.backupAlreadyThere": "{count}個はもうあるので、追加しませんでした。",

@@ -8121,6 +8121,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Säkerhetskopian är för stor för att packa upp (gräns 2 GB)",
   "notice.backupNoDesigns": "{name} innehåller ingen layerling-design",
   "notice.restoringBackup": "Återställer designer … {index} av {total}",
+  "notice.restoreBackupRunning": "En säkerhetskopia återställs redan. Försök igen om en stund.",
   "notice.backupRestored": "Återställde {count} designer från {name}",
   "notice.backupRestoredPartly": "Återställde {count} designer från {name}; {failed} kunde inte läsas",
   "notice.backupAlreadyThere": "{count} finns redan, lades inte till igen.",

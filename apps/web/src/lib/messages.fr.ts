@@ -8025,6 +8025,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "La sauvegarde est trop volumineuse pour être décompressée (limite 2 Go)",
   "notice.backupNoDesigns": "{name} ne contient aucune conception layerling",
   "notice.restoringBackup": "Restauration des conceptions… {index} sur {total}",
+  "notice.restoreBackupRunning": "Une sauvegarde est déjà en cours de restauration. Réessayez dans un instant.",
   "notice.backupRestored": "{count} conceptions restaurées depuis {name}",
   "notice.backupRestoredPartly": "{count} conceptions restaurées depuis {name} ; {failed} n'a pas pu être lu",
   "notice.backupAlreadyThere": "{count} étaient déjà là et n'ont pas été ajoutées une seconde fois.",

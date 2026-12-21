@@ -8028,6 +8028,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "A biztonsági mentés túl nagy a kicsomagoláshoz (2 GB korlát)",
   "notice.backupNoDesigns": "{name}: nem tartalmaz layerling tervet",
   "notice.restoringBackup": "Tervek visszaállítása … {index}/{total}",
+  "notice.restoreBackupRunning": "Egy mentés visszaállítása már folyamatban van. Próbáld újra egy kicsit később.",
   "notice.backupRestored": "{count} terv visszaállítva innen: {name}",
   "notice.backupRestoredPartly": "{count} terv visszaállítva innen: {name}; {failed} nem volt olvasható",
   "notice.backupAlreadyThere": "{count} már megvolt, nem került be újra.",

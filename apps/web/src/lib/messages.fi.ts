@@ -8022,6 +8022,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.backupTooLarge": "Varmuuskopio on liian suuri purettavaksi (raja 2 Gt)",
   "notice.backupNoDesigns": "Tiedosto {name} ei sisällä yhtään layerling-suunnitelmaa",
   "notice.restoringBackup": "Palautetaan suunnitelmia… {index} / {total}",
+  "notice.restoreBackupRunning": "Varmuuskopiota palautetaan jo. Yritä hetken kuluttua uudelleen.",
   "notice.backupRestored": "Palautettu tiedostosta {name} suunnitelmia: {count}",
   "notice.backupRestoredPartly": "Palautettu tiedostosta {name} suunnitelmia: {count}; lukematta jäi {failed}",
   "notice.backupAlreadyThere": "Jo olemassa: {count}, ei lisätty uudelleen.",
