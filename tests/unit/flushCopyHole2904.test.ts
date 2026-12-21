@@ -55,6 +55,24 @@ describe("a copy of a body, cut and set to hole, laid back on the body (#2904)",
     expect(clean.volume).toBeGreaterThan(560);
     expect(clean.volume).toBeLessThan(720);
   });
+
+  it("also on export, where the hole is still loose beside the body", async () => {
+    const tube = shape("tube", "cylinder", { sides: 48, width: 10, depth: 10, size: 10, height: 30, rotationX: 90, elevation: 5 });
+    const body = await group([tube, shape("rib", "box", { width: 3, depth: 22, height: 4, size: 22, x: 4, z: 0, elevation: 8 })]);
+    const endCutter = shape("cutter", "box", { hole: true, width: 40, depth: 10, height: 40, size: 40, elevation: -5, z: 12 });
+    const copy = await group([{ ...body, id: "copy" }, endCutter]);
+    const source = Array.from(copy.importedMesh!.positions);
+    const worn = source.map((v, index) => v + ((Math.round(source[index - (index % 3)] * 1e4) * 31 + Math.round(source[index - (index % 3) + 1] * 1e4) * 17 + Math.round(source[index - (index % 3) + 2] * 1e4) * 13 + (index % 3) * 5) % 13 - 6) * 1e-7);
+    const { exportBodiesWithLooseHoles } = await import("@/lib/editorBooleans");
+    const solid = { ...body, id: "solid" };
+    const hole = { ...copy, id: "hole", hole: true, importedMesh: { ...copy.importedMesh!, positions: worn as never } };
+    const out = await exportBodiesWithLooseHoles([solid, hole]);
+    expect(out.holeCutsFailed).toBe(0);
+    const mesh = out.meshes[0];
+    const stats = analyzeTriangleSoup(mesh.faces.flatMap((f) => f.flatMap((i) => mesh.vertices[i])));
+    expect(stats.degenerateTriangles).toBe(0);
+    expect(stats.nonManifoldEdges).toBe(0);
+  });
 });
 
 describe("widenedCutterMesh", () => {

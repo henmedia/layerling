@@ -165,6 +165,39 @@ export function widenedCutterMesh(data: MeshData, distance: number): MeshData {
   return { ...data, vertices };
 }
 
+/**
+ * The mesh of a padded cutter. One whose walls were not scaled out (see wallWidenedCutters) is built as a solid first,
+ * which joins the corners the mesh shares, and its walls are pushed out on that: joining by position here would tear a
+ * mesh whose corners differ in the last digits. A mesh the kernel refuses widened stays as it was.
+ */
+function cutterMeshData(runtime: ManifoldToplevel | null, padded: WorkplaneShape): MeshData {
+  const data = meshForShape(padded);
+  if (!runtime || !wallWidenedCutters.has(padded)) return data;
+  const created: ManifoldSolid[] = [];
+  try {
+    const plain = manifoldFromMeshData(runtime, data);
+    created.push(plain);
+    if (plain.status() !== "NoError" || plain.numTri() < 1) return data;
+    const mesh = plain.getMesh();
+    try {
+      const vertices: Vec3[] = [];
+      for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) vertices.push([mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]]);
+      const faces: [number, number, number][] = [];
+      for (let i = 0; i + 2 < mesh.triVerts.length; i += 3) faces.push([mesh.triVerts[i], mesh.triVerts[i + 1], mesh.triVerts[i + 2]]);
+      const wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING);
+      const check = manifoldFromMeshData(runtime, wide);
+      created.push(check);
+      return check.status() === "NoError" && check.numTri() > 0 ? wide : data;
+    } finally {
+      disposeManifold(mesh);
+    }
+  } catch {
+    return data;
+  } finally {
+    created.forEach(disposeManifold);
+  }
+}
+
 function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
   // The hole sticks out a hair at both ends, so one that ends flush with a face leaves no skin.
   const height = shape.height + CUTTER_PADDING * 2;
@@ -200,7 +233,7 @@ function widensEvenlyWhenScaled(shape: WorkplaneShape) {
 }
 
 function brushFromShape(shape: WorkplaneShape, cutter = false) {
-  const brush = new Brush(geometryFromMeshData(meshForShape(cutter ? paddedCutterShape(shape) : shape)));
+  const brush = new Brush(geometryFromMeshData(cutter ? cutterMeshData(loadedManifoldRuntime(), paddedCutterShape(shape)) : meshForShape(shape)));
   brush.updateMatrixWorld(true);
   return brush;
 }
@@ -1028,8 +1061,7 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return primitive;
   }
 
-  const meshData = meshForShape(shape);
-  const solid = manifoldFromMeshData(runtime, wallWidenedCutters.has(shape) ? widenedCutterMesh(meshData, CUTTER_LATERAL_PADDING) : meshData);
+  const solid = manifoldFromMeshData(runtime, cutterMeshData(runtime, shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
   if (solid.status() !== "NoError") return solid;
@@ -2601,7 +2633,7 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
   // Padded like a grouped cut, so a hole flush with a face goes cleanly through it.
-  const cutters = holes.map((hole) => meshForShape(paddedCutterShape(hole)));
+  const cutters = holes.map((hole) => cutterMeshData(runtime, paddedCutterShape(hole)));
   const cutterBounds = cutters.map((mesh) => meshBounds(mesh.vertices));
   // A hole of a bundle passes the bundle's own parts by (expandBundles), as in the STEP export: a bundled peg with a
   // wider hole round it went out cut away entirely (Antigravity round 35).
@@ -3625,7 +3657,8 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
  * rests on a face inside the body - a hole on the top of a plate, to take a peg off it - it cut that thousandth into the
  * face too, and the step round the hole showed as a line on the plate (#1133). The kernel folds walls that thin away.
  */
-const CUT_STEP_TOLERANCE = CUTTER_PADDING * 2;
+// A hole that is not scaled out is pushed out along its walls too (cutterMeshData), so its end can stand a little more than one padding proud.
+const CUT_STEP_TOLERANCE = CUTTER_PADDING * 3.5;
 
 /**
  * Whether folding thin walls away left the solid's shape alone. Folding a step a few thousandths high moves next to no
