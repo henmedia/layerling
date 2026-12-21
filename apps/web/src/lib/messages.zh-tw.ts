@@ -7904,7 +7904,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "最新的變更只存在於此分頁中：請不要關閉或重新載入它。請透過 匯出 → LYL 保存一份副本。",
   "notice.designNotSavedSaveCopy": "在這台電腦上儲存一份副本",
   "notice.designNotSavedSaveCopyHint": "副本包含設計目前的樣子，不含復原步驟，以 LYL 檔案存入你的下載資料夾。瀏覽器中的內容不會改變。",
-  "notice.storageBroken": "瀏覽器拒絕為 layerling 儲存任何內容，儘管大部分空間都是空的：它為此網站保存資料的儲存空間可能已損壞，刪除設計也無濟於事。請用 Export → LYL 保存這個設計，用起始頁上的「{backupAll}」保存其餘設計。然後在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome：chrome://settings/content/all），重新開啟 layerling 並還原備份。",
+  "notice.storageBroken": "瀏覽器拒絕為 layerling 儲存任何內容，儘管大部分空間都是空的：它為此網站保存資料的儲存空間可能已損壞，刪除設計也無濟於事。請用 匯出 → LYL 保存這個設計，用起始頁上的「{backupAll}」保存其餘設計。然後在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome：chrome://settings/content/all），重新開啟 layerling 並還原備份。",
   "notice.designNotSavedDetail": "詳細資訊：{detail}",
   "notice.designNotSavedFold": "收合",
   "notice.designNotSavedUnfold": "展開提示",
