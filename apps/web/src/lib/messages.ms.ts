@@ -192,6 +192,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (sandaran)",
   "backupLost.title": "Reka bentuk tanpa kandungan",
   "backupLost.body": "{count} menunjukkan bentuk pada kadnya, tetapi pelayar ini tidak lagi menyimpan kandungannya. Backup akan menyimpannya sebagai reka bentuk kosong:",
+  "backupLost.bodyOne": "1 reka bentuk menunjukkan bentuk pada kadnya, tetapi pelayar ini tidak lagi menyimpan kandungannya. Backup akan menyimpannya sebagai reka bentuk kosong:",
   "backupLost.hint": "Jangan simpan backup ini di atas backup yang lebih lama: backup yang lebih lama mungkin masih memegang reka bentuk ini. Pulihkannya dengan \"Pulihkan backup\" atau \"Versi terdahulu\".",
   "backupLost.anyway": "Backup juga",
   "newerDesign.title": "Reka bentuk daripada layerling yang lebih baharu",

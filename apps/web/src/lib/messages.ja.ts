@@ -200,6 +200,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name}（バックアップ）",
   "backupLost.title": "中身のないデザイン",
   "backupLost.body": "{count}個はカードに形が表示されていますが、このブラウザーにはもう中身がありません。バックアップには空のデザインとして入ります:",
+  "backupLost.bodyOne": "1個のデザインはカードに形が表示されていますが、このブラウザーにはもう中身がありません。バックアップには空のデザインとして入ります:",
   "backupLost.hint": "このバックアップを古いバックアップに上書きしないでください。古いバックアップにはまだこれらのデザインが入っているかもしれません。「バックアップをもどす」か「前のバージョン」で取り戻してください。",
   "backupLost.anyway": "それでもバックアップする",
   "newerDesign.title": "新しいバージョンの layerling のデザイン",

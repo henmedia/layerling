@@ -200,6 +200,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name}（备份）",
   "backupLost.title": "没有内容的设计",
   "backupLost.body": "{count} 个设计的卡片上显示有形状，但此浏览器已没有它们的内容。备份会把它们保存为空白设计：",
+  "backupLost.bodyOne": "1 个设计的卡片上显示有形状，但此浏览器已没有它的内容。备份会把它保存为空白设计：",
   "backupLost.hint": "不要把这个备份保存到较早的备份上：较早的备份可能仍有这些设计。请用“恢复备份”或“早期版本”找回。",
   "backupLost.anyway": "仍然备份",
   "newerDesign.title": "来自较新版本 layerling 的设计",

@@ -194,6 +194,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (sauvegarde)",
   "backupLost.title": "Projets sans contenu",
   "backupLost.body": "{count} affichent des formes sur leur carte, mais ce navigateur ne contient plus leur contenu. La sauvegarde les garderait comme projets vides :",
+  "backupLost.bodyOne": "1 projet affiche des formes sur sa carte, mais ce navigateur ne contient plus son contenu. La sauvegarde le garderait comme projet vide :",
   "backupLost.hint": "N'enregistrez pas cette sauvegarde par-dessus une plus ancienne : une sauvegarde plus ancienne peut encore contenir ces projets. Récupérez-les avec « Restaurer la sauvegarde » ou « Versions précédentes ».",
   "backupLost.anyway": "Sauvegarder quand même",
   "newerDesign.title": "Conception issue d'un layerling plus récent",

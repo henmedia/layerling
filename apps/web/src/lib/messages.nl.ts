@@ -199,6 +199,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "backupDiffers.copyName": "{name} (back-up)",
   "backupLost.title": "Ontwerpen zonder inhoud",
   "backupLost.body": "{count} tonen vormen op hun kaart, maar deze browser bevat hun inhoud niet meer. De back-up zou ze als lege ontwerpen bewaren:",
+  "backupLost.bodyOne": "1 ontwerp toont vormen op zijn kaart, maar deze browser bevat zijn inhoud niet meer. De back-up zou het als een leeg ontwerp bewaren:",
   "backupLost.hint": "Sla deze back-up niet op over een oudere: een oudere back-up kan deze ontwerpen nog bevatten. Haal ze terug met \"Back-up terugzetten\" of \"Eerdere versies\".",
   "backupLost.anyway": "Toch back-up maken",
   "newerDesign.title": "Ontwerp uit een nieuwere layerling",

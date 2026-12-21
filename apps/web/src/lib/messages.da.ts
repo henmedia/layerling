@@ -1756,6 +1756,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (sikkerhedskopi)",
   "backupLost.title": "Designs uden indhold",
   "backupLost.body": "{count} viser figurer på deres kort, men denne browser har ikke længere deres indhold. Sikkerhedskopien ville gemme dem som tomme designs:",
+  "backupLost.bodyOne": "1 design viser figurer på sit kort, men denne browser har ikke længere dets indhold. Sikkerhedskopien ville gemme det som et tomt design:",
   "backupLost.hint": "Gem ikke denne sikkerhedskopi oven i en ældre: en ældre sikkerhedskopi kan stadig indeholde disse designs. Hent dem tilbage med \"Gendan sikkerhedskopi\" eller \"Tidligere versioner\".",
   "backupLost.anyway": "Sikkerhedskopiér alligevel",
   "newerDesign.title": "Design fra en nyere layerling",

@@ -196,6 +196,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (backup)",
   "backupLost.title": "Progetti senza contenuto",
   "backupLost.body": "{count} mostrano forme sulla loro scheda, ma questo browser non ne contiene più il contenuto. Il backup li conserverebbe come progetti vuoti:",
+  "backupLost.bodyOne": "1 progetto mostra forme sulla sua scheda, ma questo browser non ne contiene più il contenuto. Il backup lo conserverebbe come progetto vuoto:",
   "backupLost.hint": "Non salvare questo backup sopra uno più vecchio: un backup più vecchio può contenere ancora questi progetti. Recuperali con \"Ripristina backup\" o \"Versioni precedenti\".",
   "backupLost.anyway": "Esegui comunque il backup",
   "newerDesign.title": "Progetto di un layerling più recente",

@@ -192,6 +192,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (yedek)",
   "backupLost.title": "İçeriği olmayan tasarımlar",
   "backupLost.body": "{count} tasarımın kartında şekiller görünüyor, ama bu tarayıcı artık içeriklerini tutmuyor. Yedek onları boş tasarımlar olarak saklar:",
+  "backupLost.bodyOne": "1 tasarımın kartında şekiller görünüyor, ama bu tarayıcı artık içeriğini tutmuyor. Yedek onu boş bir tasarım olarak saklar:",
   "backupLost.hint": "Bu yedeği daha eski bir yedeğin üzerine kaydetmeyin: daha eski bir yedek bu tasarımları hâlâ içerebilir. \"Yedeği geri yükle\" veya \"Önceki sürümler\" ile geri getirin.",
   "backupLost.anyway": "Yine de yedekle",
   "newerDesign.title": "Daha yeni bir layerling'den tasarım",

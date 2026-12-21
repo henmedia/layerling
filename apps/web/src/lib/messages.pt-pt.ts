@@ -192,6 +192,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (cópia de segurança)",
   "backupLost.title": "Projetos sem conteúdo",
   "backupLost.body": "{count} mostram formas no cartão, mas este navegador já não guarda o seu conteúdo. A cópia de segurança guardá-los-ia como projetos vazios:",
+  "backupLost.bodyOne": "1 projeto mostra formas no cartão, mas este navegador já não guarda o seu conteúdo. A cópia de segurança guardá-lo-ia como projeto vazio:",
   "backupLost.hint": "Não guardes esta cópia de segurança por cima de uma mais antiga: uma cópia mais antiga pode ainda conter estes projetos. Recupera-os com «Restaurar cópia de segurança» ou «Versões anteriores».",
   "backupLost.anyway": "Fazer cópia na mesma",
   "newerDesign.title": "Projeto de um layerling mais recente",

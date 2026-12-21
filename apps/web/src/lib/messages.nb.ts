@@ -192,6 +192,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (sikkerhetskopi)",
   "backupLost.title": "Design uten innhold",
   "backupLost.body": "{count} viser figurer på kortet sitt, men denne nettleseren har ikke lenger innholdet. Sikkerhetskopien ville lagre dem som tomme design:",
+  "backupLost.bodyOne": "1 design viser figurer på kortet sitt, men denne nettleseren har ikke lenger innholdet. Sikkerhetskopien ville lagre det som et tomt design:",
   "backupLost.hint": "Ikke lagre denne sikkerhetskopien over en eldre: en eldre sikkerhetskopi kan fortsatt inneholde disse designene. Hent dem tilbake med «Gjenopprett sikkerhetskopi» eller «Tidligere versjoner».",
   "backupLost.anyway": "Sikkerhetskopier likevel",
   "newerDesign.title": "Design fra en nyere layerling",

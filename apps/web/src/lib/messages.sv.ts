@@ -195,6 +195,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (säkerhetskopia)",
   "backupLost.title": "Designer utan innehåll",
   "backupLost.body": "{count} visar former på sitt kort, men den här webbläsaren har inte längre deras innehåll. Säkerhetskopian skulle spara dem som tomma designer:",
+  "backupLost.bodyOne": "1 design visar former på sitt kort, men den här webbläsaren har inte längre dess innehåll. Säkerhetskopian skulle spara den som en tom design:",
   "backupLost.hint": "Spara inte den här säkerhetskopian över en äldre: en äldre säkerhetskopia kan fortfarande innehålla de här designerna. Hämta tillbaka dem med ”Återställ säkerhetskopia” eller ”Tidigare versioner”.",
   "backupLost.anyway": "Säkerhetskopiera ändå",
   "newerDesign.title": "Design från en nyare layerling",

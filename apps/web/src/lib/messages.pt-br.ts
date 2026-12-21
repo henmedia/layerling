@@ -198,6 +198,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (backup)",
   "backupLost.title": "Designs sem conteúdo",
   "backupLost.body": "{count} mostram formas no cartão, mas este navegador não guarda mais o conteúdo deles. O backup os guardaria como designs vazios:",
+  "backupLost.bodyOne": "1 design mostra formas no cartão, mas este navegador não guarda mais o conteúdo dele. O backup o guardaria como um design vazio:",
   "backupLost.hint": "Não salve este backup por cima de um mais antigo: um backup mais antigo ainda pode conter esses designs. Recupere-os com \"Restaurar backup\" ou \"Versões anteriores\".",
   "backupLost.anyway": "Fazer backup mesmo assim",
   "newerDesign.title": "Projeto de um layerling mais novo",

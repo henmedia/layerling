@@ -192,6 +192,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (백업)",
   "backupLost.title": "내용이 없는 디자인",
   "backupLost.body": "{count}개는 카드에 도형이 보이지만 이 브라우저에 더 이상 내용이 없습니다. 백업에는 빈 디자인으로 들어갑니다:",
+  "backupLost.bodyOne": "디자인 1개는 카드에 도형이 보이지만 이 브라우저에 더 이상 내용이 없습니다. 백업에는 빈 디자인으로 들어갑니다:",
   "backupLost.hint": "이 백업을 이전 백업 위에 저장하지 마세요. 이전 백업에 아직 이 디자인들이 있을 수 있습니다. \"백업 복원\" 또는 \"이전 버전\"으로 되돌리세요.",
   "backupLost.anyway": "그래도 백업",
   "newerDesign.title": "더 새로운 layerling의 디자인",

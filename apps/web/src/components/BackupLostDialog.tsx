@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -36,7 +36,7 @@ export function BackupLostDialog({ names, onAnswer }: { names: string[]; onAnswe
             </button>
           </span>
         </header>
-        <p>{t("backupLost.body", { count: names.length })}</p>
+        <p>{tPlural(names.length, "backupLost.bodyOne", "backupLost.body")}</p>
         <ul className="backup-differs-names">
           {names.map((name, index) => <li key={`${index}-${name}`}>{name}</li>)}
         </ul>

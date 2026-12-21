@@ -198,6 +198,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (mentés)",
   "backupLost.title": "Tartalom nélküli tervek",
   "backupLost.body": "{count} terv kártyája alakzatokat mutat, de ez a böngésző már nem tárolja a tartalmukat. A biztonsági mentés üres tervekként őrizné meg őket:",
+  "backupLost.bodyOne": "1 terv kártyája alakzatokat mutat, de ez a böngésző már nem tárolja a tartalmát. A biztonsági mentés üres tervként őrizné meg:",
   "backupLost.hint": "Ne mentsd ezt a biztonsági mentést egy régebbi fölé: egy régebbi mentés még tartalmazhatja ezeket a terveket. Hozd vissza őket a „Biztonsági mentés visszaállítása” vagy a „Korábbi változatok” funkcióval.",
   "backupLost.anyway": "Mentés mégis",
   "newerDesign.title": "Terv egy újabb layerlingből",

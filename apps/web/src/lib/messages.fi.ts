@@ -192,6 +192,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "backupDiffers.copyName": "{name} (varmuuskopio)",
   "backupLost.title": "Suunnitelmat ilman sisältöä",
   "backupLost.body": "{count} näyttää kortissaan muotoja, mutta tässä selaimessa ei ole enää niiden sisältöä. Varmuuskopio tallentaisi ne tyhjinä suunnitelmina:",
+  "backupLost.bodyOne": "1 suunnitelma näyttää kortissaan muotoja, mutta tässä selaimessa ei ole enää sen sisältöä. Varmuuskopio tallentaisi sen tyhjänä suunnitelmana:",
   "backupLost.hint": "Älä tallenna tätä varmuuskopiota vanhemman päälle: vanhempi varmuuskopio voi vielä sisältää nämä suunnitelmat. Palauta ne toiminnolla \"Palauta varmuuskopio\" tai \"Aiemmat versiot\".",
   "backupLost.anyway": "Varmuuskopioi silti",
   "newerDesign.title": "Suunnitelma uudemmasta layerlingistä",

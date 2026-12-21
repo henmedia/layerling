@@ -199,6 +199,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "backupDiffers.copyName": "{name} (Sicherung)",
   "backupLost.title": "Entwürfe ohne Inhalt",
   "backupLost.body": "{count} zeigen auf ihrer Karte Formen, aber dieser Browser hat ihren Inhalt nicht mehr. Die Sicherung enthielte sie als leere Entwürfe:",
+  "backupLost.bodyOne": "1 Entwurf zeigt auf seiner Karte Formen, aber dieser Browser hat seinen Inhalt nicht mehr. Die Sicherung enthielte ihn als leeren Entwurf:",
   "backupLost.hint": "Speichere diese Sicherung nicht über eine ältere: Eine ältere Sicherung kann diese Entwürfe noch enthalten. Hol sie mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurück.",
   "backupLost.anyway": "Trotzdem sichern",
   "newerDesign.title": "Entwurf aus einer neueren layerling-Version",

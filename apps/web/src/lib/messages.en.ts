@@ -200,6 +200,7 @@ export const MESSAGES_EN = {
   "backupDiffers.copyName": "{name} (backup)",
   "backupLost.title": "Designs without content",
   "backupLost.body": "{count} show shapes on their card, but this browser no longer holds their content. The backup would keep them as empty designs:",
+  "backupLost.bodyOne": "1 design shows shapes on its card, but this browser no longer holds its content. The backup would keep it as an empty design:",
   "backupLost.hint": "Don't save this backup over an older one: an older backup may still hold these designs. Bring them back with \"Restore backup\" or \"Earlier versions\".",
   "backupLost.anyway": "Back up anyway",
   "newerDesign.title": "Design from a newer layerling",
