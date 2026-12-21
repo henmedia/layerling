@@ -10,6 +10,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, twenty-sixth pass, part 9 (memory in long sessions):** Memory: the see-through and flush hatch halves drawn at each plate no longer hold on to the last frame's meshes, and the flush hatch caches are let go when an edge treatment takes over the view.
+
 - **Whole-project check, twenty-sixth pass, part 1 (placing at holes):** Placing shapes at holes: a new shape snaps only to the middle of an open, visible hole (no longer beside a small cylinder, onto a back rim or an edge-on side hole), finds holes behind hidden rims and on selected exact bodies, a library shape dropped anywhere inside a large through-hole lands in its middle while one dropped into a cup still lands on its floor, Alt in Cruise updates the ghost at once, and the first move over a large design takes 5 ms instead of over a second.
 
 - **Whole-project check, twenty-sixth pass, part 8 (error texts and file checks):** Errors and files: more build errors of exact bodies (latch, pipe clamp, wall hook, brick, Braille, pulley with bearing hole, widened text) show a translated message, a .lyl file with broken sketch pictures or picture data is refused with a clear reason instead of a raw error, and tools stopped while they ran on the page no longer answer late.
