@@ -6613,6 +6613,7 @@ export const MESSAGES_EN = {
   "editor.needs.locked": "The selection is locked: unlock it first",
   "editor.needs.historyView": "Close the history view first",
   "editor.emptyHint": "Pick a shape in the ribbon above, or press Ctrl+K (or the magnifying glass under Help) and type what you are looking for.",
+  "sketch.emptyHint": "To start a sketch, click Extrude sketch, Revolve sketch or Sweep sketch in the ribbon above. The drawing tools show up then.",
   "area.ribbon": "Ribbon",
   "area.objectList": "Object list",
   "area.statusMessage": "Status message",

@@ -6369,6 +6369,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Markeringen er låst: lås den op først",
   "editor.needs.historyView": "Luk først historikken",
   "editor.emptyHint": "Vælg en form i båndet foroven, eller tryk Ctrl+K (eller luppen under Hjælp) og skriv, hvad du leder efter.",
+  "sketch.emptyHint": "For at starte en skitse skal du klikke på „Ekstrudér“, „Revolver“ eller „Sweep-skitse“ i båndet foroven. Så dukker tegneværktøjerne op.",
   "area.ribbon": "Bånd",
   "area.objectList": "Objektliste",
   "area.statusMessage": "Statusbesked",

@@ -6676,6 +6676,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "La selezione è bloccata: sblocca l'oggetto prima di continuare",
   "editor.needs.historyView": "Chiudi prima la vista della cronologia",
   "editor.emptyHint": "Scegli una forma dalla barra degli strumenti oppure premi Ctrl+K (o fai clic sulla lente d'ingrandimento sotto Aiuto) e digita ciò che cerchi.",
+  "sketch.emptyHint": "Per iniziare uno schizzo, fai clic su «Estrudi schizzo», «Ruota schizzo» o «Estrusione lungo un percorso» nella barra in alto. Poi compaiono gli strumenti di disegno.",
   "area.ribbon": "Barra degli strumenti",
   "area.objectList": "Elenco degli oggetti",
   "area.statusMessage": "Messaggio di stato",

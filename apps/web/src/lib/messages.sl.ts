@@ -5470,6 +5470,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "editor.needs.locked": "Izbor je zaklenjen: najprej ga odkleni",
   "editor.needs.historyView": "Najprej zapri zgodovino",
   "editor.emptyHint": "Izberi obliko na traku zgoraj ali pritisni Ctrl+K (ali lupo pod Pomočjo) in vpiši, kar iščeš.",
+  "sketch.emptyHint": "Skico začneš s klikom na »Iztisni skico«, »Zavrti skico« ali »Skica vzdolž poti« na traku zgoraj. Nato se prikažejo orodja za risanje.",
   "area.ribbon": "Orodna vrstica",
   "area.objectList": "Seznam objektov",
   "area.statusMessage": "Sporočilo stanja",

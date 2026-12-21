@@ -6594,6 +6594,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Pilihan dikunci: buka kunci terlebih dahulu",
   "editor.needs.historyView": "Tutup paparan sejarah terlebih dahulu",
   "editor.emptyHint": "Pilih bentuk pada reben di atas, atau tekan Ctrl+K (atau ikon kanta pembesar di bawah Bantuan) dan taip perkara yang anda cari.",
+  "sketch.emptyHint": "Untuk memulakan lakaran, klik “Ekstrusi lakaran”, “Putar lakaran” atau “Sapu lakaran” pada reben di atas. Alat lukisan akan muncul selepas itu.",
   "area.ribbon": "Reben",
   "area.objectList": "Senarai objek",
   "area.statusMessage": "Mesej status",

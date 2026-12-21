@@ -6600,6 +6600,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "A kijelölés zárolva van: előbb oldd fel",
   "editor.needs.historyView": "Előbb zárd be az előzményeket",
   "editor.emptyHint": "Válassz egy formát fent a menüszalagon, vagy nyomd meg a Ctrl+K-t (vagy a nagyítót a Súgó alatt), és írd be, mit keresel.",
+  "sketch.emptyHint": "Vázlat indításához kattints a fenti menüszalagon a(z) „Vázlat kihúzása”, „Vázlat forgatása” vagy „Pálya menti kihúzás” gombra. Utána megjelennek a rajzeszközök.",
   "area.ribbon": "Szalag",
   "area.objectList": "Objektumlista",
   "area.statusMessage": "Állapotüzenet",

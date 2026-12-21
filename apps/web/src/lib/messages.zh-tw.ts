@@ -6527,6 +6527,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "所選內容已鎖定：請先解鎖",
   "editor.needs.historyView": "請先關閉歷史記錄",
   "editor.emptyHint": "在上方功能區選擇一個形狀，或按 Ctrl+K（或「說明」下的放大鏡）並輸入你要找的內容。",
+  "sketch.emptyHint": "要開始草圖，請在上方功能區點擊「擠出草圖」「旋轉草圖」或「掃掠草圖」，之後繪圖工具就會出現。",
   "sketch.traceLoading": "正在讀取圖片…",
   "sketch.traceUnreadable": "無法讀取圖片。",
   "sketch.traceDark": "深色形狀",

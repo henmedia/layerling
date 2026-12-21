@@ -6602,6 +6602,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "選択範囲はロックされています。先にロックを解除してください",
   "editor.needs.historyView": "先に履歴を閉じてください",
   "editor.emptyHint": "上のリボンから形状を選ぶか、Ctrl+K（またはヘルプの虫眼鏡）を押してさがしているものを入力してください。",
+  "sketch.emptyHint": "スケッチを始めるには、上のリボンの「スケッチを押し出し」「スケッチを回転」「スケッチをスイープ」のいずれかをクリックします。そのあとで描画ツールが表示されます。",
   "area.ribbon": "リボン",
   "area.objectList": "オブジェクトリスト",
   "area.statusMessage": "ステータスメッセージ",

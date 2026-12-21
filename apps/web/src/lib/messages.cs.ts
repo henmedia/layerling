@@ -6797,6 +6797,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "editor.needs.locked": "Výběr je zamčený: nejprve ho odemkněte",
   "editor.needs.historyView": "Nejprve zavřete historii",
   "editor.emptyHint": "Vyberte tvar v pásu karet nahoře, nebo stiskněte Ctrl+K (či lupu pod Nápovědou) a napište, co hledáte.",
+  "sketch.emptyHint": "Skicu začnete kliknutím na „Vysunout náčrt“, „Rotovat profil náčrtu“ nebo „Náčrt podél dráhy“ v pásu karet nahoře. Poté se objeví kreslicí nástroje.",
   "area.ribbon": "Pás nástrojů",
   "area.objectList": "Seznam objektů",
   "area.statusMessage": "Stavová zpráva",

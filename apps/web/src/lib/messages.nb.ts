@@ -6594,6 +6594,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Utvalget er låst: lås det opp først",
   "editor.needs.historyView": "Lukk historikkvisningen først",
   "editor.emptyHint": "Velg en form i verktøybåndet over, eller trykk Ctrl+K (eller forstørrelsesglasset under Hjelp) og skriv inn det du leter etter.",
+  "sketch.emptyHint": "For å starte en skisse klikker du på «Ekstruder skisse», «Roter skisse» eller «Sveip skisse» i verktøybåndet over. Da dukker tegneverktøyene opp.",
   "area.ribbon": "Verktøybånd",
   "area.objectList": "Objektliste",
   "area.statusMessage": "Statusmelding",

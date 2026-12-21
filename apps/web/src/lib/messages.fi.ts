@@ -6594,6 +6594,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Valinta on lukittu: avaa lukitus ensin",
   "editor.needs.historyView": "Sulje historianäkymä ensin",
   "editor.emptyHint": "Valitse muoto yllä olevasta valintanauhasta tai paina Ctrl+K (tai suurennuslasia kohdassa Ohje) ja kirjoita etsimäsi asia.",
+  "sketch.emptyHint": "Aloita luonnos napsauttamalla yllä olevasta valintanauhasta Pursota luonnos, Pyöräytä luonnos tai Pyyhkäise luonnos. Sen jälkeen piirtotyökalut tulevat näkyviin.",
   "area.ribbon": "Valintanauha",
   "area.objectList": "Kohdeluettelo",
   "area.statusMessage": "Tilailmoitus",

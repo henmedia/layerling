@@ -6685,6 +6685,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "editor.needs.locked": "Markeringen är låst: lås upp den först",
   "editor.needs.historyView": "Stäng historikvyn först",
   "editor.emptyHint": "Välj en form i verktygsfältet ovan, eller tryck Ctrl+K (eller på förstoringsglaset under Hjälp) och skriv vad du letar efter.",
+  "sketch.emptyHint": "För att börja en skiss klickar du på ”Extrudera skiss”, ”Rotera skiss” eller ”Svep skiss” i verktygsfältet ovan. Sedan visas ritverktygen.",
   "area.ribbon": "Verktygsfält",
   "area.objectList": "Objektlista",
   "area.statusMessage": "Statusmeddelande",

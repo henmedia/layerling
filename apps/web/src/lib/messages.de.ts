@@ -6612,6 +6612,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "editor.needs.locked": "Die Auswahl ist gesperrt: entsperre sie zuerst",
   "editor.needs.historyView": "Schließe zuerst den Verlauf",
   "editor.emptyHint": "Wähle oben im Menüband eine Form, oder drücke Strg+K (oder die Lupe unter Hilfe) und tippe, was du suchst.",
+  "sketch.emptyHint": "Um eine Skizze zu beginnen, klicke oben im Menüband auf „Skizze extrudieren“, „Skizze rotieren“ oder „Skizze entlang Pfad“. Danach erscheinen die Zeichenwerkzeuge.",
   "area.ribbon": "Menüband",
   "area.objectList": "Objektliste",
   "area.statusMessage": "Statusmeldung",
