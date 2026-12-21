@@ -33,6 +33,7 @@ export function SpaceMouseSetting() {
   const driverActive = driverSettings.enabled && driver.state === "connected";
   // 3DxWare comes first, as in the editor: then the directions shown and ticked are its own.
   const activeWay: SpaceMouseWay = driverActive ? "3dx" : way;
+  const controlsVisible = supported || driverActive || activeWay === "pad";
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -94,7 +95,7 @@ export function SpaceMouseSetting() {
       )}
       <small>
         {!supported
-          ? (driverActive ? null : t("workspace.spaceMouseUnsupported"))
+          ? (driverActive ? null : names.length ? t("workspace.spaceMouseConnected", { name: names.join(", ") }) : t("workspace.spaceMouseUnsupported"))
           : failed
             ? t("workspace.spaceMouseFailed")
             : names.length
@@ -131,7 +132,7 @@ export function SpaceMouseSetting() {
           </>
         ) : null}
       </fieldset>
-      {supported || driverActive ? (
+      {controlsVisible ? (
         <fieldset className="workspace-space-mouse-invert" aria-label={t("workspace.spaceMouseInvert")}>
           <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseInvert")}</span>
           {INVERTS.map(([key, label]) => (
@@ -159,10 +160,10 @@ export function SpaceMouseSetting() {
           >
             {t("workspace.spaceMouseFlipAll")}
           </button>
-          {activeWay === "pad" ? <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseInvertPad")}</small> : null}
+          {activeWay === "pad" && supported ? <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseInvertPad")}</small> : null}
         </fieldset>
       ) : null}
-      {supported || driverActive ? (
+      {controlsVisible ? (
         <label className="workspace-range workspace-space-mouse-speed" data-help={t("workspace.spaceMouseSpeedHint")}>
           <span>{t("workspace.spaceMouseSpeed")}</span>
           <input
