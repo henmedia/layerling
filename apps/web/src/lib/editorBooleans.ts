@@ -120,49 +120,92 @@ export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   return padded;
 }
 
-/** The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces' normals, weighted by angle). */
-export function widenedCutterMesh(data: MeshData, distance: number): MeshData {
-  const keyOf = (v: Vec3) => `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
-  const welded = new Map<string, number>();
-  const slot = data.vertices.map((v) => {
-    const key = keyOf(v);
-    let id = welded.get(key);
-    if (id === undefined) { id = welded.size; welded.set(key, id); }
-    return id;
-  });
-  const normals: Vec3[] = Array.from({ length: welded.size }, () => [0, 0, 0] as Vec3);
-  for (const face of data.faces) {
-    const [a, b, c] = face.map((index) => data.vertices[index]);
-    const ab: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const ac: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const cross: Vec3 = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]];
-    const length = Math.hypot(cross[0], cross[1], cross[2]);
+/**
+ * The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces'
+ * normals, weighted by angle). When `weldByPosition` is false, the mesh's own vertex indices are used directly — e.g.
+ * for Manifold's `getMesh()`, which already shares manifold corners while keeping separate shells at a pinch corner or
+ * pinch edge distinct so opposite normals do not cancel out.
+ */
+export function widenedCutterMesh(data: MeshData, distance: number, weldByPosition = true): MeshData {
+  const vertCount = data.vertices.length;
+  let slot: Int32Array | null = null;
+  let slotCount = vertCount;
+  if (weldByPosition) {
+    const welded = new Map<string, number>();
+    slot = new Int32Array(vertCount);
+    for (let i = 0; i < vertCount; i += 1) {
+      const v = data.vertices[i];
+      const key = `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
+      let id = welded.get(key);
+      if (id === undefined) { id = welded.size; welded.set(key, id); }
+      slot[i] = id;
+    }
+    slotCount = welded.size;
+  }
+  const normals = new Float64Array(slotCount * 3);
+  for (let f = 0; f < data.faces.length; f += 1) {
+    const face = data.faces[f];
+    const i0 = face[0];
+    const i1 = face[1];
+    const i2 = face[2];
+    const a = data.vertices[i0];
+    const b = data.vertices[i1];
+    const c = data.vertices[i2];
+    const ab0 = b[0] - a[0], ab1 = b[1] - a[1], ab2 = b[2] - a[2];
+    const ac0 = c[0] - a[0], ac1 = c[1] - a[1], ac2 = c[2] - a[2];
+    const cx = ab1 * ac2 - ab2 * ac1;
+    const cy = ab2 * ac0 - ab0 * ac2;
+    const cz = ab0 * ac1 - ab1 * ac0;
+    const length = Math.hypot(cx, cy, cz);
     if (length < 1e-18) continue;
-    const unit: Vec3 = [cross[0] / length, cross[1] / length, cross[2] / length];
-    const corners = [a, b, c];
-    for (let corner = 0; corner < 3; corner += 1) {
-      const p = corners[corner];
-      const e1 = corners[(corner + 1) % 3];
-      const e2 = corners[(corner + 2) % 3];
-      const u: Vec3 = [e1[0] - p[0], e1[1] - p[1], e1[2] - p[2]];
-      const w: Vec3 = [e2[0] - p[0], e2[1] - p[1], e2[2] - p[2]];
-      const lu = Math.hypot(u[0], u[1], u[2]);
-      const lw = Math.hypot(w[0], w[1], w[2]);
-      if (lu < 1e-12 || lw < 1e-12) continue;
-      const angle = Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (lu * lw))));
-      const sum = normals[slot[face[corner]]];
-      sum[0] += unit[0] * angle;
-      sum[1] += unit[1] * angle;
-      sum[2] += unit[2] * angle;
+    const ux = cx / length, uy = cy / length, uz = cz / length;
+
+    // Corner 0 (p = a, e1 = b, e2 = c): u = ab, w = ac
+    const l01 = Math.hypot(ab0, ab1, ab2);
+    const l02 = Math.hypot(ac0, ac1, ac2);
+    if (l01 >= 1e-12 && l02 >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (ab0 * ac0 + ab1 * ac1 + ab2 * ac2) / (l01 * l02))));
+      const off = (slot ? slot[i0] : i0) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
+    }
+    // Corner 1 (p = b, e1 = c, e2 = a): u = c - b, w = a - b
+    const bc0 = c[0] - b[0], bc1 = c[1] - b[1], bc2 = c[2] - b[2];
+    const ba0 = a[0] - b[0], ba1 = a[1] - b[1], ba2 = a[2] - b[2];
+    const l11 = Math.hypot(bc0, bc1, bc2);
+    const l12 = Math.hypot(ba0, ba1, ba2);
+    if (l11 >= 1e-12 && l12 >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (bc0 * ba0 + bc1 * ba1 + bc2 * ba2) / (l11 * l12))));
+      const off = (slot ? slot[i1] : i1) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
+    }
+    // Corner 2 (p = c, e1 = a, e2 = b): u = a - c, w = b - c
+    const ca0 = a[0] - c[0], ca1 = a[1] - c[1], ca2 = a[2] - c[2];
+    const cb0 = b[0] - c[0], cb1 = b[1] - c[1], cb2 = b[2] - c[2];
+    const l21 = Math.hypot(ca0, ca1, ca2);
+    const l22 = Math.hypot(cb0, cb1, cb2);
+    if (l21 >= 1e-12 && l22 >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (ca0 * cb0 + ca1 * cb1 + ca2 * cb2) / (l21 * l22))));
+      const off = (slot ? slot[i2] : i2) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
     }
   }
-  const vertices = data.vertices.map((v, index) => {
-    const n = normals[slot[index]];
-    const length = Math.hypot(n[0], n[1], n[2]);
+  const vertices: Vec3[] = new Array(vertCount);
+  for (let index = 0; index < vertCount; index += 1) {
+    const v = data.vertices[index];
+    const off = (slot ? slot[index] : index) * 3;
+    const nx = normals[off], ny = normals[off + 1], nz = normals[off + 2];
+    const length = Math.hypot(nx, ny, nz);
     // A corner whose faces cancel out (a knife edge) stays where it is.
-    if (length < 1e-9) return v;
-    return [v[0] + (n[0] / length) * distance, v[1] + (n[1] / length) * distance, v[2] + (n[2] / length) * distance] as Vec3;
-  });
+    vertices[index] = length < 1e-9
+      ? v
+      : [v[0] + (nx / length) * distance, v[1] + (ny / length) * distance, v[2] + (nz / length) * distance];
+  }
   return { ...data, vertices };
 }
 
@@ -190,7 +233,7 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) vertices.push([mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]]);
       const faces: [number, number, number][] = [];
       for (let i = 0; i + 2 < mesh.triVerts.length; i += 3) faces.push([mesh.triVerts[i], mesh.triVerts[i + 1], mesh.triVerts[i + 2]]);
-      wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING);
+      wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING, false);
     } finally {
       disposeManifold(mesh);
     }
@@ -199,11 +242,39 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       disposeManifold(solid);
       return null;
     }
-    return { data: wide, solid };
+    // Widening multi-shell cutters (such as two solids meeting at a pinch corner or edge) makes their shells overlap
+    // slightly across the pinch; joining overlapping positive shells here prevents subtracting a self-overlapping solid
+    // (which leaves tiny pinch specks in loose-hole export) while keeping inverted loose shells intact (#1781).
+    let resultSolid = solid;
+    try {
+      const normalized = unionSplitManifoldComponents(runtime, solid);
+      const joined = normalized.solid;
+      if (joined && joined !== solid && joined.status() === "NoError" && joined.numTri() > 0 && joined.volume() <= solid.volume() + 1e-9) {
+        created.push(solid);
+        for (const item of normalized.created) {
+          if (item !== joined) created.push(item);
+        }
+        resultSolid = joined;
+        const joinedMesh = joined.getMesh();
+        let joinedData: MeshData;
+        try {
+          joinedData = manifoldMeshToMeshData(joinedMesh, data.name);
+        } finally {
+          disposeManifold(joinedMesh);
+        }
+        return { data: joinedData, solid: joined };
+      }
+      created.push(...normalized.created);
+      return { data: wide, solid };
+    } catch (error) {
+      if (!created.includes(resultSolid)) created.push(resultSolid);
+      if (!created.includes(solid)) created.push(solid);
+      throw error;
+    }
   } catch {
     return null;
   } finally {
-    created.forEach(disposeManifold);
+    Array.from(new Set(created)).forEach(disposeManifold);
   }
 }
 
