@@ -26,6 +26,8 @@ import { normalizeViewBars, VIEW_BARS_STORAGE_KEY } from "@/lib/viewBars";
 import { normalizeRibbonFold, RIBBON_FOLD_STORAGE_KEY, type RibbonFoldMap } from "@/lib/ribbonFold";
 import { normalizeRibbonToolOrder, RIBBON_TOOL_ORDER_STORAGE_KEY, type RibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { normalizeShapeColors, SHAPE_COLORS_STORAGE_KEY } from "@/lib/shapeColors";
+import { readStoredSurfaceTextureDefault, sanitizeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
+import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeToolbarSize, TOOLBAR_SIZE_STORAGE_KEY, type ToolbarSize } from "@/lib/toolbarSize";
 import { normalizeViewCubePosition, VIEW_CUBE_POSITION_STORAGE_KEY, type ViewCubePosition } from "@/lib/viewCubePosition";
 import { normalizeWorkspaceProfiles, readWorkspaceProfiles, type WorkspaceProfile } from "@/lib/workspaceProfiles";
@@ -94,6 +96,8 @@ export type BrowserSettings = {
   startCornerRulerPlace?: StartCornerRulerPlace;
   /** Automatic backup timing (snapshotMinutes, reminderDays), never the folder handle; always written, read only from a file that has it. */
   fileBackupSettings?: FileBackupSettings;
+  /** Saved default surface texture of this browser (Discussion #2676), or null when none is saved; always written, read only from a file that has it. */
+  surfaceTextureDefault?: Partial<SurfaceTextureSettings> | null;
 };
 
 export type SettingsFile = {
@@ -211,6 +215,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     startWithCornerRuler: readText(storage, START_WITH_CORNER_RULER_STORAGE_KEY) === "true",
     startCornerRulerPlace: readText(storage, START_CORNER_RULER_PLACE_STORAGE_KEY) === "plateCorner" ? "plateCorner" : "origin",
     fileBackupSettings,
+    surfaceTextureDefault: readStoredSurfaceTextureDefault(storage),
     ...(workspaceProfiles.length ? { workspaceProfiles } : {}),
     ...(confirmTabClose === null ? {} : { confirmTabClose }),
   };
@@ -263,6 +268,10 @@ export function parseSettingsFile(text: string): SettingsFile | null {
   const hasValidPrinterPlay = browser.printerPlay === null || printerPlay !== null;
   const startView = browser.startView === null ? null : normalizeDesignView(browser.startView);
   const hasValidStartView = browser.startView === null || startView !== null;
+  const surfaceTextureDefault = browser.surfaceTextureDefault === null
+    ? null
+    : sanitizeStoredSurfaceTextureDefault(browser.surfaceTextureDefault);
+  const hasValidSurfaceTextureDefault = browser.surfaceTextureDefault === null || surfaceTextureDefault !== null;
   return {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
@@ -297,6 +306,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...(isValidFileBackupSettings(browser.fileBackupSettings)
         ? { fileBackupSettings: normalizeFileBackupSettings(browser.fileBackupSettings) }
         : {}),
+      ...(hasValidSurfaceTextureDefault ? { surfaceTextureDefault } : {}),
     },
   };
 }

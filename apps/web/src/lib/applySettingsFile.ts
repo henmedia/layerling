@@ -20,6 +20,7 @@ import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
 import { setShapeColors } from "@/lib/shapeColors";
+import { writeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
@@ -68,6 +69,7 @@ export function applySettingsFile(file: SettingsFile) {
     writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
   }
   if (file.browser.fileBackupSettings) writeFileBackupSettings(file.browser.fileBackupSettings);
+  if (file.browser.surfaceTextureDefault !== undefined) writeStoredSurfaceTextureDefault(file.browser.surfaceTextureDefault);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This
   // browser's own stay in any case: when both together are more than the list holds, it is the file's new
   // ones at the end that do not fit, not your own.
