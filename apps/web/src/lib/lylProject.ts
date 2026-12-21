@@ -480,8 +480,10 @@ function finiteNumber(value: unknown, label: string) {
   return value;
 }
 
+const MAX_DATE_MS = 8.64e15;
+
 function safeTimestamp(value: number, fallback: number) {
-  return Number.isFinite(value) && value > 0 ? value : fallback;
+  return Number.isFinite(value) && value > 0 && value <= MAX_DATE_MS ? value : fallback;
 }
 
 function safeIsoTimestamp(value: number, fallback: number) {
@@ -1596,7 +1598,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       stateId,
       selectedObjectIds: [...entry.selectedIds],
       ...(entry.placementWorkplane ? { workplane: entry.placementWorkplane } : {}),
-      ...(typeof entry.at === "number" && Number.isFinite(entry.at) ? { recordedAt: new Date(entry.at).toISOString() } : {}),
+      ...(typeof entry.at === "number" && Number.isFinite(entry.at) && Math.abs(entry.at) <= MAX_DATE_MS ? { recordedAt: new Date(entry.at).toISOString() } : {}),
       ...(entry.plateChange ? { plates: entry.plateChange } : {}),
     });
   }
