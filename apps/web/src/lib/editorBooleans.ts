@@ -225,7 +225,8 @@ function padsByMeshExtent(shape: WorkplaneShape): boolean {
   return shape.kind === "bearing"
     || shape.kind === "pulley"
     || shape.kind === "gridfinity"
-    || shape.kind === "skadis";
+    || shape.kind === "skadis"
+    || shape.kind === "braille";
 }
 
 function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
