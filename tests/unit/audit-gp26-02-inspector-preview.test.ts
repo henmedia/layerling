@@ -302,4 +302,111 @@ describe("audit gp26-02: inspector colour preview fixes", () => {
     firePointer(swatch, "pointerenter", "mouse", 0);
     expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
   });
+
+  it("leaves zero window, document, or preview listeners behind across 50 open/hover/close cycles in ShapeInspector and SelectionInspector", () => {
+    const winCounts = new Map<string, number>();
+    const docCounts = new Map<string, number>();
+    const origWinAdd = window.addEventListener.bind(window);
+    const origWinRemove = window.removeEventListener.bind(window);
+    const origDocAdd = document.addEventListener.bind(document);
+    const origDocRemove = document.removeEventListener.bind(document);
+
+    const winAddSpy = vi.spyOn(window, "addEventListener").mockImplementation((type, listener, options) => {
+      winCounts.set(type, (winCounts.get(type) ?? 0) + 1);
+      return origWinAdd(type, listener, options);
+    });
+    const winRemoveSpy = vi.spyOn(window, "removeEventListener").mockImplementation((type, listener, options) => {
+      winCounts.set(type, (winCounts.get(type) ?? 0) - 1);
+      return origWinRemove(type, listener, options);
+    });
+    const docAddSpy = vi.spyOn(document, "addEventListener").mockImplementation((type, listener, options) => {
+      docCounts.set(type, (docCounts.get(type) ?? 0) + 1);
+      return origDocAdd(type, listener, options);
+    });
+    const docRemoveSpy = vi.spyOn(document, "removeEventListener").mockImplementation((type, listener, options) => {
+      docCounts.set(type, (docCounts.get(type) ?? 0) - 1);
+      return origDocRemove(type, listener, options);
+    });
+
+    try {
+      const box1 = makeBox("leak-1", "#3b82f6");
+      const box2 = makeBox("leak-2", "#22c55e", { x: 30 });
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+
+      act(() => {
+        root!.render(createElement(ShapeInspector, {
+          shape: box1,
+          snap: DEFAULT_SNAP_GRID,
+          snapOpen: false,
+          workspace: DEFAULT_WORKPLANE_WORKSPACE,
+          onUpdate: () => {},
+          onSnapChange: () => {},
+          onSnapOpenChange: () => {},
+        }));
+      });
+      const baseBlur = winCounts.get("blur") ?? 0;
+      const baseKeydown = winCounts.get("keydown") ?? 0;
+      const baseVis = docCounts.get("visibilitychange") ?? 0;
+      const baseFocusIn = docCounts.get("focusin") ?? 0;
+
+      for (let cycle = 0; cycle < 25; cycle += 1) {
+        act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+        const buttons = container.querySelectorAll<HTMLButtonElement>(".color-card > .color-grid > button");
+        for (let i = 0; i < 6; i += 1) {
+          firePointer(buttons[i], "pointerenter", "mouse", 0);
+        }
+        act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+      }
+      expect(winCounts.get("blur") ?? 0).toBe(baseBlur);
+      expect(winCounts.get("keydown") ?? 0).toBe(baseKeydown);
+      expect(docCounts.get("visibilitychange") ?? 0).toBe(baseVis);
+      expect(docCounts.get("focusin") ?? 0).toBe(baseFocusIn);
+
+      act(() => {
+        root!.render(createElement(SelectionInspector, {
+          shapes: [box1, box2],
+          onSetHole: () => {},
+          onSetColor: () => {},
+          onToggleLocked: () => {},
+          workspace: DEFAULT_WORKPLANE_WORKSPACE,
+          snap: DEFAULT_SNAP_GRID,
+          snapOpen: false,
+          onSnapChange: () => {},
+          onSnapOpenChange: () => {},
+        }));
+      });
+      const selBlur = winCounts.get("blur") ?? 0;
+      const selKeydown = winCounts.get("keydown") ?? 0;
+      const selVis = docCounts.get("visibilitychange") ?? 0;
+      const selFocusIn = docCounts.get("focusin") ?? 0;
+
+      for (let cycle = 0; cycle < 25; cycle += 1) {
+        act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+        const buttons = container.querySelectorAll<HTMLButtonElement>(".color-card > .color-grid > button");
+        for (let i = 0; i < 6; i += 1) {
+          firePointer(buttons[i], "pointerenter", "mouse", 0);
+        }
+        act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+      }
+      expect(winCounts.get("blur") ?? 0).toBe(selBlur);
+      expect(winCounts.get("keydown") ?? 0).toBe(selKeydown);
+      expect(docCounts.get("visibilitychange") ?? 0).toBe(selVis);
+      expect(docCounts.get("focusin") ?? 0).toBe(selFocusIn);
+
+      // Unmounting leaves zero colour-preview listeners registered.
+      act(() => root!.unmount());
+      root = null;
+      expect(winCounts.get("blur") ?? 0).toBe(0);
+      expect(winCounts.get("keydown") ?? 0).toBe(0);
+      expect(docCounts.get("visibilitychange") ?? 0).toBe(0);
+      expect(docCounts.get("focusin") ?? 0).toBe(0);
+    } finally {
+      winAddSpy.mockRestore();
+      winRemoveSpy.mockRestore();
+      docAddSpy.mockRestore();
+      docRemoveSpy.mockRestore();
+    }
+  });
 });

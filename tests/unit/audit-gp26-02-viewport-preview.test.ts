@@ -1,17 +1,47 @@
 import { readFileSync } from "node:fs";
+import manifoldModule from "manifold-3d";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   applySectionClipping,
+  flushGroupDisplayMerges,
+  onGroupDisplayReady,
   rebuildShapes,
   setShapeColorPreview,
+  sharedLineMaterialCache,
+  syncFlushHatchOverlay,
   syncSectionCapColorPreview,
+  TRANSPARENT_SOLID_OPACITY,
   withColorPreviewSuspended,
 } from "@/components/workplane/viewportShapeObjects";
-import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import {
+  disposeChildren,
+  pruneUnusedSharedViewportResources,
+  sharedShapeGeometryCache,
+  sharedShapeMaterialCache,
+  type ThreeState,
+} from "@/components/workplane/ViewportOverlays";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
+import { paintStrokeAt } from "@/lib/paintMesh";
+import { SHAPE_FINISHES } from "@/lib/shapeFinish";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+
+const kernel = vi.hoisted(() => ({ runtime: null as Promise<unknown> | null }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: () => kernel.runtime,
+}));
+
+beforeAll(async () => {
+  const runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+  kernel.runtime = Promise.resolve(runtime);
+});
 
 const boxAsset = toolbarShapeAssets.find((entry) => entry.kind === "box")!;
 
@@ -94,6 +124,7 @@ describe("audit gp26-02: viewport colour preview fixes", () => {
     expect(materialColorsHex(boxMesh)).toEqual(["#3b82f6"]);
     expect(plateMesh.material).toBe(plateMaterialBefore);
     expect(holeMesh.material).toBe(holeMaterialBefore);
+    disposeChildren(state.shapeLayer);
   });
 
   it("drops activeColorPreview when no visible colourable shape matches so unhiding later does not apply a stale preview", () => {
@@ -108,6 +139,7 @@ describe("audit gp26-02: viewport colour preview fixes", () => {
     rebuildShapes(state, [shownBox], ["hidden-1"]);
     const [mesh] = surfaceMeshes(state.shapeRecords.get("hidden-1")!.object);
     expect(materialColorsHex(mesh)).toEqual(["#3b82f6"]);
+    disposeChildren(state.shapeLayer);
   });
 
   it("has no dead activeColorPreview restore inside the useOfficialModifierRendering branch", () => {
@@ -196,5 +228,155 @@ describe("audit gp26-02: viewport colour preview fixes", () => {
 
     setShapeColorPreview(state, null, shapes);
     applySectionClipping(state, null);
+    disposeChildren(state.shapeLayer);
+  });
+
+  it("preserves transparent finishes, section clipping planes, and FlushHatch overlay across swatch hovers and restores", () => {
+    const state = viewState();
+    const finishes = SHAPE_FINISHES;
+    const boxes = finishes.map((finish, index) =>
+      makeBox(`fin-${finish}`, "#3b82f6", { x: index * 20, transparent: true, finish }),
+    );
+    // Second box flush with the first (same top at y=20, touching at x=10) so FlushHatch builds an overlay.
+    const flushNeighbor = makeBox("flush-neighbor", "#22c55e", { x: 20, z: 0 });
+    const shapes = [...boxes, flushNeighbor];
+    const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
+    rebuildShapes(state, shapes, [boxes[0].id]);
+    applySectionClipping(state, plane);
+    syncFlushHatchOverlay(state, true, [boxes[0].id]);
+    const hatchBefore = state.flushHatchLayer.children[0];
+    expect(hatchBefore).toBeTruthy();
+
+    for (const box of boxes) {
+      rebuildShapes(state, shapes, [box.id]);
+      const [mesh] = surfaceMeshes(state.shapeRecords.get(box.id)!.object);
+      const before = mesh.material as THREE.MeshStandardMaterial;
+      expect(before.transparent).toBe(true);
+      expect(before.opacity).toBeCloseTo(TRANSPARENT_SOLID_OPACITY, 5);
+      expect(before.depthWrite).toBe(false);
+      expect(before.clippingPlanes).toEqual([plane]);
+
+      setShapeColorPreview(state, { ids: [box.id], color: "#ef4444" }, shapes);
+      const during = mesh.material as THREE.MeshStandardMaterial;
+      expect(`#${during.color.getHexString()}`).toBe("#ef4444");
+      expect(during.transparent).toBe(true);
+      expect(during.opacity).toBeCloseTo(TRANSPARENT_SOLID_OPACITY, 5);
+      expect(during.depthWrite).toBe(false);
+      expect(during.roughness).toBe(before.roughness);
+      expect(during.metalness).toBe(before.metalness);
+      expect(during.envMap).toBe(before.envMap);
+      expect(during.polygonOffset).toBe(before.polygonOffset);
+      expect(during.polygonOffsetUnits).toBe(before.polygonOffsetUnits);
+      expect(during.clippingPlanes).toEqual([plane]);
+
+      setShapeColorPreview(state, null, shapes);
+      const after = mesh.material as THREE.MeshStandardMaterial;
+      expect(after).toBe(before);
+      expect(after.clippingPlanes).toEqual([plane]);
+    }
+
+    // FlushHatch overlay stays intact and cached across swatch hover cycles.
+    syncFlushHatchOverlay(state, true, [boxes[0].id]);
+    expect(state.flushHatchLayer.children[0]).toBe(hatchBefore);
+
+    // Turning section clipping off clears clippingPlanes on cached preview materials too.
+    applySectionClipping(state, null);
+    for (const entry of sharedShapeMaterialCache.values()) {
+      expect(entry.material.clippingPlanes).toBeNull();
+    }
+    disposeChildren(state.shapeLayer);
+    disposeChildren(state.flushHatchLayer);
+  });
+
+  it("keeps active hover preview when an async group merge completes (onGroupDisplayReady) and restores vertex colours on leave", async () => {
+    const state = viewState();
+    const partA = makeBox("ag-a", "#d41721", { x: -5 });
+    const partB = makeBox("ag-b", "#0098c7", { x: 5 });
+    const built = await buildGroupedShapeFromSelection([partA, partB], 100_000);
+    const plainGroup = canonicalizeShape({
+      ...built.group!,
+      id: "async-group-1",
+      multicolor: true,
+    });
+    expect(plainGroup.importedMesh).toBeUndefined();
+
+    let readyEvents = 0;
+    const offReady = onGroupDisplayReady(() => {
+      readyEvents += 1;
+      rebuildShapes(state, [plainGroup], [plainGroup.id]);
+    });
+    vi.useFakeTimers();
+    try {
+      // Initial rebuild renders separate parts while the 250ms merge timer is pending.
+      rebuildShapes(state, [plainGroup], [plainGroup.id]);
+      const separateBefore = surfaceMeshes(state.shapeRecords.get(plainGroup.id)!.object);
+      expect(separateBefore).toHaveLength(2);
+
+      // User hovers green swatch while the group is still in separate-parts form.
+      setShapeColorPreview(state, { ids: [plainGroup.id], color: "#22c55e" }, [plainGroup]);
+      expect(materialColorsHex(separateBefore[0])).toEqual(["#22c55e"]);
+      expect(materialColorsHex(separateBefore[1])).toEqual(["#22c55e"]);
+
+      // Timer fires runGroupMerges -> onGroupDisplayReady -> rebuildShapes.
+      vi.advanceTimersByTime(300);
+      expect(readyEvents).toBe(1);
+      const mergedMeshes = surfaceMeshes(state.shapeRecords.get(plainGroup.id)!.object);
+      expect(mergedMeshes).toHaveLength(1);
+      expect(mergedMeshes[0].geometry.getAttribute("color")).toBeTruthy();
+      expect((mergedMeshes[0].material as THREE.MeshStandardMaterial).vertexColors).toBe(false);
+      expect(materialColorsHex(mergedMeshes[0])).toEqual(["#22c55e"]);
+
+      // Leaving restores multicolor vertex colours cleanly on the merged mesh.
+      setShapeColorPreview(state, null, [plainGroup]);
+      expect((mergedMeshes[0].material as THREE.MeshStandardMaterial).vertexColors).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      offReady();
+      flushGroupDisplayMerges();
+      disposeChildren(state.shapeLayer);
+    }
+  });
+
+  it("caps shared material cache, balances refcounts, and allocates zero geometries or line materials across 300 distinct hovers", () => {
+    const state = viewState();
+    const plain = makeBox("soak-plain", "#3b82f6", { finish: "metal", transparent: true });
+    const stroke = paintStrokeAt(makeBox("soak-paint", "#22c55e", { x: 30 }), { x: 0, y: 20, z: 0 }, { x: 0, y: 1, z: 0 }, { ...DEFAULT_PAINT_TOOL, mode: "fill", color: "#facc15" });
+    const painted = { ...makeBox("soak-paint", "#22c55e", { x: 30 }), paint: [stroke!] };
+    const bundle = canonicalizeShape({
+      ...makeBox("soak-bundle", "#888888", { x: 60 }),
+      kind: "group",
+      groupOperation: "bundle",
+      multicolor: true,
+      groupedShapes: [makeBox("sb-1", "#3b82f6"), makeBox("sb-2", "#a855f7", { x: 25 })],
+    } as WorkplaneShape);
+    const shapes = [plain, painted, bundle];
+    rebuildShapes(state, shapes, [plain.id, painted.id, bundle.id]);
+    pruneUnusedSharedViewportResources();
+
+    const totalUsers = () => Array.from(sharedShapeMaterialCache.values()).reduce((sum, entry) => sum + entry.users, 0);
+    const usersBefore = totalUsers();
+    const geomCountBefore = sharedShapeGeometryCache.size;
+    const lineMatCountBefore = sharedLineMaterialCache.size;
+
+    let maxCacheSize = sharedShapeMaterialCache.size;
+    for (let i = 0; i < 300; i += 1) {
+      const hex = `#${((i * 7919) & 0xffffff).toString(16).padStart(6, "0")}`;
+      setShapeColorPreview(state, { ids: [plain.id, painted.id, bundle.id], color: hex }, shapes);
+      if (sharedShapeMaterialCache.size > maxCacheSize) maxCacheSize = sharedShapeMaterialCache.size;
+    }
+    setShapeColorPreview(state, null, shapes);
+
+    // LRU cap stays bounded at MAX_SHARED_SHAPE_MATERIALS (128), refcounts match baseline exactly,
+    // and zero new geometries or line materials are created.
+    expect(maxCacheSize).toBeLessThanOrEqual(128);
+    expect(sharedShapeMaterialCache.size).toBeLessThanOrEqual(128);
+    expect(totalUsers()).toBe(usersBefore);
+    expect(sharedShapeGeometryCache.size).toBe(geomCountBefore);
+    expect(sharedLineMaterialCache.size).toBe(lineMatCountBefore);
+
+    // Disposing shapes and pruning leaves zero retained materials in the cache.
+    disposeChildren(state.shapeLayer);
+    pruneUnusedSharedViewportResources();
+    expect(sharedShapeMaterialCache.size).toBe(0);
   });
 });
