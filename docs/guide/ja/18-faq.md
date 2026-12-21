@@ -130,6 +130,12 @@ Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にあ
 
 くわしくは：[外観：ビュー](chapter:view-and-workplane#appearance-the-view)
 
+### ビューキューブの面をクリックするとビューが固定されます。すぐ自由に回転させるには？
+
+初期設定では、ビューキューブの面をクリックするか [[1]]〜[[6]] キーを押すと、[[Esc]] やキューブ上の鍵アイコン、同じ面の再クリックで解除するまでその面に平行投影で固定されます。その面に向いたあとすぐ自由に回転したい場合は、設定を開いて {{ui:workspace.appearance}} の {{ui:workspace.viewCubeLocksSideView}} をオフにしてください。このブラウザのすべてのデザインに適用されます。
+
+くわしくは：[外観：ビュー](chapter:view-and-workplane#appearance-the-view)
+
 ### 同一平面の2つの面がちらつくのはなぜですか？また、面が揃っているか確認するには？
 
 設定を開き、{{ui:workspace.appearance}} の {{ui:workspace.flushFaces}} を確認してください。既定は {{ui:workspace.flushFacesHatch}} で、同一平面のちらつきを防ぎつつ、選択中の立体と他の表示中立体との重なる平面を落ち着いた斜線で示します（20,000 三角形を超える非常に細かいメッシュは対象外）。記号なしの落ち着いた表示にしたいときは {{ui:workspace.flushFacesCalm}} を、以前のようなちらつきを戻したいときは {{ui:workspace.flushFacesFlicker}}（グラフィックカードやブラウザーによって見え方が異なります）を選んでください。

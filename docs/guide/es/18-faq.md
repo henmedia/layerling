@@ -130,6 +130,12 @@ Superior siempre gira la vista para que el frente de la placa quede abajo. Si an
 
 Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
+### Al hacer clic en una cara del cubo de vista la vista queda bloqueada. ¿Cómo la giro libremente?
+
+Por defecto, un clic en una cara del cubo de vista o las teclas [[1]] a [[6]] mantienen la vista plana en ese lado hasta que la sueltas con [[Esc]], el candado del cubo o la misma cara otra vez. Si prefieres girar la vista libremente de inmediato, abre los ajustes y bajo {{ui:workspace.appearance}} desactiva {{ui:workspace.viewCubeLocksSideView}}. Vale para todos los diseños de este navegador.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
+
 ### ¿Por qué parpadean dos caras enrasadas o cómo veo si dos caras están enrasadas?
 
 Abre los ajustes y busca {{ui:workspace.flushFaces}} en {{ui:workspace.appearance}}. De forma predeterminada está en {{ui:workspace.flushFacesHatch}}, que evita el parpadeo de las caras enrasadas y resalta con un rayado diagonal tranquilo las caras planas superpuestas de los cuerpos seleccionados frente a todos los demás cuerpos visibles (se omiten las mallas muy finas de más de 20.000 triángulos). Elige {{ui:workspace.flushFacesCalm}} si prefieres una vista estable sin ninguna marca, o {{ui:workspace.flushFacesFlicker}} para recuperar el parpadeo anterior (que varía según la tarjeta gráfica y el navegador).

@@ -130,6 +130,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
 
+### 点击视图立方体的侧面后会锁定视图，如何自由旋转？
+
+默认情况下，点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击立方体上的锁图标或再次点击同一侧面解除。如果希望转向后立即自由旋转，请打开设置，在 {{ui:workspace.appearance}} 下关闭 {{ui:workspace.viewCubeLocksSideView}}。适用于此浏览器中的所有设计。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
 ### 为什么两个共面表面会闪烁，或者如何看出两个面处于同一平面？
 
 打开设置，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。默认设置为 {{ui:workspace.flushFacesHatch}}，既可防止共面表面闪烁，又会用平稳的斜向剖面线标出所选物体与所有其他可见物体重叠的平面（超过 20,000 个三角形的非常精细的网格会被跳过）。如果希望画面稳定且不显示任何标记，请选择 {{ui:workspace.flushFacesCalm}}；选择 {{ui:workspace.flushFacesFlicker}} 则恢复之前的闪烁效果（因显卡和浏览器而异）。

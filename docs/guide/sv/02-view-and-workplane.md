@@ -43,7 +43,7 @@ Kuben uppe till vänster visar varifrån du tittar. Ett klick på någon av dess
 
 Dra i kuben för att vrida vyn runt modellen, på samma sätt som med höger musknapp. När inget är markerat vrider också piltangenterna vyn: 15° per tryck, 90° med [[Shift]]. De vrider modellen åt det håll pilen pekar – [[→]] vrider framsidan åt höger, [[↑]] lutar framsidan uppåt. Håller du [[Ctrl]] nere glider vyn över skärmen i stället: en tiondel av bilden per tryck, halva bilden med [[Shift]]. Modellen rör sig åt det håll pilen pekar. Är något markerat flyttar pilarna i stället det markerade; klicka på tom yta först om du vill vrida vyn. På pekskärm fungerar allt detta med ett finger utan att du behöver slå på {{ui:camera.touchRotate}}.
 
-Ett klick på en sida av kuben, eller en av tangenterna [[1]] till [[6]], låser också vyn till den sidan, så att delar kan riktas in: sidan visas platt, utan perspektiv, och vyn vrids inte längre; panorering och zoom fungerar fortfarande. Ett lås i kubens hörn visar det. [[Esc]], ett klick på låset eller samma sida en gång till går tillbaka till vyn du hade innan. {{ui:camera.home}}, ett hörn eller en kant av kuben, att dra i kuben och piltangenterna häver den också, utan att gå tillbaka.
+Ett klick på en sida av kuben, eller en av tangenterna [[1]] till [[6]], låser också vyn till den sidan, så att delar kan riktas in: sidan visas platt, utan perspektiv, och vyn vrids inte längre; panorering och zoom fungerar fortfarande. Ett lås i kubens hörn visar det. [[Esc]], ett klick på låset eller samma sida en gång till går tillbaka till vyn du hade innan. {{ui:camera.home}}, ett hörn eller en kant av kuben, att dra i kuben och piltangenterna häver den också, utan att gå tillbaka. Om du i stället vill rotera vyn fritt direkt stänger du av {{ui:workspace.viewCubeLocksSideView}} i inställningarna under {{ui:workspace.appearance}}.
 
 ### Vyfältet
 
@@ -280,6 +280,8 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 {{ui:workspace.showHoverHints}}: de små skyltar som visas när musen vilar på en knapp, ett handtag eller en pil. Avstängda uteblir de överallt; frågetecknen och kommandosökningen ([[Ctrl]]+[[K]]) förklarar fortfarande verktygen. När de är avstängda behåller {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedanför hjälptexterna i verktygsfältet, vyfältet och fönstren och tar bort dem bara över 3D-vyn och skissen.
 
 {{ui:workspace.viewCubeKeepsTurn}}: ett klick på Ovan eller Under på vykuben, eller tangenterna 5 och 6, tittar rakt ned eller upp och låter vyn vara vriden som den står, avrundad till närmaste kvarts varv. Tittade du på plattan från höger stannar högersidan nederst. Avstängt, som från början, ligger framsidan alltid nederst.
+
+{{ui:workspace.viewCubeLocksSideView}}: på som standard, så ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] håller vyn platt mot den sidan tills du släpper den med [[Esc]], låset eller samma sida igen. Avstängt vrids vyn dit och kan roteras fritt direkt. Gäller alla designer i den här webbläsaren.
 
 {{ui:workspace.startView}} ställer in vinkeln som en ny design öppnas i och som {{ui:camera.home}} går tillbaka till. Vrid och zooma vyn som du vill ha den och klicka på {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} återställer den vanliga vyn snett framifrån höger. Det gäller för varje design i den här webbläsaren. En design som du öppnar igen öppnas ändå som du lämnade den.
 

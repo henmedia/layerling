@@ -43,7 +43,7 @@ The cube in the top left shows where you are looking. A click on one of its side
 
 Drag the cube to turn the view around, just like dragging with the right mouse button. With nothing selected, the arrow keys turn the view as well: 15° a press, 90° with [[Shift]]. They turn the model the way they point - [[→]] turns its front to the right, [[↑]] tilts its front upwards. With [[Ctrl]] held, the arrows slide the view across the screen instead: a tenth of the picture a press, half of it with [[Shift]] as well. The model moves the way they point. If something is selected, the arrows move it; click on empty space first to turn the view. On a touch screen this works with one finger, without switching on {{ui:camera.touchRotate}}.
 
-A click on a side of the cube, or one of the keys [[1]] to [[6]], also holds the view to that side, for lining parts up: the side is shown flat, without perspective, and the view does not turn; sliding and zooming still work. A lock on the corner of the cube shows it. [[Esc]], a click on the lock or the same side once more go back to the view you had before. {{ui:camera.home}}, a corner or an edge of the cube, a drag on the cube and the arrow keys end it too, without going back.
+A click on a side of the cube, or one of the keys [[1]] to [[6]], also holds the view to that side, for lining parts up: the side is shown flat, without perspective, and the view does not turn; sliding and zooming still work. A lock on the corner of the cube shows it. [[Esc]], a click on the lock or the same side once more go back to the view you had before. {{ui:camera.home}}, a corner or an edge of the cube, a drag on the cube and the arrow keys end it too, without going back. To orbit freely right away instead, switch off {{ui:workspace.viewCubeLocksSideView}} in the settings under {{ui:workspace.appearance}}.
 
 ### The view bar
 
@@ -280,6 +280,8 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 {{ui:workspace.showHoverHints}}: the small labels that appear when the mouse rests on a button, a handle or an arrow. Switched off, they stay away everywhere; the question marks and the command search ([[Ctrl]]+[[K]]) still explain the tools. With them off, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} below keeps the labels in the ribbon, the view bar and the windows and takes them away only over the 3D view and the sketch.
 
 {{ui:workspace.viewCubeKeepsTurn}}: a click on Top or Bottom of the view cube, or the keys 5 and 6, looks straight down or up and keeps the view turned as it stands, rounded to the nearest quarter turn. If you were looking at the plate from the right, the right side stays at the bottom. Off, as it starts, the front is always at the bottom.
+
+{{ui:workspace.viewCubeLocksSideView}}: on by default, so a click on a side of the view cube, or the keys [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the lock or the same side again. Switched off, the view turns to that side and stays free to orbit right away. Holds for every design in this browser.
 
 {{ui:workspace.startView}} sets the angle a new design opens in and {{ui:camera.home}} goes back to. Turn and zoom the view the way you like it, then click {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} brings back the usual view from the front right. It holds for every design in this browser. A design you open again still opens the way you left it.
 

@@ -130,6 +130,12 @@ Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses p
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
+### Kliknutí na stranu kostky pohledu pohled zamkne. Jak jím volně otáčet?
+
+Ve výchozím stavu kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
+
+Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
 ### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
 
 Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváš přednost klidnému zobrazení bez jakýchkoli značek, zvol {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
