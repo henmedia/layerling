@@ -435,11 +435,11 @@ function geometryLocalBox(geometry: THREE.BufferGeometry): THREE.Box3 | null {
   let box: THREE.Box3 | null;
   if (!cached && version === 0 && geometry.boundingBox) {
     box = geometry.boundingBox.clone();
-  } else if (!cached && version === 0) {
+  } else if (position instanceof THREE.BufferAttribute && (cached || version !== 0)) {
+    box = new THREE.Box3().setFromBufferAttribute(position);
+  } else {
     geometry.computeBoundingBox();
     box = geometry.boundingBox ? geometry.boundingBox.clone() : null;
-  } else {
-    box = new THREE.Box3().setFromBufferAttribute(position);
   }
   tapeGeometryBoxCache.set(geometry, { position, version, box });
   return box;
