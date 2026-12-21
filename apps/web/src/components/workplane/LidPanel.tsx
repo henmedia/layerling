@@ -6,6 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
+import { MAX_LID_GASKET_DEPTH, MAX_LID_GASKET_RISE, MAX_LID_GASKET_WIDTH, MIN_LID_GASKET_DEPTH, MIN_LID_GASKET_RISE, MIN_LID_GASKET_WIDTH, lidGasketRim, lidGasketRing } from "@/lib/lidGasket";
 import { MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH } from "@/lib/lidHookClasp";
 import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
@@ -74,6 +75,7 @@ import {
   hingeKnuckleRadius,
   lidClickBumpsOnFits, LID_CLICK_BUMPS_ON, lidClickBumpsFit,
   lidFlipTopFits,
+  lidGasketFits,
   lidHandleFits,
   lidHingeStyle,
   lidLatchesFit,
@@ -277,6 +279,9 @@ export function LidPanel({
   const frameNeeds = slideFrameNeeded(settings);
   // Latches go on a plug or flat lid whose plate lies on the rim; a pivot lid lies in the opening.
   const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
+  // A gasket lies in a rim the lid's plate presses on; its ring as it comes out of the settings.
+  const gasketFits = lidGasketFits(settings);
+  const gasketRing = lidGasketRing({ width: settings.gasketWidth, depth: settings.gasketDepth, rise: settings.gasketRise });
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel lid-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -1109,6 +1114,19 @@ export function LidPanel({
             <span className="shell-openings-summary">{t(settings.latchInPlace && !settings.stackTop ? "lid.latchInPlaceHint" : settings.hinge ? "lid.latchHintHinge" : "lid.latchHint", { pin: millimetres(Math.round(2 * lidLatchMeasures(settings.latchWidth, settings.latchGrip).pin * 10) / 10) })}</span>
           </>)}
         </>) : null}
+      </>) : null}
+
+      {/* A gasket: a groove all round in the rim and a soft ring for it, a part of its own beside the lid. */}
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={settings.gasket && gasketFits} disabled={busy || !gasketFits} onChange={(event) => onChange({ gasket: event.target.checked })} data-testid="lid-gasket" />
+        <span>{t("lid.gasket")}</span>
+      </label>
+      {settings.gasket && !gasketFits ? <span className="shell-openings-summary">{t("lid.error.gasketType")}</span> : null}
+      {settings.gasket && gasketFits ? (<>
+        <EdgeModifierSlider label={t("lid.gasketWidth")} value={settings.gasketWidth} min={MIN_LID_GASKET_WIDTH} max={MAX_LID_GASKET_WIDTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketWidth: value })} />
+        <EdgeModifierSlider label={t("lid.gasketDepth")} value={settings.gasketDepth} min={MIN_LID_GASKET_DEPTH} max={MAX_LID_GASKET_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketDepth: value })} />
+        <EdgeModifierSlider label={t("lid.gasketRise")} value={settings.gasketRise} min={MIN_LID_GASKET_RISE} max={MAX_LID_GASKET_RISE} step={0.05} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketRise: value })} />
+        <span className="shell-openings-summary" data-testid="lid-gasket-hint">{t("lid.gasketHint", { width: millimetres(Math.round(gasketRing.width * 100) / 100), height: millimetres(Math.round(gasketRing.height * 100) / 100), wall: millimetres(Math.round(lidGasketRim(settings.gasketWidth) * 100) / 100) })}</span>
       </>) : null}
 
       <label className="edge-modifier-field offset-copy">
