@@ -4439,7 +4439,10 @@ export function WorkplaneViewport({
       modifierActive,
       placementWorkplaneRef.current,
     );
-    if (threeRef.current) threeRef.current.needsRender = true;
+    if (threeRef.current) {
+      syncFlushHatchOverlay(threeRef.current, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current);
+      threeRef.current.needsRender = true;
+    }
   }, [modifierActive, renderSelectionIds, shapeOutlineIds]);
 
   useEffect(() => {
@@ -7645,6 +7648,9 @@ export function WorkplaneViewport({
     setRotationReadout(null);
     if (threeRef.current) {
       setSelectionHelpersVisible(threeRef.current, true);
+      if (transform.hasMoved) {
+        syncFlushHatchOverlay(threeRef.current, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current);
+      }
       threeRef.current.controls.enabled = true;
       threeRef.current.needsRender = true;
     }
@@ -10736,6 +10742,7 @@ export function WorkplaneViewport({
       if (threeRef.current) {
         const previewShapes = previewShapesForDrag(shapesRef.current, drag);
         updateSelectedGroundFootprintPreviews(threeRef.current, drag);
+        syncFlushHatchOverlay(threeRef.current, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current, true);
         syncTransformOverlay(
           threeRef.current,
           previewShapes,
@@ -10891,6 +10898,9 @@ export function WorkplaneViewport({
       clearMoveDimensions();
       if (state) {
         syncObjectSnapGuides(state, [], 0);
+        if (drag.started) {
+          syncFlushHatchOverlay(state, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current);
+        }
       }
     }
     if (state) state.needsRender = true;
@@ -10926,6 +10936,9 @@ export function WorkplaneViewport({
       if (state) {
         syncObjectSnapGuides(state, [], 0);
         setSelectionHelpersVisible(state, true);
+        if (transform.hasMoved) {
+          syncFlushHatchOverlay(state, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current);
+        }
         state.controls.enabled = true;
         state.needsRender = true;
       }
@@ -11298,6 +11311,9 @@ export function WorkplaneViewport({
       setBodyDragAxisLock(null);
       setSegmentPaused(false);
       if (state) {
+        if (drag.started) {
+          syncFlushHatchOverlay(state, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current);
+        }
         syncMoveDimensionOverlay(
           state,
           moveDimensionSessionRef.current,
