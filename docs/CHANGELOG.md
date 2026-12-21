@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
+
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
 - **Whole-project check, twenty-sixth pass, part 10 (guide and translations):** Guide and translations: the cone's Bottom Radius is named so in every language and in the AI tools, the view cube side lock is found by the settings search and explained in the guide with a new FAQ entry, and the German, Dutch and Slovenian guides describe the hole-centre snap and the browser-wide flush faces.

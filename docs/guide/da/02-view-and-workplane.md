@@ -239,7 +239,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.holeOpacity}} nedenunder bestemmer, hvor tæt huller tegnes, fra 10 til 90 procent. Lavere viser bedre, hvor et hul rører et legeme. Fra start er den automatisk: 52 procent, eller 72 med {{ui:workspace.strongHoles}}; et dobbeltklik på skyderen går tilbage dertil.
 
-{{ui:workspace.flushFaces}} styrer, hvordan flader i samme plan tegnes. {{ui:workspace.flushFacesHatch}} (standard) holder visningen rolig og markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering; buede flader og meget fine net med over 20.000 trekanter springes over. {{ui:workspace.flushFacesCalm}} bruger de samme små dybdeforskydninger, så flugtende flader på huller, valgte og ikke-valgte kroppe forbliver rolige uden flimren eller markeringer. {{ui:workspace.flushFacesFlicker}} slår dybdeforskydningen fra, så flugtende flader flimrer som før (udseendet varierer efter grafikkort og browser). Gælder for alle designs i denne browser.
+{{ui:workspace.flushFaces}} styrer, hvordan flader i samme plan tegnes. {{ui:workspace.flushFacesHatch}} (standard) holder visningen rolig og markerer overlappende plane flader på valgte kroppe mod alle andre synlige kroppe med diagonal skravering; buede flader og meget fine net med over 20.000 trekanter springes over. {{ui:workspace.flushFacesCalm}} bruger de samme små dybdeforskydninger, så flugtende flader på huller, valgte og ikke-valgte kroppe forbliver rolige uden flimren eller markeringer. {{ui:workspace.flushFacesFlicker}} slår dybdeforskydningen fra, så flugtende flader flimrer (udseendet varierer efter grafikkort og browser). Gælder for alle designs i denne browser.
 
 ### Udseende: lys og skygger
 
