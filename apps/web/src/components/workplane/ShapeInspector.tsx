@@ -12451,7 +12451,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
           <ToggleProperty label={t("energyChain.windows")} value={settings.windows} disabled={disabled} onChange={(windows) => regenerate({ windows })} />
           <ToggleProperty label={t("energyChain.ends")} value={settings.ends} disabled={disabled} onChange={(ends) => regenerate({ ends, links: linksForLength(settings.size, ends, length) })} />
           <p className="name-tag-hint">{t("energyChain.printHint")}</p>
-          {settings.ends ? <p className="name-tag-hint">{t("energyChain.endsPrintHint")}</p> : null}
+          <p className="name-tag-hint">{t(settings.ends ? "energyChain.endsPrintHint" : "energyChain.noEndsPrintHint")}</p>
           {busy ? <p className="name-tag-hint">{t("energyChain.building")}</p> : null}
           {tooBig && !busy ? (
             <p className="name-tag-hint icon-tag-card-error" role="alert">

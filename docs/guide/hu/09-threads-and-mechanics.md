@@ -380,15 +380,13 @@ A kártyáján választod ki a {{ui:energyChain.size}} és a {{ui:energyChain.le
 
 A láncszemek támasz nélkül nyomtathatók. Szép áthidaláshoz a Bambu Studióban: Folyamat → Minőség → Haladó: Áthidalás áramlási sebessége 1,6 (1,5–1,8), és Folyamat → Sebesség: Áthidalás 10 mm/s. Ezek PLA-val kipróbált kiinduló értékek, a saját gépeden próbadarabbal finomítsd.
 
-A végelemekhez kézzel festett támasz kell: a csapos végelemnél a csap körül, a lyukas végelemnél a U tartó felső fala alatt. A támasz beállításai: Z távolság 0,1 mm, Alap mintázata: Vonalrács.
+A végelemekhez támasz kell, ezt a szeletelőben kézzel kell rájuk festeni: mindkét végelemen a U alakú tartó felső fala alá. Végelemek nélkül a lánc utolsó (legkülső) szeme alá kell támasz: alulra, a csap köré. A támasz beállításai: Z távolság 0,1 mm, Alap mintázata: Vonalrács. Az ajtók a végükre állítva, támasz nélkül nyomtatódnak.
 
 ![A támasz beállításai a Bambu Studióban: Z távolság 0,1 mm, Alap mintázata: Vonalrács.](still:energy-chain-support-settings)
 
-![A két végelem felszeletelve, a festett támaszokkal: balra a csapos, jobbra a lyukas végelem.](still:energy-chain-end-supports)
+![Felszeletelve, a festett támaszokkal: balra a lánc utolsó szeme végelem nélkül (támasz alul, a csap körül), jobbra egy végelem (támasz a U tartó felső fala alatt).](still:energy-chain-end-supports)
 
-![Hová kell a támaszt festeni: a csapos végelemnél a csap körül, a lyukas végelemnél a U tartó felső fala alá.](still:energy-chain-support-paint)
-
-Az ajtók a végükre állítva, támasz nélkül nyomtatódnak.
+![Hová kell a támaszt festeni: balra az utolsó szemnél alul a csap köré, jobbra a végelemnél a U tartó felső fala alá.](still:energy-chain-support-paint)
 
 ## Flexi csuklók
 
