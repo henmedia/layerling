@@ -68,10 +68,15 @@ function buildHelicalGearPartSolid(cad: OcctKernel, own: OwnShape, part: CadModi
   const shells = cad.getSubShapes(own(cad.sew(faces, size * 1e-6)), "shell").map(own);
   if (shells.length !== 1) throw new Error(`The gear's sides sewed into ${shells.length} shells`);
   let solid = own(cad.makeSolid(shells[0]));
-  if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The gear's sides did not close into a valid solid");
+  let volume = cad.getVolume(solid);
+  if (!(volume > 0)) {
+    solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+    volume = cad.getVolume(solid);
+  }
+  if (!cad.isValid(solid) || !(volume > 0)) throw new Error("The gear's sides did not close into a valid solid");
   solid = own(cad.transform(solid, Z_TO_Y_UP));
-  if (Math.abs(stretch.x - 1) > 1e-12 || Math.abs(stretch.z - 1) > 1e-12) {
+  const stretched = Math.abs(stretch.x - 1) > 1e-12 || Math.abs(stretch.z - 1) > 1e-12;
+  if (stretched) {
     solid = own(cad.generalTransform(solid, [stretch.x, 0, 0, 0, 0, 1, 0, 0, 0, 0, stretch.z, 0]));
   }
   if (part.throat) {
@@ -93,7 +98,7 @@ function buildHelicalGearPartSolid(cad: OcctKernel, own: OwnShape, part: CadModi
     if (solids.length !== 1) throw new Error(`The gear with its bore came out as ${solids.length} solids`);
     solid = solids[0];
   }
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The gear body is not a valid solid");
+  if ((stretched || part.throat || boreRadius > 0) && (!cad.isValid(solid) || !(cad.getVolume(solid) > 0))) throw new Error("The gear body is not a valid solid");
   return solid;
 }
 
@@ -128,8 +133,12 @@ function ringSolidFromFaces(cad: OcctKernel, own: OwnShape, faces: ShapeHandle[]
   const shells = cad.getSubShapes(own(cad.sew(faces, size * 1e-6)), "shell").map(own);
   if (shells.length !== 1) throw new Error(`The ring gear's sides sewed into ${shells.length} shells`);
   let solid = own(cad.makeSolid(shells[0]));
-  if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The ring gear's sides did not close into a valid solid");
+  let volume = cad.getVolume(solid);
+  if (!(volume > 0)) {
+    solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+    volume = cad.getVolume(solid);
+  }
+  if (!cad.isValid(solid) || !(volume > 0)) throw new Error("The ring gear's sides did not close into a valid solid");
   return solid;
 }
 
@@ -153,10 +162,11 @@ function slantedRingSolid(cad: OcctKernel, own: OwnShape, part: CadModifierHelic
   if (halved) faces.push(...faces.map((face) => own(cad.mirror(face, { x: 0, y: 0, z: height / 2 }, { x: 0, y: 0, z: 1 }))));
   else faces.push(end(height, twist));
   let solid = own(cad.transform(ringSolidFromFaces(cad, own, faces, ringRadius), Z_TO_Y_UP));
-  if (Math.abs(stretch.x - 1) > 1e-12 || Math.abs(stretch.z - 1) > 1e-12) {
+  const stretched = Math.abs(stretch.x - 1) > 1e-12 || Math.abs(stretch.z - 1) > 1e-12;
+  if (stretched) {
     solid = own(cad.generalTransform(solid, [stretch.x, 0, 0, 0, 0, 1, 0, 0, 0, 0, stretch.z, 0]));
+    if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The ring gear body is not a valid solid");
   }
-  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The ring gear body is not a valid solid");
   return solid;
 }
 
