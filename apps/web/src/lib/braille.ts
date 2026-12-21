@@ -88,16 +88,6 @@ export const BRAILLE_KEYS: readonly (keyof BrailleSettings)[] = [
   "braillePlateDepth",
 ];
 
-export const BRAILLE_NUMBER_KEYS: readonly BrailleNumberKey[] = [
-  "brailleDotDiameter",
-  "brailleDotHeight",
-  "brailleDotSpacing",
-  "brailleCellSpacing",
-  "brailleLineSpacing",
-  "braillePlateThickness",
-  "brailleMargin",
-];
-
 export const BRAILLE_ISO_KEYS: readonly BrailleIsoKey[] = [
   "brailleDotDiameter",
   "brailleDotHeight",

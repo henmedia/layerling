@@ -1,24 +1,6 @@
 [
   {
     "title": {
-      "en": "Brightness and contrast for sketch pictures",
-      "de": "Helligkeit und Kontrast für Skizzenbilder"
-    },
-    "body": {
-      "en": "A picture you put under a sketch now has Brightness and Contrast sliders beside its opacity, so the edges of a washed-out or dark photo are easier to see while you draw over it. Only the view changes, not the picture or what Trace reads, and the values are saved with the design.",
-      "de": "Ein Bild unter der Skizze hat jetzt neben der Deckkraft die Regler Helligkeit und Kontrast. So erkennst du die Kanten auf einem zu hellen oder dunklen Foto beim Nachzeichnen besser. Nur die Anzeige ändert sich, nicht das Bild und nicht, was „Nachzeichnen“ liest, und die Werte werden mit dem Entwurf gespeichert."
-    },
-    "topic": {
-      "en": "Sketches",
-      "de": "Skizzen"
-    },
-    "guide": {
-      "chapter": "sketches",
-      "section": "sketchImage"
-    }
-  },
-  {
-    "title": {
       "en": "New shape: Braille (ISO 17049)",
       "de": "Neue Form: Braille (ISO 17049)"
     },
@@ -33,6 +15,74 @@
     "guide": {
       "chapter": "text",
       "section": "braille"
+    }
+  },
+  {
+    "title": {
+      "en": "Wall-System boards with open patterns",
+      "de": "Wall-System-Platten mit offenen Mustern"
+    },
+    "body": {
+      "en": "The Wall-System board has a new Pattern row: Solid, Diamond mesh, Octagons or Voronoi. The openings sit between the slots, so hooks fit as before, and every slot and screw hole keeps a solid ring.\n\nRib width sets how much material stays. A 200 x 200 mm board needs about half the filament with the mesh or Voronoi, about a third less with octagons.",
+      "de": "Die Wall-System-Platte hat eine neue Zeile „Muster“: Massiv, Rautengitter, Achtecke oder Voronoi. Die Öffnungen liegen zwischen den Schlitzen, die Haken passen also wie bisher, und um jeden Schlitz und jedes Schraubloch bleibt ein fester Ring.\n\nDie Stegbreite bestimmt, wie viel Material stehen bleibt. Eine Platte mit 200 x 200 mm braucht mit Gitter oder Voronoi etwa die Hälfte an Filament, mit Achtecken etwa ein Drittel weniger."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
+      "en": "Picture frame: turn buttons for the backing",
+      "de": "Bilderrahmen: Drehriegel für die Rückwand"
+    },
+    "body": {
+      "en": "Choose Turn buttons, one or two on each side, and small bars print in place on the back of the frame. Put in glass, picture and backing and give each bar a quarter turn: nothing has to be glued.\n\nAlso, a large frame with a single hanger now keeps its connectors on the top piece when you split it to fit the printer.",
+      "de": "Wähle „Drehriegel“, einen oder zwei je Seite, und kleine Riegel werden auf der Rückseite des Rahmens gleich mitgedruckt. Glas, Bild und Rückwand einlegen und jeden Riegel eine Vierteldrehung drehen: Nichts muss geklebt werden.\n\nAußerdem behält ein großer Rahmen mit nur einem Aufhänger jetzt auch am oberen Stück seine Verbinder, wenn du ihn passend zum Drucker teilst."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "section": "pictureFrame"
+    }
+  },
+  {
+    "title": {
+      "en": "Building bricks always keep real sizes",
+      "de": "Bausteine behalten immer echte Maße"
+    },
+    "body": {
+      "en": "Resizing a building brick now picks the nearest whole studs and plates, with the handles, typed sizes and the AI alike. The part is no longer stretched, so it still fits other bricks.",
+      "de": "Beim Größe-Ändern nimmt ein Baustein jetzt die nächsten ganzen Noppen und Platten, mit den Griffen, getippten Maßen und über die KI. Er wird nicht mehr gezerrt und passt weiter zu anderen Steinen."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "section": "brick"
+    }
+  },
+  {
+    "title": {
+      "en": "Save your own surface texture as default",
+      "de": "Eigene Oberfläche als Vorgabe speichern"
+    },
+    "body": {
+      "en": "Set up a texture once, for example your brick size and joint, and click Save as default at the bottom of the texture card. Every body without a texture then starts with it, in new designs too. Reset defaults goes back.",
+      "de": "Stelle eine Oberfläche einmal ein, zum Beispiel deine Steingröße und Fuge, und klicke unten auf der Karte auf „Als Vorgabe“. Jeder Körper ohne Oberfläche startet dann damit, auch in neuen Entwürfen. Zurücksetzen geht daneben."
+    },
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "guide": {
+      "section": "surfaceTexture"
     }
   },
   {
@@ -55,23 +105,6 @@
   },
   {
     "title": {
-      "en": "The height handles snap too",
-      "de": "Auch die Höhengriffe rasten ein"
-    },
-    "body": {
-      "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
-      "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
-    },
-    "topic": {
-      "en": "Editing and measuring",
-      "de": "Bearbeiten und Messen"
-    },
-    "guide": {
-      "section": "gridAndSnapping"
-    }
-  },
-  {
-    "title": {
       "en": "Flush faces: calm, classic flicker or diagonal hatching",
       "de": "Bündige Flächen: ruhig, wie früher oder mit Schraffur"
     },
@@ -80,11 +113,105 @@
       "de": "Ungewählte Körper, die bündig aufeinanderliegen, bleiben jetzt ebenfalls ruhig ohne Flackern — auch in Bündeln und Gruppen. Unter Darstellung in den Einstellungen steht „Bündige Flächen“ standardmäßig auf Schraffur: Überlappende ebene Flächen ausgewählter Körper werden gegen alle anderen sichtbaren Körper ruhig diagonal schraffiert (sehr feine Netze über 20.000 Dreiecke werden ausgelassen). Wer lieber ganz ohne Zeichen arbeitet, wählt Ruhig; für das frühere Flackern gibt es Wie früher (je nach Grafikkarte und Browser unterschiedlich). Neben dem Rastermaß erscheint der Knopf „stud“ jetzt nur noch, wenn im Entwurf Bausteine liegen oder stud aktiv ist."
     },
     "topic": {
-      "en": "View",
-      "de": "Ansicht"
+      "en": "Editing and view",
+      "de": "Bearbeiten und Ansicht"
     },
     "guide": {
       "section": "settingsAppearance"
+    }
+  },
+  {
+    "title": {
+      "en": "The height handles snap too",
+      "de": "Auch die Höhengriffe rasten ein"
+    },
+    "body": {
+      "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
+      "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
+    },
+    "topic": {
+      "en": "Editing and view",
+      "de": "Bearbeiten und Ansicht"
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    }
+  },
+  {
+    "title": {
+      "en": "View cube: keep the view free",
+      "de": "Ansichtswürfel: Ansicht frei lassen"
+    },
+    "body": {
+      "en": "A click on a side of the view cube holds the view flat to that side. Settings → Appearance now has a switch to turn this off, so the view turns there and stays free to orbit.",
+      "de": "Ein Klick auf eine Seite des Ansichtswürfels hält die Ansicht flach auf dieser Seite. Unter Einstellungen → Darstellung lässt sich das jetzt abschalten: Die Ansicht dreht dorthin und bleibt frei drehbar."
+    },
+    "topic": {
+      "en": "Editing and view",
+      "de": "Bearbeiten und Ansicht"
+    },
+    "guide": {
+      "section": "viewCube"
+    }
+  },
+  {
+    "title": {
+      "en": "Fixed: shaky clicks, hidden menus and more",
+      "de": "Behoben: zittrige Klicks, verdeckte Menüs und mehr"
+    },
+    "body": {
+      "en": "– A click with a slightly moving mouse now puts the shape in.\n– Holes made from a copy of a curved body leave no thin skins behind.\n– The language and colour scheme menus open above tool windows.\n– The Import panel can be scrolled on a low window.",
+      "de": "– Ein Klick mit leicht bewegter Maus fügt die Form jetzt ein.\n– Löcher aus der Kopie eines gebogenen Körpers hinterlassen keine dünnen Häute mehr.\n– Die Menüs für Sprache und Farbschema öffnen über den Werkzeugfenstern.\n– Das Import-Fenster lässt sich bei niedrigem Fenster rollen."
+    },
+    "topic": {
+      "en": "Editing and view",
+      "de": "Bearbeiten und Ansicht"
+    }
+  },
+  {
+    "title": {
+      "en": "Brightness and contrast for sketch pictures",
+      "de": "Helligkeit und Kontrast für Skizzenbilder"
+    },
+    "body": {
+      "en": "A picture you put under a sketch now has Brightness and Contrast sliders beside its opacity, so the edges of a washed-out or dark photo are easier to see while you draw over it. Only the view changes, not the picture or what Trace reads, and the values are saved with the design.",
+      "de": "Ein Bild unter der Skizze hat jetzt neben der Deckkraft die Regler Helligkeit und Kontrast. So erkennst du die Kanten auf einem zu hellen oder dunklen Foto beim Nachzeichnen besser. Nur die Anzeige ändert sich, nicht das Bild und nicht, was „Nachzeichnen“ liest, und die Werte werden mit dem Entwurf gespeichert."
+    },
+    "topic": {
+      "en": "Sketches",
+      "de": "Skizzen"
+    },
+    "guide": {
+      "chapter": "sketches",
+      "section": "sketchImage"
+    }
+  },
+  {
+    "title": {
+      "en": "Start page and saving",
+      "de": "Startseite und Speichern"
+    },
+    "body": {
+      "en": "– A double click on a folder no longer opens a design by accident.\n– The sort field now says what it is.\n– If the browser refuses to save, layerling tries once more before it gives up older undo steps.",
+      "de": "– Ein Doppelklick auf einen Ordner öffnet nicht mehr aus Versehen einen Entwurf.\n– Das Sortierfeld sagt jetzt, was es ist.\n– Lehnt der Browser das Speichern ab, versucht layerling es noch einmal, bevor ältere Rückgängig-Schritte wegfallen."
+    },
+    "topic": {
+      "en": "Start page and saving",
+      "de": "Startseite und Speichern"
+    }
+  },
+  {
+    "title": {
+      "en": "Some steps are much faster",
+      "de": "Einige Schritte sind deutlich schneller"
+    },
+    "body": {
+      "en": "This is about single steps, not layerling as a whole:\n– Large Gridfinity baseplates build about 3 times faster (16 x 16: 16 instead of 50 seconds).\n– Placing grip fins on a small face is far quicker (a blink instead of 1.6 seconds).\n– Making imported meshes exact and building gears and bins got faster too.",
+      "de": "Es geht um einzelne Schritte, nicht um layerling insgesamt:\n– Große Gridfinity-Grundplatten entstehen etwa 3-mal schneller (16 x 16: 16 statt 50 Sekunden).\n– Klemmrippen auf einer kleinen Fläche sitzen sofort (statt nach 1,6 Sekunden).\n– Auch „Exakt machen“ bei importierten Netzen sowie Zahnräder und Boxen wurden schneller."
+    },
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo"
     }
   }
 ]

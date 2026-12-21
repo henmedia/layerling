@@ -1636,10 +1636,6 @@ export function withClosedHolesNote(message: string, closedHoles = 0) {
 }
 
 /** A piece of filament's length as the messages show it: in half millimetres, without a trailing zero. */
-function formatFilamentLength(length: number) {
-  return String(Math.round(length * 10) / 10);
-}
-
 /**
  * A split's status message with what its connectors came to (Discussion #832): the dowels to print beside the halves,
  * or the pieces of filament to cut for them (`filament`: their length in mm, Discussion #1986), the plugs that line them up, the dovetails that hold them and how they go together, the magnets to press in, or that none fit and the parts

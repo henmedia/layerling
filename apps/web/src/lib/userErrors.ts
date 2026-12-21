@@ -58,6 +58,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
   { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
   // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
+  { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
   { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back|peg) came out as \d+ solids/i, key: "error.solidNotValid" },
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },

@@ -207,7 +207,7 @@ import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENI
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
-import { BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleIsoKey, type BrailleNumberKey } from "@/lib/braille";
+import { BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
@@ -777,11 +777,9 @@ import {
   BEARING_PRESETS,
   MIN_BEARING_BORE,
   MIN_BEARING_CLEARANCE,
-  MAX_BEARING_CLEARANCE,
   MIN_BEARING_OUTER_DIAMETER,
   MAX_BEARING_OUTER_DIAMETER,
   MIN_BEARING_RIDGE_DEPTH,
-  MAX_BEARING_RIDGE_DEPTH,
   MIN_BEARING_WIDTH,
   MAX_BEARING_WIDTH,
   bearingFootprint,
@@ -3388,7 +3386,6 @@ function getShapePropertiesWithAppLimits(
     const layout = gratingPlatformLayout(shape);
     const settings = layout.settings;
     const set = (change: GratingPlatformFields) => onUpdate(gratingPlatformSettingsPatch(shape, change));
-    const round = (value: number) => plainNumber(Math.round(value * 1000) / 1000);
     const range = (key: GratingPlatformNumberKey, label: MessageKey, step: number, max: number, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
       id: key,
       label: t(label),
@@ -3504,7 +3501,6 @@ function getShapePropertiesWithAppLimits(
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
     const size = brickNaturalSize(settings);
-    const mm = (value: number) => plainNumber(Math.round(value * 100) / 100);
     const angle = brickSlopeAngle(settings);
     const summary = [
       t("brick.summary", { width: lenNum(size.width, 2), depth: lenText(size.depth, 2), height: lenText(size.height, 2) }),
@@ -3685,7 +3681,6 @@ function getShapePropertiesWithAppLimits(
     // Discussion #2590: the holes sit on the exact pattern about the plate's middle; the plate's size, thickness, the hole's
     // diameter and the corners are set here. A plate too small for the holes stays closed and says so.
     const layout = vesaLayout(width, depth, shape);
-    const size = (value: number) => plainNumber(Math.round(value * 100) / 100);
     const hint = layout.fits
       ? t("vesaPlate.info", { spacing: lenText(layout.spacing, 2), hole: lenText(layout.hole, 2), min: lenText(layout.minSize, 2) })
       : t("vesaPlate.noRoom", { hole: lenText(layout.hole, 2), min: lenText(layout.minSize, 2) });
@@ -3734,7 +3729,6 @@ function getShapePropertiesWithAppLimits(
   if (shape.kind === "windowFrame") {
     // Discussion #2490: the box is the window, border and dividers keep their width, the openings share the rest.
     const layout = windowFrameLayout(width, depth, shape);
-    const size = (value: number) => plainNumber(Math.max(0, value));
     const lines = [
       layout.fits
         ? t("windowFrame.openingSize", { width: lenNum(Math.max(0, layout.openingWidth)), height: lenText(Math.max(0, layout.openingHeight)), count: layout.columns * layout.rows })
@@ -5520,7 +5514,6 @@ function getShapePropertiesWithAppLimits(
 
   if (shape.kind === "screwBoss") {
     const plan = screwBossPlan({ ...shape, depth });
-    const mm = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
     const outer = plan.radius * 2;
     // A new size or fastener starts from its own measures: the hole follows it again, the post takes its diameter.
     const sizePatch = (fastener: ScrewBossFastener, id: string) => {
@@ -5676,7 +5669,6 @@ function getShapePropertiesWithAppLimits(
       // A wider clip needs its pins further apart: the spacing grows with it but never shrinks of itself.
       onUpdate({ ...next, ...latchBox(next) });
     };
-    const decimal = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
     return [
       {
         type: "select",
