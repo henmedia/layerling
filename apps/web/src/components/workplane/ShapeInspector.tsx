@@ -13362,20 +13362,28 @@ export function SurfaceTextureCard({
   // The user's own default texture (Discussion #2676): the pattern and settings shown, kept in this browser, so every
   // body without a texture starts with them, after a reload as well. The faces picked and the region drawn stay behind.
   const [savedDefault, setSavedDefault] = useState(() => savedSurfaceTextureDefault());
-  const [defaultNote, setDefaultNote] = useState<"saved" | "notKept" | "reset" | null>(null);
+  const [defaultNote, setDefaultNote] = useState<{ kind: "saved" | "notKept"; pattern: SurfaceTexturePattern } | { kind: "reset" } | null>(null);
   const placeless = (layer: SurfaceTextureSettings) => JSON.stringify(portableSurfaceTexture(layer));
-  const sameAsDefault = savedDefault !== null && placeless(settings) === placeless(savedDefault);
+  // On further layers the pattern-as-part choice is shown from layer 0 (setFirst), so saving a default keeps what is shown.
+  const defaultCandidate = shownLayer === 0
+    ? settings
+    : normalizeSurfaceTexture({
+        ...settings,
+        patternPart: settings.pattern === "cracks" && settings.crackGold ? false : layers[0].patternPart,
+        patternColor: settings.pattern === "cracks" && settings.crackGold ? "" : layers[0].patternColor,
+      });
+  const sameAsDefault = savedDefault !== null && placeless(defaultCandidate) === placeless(savedDefault);
   const saveDefault = () => {
-    const kept = saveSurfaceTextureDefault(settings);
+    const kept = saveSurfaceTextureDefault(defaultCandidate);
     setSavedDefault(savedSurfaceTextureDefault());
     setCopied(copiedSurfaceTexture());
-    setDefaultNote(kept ? "saved" : "notKept");
+    setDefaultNote({ kind: kept ? "saved" : "notKept", pattern: defaultCandidate.pattern });
   };
   const resetDefault = () => {
     resetSurfaceTextureDefault();
     setSavedDefault(null);
     setCopied(copiedSurfaceTexture());
-    setDefaultNote("reset");
+    setDefaultNote({ kind: "reset" });
   };
   /** Remembers the texture this body carries (its first layer, as made, not what the card shows unapplied) for the next body. */
   const copyTexture = () => {
@@ -14146,7 +14154,7 @@ export function SurfaceTextureCard({
               </div>
               {defaultNote ? (
                 <p className="cylinder-wrap-hint" role="status">
-                  {defaultNote === "reset" ? t("inspector.surfaceDefaultReset") : t(defaultNote === "saved" ? "inspector.surfaceDefaultSaved" : "inspector.surfaceDefaultNotKept", { pattern: surfacePatternLabel(settings.pattern) })}
+                  {defaultNote.kind === "reset" ? t("inspector.surfaceDefaultReset") : t(defaultNote.kind === "saved" ? "inspector.surfaceDefaultSaved" : "inspector.surfaceDefaultNotKept", { pattern: surfacePatternLabel(defaultNote.pattern) })}
                 </p>
               ) : null}
             </>
