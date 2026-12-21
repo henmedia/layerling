@@ -78,11 +78,11 @@ The name of the design ({{ui:confirm.projectName}}) stands at the very top. Clic
 
 ### Snap Grid
 
-{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in | stud** changes the unit. More in [View and workplane](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in** changes the unit. More in [View and workplane](chapter:view-and-workplane).
 
 ### Unit and scale
 
-The switch **mm | in | stud** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. **stud** is for building bricks. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
+The switch **mm | in** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. When the design holds building bricks or uses stud units, a third button **stud** appears beside them. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
 
 ### The footer
 

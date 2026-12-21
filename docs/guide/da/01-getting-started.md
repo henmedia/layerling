@@ -79,11 +79,11 @@ Designets navn ({{ui:confirm.projectName}}) står helt øverst. Klik på det, sk
 
 ### Snap til gitter
 
-{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in | stud** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} nederst i egenskaberne er det trin, flytning og størrelsesændring fanger på. Ved siden af ændrer den lille kontakt **mm | in** enheden. Mere i [Visning og arbejdsplan](chapter:view-and-workplane).
 
 ### Enhed og skala
 
-Kontakten **mm | in | stud** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design.
+Kontakten **mm | in** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pladens gitter og fangtrinnet for dette design. Når designet indeholder byggeklodser eller bruger **stud**-enheder, vises en tredje knap **stud** ved siden af. Knappen for den valgte enhed viser den skala, du valgte i indstillingerne (cm, m eller ft i stedet for mm eller in), og værktøjstippet viser hele skalaen, for eksempel 1:10 (centimeter).
 
 ### Sidefoden
 

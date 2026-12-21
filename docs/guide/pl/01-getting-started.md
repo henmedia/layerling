@@ -78,11 +78,11 @@ Nazwa projektu ({{ui:confirm.projectName}}) stoi na samej górze. Kliknij ją, w
 
 ### Siatka przyciągania
 
-{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in | stud** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} na dole właściwości to krok, do którego przyciąga się przesuwanie i zmiana rozmiaru. Obok niej mały przełącznik **mm | in** zmienia jednostkę. Więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
 
 ### Jednostka i skala
 
-Przełącznik **mm | in | stud** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania.
+Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania. Gdy projekt zawiera klocki lub używa jednostki **stud**, obok pojawia się trzeci przycisk **stud**. Przycisk wybranej jednostki pokazuje skalę ustawioną w ustawieniach (cm, m lub ft zamiast mm lub in), a jego podpowiedź podaje pełną skalę, na przykład 1:10 (centymetry).
 
 ### Stopka
 

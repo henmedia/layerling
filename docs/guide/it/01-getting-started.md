@@ -78,11 +78,11 @@ Il nome del progetto ({{ui:confirm.projectName}}) si trova in cima alla finestra
 
 ### Griglia di aggancio
 
-{{ui:inspector.snapGrid}}, in fondo alle proprietà, imposta l’intervallo degli scatti a cui si agganciano gli spostamenti e i ridimensionamenti. L’interruttore **mm | in | stud** accanto permette di cambiare unità. Per saperne di più, vedi [Vista e piano di lavoro](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, in fondo alle proprietà, imposta l’intervallo degli scatti a cui si agganciano gli spostamenti e i ridimensionamenti. L’interruttore **mm | in** accanto permette di cambiare unità. Per saperne di più, vedi [Vista e piano di lavoro](chapter:view-and-workplane).
 
 ### Unità e scala
 
-L’interruttore **mm | in | stud** accanto a {{ui:inspector.snapGrid}} cambia l’unità di misura, la griglia della piastra e l’intervallo di aggancio per il progetto corrente.
+L’interruttore **mm | in** accanto a {{ui:inspector.snapGrid}} cambia l’unità di misura, la griglia della piastra e l’intervallo di aggancio per il progetto corrente. Quando il progetto contiene mattoncini da costruzione o usa l’unità **stud**, accanto compare un terzo pulsante **stud**. Il pulsante dell’unità in uso mostra la scala scelta nelle impostazioni (cm, m o ft invece di mm o in) e il suo suggerimento indica la scala completa, per esempio 1:10 (centimetri).
 
 ### Piè di pagina
 

@@ -78,11 +78,11 @@ El nombre del diseño ({{ui:confirm.projectName}}) está arriba del todo. Haz cl
 
 ### Cuadrícula de ajuste
 
-{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in | stud** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, al final de las propiedades, es el paso al que se ajustan los movimientos y los cambios de tamaño. A su lado, el pequeño interruptor **mm | in** cambia la unidad. Tienes más detalles en [Vista y plano de trabajo](chapter:view-and-workplane).
 
 ### Unidad y escala
 
-El interruptor **mm | in | stud**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste.
+El interruptor **mm | in**, junto a {{ui:inspector.snapGrid}}, cambia en este diseño la unidad, la cuadrícula de la placa y el paso de ajuste. Cuando el diseño incluye bloques de construcción o usa unidades **stud**, aparece un tercer botón **stud** junto a ellos. El botón de la unidad activa muestra la escala elegida en los ajustes (cm, m o ft en lugar de mm o in) y su descripción emergente indica la escala completa, por ejemplo 1:10 (centímetros).
 
 ### El pie de página
 

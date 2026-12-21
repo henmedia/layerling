@@ -78,11 +78,11 @@ Nama reka bentuk ({{ui:confirm.projectName}}) terletak di bahagian paling atas. 
 
 ### Grid Snap
 
-{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in | stud** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
 
 ### Unit dan skala
 
-Suis **mm | in | stud** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini.
+Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini. Apabila reka bentuk mengandungi blok binaan atau menggunakan unit **stud**, butang ketiga **stud** muncul di sebelahnya. Butang unit yang digunakan memaparkan skala yang anda pilih dalam tetapan (cm, m atau ft menggantikan mm atau in), dan tip alatnya memberikan skala penuh, contohnya 1:10 (sentimeter).
 
 ### Pengaki
 

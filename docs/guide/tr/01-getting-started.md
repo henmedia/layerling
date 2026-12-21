@@ -78,11 +78,11 @@ Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri göst
 
 ### Hizalama ızgarası
 
-Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in | stud** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
+Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
 
 ### Birim ve ölçek
 
-{{ui:inspector.snapGrid}} yanındaki **mm | in | stud** anahtarı bu tasarım için birimi, tablanın ızgarasını ve hizalama adımını değiştirir.
+{{ui:inspector.snapGrid}} yanındaki **mm | in** anahtarı bu tasarım için birimi, tablanın ızgarasını ve hizalama adımını değiştirir. Tasarımda yapı taşları varsa veya **stud** birimi kullanılıyorsa yanlarında üçüncü bir **stud** düğmesi belirir. Etkin birimin düğmesi ayarlarda seçtiğiniz ölçeği gösterir (mm veya in yerine cm, m ya da ft) ve ipucu tam ölçeği verir, örneğin 1:10 (santimetre).
 
 ### Alt bilgi
 
