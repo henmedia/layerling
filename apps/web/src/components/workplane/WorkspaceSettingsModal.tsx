@@ -856,7 +856,7 @@ export function WorkspaceSettingsModal({
   // Ein gebogenes Rohr bekommt seinen Rahmen ganz aus Profil und Segmenten.
   // Ein Uebergang bekommt Breite und Tiefe aus seinen beiden Enden, nur die Hoehe ist frei.
   // A GT2 pulley's box follows from its teeth, belt width, flanges and hub; a bearing's from its outer diameter and width.
-  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing"
+  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "braille"
     ? []
     : selectedShapeKind === "loft"
     ? ["height"]
