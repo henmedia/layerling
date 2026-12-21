@@ -17,7 +17,7 @@ Seçtiğiniz her şekilden sonra kütüphane kapanır. Başlık çubuğundan sü
 
 Bir şekil seçin. Artık fare işaretçisine asılıdır ve tıkladığınız yere konar. Bir gövdenin üzerine getirdiğinizde, Tinkercad'deki Cruise gibi eğimli olanlar da dahil işaretçinin altındaki yüzeye oturur; boş plakanın üzerindeyken çalışma düzlemine konar. [[Esc]] yerleştirmeyi iptal eder. Şerit metre, gönye, not, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} veya kenar araçları gibi tıklama bekleyen bir araç, siz bir şekil seçtiğinizde kapatılır; böylece tıklama şekli yerleştirir. Tersine, bu araçlardan birini açtığınızda seçili şekil bırakılır. Şeklin bunun yerine plakanın ortasında belirmesini isterseniz, ayarlardan tıklamayla yerleştirmeyi kapatabilirsiniz ({{ui:workspace.controls}} alanı, {{ui:workspace.cruise}} anahtarı).
 
-Bir yüzeyin üzerinde işaretçi merkeze yaklaştığında, tıpkı bir köşe veya kenarın yakalanması gibi şekil o yüzeyin ortasına yakalanır; istediğiniz herhangi bir yere bırakmak için [[Alt]] tuşunu basılı tutun. Kütüphaneden bir yüzeyin üzerine sürüklendiğinde ise her zaman yüzeyin ortasına, [[Alt]] ile sürüklendiğinde bıraktığınız yere konar.
+Bir yüzeyin üzerinde işaretçi merkeze yaklaştığında, tıpkı bir köşe veya kenarın yakalanması gibi şekil o yüzeyin ortasına yakalanır; istediğiniz herhangi bir yere bırakmak için [[Alt]] tuşunu basılı tutun. Kütüphaneden bir yüzeyin üzerine sürüklendiğinde ise her zaman yüzeyin ortasına, [[Alt]] ile sürüklendiğinde bıraktığınız yere konar. Bir deliğin ortasına da aynı şekilde yapışır.
 
 Kütüphanenin sundukları:
 

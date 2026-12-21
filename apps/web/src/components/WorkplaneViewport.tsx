@@ -8614,6 +8614,28 @@ export function WorkplaneViewport({
     // A reference image (#680) is a guide lying on the plate or a face: shapes and the workplane land on what is under it.
     const images = shapesRef.current.filter((shape) => shape.imagePlate).map((shape) => shape.id);
     const passed = images.length ? new Set([...(skip ?? []), ...images]) : skip;
+    // A new shape snaps to the middle of a hole too (Discussion #2926). The pointer is inside the hole there, on its
+    // wall or looking through it, so this comes before the face under the pointer.
+    if (faceCentre) {
+      const ids = shapesRef.current.filter((shape) => !shape.hidden && !passed?.has(shape.id)).map((shape) => shape.id);
+      // true: a body that shows no edge lines offers the rims of its holes all the same.
+      const spot = tapeCentresNear(state, ids, clientX, clientY, true).snap?.candidate;
+      // The middle of a round edge counts, a hole or the ring of a tube; flat faces have their own snap below.
+      if (spot && spot.centre !== "face" && spot.surfaceNormal) {
+        const axis = new THREE.Vector3(...spot.surfaceNormal).normalize();
+        // A rim does not say which way it faces: towards the one looking at it.
+        if (axis.dot(state.camera.getWorldDirection(new THREE.Vector3())) > 0) axis.negate();
+        const along = new THREE.Vector3(1, 0, 0).projectOnPlane(axis);
+        if (along.lengthSq() < 1e-8) along.set(0, 0, 1).projectOnPlane(axis);
+        const middle = { x: spot.x, y: spot.y, z: spot.z };
+        return {
+          shapeId: spot.attachment?.shapeId ?? "",
+          point: new THREE.Vector3(spot.x, spot.y, spot.z),
+          normal: axis,
+          workplane: placementWorkplaneFromSurface(middle, { x: axis.x, y: axis.y, z: axis.z }, { x: along.x, y: along.y, z: along.z }, reverse, true),
+        };
+      }
+    }
     const hit = firstShapeHit(state, { needsFace: true, skip: passed });
     if (!hit?.face) return null;
 

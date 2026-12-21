@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
+
 - **Flush faces and the view cube lock hold for the whole browser (Discussion #2902):** Both describe how someone works, not a model, yet every design kept its own values, so older designs had to be switched one by one. Now the choice made once holds for every design in the browser, and a design or file no longer changes it; a settings file still brings its values along.
 
 - **Colour card: preview colour on hover (Discussion #2917):** Hovering over a colour swatch in the properties panel's colour card (palette, kept and recent colours, for single and multi-selection) previews that colour live on the selected bodies in the 3D view without changing the design or adding an undo step; moving off restores the current look, and clicking applies it.

@@ -17,7 +17,7 @@ Biblioteket stängs efter varje form du väljer. Dess rubrikrad flyttar det så 
 
 Välj en form. Den hänger nu på muspekaren och landar där du klickar. För den över en kropp så lägger den sig på ytan under pekaren, även lutande ytor, precis som Cruise i Tinkercad; över den tomma plattan landar den på arbetsytan. [[Esc]] avbryter placeringen. Ett verktyg som väntar på ett klick, som måttbandet, vinkelhaken, en anteckning, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} eller kantverktygen, stängs av när du väljer en form så att klicket placerar formen. Omvänt läggs formen ned igen om du slår på ett av de verktygen. Om du hellre vill att formen ska dyka upp mitt på plattan kan du stänga av placering med klick i inställningarna (området {{ui:workspace.controls}}, reglaget {{ui:workspace.cruise}}).
 
-På en yta fäster formen mot mitten av den ytan när pekaren kommer nära den, precis som ett hörn eller en kant fäster; håll ned [[Alt]] för att sätta ned den var som helst. Drar du den i stället från biblioteket till en yta landar den alltid mitt på ytan, eller med [[Alt]] där du släpper.
+På en yta fäster formen mot mitten av den ytan när pekaren kommer nära den, precis som ett hörn eller en kant fäster; håll ned [[Alt]] för att sätta ned den var som helst. Drar du den i stället från biblioteket till en yta landar den alltid mitt på ytan, eller med [[Alt]] där du släpper. Mitten av ett hål fångar den på samma sätt.
 
 Vad biblioteket erbjuder:
 

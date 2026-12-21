@@ -17,7 +17,7 @@ Pustaka akan tertutup selepas setiap bentuk yang anda pilih. Bar tajuknya membol
 
 Pilih satu bentuk. Bentuk itu kini mengikut penuding tetikus dan diletakkan di tempat anda klik. Gerakkan ke atas suatu jasad dan ia akan terletak di atas permukaan di bawah penuding, termasuk permukaan condong, seperti Cruise dalam Tinkercad; di atas plat kosong ia diletakkan di atas satah kerja. [[Esc]] membatalkan peletakan. Alat yang menunggu klik, seperti pita pengukur, sesiku bingkai, nota, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} atau alat tepi, akan dimatikan apabila anda memilih bentuk supaya klik anda meletakkan bentuk tersebut. Sebaliknya, mengaktifkan salah satu alat itu akan melepaskan bentuk yang sedang dipegang. Jika anda lebih suka bentuk muncul di tengah-tengah plat, anda boleh mematikan peletakan melalui klik dalam tetapan (bahagian {{ui:workspace.controls}}, suis {{ui:workspace.cruise}}).
 
-Pada suatu permukaan, bentuk akan melekat ke bahagian tengah permukaan itu apabila penuding menghampirinya, seperti mana bucu atau tepi melekat; tahan [[Alt]] untuk meletakkannya di mana-mana sahaja. Jika diseret dari pustaka ke atas permukaan pula, ia sentiasa mendarat di tengah permukaan, atau dengan [[Alt]] di tempat anda melepaskannya.
+Pada suatu permukaan, bentuk akan melekat ke bahagian tengah permukaan itu apabila penuding menghampirinya, seperti mana bucu atau tepi melekat; tahan [[Alt]] untuk meletakkannya di mana-mana sahaja. Jika diseret dari pustaka ke atas permukaan pula, ia sentiasa mendarat di tengah permukaan, atau dengan [[Alt]] di tempat anda melepaskannya. Tengah lubang turut menangkapnya dengan cara yang sama.
 
 Apa yang ditawarkan oleh pustaka:
 

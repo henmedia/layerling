@@ -17,7 +17,7 @@ Biblioteca se închide după fiecare formă aleasă. Bara ei de titlu o mută, a
 
 Alege o formă. Acum atârnă de cursorul mouse-ului și aterizează unde faci clic. Mută-o peste un corp și se așază pe fața de sub cursor, și pe cele înclinate, ca Cruise în Tinkercad; peste platforma goală aterizează pe planul de lucru. [[Esc]] anulează plasarea. O unealtă care așteaptă un clic, cum sunt ruleta, echerul, o notă, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} sau uneltele pentru muchii, se oprește când alegi o formă, astfel încât clicul să plaseze forma. Invers, pornirea uneia dintre aceste unelte pune forma jos din nou. Dacă preferi ca forma să apară în mijlocul platformei, poți dezactiva plasarea prin clic în setări (zona {{ui:workspace.controls}}, comutatorul {{ui:workspace.cruise}}).
 
-Pe o față, forma se fixează în mijlocul acelei fețe când cursorul se apropie de el, la fel cum se fixează un colț sau o muchie; ține apăsat [[Alt]] ca să o pui oriunde. Dacă o tragi din bibliotecă pe o față, ea aterizează întotdeauna în mijlocul feței, sau, cu [[Alt]], acolo unde dai drumul.
+Pe o față, forma se fixează în mijlocul acelei fețe când cursorul se apropie de el, la fel cum se fixează un colț sau o muchie; ține apăsat [[Alt]] ca să o pui oriunde. Dacă o tragi din bibliotecă pe o față, ea aterizează întotdeauna în mijlocul feței, sau, cu [[Alt]], acolo unde dai drumul. La fel se prinde și de mijlocul unei găuri.
 
 Ce oferă biblioteca:
 

@@ -17,7 +17,7 @@ A biblioteca fecha-se depois de cada forma que escolhes. A sua barra de título 
 
 Escolhe uma forma. Agora fica presa ao ponteiro do rato e assenta onde clicares. Move-a sobre um corpo e ela pousa na face por baixo do ponteiro, incluindo faces inclinadas, como o Cruise no Tinkercad; sobre a placa vazia assenta no plano de trabalho. [[Esc]] cancela a colocação. Uma ferramenta que espera por um clique, como a fita métrica, o esquadro, uma nota, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} ou as ferramentas de aresta, é desativada quando escolhes uma forma, para que o clique coloque a forma. Ao contrário, ativar uma dessas ferramentas volta a largar a forma. Se preferires que a forma apareça no meio da placa, podes desativar a colocação por clique nas definições (área {{ui:workspace.controls}}, interruptor {{ui:workspace.cruise}}).
 
-Numa face, a forma encaixa no meio dessa face quando o ponteiro se aproxima dela, tal como um canto ou uma aresta encaixa; mantém premida a tecla [[Alt]] para a pousar em qualquer sítio. Se, em vez disso, a arrastares da biblioteca para uma face, assenta sempre no meio da face, ou onde a largares se premires [[Alt]].
+Numa face, a forma encaixa no meio dessa face quando o ponteiro se aproxima dela, tal como um canto ou uma aresta encaixa; mantém premida a tecla [[Alt]] para a pousar em qualquer sítio. Se, em vez disso, a arrastares da biblioteca para uma face, assenta sempre no meio da face, ou onde a largares se premires [[Alt]]. Do mesmo modo, encaixa no centro de um furo.
 
 O que a biblioteca oferece:
 

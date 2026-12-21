@@ -24,5 +24,18 @@
     "guide": {
       "section": "colorCard"
     }
+  },
+  {
+    "title": {
+      "en": "New shapes snap to the middle of a hole",
+      "de": "Neue Formen rasten auf der Lochmitte ein"
+    },
+    "body": {
+      "en": "Bring a new shape near the middle of a hole and it lands exactly there, upright in the direction of the hole. Hold Alt to set it down anywhere.",
+      "de": "Führe eine neue Form in die Nähe der Mitte eines Lochs, und sie landet genau dort, in Richtung des Lochs ausgerichtet. Mit Alt setzt du sie frei ab."
+    },
+    "guide": {
+      "section": "addShape"
+    }
   }
 ]

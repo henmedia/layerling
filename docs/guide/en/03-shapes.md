@@ -17,7 +17,7 @@ The library closes after each shape you pick. Its title bar moves it, so you can
 
 Pick a shape. It now hangs on the mouse pointer and lands where you click. Move it over a body and it lies down on the face under the pointer, sloped ones too, like Cruise in Tinkercad; over the empty plate it lands on the workplane. [[Esc]] cancels placing. A tool that waits for a click, such as the tape measure, the framing square, a note, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} or the edge tools, is switched off when you pick a shape, so the click places the shape. The other way round, switching one of those tools on puts the shape down again. If you would rather have the shape appear in the middle of the plate, you can switch off placing by click in the settings (area {{ui:workspace.controls}}, switch {{ui:workspace.cruise}}).
 
-On a face the shape snaps to the middle of that face when the pointer comes near it, as a corner or an edge snaps; hold [[Alt]] to set it down anywhere. Dragged from the library onto a face instead, it always lands in the middle of the face, or with [[Alt]] where you let go.
+On a face the shape snaps to the middle of that face when the pointer comes near it, as a corner or an edge snaps; hold [[Alt]] to set it down anywhere. Dragged from the library onto a face instead, it always lands in the middle of the face, or with [[Alt]] where you let go. The middle of a hole catches it the same way.
 
 What the library offers:
 
