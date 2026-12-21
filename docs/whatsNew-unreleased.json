@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "title": {
+      "en": "Choose once for every design: flush faces and view cube",
+      "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
+    },
+    "body": {
+      "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
+      "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
+    },
+    "guide": {
+      "section": "settingsAppearance"
+    }
+  }
+]

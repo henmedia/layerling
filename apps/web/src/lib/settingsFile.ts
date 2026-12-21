@@ -1,4 +1,5 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
+import { viewHabitsIn } from "@/lib/viewHabits";
 import {
   START_CORNER_RULER_PLACE_STORAGE_KEY,
   START_WITH_CORNER_RULER_STORAGE_KEY,
@@ -276,7 +277,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
     savedAt: typeof file.savedAt === "string" ? file.savedAt : "",
-    workspace: { ...normalizeWorkspaceSettings(file.workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
+    workspace: { ...normalizeWorkspaceSettings(file.workspace), ...viewHabitsIn(file.workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
     snap: normalizeSnapGrid(file.snap, DEFAULT_SNAP_GRID),
     browser: {
       theme: normalizeAppThemePreference(browser.theme),

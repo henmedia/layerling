@@ -1,5 +1,6 @@
 "use client";
 
+import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
 import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
@@ -35,6 +36,7 @@ import { DEFAULT_SNAP_GRID, normalizeWorkspaceSettings, readWorkspaceDefault, sa
  * not touched here; "Import settings" puts the file on it by itself.
  */
 export function applySettingsFile(file: SettingsFile) {
+  storeViewHabits(file.workspace);
   saveWorkspaceDefault(file.workspace, file.snap);
   setAppTheme(file.browser.theme);
   setToolbarSize(file.browser.toolbarSize);
