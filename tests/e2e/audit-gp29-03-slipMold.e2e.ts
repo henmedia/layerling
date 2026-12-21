@@ -108,4 +108,39 @@ describe("audit gp29-03: slip mold thick base, split plates, and clip counts", (
       res.parts.forEach((p) => p.solid.delete?.());
     }
   }, 120000);
+
+  it("includes split-ring clips in report.cases.perCase", async () => {
+    const { k, body } = await pot();
+    const run = (extra: Partial<MoldOptions>) => {
+      const res = moldForSolid(
+        k,
+        body,
+        normalizeMoldOptions({
+          ...MOLD_DEFAULTS,
+          kind: "slip",
+          gap: 30,
+          shrinkage: 8,
+          keySize: 12,
+          wall: 4,
+          slipMake: "cases",
+          slipClips: "printed",
+          ...extra,
+        }),
+        false,
+      );
+      if ("error" in res) throw new Error(res.error);
+      res.parts.forEach((p) => p.solid.delete?.());
+      return res.slip!.cases!;
+    };
+    // Single drop-out case split across a small plate: total clips and perCase must agree.
+    const splitDrop = run({ slipSides: 1, slipBase: false, slipPlate: [100, 100, 0] });
+    expect(splitDrop.clips).toBeGreaterThan(14);
+    expect(splitDrop.perCase).toBe(splitDrop.clips);
+    // Unsplit single drop-out case keeps its previous clip counts.
+    const wholeDrop = run({ slipSides: 1, slipBase: false, slipPlate: [256, 256, 0] });
+    expect(wholeDrop.perCase).toBe(wholeDrop.clips);
+    // Tall base ring split vertically: base case clip count includes vertical-split clips.
+    const tallBase = run({ slipSides: 1, slipBase: true, slipBaseSeam: 80, slipPlate: [256, 256, 50] });
+    expect(tallBase.perCase).toBeGreaterThanOrEqual(24);
+  }, 60000);
 });

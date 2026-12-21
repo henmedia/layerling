@@ -1381,7 +1381,6 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       basePairs += ringClips;
       maxPair = Math.max(maxPair, plateW + w);
     }
-    counted(startPairs);
     // Tongues and grooves: round the ring's end from the plate, and up the joints between the halves, from the first
     // half into the second (they part straight apart).
     const mid = outer + w / 2;
@@ -1420,6 +1419,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         name: ringName, number: halfIndex + 1, solid: back(piece.solid), row, turn: piece.turn, ...(pieces.length > 1 ? { piece: k + 1 } : {}),
       }));
     });
+    counted(startPairs);
     // The plate flat on the bed, the vessel's face up; a base's plate in pieces if it does not go on the plate (a one
     // piece side's carries the whole vessel's face, which a joint would mark, so it never is).
     const plateTurn: [number, number, number] = plateOnTop ? [180, 0, 0] : [0, 0, 0];
