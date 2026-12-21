@@ -24,6 +24,8 @@ import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, 
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
+import { hingeMaxLeafThickness, MIN_HINGE_LEAF_THICKNESS, normalizeHingeClearance, normalizeHingePinDiameter, normalizeHingeStyle } from "@/lib/hingeGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisPartWithoutHooks } from "@/lib/skadisGeometry";
 
 /**
  * Die formeigenen Werte, die eine Zusammenfassung sonst verschweigt: Ohne sie
@@ -893,6 +895,116 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
  * (ShapeInspector) and create_shape (makeShapeFromAsset) clamp them: without this, update_object could store a
  * shank wider than the head hole or a lip thicker than the pocket and read it back via read_scene.
  */
+/**
+ * Normalizes hinge style/pinless transitions on MCP update_object (matching ShapeInspector & makeShapeFromAsset),
+ * clears stale cone/snap/screw fields, and clamps pin diameter and leaf thickness to what the resulting hinge allows.
+ */
+export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "hinge") return {};
+  const out: Partial<WorkplaneShape> = {};
+  const clearIfPresent = (key: keyof WorkplaneShape) => {
+    if (key in patch || target[key] !== undefined) Object.assign(out, { [key]: undefined });
+  };
+  let style = normalizeHingeStyle(patch.hingeStyle ?? target.hingeStyle, patch.hingePinless ?? target.hingePinless);
+  if (params.hingeStyle !== undefined) {
+    style = normalizeHingeStyle(typeof params.hingeStyle === "string" ? params.hingeStyle : undefined);
+    out.hingeStyle = style === "pin" ? undefined : style;
+    if (target.hingePinless === true || patch.hingePinless === true) out.hingePinless = undefined;
+  } else if (typeof params.hingePinless === "boolean") {
+    if (params.hingePinless) {
+      style = "pinless";
+      out.hingeStyle = "pinless";
+      out.hingePinless = undefined;
+    } else {
+      if (target.hingePinless === true) out.hingePinless = undefined;
+      if (target.hingeStyle === "pinless") {
+        style = "pin";
+        out.hingeStyle = undefined;
+      } else {
+        style = normalizeHingeStyle(target.hingeStyle, false);
+      }
+    }
+  }
+  if (style !== "cone") clearIfPresent("hingeConeSize");
+  if (style !== "snap") clearIfPresent("hingeSnapGrip");
+  if (params.hingeScrewHoles === 0) clearIfPresent("hingeScrewHoles");
+  const nextHeight = patch.height ?? target.height;
+  const nextClearance = normalizeHingeClearance(patch.hingeClearance ?? target.hingeClearance);
+  const nextRaised = (patch.hingeLeafStyle ?? target.hingeLeafStyle) === "raised";
+  const currentPin = patch.hingePinDiameter ?? target.hingePinDiameter;
+  const nextPin = normalizeHingePinDiameter(currentPin, nextHeight, nextClearance);
+  if (currentPin !== undefined && Math.abs(nextPin - currentPin) > 1e-9) out.hingePinDiameter = nextPin;
+  const currentLeaf = patch.hingeLeafThickness ?? target.hingeLeafThickness;
+  if (currentLeaf !== undefined) {
+    const maxLeaf = hingeMaxLeafThickness(nextHeight, nextPin, nextClearance, style, nextRaised);
+    const clampedLeaf = Math.min(maxLeaf, Math.max(Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf), currentLeaf));
+    if (Math.abs(clampedLeaf - currentLeaf) > 1e-9) out.hingeLeafThickness = clampedLeaf;
+  }
+  return out;
+}
+
+const SKADIS_HOOK_ONLY_KEYS = ["skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap"] as const;
+const SKADIS_BOARD_ONLY_KEYS = ["skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;
+const SKADIS_BIN_ONLY_KEYS = ["skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert"] as const;
+const SKADIS_BIN_CUP_KEYS = ["skadisWall", "skadisFloor", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisNotchWidth", "skadisNotchDepth", "skadisHookEveryRow"] as const;
+
+/**
+ * Keeps Wall-System (Skadis) fields clean on MCP update_object: drops fields belonging to another part,
+ * syncs board screw holes/spacer depth with ShapeInspector, and clears stale screw/divider/zero defaults.
+ */
+export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "skadis") return {};
+  const part = normalizeSkadisPart(patch.skadisPart ?? target.skadisPart);
+  const out: Partial<WorkplaneShape> = {};
+  const clearIfPresent = (key: keyof WorkplaneShape) => {
+    if (key in patch || target[key] !== undefined) Object.assign(out, { [key]: undefined });
+  };
+  if (part !== "hook") SKADIS_HOOK_ONLY_KEYS.forEach(clearIfPresent);
+  if (part !== "board") SKADIS_BOARD_ONLY_KEYS.forEach(clearIfPresent);
+  if (part !== "bin") SKADIS_BIN_ONLY_KEYS.forEach(clearIfPresent);
+  if (part !== "bin" && part !== "cup") SKADIS_BIN_CUP_KEYS.forEach(clearIfPresent);
+  if (part !== "board" && part !== "joiner" && part !== "edgeJoiner") clearIfPresent("skadisBoard");
+  if (part !== "bin" && part !== "board") clearIfPresent("skadisCornerRadius");
+  if (skadisPartWithoutHooks(part)) {
+    clearIfPresent("skadisFillet");
+    clearIfPresent("skadisRound");
+  }
+  if (part === "board") {
+    const wasScrews = target.skadisScrewHoles !== false;
+    const nextScrews = typeof params.skadisScrewHoles === "boolean" ? params.skadisScrewHoles : wasScrews;
+    if (typeof params.skadisScrewHoles === "boolean") {
+      out.skadisScrewHoles = nextScrews ? undefined : false;
+      if (nextScrews !== wasScrews && params.depth === undefined && params.size === undefined) {
+        const board = normalizeSkadisBoard(patch.skadisBoard ?? target.skadisBoard);
+        const nextDepth = board + (nextScrews ? DEFAULT_SKADIS_SPACER : 0);
+        out.depth = nextDepth;
+        out.size = resizedShapeSize(patch.width ?? shapeWidth(target), nextDepth);
+      }
+    }
+    if (!nextScrews) {
+      clearIfPresent("skadisScrewSpacing");
+      clearIfPresent("skadisScrewSize");
+    } else {
+      if ("skadisScrewSpacing" in patch && normalizeSkadisScrewSpacing(patch.skadisScrewSpacing) === 0) out.skadisScrewSpacing = undefined;
+      if ("skadisScrewSize" in patch && normalizeSkadisScrewSize(patch.skadisScrewSize) === DEFAULT_SKADIS_SCREW_SIZE) out.skadisScrewSize = undefined;
+    }
+    if ("skadisSlotChamfer" in patch && normalizeSkadisSlotChamfer(patch.skadisSlotChamfer, patch.skadisBoard ?? target.skadisBoard) === 0) out.skadisSlotChamfer = undefined;
+    if ("skadisSplitBed" in patch && normalizeSkadisSplitBed(patch.skadisSplitBed) === 0) out.skadisSplitBed = undefined;
+  }
+  if (part === "bin" && (params.skadisDividersX !== undefined || params.skadisDividersZ !== undefined)) {
+    const dx = normalizeSkadisDividers(patch.skadisDividersX ?? target.skadisDividersX);
+    const dz = normalizeSkadisDividers(patch.skadisDividersZ ?? target.skadisDividersZ);
+    if (dx === 0 && ("skadisDividersX" in patch || target.skadisDividersX !== undefined)) out.skadisDividersX = undefined;
+    if (dz === 0 && ("skadisDividersZ" in patch || target.skadisDividersZ !== undefined)) out.skadisDividersZ = undefined;
+    if (dx + dz === 0) {
+      clearIfPresent("skadisDividerThickness");
+      clearIfPresent("skadisDividerHeight");
+      clearIfPresent("skadisDividerInsert");
+    }
+  }
+  return out;
+}
+
 export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (target.kind !== "keyhole") return {};
   const next = { ...target, ...patch };
