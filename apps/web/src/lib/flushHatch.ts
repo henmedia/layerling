@@ -332,12 +332,32 @@ function buildPlaneBasis(nx: number, ny: number, nz: number): [number, number, n
   return [ux, uy, uz, vx, vy, vz];
 }
 
+type ProjectedTriangles2D = {
+  /** Flat [ax, ay, bx, by, cx, cy, minX, maxX, minY, maxY, ...] (10 numbers per triangle). */
+  data: Float64Array;
+  count: number;
+  minX: number; maxX: number;
+  minY: number; maxY: number;
+};
+
+const PROJ_TRI_STRIDE = 10;
+const PLANE_INDEX_MIN_COUNT = 16;
+const PLANE_INDEX_NORMAL_SCALE = 4;
+const PLANE_INDEX_NORMAL_MARGIN = 0.1;
+const PLANE_INDEX_MAX_QD = 1e12;
+const CLIP_GRID_MIN_COUNT = 16;
+const CLIP_GRID_MAX_B_CELLS = 16;
+const CLIP_GRID_MAX_DIM = 128;
+
 function projectTrianglesTo2D(
   triangles: readonly Triangle3D[],
   ux: number, uy: number, uz: number,
   vx: number, vy: number, vz: number,
-): { list: ProjectedTriangle2D[]; minX: number; maxX: number; minY: number; maxY: number } {
-  const list: ProjectedTriangle2D[] = [];
+  scratch?: Float64Array,
+): ProjectedTriangles2D {
+  const needed = triangles.length * PROJ_TRI_STRIDE;
+  const data = scratch && scratch.length >= needed ? scratch : new Float64Array(needed);
+  let count = 0;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
   for (let i = 0; i < triangles.length; i += 1) {
@@ -368,10 +388,21 @@ function projectTrianglesTo2D(
     if (tMinY < minY) minY = tMinY;
     if (tMaxY > maxY) maxY = tMaxY;
 
-    list.push({ ax, ay, bx, by, cx, cy, minX: tMinX, maxX: tMaxX, minY: tMinY, maxY: tMaxY });
+    const off = count * PROJ_TRI_STRIDE;
+    data[off] = ax;
+    data[off + 1] = ay;
+    data[off + 2] = bx;
+    data[off + 3] = by;
+    data[off + 4] = cx;
+    data[off + 5] = cy;
+    data[off + 6] = tMinX;
+    data[off + 7] = tMaxX;
+    data[off + 8] = tMinY;
+    data[off + 9] = tMaxY;
+    count += 1;
   }
 
-  return { list, minX, maxX, minY, maxY };
+  return { data, count, minX, maxX, minY, maxY };
 }
 
 /**
@@ -441,6 +472,26 @@ function polygonArea2D(poly: readonly number[]): number {
   return Math.abs(sum) * 0.5;
 }
 
+function intersectTriangles2DCoords(
+  aax: number, aay: number, abx: number, aby: number, acx: number, acy: number,
+  bax: number, bay: number, bbx: number, bby: number, bcx: number, bcy: number,
+  bufA: number[],
+  bufB: number[],
+): readonly number[] {
+  bufA.length = 6;
+  bufA[0] = aax; bufA[1] = aay;
+  bufA[2] = abx; bufA[3] = aby;
+  bufA[4] = acx; bufA[5] = acy;
+
+  clipPolygonByHalfPlane(bufA, bax, bay, bbx, bby, bufB);
+  if (bufB.length < 6) return [];
+  clipPolygonByHalfPlane(bufB, bbx, bby, bcx, bcy, bufA);
+  if (bufA.length < 6) return [];
+  clipPolygonByHalfPlane(bufA, bcx, bcy, bax, bay, bufB);
+  if (bufB.length < 6) return [];
+  return bufB;
+}
+
 /**
  * Intersects two CCW 2D triangles via Sutherland-Hodgman clipping.
  * Returns the flat [x0, y0, ...] vertex array of the resulting convex polygon (0 or >= 3 vertices).
@@ -451,18 +502,483 @@ export function intersectTriangles2D(
   bufA: number[],
   bufB: number[],
 ): readonly number[] {
-  bufA.length = 6;
-  bufA[0] = a.ax; bufA[1] = a.ay;
-  bufA[2] = a.bx; bufA[3] = a.by;
-  bufA[4] = a.cx; bufA[5] = a.cy;
+  return intersectTriangles2DCoords(
+    a.ax, a.ay, a.bx, a.by, a.cx, a.cy,
+    b.ax, b.ay, b.bx, b.by, b.cx, b.cy,
+    bufA, bufB,
+  );
+}
 
-  clipPolygonByHalfPlane(bufA, b.ax, b.ay, b.bx, b.by, bufB);
-  if (bufB.length < 6) return [];
-  clipPolygonByHalfPlane(bufB, b.bx, b.by, b.cx, b.cy, bufA);
-  if (bufA.length < 6) return [];
-  clipPolygonByHalfPlane(bufA, b.cx, b.cy, b.ax, b.ay, bufB);
-  if (bufB.length < 6) return [];
-  return bufB;
+function clampNormalBin(bin: number): number {
+  return bin < -4 ? -4 : bin > 4 ? 4 : bin;
+}
+
+function sortIntSlice(arr: Int32Array, count: number): void {
+  if (count <= 32) {
+    for (let i = 1; i < count; i += 1) {
+      const value = arr[i];
+      let j = i - 1;
+      while (j >= 0 && arr[j] > value) {
+        arr[j + 1] = arr[j];
+        j -= 1;
+      }
+      arr[j + 1] = value;
+    }
+  } else {
+    arr.subarray(0, count).sort();
+  }
+}
+
+type PlaneSpatialIndex = {
+  buckets: Map<number, number[]>;
+  invDistBin: number;
+  dMargin: number;
+  seen: Int32Array;
+  candidates: Int32Array;
+  stamp: number;
+};
+
+function buildPlaneSpatialIndex(planes: readonly PlanarFaceGroup[], distTol: number): PlaneSpatialIndex | null {
+  const distBin = Math.max(distTol * 4, 0.1);
+  const invDistBin = 1 / distBin;
+  const buckets = new Map<number, number[]>();
+  for (let i = 0; i < planes.length; i += 1) {
+    const p = planes[i];
+    const bd = Math.floor(p.d * invDistBin);
+    if (!Number.isFinite(bd) || bd < -PLANE_INDEX_MAX_QD || bd > PLANE_INDEX_MAX_QD) {
+      return null;
+    }
+    const bx = clampNormalBin(Math.floor(p.nx * PLANE_INDEX_NORMAL_SCALE));
+    const by = clampNormalBin(Math.floor(p.ny * PLANE_INDEX_NORMAL_SCALE));
+    const bz = clampNormalBin(Math.floor(p.nz * PLANE_INDEX_NORMAL_SCALE));
+    const key = bd * 1000 + (bx + 5) * 100 + (by + 5) * 10 + (bz + 5);
+    const list = buckets.get(key);
+    if (list) list.push(i);
+    else buckets.set(key, [i]);
+  }
+  return {
+    buckets,
+    invDistBin,
+    dMargin: distTol * 1.0001 + 1e-9,
+    seen: new Int32Array(planes.length),
+    candidates: new Int32Array(planes.length),
+    stamp: 0,
+  };
+}
+
+function queryPlaneSpatialIndex(
+  index: PlaneSpatialIndex,
+  nx: number, ny: number, nz: number, d: number,
+): number {
+  index.stamp += 1;
+  if (index.stamp === 0x7fffffff) {
+    index.seen.fill(0);
+    index.stamp = 1;
+  }
+  const stamp = index.stamp;
+  const { buckets, invDistBin, dMargin, seen, candidates } = index;
+  let count = 0;
+
+  for (let pass = 0; pass < 2; pass += 1) {
+    const snx = pass === 0 ? nx : -nx;
+    const sny = pass === 0 ? ny : -ny;
+    const snz = pass === 0 ? nz : -nz;
+    const sd = pass === 0 ? d : -d;
+
+    const x0 = clampNormalBin(Math.floor(snx * PLANE_INDEX_NORMAL_SCALE - PLANE_INDEX_NORMAL_MARGIN));
+    const x1 = clampNormalBin(Math.floor(snx * PLANE_INDEX_NORMAL_SCALE + PLANE_INDEX_NORMAL_MARGIN));
+    const y0 = clampNormalBin(Math.floor(sny * PLANE_INDEX_NORMAL_SCALE - PLANE_INDEX_NORMAL_MARGIN));
+    const y1 = clampNormalBin(Math.floor(sny * PLANE_INDEX_NORMAL_SCALE + PLANE_INDEX_NORMAL_MARGIN));
+    const z0 = clampNormalBin(Math.floor(snz * PLANE_INDEX_NORMAL_SCALE - PLANE_INDEX_NORMAL_MARGIN));
+    const z1 = clampNormalBin(Math.floor(snz * PLANE_INDEX_NORMAL_SCALE + PLANE_INDEX_NORMAL_MARGIN));
+    const d0 = Math.floor((sd - dMargin) * invDistBin);
+    const d1 = Math.floor((sd + dMargin) * invDistBin);
+
+    for (let kd = d0; kd <= d1; kd += 1) {
+      const dBase = kd * 1000;
+      for (let kx = x0; kx <= x1; kx += 1) {
+        const xBase = dBase + (kx + 5) * 100;
+        for (let ky = y0; ky <= y1; ky += 1) {
+          const yBase = xBase + (ky + 5) * 10;
+          for (let kz = z0; kz <= z1; kz += 1) {
+            const list = buckets.get(yBase + (kz + 5));
+            if (!list) continue;
+            for (let i = 0; i < list.length; i += 1) {
+              const ib = list[i];
+              if (seen[ib] !== stamp) {
+                seen[ib] = stamp;
+                candidates[count] = ib;
+                count += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (count > 1) sortIntSlice(candidates, count);
+  return count;
+}
+
+type HatchOutputBuffer = {
+  positions: Float32Array;
+  posLen: number;
+  uvs: Float32Array;
+  uvLen: number;
+};
+
+function ensureHatchOutputCapacity(out: HatchOutputBuffer, extraTris: number): void {
+  const needPos = out.posLen + extraTris * 9;
+  if (needPos > out.positions.length) {
+    let cap = out.positions.length || 576;
+    while (cap < needPos) cap *= 2;
+    const next = new Float32Array(cap);
+    if (out.posLen > 0) next.set(out.positions.subarray(0, out.posLen));
+    out.positions = next;
+  }
+  const needUv = out.uvLen + extraTris * 6;
+  if (needUv > out.uvs.length) {
+    let cap = out.uvs.length || 384;
+    while (cap < needUv) cap *= 2;
+    const next = new Float32Array(cap);
+    if (out.uvLen > 0) next.set(out.uvs.subarray(0, out.uvLen));
+    out.uvs = next;
+  }
+}
+
+function clipAndEmitPair(
+  dataA: Float64Array, offA: number,
+  dataB: Float64Array, offB: number,
+  edgeEps: number,
+  ox: number, oy: number, oz: number,
+  ux: number, uy: number, uz: number,
+  vx: number, vy: number, vz: number,
+  bufA: number[],
+  bufB: number[],
+  out: HatchOutputBuffer,
+): number {
+  if (
+    dataA[offA + 7] <= dataB[offB + 6] + edgeEps || dataB[offB + 7] <= dataA[offA + 6] + edgeEps ||
+    dataA[offA + 9] <= dataB[offB + 8] + edgeEps || dataB[offB + 9] <= dataA[offA + 8] + edgeEps
+  ) {
+    return 0;
+  }
+  const poly = intersectTriangles2DCoords(
+    dataA[offA], dataA[offA + 1], dataA[offA + 2], dataA[offA + 3], dataA[offA + 4], dataA[offA + 5],
+    dataB[offB], dataB[offB + 1], dataB[offB + 2], dataB[offB + 3], dataB[offB + 4], dataB[offB + 5],
+    bufA, bufB,
+  );
+  const vertCount = poly.length >> 1;
+  if (vertCount < 3) return 0;
+  const area = polygonArea2D(poly);
+  if (area < FLUSH_HATCH_MIN_OVERLAP_AREA) return 0;
+
+  const fanTris = vertCount - 2;
+  ensureHatchOutputCapacity(out, fanTris);
+  const positions = out.positions;
+  const uvs = out.uvs;
+  let pi = out.posLen;
+  let ui = out.uvLen;
+
+  // Emit convex polygon as a triangle fan on the shared plane.
+  const u0 = poly[0], v0 = poly[1];
+  const p0x = ox + ux * u0 + vx * v0;
+  const p0y = oy + uy * u0 + vy * v0;
+  const p0z = oz + uz * u0 + vz * v0;
+
+  for (let k = 1; k < vertCount - 1; k += 1) {
+    const u1 = poly[k * 2], v1 = poly[k * 2 + 1];
+    const u2 = poly[(k + 1) * 2], v2 = poly[(k + 1) * 2 + 1];
+
+    positions[pi] = p0x;
+    positions[pi + 1] = p0y;
+    positions[pi + 2] = p0z;
+    positions[pi + 3] = ox + ux * u1 + vx * v1;
+    positions[pi + 4] = oy + uy * u1 + vy * v1;
+    positions[pi + 5] = oz + uz * u1 + vz * v1;
+    positions[pi + 6] = ox + ux * u2 + vx * v2;
+    positions[pi + 7] = oy + uy * u2 + vy * v2;
+    positions[pi + 8] = oz + uz * u2 + vz * v2;
+    pi += 9;
+
+    uvs[ui] = u0;
+    uvs[ui + 1] = v0;
+    uvs[ui + 2] = u1;
+    uvs[ui + 3] = v1;
+    uvs[ui + 4] = u2;
+    uvs[ui + 5] = v2;
+    ui += 6;
+  }
+
+  out.posLen = pi;
+  out.uvLen = ui;
+  return area;
+}
+
+function clipSharedPlaneTriangles(
+  projA: ProjectedTriangles2D,
+  projB: ProjectedTriangles2D,
+  edgeEps: number,
+  nx: number, ny: number, nz: number, planeD: number,
+  ux: number, uy: number, uz: number,
+  vx: number, vy: number, vz: number,
+  bufA: number[],
+  bufB: number[],
+  out: HatchOutputBuffer,
+): number {
+  const dataA = projA.data;
+  const dataB = projB.data;
+  const countA = projA.count;
+  const countB = projB.count;
+  const bMinXAll = projB.minX;
+  const bMaxXAll = projB.maxX;
+  const bMinYAll = projB.minY;
+  const bMaxYAll = projB.maxY;
+  const ox = nx * planeD;
+  const oy = ny * planeD;
+  const oz = nz * planeD;
+
+  let planeOverlapArea = 0;
+
+  // Direct path for small plane pairs: avoids any spatial-grid setup cost.
+  const ovMinX = projA.minX > bMinXAll ? projA.minX : bMinXAll;
+  const ovMaxX = projA.maxX < bMaxXAll ? projA.maxX : bMaxXAll;
+  const ovMinY = projA.minY > bMinYAll ? projA.minY : bMinYAll;
+  const ovMaxY = projA.maxY < bMaxYAll ? projA.maxY : bMaxYAll;
+  const spanX = ovMaxX - ovMinX;
+  const spanY = ovMaxY - ovMinY;
+
+  if (
+    countA < CLIP_GRID_MIN_COUNT || countB < CLIP_GRID_MIN_COUNT ||
+    !(spanX > 0 && spanY > 0 && Number.isFinite(spanX) && Number.isFinite(spanY))
+  ) {
+    for (let ta = 0; ta < countA; ta += 1) {
+      const offA = ta * PROJ_TRI_STRIDE;
+      if (
+        dataA[offA + 7] <= bMinXAll + edgeEps || bMaxXAll <= dataA[offA + 6] + edgeEps ||
+        dataA[offA + 9] <= bMinYAll + edgeEps || bMaxYAll <= dataA[offA + 8] + edgeEps
+      ) {
+        continue;
+      }
+      for (let tb = 0; tb < countB; tb += 1) {
+        planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, tb * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+      }
+    }
+    return planeOverlapArea;
+  }
+
+  // Filter projB to triangles whose AABBs actually overlap projA's plane AABB.
+  const aMinXAll = projA.minX;
+  const aMaxXAll = projA.maxX;
+  const aMinYAll = projA.minY;
+  const aMaxYAll = projA.maxY;
+  const activeB: number[] = [];
+  for (let tb = 0; tb < countB; tb += 1) {
+    const offB = tb * PROJ_TRI_STRIDE;
+    if (
+      dataB[offB + 7] <= aMinXAll + edgeEps || aMaxXAll <= dataB[offB + 6] + edgeEps ||
+      dataB[offB + 9] <= aMinYAll + edgeEps || aMaxYAll <= dataB[offB + 8] + edgeEps
+    ) {
+      continue;
+    }
+    activeB.push(tb);
+  }
+  const activeBCount = activeB.length;
+  if (activeBCount === 0) return 0;
+
+  if (activeBCount < CLIP_GRID_MIN_COUNT) {
+    for (let ta = 0; ta < countA; ta += 1) {
+      const offA = ta * PROJ_TRI_STRIDE;
+      if (
+        dataA[offA + 7] <= bMinXAll + edgeEps || bMaxXAll <= dataA[offA + 6] + edgeEps ||
+        dataA[offA + 9] <= bMinYAll + edgeEps || bMaxYAll <= dataA[offA + 8] + edgeEps
+      ) {
+        continue;
+      }
+      for (let i = 0; i < activeBCount; i += 1) {
+        planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, activeB[i] * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+      }
+    }
+    return planeOverlapArea;
+  }
+
+  // Build an adaptive 2D CSR uniform grid over the overlap box; monotonicity of floor((x - ovMin) * invCell)
+  // guarantees every overlapping (triA, triB) pair shares at least one cell, and ascending activeB insertion
+  // plus candidate sorting preserves exact (ta, tb) output and summation order.
+  const targetCells = Math.min(4096, Math.max(16, activeBCount));
+  const aspect = spanX / spanY;
+  let gridNx = Math.round(Math.sqrt(targetCells * aspect));
+  if (gridNx < 1) gridNx = 1;
+  else if (gridNx > CLIP_GRID_MAX_DIM) gridNx = CLIP_GRID_MAX_DIM;
+  let gridNy = Math.round(targetCells / gridNx);
+  if (gridNy < 1) gridNy = 1;
+  else if (gridNy > CLIP_GRID_MAX_DIM) gridNy = CLIP_GRID_MAX_DIM;
+
+  const invCellW = gridNx / spanX;
+  const invCellH = gridNy / spanY;
+  if (!(invCellW > 0 && Number.isFinite(invCellW) && invCellH > 0 && Number.isFinite(invCellH))) {
+    for (let ta = 0; ta < countA; ta += 1) {
+      const offA = ta * PROJ_TRI_STRIDE;
+      if (
+        dataA[offA + 7] <= bMinXAll + edgeEps || bMaxXAll <= dataA[offA + 6] + edgeEps ||
+        dataA[offA + 9] <= bMinYAll + edgeEps || bMaxYAll <= dataA[offA + 8] + edgeEps
+      ) {
+        continue;
+      }
+      for (let i = 0; i < activeBCount; i += 1) {
+        planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, activeB[i] * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+      }
+    }
+    return planeOverlapArea;
+  }
+
+  const totalCells = gridNx * gridNy;
+  const cellCounts = new Int32Array(totalCells);
+  const bBounds = new Int16Array(activeBCount * 4);
+  const largeB: number[] = [];
+  let totalEntries = 0;
+
+  for (let i = 0; i < activeBCount; i += 1) {
+    const offB = activeB[i] * PROJ_TRI_STRIDE;
+    let cx0 = Math.floor((dataB[offB + 6] - ovMinX) * invCellW);
+    let cx1 = Math.floor((dataB[offB + 7] - ovMinX) * invCellW);
+    let cy0 = Math.floor((dataB[offB + 8] - ovMinY) * invCellH);
+    let cy1 = Math.floor((dataB[offB + 9] - ovMinY) * invCellH);
+    if (cx0 < 0) cx0 = 0; else if (cx0 >= gridNx) cx0 = gridNx - 1;
+    if (cx1 < 0) cx1 = 0; else if (cx1 >= gridNx) cx1 = gridNx - 1;
+    if (cy0 < 0) cy0 = 0; else if (cy0 >= gridNy) cy0 = gridNy - 1;
+    if (cy1 < 0) cy1 = 0; else if (cy1 >= gridNy) cy1 = gridNy - 1;
+
+    const span = (cx1 - cx0 + 1) * (cy1 - cy0 + 1);
+    const bi = i * 4;
+    if (span > CLIP_GRID_MAX_B_CELLS) {
+      bBounds[bi] = -1;
+      largeB.push(activeB[i]);
+    } else {
+      bBounds[bi] = cx0;
+      bBounds[bi + 1] = cx1;
+      bBounds[bi + 2] = cy0;
+      bBounds[bi + 3] = cy1;
+      totalEntries += span;
+      for (let cy = cy0; cy <= cy1; cy += 1) {
+        const row = cy * gridNx;
+        for (let cx = cx0; cx <= cx1; cx += 1) {
+          cellCounts[row + cx] += 1;
+        }
+      }
+    }
+  }
+
+  const cellOffsets = new Int32Array(totalCells + 1);
+  for (let c = 0; c < totalCells; c += 1) {
+    cellOffsets[c + 1] = cellOffsets[c] + cellCounts[c];
+  }
+  const cellCursor = cellOffsets.slice(0, totalCells);
+  const cellEntries = new Int32Array(totalEntries);
+
+  for (let i = 0; i < activeBCount; i += 1) {
+    const bi = i * 4;
+    const cx0 = bBounds[bi];
+    if (cx0 < 0) continue;
+    const cx1 = bBounds[bi + 1];
+    const cy0 = bBounds[bi + 2];
+    const cy1 = bBounds[bi + 3];
+    const tb = activeB[i];
+    for (let cy = cy0; cy <= cy1; cy += 1) {
+      const row = cy * gridNx;
+      for (let cx = cx0; cx <= cx1; cx += 1) {
+        const cell = row + cx;
+        cellEntries[cellCursor[cell]] = tb;
+        cellCursor[cell] += 1;
+      }
+    }
+  }
+
+  const seen = new Int32Array(countB);
+  const candidates = new Int32Array(activeBCount);
+  let stamp = 0;
+  const largeBCount = largeB.length;
+
+  for (let ta = 0; ta < countA; ta += 1) {
+    const offA = ta * PROJ_TRI_STRIDE;
+    const aMinX = dataA[offA + 6];
+    const aMaxX = dataA[offA + 7];
+    const aMinY = dataA[offA + 8];
+    const aMaxY = dataA[offA + 9];
+    if (
+      aMaxX <= bMinXAll + edgeEps || bMaxXAll <= aMinX + edgeEps ||
+      aMaxY <= bMinYAll + edgeEps || bMaxYAll <= aMinY + edgeEps
+    ) {
+      continue;
+    }
+
+    let cx0 = Math.floor((aMinX - ovMinX) * invCellW);
+    let cx1 = Math.floor((aMaxX - ovMinX) * invCellW);
+    let cy0 = Math.floor((aMinY - ovMinY) * invCellH);
+    let cy1 = Math.floor((aMaxY - ovMinY) * invCellH);
+    if (cx0 < 0) cx0 = 0; else if (cx0 >= gridNx) cx0 = gridNx - 1;
+    if (cx1 < 0) cx1 = 0; else if (cx1 >= gridNx) cx1 = gridNx - 1;
+    if (cy0 < 0) cy0 = 0; else if (cy0 >= gridNy) cy0 = gridNy - 1;
+    if (cy1 < 0) cy1 = 0; else if (cy1 >= gridNy) cy1 = gridNy - 1;
+
+    const span = (cx1 - cx0 + 1) * (cy1 - cy0 + 1);
+    if (span === 1 && largeBCount === 0) {
+      const cell = cy0 * gridNx + cx0;
+      const start = cellOffsets[cell];
+      const end = cellOffsets[cell + 1];
+      for (let e = start; e < end; e += 1) {
+        planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, cellEntries[e] * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+      }
+      continue;
+    }
+
+    if (span > 64 && span * 2 > activeBCount) {
+      for (let i = 0; i < activeBCount; i += 1) {
+        planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, activeB[i] * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+      }
+      continue;
+    }
+
+    stamp += 1;
+    if (stamp === 0x7fffffff) {
+      seen.fill(0);
+      stamp = 1;
+    }
+    let candCount = 0;
+    for (let cy = cy0; cy <= cy1; cy += 1) {
+      const row = cy * gridNx;
+      for (let cx = cx0; cx <= cx1; cx += 1) {
+        const cell = row + cx;
+        const start = cellOffsets[cell];
+        const end = cellOffsets[cell + 1];
+        for (let e = start; e < end; e += 1) {
+          const tb = cellEntries[e];
+          if (seen[tb] !== stamp) {
+            seen[tb] = stamp;
+            candidates[candCount] = tb;
+            candCount += 1;
+          }
+        }
+      }
+    }
+    for (let i = 0; i < largeBCount; i += 1) {
+      const tb = largeB[i];
+      if (seen[tb] !== stamp) {
+        seen[tb] = stamp;
+        candidates[candCount] = tb;
+        candCount += 1;
+      }
+    }
+
+    if (candCount === 0) continue;
+    if (candCount > 1) sortIntSlice(candidates, candCount);
+    for (let k = 0; k < candCount; k += 1) {
+      planeOverlapArea += clipAndEmitPair(dataA, offA, dataB, candidates[k] * PROJ_TRI_STRIDE, edgeEps, ox, oy, oz, ux, uy, uz, vx, vy, vz, bufA, bufB, out);
+    }
+  }
+
+  return planeOverlapArea;
 }
 
 /**
@@ -552,12 +1068,18 @@ export function computeFlushHatch(
     return { ...empty, skippedBodyIds };
   }
 
-  const outPositions: number[] = [];
-  const outUvs: number[] = [];
+  const out: HatchOutputBuffer = {
+    positions: new Float32Array(0),
+    posLen: 0,
+    uvs: new Float32Array(0),
+    uvLen: 0,
+  };
   let totalArea = 0;
   let flushPlanePairCount = 0;
   const bufA: number[] = [];
   const bufB: number[] = [];
+  let scratchProjA: Float64Array | undefined;
+  let scratchProjB: Float64Array | undefined;
 
   for (let p = 0; p < pairs.length; p += 1) {
     const [entryA, entryB, distTol] = pairs[p];
@@ -574,100 +1096,84 @@ export function computeFlushHatch(
     const planesB = entryB.prepared.planes;
     const edgeEps = Math.max(distTol * 0.1, 1e-4);
 
-    for (let ia = 0; ia < planesA.length; ia += 1) {
-      const pa = planesA[ia];
-      for (let ib = 0; ib < planesB.length; ib += 1) {
-        const pb = planesB[ib];
-        const dot = pa.nx * pb.nx + pa.ny * pb.ny + pa.nz * pb.nz;
-        let aligned = false;
-        let sign = 1;
-        if (dot >= FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(pa.d - pb.d) <= distTol) {
-          aligned = true;
-          sign = 1;
-        } else if (dot <= -FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(pa.d + pb.d) <= distTol) {
-          aligned = true;
-          sign = -1;
+    const planeIndexB = planesA.length >= PLANE_INDEX_MIN_COUNT && planesB.length >= PLANE_INDEX_MIN_COUNT
+      ? buildPlaneSpatialIndex(planesB, distTol)
+      : null;
+
+    const testPlanePair = (pa: PlanarFaceGroup, pb: PlanarFaceGroup): void => {
+      const dot = pa.nx * pb.nx + pa.ny * pb.ny + pa.nz * pb.nz;
+      let aligned = false;
+      let sign = 1;
+      if (dot >= FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(pa.d - pb.d) <= distTol) {
+        aligned = true;
+        sign = 1;
+      } else if (dot <= -FLUSH_HATCH_NORMAL_COS_TOLERANCE && Math.abs(pa.d + pb.d) <= distTol) {
+        aligned = true;
+        sign = -1;
+      }
+      if (!aligned) return;
+
+      // Average the two normals for numerical stability, then canonicalize for consistent UVs.
+      let nx = pa.nx + sign * pb.nx;
+      let ny = pa.ny + sign * pb.ny;
+      let nz = pa.nz + sign * pb.nz;
+      const nLen = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx /= nLen; ny /= nLen; nz /= nLen;
+      let planeD = 0.5 * (pa.d + sign * pb.d);
+      [nx, ny, nz, planeD] = canonicalizePlane(nx, ny, nz, planeD);
+
+      const [ux, uy, uz, vx, vy, vz] = buildPlaneBasis(nx, ny, nz);
+      const projA = projectTrianglesTo2D(pa.triangles, ux, uy, uz, vx, vy, vz, scratchProjA);
+      scratchProjA = projA.data;
+      if (projA.count === 0) return;
+      const projB = projectTrianglesTo2D(pb.triangles, ux, uy, uz, vx, vy, vz, scratchProjB);
+      scratchProjB = projB.data;
+      if (projB.count === 0) return;
+
+      // Reject non-overlapping or edge-only-touching plane AABBs immediately.
+      if (
+        projA.maxX <= projB.minX + edgeEps || projB.maxX <= projA.minX + edgeEps ||
+        projA.maxY <= projB.minY + edgeEps || projB.maxY <= projA.minY + edgeEps
+      ) {
+        return;
+      }
+
+      const planeOverlapArea = clipSharedPlaneTriangles(
+        projA, projB, edgeEps,
+        nx, ny, nz, planeD,
+        ux, uy, uz, vx, vy, vz,
+        bufA, bufB, out,
+      );
+
+      if (planeOverlapArea >= FLUSH_HATCH_MIN_OVERLAP_AREA) {
+        totalArea += planeOverlapArea;
+        flushPlanePairCount += 1;
+      }
+    };
+
+    if (planeIndexB) {
+      const candidates = planeIndexB.candidates;
+      for (let ia = 0; ia < planesA.length; ia += 1) {
+        const pa = planesA[ia];
+        const candCount = queryPlaneSpatialIndex(planeIndexB, pa.nx, pa.ny, pa.nz, pa.d);
+        for (let c = 0; c < candCount; c += 1) {
+          testPlanePair(pa, planesB[candidates[c]]);
         }
-        if (!aligned) continue;
-
-        // Average the two normals for numerical stability, then canonicalize for consistent UVs.
-        let nx = pa.nx + sign * pb.nx;
-        let ny = pa.ny + sign * pb.ny;
-        let nz = pa.nz + sign * pb.nz;
-        const nLen = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-        nx /= nLen; ny /= nLen; nz /= nLen;
-        let planeD = 0.5 * (pa.d + sign * pb.d);
-        [nx, ny, nz, planeD] = canonicalizePlane(nx, ny, nz, planeD);
-
-        const [ux, uy, uz, vx, vy, vz] = buildPlaneBasis(nx, ny, nz);
-        const projA = projectTrianglesTo2D(pa.triangles, ux, uy, uz, vx, vy, vz);
-        if (projA.list.length === 0) continue;
-        const projB = projectTrianglesTo2D(pb.triangles, ux, uy, uz, vx, vy, vz);
-        if (projB.list.length === 0) continue;
-
-        // Reject non-overlapping or edge-only-touching plane AABBs immediately.
-        if (
-          projA.maxX <= projB.minX + edgeEps || projB.maxX <= projA.minX + edgeEps ||
-          projA.maxY <= projB.minY + edgeEps || projB.maxY <= projA.minY + edgeEps
-        ) {
-          continue;
-        }
-
-        let planeOverlapArea = 0;
-        for (let ta = 0; ta < projA.list.length; ta += 1) {
-          const triA = projA.list[ta];
-          for (let tb = 0; tb < projB.list.length; tb += 1) {
-            const triB = projB.list[tb];
-            if (
-              triA.maxX <= triB.minX + edgeEps || triB.maxX <= triA.minX + edgeEps ||
-              triA.maxY <= triB.minY + edgeEps || triB.maxY <= triA.minY + edgeEps
-            ) {
-              continue;
-            }
-            const poly = intersectTriangles2D(triA, triB, bufA, bufB);
-            const vertCount = poly.length >> 1;
-            if (vertCount < 3) continue;
-            const area = polygonArea2D(poly);
-            if (area < FLUSH_HATCH_MIN_OVERLAP_AREA) continue;
-
-            planeOverlapArea += area;
-
-            // Emit convex polygon as a triangle fan on the shared plane.
-            const u0 = poly[0], v0 = poly[1];
-            const p0x = nx * planeD + ux * u0 + vx * v0;
-            const p0y = ny * planeD + uy * u0 + vy * v0;
-            const p0z = nz * planeD + uz * u0 + vz * v0;
-
-            for (let k = 1; k < vertCount - 1; k += 1) {
-              const u1 = poly[k * 2], v1 = poly[k * 2 + 1];
-              const u2 = poly[(k + 1) * 2], v2 = poly[(k + 1) * 2 + 1];
-
-              outPositions.push(
-                p0x, p0y, p0z,
-                nx * planeD + ux * u1 + vx * v1,
-                ny * planeD + uy * u1 + vy * v1,
-                nz * planeD + uz * u1 + vz * v1,
-                nx * planeD + ux * u2 + vx * v2,
-                ny * planeD + uy * u2 + vy * v2,
-                nz * planeD + uz * u2 + vz * v2,
-              );
-              outUvs.push(u0, v0, u1, v1, u2, v2);
-            }
-          }
-        }
-
-        if (planeOverlapArea >= FLUSH_HATCH_MIN_OVERLAP_AREA) {
-          totalArea += planeOverlapArea;
-          flushPlanePairCount += 1;
+      }
+    } else {
+      for (let ia = 0; ia < planesA.length; ia += 1) {
+        const pa = planesA[ia];
+        for (let ib = 0; ib < planesB.length; ib += 1) {
+          testPlanePair(pa, planesB[ib]);
         }
       }
     }
   }
 
   return {
-    positions: new Float32Array(outPositions),
-    uvs: new Float32Array(outUvs),
-    triangleCount: outPositions.length / 9,
+    positions: out.posLen === 0 ? new Float32Array(0) : out.positions.slice(0, out.posLen),
+    uvs: out.uvLen === 0 ? new Float32Array(0) : out.uvs.slice(0, out.uvLen),
+    triangleCount: out.posLen / 9,
     overlapArea: totalArea,
     flushPlanePairCount,
     testedBodyPairs: pairs.length,
