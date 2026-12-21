@@ -799,10 +799,11 @@ const INSPECTOR_PANEL: MovablePanelOptions = {
 
 /**
  * Drives the 3D hover preview for a colour card's palette and kept/recent swatches (Discussion #2917).
- * Clears the preview whenever the card closes, the selection changes, the window blurs, the tab hides
- * or the panel unmounts, even without a pointerleave event.
+ * Clears the preview whenever the card closes, the selection changes, focus leaves the card or enters a
+ * text/colour input, Escape is pressed, the window blurs, the tab hides or the panel unmounts, even
+ * without a pointerleave event.
  */
-function useColorCardHoverPreview(active: boolean, ids: readonly string[], key: string) {
+function useColorCardHoverPreview(active: boolean, ids: readonly string[], key: string, cardRef?: { current: HTMLDivElement | null }) {
   const hoveredRef = useRef<string | null>(null);
   const idsRef = useRef(ids);
   idsRef.current = ids;
@@ -836,18 +837,32 @@ function useColorCardHoverPreview(active: boolean, ids: readonly string[], key: 
     const onVisibility = () => {
       if (document.hidden) clear();
     };
+    const onFocusIn = (event: FocusEvent) => {
+      const card = cardRef?.current;
+      const target = event.target as Node | null;
+      if (!card || !target || !card.contains(target) || target instanceof HTMLInputElement) {
+        clear();
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") clear();
+    };
     const offReset = onShapeColorPreview((preview) => {
       if (preview === null) hoveredRef.current = null;
     });
     window.addEventListener("blur", onBlur);
     document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("focusin", onFocusIn);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       offReset();
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("keydown", onKeyDown);
       clear();
     };
-  }, [active, key, clear]);
+  }, [active, key, clear, cardRef]);
 
   return { enter, leave, clear };
 }
@@ -9816,8 +9831,9 @@ export function ShapeInspector({
   const { colors: recentColors, remember: rememberColor } = useRecentColors(SOLID_COLORS);
   const { colors: keptColors, toggle: toggleKeptColor } = useKeptColors();
   const [minimized, setMinimized] = useState(false);
+  const colorCardRef = useRef<HTMLDivElement>(null);
   const colorCardOpen = colorOpen && (shape.groupOperation === "bundle" || !isNonSolidShape(shape)) && !shape.hole;
-  const colorHover = useColorCardHoverPreview(colorCardOpen && !minimized && !frozen && !movable.dragging, [shape.id], shape.id);
+  const colorHover = useColorCardHoverPreview(colorCardOpen && !minimized && !frozen && !movable.dragging, [shape.id], shape.id, colorCardRef);
   // The surface texture card opened from the toolbar is shown, not left in a folded panel.
   useEffect(() => {
     if (surfaceTextureOpen) setMinimized(false);
@@ -10027,11 +10043,15 @@ export function ShapeInspector({
 
       {colorCardOpen ? (
         <div
+          ref={colorCardRef}
           className="color-card"
           aria-label={t("inspector.shapeColor")}
           data-help-section-all="colorCard"
           onPointerLeave={() => colorHover.clear()}
           onPointerCancel={() => colorHover.clear()}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) colorHover.clear();
+          }}
         >
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
@@ -10093,15 +10113,24 @@ export function ShapeInspector({
               if (!keptColors.includes(color)) rememberColor(color);
               setColorOpen(false);
             }}
-            onToggleKeep={toggleKeptColor}
+            onToggleKeep={(color) => {
+              colorHover.clear();
+              toggleKeptColor(color);
+            }}
             onPreviewEnter={(color, event) => colorHover.enter(color, event)}
             onPreviewLeave={(color) => colorHover.leave(color)}
           />
           <FinishRows
             shape={shape}
             disabled={frozen}
-            onFinish={(finish) => onUpdate({ finish, hole: false })}
-            onPreset={(finish, color) => onUpdate({ color, finish, hole: false, ...singleColorPatch })}
+            onFinish={(finish) => {
+              colorHover.clear();
+              onUpdate({ finish, hole: false });
+            }}
+            onPreset={(finish, color) => {
+              colorHover.clear();
+              onUpdate({ color, finish, hole: false, ...singleColorPatch });
+            }}
           />
         </div>
       ) : null}
@@ -16141,8 +16170,9 @@ export function SelectionInspector({
   const solids = solidKinds.filter((shape) => !shape.hole);
   const selectionIds = shapes.map((shape) => shape.id);
   const selectionIdsKey = selectionIds.join(",");
+  const colorCardRef = useRef<HTMLDivElement>(null);
   const colorCardOpen = colorOpen && solidKinds.length > 0 && noHoles;
-  const colorHover = useColorCardHoverPreview(colorCardOpen && !anyColorLocked && !movable.dragging, selectionIds, selectionIdsKey);
+  const colorHover = useColorCardHoverPreview(colorCardOpen && !anyColorLocked && !movable.dragging, selectionIds, selectionIdsKey, colorCardRef);
   const sharedColor = solids.length > 0 && solids.every((shape) => shape.color.toLowerCase() === solids[0].color.toLowerCase()) ? solids[0].color : null;
   const swatch = sharedColor ?? solids[0]?.color ?? SOLID_COLORS[0];
   // Two involute gears: where they mesh (#201).
@@ -16240,11 +16270,15 @@ export function SelectionInspector({
       ) : null}
       {colorCardOpen ? (
         <div
+          ref={colorCardRef}
           className="color-card"
           aria-label={t("inspector.shapeColor")}
           data-help-section-all="colorCard"
           onPointerLeave={() => colorHover.clear()}
           onPointerCancel={() => colorHover.clear()}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) colorHover.clear();
+          }}
         >
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
@@ -16290,7 +16324,10 @@ export function SelectionInspector({
             disabled={anyColorLocked}
             isSelected={(color) => sharedColor?.toLowerCase() === color}
             onPick={pick}
-            onToggleKeep={toggleKeptColor}
+            onToggleKeep={(color) => {
+              colorHover.clear();
+              toggleKeptColor(color);
+            }}
             onPreviewEnter={(color, event) => colorHover.enter(color, event)}
             onPreviewLeave={(color) => colorHover.leave(color)}
           />

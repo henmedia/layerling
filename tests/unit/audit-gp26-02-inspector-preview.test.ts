@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import * as THREE from "three";
@@ -172,5 +173,133 @@ describe("audit gp26-02: inspector colour preview fixes", () => {
     act(() => swatch.click());
     expect(onSetColor).not.toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem("layerling.recentColors") ?? "[]")).toEqual(["#abcdef"]);
+  });
+
+  it("clears hover preview when leaving the colour card by keyboard (focus outside, Escape, HexColorField focus) or activating FinishRows/Pin", () => {
+    localStorage.setItem("layerling.keptColors", JSON.stringify(["#3b82f6", "#123456"]));
+    const shape = makeBox("kb-1", "#3b82f6");
+    const state = viewState();
+    rebuildShapes(state, [shape], [shape.id]);
+    offPreview = onShapeColorPreview((preview) => setShapeColorPreview(state, preview, [shape]));
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    const outsideButton = document.createElement("button");
+    outsideButton.textContent = "outside";
+    document.body.appendChild(outsideButton);
+    root = createRoot(container);
+
+    act(() => {
+      root!.render(createElement(ShapeInspector, {
+        shape,
+        snap: DEFAULT_SNAP_GRID,
+        snapOpen: false,
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        onUpdate: () => {},
+        onSnapChange: () => {},
+        onSnapOpenChange: () => {},
+      }));
+    });
+    act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+
+    const hoverColor = SOLID_COLORS.find((color) => color.toLowerCase() !== "#3b82f6")!;
+    const swatch = Array.from(container.querySelectorAll<HTMLButtonElement>(".color-card > .color-grid > button"))
+      .find((btn) => btn.title.toLowerCase() === hoverColor.toLowerCase())!;
+
+    // 1) Moving keyboard focus outside the colour card (e.g. Tab or opening a modal/command search) clears preview.
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
+    act(() => outsideButton.focus());
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    // 2) Focusing HexColorField inside the colour card clears swatch hover preview so typing sees the real colour.
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
+    const hexInput = container.querySelector<HTMLInputElement>(".color-hex-input")!;
+    act(() => hexInput.focus());
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    // 3) Pressing Escape (e.g. closing another panel while selection and colour card stay open) clears preview.
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    // 4) Triggering a no-op FinishRows choice (e.g. via keyboard while pointer rests on a swatch) clears preview.
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
+    const standardFinishBtn = container.querySelector<HTMLButtonElement>(".finish-choice[data-finish='standard']")!;
+    act(() => standardFinishBtn.click());
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    // 5) Unpinning a kept colour (which shifts/removes kept swatch buttons under a stationary pointer) clears preview.
+    const keptSwatch = Array.from(container.querySelectorAll<HTMLButtonElement>(".color-kept .color-grid button"))
+      .find((btn) => btn.title.toLowerCase() === "#123456")!;
+    firePointer(keptSwatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe("#123456");
+    const pinButton = container.querySelector<HTMLButtonElement>(".color-keep-button")!;
+    act(() => pinButton.click());
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    outsideButton.remove();
+  });
+
+  it("emits previewShapeColor(null) on shapes and workspaceSettingsKey changes in WorkplaneViewport so hoveredRef stays in sync", () => {
+    const viewport = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
+    const hookStart = viewport.indexOf("const off = onShapeColorPreview(");
+    const wsKeyEnd = viewport.indexOf("}, [workspaceSettingsKey]);", hookStart);
+    expect(hookStart).toBeGreaterThan(-1);
+    expect(wsKeyEnd).toBeGreaterThan(hookStart);
+    const wsEffectStart = viewport.lastIndexOf("useEffect(", wsKeyEnd);
+    const wsKeyBlock = viewport.slice(wsEffectStart, wsKeyEnd);
+    expect(wsKeyBlock).toContain("previewShapeColor(null)");
+
+    const shapesGuard = viewport.indexOf("if (prevShapesForColorPreviewRef.current !== shapes) {");
+    const shapesEnd = viewport.indexOf("}", shapesGuard);
+    expect(shapesGuard).toBeGreaterThan(-1);
+    expect(shapesEnd).toBeGreaterThan(shapesGuard);
+    const shapesBlock = viewport.slice(shapesGuard, shapesEnd);
+    expect(shapesBlock).toContain("previewShapeColor(null)");
+  });
+
+  it("re-entering the same swatch previews again after an external previewShapeColor(null) reset", () => {
+    const shape = makeBox("sync-1", "#3b82f6");
+    const state = viewState();
+    rebuildShapes(state, [shape], [shape.id]);
+    offPreview = onShapeColorPreview((preview) => setShapeColorPreview(state, preview, [shape]));
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    act(() => {
+      root!.render(createElement(ShapeInspector, {
+        shape,
+        snap: DEFAULT_SNAP_GRID,
+        snapOpen: false,
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        onUpdate: () => {},
+        onSnapChange: () => {},
+        onSnapOpenChange: () => {},
+      }));
+    });
+    act(() => container!.querySelector<HTMLButtonElement>("button.solid-choice")!.click());
+
+    const hoverColor = SOLID_COLORS.find((color) => color.toLowerCase() !== "#3b82f6")!;
+    const swatch = Array.from(container.querySelectorAll<HTMLButtonElement>(".color-card > .color-grid > button"))
+      .find((btn) => btn.title.toLowerCase() === hoverColor.toLowerCase())!;
+
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
+
+    // Emulating a shapes update (e.g. T key) that resets colour preview via previewShapeColor(null).
+    act(() => previewShapeColor(null));
+    expect(surfaceColorHex(state, shape.id)).toBe("#3b82f6");
+
+    // Re-entering the same swatch works immediately because hoveredRef was reset too.
+    firePointer(swatch, "pointerenter", "mouse", 0);
+    expect(surfaceColorHex(state, shape.id)).toBe(hoverColor.toLowerCase());
   });
 });

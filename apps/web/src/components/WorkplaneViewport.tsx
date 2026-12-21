@@ -2717,6 +2717,7 @@ export function WorkplaneViewport({
     };
   }, []);
   useEffect(() => {
+    previewShapeColor(null);
     setShapeColorPreview(threeRef.current, null);
   }, [workspaceSettingsKey]);
   const [snapOpen, setSnapOpen] = useState(false);
@@ -4325,6 +4326,7 @@ export function WorkplaneViewport({
     shapesRef.current = shapes;
     if (prevShapesForColorPreviewRef.current !== shapes) {
       prevShapesForColorPreviewRef.current = shapes;
+      previewShapeColor(null);
       setShapeColorPreview(threeRef.current, null, shapes);
     }
     const shownShapes = fontPreview ? shapes.map((shape) => (shape.id === fontPreview.id && shape.kind === "text" ? { ...shape, font: fontPreview.font } : shape)) : shapes;
