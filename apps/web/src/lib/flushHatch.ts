@@ -67,16 +67,11 @@ export type FlushHatchResult = {
   skippedBodyIds: string[];
 };
 
-type Triangle3D = {
-  ax: number; ay: number; az: number;
-  bx: number; by: number; bz: number;
-  cx: number; cy: number; cz: number;
-};
-
 type PlanarFaceGroup = {
   nx: number; ny: number; nz: number;
   d: number;
-  triangles: Triangle3D[];
+  /** Flat world-space triangle coordinates [ax,ay,az, bx,by,bz, cx,cy,cz, ...]. */
+  coords: number[];
 };
 
 type PreparedBody = {
@@ -152,26 +147,50 @@ function boxesOverlapWithMargin(a: THREE.Box3, b: THREE.Box3, margin: number): b
   );
 }
 
-function canonicalizePlane(nx: number, ny: number, nz: number, d: number): [number, number, number, number] {
+function canonicalizeShouldFlip(nx: number, ny: number, nz: number): boolean {
   const eps = 1e-4;
   const ax = Math.abs(nx);
   const ay = Math.abs(ny);
   const az = Math.abs(nz);
-  let flip = false;
-  if (ax > ay + eps && ax > az + eps) flip = nx < 0;
-  else if (ay > ax + eps && ay > az + eps) flip = ny < 0;
-  else if (az > ax + eps && az > ay + eps) flip = nz < 0;
-  else if (ax > eps) flip = nx < 0;
-  else if (ay > eps) flip = ny < 0;
-  else flip = nz < 0;
-  return flip ? [-nx, -ny, -nz, -d] : [nx, ny, nz, d];
+  if (ax > ay + eps && ax > az + eps) return nx < 0;
+  if (ay > ax + eps && ay > az + eps) return ny < 0;
+  if (az > ax + eps && az > ay + eps) return nz < 0;
+  if (ax > eps) return nx < 0;
+  if (ay > eps) return ny < 0;
+  return nz < 0;
+}
+
+function canonicalizePlane(nx: number, ny: number, nz: number, d: number): [number, number, number, number] {
+  return canonicalizeShouldFlip(nx, ny, nz) ? [-nx, -ny, -nz, -d] : [nx, ny, nz, d];
+}
+
+const EXTRACT_BUCKET_NORMAL_RANGE = 20;
+const EXTRACT_BUCKET_NORMAL_BASE = 41;
+const EXTRACT_BUCKET_NORMAL_STRIDE = 41 * 41 * 41; // 68921
+const EXTRACT_BUCKET_MAX_SAFE_QD = 1e10;
+
+function planeBucketKey(qx: number, qy: number, qz: number, qd: number): number | string {
+  if (
+    qd >= -EXTRACT_BUCKET_MAX_SAFE_QD && qd <= EXTRACT_BUCKET_MAX_SAFE_QD &&
+    qx >= -EXTRACT_BUCKET_NORMAL_RANGE && qx <= EXTRACT_BUCKET_NORMAL_RANGE &&
+    qy >= -EXTRACT_BUCKET_NORMAL_RANGE && qy <= EXTRACT_BUCKET_NORMAL_RANGE &&
+    qz >= -EXTRACT_BUCKET_NORMAL_RANGE && qz <= EXTRACT_BUCKET_NORMAL_RANGE
+  ) {
+    return (
+      qd * EXTRACT_BUCKET_NORMAL_STRIDE +
+      ((qx + EXTRACT_BUCKET_NORMAL_RANGE) * EXTRACT_BUCKET_NORMAL_BASE + (qy + EXTRACT_BUCKET_NORMAL_RANGE)) * EXTRACT_BUCKET_NORMAL_BASE +
+      (qz + EXTRACT_BUCKET_NORMAL_RANGE)
+    );
+  }
+  return `${qx},${qy},${qz},${qd}`;
 }
 
 function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFaceGroup[] {
   const groups: PlanarFaceGroup[] = [];
-  const buckets = new Map<string, PlanarFaceGroup[]>();
-  const normalBucketScale = 20;
+  const buckets = new Map<number | string, PlanarFaceGroup[]>();
+  const normalBucketScale = EXTRACT_BUCKET_NORMAL_RANGE;
   const distBucketSize = Math.max(distTol * 4, 0.05);
+  const maxGroupCoords = FLUSH_HATCH_MAX_TRIANGLES_PER_PLANE * 9;
 
   const findInNeighborhood = (
     nx: number, ny: number, nz: number, d: number,
@@ -202,7 +221,7 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
           const kz = iz === 0 ? qz0 : qz1;
           for (let id = 0; id < (qd1 === qd0 ? 1 : 2); id += 1) {
             const kd = id === 0 ? qd0 : qd1;
-            const bucket = buckets.get(`${kx},${ky},${kz},${kd}`);
+            const bucket = buckets.get(planeBucketKey(kx, ky, kz, kd));
             if (!bucket) continue;
             for (let b = 0; b < bucket.length; b += 1) {
               const g = bucket[b];
@@ -221,9 +240,9 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
     return undefined;
   };
 
-  const v0 = new THREE.Vector3();
-  const v1 = new THREE.Vector3();
-  const v2 = new THREE.Vector3();
+  let v0: THREE.Vector3 | null = null;
+  let v1: THREE.Vector3 | null = null;
+  let v2: THREE.Vector3 | null = null;
 
   for (let m = 0; m < body.meshes.length; m += 1) {
     const { geometry, matrixWorld } = body.meshes[m];
@@ -231,22 +250,92 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
     if (!pos || pos.count < 3) continue;
     const index = geometry.getIndex();
     const triCount = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
+    if (triCount === 0) continue;
+
+    const e = matrixWorld.elements;
+    const isAffine = e[3] === 0 && e[7] === 0 && e[11] === 0 && e[15] === 1;
+    const e0 = e[0], e1 = e[1], e2 = e[2];
+    const e4 = e[4], e5 = e[5], e6 = e[6];
+    const e8 = e[8], e9 = e[9], e10 = e[10];
+    const e12 = e[12], e13 = e[13], e14 = e[14];
+
+    const directPos =
+      !pos.normalized &&
+      !(pos as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute &&
+      pos.itemSize === 3
+        ? (pos.array as ArrayLike<number>)
+        : null;
+    const directIdx =
+      index && !(index as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute
+        ? (index.array as ArrayLike<number>)
+        : null;
+
+    // Pre-transform shared vertices once on indexed affine meshes instead of ~6x per vertex.
+    let transformedVerts: Float64Array | null = null;
+    if (isAffine && directPos && index && pos.count < triCount * 2) {
+      const vertCount = pos.count;
+      transformedVerts = new Float64Array(vertCount * 3);
+      for (let v = 0; v < vertCount; v += 1) {
+        const vi = v * 3;
+        const px = directPos[vi];
+        const py = directPos[vi + 1];
+        const pz = directPos[vi + 2];
+        transformedVerts[vi] = e0 * px + e4 * py + e8 * pz + e12;
+        transformedVerts[vi + 1] = e1 * px + e5 * py + e9 * pz + e13;
+        transformedVerts[vi + 2] = e2 * px + e6 * py + e10 * pz + e14;
+      }
+    } else if (!isAffine || !directPos) {
+      if (!v0) {
+        v0 = new THREE.Vector3();
+        v1 = new THREE.Vector3();
+        v2 = new THREE.Vector3();
+      }
+    }
 
     for (let t = 0; t < triCount; t += 1) {
-      const i0 = index ? index.getX(t * 3) : t * 3;
-      const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
-      const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      const base = t * 3;
+      const i0 = directIdx ? directIdx[base] : index ? index.getX(base) : base;
+      const i1 = directIdx ? directIdx[base + 1] : index ? index.getX(base + 1) : base + 1;
+      const i2 = directIdx ? directIdx[base + 2] : index ? index.getX(base + 2) : base + 2;
 
-      v0.fromBufferAttribute(pos, i0).applyMatrix4(matrixWorld);
-      v1.fromBufferAttribute(pos, i1).applyMatrix4(matrixWorld);
-      v2.fromBufferAttribute(pos, i2).applyMatrix4(matrixWorld);
+      let v0x: number, v0y: number, v0z: number;
+      let v1x: number, v1y: number, v1z: number;
+      let v2x: number, v2y: number, v2z: number;
 
-      const e1x = v1.x - v0.x;
-      const e1y = v1.y - v0.y;
-      const e1z = v1.z - v0.z;
-      const e2x = v2.x - v0.x;
-      const e2y = v2.y - v0.y;
-      const e2z = v2.z - v0.z;
+      if (transformedVerts) {
+        const o0 = i0 * 3, o1 = i1 * 3, o2 = i2 * 3;
+        v0x = transformedVerts[o0]; v0y = transformedVerts[o0 + 1]; v0z = transformedVerts[o0 + 2];
+        v1x = transformedVerts[o1]; v1y = transformedVerts[o1 + 1]; v1z = transformedVerts[o1 + 2];
+        v2x = transformedVerts[o2]; v2y = transformedVerts[o2 + 1]; v2z = transformedVerts[o2 + 2];
+      } else if (isAffine && directPos) {
+        const o0 = i0 * 3, o1 = i1 * 3, o2 = i2 * 3;
+        let px = directPos[o0], py = directPos[o0 + 1], pz = directPos[o0 + 2];
+        v0x = e0 * px + e4 * py + e8 * pz + e12;
+        v0y = e1 * px + e5 * py + e9 * pz + e13;
+        v0z = e2 * px + e6 * py + e10 * pz + e14;
+        px = directPos[o1]; py = directPos[o1 + 1]; pz = directPos[o1 + 2];
+        v1x = e0 * px + e4 * py + e8 * pz + e12;
+        v1y = e1 * px + e5 * py + e9 * pz + e13;
+        v1z = e2 * px + e6 * py + e10 * pz + e14;
+        px = directPos[o2]; py = directPos[o2 + 1]; pz = directPos[o2 + 2];
+        v2x = e0 * px + e4 * py + e8 * pz + e12;
+        v2y = e1 * px + e5 * py + e9 * pz + e13;
+        v2z = e2 * px + e6 * py + e10 * pz + e14;
+      } else {
+        v0!.fromBufferAttribute(pos, i0).applyMatrix4(matrixWorld);
+        v1!.fromBufferAttribute(pos, i1).applyMatrix4(matrixWorld);
+        v2!.fromBufferAttribute(pos, i2).applyMatrix4(matrixWorld);
+        v0x = v0!.x; v0y = v0!.y; v0z = v0!.z;
+        v1x = v1!.x; v1y = v1!.y; v1z = v1!.z;
+        v2x = v2!.x; v2y = v2!.y; v2z = v2!.z;
+      }
+
+      const e1x = v1x - v0x;
+      const e1y = v1y - v0y;
+      const e1z = v1z - v0z;
+      const e2x = v2x - v0x;
+      const e2y = v2y - v0y;
+      const e2z = v2z - v0z;
 
       const cx = e1y * e2z - e1z * e2y;
       const cy = e1z * e2x - e1x * e2z;
@@ -258,9 +347,13 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
       const rawNx = cx * invLen;
       const rawNy = cy * invLen;
       const rawNz = cz * invLen;
-      const rawD = rawNx * v0.x + rawNy * v0.y + rawNz * v0.z;
+      const rawD = rawNx * v0x + rawNy * v0y + rawNz * v0z;
 
-      const [nx, ny, nz, d] = canonicalizePlane(rawNx, rawNy, rawNz, rawD);
+      const flip = canonicalizeShouldFlip(rawNx, rawNy, rawNz);
+      const nx = flip ? -rawNx : rawNx;
+      const ny = flip ? -rawNy : rawNy;
+      const nz = flip ? -rawNz : rawNz;
+      const d = flip ? -rawD : rawD;
 
       let target = findInNeighborhood(nx, ny, nz, d, nx, ny, nz, d);
       if (!target) {
@@ -285,23 +378,20 @@ function extractBodyPlanes(body: FlushHatchBodyInput, distTol: number): PlanarFa
         }
       }
 
-      const tri: Triangle3D = {
-        ax: v0.x, ay: v0.y, az: v0.z,
-        bx: v1.x, by: v1.y, bz: v1.z,
-        cx: v2.x, cy: v2.y, cz: v2.z,
-      };
-
       if (target) {
-        if (target.triangles.length < FLUSH_HATCH_MAX_TRIANGLES_PER_PLANE) {
-          target.triangles.push(tri);
+        if (target.coords.length < maxGroupCoords) {
+          target.coords.push(v0x, v0y, v0z, v1x, v1y, v1z, v2x, v2y, v2z);
         }
       } else {
         const qx = Math.round(nx * normalBucketScale);
         const qy = Math.round(ny * normalBucketScale);
         const qz = Math.round(nz * normalBucketScale);
         const qd = Math.round(d / distBucketSize);
-        const key = `${qx},${qy},${qz},${qd}`;
-        const created: PlanarFaceGroup = { nx, ny, nz, d, triangles: [tri] };
+        const key = planeBucketKey(qx, qy, qz, qd);
+        const created: PlanarFaceGroup = {
+          nx, ny, nz, d,
+          coords: [v0x, v0y, v0z, v1x, v1y, v1z, v2x, v2y, v2z],
+        };
         groups.push(created);
         const bucket = buckets.get(key);
         if (bucket) bucket.push(created);
@@ -350,24 +440,27 @@ const CLIP_GRID_MAX_B_CELLS = 16;
 const CLIP_GRID_MAX_DIM = 128;
 
 function projectTrianglesTo2D(
-  triangles: readonly Triangle3D[],
+  coords: readonly number[],
   ux: number, uy: number, uz: number,
   vx: number, vy: number, vz: number,
   scratch?: Float64Array,
 ): ProjectedTriangles2D {
-  const needed = triangles.length * PROJ_TRI_STRIDE;
+  const triCount = coords.length / 9;
+  const needed = triCount * PROJ_TRI_STRIDE;
   const data = scratch && scratch.length >= needed ? scratch : new Float64Array(needed);
   let count = 0;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
-  for (let i = 0; i < triangles.length; i += 1) {
-    const t = triangles[i];
-    const ax = t.ax * ux + t.ay * uy + t.az * uz;
-    const ay = t.ax * vx + t.ay * vy + t.az * vz;
-    let bx = t.bx * ux + t.by * uy + t.bz * uz;
-    let by = t.bx * vx + t.by * vy + t.bz * vz;
-    let cx = t.cx * ux + t.cy * uy + t.cz * uz;
-    let cy = t.cx * vx + t.cy * vy + t.cz * vz;
+  for (let i = 0; i < coords.length; i += 9) {
+    const tAx = coords[i], tAy = coords[i + 1], tAz = coords[i + 2];
+    const tBx = coords[i + 3], tBy = coords[i + 4], tBz = coords[i + 5];
+    const tCx = coords[i + 6], tCy = coords[i + 7], tCz = coords[i + 8];
+    const ax = tAx * ux + tAy * uy + tAz * uz;
+    const ay = tAx * vx + tAy * vy + tAz * vz;
+    let bx = tBx * ux + tBy * uy + tBz * uz;
+    let by = tBx * vx + tBy * vy + tBz * vz;
+    let cx = tCx * ux + tCy * uy + tCz * uz;
+    let cy = tCx * vx + tCy * vy + tCz * vz;
 
     // Ensure CCW orientation in 2D for Sutherland-Hodgman half-plane clipping.
     const cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -1123,10 +1216,10 @@ export function computeFlushHatch(
       [nx, ny, nz, planeD] = canonicalizePlane(nx, ny, nz, planeD);
 
       const [ux, uy, uz, vx, vy, vz] = buildPlaneBasis(nx, ny, nz);
-      const projA = projectTrianglesTo2D(pa.triangles, ux, uy, uz, vx, vy, vz, scratchProjA);
+      const projA = projectTrianglesTo2D(pa.coords, ux, uy, uz, vx, vy, vz, scratchProjA);
       scratchProjA = projA.data;
       if (projA.count === 0) return;
-      const projB = projectTrianglesTo2D(pb.triangles, ux, uy, uz, vx, vy, vz, scratchProjB);
+      const projB = projectTrianglesTo2D(pb.coords, ux, uy, uz, vx, vy, vz, scratchProjB);
       scratchProjB = projB.data;
       if (projB.count === 0) return;
 
