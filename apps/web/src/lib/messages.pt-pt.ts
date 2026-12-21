@@ -6360,7 +6360,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "sob a parede superior do suporte em U",
   "energyChain.tip.pin": "por baixo, à volta do pino",
   "energyChain.tip.settings": "Suportes",
-  "energyChain.tooBig": "A calha ocupa {width} × {depth} mm, mais do que a base ({plateWidth} × {plateDepth} mm). Torne-a mais curta.",
+  "energyChain.tooBig": "A calha ocupa {width} × {depth} {unit}, mais do que a base ({plateWidth} × {plateDepth} {unit}). Torne-a mais curta.",
   "energyChain.building": "A criar a calha porta-cabos…",
   "energyChain.failed": "Não foi possível criar a calha porta-cabos.",
   "energyChain.name": "Calha porta-cabos {size}",

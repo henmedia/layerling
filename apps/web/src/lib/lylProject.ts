@@ -2103,6 +2103,15 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (!isReferenceImageOpacity(plate.opacity)) {
       throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
     }
+    if (plate.mimeType !== undefined && typeof plate.mimeType !== "string") {
+      throw new Error(`${label}.imagePlate.mimeType must be a string`);
+    }
+    if (plate.pixelWidth !== undefined && finiteNumber(plate.pixelWidth, `${label}.imagePlate.pixelWidth`) < 0) {
+      throw new Error(`${label}.imagePlate has negative pixel dimensions`);
+    }
+    if (plate.pixelHeight !== undefined && finiteNumber(plate.pixelHeight, `${label}.imagePlate.pixelHeight`) < 0) {
+      throw new Error(`${label}.imagePlate has negative pixel dimensions`);
+    }
   }
   // A pattern plate's settings: an object of known choices and numbers. Each is clamped where it is read, so only
   // what could not be read at all is refused.
@@ -2174,17 +2183,29 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // An energy chain's settings: a known size, a whole number of links, and two switches.
   if (definition.energyChain !== undefined) {
     const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
-    if (!chain || typeof chain !== "object" || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
+    if (!chain || typeof chain !== "object" || Array.isArray(chain) || !["10x15", "15x20"].includes(chain.size as string)) throw new Error(`${label}.energyChain.size must be one of 10x15, 15x20`);
     if (!(Number.isInteger(chain.links) && (chain.links as number) >= 2 && (chain.links as number) <= 200)) throw new Error(`${label}.energyChain.links is outside the supported range`);
     if (typeof chain.windows !== "boolean" || typeof chain.ends !== "boolean") throw new Error(`${label}.energyChain.windows and ends must be true or false`);
     const pinPlay = (chain as { pinPlay?: unknown }).pinPlay;
-    if (pinPlay !== undefined && !(typeof pinPlay === "number" && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
+    if (pinPlay !== undefined && !(typeof pinPlay === "number" && Number.isFinite(pinPlay) && pinPlay >= 0.2 && pinPlay <= 0.4)) throw new Error(`${label}.energyChain.pinPlay is outside the supported range`);
   }
   // A chain piece's note of what it is and where it lay, for its exact body.
   if (definition.energyChainPart !== undefined) {
     const part = definition.energyChainPart as { piece?: unknown; origin?: unknown; place?: unknown; settings?: unknown } | null;
     const numbers = (value: unknown, count: number) => Array.isArray(value) && value.length === count && value.every((item) => typeof item === "number" && Number.isFinite(item));
-    if (!part || typeof part !== "object" || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !part.place || typeof part.place !== "object" || !part.settings || typeof part.settings !== "object") {
+    const place = part?.place as { x?: unknown; y?: unknown; angle?: unknown; upright?: unknown } | null | undefined;
+    const placeOk = Boolean(place && typeof place === "object" && !Array.isArray(place))
+      && typeof place!.x === "number" && Number.isFinite(place!.x)
+      && typeof place!.y === "number" && Number.isFinite(place!.y)
+      && typeof place!.angle === "number" && Number.isFinite(place!.angle)
+      && (place!.upright === undefined || typeof place!.upright === "boolean");
+    const settings = part?.settings as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown; pinPlay?: unknown } | null | undefined;
+    const settingsOk = Boolean(settings && typeof settings === "object" && !Array.isArray(settings))
+      && ["10x15", "15x20"].includes(settings!.size as string)
+      && Number.isInteger(settings!.links) && (settings!.links as number) >= 2 && (settings!.links as number) <= 200
+      && typeof settings!.windows === "boolean" && typeof settings!.ends === "boolean"
+      && (settings!.pinPlay === undefined || (typeof settings!.pinPlay === "number" && Number.isFinite(settings!.pinPlay) && settings!.pinPlay >= 0.2 && settings!.pinPlay <= 0.4));
+    if (!part || typeof part !== "object" || Array.isArray(part) || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !placeOk || !settingsOk) {
       throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
   }
@@ -3226,6 +3247,9 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
+    if (asset.kind === "image" && (typeof asset.mediaType !== "string" || !asset.mediaType.trim() || /[;,\s]/.test(asset.mediaType))) {
+      throw new Error(`Image asset '${id}' has an invalid media type`);
+    }
     // An attachment's bytes are checked again here, whatever the package says about them: its type has to
     // be one that may be attached and its content has to be what that type is (see projectAttachments.ts).
     if (asset.kind === "attachment") {
@@ -3264,6 +3288,18 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
       if (node.cadBrepAssetId && assetById.get(node.cadBrepAssetId)?.kind !== "brep") throw new Error(`Object '${objectId}' has a missing exact B-Rep asset`);
       if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
         throw new Error(`Object '${objectId}' has a missing display edge asset`);
+      }
+      const plate = definition.imagePlate as { assetId?: unknown } | undefined;
+      if (plate) {
+        const record = typeof plate.assetId === "string" ? assetById.get(plate.assetId) : undefined;
+        if (!record || record.kind !== "image") throw new Error(`Object '${objectId}' has a missing image asset`);
+      }
+      const sketchProfile = definition.sketchProfile as { images?: Array<{ assetId?: unknown }> } | undefined;
+      if (sketchProfile?.images) {
+        for (const image of sketchProfile.images) {
+          const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
+          if (!record || record.kind !== "image") throw new Error(`Sketch '${objectId}' has a missing image asset`);
+        }
       }
       if (node.groupedShapeNodeIds != null) {
         stringArray(node.groupedShapeNodeIds, `node '${nodeId}'.groupedShapeNodeIds`);
@@ -3819,6 +3855,14 @@ function validateLegacyRuntimeShape(shape: WorkplaneShape, label: string) {
   delete definition.edgeTreatmentHistory;
   delete definition.cadBrep;
   validateShapeDefinition(definition, label);
+  const plate = definition.imagePlate as { dataUrl?: unknown } | undefined;
+  if (plate) decodeDataUrl(plate.dataUrl as string);
+  const sketchProfile = definition.sketchProfile as { images?: Array<{ dataUrl?: unknown }> } | undefined;
+  if (sketchProfile?.images) {
+    sketchProfile.images.forEach((image) => {
+      decodeDataUrl(image.dataUrl as string);
+    });
+  }
   if (importedMesh) {
     const mesh = objectRecord(importedMesh, `${label}.importedMesh`);
     if (!Array.isArray(mesh.positions) || mesh.positions.length > LYL_LIMITS.meshNumbers || mesh.positions.some((value) => typeof value !== "number" || !Number.isFinite(value))) {

@@ -6523,7 +6523,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "מתחת לדופן העליונה של התושבת בצורת U",
   "energyChain.tip.pin": "מלמטה, סביב הפין",
   "energyChain.tip.settings": "תמיכות",
-  "energyChain.tooBig": "השרשרת תופסת {width} × {depth} מ\"מ, יותר ממשטח ההדפסה ({plateWidth} × {plateDepth} מ\"מ). קצרו אותה.",
+  "energyChain.tooBig": "השרשרת תופסת {width} × {depth} {unit}, יותר ממשטח ההדפסה ({plateWidth} × {plateDepth} {unit}). קצרו אותה.",
   "energyChain.building": "יוצר את שרשרת הכבלים…",
   "energyChain.failed": "לא ניתן היה ליצור את שרשרת הכבלים.",
   "energyChain.name": "שרשרת כבלים {size}",

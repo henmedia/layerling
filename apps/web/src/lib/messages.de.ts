@@ -6376,7 +6376,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "energyChain.tip.wall": "unter die obere Wand des U-Halters",
   "energyChain.tip.pin": "unten, rund um den Bolzen",
   "energyChain.tip.settings": "Stützen",
-  "energyChain.tooBig": "Die Kette braucht {width} × {depth} mm, mehr als die Druckplatte ({plateWidth} × {plateDepth} mm). Mach sie kürzer.",
+  "energyChain.tooBig": "Die Kette braucht {width} × {depth} {unit}, mehr als die Druckplatte ({plateWidth} × {plateDepth} {unit}). Mach sie kürzer.",
   "energyChain.building": "Energiekette wird erstellt…",
   "energyChain.failed": "Die Energiekette konnte nicht erstellt werden.",
   "energyChain.name": "Energiekette {size}",

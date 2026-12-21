@@ -6366,7 +6366,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "sob a parede superior do suporte em U",
   "energyChain.tip.pin": "por baixo, em volta do pino",
   "energyChain.tip.settings": "Suportes",
-  "energyChain.tooBig": "A esteira ocupa {width} × {depth} mm, mais que a mesa ({plateWidth} × {plateDepth} mm). Deixe-a mais curta.",
+  "energyChain.tooBig": "A esteira ocupa {width} × {depth} {unit}, mais que a mesa ({plateWidth} × {plateDepth} {unit}). Deixe-a mais curta.",
   "energyChain.building": "Criando a esteira porta-cabos…",
   "energyChain.failed": "Não foi possível criar a esteira porta-cabos.",
   "energyChain.name": "Esteira porta-cabos {size}",

@@ -6366,7 +6366,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "a U alakú tartó felső fala alá",
   "energyChain.tip.pin": "alulra, a csap köré",
   "energyChain.tip.settings": "Támasz beállítás",
-  "energyChain.tooBig": "A lánc {width} × {depth} mm helyet foglal, többet, mint a tálca ({plateWidth} × {plateDepth} mm). Legyen rövidebb.",
+  "energyChain.tooBig": "A lánc {width} × {depth} {unit} helyet foglal, többet, mint a tálca ({plateWidth} × {plateDepth} {unit}). Legyen rövidebb.",
   "energyChain.building": "Az energialánc készül…",
   "energyChain.failed": "Az energialánc nem készíthető el.",
   "energyChain.name": "Energialánc {size}",

@@ -1,11 +1,11 @@
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { groupedShape } from "@/lib/editorBooleans";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { DEFAULT_ENERGY_CHAIN, energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
 import { energyChainLayout, energyChainPieces, placedChainPiece, type ChainPieceKind } from "@/lib/energyChainGeometry";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { EnergyChainPartRef, EnergyChainSettings, WorkplaneShape } from "@/types/layerling";
@@ -25,6 +25,15 @@ export function energyChainOf(shape: WorkplaneShape | null | undefined): EnergyC
 /** "Energy chain 10 × 15" in the person's language, the size inside. */
 export function energyChainName(settings: EnergyChainSettings) {
   return t("energyChain.name", { size: settings.size.replace("x", " × ") });
+}
+
+/** The chain's footprint on the build plate (mm), following its rotation when turned. */
+export function energyChainFootprint(shape: WorkplaneShape): { width: number; depth: number } {
+  if (!shape.rotation && !shape.rotationX && !shape.rotationZ) {
+    return { width: shapeWidth(shape), depth: shapeDepth(shape) };
+  }
+  const box = meshAabb(shape);
+  return { width: box.maxX - box.minX, depth: box.maxZ - box.minZ };
 }
 
 /**

@@ -6377,7 +6377,7 @@ export const MESSAGES_EN = {
   "energyChain.tip.wall": "under the top wall of the U bracket",
   "energyChain.tip.pin": "underneath, round the pin",
   "energyChain.tip.settings": "Support",
-  "energyChain.tooBig": "The chain takes {width} × {depth} mm, more than the build plate ({plateWidth} × {plateDepth} mm). Make it shorter.",
+  "energyChain.tooBig": "The chain takes {width} × {depth} {unit}, more than the build plate ({plateWidth} × {plateDepth} {unit}). Make it shorter.",
   "energyChain.building": "Making the energy chain…",
   "energyChain.failed": "The energy chain could not be made.",
   "energyChain.name": "Energy chain {size}",

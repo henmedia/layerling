@@ -6608,7 +6608,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "pod górną ścianką uchwytu U",
   "energyChain.tip.pin": "od spodu, wokół sworznia",
   "energyChain.tip.settings": "Podpory",
-  "energyChain.tooBig": "Prowadnik zajmuje {width} × {depth} mm, więcej niż stół ({plateWidth} × {plateDepth} mm). Skróć go.",
+  "energyChain.tooBig": "Prowadnik zajmuje {width} × {depth} {unit}, więcej niż stół ({plateWidth} × {plateDepth} {unit}). Skróć go.",
   "energyChain.building": "Tworzenie prowadnika kabli…",
   "energyChain.failed": "Nie udało się utworzyć prowadnika kabli.",
   "energyChain.name": "Prowadnik kabli {size}",

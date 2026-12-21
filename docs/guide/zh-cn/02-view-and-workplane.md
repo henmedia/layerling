@@ -27,7 +27,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 **3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，倾斜它倾斜视图，扭转它旋转视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
 
-**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上，并为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。
+**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。
 
 平板或手机上，两根手指缩放（张开和捏合）并平移视图（并拢滑动）。一根手指在空白处会转动视图，在那里轻点会清除选择；落在形状或控制柄上时，则像鼠标左键那样操作设计。要让从形状上开始的手指也能转动视图，请打开视图栏中的 {{ui:camera.touchRotate}}。这个开关只在带触摸屏的设备上显示。
 
@@ -198,7 +198,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.viewCubePosition}} 把视图立方体放到工作平面的另一个角：{{ui:workspace.viewCubePositionTopLeft}}（一直以来的位置）、{{ui:workspace.viewCubePositionTopRight}}、{{ui:workspace.viewCubePositionBottomLeft}} 或 {{ui:workspace.viewCubePositionBottomRight}}。除了左上角，视图栏都会上移到立方体让出的位置。在右下角时，立方体正好位于 {{ui:inspector.snapGrid}} 控件上方。右侧打开形状属性时，右侧的立方体会让到属性面板左边。这个角保存在浏览器中，对所有设计生效。窗口很窄时（例如手机上），该设置会隐藏，立方体留在左上角。
 
-{{ui:workspace.viewCentredOnOpenArea}}（默认开启）让 3D 视图以右侧属性面板未遮挡部分的中心为中心。若以整个宽度为中心，模型会偏在中线左侧，线条会汇向面板后方的一点，因此即使视图没有倾斜，地平线也可能看起来是歪的。面板打开、关闭、最小化或拖离时，视图会平滑跟随。此选择适用于此浏览器中的所有设计。
+{{ui:workspace.viewCentredOnOpenArea}}（默认开启）让 3D 视图以右侧属性面板未遮挡部分的中心为中心。若以整个宽度为中心，模型会偏在中线左侧，线条会汇向面板后方的一点，因此即使视图没有倾斜，地平线也可能看起来是歪的。未选择任何对象时也会为面板保留位置，因此选择时视图保持不动；只有面板最小化、拖离或重新停靠时，视图才会平滑移动。此选择适用于此浏览器中的所有设计。
 
 ### 功能区：大小与按钮
 
@@ -212,7 +212,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 组列表中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 决定窗口放不下所有组时这个组怎么做。{{ui:workspace.ribbonFoldAuto}} 是默认设置：最少用到的组先折叠。{{ui:workspace.ribbonFoldAlways}} 让这个组即使在宽窗口中也折叠成一个按钮，占地很少，又随手可用。{{ui:workspace.ribbonFoldKeep}} 让它在其他所有组之后才折叠。{{ui:workspace.ribbonResetOrder}} 也会恢复这项选择。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 和 {{ui:editor.section.surface}} 是四个独立的组：每个都可以单独移动、折叠和移除。 列表顶部的{{ui:workspace.ribbonFoldAll}}一次折叠所有组，功能区保持简短，每个组在鼠标移上时打开；{{ui:workspace.ribbonUnfoldAll}}可撤销。
 
-{{ui:favorites.title}} 把你最常用的工具从各个分组集中到一处。右键单击功能区的按钮或形状库中的形状，选择 {{ui:favorites.add}}；在平板上则改为按住它片刻。上面列表中按钮旁的星号也能做到同样的事。收藏作为单独的分组位于 {{ui:editor.group.file}} 旁边。把它的名称向下拖入视图，收藏就会像测量栏一样作为工具栏浮动在视图上：第一个按钮将其折叠，拖动该按钮可移动它，在功能区上方松开则回到功能区。右下角的手柄决定并排放几个按钮，从一列到一行。把一个收藏拖到另一个上即可改变顺序（在平板上先按住它片刻，再移动它），也可以右键单击它。即使把按钮从它原来的分组中移除，收藏仍然保留。所有内容都保存在此浏览器中，并写入 {{ui:workspace.exportSettings}} 的文件。在设置的{{ui:favorites.title}}下取消勾选{{ui:workspace.ribbonGroupShown}}，收藏夹就会从功能区中移除；形状库中的收藏仍然保留，已标记的工具也仍列在设置中。
+{{ui:favorites.title}} 把你最常用的工具从各个分组集中到一处。右键单击功能区的按钮或形状库中的形状，选择 {{ui:favorites.add}}；在平板上则改为按住它片刻。上面列表中按钮旁的星号也能做到同样的事。收藏作为单独的分组位于 {{ui:editor.group.file}} 旁边。把它的名称向下拖入视图，收藏就会像测量栏一样作为工具栏浮动在视图上：第一个按钮将其折叠，拖动该按钮可移动它，在功能区上方松开则回到功能区。右下角的手柄决定并排放几个按钮，从一列到一行。把一个收藏拖到另一个上即可改变顺序（在平板上先按住它片刻，再移动它），也可以右键单击它。即使把按钮从它原来的分组中移除，收藏仍然保留。所有内容都保存在此浏览器中，并写入 {{ui:workspace.exportSettings}} 的文件。在设置的{{ui:favorites.title}}下取消勾选{{ui:workspace.ribbonGroupShown}}，收藏夹就会从功能区移除，浮动工具栏也会一并隐藏；形状库中的收藏仍然保留，已标记的条目也仍列在设置中。
 
 ### 外观：快速模式
 

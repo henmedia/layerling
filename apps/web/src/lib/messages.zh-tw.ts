@@ -6293,7 +6293,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "U 形支架頂壁下方",
   "energyChain.tip.pin": "底部,銷軸周圍",
   "energyChain.tip.settings": "支撐",
-  "energyChain.tooBig": "拖鏈佔用 {width} × {depth} mm,超過列印板({plateWidth} × {plateDepth} mm)。請縮短。",
+  "energyChain.tooBig": "拖鏈佔用 {width} × {depth} {unit},超過列印板({plateWidth} × {plateDepth} {unit})。請縮短。",
   "energyChain.building": "正在產生拖鏈…",
   "energyChain.failed": "無法產生拖鏈。",
   "energyChain.name": "拖鏈 {size}",

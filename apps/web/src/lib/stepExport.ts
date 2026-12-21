@@ -1155,6 +1155,8 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       if (overlapping.length === 0) return [part];
       const spares = overlapping.map((hole) => holeSpares.get(hole) ?? hole.solid);
       const tempCutters: BrepSolid[] = [];
+      let spareBody: BrepSolid | undefined;
+      let keepSpareBody = false;
       try {
         const originals = overlapping.map((hole, index) => {
           if (!poisonedHoles.has(hole)) return hole.solid;
@@ -1162,22 +1164,26 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
           if (fresh !== spares[index]) tempCutters.push(fresh);
           return fresh;
         });
+        spareBody = cloneForCut(brep, part.solid);
         const onPlainUnsound = () => {
           for (const hole of overlapping) poisonedHoles.add(hole);
         };
         const cut = overlapping.some((hole) => hole.madeFrom)
-          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, spares, skipped, onPlainUnsound)
-          : cutExactHoles(brep, part.solid, originals, spares, undefined, onPlainUnsound);
+          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, spares, skipped, spareBody, onPlainUnsound)
+          : cutExactHoles(brep, part.solid, originals, spares, spareBody, onPlainUnsound);
         if (cut) {
           // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
           if (brep.getSolids(cut).length === 0) return [];
+          if (cut === spareBody) keepSpareBody = true;
           // The box of what is left, so joining asks what is really there.
           return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box }];
         }
         skipped.push(holeCutSkipped(part));
-        return [part];
+        keepSpareBody = true;
+        return [{ ...part, solid: spareBody }];
       } finally {
         if (kernelBefore && occtKernel() === kernelBefore) {
+          if (!keepSpareBody && spareBody && spareBody !== part.solid) deleteSolid(spareBody);
           for (const temp of tempCutters) deleteSolid(temp);
         }
       }
@@ -1287,10 +1293,12 @@ function cutWithMeshHoles(
   cutterOriginals: BrepSolid[],
   cutterSpares: readonly BrepSolid[],
   skipped: SkippedShape[],
+  existingBodySpare?: BrepSolid,
   onPlainUnsound?: () => void,
 ): BrepSolid | null {
   const kernelBefore = occtKernel();
-  const spareBody = cloneForCut(brep, body);
+  const spareBody = existingBodySpare ?? cloneForCut(brep, body);
+  let keepSpare = false;
   try {
     const plain = cutBodies(brep, body, cutterOriginals);
     if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(spareBody))) return plain;
@@ -1305,7 +1313,10 @@ function cutWithMeshHoles(
       if (!skipped.includes(name)) skipped.push(name);
     }
     const exactIndices = cutters.flatMap((hole, index) => (hole.madeFrom ? [] : [index]));
-    if (exactIndices.length === 0) return body;
+    if (exactIndices.length === 0) {
+      keepSpare = true;
+      return spareBody;
+    }
     const tempSolids: BrepSolid[] = [];
     try {
       const retryBody = cloneForCut(brep, spareBody);
@@ -1323,7 +1334,7 @@ function cutWithMeshHoles(
       }
     }
   } finally {
-    if (kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
+    if (!existingBodySpare && !keepSpare && kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
       deleteSolid(spareBody);
     }
   }

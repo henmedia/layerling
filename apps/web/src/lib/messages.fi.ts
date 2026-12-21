@@ -6360,7 +6360,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "U-kiinnikkeen yläseinän alle",
   "energyChain.tip.pin": "alapuolelle, tapin ympärille",
   "energyChain.tip.settings": "Tuet",
-  "energyChain.tooBig": "Ketju vie {width} × {depth} mm, enemmän kuin tulostusalusta ({plateWidth} × {plateDepth} mm). Lyhennä sitä.",
+  "energyChain.tooBig": "Ketju vie {width} × {depth} {unit}, enemmän kuin tulostusalusta ({plateWidth} × {plateDepth} {unit}). Lyhennä sitä.",
   "energyChain.building": "Kaapeliketjua tehdään…",
   "energyChain.failed": "Kaapeliketjua ei voitu tehdä.",
   "energyChain.name": "Kaapeliketju {size}",

@@ -2686,15 +2686,33 @@ export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }
 
 /**
  * A link, end piece or door of an energy chain as the exact body its mesh draws (lib/energyChainGeometry.ts works out
- * both from the same outlines), or null for one that has to stay its mesh: a size changed since (the mesh
- * stretched), or a body cut or rounded since (it carries its own BREP).
+ * both from the same outlines), or null for one that has to stay its mesh: an uneven stretch (non-uniform scale), or
+ * a body cut, rounded or textured since (it carries its own BREP or edge treatment history).
  */
 export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
   const ref = shape.energyChainPart;
   if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
+  if (ref.piece !== "link" && ref.piece !== "start" && ref.piece !== "end" && ref.piece !== "door") return null;
+  if (!ref.place || ![ref.place.x, ref.place.y, ref.place.angle].every((value) => typeof value === "number" && Number.isFinite(value))) return null;
+  if (!Array.isArray(ref.origin) || ref.origin.length !== 3 || !ref.origin.every((value) => typeof value === "number" && Number.isFinite(value))) return null;
   const mesh = shape.importedMesh;
-  const same = (a: number, b: number | undefined) => b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
-  if (!same(shapeWidth(shape), mesh.baseWidth) || !same(shapeDepth(shape), mesh.baseDepth) || !same(shape.height, mesh.baseHeight)) return null;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  if (![width, depth, shape.height, mesh.baseWidth, mesh.baseDepth, mesh.baseHeight].every((value) => typeof value === "number" && Number.isFinite(value) && value > 0)) return null;
+  const same = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  const unscaled = same(width, mesh.baseWidth) && same(depth, mesh.baseDepth) && same(shape.height, mesh.baseHeight);
+  let uniformScale: number | null = null;
+  if (!unscaled) {
+    // A scaled piece with edge treatments got its edge ids from its mesh before scaled pieces had an exact body: keep it there.
+    if (shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length) return null;
+    const sx = width / mesh.baseWidth;
+    const sy = shape.height / mesh.baseHeight;
+    const sz = depth / mesh.baseDepth;
+    if (![sx, sy, sz].every((value) => Number.isFinite(value) && value > 0)) return null;
+    const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+    if (!even(sx, sy) || !even(sx, sz) || !even(sy, sz)) return null;
+    uniformScale = (sx + sy + sz) / 3;
+  }
   const settings = normalizeEnergyChain(ref.settings);
   if (!settings) return null;
   const spec = energyChainSpec(settings);
@@ -2707,7 +2725,10 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
   const [ox, oy, oz] = ref.origin;
   const toMesh = new THREE.Matrix4().set(1, 0, 0, -ox, 0, 0, 1, -oy, 0, -1, 0, oz, 0, 0, 0, 1);
   const local = toMesh.multiply(laid).multiply(upright).multiply(toPrint);
-  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform: profileTransformForShape(shape, local) };
+  if (uniformScale !== null) local.premultiply(new THREE.Matrix4().makeScale(uniformScale, uniformScale, uniformScale));
+  const transform = profileTransformForShape(shape, local);
+  if (transform && !transform.every(Number.isFinite)) return null;
+  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform };
 }
 
 /**

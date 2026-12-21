@@ -41,7 +41,7 @@ export function canTakeRotationAsZero(shape: WorkplaneShape) {
   return shape.kind === "mesh"
     && Boolean(shape.importedMesh && shape.importedMesh.positions.length >= 9 && !shape.importedMesh.brepStep)
     && !shape.groupedShapes?.length
-    && !shape.cadBrep && !shape.cadPrimitiveFrame && !shape.parametricSource
+    && !shape.cadBrep && !shape.cadPrimitiveFrame && !shape.parametricSource && !shape.energyChainPart
     && !shape.sketchProfile && !shape.sketchPose && !shape.imagePlate && !shape.previewOnly
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
@@ -235,6 +235,7 @@ export function shapeAlignedToFrame(shape: WorkplaneShape, frame: AlignedFrame):
     formulas: undefined,
     cadDisplayEdges: undefined,
     cadDisplayEdgesVersion: undefined,
+    energyChainPart: undefined,
     importedMesh: {
       positions,
       normals: turnedNormals(shape, inverseTurn),

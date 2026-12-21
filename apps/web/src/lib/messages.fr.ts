@@ -6363,7 +6363,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "energyChain.tip.wall": "sous la paroi supérieure du support en U",
   "energyChain.tip.pin": "en dessous, autour de l'axe",
   "energyChain.tip.settings": "Supports",
-  "energyChain.tooBig": "La chaîne occupe {width} × {depth} mm, plus que le plateau ({plateWidth} × {plateDepth} mm). Raccourcissez-la.",
+  "energyChain.tooBig": "La chaîne occupe {width} × {depth} {unit}, plus que le plateau ({plateWidth} × {plateDepth} {unit}). Raccourcissez-la.",
   "energyChain.building": "Création de la chaîne porte-câbles…",
   "energyChain.failed": "La chaîne porte-câbles n'a pas pu être créée.",
   "energyChain.name": "Chaîne porte-câbles {size}",

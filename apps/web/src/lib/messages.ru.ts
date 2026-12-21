@@ -6811,7 +6811,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "energyChain.tip.wall": "под верхней стенкой U-образного кронштейна",
   "energyChain.tip.pin": "снизу, вокруг оси",
   "energyChain.tip.settings": "Поддержки",
-  "energyChain.tooBig": "Канал занимает {width} × {depth} мм, больше стола ({plateWidth} × {plateDepth} мм). Сделайте его короче.",
+  "energyChain.tooBig": "Канал занимает {width} × {depth} {unit}, больше стола ({plateWidth} × {plateDepth} {unit}). Сделайте его короче.",
   "energyChain.building": "Создаётся кабель-канал…",
   "energyChain.failed": "Не удалось создать кабель-канал.",
   "energyChain.name": "Кабель-канал {size}",

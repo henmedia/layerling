@@ -700,6 +700,7 @@ export function shapeFromCadMesh(
       height,
     },
     cadPrimitiveFrame: undefined,
+    energyChainPart: undefined,
     // The turn and place are baked in now: a sketch body keeps where its sketch lay, for Edit sketch (#1006).
     sketchPose: bakedSketchPose(source),
   });

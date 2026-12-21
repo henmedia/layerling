@@ -240,7 +240,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { displayStepFromMillimeters, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
@@ -12399,25 +12399,55 @@ const ENERGY_CHAIN_TIPS: Record<string, { label: MessageKey; pictures: string[] 
  * at, or tapped, they show their picture in a bubble. A language whose text leaves one out shows no picture for it.
  */
 function openTipFor(word: HTMLElement, pictures: number) {
-  // Room above the word inside the panel, against the bubble's height (shown by now on hover or focus; guessed while its pictures load).
+  // Room above and below the hint inside the panel and viewport, against the bubble's height (shown by now on hover, focus or tap; guessed while its pictures load).
   word.removeAttribute("data-below");
-  // The top of the nearest box that scrolls (the panel) clips the bubble, not the window's.
-  let panelTop = 0;
+  // The top and bottom of the nearest boxes that scroll (the panel) clip the bubble, not just the window's.
+  let clipTop = 0;
+  let clipBottom = window.innerHeight || Number.POSITIVE_INFINITY;
   for (let box = word.parentElement; box; box = box.parentElement) {
     const overflow = getComputedStyle(box).overflowY;
-    if (overflow !== "visible") panelTop = Math.max(panelTop, box.getBoundingClientRect().top);
+    if (overflow !== "visible") {
+      const rect = box.getBoundingClientRect();
+      clipTop = Math.max(clipTop, rect.top);
+      clipBottom = Math.min(clipBottom, rect.bottom);
+    }
   }
   // The bubble stands on the hint's paragraph, not on the word.
-  const room = (word.closest(".energy-chain-print-hint") ?? word).getBoundingClientRect().top - Math.max(panelTop, 0);
+  const anchor = (word.closest(".energy-chain-print-hint") ?? word).getBoundingClientRect();
+  const roomAbove = anchor.top - clipTop;
+  const roomBelow = clipBottom - anchor.bottom;
   const shown = word.querySelector(".energy-chain-tip-bubble")?.getBoundingClientRect().height ?? 0;
   const height = shown > 40 ? shown : 190 * pictures + 40;
-  word.toggleAttribute("data-below", room < height + 12);
+  // Flip below only when above does not fit AND below actually has more room.
+  word.toggleAttribute("data-below", roomAbove < height + 12 && roomBelow > roomAbove);
 }
 
 function EnergyChainTipText({ text }: { text: string }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const rootRef = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    if (!openKey) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const insideTip = event.target instanceof Element ? event.target.closest(".energy-chain-tip") : null;
+      if (insideTip && rootRef.current?.contains(insideTip)) return;
+      setOpenKey(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      setOpenKey(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openKey]);
   const parts = text.split(/\{(wall|pin|settings)\}/);
   return (
-    <span>
+    <span ref={rootRef}>
       {parts.map((part, index) => {
         if (index % 2 === 0) return part;
         const tip = ENERGY_CHAIN_TIPS[part];
@@ -12428,13 +12458,39 @@ function EnergyChainTipText({ text }: { text: string }) {
             key={index}
             className="energy-chain-tip"
             tabIndex={0}
-            // The bubble opens above the text, or below it where there is no room above in the window.
+            data-open={openKey === part ? "" : undefined}
+            // The bubble opens above the text, or below it where there is no room above and more room below.
             onMouseEnter={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
             onFocus={(event) => openTipFor(event.currentTarget, tip.pictures.length)}
+            onPointerDown={(event) => {
+              if (event.pointerType === "mouse") return;
+              event.preventDefault();
+              const next = openKey === part ? null : part;
+              if (next) openTipFor(event.currentTarget, tip.pictures.length);
+              setOpenKey(next);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+              setOpenKey(null);
+              event.currentTarget.blur();
+            }}
           >
             {t(tip.label)}
             <span className={`energy-chain-tip-bubble energy-chain-tip-${part}`} role="tooltip">
-              {tip.pictures.map((picture) => <img key={picture} src={picture} alt={t(tip.label)} />)}
+              {tip.pictures.map((picture) => (
+                <img
+                  key={picture}
+                  src={picture}
+                  alt={t(tip.label)}
+                  onLoad={(event) => {
+                    const word = event.currentTarget.closest<HTMLElement>(".energy-chain-tip");
+                    if (word) openTipFor(word, tip.pictures.length);
+                  }}
+                />
+              ))}
             </span>
           </span>
         );
@@ -12455,7 +12511,7 @@ export type EnergyChainControls = {
  * The energy chain card: the size, the length (a slider that adds or takes away one link at a time, and a field for
  * the length in mm, made of whole links), what that makes (links and length), the light chain with windows, the end
  * pieces, and how to print it. Any change makes the chain again where it lies; a change made while one is being made
- * waits for it and goes next, so the last value of a slider is never lost.
+ * waits for it and goes next, so the last value of a slider is never lost while the card stays open (a change still waiting when the chain is deselected is dropped, since the rebuild works on the selected chain).
  */
 function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
   shapeId: string;
@@ -12467,18 +12523,35 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const mounted = useRef(true);
   const pending = useRef<EnergyChainSettings | null>(null);
   // What is being built now: the next change builds on it, not on what the shape still carries.
   const inFlight = useRef<EnergyChainSettings | null>(null);
   const latest = useRef(controls.settings);
   latest.current = controls.settings;
+  const onRegenerateRef = useRef(controls.onRegenerate);
+  onRegenerateRef.current = controls.onRegenerate;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      pending.current = null;
+    };
+  }, []);
   const run = (next: EnergyChainSettings) => {
     inFlight.current = next;
     setBusy(true);
     setError("");
-    controls.onRegenerate(next)
-      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+    onRegenerateRef.current(next)
+      .catch((reason) => {
+        if (mounted.current) setError(reason instanceof Error ? localizedError(reason.message) : String(reason));
+      })
       .finally(() => {
+        if (!mounted.current) {
+          inFlight.current = null;
+          pending.current = null;
+          return;
+        }
         const queued = pending.current;
         pending.current = null;
         if (queued) return run(queued);
@@ -12490,7 +12563,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
     const base = pending.current ?? inFlight.current ?? latest.current;
     const next = normalizeEnergyChain({ ...base, ...patch });
     if (disabled || !next || JSON.stringify(next) === JSON.stringify(normalizeEnergyChain(base))) return;
-    if (busy) {
+    if (inFlight.current) {
       pending.current = next;
       return;
     }
@@ -12561,7 +12634,13 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
           {busy ? <p className="name-tag-hint">{t("energyChain.building")}</p> : null}
           {tooBig && !busy ? (
             <p className="name-tag-hint icon-tag-card-error" role="alert">
-              {t("energyChain.tooBig", { width: Math.round(controls.footprint.width), depth: Math.round(controls.footprint.depth), plateWidth: Math.round(controls.plate.width), plateDepth: Math.round(controls.plate.depth) })}
+              {t("energyChain.tooBig", {
+                width: formatLengthShort(controls.footprint.width, workspace),
+                depth: formatLengthShort(controls.footprint.depth, workspace),
+                plateWidth: formatLengthShort(controls.plate.width, workspace),
+                plateDepth: formatLengthShort(controls.plate.depth, workspace),
+                unit: lengthDisplayUnit(workspace).label,
+              })}
             </p>
           ) : null}
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}

@@ -205,7 +205,8 @@ export function laidTurned(entry: EdgeTreatmentHistoryEntry) {
     || Boolean(frame.mirrorZ) !== Boolean(entry.before.mirrorZ);
 }
 
-function scaledSlopePatch(before: WorkplaneShape, stretch: { x: number; z: number; height: number }): Partial<WorkplaneShape> | null {
+export function scaledSlopePatch(before: WorkplaneShape, stretch: { x: number; z: number; height: number }): Partial<WorkplaneShape> | null {
+  if (!shapeSupportsSlope(before)) return null;
   const patch: Partial<WorkplaneShape> = {};
   if (typeof before.slopeEnd === "number" && Number.isFinite(before.slopeEnd) && Number.isFinite(stretch.height) && stretch.height > 0) {
     patch.slopeEnd = before.slopeEnd * stretch.height;

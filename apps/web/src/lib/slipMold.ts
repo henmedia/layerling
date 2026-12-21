@@ -991,9 +991,9 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     return area;
   };
   const [plateWide, plateDeep, plateHigh] = input.plate;
-  /** Whether a part this large (as it lies to print) goes on the plate, turned square to it either way. */
-  const fits = (x: number, y: number, z: number) =>
-    ((x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide)) && (plateHigh <= 0 || z <= plateHigh);
+  /** Whether a part this wide and deep (as it lies to print) goes on the plate, turned square to it either way. */
+  const fitsXY = (x: number, y: number) =>
+    (x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide);
   const sizeOf = (solid: ManifoldSolid, turn: [number, number, number]) => {
     const bounds = keep(created, solid.rotate(turn)).boundingBox();
     return [0, 1, 2].map((k) => bounds.max[k] - bounds.min[k]);
@@ -1049,7 +1049,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     let across = 1;
     for (; across < 8; across += 1) {
       const angle = Math.min(Math.PI, sweep / across);
-      if (fits(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2, 1)) break;
+      if (fitsXY(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2)) break;
     }
     const tall = z1 - z0;
     const up = plateHigh > 0 && tall > plateHigh ? Math.ceil(tall / Math.max(20, plateHigh - 2)) : 1;
@@ -1313,9 +1313,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       // the outer wall and the floor in pieces if they do not go on it.
       const arcs = roundPieces(arc, a0, input.span, zBot, high, false, true);
       let floors = [{ solid: floor, middle }];
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(floor, square(middle, false)) as [number, number, number])); count += 1) {
-        floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
-        if (floors.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, false)) as [number, number, number])))) break;
+      const floorSize = sizeOf(floor, square(middle, false));
+      if (!fitsXY(floorSize[0], floorSize[1])) {
+        for (let count = 2; count <= 8; count += 1) {
+          floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
+          if (floors.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, false)); return fitsXY(s[0], s[1]); })) break;
+        }
       }
       counted(startPairs);
       parts.push({ name: "frame", number: index + 1, solid: back(frame), row: index, turn: square(middle, over) });
@@ -1381,7 +1384,6 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       basePairs += ringClips;
       maxPair = Math.max(maxPair, plateW + w);
     }
-    counted(startPairs);
     // Tongues and grooves: round the ring's end from the plate, and up the joints between the halves, from the first
     // half into the second (they part straight apart).
     const mid = outer + w / 2;
@@ -1420,14 +1422,151 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         name: ringName, number: halfIndex + 1, solid: back(piece.solid), row, turn: piece.turn, ...(pieces.length > 1 ? { piece: k + 1 } : {}),
       }));
     });
+    counted(startPairs);
     // The plate flat on the bed, the vessel's face up; a base's plate in pieces if it does not go on the plate (a one
     // piece side's carries the whole vessel's face, which a joint would mark, so it never is).
     const plateTurn: [number, number, number] = plateOnTop ? [180, 0, 0] : [0, 0, 0];
     let plates = [{ solid: plate, middle: Math.PI / 2 }];
     if (ringName === "baseRing") {
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(plate, plateTurn) as [number, number, number])); count += 1) {
-        plates = flatPieces(plate, Array.from({ length: count + 1 }, (_, k) => Math.PI / 2 + (k * 2 * Math.PI) / count), true, plateOnTop ? joint + plateW / 2 : joint - plateW / 2, plateOnTop);
-        if (plates.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, plateOnTop)) as [number, number, number])))) break;
+      const plateSize = sizeOf(plate, plateTurn);
+      if (!fitsXY(plateSize[0], plateSize[1])) {
+        const plateMid = plateOnTop ? joint + plateW / 2 : joint - plateW / 2;
+        const uniform = (count: number, start: number) => Array.from({ length: count + 1 }, (_, k) => start + (k * 2 * Math.PI) / count);
+        const allFit = (pieces: { solid: ManifoldSolid; middle: number }[]) =>
+          pieces.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); });
+        // Only base key sockets that reach plateMid can meet the outer-half lap play gap and open a daylight through-hole.
+        const deepKeys: { x: number; y: number; r: number }[] = [];
+        if (knobsOf === -1) {
+          for (const key of keys) {
+            if (key.knobOn !== -1) continue;
+            const kbox = key.knob.boundingBox();
+            if (plateOnTop ? kbox.max[2] <= plateMid : kbox.min[2] >= plateMid) continue;
+            const cut = key.knob.slice(plateMid);
+            try {
+              if (cut.isEmpty()) continue;
+              const b = cut.bounds();
+              deepKeys.push({
+                x: (b.min[0] + b.max[0]) / 2,
+                y: (b.min[1] + b.max[1]) / 2,
+                r: Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]) / 2,
+              });
+            } finally {
+              cut.delete?.();
+            }
+          }
+        }
+        const hasPlanHole = (pieces: { solid: ManifoldSolid }[]) => {
+          const projs = pieces.map((piece) => piece.solid.project());
+          try {
+            const combined = runtime.CrossSection.union(projs);
+            try {
+              const polys = combined.toPolygons() as unknown as [number, number][][];
+              for (const poly of polys) {
+                let area = 0;
+                for (let i = 0; i < poly.length; i += 1) {
+                  const a = poly[i];
+                  const b = poly[(i + 1) % poly.length];
+                  area += (a[0] * b[1] - b[0] * a[1]) / 2;
+                }
+                if (area < -1e-4) return true;
+              }
+              return false;
+            } finally {
+              combined.delete?.();
+            }
+          } finally {
+            for (const proj of projs) proj.delete?.();
+          }
+        };
+        const near = 2 * LAP;
+        const rectDist = (x: number, y: number, x0: number, x1: number, y0: number, y1: number) => {
+          const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0;
+          const dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
+          return Math.hypot(dx, dy);
+        };
+        const gapClearance = (angle: number) => {
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+          let best = Infinity;
+          for (const k of deepKeys) {
+            const r = k.x * ca + k.y * sa;
+            const s = -k.x * sa + k.y * ca;
+            const d1 = rectDist(r, s, near - LAP_PLAY, Infinity, LAP, LAP + LAP_PLAY);
+            const d2 = rectDist(r, s, near - LAP_PLAY, near, 0, LAP);
+            const margin = Math.min(d1, d2) - k.r;
+            if (margin < best) best = margin;
+          }
+          return best;
+        };
+        const clearCuts = (count: number) => {
+          const step = (2 * Math.PI) / count;
+          const samples = Math.max(72, Math.round(360 / count));
+          let bestStart = Math.PI / 2;
+          let bestHits = Infinity;
+          let bestClear = -Infinity;
+          for (let i = 0; i < samples; i += 1) {
+            const start = Math.PI / 2 + (i * step) / samples;
+            let hits = 0;
+            let minClear = Infinity;
+            for (let k = 0; k < count; k += 1) {
+              const c = gapClearance(start + k * step);
+              if (c < 0.5) hits += 1;
+              if (c < minClear) minClear = c;
+            }
+            if (hits < bestHits || (hits === bestHits && minClear > bestClear)) {
+              bestHits = hits;
+              bestClear = minClear;
+              bestStart = start;
+            }
+          }
+          const cuts = uniform(count, bestStart);
+          if (bestHits === 0) return cuts;
+          const minGap = Math.asin(Math.min(0.95, (LAP + LAP_PLAY + 1) / (2 * LAP)));
+          const deg = Math.PI / 180;
+          for (let k = 0; k < count; k += 1) {
+            if (gapClearance(cuts[k]) >= 0.5) continue;
+            const prev = k === 0 ? cuts[count - 1] - 2 * Math.PI : cuts[k - 1];
+            const lo = prev + minGap;
+            const hi = cuts[k + 1] - minGap;
+            if (lo > hi) continue;
+            let fallbackAngle = cuts[k];
+            let fallbackClear = gapClearance(cuts[k]);
+            let found = false;
+            for (let d = 1; d <= 90; d += 1) {
+              for (const c of [cuts[k] + d * deg, cuts[k] - d * deg]) {
+                if (c < lo || c > hi) continue;
+                const clear = gapClearance(c);
+                if (clear >= 0.5) {
+                  cuts[k] = c;
+                  if (k === 0) cuts[count] = c + 2 * Math.PI;
+                  found = true;
+                  break;
+                }
+                if (clear > fallbackClear) {
+                  fallbackClear = clear;
+                  fallbackAngle = c;
+                }
+              }
+              if (found) break;
+            }
+            if (!found && fallbackAngle !== cuts[k]) {
+              cuts[k] = fallbackAngle;
+              if (k === 0) cuts[count] = fallbackAngle + 2 * Math.PI;
+            }
+          }
+          return cuts;
+        };
+        for (let count = 2; count <= 8; count += 1) {
+          plates = flatPieces(plate, uniform(count, Math.PI / 2), true, plateMid, plateOnTop);
+          const fits = allFit(plates);
+          if (!fits && count < 8) continue;
+          if (!deepKeys.length || !hasPlanHole(plates)) break;
+          const nudged = flatPieces(plate, clearCuts(count), true, plateMid, plateOnTop);
+          if (!hasPlanHole(nudged) && (allFit(nudged) || count === 8)) {
+            plates = nudged;
+            break;
+          }
+        }
       }
     }
     plates.forEach((piece, k) => parts.push({
