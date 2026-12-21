@@ -3,7 +3,8 @@ import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeG
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
+import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
+import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<EdgeTreatmentHistoryEntry["appliedFrame"]> {
@@ -204,6 +205,28 @@ export function laidTurned(entry: EdgeTreatmentHistoryEntry) {
     || Boolean(frame.mirrorZ) !== Boolean(entry.before.mirrorZ);
 }
 
+function scaledSlopePatch(before: WorkplaneShape, stretch: { x: number; z: number; height: number }): Partial<WorkplaneShape> | null {
+  const patch: Partial<WorkplaneShape> = {};
+  if (typeof before.slopeEnd === "number" && Number.isFinite(before.slopeEnd) && Number.isFinite(stretch.height) && stretch.height > 0) {
+    patch.slopeEnd = before.slopeEnd * stretch.height;
+  }
+  if (typeof before.sideDrop === "number" && Number.isFinite(before.sideDrop) && Number.isFinite(stretch.height) && stretch.height > 0) {
+    patch.sideDrop = before.sideDrop * stretch.height;
+  }
+  if (shapeSupportsNarrow(before) && typeof before.narrowEnd === "number" && Number.isFinite(before.narrowEnd)) {
+    // Narrowing runs along narrowSide (left/right along width, front/back along depth), so narrowEnd is the
+    // cross-section width along the perpendicular axis. A cylinder stays round under canonicalizeShape (depth = width),
+    // so its effective cross-width ratio is always stretch.x.
+    const across = keepsRoundFootprint(before)
+      ? stretch.x
+      : slopeAlongWidth(normalizeSlopeSide(before.kind, before.narrowSide)) ? stretch.z : stretch.x;
+    if (Number.isFinite(across) && across > 0) {
+      patch.narrowEnd = before.narrowEnd * across;
+    }
+  }
+  return Object.keys(patch).length ? patch : null;
+}
+
 export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: EdgeTreatmentHistoryEntry): WorkplaneShape {
   const history = shape.edgeTreatmentHistory ?? [];
   const entryIndex = history.findIndex((candidate) => candidate.id === entry.id);
@@ -241,6 +264,9 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
     ? bearingSizedPatch(before, { width, depth, height })
     : null;
+  const slopeSized = resized && shapeSupportsSlope(before)
+    ? scaledSlopePatch(before, stretch)
+    : null;
   const nextWidth = sized?.width ?? width;
   const nextDepth = sized?.depth ?? depth;
   const nextHeight = sized?.height ?? height;
@@ -257,6 +283,7 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const restored: WorkplaneShape = {
     ...before,
     ...sized,
+    ...slopeSized,
     id: shape.id,
     name: shape.name,
     color: shape.color,
