@@ -2103,6 +2103,15 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (!isReferenceImageOpacity(plate.opacity)) {
       throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
     }
+    if (plate.mimeType !== undefined && typeof plate.mimeType !== "string") {
+      throw new Error(`${label}.imagePlate.mimeType must be a string`);
+    }
+    if (plate.pixelWidth !== undefined && finiteNumber(plate.pixelWidth, `${label}.imagePlate.pixelWidth`) < 0) {
+      throw new Error(`${label}.imagePlate has negative pixel dimensions`);
+    }
+    if (plate.pixelHeight !== undefined && finiteNumber(plate.pixelHeight, `${label}.imagePlate.pixelHeight`) < 0) {
+      throw new Error(`${label}.imagePlate has negative pixel dimensions`);
+    }
   }
   // A pattern plate's settings: an object of known choices and numbers. Each is clamped where it is read, so only
   // what could not be read at all is refused.
@@ -3238,6 +3247,9 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
+    if (asset.kind === "image" && (typeof asset.mediaType !== "string" || !asset.mediaType.trim() || /[;,\s]/.test(asset.mediaType))) {
+      throw new Error(`Image asset '${id}' has an invalid media type`);
+    }
     // An attachment's bytes are checked again here, whatever the package says about them: its type has to
     // be one that may be attached and its content has to be what that type is (see projectAttachments.ts).
     if (asset.kind === "attachment") {
@@ -3276,6 +3288,18 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
       if (node.cadBrepAssetId && assetById.get(node.cadBrepAssetId)?.kind !== "brep") throw new Error(`Object '${objectId}' has a missing exact B-Rep asset`);
       if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
         throw new Error(`Object '${objectId}' has a missing display edge asset`);
+      }
+      const plate = definition.imagePlate as { assetId?: unknown } | undefined;
+      if (plate) {
+        const record = typeof plate.assetId === "string" ? assetById.get(plate.assetId) : undefined;
+        if (!record || record.kind !== "image") throw new Error(`Object '${objectId}' has a missing image asset`);
+      }
+      const sketchProfile = definition.sketchProfile as { images?: Array<{ assetId?: unknown }> } | undefined;
+      if (sketchProfile?.images) {
+        for (const image of sketchProfile.images) {
+          const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
+          if (!record || record.kind !== "image") throw new Error(`Sketch '${objectId}' has a missing image asset`);
+        }
       }
       if (node.groupedShapeNodeIds != null) {
         stringArray(node.groupedShapeNodeIds, `node '${nodeId}'.groupedShapeNodeIds`);
@@ -3831,6 +3855,14 @@ function validateLegacyRuntimeShape(shape: WorkplaneShape, label: string) {
   delete definition.edgeTreatmentHistory;
   delete definition.cadBrep;
   validateShapeDefinition(definition, label);
+  const plate = definition.imagePlate as { dataUrl?: unknown } | undefined;
+  if (plate) decodeDataUrl(plate.dataUrl as string);
+  const sketchProfile = definition.sketchProfile as { images?: Array<{ dataUrl?: unknown }> } | undefined;
+  if (sketchProfile?.images) {
+    sketchProfile.images.forEach((image) => {
+      decodeDataUrl(image.dataUrl as string);
+    });
+  }
   if (importedMesh) {
     const mesh = objectRecord(importedMesh, `${label}.importedMesh`);
     if (!Array.isArray(mesh.positions) || mesh.positions.length > LYL_LIMITS.meshNumbers || mesh.positions.some((value) => typeof value !== "number" || !Number.isFinite(value))) {
