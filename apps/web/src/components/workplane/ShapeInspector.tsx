@@ -205,7 +205,7 @@ import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entrySta
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, brickGearPlan, brickHasNoStuds, brickIsMotionPart, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
@@ -3468,13 +3468,10 @@ function getShapePropertiesWithAppLimits(
     const settings = brickSettings(shape);
     const set = (change: BrickFields) => onUpdate(brickSettingsPatch(shape, change));
     const type = settings.brickType;
-    // A round part, a gear and a wheel are as wide as long; an axle, a pin, a beam and a crank are one stud; the parts
-    // that turn and join have no hollow, and they, a fence, a gutter and steps no studs; an axle, a pin and a beam have
-    // no height in plates of their own.
+    // A round part, a gear and a wheel are as wide as long; a gear and a wheel have no hollow, and they, a fence, a
+    // gutter and steps no studs.
     const motion = brickIsMotionPart(type);
     const round = type === "round" || type === "cone" || type === "gear" || type === "wheel";
-    const oneWide = brickIsOneWide(type);
-    const fixedHeight = brickHasFixedHeight(type);
     const range = (key: BrickNumberKey, label: MessageKey, max: number, step = 1, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
       id: key,
       label: t(label),
@@ -3509,7 +3506,7 @@ function getShapePropertiesWithAppLimits(
         options: BRICK_TYPES.map((value) => ({ value, label: t(`brick.type.${value}` as MessageKey) })),
         onChange: (value) => set({ brickType: normalizeBrickType(value) }),
       },
-      ...(round || oneWide
+      ...(round
         ? []
         : [{
             type: "select",
@@ -3525,10 +3522,10 @@ function getShapePropertiesWithAppLimits(
               if (length && width) set({ brickLength: length, brickWidth: width });
             },
           } as ShapePropertyConfig]),
-      range("brickLength", type === "gear" ? "brick.gearSize" : round ? "brick.diameter" : "brick.length", type === "gear" ? BRICK_GEAR_MAX_SIZE : type === "pin" ? BRICK_PIN_MAX_LENGTH : 16, 1, fixedHeight ? [summary, ...warnings].filter(Boolean).join(" ") : undefined, fixedHeight && warnings.length > 0),
-      ...(round || oneWide ? [] : [range("brickWidth", "brick.width", 16)]),
+      range("brickLength", type === "gear" ? "brick.gearSize" : round ? "brick.diameter" : "brick.length", type === "gear" ? BRICK_GEAR_MAX_SIZE : 16),
+      ...(round ? [] : [range("brickWidth", "brick.width", 16)]),
       ...(settings.brickType === "corner" ? [range("brickArm", "brick.arm", Math.max(1, Math.min(settings.brickLength, settings.brickWidth) - 1))] : []),
-      ...(fixedHeight ? [] : [range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0)]),
+      range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0),
       ...(brickHasNoStuds(type) ? [] : [{
         type: "select",
         id: "brickStuds",

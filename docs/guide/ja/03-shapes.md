@@ -468,9 +468,9 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ![スタッド付きプレートの上の 2 × 4 ブロックと、その設定：タイプ、よく使うサイズ、スタッド数で数える長さと幅、プレート数で数える高さ。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れた軸に付けた歯車はかみ合います。歯車と車輪は寝かせて印刷します。
 
-{{ui:brick.type.beam}}と{{ui:brick.type.crank}}もピンと軸を受けます。穴あきビームは各ポッチにピン穴があり、幅と同じ高さなので、長さ2ポッチのピンでビーム2本を留められます。クランクは一端に十字穴、もう一端に取っ手があります。{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
+{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのブロックのスタッドに合います。
 
 - {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。

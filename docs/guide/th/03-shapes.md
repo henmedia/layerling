@@ -468,9 +468,9 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 ![ตัวต่อขนาด 2 × 4 บนแผ่นที่มีปุ่ม และการตั้งค่าของตัวต่อ: ชนิด ขนาดที่ใช้บ่อย ความยาวและความกว้างเป็นจำนวนปุ่ม ความสูงเป็นจำนวนแผ่น](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} เพลา หมุด เฟือง และล้อใส่ได้ในรูหมุดและรูกากบาทของชิ้นอื่น เฟืองมี 8 ฟันต่อปุ่มของขนาด เฟืองบนรูที่ห่างกันเป็นจำนวนปุ่มเต็มจึงขบกันได้ พิมพ์เฟืองและล้อแบบนอน หมุดแบบตั้ง และเพลาแบบตะแคง
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} เฟืองและล้อหมุนบนเพลากากบาทของคุณเองที่สอดผ่านรูกากบาท เฟืองมี 8 ฟันต่อปุ่มของขนาด เฟืองบนเพลาที่ห่างกันเป็นจำนวนปุ่มเต็มจึงขบกันได้ พิมพ์เฟืองและล้อแบบนอน
 
-{{ui:brick.type.beam}} และ{{ui:brick.type.crank}} ก็รับหมุดและเพลาได้ คานมีรูหมุดทุกปุ่มและสูงเท่ากับความกว้าง หมุดยาว 2 ปุ่มจึงยึดคานได้สองอัน ข้อเหวี่ยงมีรูกากบาทที่ปลายหนึ่งและมือจับที่อีกปลาย {{ui:brick.type.axleHole}}: เพลาลอดผ่านแผ่นในแนวตั้งตรงที่ปุ่มสี่ปุ่มมาบรรจบกัน {{ui:brick.type.gutter}}มีร่องตามยาวแทนปุ่ม ส่วน{{ui:brick.type.steps}}สูงขึ้นไปด้านหลังทีละแถว
+{{ui:brick.type.axleHole}}: เพลาลอดผ่านแผ่นในแนวตั้งตรงที่ปุ่มสี่ปุ่มมาบรรจบกัน {{ui:brick.type.gutter}}มีร่องตามยาวแทนปุ่ม ส่วน{{ui:brick.type.steps}}สูงขึ้นไปด้านหลังทีละแถว
 พอดีกับปุ่มของบล็อกตัวต่อที่คุณมีอยู่แล้ว
 
 - {{ui:brick.type}} เปลี่ยนชนิดของชิ้นส่วน แผ่น ตัวต่อ แผ่นเรียบ และแผ่นฐานล้วนเป็น {{ui:brick.type.block}} ต่างกันเพียงความสูง ปุ่ม และด้านล่าง

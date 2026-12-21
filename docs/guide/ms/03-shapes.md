@@ -468,9 +468,9 @@ Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat 
 ![Satu blok binaan 2 × 4 di atas plat bertonjol dan tetapan blok itu: jenis, saiz lazim, panjang dan lebar dalam tonjolan, ketinggian dalam plat.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gandar, pin, gear dan roda muat dalam lubang pin dan lubang silang bahagian lain; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada lubang yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar, pin secara tegak, gandar pada sisinya.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gear dan roda berputar pada gandar silang anda sendiri melalui lubang silangnya; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada gandar yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar.
 
-{{ui:brick.type.beam}} dan {{ui:brick.type.crank}} juga menerima pin dan gandar: rasuk mempunyai lubang pin pada setiap tonjolan dan setinggi lebarnya, jadi pin sepanjang 2 tonjolan memegang dua rasuk; engkol mempunyai lubang silang di satu hujung dan pemegang di hujung lain. {{ui:brick.type.axleHole}}: gandar menembusi plat secara menegak di tempat empat tonjolan bertemu. {{ui:brick.type.gutter}} mempunyai alur memanjang dan bukan tonjolan, {{ui:brick.type.steps}} naik ke belakang sebaris demi sebaris.
+{{ui:brick.type.axleHole}}: gandar menembusi plat secara menegak di tempat empat tonjolan bertemu. {{ui:brick.type.gutter}} mempunyai alur memanjang dan bukan tonjolan, {{ui:brick.type.steps}} naik ke belakang sebaris demi sebaris.
 Muat pada bonjolan blok binaan yang anda sudah ada.
 
 - {{ui:brick.type}} menukar jenis bahagian. Plat, blok, jubin dan plat asas semuanya {{ui:brick.type.block}}: hanya berbeza pada ketinggian, tonjolan dan bahagian bawah.

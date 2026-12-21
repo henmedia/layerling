@@ -467,9 +467,9 @@ V oddílu {{ui:library.section.bricks}} má knihovna kostky, které pasují na v
 
 ![Stavební kostka 2 × 4 na desce s výstupky a nastavení kostky: typ, obvyklá velikost, délka a šířka v výstupcích, výška v deskách.](shot:building-bricks)
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Osa, kolík, ozubené kolo a kolo pasují do otvorů pro kolíky a do křížových otvorů ostatních dílů; ozubené kolo má 8 zubů na výstupek své velikosti, takže kola na otvorech vzdálených o celé výstupky do sebe zapadají. Ozubená kola a kola tiskněte naležato, kolík nastojato, osu na boku.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Ozubené kolo a kolo se otáčejí na vlastní křížové ose, která prochází jejich křížovým otvorem; ozubené kolo má 8 zubů na výstupek své velikosti, takže kola na osách vzdálených o celé výstupky do sebe zapadají. Ozubená kola a kola tiskněte naležato.
 
-{{ui:brick.type.beam}} a {{ui:brick.type.crank}} také berou kolíky a osy: nosník má u každého výstupku otvor pro kolík a je stejně vysoký jako široký, takže kolík dlouhý 2 výstupky drží dva nosníky; klika má na jednom konci křížový otvor a na druhém držadlo. {{ui:brick.type.axleHole}}: osa prochází destičkou svisle tam, kde se setkávají čtyři výstupky. {{ui:brick.type.gutter}} má místo výstupků podélný žlábek, {{ui:brick.type.steps}} stoupají dozadu po řadách.
+{{ui:brick.type.axleHole}}: osa prochází destičkou svisle tam, kde se setkávají čtyři výstupky. {{ui:brick.type.gutter}} má místo výstupků podélný žlábek, {{ui:brick.type.steps}} stoupají dozadu po řadách.
 Pasuje na čepy stavebnicových kostek, které už máš.
 
 - {{ui:brick.type}} mění druh dílu. Destička, kostka, hladká destička i základní deska jsou {{ui:brick.type.block}}: liší se jen výškou, výstupky a spodkem.

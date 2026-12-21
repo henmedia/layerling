@@ -468,9 +468,9 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 ![Çıkıntılı bir plaka üzerinde 2 × 4 yapı bloğu ve bloğun ayarları: tür, olağan boyut, çıkıntı cinsinden uzunluk ve genişlik, plaka cinsinden yükseklik.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aks, pim, dişli ve tekerlek pim deliklerine ve diğer parçaların artı deliklerine oturur; bir dişlinin boyutunun her çıkıntısı için 8 dişi vardır, böylece tam sayıda çıkıntı aralıklı deliklerdeki dişliler birbirine geçer. Dişlileri ve tekerlekleri yatık, pimi dik, aksı yan yatırarak bas.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Dişli ve tekerlek, artı deliklerinden geçen kendi artı aksınız üzerinde döner; bir dişlinin boyutunun her çıkıntısı için 8 dişi vardır, böylece tam sayıda çıkıntı aralıklı akslardaki dişliler birbirine geçer. Dişlileri ve tekerlekleri yatık bas.
 
-{{ui:brick.type.beam}} ve {{ui:brick.type.crank}} da pim ve aks alır: kirişin her çıkıntıda bir pim deliği vardır ve genişliği kadar yüksektir, böylece 2 çıkıntı uzunluğundaki bir pim iki kirişi tutar; krankın bir ucunda artı delik, diğer ucunda tutamak vardır. {{ui:brick.type.axleHole}}: aks, dört çıkıntının buluştuğu yerde plakadan dikey geçer. {{ui:brick.type.gutter}} çıkıntılar yerine boylamasına bir kanala sahiptir, {{ui:brick.type.steps}} geriye doğru sıra sıra yükselir.
+{{ui:brick.type.axleHole}}: aks, dört çıkıntının buluştuğu yerde plakadan dikey geçer. {{ui:brick.type.gutter}} çıkıntılar yerine boylamasına bir kanala sahiptir, {{ui:brick.type.steps}} geriye doğru sıra sıra yükselir.
 Zaten sahip olduğun yapı taşlarının çıkıntılarına uyar.
 
 - {{ui:brick.type}} parçanın türünü değiştirir. Plaka, blok, düz plaka ve taban plakası hep {{ui:brick.type.block}} olarak geçer: yalnızca yükseklik, çıkıntılar ve alt yüzde ayrılırlar.

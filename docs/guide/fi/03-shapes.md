@@ -468,9 +468,9 @@ Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka s
 ![2 × 4 -rakennuspalikka nystylevyn päällä ja palikan asetukset: tyyppi, yleinen koko, pituus ja leveys nystyinä, korkeus levyinä.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Akseli, tappi, hammaspyörä ja pyörä sopivat tappireikiin ja toistensa ristireikiin; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevissa rei'issä hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen, tappi pystyyn ja akseli kyljelleen.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Hammaspyörä ja pyörä pyörivät omalla ristiakselilla, joka kulkee niiden ristireiän läpi; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevilla akseleilla hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen.
 
-{{ui:brick.type.beam}} ja {{ui:brick.type.crank}} ottavat myös tappeja ja akseleita: reikäpalkissa on tappireikä jokaisen nupin kohdalla ja se on yhtä korkea kuin leveä, joten 2 nupin tappi pitää kaksi palkkia; kammessa on toisessa päässä ristireikä ja toisessa kahva. {{ui:brick.type.axleHole}}: akseli kulkee suoraan levyn läpi siinä, missä neljä nuppia kohtaavat. {{ui:brick.type.gutter}} on nuppien sijaan pitkittäinen kouru, {{ui:brick.type.steps}} nousevat taaksepäin rivi kerrallaan.
+{{ui:brick.type.axleHole}}: akseli kulkee suoraan levyn läpi siinä, missä neljä nuppia kohtaavat. {{ui:brick.type.gutter}} on nuppien sijaan pitkittäinen kouru, {{ui:brick.type.steps}} nousevat taaksepäin rivi kerrallaan.
 Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 
 - {{ui:brick.type}} vaihtaa osan lajia. Levy, palikka, sileä levy ja pohjalevy ovat kaikki {{ui:brick.type.block}}: ne eroavat vain korkeudeltaan, nupeiltaan ja alapinnaltaan.

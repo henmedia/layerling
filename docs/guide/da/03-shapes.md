@@ -470,9 +470,9 @@ Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på
 ![En byggeklods på 2 × 4 på en plade med knopper og klodsens indstillinger: type, almindelig størrelse, længde og bredde i knopper, højde i plader.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Tandhjul og hjul drejer på din egen krydsaksel gennem deres krydshul; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på aksler med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende.
 
-{{ui:brick.type.beam}} og {{ui:brick.type.crank}} tager også stifter og aksler: en bjælke har et pindehul ved hver knop og er lige så høj som bred, så en stift på 2 knopper holder to bjælker; en krumtap har et krydshul i den ene ende og et håndtag i den anden. {{ui:brick.type.axleHole}}: en aksel går lodret ned gennem pladen, hvor fire knopper mødes. {{ui:brick.type.gutter}} har en rende på langs i stedet for knopper, {{ui:brick.type.steps}} stiger bagud en række ad gangen.
+{{ui:brick.type.axleHole}}: en aksel går lodret ned gennem pladen, hvor fire knopper mødes. {{ui:brick.type.gutter}} har en rende på langs i stedet for knopper, {{ui:brick.type.steps}} stiger bagud en række ad gangen.
 Passer på knopperne på de byggeklodser, du allerede har.
 
 - {{ui:brick.type}} skifter delens art. En plade, en klods, en flise og en grundplade er alle {{ui:brick.type.block}}: de adskiller sig kun i højde, knopper og underside.
