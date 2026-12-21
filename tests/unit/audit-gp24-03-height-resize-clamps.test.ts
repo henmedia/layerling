@@ -170,18 +170,24 @@ describe("Audit gp24-03: height handle flip sign and parametric clamp anchoring"
     expect(worldYRange(binTop).min).toBeCloseTo(0, 3);
   });
 
-  it("leaves valid positive in-range height drags unchanged for box, brick, gear, board, and pulley", () => {
+  it("leaves valid positive in-range height drags unchanged for box, gear, board, and pulley, and snaps a brick to whole plates", () => {
     const box = makeAsset("box", { height: 20, elevation: 0 });
     const brick = makeAsset("brick", { elevation: 0 });
     const gear = makeAsset("gear", { height: 10, elevation: 0 });
     const board = makeAsset("skadisBoard", { width: 80, height: 40, elevation: 0 });
 
-    for (const [shape, target] of [[box, 35], [brick, 25], [gear, 18], [board, 65]] as const) {
+    for (const [shape, target] of [[box, 35], [gear, 18], [board, 65]] as const) {
       const frame = selectionFrameForShapes([shape], [shape.id], horizontalPlacementWorkplane())!;
       const top = canonicalizeShape({ ...shape, ...resizeShapeAlongFrameNormal(shape, frame, target, false) });
       expect(top.height).toBeCloseTo(target, 4);
       expect(top.elevation ?? 0).toBeCloseTo(0, 4);
     }
+
+    // A brick takes the nearest whole plates instead of stretching: 25 mm lands on 7 plates plus studs (24.2 mm), bottom kept.
+    const brickFrame = selectionFrameForShapes([brick], [brick.id], horizontalPlacementWorkplane())!;
+    const brickTop = canonicalizeShape({ ...brick, ...resizeShapeAlongFrameNormal(brick, brickFrame, 25, false) });
+    expect(brickTop.height).toBeCloseTo(7 * 3.2 + 1.8, 4);
+    expect(brickTop.elevation ?? 0).toBeCloseTo(0, 4);
   });
 
   it("scales pulley (lying and upright), bearing, gridfinity, Wall-System board, and pipeClamp proportionally in multi-selection with a 150 mm box", () => {

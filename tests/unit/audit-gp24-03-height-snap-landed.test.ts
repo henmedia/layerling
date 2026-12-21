@@ -112,7 +112,7 @@ describe("Audit gp24-03: height handle snap landed face after parametric clamps"
     expect(Math.abs(multiClamped.landedFace! - 15)).toBeGreaterThan(10);
   });
 
-  it("reports exact landed face for unclamped shapes (box, brick, gear, in-range bearing/board), Alt symmetric, negative flip, and multi-plate", () => {
+  it("reports exact landed face for unclamped shapes (box, snapped brick, gear, in-range bearing/board), Alt symmetric, negative flip, and multi-plate", () => {
     const box = makeAsset("box", { height: 10, elevation: 0 });
     expect(runHeightDrag([box], 20, false).landedFace).toBeCloseTo(20, 4);
     expect(runHeightDrag([box], 20, false, true).landedFace).toBeCloseTo(15, 4); // center 5, height 20 -> [-5, 15]
@@ -120,7 +120,8 @@ describe("Audit gp24-03: height handle snap landed face after parametric clamps"
     expect(runHeightDrag([box], -10, true).landedFace).toBeCloseTo(20, 4); // bottom dragged above top 10 -> [10, 20]
 
     const brick = makeAsset("brick", { elevation: 0 });
-    expect(runHeightDrag([brick], 18, false).landedFace).toBeCloseTo(18, 4);
+    // A brick snaps to whole plates (18 mm -> 5 plates plus studs, 17.8 mm); the reported face is where it really lands.
+    expect(runHeightDrag([brick], 18, false).landedFace).toBeCloseTo(5 * 3.2 + 1.8, 4);
 
     const gear = makeAsset("gear", { height: 10, elevation: 0 });
     expect(runHeightDrag([gear], 16, false).landedFace).toBeCloseTo(16, 4);
