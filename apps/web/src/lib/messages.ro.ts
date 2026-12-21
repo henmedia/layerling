@@ -3670,7 +3670,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceRemovedMany.few": "Textură eliminată de pe {count} corpuri: corpurile de dedesubt au revenit",
   "status.surfacePasteSomeFailed": "Corpuri lăsate neschimbate: {count}",
   "inspector.surfaceCopied": "{pattern} copiată. Alege alt corp: cel cu textură o primește cu Lipește textura, cel fără începe cu ea.",
-  "inspector.surfaceSaveDefaultHint": "Fiecare corp fără textură pornește cu acest model și setările lui, în acest browser și și după reîncărcare.",
+  "inspector.surfaceSaveDefaultHint": "Fiecare corp fără textură pornește cu acest model și setările lui, în acest browser și după reîncărcare.",
   "inspector.surfaceResetDefaultHint": "Înapoi la setările de pornire obișnuite pentru o textură nouă.",
   "inspector.surfaceDefaultSaved": "{pattern} salvat ca implicit al tău: fiecare corp fără textură pornește cu el, și după reîncărcare.",
   "inspector.surfaceDefaultNotKept": "Acest browser nu păstrează {pattern} ca implicit al tău; e ținut minte doar până se închide editorul.",
