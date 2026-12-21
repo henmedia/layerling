@@ -23013,8 +23013,13 @@ html[data-theme="dark"] .name-tag-logo-header {
   top: calc(100% + 6px);
   bottom: auto;
 }
-.shape-inspector .energy-chain-tip:hover .energy-chain-tip-bubble,
-.shape-inspector .energy-chain-tip:focus .energy-chain-tip-bubble {
+@media (hover: hover) {
+  .shape-inspector .energy-chain-tip:hover .energy-chain-tip-bubble {
+    display: block;
+  }
+}
+.shape-inspector .energy-chain-tip:focus .energy-chain-tip-bubble,
+.shape-inspector .energy-chain-tip[data-open] .energy-chain-tip-bubble {
   display: block;
 }
 .shape-inspector .energy-chain-tip-bubble img {
