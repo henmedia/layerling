@@ -26,6 +26,7 @@ import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
@@ -242,32 +243,78 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       disposeManifold(solid);
       return null;
     }
-    // Widening multi-shell cutters (such as two solids meeting at a pinch corner or edge) makes their shells overlap
-    // slightly across the pinch; joining overlapping positive shells here prevents subtracting a self-overlapping solid
-    // (which leaves tiny pinch specks in loose-hole export) while keeping inverted loose shells intact (#1781).
-    let resultSolid = solid;
+    // Widening multi-shell cutters that touch or overlap (pinch corners/edges, touching faces, overlapping group parts)
+    // makes their shells interpenetrate slightly; join them only when shells actually touch/overlap so disjoint multi-shell
+    // cutters (such as multi-letter text holes or disjoint cylinder groups) keep their un-unioned widened mesh and exact
+    // triangle order, while keeping inverted loose shells intact (#1781).
     try {
-      const normalized = unionSplitManifoldComponents(runtime, solid);
-      const joined = normalized.solid;
-      if (joined && joined !== solid && joined.status() === "NoError" && joined.numTri() > 0 && joined.volume() <= solid.volume() + 1e-9) {
-        created.push(solid);
-        for (const item of normalized.created) {
-          if (item !== joined) created.push(item);
-        }
-        resultSolid = joined;
-        const joinedMesh = joined.getMesh();
-        let joinedData: MeshData;
-        try {
-          joinedData = manifoldMeshToMeshData(joinedMesh, data.name);
-        } finally {
-          disposeManifold(joinedMesh);
-        }
-        return { data: joinedData, solid: joined };
+      const parts = solid.decompose();
+      for (const part of parts) {
+        if (part !== solid) created.push(part);
       }
-      created.push(...normalized.created);
+      if (parts.length > 1) {
+        const bodies = parts.filter((part) => hasThickness(part) && part.volume() > 0);
+        if (bodies.length > 1) {
+          const boxes = bodies.map((body) => body.boundingBox()).sort((a, b) => a.min[0] - b.min[0]);
+          let anyBoxOverlaps = false;
+          for (let i = 0; i < boxes.length && !anyBoxOverlaps; i += 1) {
+            const a = boxes[i];
+            for (let j = i + 1; j < boxes.length; j += 1) {
+              const b = boxes[j];
+              if (b.min[0] > a.max[0] + 1e-5) break;
+              if (a.min[1] <= b.max[1] + 1e-5 && b.min[1] <= a.max[1] + 1e-5
+                && a.min[2] <= b.max[2] + 1e-5 && b.min[2] <= a.max[2] + 1e-5) {
+                anyBoxOverlaps = true;
+                break;
+              }
+            }
+          }
+          if (anyBoxOverlaps) {
+            const normalized = unionSplitManifoldComponents(runtime, solid);
+            const joined = normalized.solid;
+            for (const item of normalized.created) {
+              if (item !== joined) created.push(item);
+            }
+            if (joined && joined !== solid) {
+              try {
+                let takeJoined = false;
+                if (joined.status() === "NoError" && joined.numTri() > 0) {
+                  const solidVol = solid.volume();
+                  const joinedVol = joined.volume();
+                  if (joinedVol <= solidVol + 1e-9) {
+                    takeJoined = solidVol - joinedVol > Math.abs(solidVol) * 1e-9;
+                    if (!takeJoined) {
+                      const joinedParts = joined.decompose();
+                      for (const part of joinedParts) {
+                        if (part !== joined) created.push(part);
+                      }
+                      const joinedBodies = joinedParts.filter((part) => hasThickness(part) && part.volume() > 0).length;
+                      takeJoined = joinedBodies < bodies.length;
+                    }
+                  }
+                }
+                if (takeJoined) {
+                  const joinedMesh = joined.getMesh();
+                  let joinedData: MeshData;
+                  try {
+                    joinedData = manifoldMeshToMeshData(joinedMesh, data.name);
+                  } finally {
+                    disposeManifold(joinedMesh);
+                  }
+                  created.push(solid);
+                  return { data: joinedData, solid: joined };
+                }
+                created.push(joined);
+              } catch (error) {
+                created.push(joined);
+                throw error;
+              }
+            }
+          }
+        }
+      }
       return { data: wide, solid };
     } catch (error) {
-      if (!created.includes(resultSolid)) created.push(resultSolid);
       if (!created.includes(solid)) created.push(solid);
       throw error;
     }
