@@ -20747,6 +20747,8 @@ export function LayerlingEditor({
     if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], ownerGroups: [] as string[][], gescheitert: 0, hiddenNote, hiddenCount };
     const { meshes, quellen, verschmolzen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
     const ownerOf = (shape: WorkplaneShape) => exportBundleScopeOf(shape) ?? shape.id;
+    // Each cut solid's box once, not once per section body (only needed when bodies were joined).
+    const solidBoxes = verschmolzen === 0 ? [] : cut.map((part) => meshBounds(part.vertices));
     const ownerGroups = meshes.map((mesh, index) => {
       const source = solids[quellen[index]];
       if (!source) return [];
@@ -20760,7 +20762,7 @@ export function LayerlingEditor({
         if (resolvedExportColor(other) !== color) return;
         const otherOwner = ownerOf(other);
         if (owners.has(otherOwner)) return;
-        const otherBox = meshBounds(cut[solidIndex].vertices);
+        const otherBox = solidBoxes[solidIndex];
         if (otherBox && boundsOverlap(box, otherBox, -1e-4)) owners.add(otherOwner);
       });
       return [...owners];
