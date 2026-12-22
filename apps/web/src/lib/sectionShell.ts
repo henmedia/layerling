@@ -167,7 +167,7 @@ export async function sectionShellPositions(
       const { section, loops } = cut(middle);
       if (loops.length !== 1) return cannot;
       const leastWall = thickness * (1 - THINNER);
-      const allowed = clearOfSides(keepSection(section.offset(-leastWall, "Round", 2, 48)), middle, leastWall);
+      const allowed = clearOfSides(keepSection(section.offset(-leastWall * Math.min(walls.wideningAt(middle), MAX_WIDENING), "Round", 2, 48)), middle, leastWall);
       const strays = keepSection(keepSection(piece.slice(middle)).subtract(allowed)).area();
       if (strays <= 0.05 * thickness) {
         pieces.push(piece);
