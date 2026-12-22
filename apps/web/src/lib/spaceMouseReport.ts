@@ -157,7 +157,17 @@ export function noteSpaceMouseDriverCall(kind: SpaceMouseCallKind, property: str
     recording.callsDropped += 1;
     return;
   }
-  recording.calls.push([round(now() - recording.started, 1), kind, shortText(property), shortValue(value)]);
+  recording.calls.push([round(now() - recording.started, 1), kind, shortText(property), property === "commands.activeCommand" ? commandWithoutName(value) : shortValue(value)]);
+}
+
+/**
+ * The command a button of the mouse ran, up to a colon: what follows it is a name the person typed (a kept selection's,
+ * "selection-set:..."), which has no place in a file attached for all to read.
+ */
+function commandWithoutName(value: unknown): unknown {
+  if (typeof value !== "string") return shortValue(value);
+  const colon = value.indexOf(":");
+  return colon < 0 ? shortText(value) : `${shortText(value.slice(0, colon))}:…`;
 }
 
 /** One step 3DxWare asked of the 3D view (navlibCamera.ts), its time filled in here. */
