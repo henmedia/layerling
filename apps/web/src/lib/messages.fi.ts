@@ -280,7 +280,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Piirrä ja muotoile",
   "welcome.groupShapeBody": "tarkkamittaisia luonnoksia pituuksin ja kulmin, pursotettuna, pyöräytettynä, pyyhkäistynä tai loft-menetelmällä kappaleiksi; valokuva jäljitettynä viivoiksi. Tee kappaleesta ontto tasaisella seinämällä, jaa tai venytä se tasolla, siirtymä (offset), lävistä, kupera verho, leikkaus.",
   "welcome.groupFitTitle": "Yhteen sopivat osat",
-  "welcome.groupFitBody": "kierteet (metriset, UNC/UNF, G ja NPT), ruuvit, mutterit ja kierteitetyt reiät, reiät kuumapuristettaville kierreholkeille ja magneeteille, kannet jotka napsahtavat tai lukittuvat, valmiiksi tulostuvat saranat, hammaspyörät ja GT2-hihnapyörät sekä väljyystarkistus ennen tulostusta.",
+  "welcome.groupFitBody": "kierteet (metriset, UNC/UNF, G ja NPT), ruuvit, mutterit ja kierteitetyt reiät, reiät kuumapuristettaville kierreholkeille ja magneeteille, kannet jotka napsahtavat, lukittuvat tai tiivistyvät tiivisteellä, valmiiksi tulostuvat saranat ja kaapeliketjut, hammaspyörät ja GT2-hihnapyörät sekä väljyystarkistus ennen tulostusta.",
   "welcome.groupHelpersTitle": "Valmiit apuvälineet",
   "welcome.groupHelpersBody": "yli sata muotoa ja työkalua: Gridfinity-laatikot ja pohjalevyt, Raspberry Pi -kortit ja liittimien aukot, tuulettimet, jouset, maljakot, reikäkuviot ja pintakuvioinnit, muotit, piparkakkumuotit, taipuisat hahmot, nimikyltit.",
   "welcome.groupPrintTitle": "Tulosta hyvin",

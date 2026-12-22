@@ -283,7 +283,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Rita och forma",
   "welcome.groupShapeBody": "skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, snitt.",
   "welcome.groupFitTitle": "Delar som passar ihop",
-  "welcome.groupFitBody": "gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper eller låser fast, gångjärn som skrivs ut färdiga, kugghjul och GT2-remskivor samt en kontroll av spelrum innan du skriver ut.",
+  "welcome.groupFitBody": "gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul och GT2-remskivor samt en kontroll av spelrum innan du skriver ut.",
   "welcome.groupHelpersTitle": "Färdiga hjälpmedel",
   "welcome.groupHelpersBody": "över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.",
   "welcome.groupPrintTitle": "Skriv ut med bra resultat",

@@ -286,7 +286,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Rajzolj és formázz",
   "welcome.groupShapeBody": "pontos hosszúságú és szögű vázlatok, amelyeket testté húzol ki, megforgatsz, útvonal mentén vezetsz végig vagy átmenettel kötsz össze; egy fotó vonalakká átrajzolva. Üregelj ki egy testet egyenletes falvastagságúra, vágd ketté vagy nyújtsd meg egy síkban, told el, lyukaszd át, vedd körbe burokkal, képezd a logikai metszetét.",
   "welcome.groupFitTitle": "Egymáshoz illő részek",
-  "welcome.groupFitBody": "menetek (metrikus, UNC/UNF, G és NPT), csavarok, anyák és menetes furatok, furatok beolvasztható betétekhez és mágnesekhez, pattintható vagy reteszes fedelek, helyben nyomtatott zsanérok, fogaskerekek és GT2 szíjtárcsák, valamint hézagellenőrzés nyomtatás előtt.",
+  "welcome.groupFitBody": "menetek (metrikus, UNC/UNF, G és NPT), csavarok, anyák és menetes furatok, furatok beolvasztható betétekhez és mágnesekhez, pattintható, reteszes vagy tömítéses fedelek, helyben nyomtatott zsanérok és energialáncok, fogaskerekek és GT2 szíjtárcsák, valamint hézagellenőrzés nyomtatás előtt.",
   "welcome.groupHelpersTitle": "Kész segítők",
   "welcome.groupHelpersBody": "több mint száz alakzat és eszköz: Gridfinity dobozok és alaplapok, Raspberry Pi lapok és csatlakozókivágások, ventilátorok, rugók, vázák, lyukminták és felületi textúrák, öntőformák, kekszkiszúrók, flexi figurák, névtáblák.",
   "welcome.groupPrintTitle": "Nyomtass jól",

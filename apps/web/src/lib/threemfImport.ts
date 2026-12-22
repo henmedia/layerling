@@ -1601,7 +1601,6 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   // again for each label made imports of many separate objects quadratic.
   const partCounts = new Map<number, number>();
   for (const { item } of order) partCounts.set(item, (partCounts.get(item) ?? 0) + 1);
-  const objects = partCounts.size;
 
   if (order.length === 1) {
     // One part left beside parts without a size: that part alone, carrying its own mesh, as a reading of the whole

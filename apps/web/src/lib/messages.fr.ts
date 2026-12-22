@@ -282,7 +282,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Dessiner et modeler",
   "welcome.groupShapeBody": "des esquisses aux longueurs et aux angles exacts, extrudées, tournées, tirées le long d'un chemin ou reliées par une transition pour former des corps ; une photo transformée en lignes. Évidez un corps avec une paroi d'épaisseur régulière, divisez-le ou étirez-le sur un plan, décalez, poinçonnez, créez l'enveloppe ou l'intersection.",
   "welcome.groupFitTitle": "Des pièces qui s'emboîtent",
-  "welcome.groupFitBody": "filetages (métriques, UNC/UNF, G et NPT), vis, écrous et trous taraudés, trous pour inserts à chaud et pour aimants, couvercles qui s'enclenchent ou se verrouillent, charnières imprimées déjà montées, engrenages et poulies GT2, et une vérification du jeu avant d'imprimer.",
+  "welcome.groupFitBody": "filetages (métriques, UNC/UNF, G et NPT), vis, écrous et trous taraudés, trous pour inserts à chaud et pour aimants, couvercles qui s'enclenchent, se verrouillent ou se ferment avec un joint, charnières et chaînes porte-câbles imprimées déjà montées, engrenages et poulies GT2, et une vérification du jeu avant d'imprimer.",
   "welcome.groupHelpersTitle": "Des aides toutes prêtes",
   "welcome.groupHelpersBody": "plus d'une centaine de formes et d'outils : bacs et plaques de base Gridfinity, cartes Raspberry Pi et découpes pour connecteurs, ventilateurs, ressorts, vases, motifs de trous et textures de surface, moules, emporte-pièces, figurines flexi, porte-noms.",
   "welcome.groupPrintTitle": "Bien imprimer",

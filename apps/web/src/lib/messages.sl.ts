@@ -279,7 +279,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupShapeTitle": "Riši in oblikuj",
   "welcome.groupShapeBody": "skice z natančnimi dolžinami in koti, ki jih iztisneš, zavrtiš, povlečeš vzdolž poti ali povežeš s prehodom v telesa; fotografija, prerisana v črte. Telo izdolbi na enakomerno steno, ga razdeli ali raztegni na ravnini, odmakni, izsekaj, ovij, naredi logični presek.",
   "welcome.groupFitTitle": "Deli, ki se prilegajo",
-  "welcome.groupFitBody": "navoji (metrični, UNC/UNF, G in NPT), vijaki, matice in navojne luknje, luknje za vtaljive vložke in magnete, pokrovi, ki se zaskočijo ali zaklenejo, tečaji, natisnjeni na mestu, zobniki in jermenice GT2 ter preverjanje zračnosti pred tiskom.",
+  "welcome.groupFitBody": "navoji (metrični, UNC/UNF, G in NPT), vijaki, matice in navojne luknje, luknje za vtaljive vložke in magnete, pokrovi, ki se zaskočijo, zaklenejo ali tesnijo s tesnilom, tečaji in energijske verige, natisnjeni na mestu, zobniki in jermenice GT2 ter preverjanje zračnosti pred tiskom.",
   "welcome.groupHelpersTitle": "Pripravljeni pomočniki",
   "welcome.groupHelpersBody": "več kot sto oblik in orodij: škatle in osnovne plošče Gridfinity, plošče Raspberry Pi in izrezi za priključke, ventilatorji, vzmeti, vaze, vzorci lukenj in površinske teksture, kalupi, modelčki za piškote, flexi figure, imenske ploščice.",
   "welcome.groupPrintTitle": "Natisni dobro",

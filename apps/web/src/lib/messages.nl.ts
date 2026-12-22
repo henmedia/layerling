@@ -287,7 +287,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.groupShapeTitle": "Tekenen en vormgeven",
   "welcome.groupShapeBody": "schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, doorsnijding.",
   "welcome.groupFitTitle": "Onderdelen die op elkaar passen",
-  "welcome.groupFitBody": "schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken of sluiten, scharnieren die in één keer worden geprint, tandwielen en GT2-poelies, en een controle van de speling voordat je print.",
+  "welcome.groupFitBody": "schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken, sluiten of afdichten met een afdichting, scharnieren en kabelrupsen die in één keer worden geprint, tandwielen en GT2-poelies, en een controle van de speling voordat je print.",
   "welcome.groupHelpersTitle": "Kant-en-klare hulpmiddelen",
   "welcome.groupHelpersBody": "ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.",
   "welcome.groupPrintTitle": "Goed printen",

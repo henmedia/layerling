@@ -284,7 +284,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Disegnare e dare forma",
   "welcome.groupShapeBody": "schizzi con lunghezze e angoli precisi, trasformati in solidi per estrusione, rivoluzione, trascinamento lungo un percorso o transizione; una foto trasformata in linee. Svuota un solido con pareti di spessore uniforme, dividilo o allungalo con un piano, applica un offset, punzona, crea l'involucro o l'intersezione.",
   "welcome.groupFitTitle": "Parti che si incastrano",
-  "welcome.groupFitBody": "filettature (metriche, UNC/UNF, G e NPT), viti, dadi e fori maschiati, fori per inserti a caldo e per magneti, coperchi che scattano o si agganciano, cerniere stampate già montate, ingranaggi e pulegge GT2 e un controllo del gioco prima di stampare.",
+  "welcome.groupFitBody": "filettature (metriche, UNC/UNF, G e NPT), viti, dadi e fori maschiati, fori per inserti a caldo e per magneti, coperchi che scattano, si agganciano o chiudono con una guarnizione, cerniere e catene portacavi stampate già montate, ingranaggi e pulegge GT2 e un controllo del gioco prima di stampare.",
   "welcome.groupHelpersTitle": "Aiuti già pronti",
   "welcome.groupHelpersBody": "oltre cento forme e strumenti: contenitori e basi Gridfinity, schede Raspberry Pi e ritagli per i connettori, ventole, molle, vasi, schemi di fori e texture di superficie, stampi, taglia-biscotti, figure flessibili, targhette con il nome.",
   "welcome.groupPrintTitle": "Stampare bene",

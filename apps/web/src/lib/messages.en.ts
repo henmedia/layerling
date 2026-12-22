@@ -288,7 +288,7 @@ export const MESSAGES_EN = {
   "welcome.groupShapeTitle": "Draw and shape",
   "welcome.groupShapeBody": "sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, intersect.",
   "welcome.groupFitTitle": "Parts that fit together",
-  "welcome.groupFitBody": "threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap or latch, print-in-place hinges, gears and GT2 pulleys, and a clearance check before you print.",
+  "welcome.groupFitBody": "threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears and GT2 pulleys, and a clearance check before you print.",
   "welcome.groupHelpersTitle": "Ready-made helpers",
   "welcome.groupHelpersBody": "over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags.",
   "welcome.groupPrintTitle": "Print it well",

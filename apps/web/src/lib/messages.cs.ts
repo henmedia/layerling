@@ -537,7 +537,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "welcome.groupShapeTitle": "Kreslete a tvarujte",
   "welcome.groupShapeBody": "náčrty s přesnými délkami a úhly, které vysunete, otočíte, protáhnete po dráze nebo spojíte přechodem v tělesa; fotografie převedená na čáry. Vytvořte v tělese dutinu s rovnoměrnou stěnou, rozdělte je nebo natáhněte v rovině, odsaďte, prorazte, obalte, udělejte průnik.",
   "welcome.groupFitTitle": "Díly, které k sobě pasují",
-  "welcome.groupFitBody": "závity (metrické, UNC/UNF, G a NPT), šrouby, matice a závitové otvory, otvory pro zalisovací vložky a magnety, víka na zacvaknutí nebo se západkou, panty tištěné na místě, ozubená kola a řemenice GT2 a kontrola vůlí před tiskem.",
+  "welcome.groupFitBody": "závity (metrické, UNC/UNF, G a NPT), šrouby, matice a závitové otvory, otvory pro zalisovací vložky a magnety, víka na zacvaknutí, se západkou nebo s těsněním, panty a energetické řetězy tištěné na místě, ozubená kola a řemenice GT2 a kontrola vůlí před tiskem.",
   "welcome.groupHelpersTitle": "Hotoví pomocníci",
   "welcome.groupHelpersBody": "přes sto tvarů a nástrojů: boxy a základní desky Gridfinity, desky Raspberry Pi a výřezy pro konektory, ventilátory, pružiny, vázy, vzory otvorů a povrchové textury, formy, vykrajovátka, flexi figurky, jmenovky.",
   "welcome.groupPrintTitle": "Tiskněte dobře",

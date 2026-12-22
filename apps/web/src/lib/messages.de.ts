@@ -287,7 +287,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "welcome.groupShapeTitle": "Zeichnen und formen",
   "welcome.groupShapeBody": "Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, schneiden.",
   "welcome.groupFitTitle": "Teile, die zusammenpassen",
-  "welcome.groupFitBody": "Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss oder Riegel, druckfertige Scharniere, Zahnräder und GT2-Riemenscheiben, und eine Spielprüfung vor dem Druck.",
+  "welcome.groupFitBody": "Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss, Riegel oder Dichtung, druckfertige Scharniere und Energieketten, Zahnräder und GT2-Riemenscheiben, und eine Spielprüfung vor dem Druck.",
   "welcome.groupHelpersTitle": "Fertige Helfer",
   "welcome.groupHelpersBody": "über hundert Formen und Werkzeuge: Gridfinity-Boxen und -Grundplatten, Raspberry-Pi-Platinen und Ausschnitte für Buchsen, Lüfter, Federn, Vasen, Lochmuster und Oberflächentexturen, Gussformen, Ausstechformen, Flexi-Figuren, Namensschilder.",
   "welcome.groupPrintTitle": "Gut drucken",

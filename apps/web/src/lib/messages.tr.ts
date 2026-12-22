@@ -280,7 +280,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Çiz ve şekillendir",
   "welcome.groupShapeBody": "tam uzunluk ve açılı eskizler; uzatılır, döndürülür, bir yol boyunca çekilir veya eskizler arası geçişle gövdeye dönüşür; bir fotoğraf çizgilere çevrilir. Bir gövdenin içini eşit et kalınlığıyla boşalt, bir düzlemde böl veya uzat, ötele, zımbala, dışbükey zarf oluştur, kesişimini al.",
   "welcome.groupFitTitle": "Birbirine uyan parçalar",
-  "welcome.groupFitBody": "dişler (metrik, UNC/UNF, G ve NPT), vidalar, somunlar ve diş açılmış delikler, dişli ek parçalar ve mıknatıslar için delikler, oturarak veya kilitlenerek kapanan kapaklar, yerinde basılan menteşeler, dişli çarklar ve GT2 kasnaklar, bir de basmadan önce boşluk kontrolü.",
+  "welcome.groupFitBody": "dişler (metrik, UNC/UNF, G ve NPT), vidalar, somunlar ve diş açılmış delikler, dişli ek parçalar ve mıknatıslar için delikler, oturarak, kilitlenerek veya contayla kapanan kapaklar, yerinde basılan menteşeler ve kablo zincirleri, dişli çarklar ve GT2 kasnaklar, bir de basmadan önce boşluk kontrolü.",
   "welcome.groupHelpersTitle": "Hazır yardımcılar",
   "welcome.groupHelpersBody": "yüzden fazla şekil ve araç: Gridfinity kutuları ve taban plakaları, Raspberry Pi kartları ve konnektör boşlukları, fanlar, yaylar, vazolar, delik desenleri ve yüzey dokuları, kalıplar, kurabiye kalıpları, esnek figürler, isimlikler.",
   "welcome.groupPrintTitle": "İyi bas",

@@ -280,7 +280,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Lukis dan bentuk",
   "welcome.groupShapeBody": "lakaran dengan panjang dan sudut tepat, diekstrud, diputarkan, ditarik sepanjang laluan atau di-loft menjadi badan; foto dikesan menjadi garisan. Lubangkan badan kepada dinding seragam, pisahkan atau regangkan pada satah, ofset, tebuk, hull, dan ambil persilangan.",
   "welcome.groupFitTitle": "Bahagian yang muat bersama",
-  "welcome.groupFitBody": "ulir (metrik, UNC/UNF, G dan NPT), skru, nat dan lubang berulir, lubang untuk sisipan heat-set dan magnet, penutup yang mengklik atau berpalang, engsel cetak-di-tempat, gear dan takal GT2, serta pemeriksaan kelegaan sebelum anda mencetak.",
+  "welcome.groupFitBody": "ulir (metrik, UNC/UNF, G dan NPT), skru, nat dan lubang berulir, lubang untuk sisipan heat-set dan magnet, penutup yang mengklik, berpalang atau bergasket, engsel dan rantai kabel cetak-di-tempat, gear dan takal GT2, serta pemeriksaan kelegaan sebelum anda mencetak.",
   "welcome.groupHelpersTitle": "Pembantu siap sedia",
   "welcome.groupHelpersBody": "lebih seratus bentuk dan alat: bin dan plat asas Gridfinity, papan Raspberry Pi dan potongan penyambung, kipas, spring, pasu, corak lubang dan tekstur permukaan, acuan, cookie cutter, figura flexi, tag nama.",
   "welcome.groupPrintTitle": "Cetak dengan baik",
