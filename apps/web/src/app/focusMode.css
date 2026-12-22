@@ -294,12 +294,14 @@ html[data-theme="dark"][data-view-mode="presentation"] .sketch-segments path {
   stroke: #d9a066;
 }
 
-html[data-view-mode="presentation"] .sketch-plate {
-  cursor: grab;
+html[data-view-mode="presentation"] .sketch-plate,
+html[data-view-mode="presentation"] .sketch-plate * {
+  cursor: grab !important;
 }
 
-html[data-view-mode="presentation"] .sketch-plate.panning {
-  cursor: grabbing;
+html[data-view-mode="presentation"] .sketch-plate.panning,
+html[data-view-mode="presentation"] .sketch-plate.panning * {
+  cursor: grabbing !important;
 }
 
 /* The way back, in the top right corner; in the presentation the turntable beside it. */

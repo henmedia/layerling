@@ -32,6 +32,17 @@ describe("preview and presentation in the sketch (Discussion #2954)", () => {
     for (const later of ["const notePoint", "if (cruisePrimitive", "beginFreehand(event)"]) expect(gate).toBeLessThan(capture.indexOf(later));
   });
 
+  // Antigravity's review: each of these still reached the sketch, or undid the key, during the presentation.
+  it("a drag under way is dropped, the wheel zooms, Alt offers no bend and a taken key is not sent again", () => {
+    const sketch = read("apps/web/src/components/SketchWorkspace.tsx");
+    const drop = sketch.slice(sketch.indexOf("if (!presentation) return;"), sketch.indexOf("}, [presentation]);"));
+    for (const part of ["freehandRef.current = null;", "rightPressRef.current = null;", "setPointerAction(null);"]) expect(drop).toContain(part);
+    expect(sketch).toContain("if (presentation || zHeldRef.current) return false;");
+    expect(sketch).toContain('const canHoverBend = !presentation && tool === "select"');
+    const resend = sketch.slice(sketch.indexOf("      handOverNow();\n      // A key the editor"));
+    expect(resend.indexOf("if (event.defaultPrevented) return;")).toBeLessThan(resend.indexOf("dispatchEvent(again)"));
+  });
+
   it("the presentation draws the lines and the areas alone", () => {
     const css = read("apps/web/src/app/focusMode.css");
     expect(css).toContain(".sketch-plate > :not(.sketch-profile-fills, .sketch-stroke-preview, .sketch-segments)");

@@ -1959,7 +1959,7 @@ export function SketchWorkspace({
     if (tool !== "refine") setRefinePreview(null);
   }, [tool]);
 
-  const canHoverBend = tool === "select" && Boolean(onBendSegment) && !pointerAction && !mirrorPicking && !relatePicking && !noteMode && !cruisePrimitive && !tracing && !cropMode && !calibration;
+  const canHoverBend = !presentation && tool === "select" && Boolean(onBendSegment) && !pointerAction && !mirrorPicking && !relatePicking && !noteMode && !cruisePrimitive && !tracing && !cropMode && !calibration;
   useEffect(() => {
     if (!canHoverBend || !altHeld) setBendHover(null);
   }, [altHeld, canHoverBend]);
@@ -2094,6 +2094,23 @@ export function SketchWorkspace({
 
   // Where the right button went down: a right click that did not move ends the chain, one that did is a pan.
   const rightPressRef = useRef<{ x: number; y: number } | null>(null);
+
+  // A drag, a freehand stroke or a right click under way when the presentation starts is dropped, nothing written:
+  // let go there, it would still change the sketch (Antigravity, review of #2954).
+  useLayoutEffect(() => {
+    if (!presentation) return;
+    const svg = svgRef.current;
+    const release = (pointerId: number | undefined) => {
+      if (pointerId !== undefined && svg?.hasPointerCapture(pointerId)) svg.releasePointerCapture(pointerId);
+    };
+    const stroke = freehandRef.current;
+    freehandRef.current = null;
+    freehandLineRef.current?.setAttribute("points", "");
+    rightPressRef.current = null;
+    release(stroke?.pointerId);
+    release(pointerActionRef.current?.pointerId);
+    setPointerAction(null);
+  }, [presentation]);
 
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
@@ -2249,7 +2266,7 @@ export function SketchWorkspace({
 
   /** One wheel notch for the drag or the line being drawn; false when there is neither, so the wheel zooms. */
   const turnWheelNudge = (event: ReactWheelEvent<SVGSVGElement>) => {
-    if (zHeldRef.current) return false;
+    if (presentation || zHeldRef.current) return false;
     const action = pointerAction && wheelNudgesDrag(pointerAction) ? pointerAction : null;
     if (!action && !drawingFrom) return false;
     const turn = wheelTurn(event);
@@ -2819,6 +2836,8 @@ export function SketchWorkspace({
       if (event.key === "Shift" || event.key === "Alt") return;
       if (!keyNudgeRef.current) return;
       handOverNow();
+      // A key the editor has already taken (Ctrl+Alt+P) is done: sent again, it would switch the preview off at once.
+      if (event.defaultPrevented) return;
       // The handover drew the editor again and its key handlers were set anew, and a key already on its
       // way does not reach those: Delete or Escape right after the arrows would be lost. It is sent once
       // more, where it was going. Typing into a field goes on as it is.
@@ -3814,6 +3833,7 @@ export function SketchWorkspace({
             const primitive = event.dataTransfer.getData("application/x-layerling-sketch-primitive");
             if (!isSketchPrimitive(primitive)) return;
             event.preventDefault();
+            if (presentation) return;
             const landing = dropPointFromEvent(event);
             if (landing) onAddPrimitive(primitive, landing.point);
           }}
