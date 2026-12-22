@@ -475,9 +475,9 @@ Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på 
 ![En byggekloss på 2 × 4 på en plate med knotter og klossens innstillinger: type, vanlig størrelse, lengde og bredde i knotter, høyde i plater.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tannhjul og hjul passer i stifthullene og i de andre delenes krysshull; et tannhjul har 8 tenner per knott av størrelsen sin, så tannhjul på hull med et helt antall knotter imellom griper i hverandre. Skriv ut tannhjul og hjul liggende, stiften stående og akselen på siden.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Tannhjul og hjul dreier på din egen krysaksel gjennom krysshullet sitt; et tannhjul har 8 tenner per knott av størrelsen sin, så tannhjul på aksler med et helt antall knotter imellom griper i hverandre. Skriv ut tannhjul og hjul liggende.
 
-{{ui:brick.type.beam}} og {{ui:brick.type.crank}} tar også stifter og aksler: en bjelke har et pinnehull ved hver knott og er like høy som den er bred, så en stift på 2 knotter holder to bjelker; en sveiv har et krysshull i den ene enden og et håndtak i den andre. {{ui:brick.type.axleHole}}: en aksel går loddrett gjennom platen der fire knotter møtes. {{ui:brick.type.gutter}} har en renne på langs i stedet for knotter, {{ui:brick.type.steps}} stiger bakover én rad om gangen.
+{{ui:brick.type.axleHole}}: en aksel går loddrett gjennom platen der fire knotter møtes. {{ui:brick.type.gutter}} har en renne på langs i stedet for knotter, {{ui:brick.type.steps}} stiger bakover én rad om gangen.
 Passer på knottene til byggeklossene du allerede har.
 
 - {{ui:brick.type}} bytter hva slags del det er. En plate, en kloss, en flis og en grunnplate er alle {{ui:brick.type.block}}: de skiller seg bare i høyde, knotter og underside.

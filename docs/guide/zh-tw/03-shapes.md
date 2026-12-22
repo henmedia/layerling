@@ -475,9 +475,9 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![帶凸點底板上的 2 × 4 積木塊及其設定：類型、常用尺寸、以凸點數計的長與寬、以板數計的高度。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、銷、齒輪和車輪可插入銷孔和其他零件的十字孔;齒輪每顆凸點大小有 8 個齒,所以裝在相隔整數顆凸點的銷孔上的齒輪能互相嚙合。齒輪和車輪平放列印,銷豎著列印,軸側放列印。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以裝在相隔整數顆凸點的軸上的齒輪能互相嚙合。齒輪和車輪平放列印。
 
-{{ui:brick.type.beam}}和{{ui:brick.type.crank}}同樣可以裝銷和軸：帶孔樑每個凸點處都有銷孔，高度等於寬度，所以一根長 2 個凸點的銷能固定兩根樑；曲柄一端有十字孔，另一端有把手。{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
+{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
 適用於你已有的積木的凸點。
 
 - {{ui:brick.type}} 改變零件的種類。薄板、磚、平滑板和底板都是 {{ui:brick.type.block}}，只在高度、凸點和底面上不同。

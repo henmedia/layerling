@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BRICK_LIMITS, BRICK_TYPES, brickHasFixedHeight, brickIsOneWide, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
-import { brickFromSize, brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
+import { BRICK_LIMITS, BRICK_TYPES, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { brickFromSize, brickSizedPatch } from "@/lib/brickResize";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -50,12 +50,7 @@ describe("Audit gp25-08: brickFromSize axis priority and non-parametric guard", 
     expect(Math.abs(brickNaturalSize({ ...slope1, ...next }).height - 22)).toBeCloseTo(1.0, 6);
   });
 
-  it("handles height and footprint sizing cleanly across all 22 brick types and stays idempotent", () => {
-    const pin = makeBrick("brick-pin"); // length 2 -> height 15.8, width/depth collar 6
-    expect(brickFromSize(pin, { height: 24 })).toMatchObject({ brickLength: 3 });
-    expect(brickSizeAlong(pin, "height", 24)).toBeCloseTo(3 * 8 - 0.2, 6);
-    expect(brickSizeAlong(pin, "width", 40)).toBeCloseTo(brickNaturalSize(pin).width, 6);
-
+  it("handles height and footprint sizing cleanly across all brick types and stays idempotent", () => {
     const round = makeBrick("brick-round");
     expect(brickFromSize(round, { depth: 32 })).toMatchObject({ brickLength: 4, brickWidth: 4 });
     expect(brickFromSize(round, { width: 16, depth: 40 })).toMatchObject({ brickLength: 5, brickWidth: 5 });
@@ -69,7 +64,7 @@ describe("Audit gp25-08: brickFromSize axis priority and non-parametric guard", 
       const own = brickNaturalSize(s);
       const base = makeBrick("brick", { ...s, width: own.width, depth: own.depth, height: own.height, size: Math.max(own.width, own.depth) });
 
-      // Resizing height on any non-fixed-height brick must change brickPlates.
+      // Resizing height must change brickPlates.
       const taller = brickSizedPatch(base, { height: 30 });
       const nextS = brickSettings({ ...base, ...taller });
       const nextOwn = brickNaturalSize(nextS);
@@ -77,25 +72,19 @@ describe("Audit gp25-08: brickFromSize axis priority and non-parametric guard", 
       expect(taller.width, `${brickType} width`).toBeCloseTo(nextOwn.width, 6);
       expect(taller.depth, `${brickType} depth`).toBeCloseTo(nextOwn.depth, 6);
       expect(taller.height, `${brickType} height`).toBeCloseTo(nextOwn.height, 6);
-      if (!brickHasFixedHeight(brickType)) {
-        expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
-        expect(nextS.brickLength, `${brickType} length unchanged on height resize`).toBe(s.brickLength);
-        expect(nextS.brickWidth, `${brickType} width unchanged on height resize`).toBe(s.brickWidth);
-      }
+      expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
+      expect(nextS.brickLength, `${brickType} length unchanged on height resize`).toBe(s.brickLength);
+      expect(nextS.brickWidth, `${brickType} width unchanged on height resize`).toBe(s.brickWidth);
 
-      // Resizing width on any non-pin brick grows brickLength.
+      // Resizing width grows brickLength.
       const wider = brickSizedPatch(base, { width: 40 });
       const widerS = brickSettings({ ...base, ...wider });
-      if (brickType !== "pin") {
-        expect(widerS.brickLength, `${brickType} length -> 5 studs`).toBe(5);
-      }
+      expect(widerS.brickLength, `${brickType} length -> 5 studs`).toBe(5);
 
-      // Resizing depth on non-one-wide bricks changes brickWidth (or brickLength for round/cone/gear/wheel).
-      if (!brickIsOneWide(brickType)) {
-        const deeper = brickSizedPatch(base, { depth: 32 });
-        const deeperS = brickSettings({ ...base, ...deeper });
-        expect(deeperS.brickWidth, `${brickType} depth -> 4 studs`).toBe(brickType === "hinge" ? 3 : 4);
-      }
+      // Resizing depth changes brickWidth (or brickLength for round/cone/gear/wheel).
+      const deeper = brickSizedPatch(base, { depth: 32 });
+      const deeperS = brickSettings({ ...base, ...deeper });
+      expect(deeperS.brickWidth, `${brickType} depth -> 4 studs`).toBe(brickType === "hinge" ? 3 : 4);
 
       // Idempotence: feeding the resulting box back gives the exact same settings and box.
       const again = brickSizedPatch({ ...base, ...taller } as WorkplaneShape, { width: taller.width, depth: taller.depth, height: taller.height });

@@ -475,9 +475,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ![אבן בניין 2 × 4 על לוחית עם בליטות, והגדרות האבן: סוג, גודל נפוץ, אורך ורוחב בבליטות, גובה בלוחיות.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} הציר, הפין, גלגל השיניים והגלגל נכנסים לחורי הפינים ולחורי הצלב של החלקים האחרים; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על חורים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה, את הפין בעמידה ואת הציר על צדו.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} גלגל השיניים והגלגל מסתובבים על ציר צלב משלכם שעובר בחור הצלב שלהם; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על צירים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה.
 
-גם {{ui:brick.type.beam}} ו{{ui:brick.type.crank}} מקבלים פינים וצירים: לקורה יש חור לפין ליד כל בליטה, וגובהה כרוחבה, כך שפין באורך 2 בליטות מחזיק שתי קורות; לארכובה יש חור צלב בקצה אחד וידית בקצה השני. {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
+{{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
 מתאים לפינים של קוביות בנייה שכבר יש לך.
 
 - {{ui:brick.type}} משנה את סוג החלק. לוח, לבנה, אריח ולוח בסיס הם כולם {{ui:brick.type.block}}: הם נבדלים רק בגובה, בבליטות ובצד התחתון.

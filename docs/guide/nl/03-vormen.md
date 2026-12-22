@@ -474,9 +474,9 @@ Onder {{ui:library.section.bricks}} heeft de bibliotheek klembouwstenen die op d
 
 ![Een bouwsteen van 2 × 4 op een plaat met noppen en de instellingen van de steen: type, gebruikelijk formaat, lengte en breedte in noppen, hoogte in platen.](shot:building-bricks)
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} As, pen, tandwiel en wiel passen in de pengaten en in elkaars kruisgaten; een tandwiel heeft 8 tanden per nop van zijn grootte, zodat tandwielen op gaten die een heel aantal noppen uit elkaar liggen in elkaar grijpen. Print tandwielen en wielen liggend, de pen staand en de as op zijn zijkant.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Tandwiel en wiel draaien op een eigen kruisas door hun kruisgat; een tandwiel heeft 8 tanden per nop van zijn grootte, zodat tandwielen op assen die een heel aantal noppen uit elkaar liggen in elkaar grijpen. Print tandwielen en wielen liggend.
 
-{{ui:brick.type.beam}} en {{ui:brick.type.crank}} nemen ook pennen en assen op: een balk heeft bij elke nop een pengat en is even hoog als breed, zodat een pen van 2 noppen twee balken vasthoudt; een slinger heeft aan het ene eind een kruisgat en aan het andere een handgreep. {{ui:brick.type.axleHole}}: een as gaat recht door de plaat waar vier noppen samenkomen. {{ui:brick.type.gutter}} heeft in plaats van noppen een goot in de lengte, {{ui:brick.type.steps}} lopen rij voor rij op naar achteren.
+{{ui:brick.type.axleHole}}: een as gaat recht door de plaat waar vier noppen samenkomen. {{ui:brick.type.gutter}} heeft in plaats van noppen een goot in de lengte, {{ui:brick.type.steps}} lopen rij voor rij op naar achteren.
 Past op de noppen van de bouwstenen die je al hebt.
 
 - {{ui:brick.type}} wisselt de soort onderdeel. Plaat, steen, tegel en grondplaat zijn allemaal {{ui:brick.type.block}}: ze verschillen alleen in hoogte, noppen en onderkant.

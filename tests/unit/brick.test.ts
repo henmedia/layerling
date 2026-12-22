@@ -1,7 +1,7 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
 import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
@@ -205,17 +205,14 @@ describe("building bricks", () => {
     await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
   });
 
-  it("makes axles fit cross holes and pins fit pin holes at every play, gears mesh on the grid, and the motion parts have no studs", () => {
-    // A negative play makes them grip (a press fit), as it makes studs grip tighter.
+  it("makes cross holes take an axle 4.8 mm across and pin holes a 4.8 mm pin at every play, gears mesh on the grid, and the motion parts have no studs", () => {
+    // The axle and the pin are one's own (Discussion #1865): a cross 4.8 mm across with arms 1.8 mm thick, a pin 4.8 mm thick.
     for (const brickPlay of [0, 0.25, 0.5]) {
       for (const brickScale of ["normal", "large", "mini"] as const) {
         const m = brickMeasures(brickSettings({ brickPlay, brickScale }));
-        expect(m.axleSpan, `axle ${brickPlay} ${brickScale}`).toBeLessThan(m.crossSpan);
-        expect(m.axleArm, `arm ${brickPlay} ${brickScale}`).toBeLessThan(m.crossArm);
-        expect(m.pinShaft, `pin ${brickPlay} ${brickScale}`).toBeLessThan(m.hole);
-        expect(m.collar, `collar ${brickPlay} ${brickScale}`).toBeLessThan(m.holeSeat);
-        // Two bricks side by side leave their two seats for the collar.
-        expect(m.collarHeight, `collar height ${brickPlay} ${brickScale}`).toBeLessThan(2 * m.holeSeatDepth);
+        expect(4.8 * m.scale, `axle ${brickPlay} ${brickScale}`).toBeLessThan(m.crossSpan);
+        expect(1.8 * m.scale, `arm ${brickPlay} ${brickScale}`).toBeLessThan(m.crossArm);
+        expect(4.8 * m.scale, `pin ${brickPlay} ${brickScale}`).toBeLessThan(m.hole);
       }
     }
     // 8 teeth per stud of size: the pitch circles of two gears add up to their studs' distance on the grid.
@@ -228,11 +225,7 @@ describe("building bricks", () => {
     expect(brickSettings({ brickType: "gear", brickLength: 20, brickWidth: 3 })).toMatchObject({ brickLength: 6, brickWidth: 6 });
     // With 8 teeth the cross hole's corners would cut through the root circle: 16 teeth at least.
     expect(brickSettings({ brickType: "gear", brickLength: 1 })).toMatchObject({ brickLength: 2, brickWidth: 2 });
-    expect(brickSettings({ brickType: "pin", brickLength: 9, brickWidth: 3 })).toMatchObject({ brickLength: 4, brickWidth: 1 });
-    expect(brickSettings({ brickType: "axle", brickLength: 12, brickWidth: 3 })).toMatchObject({ brickLength: 12, brickWidth: 1 });
-    for (const brickType of ["axle", "pin", "gear", "wheel", "fence"] as const) expect(brickStudCentres(brickSettings({ brickType })), brickType).toEqual([]);
-    expect(brickNaturalSize({ brickType: "axle", brickLength: 4 })).toEqual({ width: 31.8, depth: 4.8, height: 4.8 });
-    expect(brickNaturalSize({ brickType: "pin", brickLength: 2 })).toMatchObject({ width: 6, depth: 6, height: 15.8 });
+    for (const brickType of ["gear", "wheel", "fence"] as const) expect(brickStudCentres(brickSettings({ brickType })), brickType).toEqual([]);
   });
 
   it("opens a window one plate up and a door from the floor, and gives a fence two gaps per stud", () => {
@@ -300,39 +293,22 @@ describe("building bricks", () => {
       expect(materialAt(body, x + 2, y, z), `arm at ${z}`).toBe(false);
       expect(materialAt(body, x + 1.6, y + 1.6, z), `between arms at ${z}`).toBe(true);
     }
-    // The axle's cross fits the hole at every play.
+    // A cross axle 4.8 mm across, arms 1.8 mm thick, fits the hole at every play.
     for (const brickPlay of [0, 0.2, 0.5]) {
       const fit = brickMeasures({ brickScale: "normal", brickPlay });
-      expect(fit.crossSpan).toBeGreaterThan(fit.axleSpan);
-      expect(fit.crossArm).toBeGreaterThan(fit.axleArm);
+      expect(fit.crossSpan).toBeGreaterThan(4.8);
+      expect(fit.crossArm).toBeGreaterThan(1.8);
     }
   });
 
-  it("gives a beam a pin hole with seats at every stud and the height of its width, and a crank its axle hole and handle", () => {
-    const beam = brickSettings({ brickType: "beam", brickLength: 5, brickWidth: 3, brickPlates: 6 });
-    expect(beam.brickWidth).toBe(1);
-    const m = brickMeasures(beam);
-    expect(brickNaturalSize(beam)).toMatchObject({ width: 39.8, depth: 7.8, height: 7.8 });
-    // A pin two studs long holds two beams lying on each other.
-    expect(brickNaturalSize({ brickType: "pin", brickLength: 2 }).height).toBeGreaterThan(2 * brickNaturalSize(beam).height);
-    const plan = brickBarPlan(beam, m)!;
-    expect(plan.centres).toEqual([-16, -8, 0, 8, 16]);
-    const body = brickManifold(runtime, beam);
-    for (const x of plan.centres) {
-      expect(materialAt(body, x, 0, 3.9), `hole at ${x}`).toBe(false);
-      expect(materialAt(body, x + m.hole / 2 + 0.2, 0, 3.9), `wall at ${x}`).toBe(true);
-      // The seat at each face is wider than the hole.
-      expect(materialAt(body, x + m.hole / 2 + 0.2, 0, 0.4), `seat at ${x}`).toBe(false);
+  it("has no cross axle, pin, beam or crank any more, and opens one from an older design as a plain brick (Discussion #1865)", () => {
+    for (const old of ["axle", "pin", "beam", "crank"]) {
+      expect(BRICK_TYPES as readonly string[], old).not.toContain(old);
+      expect(BRICK_LIBRARY_ENTRIES.some((entry) => (entry.preset.brickType as string | undefined) === old), old).toBe(false);
+      expect(brickSettings({ brickType: old as never, brickLength: 5 }), old).toMatchObject({ brickType: "block", brickLength: 5 });
     }
-    const crank = brickSettings({ brickType: "crank", brickLength: 1, brickPlates: 2 });
-    expect(crank.brickLength).toBe(2);
-    expect(brickNaturalSize(crank)).toMatchObject({ width: 15.8, depth: 7.8 });
-    expect(brickNaturalSize(crank).height).toBeCloseTo(6.4 + 8, 9);
-    const arm = brickManifold(runtime, crank);
-    expect(materialAt(arm, -4 + 2, 0, 3), "cross hole's arm").toBe(false);
-    expect(materialAt(arm, -4 + 1.6, 1.6, 3), "between the cross hole's arms").toBe(true);
-    expect(materialAt(arm, 4, 0, 6.4 + 7.5), "handle").toBe(true);
-    expect(materialAt(arm, -4, 0, 6.4 + 1), "nothing over the axle").toBe(false);
+    expect(BRICK_LIBRARY_ENTRIES.map((entry) => entry.id)).not.toEqual(expect.arrayContaining(["brick-axle"]));
+    for (const id of ["brick-axle", "brick-axleLong", "brick-pin", "brick-beam", "brick-beamLong", "brick-crank"]) expect(BRICK_LIBRARY_ENTRIES.some((entry) => entry.id === id), id).toBe(false);
   });
 
   it("gives a gutter an open channel along it and steps a lower row for each step, both hollow underneath", () => {
@@ -416,8 +392,8 @@ describe("pin holes of a pin-hole brick (review of #2863)", () => {
 });
 
 describe("exact body of a motion part (review of #2865)", () => {
-  it("counts no tubes or pins for a wheel, an axle or a gear, so a long one still builds exactly", () => {
-    for (const brickType of ["wheel", "axle", "gear"] as const) {
+  it("counts no tubes or pins for a wheel or a gear, so a large one still builds exactly", () => {
+    for (const brickType of ["wheel", "gear"] as const) {
       expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBeLessThanOrEqual(BRICK_EXACT_MAX_PIECES);
       expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBe(brickPieceCount({ brickType, brickLength: 48, brickHollow: false }));
     }

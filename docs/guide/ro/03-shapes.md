@@ -475,9 +475,9 @@ Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel î
 ![O piesă de construcție 2 × 4 pe o placă cu crampoane și setările piesei: tip, mărime uzuală, lungime și lățime în crampoane, înălțime în plăci.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axul, știftul, roata dințată și roata se potrivesc în găurile pentru știfturi și în găurile în cruce ale celorlalte piese; o roată dințată are 8 dinți pe buton din mărimea ei, astfel încât roțile pe găuri aflate la un număr întreg de butoni se angrenează. Tipărește roțile dințate și roțile culcate, știftul în picioare și axul pe o parte.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Roata dințată și roata se rotesc pe un ax în cruce propriu, trecut prin gaura lor în cruce; o roată dințată are 8 dinți pe buton din mărimea ei, astfel încât roțile pe axe aflate la un număr întreg de butoni se angrenează. Tipărește roțile dințate și roțile culcate.
 
-{{ui:brick.type.beam}} și {{ui:brick.type.crank}} primesc și ele știfturi și axe: o grindă are o gaură la fiecare nop și e la fel de înaltă cât de lată, deci un știft de 2 nopi ține două grinzi; o manivelă are o gaură în cruce la un capăt și un mâner la celălalt. {{ui:brick.type.axleHole}}: un ax trece vertical prin placă acolo unde se întâlnesc patru nopi. {{ui:brick.type.gutter}} are un canal pe lungime în loc de nopi, {{ui:brick.type.steps}} urcă spre spate rând cu rând.
+{{ui:brick.type.axleHole}}: un ax trece vertical prin placă acolo unde se întâlnesc patru nopi. {{ui:brick.type.gutter}} are un canal pe lungime în loc de nopi, {{ui:brick.type.steps}} urcă spre spate rând cu rând.
 Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 
 - {{ui:brick.type}} schimbă felul piesei. O placă, o cărămidă, o placă netedă și o placă de bază sunt toate {{ui:brick.type.block}}: diferă doar prin înălțime, nopi și partea de dedesubt.

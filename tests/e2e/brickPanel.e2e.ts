@@ -72,7 +72,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(22);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(18);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -91,29 +91,23 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toContain("An arch needs at least 3 studs along");
   });
 
-  it("shows only what a gear, an axle, a pin and a fence take, and names a gear's teeth", () => {
+  it("shows only what a gear and a fence take, and names a gear's teeth", () => {
     const gear = mount("brick-gear").panel;
     expect(rowNamed(gear, "Size (8 teeth per stud)")).toBeTruthy();
     expect(rowNamed(gear, "Width (studs)")).toBeUndefined();
     expect(selectNamed(gear, "Studs on top")).toBeUndefined();
     expect(hint(gear, "Height (plates)")).toContain("Gear with 16 teeth.");
     act(() => root?.unmount());
-    const axle = mount("brick-axle").panel;
-    expect(rows(axle).map((row) => row.querySelector(".range-property-name")?.textContent)).toEqual(["Length (studs)", "Fit (mm)"]);
-    expect(selectNamed(axle, "Common size")).toBeUndefined();
-    act(() => root?.unmount());
     const fence = mount("brick-fence").panel;
     expect(selectNamed(fence, "Studs on top")).toBeUndefined();
     expect(rowNamed(fence, "Width (studs)")).toBeTruthy();
   });
 
-  it("shows a beam its length alone, a crank its length and height, gutter and steps no studs, and warns a plate too narrow for axle holes", () => {
-    const beam = mount("brick-beam").panel;
-    expect(rows(beam).map((row) => row.querySelector(".range-property-name")?.textContent)).toEqual(["Length (studs)", "Fit (mm)"]);
-    expect(selectNamed(beam, "Studs on top")).toBeUndefined();
-    act(() => root?.unmount());
-    const crank = mount("brick-crank").panel;
-    expect(rows(crank).map((row) => row.querySelector(".range-property-name")?.textContent)).toEqual(["Length (studs)", "Height (plates)", "Fit (mm)"]);
+  it("offers no cross axle, pin, beam or crank, gives gutter and steps no studs, and warns a plate too narrow for axle holes", () => {
+    const type = selectNamed(mount("brick").panel, "Type");
+    const offered = [...(type?.options ?? [])].map((option) => option.value);
+    expect(offered).toContain("gear");
+    for (const old of ["axle", "pin", "beam", "crank"]) expect(offered, old).not.toContain(old);
     act(() => root?.unmount());
     for (const id of ["brick-gutter", "brick-steps"]) {
       const panel = mount(id).panel;

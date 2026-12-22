@@ -475,9 +475,9 @@ A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat k�
 ![Egy 2 × 4-es építőkocka egy bütykös lapon és a kocka beállításai: típus, szokásos méret, hossz és szélesség bütykökben, magasság lapokban.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} A tengely, a csap, a fogaskerék és a kerék illik a csaplyukakba és egymás kereszt alakú lyukaiba; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő lyukakon a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve, a csapot állva, a tengelyt az oldalán nyomtasd.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} A fogaskerék és a kerék egy saját kereszttengelyen forog, amely átmegy a kereszt alakú lyukukon; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő tengelyeken a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve nyomtasd.
 
-{{ui:brick.type.beam}} és {{ui:brick.type.crank}} is fogad csapot és tengelyt: a lyukas gerendának minden bütyöknél van csaplyuka, és ugyanolyan magas, mint széles, így egy 2 bütyök hosszú csap két gerendát tart; a hajtókar egyik végén kereszt alakú lyuk, a másikon fogantyú van. {{ui:brick.type.axleHole}}: a tengely függőlegesen halad át a lapon ott, ahol négy bütyök találkozik. {{ui:brick.type.gutter}} bütykök helyett hosszanti vájatot kap, {{ui:brick.type.steps}} soronként emelkedik hátrafelé.
+{{ui:brick.type.axleHole}}: a tengely függőlegesen halad át a lapon ott, ahol négy bütyök találkozik. {{ui:brick.type.gutter}} bütykök helyett hosszanti vájatot kap, {{ui:brick.type.steps}} soronként emelkedik hátrafelé.
 Illeszkedik a már meglévő építőkockáid bütykeire.
 
 - {{ui:brick.type}} az alkatrész fajtáját váltja. A lap, a kocka, a sima lap és az alaplap mind {{ui:brick.type.block}}: csak a magasságban, a bütykökben és az alsó oldalban különböznek.
