@@ -68,6 +68,8 @@ On a group, say a cylinder with a hole, the treated edge belongs to the finished
 
 A part imported as STEP keeps its CAD geometry too: chamfers, fillets and hollowing work on the body from the file, however finely the part is drawn on screen. STL, OBJ and 3MF bring only triangles, and a finely drawn part can be too dense for the edge tool. If a part is also available as STEP, import that. {{ui:editor.tool.makeExact}} turns such a part into an exact body with real planes and cylinders first, see [Files, saving and sharing](chapter:files-and-saving), "Making an imported mesh exact".
 
+Some bodies made of triangles, such as an adapter or a hull round a gear, are too much for the CAD kernel. {{ui:editor.tool.hollow}} then hollows them level by level: this works as long as the body has two flat ends and one outline without holes everywhere between them. The walls are nowhere thinner than you set, and a little thicker where the sides lean.
+
 ## Hollowing bodies
 
 Boxes, cups, cases and covers have one thing in common: they are empty inside, with walls of equal thickness. That is exactly what {{ui:editor.tool.hollow}} does.

@@ -68,6 +68,8 @@ Bir pahın, yuvarlatmanın veya içini boşaltma işleminin yanında {{ui:edge.e
 
 STEP olarak içe aktarılan bir parça da CAD geometrisini korur: parça ekranda ne kadar ince çizilmiş olursa olsun dosyadaki gövde üzerinde pahlar, yuvarlatmalar ve içini boşaltma çalışır. STL, OBJ ve 3MF yalnızca üçgenleri getirir ve ince işlenmiş bir parça kenar aracı için fazla yoğun olabilir. Bir parça STEP olarak da mevcutsa onu içe aktarın. {{ui:editor.tool.makeExact}} böyle bir parçayı önce gerçek düzlemlere ve silindirlere sahip tam bir gövdeye dönüştürür; bkz. [Dosyalar, kaydetme ve paylaşma](chapter:files-and-saving), "İçe aktarılan bir ağı tam geometriye dönüştürme".
 
+Üçgenlerden oluşan bazı gövdeler, örneğin bir adaptör ya da bir dişlinin etrafındaki kabuk, CAD çekirdeği için fazla gelir. {{ui:editor.tool.hollow}} bunları o zaman seviye seviye oyar: gövdenin iki düz ucu ve aralarında her yerde deliksiz tek bir dış hattı olduğu sürece bu çalışır. Duvarlar hiçbir yerde ayarladığınızdan ince değildir, kenarların eğimli olduğu yerlerde ise biraz daha kalındır.
+
 ## Gövdelerin içini boşaltma
 
 Kutuların, kapların, muhafazaların ve kapakların ortak bir özelliği vardır: içleri boştur ve duvarları eşit kalınlıktadır. {{ui:editor.tool.hollow}} tam olarak bunu yapar.

@@ -125,6 +125,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_boolean_cut` | odečte výřezy od plných těles |
 | `layerling_intersect_objects` | zachová pouze společný průnik objektů |
 | `layerling_hull_objects` | obalí objekty jedním vypouklým tělesem, jako by byly zataveny ve fólii (obal) |
+| `layerling_make_adapter` | vytvoří adaptér mezi dvěma tělesy: nové těleso od konce jednoho ke konci druhého, plné nebo s průchodem (Adaptér) |
 | `layerling_cookie_cutter` | vytvoří z objektů vykrajovátko: stěnu s řeznou hranou a lem kolem zrcadleného obrysu (Vykrajovátko) |
 | `layerling_flexi_joints` | rozřeže ploché těleso na články s klouby tištěnými na místě, které se ohýbají do stran nebo nahoru a dolů (Flexi klouby) |
 | `layerling_make_lid` | vytvoří víko pro těleso otevřené nahoře: vkládací, nasazené nebo ploché, se zvoleným lícováním a případně magnety (Víko) |

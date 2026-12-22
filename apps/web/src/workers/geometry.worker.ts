@@ -4,7 +4,9 @@ import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
+import type { AdapterOptions } from "@/lib/adapterOptions";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
+import { adapterForShapes } from "@/lib/adapterBody";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
@@ -20,6 +22,7 @@ import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshOffsetPositions } from "@/lib/meshOffset";
+import { sectionShellPositions } from "@/lib/sectionShell";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
@@ -28,7 +31,7 @@ import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
-import type { ShellSide, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Groups, cuts, splits, makes flexi links and lids and reads STL and OBJ files off the page, so the editor keeps moving while Manifold works
@@ -82,6 +85,12 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "flexi") {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
       result = await articulateShapes(targets, options, workspace);
+    } else if (request.task === "sectionShell") {
+      const { shape, thickness, open, edges, floor } = args as { shape: WorkplaneShape; thickness: number; open: ShellSide[]; edges: ShellEdges; floor: number | null };
+      result = await sectionShellPositions(shape, thickness, open, edges, floor);
+    } else if (request.task === "adapter") {
+      const { targets, options } = args as { targets: WorkplaneShape[]; options: AdapterOptions };
+      result = await adapterForShapes(targets, options);
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);

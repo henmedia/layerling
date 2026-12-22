@@ -68,6 +68,8 @@ Na sloučeném celku, například válci s otvorem, patří upravovaná hrana v�
 
 Přesnou geometrii si zachová i import STEP. Úpravy hran a dutiny pracují s tělesem ze souboru bez ohledu na jemnost zobrazení. STL, OBJ a 3MF obsahují pouze trojúhelníky a příliš hustá síť může překročit možnosti nástroje. Je-li díl dostupný i jako STEP, použijte jej. {{ui:editor.tool.makeExact}} z takového dílu nejdřív udělá přesné těleso se skutečnými rovinami a válci, viz [Soubory, ukládání a sdílení](chapter:files-and-saving), „Převod importované sítě na přesné těleso“.
 
+Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé.
+
 ## Vytváření dutin
 
 Krabičky, nádoby a kryty mají uvnitř prázdný prostor a rovnoměrně silné stěny. Právě k tomu slouží {{ui:editor.tool.hollow}}.

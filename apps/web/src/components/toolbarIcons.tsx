@@ -570,6 +570,18 @@ export function ToolbarFlexiIcon(props: IconProps) {
   );
 }
 
+/** A square end below and a narrower round one above, joined by slanting walls: a body between two bodies' ends. */
+export function ToolbarAdapterIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M15 12 7 34v7h34v-7l-8-22Z" {...SOLID} />
+      <path d="M7 34v7h34v-7ZM15 12 7 34M33 12l8 22" />
+      <ellipse cx="24" cy="10" rx="9" ry="3.4" />
+      <path d="M19 13.2 16 34M29 13.2 32 34" strokeWidth="1.6" opacity="0.7" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A round cookie with a bite out of it and a few chips: what the cutter is for (Stefan, 29.10.2026 - a star read as a star). */
 export function ToolbarCookieCutterIcon(props: IconProps) {
   const cookie = "M28.5 11A16 16 0 1 0 38 20.5A9 9 0 0 1 28.5 11Z";

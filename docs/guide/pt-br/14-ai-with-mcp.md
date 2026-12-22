@@ -125,6 +125,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_boolean_cut` | corta sólidos com buracos |
 | `layerling_intersect_objects` | mantém só o que os objetos têm em comum (Interseção) |
 | `layerling_hull_objects` | envolve os objetos em um único corpo convexo, como se fossem embalados a vácuo (Envoltória) |
+| `layerling_make_adapter` | cria um adaptador entre dois corpos: um novo corpo da ponta de um até a ponta do outro, maciço ou com uma passagem (Adaptador) |
 | `layerling_cookie_cutter` | faz um cortador de biscoito a partir dos objetos: uma parede com fio de corte e uma aba em volta do contorno espelhado (Cortador de biscoito) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no lugar que giram para os lados ou dobram para cima e para baixo (Articulações flexi) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, sobreposta por cima ou plana, com o ajuste que você escolher e ímãs se quiser (Tampa) |

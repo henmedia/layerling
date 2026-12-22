@@ -68,6 +68,8 @@ På en grupp, säg en cylinder med hål, tillhör den bearbetade kanten den fär
 
 En del som importerats som STEP behåller sin CAD-geometri också: avrundning, fasning och urgröpning fungerar direkt på filens kropp oavsett hur fint delen ritas på skärmen. STL, OBJ och 3MF bär bara trianglar, och en tätt indelad del kan bli för tät för kantverktyget. Finns delen även som STEP bör du importera den i stället. {{ui:editor.tool.makeExact}} omvandlar en sådan del till en exakt kropp med riktiga plan och cylindrar först, se [Filer, lagring och delning](chapter:files-and-saving), ”Göra ett importerat nät exakt”.
 
+Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett kugghjul, är för mycket för CAD-kärnan. {{ui:editor.tool.hollow}} urholkar dem då nivå för nivå: det fungerar så länge kroppen har två plana ändar och överallt däremellan en kontur utan hål. Väggarna är ingenstans tunnare än du ställt in, och lite tjockare där sidorna lutar.
+
 ## Gröpa ur kroppar
 
 Lådor, koppar, höljen och kåpor har en sak gemensam: de är tomma inuti med jämntjocka väggar. Det är precis vad {{ui:editor.tool.hollow}} gör.

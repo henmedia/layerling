@@ -68,6 +68,8 @@ Num grupo, por exemplo um cilindro com um furo, a aresta tratada pertence ao cor
 
 Uma peça importada como STEP também mantém a sua geometria CAD: chanfros, arredondamentos e esvaziamento funcionam no corpo vindo do ficheiro, por muito finamente que a peça seja desenhada no ecrã. STL, OBJ e 3MF trazem apenas triângulos, e uma peça desenhada de forma muito fina pode ser demasiado densa para a ferramenta de arestas. Se uma peça também estiver disponível em STEP, importa esse ficheiro. {{ui:editor.tool.makeExact}} transforma primeiro uma peça dessas num corpo exato com planos e cilindros reais; consulta [Ficheiros, guardar e partilhar](chapter:files-and-saving), "Tornar exata uma malha importada".
 
+Alguns corpos feitos de triângulos, como um adaptador ou um invólucro à volta de uma engrenagem, são demais para o núcleo CAD. {{ui:editor.tool.hollow}} esvazia-os então nível a nível: funciona enquanto o corpo tiver duas extremidades planas e, em todo o lado entre elas, um só contorno sem furos. As paredes não ficam em lado nenhum mais finas do que o definido, e um pouco mais grossas onde os lados são inclinados.
+
 ## Esvaziar corpos
 
 Caixas, copos, estojos e tampas têm uma coisa em comum: são ocos por dentro, com paredes de igual espessura. É exatamente isso que {{ui:editor.tool.hollow}} faz.

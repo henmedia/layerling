@@ -5,6 +5,8 @@ import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import type { AdapterResult } from "@/lib/adapterBody";
+import type { AdapterOptions } from "@/lib/adapterOptions";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
@@ -21,13 +23,14 @@ import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
+import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
-import type { ShellSide, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Grouping, cutting and splitting in workers/geometry.worker.ts, so the editor does not freeze
@@ -356,6 +359,13 @@ export function previewSplitConnectorsOffThread(targets: readonly WorkplaneShape
   }, signal, true);
 }
 
+/** adapterForShapes (lib/adapterBody.ts) off the page: the body between two bodies' ends. Quiet for the panel's preview. */
+export function adapterForShapesOffThread(targets: readonly WorkplaneShape[], options: AdapterOptions, signal?: AbortSignal, quiet?: boolean): Promise<AdapterResult> {
+  const onPage = async () => (await import("@/lib/adapterBody")).adapterForShapes([...targets], options);
+  if (containsText([...targets])) return runFallback(onPage, signal);
+  return runGeometryTask<AdapterResult>("adapter", { targets: [...targets], options }, onPage, () => ({ adapter: null, error: t("status.computeTimedOut"), code: "kernel" }), signal, quiet);
+}
+
 /** articulateShapes (lib/flexiJoints.ts) off the page: the links of a flexi body. */
 export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
   const onPage = () => articulateShapes([...targets], options, workspace);
@@ -621,6 +631,14 @@ export function simplifyTrianglePositionsOffThread(positions: ArrayLike<number>,
  */
 export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: number, shrink: boolean): Promise<MeshOffsetResult> {
   return runGeometryTask<MeshOffsetResult>("meshOffset", { shape, distance, shrink }, () => meshOffsetPositions(shape, distance, shrink), () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
+}
+
+/** sectionShellPositions (lib/sectionShell.ts) off the page: a mesh body hollowed level by level, about a second. */
+export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null): Promise<SectionShellResult> {
+  const onPage = async () => (await import("@/lib/sectionShell")).sectionShellPositions(shape, thickness, open, edges, floor);
+  return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   });
 }

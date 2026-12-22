@@ -1,6 +1,6 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
-import { CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, TOO_THICK_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -243,8 +243,7 @@ function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: S
 }
 
 /** The raw messages of a hollowing that failed; the editor words them for the person (cadModifierRuntime). */
-export const TOO_THICK_MESSAGE = "The walls cannot be this thick for this body. Choose a thinner wall.";
-export const CANNOT_HOLLOW_MESSAGE = "This body cannot be hollowed with any wall thickness.";
+export { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE };
 /**
  * Whether a wall of `thickness` cannot fit the box of a body at all: across an axis closed at both ends two walls must
  * leave a cavity between them, across one open at one end a single wall must stay short of the far side. An axis open

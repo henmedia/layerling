@@ -125,6 +125,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_boolean_cut` | leikkaa kiinteitä kappaleita rei’illä |
 | `layerling_intersect_objects` | säilyttää vain sen, mikä on kohteille yhteistä (Leikkaus) |
 | `layerling_hull_objects` | kietoo kohteet yhdeksi kuperaksi kappaleeksi kuin kutistemuovilla (Kupera verho) |
+| `layerling_make_adapter` | tekee sovittimen kahden kappaleen väliin: uuden kappaleen yhden päästä toisen päähän, umpinaisen tai läpiviennillä (Sovitin) |
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
 | `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
 | `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asettuvan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |

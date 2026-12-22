@@ -68,6 +68,8 @@ La un grup, de exemplu un cilindru cu o gaură, muchia tratată aparține corpul
 
 O piesă importată ca STEP își păstrează și ea geometria CAD: teșiturile, rotunjirile și scobirea funcționează pe corpul din fișier, oricât de fin este desenată piesa pe ecran. STL, OBJ și 3MF aduc doar triunghiuri, iar o piesă desenată fin poate fi prea densă pentru instrumentul pentru muchii. Dacă o piesă este disponibilă și ca STEP, importă-o pe aceea. {{ui:editor.tool.makeExact}} transformă mai întâi o astfel de piesă într-un corp exact, cu plane și cilindri reali, vezi [Fișiere, salvare și partajare](chapter:files-and-saving), „Transformarea unei plase importate într-una exactă”.
 
+Unele corpuri din triunghiuri, cum ar fi un adaptor sau un înveliș în jurul unei roți dințate, sunt prea mult pentru nucleul CAD. {{ui:editor.tool.hollow}} le golește atunci nivel cu nivel: merge atâta timp cât corpul are două capete plane și, peste tot între ele, un singur contur fără găuri. Pereții nu sunt nicăieri mai subțiri decât ai setat și sunt puțin mai groși acolo unde laturile sunt înclinate.
+
 ## Scobirea corpurilor
 
 Cutiile, cănile, carcasele și capacele au un lucru în comun: sunt goale pe dinăuntru, cu pereți de grosime egală. Exact asta face {{ui:editor.tool.hollow}}.

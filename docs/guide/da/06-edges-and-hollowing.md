@@ -68,6 +68,8 @@ På en gruppe, for eksempel en cylinder med et hul, hører den behandlede kant t
 
 En del importeret som STEP beholder også sin CAD-geometri: fas, rund og udhuling virker på formen fra filen, uanset hvor fint delen er tegnet på skærmen. STL, OBJ og 3MF bringer kun trekanter, og en fint tegnet del kan være for tæt for kantværktøjet. Hvis en del også er tilgængelig som STEP, importér den. {{ui:editor.tool.makeExact}} gør først sådan en del til en eksakt form med rigtige planer og cylindre, se [Filer, lagring og deling](chapter:files-and-saving), "Gør et importeret mesh eksakt".
 
+Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandhjul, er for meget for CAD-kernen. {{ui:editor.tool.hollow}} udhuler dem så niveau for niveau: det virker, så længe legemet har to flade ender og overalt imellem dem ét omrids uden huller. Væggene er ingen steder tyndere, end du har indstillet, og lidt tykkere, hvor siderne hælder.
+
 ## Udhuling af former
 
 Kasser, krus, kabinetter og låg har én ting til fælles: de er tomme indeni, med vægge af jævn tykkelse. Det er præcis det {{ui:editor.tool.hollow}} gør.

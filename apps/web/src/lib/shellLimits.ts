@@ -34,6 +34,9 @@ export function shellInwardThickness(thickness: number, max: number) {
   return thickness < max ? thickness : Math.max(0.2, Math.min(2, Number((max / 2.5).toFixed(1))));
 }
 
+export const TOO_THICK_MESSAGE = "The walls cannot be this thick for this body. Choose a thinner wall.";
+export const CANNOT_HOLLOW_MESSAGE = "This body cannot be hollowed with any wall thickness.";
+
 /** The raw message of a wall that cannot be built outward; the editor words it for the person (cadModifierRuntime). */
 export const CANNOT_HOLLOW_OUTWARD_MESSAGE = "The wall cannot be built outward on this body.";
 

@@ -39,7 +39,7 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     expect(effectEndIdx).toBeGreaterThan(afterLayFlatIdx);
     const effectBlock = src.slice(afterLayFlatIdx, effectEndIdx);
     expect(effectBlock).toContain("if (!layFlatPickMode) return;");
-    for (const tool of ["mateTool", "arrayTool", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool", "splitSession", "punchTool"]) {
+    for (const tool of ["mateTool", "arrayTool", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool", "adapterTool", "splitSession", "punchTool"]) {
       expect(effectBlock).toContain(tool);
     }
   });
@@ -49,7 +49,7 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     const effectIdx = src.indexOf("// The tool belongs to the body it was started for.\n  useEffect(() => {\n    if (!mateTool) return;");
     expect(effectIdx).toBeGreaterThan(-1);
     const effectBlock = src.slice(effectIdx, effectIdx + 1100);
-    for (const tool of ["layFlatPickMode", "arrayTool", "shellTool", "lidTool", "moldTool", "cookieCutterTool", "mirrorMode", "pivotPickMode", "splitSession", "holePatternTool", "faceTool", "stencilBridgeTool"]) {
+    for (const tool of ["layFlatPickMode", "arrayTool", "shellTool", "lidTool", "moldTool", "cookieCutterTool", "adapterTool", "mirrorMode", "pivotPickMode", "splitSession", "holePatternTool", "faceTool", "stencilBridgeTool"]) {
       expect(effectBlock).toContain(tool);
     }
   });
@@ -60,21 +60,21 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     const hpIdx = src.indexOf("if (!holePatternTool) return;");
     expect(hpIdx).toBeGreaterThan(-1);
     const hpBlock = src.slice(hpIdx, hpIdx + 900);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
       expect(hpBlock).toContain(tool);
     }
 
     const ftIdx = src.indexOf("if (!faceTool) return;");
     expect(ftIdx).toBeGreaterThan(-1);
     const ftBlock = src.slice(ftIdx, ftIdx + 900);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
       expect(ftBlock).toContain(tool);
     }
 
     const sbIdx = src.indexOf("if (!stencilBridgeTool) return;");
     expect(sbIdx).toBeGreaterThan(-1);
     const sbBlock = src.slice(sbIdx, sbIdx + 950);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "cableTool", "flexiTool", "cutOutTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool"]) {
       expect(sbBlock).toContain(tool);
     }
   });

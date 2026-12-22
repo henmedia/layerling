@@ -37,7 +37,7 @@ import { ribbonSectionOrders, sketchRibbonSectionOrders, useRibbonOrder } from "
 import { ribbonToolOrderFor, sortByRibbonToolOrder, useRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { ribbonCollapsePriority, ribbonFoldOf, useRibbonFold } from "@/lib/ribbonFold";
 import { normalizePolygonSides, normalizeStarInnerPercent, SKETCH_POLYGON_MAX_SIDES, SKETCH_POLYGON_MIN_SIDES, SKETCH_STAR_MAX_INNER_PERCENT, SKETCH_STAR_MIN_INNER_PERCENT } from "@/lib/sketchPrimitives";
-import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarLidIcon,
+import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarAdapterIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarLidIcon,
   ToolbarCableChannelIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
 import { type SketchPrimitive, type SketchTool } from "../SketchWorkspace";
 import { CommandPalette, type PaletteCommand } from "./CommandPalette";
@@ -227,9 +227,9 @@ const modifySectionLabel = (section: string) => MODIFY_SECTIONS.find(([key]) => 
 /** What a greyed-out tool waits for; its tooltip says so. */
 export type ToolNeed =
   | "selection" | "body" | "oneBody" | "oneSolid" | "solid" | "twoBodies" | "twoObjects" | "twoSolids"
-  | "intersect" | "group" | "visibleBodies" | "mesh" | "exactMesh" | "loft";
+  | "intersect" | "group" | "visibleBodies" | "mesh" | "exactMesh" | "loft" | "adapter";
 const need = (key: ToolNeed) => key;
-const needText = (key: ToolNeed) => (key === "loft" ? t("status.loftNeedsSketches") : t(`editor.needs.${key}` as const));
+const needText = (key: ToolNeed) => (key === "loft" ? t("status.loftNeedsSketches") : key === "adapter" ? t("adapter.error.needsTwo") : t(`editor.needs.${key}` as const));
 
 /** What of a tool's need the selection has, whether locked or not. */
 export type SelectionFacts = {
@@ -258,6 +258,8 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
     case "twoBodies": case "twoObjects": case "intersect": return facts.count >= 2;
     case "twoSolids": return facts.count === 2;
     case "loft": return facts.loftable;
+    // An adapter leaves its two bodies as they are: a lock is never in its way.
+    case "adapter": return false;
     case "group": return facts.hasGroup;
     default: return facts.count >= 1;
   }
@@ -310,6 +312,8 @@ export function SecondaryToolbar({
   canGroup,
   canIntersect,
   canHull,
+  canAdapter,
+  adapterActive,
   canCookieCutter,
   canFlexi,
   flexiActive,
@@ -410,6 +414,7 @@ export function SecondaryToolbar({
   onBundle,
   onIntersect,
   onHull,
+  onAdapter,
   onCookieCutter,
   onFlexi,
   onLid,
@@ -524,6 +529,8 @@ export function SecondaryToolbar({
   canGroup: boolean;
   canIntersect: boolean;
   canHull: boolean;
+  canAdapter: boolean;
+  adapterActive: boolean;
   canCookieCutter: boolean;
   canFlexi: boolean;
   flexiActive: boolean;
@@ -635,6 +642,7 @@ export function SecondaryToolbar({
   onBundle: () => void;
   onIntersect: () => void;
   onHull: () => void;
+  onAdapter: () => void;
   onCookieCutter: () => void;
   onFlexi: () => void;
   onLid: () => void;
@@ -1258,6 +1266,7 @@ export function SecondaryToolbar({
     { id: "cutOut", label: t("editor.tool.cutOut"), icon: ToolbarCutOutIcon, action: onCutOut, enabled: canCutOut || cutOutActive, active: cutOutActive, needs: need("twoSolids") },
     { id: "punch", label: t("editor.tool.punch"), icon: ToolbarPunchIcon, action: onPunch, enabled: canCutOut || punchActive, active: punchActive, needs: need("twoSolids") },
     { id: "hull", label: t("editor.tool.hull"), icon: ToolbarHullIcon, action: onHull, enabled: canHull, needs: need("twoBodies") },
+    { id: "adapter", label: t("editor.tool.adapter"), icon: ToolbarAdapterIcon, action: onAdapter, enabled: canAdapter || adapterActive, active: adapterActive, needs: need("adapter") },
     { id: "loftSketches", label: t("editor.tool.loftSketches"), icon: ToolbarLoftSketchesIcon, action: onLoftSketches, enabled: canLoftSketches, needs: need("loft") },
   ];
   // Looking a design over before printing: a group of its own beside File (Discussion #2805).
