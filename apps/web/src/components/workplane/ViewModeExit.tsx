@@ -12,8 +12,9 @@ const PRESENTATION_BUTTON_MS = 2500;
 /**
  * The way back from the preview and the presentation (Discussion #2858), for a tablet without keys as well: a small
  * button in the top right corner. In the presentation it fades while the pointer rests and comes back when it moves.
+ * A sketch is flat and has no turntable (Discussion #2954): without `onTurntable` its button stays away.
  */
-export function ViewModeExit({ mode, onLeave, turntable, onTurntable }: { mode: ViewMode; onLeave: () => void; turntable: boolean; onTurntable: () => void }) {
+export function ViewModeExit({ mode, onLeave, turntable, onTurntable }: { mode: ViewMode; onLeave: () => void; turntable: boolean; onTurntable?: () => void }) {
   const [resting, setResting] = useState(false);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable }: { mode: 
   const label = mode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.leavePreview");
   return (
     <div className={`view-mode-exit${resting ? " resting" : ""}`}>
-      {mode === "presentation" ? (
+      {mode === "presentation" && onTurntable ? (
         <button
           type="button"
           className={turntable ? "active" : undefined}

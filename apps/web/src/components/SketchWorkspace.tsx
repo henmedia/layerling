@@ -11,7 +11,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
+import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
@@ -105,6 +105,8 @@ export type SketchMeasurement = { start: SketchPoint; end: SketchPoint } | null;
 type SketchWorkspaceProps = {
   /** The memory bar at the foot of the view, where the footer has no room for it (PR #2817). */
   memoryMeter?: ReactNode;
+  /** The presentation (Discussion #2954): the drawing alone, to be moved and zoomed but not changed. */
+  presentation?: boolean;
   profile: SketchProfile;
   operation?: SketchOperation;
   /** What the sketch becomes changed from the badge at the top (#655). */
@@ -989,6 +991,7 @@ export function SketchWorkspace({
   onUpdateNote,
   onRemoveNote,
   memoryMeter,
+  presentation = false,
 }: SketchWorkspaceProps) {
   useLanguage();
   const toneFilterPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1387,7 +1390,7 @@ export function SketchWorkspace({
       if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       // A field being typed in takes its own Enter and Escape (round 35, 29.1): Enter takes the number typed, it does not
       // close the lasso half drawn. Escape stays with the field too, and the editor is kept from putting the tool down.
       if (typingInField(event.target)) {
@@ -2103,6 +2106,11 @@ export function SketchWorkspace({
     }
     emptyPressRef.current = null;
     viewSlide.stop();
+    // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
+    if (presentation) {
+      beginPan(event);
+      return;
+    }
     // With the note tool, a click anywhere - on a line as well - puts the note there, and nothing else happens.
     const notePoint = noteMode && event.button === 0 && onAddNote ? unsnappedPointFromEvent(event) : null;
     if (notePoint) {
@@ -2971,6 +2979,16 @@ export function SketchWorkspace({
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
       // A dialog holds the keys, and behind the start page the sketch is not worked on (Antigravity, round 20).
       if (editorKeysHeld()) return;
+      // In the presentation only the view's keys, and F and Home take the whole drawing, as no selection shows.
+      if (presentation) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (pressedKey(event) === "f" || event.key === "Home") resetView();
+        else if (event.key === "+" || event.key === "=") zoomByButton(ZOOM_STEP_IN);
+        else if (event.key === "-" || event.key === "_") zoomByButton(ZOOM_STEP_OUT);
+        else return;
+        event.preventDefault();
+        return;
+      }
       const pressedAxis = event.ctrlKey || event.metaKey || event.altKey ? null : axisLockForKey(pressedKey(event), false);
       if (pressedAxis && (drawingOrigin || lockOrigin)) {
         event.preventDefault();
@@ -3109,7 +3127,7 @@ export function SketchWorkspace({
       window.removeEventListener("keyup", handleKeyUp);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- editSelectionByKey and pickArcPoint are rebuilt from sketch state, which is listed
-  }, [activePoint, arcPicks, axisLock, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onToggleDrawSwitch, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, screenUnit, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
+  }, [activePoint, arcPicks, axisLock, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onToggleDrawSwitch, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, presentation, profile, reach.halfDepth, reach.halfWidth, screenUnit, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
 
   const beginEntityDrag = (event: ReactPointerEvent<SVGElement>, action: PointerAction) => {
     if (event.button !== 0) return;
@@ -4050,7 +4068,7 @@ export function SketchWorkspace({
                 key={segment.id}
                 segment={segment}
                 className={[
-                  isSegmentSelected(segment.id) ? "selected" : "",
+                  !presentation && isSegmentSelected(segment.id) ? "selected" : "",
                   segment.construction ? "construction" : "",
                   pointById.get(segment.startId)?.locked && pointById.get(segment.endId)?.locked ? "locked" : "",
                   canHoverBend && altHeld && bendHover?.segmentId === segment.id ? "bendable" : "",

@@ -444,7 +444,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4500,7 +4500,7 @@ export function LayerlingEditor({
   const footerRoom = useFooterRoom();
   const viewModeRef = useRef(viewMode.mode);
   viewModeRef.current = viewMode.mode;
-  /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
+  /** Whether a view can come now: in the 3D view or in an open sketch (Discussion #2954), not behind the start page. */
   const viewModeAllowedRef = useRef(true);
   const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
   setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
@@ -4514,7 +4514,7 @@ export function LayerlingEditor({
       // A field that takes text keeps its keys (AltGr signs among them); Esc still ends a view there.
       const typing = isTypingTarget(event.target) && !isNonTextControl(event.target);
       const asked = typing ? null : viewModeForKey(event);
-      // Taken only where a view can come or is on: in a sketch the key stays the sketch's.
+      // Taken only where a view can come or is on.
       if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
         event.preventDefault();
         event.stopPropagation();
@@ -4522,7 +4522,8 @@ export function LayerlingEditor({
         return;
       }
       // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
-      if (viewModeRef.current === "presentation" && !typing && isTurntableKey(event)) {
+      // Not in a sketch, which is flat.
+      if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !typing && isTurntableKey(event)) {
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setTurntable((on) => !on);
@@ -4531,8 +4532,13 @@ export function LayerlingEditor({
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
       // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
       if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
+        // In a sketch's preview one goes on drawing: Esc first ends the line, the tool and the selection there, and
+        // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
+        if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        event.stopPropagation();
+        // The sketch listens on the window as well: its crop, mirror or line stays for afterwards.
+        if (sketchActiveRef.current) event.stopImmediatePropagation();
+        else event.stopPropagation();
         setViewModeRef.current(null);
       }
     };
@@ -4543,15 +4549,17 @@ export function LayerlingEditor({
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
-  viewModeAllowedRef.current = editorOpen && toolbarMode === "geometry" && !sketchActive;
-  // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
-  // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
+  const viewSpace = viewModeSpace(editorOpen, toolbarMode, sketchActive);
+  viewModeAllowedRef.current = viewSpace !== null;
+  // A view belongs to where it was switched on: a sketch that starts or ends ends it, as its tools sit in the bars the
+  // view takes away. So does the way to the start page, where the editor stays behind it and its keys and button are
+  // out of reach (Antigravity, review of #2858).
   const setViewMode = viewMode.set;
   /** The presentation hides what the editor keeps for afterwards: the selection, an open tool's picks and previews. */
   const presentationOn = viewMode.mode === "presentation";
   useEffect(() => {
-    if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
-  }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
+    if (viewModeRef.current) setViewMode(null);
+  }, [viewSpace, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
   // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
@@ -4567,7 +4575,7 @@ export function LayerlingEditor({
     };
   }, [turntable]);
   useEffect(() => {
-    if (viewMode.mode !== "presentation") return;
+    if (viewMode.mode !== "presentation" || sketchActiveRef.current) return;
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
@@ -26438,10 +26446,11 @@ export function LayerlingEditor({
       if (command.action === "view_mode") {
         const asked = params.mode;
         if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
-        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view or in an open sketch, not on the start page.");
         if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
         // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
         const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
         const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
         let turning = mode === "presentation" && turntableRef.current;
@@ -29374,6 +29383,9 @@ export function LayerlingEditor({
               setNotice("");
             } else if (sketchEscapeAction(sketchTool) === "selectTool") {
               setActiveSketchTool("select");
+            } else if (!sketchSelection && viewModeRef.current === "preview") {
+              // Nothing left to put down: the preview ends (Discussion #2954).
+              setViewModeRef.current(null);
             } else {
               setSketchActivePointId(null);
               setSketchSelection(null);
@@ -30611,6 +30623,7 @@ export function LayerlingEditor({
         {toolbarMode === "sketch" && sketchActive ? (
           <SketchWorkspace
             memoryMeter={viewMemoryMeter}
+            presentation={presentationOn}
             profile={sketchProfile}
             operation={sketchOperation}
             onOperationChange={editingTextPath ? undefined : switchSketchOperation}
@@ -31024,7 +31037,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

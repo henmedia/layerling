@@ -193,5 +193,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Preview and presentation in the sketch",
+      "de": "Vorschau und Präsentation in der Skizze",
+      "da": "Eksempel og præsentation i skitsen"
+    },
+    "body": {
+      "en": "Ctrl+Alt+P now clears the bars away in a sketch too, and you go on drawing on the larger sheet. Ctrl+Alt+F shows the drawing alone in full screen. Esc brings everything back.",
+      "de": "Strg+Alt+P räumt jetzt auch in der Skizze die Leisten weg, und du zeichnest auf der größeren Fläche weiter. Strg+Alt+F zeigt nur die Zeichnung im Vollbild. Esc holt alles zurück.",
+      "da": "Ctrl+Alt+P fjerner nu også bjælkerne i en skitse, og du tegner videre på det større ark. Ctrl+Alt+F viser kun tegningen i fuld skærm. Esc bringer det hele tilbage."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]

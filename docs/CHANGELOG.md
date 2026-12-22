@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Sketch: preview and presentation (Discussion #2954, tomzehner1):** The two views of the 3D editor now come in an open sketch as well, with the same keys. **Ctrl+Alt+P** takes away the ribbon, the title row, the footer, the view bar and the snap row, and keeps the sheet, its grid, the measures and the panel of a picture or of the stroke; drawing goes on, and Esc first ends the line, the tool and the selection, then the preview. **Ctrl+Alt+F** shows the lines and the filled areas alone in full screen, without grid, points, measures, construction lines, templates and other parts; any drag moves the sheet, the wheel, + and - zoom, F and Home show the whole drawing, and nothing can be changed. The turntable stays with the 3D editor. A sketch that starts or ends still ends the view. Both are in the sketch's command search and in `layerling_view_mode`.
+
 - **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
 
 - **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
