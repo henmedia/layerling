@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { groupedShape, quaternionForShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { createLocalId } from "@/lib/localIds";
 import { normalizePortClearance, PORT_SCREW_HOLE_GROUP_NAMES, portPresetFor, portScrewHoles } from "@/lib/portGeometry";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -54,9 +54,18 @@ export function portScrewHoleShapes(port: WorkplaneShape): WorkplaneShape[] {
   });
 }
 
+/** The settings of an opening: a formula the group holds under one of these names meant the group's own measure. */
+const PORT_SETTING_FIELDS = new Set(["width", "height", "length", "depth", "portCorner", "portClearance"]);
+
+function nonPortFormulas(formulas: WorkplaneShape["formulas"]) {
+  const kept = Object.entries(formulas ?? {}).filter(([field]) => !PORT_SETTING_FIELDS.has(field));
+  return kept.length ? Object.fromEntries(kept) : undefined;
+}
+
 /**
  * The opening and its screw holes as one group (all holes, so the group is a hole), named after
- * the socket: moved and turned as one, and grouped with a wall it cuts the opening and its holes.
+ * the socket (keeping a custom name and non-setting formulas given on the opening): moved and turned
+ * as one, and grouped with a wall it cuts the opening and its holes.
  * Null for an opening whose socket has no screw holes.
  */
 export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | null {
@@ -65,7 +74,11 @@ export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | 
   const { preset } = portPresetOf(port);
   // Grouped as shown: a hidden opening stays hidden as the group, not as a part of it.
   const group = groupedShape([{ ...port, hole: true, hidden: false }, ...holes.map((hole) => ({ ...hole, hidden: false }))]);
-  return group ? canonicalizeShape({ ...group, hidden: port.hidden, name: (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9" }) : null;
+  if (!group) return null;
+  const defaultName = (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9";
+  const customName = hasOwnShapeName(port) && !Object.values(PORT_SCREW_HOLE_GROUP_NAMES).includes(port.name);
+  const formulas = nonPortFormulas(port.formulas);
+  return canonicalizeShape({ ...group, hidden: port.hidden, name: customName ? port.name : defaultName, ...(formulas ? { formulas } : {}) });
 }
 
 /**
@@ -89,9 +102,6 @@ export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): 
   return matches ? port : null;
 }
 
-/** The settings of an opening: a formula the group holds under one of these names meant the group's own measure. */
-const PORT_SETTING_FIELDS = new Set(["width", "height", "length", "depth", "portCorner", "portClearance"]);
-
 /**
  * The opening of a socket's group changed in its panel: as a group again with the new socket's screw
  * holes, or the opening alone when the socket has none (or its size was changed by hand). It stays the
@@ -104,14 +114,15 @@ export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partia
   const next = canonicalizeShape({ ...port, ...patch, hole: true });
   const regrouped = portWithScrewHolesGroup(next);
   const oldPreset = portPresetOf(port).preset;
+  const nextPreset = portPresetOf(next).preset;
   const named = group.name !== (oldPreset ? PORT_SCREW_HOLE_GROUP_NAMES[oldPreset] : undefined);
-  const formulas = Object.entries(group.formulas ?? {}).filter(([field]) => !PORT_SETTING_FIELDS.has(field));
+  const defaultNextName = regrouped ? ((nextPreset && PORT_SCREW_HOLE_GROUP_NAMES[nextPreset]) ?? "D-Sub 9") : next.name;
   return canonicalizeShape({
     ...(regrouped ?? next),
     id: group.id,
     color: group.color,
     hidden: group.hidden,
-    name: named ? group.name : (regrouped ?? next).name,
-    formulas: formulas.length ? Object.fromEntries(formulas) : undefined,
+    name: named ? group.name : defaultNextName,
+    formulas: nonPortFormulas(group.formulas),
   });
 }
