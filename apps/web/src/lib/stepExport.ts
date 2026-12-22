@@ -695,19 +695,23 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
   if (!kernel || !part) return { skip: unsupportedReason() };
   let cached = cache.get(part.key);
   if (cached === undefined) {
+    let local: ShapeHandle | undefined;
     try {
-      const local = energyChainPartSolid(kernel, part);
+      local = energyChainPartSolid(kernel, part);
       const checkMark = kernel.checkpoint();
       let hasOffset = false;
       let volume = 0;
       try {
         hasOffset = hasStepOffsetGeometry(kernel, local);
-        volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0;
+        // The volume only lets later steps skip a speck check: a failed reading must not drop the link (0 keeps the check).
+        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch { volume = 0; }
       } finally {
         if (occtKernel() === kernel) releaseKernelSince(kernel, checkMark);
       }
       cached = { handle: local, hasOffset, volume };
     } catch (error) {
+      // A body built but not cached would outlive the export on the page's kernel.
+      if (local !== undefined && occtKernel() === kernel) releaseKernelHandles(kernel, [local]);
       throwIfKernelBroken(error);
       cached = { skip: `exact body could not be built: ${error instanceof Error ? error.message : String(error)}` };
     }
@@ -1533,7 +1537,8 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
       const fused = fuseBodies(brep, [other.solid, current.solid]);
       if (!fused || brep.getSolids(fused).length !== 1) continue;
       joined.splice(index, 1);
-      current = { ...other, name, solid: fused, box: solidAabb(fused) ?? {
+      // The fused body is no longer the primitive `other` was built from: a lazy rebuild would bring back only that part.
+      current = { ...other, name, solid: fused, rebuildShape: undefined, box: solidAabb(fused) ?? {
         min: [0, 1, 2].map((axis) => Math.min(other.box.min[axis], current.box.min[axis])) as Aabb["min"],
         max: [0, 1, 2].map((axis) => Math.max(other.box.max[axis], current.box.max[axis])) as Aabb["max"],
       } };
