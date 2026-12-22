@@ -39,6 +39,19 @@ export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly Workplan
   return shapes.find((shape) => shape.bentTubeLid?.of === channel.id) ?? null;
 }
 
+/**
+ * Whether a selection holds a lid that its channel sets back to its own measure whatever is pulled: size handles there
+ * would only confuse. Not a lid selected with its channel, which takes the pull with it, nor one that is a body of its
+ * own (its edges worked on, or its channel gone, grouped or no tube any more).
+ */
+export function selectionHoldsFollowingLid(shapesById: ReadonlyMap<string, WorkplaneShape>, selectedIds: readonly string[]) {
+  return selectedIds.some((id) => {
+    const lid = tubeOf(shapesById.get(id));
+    const channelId = lid?.bentTubeLid?.of;
+    return Boolean(channelId && isUChannel(shapesById.get(channelId)) && !selectedIds.includes(channelId));
+  });
+}
+
 /** The bent-tube fields of the lid of a channel: the channel's, with the path rolled over for printing. */
 export function uChannelLidFields(channel: WorkplaneShape, play: number): BentTubeShapeFields {
   const fields = normalizedBentTubeFields(channel);

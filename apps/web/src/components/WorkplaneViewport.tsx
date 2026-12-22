@@ -11,6 +11,7 @@ import { axisDistanceNearestRay, axisLockDirection, axisLockForKey, distanceAlon
 import { showAxisLockLine } from "@/components/workplane/axisLockLine";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
+import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { blurActiveTextField } from "@/lib/blurActiveTextField";
@@ -2792,9 +2793,10 @@ export function WorkplaneViewport({
     () => selectedIds.some((id) => shapesById.get(id)?.locked),
     [selectedIds, shapesById],
   );
-  // Lock shape (#1277): the selection moves and turns, but its size handles stay away.
+  // Lock shape (#1277): the selection moves and turns, but its size handles stay away. So do those of a U channel's lid,
+  // which goes back to its channel's size (Discussion #2929).
   const selectionSizeLocked = useMemo(
-    () => selectedIds.some((id) => {
+    () => selectionHoldsFollowingLid(shapesById, selectedIds) || selectedIds.some((id) => {
       const shape = shapesById.get(id);
       return holdsShapeLock(shape) || hasFixedSize(shape);
     }),
@@ -8364,7 +8366,7 @@ export function WorkplaneViewport({
     // A locked body, or one whose size is locked or fixed, takes no size from the ruler either, as its handles
     // stay away (Antigravity, round 31).
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
-    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
+    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id])) return;
     const shown = formatMeasure(item.value, workspaceRef.current.accuracy);
     rulerDimensionEditedRef.current = false;
     setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: shown, base: item.value });
@@ -8378,7 +8380,7 @@ export function WorkplaneViewport({
     if (!edit || !edited) return;
     const shape = shapesRef.current.find((entry) => entry.id === edit.shapeId);
     const value = resolveMeasureMm(edit.value, edit.base);
-    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && Number.isFinite(value) && value > 0) {
+    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && !selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id]) && Number.isFinite(value) && value > 0) {
       const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
       const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
       // As a size typed at the body's own marks: a round body stays round, what hangs on the footprint follows, and a
