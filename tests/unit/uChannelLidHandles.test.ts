@@ -92,4 +92,14 @@ describe("other ways to a lid's size (Antigravity, review of PR #2977)", () => {
     const result = scaleShapesByPercentKeepingZones([lid], 200, "each", () => 1000, [channel, lid]);
     expect(result.ok && result.patches).toEqual([]);
   });
+
+  it("leaves a hidden lid alone too, and scales a group holding the lid with its channel", () => {
+    const hiddenLid = { ...lid, hidden: true };
+    expect(sizedShapesForSelection([channel, hiddenLid, big], [big.id, lid.id], [big, hiddenLid], big.id, "x", "max").resized).toBe(0);
+    const alone = scaleShapesByPercentKeepingZones([hiddenLid], 200, "each", () => 1000, [channel, hiddenLid]);
+    expect(alone.ok && alone.patches).toEqual([]);
+    const group = groupedShape([lid, box])!;
+    const both = scaleShapesByPercentKeepingZones([channel, group], 200, "together", () => 1000, [channel, group]);
+    expect(both.ok && both.patches.find((entry) => entry.id === group.id)?.patch.width).toBeCloseTo(group.width * 2, 3);
+  });
 });

@@ -45,7 +45,12 @@ export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly Workplan
  * body of its own (its edges worked on, or its channel gone, grouped or no tube any more). A lid in a group counts: it
  * snaps back as soon as the group is opened.
  */
-export function selectionHoldsFollowingLid(shapesById: ReadonlyMap<string, WorkplaneShape>, selectedIds: readonly string[]) {
+export function selectionHoldsFollowingLid(
+  shapesById: ReadonlyMap<string, WorkplaneShape>,
+  selectedIds: readonly string[],
+  /** For handles a hidden body takes no part; a tool that changes sizes by id (aligning, scaling) reaches hidden ones too. */
+  withHidden = false,
+) {
   const pulled = new Set<string>();
   const lids: WorkplaneShape[] = [];
   const walk = (shape: WorkplaneShape) => {
@@ -55,8 +60,7 @@ export function selectionHoldsFollowingLid(shapesById: ReadonlyMap<string, Workp
   };
   for (const id of selectedIds) {
     const shape = shapesById.get(id);
-    // A hidden body takes no part in a pull at the handles.
-    if (shape && !shape.hidden) walk(shape);
+    if (shape && (withHidden || !shape.hidden)) walk(shape);
   }
   return lids.some((lid) => {
     const channelId = lid.bentTubeLid?.of;
