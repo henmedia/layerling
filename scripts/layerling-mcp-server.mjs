@@ -80,6 +80,10 @@ async function bridgeGet() {
   if (!response.ok) {
     throw new Error(payload?.error || `Layerling bridge returned HTTP ${response.status}`);
   }
+  // Another program on that port may answer every address with a page of its own.
+  if (!Array.isArray(payload?.editors)) {
+    throw new Error(`What answers at ${baseUrl} is not Layerling. Start Layerling with "npm run dev", or set LAYERLING_URL to the address it runs at.`);
+  }
   return payload;
 }
 
@@ -88,7 +92,7 @@ async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
   let { targetNumber, targetId } = parseEditorTarget({ editorNumber, editorId });
 
   if (!targetNumber && !targetId) {
-    let { editors = [] } = await bridgeGet();
+    let { editors } = await bridgeGet();
     if (editors.length === 0 && openEditorAutomatically) {
       editors = (await openEditorOnce()).editors;
     }
@@ -450,7 +454,8 @@ async function callTool(name, args) {
 function textContent(value) {
   return {
     type: "text",
-    text: typeof value === "string" ? value : JSON.stringify(value, null, 2),
+    // A command may answer without data; a text block without a text is no valid answer.
+    text: typeof value === "string" ? value : JSON.stringify(value ?? null, null, 2),
   };
 }
 
@@ -528,7 +533,6 @@ async function handleMessage(message) {
   }
 }
 
-let buffer = "";
 function handleLine(line) {
   const trimmed = line.trim();
   if (!trimmed) return;
@@ -539,15 +543,23 @@ function handleLine(line) {
   }
 }
 process.stdin.setEncoding("utf8");
+// The start of a line whose end has not come yet. Only the new piece is searched for a line break: a file sent as text is
+// one line of many megabytes, and searching all of it again with every piece held the server up for 7 s at 40 MB.
+let pieces = [];
 process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  const lines = buffer.split(/\r?\n/);
-  buffer = lines.pop() || "";
-  lines.forEach(handleLine);
+  let start = 0;
+  for (let end = chunk.indexOf("\n"); end >= 0; end = chunk.indexOf("\n", start)) {
+    pieces.push(chunk.slice(start, end));
+    const line = pieces.join("");
+    pieces = [];
+    start = end + 1;
+    handleLine(line);
+  }
+  if (start < chunk.length) pieces.push(chunk.slice(start));
 });
 // A last message without a line break after it is still answered when the input ends.
 process.stdin.on("end", () => {
-  const rest = buffer;
-  buffer = "";
+  const rest = pieces.join("");
+  pieces = [];
   handleLine(rest);
 });
