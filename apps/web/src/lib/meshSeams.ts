@@ -42,14 +42,24 @@ function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>):
   return faces as ArrayLike<number>;
 }
 
+function hashCell(ix: number, iy: number, iz: number) {
+  let hash = Math.imul((ix | 0) ^ ((ix / 4294967296) | 0), 0x9e3779b1);
+  hash = Math.imul(hash ^ ((iy | 0) ^ ((iy / 4294967296) | 0)), 0x85ebca6b);
+  hash = Math.imul(hash ^ ((iz | 0) ^ ((iz / 4294967296) | 0)), 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  return hash ^ (hash >>> 13);
+}
+
 /**
  * The faces put together on shared corners: corners within `tolerance` are welded, faces that shrank to
  * a line dropped, and an edge that only one side has a corner on is split at it (see the top of
  * paintMesh.ts). `source` says for every face left which face it came from.
  */
 export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number>, tolerance = PAINT_WELD) {
-  // Corners and faces in flat lists, the edges in a flat table and the loose corners looked up by x: a list per corner
-  // and per face, a Set of edges and every loose corner held against every other took 0.4 s for 200,000 triangles.
+  // Corners and faces in flat lists, the edges in a flat table and the loose corners indexed in a 3D spatial grid
+  // (with narrowest-axis sorted fallback for spanning edges): x-only sorting went quadratic when open edges lay in
+  // one YZ plane (e.g. a flat vertical wall or raw triangle soup at x = 0).
   const welded = weldFlatOnGrid(positions, tolerance);
   const ids = welded.ids;
   const cornerCount = welded.count;
@@ -97,7 +107,77 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
     return open;
   };
   const rank = new Int32Array(cornerCount);
-  /** The corners of the open edges in the order they come, each once, and the same ones sorted by x. */
+  /** The first place in `values` that is not below `value`. */
+  const firstNotBelow = (values: Float64Array, value: number) => {
+    let low = 0;
+    let high = values.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (values[middle] < value) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  /** The first place in `values` strictly above `value`. */
+  const firstAbove = (values: Float64Array, value: number) => {
+    let low = 0;
+    let high = values.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (values[middle] <= value) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  type SpatialGrid = {
+    head: Int32Array;
+    next: Int32Array;
+    gx: Float64Array;
+    gy: Float64Array;
+    gz: Float64Array;
+    mask: number;
+    inv: number;
+  };
+  const buildGrid = (corners: number[], cell: number): SpatialGrid | null => {
+    const n = corners.length;
+    if (!n || !(cell > 0) || !Number.isFinite(cell)) return null;
+    const inv = 1 / cell;
+    if (!Number.isFinite(inv) || inv <= 0) return null;
+    let cap = 16;
+    while (cap < n * 2) cap <<= 1;
+    const mask = cap - 1;
+    const head = new Int32Array(cap).fill(-1);
+    const next = new Int32Array(n);
+    const gx = new Float64Array(n);
+    const gy = new Float64Array(n);
+    const gz = new Float64Array(n);
+    for (let idx = 0; idx < n; idx += 1) {
+      const corner = corners[idx];
+      const ix = Math.floor(cx[corner] * inv) + 0;
+      const iy = Math.floor(cy[corner] * inv) + 0;
+      const iz = Math.floor(cz[corner] * inv) + 0;
+      if (!Number.isFinite(ix) || !Number.isFinite(iy) || !Number.isFinite(iz)) return null;
+      gx[idx] = ix;
+      gy[idx] = iy;
+      gz[idx] = iz;
+      const slot = hashCell(ix, iy, iz) & mask;
+      next[idx] = head[slot];
+      head[slot] = idx;
+    }
+    return { head, next, gx, gy, gz, mask, inv };
+  };
+  type AxisSort = { order: Int32Array; values: Float64Array };
+  const sortByCoord = (corners: number[], coords: Float64Array): AxisSort => {
+    const sorted = corners.slice().sort((left, right) => coords[left] - coords[right]);
+    const order = new Int32Array(sorted.length);
+    const values = new Float64Array(sorted.length);
+    for (let i = 0; i < sorted.length; i += 1) {
+      order[i] = sorted[i];
+      values[i] = coords[sorted[i]];
+    }
+    return { order, values };
+  };
+  /** The corners of the open edges in the order they come, each once, with finite corners and lazy 3-axis lookup. */
   const looseCorners = (open: number[]) => {
     rank.fill(-1);
     const loose: number[] = [];
@@ -108,45 +188,101 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
         loose.push(corner);
       }
     }
-    // A corner without a place (not a number) is near nothing and stays out of the search.
-    const byX = loose.filter((corner) => cx[corner] === cx[corner]).sort((left, right) => cx[left] - cx[right]);
-    const xs = new Float64Array(byX.length);
-    for (let index = 0; index < byX.length; index += 1) xs[index] = cx[byX[index]];
-    return { loose, byX, xs };
-  };
-  /** The first place in `xs` that is not below `value`. */
-  const firstNotBelow = (xs: Float64Array, value: number) => {
-    let low = 0;
-    let high = xs.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (xs[middle] < value) low = middle + 1;
-      else high = middle;
+    // Non-finite corners (NaN / Infinity) are near nothing and stay out of both grid and sorted searches.
+    const finite: number[] = [];
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < loose.length; i += 1) {
+      const corner = loose[i];
+      const x = cx[corner], y = cy[corner], z = cz[corner];
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
+      finite.push(corner);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
     }
-    return low;
+    let axes: { x: AxisSort; y: AxisSort; z: AxisSort } | null = null;
+    const getAxes = () => (axes ??= {
+      x: sortByCoord(finite, cx),
+      y: sortByCoord(finite, cy),
+      z: sortByCoord(finite, cz),
+    });
+    const scanBox = (lowX: number, highX: number, lowY: number, highY: number, lowZ: number, highZ: number, visit: (corner: number) => void) => {
+      const { x, y, z } = getAxes();
+      const x0 = firstNotBelow(x.values, lowX), x1 = firstAbove(x.values, highX);
+      const y0 = firstNotBelow(y.values, lowY), y1 = firstAbove(y.values, highY);
+      const z0 = firstNotBelow(z.values, lowZ), z1 = firstAbove(z.values, highZ);
+      const nx = x1 - x0, ny = y1 - y0, nz = z1 - z0;
+      if (nx <= ny && nx <= nz) {
+        for (let i = x0; i < x1; i += 1) {
+          const c = x.order[i];
+          if (cy[c] >= lowY && cy[c] <= highY && cz[c] >= lowZ && cz[c] <= highZ) visit(c);
+        }
+      } else if (ny <= nz) {
+        for (let i = y0; i < y1; i += 1) {
+          const c = y.order[i];
+          if (cx[c] >= lowX && cx[c] <= highX && cz[c] >= lowZ && cz[c] <= highZ) visit(c);
+        }
+      } else {
+        for (let i = z0; i < z1; i += 1) {
+          const c = z.order[i];
+          if (cx[c] >= lowX && cx[c] <= highX && cy[c] >= lowY && cy[c] <= highY) visit(c);
+        }
+      }
+    };
+    return { loose, finite, minX, maxX, minY, maxY, minZ, maxZ, scanBox };
   };
   // Two corners the grid put either side of a line of it are welded by hand: they lie on open edges.
   let open = openEdges();
   if (open.length) {
-    const { loose, byX, xs } = looseCorners(open);
+    const { loose, finite, scanBox } = looseCorners(open);
     const merged = new Int32Array(cornerCount).fill(-1);
     let any = false;
     const reach = tolerance * 2;
+    const grid = finite.length > 64 ? buildGrid(finite, Math.max(reach * 2, 1e-12)) : null;
     for (let i = 0; i < loose.length; i += 1) {
       const corner = loose[i];
       if (merged[corner] !== -1) continue;
       const px = cx[corner], py = cy[corner], pz = cz[corner];
-      if (px !== px) continue;
+      if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) continue;
       // A little wider than the reach, so the rounding of the bounds leaves no corner out; the test itself is as before.
-      const slack = reach * 1e-6 + Math.abs(px) * 1e-12;
-      for (let at = firstNotBelow(xs, px - reach - slack); at < byX.length && xs[at] <= px + reach + slack; at += 1) {
-        const other = byX[at];
-        if (rank[other] <= i || merged[other] !== -1) continue;
+      const slackX = reach * 1e-6 + Math.abs(px) * 1e-12;
+      const slackY = reach * 1e-6 + Math.abs(py) * 1e-12;
+      const slackZ = reach * 1e-6 + Math.abs(pz) * 1e-12;
+      const lowX = px - reach - slackX, highX = px + reach + slackX;
+      const lowY = py - reach - slackY, highY = py + reach + slackY;
+      const lowZ = pz - reach - slackZ, highZ = pz + reach + slackZ;
+      const tryMerge = (other: number) => {
+        if (rank[other] <= i || merged[other] !== -1) return;
         if (Math.abs(px - cx[other]) <= reach && Math.abs(py - cy[other]) <= reach && Math.abs(pz - cz[other]) <= reach) {
           merged[other] = corner;
           any = true;
         }
+      };
+      let usedGrid = false;
+      if (grid) {
+        const loX = Math.floor(lowX * grid.inv), hiX = Math.floor(highX * grid.inv);
+        const loY = Math.floor(lowY * grid.inv), hiY = Math.floor(highY * grid.inv);
+        const loZ = Math.floor(lowZ * grid.inv), hiZ = Math.floor(highZ * grid.inv);
+        if (hiX - loX <= 3 && hiY - loY <= 3 && hiZ - loZ <= 3 && loX <= hiX && loY <= hiY && loZ <= hiZ) {
+          usedGrid = true;
+          const { head, next, gx, gy, gz, mask } = grid;
+          for (let ix = loX; ix <= hiX; ix += 1) {
+            for (let iy = loY; iy <= hiY; iy += 1) {
+              for (let iz = loZ; iz <= hiZ; iz += 1) {
+                for (let idx = head[hashCell(ix, iy, iz) & mask]; idx !== -1; idx = next[idx]) {
+                  if (gx[idx] === ix && gy[idx] === iy && gz[idx] === iz) tryMerge(finite[idx]);
+                }
+              }
+            }
+          }
+        }
       }
+      if (!usedGrid) scanBox(lowX, highX, lowY, highY, lowZ, highZ, tryMerge);
     }
     if (any) {
       const keptTriangles: number[] = [];
@@ -166,7 +302,16 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
   }
   // A corner on one side's edge that the other side tidied away: the face along that edge is split at it.
   for (let pass = 0; pass < 8 && open.length; pass += 1) {
-    const { loose, byX, xs } = looseCorners(open);
+    const { loose, finite, minX, maxX, minY, maxY, minZ, maxZ, scanBox } = looseCorners(open);
+    let grid: SpatialGrid | null = null;
+    if (finite.length > 64) {
+      const spans = [maxX - minX, maxY - minY, maxZ - minZ].filter((s) => Number.isFinite(s) && s > tolerance * 4);
+      let cell = Math.max(tolerance * 4, 1e-6);
+      if (spans.length === 3) cell = Math.max(cell, Math.cbrt((spans[0] * spans[1] * spans[2]) / finite.length));
+      else if (spans.length === 2) cell = Math.max(cell, Math.sqrt((spans[0] * spans[1]) / finite.length));
+      else if (spans.length === 1) cell = Math.max(cell, spans[0] / finite.length);
+      grid = buildGrid(finite, cell);
+    }
     const replaced = new Map<number, number[]>();
     const near: number[] = [];
     for (let at = 0; at < open.length; at += 4) {
@@ -177,13 +322,11 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
       const fx = cx[edgeFrom], fy = cy[edgeFrom], fz = cz[edgeFrom];
       const ax = cx[edgeTo] - fx, ay = cy[edgeTo] - fy, az = cz[edgeTo] - fz;
       const lengthSq = ax ** 2 + ay ** 2 + az ** 2;
-      if (lengthSq < 1e-24) continue;
+      if (!Number.isFinite(lengthSq) || lengthSq < 1e-24) continue;
       // Only the loose corners in the edge's box, a tolerance wider, can lie on it; taken in the order they came.
       const slack = tolerance * 1e-6 + (Math.abs(fx) + Math.abs(ax)) * 1e-12;
       const lowX = Math.min(fx, fx + ax) - tolerance - slack;
       const highX = Math.max(fx, fx + ax) + tolerance + slack;
-      // Up and across the same: sorted by x alone, an edge along a long seam of split faces took in every loose corner
-      // of the seam in its stretch of x, and a slicer's painted 3MF of 225,000 triangles took nine seconds here.
       const slackY = tolerance * 1e-6 + (Math.abs(fy) + Math.abs(ay)) * 1e-12;
       const lowY = Math.min(fy, fy + ay) - tolerance - slackY;
       const highY = Math.max(fy, fy + ay) + tolerance + slackY;
@@ -191,11 +334,30 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
       const lowZ = Math.min(fz, fz + az) - tolerance - slackZ;
       const highZ = Math.max(fz, fz + az) + tolerance + slackZ;
       near.length = 0;
-      for (let index = firstNotBelow(xs, lowX); index < byX.length && xs[index] <= highX; index += 1) {
-        const corner = byX[index];
-        if (cy[corner] < lowY || cy[corner] > highY || cz[corner] < lowZ || cz[corner] > highZ) continue;
-        near.push(rank[corner]);
+      let usedGrid = false;
+      if (grid) {
+        const loX = Math.floor(lowX * grid.inv), hiX = Math.floor(highX * grid.inv);
+        const loY = Math.floor(lowY * grid.inv), hiY = Math.floor(highY * grid.inv);
+        const loZ = Math.floor(lowZ * grid.inv), hiZ = Math.floor(highZ * grid.inv);
+        const dx = hiX - loX + 1, dy = hiY - loY + 1, dz = hiZ - loZ + 1;
+        if (dx >= 1 && dy >= 1 && dz >= 1 && dx <= 64 && dy <= 64 && dz <= 64 && dx * dy * dz <= 64) {
+          usedGrid = true;
+          const { head, next, gx, gy, gz, mask } = grid;
+          for (let ix = loX; ix <= hiX; ix += 1) {
+            for (let iy = loY; iy <= hiY; iy += 1) {
+              for (let iz = loZ; iz <= hiZ; iz += 1) {
+                for (let idx = head[hashCell(ix, iy, iz) & mask]; idx !== -1; idx = next[idx]) {
+                  if (gx[idx] !== ix || gy[idx] !== iy || gz[idx] !== iz) continue;
+                  const corner = finite[idx];
+                  if (cx[corner] < lowX || cx[corner] > highX || cy[corner] < lowY || cy[corner] > highY || cz[corner] < lowZ || cz[corner] > highZ) continue;
+                  near.push(rank[corner]);
+                }
+              }
+            }
+          }
+        }
       }
+      if (!usedGrid) scanBox(lowX, highX, lowY, highY, lowZ, highZ, (corner) => near.push(rank[corner]));
       near.sort((left, right) => left - right);
       const other = open[at + 3];
       const between: Array<[number, number]> = [];
