@@ -226,7 +226,7 @@ Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-you
 
 ### Hvor stort kan et design være?
 
-Det finnes ikke ett enkelt tall; det kommer an på hvor designet lagres. I nettleseren er det nettleseren som setter grensen, ikke layerling: Chrome og Edge lar et nettsted bruke opptil 60 % av disken, vanligvis mange gigabyte for alle designene dine til sammen. Ett enkelt design, som .lyl eller lagret i ett stykke, kan være opptil 512 MB pakket og 1 GB upakket, og ett enkelt importert nett opptil omtrent 3,3 millioner trekanter. Med serverlagring på din egen server gjelder 512 MB per design. Det som gjør et design stort, er som regel historikken, siden hvert steg tar vare på nettene sine.
+Det finnes ikke ett enkelt tall; det kommer an på hvor designet lagres. I nettleseren er det nettleseren som setter grensen, ikke layerling: Chrome og Edge lar et nettsted bruke opptil 60 % av disken, vanligvis mange gigabyte for alle designene dine til sammen. Ett enkelt design, som .lyl eller lagret i ett stykke, kan være opptil 512 MB pakket og 1 GB upakket, og ett enkelt importert nett opptil omtrent 3,3 millioner trekanter. Med serverlagring på din egen server gjelder 512 MB per design. Det som gjør et design stort, er som regel historikken, siden hvert steg tar vare på nettene sine. Den lille stolpen nederst i midten av vinduet viser hvor nær designet ditt er det: den fylles fra grønt via gult og oransje til rødt, når du peker på den, viser den størrelsen på historikken og hvor full nettleserens lagring er, og et klikk åpner historikkens trinn med størrelsen deres.
 
 Mer: [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-passing-on)
 
