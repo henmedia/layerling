@@ -3,7 +3,9 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
 import { textLetterOffset } from "@/lib/textGeometry";
-import { flushPocketShape, textBackSection } from "@/lib/textFill";
+import { flushPocketShape, textBackSection, textEdgeExportPieces } from "@/lib/textFill";
+import { textHasEdge } from "@/lib/textEdge";
+import { facetedSolid } from "@/lib/facetedSolid";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -831,8 +833,10 @@ function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
  * profile. Null when the text has no exact outline: a bevel, a rounded top edge, a taper or twist, or fonts that are not
  * loaded - where the export runs, they are (exportShapesToStepOffThread keeps a text on the page).
  */
-function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
+function buildTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome | null {
   if (shape.kind !== "text") return null;
+  // A pocket or back text leaves the letter edge off (textFill).
+  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) return buildEdgedTextBody(brep, shape, budget);
   const glyphs = textGlyphProfiles(shape, { uncut: true });
   if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return null;
   // The fill of back text (tagBack.ts) is the back's letters alone, from the underside up.
@@ -868,6 +872,35 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
     cuts.push(...back.solids);
   }
   return cutTagLayer(brep, shape, host, fused, cuts);
+}
+
+/** An edged text of more triangles than this is left out: the export would stand for too long. */
+const EDGED_TEXT_TRIANGLE_LIMIT = 150_000;
+
+/**
+ * A text with a rounded or chamfered letter edge (#225). The edge is a loft between stepped-in outlines, which the
+ * kernel cannot make as true curves on letters (its fillet fails on most of them), so this body is deliberately faceted:
+ * one solid with flat faces for each piece of the outline, a shade coarser than on screen (textEdgeExportPieces).
+ */
+function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome | null {
+  // Where the body stands: the same letters without their edge. Null for a bevelled or deformed text, as without one.
+  const host = textGlyphProfiles({ ...shape, textEdge: undefined }, { uncut: true })?.find((glyph) => glyph.profile)?.profile;
+  const runtime = loadedManifoldRuntime();
+  if (!host || !runtime) return null;
+  const pieces = textEdgeExportPieces(runtime, shape);
+  const failed = { skip: "the letter edge could not be built" };
+  if (!pieces) return failed;
+  const triangles = pieces.reduce((sum, piece) => sum + piece.indices.length / 3, 0);
+  if (triangles > EDGED_TEXT_TRIANGLE_LIMIT) return { skip: `the letter edge takes ${triangles} triangles, more than ${EDGED_TEXT_TRIANGLE_LIMIT}` };
+  const body = buildPlacedBody(brep, host, (kernel) => {
+    const solids = pieces.map((piece) => {
+      if (performance.now() > budget.until) throw new Error("no time left in this export");
+      return facetedSolid(kernel, piece.positions, piece.indices);
+    });
+    return solids.length === 1 ? solids[0] : kernel.makeCompound(solids);
+  }, "letter edge");
+  if ("skip" in body) return body;
+  return cutTagLayer(brep, shape, host, body.solid, []);
 }
 
 /** `body` less `cuts` and the tag's cable channel, which also runs through the fill of the back text. */
@@ -1182,7 +1215,7 @@ function resizedWithPreservedEdges(shape: WorkplaneShape) {
  * with no exact form.
  */
 async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepSource, budget: ExactExportBudget): Promise<BuildOutcome | null> {
-  const text = source === "unsupported" ? buildTextBody(brep, shape) : null;
+  const text = source === "unsupported" ? buildTextBody(brep, shape, budget) : null;
   if (text) return text;
   if (shape.kind === "hinge" && !shape.cadBrep && !shapeHasShapeDeform(shape)) return buildHingeBody(brep, shape);
   // Resized with its edges kept, the body goes out as it is drawn: its mesh made exact. Where that fails it goes out
