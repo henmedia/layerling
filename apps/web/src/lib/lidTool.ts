@@ -5375,14 +5375,37 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     } else if (lidSlides(options)) {
       // Worked out with the box turned back square, if it stands turned on the plate (`slideBoxTurn`), and the wall it
       // slides in through at the front, then turned back: the side's turn to the back and half a turn more, and the box's.
-      const boxTurn = slideBoxTurn(sliceAt(rim).opening);
+      const atRim = sliceAt(rim);
+      const outlineTurn = slideBoxTurn(atRim.outline);
+      const outlinePoints = (outlineTurn ? turnedByAngle(atRim.outline, -outlineTurn) : atRim.outline).flat();
+      const outlineArea = atRim.outline.reduce((sum, polygon) => sum + Math.abs(signedArea(polygon as [number, number][])), 0);
+      const [oMinX, oMinY, oMaxX, oMaxY] = outlinePoints.length ? boundsOf([outlinePoints]) : [0, 0, 0, 0];
+      const outlineRect = (oMaxX - oMinX) * (oMaxY - oMinY);
+      const boxOutline = outlineRect > 0 && outlineArea >= BOX_OUTLINE_SHARE * outlineRect;
       const slideTurn = (HINGE_SIDE_TURN[options.slideSide] + 180) % 360;
-      const square = (polygons: readonly (readonly Point[])[]) => turnedPolygons(boxTurn ? turnedByAngle(polygons, -boxTurn) : polygons, slideTurn);
-      const turnedSlice: LidSlicer = (z) => {
-        const level = sliceAt(z);
-        return { outline: square(level.outline), opening: square(level.opening) };
+      const planFor = (turnAngle: number) => {
+        const square = (polygons: readonly (readonly Point[])[]) => turnedPolygons(turnAngle ? turnedByAngle(polygons, -turnAngle) : polygons, slideTurn);
+        const turnedSlice: LidSlicer = (z) => {
+          const level = sliceAt(z);
+          return { outline: square(level.outline), opening: square(level.opening) };
+        };
+        return options.type === "slideOver" ? slideOverPlan(turnedSlice, options, top, rim, box.min[2]) : slidePlan(turnedSlice, options, top, rim);
       };
-      const plan = options.type === "slideOver" ? slideOverPlan(turnedSlice, options, top, rim, box.min[2]) : slidePlan(turnedSlice, options, top, rim);
+      let boxTurn = options.type === "slideOver" || boxOutline ? outlineTurn : slideBoxTurn(atRim.opening);
+      let plan = planFor(boxTurn);
+      // A straight box whose rectangular hole stands turned a little, too little to see (Discussion #1443): if aligning to
+      // the box outline fails `slideNotBox`, fall back to the opening's turn when it differs by only a small angle.
+      if ("error" in plan && plan.error.code === "slideNotBox" && options.type !== "slideOver" && boxOutline) {
+        const openingTurn = slideBoxTurn(atRim.opening);
+        const delta = Math.abs((((openingTurn - outlineTurn + 45) % 90) + 90) % 90 - 45);
+        if (delta > 1e-6 && delta <= 2) {
+          const fallback = planFor(openingTurn);
+          if (!("error" in fallback)) {
+            boxTurn = openingTurn;
+            plan = fallback;
+          }
+        }
+      }
       if ("error" in plan) return { error: plan.error };
       const solids = options.type === "slideOver" ? slideOverSolids(runtime, plan, options, top, created) : slideSolids(runtime, plan, options, top, created);
       if ("error" in solids) return { error: solids.error };
