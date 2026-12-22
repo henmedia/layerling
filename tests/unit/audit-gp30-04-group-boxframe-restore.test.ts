@@ -112,11 +112,12 @@ describe("Audit gp30-04: restoreGroupedChildren and groupOpensAsDrawn scale boxF
     expect(meshVolume(meshForShape(r2x))).toBeCloseTo(drawnChildVolume(g2x), 2);
   });
 
-  it("returns false from groupOpensAsDrawn when shrinking clamps or disables boxFrame", () => {
+  it("returns false from groupOpensAsDrawn when shrinking takes a boxFrame away, and true when a kept rounding holds the opening back", () => {
     // Shrinking 30x30x20 boxFrame by 0.05x -> 1.5x1.5x1.0 (bars hit MIN_BOX_FRAME_BAR = 0.1 mm clamp or solid threshold)
     const tight = makeBox("bfTiny", { boxFrame: true, boxFrameX: 28, boxFrameY: 28, boxFrameZ: 18 });
     const gTiny = makeStretchedGroup(tight, 0.05, 0.05, 0.05);
-    expect(groupOpensAsDrawn(gTiny)).toBe(false);
+    // The bars held at their least width still make the frame: as on main, the group keeps its exact parts.
+    expect(groupOpensAsDrawn(gTiny)).toBe(true);
 
     // Shrinking roundedBox boxFrame so cornerFillet clamps opening below scaled value
     const rb = canonicalizeShape({
@@ -129,7 +130,8 @@ describe("Audit gp30-04: restoreGroupedChildren and groupOpensAsDrawn scale boxF
     const gRbShrunk = makeStretchedGroup(rb, 0.5, 0.5, 0.5);
     // Target opening is 10 mm, but 15 - 2*3 = 9 mm max opening -> clamped!
     expect(shapeBoxFrame(restoreGroupedChildren(gRbShrunk)[0])?.x).toBeCloseTo(9, 6);
-    expect(groupOpensAsDrawn(gRbShrunk)).toBe(false);
+    // An opening held back by the kept corner rounding is still the drawn body: the group keeps its exact parts (cross-read of gp30-04).
+    expect(groupOpensAsDrawn(gRbShrunk)).toBe(true);
 
     // Shrinking a tapered box so taperTopWidth hits MIN_SHAPE_DIMENSION (0.01 mm) clamp also keeps group closed
     const tapered = makeBox("tapTiny", { width: 20, depth: 20, height: 20, taperTopWidth: 0.05, taperTopDepth: 0.05, taperBottomWidth: 20, taperBottomDepth: 20 });

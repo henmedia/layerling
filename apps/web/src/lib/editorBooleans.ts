@@ -5612,12 +5612,9 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (!close(shapeWidth(restored), wantedWidth, pulleyTol) || !close(shapeDepth(restored), wantedDepth, pulleyTol) || !close(restored.height, wantedHeight)) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
+      // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
+      // ("the same body with its roundings kept"), and refusing it would send ordinary shrunk groups down the mesh path.
       if (Boolean(origFrame) !== Boolean(restoredFrame)) return false;
-      if (origFrame && restoredFrame && (
-        !close(restoredFrame.x, origFrame.x * partScale.width)
-        || !close(restoredFrame.y, origFrame.y * partScale.depth)
-        || !close(restoredFrame.z, origFrame.z * partScale.height)
-      )) return false;
       if (shapeHasTaper(child)) {
         const beforeTaper = shapeTaperDimensions(child);
         const afterTaper = shapeTaperDimensions(restored);
