@@ -1206,6 +1206,23 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the Nordic Snap Peg lying flat from above: the arm with its tip, the block, the spring and the nose", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, snapPegSize } = await import("@/lib/skadisGeometry");
+    const size = snapPegSize({});
+    const peg = createSkadisGeometry({ ...size, skadisPart: "snapPeg" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisSnapPeg.png",
+      height: size.height,
+      lay: false,
+      azimuth: 200,
+      elevation: 55,
+      build: () => peg,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createSkadisGeometry, skadisBoxes, skadisFillets } from "@/lib/skadisGeometry";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function volume(shape: WorkplaneShape) {
@@ -94,6 +95,35 @@ describe("a Nordic Box with hooks in every row in the editor's kernel (Discussio
     // The kernel takes the box with all its lips: more than the same box with pegs below the top row.
     expect(volume(result.group!)).toBeCloseTo(drawnVolume(bin) - 10 * 10 * 2, 0);
     expect(drawnVolume(bin)).toBeGreaterThan(drawnVolume({ ...bin, skadisHookEveryRow: undefined }) + 1);
+  });
+});
+
+describe("a Nordic Hook with the snap lock in the editor's kernel (Discussion #2921)", () => {
+  it("keeps its tongue and catch when a holder is grouped to the plate and a hole is cut", async () => {
+    const drawnVolume = (shape: WorkplaneShape) => {
+      const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+      let drawn = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+        drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      }
+      return drawn / 6;
+    };
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
+    for (const settings of [{ width: 80, height: 50 }, { width: 11, height: 26 }, { width: 30, height: 60, skadisHookStyle: "j" as const, skadisRound: 1 }]) {
+      const label = JSON.stringify(settings);
+      const hook = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSnapLock: true }), id: "hook", elevation: 0, ...settings } as WorkplaneShape);
+      expect(hook.skadisSnapLock, label).toBe(true);
+      const drawn = drawnVolume(hook);
+      // The room round the tongue is missing from the plate, so it holds less than the same hook without the lock.
+      expect(drawn, label).toBeLessThan(drawnVolume({ ...hook, skadisSnapLock: undefined }) - 50);
+      // A cube well away from the hook joins it, a hole well away from both cuts nothing.
+      const cube = { id: "cube", name: "cube", kind: "box", color: "#999999", x: 100, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as unknown as WorkplaneShape;
+      const away = { ...cube, id: "away", x: -100, hole: true } as WorkplaneShape;
+      const whole = await buildGroupedShapeFromSelection([hook, cube, away], 250_000);
+      expect(whole.group?.importedMesh, label).toBeTruthy();
+      expect(volume(whole.group!), label).toBeCloseTo(drawn + 1000, 0);
+    }
   });
 });
 
@@ -279,6 +309,23 @@ describe("a Nordic Edge Joiner in the editor's kernel (Discussion #2533)", () =>
     const box = clip.width * clip.height * clip.depth!;
     expect(whole).toBeGreaterThan(60 * 3 * 25);
     expect(whole).toBeLessThan(box - 60 * 5 * 10);
+  });
+});
+
+describe("a Nordic Snap Peg in the editor's kernel (Discussion #2921)", () => {
+  it("is one closed body the kernel takes in whole, with the slits round its spring left open", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisSnapPeg")!;
+    const peg = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "peg", elevation: 0 } as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 200, z: 0, elevation: 0, size: 4, width: 4, depth: 4, height: 4, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([peg, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(meshPartCount(meshForShape(result.group!), 0.0005)).toBe(1);
+    // The block (29 x 15 mm) and the arm (30 x 8 mm) make up most of it; the block's slits take less than a quarter away.
+    const whole = volume(result.group!);
+    expect(whole).toBeGreaterThan((29 * 15 * 0.75 + 30 * 8) * 4.6);
+    expect(whole).toBeLessThan((29 * 15 + 30 * 8 + 14 * 8) * 4.6);
   });
 });
 

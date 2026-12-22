@@ -300,10 +300,7 @@ import {
   MAX_SKADIS_SPACER,
   MAX_SKADIS_WALL,
   MIN_SKADIS_BOARD,
-  MIN_SKADIS_HEIGHT,
-  MIN_SKADIS_PLATE,
   MIN_SKADIS_WALL,
-  MIN_SKADIS_WIDTH,
   normalizeSkadisBoard,
   normalizeSkadisSlotChamfer,
   normalizeSkadisSplitBed,
@@ -365,6 +362,8 @@ import {
   skadisDepthForHolder,
   skadisDepthForPlate,
   skadisHolderDepth,
+  skadisHasSnapLock,
+  skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
   skadisMaxFillet,
@@ -401,6 +400,9 @@ import {
   MIN_SKADIS_JOINER_PLATE,
   DEFAULT_SKADIS_JOINER_PLATE,
   skadisEdgeJoinerDepth,
+  snapPegArm,
+  snapPegSize,
+  type SnapPegOptions,
   skadisEdgeJoinerPlate,
   MIN_SKADIS_EDGE_JOINER_WIDTH,
   MIN_SKADIS_EDGE_JOINER_HEIGHT,
@@ -2070,12 +2072,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", openGridConnector: "skadis.partOpenGridConnector", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner", edgeJoiner: "skadis.partEdgeJoiner" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", openGridConnector: "skadis.partOpenGridConnector", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner", edgeJoiner: "skadis.partEdgeJoiner", snapPeg: "skadis.partSnapPeg" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: part === "tClipSeat" ? t(shape.tubeBoreHole === true ? "skadis.tClipSeatCutsHint" : "skadis.tClipSeatHint", { hole: formatInspectorLength(T_CLIP_SEAT_HOLE, workspace, 2) }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGridConnector" ? "skadis.openGridConnectorHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : part === "edgeJoiner" ? "skadis.edgeJoinerHint" : "skadis.fitsHint"),
+    hint: part === "tClipSeat" ? t(shape.tubeBoreHole === true ? "skadis.tClipSeatCutsHint" : "skadis.tClipSeatHint", { hole: formatInspectorLength(T_CLIP_SEAT_HOLE, workspace, 2) }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGridConnector" ? "skadis.openGridConnectorHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : part === "edgeJoiner" ? "skadis.edgeJoinerHint" : part === "snapPeg" ? "skadis.snapPegHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -2099,7 +2101,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisWall: holds ? normalizeSkadisWall(shape.skadisWall) : undefined,
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
-        skadisBoard: next === "board" || next === "joiner" || next === "edgeJoiner" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
+        skadisBoard: next === "board" || next === "joiner" || next === "edgeJoiner" || next === "snapPeg" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
         // The chamfer, the split, the screw spacing and size and the open edges are the Nordic Board's; no other part keeps them.
         skadisSlotChamfer: next === "board" ? shape.skadisSlotChamfer : undefined,
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
@@ -2121,6 +2123,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisNotchRight: holds ? shape.skadisNotchRight : undefined,
         // Hooks in every row are the bin's and the cup's too (Discussion #2533).
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
+        // The snap lock is the hook's (Discussion #2921).
+        skadisSnapLock: undefined,
         // The dividers are the bin's (Discussion #2751).
         skadisDividersX: next === "bin" ? shape.skadisDividersX : undefined,
         skadisDividersZ: next === "bin" ? shape.skadisDividersZ : undefined,
@@ -2180,6 +2184,11 @@ function skadisPartProperties(
 ): ShapePropertyConfig[] {
   const part = normalizeSkadisPart(shape.skadisPart);
   const clearance = normalizeSkadisClearance(shape.skadisClearance);
+  // The snap peg's size follows from its settings, so every one of them brings the new box with it.
+  const setPeg = (patch: SnapPegOptions) => {
+    const box = snapPegSize({ ...shape, ...patch });
+    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) }, { resizeAxis: "depth" });
+  };
   const clearanceRow: ShapePropertyConfig = {
     id: "skadisClearance",
     label: t("prop.skadisClearance"),
@@ -2187,9 +2196,13 @@ function skadisPartProperties(
     min: 0,
     max: MAX_SKADIS_CLEARANCE,
     step: 0.05,
-    hint: t(part === "board" ? "skadis.boardClearanceHint" : part === "joiner" ? "skadis.joinerClearanceHint" : part === "edgeJoiner" ? "skadis.edgeJoinerClearanceHint" : "skadis.clearanceHint"),
+    hint: t(part === "board" ? "skadis.boardClearanceHint" : part === "joiner" ? "skadis.joinerClearanceHint" : part === "edgeJoiner" ? "skadis.edgeJoinerClearanceHint" : part === "snapPeg" ? "skadis.snapPegClearanceHint" : "skadis.clearanceHint"),
     onChange: (value) => {
       const next = normalizeSkadisClearance(value);
+      if (part === "snapPeg") {
+        setPeg({ skadisClearance: next });
+        return;
+      }
       // The edge joiner's back keeps its thickness; the gap and with it the depth follow the room.
       if (part === "edgeJoiner") {
         onUpdate({ skadisClearance: next, depth: skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(depth, shape.skadisBoard, clearance), shape.skadisBoard, next) });
@@ -2345,6 +2358,19 @@ function skadisPartProperties(
         hint: slot === "round" ? t("skadis.railDepthHint", { min: formatInspectorLength(MIN_SKADIS_RAIL_DEPTH, workspace, 2) }) : undefined,
         onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
       },
+    ];
+  }
+
+  if (part === "snapPeg") {
+    // The snap peg (Discussion #2921): the arm things hang on, and the board and the room its clip is made for.
+    const { arm, thickness, tip } = snapPegArm(shape);
+    return [
+      skadisPartChoice(shape, onUpdate, workspace),
+      { id: "skadisArm", label: t("prop.skadisArm"), value: arm, min: MIN_SKADIS_ARM, max: MAX_SKADIS_ARM, step: 1, onChange: (value) => setPeg({ skadisArm: normalizeSkadisArm(value) }) },
+      { id: "skadisArmThickness", label: t("prop.skadisArmThickness"), value: thickness, min: MIN_SKADIS_ARM_THICKNESS, max: MAX_SKADIS_ARM_THICKNESS, step: 0.5, onChange: (value) => setPeg({ skadisArmThickness: normalizeSkadisArmThickness(value) }) },
+      { id: "skadisTip", label: t("prop.skadisTip"), value: tip, min: 0, max: MAX_SKADIS_TIP, step: 0.5, onChange: (value) => setPeg({ skadisTip: normalizeSkadisTip(value) }) },
+      { id: "skadisBoard", label: t("prop.skadisBoard"), value: normalizeSkadisBoard(shape.skadisBoard), min: MIN_SKADIS_BOARD, max: MAX_SKADIS_BOARD, step: 0.1, hint: t("skadis.snapPegBoardHint"), onChange: (value) => setPeg({ skadisBoard: normalizeSkadisBoard(value) }) },
+      clearanceRow,
     ];
   }
 
@@ -5897,8 +5923,11 @@ function getShapePropertiesWithAppLimits(
     const clearance = normalizeSkadisClearance(shape.skadisClearance);
     const style = normalizeSkadisHookStyle(shape.skadisHookStyle);
     const reach = skadisArmReach(shape);
-    const plate = skadisPlateThickness(depth, clearance, reach);
-    const layout = skadisLayout(width, shape.height, clearance);
+    // With the snap lock (Discussion #2921) the plate is large enough for its tongue, and the hooks sit lower on it.
+    const snapLock = skadisHasSnapLock(shape);
+    const minimum = skadisHookMinimum(snapLock);
+    const plate = skadisPlateThickness(depth, clearance, reach, snapLock);
+    const layout = skadisLayout(width, shape.height, clearance, snapLock);
     const hint = t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
     const styleLabels: Record<SkadisHookStyle, MessageKey> = {
       standard: "skadis.styleStandard",
@@ -5924,9 +5953,9 @@ function getShapePropertiesWithAppLimits(
           onUpdate({ skadisHookStyle: next === "standard" ? undefined : next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_WIDTH, max: 400, hint, onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_HEIGHT, max: 400, onChange: setHeight },
-      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: MIN_SKADIS_PLATE, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach) }) },
+      { id: "width", label: t("prop.width"), value: width, min: minimum.width, max: 400, hint, onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: minimum.height, max: 400, onChange: setHeight },
+      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: minimum.plate, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach, snapLock) }) },
     ];
     if (style !== "standard") {
       // The arm's length (the pins') is part of the depth; the plate keeps its thickness.
@@ -6001,6 +6030,20 @@ function getShapePropertiesWithAppLimits(
         onChange: (value) => {
           const next = normalizeSkadisClearance(value);
           onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next, reach) });
+        },
+      },
+      {
+        type: "toggle",
+        id: "skadisSnapLock",
+        label: t("prop.skadisSnapLock"),
+        value: snapLock,
+        hint: t("skadis.snapLockHint"),
+        onChange: (value) => {
+          // A plate too small for the tongue grows with it (skadisHookMinimum); switched off, it keeps its size.
+          const least = skadisHookMinimum(value);
+          const nextWidth = Math.max(least.width, width);
+          const nextDepth = skadisDepthForPlate(plate, clearance, reach, value);
+          onUpdate({ skadisSnapLock: value ? true : undefined, ...(value ? { width: nextWidth, height: Math.max(least.height, shape.height), depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) } : {}) });
         },
       },
       ...skadisRoundingRows(shape, onUpdate, workspace),
