@@ -1,5 +1,5 @@
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { gridfinityShapePatch } from "@/lib/gridfinityGeometry";
@@ -168,7 +168,7 @@ export function toolInsertOf(shape: WorkplaneShape | null | undefined): ToolInse
  */
 export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: PocketOutline, settings: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const built = await toolInsertShape(outline, settings, triangleLimit, signal);
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: old.name,
@@ -187,5 +187,12 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     hidden: old.hidden,
     ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  }));
+  if (old.rotationX || old.rotationZ) {
+    const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
+    if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) {
+      placed = canonicalizeShape({ ...placed, elevation: (placed.elevation ?? 0) + deltaY });
+    }
+  }
+  return canonicalizeShape(carryShapePivot(old, placed));
 }
