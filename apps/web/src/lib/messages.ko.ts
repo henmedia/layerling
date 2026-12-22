@@ -2810,6 +2810,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "안내선 {count}개를 삭제했습니다",
   "status.alreadyWrapped": "이 도형은 이미 원기둥에 감겨 있습니다. 감기를 실행 취소하거나 평면 도형에서 다시 시작하세요.",
   "status.wrapNotThisOne": "{name}은(는) 감을 수 없습니다. 선택에서 빼거나, 묶음이라면 먼저 해제하세요.",
+  "status.wrapping": "감는 중입니다. 조밀한 메시는 몇 초 걸립니다…",
   "status.noteLimitReached": "디자인에는 메모를 최대 {count}개까지 추가할 수 있습니다.",
   "status.noteMode": "개체나 작업 평면을 클릭하여 메모를 배치하세요.",
   "status.notesHidden": "메모 숨김",

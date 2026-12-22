@@ -2778,6 +2778,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "已刪除 {count} 條輔助線",
   "status.alreadyWrapped": "此形狀已包覆在圓柱上。請復原包覆，或從平坦的形狀重新開始。",
   "status.wrapNotThisOne": "無法包覆 {name}。請將它移出選取範圍；如果它是綁定，請先取消群組。",
+  "status.wrapping": "正在包覆。精細網格需要幾秒鐘……",
   "status.noteLimitReached": "一個設計最多容納 {count} 則備註",
   "status.noteMode": "點擊物件或工作平面以放置備註",
   "status.notesHidden": "備註已隱藏",

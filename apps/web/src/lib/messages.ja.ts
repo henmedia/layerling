@@ -2818,6 +2818,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "ガイドラインを{count}本削除しました",
   "status.alreadyWrapped": "このシェイプはすでに円柱に巻きつけてあります。巻きつけを元に戻すか、平らなシェイプからやり直してください。",
   "status.wrapNotThisOne": "{name} は巻きつけられません。選択から外すか、バンドルの場合は先に解除してください。",
+  "status.wrapping": "巻きつけています。細かいメッシュは数秒かかります…",
   "status.noteLimitReached": "1つのデザインに置けるメモは{count}個までです",
   "status.noteMode": "オブジェクトまたは作業平面をクリックしてメモを置いてください",
   "status.notesHidden": "メモを非表示にしました",

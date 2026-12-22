@@ -2892,6 +2892,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} linee guida eliminate",
   "status.alreadyWrapped": "Questa forma è già avvolta attorno a un cilindro. Annulla l'operazione di avvolgimento oppure riparti dalla forma piana.",
   "status.wrapNotThisOne": "{name} non può essere avvolta. Togli la forma dalla selezione oppure separala prima, se è un insieme.",
+  "status.wrapping": "Avvolgimento in corso. Le mesh fini richiedono qualche secondo…",
   "status.noteLimitReached": "Un progetto può contenere al massimo {count} note",
   "status.noteMode": "Fai clic su un oggetto o sul piano di lavoro per inserire una nota",
   "status.notesHidden": "Note nascoste",

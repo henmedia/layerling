@@ -3102,6 +3102,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.two": "تم حذف نقطتين مرجعيتين ({count})",
   "status.alreadyWrapped": "هذا الشكل ملفوف بالفعل حول أسطوانة. تراجع عن اللف، أو ابدأ من جديد من الشكل المسطح.",
   "status.wrapNotThisOne": "لا يمكن لف {name}. أزل الشكل من التحديد، أو فك تجميعه أولًا إن كان حزمة.",
+  "status.wrapping": "جارٍ اللف. تستغرق الشبكات الدقيقة بضع ثوانٍ …",
   "status.noteLimitReached": "الحد الأقصى للملاحظات في التصميم الواحد: {count}",
   "status.noteMode": "انقر على جسم أو سطح العمل لوضع ملاحظة",
   "status.notesHidden": "الملاحظات مخفية",

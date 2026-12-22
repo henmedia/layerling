@@ -2917,6 +2917,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.few": "Usunięto {count} punkty odniesienia",
   "status.alreadyWrapped": "Ten kształt jest już owinięty wokół walca. Cofnij owinięcie albo zacznij od nowa od płaskiego kształtu.",
   "status.wrapNotThisOne": "Nie można owinąć: {name}. Usuń ten kształt z zaznaczenia albo najpierw go rozgrupuj, jeśli to zestaw.",
+  "status.wrapping": "Trwa owijanie. Gęste siatki zajmują kilka sekund …",
   "status.noteLimitReached": "Największa liczba notatek w projekcie: {count}",
   "status.noteMode": "Kliknij obiekt lub płaszczyznę roboczą, aby umieścić notatkę",
   "status.notesHidden": "Notatki ukryte",

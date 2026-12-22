@@ -2825,6 +2825,7 @@ export const MESSAGES_EN = {
   "status.guideLinesRemoved": "{count} guide lines deleted",
   "status.alreadyWrapped": "This shape is already wrapped around a cylinder. Undo the wrapping, or start again from the flat shape.",
   "status.wrapNotThisOne": "{name} cannot be wrapped. Take it out of the selection, or ungroup it first if it is a bundle.",
+  "status.wrapping": "Wrapping. Fine meshes take a few seconds …",
   "status.noteLimitReached": "A design holds {count} notes at most",
   "status.noteMode": "Click an object or the workplane to place a note",
   "status.notesHidden": "Notes hidden",

@@ -2812,6 +2812,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} lignes guides supprimées",
   "status.alreadyWrapped": "Cette forme est déjà enroulée autour d'un cylindre. Annulez l'enroulement ou repartez de la forme plate d'origine.",
   "status.wrapNotThisOne": "Impossible d'enrouler {name}. Retirez cette forme de la sélection, ou dissociez-la d'abord s'il s'agit d'un lot.",
+  "status.wrapping": "Enroulement en cours. Les maillages fins prennent quelques secondes …",
   "status.noteLimitReached": "Un design contient au maximum {count} notes.",
   "status.noteMode": "Cliquez sur un objet ou sur le plan de travail pour placer une note",
   "status.notesHidden": "Notes masquées",

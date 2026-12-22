@@ -2810,6 +2810,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} garis panduan dipadam",
   "status.alreadyWrapped": "Bentuk ini sudah dibalut mengelilingi silinder. Buat asal balutan atau mulakan semula daripada bentuk rata.",
   "status.wrapNotThisOne": "{name} tidak boleh dibalut. Keluarkan bentuk itu daripada pilihan, atau leraikannya dahulu jika ia himpunan.",
+  "status.wrapping": "Sedang membalut. Jejaring halus mengambil masa beberapa saat…",
   "status.noteLimitReached": "Reka bentuk boleh mengandungi maksimum {count} nota",
   "status.noteMode": "Klik objek atau Platform untuk meletakkan nota",
   "status.notesHidden": "Nota disembunyikan",

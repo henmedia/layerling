@@ -2890,6 +2890,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.two": "נמחקו שתי נקודות ייחוס ({count})",
   "status.alreadyWrapped": "הצורה הזו כבר עטופה סביב גליל. יש לבטל את העטיפה, או להתחיל שוב מהצורה השטוחה.",
   "status.wrapNotThisOne": "אי אפשר לעטוף את {name}. יש להסיר את הצורה מהבחירה, או לפרק אותה קודם אם היא איגוד.",
+  "status.wrapping": "העטיפה מתבצעת. רשתות עדינות אורכות כמה שניות…",
   "status.noteLimitReached": "עיצוב מכיל {count} הערות לכל היותר",
   "status.noteMode": "לחיצה על גוף או על מישור העבודה מציבה הערה",
   "status.notesHidden": "ההערות מוסתרות",

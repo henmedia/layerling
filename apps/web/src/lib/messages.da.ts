@@ -8037,6 +8037,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "sketch.sweepNoProfile": "Tegn tværsnittet som mindst én lukket omrids.",
   "status.alreadyWrapped": "Denne form er allerede viklet rundt om en cylinder. Fortryd viklingen, eller start igen fra den flade form.",
   "status.wrapNotThisOne": "{name} kan ikke vikles. Tag formen ud af markeringen, eller opløs den først, hvis den er et bundt.",
+  "status.wrapping": "Vikler. Fine net tager et par sekunder …",
   "status.cutOpenPart": "Ikke grupperet: \"{name}\" har huller i overfladen ({count} åbne kanter), og udskæringen ville også gøre de lukkede dele hule. Udelad den, eller reparer den først.",
   "status.edgeWouldOpen": "Ikke anvendt: Ved denne størrelse ville resultatet få huller i overfladen ({count} åbne kanter). Prøv en anden størrelse eller færre kanter; „Find den største størrelse, der passer“ finder en størrelse, der går igennem.",
   "status.cutLeftOpen": "Skåret, men snitfladen er åben: overfladen af denne del har huller ({count} åbne kanter), så layerling kunne ikke lukke den. Import af delen som STL eller 3MF kan give en lukket mesh.",

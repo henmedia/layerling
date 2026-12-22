@@ -24,6 +24,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.pointsRemoved.few": "Odstraněny {count} referenční body",
   "status.alreadyWrapped": "Tento tvar už je obtočený kolem válce. Nejprve zrušte obtočení nebo začněte znovu z rovinného tvaru.",
   "status.wrapNotThisOne": "{name} nelze obtočit. Vyjměte tvar z výběru, nebo ho nejprve rozdělte, pokud jde o svazek.",
+  "status.wrapping": "Probíhá obtáčení. Jemné sítě zaberou několik sekund …",
   "export.drawing.label": "Výkres",
   "export.drawing.description": "Nárys, půdorys a pravý bokorys s celkovými rozměry a polohami kruhových otvorů v měřítku 1:1. Vytiskněte PDF na papír a přiložte skutečný díl: tak ověříte rozměry před 3D tiskem.",
   "export.drawing.note": "Stáhněte SVG nebo vektorové PDF. Velikost listu se přizpůsobí modelu; tiskněte na 100 % / ve skutečné velikosti. Tabulky zahrnují kruhové otvory rovnoběžné se souřadnicovými osami. Šikmé otvory, závity, hloubky a tolerance se automaticky nekótují.",

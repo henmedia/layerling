@@ -2810,6 +2810,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} apuviivaa poistettu",
   "status.alreadyWrapped": "Tämä muoto on jo kääritty sylinterin ympärille. Kumoa kääriminen tai aloita uudelleen litteästä muodosta.",
   "status.wrapNotThisOne": "Tätä ei voi kääriä: {name}. Poista muoto valinnasta tai pura se ensin, jos se on nippu.",
+  "status.wrapping": "Kääritään. Tiheät verkot vievät muutaman sekunnin…",
   "status.noteLimitReached": "Suunnitelmassa voi olla enintään {count} muistiinpanoa",
   "status.noteMode": "Napsauta kohdetta tai työtasoa asettaaksesi muistiinpanon",
   "status.notesHidden": "Muistiinpanot piilotettu",

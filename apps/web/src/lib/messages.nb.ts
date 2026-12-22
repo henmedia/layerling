@@ -2810,6 +2810,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} hjelpelinjer slettet",
   "status.alreadyWrapped": "Denne formen er allerede viklet rundt en sylinder. Angre viklingen, eller begynn på nytt fra den flate formen.",
   "status.wrapNotThisOne": "{name} kan ikke vikles. Ta formen ut av utvalget, eller løs den opp først hvis den er en bunt.",
+  "status.wrapping": "Vikler. Fine nett tar noen sekunder …",
   "status.noteLimitReached": "Et design kan inneholde høyst {count} notater",
   "status.noteMode": "Klikk på et objekt eller arbeidsplanet for å plassere et notat",
   "status.notesHidden": "Notater skjult",

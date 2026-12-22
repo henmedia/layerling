@@ -2121,6 +2121,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.one": "Izbrisana {count} referenčna točka",
   "status.alreadyWrapped": "Ta oblika je že ovita okoli valja. Razveljavi ovijanje ali začni znova z ravno obliko.",
   "status.wrapNotThisOne": "Tega ni mogoče oviti: {name}. Odstrani obliko iz izbora ali jo najprej razdruži, če je sveženj.",
+  "status.wrapping": "Ovijanje poteka. Fine mreže trajajo nekaj sekund …",
   "status.noteLimitReached": "Največ opomb v projektu: {count}",
   "status.noteMode": "Klikni objekt ali delovno ravnino, da postaviš opombo",
   "status.notesHidden": "Opombe skrite",

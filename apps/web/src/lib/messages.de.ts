@@ -2824,6 +2824,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.guideLinesRemoved": "{count} Hilfslinien gelöscht",
   "status.alreadyWrapped": "Diese Form ist schon um einen Zylinder gewickelt. Nimm das Wickeln zurück oder beginne noch einmal mit der flachen Form.",
   "status.wrapNotThisOne": "{name} lässt sich nicht wickeln. Nimm die Form aus der Auswahl oder löse sie vorher auf, falls sie ein Bündel ist.",
+  "status.wrapping": "Wird gewickelt. Feine Netze brauchen ein paar Sekunden …",
   "status.noteLimitReached": "Mehr als {count} Notizen fasst ein Entwurf nicht",
   "status.noteMode": "Für eine Notiz ein Objekt oder die Arbeitsebene anklicken",
   "status.notesHidden": "Notizen ausgeblendet",

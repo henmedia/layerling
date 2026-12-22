@@ -2897,6 +2897,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} hjälplinjer borttagna",
   "status.alreadyWrapped": "Den här formen är redan lindad runt en cylinder. Ångra lindningen eller börja om från den plana formen.",
   "status.wrapNotThisOne": "{name} kan inte lindas. Ta bort formen ur markeringen, eller lös upp den först om den är en bunt.",
+  "status.wrapping": "Lindar. Fina nät tar några sekunder …",
   "status.noteLimitReached": "En design rymmer högst {count} anteckningar",
   "status.noteMode": "Klicka på ett objekt eller på arbetsytan för att placera en anteckning",
   "status.notesHidden": "Anteckningar dolda",

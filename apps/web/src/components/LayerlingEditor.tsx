@@ -2915,6 +2915,9 @@ function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiame
   return wrapped;
 }
 
+/** From this many triangles on, wrapping takes long enough to say so first. */
+const WRAP_NOTICE_TRIANGLES = 50_000;
+
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
   return Boolean(shape && !bodyLocked(shape) && !shape.cylinderWrap && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
@@ -19703,7 +19706,7 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
-  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
+  const wrapSelectionAroundCylinder = useCallback(async (diameter: number, inward: boolean, fullCircle = false, standing = false) => {
     if (!selectedShapes.length) {
       setNotice(t("status.selectOneToWrap"));
       return;
@@ -19715,6 +19718,16 @@ export function LayerlingEditor({
           : selectedShapes.length > 1 ? t("status.wrapNotThisOne", { name: displayShapeName(refused) }) : t("status.selectOneToWrap"));
       return;
     }
+    // Fine meshes take seconds, with the page standing still: say so first, and let that be drawn (Discussion #2976).
+    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? 0), 0) > WRAP_NOTICE_TRIANGLES) {
+      setNotice(t("status.wrapping"), true);
+      await new Promise((resolve) => window.setTimeout(resolve, 60));
+      const now = new Set(shapesRef.current);
+      if (selectedShapes.some((shape) => !now.has(shape))) {
+        dismissNotice();
+        return;
+      }
+    }
     const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShapes, diameter));
@@ -19724,11 +19737,11 @@ export function LayerlingEditor({
     const workspace = workspaceSettingsRef.current;
     const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
     commitShapes(
-      shapes.map((shape) => wrappedById.get(shape.id) ?? shape),
+      shapesRef.current.map((shape) => wrappedById.get(shape.id) ?? shape),
       wrapped.map((shape) => shape.id),
       t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(usedDiameter, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` }),
     );
-  }, [commitShapes, cylinderWrapErrorText, selectedShapes, shapes]);
+  }, [commitShapes, cylinderWrapErrorText, dismissNotice, selectedShapes]);
 
   /** Puts a mesh's turn into its points (Discussion #2067): its angles read 0, nothing moves, notes pinned to it stay. */
   const commitRotationAsZero = useCallback((target: WorkplaneShape, message: string) => {
@@ -31379,7 +31392,7 @@ export function LayerlingEditor({
           onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
           onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
           alignFrameActive={alignFramePickMode}
-          onWrapAroundCylinder={offersCylinderWrap(selectedShapes) ? wrapSelectionAroundCylinder : undefined}
+          onWrapAroundCylinder={offersCylinderWrap(selectedShapes) ? (...args) => void wrapSelectionAroundCylinder(...args) : undefined}
           deformZones={deformZoneCount}
           onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}

@@ -2778,6 +2778,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "已删除 {count} 条辅助线",
   "status.alreadyWrapped": "此形状已包裹在圆柱上。请撤销包裹，或从平铺的形状重新开始。",
   "status.wrapNotThisOne": "无法包裹 {name}。请将其移出所选内容；如果它是捆绑，请先取消组合。",
+  "status.wrapping": "正在包裹。精细网格需要几秒钟……",
   "status.noteLimitReached": "一个设计最多容纳 {count} 条注释",
   "status.noteMode": "点击对象或工作平面以放置注释",
   "status.notesHidden": "注释已隐藏",

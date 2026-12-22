@@ -3011,6 +3011,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.one": "Удалена {count} опорная точка",
   "status.alreadyWrapped": "Эта фигура уже обёрнута вокруг цилиндра. Отмените оборачивание или начните заново с плоской фигуры.",
   "status.wrapNotThisOne": "Нельзя обернуть: {name}. Уберите фигуру из выделения или сначала разгруппируйте её, если это связка.",
+  "status.wrapping": "Идёт оборачивание. Мелкие сетки занимают несколько секунд …",
   "status.noteLimitReached": "В проекте может быть не более {count} заметок",
   "status.noteMode": "Щёлкните по объекту или рабочей плоскости, чтобы поставить заметку",
   "status.notesHidden": "Заметки скрыты",

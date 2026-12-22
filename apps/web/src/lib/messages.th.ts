@@ -2810,6 +2810,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "ลบเส้นนำแล้ว {count} เส้น",
   "status.alreadyWrapped": "รูปทรงนี้ถูกพันรอบทรงกระบอกอยู่แล้ว เลิกทำการพัน หรือเริ่มใหม่จากรูปทรงแบน",
   "status.wrapNotThisOne": "พัน {name} ไม่ได้ นำรูปทรงนี้ออกจากการเลือก หรือแยกก่อนหากเป็นมัด",
+  "status.wrapping": "กำลังพัน เมชที่ละเอียดใช้เวลาสองสามวินาที …",
   "status.noteLimitReached": "หนึ่งดีไซน์มีโน้ตได้สูงสุด {count} อัน",
   "status.noteMode": "คลิกชิ้นงานหรือระนาบทำงานเพื่อวางโน้ต",
   "status.notesHidden": "ซ่อนโน้ตแล้ว",

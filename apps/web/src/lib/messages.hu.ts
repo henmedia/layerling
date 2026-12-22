@@ -2816,6 +2816,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} segédvonal törölve",
   "status.alreadyWrapped": "Ez az alakzat már hengerre van tekerve. Vond vissza a tekerést, vagy kezdd újra a lapos alakzatból.",
   "status.wrapNotThisOne": "Ez nem tekerhető fel: {name}. Vedd ki az alakzatot a kijelölésből, vagy előbb bontsd szét, ha köteg.",
+  "status.wrapping": "Feltekerés folyamatban. A finom hálók néhány másodpercig tartanak …",
   "status.noteLimitReached": "Egy tervben legfeljebb {count} jegyzet lehet",
   "status.noteMode": "Kattints egy objektumra vagy a munkasíkra a jegyzet elhelyezéséhez",
   "status.notesHidden": "Jegyzetek elrejtve",

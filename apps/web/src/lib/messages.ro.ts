@@ -2888,6 +2888,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.pointsRemoved.one": "{count} punct de referință șters",
   "status.alreadyWrapped": "Această formă este deja înfășurată în jurul unui cilindru. Anulează înfășurarea sau începe din nou de la forma plată.",
   "status.wrapNotThisOne": "{name} nu poate fi înfășurată. Scoate forma din selecție sau degrupeaz-o mai întâi, dacă este un pachet.",
+  "status.wrapping": "Se înfășoară. Plasele fine durează câteva secunde …",
   "status.noteLimitReached": "Un proiect conține cel mult {count} note",
   "status.noteMode": "Fă clic pe un obiect sau pe planul de lucru pentru a plasa o notă",
   "status.notesHidden": "Notele au fost ascunse",

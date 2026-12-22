@@ -2824,6 +2824,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.guideLinesRemoved": "{count} hulplijnen verwijderd",
   "status.alreadyWrapped": "Deze vorm is al om een cilinder gewikkeld. Maak het wikkelen ongedaan of begin opnieuw met de platte vorm.",
   "status.wrapNotThisOne": "{name} kan niet worden gewikkeld. Haal de vorm uit de selectie, of hef hem eerst op als het een bundel is.",
+  "status.wrapping": "Bezig met wikkelen. Fijne netten duren een paar seconden …",
   "status.noteLimitReached": "Een ontwerp bevat maximaal {count} notities",
   "status.noteMode": "Klik op een object of het werkvlak om een notitie te plaatsen",
   "status.notesHidden": "Notities verborgen",

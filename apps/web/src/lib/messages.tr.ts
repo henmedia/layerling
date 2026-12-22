@@ -2810,6 +2810,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} kılavuz çizgi silindi",
   "status.alreadyWrapped": "Bu şekil zaten bir silindirin etrafına sarılmış. Sarmayı geri al veya düz şekilden yeniden başla.",
   "status.wrapNotThisOne": "{name} sarılamıyor. Şekli seçimden çıkar ya da bir paketse önce çöz.",
+  "status.wrapping": "Sarılıyor. İnce ağlar birkaç saniye sürer…",
   "status.noteLimitReached": "Bir tasarım en fazla {count} not tutar",
   "status.noteMode": "Not yerleştirmek için bir nesneye veya çalışma düzlemine tıkla",
   "status.notesHidden": "Notlar gizlendi",

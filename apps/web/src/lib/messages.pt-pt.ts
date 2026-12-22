@@ -2810,6 +2810,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.guideLinesRemoved": "{count} linhas guia eliminadas",
   "status.alreadyWrapped": "Esta forma já está envolvida em torno de um cilindro. Anula essa operação ou recomeça a partir da forma plana.",
   "status.wrapNotThisOne": "{name} não pode ser envolvida. Retira a forma da seleção ou desagrupa-a primeiro, se for um conjunto.",
+  "status.wrapping": "A envolver. As malhas finas demoram alguns segundos …",
   "status.noteLimitReached": "Um projeto pode ter, no máximo, {count} notas",
   "status.noteMode": "Clica num objeto ou no plano de trabalho para colocar uma nota",
   "status.notesHidden": "Notas ocultas",
