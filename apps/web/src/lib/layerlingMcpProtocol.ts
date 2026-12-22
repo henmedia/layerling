@@ -441,13 +441,16 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
 /**
  * Validates `make_lid` parameters while preserving `normalizeLidOptions` numeric-string coercion.
  */
+const MCP_LID_SPLITS = ["none", "each", "custom", "doors"] as const;
+
 export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
   mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
-  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"], { allowNumericString: true });
+  mcpCheckEnum(params.split, MCP_LID_SPLITS, "split", { caseInsensitive: true });
+  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall", "gasketWidth", "gasketDepth", "gasketRise"], { allowNumericString: true });
   mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
   mcpCheckFiniteNumbers(
     params,
-    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "gasketWidth", "gasketDepth", "gasketRise", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
+    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
     { allowNumericString: true },
   );
 }
