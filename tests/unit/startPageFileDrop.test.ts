@@ -98,13 +98,34 @@ describe("files dropped on the start page", () => {
     const handle = { kind: "file", name: "house.lyl" };
     for (const asked of [() => Promise.resolve(handle), () => Promise.reject(new Error("no"))]) {
       const event = new Event("drop", { bubbles: true, cancelable: true });
-      Object.defineProperty(event, "dataTransfer", { value: { types: ["Files"], files: [file], items: [{ getAsFileSystemHandle: asked }] } });
+      Object.defineProperty(event, "dataTransfer", { value: { types: ["Files"], files: [file], items: [{ kind: "string" }, { kind: "file", getAsFileSystemHandle: asked }] } });
       act(() => void window.dispatchEvent(event));
       await act(async () => {});
     }
     expect(page.onFiles.mock.calls.map((call) => call[1])).toEqual([handle, undefined]);
     delete picker.showSaveFilePicker;
     delete picker.showOpenFilePicker;
+  });
+
+  it("keeps the sign from one element to the next and takes it down when the window is left", () => {
+    vi.useFakeTimers();
+    const page = mount(true);
+    fire("dragover", ["Files"]);
+    fire("dragleave", ["Files"]);
+    fire("dragover", ["Files"]);
+    act(() => void vi.advanceTimersByTime(500));
+    expect(page.over()).toBe(true);
+    fire("dragleave", ["Files"]);
+    act(() => void vi.advanceTimersByTime(500));
+    expect(page.over()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("forgets a drag of its own that never ended once the window loses the focus", () => {
+    mount(true);
+    fire("dragstart", ["Files"]);
+    act(() => void window.dispatchEvent(new Event("blur")));
+    expect(fire("dragover", ["Files"]).defaultPrevented).toBe(true);
   });
 
   it("does nothing while the editor is open", () => {

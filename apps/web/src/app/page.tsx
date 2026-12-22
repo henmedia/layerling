@@ -4690,7 +4690,19 @@ export default function Home() {
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
   openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
-  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => void importFilesFromDashboard(files, handle));
+  // One drop at a time, and none into a restore: each would add to the designs and open the editor on its own.
+  const dropBusyRef = useRef(false);
+  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => {
+    if (restoreBusyRef.current) {
+      setDashboardNotice(t("notice.restoreBackupRunning"));
+      return;
+    }
+    if (dropBusyRef.current) return;
+    dropBusyRef.current = true;
+    void importFilesFromDashboard(files, handle).finally(() => {
+      dropBusyRef.current = false;
+    });
+  });
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.

@@ -21,7 +21,8 @@ function carriesFiles(event: DragEvent) {
  */
 function droppedHandle(event: DragEvent, files: File[]): Promise<LylFileHandle | undefined> {
   if (files.length !== 1 || !/\.(lyl|skf)$/i.test(files[0].name) || !lylFileAccessSupported()) return Promise.resolve(undefined);
-  const item = event.dataTransfer?.items?.[0] as DroppedItem | undefined;
+  // The list can hold a text entry (the file's address) beside the file itself.
+  const item = Array.from(event.dataTransfer?.items ?? []).find((entry) => entry.kind === "file") as DroppedItem | undefined;
   const asked = item?.getAsFileSystemHandle?.();
   if (!asked) return Promise.resolve(undefined);
   return asked.then(
@@ -42,6 +43,12 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
   useEffect(() => {
     if (!enabled) return;
     let ownDrag = false;
+    let active = true;
+    let leaving: ReturnType<typeof setTimeout> | undefined;
+    const show = (over: boolean) => {
+      clearTimeout(leaving);
+      setDragging(over);
+    };
     const dialogOpen = () => Boolean(document.querySelector('[aria-modal="true"]'));
     const onDragStart = () => {
       ownDrag = true;
@@ -50,25 +57,33 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
     const onOwnDragEnd = () => {
       ownDrag = false;
     };
+    // The window lost the focus: a drag of its own that never ended is over, and no sign stays behind.
+    const onBlur = () => {
+      ownDrag = false;
+      show(false);
+    };
     const onDragOver = (event: DragEvent) => {
       if (ownDrag || !carriesFiles(event)) return;
       // A drop zone of its own further in (the font window's) has taken the drag already.
       if (event.defaultPrevented) {
-        setDragging(false);
+        show(false);
         return;
       }
       // Also with a dialog open, or the browser would open the file in place of the page.
       event.preventDefault();
       const blocked = dialogOpen();
       if (event.dataTransfer) event.dataTransfer.dropEffect = blocked ? "none" : "copy";
-      setDragging(!blocked);
+      show(!blocked);
     };
     const onDragLeave = (event: DragEvent) => {
-      // Only leaving the window itself has no element entered next.
-      if (!event.relatedTarget) setDragging(false);
+      // Leaving the window has no element entered next. Safari names none between elements either, so the sign
+      // waits for the drag to show up again before it goes.
+      if (event.relatedTarget) return;
+      clearTimeout(leaving);
+      leaving = setTimeout(() => setDragging(false), 150);
     };
     const onDrop = (event: DragEvent) => {
-      setDragging(false);
+      show(false);
       if (ownDrag || !carriesFiles(event)) {
         ownDrag = false;
         return;
@@ -78,8 +93,12 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
       if (dialogOpen()) return;
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (!files.length) return;
-      void droppedHandle(event, files).then((handle) => onFilesRef.current(files, handle));
+      void droppedHandle(event, files).then((handle) => {
+        // The start page may have been left while the handle was asked for.
+        if (active) onFilesRef.current(files, handle);
+      });
     };
+    window.addEventListener("blur", onBlur);
     window.addEventListener("dragstart", onDragStart);
     window.addEventListener("dragend", onOwnDragEnd);
     window.addEventListener("pointerdown", onOwnDragEnd, true);
@@ -88,6 +107,8 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
     window.addEventListener("dragleave", onDragLeave);
     window.addEventListener("drop", onDrop);
     return () => {
+      active = false;
+      window.removeEventListener("blur", onBlur);
       window.removeEventListener("dragstart", onDragStart);
       window.removeEventListener("dragend", onOwnDragEnd);
       window.removeEventListener("pointerdown", onOwnDragEnd, true);
@@ -95,7 +116,7 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
       window.removeEventListener("dragover", onDragOver);
       window.removeEventListener("dragleave", onDragLeave);
       window.removeEventListener("drop", onDrop);
-      setDragging(false);
+      show(false);
     };
   }, [enabled]);
 
