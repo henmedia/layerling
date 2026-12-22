@@ -3991,9 +3991,9 @@ export function LayerlingEditor({
     });
   }, []);
   useEffect(() => {
-    // Shift+F1 from anywhere in the editor, also while a field has the focus.
+    // Shift+F1 from anywhere in the editor, also while a field has the focus; not in presentation mode where it hides the popup and blocks clicks.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorKeysHeld()) return;
+      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorEditKeysHeld()) return;
       event.preventDefault();
       toggleInteractiveHelp();
     };
@@ -30814,7 +30814,7 @@ export function LayerlingEditor({
             onRemoveNote={sketchNotes.remove}
             fromMiddle={sketchFromMiddle}
             onAddPrimitive={addSketchPrimitive}
-            cruisePrimitive={sketchCruisePrimitive}
+            cruisePrimitive={presentationOn ? null : sketchCruisePrimitive}
             primitiveOptions={sketchShapeOptions}
             onAddArc={addSketchArc}
             onFreehandStroke={addSketchFreehand}
@@ -30962,13 +30962,13 @@ export function LayerlingEditor({
           initialSnap={snapGrid}
           initialWorkspace={workspaceSettings}
           workspaceSettingsKey={projectId ?? "local-workplane"}
-          cruiseAsset={historyViewState ? null : cruiseAsset}
-          carryIds={historyViewState ? null : carryIds}
+          cruiseAsset={historyViewState || presentationOn ? null : cruiseAsset}
+          carryIds={historyViewState || presentationOn ? null : carryIds}
           onCarryDrop={dropCarried}
           onCancelCruise={stopCruise}
           onAddShape={addShape}
-          onDropMyShape={historyViewState ? undefined : (id, point) => void insertMyShape(id, point).catch(noticeError)}
-          onDropFiles={historyViewState ? undefined : (files) => void dropFiles(files)}
+          onDropMyShape={historyViewState || presentationOn ? undefined : (id, point) => void insertMyShape(id, point).catch(noticeError)}
+          onDropFiles={historyViewState || presentationOn ? undefined : (files) => void dropFiles(files)}
           onMakeFitTest={() => void placeFitTest()}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
@@ -30979,7 +30979,7 @@ export function LayerlingEditor({
           onMirrorPreviewClear={clearMirrorPreview}
           onMirrorSelection={mirrorSelectionAcross}
           onSelectShape={selectShape}
-          onShapeContextMenu={historyViewState ? undefined : openShapeContextMenu}
+          onShapeContextMenu={historyViewState || presentationOn ? undefined : openShapeContextMenu}
           highlightIds={clearanceHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
@@ -31184,7 +31184,7 @@ export function LayerlingEditor({
           />
         )}
       </div>
-      {shapeContextMenu && toolbarMode === "geometry" ? (
+      {shapeContextMenu && toolbarMode === "geometry" && !presentationOn ? (
         <ShapeContextMenu
           x={shapeContextMenu.x}
           y={shapeContextMenu.y}
