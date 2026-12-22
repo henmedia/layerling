@@ -398,8 +398,9 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     if (!before || inputs.every((value, index) => Object.is(value, before[index]))) return;
     setDropped((current) => (current.length ? [] : current));
   }, [format, customWidth, customHeight, drawingWidth, corners]);
+  const primaryPointer = (event: React.PointerEvent) => event.isPrimary !== false && (event.pointerType !== "mouse" || event.button === 0);
   const addGrip = (event: React.PointerEvent) => {
-    if (busy) return;
+    if (busy || !primaryPointer(event)) return;
     const spot = pointerIn(pocketsRef.current, event);
     if (!spot) return;
     if (clickMode === "pocket") {
@@ -412,9 +413,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   };
   const moveGrip = (event: React.PointerEvent) => {
     if (!gripDrag) {
-      setHover(clickMode === "grip" ? pointerIn(pocketsRef.current, event) : null);
+      setHover(clickMode === "grip" && event.pointerType !== "touch" ? pointerIn(pocketsRef.current, event) : null);
       return;
     }
+    if (event.isPrimary === false) return;
     const moved = gripDrag.moved || Math.hypot(event.clientX - gripDrag.startX, event.clientY - gripDrag.startY) > CLICK_SLACK;
     if (!moved) return;
     const spot = pointerIn(pocketsRef.current, event);
@@ -422,8 +424,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     if (!gripDrag.moved) setGripDrag({ ...gripDrag, moved: true });
     change({ grips: settings.grips.map((grip) => (grip.id === gripDrag.id ? { ...grip, x: Math.round(spot.x * 10) / 10, y: Math.round(spot.y * 10) / 10 } : grip)) });
   };
-  const dropGrip = () => {
-    if (!gripDrag) return;
+  const dropGrip = (event?: React.PointerEvent) => {
+    if (!gripDrag || event?.isPrimary === false) return;
     if (!gripDrag.moved) change({ grips: settings.grips.filter((grip) => grip.id !== gripDrag.id) });
     setGripDrag(null);
   };
@@ -445,7 +447,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       data-testid="tool-insert-sheet"
       onPointerMove={moveCorner}
       onPointerUp={dropCorner}
-      onPointerCancel={dropCorner}
+      onPointerCancel={() => setDragged(null)}
       onLostPointerCapture={dropCorner}
     >
       <rect x={room.left - handle} y={room.top - handle} width={room.right - room.left + 2 * handle} height={room.bottom - room.top + 2 * handle} fill="#9aa1a8" opacity={0.35} />
@@ -459,7 +461,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           cy={corner.y}
           r={handle}
           onPointerDown={(event) => {
-            if (busy) return;
+            if (busy || !primaryPointer(event)) return;
             capturePointer(event.currentTarget, event.pointerId);
             setDragged({ index, corners: shownCorners });
           }}
@@ -475,7 +477,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       onPointerMove={moveGrip}
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
-      onPointerCancel={dropGrip}
+      onPointerCancel={() => setGripDrag(null)}
       onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} />
@@ -504,7 +506,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
             // While pockets are taken out, a click goes through a recess to the pocket under it.
             pointerEvents={clickMode === "pocket" ? "none" : undefined}
             onPointerDown={(event) => {
-              if (busy) return;
+              if (busy || !primaryPointer(event)) return;
               event.stopPropagation();
               capturePointer(event.currentTarget, event.pointerId);
               setHover(null);
