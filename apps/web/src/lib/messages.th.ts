@@ -2684,7 +2684,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "ไฟล์ .mtl มีแค่สี เลือกมาพร้อมกับไฟล์ .obj ของมัน",
   "status.importZipEmpty": "ZIP ไม่มีไฟล์ที่ layerling นำเข้าได้",
   "status.importZipUnreadable": "เปิด ZIP ไม่ได้",
-  "status.import3mfPainted": "ผิวหน้าใน {name} ถูกระบายสีในสไลเซอร์ layerling ไม่อ่านการระบายสีนั้น ชิ้นส่วนจะเข้ามาเป็นสีของเส้นพลาสติก",
   "heightColours.title": "เปลี่ยนสีตามความสูง",
   "heightColours.ask": "{name} เปลี่ยนเส้นพลาสติกที่ความสูงเหล่านี้ นับจากแท่นพิมพ์ขึ้นไป: {heights} ต้องการตัดตรงนั้นเป็นชิ้นงานต่อสีไหม ถ้าไม่ตัด จะเข้ามาเป็นสีเดียวเหมือนเดิม",
   "heightColours.cut": "ตัดแยกตามสี",

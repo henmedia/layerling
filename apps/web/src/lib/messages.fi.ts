@@ -2684,7 +2684,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": ".mtl-tiedosto sisältää vain värit. Valitse se yhdessä vastaavan .obj-tiedoston kanssa.",
   "status.importZipEmpty": "ZIP-paketti ei sisällä tiedostoja, joita layerling voisi tuoda",
   "status.importZipUnreadable": "ZIP-pakettia ei voitu avata",
-  "status.import3mfPainted": "Tiedoston {name} pintoja on maalattu viipalointiohjelmassa; layerling ei lue tätä maalausta, vaan osat tulevat filamenttinsa värisinä.",
   "heightColours.title": "Värinvaihdot korkeuden mukaan",
   "heightColours.ask": "{name} vaihtaa filamenttia näillä korkeuksilla alustasta alkaen: {heights}. Leikataanko se näistä kohdista omiksi kappaleikseen väreittäin? Ilman leikkausta se tuodaan yksivärisenä kuten ennenkin.",
   "heightColours.cut": "Leikkaa väreihin",

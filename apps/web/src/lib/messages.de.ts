@@ -2697,7 +2697,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.importMtlAlone": "Eine .mtl-Datei enthält nur Farben. Wähle sie zusammen mit der passenden .obj aus.",
   "status.importZipEmpty": "Im ZIP liegt keine Datei, die layerling importieren kann",
   "status.importZipUnreadable": "Das ZIP ließ sich nicht öffnen",
-  "status.import3mfPainted": "In {name} sind Flächen im Slicer bemalt; diese Bemalung liest layerling nicht, die Teile kommen in der Farbe ihres Filaments.",
   "heightColours.title": "Farbwechsel nach Höhe",
   "heightColours.ask": "{name} wechselt das Filament in diesen Höhen, vom Druckbett aufwärts: {heights}. Dort in einen Körper je Farbe zerschneiden? Sonst kommt es wie bisher in einer Farbe.",
   "heightColours.cut": "In Farben zerschneiden",

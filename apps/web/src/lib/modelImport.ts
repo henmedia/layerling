@@ -230,7 +230,6 @@ export async function importModelFiles(
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         // The same words fit a 3MF whose object has a colour at almost every point (#1867).
         if ("droppedColors" in colored && colored.droppedColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
-        if ("painted" in colored && colored.painted > 0) result.notes.push(t("status.import3mfPainted", { name: file.name }));
         // Colour changes by height (Discussion #2108): asked whether to cut the bodies there into a band per colour.
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {
@@ -240,8 +239,16 @@ export async function importModelFiles(
           let uncut = 0;
           for (const [shapeIndex, part] of colored.shapes.entries()) {
             const plan = colored.heightChanges.get(shapeIndex);
-            const bands = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
-            if (plan && !bands) uncut += 1;
+            const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
+            if (plan && !cut) uncut += 1;
+            // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
+            const rebasePaintStrokes = cut && part.paint?.length ? (await import("@/lib/paintMesh")).rebasePaintStrokes : null;
+            const bands = cut && rebasePaintStrokes
+              ? cut.map((band) => {
+                const paint = rebasePaintStrokes(part.paint!, part, band);
+                return paint.length ? { ...band, paint } : { ...band, paint: undefined };
+              })
+              : cut;
             shapes.push(...(bands ?? [part]));
           }
           if (uncut) result.notes.push(t("status.importHeightBandsUncut", { name: file.name, count: uncut }));

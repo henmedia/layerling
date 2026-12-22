@@ -2697,7 +2697,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.importMtlAlone": "Een .mtl-bestand bevat alleen kleuren. Selecteer het samen met het bijbehorende .obj-bestand.",
   "status.importZipEmpty": "De ZIP bevat geen bestand dat layerling kan importeren",
   "status.importZipUnreadable": "De ZIP kon niet worden geopend",
-  "status.import3mfPainted": "Vlakken in {name} zijn in de slicer beschilderd; layerling leest die beschildering niet, de delen komen binnen in de kleur van hun filament.",
   "heightColours.title": "Kleurwissels op hoogte",
   "heightColours.ask": "{name} wisselt van filament op deze hoogtes, vanaf het bed omhoog: {heights}. Daar in een lichaam per kleur snijden? Anders komt het zoals voorheen in één kleur binnen.",
   "heightColours.cut": "In kleuren snijden",

@@ -2652,7 +2652,6 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": ".mtl 檔案只儲存顏色。請連同它的 .obj 一起選取。",
   "status.importZipEmpty": "此 ZIP 中沒有 layerling 可匯入的檔案",
   "status.importZipUnreadable": "無法開啟此 ZIP",
-  "status.import3mfPainted": "{name} 中的面在切片軟體裡塗過色；layerling 不讀取這些塗色，部件會以其線材顏色匯入。",
   "heightColours.title": "依高度換色",
   "heightColours.ask": "{name} 在這些高度更換線材（從熱床往上）：{heights}。要在這些位置切成每種顏色一個實體嗎？不切的話，會像以前一樣以單一顏色匯入。",
   "heightColours.cut": "依顏色切開",

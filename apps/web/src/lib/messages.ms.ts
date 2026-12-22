@@ -2684,7 +2684,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "Fail .mtl hanya mengandungi warna. Pilih bersama fail .obj.",
   "status.importZipEmpty": "ZIP tidak mengandungi fail yang boleh diimport oleh Layerling",
   "status.importZipUnreadable": "ZIP tidak dapat dibuka",
-  "status.import3mfPainted": "Permukaan dalam {name} telah diwarnakan dalam slicer; Layerling tidak membaca warna tersebut, jadi bahagian diimport mengikut warna filamennya.",
   "heightColours.title": "Perubahan warna mengikut ketinggian",
   "heightColours.ask": "{name} menukar filamen pada ketinggian berikut, bermula dari Platform: {heights}. Potong di situ menjadi satu badan bagi setiap warna? Jika tidak, ia akan diimport dalam satu warna seperti biasa.",
   "heightColours.cut": "Potong mengikut warna",

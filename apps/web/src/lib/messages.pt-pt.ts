@@ -2684,7 +2684,6 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": "Um ficheiro .mtl contém apenas cores. Seleciona-o em conjunto com o respetivo .obj.",
   "status.importZipEmpty": "O ZIP não contém nenhum ficheiro que o layerling possa importar",
   "status.importZipUnreadable": "Não foi possível abrir o ZIP",
-  "status.import3mfPainted": "As faces de {name} foram pintadas no programa de preparação da impressão; o layerling não lê essa pintura e importa as peças com a cor do respetivo filamento.",
   "heightColours.title": "Mudanças de cor por altura",
   "heightColours.ask": "{name} muda de filamento a estas alturas, a partir da base: {heights}. Cortar aí num corpo por cor? Sem isso, entra numa única cor, como antes.",
   "heightColours.cut": "Cortar por cores",

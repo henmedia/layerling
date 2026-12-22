@@ -120,7 +120,7 @@ Creating
 - `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), `brick`, `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille`, `sketch`.
 - `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity), `reference_image`.
 - `sweep_sketch`, `loft_sketches`, `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
-- `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
+- `import_file` (STL, OBJ, 3MF with its slicer paint, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
 - `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - reusable shapes; `new_design_from_selection` - copy selection into a new design.
 
 Changing and placing

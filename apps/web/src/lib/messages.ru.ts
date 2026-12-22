@@ -2867,7 +2867,6 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "Файл .mtl содержит только цвета. Выберите его вместе с соответствующим .obj.",
   "status.importZipEmpty": "В ZIP нет файлов, которые layerling может импортировать",
   "status.importZipUnreadable": "Не удалось открыть ZIP",
-  "status.import3mfPainted": "Грани в {name} были раскрашены в слайсере; layerling не читает эту раскраску — детали импортируются в цвете своего филамента.",
   "heightColours.title": "Смена цвета по высоте",
   "heightColours.ask": "{name} меняет филамент на этих высотах, снизу от стола: {heights}. Разрезать его там на тело для каждого цвета? Иначе он загрузится одним цветом, как раньше.",
   "heightColours.cut": "Разрезать по цветам",

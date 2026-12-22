@@ -2684,7 +2684,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": ".mtl 파일에는 색상 정보만 들어 있습니다. .obj 파일과 함께 선택하세요.",
   "status.importZipEmpty": "ZIP 파일에 layerling에서 가져올 수 있는 파일이 없습니다.",
   "status.importZipUnreadable": "ZIP 파일을 열 수 없습니다.",
-  "status.import3mfPainted": "{name} 파일의 면은 슬라이서에서 도색되었습니다. layerling은 도색 정보를 읽지 않으므로 각 파트는 필라멘트 색상으로 불러와집니다.",
   "heightColours.title": "높이별 색상 변경",
   "heightColours.ask": "{name} 모델은 바닥에서부터 다음 높이에서 필라멘트가 바뀝니다: {heights}. 이 높이에서 분할하여 색상별 바디로 나누시겠습니까? 나누지 않으면 이전처럼 한 가지 색상으로 불러옵니다.",
   "heightColours.cut": "색상별로 분할",

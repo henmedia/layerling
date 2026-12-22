@@ -2692,7 +2692,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.importMtlAlone": ".mtlファイルには色しか含まれていません。対応する.objと一緒に選択してください。",
   "status.importZipEmpty": "このZIPにはlayerlingが読みこめるファイルがありません",
   "status.importZipUnreadable": "ZIPを開けませんでした",
-  "status.import3mfPainted": "{name}の面はスライサーでペイントされています。layerlingはそのペイントを読みこまないため、パーツはフィラメントの色で読みこまれます。",
   "heightColours.title": "高さによる色の切り替え",
   "heightColours.ask": "{name}は、ベッドからの高さ {heights} でフィラメントが変わります。そこで色ごとのボディに切り分けますか？切り分けない場合、これまでどおり1色で読みこまれます。",
   "heightColours.cut": "色ごとに切り分ける",

@@ -2758,7 +2758,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importMtlAlone": "קובץ .mtl מכיל רק צבעים. יש לבחור אותו יחד עם ה-.obj שלו.",
   "status.importZipEmpty": "ה-ZIP לא מכיל קובץ ש-layerling יכול לייבא",
   "status.importZipUnreadable": "לא ניתן היה לפתוח את ה-ZIP",
-  "status.import3mfPainted": "פאות ב-{name} נצבעו בסלייסר; layerling לא קורא את הצביעה הזו, החלקים נכנסים בצבע הפילמנט שלהם.",
   "heightColours.title": "החלפת צבע לפי גובה",
   "heightColours.ask": "{name} מחליף פילמנט בגבהים האלה, מהמשטח כלפי מעלה: {heights}. לחתוך אותו שם לגוף לכל צבע? בלי זה הוא נכנס בצבע אחד, כמו קודם.",
   "heightColours.cut": "חיתוך לצבעים",

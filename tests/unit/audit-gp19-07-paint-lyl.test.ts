@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { unzipSync } from "fflate";
 import { closeSeams, meshIsClosed } from "@/lib/paintMesh";
+import { paintStrokeCuts } from "@/lib/paint";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -156,6 +157,11 @@ describe("audit gp19-07: paint_object MCP cut status parity", () => {
     const paintStart = editor.indexOf('if (command.action === "paint_object")');
     expect(paintStart).toBeGreaterThan(-1);
     const block = editor.slice(paintStart, paintStart + 7500);
-    expect(block).toContain('laid.cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps")');
+    // The modes that cut nothing (fill, gaps and the faces read from a slicer's 3MF) are named once, in paintStrokeCuts.
+    expect(block).toContain("laid.cut || !strokes.some(paintStrokeCuts)");
+    expect(paintStrokeCuts({ mode: "fill" })).toBe(false);
+    expect(paintStrokeCuts({ mode: "gaps" })).toBe(false);
+    expect(paintStrokeCuts({ mode: "faces" })).toBe(false);
+    expect(paintStrokeCuts({ mode: "circle" })).toBe(true);
   });
 });

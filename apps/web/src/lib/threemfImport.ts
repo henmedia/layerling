@@ -1,7 +1,11 @@
 import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 import { importedMeshName, importedShapeFromTriangleSoup, type MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
-import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
+import { FALLBACK_PART_COLORS, normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
+import type { PaintStroke, PaintVec3 } from "@/lib/paint";
+import { closeSeams } from "@/lib/meshSeams";
+import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { PAINT_MAX_FACE_COUNT, paintFaceRuns, slicerPaintPieces } from "@/lib/slicerPaint";
 
 // ---------------------------------------------------------------------------
 // 3MF spec: https://github.com/3MFConsortium/spec_core/blob/master/3MF%20Core%20Specification.md
@@ -79,7 +83,8 @@ type FastTriangles = {
   count: number;
   pid: Array<string | null> | null;
   p1: Array<string | null> | null;
-  paintedMask: Uint8Array | null;
+  /** The slicer's paint of the triangles that have some (`paint_color`, else `slic3rpe:mmu_segmentation`), by triangle. */
+  paint: Map<number, string> | null;
 };
 
 /** One model file of the package, with its objects by id and the millimetres one of its units is long. */
@@ -103,6 +108,12 @@ export type ThreeMfReadOptions = {
   ignoreUnit?: boolean;
   /** The file kept in a saved design: a number left out counts as 0, as when it was imported, so the design still opens. */
   saved?: boolean;
+  /**
+   * Read the faces painted in the slicer (slicerPaint.ts): a painted triangle is split as the slicer split it, and each
+   * piece keeps the colour of its filament. Only an import does: a design rebuilds a body from its kept file as it was
+   * read before, and a body that came with paint carries its own mesh.
+   */
+  paint?: boolean;
 };
 
 /** How deep components may nest before we assume a loop. */
@@ -257,7 +268,7 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
   let v = new Int32Array(cap * 3);
   let pid: Array<string | null> | null = null;
   let p1: Array<string | null> | null = null;
-  let paintedMask: Uint8Array | null = null;
+  let paint: Map<number, string> | null = null;
   let count = 0;
   let at = from;
   while (at < to) {
@@ -272,7 +283,8 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
     let seenV1 = false, seenV2 = false, seenV3 = false, seenPid = false, seenP1 = false;
     let triPid: string | null = null;
     let triP1: string | null = null;
-    let triPainted = false;
+    let triPaint: string | null = null;
+    let triPrusaPaint: string | null = null;
     let closed = false;
     while (at < to) {
       while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
@@ -320,11 +332,10 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
         if (seenP1) return null;
         seenP1 = true;
         triP1 = xml.slice(valStart, valEnd);
-      } else if (
-        (nameLen === 11 && n0 === 112 && xml.startsWith("paint_color", nameStart))
-        || (nameLen === 25 && n0 === 115 && xml.startsWith("slic3rpe:mmu_segmentation", nameStart))
-      ) {
-        triPainted = true;
+      } else if (nameLen === 11 && n0 === 112 && xml.startsWith("paint_color", nameStart)) {
+        triPaint = xml.slice(valStart, valEnd);
+      } else if (nameLen === 25 && n0 === 115 && xml.startsWith("slic3rpe:mmu_segmentation", nameStart)) {
+        triPrusaPaint = xml.slice(valStart, valEnd);
       }
     }
     if (!closed) return null;
@@ -333,11 +344,6 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
       const nextV = new Int32Array(cap * 3);
       nextV.set(v);
       v = nextV;
-      if (paintedMask) {
-        const nextM = new Uint8Array(cap);
-        nextM.set(paintedMask);
-        paintedMask = nextM;
-      }
     }
     v[count * 3] = v1;
     v[count * 3 + 1] = v2;
@@ -354,13 +360,15 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
     } else if (p1) {
       p1.push(null);
     }
+    // Bambu Studio's attribute first, as it reads only that one; PrusaSlicer's where it is the only one.
+    const triPainted = triPaint || triPrusaPaint;
     if (triPainted) {
-      if (!paintedMask) paintedMask = new Uint8Array(cap);
-      paintedMask[count] = 1;
+      if (!paint) paint = new Map();
+      paint.set(count, triPainted);
     }
     count += 1;
   }
-  return { v, count, pid, p1, paintedMask };
+  return { v, count, pid, p1, paint };
 }
 
 /**
@@ -757,7 +765,15 @@ type ColoredTriangles = {
   /** Je Dreieck: Schluessel der Farbe ("" = keine), Farbe, Bezeichnung. */
   keys: string[];
   colors: Map<string, { color?: string; label?: string }>;
+  /** Triangles painted in the slicer, apart from those with a colour of their own (that colour counts). */
   painted: number;
+  /**
+   * Only with the slicer's paint read (ThreeMfReadOptions.paint): per triangle the key of the colour painted on it, ""
+   * where none is. The key is one of `colors`, as `keys` are.
+   */
+  paints: string[] | null;
+  /** The objects in the build (as `items` count them) with a painted triangle split into smaller ones. */
+  refined: Set<number>;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -902,6 +918,18 @@ function extractObjectMesh(
     const color = slicer?.colors[extruder - 1];
     return color ? { key: `rgb:${color}`, color } : { key: `filament:${extruder}`, color: undefined };
   };
+  /**
+   * The key of the colour a piece of a painted triangle is painted in (slicerPaint.ts), "" for none: filament 0 is that of
+   * the part, and so is one past the project's filaments, as the slicer takes it (clamp_paint_state).
+   */
+  const filamentColors = slicer?.colors ?? [];
+  const paintKeyOf = (filament: number) => {
+    if (!filament || (filamentColors.length && filament > filamentColors.length)) return "";
+    const color = filamentColors[filament - 1];
+    const key = color ? `rgb:${color}` : `filament:${filament}`;
+    if (!out.colors.has(key)) out.colors.set(key, { color });
+    return key;
+  };
 
   // The slicer's volume of each triangle, looked up once: the first entry whose range holds it, as find() gave,
   // using disjoint-set next-unfilled jumps so each triangle is assigned at most once (O(V + T) instead of O(V * T)).
@@ -932,6 +960,10 @@ function extractObjectMesh(
       }
     }
   }
+  // One corner, turned to layerling's Y up: from the list when every vertex was turned, else turned now (sparse objects).
+  const cornerAt = (index: number): [number, number, number] => (vertices
+    ? [vertices[index * 3], vertices[index * 3 + 1], vertices[index * 3 + 2]]
+    : transformVertexAt(index));
   const objectOwn = colorFor(objectPid, objectPindex);
   // A slicer often repeats one material on thousands of adjacent faces. Cache
   // only the explicit material. The volume's extruder can change on each face.
@@ -942,14 +974,14 @@ function extractObjectMesh(
     let v1: number, second: number, third: number;
     let trianglePid: string | null;
     let p1: string | null;
-    let hasPaint: boolean;
+    let paintText: string | null;
     if (fastT) {
       v1 = fastT.v[i * 3];
       second = fastT.v[i * 3 + 1];
       third = fastT.v[i * 3 + 2];
       trianglePid = fastT.pid ? fastT.pid[i] : null;
       p1 = fastT.p1 ? fastT.p1[i] : null;
-      hasPaint = fastT.paintedMask ? fastT.paintedMask[i] === 1 : false;
+      paintText = fastT.paint?.get(i) ?? null;
     } else {
       const el = triangleEls![i];
       v1 = requiredAttrNumber(el, "v1", part.saved);
@@ -957,7 +989,7 @@ function extractObjectMesh(
       third = requiredAttrNumber(el, "v3", part.saved);
       trianglePid = el.getAttribute("pid");
       p1 = el.getAttribute("p1");
-      hasPaint = el.hasAttribute("paint_color") || el.hasAttribute("slic3rpe:mmu_segmentation");
+      paintText = el.getAttribute("paint_color") || el.getAttribute("slic3rpe:mmu_segmentation") || null;
     }
     const v2 = mirrored ? third : second;
     const v3 = mirrored ? second : third;
@@ -970,6 +1002,44 @@ function extractObjectMesh(
     const volume = volumeOf && volumeOf[i] >= 0 ? volumes![volumeOf[i]] : undefined;
     if (volume?.skip) continue;
     if (out.positions.length >= MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
+
+    // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
+    // dem Slicer-Projekt.
+    if (trianglePid !== previousPid || p1 !== previousP1) {
+      previousPid = trianglePid;
+      previousP1 = p1;
+      own = trianglePid === null && p1 === null
+        ? objectOwn
+        : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
+    }
+    const found = own ?? extruderFor(volume);
+    const key = found?.key ?? "";
+    if (found && !out.colors.has(key)) out.colors.set(key, { color: found.color, label: found.label });
+    // Bemalt zaehlt nur, wo das Dreieck keine eigene Farbe traegt: layerling schreibt zur Farbe auch die Bemalung (#1308).
+    const painted = Boolean(paintText) && !(trianglePid && own);
+    if (painted) out.painted += 1;
+    // The paint, read: the pieces the slicer split the triangle into, each in its filament's colour. Corners in the file's
+    // order, as the slicer split them; a piece is turned round as the whole triangle is.
+    const pieces = painted && out.paints ? slicerPaintPieces(paintText, [...cornerAt(v1), ...cornerAt(second), ...cornerAt(third)]) : null;
+    const pieceKeys = pieces?.pieces.map((piece) => {
+      const paintKey = paintKeyOf(piece.filament);
+      // Painted in the colour the part has anyway: no paint to keep.
+      return paintKey === key ? "" : paintKey;
+    });
+    if (pieces && pieceKeys && pieces.split && pieceKeys.some((paintKey) => paintKey !== pieceKeys[0])) {
+      out.refined.add(context.item);
+      pieces.pieces.forEach(({ corners }, index) => {
+        out.positions.push(
+          corners[0], corners[1], corners[2],
+          ...(mirrored ? [corners[6], corners[7], corners[8], corners[3], corners[4], corners[5]] : [corners[3], corners[4], corners[5], corners[6], corners[7], corners[8]]),
+        );
+        out.items.push(context.item);
+        out.keys.push(key);
+        out.paints!.push(pieceKeys[index]);
+      });
+      if (out.positions.length > MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
+      continue;
+    }
     if (vertices) {
       out.positions.push(
         vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
@@ -983,22 +1053,9 @@ function extractObjectMesh(
       out.positions.push(p1c[0], p1c[1], p1c[2], p2c[0], p2c[1], p2c[2], p3c[0], p3c[1], p3c[2]);
     }
     out.items.push(context.item);
-
-    // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
-    // dem Slicer-Projekt.
-    if (trianglePid !== previousPid || p1 !== previousP1) {
-      previousPid = trianglePid;
-      previousP1 = p1;
-      own = trianglePid === null && p1 === null
-        ? objectOwn
-        : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
-    }
-    const found = own ?? extruderFor(volume);
-    // Bemalt zaehlt nur, wo das Dreieck keine eigene Farbe traegt: layerling schreibt zur Farbe auch die Bemalung (#1308).
-    if (!(trianglePid && own) && hasPaint) out.painted += 1;
-    const key = found?.key ?? "";
     out.keys.push(key);
-    if (found && !out.colors.has(key)) out.colors.set(key, { color: found.color, label: found.label });
+    // A triangle in one colour stays one triangle, split by the slicer or not.
+    out.paints?.push(pieceKeys?.[0] ?? "");
   }
 }
 
@@ -1010,7 +1067,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0 };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1198,7 +1255,7 @@ export type ThreeMfImportResult = {
   split: boolean;
   /** Wie viele Objekte im Bauraum Dreiecke beitragen. */
   objects: number;
-  /** Dreiecke, die im Slicer bemalt wurden - deren Farben liest layerling nicht. */
+  /** Triangles painted in the slicer: their paint comes in as paint on their body (withSlicerPaint). */
   painted: number;
   /** Zu viele Farben in einem Objekt (ein Farbverlauf): es kam ohne sie als ein Koerper (#1867). */
   droppedColors: boolean;
@@ -1292,30 +1349,84 @@ function itemLabel(name: string | undefined) {
 }
 
 /**
+ * A body's triangles and their paint (one key per triangle) as the body is to carry them. Where the slicer split painted
+ * triangles (`refined`), the smaller pieces meet an unsplit neighbour in the middle of its side, at a corner that is not
+ * one of the neighbour's: the neighbour is split there too (closeSeams), so the mesh is closed again for the kernel, the
+ * print check and the paint. Each face keeps the paint of the triangle it came from.
+ */
+function sealedPaintedTriangles(positions: number[], paints: string[], refined: boolean): { positions: number[]; paints: string[] } {
+  if (!refined) return { positions, paints };
+  const faces = new Uint32Array(positions.length / 3);
+  for (let index = 0; index < faces.length; index += 1) faces[index] = index;
+  const sealed = closeSeams(positions, faces, 1e-6);
+  const soup = new Array<number>(sealed.faces.length * 3);
+  for (let at = 0; at < sealed.faces.length; at += 1) {
+    const corner = sealed.faces[at] * 3;
+    soup[at * 3] = sealed.positions[corner];
+    soup[at * 3 + 1] = sealed.positions[corner + 1];
+    soup[at * 3 + 2] = sealed.positions[corner + 2];
+  }
+  return { positions: soup, paints: sealed.source.map((face) => paints[face]) };
+}
+
+/**
+ * A body with the paint the slicer gave its faces (`paints`, one key per face of its mesh, "" where none is) as strokes
+ * of faces (paint.ts), one per colour in the order the colours come. A filament whose colour the file does not give
+ * takes one of the colours of parts by its number. Such a body carries its mesh itself: rebuilt from the kept file, as
+ * a design does with a single body, it would not be split where the paint needs it.
+ */
+function withSlicerPaint(shape: WorkplaneShape, paints: readonly string[] | null, colors: ReadonlyMap<string, { color?: string }>): WorkplaneShape {
+  if (!paints?.some(Boolean) || paints.length !== shape.importedMesh?.triangleCount || paints.length > PAINT_MAX_FACE_COUNT) return shape;
+  const facesOf = new Map<string, number[]>();
+  paints.forEach((key, face) => {
+    if (!key) return;
+    let faces = facesOf.get(key);
+    if (!faces) facesOf.set(key, (faces = []));
+    faces.push(face);
+  });
+  // Made here as normalizePaintStroke keeps them (the same fields in the same order, the size to 4 places), not through
+  // it: paint.ts would load the editor's meshes with it, which an import has no need of.
+  const size = [shapeWidth(shape), shape.height, shapeDepth(shape)].map((entry) => Number(Math.max(1e-4, entry).toFixed(4))) as PaintVec3;
+  const strokes = [...facesOf].map(([key, faces]): PaintStroke => {
+    const filament = Number(key.slice("filament:".length));
+    const color = colors.get(key)?.color ?? FALLBACK_PART_COLORS[(Math.max(1, filament) - 1) % FALLBACK_PART_COLORS.length];
+    return { mode: "faces", color, size: [...size], faces: paintFaceRuns(faces), faceCount: paints.length };
+  });
+  return { ...shape, paint: strokes, importedMesh: { ...shape.importedMesh, sourceFormat: "json" } };
+}
+
+/**
  * Eine 3MF wird zu einem Koerper je Objekt im Bauraum und darin je Farbe, alle
  * an ihrem Platz zueinander. Die Farbe kommt aus der Datei selbst
  * (`basematerials`, `m:colorgroup`, auch je Dreieck - so schreibt layerling)
  * oder aus dem Filament, das Bambu Studio, OrcaSlicer oder PrusaSlicer einem
  * Objekt oder Teil zugewiesen hat. Ein Objekt in einer Farbe bleibt ein
- * Koerper wie bisher.
+ * Koerper wie bisher. Faces painted in the slicer become paint on their body (withSlicerPaint): a body stays one body
+ * whatever is painted on it.
  */
 export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, placement: MeshPlacement = {}): ThreeMfImportResult {
-  const triangles = readPackage(buffer);
-  const oneBody = (positions: number[], item: number, key: string, leftAlone: boolean, droppedColors: boolean): ThreeMfImportResult => {
+  const triangles = readPackage(buffer, { paint: true });
+  // The paint of each triangle, when any triangle has some.
+  const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
+  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftAlone: boolean, droppedColors: boolean): ThreeMfImportResult => {
+    const { positions, paints: bodyPaints } = rawPaints
+      ? sealedPaintedTriangles(rawPositions, rawPaints, triangles.refined.has(item))
+      : { positions: rawPositions, paints: null };
     // Named as the file it is, not as an STL (the mesh reader's own words).
     if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
     const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
     const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
     const color = triangles.colors.get(key)?.color;
     const heightChanges = heightPlans(triangles, [{ item, positions, color: color ?? whole.color }]);
-    return { shapes: [color ? { ...whole, color } : whole], split: false, objects: 1, painted: triangles.painted, droppedColors, heightChanges };
+    const shape = withSlicerPaint(color ? { ...whole, color } : whole, bodyPaints, triangles.colors);
+    return { shapes: [shape], split: false, objects: 1, painted: triangles.painted, droppedColors, heightChanges };
   };
   // Uniform files need neither the colour sets nor a reference to a group per
   // triangle. Test both item and colour, including the empty (unassigned) colour.
   const firstItem = triangles.items[0];
   const firstKey = triangles.keys[0];
   if (triangles.keys.every((key, index) => key === firstKey && triangles.items[index] === firstItem)) {
-    return oneBody(triangles.positions, firstItem, firstKey, false, false);
+    return oneBody(triangles.positions, paints, firstItem, firstKey, false, false);
   }
   // Ein Objekt mit einem Farbverlauf kommt ohne seine Farben, als ein Koerper.
   const keysIn = new Map<number, Set<string>>();
@@ -1349,10 +1460,15 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     groupOf[index] = positions;
   });
   // A file of one body in one colour is taken as it was read: its triangles are not copied into a group first
-  // (36 MB for half a million triangles, thrown away at once).
+  // (36 MB for half a million triangles, thrown away at once). The paint of a group's triangles goes with them.
+  const paintsOfGroup = new Map<number[], string[]>();
   if (order.length > 1) {
     groupOf.forEach((positions, index) => {
       for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
+      if (!paints) return;
+      let own = paintsOfGroup.get(positions);
+      if (!own) paintsOfGroup.set(positions, (own = []));
+      own.push(paints[index]);
     });
   }
   // A part with no size (a marker whose triangles all fell onto one point or line) would stop the whole file with
@@ -1373,13 +1489,19 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     // file again (a design rebuilt from the saved file) would take the left-out parts back in.
     const leftAlone = byGroup.size > 1;
     const positions = leftAlone ? byGroup.get(`${order[0].item}|${order[0].key}`)! : triangles.positions;
-    return oneBody(positions, order[0].item, order[0].key, leftAlone, droppedColors);
+    return oneBody(positions, leftAlone ? paintsOfGroup.get(positions) ?? null : paints, order[0].item, order[0].key, leftAlone, droppedColors);
   }
+  // Each part's triangles, its painted ones sealed to their neighbours.
+  const sealed = order.map(({ item, key }) => {
+    const positions = byGroup.get(`${item}|${key}`)!;
+    const own = paintsOfGroup.get(positions);
+    return own?.some(Boolean) ? sealedPaintedTriangles(positions, own, triangles.refined.has(item)) : { positions, paints: null };
+  });
   const seenIn = new Map<number, number>();
   // The parts are named after the file as one body would be; that body itself is not built.
   const shapes = placeColoredParts(
     importedMeshName(fileName, "3mf"),
-    order.map(({ item, key }) => {
+    order.map(({ item, key }, index) => {
       const found = triangles.colors.get(key);
       const nth = (seenIn.get(item) ?? 0) + 1;
       seenIn.set(item, nth);
@@ -1388,11 +1510,11 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
       const label = objects > 1
         ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
         : found?.label;
-      return { color: found?.color, label, positions: byGroup.get(`${item}|${key}`)! };
+      return { color: found?.color, label, positions: sealed[index].positions };
     }),
     (positions) => importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf"),
     placement,
-  );
-  const heightChanges = heightPlans(triangles, order.map(({ item, key }, index) => ({ item, positions: byGroup.get(`${item}|${key}`)!, color: shapes[index].color })));
+  ).map((shape, index) => withSlicerPaint(shape, sealed[index].paints, triangles.colors));
+  const heightChanges = heightPlans(triangles, order.map(({ item }, index) => ({ item, positions: sealed[index].positions, color: shapes[index].color })));
   return { shapes, split: true, objects, painted: triangles.painted, droppedColors, heightChanges };
 }
