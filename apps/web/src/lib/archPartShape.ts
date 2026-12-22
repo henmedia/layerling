@@ -630,17 +630,41 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   return { closed, open };
 }
 
+/** How far (mm) each closed piece of a part grows on every side where pieces only touch (see unionArchPartShells). */
+const ARCH_PART_TOUCH_OVERLAP = 1e-3;
+
+/** The shell's points with the shell grown by `grow` on every side of its box, scaled about its middle per axis. */
+function grownPoints(points: readonly number[], grow: number) {
+  if (grow <= 0) return points;
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < points.length; i += 1) {
+    min[i % 3] = Math.min(min[i % 3], points[i]);
+    max[i % 3] = Math.max(max[i % 3], points[i]);
+  }
+  const middle = min.map((value, axis) => (value + max[axis]) / 2);
+  const scale = min.map((value, axis) => (max[axis] - value > 1e-9 ? 1 + (2 * grow) / (max[axis] - value) : 1));
+  return points.map((value, i) => middle[i % 3] + (value - middle[i % 3]) * scale[i % 3]);
+}
+
 /**
- * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Nine
- * numbers per triangle.
+ * The joined body: `positions` its triangles, nine numbers each, as the view draws them; `points` and `corners` the same
+ * body as the kernel made it, its triangles sharing their points; `open` the triangles of the pieces left open.
  */
-export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false): { positions: Float32Array; open: number[] } | null {
+type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: Uint32Array; open: number[] };
+
+/**
+ * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
+ * pieces only touch (a dormer's roof resting on its walls), they are joined again, each grown by
+ * ARCH_PART_TOUCH_OVERLAP, so that the body is one piece (#2899).
+ */
+export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false): JoinedArchPart | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
-  try {
+  /** The shells, each grown by `grow` on every side, joined and trimmed; with how many pieces of volume it is in. */
+  const unite = (grow: number) => {
     const solids = [];
     for (const shell of closed) {
-      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(shell.points), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(grownPoints(shell.points, grow)), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
       mesh.merge();
       try {
         const solid = runtime.Manifold.ofMesh(mesh);
@@ -662,23 +686,36 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
     // Bricks that only touch along a line (rings of different counts) leave shells without volume; they are dropped.
     const pieces = joined.decompose();
     made.push(...pieces);
-    if (pieces.length > 1) {
-      const solid = pieces.filter((piece) => Math.abs(piece.volume()) > 1e-6);
-      if (solid.length && solid.length < pieces.length) {
-        joined = runtime.Manifold.compose(solid);
-        made.push(joined);
-      }
+    const solid = pieces.filter((piece) => Math.abs(piece.volume()) > 1e-6);
+    if (pieces.length > 1 && solid.length && solid.length < pieces.length) {
+      joined = runtime.Manifold.compose(solid);
+      made.push(joined);
     }
+    return { joined, count: solid.length };
+  };
+  try {
+    const plain = unite(0);
+    if (!plain) return null;
+    // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
+    // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre they overlap and
+    // become one piece.
+    const grown = plain.count > 1 ? unite(ARCH_PART_TOUCH_OVERLAP) : null;
+    const joined = grown && grown.count < plain.count ? grown.joined : plain.joined;
     const mesh = joined.getMesh();
     const out = new Float32Array(mesh.triVerts.length * 3);
+    const points = new Float32Array(mesh.numVert * 3);
     for (let i = 0; i < mesh.triVerts.length; i += 1) {
       const at = mesh.triVerts[i] * mesh.numProp;
       out[i * 3] = mesh.vertProperties[at];
       out[i * 3 + 1] = mesh.vertProperties[at + 1];
       out[i * 3 + 2] = mesh.vertProperties[at + 2];
     }
+    for (let v = 0; v < mesh.numVert; v += 1) {
+      for (let k = 0; k < 3; k += 1) points[v * 3 + k] = mesh.vertProperties[v * mesh.numProp + k];
+    }
+    const corners = Uint32Array.from(mesh.triVerts);
     (mesh as unknown as { delete?: () => void }).delete?.();
-    return { positions: out, open };
+    return { positions: out, points, corners, open };
   } catch {
     return null;
   } finally {
@@ -706,9 +743,10 @@ function picked(positions: ArrayLike<number>, triangles: readonly number[]) {
   return out;
 }
 
-const joinedCache = new WeakMap<ManifoldToplevel, Map<string, { positions: Float32Array; open: number[] } | null>>();
+const joinedCache = new WeakMap<ManifoldToplevel, Map<string, JoinedArchPart | null>>();
 
-function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean, cacheKey?: string) {
+/** The pieces joined by the kernel (kept for the last few under `cacheKey`); null before it has loaded or when it refuses them. */
+function joinedBody(positions: Float32Array, pieces: Int32Array, trim: boolean, cacheKey?: string): JoinedArchPart | null {
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -716,28 +754,28 @@ function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: 
     } catch {
       // Where the kernel cannot be fetched (a unit test), the pieces stay as they are.
     }
-    return positions;
+    return null;
   }
-  let joined: { positions: Float32Array; open: number[] } | null;
-  if (cacheKey !== undefined) {
-    let byKey = joinedCache.get(runtime);
-    if (!byKey) {
-      byKey = new Map();
-      joinedCache.set(runtime, byKey);
-    }
-    const cached = byKey.get(cacheKey);
-    if (cached !== undefined) {
-      byKey.delete(cacheKey);
-      byKey.set(cacheKey, cached);
-      joined = cached;
-    } else {
-      joined = unionArchPartShells(runtime, positions, pieces, trim);
-      byKey.set(cacheKey, joined);
-      while (byKey.size > BUILD_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
-    }
-  } else {
-    joined = unionArchPartShells(runtime, positions, pieces, trim);
+  if (cacheKey === undefined) return unionArchPartShells(runtime, positions, pieces, trim);
+  let byKey = joinedCache.get(runtime);
+  if (!byKey) {
+    byKey = new Map();
+    joinedCache.set(runtime, byKey);
   }
+  const cached = byKey.get(cacheKey);
+  if (cached !== undefined) {
+    byKey.delete(cacheKey);
+    byKey.set(cacheKey, cached);
+    return cached;
+  }
+  const joined = unionArchPartShells(runtime, positions, pieces, trim);
+  byKey.set(cacheKey, joined);
+  while (byKey.size > BUILD_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+  return joined;
+}
+
+function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean, cacheKey?: string) {
+  const joined = joinedBody(positions, pieces, trim, cacheKey);
   if (!joined) return positions;
   if (!joinOpen || !joined.open.length) return joined.positions;
   const open = picked(positions, joined.open);
@@ -747,23 +785,45 @@ function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: 
   return out;
 }
 
+/** What the part (or its cutout) is joined from, the key it is kept under, and how its box stretches it. */
+function joinSource(shape: ArchPartFields & Sized) {
+  if (shape.archPartCutout) {
+    const cutout = archPartCutoutBuild(shape);
+    const key = `cutout|${buildKey({ ...shape, archPartCutout: undefined, archPartPose: "mount" })}`;
+    return { positions: cutout.positions, pieces: cutout.pieces, trim: false, key, stretch: stretchOf(cutout.natural, shape) };
+  }
+  const build = archPartBuild(shape);
+  // In the mount pose the plane glued on is y = 0: what runs on below it goes.
+  const trim = build.toLocal !== null;
+  return { positions: build.positions, pieces: build.pieces, trim, key: `part|${buildKey(shape)}|${trim ? 1 : 0}`, stretch: stretchOf(build.natural, shape) };
+}
+
+/**
+ * The part's body as the kernel joined it, its triangles sharing their points (`corners`, three per triangle, into
+ * `points`, three numbers each), without the pieces left open, and how its box stretches it per axis; null before the
+ * kernel has loaded. The points are the kernel's own, not stretched: moved or scaled in 32 bits they would fold the
+ * hair-thin triangles of the union over, and the kernel would mend those when it reads them in.
+ *
+ * A tool that builds a solid of the part takes this rather than its triangles: welding the triangles again by where
+ * their points lie also glues together points the kernel kept apart (along those hair-thin triangles), and the kernel
+ * then mends that by laying a triangle across an opening, a stray pane in a dormer's window grouped with its roof
+ * (#2899).
+ */
+export function archPartIndexedBody(shape: ArchPartFields & Sized): { points: Float32Array; corners: Uint32Array; stretch: Vec3 } | null {
+  const source = joinSource(shape);
+  const joined = joinedBody(source.positions, source.pieces, source.trim, source.key);
+  if (!joined || !joined.corners.length) return null;
+  return { points: joined.points, corners: joined.corners, stretch: source.stretch };
+}
+
 /**
  * The part's triangles at the size of its box, nine numbers each: one closed body once the kernel has loaded.
  * `withOpen` adds the few pieces that are not closed (a flat lid on a chimney pot) for the view; a solid for the export
  * and the booleans leaves them out.
  */
 export function archPartTriangles(shape: ArchPartFields & Sized, withOpen = true): Float32Array {
-  if (shape.archPartCutout) {
-    const cutout = archPartCutoutBuild(shape);
-    const key = `cutout|${buildKey({ ...shape, archPartCutout: undefined, archPartPose: "mount" })}`;
-    return stretched(joinedPositions(cutout.positions, cutout.pieces, withOpen, false, key), stretchOf(cutout.natural, shape));
-  }
-  const build = archPartBuild(shape);
-  const trim = build.toLocal !== null;
-  const key = `part|${buildKey(shape)}|${trim ? 1 : 0}`;
-  // In the mount pose the plane glued on is y = 0: what runs on below it goes.
-  const joined = joinedPositions(build.positions, build.pieces, withOpen, trim, key);
-  return stretched(joined, stretchOf(build.natural, shape));
+  const source = joinSource(shape);
+  return stretched(joinedPositions(source.positions, source.pieces, withOpen, source.trim, source.key), source.stretch);
 }
 
 /** A piece of a part as "Separate parts" takes it out: all of the part in one colour of the catalogue. */
