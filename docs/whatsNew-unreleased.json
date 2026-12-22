@@ -360,5 +360,25 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "topic": {
+      "en": "Threads",
+      "de": "Gewinde",
+      "da": "Gevind"
+    },
+    "title": {
+      "en": "Screws for the bit you have",
+      "de": "Schrauben passend zum Bit",
+      "da": "Skruer, der passer til din bit"
+    },
+    "body": {
+      "en": "A screw's drive has a new list, Bit or key: choose T20, a 5 mm hex key or Robertson #2, and the recess gets the right size with 0.2 mm of room for a real bit. The list shows only the sizes the head has room for.",
+      "de": "Beim Antrieb einer Schraube gibt es eine neue Liste, Bit oder Schlüssel: Wähle T20, einen Inbusschlüssel mit 5 mm oder Robertson #2, und die Vertiefung bekommt die richtige Größe mit 0,2 mm Spiel für einen echten Bit. Die Liste zeigt nur Größen, für die der Kopf Platz hat.",
+      "da": "Skruens drev har fået en ny liste, Bit eller nøgle: vælg T20, en 5 mm unbrakonøgle eller Robertson #2, så får hullet den rigtige størrelse med 0,2 mm luft til en rigtig bit. Listen viser kun de størrelser, hovedet har plads til."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]

@@ -132,6 +132,9 @@ import {
   threadChamferLimits,
   threadHeadChamferLimits,
   threadHeadDiameterLimits,
+  threadDriveBitOf,
+  threadDriveBitsFor,
+  threadDriveSizeForBit,
   threadDriveSizeLimits,
   threadDriveDepthLimits,
   threadDriveFields,
@@ -7614,6 +7617,26 @@ function getShapePropertiesWithAppLimits(
       // A collar between head and thread (#1152): a spacer under a star knob, a shoulder under a head.
       pushCollar(t("prop.collarHeightHint"));
       if (settings.drive !== "none") {
+        // The bit or key it is turned with sets the size, with room for it (#1052); slot and Phillips have no such list.
+        const bits = threadDriveBitsFor(settings);
+        if (bits.length) {
+          const bit = threadDriveBitOf(settings.drive, settings.driveSize);
+          properties.push({
+            type: "select",
+            id: "driveBit",
+            label: t("prop.driveBit"),
+            value: bit && bits.includes(bit) ? bit.id : "custom",
+            options: [
+              { value: "custom", label: t("thread.customSize") },
+              ...bits.map((entry) => ({ value: entry.id, label: entry.millimetres ? `${entry.size.toLocaleString(numberLocale())} mm` : entry.id })),
+            ],
+            hint: t("prop.driveBitHint"),
+            onChange: (value) => {
+              const chosen = bits.find((entry) => entry.id === value);
+              if (chosen) applyThread({ driveSize: threadDriveSizeForBit(chosen) });
+            },
+          });
+        }
         properties.push({
           id: "driveSize",
           label: t("prop.driveSize"),
@@ -9832,7 +9855,7 @@ export function ShapeInspector({
     : shape.kind === "gear"
     ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
-      ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
+      ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveBit", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
       : properties.filter((property) => shape.kind !== "text" || !TEXT_FILL_MORE_IDS.has(property.id));
   // A text's fill (#215): the list and the line width in view, the rest under "More" right below them.
   const textFillMore = shape.kind === "text" ? properties.filter((property) => TEXT_FILL_MORE_IDS.has(property.id)) : [];
