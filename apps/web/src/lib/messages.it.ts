@@ -2751,6 +2751,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} contiene {count} colori ed è stato importato come {count} corpi, ciascuno nella propria posizione e selezionati insieme.",
   "status.importObjectParts": "{name} contiene {objects} oggetti ed è stato importato come {count} corpi, ciascuno nella propria posizione e selezionati insieme.",
   "status.importStepParts": "{name} contiene {count} solidi: ciascuno viene importato come corpo separato, con il proprio nome e nella posizione originale. Tutti vengono selezionati insieme.",
+  "status.importStepJoined": "{name} contiene {total} solidi, troppi per importarli uno a uno: quelli dello stesso colore all'interno di una parte sono stati uniti, per un totale di {count} corpi, nella posizione originale e selezionati insieme.",
   "status.importSvgSkipped": "{count} forme di {name} non sono state convertite in solidi e sono state escluse. Unisci le parti sovrapposte nel programma di disegno, chiudi i contorni e salva nuovamente l'SVG.",
   "status.importSvgSkippedOne": "1 forma di {name} non si è trasformata in un solido ed è stata esclusa. Unisci le parti sovrapposte nel programma di disegno, chiudi il contorno e salva di nuovo l'SVG.",
   "status.importSvgAsMesh": "{name} è stato importato come mesh, perché i suoi contorni non hanno formato un corpo esatto. Una mesh non ha impostazioni di riempimento né «Crea strati». Chiudi i contorni nel programma di disegno e salva di nuovo l'SVG.",

@@ -2742,6 +2742,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importColoredParts": "ל-{name} יש {count} צבעים והוא נכנס כ-{count} גופים, כל אחד במקומו ונבחרים יחד.",
   "status.importObjectParts": "{name} מכיל {objects} גופים ונכנס כ-{count} גופים, כל אחד במקומו ונבחרים יחד.",
   "status.importStepParts": "{name} מכיל {count} גופים מלאים; כל אחד נכנס כגוף בשם משלו, במקומו ונבחרים יחד.",
+  "status.importStepJoined": "{name} מכיל {total} גופים מלאים, יותר מדי מכדי להיכנס אחד אחד: אלה שבאותו צבע בתוך כל חלק אוחדו, ומתקבלים {count} גופים, במקומם ונבחרים יחד.",
   "status.importSvgSkipped": "{count} צורות של {name} לא נבנו לגוף מלא והושמטו. יש לחבר חלקים חופפים בתוכנת הציור, לסגור את קווי המתאר ולשמור את ה-SVG שוב.",
   "status.importSvgSkipped.two": "שתי צורות ({count}) של {name} לא נבנו לגוף מלא והושמטו. יש לחבר חלקים חופפים בתוכנת הציור, לסגור את קווי המתאר ולשמור את ה-SVG שוב.",
   "status.importSvgSkippedOne": "צורה אחת מ-{name} לא הפכה לגוף מוצק והושמטה. אחד חלקים חופפים בתוכנת הציור, סגור את קו המתאר ושמור שוב את ה-SVG.",

@@ -2682,6 +2682,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.importColoredParts": "{name} hat {count} Farben und kommt als {count} Körper, alle an ihrem Platz und gemeinsam ausgewählt.",
   "status.importObjectParts": "{name} enthält {objects} Objekte und kommt als {count} Körper, alle an ihrem Platz und gemeinsam ausgewählt.",
   "status.importStepParts": "{name} enthält {count} Körper; jeder kommt als eigener Körper unter seinem Namen herein, an seinem Platz und gemeinsam ausgewählt.",
+  "status.importStepJoined": "{name} enthält {total} Körper, zu viele für je einen eigenen: Die mit gleicher Farbe innerhalb eines Bauteils wurden zusammengefasst, das ergibt {count} Körper, an ihrem Platz und gemeinsam ausgewählt.",
   "status.importSvgSkipped": "Aus {name} wurden {count} Formen weggelassen, weil sie sich nicht zu einem Körper bauen ließen. Füge überlappende Teile im Zeichenprogramm zusammen, schließe die Umrisse und speichere die SVG neu.",
   "status.importSvgSkippedOne": "Aus {name} wurde 1 Form weggelassen, weil sie sich nicht zu einem Körper bauen ließ. Füge überlappende Teile im Zeichenprogramm zusammen, schließe den Umriss und speichere die SVG neu.",
   "status.importSvgAsMesh": "{name} kam als Netz herein, weil sich seine Umrisse nicht zu einem exakten Körper bauen ließen. Ein Netz hat keine Füllung zum Einstellen und kein „In Schichten aufteilen“. Schließe die Umrisse im Zeichenprogramm und speichere die SVG neu.",

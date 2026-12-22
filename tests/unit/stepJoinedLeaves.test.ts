@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { joinedLeafGroups, partName } from "@/lib/stepAssemblyImport";
+import { stepColors } from "@/lib/stepColors";
+
+/** A STEP file with too many bodies for one part each, joined by colour (#2959). */
+type Leaf = Parameters<typeof joinedLeafGroups<number>>[0][number];
+const leaf = (entry: number, color: string | undefined, path: Leaf["path"], shape: number): Leaf =>
+  ({ name: `${entry} ${shape}`, entryName: `Part ${entry}`, entry, path, shape, matrix: [], color });
+const root = { key: 1, name: "Board" };
+const chip = { key: 2, name: "U1" };
+const plug = { key: 3, name: "J1" };
+const outline = (groups: ReturnType<typeof joinedLeafGroups<number>>) => groups?.map((group) => [group.name, group.path.map((level) => level.name).join("/"), group.members.map((member) => member.shape)]);
+
+describe("the bodies of a STEP file joined by colour", () => {
+  const leaves = [
+    leaf(1, "#ff0000", [root, chip], 0), leaf(1, undefined, [root, chip], 1), leaf(1, "#ff0000", [root, chip], 2),
+    leaf(2, "#ff0000", [root, chip], 3), leaf(3, undefined, [root, plug], 4), leaf(4, "#ff0000", [root], 5),
+  ];
+
+  it("stay apart by entry as long as that is few enough", () => {
+    expect(outline(joinedLeafGroups(leaves, 5))).toEqual([
+      ["Part 1 1", "Board/U1", [0, 2]], ["Part 1 2", "Board/U1", [1]], ["Part 2", "Board/U1", [3]], ["Part 3", "Board/J1", [4]], ["Part 4", "Board", [5]],
+    ]);
+  });
+
+  it("go together by assembly, then over the whole file", () => {
+    expect(outline(joinedLeafGroups(leaves, 4))).toEqual([
+      ["U1 1", "Board/U1", [0, 2, 3]], ["U1 2", "Board/U1", [1]], ["J1", "Board/J1", [4]], ["Board", "Board", [5]],
+    ]);
+    expect(outline(joinedLeafGroups(leaves, 2))).toEqual([["Board 1", "Board", [0, 2, 3, 5]], ["Board 2", "Board", [1, 4]]]);
+    expect(joinedLeafGroups(leaves, 1)).toBeNull();
+  });
+});
+
+describe("the name of a part of a STEP file", () => {
+  it("is the instance's, but not a bare number where the part has a name", () => {
+    expect(partName("Left post", "Post")).toBe("Left post");
+    expect(partName("5", "J1:1")).toBe("J1:1");
+    expect(partName("NAUO12", "J1:1")).toBe("J1:1");
+    expect(partName("5", "")).toBe("5");
+    expect(partName(undefined, " Post ")).toBe("Post");
+  });
+});
+
+describe("the colours of a STEP body's faces", () => {
+  const file = (styled: string) => `DATA;
+#1=PRODUCT('Cap','Cap','',(#2));
+#3=PRODUCT_DEFINITION_FORMATION('','',#1);
+#4=PRODUCT_DEFINITION('design','',#3,#5);
+#6=PRODUCT_DEFINITION_SHAPE('','',#4);
+#7=SHAPE_DEFINITION_REPRESENTATION(#6,#8);
+#8=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#9,#10),#11);
+#9=BREP_WITH_VOIDS('',#12,(#13));
+#10=MANIFOLD_SOLID_BREP('',#15);
+#12=CLOSED_SHELL('',(#20,#21));
+#13=ORIENTED_CLOSED_SHELL('',*,#14,.F.);
+#14=CLOSED_SHELL('',(#22));
+#15=CLOSED_SHELL('',(#23));
+#20=ADVANCED_FACE('',(#90),#91,.T.);
+#21=ADVANCED_FACE('',(#90),#91,.T.);
+#22=ADVANCED_FACE('',(#90),#91,.T.);
+#23=ADVANCED_FACE('',(#90),#91,.T.);
+#40=COLOUR_RGB('',1.,0.,0.);
+${styled}
+ENDSEC;`;
+
+  it("are listed face by face, inner shells too, for a body without a colour of its own", () => {
+    const colors = stepColors(file("#30=STYLED_ITEM('',(#40),#21);\n#31=STYLED_ITEM('',(#40),#22);"));
+    expect(colors.faces.get("Cap")).toEqual([[undefined, "#ff0000", "#ff0000"], undefined]);
+    expect(colors.bodies.size).toBe(0);
+  });
+
+  it("give way to the body's own colour", () => {
+    const colors = stepColors(file("#30=STYLED_ITEM('',(#40),#21);\n#31=STYLED_ITEM('',(#40),#9);"));
+    expect(colors.bodies.get("Cap")).toEqual(["#ff0000", undefined]);
+    expect(colors.faces.size).toBe(0);
+  });
+});

@@ -2964,6 +2964,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.importColoredParts": "Soubor {name} obsahuje barvy ({count}) a vloží se jako tělesa ({count}) na původních místech se společným výběrem.",
   "status.importObjectParts": "Soubor {name} obsahuje objekty ({objects}) a vloží se jako tělesa ({count}) na původních místech se společným výběrem.",
   "status.importStepParts": "Soubor {name} obsahuje tělesa ({count}); každé se vloží jako samostatné těleso pod vlastním názvem, na původním místě a se společným výběrem.",
+  "status.importStepJoined": "Soubor {name} obsahuje příliš mnoho těles ({total}), než aby se vložilo každé zvlášť: tělesa stejné barvy v rámci jednoho dílu byla spojena. Výsledný počet těles: {count}, na původních místech a se společným výběrem.",
   "status.importObjNoMtl": "Chybí barvy materiálů pro {name}. Vyberte spolu s ním soubor .mtl nebo importujte celý ZIP.",
   "status.importObjVertexColors": "{name} má téměř v každém bodě vlastní barvu, barevný přechod jako u skenů a modelů vytvořených umělou inteligencí. layerling ho neumí zobrazit a soubor převzal jako jedno těleso v jedné barvě.",
   "status.importMtlAlone": "Soubor .mtl obsahuje jen barvy. Vyberte jej společně s .obj.",

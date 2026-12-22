@@ -2669,6 +2669,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} har {count} farger og kommer inn som {count} legemer, hvert på sin plass og valgt sammen.",
   "status.importObjectParts": "{name} inneholder {objects} objekter og kommer inn som {count} legemer, hvert på sin plass og valgt sammen.",
   "status.importStepParts": "{name} inneholder {count} massive legemer; hvert kommer inn som et legeme med sitt eget navn, på sin plass og valgt sammen.",
+  "status.importStepJoined": "{name} inneholder {total} massive legemer, for mange til å komme inn ett for ett: de med samme farge innenfor en del er slått sammen til {count} legemer, på sin plass og valgt sammen.",
   "status.importSvgSkipped": "{count} former i {name} kunne ikke bygges til et massivt legeme og ble utelatt. Slå sammen overlappende deler i tegneprogrammet, lukk omrissene og lagre SVG-filen på nytt.",
   "status.importSvgSkippedOne": "1 form fra {name} lot seg ikke bygge til et legeme og ble utelatt. Slå sammen overlappende deler i tegneprogrammet, lukk omrisset og lagre SVG-en på nytt.",
   "status.importSvgAsMesh": "{name} kom inn som et nett fordi omrissene ikke kunne bygges til et eksakt legeme. Et nett har ingen fyllinnstillinger og ingen «Opprett lag». Lukk omrissene i tegneprogrammet og lagre SVG-filen på nytt.",

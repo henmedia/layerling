@@ -2669,6 +2669,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} {count} renge sahip ve {count} gövde olarak geliyor; her biri yerinde ve birlikte seçili.",
   "status.importObjectParts": "{name} {objects} nesne içeriyor ve {count} gövde olarak geliyor; her biri yerinde ve birlikte seçili.",
   "status.importStepParts": "{name} dosyası {count} katı içeriyor; her biri kendi adıyla, kendi konumunda bir gövde olarak gelir ve birlikte seçilir.",
+  "status.importStepJoined": "{name} dosyası {total} katı içeriyor, tek tek gelmeleri için çok fazla: bir parçanın içindeki aynı renkli olanlar birleştirildi ve {count} gövde oluştu; hepsi kendi konumunda ve birlikte seçili.",
   "status.importSvgSkipped": "{name} içindeki {count} şekil katıya dönüşmedi ve dışarıda bırakıldı. Çizim programında örtüşen parçaları birleştir, dış hatları kapat ve SVG'yi yeniden kaydet.",
   "status.importSvgSkippedOne": "{name} dosyasındaki 1 şekil katı cisme dönüşmediği için atlandı. Çizim programında örtüşen parçaları birleştir, dış hattı kapat ve SVG'yi yeniden kaydet.",
   "status.importSvgAsMesh": "{name}, konturları kesin bir gövde oluşturmadığı için ağ olarak içe aktarıldı. Ağda dolgu ayarları ve Katman oluştur özelliği yoktur. Çizim programında konturları kapatıp SVG'yi yeniden kaydedin.",

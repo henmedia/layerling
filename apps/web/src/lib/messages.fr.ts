@@ -2671,6 +2671,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} a {count} couleurs et se présente sous forme de {count} corps, chacun à sa place et tous sélectionnés.",
   "status.importObjectParts": "{name} contient {objects} objets et se présente sous forme de {count} corps, chacun à sa place et tous sélectionnés.",
   "status.importStepParts": "{name} contient {count} corps ; chacun arrive comme un corps à part, sous son propre nom, à sa place et tous sélectionnés ensemble.",
+  "status.importStepJoined": "{name} contient {total} corps, trop pour arriver un par un : ceux d'une même couleur au sein d'une pièce ont été réunis, ce qui donne {count} corps, à leur place et sélectionnés ensemble.",
   "status.importSvgSkipped": "{count} formes de {name} n'ont pas pu être transformées en solide et ont été laissées de côté. Joignez les pièces qui se chevauchent dans le programme de dessin, fermez les contours et enregistrez à nouveau le SVG.",
   "status.importSvgSkippedOne": "1 forme de {name} n'a pas pu devenir un solide et a été écartée. Fusionne les morceaux qui se chevauchent dans le logiciel de dessin, ferme le contour et enregistre de nouveau le SVG.",
   "status.importSvgAsMesh": "{name} est arrivé sous forme de maillage, car ses contours n'ont pas pu former un corps exact. Un maillage n'a ni réglages de remplissage ni « Créer des calques ». Ferme les contours dans le logiciel de dessin et enregistre à nouveau le SVG.",

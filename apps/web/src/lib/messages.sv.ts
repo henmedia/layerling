@@ -2755,6 +2755,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} har {count} färger och kommer in som {count} kroppar, var och en på sin plats och markerade tillsammans.",
   "status.importObjectParts": "{name} innehåller {objects} objekt och kommer in som {count} kroppar, var och en på sin plats och markerade tillsammans.",
   "status.importStepParts": "{name} innehåller {count} solider; var och en kommer in som en kropp under sitt eget namn, på sin plats och markerade tillsammans.",
+  "status.importStepJoined": "{name} innehåller {total} solider, för många för att komma in en och en: de med samma färg inom en del har slagits ihop till {count} kroppar, på sin plats och markerade tillsammans.",
   "status.importSvgSkipped": "{count} former i {name} kunde inte byggas till en solid och utelämnades. Slå ihop överlappande delar i ritprogrammet, slut konturerna och spara SVG-filen igen.",
   "status.importSvgSkippedOne": "1 form i {name} gick inte att bygga till en solid och utelämnades. Slå ihop överlappande delar i ritprogrammet, slut konturen och spara SVG-filen igen.",
   "status.importSvgAsMesh": "{name} kom in som ett nät, eftersom dess konturer inte gick att bygga till en exakt kropp. Ett nät har inga fyllningsinställningar och inget ”Skapa lager”. Stäng konturerna i ritprogrammet och spara SVG-filen igen.",

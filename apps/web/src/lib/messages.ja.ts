@@ -2677,6 +2677,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name}には{count}色あるため、{count}個のボディとして読みこみます。それぞれ元の位置に置かれ、まとめて選択されます。",
   "status.importObjectParts": "{name}には{objects}個のオブジェクトがあるため、{count}個のボディとして読みこみます。それぞれ元の位置に置かれ、まとめて選択されます。",
   "status.importStepParts": "{name}には{count}個のソリッドがあります。それぞれ自分の名前のボディとして、元の位置に読みこまれ、まとめて選ばれます。",
+  "status.importStepJoined": "{name}には{total}個のソリッドがあり、1つずつ読みこむには多すぎます。同じパーツの中の同じ色のものをまとめて{count}個のボディにし、元の位置に置いて、まとめて選びました。",
   "status.importSvgSkipped": "{name}の{count}個のシェイプはソリッドにできなかったので、のぞきました。描画プログラムで重なった部分をつなげ、輪郭を閉じてからSVGを保存し直してください。",
   "status.importSvgSkippedOne": "{name} の 1 個の形状はソリッドにならず省かれました。描画ソフトで重なった部分を結合し、輪郭を閉じて SVG を保存し直してください。",
   "status.importSvgAsMesh": "{name}は、輪郭から正確なボディを作れなかったためメッシュとして読みこまれました。メッシュには「塗り」の設定や「レイヤーを作る」がありません。描画プログラムで輪郭を閉じてからSVGを保存し直してください。",

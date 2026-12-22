@@ -4,8 +4,9 @@ import { MESSAGES_DA } from "@/lib/messages.da";
 import type { WhatsNewItem } from "@/lib/whatsNew";
 
 describe("Audit gp30-07: consistent Danish view cube naming", () => {
-  it("uses visningskube consistently in unreleased Danish What's new cards and matches the UI setting label", () => {
-    const cards = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
+  it("uses visningskube consistently in the Danish What's new cards of 1.211.0 and matches the UI setting label", () => {
+    const cards = (JSON.parse(readFileSync("apps/web/src/lib/whatsNew.json", "utf8")) as { version: string; items: WhatsNewItem[] }[])
+    .find((entry) => entry.version === "1.211.0")!.items;
     const lockLabel = MESSAGES_DA["workspace.viewCubeLocksSideView"];
     expect(lockLabel).toBe("Sider på visningskuben låser visningen");
 

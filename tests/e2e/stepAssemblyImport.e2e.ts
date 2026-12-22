@@ -138,6 +138,68 @@ describe("a STEP file with several solids", () => {
     expect(await colours(group(true))).toEqual({ Left: "#d12a2a", Right: "#2a8f3c" });
   }, 60000);
 
+  it("joins the bodies of one colour in a part when there are too many for one part each (#2959)", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const { MAX_STEP_ASSEMBLY_PARTS, STEP_UNCOLORED, importedStepFileWithXcaf } = await import("@/lib/stepAssemblyImport");
+    const kernel = occtKernel()!;
+    const count = MAX_STEP_ASSEMBLY_PARTS + 5;
+    // One entry of the file with all of them, as a chip and its pins.
+    const pins = kernel.makeCompound(Array.from({ length: count }, (_, index) => kernel.translate(kernel.makeBox(0.5, 0.5, 3), index % 90, Math.floor(index / 90) * 3, 0)));
+    let text = kernel.exportStep(pins);
+    // Three of the pins get a colour in the file, as a program that colours its bodies writes it.
+    const bodies = [...text.matchAll(/#(\d+)\s*=\s*MANIFOLD_SOLID_BREP/g)].map((match) => match[1]);
+    expect(bodies).toHaveLength(count);
+    const style = bodies.slice(-3).map((body, index) => `#${900001 + index}=STYLED_ITEM('',(#900010),#${body});`).join("\n");
+    text = text.replace(/ENDSEC;(?=\s*END-ISO)/, `${style}
+#900010=PRESENTATION_STYLE_ASSIGNMENT((#900011));
+#900011=SURFACE_STYLE_USAGE(.BOTH.,#900012);
+#900012=SURFACE_SIDE_STYLE('',(#900013));
+#900013=SURFACE_STYLE_FILL_AREA(#900014);
+#900014=FILL_AREA_STYLE('',(#900015));
+#900015=FILL_AREA_STYLE_COLOUR('',#900016);
+#900016=COLOUR_RGB('',1.,0.,0.);
+ENDSEC;`);
+    const result = await importedStepFileWithXcaf("board.step", new TextEncoder().encode(text).buffer);
+    expect(result?.joinedFrom).toBe(count);
+    expect(result!.shapes.map((part) => part.color)).toEqual([STEP_UNCOLORED, "#ff0000"]);
+    const [grey, red] = result!.shapes;
+    const solids = (part: WorkplaneShape) => part.importedMesh!.brepStep!.match(/MANIFOLD_SOLID_BREP/g)!.length;
+    expect([solids(grey), solids(red)]).toEqual([count - 3, 3]);
+    // The last three pins, in the last row, stay in their places to the others.
+    expect(grey.width).toBeCloseTo(89.5, 3);
+    expect(red.width).toBeCloseTo(2.5, 3);
+    expect(red.x - grey.x).toBeCloseTo((count - 3) % 90 + 1.25 - 44.75, 3);
+    expect(red.elevation).toBeCloseTo(grey.elevation!, 3);
+  }, 60000);
+
+  it("gives a body coloured face by face the colour of most of its surface (#2959)", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const { importedStepFileWithXcaf } = await import("@/lib/stepAssemblyImport");
+    const kernel = occtKernel()!;
+    // 20 x 20 x 1: the two big faces are 800 of 880 mm2. Blue goes on `blue` of them, red on the four narrow ones.
+    const plain = kernel.exportStep(kernel.makeBox(20, 20, 1));
+    const faces = [...plain.matchAll(/#(\d+)\s*=\s*ADVANCED_FACE/g)].map((match) => match[1]);
+    const big = new Set(kernel.getSubShapes(kernel.makeBox(20, 20, 1), "face").flatMap((face, index) => (kernel.getSurfaceArea(face) > 100 ? [index] : [])));
+    expect(big.size).toBe(2);
+    const read = async (withBlue: boolean) => {
+      const chain = (from: number, rgb: string) => `#${from}=PRESENTATION_STYLE_ASSIGNMENT((#${from + 1}));
+#${from + 1}=SURFACE_STYLE_USAGE(.BOTH.,#${from + 2});
+#${from + 2}=SURFACE_SIDE_STYLE('',(#${from + 3}));
+#${from + 3}=SURFACE_STYLE_FILL_AREA(#${from + 4});
+#${from + 4}=FILL_AREA_STYLE('',(#${from + 5}));
+#${from + 5}=FILL_AREA_STYLE_COLOUR('',#${from + 6});
+#${from + 6}=COLOUR_RGB('',${rgb});`;
+      const styled = faces.flatMap((face, index) => (big.has(index) ? (withBlue ? [`#${900100 + index}=STYLED_ITEM('',(#900020),#${face});`] : []) : [`#${900100 + index}=STYLED_ITEM('',(#900010),#${face});`]));
+      const text = plain.replace(/ENDSEC;(?=\s*END-ISO)/, `${styled.join("\n")}\n${chain(900010, "1.,0.,0.")}\n${chain(900020, "0.,0.,1.")}\nENDSEC;`);
+      return (await importedStepFileWithXcaf("plate.step", new TextEncoder().encode(text).buffer))!;
+    };
+    const both = await read(true);
+    expect(both.colored).toBe(true);
+    expect(both.shapes[0].color).toBe("#0000ff");
+    // Only the narrow faces red: most of the body has no colour, and it keeps the one of the import window.
+    expect((await read(false)).colored).toBe(false);
+  }, 60000);
+
   it("stays one body when it holds one solid", async () => {
     const { blob } = await exportShapesToStep([shape({ kind: "box", name: "Only", width: 10, depth: 6, height: 4 })]);
     expect(await importedShapesFromStepAssembly("one.step", await blob.arrayBuffer())).toBeNull();

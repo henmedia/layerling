@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Port opening: audio jack, RCA, Toslink and push buttons (Discussion #2950, thinkingbubba):** The socket list has seven more, for the audio and front panel of a computer case: **Audio jack 3.5 mm** (a 6.0 mm hole for a panel jack with an M6 thread, Same Sky SJ1-3513), **RCA (coaxial S/PDIF)** (9.93 mm, 3/8-32 thread, Switchcraft 3501FR), **Toslink (optical S/PDIF)** (10 × 8.7 mm for the 9.5 × 8.2 mm nose of a Toshiba TORX147 / TOTX147 module, with the 3.2 mm hole for its M3 self-tapping screw 10 mm above the middle, grouped with it like the D-Sub's screw holes), and **Push button 12, 16, 19 and 22 mm** (12.2, 16.2, 19.2 and 22.3 mm, the makers' panel holes: APEM, EAO, IEC 60947). Guide and MCP list them too. A socket's group with its screw holes (Toslink, and the D-Sub 9 as well) now shows the opening's settings when selected, socket list included, so it can be changed like any other opening: another socket takes the screw holes away or brings its own.
 
+### Colours, import and export
+
+- **STEP files with more than 400 bodies keep their colours (Discussion #2959, @uninteressant2026):** Such a file, a circuit board with its components for example, came in as one body in one colour. Bodies of one colour within one entry of the file are now joined into one exact compound (and, where that is still too many, within one assembly, up to the whole file), so a board with 927 bodies comes in as 32 parts in the file's colours, bundled by component; bodies without a colour are grey there, and a note says that bodies were joined. In STEP files of any size, a body coloured only face by face takes the colour that covers most of its surface, and a part whose instance has only a number is named after the part (J1:1 instead of 5).
+
 ## 1.211.0
 
 ### Shapes

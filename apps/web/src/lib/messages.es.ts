@@ -2763,6 +2763,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} tiene {count} colores y entra como {count} cuerpos, cada uno en su sitio y seleccionados juntos.",
   "status.importObjectParts": "{name} contiene {objects} objetos y entra como {count} cuerpos, cada uno en su sitio y seleccionados juntos.",
   "status.importStepParts": "{name} contiene {count} sólidos; cada uno entra como un cuerpo con su propio nombre, en su sitio y seleccionados juntos.",
+  "status.importStepJoined": "{name} contiene {total} sólidos, demasiados para entrar uno a uno: los del mismo color dentro de una pieza se han juntado, lo que da {count} cuerpos, en su sitio y seleccionados juntos.",
   "status.importSvgSkipped": "{count} formas de {name} no se han podido convertir en sólido y se han dejado fuera. Une las piezas solapadas en el programa de dibujo, cierra los contornos y vuelve a guardar el SVG.",
   "status.importSvgSkippedOne": "1 forma de {name} no se pudo convertir en un sólido y se omitió. Une las piezas superpuestas en el programa de dibujo, cierra el contorno y guarda el SVG de nuevo.",
   "status.importSvgAsMesh": "{name} entró como malla, porque sus contornos no se pudieron construir como un cuerpo exacto. Una malla no tiene ajustes de relleno ni «Crear capas». Cierra los contornos en el programa de dibujo y vuelve a guardar el SVG.",

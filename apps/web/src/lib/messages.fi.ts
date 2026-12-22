@@ -2669,6 +2669,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} sisältää {count} väriä ja tuodaan {count} kappaleena, kukin paikallaan ja yhdessä valittuina.",
   "status.importObjectParts": "{name} sisältää {objects} kohdetta ja tuodaan {count} kappaleena, kukin paikallaan ja yhdessä valittuina.",
   "status.importStepParts": "{name} sisältää {count} kiinteää osaa; kukin tuodaan kappaleena omalla nimellään, paikallaan ja yhdessä valittuina.",
+  "status.importStepJoined": "{name} sisältää {total} kiinteää osaa, liikaa tuotavaksi yksitellen: saman osan samanväriset yhdistettiin, joten kappaleita on {count}, paikoillaan ja yhdessä valittuina.",
   "status.importSvgSkipped": "{name}: muodoista jäi pois {count} kpl, koska niistä ei muodostunut kiinteää kappaletta. Yhdistä päällekkäiset osat piirto-ohjelmassa, sulje ääriviivat ja tallenna SVG uudelleen.",
   "status.importSvgSkippedOne": "1 muoto tiedostosta {name} ei rakentunut kappaleeksi ja jätettiin pois. Yhdistä päällekkäiset osat piirto-ohjelmassa, sulje ääriviiva ja tallenna SVG uudelleen.",
   "status.importSvgAsMesh": "{name} tuotiin verkkona, koska sen ääriviivoista ei muodostunut tarkkaa kappaletta. Verkolla ei ole täyttöasetuksia eikä ”Luo kerrokset” -toimintoa. Sulje ääriviivat piirto-ohjelmassa ja tallenna SVG uudelleen.",

@@ -278,7 +278,9 @@ export async function importModelFiles(
           const placed = step.tree ? await (await import("@/lib/stepAssemblyBundles")).bundledStepAssembly(step.shapes, step.tree) : step.shapes;
           result.shapes.push(...placed);
           result.importedFileNames.push(file.name);
-          result.notes.push(t("status.importStepParts", { name: file.name, count: step.shapes.length }));
+          result.notes.push(step.joinedFrom
+            ? t("status.importStepJoined", { name: file.name, total: step.joinedFrom, count: step.shapes.length })
+            : t("status.importStepParts", { name: file.name, count: step.shapes.length }));
           continue;
         }
         // A body whose file gives it a colour keeps it; the colour of the import window is for one without (Discussion #2079).
