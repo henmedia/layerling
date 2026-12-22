@@ -201,13 +201,6 @@ export function unicodeBrailleToCell(ch: string): BrailleCell {
   return dots;
 }
 
-/** Encodes a 6-dot BrailleCell into its Unicode Braille character (U+2800..U+283F). */
-export function cellToUnicodeBraille(cell: BrailleCell): string {
-  let mask = 0;
-  for (const dot of cell) mask |= 1 << (dot - 1);
-  return String.fromCharCode(0x2800 + mask);
-}
-
 /** Parses a newline-separated string of 6-dot Unicode Braille characters (U+2800..U+283F) into cell lines. */
 export function parseBrailleCells(cellsText: string): BrailleCell[][] {
   return cellsText.replace(/\r\n?/g, "\n").split("\n").map((line) => {
