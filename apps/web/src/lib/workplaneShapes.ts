@@ -184,7 +184,9 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     }
     // A U channel's lid stays a lid without its channel, its section depends on it: only the link goes (Discussion #2929).
     if (shape.bentTubeLid) {
-      const channel = shape.bentTubeLid.of ? ids.get(shape.bentTubeLid.of) : undefined;
+      const of = shape.bentTubeLid.of;
+      // Grouped, the channel has a new id on its old base, which the lid still names.
+      const channel = of ? ids.get(of) ?? idsByBase.get(localIdBase(of)) : undefined;
       next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
     }
     if (shape.insertFor) {

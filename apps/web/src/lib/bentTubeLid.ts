@@ -7,7 +7,7 @@ import {
   normalizedBentTubeFields,
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
-import { createLocalId } from "@/lib/localIds";
+import { createLocalId, localIdBase } from "@/lib/localIds";
 import { bodyLocked } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -170,16 +170,33 @@ function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
 }
 
 /**
+ * The lids whose channel got another id from a group round it (grouping and ungrouping give new ones, on the same base)
+ * linked to it again, or the lid would be nobody's once the group is opened. The same array when none is.
+ */
+function withLidsLinkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
+  const present = new Set(shapes.map((shape) => shape.id));
+  if (!shapes.some((shape) => shape.bentTubeLid?.of && !present.has(shape.bentTubeLid.of))) return shapes;
+  const channels = shapes.filter(isUChannel);
+  let linked = false;
+  const next = shapes.map((shape) => {
+    const of = shape.bentTubeLid?.of;
+    if (!of || present.has(of)) return shape;
+    const own = channels.filter((channel) => localIdBase(channel.id) === localIdBase(of));
+    if (own.length !== 1) return shape;
+    linked = true;
+    return { ...shape, bentTubeLid: { ...shape.bentTubeLid!, of: own[0].id } };
+  });
+  return linked ? next : shapes;
+}
+
+/**
  * The shapes of a step with every lid following its channel, whatever made the step: a field, a handle, a scale, a
  * mirror or a tool. Only a lid that changed, or whose channel did, is looked at.
  */
-export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], next: WorkplaneShape[]): WorkplaneShape[] {
-  let lids: WorkplaneShape[] | null = null;
-  for (let index = 0; index < next.length; index += 1) {
-    const shape = next[index];
-    if (shape.bentTubeLid?.of) (lids ??= []).push(shape);
-  }
-  if (!lids) return next;
+export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], asked: WorkplaneShape[]): WorkplaneShape[] {
+  if (!asked.some((shape) => shape.bentTubeLid?.of)) return asked;
+  const next = withLidsLinkedAgain(asked);
+  const lids = next.filter((shape) => shape.bentTubeLid?.of);
   const wanted = new Set<string>();
   for (const lid of lids) {
     wanted.add(lid.id);

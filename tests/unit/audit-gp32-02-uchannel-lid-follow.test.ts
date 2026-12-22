@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { newUChannelLid, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
+import { newUChannelLid, uChannelLidOf, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function makeChannel(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -97,5 +97,32 @@ describe("Audit gp32-02: U-channel lid resync on ungroup and fast unchanged path
 
     const moved = [channel, { ...box, x: box.x + 5 }, lid];
     expect(withUChannelLidsFollowing(added, moved)).toBe(moved);
+  });
+
+  it("links a lid to its channel again once a group round the channel, or round both, is opened, also in a copy", () => {
+    const channel = makeChannel();
+    const lid = newUChannelLid(channel, 0.2);
+    const box = makeBox();
+    const open = (before: WorkplaneShape[], group: WorkplaneShape, rest: WorkplaneShape[]) => {
+      const shapes = withUChannelLidsFollowing(before, [...rest, ...restoreGroupedChildren(group)]);
+      const own = shapes.find((shape) => shape.bentTubeProfile === "uChannel" && !shape.bentTubeLid)!;
+      expect(uChannelLidOf(own, shapes)).not.toBeNull();
+      const grown = shapes.map((shape) => (shape.id === own.id ? { ...shape, bentTubeSize: 16, height: 16 } : shape));
+      expect(uChannelLidOf(own, withUChannelLidsFollowing(shapes, grown))!.bentTubeSize).toBe(16);
+    };
+    const channelGroup = groupedShape([channel, box])!;
+    // While the channel is in the group its lid stays as it is.
+    const waiting = [lid, channelGroup];
+    expect(withUChannelLidsFollowing([channel, box, lid], waiting)).toBe(waiting);
+    open(waiting, channelGroup, [lid]);
+
+    const both = groupedShape([channel, lid])!;
+    open([both], both, []);
+    const [copy] = cloneWorkplaneShapesWithFreshIds([both], "copy");
+    open([both, copy], copy, []);
+    // Opened beside the original, each lid finds its own channel.
+    const all = withUChannelLidsFollowing([both, copy], [...restoreGroupedChildren(both), ...restoreGroupedChildren(copy)]);
+    const channels = all.filter((shape) => !shape.bentTubeLid);
+    expect(new Set(channels.map((each) => uChannelLidOf(each, all)?.id)).size).toBe(2);
   });
 });
