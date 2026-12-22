@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, thirty-second pass, part 5 (STEP colours and announcements):** A STEP file with more than 400 bodies of one colour comes in with a fifth of the triangles and in less than half the time, a surface model of many shells keeps its colours when it is exported to STEP again, and an announcement whose picture cannot be loaded uses the whole card for its text.
+
 - **Whole-project check, thirty-second pass, part 1 (adapter and hollowing):** Hollow for bodies the CAD kernel gives up on keeps the wall you set where a leaning side bends inward between two levels (it could be a quarter thinner there), and an adapter that cannot be made no longer leaves memory behind.
 
 - **Whole-project check, thirty-second pass, part 2 (U channel and port openings):** A Toslink opening mirrored top to bottom has its screw hole on the right side again; an opening with a name or formulas of its own keeps them when it gets a D-Sub 9 or Toslink socket; the lid of a U channel fits its channel again after a group round it was stretched or mirrored and then ungrouped, and it stays linked to its channel when the channel or both were grouped, also in a copy.
