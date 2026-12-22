@@ -1171,7 +1171,7 @@ export function SketchWorkspace({
   useMiddleClick(wrapRef, (x, y) => {
     setSnapOpen(false);
     setSnapMenuAt({ x, y });
-  });
+  }, !presentation);
   // Width or height of the selected shape, while its value is typed (#168).
   const [editingBoxSize, setEditingBoxSize] = useState<{ axis: "x" | "z"; value: string; sketchPos: { x: number; z: number } } | null>(null);
   const boxSizeEditDoneRef = useRef(false);
@@ -2110,7 +2110,10 @@ export function SketchWorkspace({
     rightPressRef.current = null;
     release(stroke?.pointerId);
     release(pointerActionRef.current?.pointerId);
+    pointerActionRef.current = null;
     setPointerAction(null);
+    setSnapMenuAt(null);
+    setSnapOpen(false);
   }, [presentation]);
 
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -2708,9 +2711,9 @@ export function SketchWorkspace({
   // On the plate the 3D mouse's Fit and Home view commands do what F and Home do.
   useEffect(() => onSpaceMouseDriverCommand((id) => {
     if (editorKeysHeld()) return;
-    if (id === "view-fit" && !focusSelection()) resetView();
+    if (id === "view-fit" && (presentation || !focusSelection())) resetView();
     else if (id === "view-home") resetView();
-  }), [focusSelection, resetView]);
+  }), [focusSelection, presentation, resetView]);
 
   // The keys 1 to 3 on a selection with the Select tool (#347). False when the selection has nothing to
   // change this way, so the key goes on to pick the drawing tool.
@@ -3857,7 +3860,7 @@ export function SketchWorkspace({
             event.preventDefault();
           }}
           onDragOver={(event) => {
-            if (!event.dataTransfer.types.includes("application/x-layerling-sketch-primitive")) return;
+            if (presentation || !event.dataTransfer.types.includes("application/x-layerling-sketch-primitive")) return;
             event.preventDefault();
             event.dataTransfer.dropEffect = "copy";
             const landing = dropPointFromEvent(event);
@@ -5201,7 +5204,7 @@ export function SketchWorkspace({
         <SnapGridControl units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={chooseSnap} onSnapOpenChange={setSnapOpen} />
       </div>
       {memoryMeter}
-      {snapMenuAt ? (
+      {!presentation && snapMenuAt ? (
         <SnapGridPointerMenu x={snapMenuAt.x} y={snapMenuAt.y} units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} onSnapChange={chooseSnap} onClose={closeSnapMenuAt} />
       ) : null}
     </main>
