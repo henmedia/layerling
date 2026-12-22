@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import manifoldModule from "manifold-3d";
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import * as THREE from "three";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { createShapeObject, selectionFrameForShapes, shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { mcpSkadisSnapLockPatch } from "@/lib/mcpShapeSettings";
+import { MESSAGES_EN } from "@/lib/messages.en";
+import { heightPatchKeepingBase } from "@/lib/rotationPivot";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { MIN_SKADIS_SNAP_HEIGHT, MIN_SKADIS_SNAP_PLATE, MIN_SKADIS_SNAP_WIDTH, skadisDepthForPlate } from "@/lib/skadisGeometry";
+import { worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth, workplaneShapesEqual } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+// The Nordic Hook's snap lock (Discussion #2921) in the editor: its switch, the size handles, the drawing and MCP.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+if (!HTMLElement.prototype.scrollTo) HTMLElement.prototype.scrollTo = () => {};
+
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+});
+
+function hook(patch: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
+  return canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "hook", x: 0, z: 0, elevation: 0, ...patch } as WorkplaneShape);
+}
+
+function inspector(shape: WorkplaneShape) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  const onUpdate = vi.fn();
+  act(() => root!.render(createElement(ShapeInspector, { shape, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() })));
+  return { host, onUpdate };
+}
+
+/** The switch or list whose label starts with this text. */
+function field(container: HTMLElement, label: string) {
+  const row = [...container.querySelectorAll("label")].find((entry) => entry.querySelector("span")?.textContent?.startsWith(label));
+  return row!.querySelector<HTMLElement>("input, select")!;
+}
+
+function drag(shape: WorkplaneShape, handleKey: string) {
+  const frame = selectionFrameForShapes([shape], [shape.id])!;
+  const signs = resizeSignsForHandle(handleKey);
+  const start = frame.center.clone().add(new THREE.Vector3((signs.x * frame.width) / 2, 0, (signs.z * frame.depth) / 2));
+  const transform = {
+    startShape: shape,
+    items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion() }],
+    selectionFrame: frame,
+    scaleStartPoint: start,
+    scaleSigns: signs,
+    scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+  } as unknown as TransformDragState;
+  return { transform, start };
+}
+
+function pull(shape: WorkplaneShape, handleKey: string, by: [number, number, number]) {
+  const { transform, start } = drag(shape, handleKey);
+  return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform, start.clone().add(new THREE.Vector3(...by)), handleKey, false, false, 0, 1000) } as WorkplaneShape);
+}
+
+describe("the Nordic Hook's snap lock in the editor (Discussion #2921)", () => {
+  it("a size handle stops at the least size and leaves the other side where it is", () => {
+    for (const skadisSnapLock of [true, undefined]) {
+      const shape = hook({ skadisSnapLock });
+      const left = shape.x - shapeWidth(shape) / 2;
+      const back = shape.z - shapeDepth(shape) / 2;
+      const front = shape.z + shapeDepth(shape) / 2;
+      const narrow = pull(shape, "right", [-24, 0, 0]);
+      expect(narrow.x - shapeWidth(narrow) / 2).toBeCloseTo(left, 6);
+      expect(shapeWidth(narrow)).toBeCloseTo(skadisSnapLock ? MIN_SKADIS_SNAP_WIDTH : 6, 6);
+      expect(pull(shape, "left", [24, 0, 0]).x + shapeWidth(narrow) / 2).toBeCloseTo(-left, 6);
+      const near = pull(shape, "near", [0, 0, -7]);
+      expect(near.z - shapeDepth(near) / 2).toBeCloseTo(back, 6);
+      const far = pull(shape, "far", [0, 0, 7]);
+      expect(far.z + shapeDepth(far) / 2).toBeCloseTo(front, 6);
+      if (skadisSnapLock) expect(shapeDepth(near)).toBeCloseTo(shapeDepth(shape), 6);
+      else expect(shapeDepth(near)).toBeLessThan(shapeDepth(shape) - 1);
+      // Larger is as free as ever.
+      const wide = pull(shape, "right", [20, 0, 0]);
+      expect(shapeWidth(wide)).toBeCloseTo(shapeWidth(shape) + 20, 6);
+      expect(wide.x - shapeWidth(wide) / 2).toBeCloseTo(left, 6);
+    }
+  });
+
+  it("the drawing, the tape and the comparison tell a hook with the lock from one without", async () => {
+    // The plain hook has no lock to remake once the kernel is there; a rounded one waits for it with and without.
+    for (const base of [hook(), hook({ skadisRound: 1 })]) {
+      const locked = { ...base, skadisSnapLock: true };
+      expect(shapeGeometrySignature(locked)).not.toBe(shapeGeometrySignature(base));
+      expect(tapeShapeTopologyKey(locked)).not.toBe(tapeShapeTopologyKey(base));
+      expect(workplaneShapesEqual(locked, base)).toBe(false);
+      expect(workplaneShapesEqual(locked, { ...locked })).toBe(true);
+    }
+    const shape = hook({ skadisSnapLock: true });
+    const before = [shapeGeometrySignature(shape), tapeShapeTopologyKey(shape)];
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    // The kernel came: the hook made without it is made anew, and the drawn body has the tongue.
+    expect(shapeGeometrySignature(shape)).not.toBe(before[0]);
+    expect(tapeShapeTopologyKey(shape)).not.toBe(before[1]);
+    const corners = (drawn: WorkplaneShape) => {
+      let count = 0;
+      createShapeObject(drawn, false).traverse((child) => {
+        if (child instanceof THREE.Mesh) count = Math.max(count, child.geometry.getAttribute("position").count);
+      });
+      return count;
+    };
+    expect(corners(shape)).toBeGreaterThan(corners(hook()) * 1.2);
+  });
+
+  it("the switch grows a plate that is too small, and switched off it keeps its size", () => {
+    const plate = 1;
+    const small = hook({ width: 6, height: 14, depth: skadisDepthForPlate(plate, 0.2), size: 14 });
+    const on = inspector(small);
+    act(() => field(on.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    const depth = skadisDepthForPlate(MIN_SKADIS_SNAP_PLATE, 0.2);
+    expect(on.onUpdate).toHaveBeenCalledTimes(1);
+    expect(on.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: true, width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT, depth, size: resizedShapeSize(MIN_SKADIS_SNAP_WIDTH, depth) });
+    act(() => root!.unmount());
+    host!.remove();
+    const off = inspector(hook({ skadisSnapLock: true }));
+    act(() => field(off.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(off.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: undefined });
+  });
+
+  it("another part of the Wall-System does not keep the lock", () => {
+    const { host: container, onUpdate } = inspector(hook({ skadisSnapLock: true }));
+    const select = field(container, MESSAGES_EN["prop.skadisPart"]);
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "bin");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ skadisPart: "bin" });
+    expect("skadisSnapLock" in onUpdate.mock.calls[0][0] && onUpdate.mock.calls[0][0].skadisSnapLock).toBeUndefined();
+  });
+
+  it("over MCP the lock takes the size it needs along, and a lying hook keeps its lowest point", () => {
+    const least = { width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT, depth: skadisDepthForPlate(MIN_SKADIS_SNAP_PLATE, 0.2) };
+    const small = hook({ width: 6, height: 14, depth: skadisDepthForPlate(1, 0.2), size: 14 });
+    expect(mcpSkadisSnapLockPatch(small, { skadisSnapLock: true })).toStrictEqual({ ...least, size: resizedShapeSize(least.width, least.depth) });
+    // Nothing without the lock, for a hook large enough, or for another part.
+    expect(mcpSkadisSnapLockPatch(small, { height: 20 })).toStrictEqual({});
+    expect(mcpSkadisSnapLockPatch(hook(), { skadisSnapLock: true })).toStrictEqual({});
+    expect(mcpSkadisSnapLockPatch(hook({ skadisSnapLock: true }), { skadisSnapLock: undefined, height: 14 })).toStrictEqual({});
+    const lying = hook({ height: 14, rotationX: 90 });
+    const bottom = (shape: WorkplaneShape) => worldBoxOfShapes([shape])!.min.y;
+    const patch: Partial<WorkplaneShape> = { skadisSnapLock: true };
+    Object.assign(patch, mcpSkadisSnapLockPatch(lying, patch));
+    const locked = canonicalizeShape({ ...lying, ...heightPatchKeepingBase(lying, patch) } as WorkplaneShape);
+    expect(locked.height).toBe(MIN_SKADIS_SNAP_HEIGHT);
+    expect(bottom(locked)).toBeCloseTo(bottom(lying), 6);
+  });
+});
+
+describe("a snap peg changed over MCP", () => {
+  it("brings its new box into the patch, so a turned peg keeps its lowest point (#2955)", () => {
+    const peg = { kind: "skadis", skadisPart: "snapPeg", width: 29, depth: 52.7, height: 4.6, skadisClearance: 0.2 } as unknown as Parameters<typeof mcpSkadisSnapLockPatch>[0];
+    const patch = mcpSkadisSnapLockPatch(peg, { skadisClearance: 1 });
+    expect(patch.height).toBeCloseTo(3, 6);
+    expect(patch.width).toBeGreaterThan(0);
+    expect(mcpSkadisSnapLockPatch(peg, { color: "#ff0000" })).toStrictEqual({});
+  });
+});

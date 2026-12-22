@@ -226,7 +226,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Jak velký může být návrh?
 
-Jedno číslo neexistuje; záleží na tom, kde návrh leží. V prohlížeči určuje hranici prohlížeč, ne layerling: Chrome a Edge dovolí stránce až 60 % disku, obvykle mnoho gigabajtů pro všechny návrhy dohromady. Jeden návrh, jako .lyl nebo uložený vcelku, může mít zabalený až 512 MB a rozbalený až 1 GB, jedna importovaná síť až zhruba 3,3 milionu trojúhelníků. Se serverovým úložištěm na vlastním serveru je to také 512 MB na návrh. Velký bývá návrh hlavně kvůli historii, protože každý krok si drží své sítě.
+Jedno číslo neexistuje; záleží na tom, kde návrh leží. V prohlížeči určuje hranici prohlížeč, ne layerling: Chrome a Edge dovolí stránce až 60 % disku, obvykle mnoho gigabajtů pro všechny návrhy dohromady. Jeden návrh, jako .lyl nebo uložený vcelku, může mít zabalený až 512 MB a rozbalený až 1 GB, jedna importovaná síť až zhruba 3,3 milionu trojúhelníků. Se serverovým úložištěm na vlastním serveru je to také 512 MB na návrh. Velký bývá návrh hlavně kvůli historii, protože každý krok si drží své sítě. Malý pruh dole uprostřed okna ukazuje, jak blízko tomu váš návrh je: plní se od zelené přes žlutou a oranžovou po červenou, po najetí ukáže velikost historie a zaplnění úložiště prohlížeče a kliknutím otevřete kroky historie s jejich velikostí.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 

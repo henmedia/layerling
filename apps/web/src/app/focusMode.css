@@ -259,6 +259,51 @@ html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-hos
   display: none !important;
 }
 
+/* In a sketch (Discussion #2954) the preview keeps the sheet, the badge of the mode and the panel of a tool or a
+   picture, which would be stuck without it; both and the revolve's 3D picture stand
+   below the way back and the bar of the selection. */
+html[data-view-mode] .sketch-workspace-stage > .camera-controls,
+html[data-view-mode] .sketch-workspace-stage > .grid-settings {
+  display: none !important;
+}
+
+html[data-view-mode="preview"] .sketch-workspace-stage > .shape-inspector {
+  display: flex !important;
+  top: 100px;
+  max-height: calc(100dvh - 114px);
+}
+
+html[data-view-mode="preview"] .sketch-revolve-preview {
+  top: 100px;
+}
+
+/* The presentation of a sketch: the lines and the filled areas alone, on the sheet's colour. */
+html[data-view-mode="presentation"] .sketch-workspace-stage > :not(.sketch-plate-wrap),
+html[data-view-mode="presentation"] .sketch-plate-wrap > :not(.sketch-plate),
+html[data-view-mode="presentation"] .sketch-plate > :not(.sketch-profile-fills, .sketch-stroke-preview, .sketch-segments),
+html[data-view-mode="presentation"] .sketch-segments path.construction {
+  display: none !important;
+}
+
+html[data-view-mode="presentation"] .sketch-segments path {
+  pointer-events: none;
+}
+
+/* Without the sheet behind them the brown lines would hardly show on the dark ground. */
+html[data-theme="dark"][data-view-mode="presentation"] .sketch-segments path {
+  stroke: #d9a066;
+}
+
+html[data-view-mode="presentation"] .sketch-plate,
+html[data-view-mode="presentation"] .sketch-plate * {
+  cursor: grab !important;
+}
+
+html[data-view-mode="presentation"] .sketch-plate.panning,
+html[data-view-mode="presentation"] .sketch-plate.panning * {
+  cursor: grabbing !important;
+}
+
 /* The way back, in the top right corner; in the presentation the turntable beside it. */
 .view-mode-exit {
   position: fixed;

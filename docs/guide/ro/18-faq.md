@@ -226,7 +226,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Cât de mare poate fi un proiect?
 
-Nu există un singur număr; depinde de locul unde este păstrat proiectul. În browser, limita o stabilește browserul, nu layerling: Chrome și Edge lasă un site să folosească până la 60 % din disc, de obicei mulți gigaocteți pentru toate proiectele tale la un loc. Un proiect, ca .lyl sau salvat dintr-o bucată, poate avea până la 512 MB împachetat și 1 GB despachetat, iar o singură plasă importată până la circa 3,3 milioane de triunghiuri. Cu stocare pe server, pe propriul tău server, 512 MB per proiect. Ceea ce face un proiect mare este mai ales istoricul lui, deoarece fiecare pas își păstrează plasele.
+Nu există un singur număr; depinde de locul unde este păstrat proiectul. În browser, limita o stabilește browserul, nu layerling: Chrome și Edge lasă un site să folosească până la 60 % din disc, de obicei mulți gigaocteți pentru toate proiectele tale la un loc. Un proiect, ca .lyl sau salvat dintr-o bucată, poate avea până la 512 MB împachetat și 1 GB despachetat, iar o singură plasă importată până la circa 3,3 milioane de triunghiuri. Cu stocare pe server, pe propriul tău server, 512 MB per proiect. Ceea ce face un proiect mare este mai ales istoricul lui, deoarece fiecare pas își păstrează plasele. Bara mică de jos, din mijlocul ferestrei, arată cât de aproape este proiectul de această limită: se umple de la verde prin galben și portocaliu până la roșu, când arăți spre ea afișează mărimea istoricului și cât de plin este spațiul browserului, iar un clic deschide pașii istoricului cu mărimea lor.
 
 Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 

@@ -226,7 +226,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Kako velik je lahko načrt?
 
-Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže.
+Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže. Majhna vrstica spodaj na sredini okna pokaže, kako blizu temu je tvoj načrt: polni se od zelene prek rumene in oranžne do rdeče, ko pokažeš nanjo, pove velikost zgodovine in kako polna je shramba brskalnika, klik pa odpre korake zgodovine z njihovo velikostjo.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 

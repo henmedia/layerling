@@ -149,6 +149,7 @@ Per sbloccarlo, fai clic sul lucchetto nel suo angolo mentre è selezionato, opp
 
 ::: icon=refine {{ui:sketch.refine}}
 Fai clic su un tratto per aggiungere un punto.
+=> Lo strumento resta selezionato, così puoi aggiungere più punti uno dopo l’altro.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
 Fai clic su un punto per rimuoverlo.
 => layerling unisce i due punti vicini, mantenendo chiuso il contorno.
@@ -178,6 +179,7 @@ Inserisci un’immagine modello sotto lo schizzo per ricalcarla, vedi [Usare un�
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} agiscono sui punti, sulle linee e sulle immagini selezionate, come nell’editor 3D; [[Ctrl]]+[[X]] taglia.
 => Gli elementi incollati o duplicati finiscono accanto all’originale con uno spazio di 10 mm, in un punto libero dove non toccano alcuna linea esistente, così non vengono mai uniti a ciò che è già presente.
 => Restano selezionati, così puoi trascinarli subito al loro posto.
+=> Per mettere una copia dove vuoi, seleziona più parti, tieni premuto [[Alt]] ([[Option]] su Mac) e trascina una delle loro linee o l’interno del riquadro. Una sola linea selezionata viene invece curvata da questo trascinamento.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} fanno un passo indietro e di nuovo avanti.
 :::
 

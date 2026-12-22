@@ -280,6 +280,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.skadisHookStyle}} 在同樣的掛鉤上給板前方加一個自帶的支架：{{ui:skadis.styleStandard}} 和以前一樣只有板，{{ui:skadis.styleJ}} 是向上彎起的臂（帶 {{ui:prop.skadisOpening}}，掛耳機或線材），{{ui:skadis.styleDouble}} 是兩根末端翹起的直臂，{{ui:skadis.styleFork}} 是兩根齒，中間留出 {{ui:prop.skadisForkGap}}，放鉗子或螺絲起子，{{ui:skadis.styleShelf}} 是前緣翹起的小托板，{{ui:skadis.stylePins}} 是一排帶圓頭的掛釘，掛鑰匙；{{ui:prop.skadisArm}}（計入深度，板厚不變）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的寬度和高度範圍內把它們調大，掛更占空間的東西。
 
+{{ui:prop.skadisSnapLock}} 讓掛鉤在你取下東西時仍留在洞洞板上，預設關閉。掛板背面在頂排每個掛鉤上方切出一片彈性舌片，掛鉤落到位時，舌片的凸起會喀嗒一聲卡入槽孔的上端。取下掛鉤時，先朝自己方向拉，再用力向上抬。此時掛板會蓋住整個槽孔，因此掛鉤在板上低 9 mm，掛板至少寬 11 mm、高 26 mm、厚 4 mm。這種掛鉤請按懸掛時的樣子立著列印，只在掛鉤下方加支撐：如果正面朝下平放，舌片就會懸空列印。如需單獨的卡入式掛釘，請用 {{ui:shape.skadisSnapPeg}}。
+
 把要承載的東西——杯子、小擱板、盒子——貼在板的正面，並把兩者組合成一個零件。掛上時，把掛鉤直直插入槽中，讓零件向下落；向上抬起即可取下。列印時正面朝下平放，掛鉤朝上，並為伸到洞洞板後面的鉤唇加支撐。
 
 ### 收納盒、杯子和洞洞板
@@ -333,6 +335,10 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用掛鉤就能把零件固定在洞洞板上：零件無需支撐即可列印，轉四分之一圈就能取下。它們參照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齊卡扣（CC BY-SA 4.0），採用其公開檔案的尺寸，因此從那裡列印的卡扣和底座也能配合。在零件要掛的位置，用圓柱作為孔在零件上開一個 28.28 mm 的圓孔，把底座放在孔底：背面貼著洞洞板，槽直立對準板上的槽。先把零件和孔組成一組，再與底座組合，否則孔也會把底座切掉。卡扣平放列印，直立穿過底座插入板上的槽，再轉四分之一圈：卡腳橫在板後，卡頭把底座拉緊。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 附有用手轉動的把手；{{ui:skadis.tClipFlush}} 止於底座內，孔外不露出任何部分。{{ui:prop.skadisBoard}} 決定卡扣長度：未上漆的 IKEA 板為 5 mm，上漆的約 5.4 mm。
 
 更簡單的做法是使用底座屬性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 設為零件在該處的厚度，將底座背面與零件背面齊平放好，再把兩者群組一次。底座會自行在零件上切出圓孔，無需事先開孔。
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} 是一個單獨的掛釘，可卡入槽孔，因此從上面取下東西時它仍留在板上。按插入時的樣子平放列印，無需支撐。讓凸鉤朝下推入槽孔，直到喀嗒一聲：上方的細彈片把掛釘向下壓，凸鉤便落到板後。取下時，頂著彈片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 決定掛臂。請依你的洞洞板測量 {{ui:prop.skadisBoard}}；掛釘晃動就把 {{ui:prop.skadisClearance}} 調小，難推進去就調大。
 
 ## VESA 板
 

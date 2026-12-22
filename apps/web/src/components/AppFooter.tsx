@@ -102,6 +102,7 @@ export function AppFooter({
   onBugReport,
   onShowWelcome,
   onShowAnnouncement,
+  memoryMeter,
 }: {
   variant?: "dashboard" | "editor";
   version: string;
@@ -116,6 +117,8 @@ export function AppFooter({
   onShowWelcome?: () => void;
   /** On the start page while an announcement runs that was closed here: the way to read it again. */
   onShowAnnouncement?: () => void;
+  /** In the editor: the memory bar, in the middle between the two halves (PR #2817). */
+  memoryMeter?: ReactNode;
 }) {
   const language = useLanguage();
   const simpleMode = useSimpleMode();
@@ -130,8 +133,9 @@ export function AppFooter({
     setRunsLocally(runsOnThisComputer());
   }, []);
 
-  // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695).
-  if (simpleMode) return null;
+  // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695). Only
+  // the memory bar is none, and keeps its place in the row under the workspace.
+  if (simpleMode) return memoryMeter ? <footer className="dashboard-legal editor-legal">{memoryMeter}</footer> : null;
 
   return (
     <>
@@ -221,6 +225,7 @@ export function AppFooter({
           ))),
         ])}
       </div>
+      {memoryMeter}
       <div className="dashboard-legal-group">
         {joinWithDots([
           <a href={readmeUrl(language)} target="_blank" rel="noreferrer" key="readme" title={t("dashboard.projectOnGitHub")}>

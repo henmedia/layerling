@@ -236,6 +236,7 @@ import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModi
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
+import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
@@ -252,6 +253,8 @@ import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
+import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -324,7 +327,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudge
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -427,6 +430,7 @@ import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
+import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
@@ -440,7 +444,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4493,9 +4497,10 @@ export function LayerlingEditor({
   }, []);
   // Preview and presentation (Discussion #2858): the screen for the model for a while, by Ctrl+Alt+P and Ctrl+Alt+F.
   const viewMode = useViewMode();
+  const footerRoom = useFooterRoom();
   const viewModeRef = useRef(viewMode.mode);
   viewModeRef.current = viewMode.mode;
-  /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
+  /** Whether a view can come now: in the 3D view or in an open sketch (Discussion #2954), not behind the start page. */
   const viewModeAllowedRef = useRef(true);
   const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
   setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
@@ -4509,7 +4514,7 @@ export function LayerlingEditor({
       // A field that takes text keeps its keys (AltGr signs among them); Esc still ends a view there.
       const typing = isTypingTarget(event.target) && !isNonTextControl(event.target);
       const asked = typing ? null : viewModeForKey(event);
-      // Taken only where a view can come or is on: in a sketch the key stays the sketch's.
+      // Taken only where a view can come or is on.
       if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
         event.preventDefault();
         event.stopPropagation();
@@ -4517,7 +4522,8 @@ export function LayerlingEditor({
         return;
       }
       // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
-      if (viewModeRef.current === "presentation" && !typing && isTurntableKey(event)) {
+      // Not in a sketch, which is flat.
+      if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !typing && isTurntableKey(event)) {
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setTurntable((on) => !on);
@@ -4526,8 +4532,13 @@ export function LayerlingEditor({
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
       // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
       if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
+        // In a sketch's preview one goes on drawing: Esc first ends the line, the tool and the selection there, and
+        // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
+        if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        event.stopPropagation();
+        // The sketch listens on the window as well: its crop, mirror or line stays for afterwards.
+        if (sketchActiveRef.current) event.stopImmediatePropagation();
+        else event.stopPropagation();
         setViewModeRef.current(null);
       }
     };
@@ -4538,15 +4549,17 @@ export function LayerlingEditor({
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
-  viewModeAllowedRef.current = editorOpen && toolbarMode === "geometry" && !sketchActive;
-  // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
-  // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
+  const viewSpace = viewModeSpace(editorOpen, toolbarMode, sketchActive);
+  viewModeAllowedRef.current = viewSpace !== null;
+  // A view belongs to where it was switched on: a sketch that starts or ends ends it, as its tools sit in the bars the
+  // view takes away. So does the way to the start page, where the editor stays behind it and its keys and button are
+  // out of reach (Antigravity, review of #2858).
   const setViewMode = viewMode.set;
   /** The presentation hides what the editor keeps for afterwards: the selection, an open tool's picks and previews. */
   const presentationOn = viewMode.mode === "presentation";
   useEffect(() => {
-    if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
-  }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
+    if (viewModeRef.current) setViewMode(null);
+  }, [viewSpace, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
   // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
@@ -4562,7 +4575,7 @@ export function LayerlingEditor({
     };
   }, [turntable]);
   useEffect(() => {
-    if (viewMode.mode !== "presentation") return;
+    if (viewMode.mode !== "presentation" || sketchActiveRef.current) return;
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
@@ -8346,16 +8359,21 @@ export function LayerlingEditor({
     setNotice(t("status.sketchCut"));
   }, [deleteSelectedSketchEntity, sketchProfile, sketchSelection]);
 
-  const insertSketchCopy = useCallback((source: SketchClipboard, message: string) => {
+  const insertSketchCopy = useCallback((source: SketchClipboard, message: string, at?: { x: number; z: number }) => {
     const { width, depth } = workspaceSettingsRef.current;
     const plate = { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 };
-    const offset = freeSketchPasteOffset(sketchProfile, source, plate);
+    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate);
     const pasted = pasteSketchClipboard(sketchProfile, source, offset, createLocalId);
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
     setSketchActivePointId(null);
     setSketchSelection({ kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
   }, [commitSketchProfile, sketchProfile]);
+
+  // Alt and a drag (Discussion #2951): the copy lands where it was let go.
+  const dropSketchCopy = useCallback((source: SketchClipboard, offset: { x: number; z: number }) => {
+    insertSketchCopy(source, t("status.sketchDuplicated"), offset);
+  }, [insertSketchCopy]);
 
   const pasteSketchSelection = useCallback(() => {
     if (!sketchClipboard) {
@@ -8606,7 +8624,7 @@ export function LayerlingEditor({
     // Turned away (a locked outline): the new point is not there to select (Antigravity round 38).
     if (result.inserted && !commitSketchProfile(result.profile, t("status.sketchPointInserted"))) return;
     setSketchSelection({ kind: "point", id: result.pointId });
-    setSketchTool("select");
+    setSketchTool(sketchToolAfterInsert);
   }, [commitSketchProfile, sketchProfile]);
 
   /** Rounds or chamfers one corner or several at once; the number of corners goes into the message. */
@@ -10130,6 +10148,12 @@ export function LayerlingEditor({
     requestHistoryStepList();
     openHistoryView();
   };
+  // The memory bar's click: the same list of steps with their sizes as the large-history note's button. Already looking
+  // back, the view stays at the step shown: opening it again would jump the slider back to the current state.
+  const showHistorySteps = useCallback(() => {
+    if (historyViewStateRef.current) return;
+    openHistoryStepListRef.current();
+  }, []);
 
   // A history grown large is said once per design, a few seconds after the last step so it does not cover that step's
   // own message, with a button to the steps and their sizes (Discussion #2253). A message that stays (an error, a
@@ -10141,12 +10165,41 @@ export function LayerlingEditor({
   const firstLargeNoticeTextRef = useRef<string | null>(null);
   const noticeTextRef = useRef<string | null>(null);
   noticeTextRef.current = notice ? String(notice) : null;
+  // The memory bar in the footer (Facebook, 16.12.2026) takes the same figure, and the browser's storage for the site
+  // beside it: the case where deleting the history frees nothing. It follows every change of the history a second
+  // later, in the history view too (steps deleted there make it lighter at once), and the notes below take the figure
+  // it counted for the same history instead of counting again.
+  const [historyBytes, setHistoryBytes] = useState(0);
+  const [browserStorage, setBrowserStorage] = useState<BrowserStorageUse | null>(null);
+  const historyBytesCountRef = useRef<{ entries: readonly EditorHistoryEntry[]; total: number } | null>(null);
+  const countHistoryBytes = useCallback(() => {
+    const entries = historyRef.current;
+    const counted = historyBytesCountRef.current;
+    if (counted && counted.entries === entries) return counted.total;
+    const total = historyStepSizes(entries).total;
+    historyBytesCountRef.current = { entries, total };
+    return total;
+  }, []);
+  useEffect(() => {
+    // A slow answer to an earlier question must not overwrite a newer one.
+    let outdated = false;
+    const timer = window.setTimeout(() => {
+      setHistoryBytes(countHistoryBytes());
+      void readBrowserStorageUse().then((use) => {
+        if (use && !outdated) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
+      });
+    }, 1000);
+    return () => {
+      outdated = true;
+      window.clearTimeout(timer);
+    };
+  }, [countHistoryBytes, history, projectId]);
   useEffect(() => {
     if (historyViewIndex !== null) return;
     const timer = window.setTimeout(() => {
       const key = projectId ?? null;
       if (largeHistoryShownRef.current.projectId !== key) largeHistoryShownRef.current = { projectId: key, shown: false, veryShown: false };
-      const total = historyStepSizes(historyRef.current).total;
+      const total = countHistoryBytes();
       const next = largeHistoryNotice(total, largeHistoryShownRef.current.shown);
       const nextVery = veryLargeHistoryNotice(total, largeHistoryShownRef.current.veryShown);
       if (next === "rearm") largeHistoryShownRef.current.shown = false;
@@ -10165,7 +10218,7 @@ export function LayerlingEditor({
       });
     }, 4000);
     return () => window.clearTimeout(timer);
-  }, [history, historyViewIndex, projectId, setNotice]);
+  }, [countHistoryBytes, history, historyViewIndex, projectId, setNotice]);
 
   const closeHistoryView = useCallback(() => {
     setHistoryViewIndex(null);
@@ -22253,6 +22306,8 @@ export function LayerlingEditor({
           const nextDepth = skadisDepthForPlate(plate, withSettings.skadisClearance ?? 0.2, skadisArmReach({ skadisPart: undefined, skadisHookStyle: style, skadisArm: withSettings.skadisArm }));
           Object.assign(patch, typeof params.skadisHookStyle === "string" ? { skadisHookStyle: style === "standard" ? undefined : style } : {}, typeof params.depth === "number" || typeof params.size === "number" ? {} : { depth: nextDepth, size: resizedShapeSize(shapeWidth(withSettings), nextDepth) });
         }
+        // With the snap lock the hook grows to the size its tongue needs, and a turned one keeps its lowest point.
+        if (target.kind === "skadis") Object.assign(patch, mcpSkadisSnapLockPatch(target, patch));
         // A joiner's board changed without a depth: the plate keeps its thickness and the depth follows, as in the
         // inspector; otherwise the plate would shrink unseen (Wall-System joiner by @marcus040473, PR #2551; round 32).
         if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "joiner" && typeof params.skadisBoard === "number" && typeof params.depth !== "number" && typeof params.size !== "number") {
@@ -26395,10 +26450,11 @@ export function LayerlingEditor({
       if (command.action === "view_mode") {
         const asked = params.mode;
         if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
-        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view or in an open sketch, not on the start page.");
         if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
         // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
         const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
         const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
         let turning = mode === "presentation" && turntableRef.current;
@@ -29331,6 +29387,9 @@ export function LayerlingEditor({
               setNotice("");
             } else if (sketchEscapeAction(sketchTool) === "selectTool") {
               setActiveSketchTool("select");
+            } else if (!sketchSelection && viewModeRef.current === "preview") {
+              // Nothing left to put down: the preview ends (Discussion #2954).
+              setViewModeRef.current(null);
             } else {
               setSketchActivePointId(null);
               setSketchSelection(null);
@@ -30180,6 +30239,12 @@ export function LayerlingEditor({
     setTopPanel((panel) => (panel === "import" ? null : panel));
   }, [simpleMode, closeSplit, closeClearanceCheck, closeLayerCheck]);
 
+  // In the middle of the footer. The focus mode has none, and in a narrow window its links fill it: there the bar stands in
+  // the same spot over the foot of the view, of the 3D view as of the sketch (PR #2817). The preview shows neither.
+  const meterInFooter = !focusMode.active && (simpleMode || footerRoom);
+  const memoryMeter = <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />;
+  const viewMemoryMeter = meterInFooter || viewMode.mode ? null : memoryMeter;
+
   return (
     <div className={`layerling-editor ${historyViewState ? "history-view-active" : ""} ${focusMode.active ? "focus-mode" : ""}`}>
       <SecondaryToolbar
@@ -30561,6 +30626,8 @@ export function LayerlingEditor({
         ) : null}
         {toolbarMode === "sketch" && sketchActive ? (
           <SketchWorkspace
+            memoryMeter={viewMemoryMeter}
+            presentation={presentationOn}
             profile={sketchProfile}
             operation={sketchOperation}
             onOperationChange={editingTextPath ? undefined : switchSketchOperation}
@@ -30639,6 +30706,7 @@ export function LayerlingEditor({
             onDeleteImage={deleteSketchImage}
             onTraceImage={traceSketchImage}
             onDeletePoint={deleteSketchPoint}
+            onDropCopy={dropSketchCopy}
             onDeleteSegment={deleteSketchSegment}
             onMovePoint={moveSketchPoint}
             onToggleOutlineLock={toggleSketchOutlineLock}
@@ -30922,6 +30990,7 @@ export function LayerlingEditor({
           onNoteRemove={removeNote}
           onNoteModeChange={setNoteMode}
           onWorkspaceSettingsChange={updateProjectWorkspaceSettings}
+          memoryMeter={viewMemoryMeter}
           plateBar={buildPlates.barOpen ? (
             <PlateBar
               plates={buildPlates.plates}
@@ -30972,8 +31041,8 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
-      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} /> : null}
+      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
           index={historyViewState.index}

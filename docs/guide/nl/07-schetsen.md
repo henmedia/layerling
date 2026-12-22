@@ -149,6 +149,7 @@ Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselect
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik op een stuk om een punt toe te voegen.
+=> Het gereedschap blijft gekozen, zo voeg je meerdere punten na elkaar toe.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
 => layerling verbindt zijn twee buren, zodat de omtrek gesloten blijft.
@@ -178,6 +179,7 @@ Leg een sjabloonafbeelding onder de schets om die over te trekken, zie [Een afbe
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} en {{ui:editor.tool.delete}} werken op de geselecteerde punten, lijnen en afbeeldingen, net als in de 3D-editor; [[Ctrl]]+[[X]] knipt.
 => Geplakte en gedupliceerde geometrie komt naast het origineel terecht met 10 mm tussenruimte, op een vrije plek waar ze geen bestaande lijn raakt, zodat ze nooit vastgemaakt wordt aan wat er al staat.
 => Ze blijft geselecteerd, zodat je haar meteen op haar plek kunt slepen.
+=> Wil je een kopie precies plaatsen, selecteer dan meerdere delen, houd [[Alt]] ([[Option]] op een Mac) ingedrukt en sleep een van hun lijnen of de ruimte binnen hun kader. Eén afzonderlijk geselecteerde lijn wordt door die sleep juist gebogen.
 {{ui:sketch.undo}} en {{ui:sketch.redo}} gaan een stap terug en weer vooruit.
 :::
 

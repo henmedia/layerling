@@ -7569,6 +7569,33 @@ html[data-theme="dark"] .visibility-hidden-badge {
   }
 }
 
+/* The memory bar stands in the free room between the two halves. A wide window, where the links of every
+   language fit beside it, has it exactly in the middle; a small one draws the links closer together instead. */
+@media (min-width: 1760px) {
+  .dashboard-legal.editor-legal:has(> .dashboard-legal-group + .history-memory-meter) {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+
+  .dashboard-legal.editor-legal:has(> .history-memory-meter) > .dashboard-legal-group:last-child {
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1300px) {
+  .dashboard-legal.editor-legal:has(> .history-memory-meter) {
+    column-gap: 14px;
+  }
+
+  .dashboard-legal.editor-legal:has(> .history-memory-meter) .dashboard-legal-group {
+    gap: 6px;
+  }
+
+  .dashboard-legal.editor-legal:has(> .history-memory-meter) .dashboard-legal-group:last-child {
+    flex: 0 0 auto;
+  }
+}
+
 .workplane-stage {
   position: relative;
   flex: 1;
@@ -7586,7 +7613,7 @@ html[data-theme="dark"] .visibility-hidden-badge {
 .workplane-empty-hint {
   position: absolute;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(28px + var(--memory-bar-room, 0px));
   z-index: 2;
   max-width: min(560px, calc(100% - 32px));
   margin: 0;
@@ -21440,7 +21467,7 @@ html[data-theme="dark"] .interactive-help-more a:hover {
 .plate-bar {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: calc(14px + var(--memory-bar-room, 0px));
   z-index: 11;
   display: flex;
   align-items: center;
@@ -21459,6 +21486,162 @@ html[data-theme="dark"] .interactive-help-more a:hover {
 /* The lines under the view stand above the bar of build plates while it is open (Issue #1991). */
 body:has(.plate-bar) {
   --plate-bar-room: 54px;
+}
+
+/* The memory bar in the middle of the footer (Facebook, 16.12.2026; PR #2817): twenty small steps that fill from green
+   through yellow and orange to red, the colours of the brand's layers, and glow once red; under them a line that says what
+   they show. A click opens the history's list of steps. */
+.history-memory-meter {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0 auto;
+  padding: 2px 6px 0;
+  color: #725b43;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, border-color 0.15s ease;
+}
+
+.history-memory-meter-steps {
+  display: flex;
+  gap: 1px;
+}
+
+.history-memory-meter-steps span {
+  display: block;
+  width: 5px;
+  height: 7px;
+  border-radius: 1px;
+  background: #e4dccf;
+}
+
+.history-memory-meter-steps span.lit.zone-green { background: #2fbf71; }
+.history-memory-meter-steps span.lit.zone-yellow { background: #e9b020; }
+.history-memory-meter-steps span.lit.zone-orange { background: #ff8a1c; }
+.history-memory-meter-steps span.lit.zone-red { background: #e5392f; }
+
+.history-memory-meter-caption {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.history-memory-meter:hover {
+  border-color: var(--border-strong);
+}
+
+.history-memory-meter:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.history-memory-meter.zone-red {
+  border-color: #e5392f;
+  box-shadow: 0 0 6px rgba(229, 57, 47, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .history-memory-meter.zone-red {
+    animation: history-memory-meter-glow 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes history-memory-meter-glow {
+  50% { box-shadow: 0 0 2px rgba(229, 57, 47, 0.25); }
+}
+
+html[data-theme="dark"] .history-memory-meter {
+  color: #ddccb9;
+}
+
+html[data-theme="dark"] .history-memory-meter-steps span {
+  background: #4a3c2e;
+}
+
+/* Where the footer is not there (focus mode) or has no room (a narrow window, useFooterRoom.ts), the bar stands in the same
+   spot over the foot of the view, in the snap grid's row, with a face of its own. */
+.history-memory-meter.over-view {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  z-index: 6;
+  height: 28px;
+  margin: 0;
+  padding-top: 4px;
+  transform: translateX(-50%);
+  background: #fff;
+}
+
+.history-memory-meter.over-view:not(.zone-red) {
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .history-memory-meter.over-view {
+  background: var(--tile);
+}
+
+/* With the view's scrollbars on it steps up over the bottom one, as the snap grid control beside it does. */
+.workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view,
+.sketch-workspace-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+  bottom: 21px;
+}
+
+/* What stands in the middle of the foot goes above it: the lines and notes by --plate-bar-room, as they do over the bar of
+   build plates, and that bar itself, the first hint and the History view's bar by --memory-bar-room. Plain lengths, as
+   UnsavedDesignBanner.tsx reads the first one. */
+body:has(.history-memory-meter.over-view) {
+  --memory-bar-room: 30px;
+  --plate-bar-room: 30px;
+}
+
+body:has(.history-memory-meter.over-view):has(.view-scrollbars) {
+  --memory-bar-room: 45px;
+  --plate-bar-room: 45px;
+}
+
+body:has(.history-memory-meter.over-view):has(.plate-bar) {
+  --plate-bar-room: 84px;
+}
+
+body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+  --plate-bar-room: 99px;
+}
+
+/* In a narrow window the snap grid control takes the whole row, so there the bar stands one row higher, and above the bar
+   of build plates while that is open, which fills the foot. */
+@media (max-width: 700px) {
+  .history-memory-meter.over-view {
+    bottom: 40px;
+  }
+
+  .workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view,
+  .sketch-workspace-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+    bottom: 55px;
+  }
+
+  body:has(.plate-bar) .history-memory-meter.over-view {
+    bottom: 56px;
+  }
+
+  body:has(.history-memory-meter.over-view),
+  body:has(.history-memory-meter.over-view):has(.view-scrollbars) {
+    --memory-bar-room: 75px;
+    --plate-bar-room: 75px;
+  }
+
+  body:has(.history-memory-meter.over-view):has(.plate-bar),
+  body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+    --plate-bar-room: 84px;
+  }
 }
 
 .plate-bar-chips,

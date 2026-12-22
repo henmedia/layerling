@@ -280,6 +280,8 @@ Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, pl
 
 {{ui:prop.skadisHookStyle}} ploščici spredaj doda lasten nosilec na istih kavljih: {{ui:skadis.styleStandard}} je sama ploščica kot doslej, {{ui:skadis.styleJ}} roka, ki se zavije navzgor (z {{ui:prop.skadisOpening}} za slušalke ali kable), {{ui:skadis.styleDouble}} dve ravni roki z dvignjenim koncem, {{ui:skadis.styleFork}} dva zoba z {{ui:prop.skadisForkGap}} za klešče ali izvijače, {{ui:skadis.styleShelf}} majhna polička z dvignjenim sprednjim robom in {{ui:skadis.stylePins}} vrsta zatičev z gumbi za ključe; {{ui:prop.skadisArm}} (je del globine, ploščica obdrži debelino), {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} jih prilagodijo večjim predmetom, znotraj širine in višine ploščice.
 
+{{ui:prop.skadisSnapLock}} drži kavelj v luknjasti plošči, ko z njega kaj snamete; izklopljeno je, dokler tega ne vklopite. Zadaj v ploščici je nad vsakim kavljem zgornje vrste izrezan prožen jeziček, in ko se kavelj spusti na mesto, se njegov zobec zaskoči v zgornji konec reže. Kavelj snamete tako, da ga povlečete k sebi in močno dvignete. Ploščica tedaj prekrije vso režo, zato so kavlji na njej 9 mm nižje, široka pa je vsaj 11 mm, visoka 26 mm in debela 4 mm. Tak kavelj natisnite stoje, kot visi, s podporami samo pod kavlji: leže na sprednji strani bi se jeziček tiskal v zrak. Za posamezen zatič, ki se zaskoči, je tu {{ui:shape.skadisSnapPeg}}.
+
 Postavite, kar naj drži – lonček, polico, škatlo – ob sprednjo stran ploščice in oboje združite v en del. Za obešanje potisnite kavlje naravnost v reže in pustite, da del zdrsne navzdol; snamete ga tako, da ga dvignete. Natisnite ga ležečega na sprednji strani, s kavlji navzgor in s podporami pod ustnicami, ki segajo navzdol za ploščo.
 
 ### Škatla, lonček in luknjasta plošča
@@ -333,6 +335,10 @@ Za povezavo plošč, ki so že končane, na primer dveh plošč IKEA ali dveh lo
 {{ui:shape.skadisTClip}} in {{ui:shape.skadisTClipSeat}} držita del na luknjasti plošči brez kavljev: del se natisne brez podpor in se sname s četrt obrata. Sledita Skådis T-Clip System avtorja Line Arc Line (CC BY 4.0) in ploščatim sponkam avtorja tchoupshop (CC BY-SA 4.0) z merami njihovih objavljenih datotek, zato se prilegajo tudi sponke in sedeži, natisnjeni od tam. Kjer naj del visi, izrežite skozenj okroglo luknjo 28,28 mm z valjem kot luknjo in na njeno dno postavite sedež: s hrbtom ob plošči, z režo pokončno nad režo plošče. Najprej združite del z luknjo in šele nato s sedežem, sicer bi luknja izrezala tudi sedež. Sponko natisnite ležeče, jo pokončno potisnite skozi sedež v režo plošče in zavrtite za četrt: njena noga potem leži počez za ploščo, glava pa pritegne sedež. Pri {{ui:prop.skadisOpenGridType}} ima {{ui:skadis.tClipStandard}} ročko za vrtenje z roko; {{ui:skadis.tClipFlush}} se konča v sedežu, zato iz luknje nič ne štrli. {{ui:prop.skadisBoard}} določa dolžino sponke: 5 mm za nebarvano ploščo IKEA, okoli 5,4 mm za barvano.
 
 Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:prop.tClipSeatWall}} na debelino dela na tem mestu, postavi sedež s hrbtom poravnanim s hrbtom dela in ju enkrat združi. Sedež nato sam izreže okroglo luknjo skozi del, prej luknje ni treba narediti.
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} je posamezen zatič za obešanje stvari, ki se zaskoči v režo. Tako ostane v plošči, ko z njega kaj snamete. Natisnite ga leže, tako kot se vstavi; podpor ne potrebuje. Potisnite ga v režo z noskom navzdol, da klikne: tanka vzmet zgoraj potisne zatič navzdol in nosek zdrsne za ploščo. Snamete ga tako, da ga močno dvignete proti vzmeti in izvlečete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} določajo roko. Za {{ui:prop.skadisBoard}} izmerite svojo ploščo, {{ui:prop.skadisClearance}} pa zmanjšajte, če se zatič maje, in povečajte, če gre težko noter.
 
 ## Plošča VESA
 

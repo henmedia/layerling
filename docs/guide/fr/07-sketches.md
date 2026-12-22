@@ -149,6 +149,7 @@ Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélection
 
 ::: icon=refine {{ui:sketch.refine}}
 Cliquez sur une section pour ajouter un point.
+=> L’outil reste sélectionné, vous pouvez donc ajouter plusieurs points à la suite.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
 => layerling relie ses deux voisins pour que le contour reste fermé.
@@ -178,6 +179,7 @@ Placez une image modèle sous l'esquisse pour la décalquer, voir [Une image com
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} et {{ui:editor.tool.delete}} travaillent sur les points, lignes et images sélectionnés, comme dans l'éditeur 3D ; [[Ctrl]]+[[X]] coupe.
 => La géométrie collée et dupliquée se pose à côté de l'original avec un espace de 10 mm, sur un endroit libre où elle ne touche aucune ligne existante, de sorte qu'elle ne soit jamais jointe à ce qui est déjà là.
 => Elle reste sélectionnée, vous pouvez donc la faire glisser directement en place.
+=> Pour placer une copie où vous voulez, sélectionnez plusieurs éléments, maintenez [[Alt]] ([[Option]] sur Mac) et faites glisser l’une de leurs lignes ou l’intérieur de leur cadre. Une ligne sélectionnée seule est au contraire courbée par ce glissement.
 {{ui:sketch.undo}} et {{ui:sketch.redo}} reviennent d'une étape en arrière et avancent de nouveau.
 :::
 

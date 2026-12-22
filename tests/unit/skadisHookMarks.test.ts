@@ -30,6 +30,7 @@ import {
   skadisHookMarksSetting,
   skadisHookMarksWith,
   skadisLayout,
+  skadisSnapLockPlan,
 } from "@/lib/skadisGeometry";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -177,7 +178,7 @@ describe("hooks placed by hand: the places on the back", () => {
     const plain = skadisHookBoxes(bin.width, bin.height, 0, 0.2);
     const lipBack = Math.min(...plain.map((box) => box.z0));
     const lips = (boxes: typeof plain) => boxes.filter((box) => Math.abs(box.z0 - lipBack) < 1e-9);
-    const marked = skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, "-H/H-/P-");
+    const marked = skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, false, "-H/H-/P-");
     expect(lips(marked)).toHaveLength(2);
     expect(marked.length - lips(marked).length).toBe(3);
     const right = layout.columns[1];
@@ -185,15 +186,15 @@ describe("hooks placed by hand: the places on the back", () => {
     expect(lips(marked).map((box) => (box.x0 + box.x1) / 2 < 0 ? "left" : "right").sort()).toEqual(["left", "right"]);
     expect(lips(marked).some((box) => Math.abs((box.x0 + box.x1) / 2 - right) < 1e-9 && box.y1 > layout.tabBottom)).toBe(true);
     // All empty: no tab at all.
-    expect(skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, "--/--/--")).toEqual([]);
+    expect(skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, false, "--/--/--")).toEqual([]);
     // The same places written out give the same boxes as the part placing them itself.
-    expect(skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, "HH/PP/PP")).toEqual(plain);
+    expect(skadisHookBoxes(bin.width, bin.height, 0, 0.2, 0, false, false, "HH/PP/PP")).toEqual(plain);
   });
 
   it("rounds the inner corner only above a tab that is there", () => {
     expect(skadisHookFillets(bin.width, bin.height, 0, 0.2, 1)).toHaveLength(6);
-    expect(skadisHookFillets(bin.width, bin.height, 0, 0.2, 1, 0, false, "-H/--/P-")).toHaveLength(2);
-    expect(skadisHookFillets(bin.width, bin.height, 0, 0.2, 0, 0, false, "HH/HH/HH")).toEqual([]);
+    expect(skadisHookFillets(bin.width, bin.height, 0, 0.2, 1, 0, false, false, "-H/--/P-")).toHaveLength(2);
+    expect(skadisHookFillets(bin.width, bin.height, 0, 0.2, 0, 0, false, false, "HH/HH/HH")).toEqual([]);
   });
 });
 
@@ -233,6 +234,29 @@ describe("hooks placed by hand: the bodies", () => {
     // Three hooks with their lips and one peg.
     expect(exact.hooks).toHaveLength(3 * 2 + 1);
     expect(exact.fillets).toHaveLength(4);
+  });
+
+  it("cuts the snap lock's tongue only over a hook in the top row (#2921)", () => {
+    const locked = { width: 110, height: 90, depth: 20, skadisSnapLock: true };
+    const layout = skadisLayout(locked.width, locked.height, undefined, true);
+    expect(layout.columns.length).toBeGreaterThan(1);
+    const [first, ...others] = layout.columns;
+    const tongues = (skadisHookMarks?: string) => skadisSnapLockPlan({ ...locked, skadisHookMarks })?.tongues.map((tongue) => tongue.x) ?? null;
+    // Written out as they are, the places change nothing.
+    const asBuilt = skadisHookMarksWith(layout, false, undefined);
+    expect(tongues(asBuilt)).toEqual(layout.columns);
+    expect(signedVolume(createSkadisGeometry({ ...locked, skadisHookMarks: asBuilt }))).toBeCloseTo(signedVolume(createSkadisGeometry(locked)), 3);
+    // A peg or an empty place at the top gets no tongue; a hook further down gets none either.
+    expect(tongues("P")).toEqual(others);
+    expect(tongues("-")).toEqual(others);
+    expect(tongues(`${"P".repeat(layout.columns.length)}/H`)).toBeNull();
+    // The hooks stay at the height the lock gives them, in the mesh and in the exact body.
+    const marks = "P/H";
+    const exact = skadisCadHook({ ...locked, skadisHookMarks: marks })!;
+    expect(exact.lock?.tongues.map((tongue) => tongue.x)).toEqual(others);
+    expect(exact.hooks.filter((box) => box.y0 === layout.tabBottom && Math.abs((box.x0 + box.x1) / 2 - first) < 1e-6)).toHaveLength(1);
+    const drawn = createSkadisGeometry({ ...locked, skadisHookMarks: marks });
+    expect(meshPartCountOfPositions(drawn.getAttribute("position").array, 0.0005)).toBe(1);
   });
 });
 

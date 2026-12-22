@@ -1,4 +1,4 @@
-import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { brailleNaturalSize } from "@/lib/braille";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -814,7 +814,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> | null | undefined) {
   if (shape?.kind === "braille" && shape.braillePlate === false && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) return true;
-  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat" || shape.skadisPart === "snapPeg");
 }
 
 /**
@@ -876,8 +876,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.size = resizedShapeSize(footprint.width, footprint.depth);
   }
   // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, an openGrid Board is as
-  // large as its whole cells and as thick as its kind (Discussion #2492), and a T-Clip as its kind and its board, its
-  // seat in one size (Discussion #2482).
+  // large as its whole cells and as thick as its kind (Discussion #2492), a T-Clip as its kind and its board, its
+  // seat in one size (Discussion #2482), and a snap peg as its arm, its board and the room ask (Discussion #2921).
   const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // The Nordic Joiner (PR #2551) is built no smaller than its least size and its board plus the least plate: its box says
@@ -899,6 +899,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     const grows = (wanted: number, given: number) => wanted > given + 1e-9 || wanted < given - 1e-9;
     if (grows(box.width, next.width) || grows(box.depth, depth)) Object.assign(next, { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) });
     if (grows(box.height, next.height)) next.height = box.height;
+  }
+  // A hook with the snap lock (Discussion #2921) is built no smaller than its tongue needs, so its box says so too.
+  if (shape.kind === "skadis" && skadisHasSnapLock(next) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = skadisSnapLockBox({ ...next, depth: next.depth ?? next.width });
+    const width = box.width > next.width + 1e-9 ? box.width : next.width;
+    const depth = box.depth > (next.depth ?? next.width) + 1e-9 ? box.depth : next.depth ?? next.width;
+    if (width !== next.width || depth !== (next.depth ?? next.width)) Object.assign(next, { width, depth, size: resizedShapeSize(width, depth) });
+    if (box.height > next.height + 1e-9) next.height = box.height;
   }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
@@ -1347,6 +1355,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisTip === b.skadisTip &&
     a.skadisOpening === b.skadisOpening &&
     a.skadisForkGap === b.skadisForkGap &&
+    a.skadisSnapLock === b.skadisSnapLock &&
     a.skadisPart === b.skadisPart &&
     a.skadisWall === b.skadisWall &&
     a.skadisFloor === b.skadisFloor &&
