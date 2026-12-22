@@ -4508,6 +4508,18 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     const outlineMiddle: Point = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
     const seamLow = options.type === "flat" ? rim - 1 : Math.max(box.min[2], Math.min(rim - 1, top - options.depth - 1));
     const envelope = seamLow < rim - 1 - 1e-6 ? keep(created, up.hull()) : null;
+    const wholeThrough = options.leaveOpenings ? throughOpenings(runtime, up, opening, created) : null;
+    const acrossAll = alongX ? [box.min[1] - 1, box.max[1] + 1] : [box.min[0] - 1, box.max[0] + 1];
+    const splitBandLow = cut - room / 2 - SPLIT_SEAM - 1e-3;
+    const splitBandSpan = room + 2 * SPLIT_SEAM + 2e-3;
+    const splitBand = wholeThrough
+      ? (alongX
+        ? keep(created, keep(created, runtime.CrossSection.square([splitBandSpan, acrossAll[1] - acrossAll[0]])).translate([splitBandLow, acrossAll[0]]))
+        : keep(created, keep(created, runtime.CrossSection.square([acrossAll[1] - acrossAll[0], splitBandSpan])).translate([acrossAll[0], splitBandLow])))
+      : null;
+    // Only forward the uncut body's through-openings when one lies on the doors' split band, so door lids without a
+    // split-line through-opening keep the exact per-half path unchanged.
+    const splitThrough = wholeThrough && splitBand && keep(created, wholeThrough.area.intersect(splitBand)).area() > 1e-6 ? wholeThrough : null;
     const owners: number[][] = [];
     for (const { low, high, side } of halves) {
       const min: [number, number, number] = [box.min[0] - 1, box.min[1] - 1, box.min[2] - 1];
@@ -4539,11 +4551,33 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       }
       owners.push(owner);
       const beyond = keep(created, opening.subtract(footprint));
-      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], hingeSide: side, labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
+      let through: CrossSection | null | undefined;
+      if (splitThrough) {
+        const share = keep(created, splitThrough.area.intersect(footprint));
+        if (share.area() > 1e-6) {
+          // Extend the clip box to `cut` (still clear of the other door, room/2 past this door's split edge) so cutting
+          // the through-opening out of the plate is never coplanar with the door's split face.
+          const cutMin: [number, number] = [min[0], min[1]];
+          const cutMax: [number, number] = [max[0], max[1]];
+          if (side === "left" || side === "front") cutMax[axis] = cut;
+          else cutMin[axis] = cut;
+          const cutFootprint = keep(created, keep(created, runtime.CrossSection.square([cutMax[0] - cutMin[0], cutMax[1] - cutMin[1]])).translate(cutMin));
+          through = keep(created, splitThrough.area.intersect(cutFootprint));
+        } else {
+          through = null;
+        }
+      }
+      const result = lidForStandingSolid(
+        runtime,
+        piece,
+        { ...options, split: "none", splitCounts: [], hingeSide: side, labels, labelSide: labelled ? options.labelSide : "none" },
+        undefined,
+        through !== undefined ? { outline, beyond, through } : { outline, beyond }
+      );
       if ("error" in result) return result;
       results.push(result);
     }
-    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true);
+    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true, splitThrough ? splitThrough.count : undefined);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
     results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
@@ -4569,7 +4603,7 @@ function lidResultSolids(result: Exclude<LidResult, { error: LidError }>): Manif
  * compartments the box's compartment (its labels' numbers), `rooms` the box's compartments' middles for a labelled lid.
  * Nothing handed in is handed back: the caller lets go of the pieces' results.
  */
-function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][], doors = false): LidResult {
+function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][], doors = false, totalOpenings?: number): LidResult {
   const created: { delete?: () => void }[] = [];
   const handed = new Set<unknown>();
   const joined = (solids: readonly (ManifoldSolid | null | undefined)[]): ManifoldSolid | null => {
@@ -4695,7 +4729,7 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
       }
       : undefined;
     const cornerScrews = results.find((result) => result.cornerScrews)?.cornerScrews;
-    const openings = results.reduce((sum, result) => sum + (result.openings ?? 0), 0);
+    const openings = totalOpenings ?? results.reduce((sum, result) => sum + (result.openings ?? 0), 0);
     return {
       lid,
       lids: results.length,
@@ -4984,7 +5018,7 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
  * click bumps then reach into the dividers the piece was cut through as far as into any other wall, the dimples of the
  * lid on the other side kept apart from its own.
  */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; beyond: CrossSection }): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; beyond: CrossSection; through?: CrossSection | null }): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -5006,7 +5040,11 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const outlineMiddle: Point = [(outlineBounds.min[0] + outlineBounds.max[0]) / 2, (outlineBounds.min[1] + outlineBounds.max[1]) / 2];
     // An opening right through the body is left open (Discussion #1988): the lip goes into the rest, and the same
     // opening is cut through the lid at the end.
-    let through = options.leaveOpenings && hasOpening ? throughOpenings(runtime, up, opening, created) : null;
+    let through = options.leaveOpenings && hasOpening
+      ? (whole?.through !== undefined
+        ? (whole.through ? { area: whole.through, count: whole.through.decompose().map((piece) => keep(created, piece)).length } : null)
+        : throughOpenings(runtime, up, opening, created))
+      : null;
     if (through) opening = keep(created, opening.subtract(through.area));
     // A standard's cap is made to the standard whatever the body: a stand-in for a bottle from the shop may be solid.
     const standardCap = options.type === "screw" && options.threadStandard !== "own";
