@@ -12,7 +12,7 @@ import { DEFAULT_WORKPLANE_WORKSPACE, workspaceWithSavedDefault } from "@/lib/wo
 describe("Audit gp32-05: announcements and workplane from below", () => {
   it("drops has-side-image when a side announcement picture fails to load, and retries on card switch", () => {
     // Made up here: the real announcements come and go with their dates.
-    const card = (id: string): Announcement => ({ id, from: "2026-01-01T00:00:00Z", until: "2026-02-01T00:00:00Z", title: { en: id }, text: { en: "Text" }, image: { src: `/assets/announcements/${id}.webp`, layout: "side" } });
+    const card = (id: string): Announcement => ({ id, from: "2026-01-01T00:00:00Z", until: "2026-02-01T00:00:00Z", title: { en: id }, text: { en: "Text" }, image: { src: `/assets/announcements/${id}.webp`, width: 400, height: 300, layout: "side" } });
     const first = card("first");
     const second = card("second");
     const host = document.createElement("div");
