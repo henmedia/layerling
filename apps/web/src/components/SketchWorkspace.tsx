@@ -2046,12 +2046,21 @@ export function SketchWorkspace({
     const at = unsnappedPointFromEvent(event);
     if (!svg || !at) return;
     const handleKinds = new Set(["handle", "selection-handle", "selection-rotate-handle", "image-handle"]);
-    const hit = (event.target as Element).closest?.("[data-sketch-entity]")?.getAttribute("data-sketch-entity");
-    // Right on a point or a handle: nothing to correct.
+    const hitElement = (event.target as Element).closest?.("[data-sketch-entity]");
+    const hit = hitElement?.getAttribute("data-sketch-entity");
+    // Right on a point or a handle: nothing to correct. With Alt held on the selection frame or one of its lines,
+    // keep the Alt-drag copy target instead of retargeting to a nearby corner point.
     if (hit && (hit === "point" || handleKinds.has(hit))) return;
+    if (event.altKey && (hit === "selection-box" || (hit === "segment" && sketchAltDragCopies(selected, hitElement?.getAttribute("data-segment-id") ?? "")))) return;
     const candidates: Array<TouchCandidate<Element>> = [];
+    const segmentElements = new Map<string, Element>();
     svg.querySelectorAll("[data-sketch-entity]").forEach((element) => {
       const kind = element.getAttribute("data-sketch-entity") ?? "";
+      if (kind === "segment") {
+        const segId = element.getAttribute("data-segment-id");
+        if (segId) segmentElements.set(segId, element);
+        return;
+      }
       const tier = kind === "point" ? "point" : handleKinds.has(kind) ? "handle" : null;
       if (!tier) return;
       const box = element.getBoundingClientRect();
@@ -2060,7 +2069,7 @@ export function SketchWorkspace({
     displayProfile.segments.forEach((segment) => {
       const start = pointById.get(segment.startId);
       const end = pointById.get(segment.endId);
-      const element = svg.querySelector(`[data-segment-id="${segment.id}"]`);
+      const element = segmentElements.get(segment.id);
       if (!start || !end || !element) return;
       const nearest = closestPointOnSketchSegment(segment, start, end, at).point;
       candidates.push({ target: element, tier: "segment", distance: Math.hypot(nearest.x - at.x, nearest.z - at.z) / screenUnit });
@@ -2977,6 +2986,9 @@ export function SketchWorkspace({
   const axisLockScope = `${tool}|${activePoint ? `${activePoint.x},${activePoint.z}` : ""}|${pendingMeasurementStart ? `${pendingMeasurementStart.x},${pendingMeasurementStart.z}` : ""}|${pointerAction?.kind ?? ""}`;
   useEffect(() => setAxisLock(null), [axisLockScope]);
 
+  // Latest selection-snap data for mid-drag modifier toggles (Shift/Alt) without moving the pointer.
+  const moveSnapRef = useRef<{ origins: Array<{ x: number; z: number }>; targets: Array<{ x: number; z: number }> } | null>(null);
+
   useEffect(() => {
     const drawingOrigin =
       !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
@@ -3001,9 +3013,21 @@ export function SketchWorkspace({
         // A point pressed but not yet dragged stays where it is under Shift too (#1801).
         const pressedOnly = pointerAction.kind === "move-point" && !pointerAction.dragging;
         if (lockOrigin && !pressedOnly) {
-          const nextCurrent = dragTowards(lockOrigin, pointer, point, shiftKey, pointerAction.kind === "move-point" ? pointerAction.pointId : undefined, lock);
+          let nextCurrent = dragTowards(lockOrigin, pointer, point, shiftKey, pointerAction.kind === "move-point" ? pointerAction.pointId : undefined, lock);
+          let snappedTarget: { x: number; z: number } | null = null;
+          const snapInfo = pointerAction.kind === "move-selection" ? moveSnapRef.current : null;
+          if (pointerAction.kind === "move-selection" && snapInfo?.origins.length && !shiftKey && !lock && (!pointer.altKey || pointerAction.copy)) {
+            const free = unsnappedPointFromEvent(pointer);
+            const match = free
+              ? snappedSelectionMove(snapInfo.origins, { x: free.x - pointerAction.origin.x, z: free.z - pointerAction.origin.z }, snapInfo.targets, REFERENCE_SNAP_PX * screenUnit)
+              : null;
+            if (match) {
+              nextCurrent = { x: pointerAction.origin.x + match.delta.x, z: pointerAction.origin.z + match.delta.z };
+              snappedTarget = match.target;
+            }
+          }
           wheelBaseRef.current = nextCurrent;
-          setPointerAction((prev) => prev ? { ...prev, current: wheelNudgedPoint(prev, nextCurrent), ...(prev.kind === "move-selection" && (shiftKey || lock) ? { snappedTarget: null } : {}) } as PointerAction : null);
+          setPointerAction((prev) => prev ? { ...prev, current: wheelNudgedPoint(prev, nextCurrent), ...(prev.kind === "move-selection" ? { snappedTarget } : {}) } as PointerAction : null);
         } else if (pointerAction.kind === "resize-selection") {
           setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, proportional: shiftKey } : prev);
         }
@@ -3021,7 +3045,7 @@ export function SketchWorkspace({
         else setBendHover(null);
         if (cruisePrimitive) {
           setCruiseSpot(dropPointFromEvent(nextPointer));
-        } else if (!pointerAction || pointerAction.kind === "move-point" || pointerAction.kind === "bezier") {
+        } else if (!pointerAction || pointerAction.kind === "move-point" || pointerAction.kind === "move-selection" || pointerAction.kind === "bezier") {
           syncShiftConstrain(shiftKey);
         }
       } else if (!altKey) {
@@ -3508,6 +3532,7 @@ export function SketchWorkspace({
       targets: [...referenceSnapPoints, ...selectionSnapTargets(profile, new Set(copyingSelection ? [] : movingStartPoints.map((point) => point.id)))],
     };
   }, [copyingSelection, movingStartPoints, profile, referenceSnapPoints]);
+  moveSnapRef.current = moveSnap;
   const moveSnapTarget = pointerAction?.kind === "move-selection" ? pointerAction.snappedTarget ?? null : null;
   const [cruiseSpot, setCruiseSpot] = useState<{ point: { x: number; z: number }; snapped: boolean } | null>(null);
   useEffect(() => {
@@ -3635,7 +3660,7 @@ export function SketchWorkspace({
         onToggleSelect({ kind: "segment", id: segment.id });
       }
       else if (event.button === 0 && tool === "select" && point) {
-        linePressRef.current = { id: segment.id, x: event.clientX, y: event.clientY, at: event.timeStamp };
+        linePressRef.current = event.altKey ? null : { id: segment.id, x: event.clientX, y: event.clientY, at: event.timeStamp };
         // A line is moved by its two ends; one that belongs to a larger
         // selection moves all of it. The line is selected as it is grabbed.
         const moving = new Set(sketchSegmentDragPointIds(profile, selected, segment.id));
