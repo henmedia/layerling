@@ -2244,6 +2244,83 @@ html[data-theme="dark"] .whats-new-earlier:hover {
   box-shadow: 0 4px 16px rgba(60, 40, 20, 0.3);
 }
 
+.announcement-image.is-frameless {
+  border-radius: 0;
+  box-shadow: none;
+  transition: filter 0.16s ease;
+}
+
+.announcement-image-link.is-frameless {
+  border-radius: 0;
+}
+
+.announcement-image-link.is-frameless:hover .announcement-image.is-frameless {
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(60, 40, 20, 0.2));
+}
+
+.announcement-body.has-side-image {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+
+.announcement-text {
+  display: grid;
+  gap: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.announcement-text p {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.announcement-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.announcement-figure.is-side {
+  flex: 0 0 auto;
+  width: 290px;
+  max-width: 42%;
+}
+
+.announcement-figure.is-side .announcement-image {
+  width: 100%;
+}
+
+.announcement-caption {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.announcement-caption-line {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .announcement-body.has-side-image {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .announcement-figure.is-side {
+    width: 260px;
+    max-width: 100%;
+    align-self: center;
+  }
+}
+
 .announcement-body ul {
   display: grid;
   gap: 6px;

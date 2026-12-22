@@ -39,6 +39,17 @@ describe("parseAnnouncements", () => {
     expect(parseAnnouncements(null)).toEqual([]);
     expect(parseAnnouncements({ announcements: "x" })).toEqual([]);
   });
+
+  it("keeps dismissible: false when set, and omits it otherwise", () => {
+    const list = parseAnnouncements({
+      announcements: [
+        { ...entry("sticky", "2026-12-22T00:00:00+01:00", "2027-01-01T00:00:00+01:00"), dismissible: false },
+        { ...entry("normal", "2026-12-22T00:00:00+01:00", "2027-01-01T00:00:00+01:00"), dismissible: true },
+      ],
+    });
+    expect(list[0].dismissible).toBe(false);
+    expect(list[1]).not.toHaveProperty("dismissible");
+  });
 });
 
 describe("announcement pictures", () => {
@@ -49,6 +60,27 @@ describe("announcement pictures", () => {
   it("keeps a picture from the site's own announcement folder, with its link and size", () => {
     const announcement = withImage({ src: "/assets/announcements/talk.webp", href: "https://www.youtube.com/watch?v=x", width: 960, height: 540, alt: { en: "Two people" } });
     expect(announcement.image).toEqual({ src: "/assets/announcements/talk.webp", href: "https://www.youtube.com/watch?v=x", width: 960, height: 540, alt: { en: "Two people" } });
+  });
+
+  it("supports side layout, frameless cutouts, captions, and local announcement file downloads", () => {
+    const announcement = withImage({
+      src: "/assets/announcements/scene.webp",
+      href: "/assets/announcements/scene.lyl",
+      width: 600,
+      height: 600,
+      layout: "side",
+      frameless: true,
+      caption: { en: "Built with layerling — [Download .lyl](/assets/announcements/scene.lyl)" },
+    });
+    expect(announcement.image).toEqual({
+      src: "/assets/announcements/scene.webp",
+      href: "/assets/announcements/scene.lyl",
+      width: 600,
+      height: 600,
+      layout: "side",
+      frameless: true,
+      caption: { en: "Built with layerling — [Download .lyl](/assets/announcements/scene.lyl)" },
+    });
   });
 
   it("drops pictures from other places and links that are not web addresses", () => {
@@ -92,10 +124,12 @@ describe("activeAnnouncements", () => {
 });
 
 describe("announcementInlines", () => {
-  it("turns web addresses and the support page into links and leaves the rest as text", () => {
-    expect(announcementInlines("Ask in the [Discussions](https://github.com/x/y/discussions) or [support](support)!")).toEqual([
+  it("turns web addresses, local announcement files, and the support page into links and leaves the rest as text", () => {
+    expect(announcementInlines("Ask in the [Discussions](https://github.com/x/y/discussions), [download](/assets/announcements/scene.lyl) or [support](support)!")).toEqual([
       { kind: "text", text: "Ask in the " },
       { kind: "link", label: "Discussions", href: "https://github.com/x/y/discussions" },
+      { kind: "text", text: ", " },
+      { kind: "link", label: "download", href: "/assets/announcements/scene.lyl" },
       { kind: "text", text: " or " },
       { kind: "link", label: "support", href: "support" },
       { kind: "text", text: "!" },
