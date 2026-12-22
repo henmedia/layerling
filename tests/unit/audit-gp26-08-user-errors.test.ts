@@ -26,6 +26,7 @@ describe("Audit gp26-08: untranslated Solid builder and worker errors", () => {
       "The pipe clamp half came out as 2 solids",
       "The latch clip came out as 0 solids",
       "The latch pin mount came out as 2 solids",
+      "The snap peg is not a valid solid",
       "The slot back's slot came out as 2 solids",
       "The pulley with its bearing through-hole came out as 2 solids",
       "A moved curve of the widened text has no spline close enough",
