@@ -447,6 +447,7 @@ import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicke
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
+import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
@@ -9153,6 +9154,7 @@ export function ShapeInspector({
   fan,
   foldingHandle,
   energyChain,
+  toolInsert,
   referenceImage,
   onArchPartCutout,
   onInteractionActiveChange,
@@ -9277,6 +9279,8 @@ export function ShapeInspector({
   foldingHandle?: FoldingHandleControls | null;
   /** The energy chain card's wiring, for an energy chain; null for anything else. */
   energyChain?: EnergyChainControls | null;
+  /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
+  toolInsert?: ToolInsertControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
@@ -9994,6 +9998,7 @@ export function ShapeInspector({
         </div>
       ) : null}
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -12614,6 +12619,49 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
             </p>
           ) : null}
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The tool insert card's wiring (Discussion #2427): what the insert was made with, and opening its window again. */
+export type ToolInsertControls = {
+  settings: ToolInsertSettings;
+  pockets: number;
+  onEdit: () => void;
+};
+
+/**
+ * The tool insert card, open and first: what the insert was made with, and "Change settings" to open the tool insert
+ * window again with them, to change the insert and make it anew where it stands.
+ */
+function ToolInsertCard({ shapeId, controls, disabled }: { shapeId: string; controls: ToolInsertControls; disabled: boolean }) {
+  const [open, setOpen] = useState(true);
+  const { settings } = controls;
+  const summary = t(settings.base === "gridfinity" ? (settings.magnets ? "toolInsert.cardSummaryGridfinityMagnets" : "toolInsert.cardSummaryGridfinity") : "toolInsert.cardSummaryBox", {
+    pockets: controls.pockets,
+    depth: (Math.round(settings.pocketDepth * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 }),
+  });
+  return (
+    <div className={`property-card name-tag-card tool-insert-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`tool-insert-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("toolInsert.title")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <p className="name-tag-hint">
+          {t("toolInsert.cardHint")}
+          <GuideHelpLink chapter="threads" section="toolInsert" className="inspector-help-link" />
+        </p>
+      ) : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`tool-insert-${shapeId}`}>
+          <p className="name-tag-hint" data-testid="tool-insert-card-summary">{summary}</p>
+          <button className="inspector-action-button" type="button" disabled={disabled} data-testid="tool-insert-card-edit" onClick={controls.onEdit}>
+            <SlidersHorizontal size={17} strokeWidth={2.5} />
+            <span>{t("toolInsert.edit")}</span>
+          </button>
         </div>
       ) : null}
     </div>

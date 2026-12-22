@@ -63,6 +63,8 @@ export type ToolInsertSettings = {
   gripDiameter: number;
   gripShape: ToolInsertGripShape;
   grips: ToolInsertGrip[];
+  /** A Gridfinity bin with the usual holes for 6 x 2 mm magnets under its feet (Discussion #2427); a box has none. */
+  magnets: boolean;
 };
 
 export const MIN_TOOL_INSERT_CLEARANCE = 0;
@@ -100,6 +102,7 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   gripDiameter: 22,
   gripShape: "straight",
   grips: [],
+  magnets: false,
 };
 
 const within = (value: unknown, min: number, max: number, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
@@ -128,6 +131,7 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
       .slice(0, MAX_TOOL_INSERT_GRIPS)
       .map((grip, index) => ({ id: typeof grip.id === "string" && grip.id ? grip.id : `grip-${index + 1}`, x: hundredth(grip.x), y: hundredth(grip.y) })),
+    magnets: input?.magnets === true,
   };
 }
 
@@ -561,6 +565,46 @@ export function pocketsWithout(outline: PocketOutline, spots: readonly TracePoin
   if (!spots.length) return outline;
   const rings = outline.rings.filter((ring) => !spots.some((spot) => pocketContains(ring, spot)));
   return rings.length === outline.rings.length ? outline : { rings, box: boxOfRings(rings) };
+}
+
+/**
+ * What a tool insert keeps of how it was made (Discussion #2427): the settings and the pockets it was cut with, in mm of
+ * the picture. Its properties panel opens the window with them again, to change the insert and make it anew where it
+ * stands, without the photo; the photo itself is not kept in the project.
+ */
+export type ToolInsertRecord = { settings: ToolInsertSettings; pockets: PocketOutline };
+
+/** The most pockets and outline points a kept insert takes, so a damaged project file cannot make the editor build forever. */
+export const MAX_KEPT_POCKETS = 400;
+export const MAX_KEPT_POCKET_NODES = 20000;
+
+const finitePoint = (value: unknown): value is TracePoint => Boolean(value) && typeof value === "object"
+  && Number.isFinite((value as TracePoint).x) && Number.isFinite((value as TracePoint).y);
+
+/** A kept insert as it is used, or null when it holds no pocket or is not one; the box round the pockets is worked out anew. */
+export function normalizeToolInsertRecord(input: unknown): ToolInsertRecord | null {
+  if (!input || typeof input !== "object") return null;
+  const { settings, pockets } = input as { settings?: Partial<ToolInsertSettings>; pockets?: { rings?: unknown } };
+  const rings = Array.isArray(pockets?.rings) ? pockets.rings : [];
+  if (!rings.length || rings.length > MAX_KEPT_POCKETS) return null;
+  let count = 0;
+  const kept: PocketRing[] = [];
+  for (const ring of rings) {
+    const nodes = (ring as { nodes?: unknown })?.nodes;
+    if (!Array.isArray(nodes) || nodes.length < 3) return null;
+    count += nodes.length;
+    if (count > MAX_KEPT_POCKET_NODES || !nodes.every(finitePoint)) return null;
+    kept.push({
+      nodes: (nodes as TraceNode[]).map((node) => ({
+        x: node.x,
+        y: node.y,
+        corner: node.corner === true,
+        ...(finitePoint(node.handleIn) ? { handleIn: { x: node.handleIn.x, y: node.handleIn.y } } : {}),
+        ...(finitePoint(node.handleOut) ? { handleOut: { x: node.handleOut.x, y: node.handleOut.y } } : {}),
+      })),
+    });
+  }
+  return { settings: normalizeToolInsertSettings(settings), pockets: { rings: kept, box: boxOfRings(kept) } };
 }
 
 /** Why an insert cannot be made as it is set: no tool found, the typed size too small, or more than a bin takes. */

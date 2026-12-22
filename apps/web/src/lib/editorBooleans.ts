@@ -6006,6 +6006,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.fan
       || shape.foldingHandle
       || shape.energyChain
+      || shape.toolInsert
       || shape.lidFor
       || shape.insertFor
       || shape.moldOf

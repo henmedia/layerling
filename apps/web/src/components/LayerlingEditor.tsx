@@ -74,7 +74,7 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -3887,6 +3887,8 @@ export function LayerlingEditor({
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
   const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
+  // The tool insert the window was opened again for from its properties panel (Discussion #2427); null makes a new one.
+  const [toolInsertEditId, setToolInsertEditId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -5311,6 +5313,7 @@ export function LayerlingEditor({
     if (asset.id === toolInsertAsset.id) {
       setIconTagPanelOpen(false);
       setQrCodePanelOpen(false);
+      setToolInsertEditId(null);
       setToolInsertPanelOpen(true);
       return;
     }
@@ -8980,6 +8983,7 @@ export function LayerlingEditor({
       if (asset.id === toolInsertAsset.id) {
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
+        setToolInsertEditId(null);
         setToolInsertPanelOpen(true);
         return;
       }
@@ -20178,7 +20182,63 @@ export function LayerlingEditor({
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
+    return shape.id;
   }, [commitShapes, ontoActivePlate]);
+
+  /**
+   * The tool insert window's button when it was opened again for an insert (Discussion #2427): the insert made anew with
+   * the settings and pockets as they are now, where the old one stands. If the insert was changed or removed meanwhile,
+   * nothing is replaced and the window says so.
+   */
+  const updateToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
+    const current = toolInsertEditId ? shapesRef.current.find((shape) => shape.id === toolInsertEditId) : undefined;
+    if (!current || !toolInsertOf(current)) throw new Error(t("toolInsert.editGone"));
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const run = ++toolInsertCreateRunRef.current;
+    toolInsertAbortRef.current?.abort();
+    const controller = new AbortController();
+    toolInsertAbortRef.current = controller;
+    let next: WorkplaneShape;
+    try {
+      next = await regeneratedToolInsertShape(current, outline, settings, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted || toolInsertCreateRunRef.current !== run) return;
+      throw error;
+    } finally {
+      if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
+    }
+    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    const target = shapesRef.current.find((shape) => shape.id === current.id);
+    if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"));
+    setToolInsertPanelOpen(false);
+    return next.id;
+  }, [commitShapes, toolInsertEditId]);
+
+  // The insert the window is open for, as it was made; null for a new one.
+  const toolInsertEditing = useMemo(() => {
+    if (!toolInsertEditId) return null;
+    const record = toolInsertOf(shapes.find((shape) => shape.id === toolInsertEditId));
+    return record ? { id: toolInsertEditId, record } : null;
+  }, [shapes, toolInsertEditId]);
+
+  // The tool insert card in the properties panel: "Change settings" opens the window again for the selected insert.
+  const toolInsertControls = useMemo(() => {
+    const record = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? toolInsertOf(selectedShape) : null;
+    if (!record || !selectedShape) return null;
+    const id = selectedShape.id;
+    return {
+      settings: record.settings,
+      pockets: record.pockets.rings.length,
+      onEdit: () => {
+        setIconTagPanelOpen(false);
+        setQrCodePanelOpen(false);
+        setToolInsertEditId(id);
+        setToolInsertPanelOpen(true);
+      },
+    };
+  }, [selectedShape, selectedShapes.length]);
 
   /** The QR code card's "Make again": the selected code with a new text, where it stood and as wide as it is. */
   const regenerateSelectedQrCode = useCallback(async (text: string) => {
@@ -23893,6 +23953,7 @@ export function LayerlingEditor({
         for (const [key, min, max] of ranges) if (params[key] !== undefined && !inRange(params[key], min, max)) throw new Error(`${key} must be ${min} to ${max}`);
         if (params.base !== undefined && params.base !== "box" && params.base !== "gridfinity") throw new Error("base must be box or gridfinity");
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
+        if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
         const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
@@ -23942,6 +24003,7 @@ export function LayerlingEditor({
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
+          ...(params.magnets === true ? { magnets: true } : {}),
         });
         const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
         const plan = toolInsertPlan(draft, outline.box);
@@ -30684,6 +30746,7 @@ export function LayerlingEditor({
           fan={historyViewState ? null : fanControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           energyChain={historyViewState ? null : energyChainControls}
+          toolInsert={historyViewState ? null : toolInsertControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}
@@ -31705,7 +31768,14 @@ export function LayerlingEditor({
         <QrCodePanel onClose={() => setQrCodePanelOpen(false)} onCreate={createQrCode} />
       ) : null}
       {toolInsertPanelOpen && !historyViewState ? (
-        <ToolInsertPanel workspace={workspaceSettings} onClose={() => setToolInsertPanelOpen(false)} onCreate={createToolInsert} />
+        <ToolInsertPanel
+          // A new window for another insert, so nothing of the last one is left in it.
+          key={toolInsertEditing?.id ?? "new"}
+          workspace={workspaceSettings}
+          editing={toolInsertEditing}
+          onClose={() => setToolInsertPanelOpen(false)}
+          onCreate={toolInsertEditing ? updateToolInsert : createToolInsert}
+        />
       ) : null}
       {topPanel ? (
         <TopActionPanel

@@ -264,6 +264,8 @@ Onder {{ui:toolInsert.base}} kies je waar de inleg voor is:
 
 De regel onder de instellingen geeft de uiteindelijke maat. {{ui:toolInsert.ok}} zet de inleg midden op de plaat als een groep van de inleg en zijn gaten: open de groep om één uitsparing dieper te maken, een greepuitsparing te verplaatsen of de inleg te wijzigen. Controleer voor het printen van een grote inleg één maat in de weergave aan het echte gereedschap.
 
+Bij {{ui:toolInsert.base.gridfinity}} geeft {{ui:toolInsert.magnets}} de bak de gebruikelijke gaten voor magneten van 6 × 2 mm onder de voetjes, zodat hij op een grondplaat met magneten blijft zitten. Om een klare inleg te wijzigen, selecteer je hem en klik je in het eigenschappenpaneel op {{ui:toolInsert.edit}}: het venster gaat weer open met de instellingen en uitsparingen waarmee hij gemaakt is, en {{ui:toolInsert.update}} maakt hem op zijn plek opnieuw. Zolang de editor open blijft, is de foto er nog en kan alles veranderd worden; in een opnieuw geopend project zijn alleen de uitsparingen bewaard, dus {{ui:toolInsert.clearance}} en {{ui:toolInsert.smoothing}} blijven zoals ze waren tot je de foto opnieuw kiest.
+
 ## Wall-System
 
 Past op IKEA Skådis-gatenplaten: sleuven van 5 × 15 mm op een raster van 40 mm, platen van ongeveer 5 mm dik. Niet verbonden aan IKEA.

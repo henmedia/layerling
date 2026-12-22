@@ -5,7 +5,7 @@ import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function isParametricPartGroup(shape: WorkplaneShape) {
-  return Boolean(shape.sbcBoard || shape.fan || shape.foldingHandle || shape.energyChain || shape.qrCode);
+  return Boolean(shape.sbcBoard || shape.fan || shape.foldingHandle || shape.energyChain || shape.toolInsert || shape.qrCode);
 }
 
 /**

@@ -264,6 +264,8 @@ Sous {{ui:toolInsert.base}}, vous choisissez à quoi sert le range-outils :
 
 La ligne sous les réglages donne la taille finale. {{ui:toolInsert.ok}} pose le range-outils au milieu du plateau, en un groupe formé du bloc et de ses trous : ouvrez le groupe pour rendre un seul logement plus profond, déplacer une encoche pour les doigts ou modifier le bloc. Avant d'imprimer un grand range-outils, comparez une mesure dans la vue avec l'outil réel.
 
+Avec {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} donne au bac les trous habituels pour aimants de 6 × 2 mm sous ses pieds, pour qu'il tienne sur une plaque de base à aimants. Pour modifier un range-outils terminé, sélectionnez-le et cliquez sur {{ui:toolInsert.edit}} dans le panneau des propriétés : la fenêtre se rouvre avec les réglages et les logements utilisés, et {{ui:toolInsert.update}} le refait à sa place. Tant que l'éditeur reste ouvert, la photo est encore là et tout peut être changé ; dans un projet rouvert, seuls les logements sont gardés, donc {{ui:toolInsert.clearance}} et {{ui:toolInsert.smoothing}} restent tels quels jusqu'à ce que vous choisissiez à nouveau la photo.
+
 ## Wall-System
 
 Compatible avec les panneaux perforés IKEA Skådis : fentes de 5 × 15 mm sur une grille de 40 mm, panneaux d'environ 5 mm d'épaisseur. Sans lien avec IKEA.

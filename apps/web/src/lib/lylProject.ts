@@ -32,6 +32,7 @@ import {
   attachmentsFormatVersion,
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
+import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
@@ -2208,6 +2209,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (!part || typeof part !== "object" || Array.isArray(part) || !["link", "start", "end", "door"].includes(part.piece as string) || !numbers(part.origin, 3) || !placeOk || !settingsOk) {
       throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
+  }
+  // A tool insert's settings and pockets (Discussion #2427): at least one closed pocket of finite points. Old projects have none.
+  if (definition.toolInsert !== undefined && !normalizeToolInsertRecord(definition.toolInsert)) {
+    throw new Error(`${label}.toolInsert must hold the insert's settings and its pockets`);
   }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
   // unknown corner is refused rather than read as sharp.

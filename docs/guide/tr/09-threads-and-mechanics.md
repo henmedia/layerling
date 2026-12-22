@@ -264,6 +264,8 @@ Diğer ayarlar ikisinde de aynıdır:
 
 Ayarların altındaki satır bitmiş boyutu verir. {{ui:toolInsert.ok}}, yuvayı tablanın ortasına, tepsi ve deliklerinden oluşan bir grup olarak koyar: tek bir yuvayı derinleştirmek, bir parmak oyuğunu taşımak ya da tepsiyi değiştirmek için grubu açın. Büyük bir yuvayı basmadan önce görünümdeki bir ölçüyü gerçek aletle karşılaştırın.
 
+{{ui:toolInsert.base.gridfinity}} seçiliyken {{ui:toolInsert.magnets}}, kutunun ayaklarının altına 6 × 2 mm mıknatıslar için alışılmış delikleri açar; böylece mıknatıslı bir taban plakasında durur. Bitmiş bir tepsiyi değiştirmek için onu seçin ve özellikler panelinde {{ui:toolInsert.edit}} düğmesine tıklayın: pencere, yapıldığı ayarlar ve ceplerle yeniden açılır ve {{ui:toolInsert.update}} tepsiyi yerinde yeniden yapar. Düzenleyici açık kaldıkça fotoğraf hâlâ eldedir ve her şey değiştirilebilir; yeniden açılan bir projede yalnızca cepler saklanır, bu yüzden fotoğrafı yeniden seçene kadar {{ui:toolInsert.clearance}} ve {{ui:toolInsert.smoothing}} olduğu gibi kalır.
+
 ## Wall-System
 
 IKEA Skådis delikli panolara uyar: 40 mm ızgarada 5 × 15 mm yuvalar, yaklaşık 5 mm kalınlığında paneller. IKEA ile bağlantısı yoktur.
