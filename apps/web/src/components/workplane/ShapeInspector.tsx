@@ -9998,7 +9998,7 @@ export function ShapeInspector({
         </div>
       ) : null}
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
-      {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} disabled={frozen} /> : null}
+      {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -12636,12 +12636,12 @@ export type ToolInsertControls = {
  * The tool insert card, open and first: what the insert was made with, and "Change settings" to open the tool insert
  * window again with them, to change the insert and make it anew where it stands.
  */
-function ToolInsertCard({ shapeId, controls, disabled }: { shapeId: string; controls: ToolInsertControls; disabled: boolean }) {
+function ToolInsertCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: ToolInsertControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
   const [open, setOpen] = useState(true);
   const { settings } = controls;
   const summary = t(settings.base === "gridfinity" ? (settings.magnets ? "toolInsert.cardSummaryGridfinityMagnets" : "toolInsert.cardSummaryGridfinity") : "toolInsert.cardSummaryBox", {
     pockets: controls.pockets,
-    depth: (Math.round(settings.pocketDepth * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 }),
+    depth: formatInspectorLength(settings.pocketDepth, workspace, 2),
   });
   return (
     <div className={`property-card name-tag-card tool-insert-card ${open ? "" : "collapsed"}`}>
