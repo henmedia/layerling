@@ -139,6 +139,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 {{ui:bentTube.profileRectangle}} 단면은 납작한 슬롯입니다: {{ui:prop.height}}와 {{ui:prop.width}}를 따로 정합니다. 시작에서 너비는 가로로, 첫 굽힘 쪽에 놓입니다. 안쪽은 원형, 사각형, 육각형, 팔각형 또는 속이 찬 형태가 될 수 있습니다.
 
+{{ui:bentTube.profileUChannel}} 프로파일은 LED 스트립, LED 호스 또는 케이블용 열린 채널입니다(Discussion #2929). {{ui:prop.height}}와 {{ui:prop.width}}는 바깥 치수이고 {{ui:prop.bentTubeWall}}는 바닥과 옆면이며, 각 옆면의 바깥쪽을 따라 45° 돌기가 이어집니다. {{ui:prop.uChannelLid}}를 켜면 채널 앞에 인쇄할 때처럼 뒤집힌 덮개가 놓입니다. 판의 양쪽에 치마가 내려오고, 그 45° 고리가 프린터의 유격을 두고 돌기 아래에 끼워집니다. 덮개는 모든 굽힘과 변경에서 채널을 따라가며, 둘 다 서포트 없이 눕혀서 인쇄됩니다. 모든 프로파일에서 치수 아래 줄이 안쪽에 남는 크기를 알려 줍니다.
+
 ## 로프트
 
 {{ui:shape.loft}} 도형은 Fusion의 로프트처럼 아래쪽 윤곽선과 위쪽 윤곽선을 부드럽게 이어 줍니다. 예를 들어 지름이 다른 호스 어댑터, 사각 팬을 원형 덕트에 연결하는 변환관, 위로 갈수록 둥글어지는 받침대 등을 만들 수 있습니다. 양쪽 끝마다 {{ui:prop.loftBottomOutline}} 및 {{ui:prop.loftTopOutline}}에서 {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} 반지름을 가진 {{ui:loft.rectangle}} 또는 변의 수를 정하는 {{ui:loft.polygon}}을 선택하고, 각 끝의 너비와 길이 및 전체 높이를 설정합니다. {{ui:prop.loftOffsetX}} 값과 {{ui:prop.loftOffsetZ}} 값은 위쪽 끝을 옆으로 밀어 비스듬한 전환 형상을 만들며, 아래쪽 끝은 제자리에 고정됩니다.

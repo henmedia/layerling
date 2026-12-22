@@ -2014,6 +2014,8 @@ function validateSketchProfile(value: unknown, label: string) {
 }
 
 const BENT_TUBE_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon", "rectangle"]);
+// The U channel (Discussion #2929) is a bent tube's profile only: a straight tube has no open side.
+const BENT_TUBE_ONLY_PROFILE_VALUES = new Set(["uChannel"]);
 const BENT_TUBE_INNER_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon"]);
 
 /**
@@ -2021,8 +2023,15 @@ const BENT_TUBE_INNER_PROFILE_VALUES = new Set(["round", "square", "hexagon", "o
  * the geometry could not interpret is not: the same ranges the editor clamps to.
  */
 function validateBentTubeDefinition(definition: Record<string, unknown>, label: string) {
-  if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
+  if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string) && !BENT_TUBE_ONLY_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
     throw new Error(`${label}.bentTubeProfile is invalid`);
+  }
+  if (definition.bentTubeLid !== undefined) {
+    const lid = objectRecord(definition.bentTubeLid, `${label}.bentTubeLid`);
+    if (typeof lid.of !== "string" || !lid.of) throw new Error(`${label}.bentTubeLid.of must be the channel's id`);
+    const play = finiteNumber(lid.play, `${label}.bentTubeLid.play`);
+    if (play < 0 || play > 5) throw new Error(`${label}.bentTubeLid.play is outside the supported range`);
+    if (definition.bentTubeProfile !== "uChannel") throw new Error(`${label}.bentTubeLid needs bentTubeProfile uChannel`);
   }
   if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
     throw new Error(`${label}.bentTubeInnerProfile is invalid`);

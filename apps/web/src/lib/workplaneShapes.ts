@@ -1589,6 +1589,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bentTubeWall === b.bentTubeWall &&
     a.bentTubeQuality === b.bentTubeQuality &&
     bentTubeSegmentsEqual(a.bentTubeSegments, b.bentTubeSegments) &&
+    a.bentTubeLid?.of === b.bentTubeLid?.of &&
+    a.bentTubeLid?.play === b.bentTubeLid?.play &&
     a.text === b.text &&
     a.font === b.font &&
     a.textCurved === b.textCurved &&

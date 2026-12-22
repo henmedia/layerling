@@ -146,6 +146,25 @@ describe("layerling .lyl project packages", () => {
     expect(byId.get("sector-round")?.sides).toBeUndefined();
   });
 
+  it("keeps a U channel and its lid through saving and opening (Discussion #2929)", async () => {
+    const segments = [{ length: 20, bendAngle: 90, bendRadius: 15, roll: 0 }, { length: 20, bendAngle: 0, bendRadius: 15, roll: 0 }];
+    const channel = shape("bentTube", "channel", { bentTubeProfile: "uChannel", bentTubeInnerProfile: "none", bentTubeSize: 10, bentTubeProfileWidth: 20, bentTubeWall: 1.5, bentTubeSegments: segments });
+    const lid = shape("bentTube", "lid", { bentTubeProfile: "uChannel", bentTubeInnerProfile: "none", bentTubeSize: 10, bentTubeProfileWidth: 20, bentTubeWall: 1.5, bentTubeSegments: [{ ...segments[0], roll: 180 }, segments[1]], bentTubeLid: { of: "channel", play: 0.2 } });
+    const restored = await importLylProject(await exportLylProject(input([channel, lid])));
+    const byId = new Map(restored.shapes.map((item) => [item.id, item]));
+    expect(byId.get("channel")?.bentTubeProfile).toBe("uChannel");
+    expect(byId.get("channel")?.bentTubeLid).toBeUndefined();
+    expect(byId.get("lid")?.bentTubeLid).toEqual({ of: "channel", play: 0.2 });
+    // A lid on a profile that is no channel is refused.
+    const broken = mutateProject(await exportLylProject(input([channel, lid])), (document) => {
+      document.states.forEach((state) => state.nodes.forEach((node) => {
+        const definition = node.definition as Record<string, unknown>;
+        if (definition.bentTubeLid) definition.bentTubeProfile = "round";
+      }));
+    });
+    await expect(importLylProject(broken)).rejects.toThrow(/bentTubeLid/);
+  });
+
   it("keeps a narrowing at both ends through saving and opening, and a one-ended one one-ended (Discussion #2764)", async () => {
     const twoEnds = shape("box", "narrow-both", { width: 30, depth: 40, narrowEnd: 8, narrowSide: "left", narrowStart: 0.4, narrowCurve: 0.5, narrowBoth: true });
     const oneEnd = shape("box", "narrow-one", { width: 30, depth: 40, narrowEnd: 8, narrowSide: "back" });

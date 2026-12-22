@@ -944,6 +944,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
+        bentTubeLid: shape.bentTubeLid,
       });
       break;
     case "roundedBox":

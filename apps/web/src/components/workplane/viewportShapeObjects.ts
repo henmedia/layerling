@@ -928,6 +928,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
     text: shape.text,
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
@@ -1751,6 +1752,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
     text: shape.text,
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
@@ -3203,6 +3205,7 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
   }, segment.index);
   if (!geometry) return;
 
@@ -4177,6 +4180,7 @@ export function createShapeObject(
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
+        bentTubeLid: shape.bentTubeLid,
       })), material, shape);
       break;
     case "roundedBox":

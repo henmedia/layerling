@@ -73,8 +73,14 @@ export type ShapeKind =
 export type PortProfile = "rounded" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "xt60" | "xt30" | "mt60" | "dsub9";
 
 /** Cross-section of a bent tube; the inner one may also be "none" for a solid tube. */
-export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle";
-export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle"> | "none";
+export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle" | "uChannel";
+export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChannel"> | "none";
+/**
+ * Bent tube with the U channel profile (Discussion #2929): this tube is the snap-on lid of the channel `of`, laid
+ * upside down for printing; it follows that channel's settings. `play` is the gap in mm between the lid's hooks and
+ * the channel's ridges.
+ */
+export type BentTubeLid = { of: string; play: number };
 
 /**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
@@ -2674,6 +2680,8 @@ export type WorkplaneShape = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** Bent tube, U channel profile: the snap-on lid of a channel, which it follows (Discussion #2929). */
+  bentTubeLid?: BentTubeLid;
   text?: string;
   font?: string;
   /** Text only: bend the line along a circle instead of laying it straight. */

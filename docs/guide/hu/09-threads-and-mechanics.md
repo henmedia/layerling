@@ -139,6 +139,8 @@ Kerek profilnál a {{ui:prop.outerDiameter}} értéket, négyzetes, hat- vagy ny
 
 A(z) {{ui:bentTube.profileRectangle}} profil lapos rés: {{ui:prop.height}} és {{ui:prop.width}} külön állítható. Az elején a szélessége keresztben fekszik, az első hajlítás oldalán. Belül lehet kerek, négyzetes, hatszögletű, nyolcszögletű vagy tömör.
 
+Az {{ui:bentTube.profileUChannel}} profil nyitott csatorna LED-szalaghoz, LED-fénykábelhez vagy kábelekhez (Discussion #2929): a {{ui:prop.height}} és a {{ui:prop.width}} a külső méret, a {{ui:prop.bentTubeWall}} az alj és az oldalak vastagsága, és mindkét oldal külsején egy 45°-os perem fut. A {{ui:prop.uChannelLid}} a csatorna elé tesz egy fedelet, fejjel lefelé, ahogy nyomtatni kell: egy lap, két oldalt lelógó szoknyával, amelynek 45°-os kampója a perem alá pattan, a nyomtató hézagával. A fedél minden kanyarban és változtatásnál követi a csatornát, és mindkettő fektetve, támasz nélkül nyomtatható. Minden profilnál a méret alatti sor megmutatja, mennyi marad belül.
+
 ## Átmenet
 
 Az {{ui:shape.loft}} egy alsó körvonalat köt össze egy felsővel, mint a loft a Fusionben: egy tömlőcsatlakozó egyik átmérőről a másikra, egy négyzetes ventilátor egy kerek csőre, egy állvány, amely felfelé kerekre vált. Mindkét végnél kiválasztod az {{ui:prop.loftBottomOutline}} és a {{ui:prop.loftTopOutline}} értékét: {{ui:loft.round}}, {{ui:loft.rectangle}} az {{ui:prop.loftBottomCorner}} értékkel, vagy {{ui:loft.polygon}} a sarkai számával, valamint mindkét vég szélességét és hosszát, és a magasságot. A {{ui:prop.loftOffsetX}} és a {{ui:prop.loftOffsetZ}} oldalra tolja a felső véget ferde átmenethez; az alsó vég a helyén marad.

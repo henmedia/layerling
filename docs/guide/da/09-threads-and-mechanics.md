@@ -139,6 +139,8 @@ Ved en rund profil indstiller du {{ui:prop.outerDiameter}}, ved en firkantet, se
 
 Profilen {{ui:bentTube.profileRectangle}} er en flad slids: {{ui:prop.height}} og {{ui:prop.width}} indstilles hver for sig. I starten ligger bredden på tværs, på den første bøjnings side. Indeni kan den være rund, firkantet, sekskantet, ottekantet eller massiv.
 
+Profilen {{ui:bentTube.profileUChannel}} er en åben kanal til en LED-strip, LED-slange eller kabler (Discussion #2929): {{ui:prop.height}} og {{ui:prop.width}} er de udvendige mål, {{ui:prop.bentTubeWall}} er bund og sider, og en 45°-ribbe løber langs ydersiden af hver side. {{ui:prop.uChannelLid}} lægger et låg foran den, på hovedet som det printes: en plade med en skørt ned ad hver side, hvis 45°-krog klikker under ribben, med printerens spillerum. Låget følger kanalen gennem hver bøjning og ændring, og begge printes liggende uden støtte. For hver profil siger linjen under målet, hvad der er tilbage indvendigt.
+
 ## Loft
 
 {{ui:shape.loft}} forbinder et omrids forneden med et foroven, som et loft i Fusion: en slangeadapter fra én diameter til en anden, en firkantet blæser på en rund kanal, et stativ der bliver rundt mod toppen. For hver ende vælger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med dets antal hjørner, plus bredden og længden af hver ende og højden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter topenden sidelæns for en skrå overgang; bundenden bliver hvor den er.

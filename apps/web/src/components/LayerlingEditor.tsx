@@ -116,6 +116,7 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShapesAndTheirLids, withUChannelLidFollowing } from "@/lib/bentTubeLid";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -9517,7 +9518,7 @@ export function LayerlingEditor({
       }
       const applyPatch = (current: WorkplaneShape[]) => {
         let changed = false;
-        const next = current.map((shape) => {
+        let next = current.map((shape) => {
           if (shape.id !== id) {
             return shape;
           }
@@ -9529,6 +9530,8 @@ export function LayerlingEditor({
           changed = true;
           return canonical;
         });
+        // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
+        if (changed) next = withUChannelLidFollowing(next, id);
         return { changed, next };
       };
 
@@ -9593,7 +9596,8 @@ export function LayerlingEditor({
           (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
           workplaneShapesEqual,
         );
-        if (changed) commitShapes(next, selectedIdsRef.current);
+        // A U channel pulled by its handles takes its lid along (Discussion #2929); during the drag it waits for this step.
+        if (changed) commitShapes([...patchesById.keys()].reduce(withUChannelLidFollowing, next), selectedIdsRef.current);
         return;
       }
       setShapes((current) => {
@@ -9679,10 +9683,11 @@ export function LayerlingEditor({
     }
     if (refuseBodyLockedSelection()) return;
     const selected = new Set(selectedIds);
+    const remaining = withoutShapesAndTheirLids(shapes, selected);
     commitShapes(
-      shapes.filter((shape) => !selected.has(shape.id)),
+      remaining,
       [],
-      tPlural(selected.size, "status.deletedOne", "status.deletedMany"),
+      tPlural(shapes.length - remaining.length, "status.deletedOne", "status.deletedMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
 
@@ -17941,6 +17946,26 @@ export function LayerlingEditor({
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
+   * The U channel's lid switch (Discussion #2929): on a channel it lays a lid in front of it, upside down for printing,
+   * with the printer's play, or takes the lid away; on a lid it takes the lid away and selects its channel.
+   */
+  const setUChannelLid = useCallback((on: boolean) => {
+    const target = selectedShapes.length === 1 ? selectedShape : null;
+    if (!target || target.kind !== "bentTube" || bodyLocked(target)) return;
+    const shapes = shapesRef.current;
+    const channel = target.bentTubeLid ? shapes.find((shape) => shape.id === target.bentTubeLid!.of) ?? null : target;
+    const lid = target.bentTubeLid ? target : channel ? uChannelLidOf(channel, shapes) : null;
+    if (on) {
+      if (!channel || !isUChannel(channel) || lid) return;
+      const made = newUChannelLid(channel, uChannelLidPlay(getPrinterPlay()));
+      commitShapes([...shapes, made], [channel.id], t("status.uChannelLidAdded"));
+      return;
+    }
+    if (!lid || bodyLocked(lid)) return;
+    commitShapes(shapes.filter((shape) => shape.id !== lid.id), channel ? [channel.id] : [], t("status.uChannelLidRemoved"));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  /**
    * A key ring tab of its own (#598) fixed to the nearest tag in one click, where it was put: the
    * tag is built again with its hole there - the ear on the bottom layer, the hole through every
    * layer - and the tab is gone. "Free" brings it out again.
@@ -21786,6 +21811,7 @@ export function LayerlingEditor({
         // A size on its own is a profiled tube's size across flats: a hexagon is wider than deep (#2556).
         // The flat rectangle is the bent tube's (a ribbon slot); a straight tube gets one by its width and depth.
         if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
+        if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "uChannel") throw new Error("bentTubeProfile uChannel is for a bent tube: a straight tube has no open side");
         const sizedTubeProfile = (kind === "tube" || kind === "ring") && params.width === undefined && params.depth === undefined && mcpOptionalNumber(params.size) !== undefined
           ? tubeProfilesOf({ bentTubeProfile: params.bentTubeProfile as WorkplaneShape["bentTubeProfile"] }).profile : undefined;
         const sizedTubeBox = sizedTubeProfile ? tubeProfileFootprint(sizedTubeProfile, mcpOptionalNumber(params.size)!) : undefined;
@@ -22546,6 +22572,7 @@ export function LayerlingEditor({
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
           if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
+          if (params.bentTubeProfile === "uChannel") throw new Error("bentTubeProfile uChannel is for a bent tube: a straight tube has no open side");
           const prev = tubeProfilesOf(target);
           const next = tubeProfilesOf({ ...target, ...patch });
           if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
@@ -31078,6 +31105,8 @@ export function LayerlingEditor({
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
+          uChannelHasLid={selectedShapes.length === 1 && isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape!, shapes)) : undefined}
+          onUChannelLid={selectedShapes.length === 1 && selectedShape?.kind === "bentTube" && (isUChannel(selectedShape) || selectedShape.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

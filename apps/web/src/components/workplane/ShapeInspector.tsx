@@ -233,7 +233,9 @@ import {
   MIN_BENT_TUBE_QUALITY,
   MIN_BENT_TUBE_SIZE,
   bentTubeParameterPatch,
+  bentTubeProfileRadii,
   bentTubeSelfIntersects,
+  bentTubeSettings,
   bentTubeWallLimits,
   minBentTubeBendRadius,
   normalizedBentTubeFields,
@@ -1067,6 +1069,7 @@ const BENT_TUBE_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: MessageK
   { value: "hexagon", label: "bentTube.profileHexagon" },
   { value: "octagon", label: "bentTube.profileOctagon" },
   { value: "rectangle", label: "bentTube.profileRectangle" },
+  { value: "uChannel", label: "bentTube.profileUChannel" },
 ];
 const THREAD_ROLE_OPTIONS: Array<{ value: ThreadRole; label: MessageKey }> = [
   { value: "rod", label: "thread.rod" },
@@ -1767,6 +1770,9 @@ type ShapePropertyView = {
   setLoftSection: (index: number) => void;
   /** The flare saved as the default of this kind, which the flare's switch then starts with. */
   savedFlare?: ShapeFlareFields;
+  /** The U channel's snap-on lid (Discussion #2929): whether this channel has one, and the switch that makes or removes it. */
+  uChannelHasLid?: boolean;
+  uChannelLid?: (on: boolean) => void;
   /** Sets a socket that has screw holes (D-Sub 9) on the opening and groups it with them, where the editor can. */
   portPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   /** The bed of the printer chosen in the workspace settings, which a Gridfinity bin or tray may reach across (#1917). */
@@ -2788,6 +2794,24 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
     { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatInspectorLength(SKADIS_INSERT_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
   );
   return rows;
+}
+
+/**
+ * A bent tube's opening, from its outer size and its wall: the U channel's width and depth inside, a rectangle's
+ * width and height, a regular profile's diameter or width across flats. Null for a solid tube.
+ */
+function bentTubeInnerSizeText(fields: ReturnType<typeof normalizedBentTubeFields>, lenText: (value: number) => string) {
+  const settings = bentTubeSettings(fields);
+  if (settings.profile === "uChannel") {
+    return t("prop.bentTubeInnerSize", { size: `${lenText(Math.max(0, settings.width - 2 * settings.wall))} × ${lenText(Math.max(0, settings.size - settings.wall))}` });
+  }
+  if (settings.innerProfile === "none") return undefined;
+  const inner = bentTubeProfileRadii(settings).inner;
+  if (inner === null) return undefined;
+  // A round opening by its diameter, an angular one across its flats, as the outer size is given.
+  const sides = settings.innerProfile === "square" ? 4 : settings.innerProfile === "hexagon" ? 6 : settings.innerProfile === "octagon" ? 8 : 0;
+  const across = sides ? 2 * inner * Math.cos(Math.PI / sides) : 2 * inner;
+  return t("prop.bentTubeInnerSize", { size: lenText(across) });
 }
 
 function getShapePropertiesWithAppLimits(
@@ -3977,9 +4001,26 @@ function getShapePropertiesWithAppLimits(
     ];
   }
 
+  if (shape.kind === "bentTube" && shape.bentTubeLid) {
+    // The U channel's lid (Discussion #2929) follows its channel: its settings are the channel's. Its one switch
+    // takes it away again.
+    return [{
+      type: "toggle" as const,
+      id: "uChannelLid",
+      label: t("prop.uChannelLid"),
+      value: true,
+      disabled: !view.uChannelLid,
+      hint: t("prop.uChannelLidOfHint"),
+      showHint: true,
+      onChange: (value: boolean) => { if (!value) view.uChannelLid?.(false); },
+    }];
+  }
+
   if (shape.kind === "bentTube") {
     const fields = normalizedBentTubeFields(shape);
-    const rectangle = fields.bentTubeProfile === "rectangle";
+    const uChannel = fields.bentTubeProfile === "uChannel";
+    // The U channel has a width of its own as the rectangle has, and its own opening (Discussion #2929).
+    const rectangle = fields.bentTubeProfile === "rectangle" || uChannel;
     const wallLimits = bentTubeWallLimits(fields.bentTubeProfile, fields.bentTubeInnerProfile, fields.bentTubeSize, fields.bentTubeQuality, rectangle ? fields.bentTubeProfileWidth : undefined);
     const update = (changes: Partial<WorkplaneShape>) => onUpdate(bentTubeParameterPatch(shape, changes));
     const profileOptions = BENT_TUBE_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }));
@@ -3999,7 +4040,7 @@ function getShapePropertiesWithAppLimits(
         label: t("prop.bentTubeInnerProfile"),
         value: fields.bentTubeInnerProfile,
         // An opening keeps a regular profile: a rectangle would need a width of its own.
-        options: [{ value: "none", label: t("bentTube.innerNone") }, ...profileOptions.filter((option) => option.value !== "rectangle")],
+        options: [{ value: "none", label: t("bentTube.innerNone") }, ...profileOptions.filter((option) => option.value !== "rectangle" && option.value !== "uChannel")],
         onChange: (value) => update({ bentTubeInnerProfile: value as BentTubeInnerProfile }),
       },
       // Quality sits where Sides sits on the plain tube (#1724): first, before the sizes.
@@ -4021,6 +4062,9 @@ function getShapePropertiesWithAppLimits(
         min: MIN_BENT_TUBE_SIZE,
         max: 100,
         step: 0.5,
+        // What is left inside, from the outer size and the wall, shown all the time and changing with the size, the width
+        // and the wall (Discussion #2929).
+        note: bentTubeInnerSizeText(fields, lenText),
         onChange: (value) => update({ bentTubeSize: value }),
       },
       ...(rectangle ? [{
@@ -4033,6 +4077,30 @@ function getShapePropertiesWithAppLimits(
         onChange: (value: number) => update({ bentTubeProfileWidth: value }),
       }] : []),
     ];
+    // The U channel is its own opening: no inner profile to choose (it would change nothing).
+    if (uChannel) {
+      const innerIndex = properties.findIndex((property) => property.id === "bentTubeInnerProfile");
+      if (innerIndex >= 0) properties.splice(innerIndex, 1);
+      properties.push({
+        id: "bentTubeWall",
+        label: t("prop.bentTubeWall"),
+        value: fields.bentTubeWall,
+        min: wallLimits.min,
+        max: wallLimits.max,
+        step: 0.1,
+        onChange: (value) => update({ bentTubeWall: value }),
+      });
+      properties.push({
+        type: "toggle" as const,
+        id: "uChannelLid",
+        label: t("prop.uChannelLid"),
+        value: view.uChannelHasLid === true,
+        disabled: !view.uChannelLid,
+        hint: t("prop.uChannelLidHint"),
+        onChange: (value: boolean) => view.uChannelLid?.(value),
+      });
+      return properties;
+    }
     // With the same profile inside the wall is even, so the opening has one size of its own, as on
     // the plain tube: typing it sets the wall from the outer size (#1724).
     if (fields.bentTubeInnerProfile === fields.bentTubeProfile) {
@@ -6651,7 +6719,7 @@ function getShapePropertiesWithAppLimits(
     const wall = shape.bevel ?? 4;
     const wallLimit = Math.max(0.5, Math.min(width, depth) / 2 - 0.1);
     // The flat rectangle is the bent tube's; a straight tube is stretched by its width and depth.
-    const profileOptions = BENT_TUBE_PROFILE_OPTIONS.filter((option) => option.value !== "rectangle").map((option) => ({ value: option.value, label: t(option.label) }));
+    const profileOptions = BENT_TUBE_PROFILE_OPTIONS.filter((option) => option.value !== "rectangle" && option.value !== "uChannel").map((option) => ({ value: option.value, label: t(option.label) }));
     const setOuterProfile = (nextProfile: BentTubeProfile) => {
       const currentSize = tubeProfileSize(profile, width, depth);
       const regular = tubeProfileIsRegular(profile, width, depth);
@@ -9287,6 +9355,8 @@ export function ShapeInspector({
   onTextBlock,
   onFixKeyringTab,
   onPortPresetWithScrewHoles,
+  uChannelHasLid,
+  onUChannelLid,
   textLayerStack: nameTagStack,
   iconTag,
   qrCode,
@@ -9404,6 +9474,9 @@ export function ShapeInspector({
   onFixKeyringTab?: () => void;
   /** Puts a D-Sub opening's two screw holes beside it, as holes of their own. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
+  /** The U channel's snap-on lid (Discussion #2929): whether the selected channel has one, and making or removing it. */
+  uChannelHasLid?: boolean;
+  onUChannelLid?: (on: boolean) => void;
   /** The selected name tag's words, font and layers, read from its layers as they stand (#215). */
   textLayerStack?: NameTagStack | null;
   /** The icon tag card's wiring, for a sketch body or an icon tag; null for anything else. */
@@ -9611,7 +9684,7 @@ export function ShapeInspector({
   const portInGroup = onPortPresetWithScrewHoles ? portOfScrewHoleGroup(shape) : null;
   const properties = withFitTestNotes(portInGroup
     ? getShapeProperties(portInGroup, (patch) => onPortPresetWithScrewHoles?.(patch), workspace, { loftSection, setLoftSection })
-    : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay);
+    : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, uChannelHasLid, uChannelLid: onUChannelLid, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
@@ -10926,7 +10999,7 @@ export function ShapeInspector({
           </div>
         ) : null}
       </div>
-      {shape.kind === "bentTube" ? (
+      {shape.kind === "bentTube" && !shape.bentTubeLid ? (
         <BentTubeSegmentsCard
           key={`bent-tube-segments-${shape.id}`}
           shape={shape}
@@ -14867,11 +14940,11 @@ function BentTubeSegmentsCard({
   const segments = fields.bentTubeSegments;
   const index = Math.min(selected, segments.length - 1);
   const segment = segments[index];
-  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth);
-  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeProfileWidth, fields.bentTubeQuality, segments]);
+  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth, fields.bentTubeWall);
+  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeProfileWidth, fields.bentTubeQuality, segments, fields.bentTubeWall]);
   const selfIntersects = useMemo(() => {
-    const [bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments] = JSON.parse(selfIntersectionKey);
-    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments });
+    const [bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments, bentTubeWall] = JSON.parse(selfIntersectionKey);
+    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments, bentTubeWall });
   }, [selfIntersectionKey]);
 
   useEffect(() => setSelected(0), [shape.id]);
