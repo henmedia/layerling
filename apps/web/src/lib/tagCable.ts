@@ -143,7 +143,15 @@ export function withTagCableChannel(runtime: ManifoldToplevel | null, shape: Wor
     made.push(cutter);
     const cut = solid.subtract(cutter);
     made.push(cut);
-    if (cut.status() !== "NoError" || cut.numTri() < 1) return geometry;
+    if (cut.status() !== "NoError") return geometry;
+    if (cut.numTri() < 1) {
+      // Back-text fill completely inside the channel opening is legitimately gone (matching STEP); do not return uncut fill.
+      if (!shape.textBackFill) return geometry;
+      geometry.dispose();
+      const empty = new THREE.BoxGeometry(0.001, 0.001, 0.001);
+      empty.computeBoundingBox();
+      return empty;
+    }
     const mesh = cut.getMesh();
     const positions = new Float32Array(mesh.numVert * 3);
     for (let vertex = 0; vertex < mesh.numVert; vertex += 1) {
