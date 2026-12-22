@@ -60,9 +60,9 @@ const drawnOf = (shape: WorkplaneShape) => {
   solid.delete();
   return result;
 };
-const inFile = async (shape: WorkplaneShape) => {
+const inFile = async (shape: WorkplaneShape, leftOut: string[] = []) => {
   const { blob, skipped } = await exportShapesToStep([shape]);
-  expect(skipped).toEqual([]);
+  expect(skipped.map((each) => each.name)).toEqual(leftOut);
   const read = await brepApi.importSTEP(blob);
   if (!read.ok) throw new Error("STEP not readable");
   const volume = brepApi.measureVolume(read.value as Parameters<typeof brepApi.measureVolume>[0]);
@@ -181,5 +181,26 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     const { text, volume } = await inFile(grouped);
     expect(Math.abs(volume / drawnOf(grouped).volume - 1)).toBeGreaterThan(0.005);
     expect(text.match(/=\s*PLANE\(/g)?.length ?? 0).toBeGreaterThanOrEqual(5);
+  }, 60000);
+
+  it("keeps what a hole only has as a hole when its group was resized", async () => {
+    const plate = body("box", { width: 90, depth: 70, height: 40, size: 90 });
+    const tube = asset("tube", { hole: true, x: -18 });
+    for (const other of [
+      body("cylinder", { id: "drill", hole: true, width: 14, depth: 14, height: 20, size: 14, x: 20, elevation: 8, drillPointAngle: 90 }),
+      body("box", { id: "pocket", hole: true, width: 20, depth: 20, height: 20, size: 20, x: 20, cornerRelief: 5 }),
+    ]) {
+      const holes = stretched(await group([tube, other]), 1.3, 1.3, 1.3);
+      const pin = body("cylinder", { id: "pin", hole: true, width: 4, depth: 4, height: 90, size: 4, x: 38, z: 28 });
+      await expectAsDrawn(await group([plate, await group([holes, pin])]), 90 * 70 * 40, 0.02);
+    }
+  }, 60000);
+
+  it("mends a wrong cut also where another part is left out", async () => {
+    const parts = [body("box", { width: 90, depth: 70, height: 24, size: 90 }), asset("tube", { hole: true }), body("box", { id: "slot", hole: true, width: 40, depth: 6, height: 40, size: 40 })];
+    const alone = await inFile(stretched(await group(parts), 1.5, 0.7, 1.4));
+    const bin = asset("skadisBin", { x: 150 });
+    const both = stretched(await group([...parts, bin]), 1.5, 0.7, 1.4);
+    expect(Math.abs((await inFile(both, [bin.name])).volume / alone.volume - 1)).toBeLessThan(0.002);
   }, 60000);
 });

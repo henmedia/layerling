@@ -1277,17 +1277,22 @@ async function buildOpenableGroupScope(
   // The second way takes about as long again; what else is in the design needs its time too.
   if (best.stretched && budget.until - performance.now() > 2 * took + 2000) {
     const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
-    const off = ({ parts }: { parts: ScopePart[] }) => {
-      const volumes = parts.map((part) => brep.measureVolume(part.solid as Parameters<Brep["measureVolume"]>[0]));
-      const sum = volumes.reduce((total, volume) => total + (volume.ok ? Math.abs(volume.value) : NaN), 0);
-      return Number.isFinite(sum) ? Math.abs(sum / drawn - 1) : Infinity;
-    };
-    const first = off(best);
-    if (drawn > 0 && first > STRETCHED_VOLUME_TOLERANCE) {
+    const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
+      const volume = brep.measureVolume(part.solid as Parameters<Brep["measureVolume"]>[0]);
+      return total + (volume.ok ? Math.abs(volume.value) : NaN);
+    }, 0);
+    const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
+    const first = volumeOf(best);
+    if (drawn > 0 && off(first) > STRETCHED_VOLUME_TOLERANCE) {
       try {
         const whole = await build(true);
-        const second = off(whole);
-        const mended = second <= STRETCHED_VOLUME_TOLERANCE || second < first / 2;
+        const second = volumeOf(whole);
+        // Bodies that overlap count twice and a part left out is missing, so neither sum may meet the drawing: what
+        // tells is which is clearly closer, or with a part left out, that they differ, as the first way is the frailer.
+        const incomplete = best.left.length > 0 && whole.left.length <= best.left.length;
+        const mended = incomplete
+          ? Math.abs(second - first) > STRETCHED_VOLUME_TOLERANCE / 2 * drawn
+          : off(first) - off(second) > STRETCHED_VOLUME_TOLERANCE / 2;
         (mended ? best : whole).parts.forEach((part) => deleteSolid(part.solid));
         if (mended) best = whole;
       } catch (error) {
@@ -1352,12 +1357,14 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       if (children.some((child) => !child.hole)) {
         const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
-      } else if (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget)) {
+      } else if (!groupOpensAsDrawn(shape)) {
         // The editor cuts with such a group as it is drawn, its turned parts and letters stretched along: its parts are
         // built as bodies at their own size, and what comes out is stretched (opened, the hole was up to 40 % off).
         const inner = await buildOpenableGroupScope(brep, holesAsSolids(shape), skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else {
+        // Nothing is cut in here, so the holes are stretched one by one also where a group of solids is scaled whole: a
+        // drill tip, a corner relief and a tube's bore are only there as long as the part is a hole.
         await collectHoles(brep, children, skipped, holes, budget);
       }
       continue;
