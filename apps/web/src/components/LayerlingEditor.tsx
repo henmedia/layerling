@@ -2713,7 +2713,7 @@ function spreadStatus(selection: WorkplaneShape[], anchorId: string | null, axis
   };
 }
 
-function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null): AlignHandleStatus[] {
+function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
   if (selection.length < 2) {
     return [];
   }
@@ -2739,7 +2739,7 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
         return bounds ? Math.abs(alignCoordinate(bounds, axis, target, naturalById.get(shape.id) ?? null, axes) - targetValue) > ALIGN_EPSILON : false;
       });
       const label = alignmentLabel(axis, target);
-      const size = sizeAlignmentState(selection, anchorId, axis, target, axes);
+      const size = sizeAlignmentState(selection, anchorId, axis, target, axes, scene);
       const middle = target !== "center" ? middleOnSideAlignmentState(selection, anchorId, axis, target, axes) : null;
       return {
         axis,
@@ -5799,7 +5799,7 @@ export function LayerlingEditor({
     },
     [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
   );
-  const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId]);
+  const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
   // Align by size (#998) stretches no part past the largest size the settings allow, as scaling by percent.
   const alignSizeLimit = useCallback((shape: WorkplaneShape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), []);
   // The box the handles stand on along those axes, of the anchor or of the whole selection, from the shapes as they are (no preview).
@@ -24204,7 +24204,7 @@ export function LayerlingEditor({
             skipped: sized.skipped,
             selectedIds: validIds,
             anchorId,
-            objects: (sized.resized ? sized.nextShapes : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+            objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
         if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size or spread");

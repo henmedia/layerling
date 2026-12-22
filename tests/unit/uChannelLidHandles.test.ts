@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { newUChannelLid, selectionHoldsFollowingLid, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
+import { sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
+import { scaleShapesByPercentKeepingZones } from "@/lib/keepShapeZone";
 import { groupedShape } from "@/lib/editorBooleans";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -65,5 +67,29 @@ describe("size handles of a U channel's lid", () => {
   ])("stay on a lid %s, where a pull sticks", (_name, shapes) => {
     expect(pullSticks(shapes, lid.id)).toBe(true);
     expect(hidden(shapes, [lid.id])).toBe(false);
+  });
+});
+
+describe("other ways to a lid's size (Antigravity, review of PR #2977)", () => {
+  const big = { ...box, width: 120, size: 120 };
+
+  it("are locked for a group holding the lid without its channel, and for a hidden channel selected with it", () => {
+    const group = groupedShape([lid, box])!;
+    expect(hidden([channel, group], [group.id])).toBe(true);
+    expect(hidden([groupedShape([channel, lid])!], [groupedShape([channel, lid])!.id])).toBe(false);
+    expect(hidden([{ ...channel, hidden: true }, lid], [channel.id, lid.id])).toBe(true);
+  });
+
+  it("leaves a lid alone when sizes are aligned", () => {
+    const shapes = [channel, lid, big];
+    const sized = sizedShapesForSelection(shapes, [big.id, lid.id], [big, lid], big.id, "x", "max");
+    expect(sized.resized).toBe(0);
+    expect(sized.nextShapes[1]).toBe(lid);
+    expect(sizeAlignmentState([big, lid], big.id, "x", "max", null, shapes).wouldChange).toBe(false);
+  });
+
+  it("does not scale a lid on its own by percent", () => {
+    const result = scaleShapesByPercentKeepingZones([lid], 200, "each", () => 1000, [channel, lid]);
+    expect(result.ok && result.patches).toEqual([]);
   });
 });

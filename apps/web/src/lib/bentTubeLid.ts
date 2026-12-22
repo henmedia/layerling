@@ -41,14 +41,26 @@ export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly Workplan
 
 /**
  * Whether a selection holds a lid that its channel sets back to its own measure whatever is pulled: size handles there
- * would only confuse. Not a lid selected with its channel, which takes the pull with it, nor one that is a body of its
- * own (its edges worked on, or its channel gone, grouped or no tube any more).
+ * would only confuse. Not a lid pulled with its channel (selected and shown, or in the same group), nor one that is a
+ * body of its own (its edges worked on, or its channel gone, grouped or no tube any more). A lid in a group counts: it
+ * snaps back as soon as the group is opened.
  */
 export function selectionHoldsFollowingLid(shapesById: ReadonlyMap<string, WorkplaneShape>, selectedIds: readonly string[]) {
-  return selectedIds.some((id) => {
-    const lid = tubeOf(shapesById.get(id));
-    const channelId = lid?.bentTubeLid?.of;
-    return Boolean(channelId && isUChannel(shapesById.get(channelId)) && !selectedIds.includes(channelId));
+  const pulled = new Set<string>();
+  const lids: WorkplaneShape[] = [];
+  const walk = (shape: WorkplaneShape) => {
+    pulled.add(shape.id);
+    if (tubeOf(shape)?.bentTubeLid) lids.push(shape);
+    shape.groupedShapes?.forEach(walk);
+  };
+  for (const id of selectedIds) {
+    const shape = shapesById.get(id);
+    // A hidden body takes no part in a pull at the handles.
+    if (shape && !shape.hidden) walk(shape);
+  }
+  return lids.some((lid) => {
+    const channelId = lid.bentTubeLid?.of;
+    return Boolean(channelId && isUChannel(shapesById.get(channelId)) && !pulled.has(channelId));
   });
 }
 

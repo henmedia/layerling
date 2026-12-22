@@ -6,6 +6,7 @@ import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
+import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
@@ -308,9 +309,11 @@ export function sizedShapesForSelection(
   const direction = (axes ?? WORLD_AXES)[axis];
   let resized = 0;
   let skipped = 0;
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return shape;
+    // A U channel's lid takes its size from the channel: stretched here it would only be moved (#2977).
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id])) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -332,7 +335,8 @@ export function sizedShapesForSelection(
 }
 
 /** Whether a dot in the size mode would change a part, and whether every part already has that size. */
-export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string | null, axis: AlignAxis, target: AlignTarget, axes: AlignAxes | null = null) {
+export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string | null, axis: AlignAxis, target: AlignTarget, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection) {
+  const byId = new Map(scene.map((shape) => [shape.id, shape]));
   const boundsById = new Map(selection.map((shape) => [shape.id, boundsOf(shape, axes)]));
   const reference = referenceFor(boundsById, anchorId);
   const direction = (axes ?? WORLD_AXES)[axis];
@@ -341,7 +345,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return false;
+    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id])) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);
