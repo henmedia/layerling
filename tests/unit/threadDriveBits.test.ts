@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -122,6 +124,13 @@ describe("bits and keys for a screw's drive", () => {
     expect(listed(m(6, 1, { threadDrive: "phillips" }))).toEqual([]);
     expect(listed(m(6, 1, { threadDrive: "none" }))).toEqual([]);
     expect(listed({ threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadDrive: "torx" })).toEqual([]);
+  });
+
+  it("gives an AI the same Torx sizes as the list", () => {
+    const text = readFileSync(resolve(__dirname, "../../scripts/layerling-mcp-tools.mjs"), "utf8").match(/Torx with that room: ([^.]*(?:\.\d+[^.]*)*) mm\./)![1];
+    const named = [...text.matchAll(/(T\d+) ([\d.]+)/g)];
+    expect(named.length).toBe(7);
+    for (const [, id, size] of named) expect(threadDriveSizeForBit(THREAD_DRIVE_BITS.torx.find((bit) => bit.id === id)!), id).toBeCloseTo(Number(size), 9);
   });
 
   it("leaves a screw without a size of its own as it was saved", () => {
