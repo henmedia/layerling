@@ -149,6 +149,7 @@ For å låse det opp klikker du på hengelåsen i hjørnet mens det er valgt, el
 
 ::: icon=refine {{ui:sketch.refine}}
 Klikk på et linjestykke for å legge til et punkt.
+=> Verktøyet forblir valgt, så du kan legge til flere punkter etter hverandre.
 Med verktøyet {{ui:sketch.select}} legger et dobbeltklikk på en linje også til et punkt der.
 Klikk på et punkt for å fjerne det.
 => layerling kobler sammen de to nabopunktene, slik at omrisset forblir lukket.

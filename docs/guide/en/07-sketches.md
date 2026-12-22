@@ -149,6 +149,7 @@ To free it, click the padlock in its corner while it is selected, or click {{ui:
 
 ::: icon=refine {{ui:sketch.refine}}
 Click a section to add a point.
+=> The tool stays in your hand, so you can add several points one after another.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
 Click a point to remove it.
 => layerling joins its two neighbours, so the outline stays closed.

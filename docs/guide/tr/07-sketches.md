@@ -149,6 +149,7 @@ Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui
 
 ::: icon=refine {{ui:sketch.refine}}
 Bir nokta eklemek için bir bölüme tıklayın.
+=> Araç seçili kalır; böylece art arda birkaç nokta ekleyebilirsiniz.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
 Kaldırmak için bir noktaya tıklayın.
 => layerling iki komşusunu birleştirir, böylece dış hat kapalı kalır.

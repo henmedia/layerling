@@ -149,6 +149,7 @@ Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselect
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik op een stuk om een punt toe te voegen.
+=> Het gereedschap blijft gekozen, zo voeg je meerdere punten na elkaar toe.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
 => layerling verbindt zijn twee buren, zodat de omtrek gesloten blijft.

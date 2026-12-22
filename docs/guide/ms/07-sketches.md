@@ -149,6 +149,7 @@ Untuk membebaskannya, klik mangga kunci di bucunya semasa ia dipilih, atau klik 
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik satu bahagian untuk menambah titik.
+=> Alat ini kekal dipilih, jadi anda boleh menambah beberapa titik satu demi satu.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
 Klik titik untuk membuangnya.
 => layerling menyambungkan dua titik jirannya, jadi garis luar kekal tertutup.

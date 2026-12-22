@@ -430,6 +430,7 @@ import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
+import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
@@ -8610,7 +8611,7 @@ export function LayerlingEditor({
     // Turned away (a locked outline): the new point is not there to select (Antigravity round 38).
     if (result.inserted && !commitSketchProfile(result.profile, t("status.sketchPointInserted"))) return;
     setSketchSelection({ kind: "point", id: result.pointId });
-    setSketchTool("select");
+    setSketchTool(sketchToolAfterInsert);
   }, [commitSketchProfile, sketchProfile]);
 
   /** Rounds or chamfers one corner or several at once; the number of corners goes into the message. */

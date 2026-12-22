@@ -149,6 +149,7 @@ Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutí
 
 ::: icon=refine {{ui:sketch.refine}}
 Kliknutím na úsek přidáte bod.
+=> Nástroj zůstane vybraný, takže můžete přidat více bodů po sobě.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
 => layerling spojí jeho dva sousedy, aby obrys zůstal uzavřený.

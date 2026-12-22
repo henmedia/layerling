@@ -149,6 +149,7 @@ A feloldáshoz kattints a sarkában lévő lakatra, amíg ki van jelölve, vagy 
 
 ::: icon=refine {{ui:sketch.refine}}
 Kattints egy szakaszra pont hozzáadásához.
+=> Az eszköz kiválasztva marad, így egymás után több pontot is hozzáadhatsz.
 A {{ui:sketch.select}} eszközzel egy vonalra duplán kattintva is pont kerül oda.
 Kattints egy pontra az eltávolításához.
 => A layerling összeköti a két szomszédját, így a körvonal zárva marad.

@@ -149,6 +149,7 @@ Per sbloccarlo, fai clic sul lucchetto nel suo angolo mentre è selezionato, opp
 
 ::: icon=refine {{ui:sketch.refine}}
 Fai clic su un tratto per aggiungere un punto.
+=> Lo strumento resta selezionato, così puoi aggiungere più punti uno dopo l’altro.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
 Fai clic su un punto per rimuoverlo.
 => layerling unisce i due punti vicini, mantenendo chiuso il contorno.

@@ -149,6 +149,7 @@ Ca să-l deblochezi, fă clic pe lăcătul din colțul lui cât timp este select
 
 ::: icon=refine {{ui:sketch.refine}}
 Fă clic pe o porțiune ca să adaugi un punct.
+=> Unealta rămâne selectată, așa că poți adăuga mai multe puncte unul după altul.
 Cu {{ui:sketch.select}}, un dublu clic pe o linie adaugă și el un punct acolo.
 Fă clic pe un punct ca să-l elimini.
 => layerling unește cei doi vecini ai lui, așa că conturul rămâne închis.

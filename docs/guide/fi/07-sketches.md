@@ -149,6 +149,7 @@ Vapauta se napsauttamalla sen kulmassa olevaa riippulukkoa sen ollessa valittuna
 
 ::: icon=refine {{ui:sketch.refine}}
 Napsauta viivaosuutta lisätäksesi siihen pisteen.
+=> Työkalu pysyy valittuna, joten voit lisätä useita pisteitä peräkkäin.
 Kun työkalu {{ui:sketch.select}} on käytössä, myös viivan kaksoisnapsautus lisää siihen pisteen.
 Napsauta pistettä poistaaksesi sen.
 => layerling yhdistää sen kaksi naapuripistettä, joten ääriviiva pysyy suljettuna.

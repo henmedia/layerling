@@ -149,6 +149,7 @@ Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélection
 
 ::: icon=refine {{ui:sketch.refine}}
 Cliquez sur une section pour ajouter un point.
+=> L’outil reste sélectionné, vous pouvez donc ajouter plusieurs points à la suite.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
 => layerling relie ses deux voisins pour que le contour reste fermé.

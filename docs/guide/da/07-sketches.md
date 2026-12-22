@@ -149,6 +149,7 @@ For at frigive det klikker du på hængelåsen i dets hjørne mens det er valgt,
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik på en sektion for at tilføje et punkt.
+=> Værktøjet forbliver valgt, så du kan tilføje flere punkter efter hinanden.
 Med {{ui:sketch.select}} tilføjer et dobbeltklik på en linje også et punkt dér.
 Klik på et punkt for at fjerne det.
 => layerling samler dets to naboer, så omridset forbliver lukket.

@@ -149,6 +149,7 @@ Para liberá-lo, clique no cadeado no canto dele enquanto estiver selecionado, o
 
 ::: icon=refine {{ui:sketch.refine}}
 Clique em um trecho para adicionar um ponto.
+=> A ferramenta continua selecionada, então você pode adicionar vários pontos em sequência.
 Com {{ui:sketch.select}}, um clique duplo em uma linha também adiciona um ponto ali.
 Clique em um ponto para removê-lo.
 => O layerling liga os dois vizinhos dele, para que o contorno continue fechado.

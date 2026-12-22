@@ -149,6 +149,7 @@ Aby go uwolnić, kliknij kłódkę w jego narożniku, gdy jest zaznaczony, albo 
 
 ::: icon=refine {{ui:sketch.refine}}
 Kliknij odcinek, aby dodać punkt.
+=> Narzędzie pozostaje wybrane, więc możesz dodać kilka punktów jeden po drugim.
 Z narzędziem {{ui:sketch.select}} dwukrotne kliknięcie linii też dodaje tam punkt.
 Kliknij punkt, aby go usunąć.
 => layerling łączy jego dwóch sąsiadów, więc kontur zostaje zamknięty.

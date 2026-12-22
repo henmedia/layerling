@@ -148,5 +148,20 @@
     "guide": {
       "section": "settingsAppearance"
     }
+  },
+  {
+    "title": {
+      "en": "Add several sketch points in a row",
+      "de": "Mehrere Skizzenpunkte nacheinander setzen",
+      "da": "Tilføj flere skitsepunkter efter hinanden"
+    },
+    "body": {
+      "en": "Add or Remove Points now stays on after adding a point, as it already did after removing one. Pick another tool or press Esc when you are done.",
+      "de": "„Punkte hinzufügen oder entfernen“ bleibt jetzt auch nach dem Setzen eines Punkts aktiv, wie schon beim Entfernen. Zum Beenden ein anderes Werkzeug wählen oder Esc drücken.",
+      "da": "Tilføj eller fjern punkter forbliver nu valgt efter et nyt punkt, ligesom efter et fjernet. Vælg et andet værktøj, eller tryk på Esc, når du er færdig."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
