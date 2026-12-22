@@ -145,6 +145,18 @@ describe("the mouse wheel while a sketch line is drawn (#2975)", () => {
     expect(sketch.onPlanePoint.mock.calls[0][0]).toEqual(shown);
   });
 
+  it("keeps the direction of a line whose length is being typed when the view zooms", () => {
+    const sketch = drawing();
+    sketch.move(790, 300);
+    for (let index = 0; index < 12; index += 1) sketch.wheel(790, 300, -100);
+    sketch.move(60, 300);
+    sketch.key("keydown", { key: "2", code: "Digit2" });
+    expect(host!.querySelector("input")).toBeTruthy();
+    const before = sketch.end();
+    for (let index = 0; index < 12; index += 1) sketch.wheel(60, 300, 100);
+    expect(sketch.end()).toEqual(before);
+  });
+
   it("lets Z go when Option gives its key another sign (Mac)", () => {
     const sketch = drawing();
     sketch.move(600, 400);

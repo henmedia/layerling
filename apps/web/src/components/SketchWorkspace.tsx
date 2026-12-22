@@ -2321,7 +2321,8 @@ export function SketchWorkspace({
   // and the reach of the snapping changes with the zoom (#2975).
   useLayoutEffect(() => {
     const pointer = lastPointerRef.current;
-    if (!drawingFrom || !pointer || keyboardCursorRef.current) return;
+    // While a length is typed the line keeps the direction it had.
+    if (!drawingFrom || !pointer || keyboardCursorRef.current || typedLine) return;
     const point = pointFromEvent(pointer);
     if (!point) return;
     const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey));
