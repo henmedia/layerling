@@ -23,10 +23,8 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
     const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const n: Point = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     const length = Math.hypot(...n);
-    if (length < 1e-12) {
-      triangles.push({ corners, normal: [0, 0, 0], offset: 0 });
-      continue;
-    }
+    // A triangle with no area (two corners on one spot, or three in a line) makes no face; sewing closes over it.
+    if (length < 1e-9) continue;
     const normal: Point = [n[0] / length, n[1] / length, n[2] / length];
     triangles.push({ corners, normal, offset: normal[0] * a[0] + normal[1] * a[1] + normal[2] * a[2] });
   }
@@ -57,7 +55,7 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
     const flat = (other: number) => {
       const next = triangles[other];
       return next.normal[0] * normal[0] + next.normal[1] * normal[1] + next.normal[2] * normal[2] > 1 - 1e-9
-        && next.corners.every((vertex) => Math.abs(at(vertex).reduce((sum, value, axis) => sum + value * normal[axis], 0) - offset) < 1e-6);
+        && next.corners.every((vertex) => Math.abs(at(vertex).reduce((sum, value, axis) => sum + value * normal[axis], 0) - offset) < 5e-8);
     };
     const members = [seed];
     patch[seed] = seed;
@@ -104,13 +102,18 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
       return sum + (a[1] * b[2] - a[2] * b[1]) * normal[0] + (a[2] * b[0] - a[0] * b[2]) * normal[1] + (a[0] * b[1] - a[1] * b[0]) * normal[2];
     }, 0));
     const outlines = loops.filter((_loop, k) => turns[k] > 0);
+    let merged: ShapeHandle | null = null;
     if (simple && members.length > 1 && outlines.length === 1) {
-      const face = kernel.makeFace(wire(outlines[0]));
-      const holes = loops.filter((loop) => loop !== outlines[0]).map(wire);
-      faces.push(holes.length ? kernel.addHolesInFace(face, holes) : face);
-    } else {
-      for (const member of members) faces.push(kernel.makeFace(wire(triangles[member].corners)));
+      try {
+        const face = kernel.makeFace(wire(outlines[0]));
+        const holes = loops.filter((loop) => loop !== outlines[0]).map(wire);
+        merged = holes.length ? kernel.addHolesInFace(face, holes) : face;
+      } catch {
+        // Not flat enough for the kernel: the patch keeps its triangles.
+      }
     }
+    if (merged !== null) faces.push(merged);
+    else for (const member of members) faces.push(kernel.makeFace(wire(triangles[member].corners)));
   }
   const solids = [...parts.values()].map((faces) => {
     const solid = kernel.sewAndSolidify(faces, 1e-6);
