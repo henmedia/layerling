@@ -107,8 +107,13 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
   const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || skadisOtherPart;
   if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
-    take("width", shapeWidth(shape), shapeWidth(app));
-    if (!skadisWithHolder) take("depth", shapeDepth(shape), shapeDepth(app));
+    // A curved arrow starts as a circle, and one measure alone is its diameter (makeShapeFromAsset): a stretched one keeps
+    // both, or an oval 40 x 30 came back as a circle of 30.
+    const curvedArrow = shape.kind === "arrow" && shape.arrowStyle === "curved";
+    const start = curvedArrow ? makeShapeFromAsset(asset, undefined, { arrowStyle: "curved" }) : app;
+    const bothSides = curvedArrow && !(sameValue(shapeWidth(shape), shapeWidth(start)) && sameValue(shapeDepth(shape), shapeDepth(start)));
+    take("width", shapeWidth(shape), bothSides ? undefined : shapeWidth(start));
+    if (!skadisWithHolder) take("depth", shapeDepth(shape), bothSides ? undefined : shapeDepth(start));
   }
   if (!boxFollowsSettings) take("height", shape.height, app.height);
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the

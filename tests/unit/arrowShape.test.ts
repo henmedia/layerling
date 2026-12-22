@@ -3,6 +3,7 @@ import { arrowMeasures, arrowOutlinePoints, arrowStylePatch, createArrowGeometry
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { guideSectionForShape } from "@/lib/guideLinks";
 import { mcpArrowStyleChange } from "@/lib/mcpShapeSettings";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The arrow (Discussion #2961): its outline fills its box, stays one closed simple piece at any setting. */
@@ -121,5 +122,17 @@ describe("the arrow (Discussion #2961)", () => {
       const shape = arrow(fields);
       expect(arrowMeasures({ ...shape, arrowHead: 1000 }).head).toBeCloseTo(maxArrowHead(shape), 9);
     }
+  });
+
+  it("comes back from its shape defaults in the size it was saved with, a circle and an oval", () => {
+    for (const arrowStyle of ["straight", "curved"] as const) {
+      for (const [width, depth] of [[40, 20], [40, 40], [40, 30], [40, 60], [60, 20], [60, 60], [60, 40]]) {
+        const saved = shapeDefaultsFromShape(arrow({ arrowStyle, width, depth })) ?? {};
+        const next = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, saved);
+        expect([next.arrowStyle, next.width, next.depth]).toEqual([arrowStyle, width, depth]);
+      }
+    }
+    // The circle every curved arrow starts as needs no size of its own.
+    expect(shapeDefaultsFromShape(arrow({ arrowStyle: "curved", width: 40, depth: 40 }))).toEqual({ arrowStyle: "curved" });
   });
 });
