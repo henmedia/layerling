@@ -2,11 +2,13 @@
   {
     "title": {
       "en": "See how full the history is",
-      "de": "Sieh, wie voll der Verlauf ist"
+      "de": "Sieh, wie voll der Verlauf ist",
+      "da": "Se, hvor fuld historikken er"
     },
     "body": {
       "en": "A small bar in the footer fills from green to red with the history, or with the browser's storage for layerling. Point at it for the figures; a click opens the list of steps with their sizes, so you can delete the largest ones. In focus mode it stands at the foot of the view.",
-      "de": "Ein kleiner Balken in der Fußzeile füllt sich mit dem Verlauf oder dem Browserspeicher für layerling von Grün nach Rot. Beim Überfahren siehst du die Zahlen, ein Klick öffnet die Liste der Schritte mit ihren Größen, damit du die größten löschen kannst. Im Fokusmodus steht er unten in der Ansicht."
+      "de": "Ein kleiner Balken in der Fußzeile füllt sich mit dem Verlauf oder dem Browserspeicher für layerling von Grün nach Rot. Beim Überfahren siehst du die Zahlen, ein Klick öffnet die Liste der Schritte mit ihren Größen, damit du die größten löschen kannst. Im Fokusmodus steht er unten in der Ansicht.",
+      "da": "En lille bjælke i sidefoden fyldes fra grøn til rød med historikken eller med browserens lager til layerling. Hold musen over den for at se tallene; et klik åbner listen over trinene med deres størrelser, så du kan slette de største. I fokustilstand står den nederst i visningen."
     },
     "guide": {
       "section": "historyView"
