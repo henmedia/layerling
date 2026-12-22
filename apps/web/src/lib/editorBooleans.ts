@@ -5425,6 +5425,18 @@ function taperedPartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number):
   return patch;
 }
 
+/** A box frame's openings follow a stretched group along each resized axis so bars stretch with the body. */
+function boxFramePartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number, scaleY: number): Partial<WorkplaneShape> {
+  if (!part.boxFrame || (part.kind !== "box" && part.kind !== "roundedBox") || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return {};
+  const frame = shapeBoxFrame(part);
+  if (!frame) return {};
+  const patch: Partial<WorkplaneShape> = {};
+  if (Math.abs(scaleX - 1) > 1e-6) patch.boxFrameX = frame.x * scaleX;
+  if (Math.abs(scaleZ - 1) > 1e-6) patch.boxFrameY = frame.y * scaleZ;
+  if (Math.abs(scaleY - 1) > 1e-6) patch.boxFrameZ = frame.z * scaleY;
+  return patch;
+}
+
 /** A part's own x, y and z axes in its group's frame: where its width, height and depth lie there. */
 export function groupPartAxes(child: WorkplaneShape): [[number, number, number], [number, number, number], [number, number, number]] {
   const childQuaternion = quaternionForShape(child);
@@ -5499,6 +5511,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
+      ...(resized ? boxFramePartPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       ...(slopeSized ?? {}),
       ...curvedTextPartPatch(child, partScale.width, partScale.depth),
       rotation: childRotation.rotation,
@@ -5597,6 +5610,24 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       const pulleyTol = child.kind === "pulley" && even(partScale.width, partScale.depth) ? 0.35 : 0;
       const close = (a: number, b: number, absTol = 0) => Math.abs(a - b) <= Math.max(absTol, 1e-3 * Math.max(1, Math.abs(a), Math.abs(b)));
       if (!close(shapeWidth(restored), wantedWidth, pulleyTol) || !close(shapeDepth(restored), wantedDepth, pulleyTol) || !close(restored.height, wantedHeight)) return false;
+      const origFrame = shapeBoxFrame(child);
+      const restoredFrame = shapeBoxFrame(restored);
+      if (Boolean(origFrame) !== Boolean(restoredFrame)) return false;
+      if (origFrame && restoredFrame && (
+        !close(restoredFrame.x, origFrame.x * partScale.width)
+        || !close(restoredFrame.y, origFrame.y * partScale.depth)
+        || !close(restoredFrame.z, origFrame.z * partScale.height)
+      )) return false;
+      if (shapeHasTaper(child)) {
+        const beforeTaper = shapeTaperDimensions(child);
+        const afterTaper = shapeTaperDimensions(restored);
+        if (
+          !close(afterTaper.topWidth, beforeTaper.topWidth * partScale.width)
+          || !close(afterTaper.bottomWidth, beforeTaper.bottomWidth * partScale.width)
+          || !close(afterTaper.topDepth, beforeTaper.topDepth * partScale.depth)
+          || !close(afterTaper.bottomDepth, beforeTaper.bottomDepth * partScale.depth)
+        ) return false;
+      }
     }
     return true;
   });
