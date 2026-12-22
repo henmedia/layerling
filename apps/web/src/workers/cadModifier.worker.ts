@@ -1794,7 +1794,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         const core = threadShellCore;
         const pulleyPlan = pulleyShellPlan;
         const loftCavity = request.shellLoftCavity;
-        if (baseSolids.length === 1 && pulleyPlan?.kind === "refuse") {
+        if (pulleyPlan?.kind === "refuse") {
           throw new Error(CANNOT_HOLLOW_MESSAGE);
         }
         const ownHollow: ((thickness: number) => ShapeHandle | null) | undefined = baseSolids.length !== 1
