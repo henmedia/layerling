@@ -233,7 +233,8 @@ export function buildSettingsFile(
     version: SETTINGS_FILE_VERSION,
     savedAt: now.toISOString(),
     // A design's plates (and how many sit in a row) are its own, as in "Make default".
-    workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
+    // Keep the view habits passed in rather than overwriting them with window.localStorage (#2902).
+    workspace: { ...normalizeWorkspaceSettings(workspace), ...viewHabitsIn(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
     snap: normalizeSnapGrid(snap, DEFAULT_SNAP_GRID),
     browser,
   };
