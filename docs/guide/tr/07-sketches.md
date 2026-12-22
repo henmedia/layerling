@@ -149,6 +149,7 @@ Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui
 
 ::: icon=refine {{ui:sketch.refine}}
 Bir nokta eklemek için bir bölüme tıklayın.
+=> Araç seçili kalır; böylece art arda birkaç nokta ekleyebilirsiniz.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
 Kaldırmak için bir noktaya tıklayın.
 => layerling iki komşusunu birleştirir, böylece dış hat kapalı kalır.
@@ -178,6 +179,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ve {{ui:editor.tool.delete}}, 3B düzenleyicide olduğu gibi seçili noktalar, çizgiler ve resimler üzerinde çalışır; [[Ctrl]]+[[X]] keser.
 => Yapıştırılan ve çoğaltılan geometri, orijinalinin yanına 10 mm boşlukla, mevcut hiçbir çizgiye dokunmayan boş bir yere konur; böylece orada zaten bulunanlarla asla birleşmez.
 => Seçili kalır, böylece doğrudan yerine sürükleyebilirsiniz.
+=> Bir kopyayı istediğiniz yere koymak için birden çok parça seçin, [[Alt]] (Mac’te [[Option]]) tuşunu basılı tutun ve çizgilerinden birini ya da çerçevelerinin içini sürükleyin. Tek başına seçili bir çizgi ise bu sürüklemeyle bükülür.
 {{ui:sketch.undo}} ve {{ui:sketch.redo}} bir adım geri alır ve tekrar ileri gider.
 :::
 

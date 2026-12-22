@@ -149,6 +149,7 @@ Da ga sprostiš, klikni ključavnico v njegovem kotu, dokler je izbran, ali klik
 
 ::: icon=refine {{ui:sketch.refine}}
 Klikni odsek, da dodaš točko.
+=> Orodje ostane izbrano, zato lahko dodaš več točk eno za drugo.
 Z orodjem {{ui:sketch.select}} točko doda tudi dvojni klik na črto.
 Klikni točko, da jo odstraniš.
 => layerling poveže njeni sosedi, tako da obris ostane sklenjen.
@@ -178,6 +179,7 @@ Položi sliko predloge pod skico, da jo prerišeš, glej [Slika kot predloga](#s
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} in {{ui:editor.tool.delete}} delujejo na izbrane točke, črte in slike, kot v 3D-urejevalniku; [[Ctrl]]+[[X]] izreže.
 => Prilepljena in podvojena geometrija pristane z 10 mm razmika ob izvirniku, na prostem mestu, kjer se ne dotika nobene obstoječe črte, tako da se nikoli ne poveže z obstoječim.
 => Ostane izbrana, tako da jo lahko takoj povlečeš na mesto.
+=> Da kopijo postaviš, kamor želiš, izberi več delov, drži [[Alt]] (na Macu [[Option]]) in povleci eno od njihovih črt ali znotraj njihovega okvira. Posamezna izbrana črta se s tem potegom namesto tega ukrivi.
 {{ui:sketch.undo}} in {{ui:sketch.redo}} gresta korak nazaj in spet naprej.
 :::
 

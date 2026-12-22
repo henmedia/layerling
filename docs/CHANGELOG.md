@@ -8,6 +8,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
 
+- **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
+
+- **Sketch: Add or Remove Points stays on after adding a point (Discussion #2952, tomzehner1):** Adding a point switched back to Select, so each further point needed another click on the tool; removing one already left it on. Now both do, until another tool is picked or Esc is pressed. A double click on a line with Select works as before.
+
 - **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
 
 - **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.

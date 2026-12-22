@@ -149,6 +149,7 @@ Freigeben: Solange er ausgewählt ist, auf das Schloss in seiner Ecke klicken, o
 
 ::: icon=refine {{ui:sketch.refine}}
 Einen Abschnitt anklicken, um einen Punkt zu setzen.
+=> Das Werkzeug bleibt ausgewählt, so lassen sich mehrere Punkte nacheinander setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
 Einen Punkt anklicken, um ihn zu entfernen.
 => layerling verbindet seine beiden Nachbarn, damit der Umriss geschlossen bleibt.
@@ -178,6 +179,7 @@ Ein Vorlagenbild unter die Skizze legen, um es nachzuzeichnen, siehe [Ein Bild a
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} und {{ui:editor.tool.delete}} wirken auf die gewählten Punkte, Linien und Bilder, wie im 3D-Editor; [[Strg]]+[[X]] schneidet aus.
 => Eingefügtes und Dupliziertes landet mit 10 mm Abstand neben dem Original, an einer freien Stelle, an der es keine vorhandene Linie berührt, so dass es nie mit dem Bestehenden verbunden wird.
 => Es bleibt ausgewählt, so dass du es gleich an seinen Platz ziehen kannst.
+=> Um eine Kopie gleich an ihren Platz zu bringen, wähle mehrere Teile, halte [[Alt]] (am Mac [[Option]]) und ziehe an einer ihrer Linien oder in ihrem Rahmen. Eine einzeln ausgewählte Linie wird mit diesem Zug stattdessen gebogen.
 {{ui:sketch.undo}} und {{ui:sketch.redo}} gehen einen Schritt zurück und wieder vor.
 :::
 

@@ -149,6 +149,7 @@ To free it, click the padlock in its corner while it is selected, or click {{ui:
 
 ::: icon=refine {{ui:sketch.refine}}
 Click a section to add a point.
+=> The tool stays in your hand, so you can add several points one after another.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
 Click a point to remove it.
 => layerling joins its two neighbours, so the outline stays closed.
@@ -178,6 +179,7 @@ Put a template picture under the sketch to trace it, see [A picture as template]
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} and {{ui:editor.tool.delete}} work on the selected points, lines and images, as in the 3D editor; [[Ctrl]]+[[X]] cuts.
 => Pasted and duplicated geometry lands next to the original with a 10 mm gap, on a free spot where it touches no existing line, so it never gets joined to what is already there.
 => It stays selected, so you can drag it straight into place.
+=> To put a copy where you want it, select several parts, hold [[Alt]] ([[Option]] on a Mac) and drag one of their lines or the space inside their frame. A single selected line is bent by that drag instead.
 {{ui:sketch.undo}} and {{ui:sketch.redo}} take a step back and forward again.
 :::
 

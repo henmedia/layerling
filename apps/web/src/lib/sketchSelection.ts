@@ -185,6 +185,14 @@ export function sketchSegmentDragPointIds(profile: Pick<SketchProfile, "segments
   return own;
 }
 
+/**
+ * Alt and a drag on a line of a selection of several parts copies the selection (Discussion #2951). Any other line
+ * is bent by Alt and a drag, as before.
+ */
+export function sketchAltDragCopies(selected: SketchSelection, segmentId: string): boolean {
+  return selected?.kind === "multiple" && selected.segmentIds.includes(segmentId);
+}
+
 /** Shift while dragging: the move stays on the axis it follows more, like on the workplane. */
 export function constrainToAxis(origin: { x: number; z: number }, point: { x: number; z: number }) {
   return Math.abs(point.x - origin.x) >= Math.abs(point.z - origin.z)

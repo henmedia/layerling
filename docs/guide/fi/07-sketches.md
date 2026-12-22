@@ -149,6 +149,7 @@ Vapauta se napsauttamalla sen kulmassa olevaa riippulukkoa sen ollessa valittuna
 
 ::: icon=refine {{ui:sketch.refine}}
 Napsauta viivaosuutta lisätäksesi siihen pisteen.
+=> Työkalu pysyy valittuna, joten voit lisätä useita pisteitä peräkkäin.
 Kun työkalu {{ui:sketch.select}} on käytössä, myös viivan kaksoisnapsautus lisää siihen pisteen.
 Napsauta pistettä poistaaksesi sen.
 => layerling yhdistää sen kaksi naapuripistettä, joten ääriviiva pysyy suljettuna.
@@ -178,6 +179,7 @@ Aseta luonnoksen alle mallikuva jäljentämistä varten, katso [Kuva mallipohjan
 Toiminnot {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ja {{ui:editor.tool.delete}} toimivat valituille pisteille, viivoille ja kuville samaan tapaan kuin 3D-muokkaimessa; [[Ctrl]]+[[X]] leikkaa.
 => Liitetty ja monistettu geometria asettuu alkuperäisen viereen 10 mm välin päähän vapaaseen kohtaan, jossa se ei kosketa olemassa olevia viivoja, joten se ei koskaan liity jo piirrettyyn muotoon.
 => Se pysyy valittuna, joten voit vetää sen heti paikalleen.
+=> Kun haluat sijoittaa kopion haluamaasi kohtaan, valitse useita osia, pidä [[Alt]] (Macissa [[Option]]) painettuna ja vedä jotakin niiden viivaa tai niiden kehyksen sisältä. Yksittäinen valittu viiva sen sijaan taipuu tällä vedolla.
 Painikkeet {{ui:sketch.undo}} ja {{ui:sketch.redo}} siirtyvät askeleen taakse- ja eteenpäin.
 :::
 

@@ -430,6 +430,7 @@ import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
+import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
@@ -8350,16 +8351,21 @@ export function LayerlingEditor({
     setNotice(t("status.sketchCut"));
   }, [deleteSelectedSketchEntity, sketchProfile, sketchSelection]);
 
-  const insertSketchCopy = useCallback((source: SketchClipboard, message: string) => {
+  const insertSketchCopy = useCallback((source: SketchClipboard, message: string, at?: { x: number; z: number }) => {
     const { width, depth } = workspaceSettingsRef.current;
     const plate = { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 };
-    const offset = freeSketchPasteOffset(sketchProfile, source, plate);
+    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate);
     const pasted = pasteSketchClipboard(sketchProfile, source, offset, createLocalId);
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
     setSketchActivePointId(null);
     setSketchSelection({ kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
   }, [commitSketchProfile, sketchProfile]);
+
+  // Alt and a drag (Discussion #2951): the copy lands where it was let go.
+  const dropSketchCopy = useCallback((source: SketchClipboard, offset: { x: number; z: number }) => {
+    insertSketchCopy(source, t("status.sketchDuplicated"), offset);
+  }, [insertSketchCopy]);
 
   const pasteSketchSelection = useCallback(() => {
     if (!sketchClipboard) {
@@ -8610,7 +8616,7 @@ export function LayerlingEditor({
     // Turned away (a locked outline): the new point is not there to select (Antigravity round 38).
     if (result.inserted && !commitSketchProfile(result.profile, t("status.sketchPointInserted"))) return;
     setSketchSelection({ kind: "point", id: result.pointId });
-    setSketchTool("select");
+    setSketchTool(sketchToolAfterInsert);
   }, [commitSketchProfile, sketchProfile]);
 
   /** Rounds or chamfers one corner or several at once; the number of corners goes into the message. */
@@ -30683,6 +30689,7 @@ export function LayerlingEditor({
             onDeleteImage={deleteSketchImage}
             onTraceImage={traceSketchImage}
             onDeletePoint={deleteSketchPoint}
+            onDropCopy={dropSketchCopy}
             onDeleteSegment={deleteSketchSegment}
             onMovePoint={moveSketchPoint}
             onToggleOutlineLock={toggleSketchOutlineLock}

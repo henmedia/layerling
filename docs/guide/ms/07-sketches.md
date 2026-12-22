@@ -149,6 +149,7 @@ Untuk membebaskannya, klik mangga kunci di bucunya semasa ia dipilih, atau klik 
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik satu bahagian untuk menambah titik.
+=> Alat ini kekal dipilih, jadi anda boleh menambah beberapa titik satu demi satu.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
 Klik titik untuk membuangnya.
 => layerling menyambungkan dua titik jirannya, jadi garis luar kekal tertutup.
@@ -178,6 +179,7 @@ Letakkan gambar templat di bawah lakaran untuk menekapnya, lihat [Gambar sebagai
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} dan {{ui:editor.tool.delete}} berfungsi pada titik, garis dan gambar yang dipilih, seperti dalam editor 3D; [[Ctrl]]+[[X]] memotong.
 => Geometri yang ditampal dan diduplikasi mendarat di sebelah yang asal dengan jarak 10 mm, di tempat kosong yang tidak menyentuh mana-mana garis sedia ada, jadi ia tidak pernah bercantum dengan apa yang sudah ada.
 => Ia kekal dipilih, supaya anda boleh terus menyeretnya ke tempatnya.
+=> Untuk meletakkan salinan di tempat yang anda mahu, pilih beberapa bahagian, tahan [[Alt]] ([[Option]] pada Mac) dan seret salah satu garisannya atau ruang di dalam bingkainya. Satu garisan yang dipilih sahaja akan dibengkokkan oleh seretan itu.
 {{ui:sketch.undo}} dan {{ui:sketch.redo}} mengundur dan maju semula satu langkah.
 :::
 

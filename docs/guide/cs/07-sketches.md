@@ -149,6 +149,7 @@ Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutí
 
 ::: icon=refine {{ui:sketch.refine}}
 Kliknutím na úsek přidáte bod.
+=> Nástroj zůstane vybraný, takže můžete přidat více bodů po sobě.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
 => layerling spojí jeho dva sousedy, aby obrys zůstal uzavřený.
@@ -178,6 +179,7 @@ Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako pře
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} a {{ui:editor.tool.delete}} pracují s vybranými body, čarami a obrázky jako ve 3D editoru; [[Ctrl]]+[[X]] vyjme.
 => Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou 10 mm, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
 => Zůstává vybraná, takže ji můžete hned přetáhnout na místo.
+=> Kopii umístíte přesně tam, kam chcete, když vyberete více částí, podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar nebo uvnitř jejich rámečku. Jediná vybraná čára se tímto tahem místo toho ohne.
 {{ui:sketch.undo}} a {{ui:sketch.redo}} vrátí krok zpět a znovu vpřed.
 :::
 
