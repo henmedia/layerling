@@ -353,6 +353,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![按打印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用于两张同样尺寸的照片。并排时两张照片共用中间一根边条，整个相框作为一体挂在墙上。带铰链时是两个相框，像打开的书一样立在架子上：{{ui:inspector.separateParts}}把它们分开，这样每个都能单独背面朝下打印。然后在每个铰链里穿入一段 1.75 mm 耗材丝作为销轴，长度写在设置下方的提示里。铰链需要一条直边，因此椭圆形会改用共用边条。
 - {{ui:pictureFrame.format}}：常见尺寸，如 13 × 18 cm 或 A4，或者选 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面压住图片边缘的宽度。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 决定裁口有多深。打开 {{ui:pictureFrame.mat}} 后，照片前面会放一张卡纸；{{ui:pictureFrame.matBorder}} 是卡纸在照片四周露出的宽度，相框也随之变大同样的尺寸。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（配合 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。

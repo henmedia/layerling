@@ -353,6 +353,7 @@ Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze t
 
 ![Okvir za sliko, ki leži na hrbtu s sprednjo stranjo navzgor, tako kot se tiska.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} ali {{ui:pictureFrame.pictures.hinge}}, za dve sliki enake velikosti. Druga ob drugi si delita eno letvico na sredini in okvir visi na steni kot celota. S tečajem sta to dva okvirja, ki stojita na polici kot odprta knjiga: {{ui:inspector.separateParts}} ju loči, tako da vsakega natisnete posebej, na hrbtu. Nato v vsak tečaj kot zatič potisnite kos filamenta 1,75 mm; kako dolg, pove vrstica pod nastavitvijo. Tečaj potrebuje ravno stranico, zato oval dobi skupno letvico.
 - {{ui:pictureFrame.format}}: običajna velikost, kot je 13 × 18 cm ali A4, ali {{ui:pictureFrame.formatOwn}} z nastavitvama {{ui:pictureFrame.artWidth}} in {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} pove, koliko okvir spredaj sega čez rob slike.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} in {{ui:pictureFrame.backerThickness}} določajo, kako globok je utor. Z možnostjo {{ui:pictureFrame.mat}} pred fotografijo leži paspartu; {{ui:pictureFrame.matBorder}} je širina, v kateri se vidi okoli fotografije, in za toliko se okvir poveča.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (z nastavitvijo {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ali {{ui:pictureFrame.outline.oval}}.

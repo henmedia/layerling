@@ -9,9 +9,14 @@
  *
  * Numbers in the generator's frame (frameGeometry.ts): the outline in (x, y) with the picture's top towards +y, the
  * height z from the back (0) towards the face.
+ *
+ * A frame for two pictures (framePair.ts): side by side, one slot sits in the middle of the whole top bar where that bar
+ * runs straight through, and above each picture otherwise; two sit one above each picture. With a hinge each frame gets
+ * the slots of a frame of its own.
  */
 
 import { pictureFrameFaceHeight, pictureFrameOutline } from "@/lib/pictureFrame/frameGeometry";
+import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings, pictureFrameDims, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
 /** Fixed measures of a keyhole slot, mm. */
@@ -44,7 +49,7 @@ export type PictureFrameHangerLayout = {
   keyholes: PictureFrameKeyhole[];
   /** Hangers were asked for but the moulding is too narrow, too low or too steep where they would go. */
   noRoom: boolean;
-  /** The distance between the two slots' holes, mm (0 with one slot or none). */
+  /** The distance between the two slots' holes, mm (0 with one slot, none, or two on each of two frames). */
   spacing: number;
 };
 
@@ -103,21 +108,30 @@ export function pictureFrameHangerLayout(input?: PictureFrameSettings | null): P
     const centre: [number, number] = [top.point[0] + top.normal[0] * middle, top.point[1] + top.normal[1] * middle];
     return { x: centre[0], y: centre[1] - travel / 2, travel, lip: k.lip, chamber };
   };
-  const keyholes: PictureFrameKeyhole[] = [];
+  let keyholes: PictureFrameKeyhole[] = [];
+  const pair = pictureFramePair(settings);
+  if (pair.kind === "joined") {
+    const hole = place(0);
+    if (!hole) return { ...none, noRoom: true };
+    // The shared bar's middle: only a straight top bar runs through there with its whole width.
+    if (settings.hangers === "center" && settings.outline === "rect") return { keyholes: [hole], noRoom: false, spacing: 0 };
+    return { keyholes: [{ ...hole, x: hole.x - pair.shift }, { ...hole, x: pair.shift - hole.x }], noRoom: false, spacing: 2 * (pair.shift - hole.x) };
+  }
   if (settings.hangers === "center") {
     const hole = place(0);
     if (!hole) return { ...none, noRoom: true };
     keyholes.push(hole);
   } else {
-    let pair: PictureFrameKeyhole[] | null = null;
-    for (let share: number = k.twoAt; share >= k.twoAtLeast - 1e-9 && !pair; share -= 0.02) {
+    let both: PictureFrameKeyhole[] | null = null;
+    for (let share: number = k.twoAt; share >= k.twoAtLeast - 1e-9 && !both; share -= 0.02) {
       const left = place(-share * dims.sightWidth);
       const right = place(share * dims.sightWidth);
       // The two must stay apart: their chambers do not run into each other.
-      if (left && right && right.x - left.x >= k.head + 2 * k.wall) pair = [left, right];
+      if (left && right && right.x - left.x >= k.head + 2 * k.wall) both = [left, right];
     }
-    if (!pair) return { ...none, noRoom: true };
-    keyholes.push(...pair);
+    if (!both) return { ...none, noRoom: true };
+    keyholes.push(...both);
   }
+  if (pair.kind === "hinge") keyholes = [-pair.shift, pair.shift].flatMap((shift) => keyholes.map((hole) => ({ ...hole, x: hole.x + shift })));
   return { keyholes, noRoom: false, spacing: keyholes.length === 2 ? Math.abs(keyholes[1].x - keyholes[0].x) : 0 };
 }
