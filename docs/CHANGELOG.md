@@ -6,7 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now.
+- **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now, and below the arrow where the view has no room above; while a point is dragged only its coordinates show.
 
 - **STEP export: name tags with a flat inlay or text on the back are complete:** Layers with the pocket for the layer above, the layer with text on its underside and the coloured fill of that text had no exact CAD body and were left out of the STEP file. They are in it now, as exact bodies.
 

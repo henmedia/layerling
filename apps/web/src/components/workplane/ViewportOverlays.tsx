@@ -28,6 +28,7 @@ import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
 import { placeTapeLabel, screenPolylineMiddle, tapeAxisSpans, tapeAxisTag, tapeDeltaAxes, tapeLabelSize } from "@/lib/tapeLabels";
 import { roundEdgeMeasure } from "@/lib/tapeCircle";
+import { tapeReadoutPlacement } from "@/lib/tapeReadout";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1671,6 +1672,30 @@ const TAPE_CENTRE_HINTS: Record<TapeCentreKind, MessageKey> = {
   circle: "camera.tapeCentreCircle",
 };
 
+/** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
+function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
+  const centre = hover.centre ? tapeReadoutPlacement(hover.screenY, 1) : null;
+  const readout = hover.preview ?? (hover.thickness && !hover.centre
+    ? t("camera.tapeThickness", { thickness: `${hover.thickness.text} ${currentLengthUnitLabel()}` })
+    : null);
+  // On a centre the hint already sits there, so the length goes beyond it, on the same side.
+  const place = readout ? tapeReadoutPlacement(hover.screenY, readout.split("\n").length, centre ? 24 : 0) : null;
+  return (
+    <>
+      {hover.centre && centre ? (
+        <span className={`tape-tip tape-centre-hint ${centre.above ? "above" : ""}`} style={{ left: hover.screenX, top: centre.top }}>
+          {t(TAPE_CENTRE_HINTS[hover.centre])}
+        </span>
+      ) : null}
+      {readout && place ? (
+        <span className={`tape-tip ${hover.preview ? "" : "tape-thickness-tip"} ${place.above ? "above" : ""}`} style={{ left: hover.screenX, top: place.top }}>
+          {readout}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 export function TapeOverlay({
   overlay,
   startPointId,
@@ -1827,23 +1852,8 @@ export function TapeOverlay({
           {hoveredSegment.deltas}
         </span>
       ) : null}
-      {active && overlay.hover?.centre ? (
-        <span className="tape-tip above tape-centre-hint" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY - 12 }}>
-          {t(TAPE_CENTRE_HINTS[overlay.hover.centre])}
-        </span>
-      ) : null}
-      {/* Both readouts sit above the point: the mouse arrow reaches down and to the right of it and hid the number. */}
-      {active && overlay.hover?.thickness && !overlay.hover.centre ? (
-        <span className="tape-tip above tape-thickness-tip" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY - 12 }}>
-          {t("camera.tapeThickness", { thickness: `${overlay.hover.thickness.text} ${currentLengthUnitLabel()}` })}
-        </span>
-      ) : null}
-      {active && overlay.hover?.preview ? (
-        // On a centre the hint already sits there, so the length goes on top of it.
-        <span className="tape-tip above" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY - (overlay.hover.centre ? 36 : 12) }}>
-          {overlay.hover.preview}
-        </span>
-      ) : null}
+      {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
+      {active && !hoveredPoint && overlay.hover ? <TapeHoverReadouts hover={overlay.hover} /> : null}
       {hoveredPoint ? (
         <span className="tape-tip above" style={{ left: hoveredPoint.screenX, top: hoveredPoint.screenY - 10 }}>
           {hoveredPoint.coordinates}
