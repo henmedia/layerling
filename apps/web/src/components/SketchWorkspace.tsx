@@ -2255,11 +2255,15 @@ export function SketchWorkspace({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.type === "keyup") {
-        // With Option held a Mac names another sign when Z is let go, so the key's place counts as well.
-        if (pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
+        // With Option held a Mac names another sign when Z is let go, so the key's place counts as well. Let go under
+        // Command it says nothing at all: Z ends with Command then, and held on it repeats.
+        if (event.key === "Meta" || pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
         return;
       }
-      if (pressedKey(event) !== "z") return;
+      const key = pressedKey(event);
+      // Option held first, the Mac writes another sign for Z too: its key's place counts, once pressed on its own the
+      // place it has on this keyboard.
+      if (key !== "z" && !(event.altKey && !/^[a-z]$/.test(key) && event.code === (zCodeRef.current || "KeyZ"))) return;
       if (event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229 || isTypingTarget(event.target)) return;
       zHeldRef.current = true;
       zCodeRef.current = event.code;
