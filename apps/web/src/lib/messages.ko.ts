@@ -7647,6 +7647,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "선택한 크기가 이 모서리에 비해 너무 커서 인접한 면과 교차합니다. 더 작은 값을 선택하세요.",
   "edge.errorLostFaces": "이 크기에서는 CAD 커널이 바디의 일부(구멍 또는 면)를 손실합니다. 조금 더 작거나 큰 값을 시도하세요.",
   "edge.errorHoleCut": "이 그룹의 구멍이 정밀 바디에서 깔끔하게 잘리지 않아 모서리를 처리할 수 없습니다. 해당 구멍을 살짝 이동하거나 크기를 조절하고, 다른 구멍과 겹쳐 있다면 제거해 보세요.",
+  "edge.errorPartLost": "이 그룹의 두 부품이 하나의 정밀 바디로 깔끔하게 합쳐지지 않아 모서리를 처리할 수 없습니다. 한쪽을 살짝 이동해 조금 더 겹치게 하거나 면이 정확히 맞도록 해 보세요.",
   "edge.errorNoSolidBody": "선택한 그룹에 수정할 수 있는 솔리드 바디가 없습니다.",
   "edge.errorPrepareTimeout": "모서리 준비 시간이 초과되었습니다. 이 메시는 대화형으로 처리하기에 너무 세밀합니다.",
   "edge.errorPreviewTimeout": "모서리 미리보기 시간이 초과되었습니다. 도구를 취소하고 다시 시도하세요.",

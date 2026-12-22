@@ -7653,6 +7653,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "O tamanho escolhido é grande demais para esta aresta e invade as faces vizinhas. Escolha um valor menor.",
   "edge.errorLostFaces": "Nesse tamanho, o núcleo CAD perderia parte do sólido (um furo ou uma face desapareceria). Tente um valor um pouco menor ou maior.",
   "edge.errorHoleCut": "Não foi possível cortar com precisão um dos buracos deste grupo, por isso as arestas do grupo não podem ser arredondadas nem chanfradas. Geralmente, mover ou redimensionar um pouco o buraco, ou remover um de dois buracos sobrepostos, resolve o problema.",
+  "edge.errorPartLost": "Não foi possível unir com precisão duas partes deste grupo em um único corpo exato, por isso as arestas do grupo não podem ser arredondadas nem chanfradas. Geralmente, mover um pouco uma delas, para que se sobreponham mais ou suas faces fiquem exatamente alinhadas, resolve o problema.",
   "edge.errorNoSolidBody": "O grupo selecionado não contém nenhum sólido que possa ser modificado.",
   "edge.errorPrepareTimeout": "A preparação das arestas demorou demais. Esta malha é detalhada demais para processamento interativo.",
   "edge.errorPreviewTimeout": "A prévia das arestas demorou demais. Cancele a ferramenta e tente de novo.",

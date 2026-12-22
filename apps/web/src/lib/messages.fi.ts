@@ -7647,6 +7647,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Valittu koko on liian suuri tälle särmälle ja leikkaa viereisiä pintoja. Valitse pienempi arvo.",
   "edge.errorLostFaces": "Tässä koossa CAD-ydin menettäisi osan kappaleesta (reikä tai pinta katoaisi). Kokeile hieman pienempää tai suurempaa arvoa.",
   "edge.errorHoleCut": "Yhtä tämän ryhmän reikää ei voitu leikata siististi sen tarkkaan kappaleeseen, joten sen särmiä ei voida käsitellä. Kyseisen reiän pieni siirtäminen tai koon muuttaminen, tai toisen reiän päällä olevan reiän poistaminen, auttaa yleensä.",
+  "edge.errorPartLost": "Kahta tämän ryhmän osaa ei voitu yhdistää siististi yhdeksi tarkaksi kappaleeksi, joten sen särmiä ei voida käsitellä. Yleensä auttaa, kun siirrät toista hieman niin, että ne menevät enemmän päällekkäin tai niiden pinnat ovat täsmälleen samassa tasossa.",
   "edge.errorNoSolidBody": "Valittu ryhmä ei sisällä kiinteää kappaletta, jota voitaisiin muokata.",
   "edge.errorPrepareTimeout": "Särmien valmistelu aikakatkaistiin. Tämä verkko on liian yksityiskohtainen interaktiiviseen käsittelyyn.",
   "edge.errorPreviewTimeout": "Särmän esikatselu aikakatkaistiin. Peruuta työkalu ja yritä uudelleen.",

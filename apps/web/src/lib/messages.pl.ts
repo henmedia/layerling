@@ -8015,6 +8015,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorOverlappingGeometry": "Wybrany rozmiar jest za duży dla tej krawędzi i przecina sąsiednie ściany. Wybierz mniejszą wartość.",
   "edge.errorLostFaces": "Przy tym rozmiarze jądro CAD utraciłoby część bryły (zniknąłby otwór lub ściana). Spróbuj nieco mniejszej lub większej wartości.",
   "edge.errorHoleCut": "Otworu tej grupy nie udało się czysto wyciąć w jej dokładnej bryle, dlatego nie można obrobić jej krawędzi. Zwykle pomaga lekkie przesunięcie tego otworu lub zmiana jego rozmiaru albo usunięcie otworu, który leży dokładnie na innym.",
+  "edge.errorPartLost": "Dwóch części tej grupy nie udało się czysto połączyć w jedną dokładną bryłę, dlatego nie można obrobić jej krawędzi. Zwykle pomaga lekkie przesunięcie jednej z nich, tak aby bardziej na siebie zachodziły albo ich ściany leżały dokładnie w jednej płaszczyźnie.",
   "edge.errorNoSolidBody": "Zaznaczona grupa nie zawiera bryły, którą można zmienić.",
   "edge.errorPrepareTimeout": "Przekroczono czas przygotowania krawędzi. Ta siatka jest zbyt szczegółowa do interaktywnej obróbki.",
   "edge.errorPreviewTimeout": "Przekroczono czas podglądu krawędzi. Anuluj narzędzie i spróbuj ponownie.",

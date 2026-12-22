@@ -1,0 +1,251 @@
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { describe, expect, it, vi } from "vitest";
+import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { checkedFuse, checkedHoleCut } from "@/lib/cadFuzzyCut";
+import { cadModifierUserErrorMessage, HOLE_CUT_FAILED_MESSAGE, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
+import { localizedErrorDetail } from "@/lib/userErrors";
+import type { CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
+
+/*
+ * After Issue #2847 (reported again on Facebook): a group's holes still filled up with a fillet now and then, depending on
+ * where the group stood. Coordinates rounded to single precision put the end of a hole a few millionths of a millimetre off
+ * a face, and the kernel then hands the body back uncut, in every way of cutting it; with parts a millionth out of flush it
+ * now and then hands back only one of the two it was to join. Both without a word. A missed hole is now tried a hair larger
+ * and smaller, a lost part is joined once more, and what still does not come out right is refused.
+ */
+
+const { occtDir, kernels } = await vi.hoisted(async () => {
+  const path = await import("node:path");
+  const url = await import("node:url");
+  return { occtDir: path.dirname(url.fileURLToPath(import.meta.resolve("occt-wasm"))), kernels: [] as OcctKernel[] };
+});
+
+vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
+  CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDir).href,
+}));
+vi.mock("occt-wasm", async (importOriginal) => {
+  const original = await importOriginal<typeof import("occt-wasm")>();
+  const init = original.OcctKernel.init.bind(original.OcctKernel);
+  original.OcctKernel.init = (async (options: object) => {
+    const made = await init({ ...options, wasm: join(occtDir, "occt-wasm.wasm") });
+    kernels.push(made);
+    return made;
+  }) as typeof original.OcctKernel.init;
+  return original;
+});
+
+type Self = { postMessage: (message: unknown) => void; onmessage: ((event: { data: CadModifierWorkerRequest }) => Promise<void>) | null };
+const replies: CadModifierWorkerResponse[] = [];
+const self: Self = { postMessage: (message) => replies.push(message as CadModifierWorkerResponse), onmessage: null };
+(globalThis as unknown as { self: Self }).self = self;
+
+let requestId = 0;
+async function ask(request: Record<string, unknown>) {
+  requestId += 1;
+  const id = requestId;
+  replies.length = 0;
+  await self.onmessage!({ data: { ...request, requestId: id } as unknown as CadModifierWorkerRequest });
+  const reply = replies.find((entry) => (entry as { requestId?: number }).requestId === id);
+  if (!reply) throw new Error("no reply");
+  return reply;
+}
+
+async function worker() {
+  vi.stubGlobal("WebAssembly", WebAssembly);
+  await import("@/workers/cadModifier.worker");
+  await self.onmessage!({ data: { type: "warmKernel" } as unknown as CadModifierWorkerRequest });
+  return kernels[kernels.length - 1];
+}
+
+/** The parts as the editor sends them: two boxes and the capsule hole, as in the reporter's design. */
+const parts: CadModifierMeshPart[] = [
+  { primitive: { kind: "box", width: 10.000001, depth: 45, height: 33.49999999556015, transform: [1, 0, 0, -6.7499997370605485, 0, 1, 0, 0, 0, 0, 1, 14.5] }, hole: false },
+  { primitive: { kind: "box", width: 4.9999990000000025, depth: 35, height: 88, transform: [1, 0, 0, -4.249999500000001, 0, 1, 0, 0, 0, 0, 1, -15.999999761581421] }, hole: false },
+  {
+    profile: {
+      kind: "extrusion",
+      loops: [{
+        x: 12.5,
+        z: -12.5,
+        segments: [
+          { kind: "arc", x: 12.5, z: 12.5, cx: 12.5, cz: 0, rx: 12.5, rz: 12.5, start: -Math.PI / 2, end: Math.PI / 2 },
+          { kind: "line", x: -12.5, z: 12.5 },
+          { kind: "arc", x: -12.500000000000002, z: -12.5, cx: -12.5, cz: 0, rx: 12.5, rz: 12.5, start: Math.PI / 2, end: (3 * Math.PI) / 2 },
+          { kind: "line", x: 12.5, z: -12.5 },
+        ],
+      }],
+      height: 37,
+      transform: [6.123233995736766e-17, -1, 0, 30.25, 1, 6.123233995736766e-17, 0, 31.78, 0, 0, 1, 14],
+      expected: { bounds: [-6.75, 6.780000000000001, 1.5, 30.25, 56.78, 26.5], volume: 41277.8074507482 },
+    },
+    hole: true,
+  },
+] as CadModifierMeshPart[];
+
+/** The gate moved by an offset, its coordinates rounded to single precision as those of a mesh are. */
+function gateAt(dx: number, dy: number, dz: number): CadModifierMeshPart[] {
+  const placed = (transform: readonly number[]) => transform.map((value, index) => (index === 3 ? Math.fround(value + dx) : index === 7 ? Math.fround(value + dy) : index === 11 ? Math.fround(value + dz) : value));
+  return parts.map((part) => {
+    if (part.primitive) return { ...part, primitive: { ...part.primitive, transform: placed(part.primitive.transform!) } };
+    const profile = part.profile as unknown as { transform: number[]; expected: { bounds: number[]; volume: number } };
+    const offset = [dx, dy, dz, dx, dy, dz];
+    return { ...part, profile: { ...profile, transform: placed(profile.transform), expected: { ...profile.expected, bounds: profile.expected.bounds.map((value, index) => value + offset[index]) } } };
+  }) as unknown as CadModifierMeshPart[];
+}
+
+/** A group of boxes, each [width, depth, height, x, y, z of the middle of its foot, 1 for a hole]. */
+const boxes = (list: number[][]) => list.map(([width, depth, height, x, y, z, hole]) => ({ primitive: { kind: "box", width, depth, height, transform: [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z] }, hole: hole === 1 })) as unknown as CadModifierMeshPart[];
+
+/** What the edge tool's body holds, from the mesh it shows for picking a face (exact for boxes). */
+async function preparedVolume(group: CadModifierMeshPart[]) {
+  const ready = await ask({ type: "prepare", parts: group, sharpAngle: 30, faceMesh: true });
+  if (ready.type !== "ready") throw new Error(ready.type === "error" ? ready.message : ready.type);
+  const { positions, indices } = ready.faces!.mesh!;
+  let six = 0;
+  for (let index = 0; index < indices.length; index += 3) {
+    const [a, b, c] = [indices[index] * 3, indices[index + 1] * 3, indices[index + 2] * 3];
+    // Measured from the first corner: far from the middle single precision would eat the difference.
+    const at = (corner: number) => [positions[corner] - positions[0], positions[corner + 1] - positions[1], positions[corner + 2] - positions[2]];
+    const [p, q, r] = [at(a), at(b), at(c)];
+    six += p[0] * (q[1] * r[2] - q[2] * r[1]) + p[1] * (q[2] * r[0] - q[0] * r[2]) + p[2] * (q[0] * r[1] - q[1] * r[0]);
+  }
+  return Math.abs(six / 6);
+}
+
+const valid = (kernel: OcctKernel, shape: ShapeHandle) => kernel.isValid(shape);
+
+describe("a group's hole or part the kernel misses without a word", () => {
+  // Before, the first two came out of the fillet with the hole filled in (28883.2 mm³), the other two without one box (15395.3).
+  it.each([[117.004, -3.4, -83.721], [78.771, 0.736, 69.608], [1.676, -5.59, 77.448], [13.327, -22.405, -0.917]])("keeps the gate whole and its hole cut where it stands at %f, %f, %f", async (x, y, z) => {
+    const cad = await worker();
+    const ready = await ask({ type: "prepare", parts: gateAt(x, y, z), sharpAngle: 30 });
+    if (ready.type !== "ready") throw new Error(ready.type === "error" ? ready.message : ready.type);
+    const reply = await ask({ type: "preview", quality: "standard", chamferAngle: 45, kind: "fillet", edgeIds: [ready.selectableEdgeIds.at(-1)], amount: 0.5 });
+    if (reply.type !== "preview") throw new Error(reply.type === "error" ? reply.message : reply.type);
+    const body = cad.fromBREP(reply.brep!);
+    expect(cad.isValid(body)).toBe(true);
+    // As in the test of #2847: 28883.7 mm³ of boxes less 3004.7 of hole.
+    expect(Math.abs(cad.getVolume(body))).toBeGreaterThan(25860);
+    expect(Math.abs(cad.getVolume(body))).toBeLessThan(25890);
+  }, 120_000);
+
+  // Boxes on a 1 mm grid, moved and rounded; what they hold is counted cube by cube. Each came out wrong before.
+  it.each<[string, number, number[][]]>([
+    ["a part lost, 91 mm³ left", 106, [
+      [3.000000222176189, 2.999999718816707, 2.9999997152090687, 20.126014709472656, -13.565345764160156, 3.905447244644165, 0],
+      [1.9999997523916306, 2.0000002054116184, 2.000000046135861, 20.626014709472656, -10.565345764160156, 10.405447006225586, 0],
+      [1.9999999530679615, 3.999999951673519, 7.000000213229706, 16.626014709472656, -15.565345764160156, 9.405447006225586, 0],
+      [3.0000001768351208, 2.9999998018564327, 3.0000002678765907, 19.126014709472656, -13.565345764160156, 4.905447006225586, 0],
+      [2.999999801066228, 3.000000233737261, 2.999999720094826, 19.126014709472656, -9.565345764160156, 4.905447006225586, 1],
+    ]],
+    ["a part lost, 288 mm³ left", 383, [
+      [3.999999927832864, 8.999999903360811, 5.000000286946116, 22.953357696533203, 21.513656616210938, 8.579782485961914, 0],
+      [10.999999985139025, 5.000000008919445, 1.9999998316064092, 18.453357696533203, 25.513656616210938, 6.579782009124756, 0],
+      [1.999999909109158, 4.000000194889769, 4.999999997619735, 21.953357696533203, 23.513656616210938, 13.079782485961914, 0],
+      [5.000000112344491, 5.999999796257774, 4.999999973855909, 20.453357696533203, 20.513656616210938, 10.079782485961914, 0],
+      [1.9999999044188752, 3.000000194763742, 4.999999768036816, 21.953357696533203, 23.513656616210938, 10.579782485961914, 1],
+    ]],
+    ["the larger parts lost, 169 mm³ left", 419, [
+      [7.999999878717005, 5.000000019762223, 6.9999997966930305, -10.774168014526367, 15.236943244934082, 11.912059783935547, 0],
+      [1.9999997436880588, 5.999999782309108, 2.0000001652039217, -6.774168491363525, 20.236942291259766, 12.412059783935547, 0],
+      [6.000000069181058, 9.000000284975922, 2.999999926047776, -9.774168014526367, 23.236942291259766, 8.912059783935547, 0],
+      [4.999999790324312, 3.0000001510648846, 4.9999997807075065, -8.274168014526367, 19.236942291259766, 13.912059783935547, 1],
+      [2.9999997475169247, 4.000000164135085, 3.9999997169491364, -5.274168491363525, 17.236942291259766, 13.412059783935547, 1],
+    ]],
+    ["a hole missed, 242 mm³ left", 206, [
+      [5.000000238574784, 5.000000151489271, 7.999999926396828, -223.1600799560547, -739.7992553710938, 7.800082683563232, 0],
+      [3.0000002801740306, 6.00000009290246, 3.000000084934426, -221.1600799560547, -731.7992553710938, 8.300082206726074, 0],
+      [4.00000021163805, 4.000000208690988, 5.0000002007145055, -221.6600799560547, -740.7992553710938, 11.300082206726074, 1],
+      [1.9999998694423107, 7.999999787946823, 2.9999999169148537, -221.6600799560547, -731.7992553710938, 8.300082206726074, 1],
+    ]],
+  ])("holds what the boxes add up to: %s before", async (_name, volume, list) => {
+    await worker();
+    expect(await preparedVolume(boxes(list))).toBeCloseTo(volume, 1);
+  }, 120_000);
+
+  it("leaves a group alone whose hole or part changes nothing", async () => {
+    await worker();
+    const block = [20, 20, 10, 100.1, 0, 50.3, 0];
+    // A hole that only touches a side, one standing on top, and one turned so that only its box reaches into the block.
+    expect(await preparedVolume(boxes([block, [4, 4, 6, 112.1, 2, 50.3, 1]]))).toBeCloseTo(4000, 1);
+    expect(await preparedVolume(boxes([block, [4, 4, 6, 100.1, 10, 50.3, 1]]))).toBeCloseTo(4000, 1);
+    const half = Math.SQRT1_2;
+    const turned = { primitive: { kind: "box", width: 6, depth: 6, height: 4, transform: [half, 0, half, 100.1 + 13.5, 0, 1, 0, 2, -half, 0, half, 50.3 + 13.5] }, hole: true } as unknown as CadModifierMeshPart;
+    expect(await preparedVolume([...boxes([block]), turned])).toBeCloseTo(4000, 1);
+    // A part inside another adds nothing, and the same part twice neither.
+    expect(await preparedVolume(boxes([block, [4, 4, 4, 100.1, 3, 50.3, 0]]))).toBeCloseTo(4000, 1);
+    expect(await preparedVolume(boxes([block, block]))).toBeCloseTo(4000, 1);
+  }, 120_000);
+
+  it("finds a small stud under a huge cutter, and a small rib beside a large tray", async () => {
+    const cad = await worker();
+    // Only the bodies as they are are missed; the hole or part made a hair larger, or the fuzzy fuse on copies, comes through.
+    const missing = (tool: ShapeHandle) => new Proxy(cad, {
+      get(kernel, name) {
+        if (name === "cut" || name === "fuse") return (body: ShapeHandle, other: ShapeHandle) => (other === tool ? kernel.copy(name === "fuse" ? other : body) : kernel[name](body, other));
+        if (name === "booleanOp") return (kind: BooleanOp, [body]: ShapeHandle[], [other]: ShapeHandle[], options: object) => (other === tool ? { result: kernel.copy(body) } : kernel.booleanOp(kind, [body], [other], options));
+        const value = Reflect.get(kernel, name, kernel) as unknown;
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(kernel) : value;
+      },
+    });
+    // The cutter's own surface times a hair is more than the whole stud holds.
+    const stud = cad.fuse(cad.makeBox(40, 40, 10), cad.translate(cad.makeBox(3, 3, 3), 18, 18, 10));
+    const cutter = cad.translate(cad.makeBox(400, 400, 50), -180, -180, 10);
+    expect(cad.getVolume(checkedHoleCut(missing(cutter), stud, cutter, valid, {}, true))).toBeCloseTo(16000, 1);
+    // The rib stands inside the tray's box: a join that lost it reaches as far as the tray, and holds as much.
+    const rib = cad.translate(cad.makeBox(2, 2, 2), 100, 100, 4);
+    const tray = cad.cut(cad.makeBox(300, 300, 40), cad.translate(cad.makeBox(290, 290, 40), 5, 5, 5));
+    expect(cad.getVolume(checkedFuse(missing(tray), rib, tray, valid)) - cad.getVolume(tray)).toBeCloseTo(2 * 2 * 1, 1);
+  }, 120_000);
+
+  it("joins two bodies that only touch without turning one inside out", async () => {
+    const cad = await worker();
+    const lying = (shape: ShapeHandle, x: number, y: number, z: number) => cad.translate(cad.rotate(shape, { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, Math.PI / 2), x, y, z);
+    // A pin that touches a block at one spot, in two places: the plain join gave one invalid solid with the block's
+    // volume less the pin's (121.73 and 28.69 mm³).
+    const block = (w: number, d: number, h: number) => cad.translate(cad.makeBox(w, d, h), -w / 2, -d / 2, 0);
+    const pairs: Array<[ShapeHandle, ShapeHandle]> = [
+      [lying(block(6, 5, 5), 5, 7, 8), lying(cad.makeCylinder(1.5, 4), 3, 3, 4)],
+      [lying(block(2, 3, 7), 5, 3, 3), lying(cad.makeCylinder(1.5, 10), 5, 7, 0)],
+    ];
+    for (const [one, two] of pairs) {
+      const both = cad.getVolume(one) + cad.getVolume(two);
+      const joined = checkedFuse(cad, one, two, valid);
+      expect(cad.isValid(joined)).toBe(true);
+      expect(cad.getVolume(joined)).toBeCloseTo(both, 2);
+      expect(cad.getSubShapes(joined, "solid").every((solid) => cad.getVolume(solid) > 0)).toBe(true);
+    }
+  }, 120_000);
+
+  it("refuses the group when a hole or a part stays missed, and says which", async () => {
+    const cad = await worker();
+    const block = cad.makeBox(20, 20, 10);
+    const pin = cad.translate(cad.makeBox(4, 4, 10), 8, 8, 5);
+    // A kernel that never cuts and never joins: each way hands the first body back, valid and unchanged.
+    const deaf = new Proxy(cad, {
+      get(kernel, name) {
+        if (name === "cut" || name === "fuse") return (body: ShapeHandle) => kernel.copy(body);
+        if (name === "booleanOp") return (_kind: BooleanOp, [body]: ShapeHandle[]) => ({ result: kernel.copy(body) });
+        const value = Reflect.get(kernel, name, kernel) as unknown;
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(kernel) : value;
+      },
+    });
+    expect(() => checkedFuse(deaf, block, pin, valid)).toThrow(PART_LOST_MESSAGE);
+    expect(cad.getVolume(checkedFuse(cad, block, pin, valid))).toBeCloseTo(4000 + 4 * 4 * 5, 3);
+    // The first pass hands the body on as it was, for the hole may lie beside it; the second asks closer.
+    expect(cad.getVolume(checkedHoleCut(deaf, block, pin, valid))).toBeCloseTo(4000, 3);
+    // Only the hole made larger or smaller cuts here, and takes far more than it holds: that is no cut to go on with.
+    const spoilt = new Proxy(deaf, {
+      get(kernel, name) {
+        if (name === "cut") return (body: ShapeHandle, tool: ShapeHandle) => (tool === pin ? kernel.copy(body) : kernel.makeBox(5, 5, 5));
+        return Reflect.get(kernel, name, kernel) as unknown;
+      },
+    });
+    expect(() => checkedHoleCut(spoilt, block, pin, valid, {}, true)).toThrow(HOLE_CUT_FAILED_MESSAGE);
+    expect(cad.getVolume(checkedHoleCut(cad, block, pin, valid, {}, true))).toBeCloseTo(4000 - 4 * 4 * 5, 3);
+    for (const message of [PART_LOST_MESSAGE, HOLE_CUT_FAILED_MESSAGE]) expect(cadModifierUserErrorMessage(message)).toBe(localizedErrorDetail(message));
+    expect(cadModifierUserErrorMessage(PART_LOST_MESSAGE)).toMatch(/Two parts of this group/);
+  }, 120_000);
+});

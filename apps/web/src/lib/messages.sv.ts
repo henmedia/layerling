@@ -7743,6 +7743,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Den valda storleken är för stor för den här kanten och skär intilliggande ytor. Välj ett mindre värde.",
   "edge.errorLostFaces": "Vid den här storleken skulle CAD-kärnan förlora en del av kroppen (ett hål eller en yta skulle försvinna). Prova ett något mindre eller större värde.",
   "edge.errorHoleCut": "Ett hål i den här gruppen kunde inte skäras ut rent i sin exakta kropp, så dess kanter kan inte bearbetas. Att flytta eller ändra storleken på hålet något, eller ta bort ett hål som ligger ovanpå ett annat, brukar hjälpa.",
+  "edge.errorPartLost": "Två delar i den här gruppen kunde inte fogas samman rent till en enda exakt kropp, så dess kanter kan inte bearbetas. Att flytta en av dem något, så att de överlappar lite mer eller deras ytor ligger exakt i linje, brukar hjälpa.",
   "edge.errorNoSolidBody": "Den markerade gruppen innehåller ingen solid kropp som kan ändras.",
   "edge.errorPrepareTimeout": "Förberedelsen av kanter tog för lång tid. Det här nätet är för detaljerat för interaktiv bearbetning.",
   "edge.errorPreviewTimeout": "Förhandsgranskningen av kanter tog för lång tid. Avbryt verktyget och försök igen.",

@@ -7729,6 +7729,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Il valore scelto è troppo grande per questo spigolo e interseca le facce adiacenti. Scegli un valore più piccolo.",
   "edge.errorLostFaces": "Con questa misura il kernel CAD perderebbe una parte del corpo (sparirebbe un foro o una faccia). Prova un valore un po' più piccolo o più grande.",
   "edge.errorHoleCut": "Un foro di questo gruppo non si è potuto tagliare in modo pulito nel suo corpo esatto, quindi i suoi spigoli non si possono trattare. Di solito aiuta spostare un poco quel foro o cambiarne la dimensione, oppure togliere un foro che sta esattamente sopra un altro.",
+  "edge.errorPartLost": "Due parti di questo gruppo non si sono potute unire in modo pulito in un solo corpo esatto, quindi i suoi spigoli non si possono trattare. Di solito aiuta spostare un poco una di esse, in modo che si sovrappongano di più o che le loro facce siano esattamente a filo.",
   "edge.errorNoSolidBody": "Il gruppo selezionato non contiene alcun corpo solido modificabile.",
   "edge.errorPrepareTimeout": "Tempo scaduto durante la preparazione degli spigoli. Questa mesh è troppo dettagliata per essere elaborata interattivamente.",
   "edge.errorPreviewTimeout": "Tempo scaduto durante l'anteprima degli spigoli. Annulla lo strumento e riprova.",

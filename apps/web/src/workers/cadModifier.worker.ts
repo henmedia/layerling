@@ -38,7 +38,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { boxesReachIntoAny, checkedHoleCut, fuzzyFuse, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedFuse, checkedHoleCut, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -963,9 +963,10 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     if (solids.length === 0 && bundleSolids.length === 0) return null;
     const fused = (shapes: ShapeHandle[]) => {
       let joined = shapes[0];
+      const soFar: JoinedSoFar = {};
       for (let index = 1; index < shapes.length; index += 1) {
         // Parts within a thousandth of a millimetre of each other count as touching, as a hole cuts (#1954).
-        const union = own(fuzzyFuse(cad, joined, shapes[index], cadShapeIsValid));
+        const union = own(checkedFuse(cad, joined, shapes[index], cadShapeIsValid, soFar));
         // Merging the faces of a valid union can break it, as it can after a cut (#938): an enclosure joined with a
         // screen holder made exact from a mesh came out of simplify with a broken shell, every step after it stayed
         // broken, and the group could not be chamfered at all (#1425).
@@ -1012,6 +1013,8 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     // fuzzy cut widened the body's tolerances and missed it, and every way after it missed it too (Issue #2847: two boxes of a
     // grouped gate lay 0.0000003 mm apart where a capsule hole went through them, and the fillet after it filled the hole in
     // without a word). The level is built once more from its parts, the fuzzy cut on a copy, and taken when it holds less.
+    // There a hole no way cuts is tried a hair larger and smaller as well, and refused when it reaches into the body and
+    // still is not cut (checkedHoleCut, nudgedHoleCut).
     // The parts are built a second time; what they report is counted once, as it was after the first time.
     const reports = exactReports.length;
     const faceted = facetedMeshSolids;
@@ -1062,9 +1065,10 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
       if (torus && radii) toruses.set(built, reconstructPrimitiveSolid(cad, { ...torus.primitive, ...radii }));
       return cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
     });
+    const soFar: JoinedSoFar = {};
     return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
       (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
-      (a, b) => tidiedKeepingCutMeshClosed(cad, fuzzyFuse(cad, a, b, cadShapeIsValid), cadShapeIsValid));
+      (a, b) => tidiedKeepingCutMeshClosed(cad, checkedFuse(cad, a, b, cadShapeIsValid, soFar), cadShapeIsValid));
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
     return null;

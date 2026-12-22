@@ -105,6 +105,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /creates invalid or overlapping edge geometry/i, key: "edge.errorOverlappingGeometry" },
   { pattern: /The kernel lost part of the body at this size/i, key: "edge.errorLostFaces" },
   { pattern: /A hole of the group could not be cut cleanly/i, key: "edge.errorHoleCut" },
+  { pattern: /The parts of the group could not be joined cleanly/i, key: "edge.errorPartLost" },
   { pattern: /The group has no solid body to modify/i, key: "edge.errorNoSolidBody" },
   { pattern: /Edge preparation timed out/i, key: "edge.errorPrepareTimeout" },
   { pattern: /The edge preview timed out/i, key: "edge.errorPreviewTimeout" },

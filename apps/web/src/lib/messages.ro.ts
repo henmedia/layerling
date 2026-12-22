@@ -7845,6 +7845,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorOverlappingGeometry": "Dimensiunea aleasă este prea mare pentru această muchie și intersectează fețele învecinate. Alege o valoare mai mică.",
   "edge.errorLostFaces": "La această dimensiune nucleul CAD ar pierde o parte din corp (o gaură sau o față ar dispărea). Încearcă o valoare puțin mai mică sau mai mare.",
   "edge.errorHoleCut": "O gaură din acest grup nu a putut fi tăiată curat în corpul ei exact, deci muchiile lui nu pot fi prelucrate. De obicei ajută să muți sau să redimensionezi puțin acea gaură ori să elimini o gaură care se află peste alta.",
+  "edge.errorPartLost": "Două părți din acest grup nu au putut fi unite curat într-un singur corp exact, deci muchiile lui nu pot fi prelucrate. De obicei ajută să muți puțin una dintre ele, astfel încât să se suprapună mai mult sau fețele lor să fie exact aliniate.",
   "edge.errorNoSolidBody": "Grupul selectat nu conține niciun corp solid care să poată fi modificat.",
   "edge.errorPrepareTimeout": "Pregătirea muchiilor a depășit timpul. Această plasă (mesh) este prea detaliată pentru procesare interactivă.",
   "edge.errorPreviewTimeout": "Previzualizarea muchiilor a depășit timpul. Anulează instrumentul și încearcă din nou.",

@@ -7653,6 +7653,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "A választott méret túl nagy ehhez az élhez, és belemetsz a szomszédos lapokba. Válassz kisebb értéket.",
   "edge.errorLostFaces": "Ennél a méretnél a CAD-kernel elveszítené a test egy részét (eltűnne egy lyuk vagy egy lap). Kérlek, próbálj kicsit kisebb vagy nagyobb értéket.",
   "edge.errorHoleCut": "A csoport egyik lyukát nem sikerült tisztán kivágni a pontos testéből, ezért az élei nem kezelhetők. Általában segít, ha kicsit elmozdítod vagy átméretezed azt a lyukat, vagy eltávolítasz egy másikon fekvő lyukat.",
+  "edge.errorPartLost": "A csoport két részét nem sikerült tisztán egyetlen pontos testté egyesíteni, ezért az élei nem kezelhetők. Általában segít, ha az egyiket kicsit elmozdítod, hogy jobban átfedjék egymást, vagy a lapjaik pontosan egy síkba essenek.",
   "edge.errorNoSolidBody": "A kijelölt csoportban nincs módosítható tömör test.",
   "edge.errorPrepareTimeout": "Az élek előkészítése túllépte az időkorlátot. Ez a háló túl részletes az interaktív feldolgozáshoz.",
   "edge.errorPreviewTimeout": "Az élelőnézet túllépte az időkorlátot. Szakítsd meg az eszközt, és próbáld újra.",

@@ -7647,6 +7647,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Den valgte størrelsen er for stor for denne kanten og skjærer inn i tilstøtende flater. Velg en mindre verdi.",
   "edge.errorLostFaces": "Med denne størrelsen ville CAD-kjernen mistet en del av legemet (et hull eller en flate ville forsvunnet). Prøv en litt mindre eller større verdi.",
   "edge.errorHoleCut": "Et hull i denne gruppen kunne ikke skjæres rent inn i det eksakte legemet, så kantene kan ikke behandles. Å flytte eller endre størrelsen på hullet litt, eller fjerne et hull som ligger oppå et annet, hjelper som regel.",
+  "edge.errorPartLost": "To deler i denne gruppen kunne ikke settes rent sammen til ett eksakt legeme, så kantene kan ikke behandles. Å flytte den ene litt, slik at de overlapper litt mer eller flatene ligger helt i flukt, hjelper som regel.",
   "edge.errorNoSolidBody": "Den valgte gruppen inneholder ikke noe massivt legeme som kan endres.",
   "edge.errorPrepareTimeout": "Klargjøringen av kanter tok for lang tid. Dette nettet er for detaljert for interaktiv behandling.",
   "edge.errorPreviewTimeout": "Forhåndsvisningen av kanter tok for lang tid. Avbryt verktøyet og prøv igjen.",

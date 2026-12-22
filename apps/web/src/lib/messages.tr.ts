@@ -7647,6 +7647,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Seçilen boyut bu kenar için çok büyük ve komşu yüzeylerle kesişiyor. Lütfen daha küçük bir değer seç.",
   "edge.errorLostFaces": "Bu boyutta CAD çekirdeği gövdenin bir kısmını kaybedebilir (bir delik veya yüzey kaybolabilir). Lütfen biraz daha küçük veya büyük bir değer deneyin.",
   "edge.errorHoleCut": "Bu grubun bir deliği tam gövdeye temiz şekilde açılamadığı için kenarları işlenemiyor. Deliği biraz taşımak veya yeniden boyutlandırmak ya da üst üste binen bir deliği kaldırmak genellikle sorunu çözer.",
+  "edge.errorPartLost": "Bu grubun iki parçası tek bir tam gövde olarak temiz şekilde birleştirilemediği için kenarları işlenemiyor. Parçalardan birini biraz daha üst üste binecek ya da yüzeyleri tam hizalanacak şekilde hafifçe taşımak genellikle sorunu çözer.",
   "edge.errorNoSolidBody": "Seçili grup değiştirilebilecek katı bir gövde içermiyor.",
   "edge.errorPrepareTimeout": "Kenar hazırlığı zaman aşımına uğradı. Bu ağ etkileşimli işlem için çok ayrıntılı.",
   "edge.errorPreviewTimeout": "Kenar önizlemesi zaman aşımına uğradı. Lütfen aracı iptal edip tekrar dene.",

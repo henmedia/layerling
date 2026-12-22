@@ -7647,6 +7647,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.errorOverlappingGeometry": "Saiz yang dipilih terlalu besar untuk tepi ini dan bersilang dengan permukaan bersebelahan. Sila pilih nilai yang lebih kecil.",
   "edge.errorLostFaces": "Pada saiz ini, enjin CAD akan kehilangan sebahagian badan (lubang atau permukaan akan hilang). Cuba nilai yang sedikit lebih kecil atau lebih besar.",
   "edge.errorHoleCut": "Satu lubang dalam kumpulan ini tidak dapat dipotong dengan kemas ke dalam badan tepatnya, jadi tepinya tidak boleh dirawat. Mengalih atau mengubah saiz lubang itu sedikit, atau membuang lubang yang bertindih dengan lubang lain, biasanya membantu.",
+  "edge.errorPartLost": "Dua bahagian dalam kumpulan ini tidak dapat dicantumkan dengan kemas menjadi satu badan tepat, jadi tepinya tidak boleh dirawat. Mengalihkan salah satunya sedikit supaya lebih bertindih atau supaya mukanya betul-betul sejajar biasanya membantu.",
   "edge.errorNoSolidBody": "Kumpulan yang dipilih tidak mengandungi badan pejal yang boleh diubah suai.",
   "edge.errorPrepareTimeout": "Penyediaan tepi tamat masa. Mesh ini terlalu terperinci untuk pemprosesan interaktif.",
   "edge.errorPreviewTimeout": "Pratonton tepi tamat masa. Sila batalkan alat ini dan cuba lagi.",

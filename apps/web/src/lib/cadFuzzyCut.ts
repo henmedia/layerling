@@ -1,6 +1,6 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
-import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 
 /**
  * How near two faces or edges may lie to count as one in the cut of a hole from a body: a hole whose end meets a face of the
@@ -63,6 +63,127 @@ export function fuzzyFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle,
   }
   letGo(cad, fused);
   return plain;
+}
+
+/** How far a joined body may fall short of a part's box before the part counts as lost, in mm. */
+const LOST_PART_SLACK = 0.01;
+
+/** What the last join of a group measured: the volume of the body that goes into the next one. */
+export type JoinedSoFar = { volume?: number };
+
+/**
+ * How little a join may add to the larger of two bodies before it looks as if the smaller one were lost: a thousandth of the
+ * smaller one, and never less than the volumes of large bodies differ by from one reckoning to the next. Below it the join is
+ * only looked at more closely.
+ */
+function joinAddsLittleBelow(one: number, two: number) {
+  return 1e-3 * Math.min(one, two) + 1e-6 * Math.max(one, two);
+}
+
+/**
+ * More than a change of size by `by` mm, or a fuzzy value of it, can add to or take off two bodies that only touch: a skin
+ * that thick, no wider than the smaller surface. (The larger one's would hide a small stud under a cutter the size of the plate.)
+ */
+function moreThanASkin(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, by: number) {
+  return 3 * by * Math.min(Math.abs(cad.getSurfaceArea(one)), Math.abs(cad.getSurfaceArea(two)));
+}
+
+/** Whether a join left the two bodies side by side although they overlap: its volume then counts the overlap twice. */
+function onlyPutTogether(cad: OcctKernel, joined: ShapeHandle, one: ShapeHandle, two: ShapeHandle, skin: number) {
+  if (cad.subShapeCount(joined, "solid") < cad.subShapeCount(one, "solid") + cad.subShapeCount(two, "solid")) return false;
+  // On copies: a boolean can widen the tolerances of what it is given (#2847).
+  const [first, second] = [cad.copy(one), cad.copy(two)];
+  let shared: ShapeHandle | null = null;
+  try {
+    shared = cad.common(first, second);
+    return Math.abs(cad.getVolume(shared)) > skin;
+  } finally {
+    letGo(cad, first, second, shared);
+  }
+}
+
+/** Whether a joined body still reaches as far as the body it was made from. */
+function reachesAsFar(joined: CadBoundingBox, own: CadBoundingBox, slack = LOST_PART_SLACK) {
+  return joined.xmin <= own.xmin + slack && joined.ymin <= own.ymin + slack && joined.zmin <= own.zmin + slack
+    && joined.xmax >= own.xmax - slack && joined.ymax >= own.ymax - slack && joined.zmax >= own.zmax - slack;
+}
+
+/** A join with more faces than this is measured only when its rough boxes leave a lost part possible: see boxesShowBoth. */
+const MEASURED_FACES = 100;
+/** Bodies whose rough boxes overlap by less than this, in mm, may only touch; such a join is always measured. */
+const TOUCHING_DEPTH = 0.5;
+
+/**
+ * Whether the rough boxes alone show that a join kept both bodies: each stands out past the other, and the join reaches as
+ * far as both. The volume of a body with threads takes about as long as joining it, its rough box a few milliseconds.
+ * Two bodies that only touch, a screw standing on a plate, can come back with the one inside out, which no box shows.
+ */
+function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle) {
+  const [one, two, both] = [body, part, joined].map((shape) => cad.getBoundingBox(shape, { precise: false }));
+  return boxesOverlap(one, two, TOUCHING_DEPTH) && !reachesAsFar(one, two, 2 * LOST_PART_SLACK) && !reachesAsFar(two, one, 2 * LOST_PART_SLACK) && reachesAsFar(both, one) && reachesAsFar(both, two);
+}
+
+/**
+ * fuzzyFuse, checked: with faces a millionth of a millimetre apart the kernel now and then hands back only one of the two
+ * bodies, valid and without a word (two boxes of a gate, 0.0000005 mm out of flush: the one was gone). A body that holds
+ * no more than one of the two, or reaches less far than either, is therefore put right in other ways: the kernel's repair
+ * (two bodies that only touch can come back with the one inside out, so that it counts as less than nothing), the fuzzy
+ * fuse, and the part made a hair larger. One that holds more is taken. When none does, the one body lies inside
+ * the other, or a part's own shells overlap, and the join stands; only when it reaches less far than a part, it is refused.
+ * `soFar`, one object for all the joins of a group, spares measuring the grown body twice.
+ */
+export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, isValid: Validity, soFar: JoinedSoFar = {}): ShapeHandle {
+  const joined = fuzzyFuse(cad, body, part, isValid);
+  const bodyVolume = soFar.volume;
+  soFar.volume = undefined;
+  if (cad.subShapeCount(joined, "face") > MEASURED_FACES && boxesShowBoth(cad, body, part, joined)) return joined;
+  const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
+  const one = bodyVolume ?? volumeOf(body);
+  const two = volumeOf(part);
+  const got = volumeOf(joined);
+  const larger = Math.max(one, two);
+  // The rough boxes first: the precise ones search every curved face for its furthest point.
+  const reachesBoth = (shape: ShapeHandle) => [{ precise: false }, {}].some((how) => {
+    const box = cad.getBoundingBox(shape, how);
+    return [body, part].every((own) => reachesAsFar(box, cad.getBoundingBox(own, how)));
+  });
+  const reaches = reachesBoth(joined);
+  if (reaches && got > larger + joinAddsLittleBelow(one, two)) {
+    soFar.volume = got;
+    return joined;
+  }
+  const skin = moreThanASkin(cad, body, part, HOLE_CUT_FUZZY);
+  const ways: Array<(own: (made: ShapeHandle) => ShapeHandle) => ShapeHandle> = [
+    () => cad.fixShape(joined),
+    (own) => cad.booleanOp(BooleanOp.Fuse, [own(cad.copy(body))], [own(cad.copy(part))], { fuzzyValue: HOLE_CUT_FUZZY }).result,
+    (own) => cad.fuse(own(cad.copy(body)), own(nudged(cad, part, MISSED_NUDGE))),
+  ];
+  for (const way of ways) {
+    const made: ShapeHandle[] = [];
+    let other: ShapeHandle | null = null;
+    try {
+      other = way((shape) => {
+        made.push(shape);
+        return shape;
+      });
+      const now = volumeOf(other);
+      // More than the change of size, or the fuzzy value, can add on its own, and no more than both together.
+      const more = now > Math.max(got, larger) + skin;
+      if ((more || !reaches) && now <= (one + two) * (1 + CUT_VOLUME_SLACK) && now >= larger * (1 - CUT_VOLUME_SLACK) && reachesBoth(other) && isValid(cad, other) && !onlyPutTogether(cad, other, body, part, skin)) {
+        if (other !== joined) letGo(cad, joined);
+        soFar.volume = now;
+        return other;
+      }
+    } catch (error) {
+      if (isMemoryFault(error)) throw error;
+    } finally {
+      letGo(cad, ...made);
+    }
+    if (other !== joined) letGo(cad, other);
+  }
+  if (reaches) return joined;
+  letGo(cad, joined);
+  throw new Error(PART_LOST_MESSAGE);
 }
 
 /**
@@ -184,10 +305,69 @@ export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, i
 }
 
 /**
+ * How much larger or smaller a hole is made, in mm at its longest ends, when the kernel misses it as it is: more than the
+ * rounding of a coordinate some hundred millimetres from the middle (0.00002), far less than anything printed.
+ */
+const MISSED_NUDGE = 1e-4;
+
+/** The body scaled about the middle of its box so that each end of its longest side moves out by `by` mm (in, when negative). */
+function nudged(cad: OcctKernel, shape: ShapeHandle, by: number): ShapeHandle {
+  const box = cad.getBoundingBox(shape);
+  const longest = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
+  const middle = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
+  return cad.scale(shape, middle, 1 + (2 * by) / Math.max(longest, 1e-3));
+}
+
+/**
+ * The cut of a hole the kernel missed: a hole that ends on a face of the body but for the rounding of its coordinates can
+ * go through without cutting anything (reported on Facebook, after #2847). Made a hair larger, or smaller, it is cut.
+ * `reached` says whether the hole reaches into the body at all: what the change of its size alone can take off, a skin on
+ * a hole that only touches the body, does not count. Of the two sizes the one that leaves fewer faces is taken: the other
+ * may leave a step as thin as the change.
+ */
+function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reached: boolean } {
+  const skin = moreThanASkin(cad, body, hole, 1);
+  let reached = false;
+  let best: { cut: ShapeHandle; faces: number } | null = null;
+  for (const size of [MISSED_NUDGE, 10 * MISSED_NUDGE]) {
+    for (const by of [size, -size]) {
+      let copy: ShapeHandle | null = null;
+      let tool: ShapeHandle | null = null;
+      try {
+        copy = cad.copy(body);
+        tool = nudged(cad, hole, by);
+        const cut = cad.cut(copy, tool);
+        if (bodyVolume - Math.abs(cad.getVolume(cut)) <= size * skin) {
+          letGo(cad, cut);
+          // The smaller one takes no more than the larger one did.
+          if (by > 0) break;
+          continue;
+        }
+        reached = true;
+        const settled = settle(cut);
+        if (settled === null) continue;
+        const faces = cad.subShapeCount(settled, "face");
+        if (best === null || faces < best.faces) {
+          if (best) letGo(cad, best.cut);
+          best = { cut: settled, faces };
+        } else letGo(cad, settled);
+      } catch (error) {
+        if (isMemoryFault(error)) throw error;
+      } finally {
+        letGo(cad, copy, tool);
+      }
+    }
+    if (best) break;
+  }
+  return { cut: best?.cut ?? null, reached };
+}
+
+/**
  * The body less the hole, checked (Discussion #1523): the fuzzy cut first, as always; when that gives a body that is invalid,
  * larger than before or lighter by more than the hole, the plain cut, a looser fuzzy cut and the repaired cut are tried in turn.
  * When none of them comes out right, the error says so, and the edge tool refuses instead of handing on a body that is not
- * the one on screen.
+ * the one on screen. With fuzzyOnCopy, a hole none of them cut is tried a hair larger and smaller (nudgedHoleCut), and one
+ * that reaches into the body and is still not cut is refused as well.
  */
 export function checkedHoleCut(
   cad: OcctKernel,
@@ -210,22 +390,12 @@ export function checkedHoleCut(
     }
     return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef);
   };
-  const attempts: (() => ShapeHandle)[] = [
-    // The fuzzy cut can widen the tolerances of the body it is given, and the plain cut after it then misses the hole too
-    // (Issue #2847). fuzzyOnCopy keeps the body for the other ways; it is asked for only once a hole went through untouched.
-    () => {
-      if (!fuzzyOnCopy) return fuzzyCut(cad, body, hole);
-      const copy = cad.copy(body);
-      try {
-        return fuzzyCut(cad, copy, hole);
-      } finally {
-        letGo(cad, copy);
-      }
-    },
-    () => cad.cut(body, hole),
-    () => cad.booleanOp(BooleanOp.Cut, [body], [hole], { fuzzyValue: HOLE_CUT_FUZZY * 10 }).result,
-    () => {
-      const cut = fuzzyCut(cad, body, hole);
+  const attempts: ((given: ShapeHandle) => ShapeHandle)[] = [
+    (given) => fuzzyCut(cad, given, hole),
+    (given) => cad.cut(given, hole),
+    (given) => cad.booleanOp(BooleanOp.Cut, [given], [hole], { fuzzyValue: HOLE_CUT_FUZZY * 10 }).result,
+    (given) => {
+      const cut = fuzzyCut(cad, given, hole);
       try {
         return cad.fixShape(cut);
       } finally {
@@ -233,6 +403,17 @@ export function checkedHoleCut(
       }
     },
   ];
+  // The fuzzy cut can widen the tolerances of the body it is given, and every cut after it then misses the hole too (Issue
+  // #2847). fuzzyOnCopy gives each way a copy of its own; it is asked for only once a hole went through untouched.
+  const run = (attempt: (given: ShapeHandle) => ShapeHandle) => {
+    if (!fuzzyOnCopy) return attempt(body);
+    const copy = cad.copy(body);
+    try {
+      return attempt(copy);
+    } finally {
+      letGo(cad, copy);
+    }
+  };
   // A cut that took nothing away is right when the hole lies beside the body. When the hole's box reaches into the body's,
   // the other ways are tried as well, and the first that takes something away is taken (Issue #2847: two boxes of a grouped
   // gate lay 0.0000003 mm apart where a capsule hole went through them; the fuzzy cut gave the body back as it was, the
@@ -252,38 +433,45 @@ export function checkedHoleCut(
     else letGo(cad, candidate);
     return false;
   };
-  for (const attempt of attempts) {
-    let cut: ShapeHandle;
-    try {
-      cut = attempt();
-    } catch (error) {
-      if (isMemoryFault(error)) throw error;
-      continue;
-    }
+  // The cut with its faces merged, or as it was where the merge spoilt it; null, and both let go, where neither is right.
+  const settled = (cut: ShapeHandle): ShapeHandle | null => {
     // Once a merge had to be taken back, the holes after it are not merged at all: the same faces would open the mesh
     // again, at two meshings a hole. The body's own merge at the end still tries once.
     const tidied = merges.opens ? cut : tidiedKeepingCutMeshClosed(cad, cut, isValid, merges);
     if (looksRight(tidied)) {
       if (tidied !== cut) letGo(cad, cut);
-      if (taken(tidied)) {
-        if (untouched !== null) letGo(cad, untouched);
-        return tidied;
-      }
-      continue;
+      return tidied;
     }
     if (tidied !== cut && looksRight(cut)) {
       letGo(cad, tidied);
-      if (taken(cut)) {
-        if (untouched !== null) letGo(cad, untouched);
-        return cut;
-      }
+      return cut;
+    }
+    letGo(cad, tidied, cut);
+    return null;
+  };
+  for (const attempt of attempts) {
+    let cut: ShapeHandle;
+    try {
+      cut = run(attempt);
+    } catch (error) {
+      if (isMemoryFault(error)) throw error;
       continue;
     }
-    // Neither came out right: both go before the next way is tried.
-    letGo(cad, tidied, cut);
+    const right = settled(cut);
+    if (right !== null && taken(right)) {
+      if (untouched !== null) letGo(cad, untouched);
+      return right;
+    }
   }
-  // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut.
-  if (untouched !== null) return untouched;
+  // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut, and asks once
+  // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
+  if (untouched !== null && (!fuzzyOnCopy || !cachedRef)) return untouched;
+  if (untouched !== null && cachedRef) {
+    const again = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, settled);
+    if (!again.reached) return untouched;
+    letGo(cad, untouched);
+    if (again.cut !== null) return again.cut;
+  }
   throw new Error(HOLE_CUT_FAILED_MESSAGE);
 }
 
