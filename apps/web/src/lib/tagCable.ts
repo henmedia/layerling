@@ -20,8 +20,17 @@ export const DEFAULT_TAG_CABLE_DIAMETER = 4;
 export const MIN_TAG_CABLE_DIAMETER = 2;
 export const MAX_TAG_CABLE_DIAMETER = 10;
 /** How much narrower than the cable the opening is to begin with, in mm. */
-export const DEFAULT_TAG_CABLE_GRIP = 0.8;
-export const MIN_TAG_CABLE_GRIP = 0.2;
+export const DEFAULT_TAG_CABLE_GRIP = 1;
+/** The least grip: below it the channel's edges stand almost upright under the cable and do not hold it (a test print). */
+export const MIN_TAG_CABLE_GRIP = 0.6;
+/**
+ * The least grip for this cable: MIN_TAG_CABLE_GRIP, or more on a thick cable, so that the channel's edges always turn in
+ * under the cable by 30 degrees from upright at least (where the circle meets the underside).
+ */
+export function minTagCableGrip(diameter: number, play = 0) {
+  const needed = diameter - Math.cos(Math.PI / 6) * (diameter + play);
+  return Math.max(MIN_TAG_CABLE_GRIP, Math.ceil(needed * 10 - 1e-9) / 10);
+}
 /** The most grip: a third of the cable, beyond that it no longer goes in. */
 export const maxTagCableGrip = (diameter: number) => Math.round((diameter / 3) * 10) / 10;
 /** The material kept over the channel's point, in mm: three print layers of 0.4 mm. */
@@ -36,7 +45,8 @@ export function normalizeTagCable(value: unknown): TagCable | null {
   const raw = value as Partial<TagCable>;
   if (![raw.diameter, raw.grip, raw.play].every((entry) => typeof entry === "number" && Number.isFinite(entry))) return null;
   const diameter = clamp(raw.diameter!, MIN_TAG_CABLE_DIAMETER, MAX_TAG_CABLE_DIAMETER);
-  return { diameter: round(diameter), grip: round(clamp(raw.grip!, MIN_TAG_CABLE_GRIP, maxTagCableGrip(diameter))), play: round(clamp(raw.play!, 0, 1)) };
+  const play = clamp(raw.play!, 0, 1);
+  return { diameter: round(diameter), grip: round(clamp(raw.grip!, minTagCableGrip(diameter, play), maxTagCableGrip(diameter))), play: round(play) };
 }
 
 /** The channel's section: radius, and how high its circle's middle stands over the underside. */

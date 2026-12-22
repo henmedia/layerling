@@ -1,5 +1,5 @@
 "use client";
-import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_GRIP, maxTagCableGrip, normalizeTagCable } from "@/lib/tagCable";
+import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable } from "@/lib/tagCable";
 import type { TagCable } from "@/types/layerling";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
 import { previewShapeColor } from "@/lib/colorPreviewEvents";
@@ -3737,8 +3737,11 @@ function mcpTagCable(value: unknown, current: TagCable | undefined): TagCable {
   const diameter = raw.diameter ?? current?.diameter ?? DEFAULT_TAG_CABLE_DIAMETER;
   const grip = raw.grip ?? current?.grip ?? DEFAULT_TAG_CABLE_GRIP;
   if (typeof diameter !== "number" || !Number.isFinite(diameter) || diameter < MIN_TAG_CABLE_DIAMETER || diameter > MAX_TAG_CABLE_DIAMETER) throw new Error(`cable.diameter must be ${MIN_TAG_CABLE_DIAMETER} to ${MAX_TAG_CABLE_DIAMETER} mm`);
-  if (typeof grip !== "number" || !Number.isFinite(grip) || grip < MIN_TAG_CABLE_GRIP || grip > maxTagCableGrip(diameter)) throw new Error(`cable.grip must be ${MIN_TAG_CABLE_GRIP} to ${maxTagCableGrip(diameter)} mm for this diameter`);
-  return normalizeTagCable({ diameter, grip, play: current?.play ?? getPrinterPlay() ?? 0.2 })!;
+  const play = current?.play ?? getPrinterPlay() ?? 0.2;
+  const least = minTagCableGrip(diameter, play);
+  // A grip left out comes up to the least this cable takes; a given one too small is refused.
+  if (typeof grip !== "number" || !Number.isFinite(grip) || (raw.grip !== undefined && grip < least) || grip > maxTagCableGrip(diameter)) throw new Error(`cable.grip must be ${least} to ${maxTagCableGrip(diameter)} mm for this diameter`);
+  return normalizeTagCable({ diameter, grip, play })!;
 }
 
 export function LayerlingEditor({

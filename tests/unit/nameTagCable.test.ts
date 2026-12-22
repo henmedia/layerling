@@ -5,7 +5,7 @@ import { loadTextFonts } from "@/lib/textFonts";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { DEFAULT_TEXT_LAYERS, textLayerShapes, textLayersOf } from "@/lib/textLayers";
-import { normalizeTagCable, TAG_CABLE_ROOF, tagCableOpening, tagCableOutline, tagCableThickness } from "@/lib/tagCable";
+import { minTagCableGrip, MIN_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, normalizeTagCable, TAG_CABLE_ROOF, tagCableOpening, tagCableOutline, tagCableThickness } from "@/lib/tagCable";
 import { textLetterOffset } from "@/lib/textGeometry";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -59,6 +59,22 @@ describe("the channel's section", () => {
     expect(normalizeTagCable({ diameter: 40, grip: 9, play: 0.2 })).toEqual({ diameter: 10, grip: 3.3, play: 0.2 });
     expect(normalizeTagCable({ diameter: 6 })).toBeNull();
     expect(normalizeTagCable(null)).toBeNull();
+  });
+
+  it("turns its edges in under the cable by 30 degrees at least, at the smallest grip (a test print: less does not hold)", () => {
+    expect(normalizeTagCable({ diameter: 5.2, grip: 0.2, play: 0.2 })!.grip).toBe(MIN_TAG_CABLE_GRIP);
+    // A thick cable takes more: a 10 mm one at least 1.2 mm.
+    expect(minTagCableGrip(10, 0.2)).toBe(1.2);
+    for (const diameter of [MIN_TAG_CABLE_DIAMETER, 4, 5.2, 6.5, MAX_TAG_CABLE_DIAMETER]) {
+      for (const play of [0, 0.2, 0.4]) {
+        const cable = normalizeTagCable({ diameter, grip: 0, play })!;
+        const radius = (diameter + play) / 2;
+        const half = tagCableOpening(cable) / 2;
+        // The circle's tangent where it meets the underside, measured from upright.
+        const tilt = (Math.asin(Math.sqrt(radius * radius - half * half) / radius) * 180) / Math.PI;
+        expect(tilt).toBeGreaterThanOrEqual(30 - 1e-6);
+      }
+    }
   });
 
   it("opens in the underside narrower than the cable, and ends in a 45 degree point", () => {

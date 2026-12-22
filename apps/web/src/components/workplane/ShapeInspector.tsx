@@ -728,7 +728,7 @@ import { maxPolygonCornerRadius, normalizePolygonCornerRadius } from "@/lib/roun
 import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, POSITION_TYPED_LIMIT, RULER_MAX_LENGTH, customSnapGridLabel, positionReach, shapeDimensionLimit, snapGridStep } from "@/lib/workplaneSettings";
 import { printerPresetById } from "@/lib/printBed";
 import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeHasNarrow, shapeHasSideDrop, shapeHasSlope, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
-import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_GRIP, maxTagCableGrip, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
+import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
 import type { TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
@@ -12353,20 +12353,20 @@ function NameTagCard({
         hint: t("nameTag.cableDiameterHint"),
         // How thick the bottom layer becomes and how wide the opening is, as the values change.
         note: t("nameTag.cableNote", { thickness: formatLengthWithUnit(tagCableThickness(source.textCable, stack.flush?.depth ?? 0), workspace), opening: formatLengthWithUnit(tagCableOpening(source.textCable), workspace) }),
-        onChange: (diameter: number) => onLayerText({ cable: { ...source.textCable!, diameter, grip: Math.min(source.textCable!.grip, maxTagCableGrip(diameter)) } }),
+        onChange: (diameter: number) => onLayerText({ cable: { ...source.textCable!, diameter } }),
         // This card has no saved defaults: the arrow and the slider's double click go back to the channel's own start values.
-        ...(source.textCable.diameter !== DEFAULT_TAG_CABLE_DIAMETER ? { onReset: () => onLayerText({ cable: { ...source.textCable!, diameter: DEFAULT_TAG_CABLE_DIAMETER, grip: Math.min(source.textCable!.grip, maxTagCableGrip(DEFAULT_TAG_CABLE_DIAMETER)) } }) } : {}),
+        ...(source.textCable.diameter !== DEFAULT_TAG_CABLE_DIAMETER ? { onReset: () => onLayerText({ cable: { ...source.textCable!, diameter: DEFAULT_TAG_CABLE_DIAMETER } }) } : {}),
       },
       {
         id: "nameTagCableGrip",
         label: t("nameTag.cableGrip"),
         value: source.textCable.grip,
-        min: MIN_TAG_CABLE_GRIP,
+        min: minTagCableGrip(source.textCable.diameter, source.textCable.play),
         max: maxTagCableGrip(source.textCable.diameter),
         step: 0.1,
         hint: t("nameTag.cableGripHint"),
         onChange: (grip: number) => onLayerText({ cable: { ...source.textCable!, grip } }),
-        ...(source.textCable.grip !== Math.min(DEFAULT_TAG_CABLE_GRIP, maxTagCableGrip(source.textCable.diameter)) ? { onReset: () => onLayerText({ cable: { ...source.textCable!, grip: Math.min(DEFAULT_TAG_CABLE_GRIP, maxTagCableGrip(source.textCable!.diameter)) } }) } : {}),
+        ...(source.textCable.grip !== normalizeTagCable({ ...source.textCable, grip: DEFAULT_TAG_CABLE_GRIP })!.grip ? { onReset: () => onLayerText({ cable: normalizeTagCable({ ...source.textCable!, grip: DEFAULT_TAG_CABLE_GRIP })! }) } : {}),
       },
     ] satisfies ShapePropertyConfig[] : []),
   ];
