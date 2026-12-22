@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, thirtieth pass, part 1 (3MF paint and colour split):** 3MF import: faces painted in a slicer that a hostile or broken file splits without end are refused cleanly instead of filling the memory; more than 500 paint colours no longer give a design that cannot be opened again; a tiny painted part no longer stops the whole import; closing seams is much faster on flat painted areas; and height bands split imported bodies that sit far from the origin flat.
+
 - **Whole-project check, thirtieth pass, part 6 (View habits and settings):** The view cube lock, flush faces and the view centred on the open area: a settings file now saves the values shown, a saved default no longer takes them from another place, and an open editor follows when another tab resets them to the standard.
 
 - **Whole-project check, thirtieth pass, part 7 (MCP, cards and guide):** Danish names the view cube the same way everywhere; the energy chain card names its library section as the library does, and the guide lists the energy chain among the systems in every language; Make lid through the AI bridge refuses an unknown way to split the lid and gasket sizes of zero or less instead of quietly using others.
