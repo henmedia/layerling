@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { joinedLeafGroups, partName } from "@/lib/stepAssemblyImport";
-import { stepColors } from "@/lib/stepColors";
+import { stepColors, stepUnnamedInstances } from "@/lib/stepColors";
 
 /** A STEP file with too many bodies for one part each, joined by colour (#2959). */
 type Leaf = Parameters<typeof joinedLeafGroups<number>>[0][number];
@@ -33,12 +33,20 @@ describe("the bodies of a STEP file joined by colour", () => {
 });
 
 describe("the name of a part of a STEP file", () => {
-  it("is the instance's, but not a bare number where the part has a name", () => {
-    expect(partName("Left post", "Post")).toBe("Left post");
-    expect(partName("5", "J1:1")).toBe("J1:1");
-    expect(partName("NAUO12", "J1:1")).toBe("J1:1");
-    expect(partName("5", "")).toBe("5");
-    expect(partName(undefined, " Post ")).toBe("Post");
+  it("is the instance's, but not its id where the file gives it no name", () => {
+    const unnamed = stepUnnamedInstances(`#1 = NEXT_ASSEMBLY_USAGE_OCCURRENCE('5','','',#5,#59,$);
+#2=NEXT_ASSEMBLY_USAGE_OCCURRENCE('NAUO12',$,'',#5,#60,$);
+#3=NEXT_ASSEMBLY_USAGE_OCCURRENCE('6','12','',#5,#61,$);
+#4=NEXT_ASSEMBLY_USAGE_OCCURRENCE('7','','',#5,#62,$);
+#5=NEXT_ASSEMBLY_USAGE_OCCURRENCE('8','7','',#5,#63,$);`);
+    expect([...unnamed]).toEqual(["5", "NAUO12"]);
+    expect(partName("Left post", "Post", unnamed)).toBe("Left post");
+    expect(partName("5", "J1:1", unnamed)).toBe("J1:1");
+    expect(partName("NAUO12", "J1:1", unnamed)).toBe("J1:1");
+    // A body really called "12" keeps that name.
+    expect(partName("12", "SOLID", unnamed)).toBe("12");
+    expect(partName("5", "", unnamed)).toBe("5");
+    expect(partName(undefined, " Post ", unnamed)).toBe("Post");
   });
 });
 

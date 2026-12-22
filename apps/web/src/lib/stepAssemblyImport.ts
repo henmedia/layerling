@@ -2,7 +2,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeHexColor, placeColoredParts, type ColoredPart } from "@/lib/coloredImport";
-import { stepColors } from "@/lib/stepColors";
+import { stepColors, stepUnnamedInstances } from "@/lib/stepColors";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
 
 /**
@@ -74,12 +74,12 @@ export type StepAssemblyResult = {
 
 /**
  * What an entry is called: the placed instance's name, else the part's own. An instance the file gives no name comes with
- * its number in the assembly ("5", "NAUO5"), which says less than the part's name does (#2959).
+ * its id in the assembly ("5", "NAUO5", listed in `unnamed`), which says less than the part's name does (#2959).
  */
-export function partName(instance: string | undefined, part: string | undefined) {
+export function partName(instance: string | undefined, part: string | undefined, unnamed: ReadonlySet<string>) {
   const own = (instance ?? "").trim();
   const general = (part ?? "").trim();
-  return (/^(?:NAUO)?\d+$/i.test(own) && general) || own || general;
+  return (unnamed.has(own) && general) || own || general;
 }
 
 /** One body of the file before it is meshed: `entry` counts the places in the tree, so two uses of one part differ. */
@@ -163,6 +163,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   if (!kernel || typeof kernel.importXCAFFromSTEP !== "function") return null;
   const text = new TextDecoder().decode(buffer);
   const fileColors = stepColors(text);
+  const unnamed = stepUnnamedInstances(text);
   const doc = kernel.importXCAFFromSTEP(text);
   type Leaf = StepLeaf<NonNullable<ReturnType<typeof doc.getLabelInfo>["shapeHandle"]>>;
   const leaves: Leaf[] = [];
@@ -185,7 +186,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const targetInfo = referred ? doc.getLabelInfo(target) : info;
       if (referred && targetInfo.shapeHandle) handles.push(targetInfo.shapeHandle);
       const matrix = info.isComponent ? multiply(parent, doc.getLocation(label)) : parent;
-      const name = partName(info.name, targetInfo.name);
+      const name = partName(info.name, targetInfo.name, unnamed);
       const children = doc.getChildren(target);
       if (children.length) {
         if (above.has(target)) {

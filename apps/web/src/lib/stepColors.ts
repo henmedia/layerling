@@ -73,6 +73,24 @@ function channel(value: number) {
   return Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, "0");
 }
 
+const INSTANCE = new RegExp(`NEXT_ASSEMBLY_USAGE_OCCURRENCE\\s*\\(\\s*${STRING}\\s*,\\s*(?:${STRING}|\\$)`, "gi");
+
+/**
+ * The ids of the placed parts a file gives no name (#2959): the kernel hands out such an id ("5", "NAUO5") as the
+ * instance's name. An id that is also the name of another instance is left out, as the two cannot be told apart.
+ */
+export function stepUnnamedInstances(text: string): Set<string> {
+  const unnamed = new Set<string>();
+  const names = new Set<string>();
+  for (const [, id, name] of text.matchAll(INSTANCE)) {
+    const given = unquoted(name ?? "").trim();
+    if (given) names.add(given);
+    else unnamed.add(unquoted(id).trim());
+  }
+  for (const name of names) unnamed.delete(name);
+  return unnamed;
+}
+
 /** The colours of a file by the product's name, each list with one entry per body of the product, in the file's order. */
 export type StepColors = {
   /** The colour set on the body itself; undefined without one. */

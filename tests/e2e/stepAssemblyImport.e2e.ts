@@ -200,6 +200,26 @@ ENDSEC;`);
     expect((await read(false)).colored).toBe(false);
   }, 60000);
 
+  it("keeps a name that is a number, whether the body or only its instance has it (#2959)", async () => {
+    const { blob } = await exportShapesToStep([
+      shape({ kind: "box", name: "12", x: -30, width: 10, depth: 6, height: 4 }),
+      shape({ kind: "cylinder", name: "7", x: 0, width: 8, depth: 8, height: 12 }),
+    ]);
+    const back = await importedShapesFromStepAssembly("numbers.step", await blob.arrayBuffer());
+    expect(back!.shapes.map((part) => part.name).sort()).toEqual(["12", "7"]);
+
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const kernel = occtKernel()!;
+    const doc = kernel.createXCAFDocument();
+    const stand = doc.addShape(kernel.makeBox(80, 40, 4), { name: "Stand" });
+    doc.setName(doc.addChild(stand, kernel.translate(kernel.makeBox(4, 4, 20), 0, 0, 4)), "12");
+    doc.setName(doc.getChildren(stand)[0], "Plate");
+    const text = doc.exportSTEP();
+    doc.close();
+    const placed = await importedShapesFromStepAssembly("placed.step", new TextEncoder().encode(text).buffer);
+    expect(placed!.shapes.map((part) => part.name)).toEqual(["Plate", "12"]);
+  }, 60000);
+
   it("stays one body when it holds one solid", async () => {
     const { blob } = await exportShapesToStep([shape({ kind: "box", name: "Only", width: 10, depth: 6, height: 4 })]);
     expect(await importedShapesFromStepAssembly("one.step", await blob.arrayBuffer())).toBeNull();
