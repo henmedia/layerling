@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { cutAcrossArc, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
 import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 
 type Solid = InstanceType<ManifoldToplevel["Manifold"]>;
@@ -127,6 +128,7 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       created.push(value);
       return value;
     };
+    let memoryFault = false;
     try {
       const source = keep(meshDataToManifoldMesh(runtime, { name: "wrapped", vertices, faces }));
       // The helper's own tolerance is meant for booleans; on a small radius it would join the strips themselves.
@@ -204,10 +206,20 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       // between the hollow and the outside: their edges then belong to four triangles. Only the shells with a thickness
       // are given out, each as it is: a hollow is a shell of its own with a negative volume and has to stay one.
       return positionsWithoutFlatShells(body.getMesh());
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) {
+        memoryFault = true;
+        throw error;
+      }
       return null;
     } finally {
-      [...new Set(created)].reverse().forEach(disposeManifold);
+      for (const value of [...new Set(created)].reverse()) {
+        try {
+          disposeManifold(value);
+        } catch (disposeError) {
+          if (!memoryFault && isKernelMemoryFault(disposeError)) throw disposeError;
+        }
+      }
     }
   };
 }
