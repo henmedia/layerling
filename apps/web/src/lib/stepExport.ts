@@ -1251,7 +1251,7 @@ const STRETCHED_VOLUME_TOLERANCE = 0.005;
 /**
  * The parts of a plain group as exact bodies. A cut group whose parts were stretched one by one is checked against its
  * drawn body: now and then the kernel cuts such free-form bodies wrongly, and then the group is built at its own size
- * and stretched as a whole, if that comes closer.
+ * and stretched as a whole. That is taken only where it mends the volume: it makes every face a free-form one.
  */
 async function buildOpenableGroupScope(
   brep: Brep,
@@ -1271,8 +1271,11 @@ async function buildOpenableGroupScope(
       budget.stretching = undefined;
     }
   };
+  const started = performance.now();
   let best = await build(false);
-  if (best.stretched) {
+  const took = performance.now() - started;
+  // The second way takes about as long again; what else is in the design needs its time too.
+  if (best.stretched && budget.until - performance.now() > 2 * took + 2000) {
     const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
     const off = ({ parts }: { parts: ScopePart[] }) => {
       const volumes = parts.map((part) => brep.measureVolume(part.solid as Parameters<Brep["measureVolume"]>[0]));
@@ -1281,10 +1284,15 @@ async function buildOpenableGroupScope(
     };
     const first = off(best);
     if (drawn > 0 && first > STRETCHED_VOLUME_TOLERANCE) {
-      const whole = await build(true);
-      const other = off(whole) < first ? best : whole;
-      if (other === best) best = whole;
-      other.parts.forEach((part) => deleteSolid(part.solid));
+      try {
+        const whole = await build(true);
+        const second = off(whole);
+        const mended = second <= STRETCHED_VOLUME_TOLERANCE || second < first / 2;
+        (mended ? best : whole).parts.forEach((part) => deleteSolid(part.solid));
+        if (mended) best = whole;
+      } catch (error) {
+        throwIfKernelBroken(error);
+      }
     }
   }
   skipped.push(...best.left);

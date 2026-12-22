@@ -172,4 +172,14 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     expect(text).toContain("CYLINDRICAL_SURFACE");
     expect(text.match(/=\s*PLANE\(/g)!.length).toBeGreaterThanOrEqual(6);
   }, 60000);
+
+  it("keeps exact faces where the drawn mesh is only coarser than the body", async () => {
+    // The drawn sphere is about 1 % smaller than the exact one, whichever way the group is built.
+    const parts = [body("box", { width: 30, depth: 30, height: 12, size: 30 }), body("sphere", { id: "ball", width: 40, depth: 40, height: 40, size: 40, x: 28 }),
+      asset("tube", { hole: true, width: 14, depth: 14, height: 30, size: 14, x: -4 })];
+    const grouped = stretched(await group(parts), 1, 1.4, 1);
+    const { text, volume } = await inFile(grouped);
+    expect(Math.abs(volume / drawnOf(grouped).volume - 1)).toBeGreaterThan(0.005);
+    expect(text.match(/=\s*PLANE\(/g)?.length ?? 0).toBeGreaterThanOrEqual(5);
+  }, 60000);
 });
