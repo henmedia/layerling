@@ -52,18 +52,18 @@ function AnnouncementPicture({
   alt,
   caption,
   supportHref,
+  onError,
 }: {
   image: AnnouncementImage;
   alt: string;
   caption: string | null;
   supportHref: string | null;
+  onError: () => void;
 }) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  if (failedSrc === image.src) return null;
   const imgClass = image.frameless ? "announcement-image is-frameless" : "announcement-image";
   const linkClass = image.frameless ? "announcement-image-link is-frameless" : "announcement-image-link";
   // eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed
-  const picture = <img className={imgClass} src={image.src} alt={alt} width={image.width} height={image.height} decoding="async" onError={() => setFailedSrc(image.src)} />;
+  const picture = <img className={imgClass} src={image.src} alt={alt} width={image.width} height={image.height} decoding="async" onError={onError} />;
   const linked = !image.href
     ? picture
     : image.href.startsWith("/assets/announcements/")
@@ -94,6 +94,7 @@ function AnnouncementPicture({
 export function AnnouncementCard({ announcement, reveal = false, onClose }: { announcement: Announcement; reveal?: boolean; onClose: () => void }) {
   const language = useLanguage();
   const cardRef = useRef<HTMLElement | null>(null);
+  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   // Opened again from the footer, far below: bring it up to where it is read.
   useEffect(() => {
     if (reveal) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -101,7 +102,7 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
   const title = localizedText(announcement.title, language);
   const support = supportLink(SUPPORT_SETTINGS, language);
   const blocks = whatsNewBlocks(localizedText(announcement.text, language));
-  const image = announcement.image;
+  const image = announcement.image && failedImageSrc !== announcement.image.src ? announcement.image : undefined;
   const isSide = image?.layout === "side";
   const dismissible = announcement.dismissible !== false;
   const pictureElement = image ? (
@@ -110,6 +111,7 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
       alt={image.alt ? localizedText(image.alt, language) : title}
       caption={image.caption ? localizedText(image.caption, language) : null}
       supportHref={support?.href ?? null}
+      onError={() => setFailedImageSrc(image.src)}
     />
   ) : null;
   const textBlocks = blocks.map((block, index) => block.kind === "paragraph"
