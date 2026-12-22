@@ -208,7 +208,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   let inMotion = false;
   let motionEnded = -Infinity;
   // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent.
-  let readSinceStep = true;
+  let readSinceStep = false;
   let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion } | null = null;
 
   const fallbackBox = () => new THREE.Box3(new THREE.Vector3(-50, 0, -50), new THREE.Vector3(50, 50, 50));

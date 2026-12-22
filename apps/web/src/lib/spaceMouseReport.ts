@@ -34,7 +34,7 @@ export type SpaceMouseDriverFrame = {
 type Recording = {
   started: number;
   until: number;
-  calls: Array<[number, "read" | "write", string, unknown]>;
+  calls: Array<[number, SpaceMouseCallKind, string, unknown]>;
   callsDropped: number;
   frames: SpaceMouseDriverFrame[];
   /** The 3D view's camera, once per drawn frame: time, milliseconds since the frame before, its turn and its move since then. */
@@ -44,6 +44,9 @@ type Recording = {
   readSetup: SpaceMouseSetupReader | null;
   setupAtStart: Promise<SpaceMouseSetup | null>;
 };
+
+/** A read or a write of 3DxWare; a read the page could not answer is "refused", so it does not look like a null answer. */
+export type SpaceMouseCallKind = "read" | "write" | "refused";
 
 /** How the mouse is read and set, as the report's file carries it. */
 export type SpaceMouseSetup = Record<string, unknown>;
@@ -141,7 +144,7 @@ export function stopSpaceMouseReport() {
 }
 
 /** A read or a write of 3DxWare, with the value it wrote or the page answered (navlib.ts). */
-export function noteSpaceMouseDriverCall(kind: "read" | "write", property: string, value: unknown) {
+export function noteSpaceMouseDriverCall(kind: SpaceMouseCallKind, property: string, value: unknown) {
   if (!recording) return;
   if (recording.calls.length >= CALL_LIMIT) {
     recording.callsDropped += 1;
@@ -198,7 +201,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
   }
   return {
     seconds: round(seconds, 2),
-    framesPerSecond: seconds > 0 ? round((data.samples.length + 1) / seconds, 1) : 0,
+    framesPerSecond: seconds > 0 && data.samples.length ? round((data.samples.length + 1) / seconds, 1) : 0,
     movingSeconds: round(movingSeconds, 2),
     turnDegPerSecond: movingSeconds > 0 ? round(turn / movingSeconds, 2) : 0,
     moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,

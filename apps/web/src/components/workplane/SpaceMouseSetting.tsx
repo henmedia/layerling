@@ -220,7 +220,7 @@ export function SpaceMouseSetting() {
           </small>
         </label>
       ) : null}
-      {controlsVisible || driverSettings.enabled ? (
+      {controlsVisible || driverSettings.enabled || report.recording || report.result ? (
         <fieldset className="workspace-space-mouse-invert workspace-space-mouse-report" aria-label={t("workspace.spaceMouseReport")}>
           <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseReport")}</span>
           <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>

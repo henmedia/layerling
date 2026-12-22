@@ -208,7 +208,7 @@ export class NavlibSession {
     } else if (method.endsWith(":read")) {
       const model = this.events.model();
       const value = model ? model.read(property) : undefined;
-      if (spaceMouseReportRecording()) noteSpaceMouseDriverCall("read", property, value);
+      if (spaceMouseReportRecording()) noteSpaceMouseDriverCall(value === undefined ? "refused" : "read", property, value);
       if (value === undefined) refuse(model ? "unknown property" : "no view");
       else this.events.send([CALL_RESULT, id, value]);
     } else {

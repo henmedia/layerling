@@ -122,6 +122,18 @@ describe("the 3D mouse report (#2257)", () => {
     expect(file.summary.driverFrames).toBe(0);
   });
 
+  it("says that nothing was read or drawn when nothing was", () => {
+    const { model } = cameraHost();
+    startSpaceMouseReport(10);
+    model.write("motion", true);
+    model.write("view.affine", turnedAbout(2));
+    clock = 11000;
+    stopSpaceMouseReport();
+    const { summary, data } = spaceMouseReportState().result!;
+    expect(data.frames[0].readFirst).toBe(false);
+    expect(summary.framesPerSecond).toBe(0);
+  });
+
   it("measures turns as angles", () => {
     expect(turnBetween([0, 0, 0, 1], [0, Math.sin(Math.PI / 8), 0, Math.cos(Math.PI / 8)])).toBeCloseTo(45, 6);
     expect(summarizeSpaceMouseRecording({ calls: [], callsDropped: 0, frames: [], samples: [] }, 0).turnDegPerSecond).toBe(0);
@@ -157,6 +169,11 @@ describe("in the 3D mouse settings", () => {
     act(() => root!.unmount());
     await act(async () => stopSpaceMouseReport());
     await act(async () => setSpaceMouseDriverSettings({ enabled: false }));
+    // Without WebHID and with 3DxWare unticked, the recording is still there to save.
+    root = createRoot(host);
+    act(() => root!.render(createElement(SpaceMouseSetting)));
+    expect(host.querySelectorAll(".workspace-space-mouse-report button")).toHaveLength(2);
+    act(() => root!.unmount());
     await vi.waitFor(() => expect(spaceMouseReportState().result!.setup).not.toBeNull());
     expect(spaceMouseReportState().result!.setup).toMatchObject({ way: "3dx", throughDriver: { ticked: true } });
     await act(async () => setSpaceMouseDriverSettings({ enabled: true }));
