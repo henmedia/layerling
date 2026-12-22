@@ -33,11 +33,30 @@ export function paintFaceRuns(faces: Iterable<number>): number[] {
   return runs;
 }
 
+/** Maximum hexadecimal characters in one triangle's paint text (enough for ~100,000 sub-triangles on one face). */
+export const SLICER_PAINT_MAX_TEXT_LENGTH = 131_072;
+/** Maximum split depth of one painted triangle (2^-32 is far below Float32 and closeSeams precision). */
+export const SLICER_PAINT_MAX_DEPTH = 32;
+/** Maximum sub-triangles one painted triangle may expand into by default. */
+export const SLICER_PAINT_MAX_PIECES = 100_000;
+
+/** Resource bounds for reading one triangle's paint string. */
+export type SlicerPaintLimits = {
+  maxLength?: number;
+  maxDepth?: number;
+  maxPieces?: number;
+};
+
 /** One triangle as the paint split it: its corners (9 numbers, in the order of the triangle's own) and its filament (0: none). */
 export type SlicerPaintPiece = { corners: number[]; filament: number };
 
 /** The triangles a paint text makes of one triangle, or null for a text that holds no paint (empty, or not hexadecimal). */
-export type SlicerPaintResult = { pieces: SlicerPaintPiece[]; split: boolean };
+export type SlicerPaintResult = {
+  pieces: SlicerPaintPiece[];
+  split: boolean;
+  /** Set when the text exceeded length, split depth, or piece-count limits and was aborted early. */
+  exceeded?: true;
+};
 
 /** Whether a split names a side a triangle has, as the slicers check it (is_valid_triangle_division). */
 function validDivision(sides: number, special: number) {
@@ -80,8 +99,14 @@ const PAINT_TEXT = /^[0-9a-f]+$/i;
  * The triangles one painted triangle is made of, each with its filament. `corners` are its three corners, 9 numbers in
  * the order the file gives them (v1, v2, v3). The pieces keep that turn. Null when `text` holds no paint.
  */
-export function slicerPaintPieces(text: string | null | undefined, corners: ArrayLike<number>): SlicerPaintResult | null {
-  if (!text || !PAINT_TEXT.test(text)) return null;
+export function slicerPaintPieces(text: string | null | undefined, corners: ArrayLike<number>, limits?: SlicerPaintLimits): SlicerPaintResult | null {
+  if (!text) return null;
+  const maxLength = limits?.maxLength ?? SLICER_PAINT_MAX_TEXT_LENGTH;
+  const maxDepth = limits?.maxDepth ?? SLICER_PAINT_MAX_DEPTH;
+  const maxPieces = limits?.maxPieces ?? SLICER_PAINT_MAX_PIECES;
+  if (text.length > maxLength) return { pieces: [], split: false, exceeded: true };
+  if (!PAINT_TEXT.test(text)) return null;
+  if (maxPieces < 1) return { pieces: [], split: false, exceeded: true };
   let next = text.length - 1;
   /** The next nibble, or -1 past the first digit (the text ended too soon). */
   const nibble = () => (next < 0 ? -1 : parseInt(text[next--], 16));
@@ -89,10 +114,12 @@ export function slicerPaintPieces(text: string | null | undefined, corners: Arra
   const root = [[corners[0], corners[1], corners[2]], [corners[3], corners[4], corners[5]], [corners[6], corners[7], corners[8]]];
   // Depth-first, without a call per level: a long text can split many times over.
   const pending: number[][][] = [root];
+  const depths: number[] = [0];
   let split = false;
   let broken = false;
   while (pending.length) {
     const triangle = pending.pop()!;
+    const depth = depths.pop()!;
     const code = broken ? -1 : nibble();
     if (code < 0) {
       broken = true;
@@ -126,9 +153,16 @@ export function slicerPaintPieces(text: string | null | undefined, corners: Arra
       pieces.push({ corners: triangle.flat(), filament: 0 });
       continue;
     }
+    if (depth >= maxDepth || pieces.length + pending.length + sides + 1 > maxPieces) {
+      return { pieces: [], split: false, exceeded: true };
+    }
     split = true;
     // The children are written the last one first: pushed in their order, the last comes off first.
-    pending.push(...splitTriangle(triangle, sides, special));
+    const children = splitTriangle(triangle, sides, special);
+    for (let index = 0; index < children.length; index += 1) {
+      pending.push(children[index]);
+      depths.push(depth + 1);
+    }
   }
   return { pieces, split };
 }

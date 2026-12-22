@@ -5,7 +5,7 @@ import { FALLBACK_PART_COLORS, normalizeHexColor, placeColoredParts } from "@/li
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { closeSeams } from "@/lib/meshSeams";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
-import { PAINT_MAX_FACE_COUNT, paintFaceRuns, slicerPaintPieces } from "@/lib/slicerPaint";
+import { PAINT_MAX_FACE_COUNT, paintFaceRuns, SLICER_PAINT_MAX_PIECES, slicerPaintPieces } from "@/lib/slicerPaint";
 
 // ---------------------------------------------------------------------------
 // 3MF spec: https://github.com/3MFConsortium/spec_core/blob/master/3MF%20Core%20Specification.md
@@ -125,11 +125,18 @@ const MAX_COMPONENT_DEPTH = 16;
  */
 const MAX_COMPONENT_VISITS = 20_000;
 const MAX_GATHERED_TRIANGLES = 10_000_000;
+/** Total split paint pieces evaluated per 3MF import (kept or discarded) before refusing as too complex. */
+const MAX_PAINT_SPLIT_PIECES = 2_000_000;
+/** Total discarded split paint pieces (incomplete or uniform-colour splits) allowed per 3MF import. */
+const MAX_DISCARDED_PAINT_PIECES = 500_000;
+/** Total hexadecimal paint characters parsed per 3MF import (stops long unsplit 'F'-run floods). */
+const MAX_PAINT_NIBBLES = 20_000_000;
 /** The files of a package that are read: model files (in any folder, as p:path names them), package rels, and the slicers' notes. */
 const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)|(^_rels\/\.rels$)/i;
 /** What the files read may unpack to together, as their directory claims it. */
 const THREE_MF_UNPACKED_BYTES = 1024 * 1024 * 1024;
 const tooManyParts = () => new Error("3MF file repeats its parts more often than can be read");
+const paintTooComplex = () => new Error("3MF file paint data exceeds supported limits");
 
 function localName(element: Element) {
   return element.localName || element.nodeName.replace(/^.*:/, "");
@@ -774,6 +781,10 @@ type ColoredTriangles = {
   paints: string[] | null;
   /** The objects in the build (as `items` count them) with a painted triangle split into smaller ones. */
   refined: Set<number>;
+  /** Running split-paint piece count (kept + discarded), discarded split count, and total paint nibbles parsed. */
+  paintSplitWork: number;
+  paintDiscardedWork: number;
+  paintNibbles: number;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1020,7 +1031,17 @@ function extractObjectMesh(
     if (painted) out.painted += 1;
     // The paint, read: the pieces the slicer split the triangle into, each in its filament's colour. Corners in the file's
     // order, as the slicer split them; a piece is turned round as the whole triangle is.
-    const pieces = painted && out.paints ? slicerPaintPieces(paintText, [...cornerAt(v1), ...cornerAt(second), ...cornerAt(third)]) : null;
+    let pieces: ReturnType<typeof slicerPaintPieces> = null;
+    if (painted && out.paints && paintText) {
+      out.paintNibbles += paintText.length;
+      if (out.paintNibbles > MAX_PAINT_NIBBLES) throw paintTooComplex();
+      const remainingTriangles = MAX_GATHERED_TRIANGLES - Math.floor(out.positions.length / 9);
+      const remainingSplit = MAX_PAINT_SPLIT_PIECES - out.paintSplitWork;
+      const maxPieces = Math.min(SLICER_PAINT_MAX_PIECES, remainingTriangles, Math.max(1, remainingSplit));
+      pieces = slicerPaintPieces(paintText, [...cornerAt(v1), ...cornerAt(second), ...cornerAt(third)], { maxPieces });
+      if (pieces?.exceeded) throw paintTooComplex();
+      if (pieces?.split) out.paintSplitWork += pieces.pieces.length;
+    }
     const pieceKeys = pieces?.pieces.map((piece) => {
       const paintKey = paintKeyOf(piece.filament);
       // Painted in the colour the part has anyway: no paint to keep.
@@ -1039,6 +1060,10 @@ function extractObjectMesh(
       });
       if (out.positions.length > MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
       continue;
+    }
+    if (pieces?.split) {
+      out.paintDiscardedWork += pieces.pieces.length;
+      if (out.paintDiscardedWork > MAX_DISCARDED_PAINT_PIECES) throw paintTooComplex();
     }
     if (vertices) {
       out.positions.push(
@@ -1067,7 +1092,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0 };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));

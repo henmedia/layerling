@@ -142,12 +142,22 @@ describe("slicerPaintPieces", () => {
     expect(slicerPaintPieces("4447", TRIANGLE)!.pieces).toEqual([{ corners: TRIANGLE, filament: 0 }]);
   });
 
-  it("reads a text of many thousand pieces without running out of calls", () => {
-    // Always the first child split again, 3000 levels deep: one side split, its second child painted, then the first.
+  it("reads a text of many thousand pieces without running out of calls, while capping hostile depth by default", () => {
+    // A balanced depth-6 tree (4,096 pieces) passes default limits cleanly.
+    const balanced = (depth: number): Node => (depth === 0
+      ? { filament: 1 }
+      : { sides: 3, special: 0, children: [balanced(depth - 1), balanced(depth - 1), balanced(depth - 1), balanced(depth - 1)] });
+    const wide = slicerPaintPieces(slicerText(balanced(6)), TRIANGLE)!;
+    expect(wide.split).toBe(true);
+    expect(wide.exceeded).toBeUndefined();
+    expect(wide.pieces.length).toBe(4096);
+    // Always the first child split again, 3000 levels deep: refused by the default depth cap, and iterative when raised.
     const nibbles: string[] = [];
     for (let level = 0; level < 3000; level += 1) nibbles.push("1", "4");
     nibbles.push("8");
-    const read = slicerPaintPieces(nibbles.reverse().join(""), TRIANGLE)!;
+    const deepText = nibbles.reverse().join("");
+    expect(slicerPaintPieces(deepText, TRIANGLE)?.exceeded).toBe(true);
+    const read = slicerPaintPieces(deepText, TRIANGLE, { maxDepth: 3000 })!;
     expect(read.split).toBe(true);
     expect(read.pieces.length).toBe(3001);
     expect(read.pieces.at(-1)!.filament).toBe(2);
