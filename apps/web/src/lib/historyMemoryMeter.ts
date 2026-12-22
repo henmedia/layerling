@@ -80,18 +80,21 @@ const STORAGE_ESTIMATE_TIMEOUT_MS = 3000;
 
 /** The browser's storage for the site, or null where the browser does not tell it (or not in time). */
 export async function readBrowserStorageUse(): Promise<BrowserStorageUse | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const storage = typeof navigator !== "undefined" ? navigator.storage : undefined;
     if (!storage?.estimate) return null;
     const estimate = await Promise.race([
       storage.estimate(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), STORAGE_ESTIMATE_TIMEOUT_MS)),
+      new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), STORAGE_ESTIMATE_TIMEOUT_MS); }),
     ]);
     if (!estimate || !Number.isFinite(estimate.quota) || !(Number(estimate.quota) > 0)) return null;
     const usage = Number.isFinite(estimate.usage) ? Math.max(0, Number(estimate.usage)) : 0;
     return { usage, quota: Number(estimate.quota) };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

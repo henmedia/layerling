@@ -10167,13 +10167,18 @@ export function LayerlingEditor({
     return total;
   }, []);
   useEffect(() => {
+    // A slow answer to an earlier question must not overwrite a newer one.
+    let outdated = false;
     const timer = window.setTimeout(() => {
       setHistoryBytes(countHistoryBytes());
       void readBrowserStorageUse().then((use) => {
-        if (use) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
+        if (use && !outdated) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
       });
     }, 1000);
-    return () => window.clearTimeout(timer);
+    return () => {
+      outdated = true;
+      window.clearTimeout(timer);
+    };
   }, [countHistoryBytes, history, projectId]);
   useEffect(() => {
     if (historyViewIndex !== null) return;
