@@ -5041,6 +5041,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "Tık diye kilitlenme",
   "skadis.hookEveryRowHint": "Arka yüzdeki her sıra düz bir pim yerine dudaklı bir kanca alır; böylece büyük ama hafif bir kutu veya bardak her sırada tutar ve alttan kalkmaz. Asarken tüm dudaklar birlikte panonun arkasına iner.",
   "skadis.snapLockHint": "Plakadaki esnek bir dil, her üst kancanın üzerinde yuvaya tık diye oturur; böylece üzerinden bir şey aldığınızda kanca panoda kalır. Çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. Plaka o zaman en az 11 mm geniş, 26 mm yüksek ve 4 mm kalındır, kancalar da plakada 9 mm daha aşağıda durur. Ayakta basın; destek yalnızca kancaların altında olsun, ince aralıklarda olmasın.",
+  "skadis.snapLockHolderHint": "Arka duvardaki esnek bir dil, her üst kancanın üzerinde yuvaya tık diye oturur; böylece içinden bir şey aldığınızda kutu veya bardak panoda kalır. Çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. Arka duvar o zaman en az 4 mm kalındır, bu içeride biraz yer kaplar; parça en az 11 mm geniş ve 26 mm yüksektir, kancalar da 9 mm daha aşağıda durur. Ayakta basın; destek yalnızca kancaların altında olsun, ince aralıklarda olmasın.",
   "skadis.layoutHintEveryRow": "Her sırada kanca: {hooks} – yuva başına bir tane, 40 mm arayla.",
   "prop.skadisNotchWidth": "Oyuk genişliği",
   "prop.skadisNotchDepth": "Oyuk derinliği",

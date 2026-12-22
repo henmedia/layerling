@@ -5125,6 +5125,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "Blocco a scatto",
   "skadis.hookEveryRowHint": "Ogni fila sul retro riceve un gancio con labbro invece di un semplice perno, così una scatola o un bicchiere grande ma leggero tiene a ogni fila e non si solleva in basso. Tutti i labbri scendono dietro il pannello insieme quando lo appendi.",
   "skadis.snapLockHint": "Una linguetta elastica nella piastra scatta nella fessura sopra ogni gancio superiore, così il gancio resta nel pannello quando ne stacchi qualcosa. Per toglierlo, tiralo verso di te e sollevalo con forza. La piastra è allora larga almeno 11 mm, alta 26 mm e spessa 4 mm, e i ganci stanno 9 mm più in basso. Stampalo in piedi, con supporti solo sotto i ganci, non nelle fessure sottili.",
+  "skadis.snapLockHolderHint": "Una linguetta elastica nella parete posteriore scatta nella fessura sopra ogni gancio superiore, così la scatola o il bicchiere resta nel pannello quando ne togli qualcosa. Per staccarlo, tiralo verso di te e sollevalo con forza. La parete posteriore è allora spessa almeno 4 mm, il che toglie un po' di spazio all'interno; il pezzo è largo almeno 11 mm e alto 26 mm, e i ganci stanno 9 mm più in basso. Stampalo in piedi, con supporti solo sotto i ganci, non nelle fessure sottili.",
   "skadis.layoutHintEveryRow": "Ganci in ogni fila: {hooks} – uno per fessura, a 40 mm di distanza.",
   "prop.skadisNotchWidth": "Larghezza incavo",
   "prop.skadisNotchDepth": "Profondità incavo",

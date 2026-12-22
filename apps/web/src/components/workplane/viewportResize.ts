@@ -43,7 +43,7 @@ function isParametricJoiner(shape: WorkplaneShape) {
 
 /**
  * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551) and the
- * Nordic Hook with its snap lock (Discussion #2921). A handle that pulls it smaller stops there, or the middle moved for
+ * Nordic Hook, Box and Cup with their snap lock (Discussion #2921). A handle that pulls it smaller stops there, or the middle moved for
  * a size that was put back and the joiner slid or rose off the plate (Antigravity round 33).
  */
 function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {

@@ -5474,6 +5474,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "Kliklås",
   "skadis.hookEveryRowHint": "Hver række på bagsiden får en krog med læbe i stedet for en enkel tap, så en stor, men let kasse eller kop holder i hver række og ikke løfter sig forneden. Alle læber glider bag pladen samtidig, når du hænger den op.",
   "skadis.snapLockHint": "En fjedrende tunge i pladen klikker ind i slidsen over hver øverste krog, så krogen bliver siddende i hulpladen, når du tager noget af den. Tag den af ved at trække den mod dig og løfte den fast. Krogpladen er da mindst 11 mm bred, 26 mm høj og 4 mm tyk, og krogene sidder 9 mm lavere på den. Print den stående, med support kun under krogene, ikke i de tynde spalter.",
+  "skadis.snapLockHolderHint": "En fjedrende tunge i bagvæggen klikker ind i slidsen over hver øverste krog, så kassen eller koppen bliver siddende i hulpladen, når du tager noget op af den. Tag den af ved at trække den mod dig og løfte den fast. Bagvæggen er da mindst 4 mm tyk, hvilket tager lidt plads indvendigt; delen er mindst 11 mm bred og 26 mm høj, og krogene sidder 9 mm lavere på den. Print den stående, med support kun under krogene, ikke i de tynde spalter.",
   "skadis.layoutHintEveryRow": "Kroge i hver række: {hooks} – én pr. slids, 40 mm fra hinanden.",
   "prop.skadisNotchWidth": "Fordybningens bredde",
   "prop.skadisNotchDepth": "Fordybningens dybde",

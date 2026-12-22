@@ -27,7 +27,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisHasSnapLock, skadisSnapLockBox, snapPegSize } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
 /**
@@ -963,7 +963,7 @@ function mcpSkadisKeepingBottom(target: WorkplaneShape, patch: Partial<Workplane
 }
 
 /**
- * A Nordic Hook with its snap lock is built no smaller than the tongue needs (Discussion #2921): the sizes that have to
+ * A Nordic Hook, Box or Cup with its snap lock is built no smaller than the tongue needs (Discussion #2921): the sizes that have to
  * grow go into the patch, so that a turned hook keeps its lowest point where it was, as with a height typed in.
  */
 export function mcpSkadisSnapLockPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
@@ -1021,8 +1021,8 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
       if (part !== "board" && part !== "joiner" && part !== "edgeJoiner" && part !== "snapPeg") clearIfPresent("skadisBoard");
     }
   }
-  // The snap lock is the hook's (Discussion #2921); off is not stored, as in the inspector.
-  if (part !== "hook" || patch.skadisSnapLock === false) clearIfPresent("skadisSnapLock");
+  // The snap lock is the hook's, the bin's and the cup's (Discussion #2921); off is not stored, as in the inspector.
+  if (!skadisTakesSnapLock(part) || patch.skadisSnapLock === false) clearIfPresent("skadisSnapLock");
   if (part === "board") {
     const wasScrews = target.skadisScrewHoles !== false;
     const nextScrews = typeof params.skadisScrewHoles === "boolean" ? params.skadisScrewHoles : wasScrews;

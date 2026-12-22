@@ -5287,6 +5287,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.skadisSnapLock": "Zacvaknutí",
   "skadis.hookEveryRowHint": "Každá řada na zadní straně dostane háček s pyskem místo obyčejného kolíku, takže velká, ale lehká krabička nebo kelímek drží v každé řadě a dole neodstává. Všechny pysky zajedou za desku najednou, když ji zavěsíte.",
   "skadis.snapLockHint": "Pružný jazýček v destičce zacvakne do štěrbiny nad každým horním háčkem, takže háček zůstane v děrované desce, i když z něj něco sundáte. Sundáte ho tak, že ho přitáhnete k sobě a pevně nadzvednete. Destička je pak nejméně 11 mm široká, 26 mm vysoká a 4 mm silná a háčky na ní sedí o 9 mm níž. Tiskněte ho nastojato, s podpěrami jen pod háčky, ne v tenkých mezerách.",
+  "skadis.snapLockHolderHint": "Pružný jazýček v zadní stěně zacvakne do štěrbiny nad každým horním háčkem, takže krabička nebo kelímek zůstane v děrované desce, i když z něj něco vyndáte. Sundáte ho tak, že ho přitáhnete k sobě a pevně nadzvednete. Zadní stěna je pak silná nejméně 4 mm, což ubere trochu místa uvnitř; díl je nejméně 11 mm široký a 26 mm vysoký a háčky na něm sedí o 9 mm níž. Tiskněte ho nastojato, s podpěrami jen pod háčky, ne v tenkých mezerách.",
   "skadis.layoutHintEveryRow": "Háčky v každé řadě: {hooks} – jeden na drážku, 40 mm od sebe.",
   "prop.skadisNotchWidth": "Šířka výřezu",
   "prop.skadisNotchDepth": "Hloubka výřezu",

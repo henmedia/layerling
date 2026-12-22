@@ -762,8 +762,8 @@ export type ShapeCustomization = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**
@@ -2370,8 +2370,8 @@ export type WorkplaneShape = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**

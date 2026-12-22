@@ -72,6 +72,28 @@ describe("a Skådis bin in the editor's kernel", () => {
     }
     expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 2, 0);
   });
+
+  it("keeps the snap lock's tongues through the kernel, on the bin and on the cup (Discussion #2921)", async () => {
+    for (const id of ["skadisBin", "skadisCup"]) {
+      const asset = libraryShapeAssets.find((entry) => entry.id === id)!;
+      const part = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSnapLock: true }), id, elevation: 0 } as WorkplaneShape;
+      // A cutter beside the part, so that the kernel takes the whole part in and removes nothing.
+      const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 200, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+      const result = await buildGroupedShapeFromSelection([part, away], 250_000);
+      expect(result.group?.importedMesh, id).toBeTruthy();
+      const drawnVolume = (shape: WorkplaneShape) => {
+        const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+        let drawn = 0;
+        for (let i = 0; i < positions.length; i += 9) {
+          const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+          drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+        }
+        return drawn / 6;
+      };
+      expect(volume(result.group!), id).toBeCloseTo(drawnVolume(part), 0);
+      expect(Math.abs(drawnVolume(part) - drawnVolume({ ...part, skadisSnapLock: undefined })), id).toBeGreaterThan(100);
+    }
+  });
 });
 
 describe("a Nordic Box with hooks in every row in the editor's kernel (Discussion #2533)", () => {

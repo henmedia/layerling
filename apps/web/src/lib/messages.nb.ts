@@ -5043,6 +5043,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "Klikklås",
   "skadis.hookEveryRowHint": "Hver rad på baksiden får en krok med leppe i stedet for en enkel pinne, så en stor, men lett boks eller kopp holder i hver rad og ikke løfter seg nederst. Alle leppene glir bak platen samtidig når du henger den opp.",
   "skadis.snapLockHint": "En fjærende tunge i platen klikker inn i spalten over hver øverste krok, så kroken blir sittende i platen på veggen når du tar noe av den. For å ta den av trekker du den mot deg og løfter den bestemt. Krokplaten er da minst 11 mm bred, 26 mm høy og 4 mm tykk, og krokene sitter 9 mm lavere på den. Skriv den ut stående, med støtte bare under krokene, ikke i de tynne spaltene.",
+  "skadis.snapLockHolderHint": "En fjærende tunge i bakveggen klikker inn i spalten over hver øverste krok, så boksen eller koppen blir sittende i platen på veggen når du tar noe ut av den. For å ta den av trekker du den mot deg og løfter den bestemt. Bakveggen er da minst 4 mm tykk, noe som tar litt plass innvendig; delen er minst 11 mm bred og 26 mm høy, og krokene sitter 9 mm lavere på den. Skriv den ut stående, med støtte bare under krokene, ikke i de tynne spaltene.",
   "skadis.layoutHintEveryRow": "Kroker i hver rad: {hooks} – én per spor, med 40 mm avstand.",
   "prop.skadisNotchWidth": "Fordypningens bredde",
   "prop.skadisNotchDepth": "Fordypningens dybde",

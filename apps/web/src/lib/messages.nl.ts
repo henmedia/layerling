@@ -5060,6 +5060,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.skadisSnapLock": "Vastklikken",
   "skadis.hookEveryRowHint": "Elke rij op de achterkant krijgt een haak met lip in plaats van een gewone pen, zodat een grote maar lichte bak of beker op elke rij vastzit en onderaan niet loskomt. Alle lippen schuiven samen achter het bord als je hem ophangt.",
   "skadis.snapLockHint": "Een verende tong in de plaat klikt boven elke bovenste haak in de sleuf, zodat de haak in het bord blijft als je er iets van afhaalt. Om hem eraf te halen trek je hem naar je toe en til je hem stevig op. De plaat is dan minstens 11 mm breed, 26 mm hoog en 4 mm dik, en de haken zitten er 9 mm lager op. Print hem staand, met steunen alleen onder de haken, niet in de dunne spleten.",
+  "skadis.snapLockHolderHint": "Een verende tong in de achterwand klikt boven elke bovenste haak in de sleuf, zodat de bak of beker in het bord blijft als je er iets uit haalt. Om hem eraf te halen trek je hem naar je toe en til je hem stevig op. De achterwand is dan minstens 4 mm dik, wat binnenin een beetje ruimte kost; het onderdeel is minstens 11 mm breed en 26 mm hoog, en de haken zitten er 9 mm lager op. Print het staand, met steunen alleen onder de haken, niet in de dunne spleten.",
   "skadis.layoutHintEveryRow": "Haken in elke rij: {hooks} – één per sleuf, 40 mm uit elkaar.",
   "prop.skadisNotchWidth": "Breedte uitsparing",
   "prop.skadisNotchDepth": "Diepte uitsparing",

@@ -5043,6 +5043,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "딸깍 고정",
   "skadis.hookEveryRowHint": "뒷면의 모든 줄에 단순한 핀 대신 립이 있는 고리가 달려, 크지만 가벼운 상자나 컵도 모든 줄에서 고정되고 아래쪽이 들뜨지 않습니다. 걸 때 모든 립이 함께 보드 뒤로 들어갑니다.",
   "skadis.snapLockHint": "판의 탄력 있는 혀가 맨 위 고리마다 그 위쪽 슬롯에 딸깍 끼워져, 걸어 둔 물건을 들어내도 고리가 보드에서 빠지지 않습니다. 뺄 때는 몸 쪽으로 당기면서 세게 들어 올리세요. 이때 판은 너비 11 mm, 높이 26 mm, 두께 4 mm 이상이고, 고리는 판에서 9 mm 더 아래에 있습니다. 세워서 출력하고 서포트는 고리 아래에만 두며, 얇은 틈에는 넣지 마세요.",
+  "skadis.snapLockHolderHint": "뒷벽의 탄력 있는 혀가 맨 위 고리마다 그 위쪽 슬롯에 딸깍 끼워져, 안에 든 물건을 꺼내도 상자나 컵이 보드에서 빠지지 않습니다. 뺄 때는 몸 쪽으로 당기면서 세게 들어 올리세요. 이때 뒷벽은 두께 4 mm 이상이라 안쪽 공간이 조금 줄어듭니다. 부품은 너비 11 mm, 높이 26 mm 이상이고, 고리는 9 mm 더 아래에 있습니다. 세워서 출력하고 서포트는 고리 아래에만 두며, 얇은 틈에는 넣지 마세요.",
   "skadis.layoutHintEveryRow": "모든 줄의 고리: {hooks}개 – 슬롯마다 하나, 40 mm 간격.",
   "prop.skadisNotchWidth": "홈 너비",
   "prop.skadisNotchDepth": "홈 깊이",

@@ -5221,6 +5221,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.skadisSnapLock": "Blocare cu clic",
   "skadis.hookEveryRowHint": "Fiecare rând de pe spate primește un cârlig cu buză în loc de un știft simplu, astfel încât o cutie sau o cană mare, dar ușoară, ține pe fiecare rând și nu se ridică jos. Toate buzele trec în spatele panoului odată când o agăți.",
   "skadis.snapLockHint": "O limbă elastică din placă intră cu un clic în fantă deasupra fiecărui cârlig de sus, așa că piesa rămâne în panou când iei ceva de pe ea. Ca s-o scoți, trage-o spre tine și ridic-o ferm. Placa are atunci cel puțin 11 mm lățime, 26 mm înălțime și 4 mm grosime, iar cârligele stau cu 9 mm mai jos pe ea. Imprim-o în picioare, cu suporturi doar sub cârlige, nu în fantele subțiri.",
+  "skadis.snapLockHolderHint": "O limbă elastică din peretele din spate intră cu un clic în fantă deasupra fiecărui cârlig de sus, așa că cutia sau paharul rămâne în panou când scoți ceva din el. Ca să scoți piesa, trage-o spre tine și ridic-o ferm. Peretele din spate are atunci cel puțin 4 mm grosime, ceea ce ia puțin loc în interior; piesa are cel puțin 11 mm lățime și 26 mm înălțime, iar cârligele stau cu 9 mm mai jos pe ea. Imprim-o în picioare, cu suporturi doar sub cârlige, nu în fantele subțiri.",
   "skadis.layoutHintEveryRow": "Cârlige pe fiecare rând: {hooks} – unul pe fantă, la 40 mm distanță.",
   "prop.skadisNotchWidth": "Lățimea decupajului",
   "prop.skadisNotchDepth": "Adâncimea decupajului",

@@ -366,6 +366,7 @@ import {
   skadisDepthForPlate,
   skadisHolderDepth,
   skadisHasSnapLock,
+  skadisSnapLockBox,
   skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
@@ -2136,8 +2137,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisNotchRight: holds ? shape.skadisNotchRight : undefined,
         // Hooks in every row are the bin's and the cup's too (Discussion #2533).
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
-        // The snap lock is the hook's (Discussion #2921).
-        skadisSnapLock: undefined,
+        // The snap lock is the bin's and the cup's as it is the hook's (Discussion #2921).
+        skadisSnapLock: holds && shape.skadisSnapLock === true ? true : undefined,
         // The dividers are the bin's (Discussion #2751).
         skadisDividersX: next === "bin" ? shape.skadisDividersX : undefined,
         skadisDividersZ: next === "bin" ? shape.skadisDividersZ : undefined,
@@ -2652,8 +2653,9 @@ function skadisPartProperties(
 
   const wall = normalizeSkadisWall(shape.skadisWall);
   const holder = skadisHolderDepth(depth, clearance);
-  const minimum = skadisMinimumSize(part, wall);
-  const layout = skadisLayout(width, shape.height, clearance);
+  const snapLock = skadisHasSnapLock(shape);
+  const minimum = skadisMinimumSize(part, wall, snapLock);
+  const layout = skadisLayout(width, shape.height, clearance, snapLock);
   const everyRow = shape.skadisHookEveryRow === true;
   const hookRows = skadisHookRows(layout, everyRow);
   const hooksHint = everyRow
@@ -2734,6 +2736,18 @@ function skadisPartProperties(
   }
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one.
   rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
+  rows.push({
+    type: "toggle",
+    id: "skadisSnapLock",
+    label: t("prop.skadisSnapLock"),
+    value: snapLock,
+    hint: t("skadis.snapLockHolderHint"),
+    onChange: (value) => {
+      // A box or cup too small for the tongue grows with it (skadisSnapLockBox); switched off, it keeps its size.
+      const least = skadisSnapLockBox({ ...shape, width, depth, skadisSnapLock: true });
+      onUpdate({ skadisSnapLock: value ? true : undefined, ...(value ? { width: least.width, height: least.height, depth: least.depth, size: resizedShapeSize(least.width, least.depth) } : {}) });
+    },
+  });
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
 }
