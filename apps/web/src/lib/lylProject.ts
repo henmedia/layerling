@@ -8,7 +8,7 @@ export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { inflate, strFromU8, strToU8 } from "fflate";
+import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
@@ -1405,6 +1405,8 @@ function zipAsync(files: Record<string, Uint8Array | LazyZipFile>, level: NonNul
 
 /** At most this many large entries are inflated in workers at the same time. */
 const UNZIP_WORKERS = 4;
+/** Compressed slice size streamed to each worker so an entry that expands past its directory size is stopped early. */
+const UNZIP_CHUNK_BYTES = 16 * 1024;
 
 /**
  * The files of a package (checked by inspectZipBeforeExpansion first), as fflate's `unzip` gives them, `wanted` ones
@@ -1470,15 +1472,59 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         return;
       }
       const entry = large[next++];
-      let terminate: () => void = () => undefined;
-      // fflate starts its worker right here: where that throws (no workers allowed), the workers already running are
-      // ended and the promise rejected, instead of an error out of a worker's callback that leaves it pending for good.
+      if (entry.packed.byteLength === 0) {
+        files[entry.name] = new Uint8Array(0);
+        startNext();
+        return;
+      }
+      // Stream through AsyncInflate in bounded slices instead of one-shot inflate({ size }): fflate's one-shot inflate
+      // truncates to `size` without failing after decompressing the entire bomb stream.
+      let done = false;
+      let filled = 0;
+      const chunks: Uint8Array[] = [];
+      let inflater: AsyncInflate;
+      const terminate = () => {
+        if (done) return;
+        done = true;
+        inflater.terminate();
+      };
       try {
-        terminate = inflate(entry.packed, { size: entry.expanded, consume: true }, (error, data) => {
-          running.delete(terminate);
-          if (error) fail(error);
-          else {
-            files[entry.name] = data;
+        inflater = new AsyncInflate((error, chunk, final) => {
+          if (done || failed) return;
+          if (error) {
+            done = true;
+            running.delete(terminate);
+            inflater.terminate();
+            fail(error);
+            return;
+          }
+          if (chunk && chunk.byteLength > 0) {
+            if (filled + chunk.byteLength > entry.expanded) {
+              done = true;
+              running.delete(terminate);
+              inflater.terminate();
+              fail(new Error(`'${entry.name}' holds more than its directory says`));
+              return;
+            }
+            chunks.push(chunk);
+            filled += chunk.byteLength;
+          }
+          if (final) {
+            done = true;
+            running.delete(terminate);
+            inflater.terminate();
+            let out: Uint8Array;
+            if (chunks.length === 1 && chunks[0] instanceof Uint8Array) {
+              out = chunks[0];
+            } else {
+              out = new Uint8Array(filled);
+              let cursor = 0;
+              for (const part of chunks) {
+                out.set(part, cursor);
+                cursor += part.byteLength;
+              }
+            }
+            files[entry.name] = out;
             startNext();
           }
         });
@@ -1486,7 +1532,27 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         fail(error);
         return;
       }
+      let at = 0;
+      const pump = () => {
+        if (done || failed) return;
+        const end = Math.min(entry.packed.byteLength, at + UNZIP_CHUNK_BYTES);
+        // AsyncInflate transfers the chunk's ArrayBuffer to its worker, so each slice must own its buffer.
+        const piece = entry.packed.slice(at, end);
+        at = end;
+        try {
+          inflater.push(piece, at >= entry.packed.byteLength);
+        } catch (error) {
+          done = true;
+          running.delete(terminate);
+          inflater.terminate();
+          fail(error);
+        }
+      };
+      inflater.ondrain = () => {
+        if (!done && !failed && at < entry.packed.byteLength) pump();
+      };
       running.add(terminate);
+      pump();
     };
     for (let slot = 0; slot < Math.min(UNZIP_WORKERS, large.length); slot += 1) startNext();
     if (large.length === 0) resolve(files);
