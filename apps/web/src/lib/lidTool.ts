@@ -5411,19 +5411,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         };
         return options.type === "slideOver" ? slideOverPlan(turnedSlice, options, top, rim, box.min[2]) : slidePlan(turnedSlice, options, top, rim);
       };
-      let boxTurn = options.type === "slideOver" || boxOutline ? outlineTurn : slideBoxTurn(atRim.opening);
+      // The opening's turn first, as released, so every slide lid that worked keeps its numbers. Only when that fails as
+      // not a box (shaped pockets turned against straight walls, Discussion #2757), take the box outline's turn instead.
+      const openingTurn = slideBoxTurn(atRim.opening);
+      let boxTurn = openingTurn;
       let plan = planFor(boxTurn);
-      // A straight box whose rectangular hole stands turned a little, too little to see (Discussion #1443): if aligning to
-      // the box outline fails `slideNotBox`, fall back to the opening's turn when it differs by only a small angle.
-      if ("error" in plan && plan.error.code === "slideNotBox" && options.type !== "slideOver" && boxOutline) {
-        const openingTurn = slideBoxTurn(atRim.opening);
-        const delta = Math.abs((((openingTurn - outlineTurn + 45) % 90) + 90) % 90 - 45);
-        if (delta > 1e-6 && delta <= 2) {
-          const fallback = planFor(openingTurn);
-          if (!("error" in fallback)) {
-            boxTurn = openingTurn;
-            plan = fallback;
-          }
+      if ("error" in plan && plan.error.code === "slideNotBox" && boxOutline && Math.abs(outlineTurn - openingTurn) > 1e-6) {
+        const retry = planFor(outlineTurn);
+        if (!("error" in retry)) {
+          boxTurn = outlineTurn;
+          plan = retry;
         }
       }
       if ("error" in plan) return { error: plan.error };
