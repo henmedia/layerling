@@ -1087,11 +1087,11 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.roundedBoxQuality = optionalShapeNumber(source.roundedBoxQuality, fallbackEntry?.roundedBoxQuality, 1, 32, true);
     }
     if (kind === "bentTube") {
-      // The rectangle (Discussion #2525) is an outer profile only: an opening keeps a regular one.
+      // The rectangle (Discussion #2525) and the U channel (#2929) are outer profiles only: an opening keeps a regular one.
       const profiles = ["round", "square", "hexagon", "octagon"];
       entry.bentTubeProfile = source.bentTubeProfile === undefined
         ? fallbackEntry?.bentTubeProfile
-        : [...profiles, "rectangle"].includes(source.bentTubeProfile)
+        : [...profiles, "rectangle", "uChannel"].includes(source.bentTubeProfile)
           ? source.bentTubeProfile
           : fallbackEntry?.bentTubeProfile;
       entry.bentTubeInnerProfile = source.bentTubeInnerProfile === undefined

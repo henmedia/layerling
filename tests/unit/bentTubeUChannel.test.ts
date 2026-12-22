@@ -12,7 +12,10 @@ import {
   uChannelProfilePoints,
   uChannelRidge,
 } from "@/lib/bentTubeGeometry";
-import { newUChannelLid, uChannelLidFields, withoutShapesAndTheirLids, withUChannelLidFollowing } from "@/lib/bentTubeLid";
+import { newUChannelLid, uChannelLidFields, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
+import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -162,6 +165,17 @@ describe("the printed lid is the assembled lid turned over, along the channel's 
   });
 });
 
+describe("a U channel as a default and over MCP", () => {
+  it("is kept as asked for and made at its own size", () => {
+    const entry = normalizeShapeCustomizations({ bentTube: { bentTubeProfile: "uChannel", bentTubeInnerProfile: "uChannel", bentTubeSize: 12, bentTubeProfileWidth: 20 } }).bentTube!;
+    expect(entry.bentTubeProfile).toBe("uChannel");
+    expect(entry.bentTubeInnerProfile).toBeUndefined();
+    const made = makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "bentTube")!, undefined, entry);
+    expect(made.bentTubeProfile).toBe("uChannel");
+    expect(made.height).toBeCloseTo(12, 6);
+  });
+});
+
 describe("the lid follows its channel in the editor", () => {
   function channelShape(fields: Partial<WorkplaneShape> = {}): WorkplaneShape {
     const normalized = normalizedBentTubeFields({ bentTubeProfile: "uChannel", bentTubeProfileWidth: 20, bentTubeSize: 10, bentTubeWall: 1.5, ...fields });
@@ -221,6 +235,65 @@ describe("the lid follows its channel in the editor", () => {
       expect(dx * Math.sin(turn) + dz * Math.cos(turn)).toBeCloseTo(channel.depth / 2 + 5 + lid.depth / 2, 6);
       expect(dx * Math.cos(turn) - dz * Math.sin(turn)).toBeCloseTo(0, 6);
     }
+  });
+
+  it("follows whatever step changed the channel or the lid, and only then", () => {
+    const channel = channelShape();
+    const lid = newUChannelLid(channel, 0.2);
+    const before = [channel, lid, other];
+    const lidIn = (shapes: WorkplaneShape[]) => shapes.find((shape) => shape.id === lid.id)!;
+    // Moved, the two are left alone.
+    const movedOnly = [{ ...channel, x: 50 }, { ...lid, z: 90 }, other];
+    expect(withUChannelLidsFollowing(before, movedOnly)).toBe(movedOnly);
+    // Pulled to twice its width, the channel stretches the lid the same.
+    const wide = lidIn(withUChannelLidsFollowing(before, [{ ...channel, width: channel.width * 2 }, lid, other]));
+    expect(wide.width).toBeCloseTo(lid.width * 2, 6);
+    expect(wide.depth).toBeCloseTo(lid.depth, 6);
+    // The lid pulled on its own goes back.
+    expect(lidIn(withUChannelLidsFollowing(before, [channel, { ...lid, width: lid.width * 2 }, other])).width).toBeCloseTo(lid.width, 6);
+    // Mirrored in any direction, the channel needs a mirrored lid, still lying plate down.
+    for (const mirror of [{ mirrorX: true }, { mirrorY: true }, { mirrorZ: true }]) {
+      const followed = lidIn(withUChannelLidsFollowing(before, [{ ...channel, ...mirror }, lid, other]));
+      expect([followed.mirrorX, followed.mirrorY, followed.mirrorZ]).toEqual([true, undefined, undefined]);
+      expect(newUChannelLid({ ...channel, ...mirror }, 0.2).mirrorX).toBe(true);
+    }
+  });
+
+  it("leaves a locked lid alone, and lets go of one whose edges were worked on once the settings change", () => {
+    const channel = channelShape();
+    const lid = newUChannelLid(channel, 0.2);
+    const bigger = channelShape({ bentTubeSize: 14 });
+    const locked = { ...lid, locked: true };
+    expect(withUChannelLidsFollowing([channel, locked], [bigger, locked])[1]).toBe(locked);
+    expect(withoutShapesAndTheirLids([channel, locked], new Set(["channel"]))).toEqual([locked]);
+    const treated = { ...lid, kind: "mesh", edgeTreatments: [{}] } as unknown as WorkplaneShape;
+    expect(withUChannelLidsFollowing([channel, treated], [{ ...channel, x: 9 }, treated])[1]).toBe(treated);
+    expect(withUChannelLidsFollowing([channel, treated], [bigger, treated])[1].bentTubeLid).toEqual({ play: 0.2 });
+  });
+
+  it("stays on the plate when it was tilted", () => {
+    const channel = channelShape();
+    const lid = newUChannelLid(channel, 0.2);
+    const wide = channelShape({ bentTubeProfileWidth: 40 });
+    for (const [rotationX, rotationZ] of [[180, 0], [90, 0], [0, 90]]) {
+      // On edge, half its depth (or width) lies below its middle.
+      const below = (shape: WorkplaneShape) => (rotationX === 90 ? shape.depth : rotationZ === 90 ? shape.width : shape.height) / 2;
+      const lowest = (shape: WorkplaneShape) => shape.elevation! + shape.height / 2 - below(shape);
+      const tilted = { ...lid, rotationX, rotationZ, elevation: below(lid) - lid.height / 2 };
+      const followed = withUChannelLidsFollowing([channel, tilted], [wide, tilted])[1];
+      expect(followed.bentTubeProfileWidth).toBe(40);
+      expect(followed.depth).toBeGreaterThan(lid.depth + 5);
+      expect(lowest(followed)).toBeCloseTo(0, 6);
+    }
+  });
+
+  it("takes only its looks from the channel, and loses the link in a design without it", () => {
+    const channel = channelShape({ hole: true, taperTopScale: 0.5, extrudeTwist: 30, color: "#123456" } as Partial<WorkplaneShape>);
+    const lid = newUChannelLid(channel, 0.2);
+    expect(lid.color).toBe("#123456");
+    expect([lid.hole, lid.extrudeTwist, lid.taperTopScale]).toEqual([undefined, undefined, undefined]);
+    expect(withoutLinksOutside([lid])[0].bentTubeLid).toEqual({ play: 0.2 });
+    expect(withoutLinksOutside([channel, lid])[1].bentTubeLid).toEqual({ of: "channel", play: 0.2 });
   });
 
   it("goes with its channel: when the channel takes another profile or is deleted", () => {

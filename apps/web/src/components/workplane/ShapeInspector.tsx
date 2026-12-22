@@ -232,6 +232,7 @@ import {
   MAX_BENT_TUBE_SEGMENTS,
   MIN_BENT_TUBE_QUALITY,
   MIN_BENT_TUBE_SIZE,
+  bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
@@ -1780,7 +1781,7 @@ type ShapePropertyView = {
   setLoftSection: (index: number) => void;
   /** The flare saved as the default of this kind, which the flare's switch then starts with. */
   savedFlare?: ShapeFlareFields;
-  /** The U channel's snap-on lid (Discussion #2929): whether this channel has one, and the switch that makes or removes it. */
+  /** The U channel's snap-on lid (Discussion #2929): whether this channel has one (on a lid: whether its channel is there), and the switch that makes or removes it. */
   uChannelHasLid?: boolean;
   uChannelLid?: (on: boolean) => void;
   /** Sets a socket that has screw holes (D-Sub 9) on the opening and groups it with them, where the editor can. */
@@ -2880,10 +2881,18 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
 
 /**
  * A bent tube's opening, from its outer size and its wall: the U channel's width and depth inside, a rectangle's
- * width and height, a regular profile's diameter or width across flats. Null for a solid tube.
+ * width and height, a regular profile's diameter or width across flats. Nothing for a solid tube, and for one pulled
+ * by its handles by different amounts, whose opening is not the same all along.
  */
-function bentTubeInnerSizeText(fields: ReturnType<typeof normalizedBentTubeFields>, lenText: (value: number) => string) {
+function bentTubeInnerSizeText(shape: WorkplaneShape, fields: ReturnType<typeof normalizedBentTubeFields>, plainLenText: (value: number) => string) {
   const settings = bentTubeSettings(fields);
+  if (settings.profile !== "uChannel" && settings.innerProfile === "none") return undefined;
+  const natural = bentTubeNaturalDimensions(fields);
+  const measures = shape.parametricSource ?? shape;
+  const stretch = (now: number | undefined, base: number) => (now && now > 0 && base > 0 ? now / base : 1);
+  const scale = stretch(measures.width, natural.width);
+  if ([stretch(measures.depth, natural.depth), stretch(measures.height, natural.height)].some((other) => Math.abs(other - scale) > 0.002 * scale)) return undefined;
+  const lenText = (value: number) => plainLenText(Math.abs(scale - 1) < 0.002 ? value : value * scale);
   if (settings.profile === "uChannel") {
     return t("prop.bentTubeInnerSize", { size: `${lenText(Math.max(0, settings.width - 2 * settings.wall))} × ${lenText(Math.max(0, settings.size - settings.wall))}` });
   }
@@ -4092,7 +4101,7 @@ function getShapePropertiesWithAppLimits(
       label: t("prop.uChannelLid"),
       value: true,
       disabled: !view.uChannelLid,
-      hint: shape.bentTubeLid.of ? t("prop.uChannelLidOfHint") : undefined,
+      hint: view.uChannelHasLid ? t("prop.uChannelLidOfHint") : undefined,
       showHint: true,
       onChange: (value: boolean) => { if (!value) view.uChannelLid?.(false); },
     }];
@@ -4146,7 +4155,7 @@ function getShapePropertiesWithAppLimits(
         step: 0.5,
         // What is left inside, from the outer size and the wall, shown all the time and changing with the size, the width
         // and the wall (Discussion #2929).
-        note: bentTubeInnerSizeText(fields, lenText),
+        note: bentTubeInnerSizeText(shape, fields, lenText),
         onChange: (value) => update({ bentTubeSize: value }),
       },
       ...(rectangle ? [{
