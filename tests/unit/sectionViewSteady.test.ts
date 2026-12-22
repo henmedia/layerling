@@ -5,6 +5,7 @@ import {
   sectionDesignMiddle,
   sectionFrameFromView,
   sectionOffsetInFrame,
+  sectionOffsetStepped,
   sectionViewBounds,
   getSectionBounds,
   type SectionPlaneSettings,
@@ -74,5 +75,56 @@ describe("the section view facing the screen", () => {
   it("leaves the design's own axes and the workplane with the shapes' reach along the axis", () => {
     const settings = { axis: "x" as const, frame: null, orientation: "world" as const };
     expect(sectionBoundsFor(SHAPES, settings, 200, 200)).toEqual(getSectionBounds(SHAPES, "x", 200, 200, null));
+  });
+
+  // Moving with the camera (Adrian, 2026-12-22): Blender's way, the cut keeps its distance in front of the camera.
+  it("moving with the camera, keeps the cut's distance in front of it, so zooming in cuts deeper", () => {
+    const camera = { x: 0, y: 40, z: 200 };
+    const frame = viewFrame(camera, 0);
+    const settings: SectionPlaneSettings = { enabled: true, axis: "y", offset: 150, flipped: false, showPlane: true, orientation: "view", frame, moveWithCamera: true };
+    // The plane lies 150 mm ahead of the camera: at z = 50 looking along -z.
+    const plane = (s: SectionPlaneSettings) => computeSectionPlaneVector(s);
+    const before = plane(settings);
+    expect(-before.constant / before.normal.z).toBeCloseTo(50, 6);
+    // Zoomed 30 mm closer: the same offset, the cut 30 mm deeper into the design.
+    const closer = { ...settings, frame: viewFrame({ x: 0, y: 40, z: 170 }, 0) };
+    const after = plane(closer);
+    expect(-after.constant / after.normal.z).toBeCloseTo(20, 6);
+    // The range starts at the camera, never behind it.
+    expect(sectionBoundsFor(SHAPES, settings).min).toBeGreaterThanOrEqual(0);
+  });
+
+  it("switching to the camera keeps the cut where it is", () => {
+    const middle = sectionDesignMiddle(SHAPES)!;
+    const inDesign = viewFrame(middle, 0.4, 0.2);
+    const atCamera = viewFrame({ x: middle.x + 80, y: middle.y + 50, z: middle.z + 160 }, 0.4, 0.2);
+    const held: SectionPlaneSettings = { enabled: true, axis: "y", offset: 7, flipped: false, showPlane: true, orientation: "view", frame: inDesign };
+    const moved: SectionPlaneSettings = { ...held, moveWithCamera: true, frame: atCamera, offset: sectionOffsetInFrame("y", 7, inDesign, atCamera) };
+    const a = computeSectionPlaneVector(held);
+    const b = computeSectionPlaneVector(moved);
+    expect(b.normal).toEqual(a.normal);
+    expect(b.constant).toBeCloseTo(a.constant, 6);
+  });
+
+  // [ and ], Alt and the wheel: a step deeper cuts more of the design away, whichever side is kept.
+  it("steps the cut deeper or back, flipped or not", () => {
+    const point: [number, number, number] = [0, 40, 52];
+    const frame = viewFrame({ x: 0, y: 40, z: 200 }, 0);
+    for (const flipped of [false, true]) {
+      const settings: SectionPlaneSettings = { enabled: true, axis: "y", offset: 148.5, flipped, showPlane: true, orientation: "view", frame };
+      const keptCount = (s: SectionPlaneSettings) => {
+        const { normal, constant } = computeSectionPlaneVector(s);
+        // How many of a row of points along the view survive.
+        let kept = 0;
+        for (let z = -100; z <= 200; z += 1) if (normal.x * point[0] + normal.y * point[1] + normal.z * z + constant >= 0) kept += 1;
+        return kept;
+      };
+      const start = keptCount(settings);
+      expect(keptCount({ ...settings, offset: sectionOffsetStepped(settings, 1, 10) })).toBeLessThan(start);
+      expect(keptCount({ ...settings, offset: sectionOffsetStepped(settings, -1, 10) })).toBeGreaterThan(start);
+    }
+    expect(sectionOffsetStepped({ offset: 2, flipped: false }, 1)).toBe(3);
+    expect(sectionOffsetStepped({ offset: 2, flipped: true }, 1)).toBe(1);
+    expect(sectionOffsetStepped({ offset: 0.5, flipped: false }, -1, 0.5)).toBe(0);
   });
 });

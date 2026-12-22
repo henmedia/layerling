@@ -54,6 +54,12 @@ export type SectionPlaneSettings = {
   frame?: SectionFrame | null;
   /** On the view: the plane turns with the camera (absent counts as on); false holds it where it was taken. */
   followView?: boolean;
+  /**
+   * On the view, turning with it: the cut keeps its distance from the camera and moves with it, as Blender's clipping
+   * does, so zooming in cuts deeper (Adrian, 2026-12-22). The offset is then that distance. Absent or false: the cut
+   * stays in the design, turning about its middle.
+   */
+  moveWithCamera?: boolean;
 };
 
 export type SectionBounds = {
@@ -274,12 +280,29 @@ export function sectionViewBounds(shapes: WorkplaneShape[], axis: SectionPlaneAx
 /** The slider's range for the settings: steady for a cut facing the screen, the shapes' reach along the axis otherwise. */
 export function sectionBoundsFor(
   shapes: WorkplaneShape[],
-  settings: Pick<SectionPlaneSettings, "axis" | "frame" | "orientation">,
+  settings: Pick<SectionPlaneSettings, "axis" | "frame" | "orientation" | "moveWithCamera">,
   workspaceWidth = 200,
   workspaceDepth = 200,
 ): SectionBounds {
-  if (settings.orientation === "view" && settings.frame) return sectionViewBounds(shapes, settings.axis, settings.frame);
+  if (settings.orientation === "view" && settings.frame) {
+    const bounds = sectionViewBounds(shapes, settings.axis, settings.frame);
+    // Measured from the camera into the view, a cut behind the camera would cut nothing away.
+    if (settings.moveWithCamera && settings.axis === "y" && bounds.max > 0) return { ...bounds, min: Math.max(0, bounds.min) };
+    return bounds;
+  }
   return getSectionBounds(shapes, settings.axis, workspaceWidth, workspaceDepth, settings.frame ?? null);
+}
+
+/** How far one press of [ or ] moves the cut, in millimetres: Shift moves ten times as far. */
+export const SECTION_DEPTH_STEP_MM = 1;
+
+/**
+ * The offset one step deeper (`direction` 1: more of the design is cut away) or shallower (-1), from the keys [ and ]
+ * or Alt and the wheel (Adrian, 2026-12-22). The kept side is where the axis points, or the other way when flipped.
+ */
+export function sectionOffsetStepped(settings: Pick<SectionPlaneSettings, "offset" | "flipped">, direction: 1 | -1, millimetres = SECTION_DEPTH_STEP_MM): number {
+  const next = settings.offset + direction * (settings.flipped ? -1 : 1) * millimetres;
+  return Math.round(next * 1000) / 1000 || 0;
 }
 
 /** How far inside the edge the Top and Bottom buttons put the cut: right on the edge there is no cut to see (#2123). */
