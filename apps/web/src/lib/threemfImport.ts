@@ -1444,10 +1444,10 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   const triangles = readPackage(buffer, { paint: true });
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
-  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftAlone: boolean, droppedColors: boolean): ThreeMfImportResult => {
-    const { positions, paints: bodyPaints } = rawPaints
+  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftAlone: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
+    const { positions, paints: bodyPaints } = rawPaints && !alreadySealed
       ? sealedPaintedTriangles(rawPositions, rawPaints, triangles.refined.has(item))
-      : { positions: rawPositions, paints: null };
+      : { positions: rawPositions, paints: rawPaints };
     // Named as the file it is, not as an STL (the mesh reader's own words).
     if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
     const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
@@ -1527,30 +1527,45 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     const positions = leftAlone ? byGroup.get(`${order[0].item}|${order[0].key}`)! : triangles.positions;
     return oneBody(positions, leftAlone ? paintsOfGroup.get(positions) ?? null : paints, order[0].item, order[0].key, leftAlone, droppedColors);
   }
-  // Each part's triangles, its painted ones sealed to their neighbours.
-  const sealed = order.map(({ item, key }) => {
+  // Each part's triangles, its painted ones sealed to their neighbours. A tiny split-painted part whose corners all
+  // weld together in closeSeams is skipped here so it does not abort the whole import.
+  const keptParts: Array<{ item: number; key: string; positions: number[]; paints: string[] | null }> = [];
+  for (const { item, key } of order) {
     const positions = byGroup.get(`${item}|${key}`)!;
     const own = paintsOfGroup.get(positions);
-    return own?.some(Boolean) ? sealedPaintedTriangles(positions, own, triangles.refined.has(item)) : { positions, paints: null };
-  });
+    const entry = own?.some(Boolean)
+      ? sealedPaintedTriangles(positions, own, triangles.refined.has(item))
+      : { positions, paints: null };
+    if (hasExtent(entry.positions)) keptParts.push({ item, key, positions: entry.positions, paints: entry.paints });
+  }
+  if (!keptParts.length) throw new Error("3MF file contains no readable geometry");
+  if (keptParts.length === 1) {
+    const [only] = keptParts;
+    return oneBody(only.positions, only.paints, only.item, only.key, true, droppedColors, true);
+  }
+  if (keptParts.length < order.length) {
+    partCounts.clear();
+    for (const { item } of keptParts) partCounts.set(item, (partCounts.get(item) ?? 0) + 1);
+  }
+  const keptObjects = partCounts.size;
   const seenIn = new Map<number, number>();
   // The parts are named after the file as one body would be; that body itself is not built.
   const shapes = placeColoredParts(
     importedMeshName(fileName, "3mf"),
-    order.map(({ item, key }, index) => {
+    keptParts.map(({ item, key, positions }) => {
       const found = triangles.colors.get(key);
       const nth = (seenIn.get(item) ?? 0) + 1;
       seenIn.set(item, nth);
       // Mehrere Objekte: der Name des Objekts, bei mehreren Farben darin dazu
       // die Farbe - oder, wenn sie keinen Namen hat (ein Filament), ihre Nummer.
-      const label = objects > 1
+      const label = keptObjects > 1
         ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
         : found?.label;
-      return { color: found?.color, label, positions: sealed[index].positions };
+      return { color: found?.color, label, positions };
     }),
     (positions) => importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf"),
     placement,
-  ).map((shape, index) => withSlicerPaint(shape, sealed[index].paints, triangles.colors));
-  const heightChanges = heightPlans(triangles, order.map(({ item }, index) => ({ item, positions: sealed[index].positions, color: shapes[index].color })));
-  return { shapes, split: true, objects, painted: triangles.painted, droppedColors, heightChanges };
+  ).map((shape, index) => withSlicerPaint(shape, keptParts[index].paints, triangles.colors));
+  const heightChanges = heightPlans(triangles, keptParts.map(({ item, positions }, index) => ({ item, positions, color: shapes[index].color })));
+  return { shapes, split: true, objects: keptObjects, painted: triangles.painted, droppedColors, heightChanges };
 }
