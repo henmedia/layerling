@@ -3049,6 +3049,7 @@ export const MESSAGES_EN = {
   "array.layers": "Layers along Z (with original)",
   "array.layerSpacing": "Layer spacing Z (height)",
   "array.groupCopies": "Group the copies",
+  "array.gap": "Spacing is the gap between the pieces",
   "array.spacingX": "Spacing X",
   "array.spacingY": "Spacing Y",
   "array.spacingZ": "Spacing Z (height)",

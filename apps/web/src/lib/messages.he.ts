@@ -3146,6 +3146,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "שכבות לאורך Z (כולל המקור)",
   "array.layerSpacing": "מרווח בין שכבות Z (גובה)",
   "array.groupCopies": "קיבוץ העותקים",
+  "array.gap": "המרווח הוא הרווח בין החלקים",
   "array.spacingX": "מרווח X",
   "array.spacingY": "מרווח Y",
   "array.spacingZ": "מרווח Z (גובה)",

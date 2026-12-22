@@ -121,6 +121,26 @@
   },
   {
     "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Turntable: the current plate, and your view comes back",
+      "de": "Drehteller: die aktuelle Platte, und deine Ansicht kommt zurück",
+      "da": "Drejeskive: den aktuelle plade, og din visning kommer tilbage"
+    },
+    "body": {
+      "en": "With several build plates, the turntable in the presentation now turns round the parts of the current plate instead of the middle of all of them. Leaving the presentation brings back the view and zoom you had before.",
+      "de": "Bei mehreren Druckplatten dreht der Drehteller in der Präsentation jetzt um die Teile der aktuellen Platte statt um die Mitte von allem. Verlässt du die Präsentation, hast du wieder die Ansicht und den Zoom von vorher.",
+      "da": "Med flere byggeplader drejer drejeskiven i præsentationen nu om delene på den aktuelle plade i stedet for midten af det hele. Når du forlader præsentationen, får du visningen og zoomen fra før tilbage."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
       "en": "Shapes",
       "de": "Formen",
       "da": "Former"
@@ -219,6 +239,26 @@
     },
     "guide": {
       "section": "bentTubes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Arrange",
+      "de": "Anordnen",
+      "da": "Arranger"
+    },
+    "title": {
+      "en": "Pattern: set the gap between the pieces",
+      "de": "Muster: die Lücke zwischen den Teilen einstellen",
+      "da": "Mønster: indstil mellemrummet mellem delene"
+    },
+    "body": {
+      "en": "A new box in the Pattern window, Spacing is the gap between the pieces: with it, the numbers of a row or grid are the free room between neighbours, so 40 means 40 mm of air whatever the size of the part. It works for the layers of a grid or circle too.",
+      "de": "Ein neuer Haken im Muster-Fenster, Abstand ist die Lücke zwischen den Teilen: Damit sind die Zahlen von Reihe und Raster der freie Raum zwischen Nachbarn, 40 heißt also 40 mm Luft, egal wie groß das Teil ist. Das gilt auch für die Lagen von Raster und Kreis.",
+      "da": "Et nyt felt i mønstervinduet, Afstand er mellemrummet mellem delene: så er tallene for række og gitter den frie plads mellem naboerne, så 40 betyder 40 mm luft uanset delens størrelse. Det gælder også lagene i gitter og cirkel."
+    },
+    "guide": {
+      "chapter": "select"
     }
   }
 ]

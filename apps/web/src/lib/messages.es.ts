@@ -3129,6 +3129,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "array.layers": "Capas en Z (con el original)",
   "array.layerSpacing": "Separación de capas Z (altura)",
   "array.groupCopies": "Agrupar las copias",
+  "array.gap": "La separación es el hueco entre las piezas",
   "array.spacingX": "Separación X",
   "array.spacingY": "Separación Y",
   "array.spacingZ": "Separación Z (altura)",

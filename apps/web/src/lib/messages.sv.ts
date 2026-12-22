@@ -3121,6 +3121,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "array.layers": "Lager längs Z (med original)",
   "array.layerSpacing": "Lageravstånd Z (höjd)",
   "array.groupCopies": "Gruppera kopiorna",
+  "array.gap": "Avstånd är mellanrummet mellan delarna",
   "array.spacingX": "Avstånd X",
   "array.spacingY": "Avstånd Y",
   "array.spacingZ": "Avstånd Z (höjd)",

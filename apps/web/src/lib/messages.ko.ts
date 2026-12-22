@@ -3034,6 +3034,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "array.layers": "Z 방향 층 수(원본 포함)",
   "array.layerSpacing": "층 간격 Z(높이)",
   "array.groupCopies": "사본 그룹화",
+  "array.gap": "간격은 조각 사이의 빈틈",
   "array.spacingX": "X 간격",
   "array.spacingY": "Y 간격",
   "array.spacingZ": "Z 간격 (높이)",

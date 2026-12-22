@@ -3002,6 +3002,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "array.layers": "Z 方向层数（含原件）",
   "array.layerSpacing": "层间距 Z（高度）",
   "array.groupCopies": "分组副本",
+  "array.gap": "间距为各件之间的空隙",
   "array.spacingX": "间距 X",
   "array.spacingY": "间距 Y",
   "array.spacingZ": "间距 Z（高度）",

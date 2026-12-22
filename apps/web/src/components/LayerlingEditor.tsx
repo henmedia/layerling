@@ -200,7 +200,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShel
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -2389,6 +2389,12 @@ function arrayFitBodyFor(pieces: WorkplaneShape[], shapes: WorkplaneShape[]) {
   return best?.shape ?? null;
 }
 
+/** How large the selection is, as a gap between its copies counts it (#2974). */
+function arrayPieceSize(sources: WorkplaneShape[]) {
+  const box = boundsForShapes(sources);
+  return { x: box.maxX - box.minX, y: box.maxZ - box.minZ, z: box.maxY - box.minY };
+}
+
 /** The pattern's settings with a fit to a body worked out into spacings; the body gone, they stay as they are. */
 function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[], shapes: WorkplaneShape[]): ArraySettings {
   const body = settings.fit ? shapes.find((shape) => shape.id === settings.fit?.bodyId) : undefined;
@@ -2400,7 +2406,8 @@ function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[
  * The copies of a pattern: every selected shape, once per extra piece, moved
  * along the row, over the grid or turned around the circle centre. The originals stay put.
  */
-function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): WorkplaneShape[] {
+function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): WorkplaneShape[] {
+  const settings = arrayWithGap(asked, arrayPieceSize(sources));
   if (settings.mode === "grid") {
     // Each repeat copied as one set, so a lid, insert or rib repeated with its body is that copy's (Antigravity round 29).
     // Layers one above the other (#2740): the whole grid again, lifted; the first layer is the plain grid.
@@ -4590,7 +4597,8 @@ export function LayerlingEditor({
   }, [viewMode.mode]);
   useEffect(() => {
     if (!turntable) return;
-    window.layerlingTurntable?.(true);
+    // With several build plates the turn goes round the current one's parts, not all of them (#2974).
+    window.layerlingTurntable?.(true, buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
     return () => {
       window.layerlingTurntable?.(false);
     };
@@ -26276,6 +26284,7 @@ export function LayerlingEditor({
         mcpCheckEnum(params.mode, ["row", "circle", "grid"], "mode");
         mcpCheckEnum(params.direction, ["x", "y", "z"], "direction");
         mcpCheckEnum(params.fitAxis, ["x", "y"], "fitAxis");
+        if (params.gap !== undefined && typeof params.gap !== "boolean") throw new Error("gap must be true or false");
         mcpCheckFiniteNumbers(params, ["count", "rows", "layers", "spacing", "spacingX", "spacingY", "spacingZ", "layerSpacing", "angle", "centerX", "centerY", "rise", "radiusChange", "rings", "ringSpacing", "edgeGap"]);
         for (const countKey of ["count", "rows", "layers", "rings"] as const) {
           if (typeof params[countKey] === "number" && (params[countKey] as number) < 1) {
@@ -26311,17 +26320,22 @@ export function LayerlingEditor({
         // A grid (#1227): `count` columns along X at spacingX, `rows` along Y at spacingY, each at least 1;
         // spacings left out leave 5 mm of air between the pieces, as the Pattern window starts.
         const grid = mode === "grid";
+        // `gap` (#2974): the spacings are the free room between the pieces; left out, 5 mm either way.
+        const gap = params.gap === true && !fit;
+        const size = arrayPieceSize(sources);
+        const oneWay = gap && mode === "row" && !perAxis;
         const spacings = grid
-          ? { spacingX: mcpNumber(params.spacingX, bounds.maxX - bounds.minX + 5), spacingY: 0, spacingZ: 0 }
+          ? { spacingX: mcpNumber(params.spacingX, gap ? 5 : bounds.maxX - bounds.minX + 5), spacingY: 0, spacingZ: 0 }
           : perAxis
             ? { spacingX: mcpNumber(params.spacingX, 0), spacingY: mcpNumber(params.spacingY, 0), spacingZ: mcpNumber(params.spacingZ, 0) }
-            : singleAxisSpacing(direction, mcpNumber(params.spacing, bounds.maxX - bounds.minX + 5));
+            : singleAxisSpacing(direction, oneWay ? gapStep(mcpNumber(params.spacing, 5), size[direction]) : mcpNumber(params.spacing, bounds.maxX - bounds.minX + 5));
         const settings: ArraySettings = arraySettingsResolved({
           mode,
           count: grid ? mcpNumber(params.count, 1) : clampArrayCount(mcpNumber(params.count, 2)),
-          ...(grid ? { rows: mcpNumber(params.rows, 1), rowSpacing: mcpNumber(params.spacingY, bounds.maxZ - bounds.minZ + 5) } : {}),
+          ...(gap && !oneWay ? { gap } : {}),
+          ...(grid ? { rows: mcpNumber(params.rows, 1), rowSpacing: mcpNumber(params.spacingY, gap ? 5 : bounds.maxZ - bounds.minZ + 5) } : {}),
           // Layers one above the other (#2740), for a grid and a circle.
-          ...(mode !== "row" ? { layers: Math.max(1, Math.round(mcpNumber(params.layers, 1))), layerSpacing: mcpNumber(params.layerSpacing, bounds.maxY - bounds.minY + 5) } : {}),
+          ...(mode !== "row" ? { layers: Math.max(1, Math.round(mcpNumber(params.layers, 1))), layerSpacing: mcpNumber(params.layerSpacing, gap ? 5 : bounds.maxY - bounds.minY + 5) } : {}),
           ...spacings,
           angle: mcpNumber(params.angle, 360),
           // Left out, the middle of the objects' own build plate, as the Pattern window starts: a circle of objects on

@@ -3034,6 +3034,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "array.layers": "Lapisan sepanjang Z (termasuk asal)",
   "array.layerSpacing": "Jarak lapisan Z (ketinggian)",
   "array.groupCopies": "Kumpulkan salinan",
+  "array.gap": "Jarak ialah ruang antara kepingan",
   "array.spacingX": "Jarak X",
   "array.spacingY": "Jarak Y",
   "array.spacingZ": "Jarak Z (ketinggian)",

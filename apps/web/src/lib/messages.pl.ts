@@ -3205,6 +3205,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "Warstwy wzdłuż Z (z oryginałem)",
   "array.layerSpacing": "Odstęp warstw Z (wysokość)",
   "array.groupCopies": "Zgrupuj kopie",
+  "array.gap": "Odstęp to przerwa między elementami",
   "array.spacingX": "Odstęp X",
   "array.spacingY": "Odstęp Y",
   "array.spacingZ": "Odstęp Z (wysokość)",

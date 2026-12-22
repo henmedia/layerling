@@ -3036,6 +3036,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "array.layers": "Couches selon Z (avec l'original)",
   "array.layerSpacing": "Écart entre couches Z (hauteur)",
   "array.groupCopies": "Grouper les copies",
+  "array.gap": "L'espacement est le vide entre les pièces",
   "array.spacingX": "Espacement X",
   "array.spacingY": "Espacement Y",
   "array.spacingZ": "Espacement Z (hauteur)",

@@ -3040,6 +3040,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "array.layers": "Rétegek Z mentén (az eredetivel)",
   "array.layerSpacing": "Rétegtávolság Z (magasság)",
   "array.groupCopies": "A másolatok csoportosítása",
+  "array.gap": "A távolság a darabok közötti rés",
   "array.spacingX": "Távolság X",
   "array.spacingY": "Távolság Y",
   "array.spacingZ": "Távolság Z (magasság)",

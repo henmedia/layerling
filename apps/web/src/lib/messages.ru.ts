@@ -3331,6 +3331,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "Слои по Z (с оригиналом)",
   "array.layerSpacing": "Расстояние между слоями Z (высота)",
   "array.groupCopies": "Сгруппировать копии",
+  "array.gap": "Расстояние — это зазор между деталями",
   "array.spacingX": "Шаг по X",
   "array.spacingY": "Шаг по Y",
   "array.spacingZ": "Шаг по Z (высота)",

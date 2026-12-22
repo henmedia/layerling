@@ -3344,6 +3344,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "array.layers": "Vrstvy ve směru Z (s originálem)",
   "array.layerSpacing": "Rozestup vrstev Z (výška)",
   "array.groupCopies": "Seskupit kopie",
+  "array.gap": "Rozteč je mezera mezi díly",
   "array.spacingX": "Rozteč X",
   "array.spacingY": "Rozteč Y",
   "array.spacingZ": "Rozteč Z (výška)",

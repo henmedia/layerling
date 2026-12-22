@@ -140,6 +140,7 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
 - **{{ui:array.mode.row}}：** 選取範圍會以相等間距重複。直線陣列可同時沿三個軸逐步排列，使用 {{ui:array.spacingX}}、{{ui:array.spacingY}} 和 {{ui:array.spacingZ}}：其中一個給出直線排列，兩個或三個則給出斜線或階梯排列。負間距會讓排列朝相反方向。直欄就是把 {{ui:array.spacingX}} 設為 0、{{ui:array.spacingY}} 設為步距的直線陣列。先選取一整列，複本就會鋪成一個面：一列 4 個零件變成 4 × 4。
 - **{{ui:array.fit}}：** 用於沿一塊板排一排孔，例如鑰匙掛板或衣帽架。把第一件放在實體上或裡面，選擇{{ui:array.fit.x}}或{{ui:array.fit.y}}，再設定{{ui:array.fitGap}}：原件會從較近的一端向內移動這麼多（從邊緣到這一件的側面），最後一件副本到另一端也保持相同的間隙。間距隨後跟隨{{ui:array.count}}：五個孔也好九個也好，總能均勻地鋪滿整塊板。
 - **{{ui:array.mode.grid}}：** 用於沖孔板上的孔或一片相同的零件。{{ui:array.columns}} 和 {{ui:array.spacingX}} 讓各欄並排，{{ui:array.rows}} 和 {{ui:array.spacingY}} 讓各列由前往後排。只有一欄或一列時就是一條直線。網格最多 100 件；超過時列數會被刪減，視窗會提示。
+  勾選{{ui:array.gap}}後，列與格狀的間距是相鄰零件之間的空隙，而不是從一個零件到下一個零件的步距：40 表示不論零件多大，它們之間都留 40 公釐。
 - **{{ui:array.layers}}：** 網格和圓可以依層上下重複，用來做格架或一疊圓環。{{ui:array.layers}} 設定層數（含第一層），{{ui:array.layerSpacing}} 是層與層之間的高度；負的間距向下堆疊。所有層加起來最多 100 件，超出時層數會被削減。
 - **{{ui:array.mode.circle}}：** 選取範圍會圍繞一個中心分布。副本數量在 {{ui:array.count}} 中設定，{{ui:array.angle}} 為 360° 時是整圈。可選擇副本是否隨之轉動。{{ui:array.rise}} 讓每個副本比前一個略微升高（螺絲或上升螺旋），{{ui:array.radiusChange}} 讓它離中心更遠或更近（平面螺旋）；兩者結合則形成錐形螺旋。螺旋最多繞一圈：角度超過 360° 以整圈計算，副本最多 100 個。要做同心圓，請增大{{ui:array.rings}}：每向外一環相距{{ui:array.ringSpacing}}，環越長副本越多，使它們的間距大致相同；啟用{{ui:array.ringsSameCount}}後每環數量相同。位於中心的零件單獨留在那裡，圓環圍繞它產生。同一層的所有圓環合計最多 100 件。
 
