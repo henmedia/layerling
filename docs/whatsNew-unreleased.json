@@ -126,6 +126,26 @@
       "da": "Visning"
     },
     "title": {
+      "en": "Move arrows stay in view when you zoom in",
+      "de": "Die Pfeile zum Verschieben bleiben beim Heranzoomen im Bild",
+      "da": "Pilene til at flytte bliver i billedet, når du zoomer ind"
+    },
+    "body": {
+      "en": "Zoom in on a corner or a detail and the red, green and blue arrows come along: they stand together on the part of the shape you still see. So you can move it without zooming out.",
+      "de": "Zoomst du auf eine Ecke oder ein Detail, kommen der rote, der grüne und der blaue Pfeil mit: Sie stehen zusammen auf dem Stück der Form, das du noch siehst. So verschiebst du sie, ohne herauszuzoomen.",
+      "da": "Zoomer du ind på et hjørne eller en detalje, følger den røde, den grønne og den blå pil med: De står samlet på den del af formen, du stadig kan se. Så kan du flytte den uden at zoome ud."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
       "en": "Turntable: the current plate, and your view comes back",
       "de": "Drehteller: die aktuelle Platte, und deine Ansicht kommt zurück",
       "da": "Drejeskive: den aktuelle plade, og din visning kommer tilbage"

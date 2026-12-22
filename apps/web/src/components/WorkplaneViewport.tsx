@@ -6889,8 +6889,11 @@ export function WorkplaneViewport({
         ? handleMoveWorkplane(workspaceRef.current, activeWorkplane, ids, shapesRef.current)
         : undefined;
       const lift = liftGeometryForFrame(frame, moveWorkplane ?? activeWorkplane);
-      const liftOffset = kind === "lift" ? liftHandleOffset(lift.height) * (handlesLowerSide ? -1 : 1) : 0;
       const overlay = transformOverlayRef.current;
+      // Close up the arrows stand where the view is, not at the middle of the top (Discussion #2978); their drag is measured there.
+      const arrowPlace = kind === "lift" || kind === "slide" ? overlay?.arrowPlace : undefined;
+      const arrowShift = new THREE.Vector3(arrowPlace?.shift.x ?? 0, arrowPlace?.shift.y ?? 0, arrowPlace?.shift.z ?? 0);
+      const liftOffset = kind === "lift" ? (arrowPlace?.liftOffset ?? liftHandleOffset(lift.height)) * (handlesLowerSide ? -1 : 1) : 0;
       const wheel = kind === "rotate" ? (overlay?.rotationWheels[rotationAxis] ?? overlay?.rotationWheel ?? undefined) : undefined;
       const rotationPlane = kind === "rotate" ? overlay?.rotationPlanes[rotationAxis] : undefined;
       const rotationPlaneCenterData = kind === "rotate" ? overlay?.rotationPlaneCenters[rotationAxis] : undefined;
@@ -6941,9 +6944,9 @@ export function WorkplaneViewport({
         : kind === "lift" ? lift.axis : narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
       const liftHandlePoint = liftAxis
         ? (kind === "slide"
-            ? lift.pointAt(slideFromBelow ? lift.low : lift.high)
+            ? lift.pointAt(slideFromBelow ? lift.low : lift.high).add(arrowShift)
             : kind === "lift"
-              ? lift.pointAt(handlesLowerSide ? lift.low : lift.high).addScaledVector(liftAxis, liftOffset)
+              ? lift.pointAt(handlesLowerSide ? lift.low : lift.high).add(arrowShift).addScaledVector(liftAxis, liftOffset)
               : framePoint(dotFrame, 0, handlesLowerSide ? dotFrame.min.y : dotFrame.max.y, 0).addScaledVector(liftAxis, liftOffset))
         : undefined;
       const liftPlane = state && liftAxis && liftHandlePoint

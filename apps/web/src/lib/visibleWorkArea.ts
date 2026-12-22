@@ -19,3 +19,33 @@ export function visibleWorkArea(element: Element | null, width: number, height: 
   });
   return area;
 }
+
+const contains = (outer: VisibleWorkArea, inner: VisibleWorkArea) =>
+  outer.left <= inner.left && outer.right >= inner.right && outer.top <= inner.top && outer.bottom >= inner.bottom;
+
+/**
+ * The largest rectangles of the workplane that nothing lies over: not the view cube, a bar or the properties panel, each
+ * counted where it really is. What stands below a minimized panel or beside one dragged loose is in view, although
+ * `visibleWorkArea` leaves out the whole side. They overlap one another.
+ */
+export function freeWorkAreas(element: Element | null, width: number, height: number): VisibleWorkArea[] {
+  let areas: VisibleWorkArea[] = [{ left: 0, right: width, top: 0, bottom: height }];
+  if (!element) return areas;
+  const own = element.getBoundingClientRect();
+  element.ownerDocument.querySelectorAll(".camera-controls, .shape-inspector, .view-cube").forEach((panel) => {
+    const rect = panel.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const left = rect.left - own.left;
+    const right = rect.right - own.left;
+    const top = rect.top - own.top;
+    const bottom = rect.bottom - own.top;
+    const pieces = areas.flatMap((area) => {
+      if (left >= area.right || right <= area.left || top >= area.bottom || bottom <= area.top) return [area];
+      return [{ ...area, right: left }, { ...area, left: right }, { ...area, bottom: top }, { ...area, top: bottom }]
+        .filter((piece) => piece.right > piece.left && piece.bottom > piece.top);
+    });
+    // A piece inside another one says nothing new; of two equal ones the first stays.
+    areas = pieces.filter((piece, index) => !pieces.some((other, at) => at !== index && contains(other, piece) && (at < index || !contains(piece, other))));
+  });
+  return areas;
+}
