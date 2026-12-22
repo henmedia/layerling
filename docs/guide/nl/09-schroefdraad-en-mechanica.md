@@ -435,6 +435,8 @@ Voor modelaccu's en motoren heeft de lijst {{ui:port.xt30}}, {{ui:port.xt60}}, {
 
 Voor Anderson Powerpole (PP15, PP30 en PP45) heeft de lijst {{ui:port.powerpole1}} tot {{ui:port.powerpole4}}: de behuizingen naast elkaar geschoven, 7,9 mm per pool, met ruimte voor hun zwaluwstaartlippen en rondom ongeveer 0,25 mm speling - de maten uit de tekening van Anderson.
 
+Voor audio en het front van een behuizing heeft de lijst {{ui:port.audioJack35}} en {{ui:port.rca}}: ronde gaten van 6,0 en 9,93 mm voor paneelbussen die je vastschroeft (M6- en 3/8-32-draad, volgens de tekeningen van Same Sky en Switchcraft). {{ui:port.toslink}} is 10 × 8,7 mm voor de neus van een Toslink-module op de print achter de wand (Toshiba TORX147), met het gat van 3,2 mm voor zijn M3-plaatschroef 10 mm boven het midden, ermee gegroepeerd zoals de gaten van de D-Sub. {{ui:port.button12}} tot {{ui:port.button22}} zijn de ronde gaten die de fabrikanten opgeven voor paneeldrukknoppen: 12,2, 16,2, 19,2 en 22,3 mm.
+
 Hij komt als gat en wijst naar voren. Zet de {{ui:prop.portDepth}} iets groter dan de wand dik is, schuif hem naar de plek van de aansluiting op de printplaat en groepeer hem met de behuizing. Voor een zijwand draai je hem 90° om de verticale as.
 
 ### SBC-borden

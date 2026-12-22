@@ -436,6 +436,8 @@ Untuk bateri dan motor model, senarai ini menyediakan {{ui:port.xt30}}, {{ui:por
 
 Untuk Anderson Powerpole (PP15, PP30 dan PP45), senarai ini menyediakan {{ui:port.powerpole1}} hingga {{ui:port.powerpole4}}: perumah disusun bersebelahan, 7.9 mm bagi setiap kutub, dengan ruang untuk lidah tanggam bajang serta kira-kira 0.25 mm di sekelilingnya - saiz diambil daripada lukisan Anderson.
 
+Untuk audio dan panel hadapan sesebuah sarung, senarai mempunyai {{ui:port.audioJack35}} dan {{ui:port.rca}}: lubang bulat 6.0 dan 9.93 mm untuk bicu panel yang diskru (ulir M6 dan 3/8-32, daripada lukisan Same Sky dan Switchcraft). {{ui:port.toslink}} ialah 10 × 8.7 mm untuk muncung modul Toslink pada papan di belakang dinding (Toshiba TORX147), dengan lubang 3.2 mm untuk skru tap sendiri M3 10 mm di atas tengah, dikumpulkan bersamanya seperti lubang D-Sub. {{ui:port.button12}} hingga {{ui:port.button22}} ialah lubang bulat yang diberikan pengeluar untuk butang tekan panel: 12.2, 16.2, 19.2 dan 22.3 mm.
+
 Ia muncul sebagai lubang yang menghadap ke hadapan. Tetapkan {{ui:prop.portDepth}} sedikit lebih tebal daripada ketebalan dinding, alihkannya ke kedudukan soket pada papan dan kumpulkan bersama kotak. Untuk dinding sisi, putarkannya sebanyak 90° mengelilingi paksi menegak.
 
 ### Papan SBC

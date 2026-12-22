@@ -6,8 +6,9 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
-import { footprintFollowerPatch } from "@/lib/scaleByPercent";
-import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
+import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
@@ -49,7 +50,7 @@ import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/ska
  */
 export const MCP_SHAPE_SETTING_KEYS = [
   "steps", "sides", "bevel", "segments",
-  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "topWidth", "topDepth",
+  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "topWidth", "topDepth",
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
@@ -80,7 +81,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "stairsRise", "stairsRisers", "stairsWidth", "stairsTread", "stairsLanding", "stairsStyle", "stairsPlank", "stairsStringer", "stairsRailing", "stairsRailHeight", "stairsRailThickness",
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "brickType", "brickLength", "brickWidth", "brickPlates", "brickStuds", "brickHollow", "brickScale", "brickPlay", "brickArm",
-  "brailleText", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
+  "brailleText", "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
@@ -942,6 +943,24 @@ export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<Workp
 
 const SNAP_PEG_SIZE_KEYS = ["skadisClearance", "skadisArm", "skadisArmThickness", "skadisTip", "skadisBoard"] as const;
 
+function mcpSkadisKeepingBottom(target: WorkplaneShape, patch: Partial<WorkplaneShape>, sized: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (!Object.keys(sized).length || !shapeIsTurned(target)) return sized;
+  if ("x" in patch || "z" in patch || "elevation" in patch || "rotation" in patch || "rotationX" in patch || "rotationZ" in patch) return sized;
+  const origin: WorkplaneShape = { ...target, x: target.x ?? 0, z: target.z ?? 0 };
+  const withBase = heightPatchKeepingBase(origin, { ...patch, ...sized });
+  const before = worldBoxOfShapes([origin]).min.y;
+  const after = worldBoxOfShapes([{ ...origin, ...withBase } as WorkplaneShape]).min.y;
+  if (!Number.isFinite(before) || !Number.isFinite(after)) return sized;
+  const delta = before - after;
+  if (Math.abs(delta) <= 1e-6) return sized;
+  return {
+    ...sized,
+    ...(withBase.x !== undefined ? { x: withBase.x } : {}),
+    ...(withBase.z !== undefined ? { z: withBase.z } : {}),
+    elevation: cleanNearZero(((withBase.elevation ?? origin.elevation) ?? 0) + delta, 0.0005),
+  };
+}
+
 /**
  * A Nordic Hook with its snap lock is built no smaller than the tongue needs (Discussion #2921): the sizes that have to
  * grow go into the patch, so that a turned hook keeps its lowest point where it was, as with a height typed in.
@@ -952,16 +971,17 @@ export function mcpSkadisSnapLockPatch(target: WorkplaneShape, patch: Partial<Wo
   if (next.kind === "skadis" && normalizeSkadisPart(next.skadisPart) === "snapPeg" && !next.importedMesh && !next.cadBrep && !next.groupedShapes?.length
     && SNAP_PEG_SIZE_KEYS.some((key) => key in patch)) {
     const box = snapPegSize(next);
-    return { ...box, size: resizedShapeSize(box.width, box.depth) };
+    return mcpSkadisKeepingBottom(target, patch, { ...box, size: resizedShapeSize(box.width, box.depth) });
   }
   if (next.kind !== "skadis" || !skadisHasSnapLock(next) || next.importedMesh || next.cadBrep || next.groupedShapes?.length) return {};
   const width = shapeWidth(next);
   const depth = shapeDepth(next);
   const least = skadisSnapLockBox({ ...next, width, depth });
-  return {
+  const sized: Partial<WorkplaneShape> = {
     ...(least.height > next.height + 1e-9 ? { height: least.height } : {}),
     ...(least.width > width + 1e-9 || least.depth > depth + 1e-9 ? { width: least.width, depth: least.depth, size: resizedShapeSize(least.width, least.depth) } : {}),
   };
+  return mcpSkadisKeepingBottom(target, patch, sized);
 }
 
 const SKADIS_BOARD_SWITCH_KEYS = ["skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "skadisScrewSize", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;

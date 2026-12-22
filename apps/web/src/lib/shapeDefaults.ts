@@ -13,7 +13,7 @@ import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "
  * settings, not a property of a body.
  */
 const SHAPE_DEFAULT_FIELDS = [
-  "cornerFillet", "topBottomFillet", "bottomFillet", "roundedBoxQuality", "steps", "sides", "bevel", "segments", "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
+  "cornerFillet", "topBottomFillet", "bottomFillet", "roundedBoxQuality", "steps", "sides", "bevel", "segments", "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "topWidth", "topDepth", "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadDiameter", "threadPitch", "threadClearance",
   "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom", "threadHeadChamfer", "threadDrive", "springTurns",
@@ -41,8 +41,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
   "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth",
-  // Grade 1 English Braille (Discussion #2908).
-  "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
+  // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
+  "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {

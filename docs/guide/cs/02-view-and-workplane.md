@@ -242,6 +242,8 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.holeOpacity}} pod ní určuje, jak hustě se díry kreslí, od 10 do 90 procent. Menší hodnota lépe ukáže, kde se díra dotýká tělesa. Zpočátku je nastavení automatické: 52 procent, nebo 72 se zapnutou volbou {{ui:workspace.strongHoles}}; dvojklik na posuvník ho vrátí zpět.
 
+{{ui:workspace.surfaceOpacityBelow}} zprůhlední pracovní rovinu jen tehdy, když se na ni díváte zespodu: od 100 procent (jako shora) po 0 procent, kdy zůstane jen mřížka. Dvojklik na posuvník vrátí 100.
+
 {{ui:workspace.flushFaces}} určuje, jak se vykreslují plochy ležící ve stejné rovině. {{ui:workspace.flushFacesHatch}} (výchozí) ponechává zobrazení klidné a překrývající se rovinné plochy vybraných těles vůči všem ostatním viditelným tělesům vyznačí diagonálním šrafováním; zakřivené plochy a velmi jemné sítě s více než 20 000 trojúhelníky se přeskakují. {{ui:workspace.flushFacesCalm}} používá stejné malé hloubkové posuny, aby zarovnané plochy děr, vybraných i nevybraných těles zůstaly klidné bez blikání a bez značek. {{ui:workspace.flushFacesFlicker}} hloubkový posun vypne, takže zarovnané plochy blikají (vzhled se liší podle grafické karty a prohlížeče). Platí pro všechny návrhy v tomto prohlížeči.
 
 ### Vzhled: světlo a stíny

@@ -78,7 +78,7 @@ export function precachePaths(relativeFiles) {
  * site's top-level pages.
  */
 export function isGuidePath(path) {
-  if (/^\/(_next|assets|fonts|occt|404)\//.test(path)) return false;
+  if (/^\/(_next|assets|fonts|occt|liblouis|404)\//.test(path)) return false;
   return /^\/[^/]+\/[^/]+\.html$/.test(path) || /^\/[^/]+\/search-index\.json$/.test(path);
 }
 
@@ -288,13 +288,13 @@ async function storedFirst(request, path) {
 
 // Everything else keeps its name across versions; while online it comes fresh
 // from the server, offline or after NAVIGATION_TIMEOUT_MS from the stored copy.
-// manifold.js and manifold.wasm belong together: they always wait for the
+// manifold.js/manifold.wasm and liblouis/ belong together: they always wait for the
 // server while online, so a slow one is never paired with a stored one of
 // another version. A request that timed out is not sent a second time.
 async function networkFirst(request, path) {
   const fresh = fetch(request).catch(() => null);
   let timer;
-  const timeout = path.startsWith("/manifold.")
+  const timeout = path.startsWith("/manifold.") || path.startsWith("/liblouis/")
     ? fresh
     : new Promise((resolve) => {
         timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);

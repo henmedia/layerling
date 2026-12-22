@@ -488,3 +488,10 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
 
 Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
+
+## Pfeil
+
+{{ui:shape.arrow}} ist ein flacher Pfeil, der eine Richtung zeigt, etwa wohin sich ein Knopf dreht. Leg ihn auf eine Fläche und setze ihn erhaben oder vertieft ein wie jede Form.
+
+- Ein gerader Pfeil zeigt entlang seiner Länge; {{ui:prop.arrowHeadWidth}} ist seine Breite. Ein gebogener läuft im Uhrzeigersinn um einen Kreis: {{ui:prop.diameter}} ist der äußere Rand der Spitze, {{ui:prop.arrowAngle}} gibt an, wie weit er herumläuft.
+- {{ui:prop.arrowShaft}} und {{ui:prop.arrowHead}} bestimmen die Form, {{ui:prop.arrowDouble}} setzt eine zweite Spitze und {{ui:prop.arrowReverse}} dreht die Richtung eines gebogenen Pfeils um.

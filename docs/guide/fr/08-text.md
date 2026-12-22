@@ -225,7 +225,7 @@ La ligne reste en place quand vous changez les mots ou la taille des lettres. El
 
 ## Braille
 
-{{ui:shape.braille}} transforme votre texte en dômes de braille anglais intégral (grade 1) conformes à la norme ISO 17049. Saisissez une ou plusieurs lignes dans {{ui:braille.text}} : les signes de majuscule, de chiffre, de lettre après les chiffres et la ponctuation courante sont générés automatiquement, et les caractères absents du tableau sont omis et signalés juste sous le champ.
+{{ui:shape.braille}} transforme votre texte en dômes de braille anglais conformes à la norme ISO 17049. Choisissez {{ui:braille.grade1}} (par défaut, lettre par lettre) ou {{ui:braille.grade2}} (abrégé anglais UEB, chargé à la demande) dans {{ui:braille.grade}}. Saisissez une ou plusieurs lignes dans {{ui:braille.text}} : les signes de majuscule, de chiffre, de lettre après les chiffres et la ponctuation sont générés automatiquement. Vous pouvez aussi coller directement des caractères braille Unicode à 6 points (`U+2800`–`U+283F`, `U+2800` étant une cellule vide) dans les deux degrés, seuls ou mélangés à du texte ordinaire. Les motifs à 8 points (`U+2840`–`U+28FF`) et les autres caractères non pris en charge sont omis et signalés juste sous le champ.
 
 Les réglages démarrent aux valeurs ISO 17049 : 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm d’{{ui:braille.dotSpacing}}, 6,0 mm d’{{ui:braille.cellSpacing}} et 10,0 mm d’{{ui:braille.lineSpacing}}. Si une valeur sort de la plage ISO 17049, un discret rappel apparaît sans bloquer, et {{ui:braille.resetIso}} remet les cinq mesures à la norme.
 

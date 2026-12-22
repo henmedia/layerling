@@ -393,7 +393,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
 | kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
-| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky |
+| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky, tažení výběru z více částí jej zkopíruje |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
 | [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |

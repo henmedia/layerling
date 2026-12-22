@@ -27,7 +27,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
-import { closeSeams, meshIsClosed } from "@/lib/meshSeams";
+import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";

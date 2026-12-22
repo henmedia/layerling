@@ -109,7 +109,7 @@ function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "heig
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
   const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
-  return isParametricPipeClamp(shape) || isParametricClampedSkadis(shape) ? canonicalizeShape(draft) : draft;
+  return isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) ? canonicalizeShape(draft) : draft;
 }
 
 function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
@@ -598,7 +598,7 @@ export function patchWithUniformHeightScale(
       height: merged.height,
     });
   }
-  const scaledFrame = selectionFrameForShapes([{ ...shape, ...merged } as WorkplaneShape], [shape.id]);
+  const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
   if (!scaledFrame) {
     return merged;
   }

@@ -64,7 +64,7 @@ layerling_list_objects({ editorNumber })
 
 - Holes are objects: create a shape with `hole: true` (or set it with `layerling_update_object`), place it, then group it with the body (`layerling_group_objects`) or cut with `layerling_boolean_cut`. Let a hole reach a little past the surface it opens.
 - The object list has folders: `layerling_update_object` with `folder` puts an object into the folder of that name (made by naming it), an empty text takes it out; `layerling_list_objects` and `layerling_read_scene` report `folder`. A folder only orders the list and joins nothing.
-- Build features from the editor's own shapes and tools, not approximations: a thread is `kind: "thread"`, a screw hole `counterbore`/`countersink` with `screwSize`, a hinge `"hinge"`, a socket opening `"port"`, a printable side hole `"teardrop"`, a wall hanger slot `"keyhole"`.
+- Build features from the editor's own shapes and tools, not approximations: a thread is `kind: "thread"`, a screw hole `counterbore`/`countersink` with `screwSize`, a hinge `"hinge"`, a socket opening `"port"`, a printable side hole `"teardrop"`, a direction arrow `"arrow"`, a wall hanger slot `"keyhole"`.
 - Lay parts against each other with `layerling_align_objects`, `layerling_mate_faces` or `layerling_place_on_face` instead of computing positions by hand; check the result with `layerling_list_objects`.
 - After every geometry change read back the numbers (`layerling_list_objects`) and, for anything the user will look at or print, take a picture (see Pictures).
 - If a command fails, call `layerling_inspect_errors` before retrying. For geometry operations that can be expensive, set a larger `timeoutMs` on the tool call.
@@ -117,7 +117,7 @@ Editors, scene, selection
 
 Creating
 - `shape_settings` - settings, orientation and usage notes of a shape kind; call before a kind's first use.
-- `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), `brick`, `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille`, `sketch`.
+- `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), `brick`, `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille` (Grade 1, Grade 2 UEB via `brailleGrade`, or 6-dot Unicode braille `U+2800`–`U+283F`), `sketch`.
 - `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity, `magnets`), `reference_image`.
 - `sweep_sketch`, `loft_sketches`, `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
 - `import_file` (STL, OBJ, 3MF with its slicer paint, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.

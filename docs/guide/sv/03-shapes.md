@@ -489,3 +489,10 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk.
 
 Ramen följer inställningarna. Drar du i ramen eller skriver in en storlek tar delen närmaste hela knoppar och plattor, så den sträcks aldrig och passar fortfarande på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.
+
+## Pil
+
+{{ui:shape.arrow}} är en platt pil som visar en riktning, till exempel åt vilket håll ett vred går. Lägg den på en yta och gör den upphöjd eller försänkt som vilken form som helst.
+
+- En rak pil pekar längs sin längd; {{ui:prop.arrowHeadWidth}} är bredden. En böjd pil går medurs runt en cirkel: {{ui:prop.diameter}} är spetsens ytterkant, {{ui:prop.arrowAngle}} hur långt den går runt.
+- {{ui:prop.arrowShaft}} och {{ui:prop.arrowHead}} bestämmer formen, {{ui:prop.arrowDouble}} lägger till en spets till och {{ui:prop.arrowReverse}} vänder riktningen på en böjd pil.

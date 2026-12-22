@@ -489,3 +489,10 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo.
 
 Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
+
+## Freccia
+
+{{ui:shape.arrow}} è una freccia piatta che indica una direzione, per esempio da che parte gira una manopola. Appoggiala su una faccia e mettila in rilievo o incassata come qualsiasi forma.
+
+- Una freccia dritta punta lungo la sua lunghezza; {{ui:prop.arrowHeadWidth}} è la sua larghezza. Una freccia curva gira in senso orario attorno a un cerchio: {{ui:prop.diameter}} è il bordo esterno della punta, {{ui:prop.arrowAngle}} quanto percorre.
+- {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} ne definiscono la forma, {{ui:prop.arrowDouble}} aggiunge una seconda punta e {{ui:prop.arrowReverse}} inverte il verso di una freccia curva.

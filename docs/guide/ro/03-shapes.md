@@ -489,3 +489,10 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează.
 
 Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
+
+## Săgeată
+
+{{ui:shape.arrow}} este o săgeată plată care arată o direcție, de exemplu în ce parte se rotește un buton. Puneți-o pe o față și faceți-o în relief sau adâncită ca orice formă.
+
+- O săgeată dreaptă arată de-a lungul lungimii; {{ui:prop.arrowHeadWidth}} este lățimea ei. Una curbată merge în sens orar în jurul unui cerc: {{ui:prop.diameter}} este marginea exterioară a vârfului, {{ui:prop.arrowAngle}} cât de departe ajunge.
+- {{ui:prop.arrowShaft}} și {{ui:prop.arrowHead}} dau forma, {{ui:prop.arrowDouble}} adaugă un al doilea vârf, iar {{ui:prop.arrowReverse}} inversează sensul unei săgeți curbate.

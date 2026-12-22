@@ -489,3 +489,10 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj.
 
 Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
+
+## Puščica
+
+{{ui:shape.arrow}} je ploska puščica, ki kaže smer, na primer v katero stran se vrti gumb. Položite jo na ploskev in jo naredite izbočeno ali poglobljeno kot vsako obliko.
+
+- Ravna puščica kaže vzdolž svoje dolžine; {{ui:prop.arrowHeadWidth}} je njena širina. Ukrivljena teče po krogu v smeri urnega kazalca: {{ui:prop.diameter}} je zunanji rob konice, {{ui:prop.arrowAngle}} pa pove, kako daleč sega.
+- {{ui:prop.arrowShaft}} in {{ui:prop.arrowHead}} določata obliko, {{ui:prop.arrowDouble}} doda drugo konico, {{ui:prop.arrowReverse}} pa obrne smer ukrivljene puščice.

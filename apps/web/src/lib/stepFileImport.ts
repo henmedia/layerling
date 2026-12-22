@@ -4,9 +4,9 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * What a STEP file brings: its parts, one body each, with the assemblies each sits in (`tree`), or (`assembly` false)
- * the whole file as one body.
+ * the whole file as one body. `joinedFrom`: how many bodies the file holds, when they were too many for one part each.
  */
-export type StepFileImport = { shapes: WorkplaneShape[]; assembly: boolean; tree?: StepAssemblyLevel[][]; colored?: boolean };
+export type StepFileImport = { shapes: WorkplaneShape[]; assembly: boolean; tree?: StepAssemblyLevel[][]; colored?: boolean; joinedFrom?: number };
 
 /**
  * A STEP file read with the CAD kernel. Several solids in one file, as an assembly from another CAD program: one body

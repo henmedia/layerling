@@ -26,15 +26,6 @@ function resourcesOf(entry: EditorHistoryEntry): EntryResources {
   return result;
 }
 
-/** How many states hold each large part. */
-function referenceCounts(table: readonly EntryResources[]) {
-  const counts = new Map<string, number>();
-  table.forEach(({ resources }) => {
-    resources.forEach((_bytes, key) => counts.set(key, (counts.get(key) ?? 0) + 1));
-  });
-  return counts;
-}
-
 export type HistoryStepSizes = {
   /** What deleting each state alone would free, in bytes: its scene and the large parts only it holds. */
   own: number[];
@@ -42,23 +33,53 @@ export type HistoryStepSizes = {
   total: number;
 };
 
-export function historyStepSizes(entries: readonly EditorHistoryEntry[]): HistoryStepSizes {
-  const table = entries.map(resourcesOf);
-  const counts = referenceCounts(table);
+/** The whole history in bytes, each large part counted once: for the memory bar and large-history notes without building per-step figures. */
+export function historyTotalBytes(entries: readonly EditorHistoryEntry[]): number {
   let total = 0;
-  const counted = new Set<string>();
-  const own = table.map(({ sceneBytes, resources }) => {
+  let counted: Set<string> | null = null;
+  for (let i = 0; i < entries.length; i += 1) {
+    const { sceneBytes, resources } = resourcesOf(entries[i]);
     total += sceneBytes;
-    let bytes = sceneBytes;
+    if (resources.size === 0) continue;
+    counted ??= new Set<string>();
     resources.forEach((size, key) => {
-      if (!counted.has(key)) {
-        counted.add(key);
+      if (!counted!.has(key)) {
+        counted!.add(key);
         total += size;
       }
-      if (counts.get(key) === 1) bytes += size;
     });
-    return bytes;
-  });
+  }
+  return total;
+}
+
+export function historyStepSizes(entries: readonly EditorHistoryEntry[]): HistoryStepSizes {
+  const table = entries.map(resourcesOf);
+  const counts = new Map<string, number>();
+  let total = 0;
+  for (let i = 0; i < table.length; i += 1) {
+    const { sceneBytes, resources } = table[i];
+    total += sceneBytes;
+    if (resources.size > 0) {
+      resources.forEach((size, key) => {
+        const prev = counts.get(key);
+        if (prev === undefined) {
+          counts.set(key, 1);
+          total += size;
+        } else {
+          counts.set(key, prev + 1);
+        }
+      });
+    }
+  }
+  const own = counts.size === 0
+    ? table.map((entry) => entry.sceneBytes)
+    : table.map(({ sceneBytes, resources }) => {
+      let bytes = sceneBytes;
+      resources.forEach((size, key) => {
+        if (counts.get(key) === 1) bytes += size;
+      });
+      return bytes;
+    });
   return { own, total };
 }
 
@@ -67,25 +88,37 @@ export function historyStepSizes(entries: readonly EditorHistoryEntry[]): Histor
  * them, which adding up what each would free alone misses (two steps sharing one mesh free it only together).
  */
 export function historyFreedBytes(entries: readonly EditorHistoryEntry[], indices: Iterable<number>): number {
-  const chosen = new Set([...indices].filter((index) => Number.isInteger(index) && index >= 0 && index < entries.length));
+  const chosen = new Set<number>();
+  for (const index of indices) {
+    if (Number.isInteger(index) && index >= 0 && index < entries.length) chosen.add(index);
+  }
   if (chosen.size === 0) return 0;
-  const table = entries.map(resourcesOf);
-  const counts = referenceCounts(table);
-  const inChosen = new Map<string, number>();
   const sizes = new Map<string, number>();
   let bytes = 0;
   chosen.forEach((index) => {
-    bytes += table[index].sceneBytes;
-    table[index].resources.forEach((size, key) => {
-      inChosen.set(key, (inChosen.get(key) ?? 0) + 1);
+    const { sceneBytes, resources } = resourcesOf(entries[index]);
+    bytes += sceneBytes;
+    resources.forEach((size, key) => {
       if (!sizes.has(key)) sizes.set(key, size);
     });
   });
-  inChosen.forEach((count, key) => {
-    if (count === counts.get(key)) {
-      bytes += sizes.get(key) ?? 0;
+  if (sizes.size === 0) return bytes;
+  for (let index = 0; index < entries.length; index += 1) {
+    if (chosen.has(index)) continue;
+    const { resources } = resourcesOf(entries[index]);
+    if (resources.size === 0) continue;
+    if (sizes.size <= resources.size) {
+      sizes.forEach((_size, key) => {
+        if (resources.has(key)) sizes.delete(key);
+      });
+    } else {
+      resources.forEach((_size, key) => {
+        sizes.delete(key);
+      });
     }
-  });
+    if (sizes.size === 0) return bytes;
+  }
+  sizes.forEach((size) => { bytes += size; });
   return bytes;
 }
 

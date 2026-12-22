@@ -489,3 +489,10 @@ Zaten sahip olduğun yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar: önce 2 × 2 bir blok yazdırın ve elinizdeki bloklarda deneyin. Çok sıkıysa 0,05 artırın; çok gevşekse azaltın.
 
 Çerçeve ayarları izler. Çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.
+
+## Ok
+
+{{ui:shape.arrow}}, bir yönü, örneğin bir düğmenin hangi tarafa döndüğünü gösteren düz bir ok şeklidir. Bir yüzeye yerleştirip diğer şekiller gibi kabartma veya gömme yapın.
+
+- Düz ok uzunluğu boyunca gösterir; {{ui:prop.arrowHeadWidth}} genişliğidir. Kavisli ok bir daire çevresinde saat yönünde ilerler: {{ui:prop.diameter}} ok başının dış kenarıdır, {{ui:prop.arrowAngle}} ne kadar döndüğünü belirler.
+- {{ui:prop.arrowShaft}} ve {{ui:prop.arrowHead}} biçimi belirler, {{ui:prop.arrowDouble}} ikinci bir uç ekler, {{ui:prop.arrowReverse}} ise kavisli okun yönünü tersine çevirir.

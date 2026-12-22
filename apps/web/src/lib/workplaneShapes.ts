@@ -274,7 +274,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1065,6 +1065,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.topRadius === b.topRadius &&
     a.curvedConeTop === b.curvedConeTop &&
     a.curvedConeBend === b.curvedConeBend &&
+    a.arrowStyle === b.arrowStyle &&
+    a.arrowShaft === b.arrowShaft &&
+    a.arrowHead === b.arrowHead &&
+    a.arrowHeadWidth === b.arrowHeadWidth &&
+    a.arrowAngle === b.arrowAngle &&
+    a.arrowDouble === b.arrowDouble &&
+    a.arrowReverse === b.arrowReverse &&
     a.keyholeShank === b.keyholeShank &&
     a.keyholeLip === b.keyholeLip &&
     a.headCrown === b.headCrown &&
@@ -1526,6 +1533,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&
     a.brailleText === b.brailleText &&
+    a.brailleGrade === b.brailleGrade &&
+    a.brailleCells === b.brailleCells &&
     a.brailleDotDiameter === b.brailleDotDiameter &&
     a.brailleDotHeight === b.brailleDotHeight &&
     a.brailleDotSpacing === b.brailleDotSpacing &&

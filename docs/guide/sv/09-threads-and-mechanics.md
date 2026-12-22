@@ -436,6 +436,8 @@ För modellbatterier och motorer innehåller listan {{ui:port.xt30}}, {{ui:port.
 
 För Anderson Powerpole (PP15, PP30 och PP45) finns {{ui:port.powerpole1}} till {{ui:port.powerpole4}} i listan: kåporna staplade bredvid varandra, 7,9 mm per pol, med plats för deras laxstjärtsfjädrar och omkring 0,25 mm runtom – måtten från Andersons ritning.
 
+För ljud och fronten på ett chassi har listan {{ui:port.audioJack35}} och {{ui:port.rca}}: runda hål på 6,0 och 9,93 mm för panelkontakter som skruvas fast (M6- och 3/8-32-gänga, enligt ritningarna från Same Sky och Switchcraft). {{ui:port.toslink}} är 10 × 8,7 mm för nosen på en Toslink-modul på kortet bakom väggen (Toshiba TORX147), med hålet på 3,2 mm för dess självgängande M3-skruv 10 mm ovanför mitten, grupperat med den som D-Subens hål. {{ui:port.button12}} till {{ui:port.button22}} är de runda hål som tillverkarna anger för paneltryckknappar: 12,2, 16,2, 19,2 och 22,3 mm.
+
 Den läggs ut som ett hål, vänd framåt. Ställ in {{ui:prop.portDepth}} något större än väggen är tjock, flytta den dit uttaget sitter på kortet och gruppera den med lådan. För en sidovägg vrider du den 90° kring lodaxeln.
 
 ### SBC-kort

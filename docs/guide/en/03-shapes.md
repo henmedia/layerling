@@ -488,3 +488,10 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
 
 The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
+
+## Arrow
+
+{{ui:shape.arrow}} is a flat arrow for showing a direction, such as which way a knob turns. Lay it on a face and raise or sink it like any shape.
+
+- A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
+- {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.

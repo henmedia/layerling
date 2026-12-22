@@ -489,3 +489,10 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd.
 
 A keret követi a beállításokat. A keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
+
+## Nyíl
+
+A {{ui:shape.arrow}} lapos nyíl, amely irányt mutat, például hogy merre forog egy gomb. Helyezze egy lapra, és tegye kiemelkedővé vagy süllyesztetté, mint bármely alakzatot.
+
+- Az egyenes nyíl a hossza mentén mutat; a {{ui:prop.arrowHeadWidth}} a szélessége. Az ívelt nyíl az óramutató járásával megegyezően fut egy körön: a {{ui:prop.diameter}} a hegy külső széle, a {{ui:prop.arrowAngle}} azt adja meg, meddig ér.
+- A {{ui:prop.arrowShaft}} és a {{ui:prop.arrowHead}} az alakot határozza meg, a {{ui:prop.arrowDouble}} második hegyet ad, a {{ui:prop.arrowReverse}} pedig megfordítja az ívelt nyíl irányát.

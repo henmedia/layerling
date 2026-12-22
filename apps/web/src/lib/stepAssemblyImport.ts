@@ -2,7 +2,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeHexColor, placeColoredParts, type ColoredPart } from "@/lib/coloredImport";
-import { stepBodyColors } from "@/lib/stepColors";
+import { stepColors, stepUnnamedInstances } from "@/lib/stepColors";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
 
 /**
@@ -12,8 +12,15 @@ import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
  * everything into one body and leaves the names behind.
  */
 
-/** More parts than this and the editor's list and the work on each part would drown; the file then comes in as one body. */
+/**
+ * More parts than this and the editor's list and the work on each part would drown; bodies of one colour are then joined
+ * (`joinedLeaves`), as for a circuit board whose chips are hundreds of bodies each (#2959).
+ */
 export const MAX_STEP_ASSEMBLY_PARTS = 400;
+/** More bodies than this are not taken apart at all; the file then comes in as one body. */
+const MAX_STEP_ASSEMBLY_BODIES = 20_000;
+/** The colour of joined bodies the file gives none: in a file of that many, bright stand-in colours would drown its own. */
+export const STEP_UNCOLORED = "#a3a8ad";
 // How deep assemblies may nest, and how many entries of the tree are walked, before the file comes in as one body: a
 // tree that refers back to an assembly it lies in, or empty assemblies shared over and over, never reached the cap on
 // parts and walked until the stack ran out (Antigravity round 34; as threemfImport.ts caps its components).
@@ -65,6 +72,57 @@ export type StepAssemblyResult = {
   tree: StepAssemblyLevel[][];
 };
 
+/**
+ * What an entry is called: the placed instance's name, else the part's own. An instance the file gives no name comes with
+ * its id in the assembly ("5", "NAUO5", listed in `unnamed`), which says less than the part's name does (#2959).
+ */
+export function partName(instance: string | undefined, part: string | undefined, unnamed: ReadonlySet<string>) {
+  const own = (instance ?? "").trim();
+  const general = (part ?? "").trim();
+  return (unnamed.has(own) && general) || own || general;
+}
+
+/** One body of the file before it is meshed: `entry` counts the places in the tree, so two uses of one part differ. */
+type StepLeaf<Shape> = { name: string; entryName: string; entry: number; path: StepAssemblyLevel[]; shape: Shape; matrix: Matrix; color?: string };
+
+/**
+ * Too many bodies for one part each, joined by colour: first those of one entry of the tree (a chip's legs), then, while
+ * they are still too many, those of one assembly, from the innermost out to the whole file. Null when even that leaves
+ * more than `limit`. Each group keeps the order of the file.
+ */
+export function joinedLeafGroups<Shape>(leaves: ReadonlyArray<StepLeaf<Shape>>, limit = MAX_STEP_ASSEMBLY_PARTS): Array<{ name: string; path: StepAssemblyLevel[]; members: Array<StepLeaf<Shape>> }> | null {
+  const grouped = (place: (leaf: StepLeaf<Shape>) => { key: string; name: string; path: StepAssemblyLevel[] }) => {
+    const groups = new Map<string, { name: string; path: StepAssemblyLevel[]; place: string; members: Array<StepLeaf<Shape>> }>();
+    for (const leaf of leaves) {
+      const { key, name, path } = place(leaf);
+      const id = `${key}|${leaf.color ?? ""}`;
+      const group = groups.get(id);
+      if (group) group.members.push(leaf);
+      else groups.set(id, { name, path, place: key, members: [leaf] });
+    }
+    if (groups.size > limit) return null;
+    // Several colours at one place: numbered, as the bodies of one entry are.
+    const perPlace = new Map<string, number>();
+    for (const group of groups.values()) perPlace.set(group.place, (perPlace.get(group.place) ?? 0) + 1);
+    const counted = new Map<string, number>();
+    return [...groups.values()].map(({ name, path, place: key, members }) => {
+      const number = (counted.get(key) ?? 0) + 1;
+      counted.set(key, number);
+      return { name: name && perPlace.get(key)! > 1 ? `${name} ${number}` : name, path, members };
+    });
+  };
+  const byEntry = grouped((leaf) => ({ key: `entry ${leaf.entry}`, name: leaf.entryName, path: leaf.path }));
+  if (byEntry) return byEntry;
+  for (let depth = leaves.reduce((deepest, leaf) => Math.max(deepest, leaf.path.length), 0); depth >= 0; depth -= 1) {
+    const byAssembly = grouped((leaf) => {
+      const path = leaf.path.slice(0, depth);
+      return { key: path.map((level) => level.key).join("/"), name: path[path.length - 1]?.name ?? "", path };
+    });
+    if (byAssembly) return byAssembly;
+  }
+  return null;
+}
+
 /** What the XCAF read brings: the parts of an assembly (`assembly` true, with `tree`), or the file's one body. */
 export type StepXcafImportResult = {
   shapes: WorkplaneShape[];
@@ -72,6 +130,8 @@ export type StepXcafImportResult = {
   tree?: StepAssemblyLevel[][];
   /** A single body whose file gives it a colour: that colour wins over the one chosen in the import window. */
   colored?: boolean;
+  /** How many bodies the file holds, when they were too many for one part each and were joined by colour. */
+  joinedFrom?: number;
 };
 
 /**
@@ -83,7 +143,7 @@ function plainReadDeflection(diagonal: number) {
 }
 
 /**
- * The parts of a STEP file, or null when it holds only one (or too many, or the kernel cannot read its structure) and the
+ * The parts of a STEP file, or null when it holds only one (or far too many, or the kernel cannot read its structure) and the
  * file should come in as one body as before.
  */
 export async function importedShapesFromStepAssembly(fileName: string, buffer: ArrayBuffer): Promise<StepAssemblyResult | null> {
@@ -94,7 +154,7 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
 /**
  * A STEP file read once through the kernel's XCAF document: several solids come in as one body each (`assembly` true),
  * a single one as one body with the colour the file gives it (Antigravity round 17: the plain read lost it, and the file
- * was parsed twice). Null when the file is empty, holds too many parts, or XCAF cannot read it; the caller then reads it
+ * was parsed twice). Null when the file is empty, holds far too many bodies, or XCAF cannot read it; the caller then reads it
  * the plain way.
  */
 export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBuffer): Promise<StepXcafImportResult | null> {
@@ -102,9 +162,10 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   const kernel = occtKernel();
   if (!kernel || typeof kernel.importXCAFFromSTEP !== "function") return null;
   const text = new TextDecoder().decode(buffer);
-  const bodyColors = stepBodyColors(text);
+  const fileColors = stepColors(text);
+  const unnamed = stepUnnamedInstances(text);
   const doc = kernel.importXCAFFromSTEP(text);
-  type Leaf = { name: string; path: StepAssemblyLevel[]; shape: NonNullable<ReturnType<typeof doc.getLabelInfo>["shapeHandle"]>; matrix: Matrix; color?: string };
+  type Leaf = StepLeaf<NonNullable<ReturnType<typeof doc.getLabelInfo>["shapeHandle"]>>;
   const leaves: Leaf[] = [];
   const handles: Array<Leaf["shape"]> = [];
   let assemblies = 0;
@@ -113,7 +174,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   try {
     type Label = ReturnType<typeof doc.getRoots>[number];
     const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set()) => {
-      if (unwalkable || leaves.length > MAX_STEP_ASSEMBLY_PARTS) return;
+      if (unwalkable || leaves.length > MAX_STEP_ASSEMBLY_BODIES) return;
       if ((visits += 1) > MAX_STEP_ASSEMBLY_VISITS || above.size > MAX_STEP_ASSEMBLY_DEPTH) {
         unwalkable = true;
         return;
@@ -125,7 +186,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const targetInfo = referred ? doc.getLabelInfo(target) : info;
       if (referred && targetInfo.shapeHandle) handles.push(targetInfo.shapeHandle);
       const matrix = info.isComponent ? multiply(parent, doc.getLocation(label)) : parent;
-      const name = (info.name || targetInfo.name || "").trim();
+      const name = partName(info.name, targetInfo.name, unnamed);
       const children = doc.getChildren(target);
       if (children.length) {
         if (above.has(target)) {
@@ -141,11 +202,53 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const pieces = bodiesOf(targetInfo.shapeHandle);
       // The colours the file gives the bodies themselves, which the document leaves out; one per body, in their order.
-      const colors = bodyColors.get(targetInfo.name) ?? bodyColors.get(info.name);
+      const colors = fileColors.bodies.get(targetInfo.name) ?? fileColors.bodies.get(info.name);
+      const faces = fileColors.faces.get(targetInfo.name) ?? fileColors.faces.get(info.name);
+      const entry = visits;
       const bodyColor = (index: number) =>
         colors?.length === pieces.length ? colors[index] : colors && new Set(colors).size === 1 ? colors[0] : undefined;
+      const faceColors = faces ? faceColorsOf(pieces, faces) : [];
       pieces.forEach((shape, index) =>
-        leaves.push({ name: pieces.length > 1 && name ? `${name} ${index + 1}` : name, path, shape, matrix, color: color ?? bodyColor(index) }));
+        leaves.push({
+          name: pieces.length > 1 && name ? `${name} ${index + 1}` : name, entryName: name, entry, path, shape, matrix,
+          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]),
+        }));
+    };
+    // The colour that covers most of a body coloured face by face (#2959); undefined when that is the faces without one.
+    const mainFaceColor = (shape: Leaf["shape"], colors: ReadonlyArray<string | undefined> | undefined) => {
+      if (!colors?.length) return undefined;
+      if (new Set(colors).size === 1) return colors[0];
+      const own = kernel.getSubShapes(shape, "face");
+      try {
+        if (own.length !== colors.length) return undefined;
+        const areas = new Map<string | undefined, number>();
+        own.forEach((face, index) => areas.set(colors[index], (areas.get(colors[index]) ?? 0) + Math.abs(kernel.getSurfaceArea(face))));
+        return [...areas].reduce((most, next) => (next[1] > most[1] ? next : most))[0];
+      } finally {
+        // Thousands of faces in a big file: they go at once, not with the document. A kernel that broke says so itself.
+        for (const face of own) {
+          try { kernel.release(face); } catch { /* the error that stopped the read is the one to report */ }
+        }
+      }
+    };
+    // The face colours of each piece: one list per body of the file, or the one list of a surface model of several
+    // shells, each of which became a piece, cut at the shells.
+    const faceColorsOf = (pieces: ReadonlyArray<Leaf["shape"]>, faces: ReadonlyArray<ReadonlyArray<string | undefined> | undefined>) => {
+      if (faces.length === pieces.length) return faces;
+      const [all] = faces;
+      if (faces.length !== 1 || !all) return [];
+      const counts = pieces.map((piece) => kernel.subShapeCount(piece, "face"));
+      if (counts.reduce((sum, count) => sum + count, 0) !== all.length) return [];
+      let from = 0;
+      return counts.map((count) => all.slice(from, (from += count)));
+    };
+    // A mirrored instance (a left part placed as the mirror of the right one) put on as a location keeps its faces as
+    // they were and reads inside out: negative volume, triangles wound inward (Antigravity round 38). It is rebuilt
+    // the right way out; every other instance keeps the location and shares its geometry.
+    const placedLeaf = (leaf: Leaf) => {
+      const placed = stepMatrixMirrors(leaf.matrix) ? kernel.transform(leaf.shape, leaf.matrix) : kernel.located(leaf.shape, leaf.matrix);
+      handles.push(placed);
+      return placed;
     };
     // One entry of the tree can hold several bodies: several solids, or several shells where the file writes its bodies
     // as surface models (#830: 85 entries holding 390 bodies, the screws of a part under one entry). Each becomes a part.
@@ -161,16 +264,30 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       return [shape];
     };
     doc.getRoots().forEach((root) => walk(root, Z_UP_TO_Y_UP, []));
-    if (unwalkable || leaves.length < 1 || leaves.length > MAX_STEP_ASSEMBLY_PARTS) return null;
+    if (unwalkable || leaves.length < 1 || leaves.length > MAX_STEP_ASSEMBLY_BODIES) return null;
+
+    // Too many bodies for one part each: those of one colour go together as one exact compound, each in its place.
+    let joinedFrom: number | undefined;
+    if (leaves.length > MAX_STEP_ASSEMBLY_PARTS) {
+      const groups = joinedLeafGroups(leaves);
+      if (!groups) return null;
+      joinedFrom = leaves.length;
+      leaves.splice(0, leaves.length, ...groups.map(({ name, path, members }, entry): Leaf => {
+        const [first] = members;
+        const base = { name, entryName: name, entry, path, color: first.color };
+        if (members.length === 1) return { ...base, shape: first.shape, matrix: first.matrix };
+        // Bodies of one entry share its placement; those of several are put in their places before they are joined.
+        const together = members.every((member) => member.entry === first.entry);
+        const shape = kernel.makeCompound(together ? members.map((member) => member.shape) : members.map((member) => placedLeaf(member)));
+        handles.push(shape);
+        return { ...base, shape, matrix: together ? first.matrix : translation(0, 0, 0) };
+      }));
+    }
 
     // A leaf in its place, meshed as one triangle soup, and its exact body recentred as the mesh is (x and z centred, the
     // bottom at y = 0), so a STEP export hands it back exactly. Null when it has no triangles.
     const meshed = (leaf: Leaf, single: boolean) => {
-      // A mirrored instance (a left part placed as the mirror of the right one) put on as a location keeps its faces as
-      // they were and reads inside out: negative volume, triangles wound inward (Antigravity round 38). It is rebuilt
-      // the right way out; every other instance keeps the location and shares its geometry.
-      const placed = stepMatrixMirrors(leaf.matrix) ? kernel.transform(leaf.shape, leaf.matrix) : kernel.located(leaf.shape, leaf.matrix);
-      handles.push(placed);
+      const placed = placedLeaf(leaf);
       // One body alone is meshed as finely as the plain read did it; the parts of an assembly as they always were.
       const mesh = single ? kernel.tessellate(placed, plainReadDeflection(boxDiagonal(kernel.getBoundingBox(placed, true)))) : kernel.tessellate(placed);
       if (mesh.triangleCount === 0) return null;
@@ -220,7 +337,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const body = meshed(leaf, false);
       if (!body) continue;
       steps.push(body.step);
-      parts.push({ label: leaf.name || undefined, color: leaf.color, positions: body.positions, normals: body.normals });
+      parts.push({ label: leaf.name || undefined, color: leaf.color ?? (joinedFrom ? STEP_UNCOLORED : undefined), positions: body.positions, normals: body.normals });
       partLeaves.push(leaf);
       tree.push(leaf.path);
     }
@@ -236,7 +353,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
         name: parts[index].label ?? `${baseName} ${index + 1}`,
         importedMesh: { ...shape.importedMesh!, brepStep: steps[index] },
       }));
-    return { shapes, assembly: true, tree };
+    return { shapes, assembly: true, tree, ...(joinedFrom ? { joinedFrom } : {}) };
   } finally {
     handles.forEach((handle) => {
       try { kernel.release(handle); } catch { /* already released with its document */ }

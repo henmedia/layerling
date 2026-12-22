@@ -436,6 +436,8 @@ Para baterias e motores de modelismo, a lista traz {{ui:port.xt30}}, {{ui:port.x
 
 Para Anderson Powerpole (PP15, PP30 e PP45), a lista traz de {{ui:port.powerpole1}} a {{ui:port.powerpole4}}: os invólucros encaixados lado a lado, 7,9 mm por polo, com espaço para suas linguetas rabo de andorinha e cerca de 0,25 mm em toda a volta — medidas do desenho da Anderson.
 
+Para áudio e o painel frontal de um gabinete a lista tem {{ui:port.audioJack35}} e {{ui:port.rca}}: furos redondos de 6,0 e 9,93 mm para conectores de painel que se aparafusam (rosca M6 e 3/8-32, pelos desenhos da Same Sky e da Switchcraft). {{ui:port.toslink}} tem 10 × 8,7 mm para o nariz de um módulo Toslink na placa atrás da parede (Toshiba TORX147), com o furo de 3,2 mm para seu parafuso autoatarraxante M3 10 mm acima do centro, agrupado com ele como os furos do D-Sub. {{ui:port.button12}} a {{ui:port.button22}} são os furos redondos que os fabricantes indicam para botões de painel: 12,2, 16,2, 19,2 e 22,3 mm.
+
 Ela vem como buraco, virada para a frente. Defina {{ui:prop.portDepth}} um pouco maior que a espessura da parede, mova-a para onde o conector fica na placa e agrupe com a caixa. Para uma parede lateral, gire-a 90° em torno do eixo vertical.
 
 ### Placas SBC

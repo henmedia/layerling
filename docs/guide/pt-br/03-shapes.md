@@ -489,3 +489,10 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e teste-o em blocos que você tem. Apertado demais: aumente em 0,05; frouxo demais: diminua.
 
 A caixa segue as configurações. Arrastar a caixa ou digitar um tamanho escolhe os pinos e placas inteiros mais próximos, então a peça nunca estica e continua encaixando em outros blocos. Imprima os blocos com os pinos para cima e sem suportes.
+
+## Seta
+
+{{ui:shape.arrow}} é uma seta plana que mostra uma direção, por exemplo para que lado um botão gira. Coloque-a numa face e deixe-a em relevo ou rebaixada como qualquer forma.
+
+- Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva gira no sentido horário em torno de um círculo: {{ui:prop.diameter}} é a borda externa da ponta, {{ui:prop.arrowAngle}} é quanto ela percorre.
+- {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} adiciona uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.

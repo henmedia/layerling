@@ -242,6 +242,8 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 {{ui:workspace.holeOpacity}}, logo abaixo, define a opacidade das formas de corte entre 10 e 90 por cento. Um valor mais baixo permite ver melhor onde uma forma de corte interseta um sólido. Inicialmente, o valor é automático: 52 por cento, ou 72 com {{ui:workspace.strongHoles}} ativo. Um duplo clique no controlo deslizante repõe o modo automático.
 
+{{ui:workspace.surfaceOpacityBelow}} torna o plano de trabalho mais ténue apenas enquanto o vê de baixo: de 100 por cento (como de cima) até 0 por cento, onde fica só a grelha. Um duplo clique no controlo volta a 100.
+
 {{ui:workspace.flushFaces}} controla como são desenhadas as faces situadas no mesmo plano. {{ui:workspace.flushFacesHatch}} (predefinição) mantém a vista estável e assinala com hachura diagonal as faces planas sobrepostas dos corpos selecionados face a todos os outros corpos visíveis; faces curvas e malhas muito finas com mais de 20 000 triângulos são omitidas. {{ui:workspace.flushFacesCalm}} usa os mesmos pequenos desvios de profundidade para que as faces niveladas de furos, corpos selecionados e não selecionados se mantenham estáveis sem cintilar nem marcas. {{ui:workspace.flushFacesFlicker}} desativa o desvio de profundidade para que as faces niveladas cintilem (o aspeto varia consoante a placa gráfica e o navegador). Aplica-se a todos os projetos neste navegador.
 
 ### Aspeto: iluminação e sombras

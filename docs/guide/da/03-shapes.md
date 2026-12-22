@@ -491,3 +491,10 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den.
 
 Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrelse, tager delen de nærmeste hele knopper og plader, så den aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.
+
+## Pil
+
+{{ui:shape.arrow}} er en flad pil, der viser en retning, for eksempel hvilken vej en knap drejer. Læg den på en flade og lav den hævet eller forsænket som enhver anden form.
+
+- En lige pil peger på langs; {{ui:prop.arrowHeadWidth}} er dens bredde. En buet pil løber med uret rundt om en cirkel: {{ui:prop.diameter}} er spidsens yderkant, {{ui:prop.arrowAngle}} er hvor langt den går rundt.
+- {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} giver endnu en spids, og {{ui:prop.arrowReverse}} vender retningen på en buet pil.

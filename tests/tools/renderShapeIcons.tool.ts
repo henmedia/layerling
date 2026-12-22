@@ -26,6 +26,7 @@ import { createVaseGeometry } from "@/lib/vaseShape";
 import { createTeardropGeometry, teardropHeightForTipAngle } from "@/lib/teardropGeometry";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
+import { createArrowGeometry } from "@/lib/arrowShape";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -708,6 +709,15 @@ describe("palette icons", () => {
       azimuth: 30,
       elevation: 18,
       build: () => createPortGeometry({ width: 31.8, depth: 14, height: 12.5, cornerFillet: 6.25 }),
+    });
+    render({
+      // A curved arrow from above at a slant: the head and the gap show which way it turns (Discussion #2961).
+      name: "apps/web/public/assets/editor/shape-icons-gray/arrow.png",
+      height: 8,
+      lay: false,
+      azimuth: 20,
+      elevation: 52,
+      build: () => createArrowGeometry({ width: 40, depth: 40, height: 8, arrowStyle: "curved", arrowShaft: 7, arrowHead: 14, arrowHeadWidth: 14, arrowAngle: 280 }),
     });
     render({
       // Von eckig auf rund, mit Wand: von oben schraeg, damit die Oeffnung zeigt, was der Uebergang ist (#188).

@@ -7,23 +7,48 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * and the backup's worker for the design content cannot keep it waiting for ever (18).
  */
 
-const inflateCalls = vi.hoisted(() => ({ buffers: [] as number[], packed: [] as number[], consumed: [] as boolean[], running: 0, most: 0 }));
+const inflateCalls = vi.hoisted(() => ({ entries: 0, buffers: [] as number[], packed: [] as number[], running: 0, most: 0 }));
 
 vi.mock("fflate", async (original) => {
   const real = await original<typeof import("fflate")>();
-  return {
-    ...real,
-    inflate: ((data: Uint8Array, options: { size?: number; consume?: boolean }, callback: (error: Error | null, out: Uint8Array) => void) => {
-      inflateCalls.buffers.push(data.buffer.byteLength);
-      inflateCalls.packed.push(data.byteLength);
-      inflateCalls.consumed.push(Boolean(options.consume));
+  type OnData = (error: Error | null, data: Uint8Array, final: boolean) => void;
+  class TrackedAsyncInflate extends real.AsyncInflate {
+    private active = true;
+    constructor(optsOrCb?: unknown, cb?: unknown) {
+      let release = () => {};
+      const wrap = (fn: OnData): OnData => (error, data, final) => {
+        if (error || final) release();
+        fn(error, data, final);
+      };
+      if (typeof optsOrCb === "function") {
+        super(wrap(optsOrCb as OnData));
+      } else {
+        super(optsOrCb as never, typeof cb === "function" ? wrap(cb as OnData) : undefined);
+      }
+      release = () => {
+        if (!this.active) return;
+        this.active = false;
+        inflateCalls.running -= 1;
+      };
+      inflateCalls.entries += 1;
       inflateCalls.running += 1;
       inflateCalls.most = Math.max(inflateCalls.most, inflateCalls.running);
-      return real.inflate(data, options, (error, out) => {
-        inflateCalls.running -= 1;
-        callback(error, out);
-      });
-    }) as typeof real.inflate,
+      const origPush = this.push.bind(this);
+      this.push = (data: Uint8Array, final?: boolean) => {
+        inflateCalls.buffers.push(data.buffer.byteLength);
+        inflateCalls.packed.push(data.byteLength);
+        return origPush(data, final);
+      };
+      const origTerminate = this.terminate.bind(this);
+      this.terminate = () => {
+        release();
+        return origTerminate();
+      };
+    }
+  }
+  return {
+    ...real,
+    AsyncInflate: TrackedAsyncInflate as unknown as typeof real.AsyncInflate,
   };
 });
 
@@ -54,9 +79,9 @@ function projectJson(name: string, padding = 0) {
 }
 
 beforeEach(() => {
+  inflateCalls.entries = 0;
   inflateCalls.buffers = [];
   inflateCalls.packed = [];
-  inflateCalls.consumed = [];
   inflateCalls.running = 0;
   inflateCalls.most = 0;
 });
@@ -68,11 +93,11 @@ describe("#1 a package is unpacked without the whole file going to each worker",
     const archive = zipSync(entries);
     const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]);
     const out = await withLylThumbnail(archive, png);
-    // The seven large entries went off the page: each as a buffer of its own packed size, handed over.
-    expect(inflateCalls.packed).toHaveLength(7);
+    // The seven large entries went off the page: each chunk as a buffer of its own packed size, handed over.
+    expect(inflateCalls.entries).toBe(7);
+    expect(inflateCalls.packed.length).toBeGreaterThanOrEqual(7);
     inflateCalls.packed.forEach((packed, index) => expect(inflateCalls.buffers[index]).toBe(packed));
     expect(inflateCalls.buffers.every((size) => size < archive.byteLength / 4)).toBe(true);
-    expect(inflateCalls.consumed.every(Boolean)).toBe(true);
     expect(inflateCalls.most).toBeLessThanOrEqual(4);
     const files = unzipSync(out);
     for (const [name, bytes] of Object.entries(entries)) expect(files[name]).toEqual(bytes);
@@ -85,8 +110,10 @@ describe("#1 a package is unpacked without the whole file going to each worker",
     const archive = zipSync({ "project.json": projectJson("Card", 2_000_000), "assets/mesh.bin": bigEntry(1) });
     expect(await readLylCardText(archive)).toEqual({ projectName: "Card", description: "" });
     // Only project.json was unpacked, and only its own bytes went to the worker.
-    expect(inflateCalls.packed).toHaveLength(1);
-    expect(inflateCalls.buffers[0]).toBe(inflateCalls.packed[0]);
+    expect(inflateCalls.entries).toBe(1);
+    expect(inflateCalls.packed.length).toBeGreaterThanOrEqual(1);
+    inflateCalls.packed.forEach((packed, index) => expect(inflateCalls.buffers[index]).toBe(packed));
+    expect(inflateCalls.buffers.every((size) => size < archive.byteLength)).toBe(true);
   });
 
   it("still opens a whole design made by the editor, with small and large files", async () => {

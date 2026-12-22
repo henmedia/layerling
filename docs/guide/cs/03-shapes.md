@@ -488,3 +488,10 @@ Pasuje na čepy stavebnicových kostek, které už máš.
 - {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
 
 Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskni výstupky nahoru, bez podpěr.
+
+## Šipka
+
+{{ui:shape.arrow}} je plochá šipka, která ukazuje směr, například kam se točí knoflík. Položte ji na plochu a udělejte ji vystouplou nebo zapuštěnou jako kterýkoli tvar.
+
+- Rovná šipka ukazuje podél své délky; {{ui:prop.arrowHeadWidth}} je její šířka. Zakřivená běží po kružnici po směru hodinových ručiček: {{ui:prop.diameter}} je vnější okraj hrotu a {{ui:prop.arrowAngle}} říká, jak daleko dosahuje.
+- {{ui:prop.arrowShaft}} a {{ui:prop.arrowHead}} určují tvar, {{ui:prop.arrowDouble}} přidá druhý hrot a {{ui:prop.arrowReverse}} obrátí směr zakřivené šipky.

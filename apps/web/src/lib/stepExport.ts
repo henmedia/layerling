@@ -624,6 +624,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
   }
   let solids: ReturnType<Brep["getSolids"]> = [];
   let keep: Array<{ wrapped: unknown }> = [part.shape];
+  let replaced: typeof part.shape | null = null;
   try {
     solids = brep.getSolids(part.shape);
     if (solids.length === 0) return false;
@@ -637,7 +638,10 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     const kernel = occtKernel();
     const id = (part.shape as { wrapped?: { id?: unknown } }).wrapped?.id;
     const wrappedSingleSolid = kept.length === 1 && solids.length === 1 && kernel !== null && typeof id === "number" && !kernel.isSolid(id as ShapeHandle);
-    if (kept.length === solids.length && !wrappedSingleSolid) return false;
+    // Several solids read back from a STEP file (an imported part joined by colour, #2959) come as a compound inside a
+    // compound, and the XCAF writer writes no colour for one: they are put side by side in a compound of their own.
+    const severalSolids = kept.length > 1 && kernel !== null && typeof id === "number" && kernel.getShapeType(id as ShapeHandle) === "compound";
+    if (kept.length === solids.length && !wrappedSingleSolid && !severalSolids) return false;
     // A part with loose shells or faces beside its solids stays whole: the repacked one would have only the solids.
     const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
       const faces = brep.getFaces(shape);
@@ -648,6 +652,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     if (looseFaces) return false;
     if (kept.length === 0) return true;
     const repacked = kept.length === 1 ? kept[0] : brep.compound(kept);
+    if (kept.length > 1) replaced = part.shape;
     part.shape = repacked as typeof part.shape;
     keep = [repacked];
     return false;
@@ -660,6 +665,9 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     for (const solid of solids) {
       if (!kept.has(solid.wrapped)) solid.delete();
     }
+    // The turned copy a compound was made from is the export's own. After its solids: brepjs lets those go with it. A
+    // single solid taken out of its wrapper is one of them, so that wrapper stays.
+    if (replaced) deleteSolid(replaced as unknown as BrepSolid);
   }
 }
 
@@ -704,15 +712,15 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
       try {
         hasOffset = hasStepOffsetGeometry(kernel, local);
         // The volume only lets later steps skip a speck check: a failed reading must not drop the link (0 keeps the check).
-        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch { volume = 0; }
+        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch (error) { throwIfKernelBroken(error); volume = 0; }
       } finally {
         if (occtKernel() === kernel) releaseKernelSince(kernel, checkMark);
       }
       cached = { handle: local, hasOffset, volume };
     } catch (error) {
+      throwIfKernelBroken(error);
       // A body built but not cached would outlive the export on the page's kernel.
       if (local !== undefined && occtKernel() === kernel) releaseKernelHandles(kernel, [local]);
-      throwIfKernelBroken(error);
       cached = { skip: `exact body could not be built: ${error instanceof Error ? error.message : String(error)}` };
     }
     cache.set(part.key, cached);
@@ -1700,7 +1708,11 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     try {
       step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
     } finally {
-      doc.delete();
+      try {
+        doc.delete();
+      } catch {
+        // Already released or kernel faulted; outer catch handles any unwinding error.
+      }
     }
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
@@ -1711,13 +1723,11 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     if (occt && mark !== undefined && occtKernel() === occt) {
       releaseKernelSince(occt, mark);
     } else {
-      for (const cached of importedStepCache.values()) {
-        if (cached && "delete" in cached && typeof (cached as { delete?: () => void }).delete === "function") {
-          (cached as { delete: () => void }).delete();
-        }
-      }
       const kernelNow = occtKernel();
       if (kernelNow) {
+        for (const cached of importedStepCache.values()) {
+          if (cached) deleteSolid(cached);
+        }
         const handles: ShapeHandle[] = [];
         for (const cached of energyChainCache.values()) {
           if (!("skip" in cached)) handles.push(cached.handle);

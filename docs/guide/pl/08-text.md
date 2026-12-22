@@ -225,7 +225,7 @@ Linia zostaje na miejscu, gdy zmieniasz słowa lub wielkość liter. Widać ją 
 
 ## Pismo Braille’a
 
-{{ui:shape.braille}} zamienia tekst na wypukłe kopułki angielskiego pisma Braille’a (stopień 1) zgodne z normą ISO 17049. Wpisz jeden lub więcej wierszy w polu {{ui:braille.text}}: znaki wielkiej litery, cyfr, liter po cyfrach oraz podstawowa interpunkcja są dodawane automatycznie, a znaki spoza tabeli są pomijane i wypisywane pod polem.
+{{ui:shape.braille}} zamienia tekst w wypukłe punkty angielskiego alfabetu Braille'a zgodne z normą ISO 17049. W polu {{ui:braille.grade}} wybierz {{ui:braille.grade1}} (domyślnie, litera po literze) lub {{ui:braille.grade2}} (angielskie skróty UEB, ładowane w razie potrzeby). Wpisz jedną lub więcej linii w {{ui:braille.text}}: znaki wielkich liter, liczb, liter po cyfrach oraz interpunkcja dodawane są automatycznie. W obu stopniach możesz też bezpośrednio wklejać 6-punktowe znaki Unicode Braille (`U+2800`–`U+283F`, gdzie `U+2800` to pusta komórka), samodzielnie lub razem ze zwykłym tekstem. Wzory 8-punktowe (`U+2840`–`U+28FF`) oraz inne nieobsługiwane znaki są pomijane i wymieniane pod polem.
 
 Domyślne wymiary odpowiadają normie ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} oraz 10,0 mm {{ui:braille.lineSpacing}}. Wartość spoza zakresu ISO 17049 wyświetla delikatną wskazówkę bez blokowania, a przycisk {{ui:braille.resetIso}} przywraca wszystkie pięć wartości.
 

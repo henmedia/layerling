@@ -225,7 +225,7 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 
 ## 點字
 
-{{ui:shape.braille}} 可將文字轉換為符合 ISO 17049 標準的英文一級點字球冠凸點。在 {{ui:braille.text}} 中可輸入多行文字；大寫符號、數字符號、數字後的字母還原符號與常用標點會自動產生，表中未收錄的字元會被略過並顯示於欄位下方。
+{{ui:shape.braille}}可將文字轉換為符合 ISO 17049 標準的凸起英語點字。在{{ui:braille.grade}}中可選擇{{ui:braille.grade1}}（預設，逐字母）或{{ui:braille.grade2}}（英語 UEB 縮寫，按需載入）。在{{ui:braille.text}}中輸入一行或多行，系統會自動加上大寫號、數號、數字後的字母號及標點符號。兩個等級皆支援直接貼上 6 點 Unicode 點字字元（`U+2800`–`U+283F`，`U+2800` 為空白方），可單獨使用或與一般文字混排。8 點點字（`U+2840`–`U+28FF`）及其他不支援的字元會被略過並顯示在欄位下方。
 
 預設尺寸遵循 ISO 17049 標準：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。數值超出 ISO 17049 範圍時會顯示溫和提示而不阻擋輸入，按 {{ui:braille.resetIso}} 可一次還原五項標準值。
 

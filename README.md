@@ -43,7 +43,7 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 - **Build the way you know it** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, intersect.
-- **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap or latch, print-in-place hinges, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
+- **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
 - **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags, text along a curve.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
 - **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF.
@@ -577,3 +577,5 @@ layerling is a modified version of SketchForge-3D and is licensed under the **GN
 If you modify layerling and let people use the modified version over a network, section 13 of the licence requires you to
 offer them the corresponding source code. The dashboard carries a **Source** link for exactly that: set
 `NEXT_PUBLIC_SOURCE_CODE_URL` at build time to the public URL of the source your build came from.
+
+Grade 2 English Braille (UEB) translation uses [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (built unchanged to WebAssembly in `apps/web/public/liblouis/`), licensed under the **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; see `apps/web/public/liblouis/COPYING.LESSER`).

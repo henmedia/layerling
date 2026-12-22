@@ -488,3 +488,10 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager.
 
 Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
+
+## Pijl
+
+{{ui:shape.arrow}} is een platte pijl die een richting aangeeft, bijvoorbeeld welke kant een knop op draait. Leg hem op een vlak en zet hem verhoogd of verzonken zoals elke vorm.
+
+- Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
+- {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.

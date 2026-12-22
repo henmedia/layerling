@@ -115,7 +115,7 @@ import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLeng
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
-import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -255,7 +255,7 @@ import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } 
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
-import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
+import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
@@ -382,8 +382,9 @@ import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
-import { BRAILLE_KEYS } from "@/lib/braille";
-import { brailleCreatePatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
+import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -3990,9 +3991,9 @@ export function LayerlingEditor({
     });
   }, []);
   useEffect(() => {
-    // Shift+F1 from anywhere in the editor, also while a field has the focus.
+    // Shift+F1 from anywhere in the editor, also while a field has the focus; not in presentation mode where it hides the popup and blocks clicks.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorKeysHeld()) return;
+      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorEditKeysHeld()) return;
       event.preventDefault();
       toggleInteractiveHelp();
     };
@@ -4711,6 +4712,16 @@ export function LayerlingEditor({
   useEffect(() => onCustomFontsChanged(() => setCustomFontRound((round) => round + 1)), []);
   // A text with a fill mode draws plain until the 2D kernel is there, then again properly (#215).
   useEffect(() => onManifoldReady(() => setCustomFontRound((round) => round + 1)), []);
+  // Grade 2 braille (Discussion #2947): redraw previews when liblouis finishes loading, and preload it as soon as
+  // Grade 2 is the workspace default so new Braille shapes carry their cells immediately on creation.
+  useEffect(() => onLiblouisReady(() => setCustomFontRound((round) => round + 1)), []);
+  useEffect(() => {
+    if (workspaceSettings.shapeCustomizations.braille?.brailleGrade === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Load failure is surfaced when placing, editing or exporting a Grade 2 Braille shape.
+      });
+    }
+  }, [workspaceSettings.shapeCustomizations.braille?.brailleGrade]);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
   const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
@@ -5390,7 +5401,10 @@ export function LayerlingEditor({
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
   // click: the one taken up last wins and puts the other one down.
+  const brailleCruiseReqRef = useRef(0);
   const startCruise = useCallback((asset: ShapeAsset) => {
+    brailleCruiseReqRef.current += 1;
+    const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
     if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
@@ -5442,9 +5456,23 @@ export function LayerlingEditor({
     setPivotPickMode(false);
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
+    if (asset.kind === "braille" && normalizeBrailleGrade(workspaceSettingsRef.current.shapeCustomizations.braille?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().then(
+        () => {
+          if (geometryAbortRef.current?.signal.aborted || brailleCruiseReqRef.current !== brailleCruiseReq) return;
+          setCruiseAsset(asset);
+        },
+        () => {
+          if (geometryAbortRef.current?.signal.aborted || brailleCruiseReqRef.current !== brailleCruiseReq) return;
+          setNotice(t("braille.grade2LoadError"), true);
+        },
+      );
+      return;
+    }
     setCruiseAsset(asset);
-  }, [closeSplit, invalidateCadModifierSession]);
+  }, [closeSplit, invalidateCadModifierSession, setNotice]);
   const stopCruise = useCallback(() => {
+    brailleCruiseReqRef.current += 1;
     if (!cruiseAssetRef.current && !sketchCruisePrimitiveRef.current) return;
     setCruiseAsset(null);
     setSketchCruisePrimitive(null);
@@ -6557,6 +6585,58 @@ export function LayerlingEditor({
     }
     if (limitChanged) syncProjectShapes(shapesRef.current, true);
   }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
+
+  // Grade 2 braille (Discussion #2947): if a project introduces a Grade 2 braille shape without stored cells
+  // (e.g. a hand-edited .lyl, top-level or inside a group), load liblouis on demand and backfill brailleCells in place without adding an undo step.
+  const brailleBackfillFailedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hasMissingGrade2BrailleCells(shapes)) {
+      brailleBackfillFailedKeyRef.current = null;
+      return;
+    }
+    const missingKey = missingGrade2BrailleKey(shapes);
+    if (brailleBackfillFailedKeyRef.current === missingKey) return;
+    let cancelled = false;
+    void loadLiblouis()
+      .then(() => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = null;
+        const nextShapes = fillMissingGrade2BrailleCells(shapesRef.current, canonicalizeShape);
+        if (nextShapes === shapesRef.current) return;
+        shapesRef.current = nextShapes;
+        setShapes(nextShapes);
+        let historyChanged = false;
+        const nextHistory = historyRef.current.map((entry) => {
+          const patchedShapes = fillMissingGrade2BrailleCells(entry.shapes, canonicalizeShape);
+          if (patchedShapes === entry.shapes) return entry;
+          historyChanged = true;
+          const rebuilt = editorHistoryEntry(patchedShapes, entry.selectedIds, entry.notes, entry.placementWorkplane);
+          const openLevels = openGroupHistoryRef.current.get(entry.fingerprint);
+          if (openLevels && rebuilt.fingerprint !== entry.fingerprint) {
+            openGroupHistoryRef.current.set(rebuilt.fingerprint, openLevels);
+          }
+          return {
+            ...rebuilt,
+            ...(entry.plateChange ? { plateChange: entry.plateChange } : {}),
+            ...(entry.at !== undefined ? { at: entry.at } : {}),
+          };
+        });
+        if (historyChanged) {
+          historyRef.current = nextHistory;
+          pruneOpenGroupHistory(nextHistory);
+          setHistory(nextHistory);
+        }
+        syncProjectShapes(nextShapes, false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = missingKey;
+        setNotice(t("braille.grade2LoadError"), true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pruneOpenGroupHistory, setNotice, shapes, syncProjectShapes]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
@@ -8367,7 +8447,9 @@ export function LayerlingEditor({
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
     setSketchActivePointId(null);
-    setSketchSelection({ kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
+    // A lone picture is selected as one, so its settings show for the copy as they did for the original.
+    const loneImage = pasted.imageIds.length === 1 && !pasted.pointIds.length && !pasted.segmentIds.length ? pasted.imageIds[0] : null;
+    setSketchSelection(loneImage ? { kind: "image", id: loneImage } : { kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
   }, [commitSketchProfile, sketchProfile]);
 
   // Alt and a drag (Discussion #2951): the copy lands where it was let go.
@@ -9068,6 +9150,7 @@ export function LayerlingEditor({
 
   const addShape = useCallback(
     (asset: ShapeAsset, point?: PlacementPoint, onFace?: PlacementWorkplane, sunk?: boolean) => {
+      brailleCruiseReqRef.current += 1;
       setCruiseAsset(null);
       // Put in from the library, by a click, a drag or set down where it was carried: "Recently used" (#1170).
       storeRecentShape(asset.id);
@@ -9170,17 +9253,35 @@ export function LayerlingEditor({
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
       // The roof (#1931) takes the polygon's defaults with three sides and is set down lying on one flat side.
-      const shape = makeShapeFromAsset(asset, undefined, withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay()))));
+      const customization = withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay())));
       // Dropped on a body's face, the shape lies on that face; otherwise on the current workplane.
       const workplane = onFace ?? placementWorkplane;
-      const nextShape = prepareNewShape(asset, {
-        ...shape,
-        // Put in without a spot, it lands on the active build plate (#456).
-        ...placementPatchForNewShape(shape, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
-      });
-      commitShapes([...shapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      const placeMadeShape = (base: WorkplaneShape, currentShapes: WorkplaneShape[]) => {
+        const nextShape = prepareNewShape(asset, {
+          ...base,
+          // Put in without a spot, it lands on the active build plate (#456).
+          ...placementPatchForNewShape(base, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
+        });
+        commitShapes([...currentShapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      };
+      if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+        void loadLiblouis().then(
+          () => {
+            if (geometryAbortRef.current?.signal.aborted) return;
+            const shape = makeShapeFromAsset(asset, undefined, customization);
+            placeMadeShape(shape, shapesRef.current);
+          },
+          () => {
+            if (geometryAbortRef.current?.signal.aborted) return;
+            setNotice(t("braille.grade2LoadError"), true);
+          },
+        );
+        return;
+      }
+      const shape = makeShapeFromAsset(asset, undefined, customization);
+      placeMadeShape(shape, shapes);
     },
-    [buildPlates, commitShapes, placementWorkplane, shapes],
+    [buildPlates, commitShapes, placementWorkplane, setNotice, shapes],
   );
 
   /** Sets the parts picked up with C down on the face (or the workplane) that was clicked, as one step. */
@@ -10064,19 +10165,19 @@ export function LayerlingEditor({
   const openHistoryView = useCallback(() => {
     if (projectInteractionActiveRef.current || sketchActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
-      return;
+      return false;
     }
     // A group being built again by Done waits for it (Antigravity round 38).
     if (openGroupBusyRef.current) {
       setNotice(t("group.busy"));
-      return;
+      return false;
     }
     flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
     flushPendingNoteCommitRef.current();
     if (historyRef.current.length <= 1) {
       setNotice(t("status.historyViewEmpty"));
-      return;
+      return false;
     }
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
@@ -10141,12 +10242,14 @@ export function LayerlingEditor({
     setFaceSketchPick(false);
     setWorkplaneMode(false);
     setTopPanel(null);
+    // Clicking the memory bar or a notice on the Sketch tab (with no sketch open) would otherwise lock the editor without rendering HistoryViewOverlay.
+    setToolbarMode("geometry");
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
+    return true;
   }, [closeSplit, flushPendingInteractionHistory, invalidateCadModifierSession]);
   openHistoryStepListRef.current = () => {
-    requestHistoryStepList();
-    openHistoryView();
+    if (openHistoryView()) requestHistoryStepList();
   };
   // The memory bar's click: the same list of steps with their sizes as the large-history note's button. Already looking
   // back, the view stays at the step shown: opening it again would jump the slider back to the current state.
@@ -10172,15 +10275,21 @@ export function LayerlingEditor({
   const [historyBytes, setHistoryBytes] = useState(0);
   const [browserStorage, setBrowserStorage] = useState<BrowserStorageUse | null>(null);
   const historyBytesCountRef = useRef<{ entries: readonly EditorHistoryEntry[]; total: number } | null>(null);
+  const historyBytesProjectRef = useRef<string | undefined>(projectId);
   const countHistoryBytes = useCallback(() => {
     const entries = historyRef.current;
     const counted = historyBytesCountRef.current;
     if (counted && counted.entries === entries) return counted.total;
-    const total = historyStepSizes(entries).total;
+    const total = historyTotalBytes(entries);
     historyBytesCountRef.current = { entries, total };
     return total;
   }, []);
   useEffect(() => {
+    if (historyBytesProjectRef.current !== projectId) {
+      historyBytesProjectRef.current = projectId;
+      historyBytesCountRef.current = null;
+      setHistoryBytes(0);
+    }
     // A slow answer to an earlier question must not overwrite a newer one.
     let outdated = false;
     const timer = window.setTimeout(() => {
@@ -17805,15 +17914,30 @@ export function LayerlingEditor({
   }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
 
   /**
-   * A socket with screw holes (D-Sub 9) chosen for an opening: the opening takes it, and it and its
-   * two screw holes become one group in its place, selected, in one step to undo.
+   * A socket with screw holes (D-Sub 9, Toslink) chosen for an opening: the opening takes it, and it and its
+   * screw holes become one group in its place, selected, in one step to undo.
    */
   const choosePortPresetWithScrewHoles = useCallback((patch: Partial<WorkplaneShape>) => {
-    const port = selectedShapes.length === 1 ? selectedShape : null;
-    if (!port || bodyLocked(port) || !shapesRef.current.some((shape) => shape.id === port.id)) return;
-    const group = portWithScrewHolesGroup(canonicalizeShape({ ...port, ...patch }));
-    if (!group) return;
-    commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? group : shape)), group.id, t("status.portScrewHolesAdded"));
+    // As it is now, not as last drawn: a slider being dragged sends one change after the other.
+    const port = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
+    if (!port || bodyLocked(port)) return;
+    // The socket's group (D-Sub 9, Toslink) selected: its panel shows the opening's settings (#2950), and a change
+    // builds it again - with the new socket's screw holes, or as the opening alone. An opening that just left its
+    // group during a drag, its panel not yet redrawn, takes the next value here too. Either way it keeps its id,
+    // so the selection, a note on it and a slider being dragged stay on it.
+    const opening = port.kind === "port" ? canonicalizeShape({ ...port, ...patch }) : null;
+    const group = opening ? portWithScrewHolesGroup(opening) : null;
+    const changed = !opening ? changedPortOfScrewHoleGroup(port, patch) : group ? canonicalizeShape({ ...group, id: port.id }) : opening;
+    if (!changed) return;
+    const next = shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape));
+    // While a value is dragged or typed it is one step to undo, written when it ends, as with updateShape.
+    if (projectInteractionActiveRef.current) {
+      interactionHistoryChangedRef.current = true;
+      shapesRef.current = next;
+      setShapes(next);
+      return;
+    }
+    commitShapes(next, changed.id, group ? t("status.portScrewHolesAdded") : undefined);
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
@@ -21802,6 +21926,13 @@ export function LayerlingEditor({
           if (shape.kind === "brick") shape = { ...shape, ...brickCreatePatch(shape, { width: requestedWidth, depth: requestedDepth, height: requestedHeight }) };
           // Braille keeps ISO 17049 dots untouched; an optional size adjusts plate width, depth or thickness independently.
           if (shape.kind === "braille") {
+            if (normalizeBrailleGrade(shape.brailleGrade) === "grade2") {
+              const brailleProjectId = projectInfoRef.current.projectId;
+              await loadLiblouis();
+              if (projectInfoRef.current.projectId !== brailleProjectId) {
+                throw new Error("The project changed while creating the shape");
+              }
+            }
             shape = {
               ...shape,
               ...brailleCreatePatch(shape, {
@@ -21905,9 +22036,9 @@ export function LayerlingEditor({
           shape = canonicalizeShape({ ...shape, ...restingPatchWithOwnTurn(shape, { x, z }, elevation, libraryAssetTurnX(roofAsset), mcpNumber(params.rotation, 0), mcpNumber(params.rotationZ, 0)) });
         }
         const committedShape = canonicalizeShape(bakeShapeTransformIntoMesh(shape));
-        // A D-Sub opening comes grouped with its two screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.
+        // A D-Sub or Toslink opening comes grouped with its screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.
         const withScrewHoles = committedShape.kind === "port" && params.portScrewHoles !== false ? portWithScrewHolesGroup(committedShape) : null;
-        if (committedShape.kind === "port" && params.portScrewHoles === true && !withScrewHoles) throw new Error("portScrewHoles needs a port opening whose socket has screw holes (portPreset dsub9)");
+        if (committedShape.kind === "port" && params.portScrewHoles === true && !withScrewHoles) throw new Error("portScrewHoles needs a port opening whose socket has screw holes (portPreset dsub9 or toslink)");
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...committedShape, depth: shapeDepth(committedShape) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(committedShape.kind === "gridfinity" && gridfinityPlan({ ...committedShape, depth: shapeDepth(committedShape) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(committedShape.kind === "gridfinity" && gridfinitySwapLabels({ ...committedShape, depth: shapeDepth(committedShape) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
@@ -22147,6 +22278,9 @@ export function LayerlingEditor({
         // Merkmalsfeld: Seitenzahl, Kegelradien, Zahnrad, Gewinde, Feder,
         // Beschriftung. Was die Art gar nicht kennt, faellt dabei weg.
         const shapeParams = target.kind === "thread" ? mcpThreadSizeParams(params, threadSettings(target).profile, threadSettings(target).taper, threadStandardSize(threadSettings(target))) : params;
+        if ((params.portClearance !== undefined || params.portProfile !== undefined) && portOfScrewHoleGroup(target)) {
+          throw new Error("This port opening is grouped with its screw holes: ungroup it first (ungroup_objects), then change portClearance or portProfile on the opening.");
+        }
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];
@@ -22381,6 +22515,17 @@ export function LayerlingEditor({
           // braillePlateWidth/Depth 0 resets that axis back to automatic (grid + 2 * brailleMargin); normalizeShapeCustomizations maps 0 to undefined and omits it above.
           if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
           if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;
+          if (normalizeBrailleGrade(patch.brailleGrade ?? target.brailleGrade) === "grade2") {
+            const brailleProjectId = projectInfoRef.current.projectId;
+            await loadLiblouis();
+            if (projectInfoRef.current.projectId !== brailleProjectId) {
+              throw new Error("The project changed while updating the object");
+            }
+            const liveBraille = findShape(target.id);
+            if (!liveBraille || (liveBraille.locked && params.locked !== false)) {
+              throw new Error("The object changed while updating");
+            }
+          }
           // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
           Object.assign(patch, brailleUpdatePatch(target, patch));
         }
@@ -26988,7 +27133,16 @@ export function LayerlingEditor({
         // ids are a selection, written as the export window writes one: only the loose holes that reach it, and the lot
         // moved onto the first plate when it all stands on a later one (Antigravity round 35).
         const scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
-        const { visible, hiddenNote } = visibleExportShapes(scoped);
+        const { visible: rawVisible, hiddenNote } = visibleExportShapes(scoped);
+        let visible = rawVisible;
+        if (hasMissingGrade2BrailleCells(visible)) {
+          try {
+            await loadLiblouis();
+            visible = fillMissingGrade2BrailleCells(visible);
+          } catch {
+            throw new Error(t("braille.grade2LoadError"));
+          }
+        }
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
         if (format === "step") {
@@ -27705,7 +27859,18 @@ export function LayerlingEditor({
     const selectionScoped = source.selection;
     // Ausgeblendetes bleibt draussen, wie bei vergleichbaren Programmen: ein beiseitegelegtes
     // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    let sourceShapes = rawSourceShapes;
+    if (hasMissingGrade2BrailleCells(sourceShapes)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+      } catch {
+        if (plateRun) plateRun.failed = true;
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     const exportable = sourceShapes.filter((shape) => !shape.hole && !isNonSolidShape(shape));
     if (exportable.length === 0) {
       setNotice(hiddenNote ? t("status.exportOnlyHidden") : selectionScoped ? t("status.selectSolidBeforeExport") : t("status.addSolidBeforeExport"));
@@ -27946,7 +28111,16 @@ export function LayerlingEditor({
     const scopedShapes = source.selection
       ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
       : source.shapes;
-    const { visible, hiddenNote } = visibleExportShapes(scopedShapes);
+    const { visible: rawVisible, hiddenNote } = visibleExportShapes(scopedShapes);
+    let visible = rawVisible;
+    if (hasMissingGrade2BrailleCells(visible)) {
+      try {
+        await loadLiblouis();
+        visible = fillMissingGrade2BrailleCells(visible);
+      } catch {
+        throw new Error(t("braille.grade2LoadError"));
+      }
+    }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await import("@/lib/drawingExport");
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
@@ -28004,7 +28178,17 @@ export function LayerlingEditor({
     if (stepExporting || stepExportRunningRef.current) {
       return;
     }
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    let sourceShapes = rawSourceShapes;
+    if (hasMissingGrade2BrailleCells(sourceShapes)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+      } catch {
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     if (sourceShapes.length === 0 && hiddenNote) {
       setNotice(t("status.exportOnlyHidden"));
       return;
@@ -30662,7 +30846,7 @@ export function LayerlingEditor({
             onRemoveNote={sketchNotes.remove}
             fromMiddle={sketchFromMiddle}
             onAddPrimitive={addSketchPrimitive}
-            cruisePrimitive={sketchCruisePrimitive}
+            cruisePrimitive={presentationOn ? null : sketchCruisePrimitive}
             primitiveOptions={sketchShapeOptions}
             onAddArc={addSketchArc}
             onFreehandStroke={addSketchFreehand}
@@ -30810,13 +30994,13 @@ export function LayerlingEditor({
           initialSnap={snapGrid}
           initialWorkspace={workspaceSettings}
           workspaceSettingsKey={projectId ?? "local-workplane"}
-          cruiseAsset={historyViewState ? null : cruiseAsset}
-          carryIds={historyViewState ? null : carryIds}
+          cruiseAsset={historyViewState || presentationOn ? null : cruiseAsset}
+          carryIds={historyViewState || presentationOn ? null : carryIds}
           onCarryDrop={dropCarried}
           onCancelCruise={stopCruise}
           onAddShape={addShape}
-          onDropMyShape={historyViewState ? undefined : (id, point) => void insertMyShape(id, point).catch(noticeError)}
-          onDropFiles={historyViewState ? undefined : (files) => void dropFiles(files)}
+          onDropMyShape={historyViewState || presentationOn ? undefined : (id, point) => void insertMyShape(id, point).catch(noticeError)}
+          onDropFiles={historyViewState || presentationOn ? undefined : (files) => void dropFiles(files)}
           onMakeFitTest={() => void placeFitTest()}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
@@ -30827,7 +31011,7 @@ export function LayerlingEditor({
           onMirrorPreviewClear={clearMirrorPreview}
           onMirrorSelection={mirrorSelectionAcross}
           onSelectShape={selectShape}
-          onShapeContextMenu={historyViewState ? undefined : openShapeContextMenu}
+          onShapeContextMenu={historyViewState || presentationOn ? undefined : openShapeContextMenu}
           highlightIds={clearanceHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
@@ -30894,7 +31078,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
-          onPortPresetWithScrewHoles={selectedShapes.length === 1 && selectedShape?.kind === "port" && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
+          onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}
@@ -31032,7 +31216,7 @@ export function LayerlingEditor({
           />
         )}
       </div>
-      {shapeContextMenu && toolbarMode === "geometry" ? (
+      {shapeContextMenu && toolbarMode === "geometry" && !presentationOn ? (
         <ShapeContextMenu
           x={shapeContextMenu.x}
           y={shapeContextMenu.y}

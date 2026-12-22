@@ -56,7 +56,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
   { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
-  { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
+  { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|snap peg|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
   // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
   { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
   { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids/i, key: "error.solidNotValid" },
@@ -160,7 +160,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /SVG contains only open strokes/i, key: "error.svgOpenStrokes" },
   { pattern: /SVG has no (readable|filled)/i, key: "error.svgNoPaths" },
   { pattern: /SVG is not valid XML/i, key: "error.svgInvalidXml" },
-  { pattern: /Mesh does not contain complete triangles|Mesh contains non-finite/i, key: "error.meshBroken" },
+  { pattern: /Mesh does not contain complete triangles|(?:Mesh|3MF export) contains (?:a )?non-finite/i, key: "error.meshBroken" },
   { pattern: /is too complex \(\d+ triangles/i, key: "error.meshTooComplex" },
   // Too many triangles for hollowing or edge treatment (LayerlingEditor prepareCadModifierForMcp); a vase is told its own way (#1153).
   { pattern: /This vase has (\d+) triangles; .*? stop at (\d+)/, key: "status.vaseTooDense", values: (m) => denseTriangleCounts(m) },

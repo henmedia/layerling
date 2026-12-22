@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Manifold, ManifoldToplevel, Vec2 } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brailleLayout, brailleSettings, type BrailleFields, type BrailleLayout } from "@/lib/braille";
+import { brailleLayout, brailleSettings, translateGrade2SyncIfLoaded, type BrailleFields, type BrailleLayout } from "@/lib/braille";
 
 /*
  * Display and boolean mesh for the Braille shape (braille.ts).
@@ -227,22 +227,31 @@ export function brailleTriangles(shape: Sized): Float32Array {
   }
   let base: Float32Array;
   if (runtime) {
-    let byKey = brailleCache.get(runtime);
-    if (!byKey) {
-      byKey = new Map();
-      brailleCache.set(runtime, byKey);
-    }
-    const key = JSON.stringify(settings);
-    let cached = byKey.get(key);
-    if (cached !== undefined) {
-      byKey.delete(key);
-      byKey.set(key, cached);
+    // A Grade 2 shape without stored brailleCells falls back to Grade 1 before liblouis loads; never cache that
+    // transient fallback under settings alone, or later calls after liblouis loads keep returning the Grade 1 mesh.
+    const unresolvedGrade2 = settings.brailleGrade === "grade2" && settings.brailleCells === undefined;
+    const liveGrade2Cells = unresolvedGrade2 ? translateGrade2SyncIfLoaded(settings.brailleText)?.cells : undefined;
+    if (unresolvedGrade2 && liveGrade2Cells === undefined) {
+      base = manifoldTriangles(runtime, settings) ?? directBrailleTriangles(layout);
     } else {
-      cached = manifoldTriangles(runtime, settings);
-      byKey.set(key, cached);
-      while (byKey.size > BRAILLE_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      let byKey = brailleCache.get(runtime);
+      if (!byKey) {
+        byKey = new Map();
+        brailleCache.set(runtime, byKey);
+      }
+      const cacheSettings = liveGrade2Cells !== undefined ? { ...settings, brailleCells: liveGrade2Cells } : settings;
+      const key = JSON.stringify(cacheSettings);
+      let cached = byKey.get(key);
+      if (cached !== undefined) {
+        byKey.delete(key);
+        byKey.set(key, cached);
+      } else {
+        cached = manifoldTriangles(runtime, cacheSettings);
+        byKey.set(key, cached);
+        while (byKey.size > BRAILLE_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      }
+      base = cached ?? directBrailleTriangles(layout);
     }
-    base = cached ?? directBrailleTriangles(layout);
   } else {
     base = directBrailleTriangles(layout);
   }
