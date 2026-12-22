@@ -83,7 +83,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, CAMERA_FOV, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, CAMERA_FOV, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, orthographicZoomRange, cameraMaxDistanceOf, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -4748,6 +4748,10 @@ export function WorkplaneViewport({
     if (state.camera instanceof THREE.OrthographicCamera && found.halfHeight !== null) {
       const canvas = state.renderer.domElement;
       updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), found.halfHeight);
+      // The zoom limits follow the restored height, or the ones from the presentation would cut the zoom off.
+      const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
+      state.controls.minZoom = range.min;
+      state.controls.maxZoom = range.max;
     }
     setOrthographicView(found.halfHeight !== null);
     state.focusReach = found.reach;
