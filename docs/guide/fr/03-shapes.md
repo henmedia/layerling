@@ -211,6 +211,8 @@ La forme est-elle un corps haut et vertical plutôt qu'une plaque plate ? Active
 
 La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Active {{ui:inspector.wrapFullCircle}} : layerling prend alors le diamètre dans la longueur de la forme, et les deux bouts se rejoignent en un anneau fermé. Un diamètre saisi à la main y laisserait une fente fine comme un cheveu.
 
+Plusieurs formes peuvent être enroulées ensemble, comme les couches de couleur d'une lithophanie ou les lettres d'une enseigne : sélectionnez-les toutes et ouvrez {{ui:inspector.wrapCylinder}}. Elles tournent autour d'un axe commun, et chacune garde sa couleur, sa place et sa distance au mur. Annuler les remet toutes à plat. Dissociez d'abord un lot.
+
 Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.
 
 Une forme déjà enroulée est un maillage de la pièce enroulée et ne peut pas être enroulée une deuxième fois : annulez l'enroulement, ou enroulez à nouveau l'original plat avec un autre diamètre.

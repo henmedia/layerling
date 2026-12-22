@@ -211,6 +211,8 @@ Czy kształt to wysoka, pionowa bryła, a nie płaska płyta? Włącz {{ui:inspe
 
 Kształt ma obiec dokładnie raz dookoła, jako pierścień albo opaska? Włącz {{ui:inspector.wrapFullCircle}}: layerling weźmie wtedy średnicę z długości kształtu, a oba końce połączą się w jeden zamknięty pierścień. Średnica wpisana ręcznie zostawiłaby tam szczelinę cienką jak włos.
 
+Kilka kształtów można owinąć razem, na przykład kolorowe warstwy litofanii albo litery szyldu: zaznacz wszystkie i otwórz {{ui:inspector.wrapCylinder}}. Biegną wokół wspólnej osi, a każdy zachowuje swój kolor, miejsce i odległość od ścianki. Cofnięcie kładzie wszystkie znów na płasko. Zestaw trzeba najpierw rozgrupować.
+
 Dopóki karta jest otwarta, przezroczysty niebieski walec pokazuje średnicę i miejsce, w którym stanie kształt, za kształtem. Podąża za suwakiem i przełącznikami. To tylko pomoc dla oka i nigdy nie jest częścią modelu.
 
 Kształtu, który jest już owinięty, nie da się owinąć ponownie, bo jest siatką owiniętego obiektu. Cofnij owinięcie albo owiń jeszcze raz płaski oryginał z inną średnicą.

@@ -211,6 +211,8 @@ Er formen en høy, oppreist kropp og ikke en flat plate? Slå på {{ui:inspector
 
 Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {{ui:inspector.wrapFullCircle}}: Da tar layerling diameteren fra formens lengde, og begge endene blir til én lukket ring. En diameter skrevet inn for hånd ville etterlate en hårfin sprekk der.
 
+Flere former kan vikles sammen, for eksempel fargelagene i en litofani eller bokstavene på et skilt: velg alle og åpne {{ui:inspector.wrapCylinder}}. De går rundt én felles akse, og hver form beholder fargen, plassen og avstanden til veggen. Angre legger alle flatt igjen. En bunt må løses opp først.
+
 Så lenge kortet er åpent, viser en gjennomsiktig blå sylinder diameteren og hvor formen kommer til å stå, bak formen. Den følger glideren og bryterne. Den er bare en hjelp for øyet og aldri en del av modellen.
 
 En form som allerede er viklet, er et nett av det viklede og kan ikke vikles en gang til: angre viklingen, eller vikle den flate originalen en gang til med en annen diameter.

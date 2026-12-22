@@ -211,6 +211,8 @@ Para un grabado, activa {{ui:inspector.wrapInward}}: el grosor se mete entonces 
 
 ¿Debe la forma dar exactamente una vuelta, como un anillo o una banda? Activa {{ui:inspector.wrapFullCircle}}: layerling toma entonces el diámetro de la longitud de la forma, y los dos extremos se unen en un anillo cerrado. Un diámetro escrito a mano dejaría ahí una ranura fina como un pelo.
 
+Se pueden envolver varias formas juntas, como las capas de color de una litofanía o las letras de un letrero: selecciónalas todas y abre {{ui:inspector.wrapCylinder}}. Giran alrededor de un eje común, y cada una conserva su color, su lugar y su distancia a la pared. Deshacer las deja todas planas otra vez. Un conjunto hay que desagruparlo antes.
+
 Mientras la tarjeta está abierta, un cilindro azul transparente muestra el diámetro y dónde quedará la forma, detrás de ella. Sigue el deslizador y los interruptores. Es solo una ayuda visual y nunca forma parte del modelo.
 
 Una forma ya envuelta es una malla del resultado y no se puede volver a envolver: deshaz el envoltorio o vuelve a envolver el original plano con otro diámetro.

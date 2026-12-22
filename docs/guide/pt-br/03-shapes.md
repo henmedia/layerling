@@ -211,6 +211,8 @@ A forma é um corpo alto e vertical, e não uma placa plana? Ative {{ui:inspecto
 
 A forma deve dar exatamente uma volta, como um anel ou uma faixa? Ative {{ui:inspector.wrapFullCircle}}: o layerling tira então o diâmetro do comprimento da forma, e as duas pontas se unem em um anel fechado. Um diâmetro digitado à mão deixaria ali uma fresta fina como um fio de cabelo.
 
+Várias formas podem ser envolvidas juntas, como as camadas de cor de uma litofania ou as letras de uma placa: selecione todas e abra {{ui:inspector.wrapCylinder}}. Elas giram em torno de um eixo comum, e cada uma mantém sua cor, seu lugar e sua distância da parede. Desfazer deixa todas planas de novo. Um conjunto precisa ser desagrupado antes.
+
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma vai ficar, atrás dela. Ele acompanha o controle deslizante e as chaves. É só uma ajuda visual e nunca faz parte do modelo.
 
 Uma forma que já está envolvida é uma malha do objeto envolvido e não pode ser envolvida de novo: desfaça o envolvimento, ou envolva o original plano mais uma vez com outro diâmetro.

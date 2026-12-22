@@ -232,7 +232,7 @@ async function callTool(name, args) {
     case "layerling_split_objects":
       return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true ? 240000 : 90000);
     case "layerling_wrap_around_cylinder":
-      return bridgeCommand("wrap_around_cylinder", args, 45000);
+      return bridgeCommand("wrap_around_cylinder", args, 120000);
     case "layerling_take_rotation_as_zero":
       return bridgeCommand("take_rotation_as_zero", args, 45000);
     case "layerling_texture_surface":

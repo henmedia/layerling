@@ -213,6 +213,8 @@ Er formen en høj, opretstående krop og ikke en flad plade? Slå {{ui:inspector
 
 Skal formen gå præcis én gang rundt, som en ring eller et bånd? Slå {{ui:inspector.wrapFullCircle}} til: Så tager layerling diameteren fra formens længde, og begge ender samles til én lukket ring. En diameter tastet ind i hånden ville efterlade en hårfin sprække der.
 
+Flere former kan vikles sammen, for eksempel farvelagene i en litofani eller bogstaverne på et skilt: markér dem alle, og åbn {{ui:inspector.wrapCylinder}}. De går rundt om én fælles akse, og hver form beholder sin farve, sin plads og sin afstand til væggen. Fortryd lægger dem alle fladt igen. Et bundt skal først opløses.
+
 Så længe kortet er åbent, viser en gennemsigtig blå cylinder diameteren og hvor formen kommer til at stå, bag formen. Den følger skyderen og kontakterne. Den er kun en hjælp for øjet og aldrig en del af modellen.
 
 En form der allerede er viklet, er et mesh af det viklede og kan ikke vikles igen: fortryd viklingen, eller vikl den flade original igen med en anden diameter.

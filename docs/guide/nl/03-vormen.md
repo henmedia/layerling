@@ -211,6 +211,8 @@ Is de vorm een hoog, rechtopstaand lichaam in plaats van een platte plaat? Schak
 
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
+Meerdere vormen kun je samen wikkelen, zoals de kleurlagen van een lithofanie of de letters van een bord: selecteer ze allemaal en open {{ui:inspector.wrapCylinder}}. Ze lopen om één gezamenlijke as, en elke vorm houdt zijn kleur, zijn plaats en zijn afstand tot de wand. Ongedaan maken legt ze allemaal weer plat. Een bundel hef je eerst op.
+
 Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
 
 Een vorm die al gewikkeld is, is een net van het gewikkelde en laat zich niet nog eens wikkelen: maak het wikkelen ongedaan of wikkel het platte origineel nog eens met een andere diameter.

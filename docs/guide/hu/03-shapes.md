@@ -211,6 +211,8 @@ A forma magas, álló test, nem lapos lemez? Kapcsold be a {{ui:inspector.wrapSt
 
 Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? Kapcsold be: {{ui:inspector.wrapFullCircle}}. Ekkor a layerling a forma hosszából veszi az átmérőt, és a két vég egy zárt gyűrűvé áll össze. A kézzel beírt átmérő hajszálvékony rést hagyna ott.
 
+Több alakzat is feltekerhető együtt, például egy litofánia színrétegei vagy egy tábla betűi: jelöld ki mindet, és nyisd meg ezt: {{ui:inspector.wrapCylinder}}. Közös tengely körül futnak, és mindegyik megtartja a színét, a helyét és a faltól mért távolságát. A visszavonás mindet újra laposra fekteti. A köteget előbb szét kell bontani.
+
 Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.
 
 Egy már rátekert alakzat a rátekert dolog hálója, és nem tekerhető rá újra: vond vissza a tekerést, vagy tekerd újra a lapos eredetit egy másik átmérővel.

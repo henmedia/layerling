@@ -211,6 +211,8 @@ Onko muoto korkea pystyssä oleva kappale eikä litteä levy? Kytke päälle {{u
 
 Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? Kytke {{ui:inspector.wrapFullCircle}} päälle: layerling ottaa silloin halkaisijan muodon pituudesta, ja molemmat päät yhdistyvät yhdeksi suljetuksi renkaaksi. Käsin syötetty halkaisija jättäisi siihen hiuksenohuen raon.
 
+Useita muotoja voi kääriä yhdessä, esimerkiksi litofanian värikerrokset tai kyltin kirjaimet: valitse ne kaikki ja avaa {{ui:inspector.wrapCylinder}}. Ne kiertävät yhteistä akselia, ja jokainen säilyttää värinsä, paikkansa ja etäisyytensä seinämästä. Kumoaminen palauttaa ne kaikki litteiksi. Nippu on ensin purettava.
+
 Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
 
 Jo kierretty muoto on kierretyn kappaleen kolmioverkko eikä sitä voi kiertää uudelleen: kumoa kiertäminen tai kierrä litteä alkuperäinen muoto vielä kerran toisella halkaisijalla.

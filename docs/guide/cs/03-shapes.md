@@ -211,6 +211,8 @@ Je tvar vysoké svislé těleso, ne plochá deska? Zapni {{ui:inspector.wrapStan
 
 Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
 
+Společně lze obtočit i více tvarů, například barevné vrstvy litofanie nebo písmena cedule: vyberte je všechny a otevřete {{ui:inspector.wrapCylinder}}. Obíhají kolem společné osy a každý si zachová barvu, místo i vzdálenost od stěny. Krok zpět je všechny znovu položí naplocho. Svazek je třeba nejprve rozdělit.
+
 Dokud je karta otevřená, ukazuje průhledný modrý válec průměr a místo, kde bude tvar stát, za tvarem. Řídí se posuvníkem a přepínači. Je to jen pomůcka pro oko a nikdy není součástí modelu.
 
 Již obtočený tvar je polygonová síť a nelze jej obtočit podruhé. Pro jiný průměr vraťte obtočení přes Zpět a znovu použijte rovinný originál.

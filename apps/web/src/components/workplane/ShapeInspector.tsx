@@ -9959,6 +9959,7 @@ export function ShapeInspector({
   }, [shape]);
   const slopeUnderTexture = Boolean(textureBase && (shapeHasSlope(textureBase) || shapeHasSideDrop(textureBase)));
   const narrowUnderTexture = Boolean(textureBase && shapeHasNarrow(textureBase));
+  const wrapBodies = useMemo(() => [wrapBodyShape ?? shape], [wrapBodyShape, shape]);
   const deformBody = textureBase && (slopeUnderTexture || narrowUnderTexture) ? textureBase : shape;
   const slopeShown = shapeSupportsSlope(shape) || slopeUnderTexture;
   const slopeSide = normalizeSlopeSide(deformBody.kind, deformBody.slopeSide);
@@ -11201,12 +11202,12 @@ export function ShapeInspector({
       {onWrapAroundCylinder ? (
         <CylinderWrapCard
           key={shape.id}
-          shape={shape}
+          id={shape.id}
+          bodies={wrapBodies}
           workspace={workspace}
           disabled={frozen}
           onWrap={onWrapAroundCylinder}
           onPreview={onWrapPreview}
-          bodyShape={wrapBodyShape}
           onInteractionActiveChange={onInteractionActiveChange}
         />
       ) : null}
@@ -13591,21 +13592,24 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
  * it is a step one takes once rather than a setting one tunes.
  */
 function CylinderWrapCard({
-  shape,
+  id,
+  bodies,
   workspace,
   disabled,
   onWrap,
   onPreview,
-  bodyShape,
   onInteractionActiveChange,
 }: {
-  shape: WorkplaneShape;
+  id: string;
+  /**
+   * The bodies as they are, not with the source of a parametric shape laid over them: the wrap goes by their meshes.
+   * Several go around one axis together (Discussion #2976). A stable list, new only when a body changes.
+   */
+  bodies: readonly WorkplaneShape[];
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
   onWrap: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   onPreview?: (preview: CylinderWrapPreview | null) => void;
-  /** The body as it is, not with the source of a parametric shape laid over it: the wrap goes by its mesh. */
-  bodyShape?: WorkplaneShape;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -13615,12 +13619,17 @@ function CylinderWrapCard({
   // the plate, tapered or leaning goes by its box, as the wrapping itself does (Antigravity on #2383).
   const fullCircleLength = useMemo(() => {
     if (!open || !fullCircle) return 0;
-    const bounds = boundsForShapes([bodyShape ?? shape]);
-    return bounds && Number.isFinite(bounds.maxX - bounds.minX) ? bounds.maxX - bounds.minX : shapeWidth(shape);
-  }, [open, fullCircle, shape, bodyShape]);
+    const bounds = boundsForShapes([...bodies]);
+    return Number.isFinite(bounds.maxX - bounds.minX) ? bounds.maxX - bounds.minX : shapeWidth(bodies[0]);
+  }, [open, fullCircle, bodies]);
   // A diameter the body just goes once around reads as the natural start; most
   // people then type the diameter of their cup or tube.
-  const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
+  const [diameter, setDiameter] = useState(() => {
+    // Several bodies go by the length of all of them together.
+    const together = bodies.length > 1 ? boundsForShapes([...bodies]) : null;
+    const length = together && Number.isFinite(together.maxX - together.minX) ? together.maxX - together.minX : shapeWidth(bodies[0]);
+    return Math.max(10, Math.round(length / Math.PI * 1.25));
+  });
   const [inward, setInward] = useState(false);
   // An upright body keeps its height; its depth becomes the thickness (Discussion #2580).
   const [standing, setStanding] = useState(false);
@@ -13628,9 +13637,8 @@ function CylinderWrapCard({
   // stand: its axis lies behind the body's middle by the wall's middle radius, the lower rim at the body's bottom, the
   // height the body's depth (see cylinderWrappedShape).
   const preview = useMemo<CylinderWrapPreview | null>(() => {
-    if (!open || !onPreview || shape.hidden) return null;
-    const bounds = boundsForShapes([bodyShape ?? shape]);
-    if (!bounds) return null;
+    if (!open || !onPreview || bodies.every((body) => body.hidden)) return null;
+    const bounds = boundsForShapes([...bodies]);
     const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
     // Standing, the depth is the thickness and the height stays the height.
     const thickness = standing ? bounds.maxZ - bounds.minZ : bounds.maxY - bounds.minY;
@@ -13642,7 +13650,7 @@ function CylinderWrapCard({
       height: standing ? bounds.maxY - bounds.minY : bounds.maxZ - bounds.minZ,
       radius,
     };
-  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward, standing]);
+  }, [open, onPreview, bodies, fullCircle, diameter, inward, standing]);
   useEffect(() => {
     onPreview?.(preview);
   }, [onPreview, preview]);
@@ -13653,14 +13661,14 @@ function CylinderWrapCard({
         className="property-card-header"
         type="button"
         aria-expanded={open}
-        aria-controls={`cylinder-wrap-${shape.id}`}
+        aria-controls={`cylinder-wrap-${id}`}
         onClick={() => setOpen((current) => !current)}
       >
         <span>{t("inspector.wrapCylinder")}</span>
         <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
       </button>
       {open ? (
-        <div className="property-list cylinder-wrap-body" id={`cylinder-wrap-${shape.id}`}>
+        <div className="property-list cylinder-wrap-body" id={`cylinder-wrap-${id}`}>
           <ToggleProperty label={t("inspector.wrapFullCircle")} value={fullCircle} disabled={disabled} onChange={setFullCircle} />
           {fullCircle ? (
             <p className="cylinder-wrap-hint">
@@ -13687,6 +13695,7 @@ function CylinderWrapCard({
             {t(inward ? "inspector.wrapInwardHint" : standing ? "inspector.wrapStandingHint" : "inspector.wrapHint")}
             <GuideHelpLink section="wrapCylinder" className="inspector-help-link" />
           </p>
+          {bodies.length > 1 ? <p className="cylinder-wrap-hint">{t("inspector.wrapTogetherHint")}</p> : null}
           <p className="cylinder-wrap-hint">{t("inspector.wrapMeshHint")}</p>
           <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle, standing)}>
             <Cylinder size={17} strokeWidth={2.5} />
@@ -16890,8 +16899,13 @@ export function SelectionInspector({
   onObjectSnapChange,
   onSnapHighlightChange,
   onSnapDockedChange,
+  onWrapAroundCylinder,
+  onWrapPreview,
 }: {
   shapes: readonly WorkplaneShape[];
+  /** Wraps the selected bodies together around one cylinder (Discussion #2976). */
+  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
+  onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
   onSetHole: (hole: boolean) => void;
   onSetColor: (color: string) => void;
   /** Changes to several of the selected parts in one step: "Fit module" for two gears (#645). */
@@ -17131,6 +17145,18 @@ export function SelectionInspector({
           {t("inspector.gearPairKeep", { name: displayShapeName(shapes[index]) })}
         </button>
       )) : null}
+      {onWrapAroundCylinder ? (
+        <CylinderWrapCard
+          key={selectionIdsKey}
+          id="selection"
+          bodies={shapes}
+          workspace={workspace}
+          disabled={anyLocked || shapes.some(holdsShapeLock)}
+          onWrap={onWrapAroundCylinder}
+          onPreview={onWrapPreview}
+          onInteractionActiveChange={onInteractionActiveChange}
+        />
+      ) : null}
       {outlineSource && onFitGridfinityOutline ? (
         <button type="button" className="inspector-action-button" disabled={anyLocked || holdsShapeLock(outlinePlates[0])} title={t("inspector.gridfinityOutlineFitHint")} onClick={() => void onFitGridfinityOutline(outlinePlates[0].id, outlineSource.id)}>
           {t("inspector.gridfinityOutlineFit")}

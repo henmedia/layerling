@@ -211,6 +211,8 @@ Forma este un corp înalt și vertical, nu o placă plată? Activează {{ui:insp
 
 Forma trebuie să facă exact o tură, ca un inel sau o bandă? Activează {{ui:inspector.wrapFullCircle}}: layerling ia atunci diametrul din lungimea formei, iar cele două capete se unesc într-un inel închis. Un diametru introdus de mână ar lăsa acolo o fantă subțire cât un fir de păr.
 
+Mai multe forme pot fi înfășurate împreună, de exemplu straturile de culoare ale unei litofanii sau literele unei plăcuțe: selectează-le pe toate și deschide {{ui:inspector.wrapCylinder}}. Ele se așază în jurul unei axe comune, iar fiecare își păstrează culoarea, locul și distanța față de perete. Anularea le așază pe toate din nou plat. Un pachet trebuie mai întâi degrupat.
+
 Cât timp cardul este deschis, un cilindru albastru transparent arată diametrul și locul unde va sta forma, în spatele ei. Urmează glisorul și comutatoarele. Este doar un ajutor pentru ochi și nu face niciodată parte din model.
 
 O formă care este deja înfășurată este o plasă a lucrului înfășurat și nu mai poate fi înfășurată încă o dată: anulează înfășurarea sau înfășoară din nou originalul plat cu alt diametru.

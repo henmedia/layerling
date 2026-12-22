@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Wrap around a cylinder: several shapes together, and much faster on fine meshes (Discussion #2976, lshantz):** With several shapes selected, the card **Wrap around a cylinder** now wraps them together around one axis, in one undo step. Each stays a shape of its own with its colour, its place and its distance from the wall, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Before, it took one shape only, and layers wrapped one by one no longer fitted together. A finely gridded mesh also wraps much faster: the bottom layer of a rebuilt lithophane with 190,000 triangles took over four minutes, with the editor standing still, and now takes about two seconds. MCP: `layerling_wrap_around_cylinder` takes `ids`.
+
 - **Sketch: the mouse wheel zooms again while a line is drawn (Discussion #2975, SteveThomas-US):** Since 1.209.0 the wheel made the line being drawn 0.01 mm longer or shorter, so the view could not be zoomed with it between two points, for example when tracing a picture. It zooms there again, also while measuring; with **Z** held it makes the line longer or shorter. While a point, line, selection or picture is dragged nothing changes: the wheel gives the fine step and Z held zooms.
 
 - **STEP export: text with a rounded or chamfered letter edge is in the file:** It was left out. The edge goes out as small flat faces (the kernel cannot round letter outlines as true curves), with the outlines simplified by 0.02 mm, so the file is larger and the export takes a few seconds longer.

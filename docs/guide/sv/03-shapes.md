@@ -211,6 +211,8 @@ För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in 
 
 Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
 
+Flera former kan lindas tillsammans, till exempel färglagren i en litofani eller bokstäverna på en skylt: markera alla och öppna {{ui:inspector.wrapCylinder}}. De går runt en gemensam axel, och var och en behåller sin färg, sin plats och sitt avstånd till väggen. Ångra lägger alla platt igen. En bunt måste först lösas upp.
+
 Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.
 
 En form som redan är svept är ett nät av det svepta och kan inte svepas igen: ångra svepningen eller svep det platta originalet en gång till med en annan diameter.

@@ -211,6 +211,8 @@ La forma è un corpo alto e verticale e non una piastra piatta? Attiva {{ui:insp
 
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
+Più forme si possono avvolgere insieme, per esempio gli strati di colore di una litofania o le lettere di un'insegna: selezionale tutte e apri {{ui:inspector.wrapCylinder}}. Girano attorno a un asse comune, e ognuna mantiene il suo colore, il suo posto e la sua distanza dalla parete. Annulla le riporta tutte in piano. Un insieme va prima separato.
+
 Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.
 
 Una forma già avvolta diventa una mesh e non può essere avvolta di nuovo. Annulla l’operazione oppure riparti dall’originale piatto e avvolgilo di nuovo con un diametro diverso.

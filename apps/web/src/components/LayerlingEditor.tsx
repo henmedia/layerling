@@ -372,7 +372,7 @@ import { setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
-import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
+import { joinWrapBounds, meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -2849,10 +2849,9 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * cylinder puts it right on that cylinder's wall, like curved text.
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
-function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape | CylinderWrapError {
-  const mesh = meshForShape(shape);
+function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, mesh = meshForShape(shape), frame?: CylinderWrapBounds): WorkplaneShape | CylinderWrapError {
   const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, runtime ? solidWrapBender(runtime) : undefined);
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;
@@ -2892,6 +2891,30 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
   }));
 }
 
+/**
+ * Several bodies wrapped together (Discussion #2976): around one axis and on one wall, given by the box around all of
+ * them, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Each stays a body of
+ * its own, with its colour. One that cannot be wrapped and nothing is.
+ */
+function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape[] | CylinderWrapError {
+  if (shapes.length === 1) {
+    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing);
+    return typeof wrapped === "string" ? wrapped : [wrapped];
+  }
+  const meshes = shapes.map((shape) => meshForShape(shape));
+  const boxes = meshes.map((mesh) => meshWrapBounds(mesh));
+  if (boxes.some((box) => !box)) return "empty";
+  const frame = joinWrapBounds(boxes as CylinderWrapBounds[]);
+  if (!frame) return "empty";
+  const wrapped: WorkplaneShape[] = [];
+  for (const [index, shape] of shapes.entries()) {
+    const result = cylinderWrappedShape(shape, requestedDiameter, inward, fullCircle, standing, meshes[index], frame);
+    if (typeof result === "string") return result;
+    wrapped.push(result);
+  }
+  return wrapped;
+}
+
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
   return Boolean(shape && !bodyLocked(shape) && !shape.cylinderWrap && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
@@ -2911,8 +2934,9 @@ function prepareNewShape(asset: ShapeAsset, shape: WorkplaneShape): WorkplaneSha
  * meshes, text and sketches, so a round roof from the library could not be bent onto a tower's wall from the panel,
  * though the MCP bridge wrapped any body.
  */
-function offersCylinderWrap(shape: WorkplaneShape | null | undefined) {
-  return canWrapAroundCylinder(shape);
+function offersCylinderWrap(selected: readonly WorkplaneShape[]) {
+  // With several selected (Discussion #2976) one that can be wrapped is enough: the button then names the one in the way.
+  return selected.some((shape) => canWrapAroundCylinder(shape));
 }
 
 /** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
@@ -19646,12 +19670,12 @@ export function LayerlingEditor({
   const ungroupSelectedAllLevels = useCallback(() => ungroupSelection(true), [ungroupSelection]);
 
   /** Why a wrap failed, in the units the editor shows. */
-  const cylinderWrapErrorText = useCallback((error: CylinderWrapError, shape: WorkplaneShape, diameter: number) => {
+  const cylinderWrapErrorText = useCallback((error: CylinderWrapError, bodies: readonly WorkplaneShape[], diameter: number) => {
     const workspace = workspaceSettingsRef.current;
     const length = (value: number) => `${formatLengthMm(value, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}`;
     if (error === "tooWide") {
-      const flat = boundsForShapes([shape]);
-      const width = flat ? flat.maxX - flat.minX : shapeWidth(shape);
+      const flat = boundsForShapes([...bodies]);
+      const width = flat.maxX - flat.minX;
       return t("status.wrapTooWide", { length: length(width), circumference: length(Math.PI * diameter), diameter: length(width / Math.PI) });
     }
     if (error === "tooThick") return t("status.wrapTooThick");
@@ -19680,27 +19704,31 @@ export function LayerlingEditor({
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
-    if (selectedShapes.length !== 1 || !selectedShape) {
+    if (!selectedShapes.length) {
       setNotice(t("status.selectOneToWrap"));
       return;
     }
-    if (!canWrapAroundCylinder(selectedShape)) {
-      setNotice(bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t(selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
+    const refused = selectedShapes.find((shape) => !canWrapAroundCylinder(shape));
+    if (refused) {
+      setNotice(bodyLocked(refused) ? bodyLockRefusalMessage([refused])
+        : refused.cylinderWrap ? t("status.alreadyWrapped")
+          : selectedShapes.length > 1 ? t("status.wrapNotThisOne", { name: displayShapeName(refused) }) : t("status.selectOneToWrap"));
       return;
     }
-    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle, standing);
+    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing);
     if (typeof wrapped === "string") {
-      setNotice(cylinderWrapErrorText(wrapped, selectedShape, diameter));
+      setNotice(cylinderWrapErrorText(wrapped, selectedShapes, diameter));
       return;
     }
+    const wrappedById = new Map(wrapped.map((shape) => [shape.id, shape]));
     const workspace = workspaceSettingsRef.current;
-    const usedDiameter = wrapped.cylinderWrap?.diameter ?? diameter;
+    const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
     commitShapes(
-      shapes.map((shape) => (shape.id === selectedShape.id ? wrapped : shape)),
-      [wrapped.id],
+      shapes.map((shape) => wrappedById.get(shape.id) ?? shape),
+      wrapped.map((shape) => shape.id),
       t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(usedDiameter, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` }),
     );
-  }, [commitShapes, cylinderWrapErrorText, selectedShape, selectedShapes.length, shapes]);
+  }, [commitShapes, cylinderWrapErrorText, selectedShapes, shapes]);
 
   /** Puts a mesh's turn into its points (Discussion #2067): its angles read 0, nothing moves, notes pinned to it stay. */
   const commitRotationAsZero = useCallback((target: WorkplaneShape, message: string) => {
@@ -25337,11 +25365,17 @@ export function LayerlingEditor({
       }
 
       if (command.action === "wrap_around_cylinder") {
-        const target = mcpTargetShape(params.id);
-        if (!target) throw new Error("Select one object to wrap");
-        if (bodyLocked(target)) throw new Error("Unlock the object before wrapping it");
-        if (target.cylinderWrap) throw new Error("This object is already wrapped around a cylinder: undo the wrapping, or wrap the flat original again");
-        if (!canWrapAroundCylinder(target)) throw new Error("This object cannot be wrapped; a bundle or a measuring tool has no body of its own");
+        // Several bodies together, around one axis (Discussion #2976): named by ids, or the selected ones.
+        const wrapIds = params.ids !== undefined ? mcpObjectIds(params.ids) : params.id === undefined && selectedIdsRef.current.length > 1 ? selectedIdsRef.current : null;
+        if (wrapIds && !wrapIds.length) throw new Error("ids must name at least one object");
+        const targets = (wrapIds ? [...new Set(wrapIds)] : [params.id]).map((id) => {
+          const target = mcpTargetShape(id);
+          if (!target) throw new Error("Select the object to wrap, or name it by id");
+          if (bodyLocked(target)) throw new Error(`Unlock the object before wrapping it: ${target.id}`);
+          if (target.cylinderWrap) throw new Error(`This object is already wrapped around a cylinder: ${target.id}. Undo the wrapping, or wrap the flat original again`);
+          if (!canWrapAroundCylinder(target)) throw new Error(`This object cannot be wrapped: ${target.id}. A bundle or a measuring tool has no body of its own; ungroup a bundle first`);
+          return target;
+        });
         if (params.fullCircle !== undefined && typeof params.fullCircle !== "boolean") throw new Error("fullCircle must be true or false");
         const fullCircle = params.fullCircle === true;
         const diameter = fullCircle && params.diameter === undefined ? 0 : mcpNumber(params.diameter, Number.NaN);
@@ -25349,15 +25383,19 @@ export function LayerlingEditor({
         if (params.inward !== undefined && typeof params.inward !== "boolean") throw new Error("inward must be true or false");
         const inward = params.inward === true;
         if (params.standing !== undefined && typeof params.standing !== "boolean") throw new Error("standing must be true or false");
-        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle, params.standing === true);
-        if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, target, diameter));
+        const wrapped = cylinderWrappedShapes(targets, diameter, inward, fullCircle, params.standing === true);
+        if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, targets, diameter));
+        const wrappedById = new Map(wrapped.map((shape) => [shape.id, shape]));
         commitShapes(
-          currentShapes().map((shape) => (shape.id === target.id ? wrapped : shape)),
-          [wrapped.id],
+          currentShapes().map((shape) => wrappedById.get(shape.id) ?? shape),
+          wrapped.map((shape) => shape.id),
           t("status.mcpWrapped"),
         );
         // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
-        return { object: committedSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
+        const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
+        return wrapped.length > 1
+          ? { objects: wrapped.map((shape) => committedSummary(shape)), diameter: usedDiameter }
+          : { object: committedSummary(wrapped[0]), diameter: usedDiameter };
       }
 
       if (command.action === "take_rotation_as_zero") {
@@ -31341,7 +31379,7 @@ export function LayerlingEditor({
           onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
           onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
           alignFrameActive={alignFramePickMode}
-          onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
+          onWrapAroundCylinder={offersCylinderWrap(selectedShapes) ? wrapSelectionAroundCylinder : undefined}
           deformZones={deformZoneCount}
           onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}

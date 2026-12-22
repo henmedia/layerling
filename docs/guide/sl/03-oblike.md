@@ -211,6 +211,8 @@ Ali je oblika visoko pokončno telo in ne ploščata plošča? Vklopi {{ui:inspe
 
 Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.wrapFullCircle}}: layerling tedaj vzame premer iz dolžine oblike, oba konca pa se združita v en zaprt obroč. Ročno vpisan premer bi tam pustil las tanko režo.
 
+Skupaj lahko oviješ tudi več oblik, na primer barvne plasti litofanije ali črke napisa: izberi vse in odpri {{ui:inspector.wrapCylinder}}. Tečejo okoli skupne osi, vsaka pa ohrani svojo barvo, mesto in razdaljo do stene. Razveljavitev jih vse spet položi ravno. Sveženj najprej razdruži.
+
 Dokler je kartica odprta, prosojen modri valj kaže premer in mesto, kjer bo stala oblika, za obliko. Sledi drsniku in stikalom. Je le pomoč za oko in nikoli ni del modela.
 
 Oblika, ki je že ovita, je mreža ovitega predmeta in je ni mogoče ovijati znova: razveljavi ovijanje ali pa ponovno ovij ravno izvirnik z drugim premerom.

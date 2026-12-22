@@ -31,7 +31,16 @@ export type CylinderWrapOptions = {
    * body is taken as a plate lying flat, and its height becomes the thickness.
    */
   standing?: boolean;
+  /**
+   * The box of several bodies wrapped together (Discussion #2976), as meshWrapBounds gives it for all of them: they share
+   * one axis and one wall, so the colour layers of a lithophane or the letters of a sign keep their places to each other.
+   * Left out, the body's own box.
+   */
+  frame?: CylinderWrapBounds;
 };
+
+/** A box in the scene, before wrapping. */
+export type CylinderWrapBounds = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
 
 /**
  * A better way to cut and bend a closed body than triangle by triangle (cylinderWrapSolid.ts): gets the body with its
@@ -55,14 +64,15 @@ export type CylinderWrapResult = {
   diameter: number;
   /** Radius the result is given for, width and depth of its box are twice this; an engraving reaches a little beyond it, see the overshoot. */
   outerRadius: number;
-  /** Height on the wall: the depth the body had on the plate. */
+  /** Height of this body on the wall: the depth it had on the plate. */
   height: number;
   /** How much of the circle the body covers, in degrees. */
   arcDegrees: number;
-  /** Centre of the body on the plate and its bottom, before wrapping. */
+  /** Centre of the body on the plate - or of all bodies wrapped together - before wrapping. */
   flatCenter: { x: number; z: number };
+  /** Where the bottom of the wrapped body comes to stand. */
   flatBottom: number;
-  /** Thickness of the body on the plate - how far it stands out of (or into) the wall. */
+  /** Thickness on the plate, of the body or of all bodies wrapped together - how far they stand out of (or into) the wall. */
   thickness: number;
 };
 
@@ -88,20 +98,39 @@ export function fullCircleWrapDiameter(length: number) {
   return (length * (1 - CYLINDER_WRAP_FULL_CIRCLE_OVERLAP)) / Math.PI;
 }
 
+/** The box of the points a mesh's faces use, or null for an empty one. */
+export function meshWrapBounds(mesh: CylinderWrapInput): CylinderWrapBounds | null {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const face of mesh.faces) {
+    for (const index of face) {
+      const [x, y, z] = mesh.vertices[index];
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    }
+  }
+  return Number.isFinite(minX) ? { minX, maxX, minY, maxY, minZ, maxZ } : null;
+}
+
+/** The box around several boxes. */
+export function joinWrapBounds(boxes: readonly CylinderWrapBounds[]): CylinderWrapBounds | null {
+  if (!boxes.length) return null;
+  return boxes.reduce((a, b) => ({
+    minX: Math.min(a.minX, b.minX), maxX: Math.max(a.maxX, b.maxX),
+    minY: Math.min(a.minY, b.minY), maxY: Math.max(a.maxY, b.maxY),
+    minZ: Math.min(a.minZ, b.minZ), maxZ: Math.max(a.maxZ, b.maxZ),
+  }));
+}
+
 export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
   if (!mesh.faces.length || !mesh.vertices.length) return { error: "empty" };
   if (!options.fullCircle && !(Number.isFinite(options.diameter) && options.diameter > 0)) return { error: "invalidDiameter" };
   if (options.standing) return wrapStandingBody(mesh, options, bender);
 
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  mesh.faces.forEach((face) => face.forEach((index) => {
-    const [x, y, z] = mesh.vertices[index];
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
-  }));
+  const own = meshWrapBounds(mesh);
+  if (!own) return { error: "empty" };
+  const { minX, maxX, minY, maxY, minZ, maxZ } = options.frame ?? own;
   const width = maxX - minX;
-  const depth = maxZ - minZ;
   const thickness = maxY - minY;
   const diameter = options.fullCircle ? fullCircleWrapDiameter(width) : options.diameter;
   const radius = diameter / 2;
@@ -124,7 +153,7 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
     const angle = x / radius;
     const r = innerRadius + y * stretch;
     // The back edge on the plate (smallest z) becomes the top of the wall.
-    return [r * Math.sin(angle), depth / 2 - z, r * Math.cos(angle)];
+    return [r * Math.sin(angle), own.maxZ - centerZ - z, r * Math.cos(angle)];
   };
   let positions = bender?.({ vertices, faces: mesh.faces, step, first, last, innerRadius, bend, fullCircle: options.fullCircle }) ?? null;
   if (!positions) {
@@ -137,11 +166,12 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
   return {
     positions,
     diameter,
-    outerRadius: options.inward ? radius : radius + thickness,
-    height: depth,
+    // How far this body reaches; wrapped together with others, a lower layer reaches less far than the topmost.
+    outerRadius: innerRadius + (own.maxY - minY),
+    height: own.maxZ - own.minZ,
     arcDegrees: (width / radius) * 180 / Math.PI,
     flatCenter: { x: centerX, z: centerZ },
-    flatBottom: minY,
+    flatBottom: minY + (maxZ - own.maxZ),
     thickness,
   };
 }
@@ -153,14 +183,17 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
  */
 function wrapStandingBody(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
   const laid: CylinderWrapVec3[] = mesh.vertices.map(([x, y, z]) => [x, z, -y]);
-  const result = wrapMeshAroundCylinder({ vertices: laid, faces: mesh.faces }, { ...options, standing: false }, bender);
+  const { frame } = options;
+  const laidFrame = frame && { minX: frame.minX, maxX: frame.maxX, minY: frame.minZ, maxY: frame.maxZ, minZ: -frame.maxY, maxZ: -frame.minY };
+  const result = wrapMeshAroundCylinder({ vertices: laid, faces: mesh.faces }, { ...options, standing: false, frame: laidFrame }, bender);
   if ("error" in result) return result;
-  // Where the body stood, read back from the bounds of the laid body (only points a face uses count, as in the flat wrap):
-  // its depth ran up as the thickness from the laid bottom, its height back to front, the bottom at the far end.
+  const own = meshWrapBounds(mesh)!;
+  // Where the body stood (only points a face uses count, as in the flat wrap): its depth became the thickness, and its
+  // bottom stays the bottom.
   return {
     ...result,
-    flatCenter: { x: result.flatCenter.x, z: result.flatBottom + result.thickness / 2 },
-    flatBottom: -result.flatCenter.z - result.height / 2,
+    flatCenter: { x: result.flatCenter.x, z: ((frame ?? own).minZ + (frame ?? own).maxZ) / 2 },
+    flatBottom: own.minY,
   };
 }
 

@@ -82,7 +82,7 @@ describe("audit gp2-03: MCP server slow-tool default timeouts and blank editorId
       ["layerling_sketch_from_face", "sketch_from_face", 60000],
       ["layerling_sketch_from_outline", "sketch_from_outline", 60000],
       ["layerling_separate_parts", "separate_parts", 60000],
-      ["layerling_wrap_around_cylinder", "wrap_around_cylinder", 45000],
+      ["layerling_wrap_around_cylinder", "wrap_around_cylinder", 120000],
       ["layerling_take_rotation_as_zero", "take_rotation_as_zero", 45000],
     ];
 

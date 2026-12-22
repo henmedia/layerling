@@ -211,6 +211,8 @@ Ist die Form ein hoher, aufrechter Körper statt einer flachen Platte? Schalte {
 
 Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspector.wrapFullCircle}} ein: Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring. Ein von Hand eingegebener Durchmesser ließe dort einen haarfeinen Spalt.
 
+Mehrere Formen lassen sich gemeinsam wickeln, etwa die Farbschichten einer Lithophanie oder die Buchstaben eines Schilds: Wähle alle aus und klappe {{ui:inspector.wrapCylinder}} auf. Sie laufen um eine gemeinsame Achse, und jede behält ihre Farbe, ihren Platz und ihren Abstand zur Wand. Mit Rückgängig liegen alle wieder flach da. Ein Bündel löst du vorher auf.
+
 Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
 
 Eine Form, die schon gewickelt ist, ist ein Netz des Gewickelten und lässt sich nicht noch einmal wickeln: Nimm das Wickeln zurück oder wickle das flache Original noch einmal mit einem anderen Durchmesser.
