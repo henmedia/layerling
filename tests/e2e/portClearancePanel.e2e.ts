@@ -102,12 +102,14 @@ describe("a port opening's Micro-HDMI and extra clearance", () => {
   });
 
 describe("the plugs and the serial port in the socket list", () => {
-  it("lists XT30, XT60, MT60, MPX and D-Sub 9 after RJ45 and sets their outline", () => {
+  it("lists XT30, XT60, MT60, MPX and D-Sub 9 after the audio and front-panel sockets and sets their outline", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount({}, (patch) => patches.push(patch));
     const list = selectNamed(panel, "Socket")!;
     const values = [...list.options].map((option) => option.value);
-    expect(values.slice(values.indexOf("rj45") + 1, values.indexOf("rj45") + 6)).toEqual(["xt30", "xt60", "mt60", "mpx", "dsub9"]);
+    // After RJ45 come the audio and front-panel sockets (#2950), then the plugs and the serial port.
+    expect(values.slice(values.indexOf("rj45") + 1, values.indexOf("rj45") + 8)).toEqual(["audioJack35", "rca", "toslink", "button12", "button16", "button19", "button22"]);
+    expect(values.slice(values.indexOf("button22") + 1, values.indexOf("button22") + 6)).toEqual(["xt30", "xt60", "mt60", "mpx", "dsub9"]);
     expect([...list.options].find((option) => option.value === "dsub9")!.textContent).toBe("D-Sub 9 (serial port, RS-232/RS-485)");
     choose(list, "dsub9");
     expect(patches.at(-1)).toMatchObject({ width: 19.74, height: 11.18, cornerFillet: 0.5, portProfile: "dsub9" });

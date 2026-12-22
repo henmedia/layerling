@@ -489,3 +489,10 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez.
 
 Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.
+
+## Flèche
+
+{{ui:shape.arrow}} est une flèche plate qui montre une direction, par exemple le sens dans lequel tourne un bouton. Posez-la sur une face et mettez-la en relief ou en creux comme n’importe quelle forme.
+
+- Une flèche droite pointe dans le sens de sa longueur ; {{ui:prop.arrowHeadWidth}} est sa largeur. Une flèche courbe tourne dans le sens horaire autour d’un cercle : {{ui:prop.diameter}} est le bord extérieur de la pointe, {{ui:prop.arrowAngle}} indique jusqu’où elle va.
+- {{ui:prop.arrowShaft}} et {{ui:prop.arrowHead}} fixent sa forme, {{ui:prop.arrowDouble}} ajoute une seconde pointe et {{ui:prop.arrowReverse}} inverse le sens d’une flèche courbe.

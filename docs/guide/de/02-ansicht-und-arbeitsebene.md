@@ -242,6 +242,8 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.holeOpacity}} darunter legt fest, wie dicht Löcher gezeichnet werden, von 10 bis 90 Prozent. Weniger zeigt besser, wo ein Loch einen Körper berührt. Anfangs steht der Regler auf automatisch: 52 Prozent, mit {{ui:workspace.strongHoles}} 72; ein Doppelklick auf den Regler stellt das wieder her.
 
+{{ui:workspace.surfaceOpacityBelow}} macht die Arbeitsebene nur dünner, solange man von unten auf sie schaut: von 100 Prozent (wie von oben) bis 0 Prozent, wo nur das Raster bleibt. Ein Doppelklick auf den Regler stellt auf 100 zurück.
+
 {{ui:workspace.flushFaces}} legt fest, wie Flächen in derselben Ebene gezeichnet werden. {{ui:workspace.flushFacesHatch}} (Vorgabe) hält die Ansicht ruhig und markiert überlappende ebene Flächen ausgewählter Körper gegen alle anderen sichtbaren Körper mit einer diagonalen Schraffur; gekrümmte Flächen und sehr feine Netze mit mehr als 20.000 Dreiecken werden übersprungen. {{ui:workspace.flushFacesCalm}} nutzt dieselben kleinen Tiefenverschiebungen, damit bündige Flächen von Aussparungen, ausgewählten und ungewählten Körpern ganz ohne Zeichen ruhig bleiben. {{ui:workspace.flushFacesFlicker}} schaltet die Tiefenverschiebung ab, sodass bündige Flächen flackern (je nach Grafikkarte und Browser unterschiedlich). Gilt für alle Entwürfe in diesem Browser.
 
 ### Darstellung: Licht und Schatten

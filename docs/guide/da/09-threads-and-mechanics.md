@@ -434,6 +434,8 @@ Til modelbatterier og motorer har listen {{ui:port.xt30}}, {{ui:port.xt60}}, {{u
 
 Til Anderson Powerpole (PP15, PP30 og PP45) har listen {{ui:port.powerpole1}} til {{ui:port.powerpole4}}: husene sat side om side, 7,9 mm pr. pol, med plads til deres svalehaler og cirka 0,25 mm luft hele vejen rundt - målene fra Andersons tegning.
 
+Til lyd og fronten på et kabinet har listen {{ui:port.audioJack35}} og {{ui:port.rca}}: runde huller på 6,0 og 9,93 mm til panelbøsninger, der skrues fast (M6- og 3/8-32-gevind, efter Same Skys og Switchcrafts tegninger). {{ui:port.toslink}} er 10 × 8,7 mm til næsen på et Toslink-modul på printet bag væggen (Toshiba TORX147), med hullet på 3,2 mm til dets M3-selvskærende skrue 10 mm over midten, grupperet med det ligesom D-Sub'ens huller. {{ui:port.button12}} til {{ui:port.button22}} er de runde huller, producenterne angiver til paneltrykknapper: 12,2, 16,2, 19,2 og 22,3 mm.
+
 Den kommer som udskæring og vender fremad. Sæt {{ui:prop.portDepth}} lidt større end vægtykkelsen, flyt den hen, hvor stikket sidder på printet, og gruppér den med kassen. Til en sidevæg drejer du den 90° om den lodrette akse.
 
 ### SBC-print

@@ -361,6 +361,33 @@ export function cameraSideOfPlane(camera: THREE.Camera, point: THREE.Vector3, no
   return cameraLooks.copy(camera.position).sub(point).dot(normal) >= 0 ? 1 : -1;
 }
 
+const thinNormal = new THREE.Vector3();
+const thinCentre = new THREE.Vector3();
+
+/**
+ * Thins the plate while it is looked at from below (Discussion #2962). `percent` is of the plate's usual opacity:
+ * 100 leaves it as it is, 0 takes it away and leaves the grid. The plate stops writing depth then, so an unseen
+ * plate hides nothing either. It decides anew for every camera that draws it and puts the material back after
+ * the draw: what runs before a frame (the face marks) reads the plate as it usually is.
+ */
+export function thinPlateFromBelow(surface: THREE.Mesh<THREE.BufferGeometry, THREE.Material>, percent: number) {
+  if (percent >= 100) return;
+  let usual: { opacity: number; depthWrite: boolean } | null = null;
+  surface.onBeforeRender = (_renderer, _scene, camera) => {
+    thinNormal.set(0, 0, 1).transformDirection(surface.matrixWorld);
+    if (cameraSideOfPlane(camera, thinCentre.setFromMatrixPosition(surface.matrixWorld), thinNormal) > 0) return;
+    const { opacity, depthWrite } = surface.material;
+    usual = { opacity, depthWrite };
+    surface.material.opacity = (opacity * percent) / 100;
+    surface.material.depthWrite = false;
+  };
+  surface.onAfterRender = () => {
+    if (!usual) return;
+    Object.assign(surface.material, usual);
+    usual = null;
+  };
+}
+
 function orderPlatesForView(scene: THREE.Scene, camera: THREE.Camera) {
   let activePlate: THREE.Object3D | null = null;
   // Only plates that are drawn: the view bar's switch hides them on their parent layer, and a hidden plate must not cut

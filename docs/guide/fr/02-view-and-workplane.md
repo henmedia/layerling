@@ -242,6 +242,8 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.holeOpacity}}, juste en dessous, règle la densité des trous, de 10 à 90 pour cent. Plus bas, on voit mieux où un trou touche un corps. Au départ, il est automatique : 52 pour cent, ou 72 avec {{ui:workspace.strongHoles}} ; un double-clic sur le curseur y revient.
 
+{{ui:workspace.surfaceOpacityBelow}} allège le plan de travail uniquement quand vous le regardez par en dessous : de 100 pour cent (comme de dessus) à 0 pour cent, où il ne reste que la grille. Un double-clic sur le curseur revient à 100.
+
 {{ui:workspace.flushFaces}} détermine comment les faces situées dans le même plan sont dessinées. {{ui:workspace.flushFacesHatch}} (par défaut) garde la vue calme et signale les faces planes superposées des corps sélectionnés par rapport à tous les autres corps visibles par des hachures diagonales ; les faces courbes et les maillages très fins de plus de 20 000 triangles sont ignorés. {{ui:workspace.flushFacesCalm}} applique les mêmes légers décalages de profondeur afin que les faces alignées des perçages, des corps sélectionnés et non sélectionnés restent calmes sans scintiller ni repères. {{ui:workspace.flushFacesFlicker}} désactive le décalage de profondeur pour que les faces alignées scintillent (l'aspect varie selon la carte graphique et le navigateur). Vaut pour tous les projets de ce navigateur.
 
 ### Apparence : lumière et ombres

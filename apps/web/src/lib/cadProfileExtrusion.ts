@@ -67,6 +67,7 @@ import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
 import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { keyholeMeasures } from "@/lib/keyholeShape";
+import { arrowOutline } from "@/lib/arrowShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
@@ -85,7 +86,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1300,6 +1301,11 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return crescentProfile(width, depth, shape);
     case "sector":
       return { loops: sectorProfileLoops(width, depth, shape) };
+    case "arrow":
+      // The same outline as the display mesh, straight lines and true arcs (lib/arrowShape.ts).
+      return { loops: [loopFromCorners(arrowOutline({ ...shape, width, depth }).map((piece): Corner => (piece.kind === "point"
+        ? { start: { x: piece.x, z: piece.z }, end: { x: piece.x, z: piece.z } }
+        : { start: { x: 0, z: 0 }, end: { x: 0, z: 0 }, arc: { cx: piece.cx, cz: piece.cz, rx: piece.rx, rz: piece.rz, start: piece.start, end: piece.end } })))] };
     case "slot":
       return { loops: slotProfileLoops(width, depth, shape.slotEndRatio) };
     case "honeycomb":

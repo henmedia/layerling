@@ -489,3 +489,10 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
 
 Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
+
+## Nuoli
+
+{{ui:shape.arrow}} on litteä nuoli, joka näyttää suunnan, esimerkiksi mihin suuntaan nuppi kääntyy. Aseta se pinnalle ja tee siitä koholla oleva tai upotettu kuten mistä tahansa muodosta.
+
+- Suora nuoli osoittaa pituussuuntaansa; {{ui:prop.arrowHeadWidth}} on sen leveys. Kaareva nuoli kiertää ympyrää myötäpäivään: {{ui:prop.diameter}} on kärjen ulkoreuna ja {{ui:prop.arrowAngle}} kertoo, kuinka pitkälle se ulottuu.
+- {{ui:prop.arrowShaft}} ja {{ui:prop.arrowHead}} määräävät muodon, {{ui:prop.arrowDouble}} lisää toisen kärjen ja {{ui:prop.arrowReverse}} kääntää kaarevan nuolen suunnan.

@@ -162,6 +162,7 @@ import {
   teardropHeightForTipAngle,
 } from "@/lib/teardropGeometry";
 import { DEFAULT_KEYHOLE_DEPTH, DEFAULT_KEYHOLE_HEAD, DEFAULT_KEYHOLE_LENGTH, DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
+import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_HEIGHT, DEFAULT_ARROW_LENGTH, DEFAULT_ARROW_SHAFT, DEFAULT_ARROW_WIDTH, normalizeArrowAngle, normalizeArrowStyle } from "@/lib/arrowShape";
 import { DEFAULT_PORT_DEPTH, DEFAULT_PORT_PRESET, normalizePortClearance, normalizePortCorner, normalizePortProfile, PORT_PRESETS } from "@/lib/portGeometry";
 import { DEFAULT_LOFT, loftFieldsFromMeasures, loftFrameSize, normalizeLoftMeasures } from "@/lib/loftGeometry";
 import { DEFAULT_VASE_SIZE, normalizeVaseSettings, vasePurposeChoice } from "@/lib/vaseSettings";
@@ -423,6 +424,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   rib: "shape.rib",
   teardrop: "shape.teardrop",
   keyhole: "shape.keyhole",
+  arrow: "shape.arrow",
   port: "shape.port",
   loft: "shape.loft",
   vase: "shape.vase",
@@ -460,6 +462,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "head", name: "Head", src: "assets/editor/shape-icons-gray/head.png", menuIcon: "assets/editor/shape-icons-gray/head.png", kind: "head", color: "#d9a066" },
   { id: "torus", name: "Torus", src: "assets/editor/shape-icons-gray/torus.png", menuIcon: "assets/editor/shape-icons-gray/torus.png", kind: "torus", color: "#0098c7" },
   { id: "sector", name: "Sector", src: "assets/editor/shape-icons-gray/sector.png", menuIcon: "assets/editor/shape-icons-gray/sector.png", kind: "sector", color: "#2f9e6e" },
+  { id: "arrow", name: "Arrow", src: "assets/editor/shape-icons-gray/arrow.png", menuIcon: "assets/editor/shape-icons-gray/arrow.png", kind: "arrow", color: "#d0602a" },
   { id: "loft", name: "Loft", src: "assets/editor/shape-icons-gray/loft.png", menuIcon: "assets/editor/shape-icons-gray/loft.png", kind: "loft", color: "#c0703a" },
   { id: "vase", name: "Vase", src: "assets/editor/shape-icons-gray/vase.png", menuIcon: "assets/editor/shape-icons-gray/vase.png", kind: "vase", color: "#2e8b8b" },
   { id: "tube", name: "Tube", src: "assets/editor/shape-icons-gray/tube.png", menuIcon: "assets/editor/shape-icons-gray/tube.png", kind: "tube", color: "#ce7013" },
@@ -1079,6 +1082,7 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "teardrop") {
     return { width: DEFAULT_TEARDROP_WIDTH, depth: DEFAULT_TEARDROP_DEPTH, height: Math.round(teardropHeightForTipAngle(DEFAULT_TEARDROP_WIDTH, DEFAULT_TEARDROP_TIP_ANGLE) * 100) / 100 };
   }
+  if (kind === "arrow") return { width: DEFAULT_ARROW_LENGTH, depth: DEFAULT_ARROW_WIDTH, height: DEFAULT_ARROW_HEIGHT };
   // The picture frame's keyhole (Discussion #2788): an 8.5 mm head hole, 6 mm for the head to slide, a 2 mm lip over a 3.5 mm chamber.
   if (kind === "keyhole") return { width: DEFAULT_KEYHOLE_HEAD, depth: DEFAULT_KEYHOLE_LENGTH, height: DEFAULT_KEYHOLE_DEPTH };
   if (kind === "port") {
@@ -1175,6 +1179,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "cone") return { topRadius: 0, baseRadius: dimensions.width / 2 };
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
+  if (kind === "arrow") return { arrowStyle: "straight", arrowShaft: DEFAULT_ARROW_SHAFT, arrowHead: DEFAULT_ARROW_HEAD, arrowHeadWidth: DEFAULT_ARROW_HEAD_WIDTH, arrowAngle: DEFAULT_ARROW_ANGLE, arrowDouble: false, arrowReverse: false };
   if (kind === "head") return { headCrown: DEFAULT_HEAD_CROWN, headJaw: DEFAULT_HEAD_JAW, headNeck: DEFAULT_HEAD_NECK, headTop: DEFAULT_HEAD_TOP };
   if (kind === "screwBoss") return { screwBossFastener: DEFAULT_SCREW_BOSS_FASTENER, screwBossSize: DEFAULT_SCREW_BOSS_SIZE };
   if (kind === "snapFit") {
@@ -1427,6 +1432,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     curvedConeBend: shape.curvedConeBend,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
+    arrowStyle: shape.arrowStyle,
+    arrowShaft: shape.arrowShaft,
+    arrowHead: shape.arrowHead,
+    arrowHeadWidth: shape.arrowHeadWidth,
+    arrowAngle: shape.arrowAngle,
+    arrowDouble: shape.arrowDouble,
+    arrowReverse: shape.arrowReverse,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -1986,7 +1998,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, head: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
-  doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, port: true, loft: true, vase: true, thread: true, spring: true,
+  doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
   gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
@@ -2379,6 +2391,13 @@ export function makeShapeFromAsset(
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
     curvedConeTop: asset.kind === "curvedCone" ? normalizeCurvedConeTop(customization.curvedConeTop) : undefined,
     curvedConeBend: asset.kind === "curvedCone" ? normalizeCurvedConeBend(customization.curvedConeBend) : undefined,
+    arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
+    arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
+    arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,
+    arrowHeadWidth: asset.kind === "arrow" ? customization.arrowHeadWidth ?? DEFAULT_ARROW_HEAD_WIDTH : undefined,
+    arrowAngle: asset.kind === "arrow" ? normalizeArrowAngle(customization.arrowAngle ?? DEFAULT_ARROW_ANGLE) : undefined,
+    arrowDouble: asset.kind === "arrow" ? Boolean(customization.arrowDouble) : undefined,
+    arrowReverse: asset.kind === "arrow" ? Boolean(customization.arrowReverse) : undefined,
     keyholeShank: asset.kind === "keyhole" ? normalizeKeyholeShank(customization.keyholeShank ?? DEFAULT_KEYHOLE_SHANK, Math.min(width, depth)) : undefined,
     keyholeLip: asset.kind === "keyhole" ? normalizeKeyholeLip(customization.keyholeLip ?? DEFAULT_KEYHOLE_LIP, height) : undefined,
     headCrown: asset.kind === "head" ? normalizeHeadCrown(customization.headCrown) : undefined,

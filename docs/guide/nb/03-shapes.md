@@ -489,3 +489,10 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk.
 
 Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse, tar delen nærmeste hele knotter og plater, så den aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
+
+## Pil
+
+{{ui:shape.arrow}} er en flat pil som viser en retning, for eksempel hvilken vei en knott dreies. Legg den på en flate og lag den hevet eller nedsenket som en hvilken som helst form.
+
+- En rett pil peker langs lengden; {{ui:prop.arrowHeadWidth}} er bredden. En buet pil går med klokken rundt en sirkel: {{ui:prop.diameter}} er ytterkanten på spissen, {{ui:prop.arrowAngle}} er hvor langt den går.
+- {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} legger til en spiss til, og {{ui:prop.arrowReverse}} snur retningen på en buet pil.

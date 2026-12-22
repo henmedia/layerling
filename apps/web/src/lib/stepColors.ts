@@ -10,6 +10,10 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 /** The kinds of item that are a body of their own. */
 const BODY_ITEMS = /^(MANIFOLD_SOLID_BREP|BREP_WITH_VOIDS|FACETED_BREP|SHELL_BASED_SURFACE_MODEL)\b/i;
 
+/** What lies between a body and its faces: its shells. */
+const SHELL_ITEMS = /^(?:ORIENTED_)?(?:CLOSED|OPEN)_SHELL\b/i;
+const FACE_ITEMS = /^(?:ADVANCED_FACE|FACE_SURFACE)\b/i;
+
 /** The few colours a file can name instead of giving their numbers. */
 const NAMED_COLORS: Record<string, string> = {
   red: "#ff0000", green: "#00ff00", blue: "#0000ff", yellow: "#ffff00", magenta: "#ff00ff", cyan: "#00ffff", black: "#000000", white: "#ffffff",
@@ -50,6 +54,15 @@ function withoutComments(text: string) {
   return text.replace(/'(?:[^']|'')*'|\/\*[\s\S]*?\*\//g, (match) => (match.startsWith("'") ? match : " "));
 }
 
+/**
+ * The file's data without its comments. The header goes first: programs write a name like 'Bob's part' into it with its
+ * apostrophe not doubled, which would turn strings and statements round for the whole file (including comment stripping).
+ */
+function dataWithoutComments(text: string) {
+  const data = /ENDSEC\s*;(?:\s|\/\*[\s\S]*?\*\/)*DATA\b[^;]*;/i.exec(text);
+  return withoutComments(data ? text.slice(data.index + data[0].length) : text);
+}
+
 /** The body with every quoted text emptied, so a name such as 'Bracket #12' or 'A (left)' is not read as part of it. */
 function withoutStrings(body: string) {
   return body.replace(/'(?:[^']|'')*'/g, "''");
@@ -69,16 +82,44 @@ function channel(value: number) {
   return Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, "0");
 }
 
+const INSTANCE = new RegExp(`NEXT_ASSEMBLY_USAGE_OCCURRENCE\\s*\\(\\s*${STRING}\\s*,\\s*(?:${STRING}|\\$)`, "gi");
+
+/**
+ * The ids of the placed parts a file gives no name (#2959): the kernel hands out such an id ("5", "NAUO5") as the
+ * instance's name. An id that is also the name of another instance is left out, as the two cannot be told apart.
+ */
+export function stepUnnamedInstances(text: string): Set<string> {
+  const unnamed = new Set<string>();
+  const names = new Set<string>();
+  for (const [, id, name] of dataWithoutComments(text).matchAll(INSTANCE)) {
+    const given = unquoted(name ?? "").trim();
+    if (given) names.add(given);
+    else unnamed.add(unquoted(id).trim());
+  }
+  for (const name of names) unnamed.delete(name);
+  return unnamed;
+}
+
+/** The colours of a file by the product's name, each list with one entry per body of the product, in the file's order. */
+export type StepColors = {
+  /** The colour set on the body itself; undefined without one. */
+  bodies: Map<string, Array<string | undefined>>;
+  /** For a body without a colour of its own whose faces have some: the colour of each face, in the file's order (#2959). */
+  faces: Map<string, Array<Array<string | undefined> | undefined>>;
+};
+
 /** The colours of the bodies of each product, by the product's name; a body without a colour of its own is undefined. */
 export function stepBodyColors(text: string): Map<string, Array<string | undefined>> {
-  const result = new Map<string, Array<string | undefined>>();
+  return stepColors(text).bodies;
+}
+
+/** The colours a file sets on its bodies and, where a body has none, on its faces. */
+export function stepColors(text: string): StepColors {
+  const result: StepColors = { bodies: new Map(), faces: new Map() };
   // Uncolored STEP files have no STYLED_ITEM / OVER_RIDING_STYLED_ITEM at all: skip parsing every entity in the file.
   if (!/STYLED_ITEM\s*\(/i.test(text)) return result;
 
-  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
-  // turn strings and statements round for the whole file (including comment stripping).
-  const data = /ENDSEC\s*;(?:\s|\/\*[\s\S]*?\*\/)*DATA\b[^;]*;/i.exec(text);
-  const cleaned = withoutComments(data ? text.slice(data.index + data[0].length) : text);
+  const cleaned = dataWithoutComments(text);
   const entities = new Map<number, string>();
   const styledBodies: string[] = [];
   const overridingStyledBodies: string[] = [];
@@ -189,17 +230,39 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   // OVER_RIDING_STYLED_ITEM (ISO 10303-46) names the style it replaces after the item: read as a plain one, that style
   // was taken for the item, and the colour set over a body's own was lost. It comes second, so it wins.
   const itemColors = new Map<number, string>();
+  const faceColors = new Map<number, string>();
   const applyStyled = (body: string, afterItem: number) => {
     const ids = references(body);
     if (ids.length <= afterItem) return;
     const item = ids[ids.length - 1 - afterItem];
-    if (!BODY_ITEMS.test(entities.get(item) ?? "")) return;
+    const kind = entities.get(item) ?? "";
+    const target = BODY_ITEMS.test(kind) ? itemColors : FACE_ITEMS.test(kind) ? faceColors : null;
+    if (!target) return;
     const color = ids.slice(0, ids.length - 1 - afterItem).map((id) => colorOf(id)).find(Boolean);
-    if (color) itemColors.set(item, color);
+    if (color) target.set(item, color);
   };
   for (const body of styledBodies) applyStyled(body, 0);
   for (const body of overridingStyledBodies) applyStyled(body, 1);
-  if (!itemColors.size) return result;
+  if (!itemColors.size && !faceColors.size) return result;
+
+  // The colours of a body's faces, shell by shell; undefined when none of them has one.
+  const colorsOfFaces = (body: number): Array<string | undefined> | undefined => {
+    if (!faceColors.size) return undefined;
+    const colors: Array<string | undefined> = [];
+    const seen = new Set<number>();
+    const visit = (id: number) => {
+      for (const reference of references(entities.get(id) ?? "")) {
+        const kind = entities.get(reference) ?? "";
+        if (FACE_ITEMS.test(kind)) colors.push(faceColors.get(reference));
+        else if (SHELL_ITEMS.test(kind) && !seen.has(reference)) {
+          seen.add(reference);
+          visit(reference);
+        }
+      }
+    };
+    visit(body);
+    return colors.some(Boolean) ? colors : undefined;
+  };
 
   // Who refers to whom for the product-to-representation chain only, skipping geometry entities (>99% of large files).
   const ownedReps = new Set<number>();
@@ -268,16 +331,28 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
       }
     }
     const colors: Array<string | undefined> = [];
+    const faces: Array<Array<string | undefined> | undefined> = [];
     for (const representation of representations) {
       // Quoted texts emptied first: a name with a bracket or an apostrophe in it cut the list of items short.
       const items = /^[A-Z_]+\s*\(\s*(?:''|\$)\s*,\s*\(([^)]*)\)/i.exec(withoutStrings(entities.get(representation) ?? ""))?.[1] ?? "";
       for (const item of references(items)) {
-        if (BODY_ITEMS.test(entities.get(item) ?? "")) colors.push(itemColors.get(item));
+        if (!BODY_ITEMS.test(entities.get(item) ?? "")) continue;
+        const color = itemColors.get(item);
+        colors.push(color);
+        faces.push(color ? undefined : colorsOfFaces(item));
       }
     }
-    if (!colors.some(Boolean)) continue;
-    if (id) result.set(id, colors);
-    if (name) result.set(name, colors);
+    for (const key of [id, name]) {
+      if (!key) continue;
+      const onBodies = colors.some(Boolean);
+      const onFaces = faces.some(Boolean);
+      if (!onBodies && !onFaces) continue;
+      // Of several products of one name the last one counts, for the bodies and the faces alike.
+      if (onBodies) result.bodies.set(key, colors);
+      else result.bodies.delete(key);
+      if (onFaces) result.faces.set(key, faces);
+      else result.faces.delete(key);
+    }
   }
   return result;
 }

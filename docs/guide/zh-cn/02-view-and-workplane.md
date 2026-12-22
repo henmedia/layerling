@@ -242,6 +242,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 下方的{{ui:workspace.holeOpacity}}设置孔绘制得有多实，范围为 10% 到 90%。数值越低，越容易看出孔与实体相接的位置。默认为自动：52%，开启{{ui:workspace.strongHoles}}时为 72%；双击滑块即可恢复。
 
+{{ui:workspace.surfaceOpacityBelow}}只在从下方观察时让工作平面变淡：从100%（与从上方看相同）到只剩网格的0%。双击滑块可恢复为100。
+
 {{ui:workspace.flushFaces}} 控制同一平面上表面的绘制方式。{{ui:workspace.flushFacesHatch}}（默认）在保持画面稳定的同时，用斜向剖面线标记所选物体与所有其他可见物体重叠的平面；曲面以及超过 20,000 个三角形的非常精细的网格会被跳过。{{ui:workspace.flushFacesCalm}} 使用同样细微的深度偏移，使孔洞、选中物体和未选中物体的共面表面在没有任何标记的情况下保持稳定不闪烁。{{ui:workspace.flushFacesFlicker}} 关闭深度偏移，使共面表面闪烁（具体效果因显卡和浏览器而异）。适用于此浏览器中的所有设计。
 
 ### 外观：光照与阴影

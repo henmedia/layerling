@@ -242,6 +242,8 @@ La vista dello schizzo ha colori propri: {{ui:workspace.sketchBackground}} per l
 
 {{ui:workspace.holeOpacity}}, subito sotto, stabilisce quanto sono pieni i fori, dal 10 al 90 per cento. Un valore più basso mostra meglio dove un foro tocca un corpo. All'inizio è automatico: 52 per cento, oppure 72 con {{ui:workspace.strongHoles}}; un doppio clic sul cursore ci torna.
 
+{{ui:workspace.surfaceOpacityBelow}} alleggerisce il piano di lavoro solo mentre lo guardi da sotto: da 100 per cento (come dall’alto) a 0 per cento, dove resta solo la griglia. Un doppio clic sul cursore torna a 100.
+
 {{ui:workspace.flushFaces}} controlla come vengono disegnate le facce sullo stesso piano. {{ui:workspace.flushFacesHatch}} (predefinito) mantiene la vista stabile e segnala con un tratteggio diagonale le facce piane sovrapposte dei corpi selezionati rispetto a tutti gli altri corpi visibili; le facce curve e le mesh molto fitte con più di 20.000 triangoli vengono saltate. {{ui:workspace.flushFacesCalm}} applica gli stessi piccoli scostamenti di profondità affinché le facce a filo di fori, corpi selezionati e non selezionati restino stabili senza sfarfallare né segni. {{ui:workspace.flushFacesFlicker}} disattiva lo scostamento di profondità facendo sfarfallare le facce a filo (l'aspetto varia in base alla scheda grafica e al browser). Vale per tutti i progetti di questo browser.
 
 ### Aspetto: luce e ombre

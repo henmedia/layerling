@@ -489,3 +489,10 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
 
 Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+## Anak panah
+
+{{ui:shape.arrow}} ialah anak panah rata untuk menunjukkan arah, contohnya ke mana sebuah tombol berpusing. Letakkan pada satu muka dan jadikan timbul atau terbenam seperti bentuk lain.
+
+- Anak panah lurus menunjuk mengikut panjangnya; {{ui:prop.arrowHeadWidth}} ialah lebarnya. Yang melengkung mengikut arah jam mengelilingi bulatan: {{ui:prop.diameter}} ialah tepi luar matanya, {{ui:prop.arrowAngle}} sejauh mana ia berpusing.
+- {{ui:prop.arrowShaft}} dan {{ui:prop.arrowHead}} menentukan bentuknya, {{ui:prop.arrowDouble}} menambah mata kedua dan {{ui:prop.arrowReverse}} membalikkan arah anak panah melengkung.

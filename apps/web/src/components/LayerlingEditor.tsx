@@ -116,7 +116,7 @@ import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLeng
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
-import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -17973,15 +17973,30 @@ export function LayerlingEditor({
   }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
 
   /**
-   * A socket with screw holes (D-Sub 9) chosen for an opening: the opening takes it, and it and its
-   * two screw holes become one group in its place, selected, in one step to undo.
+   * A socket with screw holes (D-Sub 9, Toslink) chosen for an opening: the opening takes it, and it and its
+   * screw holes become one group in its place, selected, in one step to undo.
    */
   const choosePortPresetWithScrewHoles = useCallback((patch: Partial<WorkplaneShape>) => {
-    const port = selectedShapes.length === 1 ? selectedShape : null;
-    if (!port || bodyLocked(port) || !shapesRef.current.some((shape) => shape.id === port.id)) return;
-    const group = portWithScrewHolesGroup(canonicalizeShape({ ...port, ...patch }));
-    if (!group) return;
-    commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? group : shape)), group.id, t("status.portScrewHolesAdded"));
+    // As it is now, not as last drawn: a slider being dragged sends one change after the other.
+    const port = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
+    if (!port || bodyLocked(port)) return;
+    // The socket's group (D-Sub 9, Toslink) selected: its panel shows the opening's settings (#2950), and a change
+    // builds it again - with the new socket's screw holes, or as the opening alone. An opening that just left its
+    // group during a drag, its panel not yet redrawn, takes the next value here too. Either way it keeps its id,
+    // so the selection, a note on it and a slider being dragged stay on it.
+    const opening = port.kind === "port" ? canonicalizeShape({ ...port, ...patch }) : null;
+    const group = opening ? portWithScrewHolesGroup(opening) : null;
+    const changed = !opening ? changedPortOfScrewHoleGroup(port, patch) : group ? canonicalizeShape({ ...group, id: port.id }) : opening;
+    if (!changed) return;
+    const next = shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape));
+    // While a value is dragged or typed it is one step to undo, written when it ends, as with updateShape.
+    if (projectInteractionActiveRef.current) {
+      interactionHistoryChangedRef.current = true;
+      shapesRef.current = next;
+      setShapes(next);
+      return;
+    }
+    commitShapes(next, changed.id, group ? t("status.portScrewHolesAdded") : undefined);
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
@@ -22210,9 +22225,9 @@ export function LayerlingEditor({
           shape = canonicalizeShape({ ...shape, ...restingPatchWithOwnTurn(shape, { x, z }, elevation, libraryAssetTurnX(roofAsset), mcpNumber(params.rotation, 0), mcpNumber(params.rotationZ, 0)) });
         }
         const committedShape = canonicalizeShape(bakeShapeTransformIntoMesh(shape));
-        // A D-Sub opening comes grouped with its two screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.
+        // A D-Sub or Toslink opening comes grouped with its screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.
         const withScrewHoles = committedShape.kind === "port" && params.portScrewHoles !== false ? portWithScrewHolesGroup(committedShape) : null;
-        if (committedShape.kind === "port" && params.portScrewHoles === true && !withScrewHoles) throw new Error("portScrewHoles needs a port opening whose socket has screw holes (portPreset dsub9)");
+        if (committedShape.kind === "port" && params.portScrewHoles === true && !withScrewHoles) throw new Error("portScrewHoles needs a port opening whose socket has screw holes (portPreset dsub9 or toslink)");
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...committedShape, depth: shapeDepth(committedShape) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(committedShape.kind === "gridfinity" && gridfinityPlan({ ...committedShape, depth: shapeDepth(committedShape) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(committedShape.kind === "gridfinity" && gridfinitySwapLabels({ ...committedShape, depth: shapeDepth(committedShape) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
@@ -22452,6 +22467,9 @@ export function LayerlingEditor({
         // Merkmalsfeld: Seitenzahl, Kegelradien, Zahnrad, Gewinde, Feder,
         // Beschriftung. Was die Art gar nicht kennt, faellt dabei weg.
         const shapeParams = target.kind === "thread" ? mcpThreadSizeParams(params, threadSettings(target).profile, threadSettings(target).taper, threadStandardSize(threadSettings(target))) : params;
+        if ((params.portClearance !== undefined || params.portProfile !== undefined) && portOfScrewHoleGroup(target)) {
+          throw new Error("This port opening is grouped with its screw holes: ungroup it first (ungroup_objects), then change portClearance or portProfile on the opening.");
+        }
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];
@@ -31266,7 +31284,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
-          onPortPresetWithScrewHoles={selectedShapes.length === 1 && selectedShape?.kind === "port" && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
+          onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

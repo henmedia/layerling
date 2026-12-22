@@ -242,6 +242,8 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.holeOpacity}} daaronder bepaalt hoe dicht gaten worden getekend, van 10 tot 90 procent. Lager laat beter zien waar een gat een lichaam raakt. In het begin staat het op automatisch: 52 procent, of 72 met {{ui:workspace.strongHoles}}; een dubbelklik op de schuifregelaar zet het daarop terug.
 
+{{ui:workspace.surfaceOpacityBelow}} maakt het werkvlak alleen dunner terwijl je er van onderen naar kijkt: van 100 procent (als van boven) tot 0 procent, waarbij alleen het raster blijft. Dubbelklik op de schuifregelaar om terug te gaan naar 100.
+
 {{ui:workspace.flushFaces}} bepaalt hoe vlakken in hetzelfde vlak worden getekend. {{ui:workspace.flushFacesHatch}} (standaard) houdt het beeld rustig en markeert overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen met een diagonale arcering; gebogen vlakken en zeer fijne meshes met meer dan 20.000 driehoeken worden overgeslagen. {{ui:workspace.flushFacesCalm}} gebruikt dezelfde kleine diepteverschuivingen zodat gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen rustig blijven zonder flikkeren of markeringen. {{ui:workspace.flushFacesFlicker}} schakelt de diepteverschuiving uit zodat gelijke vlakken flikkeren (het uiterlijk verschilt per grafische kaart en browser). Geldt voor alle ontwerpen in deze browser.
 
 ### Weergave: licht en schaduwen

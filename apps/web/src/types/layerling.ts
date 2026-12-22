@@ -44,6 +44,7 @@ export type ShapeKind =
   | "finishingWasher"
   | "teardrop"
   | "keyhole"
+  | "arrow"
   | "port"
   | "loft"
   | "vase"
@@ -169,6 +170,20 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Arrow (Discussion #2961): straight, or curved round a circle. */
+  arrowStyle?: "straight" | "curved";
+  /** Arrow: the width of the shaft, mm. */
+  arrowShaft?: number;
+  /** Arrow: the length of the head, mm (along the arc when curved). */
+  arrowHead?: number;
+  /** Curved arrow: the width of the head, mm; a straight one's head is as wide as its box. */
+  arrowHeadWidth?: number;
+  /** Curved arrow: how many degrees of the circle it covers, tip to tip. */
+  arrowAngle?: number;
+  /** Arrow: a head at both ends. */
+  arrowDouble?: boolean;
+  /** Curved arrow: runs anticlockwise, seen from above, instead of clockwise. */
+  arrowReverse?: boolean;
   /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
   keyholeShank?: number;
   /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
@@ -1011,6 +1026,8 @@ export type WorkplaneWorkspaceSettings = {
   background: string;
   /** The workplane's surface colour in the light theme. */
   surfaceColor: string;
+  /** How solid the plate is when looked at from below, in percent of its usual opacity; 100 as from above, 0 only the grid (#2962). */
+  surfaceOpacityBelow: number;
   /** Arrows for the X, Y and Z directions at the corner of the plate. */
   showAxes: boolean;
   /** The design's name and the printer with its build volume, written on the plate (#192). */
@@ -1678,6 +1695,20 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Arrow (Discussion #2961): straight, or curved round a circle. */
+  arrowStyle?: "straight" | "curved";
+  /** Arrow: the width of the shaft, mm. */
+  arrowShaft?: number;
+  /** Arrow: the length of the head, mm (along the arc when curved). */
+  arrowHead?: number;
+  /** Curved arrow: the width of the head, mm; a straight one's head is as wide as its box. */
+  arrowHeadWidth?: number;
+  /** Curved arrow: how many degrees of the circle it covers, tip to tip. */
+  arrowAngle?: number;
+  /** Arrow: a head at both ends. */
+  arrowDouble?: boolean;
+  /** Curved arrow: runs anticlockwise, seen from above, instead of clockwise. */
+  arrowReverse?: boolean;
   /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
   keyholeShank?: number;
   /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */

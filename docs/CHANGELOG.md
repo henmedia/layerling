@@ -8,6 +8,22 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes
 
+- **Port opening: audio jack, RCA, Toslink and push buttons (Discussion #2950, thinkingbubba):** The socket list has seven more, for the audio and front panel of a computer case: **Audio jack 3.5 mm** (a 6.0 mm hole for a panel jack with an M6 thread, Same Sky SJ1-3513), **RCA (coaxial S/PDIF)** (9.93 mm, 3/8-32 thread, Switchcraft 3501FR), **Toslink (optical S/PDIF)** (10 × 8.7 mm for the 9.5 × 8.2 mm nose of a Toshiba TORX147 / TOTX147 module, with the 3.2 mm hole for its M3 self-tapping screw 10 mm above the middle, grouped with it like the D-Sub's screw holes), and **Push button 12, 16, 19 and 22 mm** (12.2, 16.2, 19.2 and 22.3 mm, the makers' panel holes: APEM, EAO, IEC 60947). Guide and MCP list them too. A socket's group with its screw holes (Toslink, and the D-Sub 9 as well) now shows the opening's settings when selected, socket list included, so it can be changed like any other opening: another socket takes the screw holes away or brings its own.
+
+- **Arrow (Discussion #2961, Ians30):** a new shape under Basic: a flat arrow to show a direction, straight (length, head width, shaft, head length) or curved round a circle (diameter, angle, clockwise or anticlockwise), with one head or two. An exact CAD body, also through MCP (kind `arrow`).
+
+### Editing and view
+
+- **Workplane opacity from below (Discussion #2962, @manmac3):** A new slider in the settings, **Opacity of the workplane from below**, thins the plate only while you look at it from below, down to 0 %, where only the grid stays, so you see the objects better, above all in the dark theme. At 100 %, the default, nothing changes.
+
+### Colours, import and export
+
+- **STEP files with more than 400 bodies keep their colours (Discussion #2959, @uninteressant2026):** Such a file, a circuit board with its components for example, came in as one body in one colour. Bodies of one colour within one entry of the file are now joined into one exact compound (and, where that is still too many, within one assembly, up to the whole file), so a board with 927 bodies comes in as 32 parts in the file's colours, bundled by component; bodies without a colour are grey there, and a note says that bodies were joined. In STEP files of any size, a body coloured only face by face takes the colour that covers most of its surface, and a placed part the file gives no name of its own is named after the part (J1:1 instead of its number, 5).
+
+## 1.211.0
+
+### Shapes
+
 - **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.
 
 - **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.

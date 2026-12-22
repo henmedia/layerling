@@ -489,3 +489,10 @@ Encaja en los tetones de las piezas de construcción que ya tienes.
 - {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo.
 
 El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
+
+## Flecha
+
+{{ui:shape.arrow}} es una flecha plana que señala una dirección, por ejemplo hacia dónde gira un mando. Colócala sobre una cara y ponla en relieve o hundida como cualquier forma.
+
+- Una flecha recta apunta a lo largo de su longitud; {{ui:prop.arrowHeadWidth}} es su ancho. Una curva gira en sentido horario alrededor de un círculo: {{ui:prop.diameter}} es el borde exterior de la punta y {{ui:prop.arrowAngle}} indica cuánto recorre.
+- {{ui:prop.arrowShaft}} y {{ui:prop.arrowHead}} definen su forma, {{ui:prop.arrowDouble}} añade una segunda punta y {{ui:prop.arrowReverse}} invierte el sentido de una flecha curva.

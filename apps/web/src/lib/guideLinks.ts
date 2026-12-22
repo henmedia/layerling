@@ -112,6 +112,8 @@ export const GUIDE_SECTIONS = {
   brick: { chapter: "shapes", en: "building-bricks", cs: "stavebnicove-kostky", da: "byggeklodser", de: "bausteine", es: "bloques-de-construccion", fi: "rakennuspalikat", fr: "briques-de-construction", hu: "epitokockak", it: "mattoncini", ms: "blok-binaan", nb: "byggeklosser", nl: "bouwstenen", pl: "klocki", "pt-br": "blocos-de-montar", "pt-pt": "blocos-de-construcao", ro: "caramizi-de-constructie", ru: "detali-konstruktora", sl: "gradniki", sv: "byggklossar", tr: "yap-bloklar" },
   modelHouses: { chapter: "shapes", en: "building-parts-for-model-houses", cs: "stavebni-dily-pro-modely-domu", da: "bygningsdele-til-modelhuse", de: "bauteile-fuer-modellhaeuser", es: "piezas-para-casas-en-miniatura", fi: "rakennusosia-pienoistaloihin", fr: "elements-pour-maisons-miniatures", hu: "epueletelemek-maketthazakhoz", it: "elementi-per-case-in-miniatura", ms: "bahagian-bangunan-untuk-rumah-model", nb: "bygningsdeler-til-modellhus", nl: "bouwdelen-voor-modelhuizen", pl: "elementy-budynkow-do-makiet-domow", "pt-br": "pecas-de-construcao-para-casas-em-miniatura", "pt-pt": "pecas-de-construcao-para-casas-em-miniatura", ro: "elemente-de-constructie-pentru-case-in-miniatura", ru: "detali-dlya-modeley-domov", sl: "gradbeni-deli-za-modelne-hise", sv: "husdelar-foer-modellhus", tr: "maket-evler-icin-yap-parcalar" },
   pipeClamp: { chapter: "shapes", en: "pipe-clamp", cs: "trubkova-objimka", da: "r-rb-jle", de: "rohrschelle", es: "abrazadera-de-tubo", fi: "putkikiinnike", fr: "collier-de-serrage", hu: "csobilincs", it: "fascetta-per-tubo", ms: "pengapit-paip", nb: "r-rklemme", nl: "buisklem", pl: "obejma-rurowa", "pt-br": "abracadeira-de-tubo", "pt-pt": "abracadeira-de-tubo", ro: "colier-de-teava", ru: "khomut-dlya-truby", sl: "objemka-za-cev", sv: "roerklaemma", tr: "boru-kelepcesi" },
+  // The arrow (Discussion #2961) has its section at the end of the shapes chapter, after the building bricks.
+  arrow: { chapter: "shapes", en: "arrow", de: "pfeil", fr: "fleche", nl: "pijl", ru: "strelka", cs: "sipka", sl: "puscica", da: "pil", es: "flecha", it: "freccia", pl: "strzalka", fi: "nuoli", hu: "nyil", ms: "anak-panah", nb: "pil", "pt-br": "seta", "pt-pt": "seta", ro: "sageata", sv: "pil", tr: "ok" },
   // The keyhole hanger (Discussion #2788) has its section at the end of the shapes chapter, after the pipe clamp.
   keyhole: { chapter: "shapes", en: "keyhole-hanger", de: "schluesselloch-aufhaenger", fr: "accroche-en-trou-de-serrure", nl: "sleutelgat-ophanging", ru: "podves-zamochnaya-skvazhina", cs: "zavesny-otvor-klicova-dirka", sl: "obesalo-s-kljucavnicno-odprtino", da: "n-glehulsoph-ng", es: "colgador-de-ojo-de-cerradura", it: "asola-a-buco-di-serratura", pl: "otwor-na-zawieszenie-dziurka-od-klucza", fi: "avaimenreikaeripustin", hu: "kulcslyuk-akaszto", ms: "penyangkut-lubang-kunci", nb: "n-kkelhullsoppheng", "pt-br": "furo-de-pendurar-tipo-fechadura", "pt-pt": "furo-de-pendurar-tipo-fechadura", ro: "agatatoare-tip-gaura-de-cheie", sv: "nyckelhalsupphaengning", tr: "anahtar-deligi-ask" },
   skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system" },
@@ -322,6 +324,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "ribs";
     case "teardrop":
       return "teardrop";
+    case "arrow":
+      return "arrow";
     case "keyhole":
       return "keyhole";
     case "port":

@@ -15,6 +15,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.simpleMode": ["kids", "children", "beginner", "school", "kinder", "anfänger", "schule", "einfach"],
   "workspace.backgroundColor": ["background", "colour", "color", "hintergrund", "farbe"],
   "workspace.surfaceColor": ["plate", "bed", "colour", "color", "druckbett", "platte", "farbe"],
+  "workspace.surfaceOpacityBelow": ["transparency", "transparent", "see through", "underneath", "underside", "transparenz", "durchsichtig", "unten", "unterseite"],
   "workspace.edgeLines": ["outline", "wireframe", "contour", "umriss", "konturen"],
   "workspace.holeOpacity": ["transparency", "transparent", "see through", "transparenz", "durchsichtig"],
   "workspace.flushFaces": ["flicker", "z-fighting", "coplanar", "flush", "hatch", "overlap", "tinkercad", "flackern", "bündig", "schraffur", "überlappung"],

@@ -489,3 +489,10 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz.
 
 Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
+
+## Strzałka
+
+{{ui:shape.arrow}} to płaska strzałka pokazująca kierunek, na przykład w którą stronę obraca się pokrętło. Połóż ją na ścianie bryły i zrób wypukłą albo wpuszczoną jak każdy kształt.
+
+- Prosta strzałka wskazuje wzdłuż swojej długości; {{ui:prop.arrowHeadWidth}} to jej szerokość. Zakrzywiona biegnie zgodnie z ruchem wskazówek zegara po okręgu: {{ui:prop.diameter}} to zewnętrzna krawędź grotu, a {{ui:prop.arrowAngle}} — jak daleko sięga.
+- {{ui:prop.arrowShaft}} i {{ui:prop.arrowHead}} określają kształt, {{ui:prop.arrowDouble}} dodaje drugi grot, a {{ui:prop.arrowReverse}} odwraca kierunek zakrzywionej strzałki.

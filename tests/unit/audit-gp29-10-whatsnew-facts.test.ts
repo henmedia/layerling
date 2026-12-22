@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WhatsNewItem } from "@/lib/whatsNew";
 
-describe("Audit gp29-10: unreleased What's-new factual accuracy", () => {
-  const unreleased = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
+describe("Audit gp29-10: factual accuracy of the 1.211.0 What's new cards", () => {
+  const released = (JSON.parse(readFileSync("apps/web/src/lib/whatsNew.json", "utf8")) as { version: string; items: WhatsNewItem[] }[])
+    .find((entry) => entry.version === "1.211.0")!.items;
 
   it("does not claim the energy chain length field only accepts mm (it uses the workspace unit)", () => {
-    const card = unreleased.find((item) => item.guide && !Array.isArray(item.guide) && item.guide.section === "energyChain");
+    const card = released.find((item) => item.guide && !Array.isArray(item.guide) && item.guide.section === "energyChain");
     expect(card).toBeDefined();
     expect(card!.body.en).not.toMatch(/\bor in mm\b/i);
     expect(card!.body.de).not.toMatch(/\boder in mm\b/i);
@@ -14,7 +15,7 @@ describe("Audit gp29-10: unreleased What's-new factual accuracy", () => {
   });
 
   it("describes that hiding Favourites removes both the ribbon group and floating bar, and covers tools as well as shapes", () => {
-    const card = unreleased.find((item) => item.guide && !Array.isArray(item.guide) && item.guide.section === "ribbonButtons");
+    const card = released.find((item) => item.guide && !Array.isArray(item.guide) && item.guide.section === "ribbonButtons");
     expect(card).toBeDefined();
     expect(card!.body.en).not.toContain("favourite shapes stay in the shape library only");
     expect(card!.body.en).toMatch(/floating bar/i);
