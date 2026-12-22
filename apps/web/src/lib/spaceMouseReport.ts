@@ -238,6 +238,18 @@ export function spaceMouseReportFile(result: NonNullable<SpaceMouseReportState["
   return JSON.stringify({ report: "layerling-3d-mouse", version: 1, setup: result.setup, summary: result.summary, ...result.data });
 }
 
+/**
+ * The file's name, after the way the mouse was read. 3DxWare may have gone while it recorded; the calls it made are in
+ * the file all the same. Without a mouse seen at either end there was none to record.
+ */
+export function spaceMouseReportFileName({ setup, data }: NonNullable<SpaceMouseReportState["result"]>, at = new Date()) {
+  const atStart = setup?.atStart as SpaceMouseSetup | null | undefined;
+  const label = setup?.way === "3dx" || data.calls.length > 0
+    ? "3dxware"
+    : setup?.way === "none" && (atStart?.way === "none" || atStart?.way === "3dx") ? "no-mouse" : "direct";
+  return `layerling-3d-mouse-${label}-${at.toISOString().replace(/[:.]/g, "-").slice(0, 19)}.json`;
+}
+
 /** What the browser and the screen are; the rest of the set-up is read by the settings that show the button. */
 export function spaceMouseReportEnvironment() {
   if (typeof window === "undefined") return {};
