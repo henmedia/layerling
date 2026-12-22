@@ -1,7 +1,7 @@
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
-import { BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
@@ -2896,7 +2896,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "brick") {
     // A building brick (lib/brick): the numbers are brought within their limits when it is built; what is no number, a
     // play outside its limits or a count below 1, a hollow that is no boolean and a type, studs or scale it does not know are refused.
-    const choices: Record<string, readonly string[]> = { brickType: BRICK_TYPES, brickStuds: BRICK_STUDS, brickScale: BRICK_SCALES };
+    const choices: Record<string, readonly string[]> = { brickType: BRICK_ALL_TYPES, brickStuds: BRICK_STUDS, brickScale: BRICK_SCALES };
     for (const key of BRICK_KEYS) {
       const value = definition[key];
       if (value === undefined) continue;

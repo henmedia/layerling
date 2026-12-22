@@ -3,6 +3,7 @@ import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import {
   brickArchOpening,
   brickAxleHoleSpots,
+  brickBarPlan,
   brickGutterGroove,
   brickStepHeights,
   brickCrossOutline,
@@ -59,7 +60,8 @@ export function brickPieceCount(fields: BrickFields): number {
   const m = brickMeasures(settings);
   const cells = brickCells(settings);
   const grips = settings.brickHollow && !brickIsMotionPart(settings.brickType) ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
-  return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length;
+  const beamHoles = settings.brickType === "beam" ? 3 * settings.brickLength : 0;
+  return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length + beamHoles;
 }
 
 /** A closed outline in the kernel's plan (x, y) raised from z0 to z1. Null for an outline with no area. */
@@ -340,13 +342,52 @@ function crossHole(cad: OcctKernel, own: OwnShape, m: BrickMeasures, height: num
   return prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
 }
 
-/** A gear or a wheel, as its mesh. */
+/** An axle, a pin, a gear, a wheel, a beam or a crank, as its mesh. */
 function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const height = brickBodyHeight(settings);
+  if (settings.brickType === "axle") {
+    const length = settings.brickLength * m.pitch - 2 * m.gap;
+    const cross = brickCrossOutline(m.axleSpan, m.axleArm);
+    const at = ([u, v]: Point): Vec3 => ({ x: -length / 2, y: u, z: v + m.axleSpan / 2 });
+    const face = own(cad.makeFace(own(cad.makeWire(cross.map((point, index) => own(cad.makeLineEdge(at(point), at(cross[(index + 1) % cross.length]))))))));
+    return own(cad.extrude(face, length, 0, 0));
+  }
+  if (settings.brickType === "pin") {
+    return own(cad.fuse(upright(cad, own, 0, 0, m.pinShaft / 2, 0, height), upright(cad, own, 0, 0, m.collar / 2, height / 2 - m.collarHeight / 2, height / 2 + m.collarHeight / 2)));
+  }
   if (settings.brickType === "gear") {
     const gear = prism(cad, own, brickGearOutline(settings, m), 0, height);
     if (!gear) throw new Error("The gear has no outline");
     return own(cad.cut(gear, crossHole(cad, own, m, height)));
+  }
+  const bar = brickBarPlan(settings, m);
+  if (bar) {
+    // A beam or a crank: one stud wide, round at both ends, as the mesh.
+    const reach = bar.length / 2 - bar.radius;
+    const r = bar.radius;
+    const p = (x: number, y: number): Vec3 => ({ x, y, z: 0 });
+    // One stud long, it is a round disc.
+    const edges = reach <= TINY ? [] : [
+      own(cad.makeLineEdge(p(-reach, -r), p(reach, -r))),
+      own(cad.makeArcEdge(p(reach, -r), p(reach + r, 0), p(reach, r))),
+      own(cad.makeLineEdge(p(reach, r), p(-reach, r))),
+      own(cad.makeArcEdge(p(-reach, r), p(-reach - r, 0), p(-reach, -r))),
+    ];
+    const arm = reach <= TINY ? own(cad.makeCylinder(r, height)) : own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, height));
+    if (settings.brickType === "beam") {
+      // A pin hole at every stud, with a seat at each face for a pin's collar.
+      const holes = bar.centres.flatMap((x) => [
+        upright(cad, own, x, 0, m.hole / 2, -1, height + 1),
+        upright(cad, own, x, 0, m.holeSeat / 2, -1, m.holeSeatDepth),
+        upright(cad, own, x, 0, m.holeSeat / 2, height - m.holeSeatDepth, height + 1),
+      ]);
+      return cut(cad, own, arm, holes);
+    }
+    // A crank: the axle's cross hole at the first stud, a handle standing on the last one.
+    const first = bar.centres[0];
+    const last = bar.centres[bar.centres.length - 1];
+    const holed = own(cad.cut(arm, prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm).map(([u, v]) => [u + first, v] as Point), -1, height + 1)!));
+    return own(cad.fuse(holed, upright(cad, own, last, 0, m.pinShaft / 2, height, height + m.handle)));
   }
   const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
   let wheel = own(cad.cut(own(cad.makeCylinder(radius, height)), crossHole(cad, own, m, height)));

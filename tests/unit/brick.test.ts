@@ -301,11 +301,11 @@ describe("building bricks", () => {
     }
   });
 
-  it("has no cross axle, pin, beam or crank any more, and opens one from an older design as a plain brick (Discussion #1865)", () => {
+  it("no longer offers cross axle, pin, beam or crank in the library or picker, while keeping older saved ones readable (Discussion #1865)", () => {
     for (const old of ["axle", "pin", "beam", "crank"]) {
       expect(BRICK_TYPES as readonly string[], old).not.toContain(old);
       expect(BRICK_LIBRARY_ENTRIES.some((entry) => (entry.preset.brickType as string | undefined) === old), old).toBe(false);
-      expect(brickSettings({ brickType: old as never, brickLength: 5 }), old).toMatchObject({ brickType: "block", brickLength: 5 });
+      expect(brickSettings({ brickType: old as never, brickLength: 4 }).brickType, old).toBe(old);
     }
     expect(BRICK_LIBRARY_ENTRIES.map((entry) => entry.id)).not.toEqual(expect.arrayContaining(["brick-axle"]));
     for (const id of ["brick-axle", "brick-axleLong", "brick-pin", "brick-beam", "brick-beamLong", "brick-crank"]) expect(BRICK_LIBRARY_ENTRIES.some((entry) => entry.id === id), id).toBe(false);
