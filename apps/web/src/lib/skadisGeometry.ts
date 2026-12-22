@@ -1964,8 +1964,10 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
   }
   const floor = Math.max(plan.floor, 0);
+  // Without the snap lock the plain cup keeps the back it always had, as thick as its walls.
+  const plainBack = plan.snapLock ? back : wall;
   const boxes: SkadisBox[] = [
-    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + back },
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + plainBack },
     { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - wall, z1: front },
     { x0: -width / 2, x1: -width / 2 + wall, y0: 0, y1: height, z0: plateBack, z1: front },
     { x0: width / 2 - wall, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front },

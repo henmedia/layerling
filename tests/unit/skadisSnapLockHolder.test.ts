@@ -18,7 +18,7 @@ import {
   skadisSnapLockPlan,
   type SkadisGeometryOptions,
 } from "@/lib/skadisGeometry";
-import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch } from "@/lib/mcpShapeSettings";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -165,6 +165,25 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       }
     }
     expect(skadisCupPlateWidth(60, 0.2)).toBeCloseTo(49.6, 6);
+  });
+
+  it("draws the plain cup as before while the kernel loads", () => {
+    // Asked for, but never there: the plain body is what is drawn.
+    setManifoldLoader(() => new Promise(() => {}));
+    rememberManifoldRuntime(null as never);
+    try {
+      const across = (options: Options) => {
+        const shape = part("cup", options);
+        const plateBack = shape.depth! / 2 - 50;
+        const z = createSkadisGeometry(shape).getAttribute("position").array.filter((_, i) => i % 3 === 2);
+        return [...new Set(Array.from(z, (value) => Math.round((value - plateBack) * 1000) / 1000))];
+      };
+      expect(across({ skadisSnapLock: undefined })).toContain(2);
+      expect(across({ skadisSnapLock: undefined })).not.toContain(3);
+      expect(across({})).toContain(MIN_SKADIS_SNAP_PLATE);
+    } finally {
+      rememberManifoldRuntime(runtime);
+    }
   });
 
   const make = (id: string, customization: Record<string, unknown> = {}) =>
