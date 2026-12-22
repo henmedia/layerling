@@ -118,6 +118,7 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 
 - 평면이 가로지를 축을 선택하세요: 위치 필드와 마찬가지로 X(너비), Y(깊이) 또는 Z(높이)를 고릅니다. 평면은 처음에 디자인의 한가운데에서 시작합니다.
 - {{ui:camera.sectionOrientation}} 옵션은 축이 따를 기준을 정합니다. {{ui:camera.sectionOrientationWorld}} 옵션은 디자인의 기본 축을 따릅니다. {{ui:camera.sectionOrientationWorkplane}} 옵션은 작업 평면의 축을 따르므로 Z축은 작업 평면과 나란하게, X와 Y축은 작업 평면에 수직으로 자르며 위치는 작업 평면의 원점부터 잽니다. 경사진 면에 작업 평면을 놓으면 그 면과 나란하게 자르고, 작업 평면을 옮기면 단면도 함께 따라갑니다. {{ui:camera.sectionOrientationView}} 옵션은 평면을 화면 정면으로 돌려 앞쪽을 가리는 부분을 잘라 내며, 슬라이더로 시선 방향을 따라 디자인 안쪽 깊숙이 밀어 넣을 수 있습니다. 예를 들어 깊숙이 묻혀 있는 부품을 클릭해 선택할 때 유용합니다. 화면을 회전하면 단면도 함께 돌아가며, 확대/축소나 화면 이동 시에는 제자리에 유지됩니다. {{ui:camera.sectionFollowView}} 옵션을 끄면 단면을 제자리에 고정한 채 옆에서 잘린 면을 살펴볼 수 있습니다.
+- {{ui:camera.sectionFollowView}} 아래의 {{ui:camera.sectionMoveWithCamera}}(처음에는 꺼짐)는 Blender처럼 절단면을 움직입니다. 카메라 앞의 거리를 유지하므로 확대하면 더 깊이 잘리고, 위치는 그 거리입니다. 절단이 켜져 있는 동안 `[` / `]` 키로 1 mm 앞이나 더 깊이 옮길 수 있고([[Shift]]: 10 mm), [[Alt]]를 누른 채 마우스 휠을 돌려도 같습니다. 패널이 열려 있든 닫혀 있든 됩니다. 페인트 브러시를 쓰는 동안에는 키가 브러시에 적용됩니다.
 - {{ui:camera.sectionCoarse}} 슬라이더는 디자인 전체에 걸쳐 평면을 크게 움직이고, {{ui:camera.sectionFine}} 슬라이더는 현재 위치 양옆으로 조금씩 움직여 0.1 mm 단위로 미세 조정합니다. 위치 값을 직접 입력할 수도 있습니다.
 - 위치 옆의 {{ui:camera.sectionTop}} 및 {{ui:camera.sectionBottom}} 버튼은 선택한 개체(선택한 것이 없으면 전체 디자인)의 맨 위 또는 맨 아래 바로 안쪽에 평면을 맞춥니다. 예를 들어 테두리 끝부분을 정확히 측정할 때 유용합니다. X축과 Y축, 그리고 보기 기준 축에서는 버튼 이름이 {{ui:camera.sectionMax}} 및 {{ui:camera.sectionMin}}으로 표시됩니다.
 - 축 선택 옆의 버튼은 잘린 면의 반대쪽을 보여 주며, {{ui:camera.sectionReset}} 버튼은 평면을 다시 한가운데로 되돌리고, {{ui:camera.sectionShowPlane}} 버튼은 파란색 단면 평면을 숨깁니다.
