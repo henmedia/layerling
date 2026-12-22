@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, thirtieth pass, part 7 (MCP, cards and guide):** Danish names the view cube the same way everywhere; the energy chain card names its library section as the library does, and the guide lists the energy chain among the systems in every language; Make lid through the AI bridge refuses an unknown way to split the lid and gasket sizes of zero or less instead of quietly using others.
+
 - **Whole-project check, twenty-ninth pass, part 9 (Speed of the new paths):** The energy chain lays out its pieces on the plate up to 150 times faster, builds its shape about four times faster and exports to STEP about 1.7 times faster; STEP exports with many holes keep far fewer spare copies of bodies in memory. The files come out the same as before.
 
 - **Whole-project check, twenty-ninth pass, part 3 (Slip mold base plate):** Slip mold: a base plate split into pieces no longer gets a cut through a base key socket that left a hole from the plaster to the print bed (only those plates are cut differently, all others stay as they were); a base plate taller than the printer is no longer chopped into pieces that are just as tall; and the clip count per case includes the clips of a split ring.
