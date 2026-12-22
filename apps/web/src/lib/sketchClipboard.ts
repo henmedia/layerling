@@ -1,3 +1,4 @@
+import { changesLockedOutline } from "@/lib/sketchLock";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
 import type { SketchImage, SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -90,6 +91,115 @@ export function appendSketchClipboard(
     segments,
     images,
   };
+}
+
+/**
+ * Whether splitting straight-line crossings on `appended` (from `appendSketchClipboard`) would alter a locked outline
+ * of `profile`. Runs `addLineIntersectionPoints` only on straight segments whose boxes overlap a locked straight
+ * segment, so large Alt-drag copy previews stay fast even when a locked outline sits elsewhere in the sketch.
+ */
+export function appendedCopyChangesLockedOutline(profile: SketchProfile, appended: SketchProfile): boolean {
+  const lockedIds = new Set<string>();
+  for (const point of profile.points) if (point.locked) lockedIds.add(point.id);
+  if (!lockedIds.size) return false;
+
+  const pointById = new Map<string, SketchPoint>();
+  for (const point of appended.points) pointById.set(point.id, point);
+  type LineBox = { segment: SketchSegment; minX: number; maxX: number; minZ: number; maxZ: number };
+  const makeBox = (segment: SketchSegment): LineBox | null => {
+    if ((segment.kind && segment.kind !== "line") || segment.construction) return null;
+    const a = pointById.get(segment.startId);
+    const b = pointById.get(segment.endId);
+    if (!a || !b) return null;
+    // Slightly wider than ENDPOINT_EPSILON (1e-7) so every pair lineCandidatePairs considers is kept.
+    const pad = 1e-6 * (Math.abs(b.x - a.x) + Math.abs(b.z - a.z) + 1);
+    const minX = Math.min(a.x, b.x) - pad;
+    const maxX = Math.max(a.x, b.x) + pad;
+    const minZ = Math.min(a.z, b.z) - pad;
+    const maxZ = Math.max(a.z, b.z) + pad;
+    if (!Number.isFinite(minX) || !Number.isFinite(maxX) || !Number.isFinite(minZ) || !Number.isFinite(maxZ)) return null;
+    return { segment, minX, maxX, minZ, maxZ };
+  };
+
+  const lockedBoxes: LineBox[] = [];
+  let unionMinX = Infinity;
+  let unionMaxX = -Infinity;
+  let unionMinZ = Infinity;
+  let unionMaxZ = -Infinity;
+  for (const segment of profile.segments) {
+    if (!lockedIds.has(segment.startId) || !lockedIds.has(segment.endId)) continue;
+    const box = makeBox(segment);
+    if (!box) continue;
+    lockedBoxes.push(box);
+    if (box.minX < unionMinX) unionMinX = box.minX;
+    if (box.maxX > unionMaxX) unionMaxX = box.maxX;
+    if (box.minZ < unionMinZ) unionMinZ = box.minZ;
+    if (box.maxZ > unionMaxZ) unionMaxZ = box.maxZ;
+  }
+  if (!lockedBoxes.length) return false;
+
+  const lockedSegmentIds = new Set(lockedBoxes.map((entry) => entry.segment.id));
+  const candidates: SketchSegment[] = [];
+  let hasExternalOverlap = false;
+  for (const segment of appended.segments) {
+    if (lockedSegmentIds.has(segment.id)) {
+      candidates.push(segment);
+      continue;
+    }
+    if ((segment.kind && segment.kind !== "line") || segment.construction) continue;
+    const a = pointById.get(segment.startId);
+    const b = pointById.get(segment.endId);
+    if (!a || !b) continue;
+    const pad = 1e-6 * (Math.abs(b.x - a.x) + Math.abs(b.z - a.z) + 1);
+    const minX = (a.x < b.x ? a.x : b.x) - pad;
+    const maxX = (a.x > b.x ? a.x : b.x) + pad;
+    const minZ = (a.z < b.z ? a.z : b.z) - pad;
+    const maxZ = (a.z > b.z ? a.z : b.z) + pad;
+    if (maxX < unionMinX || minX > unionMaxX || maxZ < unionMinZ || minZ > unionMaxZ) continue;
+    if (!Number.isFinite(minX) || !Number.isFinite(maxX) || !Number.isFinite(minZ) || !Number.isFinite(maxZ)) continue;
+    for (const locked of lockedBoxes) {
+      if (minX <= locked.maxX && maxX >= locked.minX && minZ <= locked.maxZ && maxZ >= locked.minZ) {
+        candidates.push(segment);
+        hasExternalOverlap = true;
+        break;
+      }
+    }
+  }
+  if (!hasExternalOverlap) {
+    let lockedPairOverlaps = false;
+    for (let i = 0; i < lockedBoxes.length && !lockedPairOverlaps; i += 1) {
+      const a = lockedBoxes[i];
+      for (let j = i + 1; j < lockedBoxes.length; j += 1) {
+        const b = lockedBoxes[j];
+        if (
+          a.segment.startId !== b.segment.startId && a.segment.startId !== b.segment.endId
+          && a.segment.endId !== b.segment.startId && a.segment.endId !== b.segment.endId
+          && a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ
+        ) {
+          lockedPairOverlaps = true;
+          break;
+        }
+      }
+    }
+    if (!lockedPairOverlaps) return false;
+  }
+
+  const subsetPointIds = new Set<string>();
+  for (const segment of candidates) {
+    subsetPointIds.add(segment.startId);
+    subsetPointIds.add(segment.endId);
+  }
+  const subsetPoints = appended.points.filter((point) => subsetPointIds.has(point.id));
+  let count = 0;
+  const refined = addLineIntersectionPoints(
+    { points: subsetPoints, segments: candidates },
+    (prefix) => `lock-check-${prefix}-${count++}`,
+  );
+  const lockedBefore: SketchProfile = {
+    points: subsetPoints.filter((point) => lockedIds.has(point.id)),
+    segments: lockedBoxes.map((entry) => entry.segment),
+  };
+  return changesLockedOutline(lockedBefore, refined);
 }
 
 /**

@@ -36,7 +36,7 @@ import { movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, s
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
-import { copySketchSelection, appendSketchClipboard, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
+import { appendedCopyChangesLockedOutline, appendSketchClipboard, copySketchSelection, type SketchClipboard } from "@/lib/sketchClipboard";
 import { t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
@@ -347,9 +347,9 @@ function copyPreview(profile: SketchProfile, action: { origin: { x: number; z: n
   if (!action.copy || (offset.x === 0 && offset.z === 0)) return profile;
   let count = 0;
   // Crossing lines are only split once the copy is let go: splitting at every move stalls a large sketch. With a locked
-  // outline around, the split shows whether the drop would be turned away.
-  const add = profile.points.some((point) => point.locked) ? pasteSketchClipboard : appendSketchClipboard;
-  return add(profile, action.copy, offset, (prefix) => `copy-preview-${prefix}-${count++}`).profile;
+  // outline around, only straight segments touching a locked line are checked to show whether the drop would be refused.
+  const appended = appendSketchClipboard(profile, action.copy, offset, (prefix) => `copy-preview-${prefix}-${count++}`).profile;
+  return appendedCopyChangesLockedOutline(profile, appended) ? profile : appended;
 }
 
 function resizeTarget(action: { current: { x: number; z: number }; grab?: { x: number; z: number } }) {
@@ -361,13 +361,15 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
   const pointIds = selected.kind === "point" ? [selected.id] : selected.kind === "multiple" ? selected.pointIds : [];
   const segmentIds = selected.kind === "segment" ? [selected.id] : selected.kind === "multiple" ? selected.segmentIds : [];
   const imageIds = selected.kind === "image" ? [selected.id] : selected.kind === "multiple" ? selected.imageIds ?? [] : [];
+  const segmentById = segmentIds.length > 1 ? new Map(profile.segments.map((entry) => [entry.id, entry])) : null;
+  const imageById = imageIds.length > 1 ? new Map(images.map((entry) => [entry.id, entry])) : null;
   const extent: Array<{ x: number; z: number }> = [];
   pointIds.forEach((id) => {
     const point = pointById.get(id);
     if (point) extent.push(point);
   });
   segmentIds.forEach((id) => {
-    const segment = profile.segments.find((entry) => entry.id === id);
+    const segment = segmentById ? segmentById.get(id) : profile.segments.find((entry) => entry.id === id);
     const start = segment && pointById.get(segment.startId);
     const end = segment && pointById.get(segment.endId);
     if (!segment || !start || !end) return;
@@ -377,7 +379,7 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
     }
   });
   imageIds.forEach((id) => {
-    const image = images.find((entry) => entry.id === id);
+    const image = imageById ? imageById.get(id) : images.find((entry) => entry.id === id);
     if (!image) return;
     // Its turned corners (round 35, 29.3): the box of the unturned picture cut off the corners of one turned by 45 degrees.
     extent.push(...imageCorners(image));
@@ -1669,7 +1671,8 @@ export function SketchWorkspace({
       return;
     }
     if (selected?.kind === "multiple") {
-      const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry));
+      const profilePointById = new Map(profile.points.map((entry) => [entry.id, entry]));
+      const startPoints = selected.pointIds.map((id) => profilePointById.get(id)).filter((entry): entry is SketchPoint => Boolean(entry));
       const bounds = boundsForSketchPoints(startPoints, profile.segments);
       if (bounds) {
         const current = editingBoxSize.axis === "x" ? bounds.width : bounds.depth;
@@ -2651,13 +2654,9 @@ export function SketchWorkspace({
     }));
   };
 
-  const focusBounds = useMemo(
-    () => sketchSelectionBounds(selected, displayProfile, displayImages, pointById),
-    [displayImages, displayProfile, pointById, selected],
-  );
-
-  // Like the 3D editor's Shift+F: frame the selection with a little room around it.
+  // Like the 3D editor's Shift+F: frame the selection with a little room around it (computed on demand so drags do not pay for it).
   const focusSelection = useCallback((): boolean => {
+    const focusBounds = sketchSelectionBounds(selected, displayProfile, displayImages, pointById);
     if (!focusBounds) return false;
     const margin = 1.3;
     // A lone point or a tiny selection has next to no extent; a quarter of the
@@ -2673,7 +2672,7 @@ export function SketchWorkspace({
       },
     });
     return true;
-  }, [board.depth, board.width, focusBounds, minZoom, workspace.depth, workspace.width]);
+  }, [board.depth, board.width, displayImages, displayProfile, minZoom, pointById, selected, workspace.depth, workspace.width]);
 
   // While the sketch is open the 3D mouse through 3DxWare slides and zooms the plate; the 3D view waits behind.
   const sketchBoardRef = useRef({ board, minZoom });
@@ -4374,7 +4373,8 @@ export function SketchWorkspace({
                         return;
                       }
                       if (event.button !== 0 || selected?.kind !== "multiple" || selectionLocked) return;
-                      const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
+                      const profilePointById = new Map(profile.points.map((entry) => [entry.id, entry]));
+                      const startPoints = selected.pointIds.map((id) => profilePointById.get(id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
                       const bounds = boundsForSketchPoints(startPoints, profile.segments);
                       if (!bounds) return;
                       beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, current: { x: handle.x, z: handle.z }, grab: handle.grab, startPoints, bounds, proportional: event.shiftKey, fromCenter: event.altKey });
@@ -4407,7 +4407,8 @@ export function SketchWorkspace({
                             return;
                           }
                           if (event.button !== 0 || selected?.kind !== "multiple" || selectionLocked) return;
-                          const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry }));
+                          const profilePointById = new Map(profile.points.map((entry) => [entry.id, entry]));
+                          const startPoints = selected.pointIds.map((id) => profilePointById.get(id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry }));
                           const point = unsnappedPointFromEvent(event);
                           if (!point || startPoints.length < 1) return;
                           // The frame's middle, curves included, as the frame is drawn; without them a D shape turned about its straight side.
