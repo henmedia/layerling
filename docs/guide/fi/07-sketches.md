@@ -179,6 +179,7 @@ Aseta luonnoksen alle mallikuva jäljentämistä varten, katso [Kuva mallipohjan
 Toiminnot {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ja {{ui:editor.tool.delete}} toimivat valituille pisteille, viivoille ja kuville samaan tapaan kuin 3D-muokkaimessa; [[Ctrl]]+[[X]] leikkaa.
 => Liitetty ja monistettu geometria asettuu alkuperäisen viereen 10 mm välin päähän vapaaseen kohtaan, jossa se ei kosketa olemassa olevia viivoja, joten se ei koskaan liity jo piirrettyyn muotoon.
 => Se pysyy valittuna, joten voit vetää sen heti paikalleen.
+=> Kun haluat sijoittaa kopion haluamaasi kohtaan, valitse useita osia, pidä [[Alt]] (Macissa [[Option]]) painettuna ja vedä jotakin niiden viivaa tai niiden kehyksen sisältä. Yksittäinen valittu viiva sen sijaan taipuu tällä vedolla.
 Painikkeet {{ui:sketch.undo}} ja {{ui:sketch.redo}} siirtyvät askeleen taakse- ja eteenpäin.
 :::
 

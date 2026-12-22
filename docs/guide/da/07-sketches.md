@@ -179,6 +179,7 @@ Læg et skabelonbillede under skitsen for at tegne det op, se [Et billede som sk
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} og {{ui:editor.tool.delete}} virker på de valgte punkter, linjer og billeder, som i 3D-editoren; [[Ctrl]]+[[X]] klipper.
 => Indsat og duplikeret geometri lander ved siden af originalen med 10 mm mellemrum, på en fri plads hvor den ikke rører nogen eksisterende linje, så den aldrig bliver samlet med det der allerede er der.
 => Den forbliver valgt, så du kan trække den direkte på plads.
+=> Vil du sætte en kopi, hvor du vil have den, så vælg flere dele, hold [[Alt]] ([[Option]] på en Mac) nede, og træk i en af deres linjer eller inde i deres ramme. En enkelt valgt linje bøjes i stedet af det træk.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går et trin tilbage og frem igen.
 :::
 

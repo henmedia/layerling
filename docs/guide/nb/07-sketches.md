@@ -179,6 +179,7 @@ Legg et malbilde under skissen for å tegne etter det, se [Et bilde som mal](#a-
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} og {{ui:editor.tool.delete}} fungerer på de valgte punktene, linjene og bildene, som i 3D-editoren; [[Ctrl]]+[[X]] klipper ut.
 => Innlimt og duplisert geometri havner ved siden av originalen med 10 mm mellomrom, på en ledig plass der den ikke berører noen eksisterende linje, slik at den aldri blir koblet sammen med det som allerede er der.
 => Den forblir valgt, slik at du kan dra den rett på plass.
+=> Vil du sette en kopi der du vil ha den, velger du flere deler, holder [[Alt]] ([[Option]] på Mac) og drar i en av linjene eller inne i rammen. Én enkelt valgt linje bøyes i stedet av dette draget.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går ett trinn tilbake og frem igjen.
 :::
 

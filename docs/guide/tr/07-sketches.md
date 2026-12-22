@@ -179,6 +179,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ve {{ui:editor.tool.delete}}, 3B düzenleyicide olduğu gibi seçili noktalar, çizgiler ve resimler üzerinde çalışır; [[Ctrl]]+[[X]] keser.
 => Yapıştırılan ve çoğaltılan geometri, orijinalinin yanına 10 mm boşlukla, mevcut hiçbir çizgiye dokunmayan boş bir yere konur; böylece orada zaten bulunanlarla asla birleşmez.
 => Seçili kalır, böylece doğrudan yerine sürükleyebilirsiniz.
+=> Bir kopyayı istediğiniz yere koymak için birden çok parça seçin, [[Alt]] (Mac’te [[Option]]) tuşunu basılı tutun ve çizgilerinden birini ya da çerçevelerinin içini sürükleyin. Tek başına seçili bir çizgi ise bu sürüklemeyle bükülür.
 {{ui:sketch.undo}} ve {{ui:sketch.redo}} bir adım geri alır ve tekrar ileri gider.
 :::
 

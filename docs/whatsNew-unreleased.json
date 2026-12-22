@@ -163,5 +163,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Alt-drag a copy in the sketch",
+      "de": "In der Skizze mit Alt eine Kopie ziehen",
+      "da": "Træk en kopi med Alt i skitsen"
+    },
+    "body": {
+      "en": "Select several parts, hold Alt (Option on a Mac) and drag: the copy lands where you let go and the original stays. A single line is still bent by that drag.",
+      "de": "Mehrere Teile auswählen, Alt (am Mac Option) halten und ziehen: Die Kopie landet, wo du loslässt, das Original bleibt. Eine einzelne Linie wird mit diesem Zug weiterhin gebogen.",
+      "da": "Vælg flere dele, hold Alt (Option på Mac) nede og træk: kopien havner, hvor du slipper, og originalen bliver. En enkelt linje bøjes stadig af det træk."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]

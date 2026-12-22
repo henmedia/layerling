@@ -179,6 +179,7 @@ Coloca uma imagem de modelo por baixo do esboço para a contornar; consulta [Uma
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} funcionam nos pontos, linhas e imagens selecionados, como no editor 3D; [[Ctrl]]+[[X]] corta.
 => A geometria colada e duplicada fica ao lado da original com uma folga de 10 mm, num espaço livre onde não toca em nenhuma linha existente, pelo que nunca fica unida ao que já lá está.
 => Mantém-se selecionada, para a poderes arrastar logo para o sítio.
+=> Para colocares uma cópia onde queres, seleciona várias partes, mantém [[Alt]] ([[Option]] no Mac) premido e arrasta uma das suas linhas ou o interior da moldura. Uma única linha selecionada é, em vez disso, curvada por esse arrastamento.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} recuam e avançam um passo.
 :::
 

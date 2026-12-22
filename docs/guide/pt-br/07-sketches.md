@@ -179,6 +179,7 @@ Coloque uma imagem de modelo sob o esboço para contorná-la, veja [Uma imagem c
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} funcionam nos pontos, linhas e imagens selecionados, como no Editor 3D; [[Ctrl]]+[[X]] recorta.
 => A geometria colada e duplicada cai ao lado da original com uma folga de 10 mm, em um ponto livre onde não toca nenhuma linha existente, para nunca ser ligada ao que já está lá.
 => Ela continua selecionada, para você poder arrastá-la direto para o lugar.
+=> Para colocar uma cópia onde quiser, selecione várias partes, segure [[Alt]] ([[Option]] no Mac) e arraste uma de suas linhas ou a área dentro da moldura. Uma única linha selecionada, em vez disso, é curvada por esse arraste.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} voltam um passo e avançam de novo.
 :::
 

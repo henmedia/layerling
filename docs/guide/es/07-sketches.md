@@ -179,6 +179,7 @@ Pon una imagen de plantilla debajo del boceto para calcarla; consulta [Una image
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} y {{ui:editor.tool.delete}} actúan sobre los puntos, las líneas y las imágenes seleccionados, igual que en el Editor 3D; [[Ctrl]]+[[X]] corta.
 => Lo que pegas o duplicas aparece junto al original, a 10 mm de distancia, en un hueco libre donde no toca ninguna línea existente, de modo que nunca se une a lo que ya hay.
 => Se queda seleccionado, para que puedas arrastrarlo directamente a su sitio.
+=> Para poner una copia donde quieras, selecciona varias partes, mantén [[Alt]] ([[Option]] en Mac) y arrastra una de sus líneas o el interior de su marco. Una sola línea seleccionada se curva con ese arrastre.
 {{ui:sketch.undo}} y {{ui:sketch.redo}} dan un paso atrás y vuelven a avanzar.
 :::
 

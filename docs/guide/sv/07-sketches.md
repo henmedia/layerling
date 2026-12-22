@@ -179,6 +179,7 @@ Lägg en mallbild under skissen för att rita av den, se [En bild som mall](#en-
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} och {{ui:editor.tool.delete}} fungerar på markerade punkter, linjer och bilder, precis som i 3D-redigeraren; [[Ctrl]]+[[X]] klipper ut.
 => Inklistrad och duplicerad geometri hamnar bredvid originalet med 10 mm mellanrum, på en fri plats där den inte nuddar någon befintlig linje, så att den aldrig kopplas ihop med det som redan finns där.
 => Den förblir markerad, så att du kan dra den direkt på plats.
+=> Vill du lägga en kopia där du vill ha den, markera flera delar, håll ned [[Alt]] ([[Option]] på Mac) och dra i en av linjerna eller inuti ramen. En enda markerad linje böjs i stället av det draget.
 {{ui:sketch.undo}} och {{ui:sketch.redo}} tar ett steg bakåt respektive framåt igen.
 :::
 
