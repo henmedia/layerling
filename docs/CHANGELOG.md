@@ -6,6 +6,24 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.
+
+- **Make lid: a gasket (PR #2940 by @marcus040473):** With **Gasket** on, the box's rim gets a groove all round and a ring for it lies beside the lid as a part of its own, to print in a soft filament such as TPU. Groove width, groove depth and how far the ring stands out can be set.
+
+- **Make lid: two doors (Discussion #2907; PR #2941 by @marcus040473):** A fourth way to split the lid, **Two doors**: the lid is cut in the middle and each half gets its own hinge on its outer side, so a box stood on its side becomes a small cupboard.
+
+- **Building bricks: the cross axle, pin, beam and crank are no longer in the library (Discussion #1865; PR #2942 by @marcus040473):** The four parts closest to a protected toy family are taken out of the shape library.
+
+- **Building parts: no stray triangle when a dormer is grouped with its roof (#2899; PR #2943 by @marcus040473):** A gable dormer set onto a roof and grouped with it no longer gets a triangle across the upper pane of its window.
+
+- **3MF import: painted faces keep their colours (PR #2944 by @marcus040473):** Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer come in with the colours of their filaments, as paint on the body that can be painted over, erased or exported like any other paint.
+
+- **Slide-in lid over shaped pockets (Discussion #2757; PR #2945 by @marcus040473):** On a box filled solid round shaped pockets, such as a battery holder, the slide-in lid is a plain plate square to the box again instead of following the pockets.
+
+- **Split by colour and the head (Discussion #2833; PR #2946 by @marcus040473):** Height bands alone cut a body flat along their planes; when nothing needs cutting the status bar says why there are no connectors; the head gets its real neck; pattern layers get their texts; and the top flare is rounded.
+
+- **Tool insert: magnet holes for Gridfinity, and change a finished insert (Discussion #2427; PR #2948 by @marcus040473):** A Gridfinity insert can get the usual 6 x 2 mm magnet holes under its feet, and a finished insert keeps its settings: **Change settings** in its card opens the tool insert window again to update it.
+
 - **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
 
 - **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
