@@ -126,4 +126,39 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     const plain = await inFile(stretched(await group([plate, body("box", { id: "slot", hole: true, width: 20, depth: 30, height: 30, size: 30 })]), 1.5, 0.7, 1.4));
     expect(plain.text).not.toContain("B_SPLINE_SURFACE");
   }, 60000);
+
+  it("writes a tube whose bore cuts, a thread beside a tube and a torus, stretched any way", async () => {
+    const plate = body("box", { width: 90, depth: 70, height: 24, size: 90 });
+    const full = 90 * 70 * 24;
+    const bored = await group([plate, asset("tube", { tubeBoreHole: true, height: 60 })]);
+    for (const [x, y, z] of [[1.5, 1.5, 1.5], [1.5, 0.7, 1.4], [1.1, 1, 1], [1, 1.4, 1]]) {
+      const drawn = drawnOf(stretched(bored, x, y, z)).volume;
+      // The kernel cannot stretch this tube unevenly in plan: it is written opened then, close to the drawing, not left out.
+      expect(Math.abs((await inFile(stretched(bored, x, y, z))).volume / drawn - 1)).toBeLessThan(0.03);
+    }
+    const threaded = await group([plate, asset("thread", { id: "th", hole: true, x: -20 }), asset("tube", { hole: true, x: 20 })]);
+    await expectAsDrawn(stretched(threaded, 1.5, 1.5, 1.5), full * 1.5 ** 3, 0.02);
+    await expectAsDrawn(stretched(await group([plate, asset("torus", { hole: true })]), 1.4, 0.8, 1.2), full * 1.4 * 0.8 * 1.2, 0.02);
+    await expectAsDrawn(stretched(await group([plate, asset("counterbore", { hole: true })]), 1, 1, 1.5), full * 1.5, 0.02);
+  }, 60000);
+
+  it("follows the editor through groups in groups", async () => {
+    const bar = body("box", { id: "bar", width: 40, depth: 6, height: 4, size: 40 });
+    // One colour throughout: a group in several is taken apart when it is grouped again (withMulticolorGroupsOpened).
+    const inner = stretched(await group([asset("tube", { color: bar.color }), bar]), 1.5, 1.5, 1.5);
+    const middle = await group([inner, { ...bar, id: "bar2", z: 25 }]);
+    const drill = body("cylinder", { id: "drill", hole: true, width: 8, depth: 8, height: 60, size: 8, x: 20 });
+    await expectAsDrawn(await group([middle, body("box", { id: "post", width: 6, depth: 6, height: 40, size: 6, x: -40 }), drill]), 0);
+    const holes = stretched(await group([asset("tube", { hole: true }), asset("counterbore", { hole: true, x: 25 })]), 1.5, 1.5, 1.5);
+    const deeper = await group([holes, body("cylinder", { id: "pin", hole: true, width: 6, depth: 6, height: 60, size: 6, x: -30 })]);
+    await expectAsDrawn(await group([body("box", { width: 120, depth: 90, height: 40, size: 120 }), deeper]), 120 * 90 * 40, 0.02);
+  }, 60000);
+
+  it("turns only the parts that need it into free-form faces", async () => {
+    const parts = [body("box", { width: 120, depth: 90, height: 12, size: 120 }), asset("countersink", { hole: true }),
+      ...[-40, 40].map((x) => body("cylinder", { id: `c${x}`, hole: true, width: 10, depth: 10, height: 30, size: 10, x }))];
+    const { text } = await inFile(stretched(await group(parts), 1, 1.4, 1));
+    expect(text).toContain("CYLINDRICAL_SURFACE");
+    expect(text.match(/=\s*PLANE\(/g)!.length).toBeGreaterThanOrEqual(6);
+  }, 60000);
 });

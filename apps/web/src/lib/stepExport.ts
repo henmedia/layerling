@@ -1028,6 +1028,9 @@ function withGroupBoresSplit(entries: { shape: WorkplaneShape; bundle?: number; 
     const split = splitBoreTube(entry.shape);
     if (split.length < 2) return [entry];
     const boreOwner = ++owners;
+    // The bore of a tube that is stretched as its group is drawn is stretched with it.
+    const origin = partOrigins.get(entry.shape);
+    if (origin) splitBoreTube(origin.part).slice(1).forEach((bore, index) => split[index + 1] && partOrigins.set(split[index + 1], { ...origin, part: bore }));
     return [{ ...entry, boreOwner }, ...split.slice(1).map((bore) => ({ ...entry, shape: bore, boreOwner }))];
   });
 }
@@ -1077,18 +1080,24 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
 
 /**
  * Applies a stretched group's scale, mirror, rotation, and world placement to a solid built in the group's local frame,
- * matching `groupedContentMesh` + `transformMesh` where the opened parts are not what is drawn (`groupIsStretchedWhole`): curved
- * text or turned parts stretched unevenly, and parts that keep measures of their own such as a tube's wall.
+ * matching `groupedContentMesh` + `transformMesh` when `groupOpensAsDrawn(group)` is false (e.g. unevenly stretched
+ * curved text or sheared rotated parts in a solid-only group without `importedMesh`).
  */
 function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape, stretch: readonly [number, number, number]): BrepSolid | null {
   const [sx, sy, sz] = stretch;
   let body = solid;
-  if (stretchIsEven(stretch)) {
+  if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
     if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
   } else {
-    const scaled = brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] });
-    if (!scaled.ok) return null;
-    body = scaled.value as unknown as BrepSolid;
+    try {
+      const scaled = brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] });
+      if (!scaled.ok) return null;
+      body = scaled.value as unknown as BrepSolid;
+    } catch (error) {
+      // The kernel throws where the stretch brings the points of a curve too close together: the caller has another way.
+      throwIfKernelBroken(error);
+      return null;
+    }
   }
   const h = group.height;
   body = brep.translate(body, [0, -h / 2, 0]);
@@ -1104,7 +1113,7 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
   return brep.translate(body, [group.x, (group.elevation ?? 0) + h / 2, group.z]);
 }
 
-/** Volume, middle and spread along the three axes of a mesh, its points stretched by `stretch`: two bodies that agree in all of them are taken as the same. */
+/** Volume and spread along the three axes of a mesh, its points stretched by `stretch`: two bodies that agree in all of them are taken as the same. */
 function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, number, number]) {
   const sums = new Float64Array(7);
   for (const [a, b, c] of mesh.faces) {
@@ -1119,36 +1128,38 @@ function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, number, nu
   }
   const volume = sums[0];
   const middle = [1, 2, 3].map((index) => sums[index] / volume);
-  return { volume, middle, spread: middle.map((at, axis) => Math.sqrt(Math.max(0, sums[4 + axis] / volume - at * at))) };
+  return { volume, spread: middle.map((at, axis) => Math.sqrt(Math.max(0, sums[4 + axis] / volume - at * at))) };
 }
 
+/** Where a part opened out of a resized group comes from: the part at its own size, its group and the group's stretch. */
+type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number] };
+const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
+/** Groups the editor opened when it cut the group they are in: their parts are drawn at the size opening gave them. */
+const openedByTheCut = new WeakSet<WorkplaneShape>();
+
 /**
- * Whether a resized group's parts, opened, differ from what the group is drawn as. Opened, a part takes the group's size
- * by its own measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The
- * drawing stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a
- * small difference (a rounding that stays round) is left: only an opened part keeps its flat faces and true circles then.
+ * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own: the editor cut with
+ * their parts opened (expandGroupsForBoolean). `parts`: the group's parts as they are built, in their order.
  */
-function openedPartsDifferFromDrawn(group: WorkplaneShape): boolean {
-  const parts = group.groupedShapes ?? [];
-  if (!parts.length || !groupIsResized(group)) return false;
-  const stretch = groupedContentScale(group, localGroupBounds(parts));
-  const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
-  // Without its own turn and place, so both stand in the group's frame.
-  const opened = restoreGroupedChildren({ ...group, x: 0, z: 0, elevation: 0, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined });
-  return parts.some((part, index) => {
-    if (part.hidden) return false;
-    // A group in it gets its share of the stretch: what is in it would be opened just the same.
-    if (part.groupedShapes?.length) return openedPartsDifferFromDrawn(opened[index]);
-    if (part.importedMesh || part.cadBrep) return false;
-    try {
-      const drawn = meshMeasures(meshForShape(part), stretch);
-      const own = meshMeasures(meshForShape(opened[index]), [1, 1, 1]);
-      if (!(Math.abs(own.volume - drawn.volume) <= tolerance * Math.abs(drawn.volume))) return true;
-      return drawn.spread.some((spread, axis) => !(Math.abs(own.spread[axis] - spread) <= tolerance * spread && Math.abs(own.middle[axis] - drawn.middle[axis]) <= tolerance * spread * 2));
-    } catch {
-      return false;
-    }
+function markOpenedByTheCut(group: WorkplaneShape, parts: readonly WorkplaneShape[]) {
+  if (!group.importedMesh) return;
+  group.groupedShapes?.forEach((part, index) => {
+    if (part.groupedShapes?.length && !part.importedMesh && groupIsResized(part)) openedByTheCut.add(parts[index]);
   });
+}
+
+/** The shown parts of a group, opened; each of a resized one remembers its origin, to go into the file as the group draws it. */
+function openedGroupParts(group: WorkplaneShape): WorkplaneShape[] {
+  const opened = restoreGroupedChildren(group);
+  markOpenedByTheCut(group, opened);
+  if (groupIsResized(group) && !openedByTheCut.has(group)) {
+    const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes!));
+    group.groupedShapes!.forEach((part, index) => {
+      // A thread is drawn at the size opening gives it (groupedThreadAtStretch); a group in the group is opened in its turn.
+      if (part.kind !== "thread" && !part.groupedShapes?.length) partOrigins.set(opened[index], { part, group, stretch });
+    });
+  }
+  return opened.filter((child) => !child.hidden);
 }
 
 function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
@@ -1156,12 +1167,54 @@ function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
 }
 
 /**
- * Whether a group's parts go into the file at their own size and are stretched there, as the group is drawn, instead of
- * being opened. `inCut`: it is part of a group that was cut. The editor cut that one with the parts of a group in it opened
- * (expandGroupsForBoolean), except one that carries a mesh of its own, and so it is drawn: the file does the same.
+ * Whether an opened part differs from what its group is drawn as. Opened, a part takes the group's size by its own
+ * measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The drawing
+ * stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a small
+ * difference (a rounding that stays round) is left: only an opened part keeps its flat faces and true circles then.
  */
-function groupIsStretchedWhole(group: WorkplaneShape, inCut: boolean): boolean {
-  return !groupOpensAsDrawn(group) || ((Boolean(group.importedMesh) || !inCut) && openedPartsDifferFromDrawn(group));
+function openedPartDiffers({ part, group, stretch }: PartOrigin): boolean {
+  // A stored body is stretched with its box, unless its treated edges keep their size.
+  if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
+  const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
+  try {
+    // Opened without the group's own turn, so both are measured along the same axes.
+    const [upright] = restoreGroupedChildren({
+      ...group, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
+      groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
+    });
+    const drawn = meshMeasures(meshForShape(part), stretch);
+    const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
+    return !(Math.abs(own.volume - drawn.volume) <= tolerance * Math.abs(drawn.volume))
+      || drawn.spread.some((spread, axis) => !(Math.abs(own.spread[axis] - spread) <= tolerance * spread));
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
+/**
+ * A shape's exact body from its source. A part of a resized group that opening gives another form, or a form without an
+ * exact body, is built at its own size and stretched as the group is drawn (`stretched`).
+ */
+async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepSource, budget: ExactExportBudget): Promise<{ sourced: BuildOutcome | null; stretched: boolean }> {
+  const origin = partOrigins.get(shape);
+  const stretchedBody = async (): Promise<BuildOutcome | null> => {
+    if (!origin) return null;
+    const own = await buildSourcedBody(brep, origin.part, stepSourceForShape(origin.part), budget);
+    const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
+    return solid && { solid };
+  };
+  const differs = origin !== undefined && openedPartDiffers(origin);
+  if (differs) {
+    const sourced = await stretchedBody();
+    if (sourced) return { sourced, stretched: true };
+  }
+  const sourced = await buildSourcedBody(brep, shape, source, budget);
+  if (!differs && (!sourced || "skip" in sourced)) {
+    const instead = await stretchedBody();
+    if (instead) return { sourced: instead, stretched: true };
+  }
+  return { sourced, stretched: false };
 }
 
 async function buildOpenableGroupScope(
@@ -1170,15 +1223,14 @@ async function buildOpenableGroupScope(
   skipped: SkippedShape[],
   budget: ExactExportBudget,
   sharedName?: string,
-  inCut = false,
 ): Promise<ScopePart[]> {
-  const partsInCut = inCut || Boolean(shape.importedMesh);
   const rawChildren = shape.groupedShapes ?? [];
   const visibleChildren = rawChildren.filter((child) => !child.hidden);
-  const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
-  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && groupIsStretchedWhole(shape, inCut)) {
+  if (!groupOpensAsDrawn(shape) && visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread")) {
+    const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
-    const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, sharedName, partsInCut);
+    markOpenedByTheCut(shape, rawChildren);
+    const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, sharedName);
     const transformed: ScopePart[] = [];
     let allOk = localParts.length > 0 || visibleChildren.every((child) => child.hole);
     for (const part of localParts) {
@@ -1194,7 +1246,7 @@ async function buildOpenableGroupScope(
       return transformed;
     }
   }
-  return buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, sharedName, partsInCut);
+  return buildScope(brep, openedGroupParts(shape), skipped, budget, true, sharedName);
 }
 
 /** A hole as the body it takes away. A group of nothing but holes is their body, also one inside it; one with solids keeps the holes that cut them. */
@@ -1214,9 +1266,9 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
   for (const shape of withBundlesOpened(shapes).map((entry) => entry.shape).filter((s) => s.hole)) {
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
-      const children = restoreGroupedChildren(shape).filter((child) => !child.hidden);
+      const children = openedGroupParts(shape);
       if (children.some((child) => !child.hole)) {
-        const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, undefined, true);
+        const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else if (!groupOpensAsDrawn(shape)) {
         // The editor cuts with such a group as it is drawn, its turned parts and letters stretched along: its parts are
@@ -1230,14 +1282,14 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     }
     // A hole takes the same way to its exact body as a solid, including an imported or tool-made mesh whose faces
     // rebuild as exact analytic surfaces (slide-lid grooves, click-bump dimples, handle notches, hinge cuts).
-    const sourced = await buildSourcedBody(brep, shape, source, budget);
+    const { sourced, stretched } = await buildBodyAsDrawn(brep, shape, source, budget);
     const built = sourced ?? (shape.importedMesh && !shape.importedMesh.brepStep ? buildMeshMadeExact(brep, shape, budget) : null);
     if (!built || "skip" in built) {
       skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
       continue;
     }
     if (sourced) {
-      holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
+      holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
       continue;
     }
     // The pieces of a mesh cut one by one, cloned, as they belong to the compound.
@@ -1251,10 +1303,9 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
 /**
  * The solids of these shapes with the holes among them cut out; a group is a scope of its own. In a group (`inGroup`)
  * a tube's bore that cuts as a hole cuts the other parts too (#892); on the plate it does not, as in the STL. With
- * `joinAs`, the group's name, the solids that touch are joined into one body, as the editor shows the group (#2372). `inCut`:
- * the shapes are parts of a group that was cut (groupIsStretchedWhole).
+ * `joinAs`, the group's name, the solids that touch are joined into one body, as the editor shows the group (#2372).
  */
-async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false, joinAs?: string, inCut = false): Promise<ScopePart[]> {
+async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false, joinAs?: string): Promise<ScopePart[]> {
   const opened = withBundlesOpened(shapes);
   const entries: ScopeEntry[] = inGroup ? withGroupBoresSplit(opened) : opened;
   const isBore = (entry: ScopeEntry) => entry.shape.hole === true && entry.boreOwner !== undefined;
@@ -1280,12 +1331,12 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
       // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372).
-      const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, groupShowsPartColors(shape) ? undefined : shape.name, inCut);
+      const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, groupShowsPartColors(shape) ? undefined : shape.name);
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
       parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle: part.fromBundle || fromBundle })));
       continue;
     }
-    const sourced = await buildSourcedBody(brep, shape, source, budget);
+    const { sourced, stretched } = await buildBodyAsDrawn(brep, shape, source, budget);
     if (sourced) {
       built = sourced;
     } else if (shape.importedMesh && !shape.importedMesh.brepStep) {
@@ -1309,7 +1360,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       boreOwner,
       fromBundle,
       ...(built.knownNonSpeckSolid ? { knownNonSpeckSolid: true } : {}),
-      ...(isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}),
+      ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}),
     });
   }
 
