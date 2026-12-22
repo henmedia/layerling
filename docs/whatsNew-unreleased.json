@@ -66,6 +66,68 @@
       "da": "Former"
     },
     "title": {
+      "en": "New tool: Adapter between two bodies",
+      "de": "Neues Werkzeug: Adapter zwischen zwei Körpern",
+      "da": "Nyt værktøj: Adapter mellem to legemer"
+    },
+    "body": {
+      "en": "Select two bodies with room between them and choose Adapter, next to Hull. A new body runs from the outline of the one end to the outline of the other: a round port onto a square duct, a gear onto a shaft, or an elbow round a corner. You see it before you make it, filled or with a passage, straight or smooth.\n\nHollow now also works on many bodies it had to refuse before, such as an adapter or a hull round a gear.",
+      "de": "Wähle zwei Körper mit Abstand dazwischen aus und klicke auf Adapter, neben der Hülle. Ein neuer Körper läuft vom Umriss des einen Endes zum Umriss des anderen: ein runder Anschluss auf einen eckigen Kanal, ein Zahnrad auf eine Welle oder ein Bogen um die Ecke. Du siehst ihn, bevor du ihn erstellst, gefüllt oder mit Durchgang, gerade oder geschwungen.\n\nAushöhlen klappt jetzt auch bei vielen Körpern, die es bisher ablehnen musste, etwa bei einem Adapter oder einer Hülle um ein Zahnrad.",
+      "da": "Vælg to legemer med plads imellem, og vælg Adapter ved siden af Hylster. Et nyt legeme går fra omridset af den ene ende til omridset af den anden: en rund studs til en firkantet kanal, et tandhjul til en aksel eller en bøjning om et hjørne. Du ser det, før du laver det, massivt eller med gennemgang, lige eller blødt.\n\nVærktøjet Hul virker nu også på mange legemer, som den før måtte afvise, for eksempel en adapter eller et hylster om et tandhjul."
+    },
+    "guide": [
+      {
+        "section": "intersection"
+      },
+      {
+        "section": "hollowing"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Nordic Hook, Box and Cup: place the hooks yourself",
+      "de": "Nordic Hook, Box und Cup: Haken selbst setzen",
+      "da": "Nordic Hook, Box og Cup: placér krogene selv"
+    },
+    "body": {
+      "en": "Switch on Place hooks yourself and a small grid shows every slot on the back. A click changes it from hook to peg to nothing, so a large plate can have a hook in every row, or leave out the places you do not need.",
+      "de": "Schalte „Haken selbst setzen“ ein, und ein kleines Raster zeigt jeden Schlitz auf der Rückseite. Ein Klick wechselt zwischen Haken, Stift und nichts. So bekommt eine große Platte in jeder Reihe einen Haken, oder du lässt Plätze frei, die du nicht brauchst.",
+      "da": "Slå „Placér kroge selv“ til, og et lille gitter viser hver slids på bagsiden. Et klik skifter mellem krog, tap og ingenting, så en stor plade kan få en krog i hver række, eller du kan udelade de pladser, du ikke har brug for."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Head: a wide neck stands straight",
+      "de": "Kopf: Ein breiter Hals steht gerade",
+      "da": "Hoved: en bred hals står lige"
+    },
+    "body": {
+      "en": "With the straight neck, a neck as wide as the jaw or wider no longer pinches inwards below the cheek.",
+      "de": "Mit dem geraden Hals zieht sich ein Hals, der so breit wie der Kiefer oder breiter ist, unter der Wange nicht mehr nach innen.",
+      "da": "Med den lige hals snævrer en hals, der er lige så bred som kæben eller bredere, ikke længere ind under kinden."
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
       "en": "Arrow shape",
       "de": "Neue Form: Pfeil",
       "da": "Ny form: pil"
