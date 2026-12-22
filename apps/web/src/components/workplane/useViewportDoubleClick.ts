@@ -101,7 +101,8 @@ export function useViewportDoubleClick(options: ViewportDoubleClickOptions) {
       const { shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup } = optionsRef.current;
       if (event.button !== 0 || pivotPickModeRef.current) return;
       const settings = workspaceRef.current;
-      const id = pickShapeIdAt(state, event.clientX, event.clientY);
+      // Flush with another body, the double click means the one already selected, as the press does (#484).
+      const id = pickShapeIdAt(state, event.clientX, event.clientY, selectedIdsRef.current[0]);
       if (!id) {
         const press = emptyPressRef.current;
         if (!press || settings.doubleClickCentersView === false) return;

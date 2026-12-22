@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
-import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, shapeOverallFootprintDimensions } from "@/lib/workplaneShapes";
 
 /*
  * Which body is in front where two faces lie flush (Discussion #2406): the smaller one, for the drawing
@@ -8,12 +8,20 @@ import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
  * order of the list.
  */
 
-/** Boxes this far apart (mm) still count as touching. */
-const TOUCH_TOLERANCE = 0.01;
+/**
+ * Boxes must reach into each other by more than this (mm) on every axis. Two faces seen flush belong to bodies that
+ * overlap; bodies that merely stand side by side or on one another need no steps of their own.
+ */
+const OVERLAP_TOLERANCE = 0.01;
 
-/** How much room a body takes, from its own measures; turning it changes nothing. */
+/**
+ * What decides which of two flush bodies is in front: the room a body takes, from its own measures (turning it
+ * changes nothing). A ruler or reference image is drawn without a step of its own, so it counts as the front one.
+ */
 export function shapeBulk(shape: WorkplaneShape) {
-  return shapeWidth(shape) * shape.height * shapeDepth(shape);
+  if (isNonSolidShape(shape)) return 0;
+  const footprint = shapeOverallFootprintDimensions(shape);
+  return footprint.width * shape.height * footprint.depth;
 }
 
 type Bounds = { min: [number, number, number]; max: [number, number, number] };
@@ -29,7 +37,14 @@ function shapeBounds(shape: WorkplaneShape): Bounds {
     THREE.MathUtils.degToRad(shape.rotation),
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
   )).elements;
-  const half = [shapeWidth(shape) / 2, shape.height / 2, shapeDepth(shape) / 2];
+  const footprint = shapeOverallFootprintDimensions(shape);
+  // A leaning top and a flared end reach past the footprint; a box somewhat too large only orders one body more.
+  const flare = Math.max(shape.flareBottom ?? 0, shape.flareTop ?? 0, 0);
+  const half = [
+    footprint.width / 2 + Math.abs(shape.extrudeTopOffsetX ?? 0) + flare,
+    shape.height / 2,
+    footprint.depth / 2 + Math.abs(shape.extrudeTopOffsetZ ?? 0) + flare,
+  ];
   const centre = [shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z];
   const bounds: Bounds = { min: [0, 0, 0], max: [0, 0, 0] };
   for (let axis = 0; axis < 3; axis += 1) {
@@ -41,28 +56,60 @@ function shapeBounds(shape: WorkplaneShape): Bounds {
   return bounds;
 }
 
+const partRankCache = new WeakMap<WorkplaneShape, Map<string, number>>();
+
+/** The steps of a bundle's parts among themselves. */
+export function partDepthRanks(shape: WorkplaneShape, levels: number) {
+  let ranks = partRankCache.get(shape);
+  if (!ranks) {
+    ranks = flushDepthRanks(shape.groupedShapes ?? [], new Set(), levels);
+    partRankCache.set(shape, ranks);
+  }
+  return ranks;
+}
+
+/** How many steps a bundle's parts take behind the bundle's own; a plain group is drawn as one solid. */
+function stepSpan(shape: WorkplaneShape, levels: number): number {
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return 0;
+  return Math.max(0, ...partDepthRanks(shape, levels).values());
+}
+
 /**
- * The depth step of every body, 0 (front) to `levels - 1`: a body lies behind every smaller one it touches,
- * so two flush faces never get the same step. Bodies that touch nothing smaller stay at 0. A selected body
- * that touches a smaller selected one gets `levels` added: it keeps its own step instead of the selected
+ * The depth step of every body, 0 (front) to `levels - 1`: a body lies behind every smaller one it overlaps,
+ * so two flush faces get different steps (nesting deeper than the steps starts over). Bodies that overlap nothing
+ * smaller stay at 0. A selected body that overlaps a smaller selected one gets `levels` added: it keeps its own step instead of the selected
  * bodies' common one, or the two would flicker into each other.
  */
 export function flushDepthRanks(shapes: readonly WorkplaneShape[], selected: ReadonlySet<string>, levels: number) {
   const entries = shapes
     // Holes have a step of their own whatever their size.
     .filter((shape) => !shape.hidden && !shape.hole)
-    .map((shape, index) => ({ shape, index, bulk: shapeBulk(shape), bounds: shapeBounds(shape), touching: [] as number[] }));
+    .map((shape, index) => ({ shape, index, bulk: shapeBulk(shape), bounds: shapeBounds(shape), span: stepSpan(shape, levels), touching: [] as number[] }));
 
-  // Sweep along x, so bodies far apart are never compared.
-  const byStart = [...entries].sort((a, b) => a.bounds.min[0] - b.bounds.min[0]);
+  // Sweep along the axis the bodies are spread widest over, so bodies far apart are never compared: a stack or a
+  // row along one axis would otherwise pair every body with every other.
+  const crowding = [0, 1, 2].map((axis) => {
+    let from = Infinity;
+    let to = -Infinity;
+    let filled = 0;
+    for (const { bounds } of entries) {
+      from = Math.min(from, bounds.min[axis]);
+      to = Math.max(to, bounds.max[axis]);
+      filled += bounds.max[axis] - bounds.min[axis];
+    }
+    return filled / Math.max(OVERLAP_TOLERANCE, to - from);
+  });
+  const sweep = crowding.indexOf(Math.min(...crowding));
+  const [across, over] = [0, 1, 2].filter((axis) => axis !== sweep);
+  const byStart = [...entries].sort((a, b) => a.bounds.min[sweep] - b.bounds.min[sweep]);
   for (let i = 0; i < byStart.length; i += 1) {
     const a = byStart[i];
     for (let j = i + 1; j < byStart.length; j += 1) {
       const b = byStart[j];
-      if (b.bounds.min[0] > a.bounds.max[0] + TOUCH_TOLERANCE) break;
+      if (b.bounds.min[sweep] >= a.bounds.max[sweep] - OVERLAP_TOLERANCE) break;
       if (
-        b.bounds.min[1] > a.bounds.max[1] + TOUCH_TOLERANCE || a.bounds.min[1] > b.bounds.max[1] + TOUCH_TOLERANCE
-        || b.bounds.min[2] > a.bounds.max[2] + TOUCH_TOLERANCE || a.bounds.min[2] > b.bounds.max[2] + TOUCH_TOLERANCE
+        b.bounds.min[across] >= a.bounds.max[across] - OVERLAP_TOLERANCE || a.bounds.min[across] >= b.bounds.max[across] - OVERLAP_TOLERANCE
+        || b.bounds.min[over] >= a.bounds.max[over] - OVERLAP_TOLERANCE || a.bounds.min[over] >= b.bounds.max[over] - OVERLAP_TOLERANCE
       ) continue;
       a.touching.push(b.index);
       b.touching.push(a.index);
@@ -79,8 +126,9 @@ export function flushDepthRanks(shapes: readonly WorkplaneShape[], selected: Rea
     for (const other of entry.touching) {
       const step = steps[other];
       if (step === undefined) continue;
-      taken.add(step);
-      next = Math.max(next, step + 1);
+      const span = entries[other].span;
+      for (let held = step; held <= step + span; held += 1) taken.add(held);
+      next = Math.max(next, step + span + 1);
       if (behindSelected[other]) yields = true;
     }
     // A long chain of touching bodies starts over with a step none of its smaller neighbours holds.

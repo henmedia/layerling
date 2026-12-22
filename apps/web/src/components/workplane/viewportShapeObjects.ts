@@ -96,7 +96,7 @@ import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
 import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
-import { flushDepthRanks } from "@/lib/flushOrder";
+import { flushDepthRanks, partDepthRanks } from "@/lib/flushOrder";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -2148,11 +2148,11 @@ export function syncShapeObjectAppearance(
   if (groupedContent && shape.groupedShapes?.length && !shape.importedMesh) {
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child, childIndex) => {
+      .forEach((child) => {
         const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
-        const childRank = childDepthRank(depthRank, childIndex);
+        const childRank = childDepthRank(depthRank, shape, child.id);
         syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank, surfaceMaterialsOnly);
       });
     if (!surfaceMaterialsOnly) {
@@ -3459,12 +3459,13 @@ function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
 export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
 
 /**
- * The depth step of a part of a group or bundle. Of a selected body's parts only the first keeps the selected step, or
- * flush parts would flicker into each other.
+ * The depth step of a part of a group or bundle. Of a selected body's flush parts only the front one keeps the
+ * selected step, or they would flicker into each other.
  */
-function childDepthRank(depthRank: number, childIndex: number) {
-  const step = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
-  return depthRank >= UNSELECTED_DEPTH_BIAS_LEVELS || childIndex > 0 ? step + UNSELECTED_DEPTH_BIAS_LEVELS : step;
+function childDepthRank(depthRank: number, parent: WorkplaneShape, childId: string) {
+  const partRank = partDepthRanks(parent, UNSELECTED_DEPTH_BIAS_LEVELS).get(childId) ?? 0;
+  const step = (depthRank + partRank) % UNSELECTED_DEPTH_BIAS_LEVELS;
+  return depthRank >= UNSELECTED_DEPTH_BIAS_LEVELS || partRank > 0 ? step + UNSELECTED_DEPTH_BIAS_LEVELS : step;
 }
 
 /**
@@ -3698,9 +3699,9 @@ export function createShapeObject(
     content.userData.groupedShapeContent = true;
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child, childIndex) => {
+      .forEach((child) => {
         const childShape = groupChildAppearance(shape, child);
-        const childRank = childDepthRank(depthRank, childIndex);
+        const childRank = childDepthRank(depthRank, shape, child.id);
         const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);
