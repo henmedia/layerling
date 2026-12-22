@@ -1094,6 +1094,7 @@ export function SketchWorkspace({
   const pointerActionButtonBitRef = useRef<number>(0);
   const startPointerAction = (event: { button?: number; buttons?: number }, action: PointerAction) => {
     pointerActionButtonBitRef.current = dragButtonBit(event);
+    pointerActionRef.current = action;
     setPointerAction(action);
   };
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
@@ -2863,6 +2864,7 @@ export function SketchWorkspace({
         if (svg?.hasPointerCapture?.(stroke.pointerId)) svg.releasePointerCapture(stroke.pointerId);
         freehandLineRef.current?.setAttribute("points", "");
       }
+      pointerActionRef.current = null;
       setPointerAction((current) => {
         if (current && svg?.hasPointerCapture?.(current.pointerId)) svg.releasePointerCapture(current.pointerId);
         return null;
@@ -2885,11 +2887,27 @@ export function SketchWorkspace({
     const onEscapeDrag = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       if (document.body.classList.contains("help-mode")) return;
-      if (event.key !== "Escape" || editorKeysHeld()) return;
-      if (!freehandRef.current && !pointerActionRef.current) return;
-      event.preventDefault();
-      markEscapeHandled(event);
-      cancelPointerDrags();
+      if (editorKeysHeld()) return;
+      if (event.key === "Escape") {
+        if (!freehandRef.current && !pointerActionRef.current) return;
+        event.preventDefault();
+        markEscapeHandled(event);
+        cancelPointerDrags();
+        return;
+      }
+      // While a sketch edit drag (copy, move, resize, rotate, bend, freehand) is in progress, mutating editor keys
+      // (Undo/Redo, Delete, Cut/Paste/Duplicate, Rotate, Note, Command Palette) wait for the drag, as in the 3D view.
+      const editDrag = Boolean(freehandRef.current || (pointerActionRef.current && pointerActionRef.current.kind !== "pan"));
+      if (!editDrag || isTypingTarget(event.target)) return;
+      const key = pressedKey(event);
+      const shortcut = event.ctrlKey || event.metaKey;
+      const mutatesSketch = event.key === "Delete" || event.key === "Backspace"
+        || (shortcut && !event.altKey && ["z", "y", "c", "x", "v", "d", "a", "l", "i", "h", "g", "e", "k"].includes(key))
+        || (!shortcut && !event.altKey && (key === "r" || key === "n"));
+      if (mutatesSketch) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
     };
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("keydown", onEscapeDrag, true);
@@ -2911,6 +2929,27 @@ export function SketchWorkspace({
       handOverKeyNudgeRef.current();
     };
   }, []);
+  // An external profile change (Undo button, async SVG/image import, MCP) invalidates any in-flight edit drag
+  // snapshot so releasing the pointer cannot paste a stale copy or overwrite with stale coordinates.
+  const prevProfileRef = useRef(profile);
+  useLayoutEffect(() => {
+    if (prevProfileRef.current === profile) return;
+    prevProfileRef.current = profile;
+    const svg = svgRef.current;
+    const stroke = freehandRef.current;
+    if (stroke) {
+      freehandRef.current = null;
+      if (svg?.hasPointerCapture?.(stroke.pointerId)) svg.releasePointerCapture(stroke.pointerId);
+      freehandLineRef.current?.setAttribute("points", "");
+    }
+    const active = pointerActionRef.current;
+    if (active && active.kind !== "pan") {
+      if (svg?.hasPointerCapture?.(active.pointerId)) svg.releasePointerCapture(active.pointerId);
+      pointerActionRef.current = null;
+      setPointerAction(null);
+    }
+  }, [profile]);
+
   // Another selection or tool ends the run first.
   useEffect(() => {
     handOverKeyNudgeRef.current();
