@@ -2096,14 +2096,17 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : next === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, shape.skadisBoard, clearance) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const pegBox = next === "snapPeg" ? snapPegSize({ ...shape, skadisBoard: normalizeSkadisBoard(shape.skadisBoard), skadisClearance: clearance }) : null;
+      const nextWidth = pegBox ? pegBox.width : start.width;
+      const nextHeight = pegBox ? pegBox.height : start.height;
+      const nextDepth = pegBox ? pegBox.depth : next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : next === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, shape.skadisBoard, clearance) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
-        width: start.width,
-        height: start.height,
+        width: nextWidth,
+        height: nextHeight,
         depth: nextDepth,
-        size: resizedShapeSize(start.width, nextDepth),
+        size: resizedShapeSize(nextWidth, nextDepth),
         skadisWall: holds ? normalizeSkadisWall(shape.skadisWall) : undefined,
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
@@ -2193,7 +2196,8 @@ function skadisPartProperties(
   // The snap peg's size follows from its settings, so every one of them brings the new box with it.
   const setPeg = (patch: SnapPegOptions) => {
     const box = snapPegSize({ ...shape, ...patch });
-    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) }, { resizeAxis: "depth" });
+    // `angle`: the box follows from the settings, so "Keep proportions" must not scale it; the side that stays and Alt+Enter still count.
+    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) }, { resizeAxis: "depth", angle: true });
   };
   const clearanceRow: ShapePropertyConfig = {
     id: "skadisClearance",
@@ -5976,13 +5980,24 @@ function getShapePropertiesWithAppLimits(
         onChange: (value) => {
           const next = normalizeSkadisHookStyle(value);
           const nextReach = skadisArmReach({ skadisHookStyle: next, skadisArm: shape.skadisArm });
-          const nextDepth = skadisDepthForPlate(plate, clearance, nextReach);
+          const nextDepth = skadisDepthForPlate(plate, clearance, nextReach, snapLock);
           onUpdate({ skadisHookStyle: next === "standard" ? undefined : next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
       { id: "width", label: t("prop.width"), value: width, min: minimum.width, max: 400, hint, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: minimum.height, max: 400, onChange: setHeight },
-      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: minimum.plate, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach, snapLock) }) },
+      {
+        id: "skadisPlate",
+        label: t("prop.skadisPlate"),
+        value: plate,
+        min: minimum.plate,
+        max: 50,
+        step: 0.1,
+        onChange: (value) => {
+          const nextDepth = skadisDepthForPlate(value, clearance, reach, snapLock);
+          onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
+        },
+      },
     ];
     if (style !== "standard") {
       // The arm's length (the pins') is part of the depth; the plate keeps its thickness.
@@ -5996,7 +6011,8 @@ function getShapePropertiesWithAppLimits(
           step: 1,
           onChange: (value) => {
             const next = normalizeSkadisArm(value);
-            onUpdate({ skadisArm: next, depth: skadisDepthForPlate(plate, clearance, next) }, { resizeAxis: "depth" });
+            const nextDepth = skadisDepthForPlate(plate, clearance, next, snapLock);
+            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
           },
         },
         {
@@ -6056,7 +6072,8 @@ function getShapePropertiesWithAppLimits(
         hint: t("skadis.clearanceHint"),
         onChange: (value) => {
           const next = normalizeSkadisClearance(value);
-          onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next, reach) });
+          const nextDepth = skadisDepthForPlate(plate, next, reach, snapLock);
+          onUpdate({ skadisClearance: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
       {
@@ -9456,14 +9473,20 @@ export function ShapeInspector({
   const [brailleGradeError, setBrailleGradeError] = useState<string | null>(null);
   const [, setBrailleLiblouisTick] = useState(0);
   const brailleReqIdRef = useRef(0);
+  const braillePendingGradeRef = useRef<BrailleGrade | null>(null);
   const brailleShapeRef = useRef(shape);
   brailleShapeRef.current = shape;
   const brailleOnUpdateRef = useRef(onUpdate);
   brailleOnUpdateRef.current = onUpdate;
   useEffect(() => {
     brailleReqIdRef.current += 1;
+    braillePendingGradeRef.current = null;
     setBrailleGradeError(null);
-  }, [shape.id]);
+    return () => {
+      brailleReqIdRef.current += 1;
+      braillePendingGradeRef.current = null;
+    };
+  }, [shape.id, shape.brailleText, shape.brailleGrade, shape.brailleCells]);
   useEffect(() => {
     if (shape.kind !== "braille" || shape.brailleGrade !== "grade2") return;
     const unsub = onLiblouisReady(() => setBrailleLiblouisTick((tick) => tick + 1));
@@ -9476,29 +9499,44 @@ export function ShapeInspector({
   }, [shape.kind, shape.brailleGrade]);
   const onBrailleTextOrGrade = useCallback((change: { brailleGrade?: BrailleGrade; brailleText?: string }) => {
     const current = brailleShapeRef.current;
-    const nextGrade = normalizeBrailleGrade(change.brailleGrade ?? current.brailleGrade);
+    const nextGrade = normalizeBrailleGrade(change.brailleGrade ?? braillePendingGradeRef.current ?? current.brailleGrade);
     const nextText = change.brailleText !== undefined ? normalizeBrailleText(change.brailleText) : normalizeBrailleText(current.brailleText);
+    const baseText = normalizeBrailleText(current.brailleText);
+    const baseGrade = normalizeBrailleGrade(current.brailleGrade);
+    const baseCells = current.brailleCells;
     brailleReqIdRef.current += 1;
     const reqId = brailleReqIdRef.current;
     setBrailleGradeError(null);
     if (nextGrade !== "grade2") {
+      braillePendingGradeRef.current = null;
       brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade1", brailleCells: undefined }));
       return;
     }
     const sync = translateBrailleGrade2Sync(nextText);
     if (sync) {
+      braillePendingGradeRef.current = null;
       brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: sync.cells }));
       return;
     }
+    braillePendingGradeRef.current = "grade2";
     void translateBrailleGrade2(nextText).then(
       (result) => {
         if (brailleReqIdRef.current !== reqId) return;
+        braillePendingGradeRef.current = null;
         const latest = brailleShapeRef.current;
-        if (latest.id !== current.id) return;
+        if (
+          latest.id !== current.id ||
+          normalizeBrailleText(latest.brailleText) !== baseText ||
+          normalizeBrailleGrade(latest.brailleGrade) !== baseGrade ||
+          latest.brailleCells !== baseCells
+        ) {
+          return;
+        }
         brailleOnUpdateRef.current(brailleSettingsPatch(latest, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: result.cells }));
       },
       () => {
         if (brailleReqIdRef.current !== reqId) return;
+        braillePendingGradeRef.current = null;
         setBrailleGradeError(t("braille.grade2LoadError"));
       },
     );

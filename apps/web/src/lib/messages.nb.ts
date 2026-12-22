@@ -280,7 +280,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Tegn og form",
   "welcome.groupShapeBody": "skisser med eksakte lengder og vinkler, ekstrudert, rotert, dratt langs en bane eller loftet til legemer; et bilde sporet til linjer. Hul ut et legeme til jevn vegg, del eller strekk det ved et plan, forskyv, stans, lag konveks innhylling, skjæring.",
   "welcome.groupFitTitle": "Deler som passer sammen",
-  "welcome.groupFitBody": "gjenger (metriske, UNC/UNF, G og NPT), skruer, muttere og gjengede hull, hull for varmepressede gjengeinnsatser og magneter, lokk som smekker eller låser, hengsler som skrives ut ferdige, tannhjul og GT2-reimskiver og en klaringskontroll før du skriver ut.",
+  "welcome.groupFitBody": "gjenger (metriske, UNC/UNF, G og NPT), skruer, muttere og gjengede hull, hull for varmepressede gjengeinnsatser og magneter, lokk som smekker, låser eller tetter med en pakning, hengsler og kabelkjeder som skrives ut ferdige, tannhjul og GT2-reimskiver og en klaringskontroll før du skriver ut.",
   "welcome.groupHelpersTitle": "Ferdige hjelpere",
   "welcome.groupHelpersBody": "over hundre former og verktøy: Gridfinity-bokser og grunnplater, Raspberry Pi-kort og utsparinger for kontakter, vifter, fjærer, vaser, hullmønstre og overflatestrukturer, former, pepperkakeformer, fleksible figurer, navneskilt.",
   "welcome.groupPrintTitle": "Skriv ut godt",

@@ -8,7 +8,7 @@ export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { inflate, strFromU8, strToU8 } from "fflate";
+import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
@@ -524,24 +524,30 @@ const SETTING_PICTURE_MIN_CHARS = 2048;
  * object copies when a shape definition (for example dense `paint` stroke arrays) contains no
  * inline setting picture waiting to be extracted into a package asset.
  */
-function hasSettingPicture(value: unknown): boolean {
-  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return false;
-  if (Array.isArray(value)) {
-    for (let index = 0; index < value.length; index += 1) {
-      if (hasSettingPicture(value[index])) return true;
+function hasSettingPicture(root: unknown): boolean {
+  if (!root || typeof root !== "object" || ArrayBuffer.isView(root)) return false;
+  const stack: unknown[] = [root];
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) continue;
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        const item = value[index];
+        if (item && typeof item === "object" && !ArrayBuffer.isView(item)) stack.push(item);
+      }
+      continue;
     }
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  for (const key in record) {
-    if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
-    const entry = record[key];
-    if (!entry || typeof entry !== "object") continue;
-    if (SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry)) {
-      const picture = entry as Record<string, unknown>;
-      if (typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) return true;
+    const record = value as Record<string, unknown>;
+    for (const key in record) {
+      if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+      const entry = record[key];
+      if (!entry || typeof entry !== "object" || ArrayBuffer.isView(entry)) continue;
+      if (SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry)) {
+        const picture = entry as Record<string, unknown>;
+        if (typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) return true;
+      }
+      stack.push(entry);
     }
-    if (hasSettingPicture(entry)) return true;
   }
   return false;
 }
@@ -555,33 +561,63 @@ async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder
   return storeSettingPictures(value, builder);
 }
 
+type SettingPictureFrame = {
+  source: Record<string, unknown> | unknown[];
+  isArray: boolean;
+  keys: string[];
+  index: number;
+  copy: Record<string, unknown> | unknown[] | null;
+  parentKey: string | number | null;
+};
+
+function makeSettingPictureFrame(value: Record<string, unknown> | unknown[], parentKey: string | number | null): SettingPictureFrame {
+  const isArray = Array.isArray(value);
+  return { source: value, isArray, keys: isArray ? [] : Object.keys(value), index: 0, copy: null, parentKey };
+}
+
 async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
-  if (!value || typeof value !== "object") return value;
-  if (Array.isArray(value)) {
-    let changed = false;
-    const items: unknown[] = [];
-    for (const item of value) {
-      const next = await storeSettingPictures(item, builder);
-      if (next !== item) changed = true;
-      items.push(next);
+  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return value;
+  const stack: SettingPictureFrame[] = [makeSettingPictureFrame(value as Record<string, unknown> | unknown[], null)];
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (frame.isArray) {
+      const items = frame.source as unknown[];
+      if (frame.index < items.length) {
+        const itemIndex = frame.index++;
+        const item = items[itemIndex];
+        if (item && typeof item === "object" && !ArrayBuffer.isView(item)) {
+          stack.push(makeSettingPictureFrame(item as Record<string, unknown> | unknown[], itemIndex));
+        }
+        continue;
+      }
+    } else if (frame.index < frame.keys.length) {
+      const key = frame.keys[frame.index++];
+      const record = frame.source as Record<string, unknown>;
+      const entry = record[key];
+      if (!entry || typeof entry !== "object" || ArrayBuffer.isView(entry)) continue;
+      const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+      if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
+        const { data, ...rest } = picture;
+        const next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+        ((frame.copy ??= { ...record }) as Record<string, unknown>)[key] = next;
+        continue;
+      }
+      stack.push(makeSettingPictureFrame(entry as Record<string, unknown> | unknown[], key));
+      continue;
     }
-    return changed ? items as T : value;
-  }
-  let copy: Record<string, unknown> | null = null;
-  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-    let next: unknown;
-    const picture = SETTING_PICTURE_KEYS.has(key) && entry && typeof entry === "object" && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
-    if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
-      const { data, ...rest } = picture;
-      next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
-    } else if (!hasSettingPicture(entry)) {
-      next = entry;
-    } else {
-      next = await storeSettingPictures(entry, builder);
+    stack.pop();
+    const result = frame.copy ?? frame.source;
+    if (stack.length === 0) return result as T;
+    if (result !== frame.source) {
+      const parent = stack[stack.length - 1];
+      if (parent.isArray) {
+        ((parent.copy ??= (parent.source as unknown[]).slice()) as unknown[])[frame.parentKey as number] = result;
+      } else {
+        ((parent.copy ??= { ...(parent.source as Record<string, unknown>) }) as Record<string, unknown>)[frame.parentKey as string] = result;
+      }
     }
-    if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
   }
-  return (copy ?? value) as T;
+  return value;
 }
 
 function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?: ProjectAssetSourceFormat) {
@@ -1405,6 +1441,8 @@ function zipAsync(files: Record<string, Uint8Array | LazyZipFile>, level: NonNul
 
 /** At most this many large entries are inflated in workers at the same time. */
 const UNZIP_WORKERS = 4;
+/** Compressed slice size streamed to each worker so an entry that expands past its directory size is stopped early. */
+const UNZIP_CHUNK_BYTES = 16 * 1024;
 
 /**
  * The files of a package (checked by inspectZipBeforeExpansion first), as fflate's `unzip` gives them, `wanted` ones
@@ -1470,15 +1508,59 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         return;
       }
       const entry = large[next++];
-      let terminate: () => void = () => undefined;
-      // fflate starts its worker right here: where that throws (no workers allowed), the workers already running are
-      // ended and the promise rejected, instead of an error out of a worker's callback that leaves it pending for good.
+      if (entry.packed.byteLength === 0) {
+        files[entry.name] = new Uint8Array(0);
+        startNext();
+        return;
+      }
+      // Stream through AsyncInflate in bounded slices instead of one-shot inflate({ size }): fflate's one-shot inflate
+      // truncates to `size` without failing after decompressing the entire bomb stream.
+      let done = false;
+      let filled = 0;
+      const chunks: Uint8Array[] = [];
+      let inflater: AsyncInflate;
+      const terminate = () => {
+        if (done) return;
+        done = true;
+        inflater.terminate();
+      };
       try {
-        terminate = inflate(entry.packed, { size: entry.expanded, consume: true }, (error, data) => {
-          running.delete(terminate);
-          if (error) fail(error);
-          else {
-            files[entry.name] = data;
+        inflater = new AsyncInflate((error, chunk, final) => {
+          if (done || failed) return;
+          if (error) {
+            done = true;
+            running.delete(terminate);
+            inflater.terminate();
+            fail(error);
+            return;
+          }
+          if (chunk && chunk.byteLength > 0) {
+            if (filled + chunk.byteLength > entry.expanded) {
+              done = true;
+              running.delete(terminate);
+              inflater.terminate();
+              fail(new Error(`'${entry.name}' holds more than its directory says`));
+              return;
+            }
+            chunks.push(chunk);
+            filled += chunk.byteLength;
+          }
+          if (final) {
+            done = true;
+            running.delete(terminate);
+            inflater.terminate();
+            let out: Uint8Array;
+            if (chunks.length === 1 && chunks[0] instanceof Uint8Array) {
+              out = chunks[0];
+            } else {
+              out = new Uint8Array(filled);
+              let cursor = 0;
+              for (const part of chunks) {
+                out.set(part, cursor);
+                cursor += part.byteLength;
+              }
+            }
+            files[entry.name] = out;
             startNext();
           }
         });
@@ -1486,7 +1568,27 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         fail(error);
         return;
       }
+      let at = 0;
+      const pump = () => {
+        if (done || failed) return;
+        const end = Math.min(entry.packed.byteLength, at + UNZIP_CHUNK_BYTES);
+        // AsyncInflate transfers the chunk's ArrayBuffer to its worker, so each slice must own its buffer.
+        const piece = entry.packed.slice(at, end);
+        at = end;
+        try {
+          inflater.push(piece, at >= entry.packed.byteLength);
+        } catch (error) {
+          done = true;
+          running.delete(terminate);
+          inflater.terminate();
+          fail(error);
+        }
+      };
+      inflater.ondrain = () => {
+        if (!done && !failed && at < entry.packed.byteLength) pump();
+      };
       running.add(terminate);
+      pump();
     };
     for (let slot = 0; slot < Math.min(UNZIP_WORKERS, large.length); slot += 1) startNext();
     if (large.length === 0) resolve(files);
@@ -3235,6 +3337,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     throw new Error("project.json is missing assets, states, or history");
   }
   if (document.states.length === 0 || document.states.length > LYL_LIMITS.states) throw new Error("Project contains an invalid number of states");
+  if (document.history.entries.length > LYL_LIMITS.states) throw new Error("Project has too many undo states for the project format");
   validateFonts(document.fonts);
 
   const assetById = new Map<string, LylAssetRecordV1>();
@@ -3297,7 +3400,14 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
         if (!source && !mesh) throw new Error(`Imported object '${objectId}' is missing its source or mesh asset`);
         if (source && source.kind !== "source" || mesh && mesh.kind !== "derived-mesh") throw new Error(`Imported object '${objectId}' has an invalid asset reference`);
         if (node.importedMesh.brepStepAssetId && assetById.get(node.importedMesh.brepStepAssetId)?.kind !== "brep") throw new Error(`Imported object '${objectId}' has a missing STEP B-Rep asset`);
-        ["baseWidth", "baseDepth", "baseHeight", "triangleCount"].forEach((field) => finiteNumber(node.importedMesh?.[field as keyof LylImportedMeshReferenceV1], `object '${objectId}'.${field}`));
+        for (const field of ["baseWidth", "baseDepth", "baseHeight"] as const) {
+          const dimension = finiteNumber(node.importedMesh[field], `object '${objectId}'.${field}`);
+          if (dimension <= 0 || dimension > 1e9) throw new Error(`object '${objectId}'.${field} is outside the supported range`);
+        }
+        const triangleCount = finiteNumber(node.importedMesh.triangleCount, `object '${objectId}'.triangleCount`);
+        if (!Number.isInteger(triangleCount) || triangleCount < 0) {
+          throw new Error(`object '${objectId}'.triangleCount must be a non-negative integer`);
+        }
       }
       if (node.cadBrepAssetId && assetById.get(node.cadBrepAssetId)?.kind !== "brep") throw new Error(`Object '${objectId}' has a missing exact B-Rep asset`);
       if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
@@ -3477,37 +3587,77 @@ function archiveText(files: ArchiveFiles, key: string, make: () => string) {
 const archiveBrepText = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
 const archiveSettingPicture = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
 
+function hasRestorableSettingPicture(root: unknown): boolean {
+  if (!root || typeof root !== "object" || ArrayBuffer.isView(root)) return false;
+  const stack: unknown[] = [root];
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) continue;
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        const item = value[index];
+        if (item && typeof item === "object" && !ArrayBuffer.isView(item)) stack.push(item);
+      }
+      continue;
+    }
+    const record = value as Record<string, unknown>;
+    for (const key in record) {
+      if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+      const entry = record[key];
+      if (!entry || typeof entry !== "object" || ArrayBuffer.isView(entry)) continue;
+      if (SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) && (entry as Record<string, unknown>).dataAssetId !== undefined) return true;
+      stack.push(entry);
+    }
+  }
+  return false;
+}
+
 /** `value` with every picture of a setting that was stored as a file given its text back; see withSettingPicturesStored. */
 function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAssetRecordV1>, files: ArchiveFiles, label: string): T {
-  if (!value || typeof value !== "object") return value;
-  if (Array.isArray(value)) {
-    let changed = false;
-    const items = value.map((item) => {
-      const next = withSettingPicturesRestored(item as unknown, assetById, files, label);
-      if (next !== item) changed = true;
-      return next;
-    });
-    return changed ? items as T : value;
-  }
-  let copy: Record<string, unknown> | null = null;
-  const recordObj = value as Record<string, unknown>;
-  for (const key in recordObj) {
-    if (!Object.prototype.hasOwnProperty.call(recordObj, key)) continue;
-    const entry = recordObj[key];
-    if (!entry || typeof entry !== "object") continue;
-    let next: unknown;
-    const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
-    if (picture && picture.dataAssetId !== undefined) {
-      const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
-      if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE || !files[record.path]) throw new Error(`Object '${label}' has a missing picture of a setting`);
-      const { dataAssetId: _dataAssetId, ...rest } = picture;
-      next = { ...rest, data: archiveSettingPicture(files, record) };
-    } else {
-      next = withSettingPicturesRestored(entry, assetById, files, label);
+  if (!hasRestorableSettingPicture(value)) return value;
+  const stack: SettingPictureFrame[] = [makeSettingPictureFrame(value as Record<string, unknown> | unknown[], null)];
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (frame.isArray) {
+      const items = frame.source as unknown[];
+      if (frame.index < items.length) {
+        const itemIndex = frame.index++;
+        const item = items[itemIndex];
+        if (item && typeof item === "object" && !ArrayBuffer.isView(item)) {
+          stack.push(makeSettingPictureFrame(item as Record<string, unknown> | unknown[], itemIndex));
+        }
+        continue;
+      }
+    } else if (frame.index < frame.keys.length) {
+      const key = frame.keys[frame.index++];
+      const recordObj = frame.source as Record<string, unknown>;
+      const entry = recordObj[key];
+      if (!entry || typeof entry !== "object" || ArrayBuffer.isView(entry)) continue;
+      const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+      if (picture && picture.dataAssetId !== undefined) {
+        const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
+        if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE || !files[record.path]) throw new Error(`Object '${label}' has a missing picture of a setting`);
+        const { dataAssetId: _dataAssetId, ...rest } = picture;
+        const next = { ...rest, data: archiveSettingPicture(files, record) };
+        ((frame.copy ??= { ...recordObj }) as Record<string, unknown>)[key] = next;
+        continue;
+      }
+      stack.push(makeSettingPictureFrame(entry as Record<string, unknown> | unknown[], key));
+      continue;
     }
-    if (next !== entry) (copy ??= { ...recordObj })[key] = next;
+    stack.pop();
+    const result = frame.copy ?? frame.source;
+    if (stack.length === 0) return result as T;
+    if (result !== frame.source) {
+      const parent = stack[stack.length - 1];
+      if (parent.isArray) {
+        ((parent.copy ??= (parent.source as unknown[]).slice()) as unknown[])[frame.parentKey as number] = result;
+      } else {
+        ((parent.copy ??= { ...(parent.source as Record<string, unknown>) }) as Record<string, unknown>)[frame.parentKey as string] = result;
+      }
+    }
   }
-  return (copy ?? value) as T;
+  return value;
 }
 
 const archiveDataUrl = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `url:${record.mediaType}:${record.path}`, () => bytesToDataUrl(files[record.path], record.mediaType));
@@ -3924,10 +4074,21 @@ function newerDesignError(saved: unknown, error: unknown) {
 }
 
 /** Every string anywhere in a value: the asset ids a state refers to, whatever field holds them. */
-function collectStrings(value: unknown, into: Set<string>) {
-  if (typeof value === "string") into.add(value);
-  else if (Array.isArray(value)) value.forEach((item) => collectStrings(item, into));
-  else if (value && typeof value === "object") Object.values(value).forEach((item) => collectStrings(item, into));
+function collectStrings(root: unknown, into: Set<string>) {
+  const stack: unknown[] = [root];
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (typeof value === "string") {
+      into.add(value);
+    } else if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) stack.push(value[index]);
+    } else if (value && typeof value === "object" && !ArrayBuffer.isView(value)) {
+      const record = value as Record<string, unknown>;
+      for (const key in record) {
+        if (Object.prototype.hasOwnProperty.call(record, key)) stack.push(record[key]);
+      }
+    }
+  }
 }
 
 /**

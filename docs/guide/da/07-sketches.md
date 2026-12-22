@@ -393,7 +393,7 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 | [[Shift]] | mens du tegner: snap linjen i 15°-trin; mens du trækker: hold flytningen på én akse |
 | [[X]], [[Y]] | mens du tegner eller trækker: hold linjen eller flytningen på den akse; samme tast igen slipper |
 | musehjul | mens du tegner eller trækker: lidt længere eller kortere; med [[Z]] holdt nede: zoom |
-| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve |
+| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve, træk i en markering af flere dele for at trække en kopi |
 | ciffer, [[<]], [[Tab]], [[Enter]] | mens du tegner: tast og sæt længden og vinklen på den næste linje |
 | [[1]] til [[5]] | mens der ikke tegnes: vælg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og en markering gør [[1]]–[[3]] lige/hjørne, kurve eller glat |
 | [[6]], [[7]], [[8]] | mens der ikke tegnes: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til eller fra; [[8]] deler håndtagene på de markerede bløde punkter |

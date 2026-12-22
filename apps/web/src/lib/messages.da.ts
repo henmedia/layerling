@@ -1903,7 +1903,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Tegn og form",
   "welcome.groupShapeBody": "skitser med præcise længder og vinkler, ekstruderet, revolveret, ført langs en bane eller sat sammen til overgange mellem skitser, så de bliver til former; et foto sporet til linjer. Lav hulrum i en form med jævn væg, del eller stræk den ved et plan, forskyd, udstans, hylster, fælles.",
   "welcome.groupFitTitle": "Dele der passer sammen",
-  "welcome.groupFitBody": "gevind (metrisk, UNC/UNF, G og NPT), skruer, møtrikker og gevindhuller, huller til varmepressede gevindindsatser og magneter, låg der klikker eller låser, hængsler der printes færdige, tandhjul og GT2-remskiver og et tjek af spillerum, før du printer.",
+  "welcome.groupFitBody": "gevind (metrisk, UNC/UNF, G og NPT), skruer, møtrikker og gevindhuller, huller til varmepressede gevindindsatser og magneter, låg der klikker, låser eller tætner med en pakning, hængsler og kabelkæder der printes færdige, tandhjul og GT2-remskiver og et tjek af spillerum, før du printer.",
   "welcome.groupHelpersTitle": "Færdige hjælpere",
   "welcome.groupHelpersBody": "over hundrede former og værktøjer: Gridfinity-kasser og bundplader, Raspberry Pi-kort og udskæringer til stik, blæsere, fjedre, vaser, hulmønstre og overfladestrukturer, støbeforme, småkageudstikkere, flexi-figurer, navneskilte.",
   "welcome.groupPrintTitle": "Print det godt",

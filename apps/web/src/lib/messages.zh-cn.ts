@@ -288,7 +288,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "绘制与造型",
   "welcome.groupShapeBody": "带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、布尔交集。",
   "welcome.groupFitTitle": "严丝合缝的零件",
-  "welcome.groupFitBody": "螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣或锁扣式盖子，原位打印铰链，齿轮和 GT2 同步轮，以及打印前的间隙检查。",
+  "welcome.groupFitBody": "螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣式、锁扣式或带密封圈的盖子，原位打印铰链和拖链，齿轮和 GT2 同步轮，以及打印前的间隙检查。",
   "welcome.groupHelpersTitle": "现成的助手",
   "welcome.groupHelpersBody": "一百多种形状和工具：Gridfinity 盒子和底板，Raspberry Pi 板和接口开孔，风扇、弹簧、花瓶，孔阵列和表面纹理，模具，饼干模具，柔性人偶，名牌。",
   "welcome.groupPrintTitle": "把打印做好",

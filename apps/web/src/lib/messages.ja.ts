@@ -288,7 +288,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "描いて形にする",
   "welcome.groupShapeBody": "正確な長さと角度のスケッチを、押し出し、回転、スイープ、ロフトでボディにします。写真を線にトレースすることもできます。ボディを均一な壁に中空化し、平面で分割したり「Stretch」で伸ばしたりでき、オフセット、打ち抜き、凸包、ブーリアン交差もあります。",
   "welcome.groupFitTitle": "ぴったり合うパーツ",
-  "welcome.groupFitBody": "ねじ山（メートル、UNC/UNF、G、NPT）、ねじ、ナット、ねじ穴、ヒートセットインサートや磁石用の穴、はめ込み式やラッチ式のふた、そのままプリントできるヒンジ、歯車とGT2プーリー、そして印刷前のすき間チェック。",
+  "welcome.groupFitBody": "ねじ山（メートル、UNC/UNF、G、NPT）、ねじ、ナット、ねじ穴、ヒートセットインサートや磁石用の穴、はめ込み式、ラッチ式、パッキン付きのふた、そのままプリントできるヒンジとケーブルチェーン、歯車とGT2プーリー、そして印刷前のすき間チェック。",
   "welcome.groupHelpersTitle": "すぐ使える部品とツール",
   "welcome.groupHelpersBody": "100を超えるシェイプとツール：Gridfinityのビンとベースプレート、Raspberry Piボードとコネクターの切り欠き、ファン、ばね、花びん、穴パターンと表面テクスチャ、型、クッキー型、フレキシ人形、ネームタグ。",
   "welcome.groupPrintTitle": "きれいに印刷する",

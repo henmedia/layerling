@@ -4520,6 +4520,8 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     // Only forward the uncut body's through-openings when one lies on the doors' split band, so door lids without a
     // split-line through-opening keep the exact per-half path unchanged.
     const splitThrough = wholeThrough && splitBand && keep(created, wholeThrough.area.intersect(splitBand)).area() > 1e-6 ? wholeThrough : null;
+    const keptThrough: CrossSection[] = [];
+    let droppedThrough = false;
     const owners: number[][] = [];
     for (const { low, high, side } of halves) {
       const min: [number, number, number] = [box.min[0] - 1, box.min[1] - 1, box.min[2] - 1];
@@ -4562,7 +4564,16 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
           if (side === "left" || side === "front") cutMax[axis] = cut;
           else cutMin[axis] = cut;
           const cutFootprint = keep(created, keep(created, runtime.CrossSection.square([cutMax[0] - cutMin[0], cutMax[1] - cutMin[1]])).translate(cutMin));
-          through = keep(created, splitThrough.area.intersect(cutFootprint));
+          const halfThrough = keep(created, splitThrough.area.intersect(cutFootprint));
+          // Match throughOpenings(): do not leave a half with no remaining opening to close (e.g. a floorless compartment next to a thin divider).
+          const halfOpening = keep(created, opening.intersect(footprint));
+          if (keep(created, halfOpening.subtract(halfThrough)).area() < MIN_OPENING_AREA) {
+            through = null;
+            droppedThrough = true;
+          } else {
+            through = halfThrough;
+            keptThrough.push(halfThrough);
+          }
         } else {
           through = null;
         }
@@ -4577,7 +4588,19 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       if ("error" in result) return result;
       results.push(result);
     }
-    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true, splitThrough ? splitThrough.count : undefined);
+    let totalOpenings: number | undefined;
+    if (splitThrough) {
+      if (!droppedThrough) {
+        totalOpenings = splitThrough.count;
+      } else if (keptThrough.length) {
+        const keptArea = keptThrough.length === 1 ? keptThrough[0] : keep(created, runtime.CrossSection.union(keptThrough));
+        totalOpenings = splitThrough.area.decompose().map((piece) => keep(created, piece))
+          .filter((piece) => keep(created, piece.intersect(keptArea)).area() > 1e-6).length;
+      } else {
+        totalOpenings = 0;
+      }
+    }
+    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true, totalOpenings);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
     results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));

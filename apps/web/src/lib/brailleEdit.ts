@@ -29,7 +29,7 @@ function marginResetPatch(shape: BrailleFields, change: BrailleFields): BrailleF
 function grade2CellsPatch(shape: BrailleFields, change: BrailleFields): BrailleFields {
   const nextGrade = normalizeBrailleGrade("brailleGrade" in change ? change.brailleGrade : shape.brailleGrade);
   if (nextGrade !== "grade2") return { brailleCells: undefined };
-  if ("brailleCells" in change) return {};
+  if (change.brailleCells !== undefined) return {};
   const nextText = normalizeBrailleText("brailleText" in change ? change.brailleText : shape.brailleText);
   if (
     shape.brailleGrade === "grade2" &&
@@ -111,4 +111,66 @@ export function brailleCreatePatch(shape: WorkplaneShape, wanted: { width?: numb
   const settings = brailleSettings({ ...withCells, ...brailleFromSize(withCells, effectiveWanted) });
   const box = brailleNaturalSize(settings);
   return { ...settings, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+}
+
+function isMissingGrade2Braille(shape: WorkplaneShape): boolean {
+  return (
+    shape.kind === "braille" &&
+    shape.brailleGrade === "grade2" &&
+    shape.brailleCells === undefined &&
+    !shape.importedMesh &&
+    !shape.cadBrep &&
+    !shape.groupedShapes?.length
+  );
+}
+
+/** True when any top-level or nested grouped parametric Grade 2 Braille shape has no stored cells yet. */
+export function hasMissingGrade2BrailleCells(shapes: readonly WorkplaneShape[]): boolean {
+  for (const shape of shapes) {
+    if (isMissingGrade2Braille(shape)) return true;
+    if (shape.groupedShapes?.length && hasMissingGrade2BrailleCells(shape.groupedShapes)) return true;
+  }
+  return false;
+}
+
+/** Stable key listing every top-level and nested parametric Grade 2 Braille shape still missing stored cells. */
+export function missingGrade2BrailleKey(shapes: readonly WorkplaneShape[]): string {
+  const parts: string[] = [];
+  const walk = (list: readonly WorkplaneShape[]) => {
+    for (const shape of list) {
+      if (isMissingGrade2Braille(shape)) parts.push(`${shape.id}:${shape.brailleText ?? ""}`);
+      if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+    }
+  };
+  walk(shapes);
+  return parts.join("\0");
+}
+
+/**
+ * Fills missing Grade 2 `brailleCells` synchronously (using the loaded liblouis translator) on top-level
+ * and nested grouped shapes, returning the original array reference unchanged when nothing needed updating.
+ */
+export function fillMissingGrade2BrailleCells(
+  shapes: WorkplaneShape[],
+  finalize?: (shape: WorkplaneShape) => WorkplaneShape,
+): WorkplaneShape[] {
+  let changed = false;
+  const next = shapes.map((shape) => {
+    if (isMissingGrade2Braille(shape)) {
+      const translated = translateGrade2SyncIfLoaded(shape.brailleText ?? "Braille");
+      if (!translated) return shape;
+      changed = true;
+      const patched = { ...shape, ...brailleSettingsPatch(shape, { brailleCells: translated.cells }) };
+      return finalize ? finalize(patched) : patched;
+    }
+    if (shape.groupedShapes?.length) {
+      const nextChildren = fillMissingGrade2BrailleCells(shape.groupedShapes, finalize);
+      if (nextChildren !== shape.groupedShapes) {
+        changed = true;
+        return { ...shape, groupedShapes: nextChildren };
+      }
+    }
+    return shape;
+  });
+  return changed ? next : shapes;
 }

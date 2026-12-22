@@ -174,6 +174,56 @@ function isXmlWs(code: number) {
   return code === 32 || code === 9 || code === 10 || code === 13;
 }
 
+function isFastXmlAttrName(xml: string, start: number, end: number): boolean {
+  if (start >= end) return false;
+  const c0 = xml.charCodeAt(start);
+  if (!((c0 >= 65 && c0 <= 90) || (c0 >= 97 && c0 <= 122) || c0 === 95)) return false;
+  for (let i = start + 1; i < end; i += 1) {
+    const c = xml.charCodeAt(i);
+    if (!((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 45 || c === 46)) return false;
+  }
+  return true;
+}
+
+function hasFastXmlAttrValue(xml: string, start: number, end: number): boolean {
+  for (let i = start; i < end; i += 1) {
+    const c = xml.charCodeAt(i);
+    if (c < 32 || c === 60) return false;
+  }
+  return true;
+}
+
+function rootHasXmlnsPrefix(xml: string, prefix: string): boolean {
+  let pos = 0;
+  while (pos < xml.length) {
+    const lt = xml.indexOf("<", pos);
+    if (lt < 0) return false;
+    const next = xml.charCodeAt(lt + 1);
+    if (next === 63) {
+      const end = xml.indexOf("?>", lt + 2);
+      if (end < 0) return false;
+      pos = end + 2;
+      continue;
+    }
+    if (next === 33) {
+      if (xml.startsWith("<!--", lt)) {
+        const end = xml.indexOf("-->", lt + 4);
+        if (end < 0) return false;
+        pos = end + 3;
+        continue;
+      }
+      const end = xml.indexOf(">", lt + 2);
+      if (end < 0) return false;
+      pos = end + 1;
+      continue;
+    }
+    const gt = xml.indexOf(">", lt + 1);
+    if (gt < 0) return false;
+    return new RegExp(`\\sxmlns:${prefix}\\s*=\\s*(?:"[^"]+"|'[^']+')`).test(xml.slice(lt, gt + 1));
+  }
+  return false;
+}
+
 function parseFastNonNegInt(xml: string, start: number, end: number, saved: boolean): number {
   let at = start;
   while (at < end && isXmlWs(xml.charCodeAt(at))) at += 1;
@@ -216,6 +266,7 @@ function parseFastVerticesBlock(xml: string, from: number, to: number, saved: bo
     let y = saved ? 0 : Number.NaN;
     let z = saved ? 0 : Number.NaN;
     let seenX = false, seenY = false, seenZ = false;
+    let seenOther: Set<string> | null = null;
     let closed = false;
     while (at < to) {
       while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
@@ -246,13 +297,24 @@ function parseFastVerticesBlock(xml: string, from: number, to: number, saved: bo
       at += 1;
       const valStart = at;
       const valEnd = xml.indexOf(quote === 34 ? "\"" : "'", at);
-      if (valEnd < 0 || valEnd >= to) return null;
+      if (valEnd < 0 || valEnd >= to || !hasFastXmlAttrValue(xml, valStart, valEnd)) return null;
       at = valEnd + 1;
+      if (at < to) {
+        const after = xml.charCodeAt(at);
+        if (!isXmlWs(after) && after !== 47) return null;
+      }
+      let matchedKnown = false;
       if (nameEnd - nameStart === 1) {
         const nc = xml.charCodeAt(nameStart);
-        if (nc === 120) { if (seenX) return null; seenX = true; x = parseFastAttrNumber(xml, valStart, valEnd, saved); }
-        else if (nc === 121) { if (seenY) return null; seenY = true; y = parseFastAttrNumber(xml, valStart, valEnd, saved); }
-        else if (nc === 122) { if (seenZ) return null; seenZ = true; z = parseFastAttrNumber(xml, valStart, valEnd, saved); }
+        if (nc === 120) { if (seenX) return null; seenX = true; x = parseFastAttrNumber(xml, valStart, valEnd, saved); matchedKnown = true; }
+        else if (nc === 121) { if (seenY) return null; seenY = true; y = parseFastAttrNumber(xml, valStart, valEnd, saved); matchedKnown = true; }
+        else if (nc === 122) { if (seenZ) return null; seenZ = true; z = parseFastAttrNumber(xml, valStart, valEnd, saved); matchedKnown = true; }
+      }
+      if (!matchedKnown) {
+        if (!isFastXmlAttrName(xml, nameStart, nameEnd)) return null;
+        const attrName = xml.slice(nameStart, nameEnd);
+        if (attrName === "xmlns" || seenOther?.has(attrName)) return null;
+        (seenOther ??= new Set()).add(attrName);
       }
     }
     if (!closed) return null;
@@ -270,7 +332,7 @@ function parseFastVerticesBlock(xml: string, from: number, to: number, saved: bo
   return { coords, count };
 }
 
-function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: boolean): FastTriangles | null {
+function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: boolean, allowSlic3rpe: boolean): FastTriangles | null {
   let cap = 1024;
   let v = new Int32Array(cap * 3);
   let pid: Array<string | null> | null = null;
@@ -288,6 +350,7 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
     let v2 = saved ? 0 : -1;
     let v3 = saved ? 0 : -1;
     let seenV1 = false, seenV2 = false, seenV3 = false, seenPid = false, seenP1 = false, seenPaint = false, seenPrusaPaint = false;
+    let seenOther: Set<string> | null = null;
     let triPid: string | null = null;
     let triP1: string | null = null;
     let triPaint: string | null = null;
@@ -323,30 +386,45 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
       at += 1;
       const valStart = at;
       const valEnd = xml.indexOf(quote === 34 ? "\"" : "'", at);
-      if (valEnd < 0 || valEnd >= to) return null;
+      if (valEnd < 0 || valEnd >= to || !hasFastXmlAttrValue(xml, valStart, valEnd)) return null;
       at = valEnd + 1;
+      if (at < to) {
+        const after = xml.charCodeAt(at);
+        if (!isXmlWs(after) && after !== 47) return null;
+      }
       const n0 = xml.charCodeAt(nameStart);
+      let matchedKnown = false;
       if (nameLen === 2 && n0 === 118) { // v1, v2, v3
         const n1 = xml.charCodeAt(nameStart + 1);
-        if (n1 === 49) { if (seenV1) return null; seenV1 = true; v1 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
-        else if (n1 === 50) { if (seenV2) return null; seenV2 = true; v2 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
-        else if (n1 === 51) { if (seenV3) return null; seenV3 = true; v3 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
+        if (n1 === 49) { if (seenV1) return null; seenV1 = true; v1 = parseFastNonNegInt(xml, valStart, valEnd, saved); matchedKnown = true; }
+        else if (n1 === 50) { if (seenV2) return null; seenV2 = true; v2 = parseFastNonNegInt(xml, valStart, valEnd, saved); matchedKnown = true; }
+        else if (n1 === 51) { if (seenV3) return null; seenV3 = true; v3 = parseFastNonNegInt(xml, valStart, valEnd, saved); matchedKnown = true; }
       } else if (nameLen === 3 && n0 === 112 && xml.charCodeAt(nameStart + 1) === 105 && xml.charCodeAt(nameStart + 2) === 100) { // pid
         if (seenPid) return null;
         seenPid = true;
         triPid = xml.slice(valStart, valEnd);
+        matchedKnown = true;
       } else if (nameLen === 2 && n0 === 112 && xml.charCodeAt(nameStart + 1) === 49) { // p1
         if (seenP1) return null;
         seenP1 = true;
         triP1 = xml.slice(valStart, valEnd);
+        matchedKnown = true;
       } else if (nameLen === 11 && n0 === 112 && xml.startsWith("paint_color", nameStart)) {
         if (seenPaint) return null;
         seenPaint = true;
         triPaint = xml.slice(valStart, valEnd);
+        matchedKnown = true;
       } else if (nameLen === 25 && n0 === 115 && xml.startsWith("slic3rpe:mmu_segmentation", nameStart)) {
-        if (seenPrusaPaint) return null;
+        if (!allowSlic3rpe || seenPrusaPaint) return null;
         seenPrusaPaint = true;
         triPrusaPaint = xml.slice(valStart, valEnd);
+        matchedKnown = true;
+      }
+      if (!matchedKnown) {
+        if (!isFastXmlAttrName(xml, nameStart, nameEnd)) return null;
+        const attrName = xml.slice(nameStart, nameEnd);
+        if (attrName === "xmlns" || seenOther?.has(attrName)) return null;
+        (seenOther ??= new Set()).add(attrName);
       }
     }
     if (!closed) return null;
@@ -404,6 +482,7 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
   let nextBang = -1;
   let nextPi = -1;
   let nextAmp = -1;
+  const allowSlic3rpe = rootHasXmlnsPrefix(xml, "slic3rpe");
 
   while (pos < xml.length) {
     const lt = xml.indexOf("<", pos);
@@ -453,7 +532,7 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
         cursor = closeAt + closeTag.length;
       }
     } else {
-      const parsed = parseFastTrianglesBlock(xml, innerStart, closeAt, saved);
+      const parsed = parseFastTrianglesBlock(xml, innerStart, closeAt, saved, allowSlic3rpe);
       if (parsed) {
         const id = String(nextId++);
         fastTriangles.set(id, parsed);
@@ -1522,7 +1601,6 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   // again for each label made imports of many separate objects quadratic.
   const partCounts = new Map<number, number>();
   for (const { item } of order) partCounts.set(item, (partCounts.get(item) ?? 0) + 1);
-  const objects = partCounts.size;
 
   if (order.length === 1) {
     // One part left beside parts without a size: that part alone, carrying its own mesh, as a reading of the whole

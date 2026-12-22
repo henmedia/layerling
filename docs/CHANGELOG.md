@@ -6,65 +6,99 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **Exact CAD bodies for the snap locks (#2955):** the Nordic Snap Peg and the Nordic Hook with **Snap lock** on now go into STEP files as exact bodies, not as meshes, and their edges can be rounded or chamfered.
+### Shapes
 
-- **Antigravity review of #2955 (snap peg):** a turned Nordic Snap Peg changed over MCP keeps its lowest point, as in the inspector.
-
-- **Sketch: preview and presentation (Discussion #2954, tomzehner1):** The two views of the 3D editor now come in an open sketch as well, with the same keys. **Ctrl+Alt+P** takes away the ribbon, the title row, the footer, the view bar and the snap row, and keeps the sheet, its grid, the measures and the panel of a picture or of the stroke; drawing goes on, and Esc first ends the line, the tool and the selection, then the preview. **Ctrl+Alt+F** shows the lines and the filled areas alone in full screen, without grid, points, measures, construction lines, templates and other parts; any drag moves the sheet, the wheel, + and - zoom, F and Home show the whole drawing, and nothing can be changed. The turntable stays with the 3D editor. A sketch that starts or ends still ends the view. Both are in the sketch's command search and in `layerling_view_mode`.
+- **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.
 
 - **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
 
-- **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
-
-- **Sketch: Add or Remove Points stays on after adding a point (Discussion #2952, tomzehner1):** Adding a point switched back to Select, so each further point needed another click on the tool; removing one already left it on. Now both do, until another tool is picked or Esc is pressed. A double click on a line with Select works as before.
+- **Exact CAD bodies for the snap locks (#2955):** the Nordic Snap Peg and the Nordic Hook with **Snap lock** on now go into STEP files as exact bodies, not as meshes, and their edges can be rounded or chamfered.
 
 - **Braille: Grade 2 (UEB) and Unicode braille input (Discussion #2947):** The `braille` shape adds a **Grade** choice: **Grade 1 (uncontracted)** as default (unchanged) or **Grade 2 (contracted, UEB)** powered by liblouis 3.40.0 (LGPL-2.1-or-later) compiled to WebAssembly and loaded only when Grade 2 is used. Translated Grade 2 cells are stored on the shape so reloads, offline use, workers, exact CAD solids and STEP/STL exports stay immediately accurate. Both grades also accept 6-dot Unicode braille characters (`U+2800`–`U+283F`, `U+2800` as a blank cell) verbatim alongside regular text; 8-dot patterns (`U+2840`–`U+28FF`) and unsupported symbols (such as emojis) are omitted and listed under the field. Added `brailleGrade` to `.lyl` validation, shape defaults and the MCP API, with UI texts and guide chapters in all 27 languages.
 
-- **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
-
 - **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.
+
+- **Building parts: no stray triangle when a dormer is grouped with its roof (#2899; PR #2943 by @marcus040473):** A gable dormer set onto a roof and grouped with it no longer gets a triangle across the upper pane of its window.
+
+- **Building bricks: the cross axle, pin, beam and crank are no longer in the library (Discussion #1865; PR #2942 by @marcus040473):** The four parts closest to a protected toy family are taken out of the shape library.
+
+### Lids, tool inserts and molds
 
 - **Make lid: a gasket (PR #2940 by @marcus040473):** With **Gasket** on, the box's rim gets a groove all round and a ring for it lies beside the lid as a part of its own, to print in a soft filament such as TPU. Groove width, groove depth and how far the ring stands out can be set.
 
 - **Make lid: two doors (Discussion #2907; PR #2941 by @marcus040473):** A fourth way to split the lid, **Two doors**: the lid is cut in the middle and each half gets its own hinge on its outer side, so a box stood on its side becomes a small cupboard.
 
-- **Building bricks: the cross axle, pin, beam and crank are no longer in the library (Discussion #1865; PR #2942 by @marcus040473):** The four parts closest to a protected toy family are taken out of the shape library.
-
-- **Building parts: no stray triangle when a dormer is grouped with its roof (#2899; PR #2943 by @marcus040473):** A gable dormer set onto a roof and grouped with it no longer gets a triangle across the upper pane of its window.
-
-- **3MF import: painted faces keep their colours (PR #2944 by @marcus040473):** Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer come in with the colours of their filaments, as paint on the body that can be painted over, erased or exported like any other paint.
-
 - **Slide-in lid over shaped pockets (Discussion #2757; PR #2945 by @marcus040473):** On a box filled solid round shaped pockets, such as a battery holder, the slide-in lid is a plain plate square to the box again instead of following the pockets.
-
-- **Split by colour and the head (Discussion #2833; PR #2946 by @marcus040473):** Height bands alone cut a body flat along their planes; when nothing needs cutting the status bar says why there are no connectors; the head gets its real neck; pattern layers get their texts; and the top flare is rounded.
 
 - **Tool insert: magnet holes for Gridfinity, and change a finished insert (Discussion #2427; PR #2948 by @marcus040473):** A Gridfinity insert can get the usual 6 x 2 mm magnet holes under its feet, and a finished insert keeps its settings: **Change settings** in its card opens the tool insert window again to update it.
 
-- **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
-
-- **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
-
-- **Antigravity review of #2931 (slip mold):** a base plate that is not thickened has its bosses over small base keys again (no holes in saved molds made again), the wider clips break into further rows on a small printer, and the box shows only when the printed cases are made.
-
 - **Slip mold: a base plate that prints without supports (Discussion #2903, geordielad):** with keys on the seams and a separate base piece, **Thicken base plate (no supports)** keeps the full keys and makes the base case's plate and flange thick enough to hold them, so it prints flat; the wider printed clips for that joint come in a row of their own. On for new molds, saved molds stay as they were; `slipThickBase` in `layerling_make_mold`.
+
+### Colours, import and export
+
+- **3MF import: painted faces keep their colours (PR #2944 by @marcus040473):** Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer come in with the colours of their filaments, as paint on the body that can be painted over, erased or exported like any other paint.
+
+- **Colour card: preview colour on hover (Discussion #2917):** Hovering over a colour swatch in the properties panel's colour card (palette, kept and recent colours, for single and multi-selection) previews that colour live on the selected bodies in the 3D view without changing the design or adding an undo step; moving off restores the current look, and clicking applies it.
+
+- **Split by colour and the head (Discussion #2833; PR #2946 by @marcus040473):** Height bands alone cut a body flat along their planes; when nothing needs cutting the status bar says why there are no connectors; the head gets its real neck; pattern layers get their texts; and the top flare is rounded.
 
 - **One file per plate: no plate is lost with a long Windows-reserved name (PR #2934, Hainlein4711):** With a design name like "CON." followed by a very long rest, the plate number was cut off after the protective underscore was added, so two plates got the same file name and one silently replaced the other in the ZIP.
 
-- **Antigravity review of #2932 (energy chain):** the pieces have their exact CAD bodies right after a file is opened, a change made on the card while the chain is still rebuilding is no longer dropped, and length and pin play follow the unit (mm or inches).
+### Editing and view
 
-- **Antigravity review of #2927 and #2928:** Framing (F, the view cube's frame-all) fits a part into what the properties panel leaves open, the zoom buttons aim at the middle of that open part, a mouse released outside the window no longer keeps the view from gliding, and the 3D mouse comes back after **Through 3DxWare** is ticked and unticked in quick succession.
-
-- **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.
-
-- **A picture starts the same size in the sketch as on the plate (Discussion #2930, PabloJonesUK):** the same file came in 72 mm on its longer side as a sketch template picture and 100 mm as a reference image. Both now start at 100 mm; pictures already in a design keep their size.
-
-- **3D mouse: through 3DxWare, the page leaves the mouse alone (#2928, Discussion #2257, quadcom):** With **Through 3DxWare** ticked and 3DxWare answering, the page no longer reads the mouse itself, over WebHID or as a game controller, so one push of the cap cannot move the view twice. Ticked but 3DxWare not found, the mouse is read as before.
+- **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
 
 - **The 3D view centres on the open area (#2927, quadcom):** The properties panel lies over the right side of the view, so a model sat left of the middle and its lines ran off behind the panel. The lens now shifts so the middle of the open part is the middle of the picture; **Settings > Appearance: Centre the view on the open area** (on from the start) switches it off. The panel's room is kept while nothing is selected too, so selecting never moves the picture (quadcom); it glides only when the panel is minimized, moved or docked again. The view waits while a pointer is down and a moment after, so a drag does not throw the body and a double click finds it again; saved pictures, previews and the second view stay centred on the whole width.
 
-- **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
+- **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
+
+- **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
+
+- **Flush faces and the view cube lock hold for the whole browser (Discussion #2902):** Both describe how someone works, not a model, yet every design kept its own values, so older designs had to be switched one by one. Now the choice made once holds for every design in the browser, and a design or file no longer changes it; a settings file still brings its values along.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
+
+- **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
+
+- **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
+
+- **3D mouse: through 3DxWare, the page leaves the mouse alone (#2928, Discussion #2257, quadcom):** With **Through 3DxWare** ticked and 3DxWare answering, the page no longer reads the mouse itself, over WebHID or as a game controller, so one push of the cap cannot move the view twice. Ticked but 3DxWare not found, the mouse is read as before.
+
+### Sketches
+
+- **Sketch: preview and presentation (Discussion #2954, tomzehner1):** The two views of the 3D editor now come in an open sketch as well, with the same keys. **Ctrl+Alt+P** takes away the ribbon, the title row, the footer, the view bar and the snap row, and keeps the sheet, its grid, the measures and the panel of a picture or of the stroke; drawing goes on, and Esc first ends the line, the tool and the selection, then the preview. **Ctrl+Alt+F** shows the lines and the filled areas alone in full screen, without grid, points, measures, construction lines, templates and other parts; any drag moves the sheet, the wheel, + and - zoom, F and Home show the whole drawing, and nothing can be changed. The turntable stays with the 3D editor. A sketch that starts or ends still ends the view. Both are in the sketch's command search and in `layerling_view_mode`.
+
+- **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
+
+- **Sketch: Add or Remove Points stays on after adding a point (Discussion #2952, tomzehner1):** Adding a point switched back to Select, so each further point needed another click on the tool; removing one already left it on. Now both do, until another tool is picked or Esc is pressed. A double click on a line with Select works as before.
+
+- **A picture starts the same size in the sketch as on the plate (Discussion #2930, PabloJonesUK):** the same file came in 72 mm on its longer side as a sketch template picture and 100 mm as a reference image. Both now start at 100 mm; pictures already in a design keep their size.
+
+### Under the hood
+
+- **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
+
+- **Antigravity review of #2955 (snap peg):** a turned Nordic Snap Peg changed over MCP keeps its lowest point, as in the inspector.
+
+- **Antigravity review of #2932 (energy chain):** the pieces have their exact CAD bodies right after a file is opened, a change made on the card while the chain is still rebuilding is no longer dropped, and length and pin play follow the unit (mm or inches).
+
+- **Antigravity review of #2931 (slip mold):** a base plate that is not thickened has its bosses over small base keys again (no holes in saved molds made again), the wider clips break into further rows on a small printer, and the box shows only when the printed cases are made.
+
+- **Antigravity review of #2927 and #2928:** Framing (F, the view cube's frame-all) fits a part into what the properties panel leaves open, the zoom buttons aim at the middle of that open part, a mouse released outside the window no longer keeps the view from gliding, and the 3D mouse comes back after **Through 3DxWare** is ticked and unticked in quick succession.
+
+- **Whole-project check, thirty-first pass, part 5 (Tool inserts and damaged files):** Changing the settings of a tilted tool insert keeps its lowest point where it was; damaged or crafted .lyl and 3MF files are refused cleanly instead of being half read or stopping with an error deep inside; and a 3MF export with a broken body says so instead of writing an unusable file.
+
+- **Whole-project check, thirty-first pass, part 2 (Sketch drags, preview and presentation):** In the sketch, Undo, Delete and other keys wait until a drag is let go; Alt-drag copies also work by touch near a corner and stay smooth in very large sketches (about three times faster with a locked outline around); a pasted or duplicated picture shows its settings again; open menus close when preview or presentation starts, the middle mouse button no longer opens the snap menu there, and leaving a presentation at once no longer leaves the browser in full screen.
+
+- **Whole-project check, thirty-first pass, part 1 (History memory bar and presentation):** Counting the history's memory after each edit is many times faster on big designs (300 parts and 200 steps: 213 ms down to under 1 ms); the memory bar and the bar of build plates no longer cover each other or the scrollbars in narrow windows; a click on the memory bar in the Sketch tab opens the history instead of locking the editor; and in presentation, dropped files, Shift+F1, the right-click menu and a part on the pointer no longer do anything.
+
+- **Whole-project check, thirty-first pass, part 7 (Braille Grade 2):** Braille Grade 2: a skipped sign such as an emoji no longer glues the words beside it together, and very long texts are never cut short; Braille inside a group gets its cells too, on opening and in every export, drawings and MCP included; a failed download of the translator can be tried again; and undo, another project or typing on while it loads no longer changes the wrong thing. The licence note names the exact source release of liblouis.
+
+- **Whole-project check, thirty-first pass, part 4 (Lid gasket and doors, STEP faults, first pictures):** A gasket groove no longer runs across a hole in the rim or breaks into a box whose walls lean outwards; two doors over a body whose one half has no floor build again; caged ladders, double pipe clamps and Braille no longer keep the rough first picture after the kernel has loaded; and a STEP export whose kernel runs out of memory names that fault instead of a follow-up error.
+
+- **Whole-project check, thirty-first pass, part 3 (Snap peg and snap lock):** Turned snap pegs and Nordic Hooks with a snap lock keep their lowest point when a setting is changed over MCP or in the properties; "Keep proportions" no longer stretches a snap peg; new snap pegs and hooks with a snap lock start in their right size also with saved defaults; and the hook's stored size follows its plate, arm and clearance.
+
+- **Whole-project check, thirty-first pass, part 6 (Shortcuts, cards and guide):** The keyboard shortcuts list names preview and presentation in the sketch group too; the guide describes the memory bar in the chapter on the history and Alt and drag as a copy in the table of sketch keys, in all 27 languages; the translated READMEs name liblouis and its licence; and two What's new cards use the names the editor shows.
 
 - **Whole-project check, thirtieth pass, part 9 (Lid and frame leftovers):** Make a lid: the window says at once when the gasket settings give a ring too thin to print, and two doors leave an opening right through the box open when it lies on the line where the doors meet; a picture frame for two pictures, with hangers or with turn buttons no longer keeps an early shape from before the geometry kernel had loaded.
 
@@ -141,14 +175,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Whole-project check, twenty-sixth pass, part 5 (sketch picture tone and textured inspector):** Sketch pictures: brightness and contrast now show on pictures whose name holds spaces or brackets and only inside a crop, and one slider drag is one undo step; the inspector of a textured body no longer rebuilds the body under the texture at every redraw.
 
 - **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
-
-- **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
-
-- **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
-
-- **Flush faces and the view cube lock hold for the whole browser (Discussion #2902):** Both describe how someone works, not a model, yet every design kept its own values, so older designs had to be switched one by one. Now the choice made once holds for every design in the browser, and a design or file no longer changes it; a settings file still brings its values along.
-
-- **Colour card: preview colour on hover (Discussion #2917):** Hovering over a colour swatch in the properties panel's colour card (palette, kept and recent colours, for single and multi-selection) previews that colour live on the selected bodies in the 3D view without changing the design or adding an undo step; moving off restores the current look, and clicking applies it.
 
 ## 1.210.0
 

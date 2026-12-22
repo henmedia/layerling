@@ -285,7 +285,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupShapeTitle": "Desenează și dă formă",
   "welcome.groupShapeBody": "schițe cu lungimi și unghiuri exacte, extrudate, rotite, trase de-a lungul unei căi sau unite printr-un loft în corpuri; o fotografie transformată în linii. Scobește un corp cu un perete de grosime uniformă, împarte-l sau întinde-l la un plan, decalează, ștanțează, fă învelișul convex sau intersecția.",
   "welcome.groupFitTitle": "Piese care se potrivesc",
-  "welcome.groupFitBody": "filete (metrice, UNC/UNF, G și NPT), șuruburi, piulițe și găuri filetate, găuri pentru inserții termice și pentru magneți, capace care se prind sau se zăvorăsc, balamale printate gata asamblate, roți dințate și scripeți GT2, și o verificare a jocului înainte de printare.",
+  "welcome.groupFitBody": "filete (metrice, UNC/UNF, G și NPT), șuruburi, piulițe și găuri filetate, găuri pentru inserții termice și pentru magneți, capace care se prind, se zăvorăsc sau se etanșează cu o garnitură, balamale și lanțuri portcablu printate gata asamblate, roți dințate și scripeți GT2, și o verificare a jocului înainte de printare.",
   "welcome.groupHelpersTitle": "Ajutoare gata făcute",
   "welcome.groupHelpersBody": "peste o sută de forme și unelte: cutii și plăci de bază Gridfinity, plăci Raspberry Pi și decupaje pentru conectori, ventilatoare, arcuri, vaze, modele de găuri și texturi de suprafață, matrițe, tăietoare de biscuiți, figuri flexi, etichete cu nume.",
   "welcome.groupPrintTitle": "Printează bine",

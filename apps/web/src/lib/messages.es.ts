@@ -290,7 +290,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "Dibujar y dar forma",
   "welcome.groupShapeBody": "bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente o intersécalo.",
   "welcome.groupFitTitle": "Piezas que encajan",
-  "welcome.groupFitBody": "roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes y poleas GT2, y una comprobación de holguras antes de imprimir.",
+  "welcome.groupFitBody": "roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes y poleas GT2, y una comprobación de holguras antes de imprimir.",
   "welcome.groupHelpersTitle": "Ayudas ya preparadas",
   "welcome.groupHelpersBody": "más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.",
   "welcome.groupPrintTitle": "Imprimir bien",

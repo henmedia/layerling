@@ -301,7 +301,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupShapeTitle": "Rysuj i formuj",
   "welcome.groupShapeBody": "szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, wyznacz część wspólną.",
   "welcome.groupFitTitle": "Części, które do siebie pasują",
-  "welcome.groupFitBody": "gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe lub z zaczepem, zawiasy drukowane w całości, koła zębate i koła pasowe GT2 oraz sprawdzenie luzów przed drukiem.",
+  "welcome.groupFitBody": "gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe, z zaczepem lub z uszczelką, zawiasy i prowadniki kabli drukowane w całości, koła zębate i koła pasowe GT2 oraz sprawdzenie luzów przed drukiem.",
   "welcome.groupHelpersTitle": "Gotowi pomocnicy",
   "welcome.groupHelpersBody": "ponad sto kształtów i narzędzi: pojemniki i podstawki Gridfinity, płytki Raspberry Pi i wycięcia na złącza, wentylatory, sprężyny, wazony, wzory otworów i tekstury powierzchni, formy odlewnicze, foremki do ciastek, figurki flexi, plakietki z imieniem.",
   "welcome.groupPrintTitle": "Drukuj dobrze",

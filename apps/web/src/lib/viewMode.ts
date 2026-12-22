@@ -88,12 +88,12 @@ type FullScreenDocument = {
 };
 
 /** Asks the browser for its full screen; a browser that refuses (an iPhone, a frame) leaves the window as it is. */
-function enterFullScreen(doc: FullScreenDocument, onRefused: () => void) {
+function enterFullScreen(doc: FullScreenDocument, onEntered: () => void, onRefused: () => void) {
   try {
     if (doc.fullscreenElement) return false;
     const asked = doc.documentElement.requestFullscreen?.();
     // A refusal comes later (no click before it, as from MCP, or a frame that may not): the full screen is not ours then.
-    asked?.catch(() => onRefused());
+    asked?.then(onEntered, onRefused);
     return Boolean(asked);
   } catch {
     return false;
@@ -127,6 +127,7 @@ export function useViewMode() {
     window.dispatchEvent(new Event(FOCUS_MODE_CHANGE_EVENT));
   }, [mode]);
   useLayoutEffect(() => () => {
+    modeRef.current = null;
     document.documentElement.removeAttribute(VIEW_MODE_ATTRIBUTE);
     if (ownFullScreenRef.current) leaveFullScreen(document);
     ownFullScreenRef.current = false;
@@ -148,9 +149,19 @@ export function useViewMode() {
     const before = modeRef.current;
     if (next === before) return next;
     if (next === "presentation") {
-      ownFullScreenRef.current = enterFullScreen(document, () => {
-        ownFullScreenRef.current = false;
-      }) || ownFullScreenRef.current;
+      ownFullScreenRef.current = enterFullScreen(
+        document,
+        () => {
+          // Presentation ended (or unmounted) before the browser settled requestFullscreen: give fullscreen back.
+          if (modeRef.current !== "presentation") {
+            ownFullScreenRef.current = false;
+            leaveFullScreen(document);
+          }
+        },
+        () => {
+          ownFullScreenRef.current = false;
+        },
+      ) || ownFullScreenRef.current;
     } else if (before === "presentation" && ownFullScreenRef.current) {
       ownFullScreenRef.current = false;
       leaveFullScreen(document);

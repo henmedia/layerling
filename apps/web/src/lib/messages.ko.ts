@@ -280,7 +280,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "welcome.groupShapeTitle": "그리고 형태 만들기",
   "welcome.groupShapeBody": "정확한 길이와 각도의 스케치를 돌출, 회전, 스윕, 로프트로 바디로 만들고, 사진을 선으로 따라 그릴 수도 있습니다. 바디를 균일한 벽 두께로 속 비우기, 평면에서 분할하거나 늘리기, 오프셋, 펀치, 볼록 껍질, 교집합도 가능합니다.",
   "welcome.groupFitTitle": "서로 딱 맞는 부품",
-  "welcome.groupFitBody": "나사산(미터법, UNC/UNF, G, NPT), 나사, 너트, 탭 구멍, 열삽입 인서트와 자석용 구멍, 끼워 맞춤식 또는 걸쇠식 뚜껑, 출력하자마자 움직이는 경첩, 기어와 GT2 풀리, 출력 전 유격 확인.",
+  "welcome.groupFitBody": "나사산(미터법, UNC/UNF, G, NPT), 나사, 너트, 탭 구멍, 열삽입 인서트와 자석용 구멍, 끼워 맞춤식, 걸쇠식 또는 패킹이 있는 뚜껑, 출력하자마자 움직이는 경첩과 케이블 체인, 기어와 GT2 풀리, 출력 전 유격 확인.",
   "welcome.groupHelpersTitle": "바로 쓰는 도우미",
   "welcome.groupHelpersBody": "100가지가 넘는 도형과 도구: Gridfinity 수납함과 베이스플레이트, Raspberry Pi 보드와 커넥터 홈, 팬, 스프링, 꽃병, 구멍 패턴과 표면 텍스처, 몰드, 쿠키 커터, 플렉시 피규어, 이름표.",
   "welcome.groupPrintTitle": "출력 잘하기",
