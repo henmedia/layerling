@@ -6876,9 +6876,10 @@ export function LayerlingEditor({
   }, []);
 
   const commitShapes = useCallback(
-    (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
+    (asked: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
       // Whatever changed a U channel, its lid follows in the same step (Discussion #2929).
-      const canonicalNext = checkShapeCommitAllowed(withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, next, rebuiltParametricShape));
+      const next = withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked, rebuiltParametricShape);
+      const canonicalNext = checkShapeCommitAllowed(next);
       if (!canonicalNext) return false;
       lidFollowStartRef.current = null;
       dropPendingInteractionHistory();
