@@ -157,6 +157,33 @@ describe("the mouse wheel while a sketch line is drawn (#2975)", () => {
     expect(sketch.end()).toEqual(before);
   });
 
+  it.each(["Escape", "Enter"])("shows where a click goes again once the typed length is closed with %s after a zoom", (key) => {
+    const sketch = drawing();
+    sketch.move(790, 300);
+    for (let index = 0; index < 12; index += 1) sketch.wheel(790, 300, -100);
+    sketch.move(60, 300);
+    sketch.key("keydown", { key: "2", code: "Digit2" });
+    for (let index = 0; index < 12; index += 1) sketch.wheel(60, 300, 100);
+    act(() => { host!.querySelector("input")!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); });
+    expect(host!.querySelector(".sketch-typed-line")).toBeNull();
+    const shown = sketch.end();
+    sketch.onPlanePoint.mockClear();
+    sketch.press(60, 300);
+    expect(sketch.onPlanePoint.mock.calls[0][0]).toEqual(shown);
+  });
+
+  it("leaves the arrow keys' cursor alone when a typed length is closed without a zoom", () => {
+    const sketch = drawing();
+    sketch.move(600, 300);
+    const pointed = sketch.end();
+    for (let index = 0; index < 3; index += 1) sketch.key("keydown", { key: "ArrowDown", code: "ArrowDown" });
+    const steered = sketch.end();
+    expect(steered).not.toEqual(pointed);
+    sketch.key("keydown", { key: "2", code: "Digit2" });
+    act(() => { host!.querySelector("input")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    expect(sketch.end()).toEqual(steered);
+  });
+
   it("lets Z go when Option gives its key another sign (Mac)", () => {
     const sketch = drawing();
     sketch.move(600, 400);

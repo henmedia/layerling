@@ -2319,17 +2319,21 @@ export function SketchWorkspace({
   // The view zooms or slides under a still pointer while a line is being drawn: the end of the line is worked out
   // again, so it shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly,
   // and the reach of the snapping changes with the zoom (#2975).
+  const followedViewRef = useRef(view);
+  const typingLine = typedLine !== null;
   useLayoutEffect(() => {
+    // While a length is typed the line keeps the direction it had; what the view did meanwhile is made up for after.
+    if (typingLine || followedViewRef.current === view) return;
+    followedViewRef.current = view;
     const pointer = lastPointerRef.current;
-    // While a length is typed the line keeps the direction it had.
-    if (!drawingFrom || !pointer || keyboardCursorRef.current || typedLine) return;
+    if (!drawingFrom || !pointer || keyboardCursorRef.current) return;
     const point = pointFromEvent(pointer);
     if (!point) return;
     const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey));
     wheelBaseRef.current = base;
     setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the view; the pointer and the keys have their own handlers
-  }, [view]);
+  }, [view, typingLine]);
 
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
@@ -3268,6 +3272,8 @@ export function SketchWorkspace({
     if (!typedLineTarget || typedLineOffPlate) return;
     setTypedLine(null);
     onPlanePoint(typedLineTarget);
+    wheelNudgeRef.current = 0;
+    wheelBaseRef.current = null;
   };
   const previewEnd = typedLineTarget ?? hover;
   // Where the locked axis runs through: the point drawn from, or where the drag started.
