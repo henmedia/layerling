@@ -17,7 +17,7 @@ vi.mock("@/lib/designContentOffThread", () => ({
   },
 }));
 
-import { addFileBackup, deleteFileBackups, listFileBackups } from "@/lib/fileBackups";
+import { addFileBackup, deleteFileBackups, listFileBackups, writeBackupFile, type DirectoryHandle } from "@/lib/fileBackups";
 
 type Request = { result?: unknown; error?: unknown; onsuccess?: () => void; onerror?: (event: { preventDefault(): void; stopPropagation(): void }) => void };
 
@@ -214,5 +214,61 @@ describe("gp33-16: backups made at the same time", () => {
     expect(other.backup!.groupKey).not.toBe(first.backup!.groupKey);
     expect((await listFileBackups()).map((entry) => entry.id).sort()).toEqual([second.backup!.id, other.backup!.id].sort());
     expect(fileKeys(database.stores)).toHaveLength(2);
+  });
+});
+
+/** A folder whose files hold real bytes. A writer's bytes are the file's once it closes, as in the browser. */
+function byteFolder(options: { cutTo?: number } = {}) {
+  const files = new Map<string, Blob>();
+  const afterClose: Array<() => void> = [];
+  const folder = {
+    name: "backups",
+    async getFileHandle(name: string, wanted?: { create?: boolean }) {
+      if (!files.has(name)) {
+        if (!wanted?.create) throw new DOMException("missing", "NotFoundError");
+        files.set(name, new Blob([]));
+      }
+      return {
+        name,
+        getFile: async () => {
+          const file = files.get(name);
+          if (!file) throw new DOMException("missing", "NotFoundError");
+          return file as File;
+        },
+        createWritable: async () => {
+          let written = new Blob([]);
+          return {
+            write: async (data: Blob | Uint8Array) => { written = data instanceof Blob ? data : new Blob([data as unknown as ArrayBuffer]); },
+            close: async () => {
+              files.set(name, options.cutTo === undefined ? written : written.slice(0, options.cutTo));
+              afterClose.shift()?.();
+            },
+            abort: async () => undefined,
+          };
+        },
+      } as unknown as LylFileHandle;
+    },
+    async removeEntry(name: string) { files.delete(name); },
+  } as DirectoryHandle;
+  return { folder, files, afterClose };
+}
+
+describe("gp33-16: two tabs write a copy of the same name in the same second", () => {
+  it("leaves the whole copy of the other tab where it is", async () => {
+    for (const theirs of ["the other tab's copy", "x".repeat(200)]) {
+      const { folder, files, afterClose } = byteFolder();
+      // Right after this tab's write the other tab's one lands on the same name.
+      afterClose.push(() => files.set("Box.lyl", new Blob([theirs])));
+      await expect(writeBackupFile(folder, "Box.lyl", new Blob(["y".repeat(100)]))).rejects.toThrow();
+      expect(await files.get("Box.lyl")?.text()).toBe(theirs);
+    }
+  });
+
+  it("still takes out its own copy the drive cut short", async () => {
+    for (const data of [new Blob(["y".repeat(100)]), new TextEncoder().encode("y".repeat(100))]) {
+      const { folder, files } = byteFolder({ cutTo: 40 });
+      await expect(writeBackupFile(folder, "Box.lyl", data)).rejects.toThrow();
+      expect(files.size).toBe(0);
+    }
   });
 });

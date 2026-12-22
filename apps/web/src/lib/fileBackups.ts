@@ -644,12 +644,32 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
     }
   } catch (error) {
     if (!existed) {
-      const left = await file.getFile().then((found) => found.size, () => null);
-      // Empty, or cut short by the drive: a copy that is no copy must not take one of the places kept.
-      if (left === 0 || (badSize !== null && left === badSize)) await folder.removeEntry(fileName).catch(() => undefined);
+      const left = await file.getFile().then((found) => found, () => null);
+      // Empty, or cut short by the drive: a copy that is no copy must not take one of the places kept. Another tab can
+      // have made its copy under the same name in the same second: that one is whole, and stays.
+      if (left && (left.size === 0 || (badSize !== null && left.size === badSize && !(await holdsOtherBytes(left, data))))) {
+        await folder.removeEntry(fileName).catch(() => undefined);
+      }
     }
     throw error;
   }
+}
+
+/** Whether a file is certainly something else than the start of `data`, as a write of it cut short would be. */
+async function holdsOtherBytes(found: File, data: Blob | Uint8Array) {
+  const ours = data instanceof Blob ? data : new Blob([data as unknown as ArrayBuffer]);
+  if (found.size > ours.size) return true;
+  try {
+    const step = 4 * 1024 * 1024;
+    for (let at = 0; at < found.size; at += step) {
+      const end = Math.min(found.size, at + step);
+      const [there, here] = (await Promise.all([found.slice(at, end).arrayBuffer(), ours.slice(at, end).arrayBuffer()])).map((part) => new Uint8Array(part));
+      if (there.some((byte, index) => byte !== here[index])) return true;
+    }
+  } catch {
+    // It cannot be read: no copy to keep.
+  }
+  return false;
 }
 
 /** The names in the backup folder, and which of those `ours` picks out are empty files (a write that never ended). */
