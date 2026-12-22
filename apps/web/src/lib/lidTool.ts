@@ -944,6 +944,11 @@ export function slideFrameNeeded(options: Pick<LidOptions, "gap" | "clickBumps" 
 /** How far below the grooves' floor the opening must still be whole, in mm, so the lid's underside does not lie on it. */
 const SLIDE_BELOW = 0.05;
 /**
+ * How much larger than the opening's hull a squared slide-in plate (`slidePlate`) must be, as a share of the hull's area,
+ * before it is taken: a hollowed box's rounded inner corners differ from it by less, so its lid keeps them.
+ */
+const SLIDE_SQUARE_SHARE = 0.02;
+/**
  * How much further than the gap the cut for a slide-in lid reaches into the walls, in mm, so that none of its faces lies
  * in the walls' inner faces: at a rounded corner the two are drawn alike but not quite the same, which left slivers.
  */
@@ -3096,8 +3101,9 @@ export type SlidePlan = {
   /** The body seen from above at the rim, its outer contours: the lid's end is cut to them, flush with the wall's outside. */
   outline: Point[][];
   /**
-   * The opening seen from above at the rim, as its convex hull, anticlockwise: the plate is that, the gap smaller all
-   * round, so walls inside the box are cut down under the lid as the front one is.
+   * The opening seen from above at the rim, as its convex hull, anticlockwise, squared up to the box where it does not
+   * fill it (`slidePlate`): the plate is that, the gap smaller all round, so walls inside the box are cut down under the
+   * lid as the front one is.
    */
   opening: Point[];
   /** How thick the thinnest of the three walls with grooves is, and how deep the grooves go into them from their inner faces. */
@@ -3152,6 +3158,50 @@ export function slideWall(outline: readonly (readonly Point[])[], hull: readonly
     });
   }
   return Number.isFinite(least) ? least : 0;
+}
+
+/**
+ * The plate of a slide-in lid seen from above, before the gap (Discussion #2757): the opening's convex hull (`hull`),
+ * squared up to the box where the opening does not fill it. A box filled solid with shaped pockets has only the pockets
+ * open at the rim, and their hull follows them, slanted or cut off at a corner, where the lid should be a plain one. So the
+ * plate is the rectangle round the hull, kept as far from the outline's left, right and back as the nearest of those
+ * three walls is thick: the outline's own convex hull moved in by that much cuts the rectangle's corners, so a box with
+ * rounded corners keeps them. The front is not cut, as the lid's end runs on through that wall to its outside; nor any
+ * other edge facing straight to the front. The hull is taken instead where the square plate is no more than
+ * SLIDE_SQUARE_SHARE larger: a hollowed box's opening already is its plate, and so is a round pot's.
+ */
+export function slidePlate(hull: readonly Point[], outline: readonly (readonly Point[])[]): Point[] {
+  if (hull.length < 3 || !outline.some((polygon) => polygon.length >= 3)) return [...hull];
+  const [left, front, right, back] = boundsOf([hull]);
+  const [outLeft, , outRight, outBack] = boundsOf(outline);
+  const wall = Math.min(left - outLeft, outRight - right, outBack - back);
+  if (!(wall > 1e-6)) return [...hull];
+  let plate: Point[] = [[left, front], [right, front], [right, back], [left, back]];
+  const around = convexHull(outline.flat());
+  around.forEach((start, index) => {
+    if (plate.length < 3) return;
+    const end = around[(index + 1) % around.length];
+    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+    if (length < 1e-9) return;
+    // The hull runs anticlockwise, so the inside lies to the left of each edge.
+    const inward: Point = [-(end[1] - start[1]) / length, (end[0] - start[0]) / length];
+    if (inward[1] > 1 - 1e-6) return;
+    const reach = (point: Point) => (point[0] - start[0]) * inward[0] + (point[1] - start[1]) * inward[1] - wall;
+    const kept: Point[] = [];
+    plate.forEach((point, corner) => {
+      const next = plate[(corner + 1) % plate.length];
+      const [here, there] = [reach(point), reach(next)];
+      if (here >= 0) kept.push(point);
+      if ((here >= 0) !== (there >= 0)) {
+        const share = here / (here - there);
+        kept.push([point[0] + share * (next[0] - point[0]), point[1] + share * (next[1] - point[1])]);
+      }
+    });
+    plate = kept;
+  });
+  if (plate.length < 3) return [...hull];
+  const squared = convexHull([...plate, ...hull]);
+  return signedArea(squared) > signedArea(hull as [number, number][]) * (1 + SLIDE_SQUARE_SHARE) ? squared : [...hull];
 }
 
 /** A compartment of a box seen from above: its outline, a point well inside it, and how wide and deep it is through that point. */
@@ -3268,7 +3318,8 @@ function turnedByAngle(polygons: readonly (readonly Point[])[], degrees: number)
  * for a slot the lid passes through, from the grooves' floor up to the gap above the lid's top (with click bumps, their
  * height more, `slideSlotRoom`); at least SLIDE_FRAME_KEEP of the wall must stay above that, or the frame is refused as
  * too low, with the frame it needs (`slideFrameNeeded`).
- * The body must be a box. Its opening is taken as its convex hull, so walls inside it are cut down under the lid too;
+ * The body must be a box. Its opening is taken as its convex hull, so walls inside it are cut down under the lid too,
+ * squared up to the box where only shaped pockets are open at the rim (`slidePlate`, Discussion #2757);
  * that must be as wide as it gets from at most a quarter of its length behind its front on to its back, so the walls the
  * lid slides along run straight (rounded corners at the front are filled by the lid's end, and round ones at the back
  * take the grooves round them; a round pot is refused), and lie within the outline. Outline and opening stand upright
@@ -3281,7 +3332,7 @@ export function slidePlan(sliceAt: LidSlicer, options: LidOptions, top: number, 
   const atRim = sliceAt(rim);
   const points = atRim.opening.flat();
   if (points.length < 3) return { error: { code: "notOpen" } };
-  const opening = convexHull(points);
+  const hull = convexHull(points);
   const gap = options.gap;
   const frame = options.slideFrame;
   const tenthUp = (value: number) => Math.ceil(value * 10 - 1e-6) / 10;
@@ -3293,7 +3344,9 @@ export function slidePlan(sliceAt: LidSlicer, options: LidOptions, top: number, 
   const lowPoints = low.opening.flat();
   if (lowPoints.length < 3) return { error: { code: frame > 0 ? "slideFrameShallow" : "slideShallow", depth: tenthUp(top - floor + SLIDE_BELOW) } };
   const near = (a: readonly number[], b: readonly number[]) => a.every((value, index) => Math.abs(value - b[index]) <= SLIDE_UPRIGHT);
-  if (!near(boundsOf([opening]), boundsOf([convexHull(lowPoints)])) || !near(boundsOf(atRim.outline), boundsOf(low.outline))) return { error: { code: "slideNotBox" } };
+  if (!near(boundsOf([hull]), boundsOf([convexHull(lowPoints)])) || !near(boundsOf(atRim.outline), boundsOf(low.outline))) return { error: { code: "slideNotBox" } };
+  // A box filled solid round shaped pockets gets a plain plate over them, not one that follows them (Discussion #2757).
+  const opening = slidePlate(hull, atRim.outline);
   const [left, front, right, back] = boundsOf([opening]);
   // How far behind the front the opening first reaches as wide as it gets, on the left and on the right.
   const wideFrom = (x: number) => Math.min(...opening.filter(([px]) => Math.abs(px - x) <= 0.05).map(([, y]) => y));
