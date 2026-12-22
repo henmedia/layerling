@@ -745,6 +745,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "لون الشبكة",
   "workspace.backgroundColor": "خلفية النافذة (الوضع الفاتح)",
   "workspace.surfaceColor": "سطح العمل تحت الشبكة (الوضع الفاتح)",
+  "workspace.surfaceOpacityBelow": "عتامة سطح العمل من الأسفل",
+  "workspace.surfaceOpacityBelowHint": "مدى عتامة سطح العمل عند النظر إليه من الأسفل مقارنةً بالأعلى. 100 % يبدو كما من الأعلى، و0 % لا يُبقي سوى الشبكة.",
   "workspace.showAxes": "أسهم المحاور",
   "detail.title": "مستوى التفاصيل",
   "detail.own": "مخصص",

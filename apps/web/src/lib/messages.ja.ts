@@ -701,6 +701,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "グリッドの色",
   "workspace.backgroundColor": "ウィンドウの背景（ライトテーマ）",
   "workspace.surfaceColor": "グリッドの下の作業平面（ライトテーマ）",
+  "workspace.surfaceOpacityBelow": "下から見た作業平面の不透明度",
+  "workspace.surfaceOpacityBelowHint": "下から見たときの作業平面の濃さ（上から見たときとの比較）。100 % は上からと同じ、0 % はグリッドだけになります。",
   "workspace.showAxes": "軸の矢印",
   "detail.title": "表示するもの",
   "detail.own": "カスタム",

@@ -955,6 +955,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.gridColor": "Barva mřížky",
   "workspace.backgroundColor": "Pozadí okna (světlý motiv)",
   "workspace.surfaceColor": "Pracovní rovina pod mřížkou (světlý motiv)",
+  "workspace.surfaceOpacityBelow": "Krytí pracovní roviny zespodu",
+  "workspace.surfaceOpacityBelowHint": "Jak neprůhledná je pracovní rovina při pohledu zespodu ve srovnání s pohledem shora. 100 % vypadá jako shora, 0 % nechá jen mřížku.",
   "workspace.showAxes": "Šipky os",
   "detail.title": "Úroveň detailů",
   "detail.own": "Vlastní",

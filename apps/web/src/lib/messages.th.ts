@@ -693,6 +693,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "สีกริด",
   "workspace.backgroundColor": "พื้นหลังหน้าต่าง (ธีมสว่าง)",
   "workspace.surfaceColor": "ระนาบทำงานใต้กริด (ธีมสว่าง)",
+  "workspace.surfaceOpacityBelow": "ความทึบของระนาบทำงานเมื่อมองจากด้านล่าง",
+  "workspace.surfaceOpacityBelowHint": "ความทึบของระนาบทำงานเมื่อมองจากด้านล่าง เทียบกับเมื่อมองจากด้านบน 100 % เหมือนมองจากด้านบน 0 % เหลือเพียงเส้นตาราง",
   "workspace.showAxes": "ลูกศรแกน",
   "detail.title": "ระดับรายละเอียด",
   "detail.own": "กำหนดเอง",

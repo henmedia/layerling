@@ -710,6 +710,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "Culoarea grilei",
   "workspace.backgroundColor": "Fundalul ferestrei (temă luminoasă)",
   "workspace.surfaceColor": "Planul de lucru sub grilă (temă luminoasă)",
+  "workspace.surfaceOpacityBelow": "Opacitatea planului de lucru văzut de jos",
+  "workspace.surfaceOpacityBelowHint": "Cât de opac este planul de lucru privit de jos, față de cum se vede de sus. 100 % arată ca de sus, 0 % lasă doar grila.",
   "workspace.showAxes": "Săgeți ale axelor",
   "detail.title": "Nivel de detaliu",
   "detail.own": "Personalizat",

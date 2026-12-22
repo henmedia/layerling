@@ -695,6 +695,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Couleur de la grille",
   "workspace.backgroundColor": "Fond de fenêtre (thème clair)",
   "workspace.surfaceColor": "Plan de travail sous la grille (thème clair)",
+  "workspace.surfaceOpacityBelow": "Opacité du plan de travail vu d’en dessous",
+  "workspace.surfaceOpacityBelowHint": "Opacité du plan de travail quand on le regarde par en dessous, par rapport à la vue de dessus. 100 % : comme de dessus ; 0 % : il ne reste que la grille.",
   "workspace.showAxes": "Flèches d'axe",
   "detail.title": "Niveau de détail",
   "detail.own": "Personnalisé",

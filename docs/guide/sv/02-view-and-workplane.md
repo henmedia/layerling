@@ -242,6 +242,8 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.holeOpacity}} nedanför styr hur täta hålen ritas, från 10 till 90 procent. Lägre värde låter dig se bättre var ett hål möter en kropp. Från början är det automatiskt: 52 procent, eller 72 med {{ui:workspace.strongHoles}}; ett dubbelklick på skjutreglaget återgår till automatiskt värde.
 
+{{ui:workspace.surfaceOpacityBelow}} tunnar bara ut arbetsytan medan du ser den underifrån: från 100 procent (som ovanifrån) ned till 0 procent, där bara rutnätet finns kvar. Ett dubbelklick på reglaget går tillbaka till 100.
+
 {{ui:workspace.flushFaces}} styr hur ytor i samma plan ritas. {{ui:workspace.flushFacesHatch}} (standard) håller vyn lugn och markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering; krökta ytor och mycket fina nät med mer än 20 000 trianglar hoppas över. {{ui:workspace.flushFacesCalm}} använder samma små djupförskjutningar så att ytor i samma plan på hål, valda och ovalda kroppar förblir lugna utan flimmer eller markeringar. {{ui:workspace.flushFacesFlicker}} stänger av djupförskjutningen så att ytorna flimrar (utseendet varierar beroende på grafikkort och webbläsare). Gäller alla designer i den här webbläsaren.
 
 ### Utseende: ljus och skuggor

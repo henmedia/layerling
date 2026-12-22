@@ -693,6 +693,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Warna grid",
   "workspace.backgroundColor": "Latar belakang tetingkap (tema cerah)",
   "workspace.surfaceColor": "Permukaan Platform di bawah grid (tema cerah)",
+  "workspace.surfaceOpacityBelow": "Kelegapan Platform kerja dari bawah",
+  "workspace.surfaceOpacityBelowHint": "Sejauh mana Platform kerja legap apabila dilihat dari bawah berbanding dari atas. 100 % kelihatan seperti dari atas, 0 % hanya meninggalkan grid.",
   "workspace.showAxes": "Anak panah paksi",
   "detail.title": "Tahap perincian",
   "detail.own": "Tersuai",

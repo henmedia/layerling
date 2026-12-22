@@ -698,6 +698,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Rutnätets färg",
   "workspace.backgroundColor": "Fönsterbakgrund (ljust tema)",
   "workspace.surfaceColor": "Arbetsyta under rutnätet (ljust tema)",
+  "workspace.surfaceOpacityBelow": "Arbetsytans täckning underifrån",
+  "workspace.surfaceOpacityBelowHint": "Hur tät arbetsytan är när man ser den underifrån, jämfört med ovanifrån. 100 % ser ut som ovanifrån, 0 % lämnar bara rutnätet.",
   "workspace.showAxes": "Axelpilar",
   "detail.title": "Detaljnivå",
   "detail.own": "Egen",

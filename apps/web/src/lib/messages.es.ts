@@ -705,6 +705,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Color de la cuadrícula",
   "workspace.backgroundColor": "Fondo de la ventana (tema claro)",
   "workspace.surfaceColor": "Plano de trabajo bajo la cuadrícula (tema claro)",
+  "workspace.surfaceOpacityBelow": "Opacidad del plano de trabajo desde abajo",
+  "workspace.surfaceOpacityBelowHint": "Lo opaco que es el plano de trabajo al mirarlo desde abajo, comparado con verlo desde arriba. 100 % se ve como desde arriba; 0 % deja solo la cuadrícula.",
   "workspace.showAxes": "Flechas de los ejes",
   "detail.title": "Nivel de detalle",
   "detail.own": "Propio",

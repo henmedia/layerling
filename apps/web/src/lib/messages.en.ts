@@ -703,6 +703,8 @@ export const MESSAGES_EN = {
   "workspace.gridColor": "Grid color",
   "workspace.backgroundColor": "Window background (light theme)",
   "workspace.surfaceColor": "Workplane under the grid (light theme)",
+  "workspace.surfaceOpacityBelow": "Opacity of the workplane from below",
+  "workspace.surfaceOpacityBelowHint": "How solid the workplane is when you look at it from below, compared with from above. 100 % looks the same as from above, 0 % leaves only the grid.",
   "workspace.showAxes": "Axis arrows",
   "detail.title": "Detail level",
   "detail.own": "Custom",

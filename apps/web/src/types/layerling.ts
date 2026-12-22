@@ -1011,6 +1011,8 @@ export type WorkplaneWorkspaceSettings = {
   background: string;
   /** The workplane's surface colour in the light theme. */
   surfaceColor: string;
+  /** How solid the plate is when looked at from below, in percent of its usual opacity; 100 as from above, 0 only the grid (#2962). */
+  surfaceOpacityBelow: number;
   /** Arrows for the X, Y and Z directions at the corner of the plate. */
   showAxes: boolean;
   /** The design's name and the printer with its build volume, written on the plate (#192). */

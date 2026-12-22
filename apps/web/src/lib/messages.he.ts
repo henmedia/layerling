@@ -721,6 +721,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "צבע הרשת",
   "workspace.backgroundColor": "רקע החלון (ערכה בהירה)",
   "workspace.surfaceColor": "מישור העבודה מתחת לרשת (ערכה בהירה)",
+  "workspace.surfaceOpacityBelow": "אטימות מישור העבודה מלמטה",
+  "workspace.surfaceOpacityBelowHint": "עד כמה מישור העבודה אטום כשמביטים בו מלמטה, בהשוואה למבט מלמעלה. 100 % נראה כמו מלמעלה, 0 % משאיר רק את הרשת.",
   "workspace.showAxes": "חיצי צירים",
   "detail.title": "רמת פירוט",
   "detail.own": "מותאם אישית",

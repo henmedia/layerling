@@ -38,5 +38,25 @@
     "guide": {
       "section": "importing"
     }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "A thinner workplane seen from below",
+      "de": "Arbeitsebene von unten durchsichtiger",
+      "da": "Et tyndere arbejdsplan set nedefra"
+    },
+    "body": {
+      "en": "Under Settings, Appearance, there is a new slider for the opacity of the workplane from below. Turn it down to see your objects better through the plate, for example in the dark theme; at 0 % only the grid stays. From above nothing changes.",
+      "de": "In den Einstellungen unter Darstellung gibt es einen neuen Regler für die Deckkraft der Arbeitsebene von unten. Stellt man ihn niedriger, sieht man die Objekte besser durch die Platte, etwa im dunklen Thema; bei 0 % bleibt nur das Raster. Von oben ändert sich nichts.",
+      "da": "Under Indstillinger, Udseende, er der en ny skyder for arbejdsplanets dækning set nedefra. Skru den ned for at se dine objekter bedre gennem pladen, for eksempel i det mørke tema; ved 0 % bliver kun gitteret. Oppefra ændrer intet sig."
+    },
+    "guide": {
+      "chapter": "view"
+    }
   }
 ]

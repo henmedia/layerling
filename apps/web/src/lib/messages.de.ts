@@ -702,6 +702,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.gridColor": "Rasterfarbe",
   "workspace.backgroundColor": "Fensterhintergrund (helles Thema)",
   "workspace.surfaceColor": "Arbeitsebene unter dem Raster (helles Thema)",
+  "workspace.surfaceOpacityBelow": "Deckkraft der Arbeitsebene von unten",
+  "workspace.surfaceOpacityBelowHint": "Wie dicht die Arbeitsebene ist, wenn man von unten auf sie schaut, im Vergleich zu oben. 100 % sieht aus wie von oben, 0 % lässt nur das Raster stehen.",
   "workspace.showAxes": "Achsenpfeile",
   "detail.title": "Detailgrad",
   "detail.own": "Eigene",

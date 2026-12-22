@@ -697,6 +697,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Colore della griglia",
   "workspace.backgroundColor": "Sfondo della finestra (tema chiaro)",
   "workspace.surfaceColor": "Superficie del piano di lavoro sotto la griglia (tema chiaro)",
+  "workspace.surfaceOpacityBelow": "Opacità del piano di lavoro da sotto",
+  "workspace.surfaceOpacityBelowHint": "Quanto è opaco il piano di lavoro guardandolo da sotto, rispetto alla vista dall’alto. 100 % appare come dall’alto, 0 % lascia solo la griglia.",
   "workspace.showAxes": "Frecce degli assi",
   "detail.title": "Livello di dettaglio",
   "detail.own": "Personalizzato",

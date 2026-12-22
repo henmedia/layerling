@@ -693,6 +693,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Izgara rengi",
   "workspace.backgroundColor": "Pencere arka planı (açık tema)",
   "workspace.surfaceColor": "Izgaranın altındaki çalışma düzlemi (açık tema)",
+  "workspace.surfaceOpacityBelow": "Alttan bakışta çalışma düzleminin opaklığı",
+  "workspace.surfaceOpacityBelowHint": "Çalışma düzlemine alttan bakıldığında, üstten görünüşe göre ne kadar opak olduğu. %100 üstten görünüşle aynıdır, %0 yalnızca ızgarayı bırakır.",
   "workspace.showAxes": "Eksen okları",
   "detail.title": "Ayrıntı düzeyi",
   "detail.own": "Özel",

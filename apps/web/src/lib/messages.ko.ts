@@ -693,6 +693,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "그리드 색상",
   "workspace.backgroundColor": "창 배경 (라이트 테마)",
   "workspace.surfaceColor": "그리드 아래 작업 평면 (라이트 테마)",
+  "workspace.surfaceOpacityBelow": "아래에서 본 작업 평면의 불투명도",
+  "workspace.surfaceOpacityBelowHint": "아래에서 볼 때 작업 평면이 위에서 볼 때에 비해 얼마나 불투명한지 정합니다. 100 %는 위에서 본 것과 같고, 0 %는 격자만 남깁니다.",
   "workspace.showAxes": "축 화살표",
   "detail.title": "세부 수준",
   "detail.own": "사용자 지정",

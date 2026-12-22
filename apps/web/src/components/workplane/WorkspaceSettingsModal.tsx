@@ -1201,6 +1201,22 @@ export function WorkspaceSettingsModal({
                     presets={SURFACE_COLOR_PRESETS}
                     onChange={(nextSurface) => patchWorkspace({ surfaceColor: nextSurface })}
                   />
+                  <label className="workspace-range" data-help={t("workspace.surfaceOpacityBelowHint")}>
+                    <span>{t("workspace.surfaceOpacityBelow")}: {workspace.surfaceOpacityBelow} %</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={workspace.surfaceOpacityBelow}
+                      onChange={(event) => patchWorkspace({ surfaceOpacityBelow: Number(event.currentTarget.value) })}
+                      onDoubleClick={() => patchWorkspace({ surfaceOpacityBelow: DEFAULT_WORKPLANE_WORKSPACE.surfaceOpacityBelow })}
+                    />
+                    <small>
+                      <span>{t("workspace.holeOpacityClear")}</span>
+                      <span>{t("workspace.holeOpacitySolid")}</span>
+                    </small>
+                  </label>
                   <WorkspaceToggle
                     label={t("workspace.showAxes")}
                     description={t("workspace.showAxesHint")}

@@ -693,6 +693,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Ruudukon väri",
   "workspace.backgroundColor": "Ikkunan tausta (vaalea teema)",
   "workspace.surfaceColor": "Työtaso ruudukon alla (vaalea teema)",
+  "workspace.surfaceOpacityBelow": "Työtason peittävyys alta katsottuna",
+  "workspace.surfaceOpacityBelowHint": "Kuinka peittävä työtaso on alta katsottuna ylhäältä katsottuun verrattuna. 100 % näyttää samalta kuin ylhäältä, 0 % jättää vain ruudukon.",
   "workspace.showAxes": "Akselinuolet",
   "detail.title": "Yksityiskohtaisuus",
   "detail.own": "Mukautettu",

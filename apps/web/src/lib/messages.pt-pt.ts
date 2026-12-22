@@ -693,6 +693,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Cor da grelha",
   "workspace.backgroundColor": "Fundo da janela (tema claro)",
   "workspace.surfaceColor": "Plano de trabalho sob a grelha (tema claro)",
+  "workspace.surfaceOpacityBelow": "Opacidade do plano de trabalho visto de baixo",
+  "workspace.surfaceOpacityBelowHint": "Quão opaco é o plano de trabalho visto de baixo, em comparação com de cima. 100 % fica como de cima, 0 % deixa só a grelha.",
   "workspace.showAxes": "Setas dos eixos",
   "detail.title": "Nível de detalhe",
   "detail.own": "Personalizado",

@@ -699,6 +699,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Cor da grade",
   "workspace.backgroundColor": "Fundo da janela (tema claro)",
   "workspace.surfaceColor": "Plano de trabalho sob a grade (tema claro)",
+  "workspace.surfaceOpacityBelow": "Opacidade do plano de trabalho visto de baixo",
+  "workspace.surfaceOpacityBelowHint": "O quanto o plano de trabalho é opaco quando visto de baixo, em comparação com de cima. 100 % fica como de cima, 0 % deixa só a grade.",
   "workspace.showAxes": "Setas dos eixos",
   "detail.title": "Nível de detalhe",
   "detail.own": "Personalizado",

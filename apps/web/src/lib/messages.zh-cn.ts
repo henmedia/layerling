@@ -661,6 +661,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "网格颜色",
   "workspace.backgroundColor": "窗口背景（浅色主题）",
   "workspace.surfaceColor": "网格下方的工作平面（浅色主题）",
+  "workspace.surfaceOpacityBelow": "从下方看时工作平面的不透明度",
+  "workspace.surfaceOpacityBelowHint": "从下方观察工作平面时的不透明程度（相对于从上方看）。100 % 与从上方看相同，0 % 只留下网格。",
   "workspace.showAxes": "坐标轴箭头",
   "detail.title": "细节级别",
   "detail.own": "自定义",

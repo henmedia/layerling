@@ -601,6 +601,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "Barva mreže",
   "workspace.backgroundColor": "Ozadje (svetla tema)",
   "workspace.surfaceColor": "Površina delovne ravnine (svetla tema)",
+  "workspace.surfaceOpacityBelow": "Prekrivnost delovne ravnine od spodaj",
+  "workspace.surfaceOpacityBelowHint": "Kako neprosojna je delovna ravnina pri pogledu od spodaj v primerjavi s pogledom od zgoraj. 100 % je videti kot od zgoraj, 0 % pusti le mrežo.",
   "workspace.edgeLines": "Robne črte na vseh telesih",
   "workspace.edgeLinesHint": "Nariše konturo okoli vsakega telesa, da se temne barve ne zlijejo. Zelo veliki uvoženi modeli (mreže) so izvzeti.",
   "workspace.strongHoles": "Luknje prikaži bolj izrazito",

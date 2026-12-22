@@ -702,6 +702,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.gridColor": "Rasterkleur",
   "workspace.backgroundColor": "Vensterachtergrond (licht thema)",
   "workspace.surfaceColor": "Werkvlak onder het raster (licht thema)",
+  "workspace.surfaceOpacityBelow": "Dekking van het werkvlak van onderen",
+  "workspace.surfaceOpacityBelowHint": "Hoe dekkend het werkvlak is als je er van onderen naar kijkt, vergeleken met van boven. 100 % ziet eruit als van boven, 0 % laat alleen het raster staan.",
   "workspace.showAxes": "Aspijlen",
   "detail.title": "Detailniveau",
   "detail.own": "Eigen",

@@ -242,6 +242,8 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.holeOpacity}} under den bestemmer hvor tette hullene tegnes, fra 10 til 90 prosent. Lavere verdi gjør at du ser bedre hvor et hull møter et legeme. Til å begynne med er den automatisk: 52 prosent, eller 72 med {{ui:workspace.strongHoles}}; et dobbeltklikk på glidebryteren går tilbake til det.
 
+{{ui:workspace.surfaceOpacityBelow}} gjør bare arbeidsplanet tynnere mens du ser det nedenfra: fra 100 prosent (som ovenfra) ned til 0 prosent, der bare rutenettet blir igjen. Et dobbeltklikk på glidebryteren går tilbake til 100.
+
 {{ui:workspace.flushFaces}} styrer hvordan flater i samme plan tegnes. {{ui:workspace.flushFacesHatch}} (standard) holder visningen rolig og markerer overlappende plane flater på valgte kropper mot alle andre synlige kropper med diagonal skravering; buede flater og svært fine nett med mer enn 20 000 trekanter hoppes over. {{ui:workspace.flushFacesCalm}} bruker de samme små dybdeforskyvningene slik at fluktende flater på hull, valgte og ikke-valgte kropper forblir rolige uten flimring eller merker. {{ui:workspace.flushFacesFlicker}} slår av dybdeforskyvningen slik at fluktende flater flimrer (utseendet varierer etter grafikkort og nettleser). Gjelder alle design i denne nettleseren.
 
 ### Utseende: lys og skygger

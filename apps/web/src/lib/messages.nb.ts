@@ -693,6 +693,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Rutenettfarge",
   "workspace.backgroundColor": "Vindusbakgrunn (lyst tema)",
   "workspace.surfaceColor": "Arbeidsplan under rutenettet (lyst tema)",
+  "workspace.surfaceOpacityBelow": "Arbeidsplanets dekkevne sett nedenfra",
+  "workspace.surfaceOpacityBelowHint": "Hvor tett arbeidsplanet er når du ser det nedenfra, sammenlignet med ovenfra. 100 % ser ut som ovenfra, 0 % lar bare rutenettet stå.",
   "workspace.showAxes": "Aksepiler",
   "detail.title": "Detaljnivå",
   "detail.own": "Egendefinert",

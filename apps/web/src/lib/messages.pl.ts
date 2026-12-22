@@ -692,6 +692,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "Kolor siatki",
   "workspace.backgroundColor": "Tło okna (motyw jasny)",
   "workspace.surfaceColor": "Płaszczyzna robocza pod siatką (motyw jasny)",
+  "workspace.surfaceOpacityBelow": "Krycie płaszczyzny roboczej od spodu",
+  "workspace.surfaceOpacityBelowHint": "Jak bardzo nieprzezroczysta jest płaszczyzna robocza oglądana od spodu w porównaniu z widokiem z góry. 100 % wygląda jak z góry, 0 % zostawia tylko siatkę.",
   "workspace.showAxes": "Strzałki osi",
   "detail.title": "Poziom szczegółów",
   "detail.own": "Własny",

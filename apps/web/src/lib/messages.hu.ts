@@ -699,6 +699,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Rács színe",
   "workspace.backgroundColor": "Ablak háttere (világos téma)",
   "workspace.surfaceColor": "Munkasík a rács alatt (világos téma)",
+  "workspace.surfaceOpacityBelow": "A munkasík átlátszatlansága alulról",
+  "workspace.surfaceOpacityBelowHint": "Mennyire átlátszatlan a munkasík alulról nézve a felülnézethez képest. 100 %: olyan, mint felülről; 0 %: csak a rács marad.",
   "workspace.showAxes": "Tengelynyilak",
   "detail.title": "Részletesség",
   "detail.own": "Egyéni",

@@ -740,6 +740,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridColor": "Цвет сетки",
   "workspace.backgroundColor": "Фон окна (светлая тема)",
   "workspace.surfaceColor": "Рабочая плоскость под сеткой (светлая тема)",
+  "workspace.surfaceOpacityBelow": "Непрозрачность рабочей плоскости снизу",
+  "workspace.surfaceOpacityBelowHint": "Насколько плотна рабочая плоскость при взгляде снизу по сравнению со взглядом сверху. 100 % — как сверху, 0 % — остаётся только сетка.",
   "workspace.showAxes": "Стрелки осей",
   "detail.title": "Уровень детализации",
   "detail.own": "Свой",

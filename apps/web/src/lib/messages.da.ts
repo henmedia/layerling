@@ -2273,6 +2273,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.gridColor": "Gitterfarve",
   "workspace.backgroundColor": "Vinduesbaggrund (lys tema)",
   "workspace.surfaceColor": "Arbejdsplan under gitteret (lys tema)",
+  "workspace.surfaceOpacityBelow": "Arbejdsplanets dækning set nedefra",
+  "workspace.surfaceOpacityBelowHint": "Hvor tæt arbejdsplanet er, når man ser det nedefra, sammenlignet med oppefra. 100 % ser ud som oppefra, 0 % lader kun gitteret stå.",
   "workspace.showAxes": "Aksepile",
   "detail.title": "Detaljeniveau",
   "detail.own": "Eget",
