@@ -127,7 +127,8 @@ export function startSpaceMouseReport(seconds = SPACE_MOUSE_REPORT_SECONDS, read
   setState({ recording: true, secondsLeft: seconds, result: null });
   tickTimer = setInterval(() => {
     if (!recording) return;
-    setState({ ...state, secondsLeft: Math.max(0, Math.ceil((recording.until - now()) / 1000)) });
+    const secondsLeft = Math.max(0, Math.ceil((recording.until - now()) / 1000));
+    if (secondsLeft !== state.secondsLeft) setState({ ...state, secondsLeft });
   }, 250);
   stopTimer = setTimeout(stopSpaceMouseReport, seconds * 1000);
 }
