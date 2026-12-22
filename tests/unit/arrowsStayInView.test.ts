@@ -270,6 +270,13 @@ describe("the point the arrows stand at", () => {
     }
   });
 
+  it("lies on the face of a box without thickness, not on its rim", () => {
+    const camera = perspective([70, 20, 75], [50, 0, 50]);
+    const at = (height: number) => arrowAnchorInView(new THREE.Vector3(0, height / 2, 0), { ...cube, center: new THREE.Vector3(), height }, { camera, ...VIEW, areas: [area] })!;
+    expect(at(0).distanceTo(at(0.01))).toBeLessThan(0.1);
+    expect(Math.max(Math.abs(at(0).x), Math.abs(at(0).z))).toBeLessThan(49);
+  });
+
   it("keeps the room the arrows need from the edge", () => {
     const camera = perspective([70, 120, 75], [50, 100, 50]);
     const ndc = arrowAnchorInView(base, cube, { camera, ...VIEW, areas: [area] })!.project(camera);

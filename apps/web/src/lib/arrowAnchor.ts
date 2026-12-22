@@ -78,12 +78,14 @@ function boxFaces(box: ArrowBox): { normal: THREE.Vector3; middle: THREE.Vector3
     box.yAxis.clone().multiplyScalar(box.height / 2),
     box.zAxis.clone().multiplyScalar(box.depth / 2),
   ];
+  const axes = [box.xAxis, box.yAxis, box.zAxis];
   return halves.flatMap((half, index) => {
     const u = halves[(index + 1) % 3];
     const v = halves[(index + 2) % 3];
     return [1, -1].map((sign) => {
-      const normal = half.clone().multiplyScalar(sign);
-      const middle = box.center.clone().add(normal);
+      // From the axis, not from the half: a box without thickness still has its two faces.
+      const normal = axes[index].clone().multiplyScalar(sign);
+      const middle = box.center.clone().addScaledVector(half, sign);
       const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => middle.clone().addScaledVector(u, a).addScaledVector(v, b));
       return { normal, middle, corners };
     });
