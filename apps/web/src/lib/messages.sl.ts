@@ -5959,7 +5959,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.wheelFieldStep": "Korak kolesca v poljih",
   "workspace.wheelFieldStepHint": "En zarez kolesca miške v polju z dolžino, ko vanj klikneš. Prazno pomeni Samodejno: cela enota ali desetina pri kratkem obsegu.",
   "workspace.wheelDragStep": "Korak kolesca med vlečenjem",
-  "workspace.wheelDragStepHint": "Zavrti kolesce, medtem ko držiš ročaj, telo ali točko skice ali medtem ko rišeš črto skice, da jo malo podaljšaš ali skrajšaš. Shift naredi zarez desetkrat večji. V skici drži Z, če želiš namesto tega povečevati pogled.",
+  "workspace.wheelDragStepHint": "Zavrti kolesce, medtem ko držiš ročaj, telo ali točko skice, da jih malo podaljšaš ali skrajšaš. Shift naredi zarez desetkrat večji. V skici drži Z, če želiš namesto tega povečevati pogled. Med risanjem črte skice je obratno: kolesce povečuje pogled, z držano tipko Z pa črto podaljša ali skrajša.",
   "workspace.wheelTurnStep": "Korak kolesca med vrtenjem",
   "workspace.wheelTurnStepHint": "Zavrti kolesce, medtem ko držiš ročaj za vrtenje, v 3D-pogledu ali v skici.",
   "workspace.wheelAuto": "Samodejno",

@@ -7215,7 +7215,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Rullan askel kentissä",
   "workspace.wheelFieldStepHint": "Hiiren rullan yksi napsahdus kentässä, jossa on pituus, kun olet napsauttanut sitä. Tyhjä on Automaattinen: kokonainen yksikkö, tai lyhyellä alueella kymmenesosa.",
   "workspace.wheelDragStep": "Rullan askel vedettäessä",
-  "workspace.wheelDragStepHint": "Pyöritä rullaa, kun pidät kiinni kahvasta, kappaleesta tai luonnoksen pisteestä tai kun piirrät luonnokseen viivaa, niin se pitenee tai lyhenee hieman. Shift tekee napsahduksesta kymmenkertaisen. Luonnoksessa pidä Z painettuna, niin rulla zoomaa sen sijaan.",
+  "workspace.wheelDragStepHint": "Pyöritä rullaa, kun pidät kiinni kahvasta, kappaleesta tai luonnoksen pisteestä, niin se pitenee tai lyhenee hieman. Shift tekee napsahduksesta kymmenkertaisen. Luonnoksessa pidä Z painettuna, niin rulla zoomaa sen sijaan. Kun piirrät luonnokseen viivaa, on toisin päin: rulla zoomaa, ja Z painettuna se pidentää tai lyhentää viivaa.",
   "workspace.wheelTurnStep": "Rullan askel käännettäessä",
   "workspace.wheelTurnStepHint": "Pyöritä rullaa, kun pidät kiinni kääntökahvasta, 3D-näkymässä tai luonnoksessa.",
   "workspace.wheelAuto": "Automaattinen",

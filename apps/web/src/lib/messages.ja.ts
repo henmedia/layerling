@@ -7223,7 +7223,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "入力欄でのホイールの刻み",
   "workspace.wheelFieldStepHint": "長さの入力欄をクリックした後、マウスホイール1ノッチで変わる量です。空欄は自動: 1単位、範囲が狭いときはその10分の1。",
   "workspace.wheelDragStep": "ドラッグ中のホイールの刻み",
-  "workspace.wheelDragStepHint": "ハンドル、立体、スケッチの点をつかんでいる間、またはスケッチの線を描いている間にホイールを回すと、少し長く・短くなります。Shift で1ノッチが10倍になります。スケッチでは Z を押したままにすると、代わりにズームします。",
+  "workspace.wheelDragStepHint": "ハンドル、立体、スケッチの点をつかんでいる間にホイールを回すと、少し長く・短くなります。Shift で1ノッチが10倍になります。スケッチでは Z を押したままにすると、代わりにズームします。スケッチの線を描いている間は逆で、ホイールはズームし、Z を押したままだと線が長く・短くなります。",
   "workspace.wheelTurnStep": "回転中のホイールの刻み",
   "workspace.wheelTurnStepHint": "3Dビューまたはスケッチで回転ハンドルをつかんでいる間にホイールを回します。",
   "workspace.wheelAuto": "自動",

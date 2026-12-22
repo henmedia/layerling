@@ -7218,7 +7218,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Pas de la molette dans les champs",
   "workspace.wheelFieldStepHint": "Un cran de molette dans un champ qui contient une longueur, une fois que vous avez cliqué dedans. Vide signifie Automatique : une unité entière, ou un dixième sur une plage courte.",
   "workspace.wheelDragStep": "Pas de la molette en glissant",
-  "workspace.wheelDragStepHint": "Tournez la molette pendant que vous tenez une poignée, un corps ou un point d’esquisse, ou pendant que vous tracez une ligne d’esquisse, pour l’allonger ou la raccourcir un peu. Maj rend un cran dix fois plus grand. Dans une esquisse, maintenez Z pour zoomer à la place.",
+  "workspace.wheelDragStepHint": "Tournez la molette pendant que vous tenez une poignée, un corps ou un point d’esquisse pour l’allonger ou le raccourcir un peu. Maj rend un cran dix fois plus grand. Dans une esquisse, maintenez Z pour zoomer à la place. Pendant que vous tracez une ligne d’esquisse, c’est l’inverse : la molette zoome et, avec Z maintenu, elle allonge ou raccourcit la ligne.",
   "workspace.wheelTurnStep": "Pas de la molette en tournant",
   "workspace.wheelTurnStepHint": "Tournez la molette pendant que vous tenez une poignée de rotation, dans la vue 3D ou dans une esquisse.",
   "workspace.wheelAuto": "Automatique",

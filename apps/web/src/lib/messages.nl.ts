@@ -7234,7 +7234,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.wheelFieldStep": "Wielstap in velden",
   "workspace.wheelFieldStepHint": "Eén klik van het muiswiel in een veld met een lengte, zodra je erin hebt geklikt. Leeg is Automatisch: een hele eenheid, of een tiende bij een kort bereik.",
   "workspace.wheelDragStep": "Wielstap bij slepen",
-  "workspace.wheelDragStepHint": "Draai aan het wiel terwijl je een greep, een lichaam of een schetspunt vasthoudt, of terwijl je een schetslijn tekent, om die iets langer of korter te maken. Shift maakt een klik tien keer zo groot. Houd in een schets Z ingedrukt om in plaats daarvan te zoomen.",
+  "workspace.wheelDragStepHint": "Draai aan het wiel terwijl je een greep, een lichaam of een schetspunt vasthoudt om die iets langer of korter te maken. Shift maakt een klik tien keer zo groot. Houd in een schets Z ingedrukt om in plaats daarvan te zoomen. Terwijl je een schetslijn tekent is het andersom: het wiel zoomt, en met Z ingedrukt maakt het de lijn langer of korter.",
   "workspace.wheelTurnStep": "Wielstap bij draaien",
   "workspace.wheelTurnStepHint": "Draai aan het wiel terwijl je een draaigreep vasthoudt, in de 3D-weergave of in een schets.",
   "workspace.wheelAuto": "Automatisch",

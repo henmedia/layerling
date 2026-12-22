@@ -7297,7 +7297,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Passo della rotella nei campi",
   "workspace.wheelFieldStepHint": "Uno scatto della rotella del mouse in un campo che contiene una lunghezza, dopo averci cliccato dentro. Vuoto è Automatico: un'unità intera, o un decimo su un intervallo breve.",
   "workspace.wheelDragStep": "Passo della rotella nel trascinamento",
-  "workspace.wheelDragStepHint": "Gira la rotella mentre tieni una maniglia, un corpo o un punto dello schizzo, o mentre disegni una linea dello schizzo, per allungarla o accorciarla un poco. Maiusc rende uno scatto dieci volte più grande. In uno schizzo, tieni premuto Z per zoomare invece.",
+  "workspace.wheelDragStepHint": "Gira la rotella mentre tieni una maniglia, un corpo o un punto dello schizzo per allungarlo o accorciarlo un poco. Maiusc rende uno scatto dieci volte più grande. In uno schizzo, tieni premuto Z per zoomare invece. Mentre disegni una linea dello schizzo è il contrario: la rotella zooma e, con Z premuto, allunga o accorcia la linea.",
   "workspace.wheelTurnStep": "Passo della rotella nella rotazione",
   "workspace.wheelTurnStepHint": "Gira la rotella mentre tieni una maniglia di rotazione, nella vista 3D o in uno schizzo.",
   "workspace.wheelAuto": "Automatico",

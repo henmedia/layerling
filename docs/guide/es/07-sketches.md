@@ -27,7 +27,7 @@ En el modo de boceto, la cinta está dividida en zonas. Abajo, cada herramienta 
 Haz clic en un punto tras otro.
 Mantén pulsada [[Mayús]] para ajustar la nueva línea en pasos de 15°, horizontal y vertical incluidas.
 Una pulsación de [[X]] o [[Y]] mantiene en cambio la línea exactamente horizontal o vertical hasta que haces clic; una línea discontinua y un aviso arriba lo indican, y la misma tecla otra vez la libera.
-Gira la rueda del ratón para hacer la línea un poco más larga o más corta: 0,01 mm por paso, 0,1 mm con [[Mayús]]. Mantén pulsada [[Z]] mientras la giras para hacer zoom en su lugar.
+La rueda del ratón hace zoom mientras dibujas. Mantén pulsada [[Z]] mientras la giras para hacer la línea un poco más larga o más corta: 0,01 mm por paso, 0,1 mm si además pulsas [[Mayús]].
 => Junto al puntero aparecen la longitud y el ángulo de la nueva línea.
 Para escribir cuánto debe medir, consulta [Líneas a medida](#lineas-a-medida).
 > Cada punto en el que haces clic cae en la rejilla fijada en {{ui:inspector.snapGrid}}. Con [[Mayús]] pulsada manda el paso de 15°: la longitud sigue yendo en pasos de la rejilla, pero el final puede quedar entre sus líneas.
@@ -392,7 +392,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
 | [[X]], [[Y]] | al dibujar o arrastrar: mantener la línea o el movimiento en ese eje; la misma tecla otra vez lo libera |
-| rueda del ratón | al dibujar o arrastrar: un poco más largo o más corto; con [[Z]] pulsada: zoom |
+| rueda del ratón | al dibujar: zoom, con [[Z]] pulsada un poco más largo o más corto; al arrastrar: un poco más largo o más corto, con [[Z]] pulsada zoom |
 | [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva, arrastrar una selección de varias partes arrastra una copia |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |

@@ -6953,7 +6953,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Hjultrin i felter",
   "workspace.wheelFieldStepHint": "Ét hak på musehjulet i et felt med en længde, når du har klikket i det. Tomt er Automatisk: en hel enhed, eller en tiendedel på et kort område.",
   "workspace.wheelDragStep": "Hjultrin under træk",
-  "workspace.wheelDragStepHint": "Drej hjulet, mens du holder et håndtag, et legeme eller et skitsepunkt, eller mens du tegner en skitselinje, for at gøre den lidt længere eller kortere. Shift gør et hak ti gange så stort. I en skitse holder du Z for at zoome i stedet.",
+  "workspace.wheelDragStepHint": "Drej hjulet, mens du holder et håndtag, et legeme eller et skitsepunkt, for at gøre det lidt længere eller kortere. Shift gør et hak ti gange så stort. I en skitse holder du Z for at zoome i stedet. Mens du tegner en skitselinje, er det omvendt: Hjulet zoomer, og med Z holdt nede gør det linjen længere eller kortere.",
   "workspace.wheelTurnStep": "Hjultrin under drejning",
   "workspace.wheelTurnStepHint": "Drej hjulet, mens du holder et drejehåndtag, i 3D-visningen eller i en skitse.",
   "workspace.wheelAuto": "Automatisk",

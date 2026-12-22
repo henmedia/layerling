@@ -27,7 +27,7 @@ Reben dalam mod lakaran dibahagikan kepada beberapa bahagian. Di bawah, setiap a
 Klik titik satu demi satu.
 Tahan [[Shift]] untuk menjajarkan garis baharu dalam langkah 15°, termasuk mendatar dan menegak.
 Ketikan pada [[X]] atau [[Y]] pula mengekalkan garisan tepat mendatar atau menegak sehingga anda mengklik; garisan putus-putus dan nota di bahagian atas menunjukkannya, dan kekunci yang sama sekali lagi melepaskannya.
-Putar roda tetikus untuk menjadikan garisan sedikit lebih panjang atau pendek: 0.01 mm setiap takuk, 0.1 mm dengan [[Shift]]. Tahan [[Z]] semasa memutarnya untuk mengezum sebaliknya.
+Roda tetikus mengezum semasa anda melukis. Tahan [[Z]] semasa memutarnya untuk menjadikan garisan sedikit lebih panjang atau pendek sebaliknya: 0.01 mm setiap takuk, 0.1 mm jika [[Shift]] ditahan juga.
 => Panjang dan sudut garis baharu ditunjukkan pada penunjuk.
 Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-numbers).
 > Setiap titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
@@ -392,7 +392,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
 | [[X]], [[Y]] | semasa melukis atau menyeret: kekalkan garisan atau gerakan pada paksi itu; kekunci yang sama sekali lagi melepaskannya |
-| roda tetikus | semasa melukis atau menyeret: sedikit lebih panjang atau pendek; dengan [[Z]] ditahan: zum |
+| roda tetikus | semasa melukis: zum, dengan [[Z]] ditahan sedikit lebih panjang atau pendek; semasa menyeret: sedikit lebih panjang atau pendek, dengan [[Z]] ditahan zum |
 | [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang, seret garisan membengkokkannya menjadi lengkung, seret pilihan beberapa bahagian untuk menyeret salinan |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |

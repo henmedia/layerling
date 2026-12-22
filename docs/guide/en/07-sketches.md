@@ -27,7 +27,7 @@ The ribbon in sketch mode is divided into areas. Below, each tool has a card of 
 Click points one after another.
 Hold [[Shift]] to snap the new line in 15° steps, horizontal and vertical included.
 A tap on [[X]] or [[Y]] instead keeps the line exactly level or upright until you click; a dashed line and a note at the top show it, and the same key again lets go.
-Turn the mouse wheel to make the line a little longer or shorter: 0.01 mm a notch, 0.1 mm with [[Shift]]. Hold [[Z]] while you turn it to zoom instead.
+The mouse wheel zooms while you draw. Hold [[Z]] while you turn it to make the line a little longer or shorter instead: 0.01 mm a notch, 0.1 mm with [[Shift]] as well.
 => The length and angle of the new line show at the pointer.
 To type how long it should be, see [Lines by numbers](#lines-by-numbers).
 > Every point you click lands on the snap grid set under {{ui:inspector.snapGrid}}. With [[Shift]] held the 15° step comes first: the length still goes in grid steps, but the end can lie between the grid lines.
@@ -392,7 +392,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[X]], [[Y]] | while drawing or dragging: keep the line or the move on that axis; the same key again lets go |
-| mouse wheel | while drawing or dragging: a little longer or shorter; with [[Z]] held: zoom |
+| mouse wheel | while drawing: zoom, with [[Z]] held a little longer or shorter; while dragging: a little longer or shorter, with [[Z]] held zoom |
 | [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve, drag a selection of several parts to drag a copy |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |

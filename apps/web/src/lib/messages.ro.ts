@@ -7396,7 +7396,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.wheelFieldStep": "Pasul rotiței în câmpuri",
   "workspace.wheelFieldStepHint": "O treaptă a rotiței mouse-ului într-un câmp care conține o lungime, după ce ai dat clic în el. Gol înseamnă Automat: o unitate întreagă sau o zecime pe un interval scurt.",
   "workspace.wheelDragStep": "Pasul rotiței la tragere",
-  "workspace.wheelDragStepHint": "Rotește rotița în timp ce ții un mâner, un corp sau un punct al schiței ori în timp ce desenezi o linie în schiță, ca să o faci puțin mai lungă sau mai scurtă. Shift face o treaptă de zece ori mai mare. Într-o schiță, ține apăsat Z ca să faci zoom în schimb.",
+  "workspace.wheelDragStepHint": "Rotește rotița în timp ce ții un mâner, un corp sau un punct al schiței, ca să îl faci puțin mai lung sau mai scurt. Shift face o treaptă de zece ori mai mare. Într-o schiță, ține apăsat Z ca să faci zoom în schimb. În timp ce desenezi o linie în schiță este invers: rotița face zoom, iar cu Z apăsat face linia mai lungă sau mai scurtă.",
   "workspace.wheelTurnStep": "Pasul rotiței la rotire",
   "workspace.wheelTurnStepHint": "Rotește rotița în timp ce ții un mâner de rotire, în vizualizarea 3D sau într-o schiță.",
   "workspace.wheelAuto": "Automat",

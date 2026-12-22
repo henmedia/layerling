@@ -7233,7 +7233,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.wheelFieldStep": "Mausrad-Schritt in Feldern",
   "workspace.wheelFieldStepHint": "Eine Raste des Mausrads in einem Feld mit einer Länge, sobald du hineingeklickt hast. Leer ist Automatisch: eine ganze Einheit, bei einem kurzen Bereich ein Zehntel.",
   "workspace.wheelDragStep": "Mausrad-Schritt beim Ziehen",
-  "workspace.wheelDragStepHint": "Dreh das Rad, während du einen Griff, einen Körper oder einen Skizzenpunkt hältst oder eine Skizzenlinie zeichnest, um sie ein wenig länger oder kürzer zu machen. Umschalt macht eine Raste zehnmal so groß. In einer Skizze hältst du Z, um stattdessen zu zoomen.",
+  "workspace.wheelDragStepHint": "Dreh das Rad, während du einen Griff, einen Körper oder einen Skizzenpunkt hältst, um ihn ein wenig länger oder kürzer zu machen. Umschalt macht eine Raste zehnmal so groß. In einer Skizze hältst du Z, um stattdessen zu zoomen. Beim Zeichnen einer Skizzenlinie ist es umgekehrt: Das Rad zoomt, und mit gehaltenem Z macht es die Linie länger oder kürzer.",
   "workspace.wheelTurnStep": "Mausrad-Schritt beim Drehen",
   "workspace.wheelTurnStepHint": "Dreh das Rad, während du einen Drehgriff hältst, in der 3D-Ansicht oder in einer Skizze.",
   "workspace.wheelAuto": "Automatisch",

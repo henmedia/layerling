@@ -7234,7 +7234,7 @@ export const MESSAGES_EN = {
   "workspace.wheelFieldStep": "Wheel step in fields",
   "workspace.wheelFieldStepHint": "One notch of the mouse wheel in a field that holds a length, once you have clicked into it. Empty is Auto: a whole unit, or a tenth on a short range.",
   "workspace.wheelDragStep": "Wheel step while dragging",
-  "workspace.wheelDragStepHint": "Turn the wheel while you hold a handle, a body or a sketch point, or while you draw a sketch line, to make it a little longer or shorter. Shift makes a notch ten times as much. In a sketch, hold Z to zoom instead.",
+  "workspace.wheelDragStepHint": "Turn the wheel while you hold a handle, a body or a sketch point to make it a little longer or shorter. Shift makes a notch ten times as much. In a sketch, hold Z to zoom instead. While you draw a sketch line it is the other way round: the wheel zooms, and with Z held it makes the line longer or shorter.",
   "workspace.wheelTurnStep": "Wheel step while turning",
   "workspace.wheelTurnStepHint": "Turn the wheel while you hold a turn handle, in the 3D view or in a sketch.",
   "workspace.wheelAuto": "Auto",

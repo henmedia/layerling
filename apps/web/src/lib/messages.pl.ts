@@ -7546,7 +7546,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.wheelFieldStep": "Krok kółka w polach",
   "workspace.wheelFieldStepHint": "Jeden ząbek kółka myszy w polu z długością, gdy już w nie klikniesz. Puste to Automatyczny: cała jednostka albo jedna dziesiąta przy krótkim zakresie.",
   "workspace.wheelDragStep": "Krok kółka przy przeciąganiu",
-  "workspace.wheelDragStepHint": "Obracaj kółkiem, gdy trzymasz uchwyt, bryłę albo punkt szkicu lub gdy rysujesz linię szkicu, aby ją nieco wydłużyć lub skrócić. Shift sprawia, że ząbek jest dziesięć razy większy. W szkicu przytrzymaj Z, aby zamiast tego przybliżać.",
+  "workspace.wheelDragStepHint": "Obracaj kółkiem, gdy trzymasz uchwyt, bryłę albo punkt szkicu, aby je nieco wydłużyć lub skrócić. Shift sprawia, że ząbek jest dziesięć razy większy. W szkicu przytrzymaj Z, aby zamiast tego przybliżać. Gdy rysujesz linię szkicu, jest odwrotnie: kółko przybliża, a z wciśniętym Z wydłuża lub skraca linię.",
   "workspace.wheelTurnStep": "Krok kółka przy obracaniu",
   "workspace.wheelTurnStepHint": "Obracaj kółkiem, gdy trzymasz uchwyt obrotu, w widoku 3D albo w szkicu.",
   "workspace.wheelAuto": "Automatyczny",

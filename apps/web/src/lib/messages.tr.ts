@@ -7215,7 +7215,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Alanlarda tekerlek adımı",
   "workspace.wheelFieldStepHint": "İçine tıkladıktan sonra, uzunluk içeren bir alanda fare tekerleğinin bir çentiği. Boş, Otomatik demektir: tam bir birim veya kısa bir aralıkta onda biri.",
   "workspace.wheelDragStep": "Sürüklerken tekerlek adımı",
-  "workspace.wheelDragStepHint": "Bir tutamağı, gövdeyi veya eskiz noktasını tutarken ya da bir eskiz çizgisi çizerken tekerleği çevir; biraz uzar veya kısalır. Shift bir çentiği on kat büyütür. Eskizde bunun yerine yakınlaştırmak için Z tuşunu basılı tut.",
+  "workspace.wheelDragStepHint": "Bir tutamağı, gövdeyi veya eskiz noktasını tutarken tekerleği çevir; biraz uzar veya kısalır. Shift bir çentiği on kat büyütür. Eskizde bunun yerine yakınlaştırmak için Z tuşunu basılı tut. Bir eskiz çizgisi çizerken bunun tersi geçerlidir: tekerlek yakınlaştırır, Z basılıyken çizgiyi uzatır veya kısaltır.",
   "workspace.wheelTurnStep": "Döndürürken tekerlek adımı",
   "workspace.wheelTurnStepHint": "3D görünümde veya eskizde bir döndürme tutamağını tutarken tekerleği çevir.",
   "workspace.wheelAuto": "Otomatik",

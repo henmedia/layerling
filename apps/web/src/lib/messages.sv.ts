@@ -7306,7 +7306,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Hjulsteg i fält",
   "workspace.wheelFieldStepHint": "Ett hack på mushjulet i ett fält med en längd, när du har klickat i det. Tomt är Automatisk: en hel enhet, eller en tiondel på ett kort område.",
   "workspace.wheelDragStep": "Hjulsteg vid dragning",
-  "workspace.wheelDragStepHint": "Vrid hjulet medan du håller ett handtag, en kropp eller en skisspunkt, eller medan du ritar en skisslinje, för att göra den lite längre eller kortare. Skift gör ett hack tio gånger så stort. I en skiss håller du Z för att zooma i stället.",
+  "workspace.wheelDragStepHint": "Vrid hjulet medan du håller ett handtag, en kropp eller en skisspunkt för att göra det lite längre eller kortare. Skift gör ett hack tio gånger så stort. I en skiss håller du Z för att zooma i stället. Medan du ritar en skisslinje är det tvärtom: Hjulet zoomar, och med Z nedhållen gör det linjen längre eller kortare.",
   "workspace.wheelTurnStep": "Hjulsteg vid vridning",
   "workspace.wheelTurnStepHint": "Vrid hjulet medan du håller ett vridhandtag, i 3D-vyn eller i en skiss.",
   "workspace.wheelAuto": "Automatisk",

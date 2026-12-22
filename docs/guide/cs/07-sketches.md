@@ -27,7 +27,7 @@ Pás nástrojů v režimu náčrtu je rozdělen do oblastí. Níže má každý 
 Klikejte na body jeden po druhém.
 Podržením [[Shift]] přichytíte novou čáru v krocích po 15°, včetně vodorovného a svislého směru.
 Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo svisle, dokud neklepnete myší; ukazuje to čárkovaná čára a hlášení nahoře a stejná klávesa znovu ji uvolní.
-Otáčením kolečka myši čáru trochu prodloužíte nebo zkrátíte: 0,01 mm na cvaknutí, 0,1 mm se [[Shift]]. Podržíte-li při otáčení [[Z]], kolečko místo toho přibližuje.
+Při kreslení kolečko myši přibližuje a oddaluje. Podržíte-li při otáčení [[Z]], čáru místo toho trochu prodlouží nebo zkrátí: 0,01 mm na cvaknutí, spolu se [[Shift]] 0,1 mm.
 => U ukazatele se zobrazuje délka a úhel nové čáry.
 Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-zadani-usecek).
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
@@ -392,7 +392,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
-| kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
+| kolečko myši | při kreslení: přiblížení, s drženým [[Z]] o něco delší nebo kratší; při tažení: o něco delší nebo kratší, s drženým [[Z]] přiblížení |
 | [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky, tažení výběru z více částí jej zkopíruje |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |

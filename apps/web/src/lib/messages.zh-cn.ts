@@ -7223,7 +7223,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "输入框中的滚轮步长",
   "workspace.wheelFieldStepHint": "点进含有长度的输入框后，鼠标滚轮每滚一格改变的量。留空即自动：一个整单位，范围较短时为十分之一。",
   "workspace.wheelDragStep": "拖动时的滚轮步长",
-  "workspace.wheelDragStepHint": "按住控制柄、物体或草图点时，或绘制草图线时滚动滚轮，可使其稍微变长或变短。按住 Shift 时每格为十倍。在草图中按住 Z 键再滚动则改为缩放。",
+  "workspace.wheelDragStepHint": "按住控制柄、物体或草图点时滚动滚轮，可使其稍微变长或变短。按住 Shift 时每格为十倍。在草图中按住 Z 键再滚动则改为缩放。绘制草图线时则相反：滚轮用于缩放，按住 Z 键再滚动会使线变长或变短。",
   "workspace.wheelTurnStep": "旋转时的滚轮步长",
   "workspace.wheelTurnStepHint": "在 3D 视图或草图中按住旋转控制柄时滚动滚轮。",
   "workspace.wheelAuto": "自动",

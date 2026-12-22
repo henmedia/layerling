@@ -27,7 +27,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
 Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
-Tournez la molette pour allonger ou raccourcir un peu la ligne : 0,01 mm par cran, 0,1 mm avec [[Shift]]. Maintenez [[Z]] en tournant pour zoomer à la place.
+La molette zoome pendant que vous dessinez. Maintenez [[Z]] en la tournant pour allonger ou raccourcir un peu la ligne à la place : 0,01 mm par cran, 0,1 mm avec [[Shift]] en plus.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -392,7 +392,7 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
 | [[X]], [[Y]] | pendant le dessin ou le glissement : garder la ligne ou le déplacement sur cet axe ; la même touche à nouveau libère |
-| molette | pendant le dessin ou le glissement : un peu plus long ou plus court ; avec [[Z]] maintenu : zoom |
+| molette | pendant le dessin : zoom, avec [[Z]] maintenu un peu plus long ou plus court ; pendant le glissement : un peu plus long ou plus court, avec [[Z]] maintenu zoom |
 | [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées, faire glisser une ligne la courbe, faire glisser une sélection de plusieurs éléments en crée une copie |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |

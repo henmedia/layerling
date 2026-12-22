@@ -7221,7 +7221,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Passo da roda nos campos",
   "workspace.wheelFieldStepHint": "Um clique da roda do mouse em um campo que contém um comprimento, depois que você clica nele. Vazio é Automático: uma unidade inteira, ou um décimo em um intervalo curto.",
   "workspace.wheelDragStep": "Passo da roda ao arrastar",
-  "workspace.wheelDragStepHint": "Gire a roda enquanto segura uma alça, um corpo ou um ponto do esboço, ou enquanto desenha uma linha do esboço, para deixá-la um pouco mais longa ou mais curta. Shift deixa um clique dez vezes maior. Em um esboço, segure Z para dar zoom em vez disso.",
+  "workspace.wheelDragStepHint": "Gire a roda enquanto segura uma alça, um corpo ou um ponto do esboço para deixá-lo um pouco mais longo ou mais curto. Shift deixa um clique dez vezes maior. Em um esboço, segure Z para dar zoom em vez disso. Enquanto você desenha uma linha do esboço é o contrário: a roda dá zoom e, com Z pressionada, deixa a linha mais longa ou mais curta.",
   "workspace.wheelTurnStep": "Passo da roda ao girar",
   "workspace.wheelTurnStepHint": "Gire a roda enquanto segura uma alça de rotação, na vista 3D ou em um esboço.",
   "workspace.wheelAuto": "Automático",

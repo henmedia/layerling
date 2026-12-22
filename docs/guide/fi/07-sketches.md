@@ -27,7 +27,7 @@ Luonnostilan valintanauha on jaettu osa-alueisiin. Alla jokaisella työkalulla o
 Napsauta pisteitä peräkkäin.
 Pidä [[Shift]] painettuna kohdistaaksesi uuden viivan 15° askelin, mukaan lukien vaaka- ja pystysuunnat.
 Napautus [[X]] tai [[Y]] pitää sen sijaan viivan täsmälleen vaakasuorana tai pystysuorana, kunnes napsautat; katkoviiva ja ilmoitus ylhäällä näyttävät sen, ja sama näppäin uudelleen vapauttaa sen.
-Pyöritä hiiren rullaa, niin viiva pitenee tai lyhenee hieman: 0,01 mm napsahdukselta, 0,1 mm näppäimellä [[Shift]]. Pidä [[Z]] painettuna pyörittäessäsi, niin rulla zoomaa sen sijaan.
+Hiiren rulla zoomaa piirtäessäsi. Pidä [[Z]] painettuna pyörittäessäsi, niin viiva sen sijaan pitenee tai lyhenee hieman: 0,01 mm napsahdukselta, 0,1 mm kun myös [[Shift]] on painettuna.
 => Uuden viivan pituus ja kulma näkyvät osoittimen vieressä.
 Jos haluat syöttää pituuden numeroina, katso [Viivat numeroilla](#lines-by-numbers).
 > Jokainen napsauttamasi piste osuu ruudukkoon, joka on valittu asetuksessa {{ui:inspector.snapGrid}}. Kun [[Shift]] on painettuna, 15° askel menee edelle: pituus kulkee yhä ruudukon askelin, mutta päätepiste voi osua ruudukon viivojen väliin.
@@ -392,7 +392,7 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
 | [[X]], [[Y]] | piirrettäessä tai vedettäessä: pidä viiva tai siirto sillä akselilla; sama näppäin uudelleen vapauttaa |
-| hiiren rulla | piirrettäessä tai vedettäessä: hieman pidempi tai lyhyempi; [[Z]] painettuna: zoomaus |
+| hiiren rulla | piirrettäessä: zoomaus, [[Z]] painettuna hieman pidempi tai lyhyempi; vedettäessä: hieman pidempi tai lyhyempi, [[Z]] painettuna zoomaus |
 | [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat, viivan vetäminen taivuttaa sen kaareksi, useamman osan valinnan vetäminen vetää kopion |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
 | [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |

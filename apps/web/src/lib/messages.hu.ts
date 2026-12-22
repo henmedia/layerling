@@ -7221,7 +7221,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Görgőlépés a mezőkben",
   "workspace.wheelFieldStepHint": "Az egérgörgő egy kattanása egy hosszt tartalmazó mezőben, miután belekattintottál. Üresen Automatikus: egy egész egység, rövid tartományon egy tized.",
   "workspace.wheelDragStep": "Görgőlépés húzás közben",
-  "workspace.wheelDragStepHint": "Forgasd a görgőt, miközben egy fogantyút, testet vagy vázlatpontot tartasz, vagy vázlatvonalat rajzolsz, hogy kicsit hosszabb vagy rövidebb legyen. A Shift tízszer nagyobbá teszi a kattanást. Vázlatban tartsd lenyomva a Z-t, ha inkább nagyítani szeretnél.",
+  "workspace.wheelDragStepHint": "Forgasd a görgőt, miközben egy fogantyút, testet vagy vázlatpontot tartasz, hogy kicsit hosszabb vagy rövidebb legyen. A Shift tízszer nagyobbá teszi a kattanást. Vázlatban tartsd lenyomva a Z-t, ha inkább nagyítani szeretnél. Vázlatvonal rajzolásakor fordítva van: a görgő nagyít, lenyomott Z mellett pedig a vonalat hosszabbítja vagy rövidíti.",
   "workspace.wheelTurnStep": "Görgőlépés forgatás közben",
   "workspace.wheelTurnStepHint": "Forgasd a görgőt, miközben egy forgató fogantyút tartasz, a 3D nézetben vagy vázlatban.",
   "workspace.wheelAuto": "Automatikus",

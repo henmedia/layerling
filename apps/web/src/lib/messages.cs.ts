@@ -7390,7 +7390,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.wheelFieldStep": "Krok kolečka v polích",
   "workspace.wheelFieldStepHint": "Jedno cvaknutí kolečka myši v poli s délkou, jakmile do něj kliknete. Prázdné je Automaticky: celá jednotka, nebo desetina na krátkém rozsahu.",
   "workspace.wheelDragStep": "Krok kolečka při tažení",
-  "workspace.wheelDragStepHint": "Otáčejte kolečkem, zatímco držíte úchyt, těleso nebo bod náčrtu, nebo zatímco kreslíte čáru náčrtu, a trochu ji tím prodloužíte nebo zkrátíte. Se Shiftem je jedno cvaknutí desetkrát větší. V náčrtu podržte Z, chcete-li místo toho přibližovat.",
+  "workspace.wheelDragStepHint": "Otáčejte kolečkem, zatímco držíte úchyt, těleso nebo bod náčrtu, a trochu je tím prodloužíte nebo zkrátíte. Se Shiftem je jedno cvaknutí desetkrát větší. V náčrtu podržte Z, chcete-li místo toho přibližovat. Při kreslení čáry náčrtu je to naopak: kolečko přibližuje a s drženým Z čáru prodlužuje nebo zkracuje.",
   "workspace.wheelTurnStep": "Krok kolečka při otáčení",
   "workspace.wheelTurnStepHint": "Otáčejte kolečkem, zatímco držíte úchyt pro otáčení, ve 3D zobrazení nebo v náčrtu.",
   "workspace.wheelAuto": "Automaticky",

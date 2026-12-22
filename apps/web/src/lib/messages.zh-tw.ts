@@ -7223,7 +7223,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "欄位中的滾輪步長",
   "workspace.wheelFieldStepHint": "點進含有長度的欄位後，滑鼠滾輪每滾一格改變的量。留空即自動：一個整單位，範圍較短時為十分之一。",
   "workspace.wheelDragStep": "拖曳時的滾輪步長",
-  "workspace.wheelDragStepHint": "按住控制柄、物件或草圖點時，或繪製草圖線時滾動滾輪，可使其稍微變長或變短。按住 Shift 時每格為十倍。在草圖中按住 Z 鍵再滾動則改為縮放。",
+  "workspace.wheelDragStepHint": "按住控制柄、物件或草圖點時滾動滾輪，可使其稍微變長或變短。按住 Shift 時每格為十倍。在草圖中按住 Z 鍵再滾動則改為縮放。繪製草圖線時則相反：滾輪用於縮放，按住 Z 鍵再滾動會使線變長或變短。",
   "workspace.wheelTurnStep": "旋轉時的滾輪步長",
   "workspace.wheelTurnStepHint": "在 3D 視圖或草圖中按住旋轉控制柄時滾動滾輪。",
   "workspace.wheelAuto": "自動",

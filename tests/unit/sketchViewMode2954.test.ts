@@ -37,7 +37,7 @@ describe("preview and presentation in the sketch (Discussion #2954)", () => {
     const sketch = read("apps/web/src/components/SketchWorkspace.tsx");
     const drop = sketch.slice(sketch.indexOf("if (!presentation) return;"), sketch.indexOf("}, [presentation]);"));
     for (const part of ["freehandRef.current = null;", "rightPressRef.current = null;", "setPointerAction(null);"]) expect(drop).toContain(part);
-    expect(sketch).toContain("if (presentation || zHeldRef.current) return false;");
+    expect(sketch).toMatch(/const turnWheelNudge = [^\n]*\n\s*if \(presentation\) return false;/);
     expect(sketch).toContain('const canHoverBend = !presentation && tool === "select"');
     const resend = sketch.slice(sketch.indexOf("      handOverNow();\n      // A key the editor"));
     expect(resend.indexOf("if (event.defaultPrevented) return;")).toBeLessThan(resend.indexOf("dispatchEvent(again)"));

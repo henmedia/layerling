@@ -7215,7 +7215,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Langkah roda dalam medan",
   "workspace.wheelFieldStepHint": "Satu takuk roda tetikus dalam medan yang memegang panjang, selepas anda mengklik di dalamnya. Kosong bermaksud Automatik: satu unit penuh, atau sepersepuluh pada julat pendek.",
   "workspace.wheelDragStep": "Langkah roda semasa menyeret",
-  "workspace.wheelDragStepHint": "Putar roda semasa anda memegang pemegang, badan atau titik lakaran, atau semasa anda melukis garisan lakaran, untuk menjadikannya sedikit lebih panjang atau pendek. Shift menjadikan satu takuk sepuluh kali ganda. Dalam lakaran, tahan Z untuk mengezum sebaliknya.",
+  "workspace.wheelDragStepHint": "Putar roda semasa anda memegang pemegang, badan atau titik lakaran untuk menjadikannya sedikit lebih panjang atau pendek. Shift menjadikan satu takuk sepuluh kali ganda. Dalam lakaran, tahan Z untuk mengezum sebaliknya. Semasa anda melukis garisan lakaran, ia terbalik: roda mengezum, dan dengan Z ditahan ia memanjangkan atau memendekkan garisan.",
   "workspace.wheelTurnStep": "Langkah roda semasa memutar",
   "workspace.wheelTurnStepHint": "Putar roda semasa anda memegang pemegang putaran, dalam paparan 3D atau dalam lakaran.",
   "workspace.wheelAuto": "Automatik",

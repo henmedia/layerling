@@ -71,7 +71,7 @@ import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
 import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
-import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelTurn } from "@/lib/wheelValueStep";
+import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelNudgesSketch, wheelTurn } from "@/lib/wheelValueStep";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
@@ -2241,7 +2241,7 @@ export function SketchWorkspace({
     wheelNudgeRef.current = 0;
     wheelBaseRef.current = null;
   }, [wheelDragKey, drawingFrom?.x, drawingFrom?.z, tool]);
-  // Z held while the wheel turns zooms instead, so the view can come closer while a line is being drawn.
+  // Z held swaps what the wheel does (wheelNudgesSketch): a drag zooms with it, a line being drawn gets a fine step.
   const zHeldRef = useRef(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -2280,11 +2280,11 @@ export function SketchWorkspace({
     return point;
   };
 
-  /** One wheel notch for the drag or the line being drawn; false when there is neither, so the wheel zooms. */
+  /** One wheel notch for the drag or the line being drawn; false when the wheel is to zoom. */
   const turnWheelNudge = (event: ReactWheelEvent<SVGSVGElement>) => {
-    if (presentation || zHeldRef.current) return false;
+    if (presentation) return false;
     const action = pointerAction && wheelNudgesDrag(pointerAction) ? pointerAction : null;
-    if (!action && !drawingFrom) return false;
+    if (!wheelNudgesSketch({ dragging: Boolean(action), drawing: Boolean(drawingFrom), zHeld: zHeldRef.current })) return false;
     const turn = wheelTurn(event);
     if (turn === 0) return true;
     const keys = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };

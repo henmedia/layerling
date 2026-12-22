@@ -7314,7 +7314,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.wheelFieldStep": "Paso de la rueda en los campos",
   "workspace.wheelFieldStepHint": "Un paso de la rueda del ratón en un campo con una longitud, una vez que has hecho clic en él. Vacío es Automático: una unidad entera, o una décima en un rango corto.",
   "workspace.wheelDragStep": "Paso de la rueda al arrastrar",
-  "workspace.wheelDragStepHint": "Gira la rueda mientras sujetas un tirador, un cuerpo o un punto del boceto, o mientras dibujas una línea del boceto, para hacerla un poco más larga o más corta. Mayús hace un paso diez veces mayor. En un boceto, mantén pulsada Z para hacer zoom en su lugar.",
+  "workspace.wheelDragStepHint": "Gira la rueda mientras sujetas un tirador, un cuerpo o un punto del boceto para hacerlo un poco más largo o más corto. Mayús hace un paso diez veces mayor. En un boceto, mantén pulsada Z para hacer zoom en su lugar. Mientras dibujas una línea del boceto es al revés: la rueda hace zoom y, con Z pulsada, alarga o acorta la línea.",
   "workspace.wheelTurnStep": "Paso de la rueda al girar",
   "workspace.wheelTurnStepHint": "Gira la rueda mientras sujetas un tirador de giro, en la vista 3D o en un boceto.",
   "workspace.wheelAuto": "Automático",

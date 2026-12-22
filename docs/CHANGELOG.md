@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Sketch: the mouse wheel zooms again while a line is drawn (Discussion #2975, SteveThomas-US):** Since 1.209.0 the wheel made the line being drawn 0.01 mm longer or shorter, so the view could not be zoomed with it between two points, for example when tracing a picture. It zooms there again, also while measuring; with **Z** held it makes the line longer or shorter. While a point, line, selection or picture is dragged nothing changes: the wheel gives the fine step and Z held zooms.
+
 - **STEP export: text with a rounded or chamfered letter edge is in the file:** It was left out. The edge goes out as small flat faces (the kernel cannot round letter outlines as true curves), with the outlines simplified by 0.02 mm, so the file is larger and the export takes a few seconds longer.
 
 - **Turntable turns round the current build plate and gives the view back, and a gap option in the Pattern tool (#2974, PabloJonesUK):** With several build plates, the presentation turntable turned round the middle of everything on all of them; it now turns round what stands on the current plate, and leaving the presentation restores the view and zoom from before. In the Pattern tool a new box, **Spacing is the gap between the pieces**, makes the spacings of a row or grid the free room between neighbours instead of the step from piece to piece, also for the layers of a grid or circle. MCP: `layerling_array_objects` takes `gap`.

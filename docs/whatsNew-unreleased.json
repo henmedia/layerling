@@ -280,5 +280,25 @@
     "guide": {
       "chapter": "select"
     }
+  },
+  {
+    "topic": {
+      "en": "Sketch",
+      "de": "Skizze",
+      "da": "Skitse"
+    },
+    "title": {
+      "en": "The mouse wheel zooms again while you draw",
+      "de": "Das Mausrad zoomt beim Zeichnen wieder",
+      "da": "Musehjulet zoomer igen, mens du tegner"
+    },
+    "body": {
+      "en": "Between two points of a line, or while measuring in a sketch, the wheel zooms again. Hold Z while you turn it to make the line a little longer or shorter. While you drag something it stays as it was: the wheel gives the fine step, and Z zooms.",
+      "de": "Zwischen zwei Punkten einer Linie und beim Messen in der Skizze zoomt das Rad wieder. Halte beim Drehen Z gedrückt, um die Linie ein wenig länger oder kürzer zu machen. Beim Ziehen bleibt es, wie es war: Das Rad macht den feinen Schritt, und mit Z zoomst du.",
+      "da": "Mellem to punkter på en linje, og når du måler i en skitse, zoomer hjulet igen. Hold Z nede, mens du drejer, for at gøre linjen lidt længere eller kortere. Når du trækker i noget, er det som før: Hjulet giver det fine trin, og Z zoomer."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
