@@ -1,6 +1,19 @@
 [
   {
     "title": {
+      "en": "See how full the history is",
+      "de": "Sieh, wie voll der Verlauf ist"
+    },
+    "body": {
+      "en": "A small bar in the footer fills from green to red with the history, or with the browser's storage for layerling. Point at it for the figures; a click opens the list of steps with their sizes, so you can delete the largest ones. In focus mode it stands at the foot of the view.",
+      "de": "Ein kleiner Balken in der Fußzeile füllt sich mit dem Verlauf oder dem Browserspeicher für layerling von Grün nach Rot. Beim Überfahren siehst du die Zahlen, ein Klick öffnet die Liste der Schritte mit ihren Größen, damit du die größten löschen kannst. Im Fokusmodus steht er unten in der Ansicht."
+    },
+    "guide": {
+      "section": "historyView"
+    }
+  },
+  {
+    "title": {
       "en": "View cube: the side lock is now off at first",
       "da": "Visningskuben: sidelåsen er nu slået fra fra start",
       "de": "Ansichtswürfel: Die Seitensperre ist jetzt anfangs aus"
