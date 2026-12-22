@@ -41,8 +41,8 @@ function port(preset: PortPreset, fields: Partial<WorkplaneShape> = {}, clearanc
 }
 
 describe("the new sockets of the Port opening", () => {
-  it("come after RJ45, in this order, before the Powerpole blocks", () => {
-    expect(PORT_PRESET_ORDER.slice(PORT_PRESET_ORDER.indexOf("rj45") + 1, PORT_PRESET_ORDER.indexOf("powerpole1"))).toEqual(NEW);
+  it("come after RJ45 and the audio and front-panel sockets (#2950), in this order, before the Powerpole blocks", () => {
+    expect(PORT_PRESET_ORDER.slice(PORT_PRESET_ORDER.indexOf("button22") + 1, PORT_PRESET_ORDER.indexOf("powerpole1"))).toEqual(NEW);
   });
 
   it("are the makers' sizes with about 0.25 mm of room, the D-Sub its panel cut-out", () => {
@@ -120,7 +120,7 @@ describe("the D-Sub's screw holes", () => {
   it("belong to the D-Sub only, grown by the clearance", () => {
     expect(portScrewHoles("dsub9")).toEqual({ spacing: 24.99, diameter: 3.18 });
     expect(portScrewHoles("dsub9", 0.3)!.diameter).toBeCloseTo(3.78, 9);
-    for (const key of PORT_PRESET_ORDER.filter((entry) => entry !== "dsub9")) expect(portScrewHoles(key), key).toBeNull();
+    for (const key of PORT_PRESET_ORDER.filter((entry) => entry !== "dsub9" && entry !== "toslink")) expect(portScrewHoles(key), key).toBeNull();
     expect(screwHolesOfPort(port("dsub9"))).toEqual({ spacing: 24.99, diameter: 3.18 });
     expect(screwHolesOfPort(port("xt60"))).toBeNull();
     // An opening changed by hand is no D-Sub any more.

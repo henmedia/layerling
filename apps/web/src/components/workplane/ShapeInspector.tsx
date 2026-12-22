@@ -243,6 +243,7 @@ import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
 import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
+import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -893,6 +894,8 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
 const PORT_PRESET_LABELS: Record<PortPreset, MessageKey> = {
   usbC: "port.usbC", usbCPlug: "port.usbCPlug", microUsb: "port.microUsb", usbA: "port.usbA",
   hdmi: "port.hdmi", miniHdmi: "port.miniHdmi", microHdmi: "port.microHdmi", displayPort: "port.displayPort", miniDisplayPort: "port.miniDisplayPort", rj45: "port.rj45",
+  audioJack35: "port.audioJack35", rca: "port.rca", toslink: "port.toslink",
+  button12: "port.button12", button16: "port.button16", button19: "port.button19", button22: "port.button22",
   xt30: "port.xt30", xt60: "port.xt60", mt60: "port.mt60", mpx: "port.mpx", dsub9: "port.dsub9",
   powerpole1: "port.powerpole1", powerpole2: "port.powerpole2", powerpole3: "port.powerpole3", powerpole4: "port.powerpole4",
 };
@@ -4452,7 +4455,7 @@ function getShapePropertiesWithAppLimits(
       if (!PORT_PRESETS[value as PortPreset]) return;
       const chosen = portPresetSize(value as PortPreset, clearance);
       const patch = { ...widthPatch(chosen.width), height: chosen.height, cornerFillet: chosen.corner, portProfile: chosen.profile };
-      // A socket with screw holes (D-Sub 9) comes with them, the opening and its holes one group.
+      // A socket with screw holes (D-Sub 9, Toslink) comes with them, the opening and its holes one group.
       if (PORT_PRESETS[value as PortPreset].screwHoles && view.portPresetWithScrewHoles) view.portPresetWithScrewHoles(patch);
       else onUpdate(patch);
     };
@@ -9556,7 +9559,12 @@ export function ShapeInspector({
       reportHold.current?.(true);
     } else endVaseDraft(() => reportHold.current?.(false));
   }, [shape.id]);
-  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), shape.kind, printerPlay);
+  // A socket's group with its screw holes (D-Sub 9, Toslink) shows its opening's settings, as any opening does (#2950):
+  // every change builds the group again, with the new socket's screw holes or as the opening alone.
+  const portInGroup = onPortPresetWithScrewHoles ? portOfScrewHoleGroup(shape) : null;
+  const properties = withFitTestNotes(portInGroup
+    ? getShapeProperties(portInGroup, (patch) => onPortPresetWithScrewHoles?.(patch), workspace, { loftSection, setLoftSection })
+    : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.

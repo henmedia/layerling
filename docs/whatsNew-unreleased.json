@@ -1,5 +1,25 @@
 [
   {
+    "title": {
+      "en": "Port openings for audio and push buttons",
+      "de": "Aussparungen für Audio und Drucktaster",
+      "da": "Portåbninger til lyd og trykknapper"
+    },
+    "body": {
+      "en": "The socket list of the port opening now has a 3.5 mm audio jack, RCA, Toslink (with its screw hole) and push buttons of 12, 16, 19 and 22 mm, for the front and back panel of a case. A Toslink or D-Sub 9 with its screw holes can now be changed to another socket in its panel.",
+      "de": "Die Buchsenliste der Aussparung hat jetzt Klinke 3,5 mm, RCA, Toslink (mit seinem Schraubloch) und Drucktaster mit 12, 16, 19 und 22 mm, für Front und Rückwand eines Gehäuses. Ein Toslink oder D-Sub 9 mit seinen Schraublöchern lässt sich im Eigenschaftenfenster jetzt auf eine andere Buchse umstellen.",
+      "da": "Listen over stik i portåbningen har nu et 3,5 mm jackstik, RCA, Toslink (med skruehul) og trykknapper på 12, 16, 19 og 22 mm til front og bagside af et kabinet. En Toslink eller D-Sub 9 med skruehuller kan nu skiftes til et andet stik i sit panel."
+    },
+    "topic": {
+      "en": "Mechanics",
+      "de": "Mechanik",
+      "da": "Mekanik"
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
     "topic": {
       "en": "Import",
       "de": "Import",

@@ -433,6 +433,8 @@ Pro modelářské akumulátory a motory má seznam {{ui:port.xt30}}, {{ui:port.x
 
 Pro Anderson Powerpole (PP15, PP30 a PP45) má seznam {{ui:port.powerpole1}} až {{ui:port.powerpole4}}: pouzdra zasunutá vedle sebe, 7,9 mm na pól, s místem pro jejich rybinové výstupky a kolem dokola asi 0,25 mm vůle - rozměry z výkresu Anderson.
 
+Pro zvuk a přední panel skříně má seznam {{ui:port.audioJack35}} a {{ui:port.rca}}: kulaté otvory 6,0 a 9,93 mm pro panelové konektory, které se přišroubují (závit M6 a 3/8-32, podle výkresů Same Sky a Switchcraft). {{ui:port.toslink}} má 10 × 8,7 mm pro nos modulu Toslink na desce za stěnou (Toshiba TORX147), s otvorem 3,2 mm pro jeho samořezný šroub M3 10 mm nad středem, seskupeným s ním jako otvory D-Sub. {{ui:port.button12}} až {{ui:port.button22}} jsou kulaté otvory, které výrobci udávají pro panelová tlačítka: 12,2, 16,2, 19,2 a 22,3 mm.
+
 Otvor přichází jako výřez a míří dopředu. Nastavte {{ui:prop.portDepth}} o něco větší, než je tloušťka stěny, posuňte ho tam, kde konektor sedí na desce, a seskupte ho s krabičkou. Pro boční stěnu ho otočte o 90° kolem svislé osy.
 
 ### Desky SBC
