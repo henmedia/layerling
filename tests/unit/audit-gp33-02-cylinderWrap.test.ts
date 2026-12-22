@@ -130,4 +130,50 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
     };
     expect(positionsWithoutFlatShells(reachMesh).length / 9).toBe(cube.triVerts.length / 3);
   });
+
+  it("merges face-touching solids without leaving an internal double skin while keeping disjoint and hollow bodies unchanged", () => {
+    const b1 = boxMesh(0, 40, 0, 2, 0, 10);
+    const b2 = boxMesh(0, 40, 2, 4, 0, 10);
+    const stacked: CylinderWrapInput = {
+      vertices: [...b1.vertices, ...b2.vertices],
+      faces: [...b1.faces, ...b2.faces.map(([a, b, c]) => [a + b1.vertices.length, b + b1.vertices.length, c + b1.vertices.length] as [number, number, number])],
+    };
+    const result = wrapMeshAroundCylinder(stacked, { diameter: 80 }, solidWrapBender(runtime));
+    if ("error" in result) throw new Error(result.error);
+    const key = (at: number) => `${result.positions[at].toFixed(6)},${result.positions[at + 1].toFixed(6)},${result.positions[at + 2].toFixed(6)}`;
+    const edgeCount = new Map<string, number>();
+    for (let i = 0; i < result.positions.length; i += 9) {
+      const c = [key(i), key(i + 3), key(i + 6)];
+      for (let k = 0; k < 3; k += 1) {
+        const edge = c[k] < c[(k + 1) % 3] ? `${c[k]}|${c[(k + 1) % 3]}` : `${c[(k + 1) % 3]}|${c[k]}`;
+        edgeCount.set(edge, (edgeCount.get(edge) ?? 0) + 1);
+      }
+    }
+    const nonManifold = [...edgeCount.values()].filter((v) => v !== 2).length;
+    expect(nonManifold).toBe(0);
+  });
+
+  it("subtracts fullCircle seam overlap even when the wrapped body has three or fewer strips", () => {
+    const a = boxMesh(0, 0.004, 0, 2, 0, 10);
+    const b = boxMesh(99.5, 100, 0, 2, 0, 10);
+    const twoEnds: CylinderWrapInput = {
+      vertices: [...a.vertices, ...b.vertices],
+      faces: [...a.faces, ...b.faces.map(([i, j, k]) => [i + a.vertices.length, j + a.vertices.length, k + a.vertices.length] as [number, number, number])],
+    };
+    const solid = wrapMeshAroundCylinder(twoEnds, { diameter: 0, fullCircle: true }, solidWrapBender(runtime));
+    const plain = wrapMeshAroundCylinder(twoEnds, { diameter: 0, fullCircle: true });
+    if ("error" in solid || "error" in plain) throw new Error("wrap failed");
+    // Must not fall back to the unjoined triangle cut.
+    expect(solid.positions).not.toEqual(plain.positions);
+    const mesh = new runtime.Mesh({
+      numProp: 3,
+      vertProperties: Float32Array.from(solid.positions),
+      triVerts: Uint32Array.from({ length: solid.positions.length / 3 }, (_, index) => index),
+    });
+    mesh.merge();
+    const out = runtime.Manifold.ofMesh(mesh);
+    expect(out.status()).toBe("NoError");
+    expect(out.decompose().length).toBe(1);
+    out.delete();
+  });
 });

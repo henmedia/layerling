@@ -183,13 +183,22 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       source.tolerance = 0;
       const raw = keep(runtime.Manifold.ofMesh(source));
       if (raw.status() !== "NoError" || raw.isEmpty()) return null;
-      // A plain group of overlapping solids holds several intersecting shells: bent as they are, the overlap counts
-      // twice. Only take the union when it actually shrinks the volume, so a loose inward shell stays (#1781).
+      // A plain group of overlapping or face-touching solids holds several shells: bent as they are, an overlap counts
+      // twice and touching faces leave an internal double skin. Only take the union when volume shrinks or surface area
+      // drops without growing volume, so disjoint shells and loose inward cavities stay (#1781).
       const normalized = unionSplitManifoldComponents(runtime, raw);
       normalized.created.forEach(keep);
       const merged = normalized.solid;
       const rawVolume = raw.volume();
-      const flat = merged && merged !== raw && merged.status() === "NoError" && !merged.isEmpty() && rawVolume - merged.volume() > Math.abs(rawVolume) * 1e-9 ? merged : raw;
+      let flat = raw;
+      if (merged && merged !== raw && merged.status() === "NoError" && !merged.isEmpty()) {
+        const mergedVolume = merged.volume();
+        const shrankVolume = rawVolume - mergedVolume > Math.abs(rawVolume) * 1e-9;
+        const removedDoubleSkin = !shrankVolume
+          && mergedVolume <= rawVolume + Math.abs(rawVolume) * 1e-9
+          && raw.surfaceArea() - merged.surfaceArea() > raw.surfaceArea() * 1e-9;
+        if (shrankVolume || removedDoubleSkin) flat = merged;
+      }
       // A point of a cut lies on it exactly, so neighbouring strips meet in the same places.
       const snap = Math.min(1e-5, step * 1e-3);
       const onCut = (x: number) => {
@@ -245,6 +254,12 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
         const head = keep(runtime.Manifold.union(bent.slice(0, 2)));
         const tail = keep(runtime.Manifold.union(bent.slice(-2)));
         volume -= keep(head.intersect(tail)).volume();
+      } else if (fullCircle && bent.length > 1) {
+        for (let i = 0; i < bent.length; i += 1) {
+          for (let j = i + 1; j < bent.length; j += 1) {
+            volume -= keep(bent[i].intersect(bent[j])).volume();
+          }
+        }
       }
       const joined = keep(runtime.Manifold.union(bent));
       const body = keep(joined.simplify(tolerance));
