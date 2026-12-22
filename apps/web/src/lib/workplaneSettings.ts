@@ -82,6 +82,7 @@ import {
   PORT_PROFILES,
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
+  normalizeSkadisHookMarks,
 } from "@/lib/shapeSettingLimits";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
@@ -1049,6 +1050,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // Read here without the geometry module, which this file stays clear of; the same order skadisOpenEdgesValue keeps.
       const edges = typeof open === "string" ? ["left", "right", "top", "bottom"].filter((edge) => open.toLowerCase().split(/[\s,]+/).includes(edge)) : [];
       entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
+      // Hooks and pegs placed by hand on the back of a hook, bin or cup; a text that is no marks is left out.
+      entry.skadisHookMarks = normalizeSkadisHookMarks(source.skadisHookMarks ?? fallbackEntry?.skadisHookMarks) ?? undefined;
       // The slot back's eight-sided slots (Discussion #2844); anything else is the round slot, which is left out.
       entry.skadisRailSlot = (source.skadisRailSlot ?? fallbackEntry?.skadisRailSlot) === "octagon" ? "octagon" : undefined;
       // The board's open pattern; anything else is the solid board, which is left out. Its rib held to the widths offered.

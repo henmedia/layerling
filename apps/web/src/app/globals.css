@@ -13660,6 +13660,75 @@ html[data-theme="dark"] .property-hint.property-warning {
   color: #f0a45a;
 }
 
+/* Hooks placed by hand on a Nordic part's back: one button per slot, as seen from the front, the top row first. */
+.skadis-hook-marks {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 0;
+}
+
+/* The hint's own negative margin is meant for a property row; under the grid it would eat the gap. */
+.skadis-hook-marks .property-hint {
+  margin: 0;
+}
+
+.skadis-hook-mark-grid {
+  display: grid;
+  gap: 4px;
+  justify-content: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.skadis-hook-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #d8c9b6;
+  border-radius: 6px;
+  background: #fffaf3;
+  color: #8d7b68;
+  cursor: pointer;
+}
+
+.skadis-hook-mark-hook {
+  border-color: #c26a2c;
+  background: #f6dcc4;
+  color: #8a3f10;
+}
+
+.skadis-hook-mark-peg {
+  color: #5b4a39;
+}
+
+.skadis-hook-mark:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.skadis-hook-mark:focus-visible {
+  outline: 2px solid #c26a2c;
+  outline-offset: 1px;
+}
+
+html[data-theme="dark"] .skadis-hook-mark {
+  border-color: #5a4c3e;
+  background: #2b241d;
+  color: #bfae9a;
+}
+
+html[data-theme="dark"] .skadis-hook-mark-hook {
+  border-color: #f0a45a;
+  background: #5a3618;
+  color: #ffd9b3;
+}
+
+html[data-theme="dark"] .skadis-hook-mark-peg {
+  color: #e8dccd;
+}
+
 /* Text on a tag's back: a drawer under the layers, opened by its own small header. */
 .shape-inspector .tag-back {
   display: grid;
