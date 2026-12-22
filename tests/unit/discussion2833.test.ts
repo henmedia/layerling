@@ -92,7 +92,7 @@ function sample(curves: HeadCurve[], steps = 40) {
 
 describe("the head's straight neck", () => {
   it("makes Neck width the narrowest width, rising straight up from the opening, without a corner anywhere", () => {
-    for (const jaw of [0.3, 0.45, 0.72, 1]) for (const crown of [0.2, 0.45, 0.7]) for (const neck of [0.2, 0.62, 0.9]) for (const top of [0, 0.5]) {
+    for (const jaw of [0.3, 0.45, 0.72, 1]) for (const crown of [0.2, 0.45, 0.7]) for (const neck of [0.2, 0.62, 0.72, 0.9, 1]) for (const top of [0, 0.5]) {
       const section = headSection(150, 230, crown, jaw, neck, top, true);
       const label = `jaw ${jaw}, crown ${crown}, neck ${neck}, top ${top}`;
       const { curves } = section;
@@ -102,11 +102,29 @@ describe("the head's straight neck", () => {
         const angle = Math.acos(Math.min(1, Math.max(-1, (into.x * out.x + into.z * out.z) / (Math.hypot(into.x, into.z) * Math.hypot(out.x, out.z)))));
         expect(angle, `${label}, join ${index}`).toBeLessThan(1e-6);
       }
-      if (jaw <= neck) continue;
-      // Below the brow nothing comes nearer the axis than the opening, and the side leaves it straight up.
-      const lower = sample(curves.slice(0, 2));
-      expect(Math.min(...lower.map((point) => point.x)), label).toBeGreaterThanOrEqual(section.neckRadius - 1e-9);
+      // Below the brow nothing comes nearer the axis than the opening, or than the jaw when that is narrower, and the
+      // side leaves the opening straight up.
+      const lower = sample(curves.slice(0, -1));
+      expect(Math.min(...lower.map((point) => point.x)), label).toBeGreaterThanOrEqual(Math.min(section.neckRadius, section.radius * jaw) - 1e-9);
+      for (let index = 1; index < lower.length; index += 1) expect(lower[index].z, label).toBeGreaterThanOrEqual(lower[index - 1].z - 1e-9);
       expect(curves[0].control.x, label).toBeCloseTo(section.neckRadius, 9);
+    }
+  });
+
+  it("does not jump when the neck gets as wide as the jaw, or wider", () => {
+    // The radius at a height, read from finely sampled curves.
+    const radiusAt = (points: Array<{ x: number; z: number }>, z: number) => {
+      const index = Math.max(1, points.findIndex((point) => point.z >= z));
+      const [low, high] = [points[index - 1], points[index]];
+      return high.z - low.z < 1e-12 ? high.x : low.x + ((high.x - low.x) * (z - low.z)) / (high.z - low.z);
+    };
+    for (const jaw of [0.3, 0.72, 1]) for (const crown of [0.2, 0.45, 0.7]) {
+      const [below, same, above] = [jaw - 1e-4, jaw, Math.min(1, jaw + 1e-4)].map((neck) => sample(headSection(160, 230, crown, jaw, neck, 0, true).curves, 400));
+      for (let z = 1; z < 229; z += 1) {
+        // Only the bend at the cheek differs, by about a millimetre (more with the narrowest jaw); the waist jumped by 9 mm before.
+        expect(Math.abs(radiusAt(same, z) - radiusAt(below, z)), `jaw ${jaw}, crown ${crown}, z ${z}`).toBeLessThan(jaw === 0.3 ? 3 : 1.2);
+        expect(Math.abs(radiusAt(above, z) - radiusAt(same, z)), `jaw ${jaw}, crown ${crown}, z ${z}`).toBeLessThan(0.05);
+      }
     }
   });
 
@@ -118,6 +136,8 @@ describe("the head's straight neck", () => {
     expect(straight.curves.length).toBe(4);
     // From the cheek up both are the same head.
     expect(straight.curves.slice(2)).toEqual(saved.curves.slice(1));
+    // A saved head with a wide neck keeps its three curves too.
+    expect(headSection(150, 230, 0.45, 0.72, 0.8, 0).curves.length).toBe(3);
   });
 
   it("is given to every new head, also one made from settings saved before it came", () => {
