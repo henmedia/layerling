@@ -946,6 +946,7 @@ export function SecondaryToolbar({
     if (!historyViewActive) return;
     setShapesOpen(false);
     setVisibilityOpen(false);
+    setSketchSvgMenuOpen(false);
   }, [historyViewActive]);
   const simpleMode = useSimpleMode();
   // Buttons and groups taken out of the ribbon in the settings (#1519); the command search and the keys still have them.
@@ -956,6 +957,20 @@ export function SecondaryToolbar({
   const favoritesGroupShown = ribbonGroupShown("favorites", ribbonHidden);
   const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
   const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
+  // Preview and presentation hide the toolbar via CSS: close any open menus so hidden menus do not swallow Escape
+  // and the portaled favourite context menu does not float over the view. A pinned shapes panel stays pinned for return.
+  const viewModeRef = useRef(viewMode);
+  viewModeRef.current = viewMode;
+  useEffect(() => {
+    if (historyViewActive) setFavoriteMenu(null);
+  }, [historyViewActive]);
+  useEffect(() => {
+    if (!viewMode) return;
+    if (!shapesPinnedRef.current) setShapesOpen(false);
+    setVisibilityOpen(false);
+    setSketchSvgMenuOpen(false);
+    setFavoriteMenu(null);
+  }, [viewMode]);
   /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
   const longPressRef = useRef<{ pointerId: number; x: number; y: number; timer: number; held: boolean; moved: boolean; target: HTMLElement } | null>(null);
   /** Set by a long press that opened the menu: the tap that ends it neither clicks the button nor puts the shape in. */
@@ -1102,7 +1117,7 @@ export function SecondaryToolbar({
       if (event.isComposing) return;
       if (event.key !== "Escape" || shapesPinnedRef.current) return;
       // Emptying the search or ending a rename in My shapes keeps the panel, and a dialog above it has the key itself.
-      if (event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
       // On the document: after React's handlers in the panel, ahead of the editor's listener on the window, which
       // would otherwise take the selection away too (round 24).
       markEscapeHandled(event);
@@ -1121,7 +1136,7 @@ export function SecondaryToolbar({
       if (!sketchSvgMenuRef.current?.contains(event.target as Node)) setSketchSvgMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
       markEscapeHandled(event);
       setSketchSvgMenuOpen(false);
     };
@@ -1168,7 +1183,7 @@ export function SecondaryToolbar({
     };
     // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
       markEscapeHandled(event);
       setVisibilityOpen(false);
     };
