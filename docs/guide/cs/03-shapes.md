@@ -55,13 +55,6 @@ U tvaru {{ui:shape.pyramid}} se při změně {{ui:prop.sides}} přizpůsobí i {
 
 {{ui:prop.polygonFlat}} otočí mnohoúhelník o půl strany, takže vpředu je plochá strana místo rohu. Délka a šířka se měří na rámu kolem mnohoúhelníku: osmiúhelník se ho jinak dotýká čtyřmi rohy, obě míry tedy jdou od rohu k rohu; se zapnutým přepínačem se ho dotýká čtyřmi plochými stranami a obě míry jdou od strany ke straně, což je rozměr klíče. Šestiúhelník má pak ploché strany vpředu a vzadu místo vlevo a vpravo. Při přepnutí zůstane těleso, jak je, a obě čísla se změní s ním.
 
-## Šipka
-
-{{ui:shape.arrow}} je plochá šipka, která ukazuje směr, například kam se točí knoflík. Položte ji na plochu a udělejte ji vystouplou nebo zapuštěnou jako kterýkoli tvar.
-
-- Rovná šipka ukazuje podél své délky; {{ui:prop.arrowHeadWidth}} je její šířka. Zakřivená běží po kružnici po směru hodinových ručiček: {{ui:prop.diameter}} je vnější okraj hrotu a {{ui:prop.arrowAngle}} říká, jak daleko dosahuje.
-- {{ui:prop.arrowShaft}} a {{ui:prop.arrowHead}} určují tvar, {{ui:prop.arrowDouble}} přidá druhý hrot a {{ui:prop.arrowReverse}} obrátí směr zakřivené šipky.
-
 ## Nastavení tvaru
 
 Vybranému tvaru se vpravo zobrazí jeho nastavení. Nahoře je název; tužka vedle něj ({{ui:outliner.rename}}) umožní napsat nový. [[Enter]] ho ponechá, [[Esc]] zruší a prázdný název vrátí výchozí název tvaru. Dál vpravo zámek chrání tvar před nechtěným posunutím a oko ho skryje. Šipka úplně vlevo sbalí nastavení do záhlaví. Karty pod ním se otevírají a zavírají kliknutím na jejich název ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} a karty zvláštních tvarů); layerling si pamatuje, které jste nechali otevřené, pro další tvar i příští návštěvu.
@@ -495,3 +488,10 @@ Pasuje na čepy stavebnicových kostek, které už máš.
 - {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
 
 Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskni výstupky nahoru, bez podpěr.
+
+## Šipka
+
+{{ui:shape.arrow}} je plochá šipka, která ukazuje směr, například kam se točí knoflík. Položte ji na plochu a udělejte ji vystouplou nebo zapuštěnou jako kterýkoli tvar.
+
+- Rovná šipka ukazuje podél své délky; {{ui:prop.arrowHeadWidth}} je její šířka. Zakřivená běží po kružnici po směru hodinových ručiček: {{ui:prop.diameter}} je vnější okraj hrotu a {{ui:prop.arrowAngle}} říká, jak daleko dosahuje.
+- {{ui:prop.arrowShaft}} a {{ui:prop.arrowHead}} určují tvar, {{ui:prop.arrowDouble}} přidá druhý hrot a {{ui:prop.arrowReverse}} obrátí směr zakřivené šipky.

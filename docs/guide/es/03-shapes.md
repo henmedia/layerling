@@ -55,13 +55,6 @@ El {{ui:shape.polygon}} tiene el control deslizante {{ui:prop.cornerFillet}} deb
 
 {{ui:prop.polygonFlat}} gira el polígono medio lado, de modo que al frente queda un lado plano en lugar de una esquina. La longitud y la anchura se miden en el marco que rodea el polígono: un octógono lo toca normalmente con cuatro esquinas, así que ambas medidas van de esquina a esquina; con el interruptor activado lo toca con cuatro lados planos y ambas van de lado a lado, la medida entre caras de una llave. Un hexágono tiene entonces sus lados planos delante y detrás en lugar de a izquierda y derecha. Al cambiar el interruptor, el cuerpo queda como está y los dos números cambian con él.
 
-## Flecha
-
-{{ui:shape.arrow}} es una flecha plana que señala una dirección, por ejemplo hacia dónde gira un mando. Colócala sobre una cara y ponla en relieve o hundida como cualquier forma.
-
-- Una flecha recta apunta a lo largo de su longitud; {{ui:prop.arrowHeadWidth}} es su ancho. Una curva gira en sentido horario alrededor de un círculo: {{ui:prop.diameter}} es el borde exterior de la punta y {{ui:prop.arrowAngle}} indica cuánto recorre.
-- {{ui:prop.arrowShaft}} y {{ui:prop.arrowHead}} definen su forma, {{ui:prop.arrowDouble}} añade una segunda punta y {{ui:prop.arrowReverse}} invierte el sentido de una flecha curva.
-
 ## Los ajustes de la forma
 
 En cuanto seleccionas una forma, sus ajustes aparecen a la derecha. Arriba del todo está el nombre; con el lápiz que hay al lado ({{ui:outliner.rename}}) escribes uno nuevo. [[Intro]] lo confirma, [[Esc]] cancela y, si dejas el nombre vacío, la forma recupera su nombre predeterminado. Más a la derecha, el candado bloquea la forma para que no la muevas sin querer, y el ojo la oculta. La flecha del extremo izquierdo pliega los ajustes hasta dejar solo su barra de título. Las tarjetas de debajo se despliegan y se pliegan con un clic en su título ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} y las tarjetas de las formas especiales); layerling recuerda cuáles dejaste abiertas, para la siguiente forma y para la próxima vez.
@@ -496,3 +489,10 @@ Encaja en los tetones de las piezas de construcción que ya tienes.
 - {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo.
 
 El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
+
+## Flecha
+
+{{ui:shape.arrow}} es una flecha plana que señala una dirección, por ejemplo hacia dónde gira un mando. Colócala sobre una cara y ponla en relieve o hundida como cualquier forma.
+
+- Una flecha recta apunta a lo largo de su longitud; {{ui:prop.arrowHeadWidth}} es su ancho. Una curva gira en sentido horario alrededor de un círculo: {{ui:prop.diameter}} es el borde exterior de la punta y {{ui:prop.arrowAngle}} indica cuánto recorre.
+- {{ui:prop.arrowShaft}} y {{ui:prop.arrowHead}} definen su forma, {{ui:prop.arrowDouble}} añade una segunda punta y {{ui:prop.arrowReverse}} invierte el sentido de una flecha curva.

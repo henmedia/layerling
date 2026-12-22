@@ -55,13 +55,6 @@ O {{ui:shape.polygon}} tem o controle deslizante {{ui:prop.cornerFillet}} abaixo
 
 {{ui:prop.polygonFlat}} gira o polígono em meio lado, para que um lado reto fique voltado para a frente em vez de um canto. Comprimento e largura são medidos pelo quadro em volta do polígono: um octógono normalmente o toca com quatro cantos, então os dois medem de canto a canto; com a opção ativada, ele o toca com quatro lados retos e os dois medem de face a face, a medida de uma chave de boca. Um hexágono passa a ter seus lados retos na frente e atrás em vez de à esquerda e à direita. Ligar a opção mantém o sólido como está e altera os dois números junto.
 
-## Seta
-
-{{ui:shape.arrow}} é uma seta plana que mostra uma direção, por exemplo para que lado um botão gira. Coloque-a numa face e deixe-a em relevo ou rebaixada como qualquer forma.
-
-- Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva gira no sentido horário em torno de um círculo: {{ui:prop.diameter}} é a borda externa da ponta, {{ui:prop.arrowAngle}} é quanto ela percorre.
-- {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} adiciona uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.
-
 ## Configurações da forma
 
 Assim que uma forma é selecionada, as configurações dela aparecem à direita. No topo está o nome; o lápis ao lado ({{ui:outliner.rename}}) deixa você digitar um novo. [[Enter]] confirma, [[Esc]] cancela, e um nome vazio traz de volta o nome padrão da forma. Mais à direita, o cadeado trava a forma contra movimentos acidentais e o olho a oculta. A seta bem à esquerda recolhe as configurações até a barra de título. Os cartões abaixo abrem e fecham com um clique no título ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} e os cartões das formas especiais); o layerling lembra quais você deixou abertos, para a próxima forma e para a próxima visita.
@@ -496,3 +489,10 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e teste-o em blocos que você tem. Apertado demais: aumente em 0,05; frouxo demais: diminua.
 
 A caixa segue as configurações. Arrastar a caixa ou digitar um tamanho escolhe os pinos e placas inteiros mais próximos, então a peça nunca estica e continua encaixando em outros blocos. Imprima os blocos com os pinos para cima e sem suportes.
+
+## Seta
+
+{{ui:shape.arrow}} é uma seta plana que mostra uma direção, por exemplo para que lado um botão gira. Coloque-a numa face e deixe-a em relevo ou rebaixada como qualquer forma.
+
+- Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva gira no sentido horário em torno de um círculo: {{ui:prop.diameter}} é a borda externa da ponta, {{ui:prop.arrowAngle}} é quanto ela percorre.
+- {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} adiciona uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.

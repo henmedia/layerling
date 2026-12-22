@@ -55,13 +55,6 @@ Muodolla {{ui:shape.polygon}} on säädin {{ui:prop.cornerFillet}} kohdan {{ui:p
 
 Asetus {{ui:prop.polygonFlat}} kääntää monikulmiota puolen sivun verran niin, että eteen tulee tasainen sivu kulman sijaan. Pituus ja leveys mitataan monikulmion ympärillä olevasta kehyksestä: kahdeksankulmio koskettaa sitä tavallisesti neljällä kulmallaan, joten molemmat mitat luetaan kulmasta kulmaan; kun kytkin on päällä, se koskettaa kehystä neljällä tasaisella sivullaan ja molemmat mitat luetaan sivusta sivuun – saman mitan mukaan kuin kiintoavaimessa. Kuusikulmiolla tasaiset sivut ovat tällöin edessä ja takana eikä vasemmalla ja oikealla. Kytkimen kääntäminen pitää kappaleen ennallaan ja muuttaa nämä kaksi lukua sen mukana.
 
-## Nuoli
-
-{{ui:shape.arrow}} on litteä nuoli, joka näyttää suunnan, esimerkiksi mihin suuntaan nuppi kääntyy. Aseta se pinnalle ja tee siitä koholla oleva tai upotettu kuten mistä tahansa muodosta.
-
-- Suora nuoli osoittaa pituussuuntaansa; {{ui:prop.arrowHeadWidth}} on sen leveys. Kaareva nuoli kiertää ympyrää myötäpäivään: {{ui:prop.diameter}} on kärjen ulkoreuna ja {{ui:prop.arrowAngle}} kertoo, kuinka pitkälle se ulottuu.
-- {{ui:prop.arrowShaft}} ja {{ui:prop.arrowHead}} määräävät muodon, {{ui:prop.arrowDouble}} lisää toisen kärjen ja {{ui:prop.arrowReverse}} kääntää kaarevan nuolen suunnan.
-
 ## Muodon asetukset
 
 Heti kun muoto on valittu, sen asetukset ilmestyvät oikealle. Ylimpänä on nimi; sen vieressä olevalla kynällä ({{ui:outliner.rename}}) voit kirjoittaa uuden nimen. Näppäin [[Enter]] vahvistaa sen, [[Esc]] peruuttaa, ja tyhjä nimi palauttaa muodon oletusnimen. Oikealla puolella riippulukko lukitsee muodon vahingossa tapahtuvaa siirtämistä vastaan ja silmä piilottaa sen; lukitun tai piilotetun muodon painike näkyy oranssina, joten tilan näkee yhdellä silmäyksellä. Vasemmassa reunassa oleva nuoli taittaa asetukset kokoon pelkäksi otsikkopalkiksi. Alla olevat kortit avautuvat ja sulkeutuvat otsikkoa napsauttamalla ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} sekä erikoismuotojen kortit); layerling muistaa, mitkä niistä jätit auki, seuraavaa muotoa ja seuraavaa käyntikertaa varten.
@@ -496,3 +489,10 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
 
 Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
+
+## Nuoli
+
+{{ui:shape.arrow}} on litteä nuoli, joka näyttää suunnan, esimerkiksi mihin suuntaan nuppi kääntyy. Aseta se pinnalle ja tee siitä koholla oleva tai upotettu kuten mistä tahansa muodosta.
+
+- Suora nuoli osoittaa pituussuuntaansa; {{ui:prop.arrowHeadWidth}} on sen leveys. Kaareva nuoli kiertää ympyrää myötäpäivään: {{ui:prop.diameter}} on kärjen ulkoreuna ja {{ui:prop.arrowAngle}} kertoo, kuinka pitkälle se ulottuu.
+- {{ui:prop.arrowShaft}} ja {{ui:prop.arrowHead}} määräävät muodon, {{ui:prop.arrowDouble}} lisää toisen kärjen ja {{ui:prop.arrowReverse}} kääntää kaarevan nuolen suunnan.

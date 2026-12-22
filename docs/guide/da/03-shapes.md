@@ -55,13 +55,6 @@ På {{ui:shape.pyramid}} følger {{ui:prop.length}} og {{ui:prop.width}} med, n�
 
 {{ui:prop.polygonFlat}} drejer polygonen en halv side, så en flad side vender fremad i stedet for et hjørne. Længde og bredde måles på rammen om polygonen: en ottekant rører den ellers med fire hjørner, så begge mål går fra hjørne til hjørne; med kontakten slået til rører den rammen med fire flade sider, og begge mål går fra flade til flade, altså nøglevidden. En sekskant har så sine flade sider foran og bagved i stedet for til venstre og højre. Når du skifter, bliver legemet, som det er, og de to tal følger med.
 
-## Pil
-
-{{ui:shape.arrow}} er en flad pil, der viser en retning, for eksempel hvilken vej en knap drejer. Læg den på en flade og lav den hævet eller forsænket som enhver anden form.
-
-- En lige pil peger på langs; {{ui:prop.arrowHeadWidth}} er dens bredde. En buet pil løber med uret rundt om en cirkel: {{ui:prop.diameter}} er spidsens yderkant, {{ui:prop.arrowAngle}} er hvor langt den går rundt.
-- {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} giver endnu en spids, og {{ui:prop.arrowReverse}} vender retningen på en buet pil.
-
 ## Formens indstillinger
 
 Så snart en form er valgt, vises dens indstillinger til højre. Øverst er navnet; blyanten ved siden af ({{ui:outliner.rename}}) lader dig taste et nyt. [[Enter]] beholder det, [[Esc]] annullerer, og et tomt navn bringer formens standardnavn tilbage. Længere til højre låser hængelåsen formen mod utilsigtet flytning og øjet skjuler den; en låst eller skjult form viser sin knap fyldt med orange, så du ser tilstanden med et blik. Pilen yderst til venstre folder indstillingerne ned til deres titellinje. Kortene nedenfor folder ud og ind ved et klik på deres titel ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} og kortene til de særlige former); layerling husker hvilke du lod åbne, til næste form og næste besøg.
@@ -498,3 +491,10 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den.
 
 Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrelse, tager delen de nærmeste hele knopper og plader, så den aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.
+
+## Pil
+
+{{ui:shape.arrow}} er en flad pil, der viser en retning, for eksempel hvilken vej en knap drejer. Læg den på en flade og lav den hævet eller forsænket som enhver anden form.
+
+- En lige pil peger på langs; {{ui:prop.arrowHeadWidth}} er dens bredde. En buet pil løber med uret rundt om en cirkel: {{ui:prop.diameter}} er spidsens yderkant, {{ui:prop.arrowAngle}} er hvor langt den går rundt.
+- {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} giver endnu en spids, og {{ui:prop.arrowReverse}} vender retningen på en buet pil.

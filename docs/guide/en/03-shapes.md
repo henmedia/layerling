@@ -55,13 +55,6 @@ The {{ui:shape.polygon}} has the {{ui:prop.cornerFillet}} slider under {{ui:prop
 
 {{ui:prop.polygonFlat}} turns the polygon by half a side, so that a flat side faces the front instead of a corner. Length and width are measured over the frame round the polygon: an octagon normally touches it with four corners, so both read from corner to corner; with the switch on it touches it with four flat sides and both read from flat to flat, the measure a wrench has. A hexagon then has its flat sides in front and behind instead of left and right. Turning the switch keeps the body as it is and changes the two numbers with it.
 
-## Arrow
-
-{{ui:shape.arrow}} is a flat arrow for showing a direction, such as which way a knob turns. Lay it on a face and raise or sink it like any shape.
-
-- A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
-- {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.
-
 ## The shape's settings
 
 As soon as a shape is selected, its settings appear on the right. At the top is the name; the pencil beside it ({{ui:outliner.rename}}) lets you type a new one. [[Enter]] keeps it, [[Esc]] cancels, and an empty name brings back the shape's default name. Further right, the padlock locks the shape against accidental moving and the eye hides it; a locked or hidden shape shows its button filled in orange, so you see the state at a glance. The arrow on the far left folds the settings down to their title bar. The cards below fold open and shut with a click on their title ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} and the cards of the special shapes); layerling remembers which ones you left open, for the next shape and the next visit.
@@ -495,3 +488,10 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
 
 The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
+
+## Arrow
+
+{{ui:shape.arrow}} is a flat arrow for showing a direction, such as which way a knob turns. Lay it on a face and raise or sink it like any shape.
+
+- A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
+- {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.

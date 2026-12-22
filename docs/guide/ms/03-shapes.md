@@ -55,13 +55,6 @@ Pada {{ui:shape.pyramid}}, {{ui:prop.length}} dan {{ui:prop.width}} turut beruba
 
 {{ui:prop.polygonFlat}} memusingkan poligon sebanyak separuh sisi, supaya sisi rata menghadap ke hadapan dan bukannya bucu. Panjang dan lebar diukur merentasi bingkai di sekeliling poligon: oktagon biasanya menyentuh bingkai dengan empat bucu, jadi kedua-duanya diukur dari bucu ke bucu; dengan suis ini dihidupkan, ia menyentuh bingkai dengan empat sisi rata dan kedua-duanya diukur dari sisi rata ke sisi rata, iaitu ukuran yang digunakan pada sepana. Heksagon pula akan mempunyai sisi ratanya di hadapan dan di belakang, bukan di kiri dan di kanan. Memusingkan suis mengekalkan jasad seadanya dan mengubah kedua-dua nombor itu bersama.
 
-## Anak panah
-
-{{ui:shape.arrow}} ialah anak panah rata untuk menunjukkan arah, contohnya ke mana sebuah tombol berpusing. Letakkan pada satu muka dan jadikan timbul atau terbenam seperti bentuk lain.
-
-- Anak panah lurus menunjuk mengikut panjangnya; {{ui:prop.arrowHeadWidth}} ialah lebarnya. Yang melengkung mengikut arah jam mengelilingi bulatan: {{ui:prop.diameter}} ialah tepi luar matanya, {{ui:prop.arrowAngle}} sejauh mana ia berpusing.
-- {{ui:prop.arrowShaft}} dan {{ui:prop.arrowHead}} menentukan bentuknya, {{ui:prop.arrowDouble}} menambah mata kedua dan {{ui:prop.arrowReverse}} membalikkan arah anak panah melengkung.
-
 ## Tetapan bentuk
 
 Sebaik sahaja sesuatu bentuk dipilih, tetapannya akan muncul di sebelah kanan. Di bahagian atas ialah namanya; ikon pensel di sebelahnya ({{ui:outliner.rename}}) membolehkan anda menaip nama baharu. [[Enter]] menyimpannya, [[Esc]] membatalkan, dan nama yang kosong mengembalikan nama lalai bentuk tersebut. Lebih jauh ke kanan, ikon mangga mengunci bentuk daripada tergerak secara tidak sengaja dan ikon mata menyembunyikannya. Anak panah di hujung kiri melipat tetapan ke bawah hingga ke bar tajuknya. Kad-kad di bawah boleh dibuka dan ditutup dengan mengklik tajuknya ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} serta kad bagi bentuk-bentuk khas); layerling mengingati kad mana yang anda biarkan terbuka, untuk bentuk seterusnya dan lawatan anda yang berikutnya.
@@ -496,3 +489,10 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
 
 Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+## Anak panah
+
+{{ui:shape.arrow}} ialah anak panah rata untuk menunjukkan arah, contohnya ke mana sebuah tombol berpusing. Letakkan pada satu muka dan jadikan timbul atau terbenam seperti bentuk lain.
+
+- Anak panah lurus menunjuk mengikut panjangnya; {{ui:prop.arrowHeadWidth}} ialah lebarnya. Yang melengkung mengikut arah jam mengelilingi bulatan: {{ui:prop.diameter}} ialah tepi luar matanya, {{ui:prop.arrowAngle}} sejauh mana ia berpusing.
+- {{ui:prop.arrowShaft}} dan {{ui:prop.arrowHead}} menentukan bentuknya, {{ui:prop.arrowDouble}} menambah mata kedua dan {{ui:prop.arrowReverse}} membalikkan arah anak panah melengkung.

@@ -55,13 +55,6 @@ De {{ui:shape.polygon}} heeft de schuifregelaar {{ui:prop.cornerFillet}} onder {
 
 {{ui:prop.polygonFlat}} draait de veelhoek een halve zijde, zodat er vooraan een vlakke zijde ligt in plaats van een hoek. Lengte en breedte worden gemeten aan het kader om de veelhoek: een achthoek raakt dat anders met vier hoeken, dus beide maten lopen van hoek tot hoek; met de schakelaar aan raakt hij het met vier vlakke zijden en lopen beide maten van vlak tot vlak, de sleutelwijdte. Een zeshoek heeft zijn vlakke zijden dan voor en achter in plaats van links en rechts. Bij het omschakelen blijft het lichaam zoals het is en veranderen de twee getallen mee.
 
-## Pijl
-
-{{ui:shape.arrow}} is een platte pijl die een richting aangeeft, bijvoorbeeld welke kant een knop op draait. Leg hem op een vlak en zet hem verhoogd of verzonken zoals elke vorm.
-
-- Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
-- {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.
-
 ## De instellingen van de vorm
 
 Zodra een vorm geselecteerd is, verschijnen rechts zijn instellingen. Bovenaan staat de naam; met het potlood ernaast ({{ui:outliner.rename}}) typ je een nieuwe. [[Enter]] bewaart hem, [[Esc]] breekt af, en een lege naam brengt de standaardnaam van de vorm terug. Verder naar rechts vergrendelt het hangslot de vorm tegen per ongeluk verplaatsen en verbergt het oog hem; bij een vergrendelde of verborgen vorm is de knop oranje gevuld, zodat je de toestand in één oogopslag ziet. Het pijltje helemaal links klapt de instellingen in tot hun titelbalk. De kaarten eronder klappen open en dicht met een klik op hun titel ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} en de kaarten van de bijzondere vormen); layerling onthoudt welke je open liet, voor de volgende vorm en het volgende bezoek.
@@ -495,3 +488,10 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager.
 
 Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
+
+## Pijl
+
+{{ui:shape.arrow}} is een platte pijl die een richting aangeeft, bijvoorbeeld welke kant een knop op draait. Leg hem op een vlak en zet hem verhoogd of verzonken zoals elke vorm.
+
+- Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
+- {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.
