@@ -163,7 +163,7 @@ describe("the editor's memory bar", () => {
     // One count per history: the same entries are not counted again.
     const count = editor.slice(start, start + 500);
     expect(count).toContain("if (counted && counted.entries === entries) return counted.total;");
-    expect(count).toContain("historyStepSizes(entries).total");
+    expect(count).toContain("historyTotalBytes(entries)");
     // The bar's own timer: no stop while looking back, so steps deleted in the history view show at once.
     const effect = editor.slice(start, editor.indexOf("}, [countHistoryBytes, history, projectId]);", start) + 60);
     expect(effect).toContain("setHistoryBytes(countHistoryBytes());");

@@ -255,7 +255,7 @@ import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } 
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
-import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
+import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
@@ -10273,15 +10273,21 @@ export function LayerlingEditor({
   const [historyBytes, setHistoryBytes] = useState(0);
   const [browserStorage, setBrowserStorage] = useState<BrowserStorageUse | null>(null);
   const historyBytesCountRef = useRef<{ entries: readonly EditorHistoryEntry[]; total: number } | null>(null);
+  const historyBytesProjectRef = useRef<string | undefined>(projectId);
   const countHistoryBytes = useCallback(() => {
     const entries = historyRef.current;
     const counted = historyBytesCountRef.current;
     if (counted && counted.entries === entries) return counted.total;
-    const total = historyStepSizes(entries).total;
+    const total = historyTotalBytes(entries);
     historyBytesCountRef.current = { entries, total };
     return total;
   }, []);
   useEffect(() => {
+    if (historyBytesProjectRef.current !== projectId) {
+      historyBytesProjectRef.current = projectId;
+      historyBytesCountRef.current = null;
+      setHistoryBytes(0);
+    }
     // A slow answer to an earlier question must not overwrite a newer one.
     let outdated = false;
     const timer = window.setTimeout(() => {
