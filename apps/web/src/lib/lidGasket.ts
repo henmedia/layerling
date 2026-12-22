@@ -43,6 +43,8 @@ const GROOVE_OVERCUT = 1;
 const SLOPE_STEP = 0.2;
 /** How far the thickened rim goes into the wall, so the two join instead of only touching, in mm. */
 const JOIN = 0.05;
+/** Vertical overlap between stacked rim slabs, so Manifold avoids coplanar-face union degeneracies, in mm. */
+const SLAB_OVERLAP = 0.005;
 /** A gap narrower than twice this is rounding, not a wall that is too thin, in mm. */
 const HAIR = 0.02;
 /** A second piece of the field this large, as a share of the largest, is a second room and not a scrap in a corner. */
@@ -91,6 +93,7 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
   outline: CrossSection;
   opening: CrossSection;
   openAt: (z: number) => CrossSection;
+  outlineAt?: (z: number) => CrossSection;
   through: CrossSection | null;
   keepClear: readonly { centre: readonly [number, number]; radius: number }[];
   top: number;
@@ -109,9 +112,17 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
   const grown = (area: CrossSection, by: number) => keep(area.offset(by, "Round", 2, 64));
   const counts = (area: CrossSection) => area.area() > 1e-6 && grown(area, -HAIR).area() > 1e-6;
   const need = lidGasketRim(measures.width);
+  // On a body whose outer wall leans inward below the rim, keep the groove inside the narrowest outline down to its floor.
+  let grooveOutline = outline;
+  if (given.outlineAt) {
+    const lowOutline = given.outlineAt(top - measures.depth);
+    if (counts(keep(outline.subtract(lowOutline)))) {
+      grooveOutline = keep(outline.intersect(lowOutline));
+    }
+  }
 
   // How thick the outer wall is all round, up to where the groove would sit in its middle anyway.
-  const solidTo = (inset: number) => !counts(keep(keep(outline.subtract(grown(outline, -inset))).intersect(given.opening)));
+  const solidTo = (inset: number) => !counts(keep(keep(grooveOutline.subtract(grown(grooveOutline, -inset))).intersect(given.opening)));
   let inset = LID_GASKET_WALL;
   if (solidTo(need)) {
     let low = need;
@@ -126,7 +137,7 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
 
   // What the groove runs round: the outline taken in, less the places it passes on the inside, its corners rounded so the
   // ring lies in them without a kink. Only the largest piece counts: a pocket cuts off a scrap in its corner.
-  let field = grown(outline, -inset);
+  let field = grown(grooveOutline, -inset);
   if (given.keepClear.length) {
     const places = given.keepClear.map(({ centre, radius }) => keep(keep(runtime.CrossSection.circle(radius, 64)).translate([centre[0], centre[1]])));
     field = keep(field.subtract(keep(runtime.CrossSection.union(places))));
@@ -148,25 +159,52 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
   if (counts(missing)) {
     if (given.through && counts(keep(given.through.subtract(core)))) return { error: "gasketNoRoom" };
     const levels: ManifoldSolid[] = [];
-    // At each height what is open there is filled up to `edge`; the wall may lean or have a ledge.
-    const fill = (edge: CrossSection, at: number, low: number, high: number) => {
-      const open = given.openAt(at);
+    const rimSample = Math.min(top, top - Math.min(0.3, (top - bottom) * 0.02));
+    const sampleOpen = (z: number) => given.openAt(Math.max(bottom + 0.01, Math.min(z, rimSample)));
+    const differs = (a: CrossSection, b: CrossSection) => counts(keep(a.subtract(b))) || counts(keep(b.subtract(a)));
+    // At each height what is open there is filled up to `edge`; on a leaning wall `open` spans both ends of the step
+    // so the slab stays embedded across the whole step, clipped to the body's outer contour so it never pokes outside.
+    const fill = (edge: CrossSection, low: number, high: number, topOpen: CrossSection, botOpen: CrossSection) => {
+      const leans = topOpen !== botOpen && differs(topOpen, botOpen);
+      const hiZ = Math.min(high - 0.01, rimSample);
+      const loZ = Math.max(low + 0.01, bottom + 0.01);
+      const spanTop = leans ? sampleOpen(hiZ) : topOpen;
+      const open = leans ? keep(spanTop.add(botOpen)) : topOpen;
       if (!counts(keep(open.subtract(edge)))) return false;
-      const section = keep(grown(open, JOIN).subtract(edge));
-      levels.push(prism(section, low, high));
+      let outerSpan = grown(open, JOIN);
+      if (leans && given.outlineAt) {
+        const clip = keep(given.outlineAt(hiZ).intersect(given.outlineAt(loZ)));
+        outerSpan = keep(outerSpan.intersect(clip));
+      }
+      const section = keep(outerSpan.subtract(edge));
+      if (!counts(section)) return false;
+      const hi = levels.length ? Math.min(top, high + SLAB_OVERLAP) : high;
+      levels.push(prism(section, low, hi));
       return true;
     };
-    // Upright, cut at a few heights, so that it follows a wall that leans.
-    const steps = Math.max(1, Math.ceil((top - uprightLow) / 0.5));
-    for (let step = 0; step < steps; step += 1) {
-      const high = top - ((top - uprightLow) * step) / steps;
-      const low = top - ((top - uprightLow) * (step + 1)) / steps;
-      fill(core, step === 0 ? Math.min(high, top - Math.min(0.3, (top - bottom) * 0.02)) : (low + high) / 2, low, high);
+    // Upright: one prism where the wall is vertical, cut at steps where it leans.
+    const rimOpen = sampleOpen(rimSample);
+    const uprightBot = sampleOpen(Math.max(bottom + 0.01, uprightLow + 0.01));
+    if (!differs(rimOpen, uprightBot)) {
+      fill(core, uprightLow, top, rimOpen, uprightBot);
+    } else {
+      const steps = Math.max(1, Math.ceil((top - uprightLow) / 0.5));
+      let prev = rimOpen;
+      for (let step = 0; step < steps; step += 1) {
+        const high = top - ((top - uprightLow) * step) / steps;
+        const low = top - ((top - uprightLow) * (step + 1)) / steps;
+        const next = sampleOpen(Math.max(bottom + 0.01, low + 0.01));
+        fill(core, low, high, prev, next);
+        prev = next;
+      }
     }
     let back = SLOPE_STEP;
+    let prevOpen = uprightBot;
     for (let high = uprightLow; high > bottom + 1e-6; high -= SLOPE_STEP, back += SLOPE_STEP) {
       const low = Math.max(bottom, high - SLOPE_STEP);
-      if (!fill(grown(core, back), (low + high) / 2, low, high)) break;
+      const nextOpen = sampleOpen(Math.max(bottom + 0.01, low + 0.01));
+      if (!fill(grown(core, back), low, high, prevOpen, nextOpen)) break;
+      prevOpen = nextOpen;
     }
     if (levels.length) rim = keep(runtime.Manifold.union(levels));
     let wall = 0;

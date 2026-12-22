@@ -5126,6 +5126,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let magnetCentres: Point[] = [];
     let posts: ManifoldSolid | null = null;
     let postParts: MagnetPostPart[] = [];
+    let postFootprint: CrossSection | null = null;
+    let postFoot: number | null = null;
+    let postMeshUp: ManifoldSolid | null = null;
     if (options.magnets || screws) {
       if (screws && options.thickness < lidThicknessForCornerScrews(options) - 1e-9) return { error: { code: "cornerScrewsThinLid", thickness: lidThicknessForCornerScrews(options) } };
       if (!screws && options.thickness < lidThicknessForMagnets(options) - 1e-9) return { error: { code: "magnetsThinLid", thickness: lidThicknessForMagnets(options) } };
@@ -5170,6 +5173,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         // body that only draws in at its foot (a Gridfinity bin) has its posts stand on the floor above that.
         const foot = exactInside ? magnetPostFoot(up, column, hull, box.min[2], top, pocketDepth, created) : null;
         if (foot !== null) {
+          postFootprint = footprint;
+          postFoot = foot;
           const toScene = ([x, y]: Point) => ({ x, z: -y });
           postParts = pieces.flatMap(({ centre, square }) => [
             { kind: "cylinder" as const, ...toScene(centre), elevation: foot, height: top - foot, width: 2 * reach, depth: 2 * reach, rotation: 0 },
@@ -5179,7 +5184,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           ]);
         } else {
           const within = keep(created, column.intersect(hull));
-          if (!within.isEmpty()) posts = keep(created, within.transform(UP_TO_SCENE));
+          if (!within.isEmpty()) {
+            postMeshUp = within;
+            posts = keep(created, within.transform(UP_TO_SCENE));
+          }
         }
       }
     }
@@ -5190,10 +5198,14 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (options.gasket) {
       const openAt = (z: number) => {
         const cut = keep(created, up.slice(z));
-        return keep(created, filled(runtime, cut, created).subtract(cut));
+        let open = keep(created, filled(runtime, cut, created).subtract(cut));
+        if (postFootprint && postFoot !== null && z >= postFoot - 1e-6) open = keep(created, open.subtract(postFootprint));
+        else if (postMeshUp) open = keep(created, open.subtract(keep(created, postMeshUp.slice(z))));
+        return open;
       };
+      const outlineAt = (z: number) => filled(runtime, keep(created, up.slice(z)), created);
       const solids = lidGasketSolids(runtime, {
-        outline, opening, openAt, through: through?.area ?? null, top, bottom: box.min[2],
+        outline, opening, openAt, outlineAt, through: through?.area ?? null, top, bottom: box.min[2],
         keepClear: magnetCentres.map((centre) => ({ centre, radius: pocketRadius + (screws ? screws.wall : MAGNET_WALL) })),
         measures: { width: options.gasketWidth, depth: options.gasketDepth, rise: options.gasketRise },
       }, created);
