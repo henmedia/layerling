@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, thirty-second pass, part 6 (guide and texts):** The guide says in all languages what the level by level hollowing can leave open, that the socket of a Toslink or D-Sub 9 group can be changed and that an adapter is a mesh, and it names the arrow and the new port openings where all shapes are listed; the descriptions for AI assistants say the same.
+
 ### Shapes
 
 - **Adapter between two bodies (PR #2967 by @marcus040473):** A new tool in the Connect group, next to Hull: select two bodies with room between them, and **Adapter** makes a body of its own from the outline of the end of the one to the outline of the end of the other, a round port onto a square duct, a gear onto a shaft or an elbow from a top to a side. Both bodies stay as they are. The window finds the two facing ends (another side can be picked for each), shows the adapter live, and sets it filled, with a passage and a wall, or with a passage from opening to opening, straight or smooth, and how far it reaches into the bodies. Also through MCP (`layerling_make_adapter`). An adapter is a mesh, like a hull: a STEP export takes it when it has flat faces (a square end to a square end) and otherwise leaves it out and says so.
