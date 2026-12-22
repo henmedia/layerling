@@ -1081,7 +1081,7 @@ export function SketchWorkspace({
   useEffect(() => {
     setSelectedHandle(null);
   }, [selected, tool]);
-  const lastPointerRef = useRef<{ clientX: number; clientY: number; altKey?: boolean } | null>(null);
+  const lastPointerRef = useRef<{ clientX: number; clientY: number; altKey?: boolean; shiftKey?: boolean } | null>(null);
   // True while arrow keys are steering the next drawing point (#2526); moving the pointer hands control back.
   const keyboardCursorRef = useRef(false);
   /** The last press on a line with Select; a second one on the same spot is a double click (#593). */
@@ -2243,15 +2243,18 @@ export function SketchWorkspace({
   }, [wheelDragKey, drawingFrom?.x, drawingFrom?.z, tool]);
   // Z held swaps what the wheel does (wheelNudgesSketch): a drag zooms with it, a line being drawn gets a fine step.
   const zHeldRef = useRef(false);
+  const zCodeRef = useRef("");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (pressedKey(event) !== "z") return;
       if (event.type === "keyup") {
-        zHeldRef.current = false;
+        // With Option held a Mac names another sign when Z is let go, so the key's place counts as well.
+        if (pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
         return;
       }
+      if (pressedKey(event) !== "z") return;
       if (event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229 || isTypingTarget(event.target)) return;
       zHeldRef.current = true;
+      zCodeRef.current = event.code;
     };
     const release = () => {
       zHeldRef.current = false;
@@ -2313,6 +2316,20 @@ export function SketchWorkspace({
     return true;
   };
 
+  // The view zooms or slides under a still pointer while a line is being drawn: the end of the line is worked out
+  // again, so it shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly,
+  // and the reach of the snapping changes with the zoom (#2975).
+  useLayoutEffect(() => {
+    const pointer = lastPointerRef.current;
+    if (!drawingFrom || !pointer || keyboardCursorRef.current) return;
+    const point = pointFromEvent(pointer);
+    if (!point) return;
+    const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey));
+    wheelBaseRef.current = base;
+    setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the view; the pointer and the keys have their own handlers
+  }, [view]);
+
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
     if (event.button === 1) {
@@ -2329,6 +2346,9 @@ export function SketchWorkspace({
       capturePointer(event.currentTarget, event.pointerId);
       const startPoint = withDrawingNudge(activePoint ? drawTowards(activePoint, event, point, event.shiftKey) : point);
       startPointerAction(event, { kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
+      // The step belonged to the line; the handle dragged out next starts without it.
+      wheelNudgeRef.current = 0;
+      wheelBaseRef.current = null;
     } else if (tool === "select" || (tool === "erase" && onEraseMany)) {
       if (canHoverBend && event.altKey && !event.shiftKey) {
         const raw = unsnappedPointFromEvent(event);
@@ -2376,7 +2396,7 @@ export function SketchWorkspace({
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const prevPointer = lastPointerRef.current;
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
-    lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
+    lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey, shiftKey: event.shiftKey };
     if (altHeld !== event.altKey) setAltHeld(event.altKey);
     if (!pointerAction) updateBendHover(event, event.target);
     else if (bendHover) setBendHover(null);
@@ -3001,6 +3021,7 @@ export function SketchWorkspace({
     const syncShiftConstrain = (shiftKey: boolean, lock = axisLock) => {
       const pointer = lastPointerRef.current;
       if (!pointer) return;
+      pointer.shiftKey = shiftKey;
       const point = pointFromEvent(pointer);
       if (!point) return;
       if (!keyboardCursorRef.current) {
@@ -3038,7 +3059,7 @@ export function SketchWorkspace({
         setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, fromCenter: altKey } : prev);
       }
       if (lastPointerRef.current) {
-        const nextPointer = { clientX: lastPointerRef.current.clientX, clientY: lastPointerRef.current.clientY, altKey };
+        const nextPointer = { clientX: lastPointerRef.current.clientX, clientY: lastPointerRef.current.clientY, altKey, shiftKey };
         lastPointerRef.current = nextPointer;
         if (altKey) updateBendHoverRef.current(nextPointer);
         else setBendHover(null);
