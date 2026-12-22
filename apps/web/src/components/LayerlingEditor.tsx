@@ -115,7 +115,7 @@ import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLeng
 import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
-import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -17920,6 +17920,14 @@ export function LayerlingEditor({
   const choosePortPresetWithScrewHoles = useCallback((patch: Partial<WorkplaneShape>) => {
     const port = selectedShapes.length === 1 ? selectedShape : null;
     if (!port || bodyLocked(port) || !shapesRef.current.some((shape) => shape.id === port.id)) return;
+    // The socket's group (D-Sub 9, Toslink) selected: its panel shows the opening's settings (#2950), and a change
+    // builds it again - with the new socket's screw holes, or as the opening alone.
+    if (port.kind !== "port") {
+      const changed = changedPortOfScrewHoleGroup(port, patch);
+      if (!changed) return;
+      commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape)), changed.id);
+      return;
+    }
     const group = portWithScrewHolesGroup(canonicalizeShape({ ...port, ...patch }));
     if (!group) return;
     commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? group : shape)), group.id, t("status.portScrewHolesAdded"));
@@ -31056,7 +31064,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
-          onPortPresetWithScrewHoles={selectedShapes.length === 1 && selectedShape?.kind === "port" && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
+          onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

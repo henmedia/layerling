@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
-import { portScrewHoleShapes, portWithScrewHolesGroup, screwHolesOfPort } from "@/lib/editorPortScrewHoles";
+import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portScrewHoleShapes, portWithScrewHolesGroup, screwHolesOfPort } from "@/lib/editorPortScrewHoles";
+import { groupedShape } from "@/lib/editorBooleans";
 import { PORT_PRESET_ORDER, PORT_PRESETS, maxPortCorner, portPresetFor, portPresetSize, portScrewHoles, type PortPreset } from "@/lib/portGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -121,5 +122,52 @@ describe("the Toslink's screw hole", () => {
     expect(group.elevation).toBeCloseTo(2, 6);
     expect(portWithScrewHolesGroup(port("dsub9"))!.name).toBe("D-Sub 9");
     expect(portWithScrewHolesGroup(port("button22"))).toBeNull();
+  });
+});
+
+describe("a socket's group with its screw holes keeps the opening's settings", () => {
+  it("finds the opening inside a Toslink or D-Sub group, where it stands", () => {
+    for (const key of ["toslink", "dsub9"] as PortPreset[]) {
+      const opening = port(key, { x: 10, z: -4, elevation: 2 });
+      const inside = portOfScrewHoleGroup(portWithScrewHolesGroup(opening)!)!;
+      expect(inside, key).not.toBeNull();
+      expect(inside.kind).toBe("port");
+      expect(portPresetFor(inside.width ?? inside.size, inside.height, inside.cornerFillet, inside.portProfile), key).toBe(key);
+      expect(inside.x).toBeCloseTo(10, 6);
+      expect(inside.z).toBeCloseTo(-4, 6);
+      expect(inside.elevation ?? 0).toBeCloseTo(2, 6);
+    }
+  });
+
+  it("is nothing for other groups", () => {
+    const a = { ...port("button22"), hole: true };
+    const b = { ...port("button12", { x: 30 }), hole: true };
+    expect(portOfScrewHoleGroup(groupedShape([a, b]))).toBeNull();
+    expect(portOfScrewHoleGroup(port("toslink"))).toBeNull();
+    expect(portOfScrewHoleGroup({ ...portWithScrewHolesGroup(port("toslink"))!, locked: true })).toBeNull();
+  });
+
+  it("another socket chosen: the opening alone where it stood, without the screw hole", () => {
+    const group = portWithScrewHolesGroup(port("toslink", { x: 10, z: -4, elevation: 2 }))!;
+    const size = portPresetSize("button22");
+    const changed = changedPortOfScrewHoleGroup(group, { width: size.width, size: size.width, height: size.height, cornerFillet: size.corner, portProfile: size.profile })!;
+    expect(changed.kind).toBe("port");
+    expect(changed.groupedShapes).toBeUndefined();
+    expect(changed.hole).toBe(true);
+    expect(portPresetFor(changed.width ?? changed.size, changed.height, changed.cornerFillet, changed.portProfile)).toBe("button22");
+    expect(changed.x).toBeCloseTo(10, 6);
+  });
+
+  it("D-Sub chosen in a Toslink group: a D-Sub group with its two holes; extra room keeps the Toslink and its hole", () => {
+    const group = portWithScrewHolesGroup(port("toslink"))!;
+    const dsub = portPresetSize("dsub9");
+    const asDsub = changedPortOfScrewHoleGroup(group, { width: dsub.width, size: dsub.width, height: dsub.height, cornerFillet: dsub.corner, portProfile: dsub.profile })!;
+    expect(asDsub.name).toBe("D-Sub 9");
+    expect(asDsub.groupedShapes).toHaveLength(3);
+    const roomy = portPresetSize("toslink", 0.3);
+    const grown = changedPortOfScrewHoleGroup(group, { width: roomy.width, size: roomy.width, height: roomy.height, cornerFillet: roomy.corner, portClearance: 0.3 })!;
+    expect(grown.name).toBe("Toslink");
+    expect(grown.groupedShapes).toHaveLength(2);
+    expect(portOfScrewHoleGroup(grown)!.portClearance).toBe(0.3);
   });
 });

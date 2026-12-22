@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { groupedShape, quaternionForShape } from "@/lib/editorBooleans";
+import { groupedShape, quaternionForShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { createLocalId } from "@/lib/localIds";
 import { normalizePortClearance, PORT_SCREW_HOLE_GROUP_NAMES, portPresetFor, portScrewHoles } from "@/lib/portGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -64,4 +64,36 @@ export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | 
   const { preset } = portPresetOf(port);
   const group = groupedShape([{ ...port, hole: true }, ...holes]);
   return group ? canonicalizeShape({ ...group, name: (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9" }) : null;
+}
+
+/**
+ * The opening inside a socket's group with its screw holes (a D-Sub 9 or a Toslink as the socket list
+ * makes it), where it stands: its panel shows the opening's settings, so the socket can be changed as
+ * on any other opening. Null for anything else - a group changed so that its parts no longer are the
+ * socket's opening and its holes, a locked one, or a bundle.
+ */
+export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): WorkplaneShape | null {
+  // An opening and its one or two screw holes: two or three parts, nothing else.
+  const count = group?.groupedShapes?.length ?? 0;
+  if (!group || count < 2 || count > 3 || group.locked || (group.groupOperation ?? "group") !== "group") return null;
+  const parts = restoreGroupedChildren(group);
+  const [port, ...rest] = parts;
+  if (!port || port.kind !== "port" || !port.hole || rest.some((part) => part.kind !== "port" || !part.hole)) return null;
+  const holes = portScrewHoleShapes(port);
+  if (!holes.length || holes.length !== rest.length) return null;
+  const close = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+  const matches = holes.every((hole) => rest.some((part) => close(part.x, hole.x) && close(part.z, hole.z) && close(part.elevation ?? 0, hole.elevation ?? 0) && close(part.width ?? part.size, hole.width ?? hole.size) && close(part.height, hole.height)));
+  return matches ? port : null;
+}
+
+/**
+ * The opening of a socket's group changed in its panel: as a group again with the new socket's screw
+ * holes, or the opening alone when the socket has none (or its size was changed by hand).
+ */
+export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape | null {
+  const port = portOfScrewHoleGroup(group);
+  if (!port) return null;
+  const next = canonicalizeShape({ ...port, ...patch, hole: true });
+  const regrouped = portWithScrewHolesGroup(next);
+  return regrouped ? canonicalizeShape({ ...regrouped, color: group.color }) : canonicalizeShape({ ...next, color: group.color });
 }
