@@ -493,7 +493,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -603,6 +603,16 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.topRadius = optionalShapeNumber(source.topRadius, fallbackEntry?.topRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       // 0 is a cone on its tip (MCP, scripts): raised to 0.01 its top radius was read as 1000 times the base's.
       entry.baseRadius = optionalShapeNumber(source.baseRadius, fallbackEntry?.baseRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+    }
+    if (kind === "arrow") {
+      const style = source.arrowStyle ?? fallbackEntry?.arrowStyle;
+      entry.arrowStyle = style === "curved" || style === "straight" ? style : undefined;
+      entry.arrowShaft = optionalShapeNumber(source.arrowShaft, fallbackEntry?.arrowShaft, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.arrowHead = optionalShapeNumber(source.arrowHead, fallbackEntry?.arrowHead, 0.5, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.arrowHeadWidth = optionalShapeNumber(source.arrowHeadWidth, fallbackEntry?.arrowHeadWidth, 0.2, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.arrowAngle = optionalShapeNumber(source.arrowAngle, fallbackEntry?.arrowAngle, 10, 340);
+      entry.arrowDouble = typeof source.arrowDouble === "boolean" ? source.arrowDouble : fallbackEntry?.arrowDouble;
+      entry.arrowReverse = typeof source.arrowReverse === "boolean" ? source.arrowReverse : fallbackEntry?.arrowReverse;
     }
     if (kind === "keyhole") {
       entry.keyholeShank = optionalShapeNumber(source.keyholeShank, fallbackEntry?.keyholeShank, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);

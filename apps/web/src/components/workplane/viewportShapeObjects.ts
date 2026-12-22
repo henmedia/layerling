@@ -42,6 +42,7 @@ import { createVaseGeometry, fittedVaseMesh } from "@/lib/vaseShape";
 import { vaseDraftBuild, vaseDraftBuildChangeCount, vaseSettingsKey } from "@/lib/vaseSettings";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
 import { createKeyholeGeometry } from "@/lib/keyholeShape";
+import { createArrowGeometry } from "@/lib/arrowShape";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -414,6 +415,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     curvedConeBend: shape.curvedConeBend,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
+    arrowStyle: shape.arrowStyle,
+    arrowShaft: shape.arrowShaft,
+    arrowHead: shape.arrowHead,
+    arrowHeadWidth: shape.arrowHeadWidth,
+    arrowAngle: shape.arrowAngle,
+    arrowDouble: shape.arrowDouble,
+    arrowReverse: shape.arrowReverse,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -1228,6 +1236,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     curvedConeBend: shape.curvedConeBend,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
+    arrowStyle: shape.arrowStyle,
+    arrowShaft: shape.arrowShaft,
+    arrowHead: shape.arrowHead,
+    arrowHeadWidth: shape.arrowHeadWidth,
+    arrowAngle: shape.arrowAngle,
+    arrowDouble: shape.arrowDouble,
+    arrowReverse: shape.arrowReverse,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -3822,6 +3837,9 @@ export function createShapeObject(
     case "teardrop":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTeardropGeometry({ width, depth, height, sides: roundSideCount(shape.sides, width, depth) })), material, shape);
       break;
+    case "arrow":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createArrowGeometry({ width, depth, height, arrowStyle: shape.arrowStyle, arrowShaft: shape.arrowShaft, arrowHead: shape.arrowHead, arrowHeadWidth: shape.arrowHeadWidth, arrowAngle: shape.arrowAngle, arrowDouble: shape.arrowDouble, arrowReverse: shape.arrowReverse })), material, shape);
+      break;
     case "keyhole":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createKeyholeGeometry({ width, depth, height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip, sides: roundSideCount(shape.sides, width, width) })), material, shape);
       break;
@@ -4844,7 +4862,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

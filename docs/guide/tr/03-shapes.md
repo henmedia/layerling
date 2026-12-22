@@ -55,6 +55,13 @@ Kütüphanedeki {{ui:shape.roof}}, bir düz kenarının üzerine yatmış ve kö
 
 {{ui:prop.polygonFlat}}, çokgeni yarım kenar kadar döndürür; böylece öne bir köşe yerine düz bir kenar bakar. Uzunluk ve genişlik çokgenin etrafındaki çerçeve üzerinden ölçülür: bir sekizgen normalde çerçeveye dört köşesiyle değer, bu yüzden her iki ölçü de köşeden köşeye okunur; anahtar açıkken dört düz kenarıyla değer ve her ikisi de bir anahtarın ağzı gibi düz kenardan düz kenara ölçülür. Bu durumda bir altıgenin düz kenarları sağda ve solda değil, önde ve arkada olur. Anahtarı açıp kapatmak gövdeyi olduğu gibi korur ve iki sayıyı buna göre günceller.
 
+## Ok
+
+{{ui:shape.arrow}}, bir yönü, örneğin bir düğmenin hangi tarafa döndüğünü gösteren düz bir ok şeklidir. Bir yüzeye yerleştirip diğer şekiller gibi kabartma veya gömme yapın.
+
+- Düz ok uzunluğu boyunca gösterir; {{ui:prop.arrowHeadWidth}} genişliğidir. Kavisli ok bir daire çevresinde saat yönünde ilerler: {{ui:prop.diameter}} ok başının dış kenarıdır, {{ui:prop.arrowAngle}} ne kadar döndüğünü belirler.
+- {{ui:prop.arrowShaft}} ve {{ui:prop.arrowHead}} biçimi belirler, {{ui:prop.arrowDouble}} ikinci bir uç ekler, {{ui:prop.arrowReverse}} ise kavisli okun yönünü tersine çevirir.
+
 ## Şeklin ayarları
 
 Bir şekil seçildiğinde ayarları hemen sağ tarafta görünür. En üstte adı yer alır; yanındaki kalem simgesi ({{ui:outliner.rename}}) yeni bir ad yazmanızı sağlar. [[Enter]] tuşu adı kaydeder, [[Esc]] iptal eder; adı boş bırakmak ise şeklin varsayılan adını geri getirir. Daha sağda bulunan asma kilit şekli yanlışlıkla taşımaya karşı kilitler, göz simgesi ise gizler; kilitli veya gizli bir şeklin düğmesi turuncu dolgulu görünür, böylece durumu bir bakışta görürsünüz. En soldaki ok, ayarları başlık çubuğuna kadar daraltır. Aşağıdaki kartlar başlıklarına tıklanarak açılıp kapanır ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} ve özel şekillerin kartları); layerling, sonraki şekil ve bir sonraki ziyaretiniz için hangilerini açık bıraktığınızı hatırlar.

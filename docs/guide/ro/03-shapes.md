@@ -55,6 +55,13 @@ La {{ui:shape.pyramid}}, {{ui:prop.length}} și {{ui:prop.width}} se adaptează 
 
 {{ui:prop.polygonFlat}} rotește poligonul cu jumătate de latură, astfel încât o latură plană să fie orientată spre față, în loc de un colț. Lungimea și lățimea se măsoară peste rama din jurul poligonului: un octogon o atinge în mod normal cu patru colțuri, deci ambele se citesc de la colț la colț; cu comutatorul pornit o atinge cu patru laturi plane, iar ambele se citesc de la latură la latură, măsura pe care o are o cheie fixă. Un hexagon are atunci laturile plane în față și în spate, în loc de stânga și dreapta. Comutatorul păstrează corpul așa cum este și schimbă odată cu el cele două numere.
 
+## Săgeată
+
+{{ui:shape.arrow}} este o săgeată plată care arată o direcție, de exemplu în ce parte se rotește un buton. Puneți-o pe o față și faceți-o în relief sau adâncită ca orice formă.
+
+- O săgeată dreaptă arată de-a lungul lungimii; {{ui:prop.arrowHeadWidth}} este lățimea ei. Una curbată merge în sens orar în jurul unui cerc: {{ui:prop.diameter}} este marginea exterioară a vârfului, {{ui:prop.arrowAngle}} cât de departe ajunge.
+- {{ui:prop.arrowShaft}} și {{ui:prop.arrowHead}} dau forma, {{ui:prop.arrowDouble}} adaugă un al doilea vârf, iar {{ui:prop.arrowReverse}} inversează sensul unei săgeți curbate.
+
 ## Setările formei
 
 De îndată ce o formă este selectată, setările ei apar în dreapta. Sus este numele; creionul de lângă el ({{ui:outliner.rename}}) te lasă să scrii unul nou. [[Enter]] îl păstrează, [[Esc]] anulează, iar un nume gol readuce numele implicit al formei. Mai spre dreapta, lacătul blochează forma împotriva mutării accidentale, iar ochiul o ascunde. Săgeata din extrema stângă strânge setările până la bara lor de titlu. Cardurile de dedesubt se deschid și se închid cu un clic pe titlul lor ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} și cardurile formelor speciale); layerling reține care au rămas deschise, pentru forma următoare și pentru următoarea vizită.

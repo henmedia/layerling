@@ -55,6 +55,13 @@ Il {{ui:shape.cylinder}} si può tagliare allo stesso modo: sotto i 360° l'{{ui
 
 {{ui:prop.polygonFlat}} ruota il poligono di mezzo lato, così davanti c'è un lato piatto invece di un angolo. Lunghezza e larghezza si misurano sul riquadro attorno al poligono: un ottagono normalmente lo tocca con quattro angoli, quindi entrambe le misure vanno da angolo ad angolo; con l'interruttore attivo lo tocca con quattro lati piatti ed entrambe vanno da lato a lato, la misura della chiave. Un esagono ha allora i lati piatti davanti e dietro invece che a sinistra e a destra. Cambiando l'interruttore il corpo resta com'è e i due numeri cambiano con esso.
 
+## Freccia
+
+{{ui:shape.arrow}} è una freccia piatta che indica una direzione, per esempio da che parte gira una manopola. Appoggiala su una faccia e mettila in rilievo o incassata come qualsiasi forma.
+
+- Una freccia dritta punta lungo la sua lunghezza; {{ui:prop.arrowHeadWidth}} è la sua larghezza. Una freccia curva gira in senso orario attorno a un cerchio: {{ui:prop.diameter}} è il bordo esterno della punta, {{ui:prop.arrowAngle}} quanto percorre.
+- {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} ne definiscono la forma, {{ui:prop.arrowDouble}} aggiunge una seconda punta e {{ui:prop.arrowReverse}} inverte il verso di una freccia curva.
+
 ## Le impostazioni della forma
 
 Quando selezioni una forma, le sue impostazioni appaiono a destra. In alto c’è il nome; la matita accanto ({{ui:outliner.rename}}) permette di modificarlo. [[Enter]] conferma il nuovo nome, [[Esc]] annulla e, se il campo è vuoto, viene ripristinato il nome predefinito della forma. Più a destra, il lucchetto impedisce spostamenti accidentali e l’occhio nasconde la forma; una forma bloccata o nascosta mostra il relativo pulsante riempito di arancione, così vedi lo stato a colpo d’occhio. La freccia all’estrema sinistra comprime le impostazioni lasciando visibile solo la barra del titolo. Puoi aprire e chiudere i riquadri sottostanti facendo clic sui titoli ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} e i riquadri delle forme speciali). layerling ricorda quali hai lasciato aperti, per le forme successive e per la prossima visita.

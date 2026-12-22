@@ -55,6 +55,13 @@ Pri obliki {{ui:shape.pyramid}} se ob spremembi {{ui:prop.sides}} prilagodita tu
 
 {{ui:prop.polygonFlat}} zasuka mnogokotnik za pol stranice, tako da je spredaj ravna stranica namesto vogala. Dolžina in širina se merita na okvirju okoli mnogokotnika: osemkotnik se ga sicer dotika s štirimi vogali, zato obe meri tečeta od vogala do vogala; z vklopljenim stikalom se ga dotika s štirimi ravnimi stranicami in obe meri tečeta od stranice do stranice, kar je mera ključa. Šestkotnik ima nato ravni stranici spredaj in zadaj namesto levo in desno. Ob preklopu ostane telo takšno, kot je, številki pa se spremenita z njim.
 
+## Puščica
+
+{{ui:shape.arrow}} je ploska puščica, ki kaže smer, na primer v katero stran se vrti gumb. Položite jo na ploskev in jo naredite izbočeno ali poglobljeno kot vsako obliko.
+
+- Ravna puščica kaže vzdolž svoje dolžine; {{ui:prop.arrowHeadWidth}} je njena širina. Ukrivljena teče po krogu v smeri urnega kazalca: {{ui:prop.diameter}} je zunanji rob konice, {{ui:prop.arrowAngle}} pa pove, kako daleč sega.
+- {{ui:prop.arrowShaft}} in {{ui:prop.arrowHead}} določata obliko, {{ui:prop.arrowDouble}} doda drugo konico, {{ui:prop.arrowReverse}} pa obrne smer ukrivljene puščice.
+
 ## Nastavitve oblike
 
 Ko je oblika izbrana, se desno pokažejo njene nastavitve. Čisto na vrhu je ime; s svinčnikom ob njem ({{ui:outliner.rename}}) vpišeš novo. [[Enter]] ga sprejme, [[Esc]] prekine, prazno ime pa vrne privzeto ime oblike. Bolj desno ključavnica zaklene obliko pred nehotenim premikanjem in oko jo skrije. Puščica čisto levo zloži nastavitve do naslovne vrstice. Kartice pod tem se odprejo in zaprejo s klikom na njihov naslov ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} in kartice posebnih oblik); layerling si zapomni, katere si pustil odprte, za naslednjo obliko in naslednji obisk.

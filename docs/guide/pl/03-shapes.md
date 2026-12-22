@@ -55,6 +55,13 @@ W kształcie {{ui:shape.pyramid}} po zmianie {{ui:prop.sides}} dopasowują się 
 
 {{ui:prop.polygonFlat}} obraca wielokąt o pół boku, tak że z przodu jest płaski bok zamiast narożnika. Długość i szerokość mierzy się na ramce wokół wielokąta: ośmiokąt zwykle dotyka jej czterema narożnikami, więc oba wymiary biegną od narożnika do narożnika; po włączeniu przełącznika dotyka jej czterema płaskimi bokami i oba wymiary biegną od boku do boku, czyli jak rozmiar klucza. Sześciokąt ma wtedy płaskie boki z przodu i z tyłu zamiast po lewej i prawej. Przy przełączeniu bryła zostaje taka, jaka jest, a obie liczby zmieniają się razem z nią.
 
+## Strzałka
+
+{{ui:shape.arrow}} to płaska strzałka pokazująca kierunek, na przykład w którą stronę obraca się pokrętło. Połóż ją na ścianie bryły i zrób wypukłą albo wpuszczoną jak każdy kształt.
+
+- Prosta strzałka wskazuje wzdłuż swojej długości; {{ui:prop.arrowHeadWidth}} to jej szerokość. Zakrzywiona biegnie zgodnie z ruchem wskazówek zegara po okręgu: {{ui:prop.diameter}} to zewnętrzna krawędź grotu, a {{ui:prop.arrowAngle}} — jak daleko sięga.
+- {{ui:prop.arrowShaft}} i {{ui:prop.arrowHead}} określają kształt, {{ui:prop.arrowDouble}} dodaje drugi grot, a {{ui:prop.arrowReverse}} odwraca kierunek zakrzywionej strzałki.
+
 ## Ustawienia kształtu
 
 Gdy tylko kształt jest zaznaczony, po prawej pojawiają się jego ustawienia. Na górze jest nazwa, a ołówek obok niej ({{ui:outliner.rename}}) pozwala wpisać nową. [[Enter]] ją zachowuje, [[Esc]] anuluje, a pusta nazwa przywraca domyślną nazwę kształtu. Dalej po prawej kłódka blokuje kształt przed przypadkowym przesunięciem, a oko go ukrywa. Strzałka po lewej zwija ustawienia do samego paska tytułu. Karty poniżej rozwijają się i zwijają kliknięciem ich tytułu ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} i karty kształtów specjalnych). layerling pamięta, które zostawiłeś otwarte, dla następnego kształtu i następnej wizyty.

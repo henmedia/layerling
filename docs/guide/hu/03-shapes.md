@@ -55,6 +55,13 @@ A {{ui:shape.polygon}} alakzatnak van egy {{ui:prop.cornerFillet}} csúszkája a
 
 A {{ui:prop.polygonFlat}} fél oldallal elforgatja a sokszöget, így elöl sarok helyett lapos oldal áll. A hosszúságot és a szélességet a sokszög körüli kereten mérjük: a nyolcszög egyébként négy sarkával ér hozzá, így mindkét méret saroktól sarokig tart; bekapcsolt kapcsolóval négy lapos oldalával ér hozzá, és mindkét méret laptól lapig tart, ez a kulcsnyílás. A hatszög lapos oldalai ekkor elöl és hátul vannak, nem bal és jobb oldalon. Átkapcsoláskor a test változatlan marad, a két szám pedig vele együtt változik.
 
+## Nyíl
+
+A {{ui:shape.arrow}} lapos nyíl, amely irányt mutat, például hogy merre forog egy gomb. Helyezze egy lapra, és tegye kiemelkedővé vagy süllyesztetté, mint bármely alakzatot.
+
+- Az egyenes nyíl a hossza mentén mutat; a {{ui:prop.arrowHeadWidth}} a szélessége. Az ívelt nyíl az óramutató járásával megegyezően fut egy körön: a {{ui:prop.diameter}} a hegy külső széle, a {{ui:prop.arrowAngle}} azt adja meg, meddig ér.
+- A {{ui:prop.arrowShaft}} és a {{ui:prop.arrowHead}} az alakot határozza meg, a {{ui:prop.arrowDouble}} második hegyet ad, a {{ui:prop.arrowReverse}} pedig megfordítja az ívelt nyíl irányát.
+
 ## Az alakzat beállításai
 
 Amint egy alakzat ki van jelölve, jobbra megjelennek a beállításai. Legfelül van a neve; a mellette lévő ceruzával ({{ui:outliner.rename}}) újat gépelhetsz. Az [[Enter]] megtartja, az [[Esc]] elveti, egy üres név pedig visszahozza az alakzat alapértelmezett nevét. Jobbrább a lakat zárolja az alakzatot a véletlen elmozdítás ellen, a szem pedig elrejti; a zárolt vagy elrejtett alakzat gombja narancssárgával van kitöltve, így egy pillantással látod az állapotát. A bal szélső nyíl a címsorukig összecsukja a beállításokat. Az alatta lévő kártyák a címükre kattintva nyílnak és csukódnak ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} és a különleges alakzatok kártyái); a layerling megjegyzi, melyeket hagytad nyitva, a következő alakzathoz és a következő látogatáshoz.

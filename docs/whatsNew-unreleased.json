@@ -58,5 +58,25 @@
     "guide": {
       "chapter": "view"
     }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Arrow shape",
+      "de": "Neue Form: Pfeil",
+      "da": "Ny form: pil"
+    },
+    "body": {
+      "en": "A flat arrow to show a direction, straight or curved round a circle, with one head or two, such as to mark which way a knob turns.",
+      "de": "Ein flacher Pfeil zeigt eine Richtung an: gerade oder im Kreis gebogen, mit einer oder zwei Spitzen, zum Beispiel um zu markieren, wohin sich ein Knopf dreht.",
+      "da": "En flad pil viser en retning: lige eller buet rundt om en cirkel, med en eller to spidser, for eksempel til at markere, hvilken vej en knap drejer."
+    },
+    "guide": {
+      "section": "arrow"
+    }
   }
 ]

@@ -204,6 +204,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],
   knurl: ["moletage", "moleté", "rändel", "rändelung"],
   teardrop: ["trou de larme", "tropfenbohrung", "larme"],
+  arrow: ["arrow", "direction", "pointer", "rotation", "turn", "indicator", "curved arrow", "double arrow", "pfeil", "richtung", "drehrichtung", "zeiger", "flèche", "fleche", "freccia", "flecha", "pil"],
   keyhole: ["keyhole", "keyhole slot", "hanger", "wall hanger", "wall mount", "picture hanger", "nail", "screw head", "schlüsselloch", "schluesselloch", "aufhänger", "aufhaenger", "aufhängung", "wandaufhängung", "nagel", "trou de serrure", "accroche"],
   port: ["usb", "usb-c", "usb c", "micro-usb", "hdmi", "mini hdmi", "micro hdmi", "displayport", "mini displayport", "rj45", "ethernet", "lan", "network", "netzwerk", "socket", "connector", "plug", "anschluss", "buchse", "stecker", "connecteur", "prise"],
   cone: ["kegel", "spitze"],

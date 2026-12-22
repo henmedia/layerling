@@ -55,6 +55,13 @@ Le {{ui:shape.polygon}} possède le curseur {{ui:prop.cornerFillet}} sous {{ui:p
 
 {{ui:prop.polygonFlat}} tourne le polygone d'un demi-côté : un côté plat se trouve à l'avant au lieu d'un coin. La longueur et la largeur se mesurent sur le cadre qui entoure le polygone : un octogone le touche d'ordinaire par quatre coins, les deux mesures vont donc de coin à coin ; avec l'interrupteur, il le touche par quatre côtés plats et les deux mesures vont de plat à plat, la cote sur plats d'une clé. Un hexagone a alors ses côtés plats devant et derrière au lieu de gauche et droite. En basculant l'interrupteur, le corps reste tel qu'il est et les deux nombres suivent.
 
+## Flèche
+
+{{ui:shape.arrow}} est une flèche plate qui montre une direction, par exemple le sens dans lequel tourne un bouton. Posez-la sur une face et mettez-la en relief ou en creux comme n’importe quelle forme.
+
+- Une flèche droite pointe dans le sens de sa longueur ; {{ui:prop.arrowHeadWidth}} est sa largeur. Une flèche courbe tourne dans le sens horaire autour d’un cercle : {{ui:prop.diameter}} est le bord extérieur de la pointe, {{ui:prop.arrowAngle}} indique jusqu’où elle va.
+- {{ui:prop.arrowShaft}} et {{ui:prop.arrowHead}} fixent sa forme, {{ui:prop.arrowDouble}} ajoute une seconde pointe et {{ui:prop.arrowReverse}} inverse le sens d’une flèche courbe.
+
 ## Les paramètres de la forme
 
 Dès qu'une forme est sélectionnée, ses réglages apparaissent à droite. En haut se trouve le nom ; le crayon à côté ({{ui:outliner.rename}}) permet d'en taper un nouveau. [[Enter]] le garde, [[Esc]] annule, et un nom vide ramène le nom par défaut de la forme. Plus à droite, le cadenas verrouille la forme contre les déplacements accidentels et l'œil la masque. La flèche tout à gauche replie les réglages jusqu'à leur barre de titre. Les cartes en dessous s'ouvrent et se ferment d'un clic sur leur titre ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} et les cartes des formes spéciales) ; layerling retient celles que vous avez laissées ouvertes, pour la forme suivante et la prochaine visite.

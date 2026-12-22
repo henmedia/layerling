@@ -55,6 +55,13 @@ Der {{ui:shape.polygon}} hat unter {{ui:prop.sides}} den Regler {{ui:prop.corner
 
 {{ui:prop.polygonFlat}} dreht den Mehrkant um eine halbe Seite, sodass vorn eine flache Seite statt einer Ecke liegt. Länge und Breite werden am Rahmen um den Mehrkant gemessen: Ein Achtkant berührt ihn sonst mit vier Ecken, beide Maße gehen also von Ecke zu Ecke; mit dem Schalter berührt er ihn mit vier flachen Seiten und beide Maße gehen von Fläche zu Fläche, die Schlüsselweite. Ein Sechskant hat seine flachen Seiten dann vorn und hinten statt links und rechts. Beim Umschalten bleibt der Körper, wie er ist, und die beiden Zahlen ziehen mit.
 
+## Pfeil
+
+{{ui:shape.arrow}} ist ein flacher Pfeil, der eine Richtung zeigt, etwa wohin sich ein Knopf dreht. Leg ihn auf eine Fläche und setze ihn erhaben oder vertieft ein wie jede Form.
+
+- Ein gerader Pfeil zeigt entlang seiner Länge; {{ui:prop.arrowHeadWidth}} ist seine Breite. Ein gebogener läuft im Uhrzeigersinn um einen Kreis: {{ui:prop.diameter}} ist der äußere Rand der Spitze, {{ui:prop.arrowAngle}} gibt an, wie weit er herumläuft.
+- {{ui:prop.arrowShaft}} und {{ui:prop.arrowHead}} bestimmen die Form, {{ui:prop.arrowDouble}} setzt eine zweite Spitze und {{ui:prop.arrowReverse}} dreht die Richtung eines gebogenen Pfeils um.
+
 ## Die Einstellungen der Form
 
 Sobald eine Form ausgewählt ist, erscheinen rechts ihre Einstellungen. Ganz oben steht der Name; über den Stift daneben ({{ui:outliner.rename}}) tippst du einen neuen ein. [[Enter]] übernimmt ihn, [[Esc]] bricht ab, und ein leerer Name bringt den Standardnamen der Form zurück. Weiter rechts schließt das Schloss die Form gegen versehentliches Verschieben ab, und das Auge blendet sie aus; ist eine Form gesperrt oder ausgeblendet, ist ihr Knopf orange gefüllt, sodass du den Zustand sofort siehst. Der Pfeil ganz links klappt die Einstellungen bis auf ihre Titelleiste ein. Die Karten darunter klappen mit einem Klick auf ihren Titel auf und zu ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} und die Karten der besonderen Formen); layerling merkt sich, welche du offen gelassen hast, für die nächste Form und den nächsten Besuch.

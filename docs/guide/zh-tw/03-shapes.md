@@ -55,6 +55,13 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:prop.polygonFlat}}將多邊形轉過半條邊，使朝前的是一條平邊而不是一個角。長度和寬度是在多邊形外圍的框上測量的：八邊形通常以四個角接觸這個框，因此兩個尺寸都是對角之間的距離；打開此開關後，它以四條平邊接觸這個框，兩個尺寸都是對邊之間的距離，也就是扳手的對邊寬度。六邊形的平邊這時在前後，而不是在左右。切換開關時，形體保持不變，兩個數值隨之改變。
 
+## 箭頭
+
+{{ui:shape.arrow}}是一個扁平的箭頭，用來指示方向，例如旋鈕往哪邊轉。把它放在面上，像其他形狀一樣做成凸起或凹陷即可。
+
+- 直線箭頭沿長度方向指示，{{ui:prop.arrowHeadWidth}}是它的寬度。弧形箭頭沿圓周順時針走向：{{ui:prop.diameter}}是箭頭尖端部分的外緣，{{ui:prop.arrowAngle}}決定它繞多遠。
+- {{ui:prop.arrowShaft}}和{{ui:prop.arrowHead}}決定外形，{{ui:prop.arrowDouble}}增加第二個箭頭，{{ui:prop.arrowReverse}}反轉弧形箭頭的方向。
+
 ## 形狀的設定
 
 選取形狀後，它的設定會立刻出現在右側。最上方是名稱，旁邊的鉛筆（{{ui:outliner.rename}}）可讓你輸入新名稱。按 [[Enter]] 保留，按 [[Esc]] 取消，名稱為空則還原形狀的預設名稱。再往右，掛鎖可鎖住形狀、避免誤移動，眼睛圖示則可隱藏它；鎖定或隱藏的形狀其按鈕會以橘色填滿，狀態一目了然。最左側的箭頭會把設定收合到只剩標題列。下方的卡片點擊標題即可展開與收起（{{ui:inspector.properties}}、{{ui:inspector.position}}、{{ui:inspector.rotation}}、{{ui:inspector.taper}}、{{ui:inspector.twist}} 以及特殊形狀的卡片）；layerling 會記住你留下哪些展開的卡片，下一個形狀與下次造訪都適用。

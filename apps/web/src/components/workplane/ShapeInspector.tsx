@@ -278,6 +278,7 @@ import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, sha
 import { sizesFirst } from "@/lib/shapePropertyOrder";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { keyholeMeasures, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
+import { arrowMeasures, arrowStylePatch, maxArrowHeadWidth, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT, normalizeArrowStyle } from "@/lib/arrowShape";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, ARCH_PART_SCALES, archPartProportionPatch, archPartScale, archPartScalePatch, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
 import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
@@ -1263,7 +1264,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -4403,6 +4404,52 @@ function getShapePropertiesWithAppLimits(
       },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       ...roundSideProperties(shape, width, width, onUpdate),
+    ];
+  }
+
+  if (shape.kind === "arrow") {
+    // Straight: the box is length x head width. Curved: the box is the circle it runs round, as the Sector's is (Discussion #2961).
+    const measures = arrowMeasures({ ...shape, width, depth });
+    const curved = measures.style === "curved";
+    const style: ShapePropertyConfig = {
+      type: "select",
+      id: "arrowStyle",
+      label: t("prop.arrowStyle"),
+      value: measures.style,
+      options: [{ value: "straight", label: t("arrow.straight") }, { value: "curved", label: t("arrow.curved") }],
+      onChange: (value) => {
+        const patch = arrowStylePatch({ ...shape, width, depth }, normalizeArrowStyle(value));
+        if (patch.width === undefined && patch.depth === undefined) return onUpdate(patch);
+        const nextWidth = patch.width ?? width;
+        const nextDepth = patch.depth ?? depth;
+        onUpdate({ ...patch, ...footprintPatch(nextWidth, nextDepth) }, { resizeAxis: "width" });
+      },
+    };
+    const shaft = { id: "arrowShaft", label: t("prop.arrowShaft"), value: measures.shaft, min: MIN_ARROW_SHAFT, max: Math.max(MIN_ARROW_SHAFT, measures.headWidth - 0.1), step: 0.1, onChange: (value: number) => onUpdate({ arrowShaft: value }) };
+    const head = { id: "arrowHead", label: t("prop.arrowHead"), value: measures.head, min: MIN_ARROW_HEAD, max: Math.max(MIN_ARROW_HEAD, curved ? ((width - measures.headWidth) / 2) * Math.PI / 2 : width), step: 0.1, onChange: (value: number) => onUpdate({ arrowHead: value }) };
+    const double: ShapePropertyConfig = { type: "toggle", id: "arrowDouble", label: t("prop.arrowDouble"), value: measures.double, onChange: (value) => onUpdate({ arrowDouble: value }) };
+    const height = { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 100, onChange: setHeight };
+    if (!curved) {
+      return [
+        style,
+        { id: "width", label: t("prop.length"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: setWidth },
+        { id: "depth", label: t("prop.arrowHeadWidth"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
+        height,
+        shaft,
+        head,
+        double,
+      ];
+    }
+    return [
+      style,
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: (value) => onUpdate(footprintPatch(value, value), { resizeAxis: "width" }) },
+      height,
+      { id: "arrowAngle", label: t("prop.arrowAngle"), value: measures.angle, min: MIN_ARROW_ANGLE, max: MAX_ARROW_ANGLE, step: 1, onChange: (value) => onUpdate({ arrowAngle: value }) },
+      shaft,
+      { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: measures.headWidth, min: 0.2, max: maxArrowHeadWidth(width), step: 0.1, onChange: (value) => onUpdate({ arrowHeadWidth: value }) },
+      head,
+      double,
+      { type: "toggle", id: "arrowReverse", label: t("prop.arrowReverse"), value: measures.reverse, onChange: (value) => onUpdate({ arrowReverse: value }) },
     ];
   }
 
