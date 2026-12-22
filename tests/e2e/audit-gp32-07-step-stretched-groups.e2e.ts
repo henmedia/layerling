@@ -131,10 +131,9 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     const plate = body("box", { width: 90, depth: 70, height: 24, size: 90 });
     const full = 90 * 70 * 24;
     const bored = await group([plate, asset("tube", { tubeBoreHole: true, height: 60 })]);
-    for (const [x, y, z] of [[1.5, 1.5, 1.5], [1.5, 0.7, 1.4], [1.1, 1, 1], [1, 1.4, 1]]) {
+    for (const [x, y, z] of [[1.5, 1.5, 1.5], [1.5, 0.7, 1.4], [1.1, 1, 1], [1, 1.4, 1], [0.6, 0.6, 0.6], [0.8, 1, 0.7]]) {
       const drawn = drawnOf(stretched(bored, x, y, z)).volume;
-      // The kernel cannot stretch this tube unevenly in plan: it is written opened then, close to the drawing, not left out.
-      expect(Math.abs((await inFile(stretched(bored, x, y, z))).volume / drawn - 1)).toBeLessThan(0.03);
+      expect(Math.abs((await inFile(stretched(bored, x, y, z))).volume / drawn - 1)).toBeLessThan(0.005);
     }
     const threaded = await group([plate, asset("thread", { id: "th", hole: true, x: -20 }), asset("tube", { hole: true, x: 20 })]);
     await expectAsDrawn(stretched(threaded, 1.5, 1.5, 1.5), full * 1.5 ** 3, 0.02);
@@ -152,6 +151,18 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     const holes = stretched(await group([asset("tube", { hole: true }), asset("counterbore", { hole: true, x: 25 })]), 1.5, 1.5, 1.5);
     const deeper = await group([holes, body("cylinder", { id: "pin", hole: true, width: 6, depth: 6, height: 60, size: 6, x: -30 })]);
     await expectAsDrawn(await group([body("box", { width: 120, depth: 90, height: 40, size: 120 }), deeper]), 120 * 90 * 40, 0.02);
+  }, 60000);
+
+  it("cuts right with a tube and a bar that cross, and through a group resized twice", async () => {
+    const plate = body("box", { width: 90, depth: 70, height: 24, size: 90 });
+    const cross = await group([plate, asset("tube", { hole: true }), body("box", { id: "slot", hole: true, width: 40, depth: 6, height: 40, size: 40 })]);
+    for (const [x, y, z] of [[1.5, 0.7, 1.4], [1.3, 1, 0.8]]) {
+      const drawn = drawnOf(stretched(cross, x, y, z)).volume;
+      expect(Math.abs((await inFile(stretched(cross, x, y, z))).volume / drawn - 1)).toBeLessThan(0.005);
+    }
+    const ring = stretched(await group([asset("tube"), body("box", { id: "bar", width: 40, depth: 6, height: 4, size: 40 })]), 1.5, 1.5, 1.5);
+    const cut = await group([ring, body("cylinder", { id: "drill", hole: true, width: 8, depth: 8, height: 60, size: 8, x: 20 })]);
+    for (const by of [1, 1.3, 0.8]) await expectAsDrawn(stretched(cut, by, by, by), 0);
   }, 60000);
 
   it("turns only the parts that need it into free-form faces", async () => {
