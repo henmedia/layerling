@@ -41,7 +41,8 @@ function frameShape(pictureFrame: PictureFrameSettings): WorkplaneShape {
 
 const bodies = (body: Manifold) => body.decompose().sort((a, b) => a.boundingBox().min[0] - b.boundingBox().min[0]);
 
-describe("picture frame for two pictures (Discussion #2883)", () => {
+// Each case builds many frame bodies: 30 s, so the full parallel run under load does not time them out.
+describe("picture frame for two pictures (Discussion #2883)", { timeout: 30_000 }, () => {
   it("holds one picture by default, so frames saved before keep their body", () => {
     expect(normalizePictureFrameSettings({}).pictures).toBe("single");
     expect(normalizePictureFrameSettings({ pictures: "three" as never }).pictures).toBe("single");
