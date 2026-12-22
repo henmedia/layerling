@@ -82,7 +82,7 @@ Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de s
 
 ### Unitate și scară
 
-Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect. Când proiectul conține piese de construcție sau folosește unitatea **stud**, lângă ele apare al treilea buton **stud**. Butonul unității active afișează scara aleasă în setări (cm, m sau ft în loc de mm sau in), iar balonul explicativ indică scara completă, de exemplu 1:10 (centimetri).
+Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect. Când proiectul conține piese de construcție sau folosește unitatea **stud**, lângă ele apare al treilea buton {{icon:BrickUnitIcon}}. Butonul unității active afișează scara aleasă în setări (cm, m sau ft în loc de mm sau in), iar balonul explicativ indică scara completă, de exemplu 1:10 (centimetri).
 
 ### Subsolul paginii
 

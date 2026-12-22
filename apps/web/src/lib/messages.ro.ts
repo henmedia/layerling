@@ -7713,6 +7713,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "Metric (implicit)",
   "units.imperial": "Imperial",
   "units.bricks": "Cărămizi",
+  "units.bricksHint": "Piese de construcție: dimensiuni în nopi (1 nop = 8 mm)",
   "scale.millimeters": "1:1 (milimetri)",
   "scale.centimeters": "1:10 (centimetri)",
   "scale.meters": "1:1000 (metri)",

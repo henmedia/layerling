@@ -7531,6 +7531,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "units.metric": "メートル法（初期値）",
   "units.imperial": "ヤード・ポンド法",
   "units.bricks": "ブロック",
+  "units.bricksHint": "ブロック：寸法はポッチ単位（1 ポッチ = 8 mm）",
   "scale.millimeters": "1:1（ミリメートル）",
   "scale.centimeters": "1:10（センチメートル）",
   "scale.meters": "1:1000（メートル）",

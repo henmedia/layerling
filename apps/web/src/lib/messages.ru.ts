@@ -8007,6 +8007,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "Метрические (по умолчанию)",
   "units.imperial": "Дюймовые",
   "units.bricks": "Кирпичики",
+  "units.bricksHint": "Детали конструктора: размеры в шипах (1 шип = 8 мм)",
   "scale.millimeters": "1:1 (миллиметры)",
   "scale.centimeters": "1:10 (сантиметры)",
   "scale.meters": "1:1000 (метры)",

@@ -82,7 +82,7 @@ Nama reka bentuk ({{ui:confirm.projectName}}) terletak di bahagian paling atas. 
 
 ### Unit dan skala
 
-Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini. Apabila reka bentuk mengandungi blok binaan atau menggunakan unit **stud**, butang ketiga **stud** muncul di sebelahnya. Butang unit yang digunakan memaparkan skala yang anda pilih dalam tetapan (cm, m atau ft menggantikan mm atau in), dan tip alatnya memberikan skala penuh, contohnya 1:10 (sentimeter).
+Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini. Apabila reka bentuk mengandungi blok binaan atau menggunakan unit **stud**, butang ketiga {{icon:BrickUnitIcon}} muncul di sebelahnya. Butang unit yang digunakan memaparkan skala yang anda pilih dalam tetapan (cm, m atau ft menggantikan mm atau in), dan tip alatnya memberikan skala penuh, contohnya 1:10 (sentimeter).
 
 ### Pengaki
 

@@ -7624,6 +7624,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "units.metric": "Métrico (predeterminado)",
   "units.imperial": "Imperial",
   "units.bricks": "Ladrillos",
+  "units.bricksHint": "Bloques de construcción: medidas en espigas (1 espiga = 8 mm)",
   "scale.millimeters": "1:1 (milímetros)",
   "scale.centimeters": "1:10 (centímetros)",
   "scale.meters": "1:1000 (metros)",

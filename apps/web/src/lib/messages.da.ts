@@ -7204,6 +7204,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrisk (standard)",
   "units.imperial": "Imperial",
   "units.bricks": "Klodser",
+  "units.bricksHint": "Byggeklodser: mål i knopper (1 knop = 8 mm)",
   "scale.millimeters": "1:1 (millimeter)",
   "scale.centimeters": "1:10 (centimeter)",
   "scale.meters": "1:1000 (meter)",

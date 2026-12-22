@@ -82,7 +82,7 @@ Le nom de la conception ({{ui:confirm.projectName}}) se trouve tout en haut. Cli
 
 ### Unité et échelle
 
-Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception. Lorsque la conception contient des briques de construction ou utilise l'unité **stud**, un troisième bouton **stud** apparaît à côté. Le bouton de l'unité active indique l'échelle choisie dans les paramètres (cm, m ou ft au lieu de mm ou in), et son infobulle affiche l'échelle complète, par exemple 1:10 (centimètres).
+Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception. Lorsque la conception contient des briques de construction ou utilise l'unité **stud**, un troisième bouton {{icon:BrickUnitIcon}} apparaît à côté. Le bouton de l'unité active indique l'échelle choisie dans les paramètres (cm, m ou ft au lieu de mm ou in), et son infobulle affiche l'échelle complète, par exemple 1:10 (centimètres).
 
 ### Le pied de page
 

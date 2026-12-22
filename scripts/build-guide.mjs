@@ -559,6 +559,7 @@ const OWN_ICON_FILES = {
   FramingSquareIcon: "FramingSquareIcon.tsx",
   ProtractorIcon: "ProtractorIcon.tsx",
   ToolbarNoteIcon: "toolbarIcons.tsx",
+  BrickUnitIcon: "BrickUnitIcon.tsx",
 };
 
 const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';

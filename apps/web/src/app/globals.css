@@ -14863,6 +14863,18 @@ html[data-theme="dark"] .text-property textarea {
   cursor: pointer;
 }
 
+.snap-units button svg {
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+.snap-brick-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .snap-units button + button {
   border-left: 1px solid currentColor;
 }

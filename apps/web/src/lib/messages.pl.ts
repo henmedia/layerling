@@ -7872,6 +7872,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "Metryczne (domyślne)",
   "units.imperial": "Calowe",
   "units.bricks": "Klocki",
+  "units.bricksHint": "Klocki: wymiary w wypustkach (1 wypustka = 8 mm)",
   "scale.millimeters": "1:1 (milimetry)",
   "scale.centimeters": "1:10 (centymetry)",
   "scale.meters": "1:1000 (metry)",

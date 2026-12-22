@@ -7544,6 +7544,7 @@ export const MESSAGES_EN = {
   "units.metric": "Metric (Default)",
   "units.imperial": "Imperial",
   "units.bricks": "Bricks",
+  "units.bricksHint": "Building bricks: measures in studs (1 stud = 8 mm)",
   "scale.millimeters": "1:1 (millimeters)",
   "scale.centimeters": "1:10 (centimeters)",
   "scale.meters": "1:1000 (meters)",

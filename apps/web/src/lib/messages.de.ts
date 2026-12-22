@@ -7543,6 +7543,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "units.metric": "Metrisch (Vorgabe)",
   "units.imperial": "Imperial (Zoll, Fuß)",
   "units.bricks": "Bausteine",
+  "units.bricksHint": "Bausteine: Maße in Noppen (1 Noppe = 8 mm)",
   "scale.millimeters": "1:1 (Millimeter)",
   "scale.centimeters": "1:10 (Zentimeter)",
   "scale.meters": "1:1000 (Meter)",

@@ -7523,6 +7523,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrik (Lalai)",
   "units.imperial": "Imperial",
   "units.bricks": "Bata",
+  "units.bricksHint": "Blok binaan: ukuran dalam tonjolan (1 tonjolan = 8 mm)",
   "scale.millimeters": "1:1 (milimeter)",
   "scale.centimeters": "1:10 (sentimeter)",
   "scale.meters": "1:1000 (meter)",

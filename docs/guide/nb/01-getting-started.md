@@ -82,7 +82,7 @@ Navnet på designet ({{ui:confirm.projectName}}) står helt øverst. Klikk på d
 
 ### Enhet og målestokk
 
-Bryteren **mm | in** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rutenettet på platen og festetrinnet for dette designet. Når designet inneholder byggeklosser eller bruker **stud**-enheter, vises en tredje knapp **stud** ved siden av. Knappen for den valgte enheten viser målestokken du valgte i innstillingene (cm, m eller ft i stedet for mm eller in), og verktøytipset viser hele målestokken, for eksempel 1:10 (centimeter).
+Bryteren **mm | in** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rutenettet på platen og festetrinnet for dette designet. Når designet inneholder byggeklosser eller bruker **stud**-enheter, vises en tredje knapp {{icon:BrickUnitIcon}} ved siden av. Knappen for den valgte enheten viser målestokken du valgte i innstillingene (cm, m eller ft i stedet for mm eller in), og verktøytipset viser hele målestokken, for eksempel 1:10 (centimeter).
 
 ### Bunnteksten
 

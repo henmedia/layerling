@@ -7526,6 +7526,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "units.metric": "Métrique (par défaut)",
   "units.imperial": "Impérial",
   "units.bricks": "Briques",
+  "units.bricksHint": "Briques de construction : mesures en tenons (1 tenon = 8 mm)",
   "scale.millimeters": "1:1 (millimètres)",
   "scale.centimeters": "1:10 (centimètres)",
   "scale.meters": "1:1000 (mètres)",

@@ -7616,6 +7616,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrisk (standard)",
   "units.imperial": "Tum",
   "units.bricks": "Byggklossar",
+  "units.bricksHint": "Byggklossar: mått i knoppar (1 knopp = 8 mm)",
   "scale.millimeters": "1:1 (millimeter)",
   "scale.centimeters": "1:10 (centimeter)",
   "scale.meters": "1:1000 (meter)",

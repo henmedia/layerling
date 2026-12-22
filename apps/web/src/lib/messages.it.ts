@@ -7605,6 +7605,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrico (predefinito)",
   "units.imperial": "Imperiale",
   "units.bricks": "Mattoncini",
+  "units.bricksHint": "Mattoncini: misure in bottoncini (1 bottoncino = 8 mm)",
   "scale.millimeters": "1:1 (millimetri)",
   "scale.centimeters": "1:10 (centimetri)",
   "scale.meters": "1:1000 (metri)",

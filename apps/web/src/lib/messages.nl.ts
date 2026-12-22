@@ -7544,6 +7544,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "units.metric": "Metrisch (standaard)",
   "units.imperial": "Imperiaal",
   "units.bricks": "Bouwstenen",
+  "units.bricksHint": "Bouwstenen: maten in noppen (1 nop = 8 mm)",
   "scale.millimeters": "1:1 (millimeters)",
   "scale.centimeters": "1:10 (centimeters)",
   "scale.meters": "1:1000 (meters)",

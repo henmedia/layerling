@@ -7523,6 +7523,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrinen (oletus)",
   "units.imperial": "Imperiaalinen",
   "units.bricks": "Palikat",
+  "units.bricksHint": "Rakennuspalikat: mitat nuppeina (1 nuppi = 8 mm)",
   "scale.millimeters": "1:1 (millimetrit)",
   "scale.centimeters": "1:10 (senttimetrit)",
   "scale.meters": "1:1000 (metrit)",

@@ -7523,6 +7523,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "units.metric": "미터법 (기본값)",
   "units.imperial": "야드파운드법",
   "units.bricks": "브릭",
+  "units.bricksHint": "블록: 돌기 단위 치수(돌기 1개 = 8 mm)",
   "scale.millimeters": "1:1 (밀리미터)",
   "scale.centimeters": "1:10 (센티미터)",
   "scale.meters": "1:1000 (미터)",

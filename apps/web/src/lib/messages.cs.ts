@@ -7684,6 +7684,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "units.metric": "Metrické (výchozí)",
   "units.imperial": "Palcové",
   "units.bricks": "Stavebnice",
+  "units.bricksHint": "Stavebnice: rozměry ve výstupcích (1 výstupek = 8 mm)",
   "scale.millimeters": "1:1 (milimetry)",
   "scale.centimeters": "1:10 (centimetry)",
   "scale.meters": "1:1000 (metry)",

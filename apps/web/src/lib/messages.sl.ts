@@ -6263,6 +6263,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "Metrični (privzeto)",
   "units.imperial": "Imperialni",
   "units.bricks": "Kocke",
+  "units.bricksHint": "Kocke: mere v čepkih (1 čepek = 8 mm)",
   "scale.millimeters": "1:1 (milimetri)",
   "scale.centimeters": "1:10 (centimetri)",
   "scale.meters": "1:1000 (metri)",

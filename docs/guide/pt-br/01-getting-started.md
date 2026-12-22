@@ -82,7 +82,7 @@ Em {{ui:editor.visibilityOptions}}, na seta ao lado do ícone de olho, você enc
 
 ### Unidade e escala
 
-A chave **mm | in** ao lado de {{ui:inspector.snapGrid}} troca a unidade, a grade da mesa e o incremento de encaixe, para este projeto. Quando o projeto contém blocos de montar ou usa a unidade **stud**, aparece um terceiro botão **stud** ao lado. O botão da unidade em uso mostra a escala escolhida nas configurações (cm, m ou ft em vez de mm ou in), e a dica mostra a escala completa, por exemplo 1:10 (centímetros).
+A chave **mm | in** ao lado de {{ui:inspector.snapGrid}} troca a unidade, a grade da mesa e o incremento de encaixe, para este projeto. Quando o projeto contém blocos de montar ou usa a unidade **stud**, aparece um terceiro botão {{icon:BrickUnitIcon}} ao lado. O botão da unidade em uso mostra a escala escolhida nas configurações (cm, m ou ft em vez de mm ou in), e a dica mostra a escala completa, por exemplo 1:10 (centímetros).
 
 ### Rodapé
 

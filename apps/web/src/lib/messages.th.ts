@@ -7523,6 +7523,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "units.metric": "เมตริก (ค่าเริ่มต้น)",
   "units.imperial": "อิมพีเรียล",
   "units.bricks": "บล็อกตัวต่อ",
+  "units.bricksHint": "บล็อกตัวต่อ: ขนาดเป็นจำนวนปุ่ม (1 ปุ่ม = 8 mm)",
   "scale.millimeters": "1:1 (มิลลิเมตร)",
   "scale.centimeters": "1:10 (เซนติเมตร)",
   "scale.meters": "1:1000 (เมตร)",

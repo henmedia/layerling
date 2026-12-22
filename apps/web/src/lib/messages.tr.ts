@@ -7523,6 +7523,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrik (varsayılan)",
   "units.imperial": "İmparatorluk (inç)",
   "units.bricks": "Tuğlalar",
+  "units.bricksHint": "Yapı taşları: ölçüler çıkıntı cinsinden (1 çıkıntı = 8 mm)",
   "scale.millimeters": "1:1 (milimetre)",
   "scale.centimeters": "1:10 (santimetre)",
   "scale.meters": "1:1000 (metre)",

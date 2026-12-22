@@ -7529,6 +7529,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "units.metric": "Métrico (padrão)",
   "units.imperial": "Imperial",
   "units.bricks": "Blocos",
+  "units.bricksHint": "Blocos de montar: medidas em pinos (1 pino = 8 mm)",
   "scale.millimeters": "1:1 (milímetros)",
   "scale.centimeters": "1:10 (centímetros)",
   "scale.meters": "1:1000 (metros)",

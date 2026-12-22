@@ -7531,6 +7531,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "units.metric": "公制（預設）",
   "units.imperial": "英制",
   "units.bricks": "積木",
+  "units.bricksHint": "積木：以凸點為單位（1 個凸點 = 8 mm）",
   "scale.millimeters": "1:1（公釐）",
   "scale.centimeters": "1:10（公分）",
   "scale.meters": "1:1000（公尺）",

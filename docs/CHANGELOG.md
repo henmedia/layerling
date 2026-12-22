@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Building bricks: a small brick instead of the word "stud":** The third button of the unit switch beside the snap grid shows a brick, and its tooltip says what it does: "Building bricks: measures in studs (1 stud = 8 mm)". The step Brick in the snap grid list carries the same picture and its 8 mm.
+
 - **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now, and below the arrow where the view has no room above; while a point is dragged only its coordinates show.
 
 - **STEP export: name tags with a flat inlay or text on the back are complete:** Layers with the pocket for the layer above, the layer with text on its underside and the coloured fill of that text had no exact CAD body and were left out of the STEP file. They are in it now, as exact bodies.

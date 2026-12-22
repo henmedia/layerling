@@ -7697,6 +7697,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "מטרי (ברירת מחדל)",
   "units.imperial": "אימפריאלי",
   "units.bricks": "לבנים",
+  "units.bricksHint": "קוביות בנייה: מידות בבליטות (בליטה אחת = 8 mm)",
   "scale.millimeters": "1:1 (מילימטרים)",
   "scale.centimeters": "1:10 (סנטימטרים)",
   "scale.meters": "1:1000 (מטרים)",

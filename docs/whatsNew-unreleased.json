@@ -200,5 +200,25 @@
     "guide": {
       "section": "bentTubes"
     }
+  },
+  {
+    "topic": {
+      "en": "Workspace",
+      "de": "Arbeitsbereich",
+      "da": "Arbejdsområde"
+    },
+    "title": {
+      "en": "A small brick for the building brick unit",
+      "de": "Ein kleiner Baustein für das Bausteinmaß",
+      "da": "En lille klods til byggeklodsernes enhed"
+    },
+    "body": {
+      "en": "With building bricks in the design, the unit switch beside the snap grid shows a small brick instead of the word stud. It measures everything in studs, 1 stud being 8 mm. The step Brick in the snap grid list carries the same picture.",
+      "de": "Sind Bausteine im Entwurf, zeigt der Einheitenschalter neben dem Raster jetzt einen kleinen Baustein statt des Wortes stud. Damit misst du alles in Noppen, 1 Noppe sind 8 mm. Die Stufe Baustein in der Rasterliste trägt dasselbe Bild.",
+      "da": "Er der byggeklodser i designet, viser enhedskontakten ved siden af fanggitteret nu en lille klods i stedet for ordet stud. Så måles alt i knopper, og 1 knop er 8 mm. Trinnet Klods i listen har det samme billede."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]

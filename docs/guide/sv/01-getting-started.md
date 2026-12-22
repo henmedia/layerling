@@ -82,7 +82,7 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 ### Enhet och skala
 
-Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen. När designen innehåller byggklossar eller använder enheten **stud** visas en tredje knapp **stud** bredvid. Knappen för den valda enheten visar den skala du valt i inställningarna (cm, m eller ft i stället för mm eller in), och verktygstipset visar hela skalan, till exempel 1:10 (centimeter).
+Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen. När designen innehåller byggklossar eller använder enheten **stud** visas en tredje knapp {{icon:BrickUnitIcon}} bredvid. Knappen för den valda enheten visar den skala du valt i inställningarna (cm, m eller ft i stället för mm eller in), och verktygstipset visar hela skalan, till exempel 1:10 (centimeter).
 
 ### Sidfoten
 

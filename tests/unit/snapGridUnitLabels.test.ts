@@ -16,7 +16,7 @@ describe("unit labels beside the snap grid and in the pointer menu (#2768, #2884
     ["Metric (Default)", "1:1000 (meters)", "m"],
     ["Imperial", "1:1 (inches)", "in"],
     ["Imperial", "1:1 (feet)", "ft"],
-    ["Bricks", "1:1 (studs)", "stud"],
+    ["Bricks", "1:1 (studs)", ""],
   ])("shows %s at %s and sends the unit system when clicked", (units, scale, label) => {
     const onUnitsChange = vi.fn();
     const props = { units, scale, onUnitsChange, snap: "Off" as const, onSnapChange: vi.fn() };
@@ -31,8 +31,9 @@ describe("unit labels beside the snap grid and in the pointer menu (#2768, #2884
       for (const container of [".snap-row", ".snap-menu-at-pointer"]) {
         const active = document.querySelectorAll<HTMLButtonElement>(container + ' .snap-units button[aria-pressed="true"]');
         expect(active).toHaveLength(1);
-        expect(active[0].textContent).toBe(label);
-        expect(active[0].title).toBe(measurementOptionLabel(scale));
+        expect(active[0].textContent).toBe(label); // building bricks show a small brick, no word
+        expect(Boolean(active[0].querySelector("svg"))).toBe(units === "Bricks");
+        expect(active[0].title).toBe(units === "Bricks" ? "Building bricks: measures in studs (1 stud = 8 mm)" : measurementOptionLabel(scale));
         act(() => active[0].click());
         expect(onUnitsChange).toHaveBeenCalledExactlyOnceWith(units);
         onUnitsChange.mockClear();
@@ -60,7 +61,7 @@ describe("unit labels beside the snap grid and in the pointer menu (#2768, #2884
     document.body.appendChild(host);
     const root = createRoot(host);
     const labels = (container: string) =>
-      [...document.querySelectorAll<HTMLButtonElement>(`${container} .snap-units button`)].map((button) => button.textContent);
+      [...document.querySelectorAll<HTMLButtonElement>(`${container} .snap-units button`)].map((button) => button.textContent || button.getAttribute("aria-label"));
     try {
       // Without bricks and in Metric: only mm | in.
       act(() => root.render([
@@ -75,16 +76,16 @@ describe("unit labels beside the snap grid and in the pointer menu (#2768, #2884
         createElement(SnapGridControl, { key: "row", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: true, onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
         createElement(SnapGridPointerMenu, { key: "menu", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: true, onUnitsChange: vi.fn(), snap: "Off", x: 30, y: 40, onSnapChange: vi.fn(), onClose: vi.fn() }),
       ]));
-      expect(labels(".snap-row")).toEqual(["mm", "in", "stud"]);
-      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "stud"]);
+      expect(labels(".snap-row")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
 
       // In Bricks units with showStuds=false: stud stays visible so the user can always see it and switch away.
       act(() => root.render([
         createElement(SnapGridControl, { key: "row", units: "Bricks", scale: "1:1 (studs)", showStuds: false, onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
         createElement(SnapGridPointerMenu, { key: "menu", units: "Bricks", scale: "1:1 (studs)", showStuds: false, onUnitsChange: vi.fn(), snap: "Off", x: 30, y: 40, onSnapChange: vi.fn(), onClose: vi.fn() }),
       ]));
-      expect(labels(".snap-row")).toEqual(["mm", "in", "stud"]);
-      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "stud"]);
+      expect(labels(".snap-row")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
     } finally {
       act(() => root.unmount());
       host.remove();

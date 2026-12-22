@@ -7523,6 +7523,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrisk (standard)",
   "units.imperial": "Tommer (imperial)",
   "units.bricks": "Byggeklosser",
+  "units.bricksHint": "Byggeklosser: mål i knotter (1 knott = 8 mm)",
   "scale.millimeters": "1:1 (millimeter)",
   "scale.centimeters": "1:10 (centimeter)",
   "scale.meters": "1:1000 (meter)",

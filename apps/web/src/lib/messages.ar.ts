@@ -8103,6 +8103,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "units.metric": "متري (افتراضي)",
   "units.imperial": "إمبراطوري (بوصة)",
   "units.bricks": "مكعبات (Bricks)",
+  "units.bricksHint": "مكعبات البناء: القياسات بالنتوءات (نتوء واحد = 8 mm)",
   "scale.millimeters": "1:1 (مليمترات)",
   "scale.centimeters": "1:10 (سنتيمترات)",
   "scale.meters": "1:1000 (أمتار)",

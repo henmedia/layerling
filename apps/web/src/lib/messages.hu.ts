@@ -7529,6 +7529,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "units.metric": "Metrikus (alapértelmezett)",
   "units.imperial": "Angolszász",
   "units.bricks": "Építőkockák",
+  "units.bricksHint": "Építőkockák: méretek bütykökben (1 bütyök = 8 mm)",
   "scale.millimeters": "1:1 (milliméter)",
   "scale.centimeters": "1:10 (centiméter)",
   "scale.meters": "1:1000 (méter)",
