@@ -112,3 +112,12 @@ describe("Audit gp31-05: 3MF fast mesh parser matches DOMParser on malformed att
     expect(re.shapes[0].importedMesh?.triangleCount).toBe(4);
   });
 });
+
+describe("the refusal of a broken body in the 3MF export", () => {
+  it("is worded by the message tables, not shown in raw English", async () => {
+    const { localizedErrorDetail } = await import("@/lib/userErrors");
+    const { t } = await import("@/lib/i18n");
+    expect(localizedErrorDetail("3MF export contains a non-finite vertex")).toBe(t("error.meshBroken"));
+    expect(localizedErrorDetail("Mesh contains non-finite positions")).toBe(t("error.meshBroken"));
+  });
+});

@@ -160,7 +160,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /SVG contains only open strokes/i, key: "error.svgOpenStrokes" },
   { pattern: /SVG has no (readable|filled)/i, key: "error.svgNoPaths" },
   { pattern: /SVG is not valid XML/i, key: "error.svgInvalidXml" },
-  { pattern: /Mesh does not contain complete triangles|Mesh contains non-finite/i, key: "error.meshBroken" },
+  { pattern: /Mesh does not contain complete triangles|(?:Mesh|3MF export) contains (?:a )?non-finite/i, key: "error.meshBroken" },
   { pattern: /is too complex \(\d+ triangles/i, key: "error.meshTooComplex" },
   // Too many triangles for hollowing or edge treatment (LayerlingEditor prepareCadModifierForMcp); a vase is told its own way (#1153).
   { pattern: /This vase has (\d+) triangles; .*? stop at (\d+)/, key: "status.vaseTooDense", values: (m) => denseTriangleCounts(m) },
