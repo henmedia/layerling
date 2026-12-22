@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { pickPaintFace, pickShapeAt, pickShapeIdAt, RENDER_LAYER_SHAPES, shapesUnderPointer } from "@/components/workplane/viewportPicking";
+import { pickLayFlatFace, pickPaintFace, pickShapeAt, pickShapeIdAt, RENDER_LAYER_SHAPES, shapesUnderPointer } from "@/components/workplane/viewportPicking";
 import { createShapeObject, shapeSurfacePolygonOffset } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { flushDepthRanks } from "@/lib/flushOrder";
@@ -133,6 +133,23 @@ describe("a press where faces lie flush", () => {
     const tapered = box("tapered", 10, { taperTopScale: 2 } as Partial<WorkplaneShape>);
     const beside = box("beside", 10, { x: 14 });
     expect(flushDepthRanks([tapered, beside], none, 4).get("tapered")).toBe(1);
+  });
+
+  it("means the selected body for the tools too, and lists tied bodies without any records", () => {
+    const shapes = [box("big", 20), box("small", 10)];
+    const state = scene(shapes);
+    state.shapeRecords = new Map(shapes.map((shape) => [shape.id, { shape, selected: shape.id === "big" }])) as unknown as ThreeState["shapeRecords"];
+    expect(pickShapeIdAt(state, 200, 203)).toBe("big");
+    expect(pickLayFlatFace(state, 200, 203)?.shapeId).toBe("big");
+    state.shapeRecords = new Map();
+    expect(shapesUnderPointer(state, shapes, 200, 203)[0]).toBe("small");
+  });
+
+  it("counts the steps of nested parts and of a group drawn by its parts", () => {
+    const pair = (id: string, extra: Partial<WorkplaneShape> = {}) => box(id, 10, { kind: "group", groupOperation: "bundle", groupedShapes: [box(`${id}-a`, 10), box(`${id}-b`, 10)], ...extra } as Partial<WorkplaneShape>);
+    const nested = box("nested", 10, { kind: "group", groupOperation: "bundle", groupedShapes: [pair("inner")] } as Partial<WorkplaneShape>);
+    expect(flushDepthRanks([nested, box("big", 30)], none, 4).get("big")).toBe(2);
+    expect(flushDepthRanks([pair("plain", { groupOperation: "group" }), box("big", 30)], none, 4).get("big")).toBe(2);
   });
 
   it("still means the selected body", () => {

@@ -90,10 +90,21 @@ function inPressOrder(
   return result;
 }
 
-/** `inPressOrder` for the bodies the viewport has on screen. */
+/**
+ * `inPressOrder` for the bodies the viewport has on screen. Without a body asked for, the selected ones are
+ * preferred, as they are drawn in front: the tools (lay flat, mate, pivot, ruler) then mean what one sees.
+ */
 function recordPressOrder(state: ThreeState, hits: readonly THREE.Intersection[], preferIds: readonly string[] = []) {
-  const ids = [...(state.shapeRecords?.keys() ?? [])];
-  return inPressOrder(hits, (id) => state.shapeRecords?.get(id)?.shape, (id) => ids.indexOf(id), preferIds);
+  const records = [...(state.shapeRecords?.values() ?? [])];
+  // While an edge treatment draws the view there are no records, only the list it draws from.
+  const shapes = records.length > 0 ? records.map((record) => record.shape) : state.officialShapes ?? [];
+  const preferred = preferIds.length > 0 ? preferIds : records.filter((record) => record.selected).map((record) => record.shape.id);
+  return inPressOrder(
+    hits,
+    (id) => shapes.find((shape) => shape.id === id),
+    (id) => shapes.findIndex((shape) => shape.id === id),
+    preferred,
+  );
 }
 
 /** Whether a ray hit picks a body: its surface, in front of the section plane, and not a locked reference image or a preview. */
@@ -130,7 +141,8 @@ export function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
 export function shapesUnderPointer(state: ThreeState, shapes: readonly WorkplaneShape[], clientX: number, clientY: number) {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const ids: string[] = [];
-  for (const entry of recordPressOrder(state, intersectShapeLayer(state).filter(pickableShapeHit(state, shapes)))) {
+  const hits = intersectShapeLayer(state).filter(pickableShapeHit(state, shapes));
+  for (const entry of inPressOrder(hits, (id) => shapes.find((shape) => shape.id === id), (id) => shapes.findIndex((shape) => shape.id === id))) {
     const id = entry.object.userData.shapeId as string;
     if (!ids.includes(id)) ids.push(id);
   }

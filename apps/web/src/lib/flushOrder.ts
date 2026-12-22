@@ -68,10 +68,15 @@ export function partDepthRanks(shape: WorkplaneShape, levels: number) {
   return ranks;
 }
 
-/** How many steps a bundle's parts take behind the bundle's own; a plain group is drawn as one solid. */
+/**
+ * How many steps the parts of a group take behind the group's own, nested ones included. A plain group is counted
+ * too: it is drawn by its parts until its one solid is there, or for good with a part hidden.
+ */
 function stepSpan(shape: WorkplaneShape, levels: number): number {
-  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return 0;
-  return Math.max(0, ...partDepthRanks(shape, levels).values());
+  if (!shape.groupedShapes?.length || shape.importedMesh) return 0;
+  const ranks = partDepthRanks(shape, levels);
+  const reach = shape.groupedShapes.map((part) => (ranks.get(part.id) ?? 0) + stepSpan(part, levels));
+  return Math.min(levels - 1, Math.max(0, ...reach));
 }
 
 /**
