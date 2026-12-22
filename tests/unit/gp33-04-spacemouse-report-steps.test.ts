@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
 import { spaceMouseReportState, startSpaceMouseReport, stopSpaceMouseReport } from "@/lib/spaceMouseReport";
 
-/** A camera on the front of the middle, 300 mm away, square to that side when `square`. */
+/** A camera that looks at the middle from the front right and above, square to no side, and its model for 3DxWare. */
 function view(extra: Partial<NavlibCameraHost> = {}) {
   const camera = new THREE.PerspectiveCamera(38, 1.5, 0.1, 6000);
   camera.position.set(170, 120, 210);

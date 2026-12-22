@@ -351,7 +351,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
-    let depth = pendingTarget && depthOf(pendingTarget) > 1e-6 ? depthOf(pendingTarget) : depthOf(target);
+    const named = pendingTarget ? depthOf(pendingTarget) : 0;
+    let depth = named > 1e-6 && Number.isFinite(named) ? named : depthOf(target);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
       // there; with nothing ahead at all the target goes along, as before.
@@ -390,8 +391,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         return true;
       case "view.extents": {
         const camera = host.camera();
-        if (camera instanceof THREE.OrthographicCamera && Array.isArray(value) && value.length === 6 && !host.held?.()) {
-          const halfHeight = (Number(value[4]) - Number(value[1])) / 2;
+        if (camera instanceof THREE.OrthographicCamera && Array.isArray(value) && value.length === 6 && typeof value[1] === "number" && typeof value[4] === "number" && !host.held?.()) {
+          const halfHeight = (value[4] - value[1]) / 2;
           if (halfHeight > 0) {
             const range = host.zoomRange();
             // The zoom 3DxWare asks for, as a step from the zoom now, taken as far and as the way the settings say.
