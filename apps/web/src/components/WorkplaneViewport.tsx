@@ -1,4 +1,5 @@
 "use client";
+import { noteSpaceMouseViewCamera, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
@@ -5472,6 +5473,8 @@ export function WorkplaneViewport({
       lastFrameAt = now;
       const controlsChanged = state.controls.update();
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
+      // The 3D mouse report (#2257) measures how fast the camera really moved, every frame, whichever way the mouse is read.
+      if (spaceMouseReportRecording()) noteSpaceMouseViewCamera(state.camera.quaternion, state.camera.position);
       const cameraSettled = state.wasCameraMoving && !controlsChanged;
       if (!turning && !controlsChanged && !state.needsRender && !cameraSettled) {
         return;

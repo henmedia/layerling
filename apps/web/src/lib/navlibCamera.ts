@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { NavlibModel } from "@/lib/navlib";
 import type { SpaceMouseInvert } from "@/lib/spaceMouse";
+import { noteSpaceMouseDriverFrame, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 
 /**
  * The 3D view as 3DxWare sees it (see `navlib.ts`): the camera, the model's box, the selection's box and hit
@@ -195,12 +196,20 @@ export function depthInside(from: THREE.Vector3, forward: THREE.Vector3, depth: 
   return THREE.MathUtils.clamp(depth, first, last);
 }
 
+/** How far a turn turns, in degrees. */
+function angleOf(turn: THREE.Quaternion) {
+  return (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI;
+}
+
 export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   const hit = { from: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, -1), selectionOnly: false };
   let pendingTarget: THREE.Vector3 | null = null;
   let pivot: THREE.Vector3 | null = null;
   let inMotion = false;
   let motionEnded = -Infinity;
+  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent.
+  let readSinceStep = true;
+  let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion } | null = null;
 
   const fallbackBox = () => new THREE.Box3(new THREE.Vector3(-50, 0, -50), new THREE.Vector3(50, 50, 50));
 
@@ -208,6 +217,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const camera = host.camera();
     switch (property) {
       case "view.affine":
+        readSinceStep = true;
         camera.updateMatrixWorld();
         return Array.from(camera.matrixWorld.elements);
       case "view.perspective":
@@ -300,6 +310,16 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     // 3DxWare turned its camera about the pivot and moved it; the move is kept as it is, the turn is the mouse's
     // (none while a view button holds the view to its side).
     const sent = rotation.clone().multiply(before.clone().invert());
+    const recorded = spaceMouseReportRecording()
+      ? {
+          readFirst: readSinceStep,
+          fromPage: { deg: angleOf(sent), mm: position.distanceTo(camera.position) },
+          fromItsLast: lastSent ? { deg: angleOf(rotation.clone().multiply(lastSent.rotation.clone().invert())), mm: position.distanceTo(lastSent.position) } : null,
+          start: camera.position.clone(),
+        }
+      : null;
+    lastSent = { position: position.clone(), rotation: rotation.clone() };
+    readSinceStep = false;
     const about = (pivot ?? target).clone();
     const turnedOnly = camera.position.clone().sub(about).applyQuaternion(sent).add(about);
     const moved = position.clone().sub(turnedOnly);
@@ -333,6 +353,14 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     // Set, not looked at: near straight down the heading is too small for lookAt to find well.
     camera.quaternion.copy(orientation);
     camera.updateMatrixWorld();
+    if (recorded) {
+      noteSpaceMouseDriverFrame({
+        readFirst: recorded.readFirst,
+        fromPage: recorded.fromPage,
+        fromItsLast: recorded.fromItsLast,
+        applied: { deg: angleOf(turn), mm: camera.position.distanceTo(recorded.start) },
+      });
+    }
     host.changed();
   };
 
@@ -388,6 +416,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (typeof value === "number" && value > 0) pendingTarget = null;
         return true;
       case "motion":
+        if (value !== true) lastSent = null;
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
         if (value !== true) pendingTarget = null;

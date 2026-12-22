@@ -1,0 +1,232 @@
+import { useSyncExternalStore } from "react";
+
+/*
+ * The 3D mouse report (Issue #2257): on some set-ups the view runs away through 3DxWare, and what 3DxWare sends there
+ * cannot be seen from anywhere else. A button in the 3D mouse settings records a few seconds of moving the cap and
+ * saves a file to attach to the report: the set-up, every call 3DxWare made with what the page answered, each 3DxWare
+ * step measured from the page's camera and from 3DxWare's own last one (does 3DxWare start each frame from the page's
+ * camera, or from a copy of its own?), the step the page then took, and the speed the view really moved at, measured
+ * on the camera itself, so a recording without 3DxWare gives the same numbers to compare. Nothing is kept while it does
+ * not record, and nothing leaves the computer unless the file is attached somewhere.
+ */
+
+export const SPACE_MOUSE_REPORT_SECONDS = 10;
+/** Calls 3DxWare made, kept at most: about 15 a frame for ten seconds. */
+const CALL_LIMIT = 12_000;
+
+/** A turn in degrees and a move in millimetres. */
+export type SpaceMouseStep = { deg: number; mm: number };
+
+/** One step 3DxWare asked of the 3D view. */
+export type SpaceMouseDriverFrame = {
+  /** Milliseconds since the recording started. */
+  t: number;
+  /** 3DxWare read the page's camera since its last step. */
+  readFirst: boolean;
+  /** What 3DxWare sent, measured from the page's camera. */
+  fromPage: SpaceMouseStep;
+  /** What 3DxWare sent, measured from the camera it sent the frame before (null for the first of a motion). */
+  fromItsLast: SpaceMouseStep | null;
+  /** What the page then did to its camera, after the speed and the reversed directions. */
+  applied: SpaceMouseStep;
+};
+
+type Recording = {
+  started: number;
+  until: number;
+  calls: Array<[number, "read" | "write", string, unknown]>;
+  callsDropped: number;
+  frames: SpaceMouseDriverFrame[];
+  /** The 3D view's camera, once per drawn frame: time, milliseconds since the frame before, its turn and its move since then. */
+  samples: Array<[number, number, number, number]>;
+  last: { t: number; quaternion: [number, number, number, number]; position: [number, number, number] } | null;
+};
+
+export type SpaceMouseReportSummary = {
+  seconds: number;
+  /** Frames the 3D view drew per second while recording. */
+  framesPerSecond: number;
+  /** Seconds the camera moved at all. */
+  movingSeconds: number;
+  /** The camera's turn and move per second of moving, on average and at the fastest frame. */
+  turnDegPerSecond: number;
+  moveMmPerSecond: number;
+  fastestTurnDegPerSecond: number;
+  fastestMoveMmPerSecond: number;
+  /** Steps 3DxWare sent, and how many of them it read the page's camera first. */
+  driverFrames: number;
+  driverFramesReadFirst: number;
+};
+
+export type SpaceMouseReportState = {
+  recording: boolean;
+  secondsLeft: number;
+  /** The last finished recording, until the next one starts. */
+  result: { summary: SpaceMouseReportSummary; data: SpaceMouseRecordingData } | null;
+};
+
+export type SpaceMouseRecordingData = {
+  calls: Recording["calls"];
+  callsDropped: number;
+  frames: SpaceMouseDriverFrame[];
+  samples: Recording["samples"];
+};
+
+let recording: Recording | null = null;
+let stopTimer: ReturnType<typeof setTimeout> | null = null;
+let tickTimer: ReturnType<typeof setInterval> | null = null;
+let state: SpaceMouseReportState = { recording: false, secondsLeft: 0, result: null };
+const listeners = new Set<() => void>();
+
+const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+const round = (value: number, places = 3) => Math.round(value * 10 ** places) / 10 ** places;
+
+function setState(next: SpaceMouseReportState) {
+  state = next;
+  listeners.forEach((listener) => listener());
+}
+
+/** Whether a recording runs: the hooks in the views ask this first, so nothing is done while it does not. */
+export function spaceMouseReportRecording() {
+  return recording !== null;
+}
+
+export function startSpaceMouseReport(seconds = SPACE_MOUSE_REPORT_SECONDS) {
+  if (stopTimer !== null) clearTimeout(stopTimer);
+  if (tickTimer !== null) clearInterval(tickTimer);
+  const started = now();
+  recording = { started, until: started + seconds * 1000, calls: [], callsDropped: 0, frames: [], samples: [], last: null };
+  setState({ recording: true, secondsLeft: seconds, result: null });
+  tickTimer = setInterval(() => {
+    if (!recording) return;
+    setState({ ...state, secondsLeft: Math.max(0, Math.ceil((recording.until - now()) / 1000)) });
+  }, 250);
+  stopTimer = setTimeout(stopSpaceMouseReport, seconds * 1000);
+}
+
+export function stopSpaceMouseReport() {
+  if (stopTimer !== null) clearTimeout(stopTimer);
+  if (tickTimer !== null) clearInterval(tickTimer);
+  stopTimer = null;
+  tickTimer = null;
+  const done = recording;
+  recording = null;
+  if (!done) return;
+  const data: SpaceMouseRecordingData = { calls: done.calls, callsDropped: done.callsDropped, frames: done.frames, samples: done.samples };
+  setState({ recording: false, secondsLeft: 0, result: { summary: summarizeSpaceMouseRecording(data, (now() - done.started) / 1000), data } });
+}
+
+/** A read or a write of 3DxWare, with the value it wrote or the page answered (navlib.ts). */
+export function noteSpaceMouseDriverCall(kind: "read" | "write", property: string, value: unknown) {
+  if (!recording) return;
+  if (recording.calls.length >= CALL_LIMIT) {
+    recording.callsDropped += 1;
+    return;
+  }
+  recording.calls.push([round(now() - recording.started, 1), kind, property, shortValue(value)]);
+}
+
+/** One step 3DxWare asked of the 3D view (navlibCamera.ts), its time filled in here. */
+export function noteSpaceMouseDriverFrame(frame: Omit<SpaceMouseDriverFrame, "t">) {
+  if (!recording) return;
+  recording.frames.push({
+    t: round(now() - recording.started, 1),
+    readFirst: frame.readFirst,
+    fromPage: roundStep(frame.fromPage),
+    fromItsLast: frame.fromItsLast ? roundStep(frame.fromItsLast) : null,
+    applied: roundStep(frame.applied),
+  });
+}
+
+/** The 3D view's camera as one frame drew it: its turn (x, y, z, w) and place in millimetres. */
+export function noteSpaceMouseViewCamera(quaternion: { x: number; y: number; z: number; w: number }, position: { x: number; y: number; z: number }) {
+  if (!recording) return;
+  const q: [number, number, number, number] = [quaternion.x, quaternion.y, quaternion.z, quaternion.w];
+  const p: [number, number, number] = [position.x, position.y, position.z];
+  const t = now() - recording.started;
+  if (recording.last) {
+    const { last } = recording;
+    recording.samples.push([round(t, 1), round(t - last.t, 2), round(turnBetween(last.quaternion, q), 4), round(Math.hypot(p[0] - last.position[0], p[1] - last.position[1], p[2] - last.position[2]), 4)]);
+  }
+  recording.last = { t, quaternion: q, position: p };
+}
+
+/** The angle between two turns, in degrees. */
+export function turnBetween(a: readonly number[], b: readonly number[]) {
+  const dot = Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]));
+  return (2 * Math.acos(dot) * 180) / Math.PI;
+}
+
+export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seconds: number): SpaceMouseReportSummary {
+  let movingSeconds = 0;
+  let turn = 0;
+  let move = 0;
+  let fastestTurn = 0;
+  let fastestMove = 0;
+  for (const [, gapMs, deg, mm] of data.samples) {
+    const gap = gapMs / 1000;
+    if (!(gap > 0) || (deg < 1e-4 && mm < 1e-4)) continue;
+    movingSeconds += gap;
+    turn += deg;
+    move += mm;
+    fastestTurn = Math.max(fastestTurn, deg / gap);
+    fastestMove = Math.max(fastestMove, mm / gap);
+  }
+  return {
+    seconds: round(seconds, 2),
+    framesPerSecond: seconds > 0 ? round((data.samples.length + 1) / seconds, 1) : 0,
+    movingSeconds: round(movingSeconds, 2),
+    turnDegPerSecond: movingSeconds > 0 ? round(turn / movingSeconds, 2) : 0,
+    moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,
+    fastestTurnDegPerSecond: round(fastestTurn, 2),
+    fastestMoveMmPerSecond: round(fastestMove, 2),
+    driverFrames: data.frames.length,
+    driverFramesReadFirst: data.frames.filter((frame) => frame.readFirst).length,
+  };
+}
+
+/** The file to attach: the set-up, the summary and everything recorded. */
+export function spaceMouseReportFile(setup: Record<string, unknown>, result: NonNullable<SpaceMouseReportState["result"]>) {
+  return JSON.stringify({ report: "layerling-3d-mouse", version: 1, setup, summary: result.summary, ...result.data });
+}
+
+/** What the browser and the screen are; the rest of the set-up comes from the settings that show the button. */
+export function spaceMouseReportEnvironment() {
+  if (typeof window === "undefined") return {};
+  const agent = navigator as Navigator & { userAgentData?: { platform?: string; brands?: Array<{ brand: string; version: string }> } };
+  return {
+    userAgent: navigator.userAgent,
+    platform: agent.userAgentData?.platform ?? navigator.platform,
+    brands: agent.userAgentData?.brands?.map((brand) => `${brand.brand} ${brand.version}`),
+    language: navigator.language,
+    screen: { width: window.screen.width, height: window.screen.height, pixelRatio: window.devicePixelRatio },
+    window: { width: window.innerWidth, height: window.innerHeight },
+  };
+}
+
+/** The recording's state as it is now, outside React. */
+export function spaceMouseReportState(): SpaceMouseReportState {
+  return state;
+}
+
+export function useSpaceMouseReport(): SpaceMouseReportState {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state,
+    () => state,
+  );
+}
+
+function roundStep(step: SpaceMouseStep): SpaceMouseStep {
+  return { deg: round(step.deg, 4), mm: round(step.mm, 4) };
+}
+
+/** Numbers to a thousandth, so the file stays short enough to attach. */
+function shortValue(value: unknown): unknown {
+  if (typeof value === "number") return round(value);
+  if (Array.isArray(value)) return value.map(shortValue);
+  return value;
+}

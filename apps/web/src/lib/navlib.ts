@@ -1,3 +1,5 @@
+import { noteSpaceMouseDriverCall, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
+
 /**
  * A 3Dconnexion SpaceMouse, through the 3DxWare driver's local server: the way Onshape does it, and it works in
  * every browser. 3DxWare does the moving itself, with the user's own speed, axes and buttons; the page answers its
@@ -191,6 +193,8 @@ export class NavlibSession {
     const refuse = (why: string) => this.events.send([CALL_ERROR, id, `${method}#generic`, `${property} ${why}`]);
     if (method.endsWith(":update")) {
       const value = call[5];
+      // The 3D mouse report (#2257) keeps every call while it records.
+      if (spaceMouseReportRecording()) noteSpaceMouseDriverCall("write", property, value);
       if (property === "commands.activeCommand") {
         // The press, then an empty one when the button is let go.
         if (typeof value === "string" && value) this.events.command(value);
@@ -204,6 +208,7 @@ export class NavlibSession {
     } else if (method.endsWith(":read")) {
       const model = this.events.model();
       const value = model ? model.read(property) : undefined;
+      if (spaceMouseReportRecording()) noteSpaceMouseDriverCall("read", property, value);
       if (value === undefined) refuse(model ? "unknown property" : "no view");
       else this.events.send([CALL_RESULT, id, value]);
     } else {
