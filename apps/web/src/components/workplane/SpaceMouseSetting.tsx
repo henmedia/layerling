@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
-import { flipSpaceMouseInvert, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
+import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
+import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, startSpaceMouseReport, useSpaceMouseReport } from "@/lib/spaceMouseReport";
+import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
 import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
 
@@ -38,6 +40,29 @@ export function SpaceMouseSetting() {
   const driverHasMouse = driverSettings.enabled && spaceMouseDriverClaimsMouse();
   const activeWay: SpaceMouseWay = driverHasMouse ? "3dx" : way;
   const controlsVisible = supported || driverHasMouse || activeWay === "pad";
+  const report = useSpaceMouseReport();
+  // The report's file (#2257): the set-up as the settings show it, the summary and every call and step recorded.
+  const saveReport = () => {
+    if (!report.result) return;
+    const setup = {
+      layerling: LYL_CREATED_WITH_VERSION,
+      way: activeWay,
+      throughDriver: { ticked: driverSettings.enabled, state: driver.state, version: driver.serverVersion },
+      devices: names,
+      speed: { step: speed, factor: spaceMouseSpeedFactor(speed) },
+      invert,
+      ...spaceMouseReportEnvironment(),
+    };
+    const blob = new Blob([spaceMouseReportFile(setup, report.result)], { type: "application/json" });
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `layerling-3d-mouse-${activeWay === "3dx" ? "3dxware" : "direct"}-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  };
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -186,6 +211,27 @@ export function SpaceMouseSetting() {
             <span>{t("workspace.fast")}</span>
           </small>
         </label>
+      ) : null}
+      {controlsVisible || driverSettings.enabled ? (
+        <fieldset className="workspace-space-mouse-invert workspace-space-mouse-report" aria-label={t("workspace.spaceMouseReport")}>
+          <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseReport")}</span>
+          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>
+          <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport()}>
+            {t("workspace.spaceMouseReportRecord")}
+          </button>
+          {report.recording ? (
+            <small className="workspace-space-mouse-invert-way" role="status">{t("workspace.spaceMouseReportRecording", { seconds: report.secondsLeft })}</small>
+          ) : report.result ? (
+            <>
+              <small className="workspace-space-mouse-invert-way" role="status">
+                {t("workspace.spaceMouseReportDone", { turn: report.result.summary.turnDegPerSecond, move: report.result.summary.moveMmPerSecond })}
+              </small>
+              <button type="button" className="workspace-custom-snap-add" onClick={saveReport}>
+                {t("workspace.spaceMouseReportSave")}
+              </button>
+            </>
+          ) : null}
+        </fieldset>
       ) : null}
     </div>
   );
