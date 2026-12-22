@@ -182,6 +182,11 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
         else delete next.lidFor.parts;
       }
     }
+    // A U channel's lid stays a lid without its channel, its section depends on it: only the link goes (Discussion #2929).
+    if (shape.bentTubeLid) {
+      const channel = shape.bentTubeLid.of ? ids.get(shape.bentTubeLid.of) : undefined;
+      next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
+    }
     if (shape.insertFor) {
       const body = ids.get(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };

@@ -62,7 +62,9 @@ function lidSize(channel: WorkplaneShape, lidFields: BentTubeShapeFields) {
 export function newUChannelLid(channel: WorkplaneShape, play: number): WorkplaneShape {
   const fields = uChannelLidFields(channel, play);
   const size = lidSize(channel, fields);
-  const gap = 5;
+  // In front of the channel as it is turned: straight along z, the lid of a turned channel would lie across it.
+  const turn = ((channel.rotation ?? 0) * Math.PI) / 180;
+  const away = channel.depth / 2 + 5 + size.depth / 2;
   return {
     ...channel,
     ...fields,
@@ -73,8 +75,8 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
     rotationX: 0,
     rotationZ: 0,
     elevation: 0,
-    x: channel.x,
-    z: channel.z + channel.depth / 2 + gap + size.depth / 2,
+    x: channel.x + Math.sin(turn) * away,
+    z: channel.z + Math.cos(turn) * away,
     formulas: undefined,
   };
 }
@@ -105,5 +107,5 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
 
 /** The shapes without those removed, and without the lids of the channels removed: a lid belongs to its channel. */
 export function withoutShapesAndTheirLids(shapes: WorkplaneShape[], removed: ReadonlySet<string>): WorkplaneShape[] {
-  return shapes.filter((shape) => !removed.has(shape.id) && !(shape.bentTubeLid && removed.has(shape.bentTubeLid.of)));
+  return shapes.filter((shape) => !removed.has(shape.id) && !(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of)));
 }

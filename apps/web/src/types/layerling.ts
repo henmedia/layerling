@@ -78,9 +78,9 @@ export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChan
 /**
  * Bent tube with the U channel profile (Discussion #2929): this tube is the snap-on lid of the channel `of`, laid
  * upside down for printing; it follows that channel's settings. `play` is the gap in mm between the lid's hooks and
- * the channel's ridges.
+ * the channel's ridges. A lid copied without its channel has no `of`: it stays as it is.
  */
-export type BentTubeLid = { of: string; play: number };
+export type BentTubeLid = { of?: string; play: number };
 
 /**
  * One link of a bent tube: a straight run of `length`, then a circular bend of

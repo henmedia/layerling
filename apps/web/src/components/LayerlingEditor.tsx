@@ -17953,7 +17953,7 @@ export function LayerlingEditor({
     const target = selectedShapes.length === 1 ? selectedShape : null;
     if (!target || target.kind !== "bentTube" || bodyLocked(target)) return;
     const shapes = shapesRef.current;
-    const channel = target.bentTubeLid ? shapes.find((shape) => shape.id === target.bentTubeLid!.of) ?? null : target;
+    const channel = target.bentTubeLid ? shapes.find((shape) => shape.id === target.bentTubeLid?.of) ?? null : target;
     const lid = target.bentTubeLid ? target : channel ? uChannelLidOf(channel, shapes) : null;
     if (on) {
       if (!channel || !isUChannel(channel) || lid) return;
@@ -21746,7 +21746,7 @@ export function LayerlingEditor({
         if (deleted.length === 0) throw new Error("No matching objects to delete");
         // A locked object stays, as the editor's Delete leaves it.
         if (deleted.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before deleting them");
-        commitShapes(currentShapes().filter((shape) => !ids.has(shape.id)), [], tPlural(deleted.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
+        commitShapes(withoutShapesAndTheirLids(currentShapes(), ids), [], tPlural(deleted.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
         selectedIdsRef.current = [];
         return { deletedIds: deleted.map((shape) => shape.id), deletedCount: deleted.length };
       }
@@ -22848,7 +22848,9 @@ export function LayerlingEditor({
         }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
-          : nextShapes;
+          : withUChannelLidFollowing(nextShapes, target.id);
+        // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
+        updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
         const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
         const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;

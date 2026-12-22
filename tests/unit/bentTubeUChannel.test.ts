@@ -13,6 +13,7 @@ import {
   uChannelRidge,
 } from "@/lib/bentTubeGeometry";
 import { newUChannelLid, uChannelLidFields, withoutShapesAndTheirLids, withUChannelLidFollowing } from "@/lib/bentTubeLid";
+import { cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
 type P = [number, number];
@@ -194,6 +195,32 @@ describe("the lid follows its channel in the editor", () => {
     const back = withUChannelLidFollowing([channel, pulled], lid.id).find((shape) => shape.id === lid.id)!;
     expect(back.bentTubeSize).toBe(lid.bentTubeSize);
     expect(back.width).toBeCloseTo(lid.width, 9);
+  });
+
+  it("belongs to the copy of its channel, and to no channel when copied alone", () => {
+    const channel = channelShape();
+    const lid = newUChannelLid(channel, 0.2);
+    const [channelCopy, lidCopy] = cloneWorkplaneShapesWithFreshIds([channel, lid], "copy");
+    expect(lidCopy.bentTubeLid).toEqual({ of: channelCopy.id, play: 0.2 });
+    const [alone] = cloneWorkplaneShapesWithFreshIds([lid], "copy");
+    expect(alone.bentTubeLid).toEqual({ play: 0.2 });
+    // Still drawn as a lid, and left alone when the first channel changes or goes.
+    expect(bentTubeSettings(alone).lidPlay).toBe(0.2);
+    const all = [channel, lid, channelCopy, lidCopy, alone];
+    expect(withoutShapesAndTheirLids(all, new Set(["channel"]))).toEqual([channelCopy, lidCopy, alone]);
+    expect(withUChannelLidFollowing([alone], alone.id)).toEqual([alone]);
+  });
+
+  it("lies clear in front of a turned channel", () => {
+    for (const rotation of [0, 90, 180, -90, 30]) {
+      const channel = channelShape({ rotation, x: 12, z: -7, bentTubeSegments: [{ length: 150, bendAngle: 0, bendRadius: 0, roll: 0 }] });
+      const lid = newUChannelLid(channel, 0.2);
+      // Along the channel's own depth, where the two boxes keep 5 mm between them.
+      const turn = (rotation * Math.PI) / 180;
+      const dx = lid.x - channel.x, dz = lid.z - channel.z;
+      expect(dx * Math.sin(turn) + dz * Math.cos(turn)).toBeCloseTo(channel.depth / 2 + 5 + lid.depth / 2, 6);
+      expect(dx * Math.cos(turn) - dz * Math.sin(turn)).toBeCloseTo(0, 6);
+    }
   });
 
   it("goes with its channel: when the channel takes another profile or is deleted", () => {

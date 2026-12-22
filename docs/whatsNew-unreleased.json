@@ -78,5 +78,25 @@
     "guide": {
       "section": "arrow"
     }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Bent tube as a U channel with a lid",
+      "de": "Gebogenes Rohr als U-Kanal mit Deckel",
+      "da": "Bøjet rør som U-kanal med låg"
+    },
+    "body": {
+      "en": "The bent tube has a new profile, an open U channel for LED strips or cables, through every bend. A switch lays a snap-on lid beside it that follows the channel; both print lying flat without supports. The panel now also shows the size left inside, for every profile.",
+      "de": "Das gebogene Rohr hat ein neues Profil: einen offenen U-Kanal für LED-Streifen oder Kabel, durch jede Biegung. Ein Schalter legt einen Aufschnappdeckel daneben, der dem Kanal folgt; beide drucken liegend ohne Stützen. Das Eigenschaftenfenster zeigt jetzt außerdem bei jedem Profil das Innenmaß.",
+      "da": "Det bøjede rør har fået en ny profil: en åben U-kanal til LED-strips eller kabler, gennem alle bøjninger. En kontakt lægger et kliklåg ved siden af, som følger kanalen; begge printes liggende uden støtte. Panelet viser nu også det indvendige mål for alle profiler."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]

@@ -4010,7 +4010,7 @@ function getShapePropertiesWithAppLimits(
       label: t("prop.uChannelLid"),
       value: true,
       disabled: !view.uChannelLid,
-      hint: t("prop.uChannelLidOfHint"),
+      hint: shape.bentTubeLid.of ? t("prop.uChannelLidOfHint") : undefined,
       showHint: true,
       onChange: (value: boolean) => { if (!value) view.uChannelLid?.(false); },
     }];

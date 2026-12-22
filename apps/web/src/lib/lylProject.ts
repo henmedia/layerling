@@ -2028,7 +2028,7 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
   }
   if (definition.bentTubeLid !== undefined) {
     const lid = objectRecord(definition.bentTubeLid, `${label}.bentTubeLid`);
-    if (typeof lid.of !== "string" || !lid.of) throw new Error(`${label}.bentTubeLid.of must be the channel's id`);
+    if (lid.of !== undefined && (typeof lid.of !== "string" || !lid.of)) throw new Error(`${label}.bentTubeLid.of must be the channel's id`);
     const play = finiteNumber(lid.play, `${label}.bentTubeLid.play`);
     if (play < 0 || play > 5) throw new Error(`${label}.bentTubeLid.play is outside the supported range`);
     if (definition.bentTubeProfile !== "uChannel") throw new Error(`${label}.bentTubeLid needs bentTubeProfile uChannel`);
