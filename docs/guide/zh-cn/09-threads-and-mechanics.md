@@ -438,7 +438,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 对于 Anderson Powerpole（PP15、PP30 和 PP45），列表里有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外壳并排拼插，每极 7.9 mm，留出燕尾榫凸舌的位置，四周约有 0.25 mm 余量——尺寸来自 Anderson 的图纸。
 
-对于音频和机箱前面板，列表中有{{ui:port.audioJack35}}和{{ui:port.rca}}：用螺母固定的面板插座所需的直径6.0 mm和9.93 mm圆孔（M6和3/8-32螺纹，依据Same Sky和Switchcraft的图纸）。{{ui:port.toslink}}为10 × 8.7 mm，用于墙后电路板上Toslink模块的前端（Toshiba TORX147），中心上方10 mm处带一个3.2 mm孔，用于其M3自攻螺钉，并像D-Sub的孔一样与它组成一组。{{ui:port.button12}}到{{ui:port.button22}}是厂家为面板按钮给出的圆孔：12.2、16.2、19.2和22.3 mm。
+对于音频和机箱前面板，列表中有{{ui:port.audioJack35}}和{{ui:port.rca}}：用螺母固定的面板插座所需的直径6.0 mm和9.93 mm圆孔（M6和3/8-32螺纹，依据Same Sky和Switchcraft的图纸）。{{ui:port.toslink}}为10 × 8.7 mm，用于墙后电路板上Toslink模块的前端（Toshiba TORX147），中心上方10 mm处带一个3.2 mm孔，用于其M3自攻螺钉，并像D-Sub的孔一样与它组成一组。{{ui:port.button12}}到{{ui:port.button22}}是厂家为面板按钮给出的圆孔：12.2、16.2、19.2和22.3 mm。带螺丝孔的组（{{ui:port.toslink}} 或 {{ui:port.dsub9}}）被选中时会显示开口的设置，因此可以在 {{ui:prop.portPreset}} 中更换插座：换成其他插座会去掉螺丝孔，或带来它自己的螺丝孔。
 
 它默认是挖空体，朝向前方。把 {{ui:prop.portDepth}} 设得比壁厚稍大，移到电路板上接口所在的位置，再与外壳组合。用于侧壁时，绕竖直轴旋转 90°。
 
