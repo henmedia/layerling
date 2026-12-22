@@ -96,6 +96,7 @@ import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
 import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { flushDepthRanks } from "@/lib/flushOrder";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -2151,7 +2152,7 @@ export function syncShapeObjectAppearance(
         const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
-        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        const childRank = childDepthRank(depthRank, childIndex);
         syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank, surfaceMaterialsOnly);
       });
     if (!surfaceMaterialsOnly) {
@@ -2706,8 +2707,7 @@ export function rebuildShapes(
 
   const selected = new Set(selectedIds);
   const visibleShapes = shapes.filter((shape) => !shape.hidden);
-  const shapeRank = new Map<string, number>();
-  shapes.forEach((shape, index) => shapeRank.set(shape.id, index % UNSELECTED_DEPTH_BIAS_LEVELS));
+  const shapeRank = flushDepthRanks(shapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
 
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
@@ -3459,9 +3459,19 @@ function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
 export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
 
 /**
+ * The depth step of a part of a group or bundle. Of a selected body's parts only the first keeps the selected step, or
+ * flush parts would flicker into each other.
+ */
+function childDepthRank(depthRank: number, childIndex: number) {
+  const step = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+  return depthRank >= UNSELECTED_DEPTH_BIAS_LEVELS || childIndex > 0 ? step + UNSELECTED_DEPTH_BIAS_LEVELS : step;
+}
+
+/**
  * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, selected solids gently lead
- * unselected solids, and unselected solids take distinct small positive steps (0..3) from their list order so two flush
- * unselected bodies stop Z-fighting without extra render passes or losing Early-Z.
+ * unselected solids, and unselected solids take distinct small positive steps (0..3, flushDepthRanks: the smaller of two
+ * touching bodies in front) so two flush bodies stop Z-fighting without extra render passes or losing Early-Z. A rank of
+ * 4 or more marks a selected body that stands behind another selected one: it takes its own step, not the selected one.
  * The units are whole steps: Chrome and Edge on Windows (ANGLE on Direct3D 11) cut them to whole numbers, so -0.5 was 0
  * and faces looked at square on still tied (Antigravity). Everything drawn on a face comes after them: the tints at -3
  * (the history pick, the plate's grid bands and label, the layer view), lines, section caps and marks at -4, the
@@ -3471,7 +3481,7 @@ export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
 export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean, depthRank = 0, mode: FlushFacesMode = flushFaces) {
   if (mode === "flicker") return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
   if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -2 };
-  if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
+  if (selected && depthRank < UNSELECTED_DEPTH_BIAS_LEVELS) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
   const normalizedRank = ((Math.trunc(depthRank) % UNSELECTED_DEPTH_BIAS_LEVELS) + UNSELECTED_DEPTH_BIAS_LEVELS) % UNSELECTED_DEPTH_BIAS_LEVELS;
   if (normalizedRank === 0) {
     return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
@@ -3690,7 +3700,7 @@ export function createShapeObject(
       .filter((child) => !child.hidden)
       .forEach((child, childIndex) => {
         const childShape = groupChildAppearance(shape, child);
-        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        const childRank = childDepthRank(depthRank, childIndex);
         const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);

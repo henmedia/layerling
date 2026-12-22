@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Flush faces: a click picks the smaller body, and two selected bodies stay calm (Discussion #2406, uggyuggy):** Where faces of two bodies lay flush, the same click selected now one, now the other, and with both selected they flickered despite the hatching. The smaller body is now drawn in front there and is the one a click selects; a hole and an already selected body keep their priority.
+
 - **A report for 3D mouse problems (#2257, quadcom):** The 3D mouse settings can record 10 seconds of moving the mouse and save them as a file for a bug report: how the mouse is read and set while it recorded, every call 3DxWare made and how fast the view really moved. Nothing leaves the computer unless you attach the file. This is for finding why the view moves too fast through 3DxWare on some set-ups; it does not fix that yet.
 
 - **Whole-project check, thirty-second pass, part 5 (STEP colours and announcements):** A STEP file with more than 400 bodies of one colour comes in with a fifth of the triangles and in less than half the time, a surface model of many shells keeps its colours when it is exported to STEP again, and an announcement whose picture cannot be loaded uses the whole card for its text.

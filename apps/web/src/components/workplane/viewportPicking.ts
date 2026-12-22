@@ -4,6 +4,7 @@ import { useCallback, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WorkplaneShape } from "@/types/layerling";
 import { hasActiveClipping, pointCutAway, projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { shapeBulk } from "@/lib/flushOrder";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import type { PaintLassoView } from "@/lib/paintMesh";
 import { facetOfCurvedSurface } from "@/lib/protractor";
@@ -58,6 +59,13 @@ export function pointerRayFor(state: PickRayState, clientX: number, clientY: num
  * cut away by the section view does not, and neither do image plates or
  * previews. A press that just misses still finds the body next to it.
  */
+/** The smallest of the bodies met at one spot; of equal ones the first in the list. */
+function frontmostOfTied(shapes: readonly WorkplaneShape[], ids: readonly string[]) {
+  const found = shapes.filter((shape) => ids.includes(shape.id));
+  if (found.length === 0) return ids[0];
+  return found.reduce((best, shape) => (shapeBulk(shape) < shapeBulk(best) ? shape : best)).id;
+}
+
 /** Whether a ray hit picks a body: its surface, in front of the section plane, and not a locked reference image or a preview. */
 function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) {
   return (entry: THREE.Intersection) => {
@@ -124,10 +132,10 @@ export function pickShapeAt(
     // body selected - or the hole could not be picked to move or size it.
     const holes = tiedHits.filter((entry) => shapes.find((candidate) => candidate.id === entry.object.userData.shapeId)?.hole);
     const candidates = holes.length > 0 ? holes : tiedHits;
-    const tied = preferIds.length > 0
-      ? candidates.find((entry) => preferIds.includes(entry.object.userData.shapeId as string))
-      : undefined;
-    return (tied ?? candidates[0]).object.userData.shapeId as string;
+    const preferred = candidates.filter((entry) => preferIds.includes(entry.object.userData.shapeId as string));
+    // Among bodies flush at this spot the smaller one is drawn in front (flushDepthRanks), so the press means it;
+    // the ray's own order there is mere rounding and changed from pixel to pixel (Discussion #2406).
+    return frontmostOfTied(shapes, (preferred.length > 0 ? preferred : candidates).map((entry) => entry.object.userData.shapeId as string));
   }
 
   // A press that just misses still means the body next to it: a thin wall or
