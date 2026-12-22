@@ -907,10 +907,27 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
    * The tongue is a third of the wall wide, so a groove keeps a wall of plastic on each side.
    */
   const tongueWide = Math.max(0.8, Math.min(1.6, 0.3 * w));
+  // On thin walls with high play (w <= 2.8 mm), tongueWide / 2 + TONGUE_PLAY reaches or exceeds w / 2 (or the mitered
+  // V tip exceeds w), punching the groove through the wall into the plaster cavity. Gate strictly on that breach case
+  // so every sound mold keeps identical V-groove geometry byte for byte.
+  const veeMaxTan = Math.tan((55 * Math.PI) / 180);
+  const veeMaxCos = Math.cos((55 * Math.PI) / 180);
+  const veeMaxHigh = Math.min(1.2, (tongueWide / 2) * veeMaxTan);
+  const veeBreachesWall = tongueWide / 2 + TONGUE_PLAY >= w / 2 - 1e-6 || veeMaxHigh + TONGUE_PLAY / veeMaxCos >= w - 1e-6;
+  const veeMinSkin = 0.2;
+  const veeMaxHalf = Math.max(0.15, w / 2 - veeMinSkin);
+  const veeWide = veeBreachesWall ? Math.min(tongueWide, Math.max(0.3, veeMaxHalf * 0.5)) : tongueWide;
+  const veeGrowCap = veeBreachesWall
+    ? Math.min(
+      Math.max(0.05, veeMaxHalf - veeWide / 2),
+      Math.max(0.05, (w - veeMinSkin - Math.min(1.2, (veeWide / 2) * veeMaxTan)) * veeMaxCos),
+    )
+    : Infinity;
   const vee = (lean: number, grow: number) => {
-    const high = Math.min(1.2, (tongueWide / 2) * Math.tan((Math.max(10, Math.min(60, lean) - 5) * Math.PI) / 180));
-    const shape = keep(created, new runtime.CrossSection([[[-tongueWide / 2, -0.3], [tongueWide / 2, -0.3], [tongueWide / 2, 0], [0, high], [-tongueWide / 2, 0]]]));
-    return grow > 0 ? keep(created, shape.offset(grow, "Miter", 4)) : shape;
+    const high = Math.min(1.2, (veeWide / 2) * Math.tan((Math.max(10, Math.min(60, lean) - 5) * Math.PI) / 180));
+    const shape = keep(created, new runtime.CrossSection([[[-veeWide / 2, -0.3], [veeWide / 2, -0.3], [veeWide / 2, 0], [0, high], [-veeWide / 2, 0]]]));
+    const effectiveGrow = grow > 0 ? Math.min(grow, veeGrowCap) : 0;
+    return effectiveGrow > 0 ? keep(created, shape.offset(effectiveGrow, "Miter", 4)) : shape;
   };
   /** A tongue (or its groove) along a straight joint: across it `u`, out of the joint `n`, from `from` along `along` for `length`. */
   const straightTongue = (lean: number, grow: number, from: number[], u: number[], n: number[], along: number[], length: number) => {
