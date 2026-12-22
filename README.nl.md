@@ -564,3 +564,5 @@ layerling is een aangepaste versie van SketchForge-3D en valt onder de **GNU Aff
 Pas je layerling aan en laat je mensen de aangepaste versie via een netwerk gebruiken, dan verplicht artikel 13 van de
 licentie je om hun de bijbehorende broncode aan te bieden. Het dashboard heeft precies daarvoor een **Source**-link: zet
 `NEXT_PUBLIC_SOURCE_CODE_URL` bij het bouwen op de openbare URL van de broncode waaruit je build is gemaakt.
+
+De vertaling naar Engelse braille graad 2 (UEB) gebruikt [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (ongewijzigd naar WebAssembly gebouwd in `apps/web/public/liblouis/`), onder de **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; zie `apps/web/public/liblouis/COPYING.LESSER`).

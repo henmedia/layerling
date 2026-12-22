@@ -567,3 +567,5 @@ layerling es una versión modificada de SketchForge-3D y se distribuye bajo la *
 Si modificas layerling y dejas que otras personas usen la versión modificada a través de una red, la sección 13 de la licencia te obliga a
 ofrecerles el código fuente correspondiente. El panel lleva un enlace **Source** precisamente para eso: al construir, pon en
 `NEXT_PUBLIC_SOURCE_CODE_URL` la dirección pública del código fuente del que sale tu construcción.
+
+La traducción al braille inglés de grado 2 (UEB) utiliza [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (compilado sin cambios a WebAssembly en `apps/web/public/liblouis/`), con licencia **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; véase `apps/web/public/liblouis/COPYING.LESSER`).

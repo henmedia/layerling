@@ -494,3 +494,5 @@ Copyright (C) 2026 SketchForge contributors.
 layerling은 SketchForge-3D를 수정한 버전이며, 원저작물과 동일한 **GNU Affero General Public License v3.0 only**(`AGPL-3.0-only`) 라이선스로 배포됩니다. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
 
 layerling을 수정하여 네트워크를 통해 다른 사람들이 사용할 수 있게 제공하는 경우, 라이선스 제13조에 따라 해당 수정본의 소스 코드를 제공해야 합니다. 대시보드에는 바로 이 목적을 위한 **Source** 링크가 마련되어 있으므로, 빌드 시 `NEXT_PUBLIC_SOURCE_CODE_URL` 환경 변수에 빌드에 사용된 공개 소스 코드 URL을 설정하세요.
+
+영어 점자 2급(UEB) 번역에는 [liblouis](https://github.com/liblouis/liblouis) 3.40.0(`apps/web/public/liblouis/`에 수정 없이 WebAssembly로 빌드됨)을 사용하며, **GNU Lesser General Public License v2.1 or later**(`LGPL-2.1-or-later`, `apps/web/public/liblouis/COPYING.LESSER` 참조) 라이선스로 배포됩니다.

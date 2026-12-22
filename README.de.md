@@ -600,3 +600,5 @@ only** (`AGPL-3.0-only`) – derselben Lizenz wie das Original. Siehe [LICENSE](
 Wenn du layerling änderst und die geänderte Fassung über ein Netz zugänglich machst, verpflichtet dich Abschnitt 13 der
 Lizenz, den entsprechenden Quelltext anzubieten. Genau dafür trägt das Dashboard einen **Source**-Verweis: Setze beim
 Bauen `NEXT_PUBLIC_SOURCE_CODE_URL` auf die öffentliche Adresse des Quelltextes, aus dem dein Build entstanden ist.
+
+Die Übersetzung in englische Braille-Kurzschrift Grad 2 (UEB) nutzt [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (unverändert nach WebAssembly gebaut in `apps/web/public/liblouis/`), lizenziert unter der **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; siehe `apps/web/public/liblouis/COPYING.LESSER`).

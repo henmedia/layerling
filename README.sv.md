@@ -490,3 +490,5 @@ Copyright (C) 2026 SketchForge contributors.
 layerling är en modifierad version av SketchForge-3D och är licensierat under **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`) – samma licens som originalet. Se [LICENSE](LICENSE).
 
 Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **Source**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
+
+Översättningen till engelsk punktskrift grad 2 (UEB) använder [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (byggt oförändrat till WebAssembly i `apps/web/public/liblouis/`), licensierat under **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; se `apps/web/public/liblouis/COPYING.LESSER`).

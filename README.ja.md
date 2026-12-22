@@ -566,3 +566,5 @@ layerling は SketchForge-3D の改変版で、**GNU Affero General Public Licen
 layerling を改変し、改変版をネットワーク越しに人々に使わせる場合、ライセンスの第 13 条により、対応する
 ソースコードをその人たちに提供する必要があります。ダッシュボードには、まさにそのための **Source** リンクがあります：ビルド時に
 `NEXT_PUBLIC_SOURCE_CODE_URL` に、そのビルドのもとになったソースの公開 URL を設定してください。
+
+英語点字グレード 2（UEB）の変換には [liblouis](https://github.com/liblouis/liblouis) 3.40.0（`apps/web/public/liblouis/` に改変なしで WebAssembly ビルドしたもの）を使用しており、**GNU Lesser General Public License v2.1 or later**（`LGPL-2.1-or-later`、`apps/web/public/liblouis/COPYING.LESSER` を参照）の下でライセンスされています。

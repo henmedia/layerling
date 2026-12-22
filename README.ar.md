@@ -573,3 +573,5 @@ Copyright (C) 2026 SketchForge contributors.
 إذا عدّلت layerling وسمحت للناس باستخدام النسخة المعدّلة عبر شبكة، فإن البند 13 من الترخيص يلزمك بأن
 توفّر لهم الكود المصدري المقابل. تحمل لوحة التحكم رابط **Source** لهذا الغرض بالضبط: اضبط
 `NEXT_PUBLIC_SOURCE_CODE_URL` وقت البناء على العنوان العام للكود المصدري الذي جاءت منه نسختك.
+
+تستخدم ترجمة برايل الإنجليزية من الدرجة الثانية (UEB) مكتبة [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (المبنية دون تعديل إلى WebAssembly في `apps/web/public/liblouis/`)، والمرخصة بموجب **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`؛ انظر `apps/web/public/liblouis/COPYING.LESSER`).
