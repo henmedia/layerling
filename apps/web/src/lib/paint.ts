@@ -35,7 +35,7 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
-import { PAINT_MAX_FACE_COUNT } from "@/lib/slicerPaint";
+import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES } from "@/lib/slicerPaint";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type PaintMode = "fill" | "circle" | "brush" | "height" | "lasso" | "gaps" | "faces";
@@ -127,7 +127,7 @@ export const PAINT_DEFAULT_DIAMETER = 10;
 export const PAINT_MIN_DIAMETER = 0.2;
 export const PAINT_MAX_DIAMETER = 1000;
 /** A body carries this many strokes at most; "Clear all" makes room again. */
-export const PAINT_MAX_STROKES = 500;
+export { PAINT_MAX_STROKES };
 /** A brush line is kept with this many points at most; a longer one is thinned out evenly. */
 export const PAINT_MAX_PATH_POINTS = 400;
 export const PAINT_DEFAULT_BAND = 5;

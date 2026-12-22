@@ -22,6 +22,8 @@
  * (threemfImport.ts), as closing a body where the slicer split its triangles adds faces.
  */
 export const PAINT_MAX_FACE_COUNT = 20_000_000;
+/** A body carries this many strokes at most (paint.ts); imported slicer paint is capped here so saved .lyl files reopen. */
+export const PAINT_MAX_STROKES = 500;
 
 /** The runs of faces one after another that a list of faces in order makes, for a stroke of faces (paint.ts). */
 export function paintFaceRuns(faces: Iterable<number>): number[] {
