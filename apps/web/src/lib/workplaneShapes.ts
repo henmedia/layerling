@@ -1525,6 +1525,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&
     a.brailleText === b.brailleText &&
+    a.brailleGrade === b.brailleGrade &&
+    a.brailleCells === b.brailleCells &&
     a.brailleDotDiameter === b.brailleDotDiameter &&
     a.brailleDotHeight === b.brailleDotHeight &&
     a.brailleDotSpacing === b.brailleDotSpacing &&

@@ -735,7 +735,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "braille") {
       for (const key of BRAILLE_KEYS) {
+        if (key === "brailleCells") continue;
         if (key === "brailleText") entry.brailleText = typeof source.brailleText === "string" ? normalizeBrailleText(source.brailleText) : fallbackEntry?.brailleText;
+        else if (key === "brailleGrade") entry.brailleGrade = source.brailleGrade === "grade1" || source.brailleGrade === "grade2" ? source.brailleGrade : fallbackEntry?.brailleGrade;
         else if (key === "braillePlate") entry.braillePlate = typeof source.braillePlate === "boolean" ? source.braillePlate : fallbackEntry?.braillePlate;
         else if (key === "braillePlateWidth" || key === "braillePlateDepth") {
           const parsed = optionalShapeNumber(source[key], fallbackEntry?.[key], 0, BRAILLE_PLATE_MAX_SIZE);

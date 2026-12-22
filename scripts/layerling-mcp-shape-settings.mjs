@@ -468,6 +468,7 @@ export const settingKinds = {
   brickPlay: ["brick"],
   brickArm: ["brick"],
   brailleText: ["braille"],
+  brailleGrade: ["braille"],
   brailleDotDiameter: ["braille"],
   brailleDotHeight: ["braille"],
   brailleDotSpacing: ["braille"],

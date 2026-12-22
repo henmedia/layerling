@@ -382,8 +382,9 @@ import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
-import { BRAILLE_KEYS } from "@/lib/braille";
-import { brailleCreatePatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
+import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -4711,6 +4712,16 @@ export function LayerlingEditor({
   useEffect(() => onCustomFontsChanged(() => setCustomFontRound((round) => round + 1)), []);
   // A text with a fill mode draws plain until the 2D kernel is there, then again properly (#215).
   useEffect(() => onManifoldReady(() => setCustomFontRound((round) => round + 1)), []);
+  // Grade 2 braille (Discussion #2947): redraw previews when liblouis finishes loading, and preload it as soon as
+  // Grade 2 is the workspace default so new Braille shapes carry their cells immediately on creation.
+  useEffect(() => onLiblouisReady(() => setCustomFontRound((round) => round + 1)), []);
+  useEffect(() => {
+    if (workspaceSettings.shapeCustomizations.braille?.brailleGrade === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Load failure is surfaced when placing, editing or exporting a Grade 2 Braille shape.
+      });
+    }
+  }, [workspaceSettings.shapeCustomizations.braille?.brailleGrade]);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
   const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
@@ -5442,8 +5453,19 @@ export function LayerlingEditor({
     setPivotPickMode(false);
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
+    if (asset.kind === "braille" && normalizeBrailleGrade(workspaceSettingsRef.current.shapeCustomizations.braille?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().then(
+        () => {
+          setCruiseAsset(asset);
+        },
+        () => {
+          setNotice(t("braille.grade2LoadError"), true);
+        },
+      );
+      return;
+    }
     setCruiseAsset(asset);
-  }, [closeSplit, invalidateCadModifierSession]);
+  }, [closeSplit, invalidateCadModifierSession, setNotice]);
   const stopCruise = useCallback(() => {
     if (!cruiseAssetRef.current && !sketchCruisePrimitiveRef.current) return;
     setCruiseAsset(null);
@@ -6557,6 +6579,66 @@ export function LayerlingEditor({
     }
     if (limitChanged) syncProjectShapes(shapesRef.current, true);
   }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
+
+  // Grade 2 braille (Discussion #2947): if a project introduces a Grade 2 braille shape without stored cells
+  // (e.g. a hand-edited .lyl), load liblouis on demand and backfill brailleCells in place without adding an undo step.
+  const brailleBackfillFailedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const missing = shapes.filter((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined);
+    if (missing.length === 0) {
+      brailleBackfillFailedKeyRef.current = null;
+      return;
+    }
+    const missingKey = missing.map((s) => `${s.id}:${s.brailleText ?? ""}`).join("\0");
+    if (brailleBackfillFailedKeyRef.current === missingKey) return;
+    let cancelled = false;
+    void loadLiblouis()
+      .then(() => Promise.all(missing.map(async (s) => ({ id: s.id, text: s.brailleText, translated: await translateBrailleGrade2(s.brailleText ?? "Braille") }))))
+      .then((results) => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = null;
+        const byId = new Map(results.map((r) => [r.id, r]));
+        const applyFill = (list: WorkplaneShape[]) => {
+          let changed = false;
+          const next = list.map((s) => {
+            const hit = byId.get(s.id);
+            if (!hit || s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined || s.brailleText !== hit.text) return s;
+            changed = true;
+            return canonicalizeShape({ ...s, ...brailleSettingsPatch(s, { brailleCells: hit.translated.cells }) });
+          });
+          return changed ? next : list;
+        };
+        const nextShapes = applyFill(shapesRef.current);
+        if (nextShapes === shapesRef.current) return;
+        shapesRef.current = nextShapes;
+        setShapes(nextShapes);
+        let historyChanged = false;
+        const nextHistory = historyRef.current.map((entry) => {
+          const patchedShapes = applyFill(entry.shapes);
+          if (patchedShapes === entry.shapes) return entry;
+          historyChanged = true;
+          const rebuilt = editorHistoryEntry(patchedShapes, entry.selectedIds, entry.notes, entry.placementWorkplane);
+          return {
+            ...rebuilt,
+            ...(entry.plateChange ? { plateChange: entry.plateChange } : {}),
+            ...(entry.at !== undefined ? { at: entry.at } : {}),
+          };
+        });
+        if (historyChanged) {
+          historyRef.current = nextHistory;
+          setHistory(nextHistory);
+        }
+        syncProjectShapes(nextShapes, false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = missingKey;
+        setNotice(t("braille.grade2LoadError"), true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setNotice, shapes, syncProjectShapes]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
@@ -9170,17 +9252,33 @@ export function LayerlingEditor({
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
       // The roof (#1931) takes the polygon's defaults with three sides and is set down lying on one flat side.
-      const shape = makeShapeFromAsset(asset, undefined, withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay()))));
+      const customization = withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay())));
       // Dropped on a body's face, the shape lies on that face; otherwise on the current workplane.
       const workplane = onFace ?? placementWorkplane;
-      const nextShape = prepareNewShape(asset, {
-        ...shape,
-        // Put in without a spot, it lands on the active build plate (#456).
-        ...placementPatchForNewShape(shape, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
-      });
-      commitShapes([...shapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      const placeMadeShape = (base: WorkplaneShape, currentShapes: WorkplaneShape[]) => {
+        const nextShape = prepareNewShape(asset, {
+          ...base,
+          // Put in without a spot, it lands on the active build plate (#456).
+          ...placementPatchForNewShape(base, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
+        });
+        commitShapes([...currentShapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      };
+      if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+        void loadLiblouis().then(
+          () => {
+            const shape = makeShapeFromAsset(asset, undefined, customization);
+            placeMadeShape(shape, shapesRef.current);
+          },
+          () => {
+            setNotice(t("braille.grade2LoadError"), true);
+          },
+        );
+        return;
+      }
+      const shape = makeShapeFromAsset(asset, undefined, customization);
+      placeMadeShape(shape, shapes);
     },
-    [buildPlates, commitShapes, placementWorkplane, shapes],
+    [buildPlates, commitShapes, placementWorkplane, setNotice, shapes],
   );
 
   /** Sets the parts picked up with C down on the face (or the workplane) that was clicked, as one step. */
@@ -21800,6 +21898,9 @@ export function LayerlingEditor({
           if (shape.kind === "brick") shape = { ...shape, ...brickCreatePatch(shape, { width: requestedWidth, depth: requestedDepth, height: requestedHeight }) };
           // Braille keeps ISO 17049 dots untouched; an optional size adjusts plate width, depth or thickness independently.
           if (shape.kind === "braille") {
+            if (normalizeBrailleGrade(shape.brailleGrade) === "grade2") {
+              await loadLiblouis();
+            }
             shape = {
               ...shape,
               ...brailleCreatePatch(shape, {
@@ -22377,6 +22478,9 @@ export function LayerlingEditor({
           // braillePlateWidth/Depth 0 resets that axis back to automatic (grid + 2 * brailleMargin); normalizeShapeCustomizations maps 0 to undefined and omits it above.
           if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
           if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;
+          if (normalizeBrailleGrade(patch.brailleGrade ?? target.brailleGrade) === "grade2") {
+            await loadLiblouis();
+          }
           // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
           Object.assign(patch, brailleUpdatePatch(target, patch));
         }
@@ -27701,7 +27805,22 @@ export function LayerlingEditor({
     const selectionScoped = source.selection;
     // Ausgeblendetes bleibt draussen, wie bei vergleichbaren Programmen: ein beiseitegelegtes
     // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    let sourceShapes = rawSourceShapes;
+    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = sourceShapes.map((s) => {
+          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
+          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
+          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
+        });
+      } catch {
+        if (plateRun) plateRun.failed = true;
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     const exportable = sourceShapes.filter((shape) => !shape.hole && !isNonSolidShape(shape));
     if (exportable.length === 0) {
       setNotice(hiddenNote ? t("status.exportOnlyHidden") : selectionScoped ? t("status.selectSolidBeforeExport") : t("status.addSolidBeforeExport"));
@@ -28000,7 +28119,21 @@ export function LayerlingEditor({
     if (stepExporting || stepExportRunningRef.current) {
       return;
     }
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    let sourceShapes = rawSourceShapes;
+    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = sourceShapes.map((s) => {
+          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
+          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
+          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
+        });
+      } catch {
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     if (sourceShapes.length === 0 && hiddenNote) {
       setNotice(t("status.exportOnlyHidden"));
       return;

@@ -491,8 +491,9 @@ export type ShapeCustomization = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
-  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
+  brailleGrade?: "grade1" | "grade2";
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -2056,8 +2057,10 @@ export type WorkplaneShape = {
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
-  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, stored Grade 2 cells, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
+  brailleGrade?: "grade1" | "grade2";
+  brailleCells?: string;
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;

@@ -102,6 +102,8 @@ import { cameraLooksUp, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFr
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
 import { pictureIsBlack, projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
 import { displayShapeName, libraryAssetCustomization, libraryAssetTurnX, makeShapeFromAsset, parseDroppedShapeAsset } from "@/lib/shapeCatalog";
+import { normalizeBrailleGrade } from "@/lib/braille";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
@@ -3676,6 +3678,7 @@ export function WorkplaneViewport({
   const [drawRound, setDrawRound] = useState(0);
   useEffect(() => onCustomFontsChanged(() => setDrawRound((round) => round + 1)), []);
   useEffect(() => onManifoldReady(() => setDrawRound((round) => round + 1)), []);
+  useEffect(() => onLiblouisReady(() => setDrawRound((round) => round + 1)), []);
   // A plain group is merged into one body a moment after it last changed, and drawn again then (#1029).
   useEffect(() => onGroupDisplayReady(() => setDrawRound((round) => round + 1)), []);
   cruiseAssetRef.current = cruiseAsset;
@@ -6060,6 +6063,13 @@ export function WorkplaneViewport({
     if (!state) return;
     // As the shape will be made when it is put down: the saved defaults, and the printer's play where they say nothing.
     const customization = withArchPartScale(cruiseAsset.kind, libraryAssetCustomization(cruiseAsset, withPrinterPlay(cruiseAsset.kind, workspaceRef.current.shapeCustomizations[cruiseAsset.kind], getPrinterPlay())));
+    // For Grade 2 Braille, wait for liblouis instead of flashing a Grade 1 ghost preview; onLiblouisReady triggers a redraw via drawRound.
+    if (cruiseAsset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Error is surfaced by LayerlingEditor when placing the shape.
+      });
+      return;
+    }
     const base = makeShapeFromAsset(cruiseAsset, undefined, customization);
     const workplane = placementWorkplaneRef.current;
     const placed = {

@@ -251,7 +251,16 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
-import { brailleNaturalSize, brailleSettings } from "@/lib/braille";
+import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
+
+function brailleInitialSettings(customization?: ShapeCustomization) {
+  const settings = brailleSettings(customization);
+  if (settings.brailleGrade === "grade2" && settings.brailleCells === undefined) {
+    const live = translateGrade2SyncIfLoaded(settings.brailleText);
+    if (live) return { ...settings, brailleCells: live.cells };
+  }
+  return settings;
+}
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SPACER, DEFAULT_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
@@ -1651,6 +1660,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2 === true ? true : undefined,
     brailleText: shape.brailleText,
+    brailleGrade: shape.brailleGrade,
+    brailleCells: shape.brailleCells,
     brailleDotDiameter: shape.brailleDotDiameter,
     brailleDotHeight: shape.brailleDotHeight,
     brailleDotSpacing: shape.brailleDotSpacing,
@@ -2041,8 +2052,8 @@ export function makeShapeFromAsset(
           : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
-          // Braille starts at the exact ISO 17049 layout box for its text and settings.
-          : asset.kind === "braille" ? brailleNaturalSize(brailleSettings(customization))
+          // Braille starts at the exact ISO 17049 layout box for its text and settings (with Grade 2 cells populated when liblouis is loaded).
+          : asset.kind === "braille" ? brailleNaturalSize(brailleInitialSettings(customization))
           // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
           : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
           : shapeAssetDefaultDimensions(asset.kind);
@@ -2519,8 +2530,8 @@ export function makeShapeFromAsset(
     // And a building brick, as its library entry starts it.
     ...(asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : {}),
     brickV2: asset.kind === "brick" ? true : undefined,
-    // Grade 1 English Braille (ISO 17049, lib/braille.ts).
-    ...(asset.kind === "braille" ? brailleSettings(customization) : {}),
+    // Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts).
+    ...(asset.kind === "braille" ? brailleInitialSettings(customization) : {}),
     gridfinityType: asset.kind === "gridfinity" ? normalizeGridfinityType(customization.gridfinityType) : undefined,
     gridfinityLip: asset.kind === "gridfinity" ? customization.gridfinityLip ?? DEFAULT_GRIDFINITY_LIP : undefined,
     gridfinityMagnets: asset.kind === "gridfinity" ? customization.gridfinityMagnets ?? DEFAULT_GRIDFINITY_MAGNETS : undefined,

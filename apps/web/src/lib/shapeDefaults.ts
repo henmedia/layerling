@@ -41,8 +41,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
   "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth",
-  // Grade 1 English Braille (Discussion #2908).
-  "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
+  // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
+  "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {

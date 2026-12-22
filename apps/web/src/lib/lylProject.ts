@@ -2,7 +2,7 @@ import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
-import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
+import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -2920,6 +2920,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (value === undefined) continue;
       if (key === "brailleText") {
         if (typeof value !== "string") throw new Error(`${label}.brailleText must be a string`);
+      } else if (key === "brailleGrade") {
+        if (value !== "grade1" && value !== "grade2") throw new Error(`${label}.brailleGrade must be "grade1" or "grade2"`);
+      } else if (key === "brailleCells") {
+        if (typeof value !== "string" || !isValidBrailleCells(value)) {
+          throw new Error(`${label}.brailleCells must be a string of 6-dot Unicode braille cells`);
+        }
       } else if (key === "braillePlate") {
         if (typeof value !== "boolean") throw new Error(`${label}.braillePlate must be a boolean`);
       } else if (key === "braillePlateWidth" || key === "braillePlateDepth") {

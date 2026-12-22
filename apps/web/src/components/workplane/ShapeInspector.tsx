@@ -207,8 +207,9 @@ import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENI
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
-import { BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleIsoKey } from "@/lib/braille";
+import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -1204,6 +1205,8 @@ type SelectPropertyConfig = {
   hint?: string;
   /** The hint says something is wrong or left out, so it is shown without the i being pressed (Discussion #2509). */
   showHint?: boolean;
+  /** Optional warning shown directly under the select (e.g. Grade 2 translator load failure). */
+  warning?: string;
   /** The words a font picker draws every font with: set, the entries are fonts and the field is a picker, not a plain select. */
   fontSample?: string;
   /** The picker shows the font it points at on the text in the 3D view meanwhile (Discussion #2835). */
@@ -1771,6 +1774,9 @@ type ShapePropertyView = {
   /** Whether a baseplate's padding keeps the drawer's size, taking a side's change from the opposite side or giving it to it (Discussion #2242). */
   gridfinityKeepDrawer?: boolean;
   setGridfinityKeepDrawer?: (on: boolean) => void;
+  /** Async handler for Braille text/grade changes that loads liblouis on demand for Grade 2. */
+  onBrailleTextOrGrade?: (change: { brailleGrade?: BrailleGrade; brailleText?: string }) => void;
+  brailleGradeError?: string | null;
 };
 const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: () => undefined };
 
@@ -3750,7 +3756,28 @@ function getShapePropertiesWithAppLimits(
         hint: `${t("braille.textHint")} ${summary}`,
         showHint: true,
         warning: skippedWarning,
-        onChange: (value) => set({ brailleText: normalizeBrailleText(value) }),
+        onChange: (value) => {
+          const normalized = normalizeBrailleText(value);
+          if (view.onBrailleTextOrGrade) view.onBrailleTextOrGrade({ brailleText: normalized });
+          else set({ brailleText: normalized });
+        },
+      },
+      {
+        type: "select",
+        id: "brailleGrade",
+        label: t("braille.grade"),
+        value: settings.brailleGrade,
+        options: BRAILLE_GRADES.map((grade) => ({
+          value: grade,
+          label: t(grade === "grade2" ? "braille.grade2" : "braille.grade1"),
+        })),
+        hint: t("braille.gradeHint"),
+        warning: view.brailleGradeError ?? undefined,
+        onChange: (value) => {
+          const nextGrade = normalizeBrailleGrade(value);
+          if (view.onBrailleTextOrGrade) view.onBrailleTextOrGrade({ brailleGrade: nextGrade });
+          else set({ brailleGrade: nextGrade });
+        },
       },
       {
         type: "toggle",
@@ -9425,6 +9452,57 @@ export function ShapeInspector({
   // The section of a loft the rows are about (#1034), back to the first for another body.
   const [loftSection, setLoftSection] = useState(0);
   useEffect(() => setLoftSection(0), [shape.id]);
+  // Grade 2 braille (Discussion #2947): liblouis is loaded on demand when switching to Grade 2 or editing a Grade 2 shape.
+  const [brailleGradeError, setBrailleGradeError] = useState<string | null>(null);
+  const [, setBrailleLiblouisTick] = useState(0);
+  const brailleReqIdRef = useRef(0);
+  const brailleShapeRef = useRef(shape);
+  brailleShapeRef.current = shape;
+  const brailleOnUpdateRef = useRef(onUpdate);
+  brailleOnUpdateRef.current = onUpdate;
+  useEffect(() => {
+    brailleReqIdRef.current += 1;
+    setBrailleGradeError(null);
+  }, [shape.id]);
+  useEffect(() => {
+    if (shape.kind !== "braille" || shape.brailleGrade !== "grade2") return;
+    const unsub = onLiblouisReady(() => setBrailleLiblouisTick((tick) => tick + 1));
+    if (!isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Stored brailleCells keep the existing geometry intact even if liblouis is unavailable offline.
+      });
+    }
+    return unsub;
+  }, [shape.kind, shape.brailleGrade]);
+  const onBrailleTextOrGrade = useCallback((change: { brailleGrade?: BrailleGrade; brailleText?: string }) => {
+    const current = brailleShapeRef.current;
+    const nextGrade = normalizeBrailleGrade(change.brailleGrade ?? current.brailleGrade);
+    const nextText = change.brailleText !== undefined ? normalizeBrailleText(change.brailleText) : normalizeBrailleText(current.brailleText);
+    brailleReqIdRef.current += 1;
+    const reqId = brailleReqIdRef.current;
+    setBrailleGradeError(null);
+    if (nextGrade !== "grade2") {
+      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade1", brailleCells: undefined }));
+      return;
+    }
+    const sync = translateBrailleGrade2Sync(nextText);
+    if (sync) {
+      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: sync.cells }));
+      return;
+    }
+    void translateBrailleGrade2(nextText).then(
+      (result) => {
+        if (brailleReqIdRef.current !== reqId) return;
+        const latest = brailleShapeRef.current;
+        if (latest.id !== current.id) return;
+        brailleOnUpdateRef.current(brailleSettingsPatch(latest, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: result.cells }));
+      },
+      () => {
+        if (brailleReqIdRef.current !== reqId) return;
+        setBrailleGradeError(t("braille.grade2LoadError"));
+      },
+    );
+  }, []);
   const printerPlay = usePrinterPlay();
   // A vase's panel shows what was asked for last while its body is still on the way (vaseDraft.ts), so a dragged
   // slider follows the hand; the rows are built from that, and a change is laid over it.
@@ -9440,7 +9518,7 @@ export function ShapeInspector({
       reportHold.current?.(true);
     } else endVaseDraft(() => reportHold.current?.(false));
   }, [shape.id]);
-  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer }), shape.kind, printerPlay);
+  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
@@ -16198,7 +16276,7 @@ function TextProperty({ label, value, hint, showHint, warning, multiline, rows =
   ) : row;
 }
 
-function SelectProperty({ label, value, options, hint, showHint, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
+function SelectProperty({ label, value, options, hint, showHint, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -16211,7 +16289,7 @@ function SelectProperty({ label, value, options, hint, showHint, fontSample, pre
     if (last && last.group === option.group) last.items.push(option);
     else blocks.push({ group: option.group, items: [option] });
   });
-  return (
+  const row = (
     <label className="select-property" htmlFor={selectId}>
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
@@ -16234,6 +16312,12 @@ function SelectProperty({ label, value, options, hint, showHint, fontSample, pre
       {hint ? <small className="select-property-hint" hidden={!infoOpen && !showHint}>{hint}</small> : null}
     </label>
   );
+  return warning ? (
+    <>
+      {row}
+      <p className="property-hint property-warning" role="status">{warning}</p>
+    </>
+  ) : row;
 }
 
 function ColorProperty({ label, value, hint, showHint, disabled, onChange, onReset, onInteractionActiveChange }: Omit<ColorPropertyConfig, "id" | "type"> & { disabled?: boolean; onInteractionActiveChange?: (active: boolean) => void }) {

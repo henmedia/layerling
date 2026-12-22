@@ -225,7 +225,7 @@ QR コードは、文字やウェブアドレスをスマートフォンのカ�
 
 ## 点字
 
-{{ui:shape.braille}} は、テキストを ISO 17049 に準拠した英語点字（グレード1）のドーム状凸点に変換します。{{ui:braille.text}} に1行以上入力すると、大文字記号・数符・数字の後のつなぎ符（外字符）・主な句読点が自動的に付き、表にない文字は省かれて入力欄の下に表示されます。
+{{ui:shape.braille}}は、テキストをISO 17049準拠の英語点字の立体ドットに変換します。{{ui:braille.grade}}で{{ui:braille.grade1}}（既定・1文字ずつ）または{{ui:braille.grade2}}（英語UEB縮約点字・必要時に読み込み）を選べます。{{ui:braille.text}}に1行以上入力すると、大文字記号・数符・数字後の外字符・句読点が自動で付きます。どちらのグレードでも、6点Unicode点字（`U+2800`–`U+283F`、`U+2800`は空白マス）を単独または通常テキストと混在させて直接貼り付けられます。8点パターン（`U+2840`–`U+28FF`）や非対応文字は省かれ、入力欄の下に表示されます。
 
 既定値は ISO 17049 の標準値です。{{ui:braille.dotDiameter}} 1.5 mm、{{ui:braille.dotHeight}} 0.5 mm、{{ui:braille.dotSpacing}} 2.5 mm、{{ui:braille.cellSpacing}} 6.0 mm、{{ui:braille.lineSpacing}} 10.0 mm。範囲外にすると入力を妨げずに控えめな案内が表示され、{{ui:braille.resetIso}} で5項目すべてを標準値に戻せます。
 
