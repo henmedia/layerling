@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, spaceMouseReportFileName, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
 import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
@@ -69,6 +69,7 @@ export function SpaceMouseSetting() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   };
+  const average = (value: number) => value.toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -230,7 +231,7 @@ export function SpaceMouseSetting() {
           ) : report.result ? (
             <>
               <small className="workspace-space-mouse-invert-way" role="status">
-                {t("workspace.spaceMouseReportDone", { turn: report.result.summary.turnDegPerSecond, move: report.result.summary.moveMmPerSecond })}
+                {t("workspace.spaceMouseReportDone", { turn: average(report.result.summary.turnDegPerSecond), move: average(report.result.summary.moveMmPerSecond) })}
               </small>
               <button type="button" className="workspace-custom-snap-add" disabled={!report.result.setup} onClick={saveReport}>
                 {t("workspace.spaceMouseReportSave")}
