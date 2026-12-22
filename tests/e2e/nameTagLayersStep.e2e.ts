@@ -177,6 +177,15 @@ describe("name tag layers in a STEP file", () => {
     await expectEdge(text({ font: "Serif", textEdge: { kind: "chamfer", size: 0.6, side: "bottom" } }));
   });
 
+  // Outlines with slivers, patches the kernel finds not quite flat, and a bevel left over from before the edge.
+  it("builds the edge where the outline is awkward", { timeout: 120000 }, async () => {
+    await expectEdge(text({ text: "ABCDEFGHIJKLMNOPQRST", width: 200, textEdge: { kind: "round", size: 0.4 } }));
+    await expectEdge(text({ textEdge: { kind: "chamfer", size: 3 } }));
+    await expectEdge(text({ text: "Hello World", textCurved: true, textFullCircle: true, textEdge: { kind: "chamfer", size: 0.4 } }));
+    const bevelled = text({ bevel: 0.5, textEdge: { kind: "round", size: 0.4 } });
+    expect(Math.abs((await stepVolume(bevelled)) - drawn(bevelled))).toBeLessThan(drawn(bevelled) * 0.01 + 0.5);
+  });
+
   it("keeps the edge of a name tag layer, with a key ring and the cable channel", { timeout: 120000 }, async () => {
     const edged = DEFAULT_TEXT_LAYERS.map((layer) => ({ ...layer, edge: { kind: "round" as const, size: 0.5 } }));
     for (const layer of tag({ layers: edged, keyring: true })) await expectEdge(layer);

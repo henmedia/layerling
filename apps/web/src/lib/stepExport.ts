@@ -884,7 +884,7 @@ const EDGED_TEXT_TRIANGLE_LIMIT = 150_000;
  */
 function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome | null {
   // Where the body stands: the same letters without their edge. Null for a bevelled or deformed text, as without one.
-  const host = textGlyphProfiles({ ...shape, textEdge: undefined }, { uncut: true })?.find((glyph) => glyph.profile)?.profile;
+  const host = textGlyphProfiles({ ...shape, textEdge: undefined, bevel: undefined }, { uncut: true })?.find((glyph) => glyph.profile)?.profile;
   const runtime = loadedManifoldRuntime();
   if (!host || !runtime) return null;
   const pieces = textEdgeExportPieces(runtime, shape);
