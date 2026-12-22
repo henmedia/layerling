@@ -383,8 +383,8 @@ import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
-import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch } from "@/lib/brailleEdit";
-import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
+import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -6581,43 +6581,34 @@ export function LayerlingEditor({
   }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
 
   // Grade 2 braille (Discussion #2947): if a project introduces a Grade 2 braille shape without stored cells
-  // (e.g. a hand-edited .lyl), load liblouis on demand and backfill brailleCells in place without adding an undo step.
+  // (e.g. a hand-edited .lyl, top-level or inside a group), load liblouis on demand and backfill brailleCells in place without adding an undo step.
   const brailleBackfillFailedKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const missing = shapes.filter((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined);
-    if (missing.length === 0) {
+    if (!hasMissingGrade2BrailleCells(shapes)) {
       brailleBackfillFailedKeyRef.current = null;
       return;
     }
-    const missingKey = missing.map((s) => `${s.id}:${s.brailleText ?? ""}`).join("\0");
+    const missingKey = missingGrade2BrailleKey(shapes);
     if (brailleBackfillFailedKeyRef.current === missingKey) return;
     let cancelled = false;
     void loadLiblouis()
-      .then(() => Promise.all(missing.map(async (s) => ({ id: s.id, text: s.brailleText, translated: await translateBrailleGrade2(s.brailleText ?? "Braille") }))))
-      .then((results) => {
+      .then(() => {
         if (cancelled) return;
         brailleBackfillFailedKeyRef.current = null;
-        const byId = new Map(results.map((r) => [r.id, r]));
-        const applyFill = (list: WorkplaneShape[]) => {
-          let changed = false;
-          const next = list.map((s) => {
-            const hit = byId.get(s.id);
-            if (!hit || s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined || s.brailleText !== hit.text) return s;
-            changed = true;
-            return canonicalizeShape({ ...s, ...brailleSettingsPatch(s, { brailleCells: hit.translated.cells }) });
-          });
-          return changed ? next : list;
-        };
-        const nextShapes = applyFill(shapesRef.current);
+        const nextShapes = fillMissingGrade2BrailleCells(shapesRef.current, canonicalizeShape);
         if (nextShapes === shapesRef.current) return;
         shapesRef.current = nextShapes;
         setShapes(nextShapes);
         let historyChanged = false;
         const nextHistory = historyRef.current.map((entry) => {
-          const patchedShapes = applyFill(entry.shapes);
+          const patchedShapes = fillMissingGrade2BrailleCells(entry.shapes, canonicalizeShape);
           if (patchedShapes === entry.shapes) return entry;
           historyChanged = true;
           const rebuilt = editorHistoryEntry(patchedShapes, entry.selectedIds, entry.notes, entry.placementWorkplane);
+          const openLevels = openGroupHistoryRef.current.get(entry.fingerprint);
+          if (openLevels && rebuilt.fingerprint !== entry.fingerprint) {
+            openGroupHistoryRef.current.set(rebuilt.fingerprint, openLevels);
+          }
           return {
             ...rebuilt,
             ...(entry.plateChange ? { plateChange: entry.plateChange } : {}),
@@ -6626,6 +6617,7 @@ export function LayerlingEditor({
         });
         if (historyChanged) {
           historyRef.current = nextHistory;
+          pruneOpenGroupHistory(nextHistory);
           setHistory(nextHistory);
         }
         syncProjectShapes(nextShapes, false);
@@ -6638,7 +6630,7 @@ export function LayerlingEditor({
     return () => {
       cancelled = true;
     };
-  }, [setNotice, shapes, syncProjectShapes]);
+  }, [pruneOpenGroupHistory, setNotice, shapes, syncProjectShapes]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
