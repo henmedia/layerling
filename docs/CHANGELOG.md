@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Arrow (Discussion #2961, Ians30):** a new shape under Basic: a flat arrow to show a direction, straight (length, head width, shaft, head length) or curved round a circle (diameter, angle, clockwise or anticlockwise), with one head or two. An exact CAD body, also through MCP (kind `arrow`).
 
+- **Bent tube: U channel with a snap-on lid (Discussion #2929, jcmarksafb):** The Bent Tube has a new profile, **U channel**: an open channel for an LED strip, LED rope or cables, its height and width outside and its wall the floor and sides, with a 45° ridge along the outside of each side. **Snap-on lid** lays a lid in front of it, upside down as it is printed: a plate with a skirt down each side whose 45° hook snaps under the ridge, with the printer's play. The lid is a bent tube of its own that follows the channel through every change, built along the channel's own path (its first segment rolled by 180°), so it fits through tight bends and S shapes; both are exact CAD bodies and print lying flat without supports. Every bent tube now says under its size what is left inside.
+
 ### Editing and view
 
 - **Workplane opacity from below (Discussion #2962, @manmac3):** A new slider in the settings, **Opacity of the workplane from below**, thins the plate only while you look at it from below, down to 0 %, where only the grid stays, so you see the objects better, above all in the dark theme. At 100 %, the default, nothing changes.

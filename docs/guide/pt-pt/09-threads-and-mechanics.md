@@ -139,6 +139,8 @@ Para um perfil circular defines o {{ui:prop.outerDiameter}}; para um quadrado, h
 
 O perfil {{ui:bentTube.profileRectangle}} é uma ranhura achatada: a sua {{ui:prop.height}} e a sua {{ui:prop.width}} definem-se em separado. No início a largura fica atravessada, do lado da primeira curva. O interior pode ser redondo, quadrado, sextavado, oitavado ou maciço.
 
+O perfil {{ui:bentTube.profileUChannel}} é uma calha aberta para fita LED, mangueira LED ou cabos (Discussion #2929): {{ui:prop.height}} e {{ui:prop.width}} são as medidas exteriores, a {{ui:prop.bentTubeWall}} é o fundo e os lados, e uma nervura a 45° corre por fora de cada lado. {{ui:prop.uChannelLid}} coloca à frente uma tampa, virada ao contrário como é impressa: uma placa com uma saia em cada lado cujo gancho a 45° encaixa sob a nervura, com a folga da impressora. A tampa acompanha a calha em cada curva e alteração, e ambas imprimem deitadas sem suportes. Em todos os perfis, a linha sob a medida diz quanto fica por dentro.
+
 ## Transição entre perfis
 
 A {{ui:shape.loft}} une um contorno na base a outro no topo, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para uma conduta redonda, um suporte que se torna redondo em direção ao topo. Para cada extremidade escolhes {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o respetivo número de vértices, além da largura e do comprimento de cada extremidade e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a extremidade superior para o lado para uma transição inclinada; a extremidade inferior mantém-se onde está.

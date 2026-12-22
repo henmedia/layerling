@@ -1127,7 +1127,8 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? ellipseLoop(radius, radius)
     : polygonLoop(bentTubeProfilePoints(kind, radius, settings.quality).map(([a, b]) => ({ x: b, z: a }))));
   // The rectangle is not regular: its corners as the display draws them.
-  const loops = [settings.profile === "rectangle"
+  // The rectangle is not regular, and the U channel and its lid are outlines of their own: their corners as the display draws them.
+  const loops = [settings.profile === "rectangle" || settings.profile === "uChannel"
     ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
     : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));

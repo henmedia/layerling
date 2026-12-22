@@ -139,6 +139,8 @@ Pour un profil rond, tu règles le {{ui:prop.outerDiameter}} ; pour un profil ca
 
 Le profil {{ui:bentTube.profileRectangle}} est une fente plate : sa {{ui:prop.height}} et sa {{ui:prop.width}} se règlent séparément. Au départ, sa largeur est en travers, du côté du premier coude. L'intérieur peut être rond, carré, hexagonal, octogonal ou plein.
 
+Le profil {{ui:bentTube.profileUChannel}} est une goulotte ouverte pour un ruban LED, un cordon LED ou des câbles (Discussion #2929) : {{ui:prop.height}} et {{ui:prop.width}} sont les cotes extérieures, l'{{ui:prop.bentTubeWall}} est le fond et les côtés, et une nervure à 45° court à l'extérieur de chaque côté. {{ui:prop.uChannelLid}} pose devant un couvercle, retourné comme il s'imprime : une plaque avec une jupe sur chaque côté dont le crochet à 45° se clipse sous la nervure, avec le jeu de l'imprimante. Le couvercle suit la goulotte dans chaque courbe et chaque changement, et les deux s'impriment à plat sans supports. Pour chaque profil, la ligne sous la cote dit ce qui reste à l'intérieur.
+
 ## Lissage
 
 Le {{ui:shape.loft}} joint un contour en bas à un autre en haut, comme un loft dans Fusion : un adaptateur de tuyau d'un diamètre à un autre, un ventilateur carré sur un conduit rond, un support qui tourne vers le haut. Pour chaque extrémité, vous choisissez {{ui:prop.loftBottomOutline}} et {{ui:prop.loftTopOutline}} : {{ui:loft.round}}, {{ui:loft.rectangle}} avec {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} avec son nombre de coins, plus la largeur et la longueur de chaque extrémité et la hauteur. {{ui:prop.loftOffsetX}} et {{ui:prop.loftOffsetZ}} déplacent l'extrémité supérieure latéralement pour une transition inclinée ; l'extrémité inférieure reste là où elle est.

@@ -139,6 +139,8 @@ Pentru un profil rotund setezi {{ui:prop.outerDiameter}}, pentru unul pătrat, h
 
 Profilul {{ui:bentTube.profileRectangle}} este o fantă plată: {{ui:prop.height}} și {{ui:prop.width}} se setează separat. La început lățimea stă de-a curmezișul, pe partea primei curburi. Interiorul poate fi rotund, pătrat, hexagonal, octogonal sau plin.
 
+Profilul {{ui:bentTube.profileUChannel}} este un canal deschis pentru o bandă LED, un furtun LED sau cabluri (Discussion #2929): {{ui:prop.height}} și {{ui:prop.width}} sunt dimensiunile exterioare, {{ui:prop.bentTubeWall}} este fundul și laturile, iar pe exteriorul fiecărei laturi trece o nervură la 45°. {{ui:prop.uChannelLid}} pune în fața lui un capac, întors cum se printează: o placă cu o fustă pe fiecare latură al cărei cârlig la 45° se prinde sub nervură, cu jocul imprimantei. Capacul urmează canalul prin fiecare curbă și schimbare, iar ambele se printează culcate fără suporturi. La fiecare profil, rândul de sub dimensiune spune cât rămâne în interior.
+
 ## Loft
 
 {{ui:shape.loft}} unește un contur de jos cu unul de sus, ca un loft în Fusion: un adaptor de furtun de la un diametru la altul, un ventilator pătrat pe o conductă rotundă, un suport care se rotunjește spre vârf. Pentru fiecare capăt alegi {{ui:prop.loftBottomOutline}} și {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} cu {{ui:prop.loftBottomCorner}} sau {{ui:loft.polygon}} cu numărul lui de colțuri, plus lățimea și lungimea fiecărui capăt și înălțimea. {{ui:prop.loftOffsetX}} și {{ui:prop.loftOffsetZ}} mută capătul de sus lateral pentru o tranziție oblică; capătul de jos rămâne pe loc.

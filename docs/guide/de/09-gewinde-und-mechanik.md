@@ -139,6 +139,8 @@ Bei rundem Profil stellst du den {{ui:prop.outerDiameter}} ein, bei quadratische
 
 Das Profil {{ui:bentTube.profileRectangle}} ist ein flacher Schlitz: {{ui:prop.height}} und {{ui:prop.width}} werden getrennt eingestellt. Am Anfang liegt die Breite quer, auf der Seite der ersten Biegung. Innen kann es rund, eckig, sechseckig, achteckig oder voll sein.
 
+Das Profil {{ui:bentTube.profileUChannel}} ist ein offener Kanal für einen LED-Streifen, einen LED-Schlauch oder Kabel (Discussion #2929): {{ui:prop.height}} und {{ui:prop.width}} sind die Außenmaße, die {{ui:prop.bentTubeWall}} ist Boden und Seiten, und außen an jeder Seite läuft eine 45°-Rippe. {{ui:prop.uChannelLid}} legt einen Deckel davor, kopfüber, wie er gedruckt wird: eine Platte mit einer Schürze an jeder Seite, deren 45°-Haken unter die Rippe schnappt, mit dem Spiel des Druckers. Der Deckel folgt dem Kanal durch jede Biegung und Änderung, und beide drucken liegend ohne Stützen. Bei jedem Profil sagt die Zeile unter dem Maß, was innen bleibt.
+
 ## Übergang
 
 Der {{ui:shape.loft}} verbindet einen Umriss unten mit einem anderen oben, wie ein Loft in Fusion: ein Schlauchadapter von einem Durchmesser auf einen anderen, ein eckiger Lüfter auf ein rundes Rohr, ein Sockel, der nach oben rund wird. Für beide Enden wählst du {{ui:prop.loftBottomOutline}} und {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} mit {{ui:prop.loftBottomCorner}} oder {{ui:loft.polygon}} mit seiner Eckenzahl, dazu Breite und Länge jedes Endes und die Höhe. Mit {{ui:prop.loftOffsetX}} und {{ui:prop.loftOffsetZ}} sitzt das obere Ende seitlich versetzt, für einen schrägen Übergang; das untere Ende bleibt dabei stehen.

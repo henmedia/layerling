@@ -139,6 +139,8 @@ For a round profile you set the {{ui:prop.outerDiameter}}, for a square, hexagon
 
 The {{ui:bentTube.profileRectangle}} profile is a flat slot: its {{ui:prop.height}} and its {{ui:prop.width}} are set apart. At the start its width lies across, on the side of the first bend. The inside can be round, square, hexagonal or octagonal, or solid.
 
+The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip, LED rope or cables (Discussion #2929): its {{ui:prop.height}} and {{ui:prop.width}} are the outside, the {{ui:prop.bentTubeWall}} is the floor and the sides, and a 45° ridge runs along the outside of each side. {{ui:prop.uChannelLid}} lays a lid in front of it, upside down as it is printed: a plate with a skirt down each side whose 45° hook snaps under the ridge, with the printer's play. The lid follows the channel through every bend and change, and both print lying flat without supports. For every profile, the line under the size says what is left inside.
+
 ## Loft
 
 The {{ui:shape.loft}} joins one outline at the bottom to another at the top, like a loft in Fusion: a hose adapter from one diameter to another, a square fan onto a round duct, a stand that turns round towards the top. For each end you pick {{ui:prop.loftBottomOutline}} and {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} with {{ui:prop.loftBottomCorner}}, or {{ui:loft.polygon}} with its number of corners, plus the width and length of each end and the height. {{ui:prop.loftOffsetX}} and {{ui:prop.loftOffsetZ}} move the top end sideways for a slanted transition; the bottom end stays where it is.

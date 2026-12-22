@@ -139,6 +139,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:bentTube.profileRectangle}} の断面は平たいスリットです。{{ui:prop.height}} と {{ui:prop.width}} を別々に設定します。始まりでは幅が横向きで、最初の曲がりの側にあります。内側は丸・四角・六角・八角、または中実にできます。
 
+{{ui:bentTube.profileUChannel}}プロファイルは、LEDテープ、LEDチューブ、ケーブル用の開いた溝です（Discussion #2929）。{{ui:prop.height}}と{{ui:prop.width}}は外寸、{{ui:prop.bentTubeWall}}は底と側面の厚さで、各側面の外側に45°の突起が走ります。{{ui:prop.uChannelLid}}をオンにすると、その前に印刷時と同じく裏返したふたが置かれます。板の両側にスカートが下がり、その45°のフックがプリンターの遊びを持って突起の下にはまります。ふたはすべての曲がりと変更でチャンネルに合わせて変わり、どちらもサポートなしで寝かせて印刷できます。どのプロファイルでも、寸法の下の行に内側の寸法が表示されます。
+
 ## ロフト
 
 {{ui:shape.loft}}は、Fusion のロフトのように底面の輪郭と上面の別の輪郭をつなぎます。たとえば太さのちがうホースをつなぐアダプターや、四角いファンから丸いダクトへのつなぎ、上に向かって丸くなるスタンドが作れます。上下それぞれに{{ui:prop.loftBottomOutline}}と{{ui:prop.loftTopOutline}}を選びます（{{ui:loft.round}}、{{ui:prop.loftBottomCorner}}付きの{{ui:loft.rectangle}}、角数を決める{{ui:loft.polygon}}）。そこに上下の幅・長さと高さを設定します。{{ui:prop.loftOffsetX}}と{{ui:prop.loftOffsetZ}}で上面を横にずらすとななめにつなげられ、底面はその場にとどまります。

@@ -140,6 +140,8 @@ Con un profilo tondo imposti il {{ui:prop.outerDiameter}}, con uno quadrato, esa
 
 Il profilo {{ui:bentTube.profileRectangle}} è una fessura piatta: {{ui:prop.height}} e {{ui:prop.width}} si impostano separatamente. All'inizio la larghezza sta di traverso, sul lato della prima curva. L'interno può essere tondo, quadrato, esagonale, ottagonale o pieno.
 
+Il profilo {{ui:bentTube.profileUChannel}} è una canalina aperta per una striscia LED, un tubo LED o cavi (Discussion #2929): {{ui:prop.height}} e {{ui:prop.width}} sono le misure esterne, lo {{ui:prop.bentTubeWall}} è il fondo e i lati, e all'esterno di ogni lato corre una nervatura a 45°. {{ui:prop.uChannelLid}} mette davanti un coperchio, capovolto come si stampa: una piastra con una gonna su ogni lato il cui gancio a 45° scatta sotto la nervatura, con il gioco della stampante. Il coperchio segue la canalina in ogni curva e modifica, ed entrambi si stampano distesi senza supporti. Per ogni profilo, la riga sotto la misura dice quanto resta all'interno.
+
 ## Raccordo tra profili
 
 {{ui:shape.loft}} unisce un profilo inferiore a uno superiore, come con Loft in Fusion: per esempio, un adattatore per tubi che passa da un diametro a un altro, un ventilatore quadrato collegato a un condotto rotondo o un supporto che diventa rotondo verso l’alto. Per ciascuna estremità scegli {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}} oppure {{ui:loft.polygon}} con il numero di angoli desiderato. Imposta anche larghezza e lunghezza di ciascuna estremità e l’altezza. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} spostano lateralmente l’estremità superiore per creare una transizione inclinata; quella inferiore resta ferma.
