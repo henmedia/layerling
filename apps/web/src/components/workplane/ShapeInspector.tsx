@@ -9473,14 +9473,20 @@ export function ShapeInspector({
   const [brailleGradeError, setBrailleGradeError] = useState<string | null>(null);
   const [, setBrailleLiblouisTick] = useState(0);
   const brailleReqIdRef = useRef(0);
+  const braillePendingGradeRef = useRef<BrailleGrade | null>(null);
   const brailleShapeRef = useRef(shape);
   brailleShapeRef.current = shape;
   const brailleOnUpdateRef = useRef(onUpdate);
   brailleOnUpdateRef.current = onUpdate;
   useEffect(() => {
     brailleReqIdRef.current += 1;
+    braillePendingGradeRef.current = null;
     setBrailleGradeError(null);
-  }, [shape.id]);
+    return () => {
+      brailleReqIdRef.current += 1;
+      braillePendingGradeRef.current = null;
+    };
+  }, [shape.id, shape.brailleText, shape.brailleGrade, shape.brailleCells]);
   useEffect(() => {
     if (shape.kind !== "braille" || shape.brailleGrade !== "grade2") return;
     const unsub = onLiblouisReady(() => setBrailleLiblouisTick((tick) => tick + 1));
@@ -9493,29 +9499,44 @@ export function ShapeInspector({
   }, [shape.kind, shape.brailleGrade]);
   const onBrailleTextOrGrade = useCallback((change: { brailleGrade?: BrailleGrade; brailleText?: string }) => {
     const current = brailleShapeRef.current;
-    const nextGrade = normalizeBrailleGrade(change.brailleGrade ?? current.brailleGrade);
+    const nextGrade = normalizeBrailleGrade(change.brailleGrade ?? braillePendingGradeRef.current ?? current.brailleGrade);
     const nextText = change.brailleText !== undefined ? normalizeBrailleText(change.brailleText) : normalizeBrailleText(current.brailleText);
+    const baseText = normalizeBrailleText(current.brailleText);
+    const baseGrade = normalizeBrailleGrade(current.brailleGrade);
+    const baseCells = current.brailleCells;
     brailleReqIdRef.current += 1;
     const reqId = brailleReqIdRef.current;
     setBrailleGradeError(null);
     if (nextGrade !== "grade2") {
+      braillePendingGradeRef.current = null;
       brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade1", brailleCells: undefined }));
       return;
     }
     const sync = translateBrailleGrade2Sync(nextText);
     if (sync) {
+      braillePendingGradeRef.current = null;
       brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: sync.cells }));
       return;
     }
+    braillePendingGradeRef.current = "grade2";
     void translateBrailleGrade2(nextText).then(
       (result) => {
         if (brailleReqIdRef.current !== reqId) return;
+        braillePendingGradeRef.current = null;
         const latest = brailleShapeRef.current;
-        if (latest.id !== current.id) return;
+        if (
+          latest.id !== current.id ||
+          normalizeBrailleText(latest.brailleText) !== baseText ||
+          normalizeBrailleGrade(latest.brailleGrade) !== baseGrade ||
+          latest.brailleCells !== baseCells
+        ) {
+          return;
+        }
         brailleOnUpdateRef.current(brailleSettingsPatch(latest, { ...change, brailleGrade: "grade2", brailleText: nextText, brailleCells: result.cells }));
       },
       () => {
         if (brailleReqIdRef.current !== reqId) return;
+        braillePendingGradeRef.current = null;
         setBrailleGradeError(t("braille.grade2LoadError"));
       },
     );
