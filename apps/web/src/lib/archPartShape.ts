@@ -630,21 +630,8 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   return { closed, open };
 }
 
-/** How far (mm) each closed piece of a part grows on every side where pieces only touch (see unionArchPartShells). */
+/** How far (mm) each closed piece of a part grows on its inner sides where pieces only touch (see unionArchPartShells). */
 const ARCH_PART_TOUCH_OVERLAP = 1e-3;
-
-/** The shell's points with the shell grown by `grow` on every side of its box, scaled about its middle per axis. */
-function grownPoints(points: readonly number[], grow: number) {
-  if (grow <= 0) return points;
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < points.length; i += 1) {
-    min[i % 3] = Math.min(min[i % 3], points[i]);
-    max[i % 3] = Math.max(max[i % 3], points[i]);
-  }
-  const middle = min.map((value, axis) => (value + max[axis]) / 2);
-  const scale = min.map((value, axis) => (max[axis] - value > 1e-9 ? 1 + (2 * grow) / (max[axis] - value) : 1));
-  return points.map((value, i) => middle[i % 3] + (value - middle[i % 3]) * scale[i % 3]);
-}
 
 /**
  * The joined body: `positions` its triangles, nine numbers each, as the view draws them; `points` and `corners` the same
@@ -654,17 +641,29 @@ type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: 
 
 /**
  * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
- * pieces only touch (a dormer's roof resting on its walls), they are joined again, each grown by
- * ARCH_PART_TOUCH_OVERLAP, so that the body is one piece (#2899).
+ * pieces only touch (a dormer's roof resting on its walls), they are joined again with each shell grown by
+ * ARCH_PART_TOUCH_OVERLAP only on sides strictly inside the plain body's outer box, so that the body is one piece
+ * (#2899) without shifting its outer dimensions.
  */
 export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false): JoinedArchPart | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
-  /** The shells, each grown by `grow` on every side, joined and trimmed; with how many pieces of volume it is in. */
-  const unite = (grow: number) => {
-    const solids = [];
+  const collapse = (raw: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
+    let joined = raw;
+    // Bricks that only touch along a line (rings of different counts) leave shells without volume; they are dropped.
+    const parts = joined.decompose();
+    made.push(...parts);
+    const solid = parts.filter((piece) => Math.abs(piece.volume()) > 1e-6);
+    if (parts.length > 1 && solid.length && solid.length < parts.length) {
+      joined = runtime.Manifold.compose(solid);
+      made.push(joined);
+    }
+    return { joined, count: solid.length };
+  };
+  try {
+    const solids: ReturnType<ManifoldToplevel["Manifold"]["ofMesh"]>[] = [];
     for (const shell of closed) {
-      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(grownPoints(shell.points, grow)), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(shell.points), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
       mesh.merge();
       try {
         const solid = runtime.Manifold.ofMesh(mesh);
@@ -677,30 +676,55 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
       }
     }
     if (!solids.length) return null;
-    let joined = runtime.Manifold.union(solids);
-    made.push(joined);
+    let plainJoined = runtime.Manifold.union(solids);
+    made.push(plainJoined);
     if (trim) {
-      joined = joined.trimByPlane([0, 1, 0], 0);
-      made.push(joined);
+      plainJoined = plainJoined.trimByPlane([0, 1, 0], 0);
+      made.push(plainJoined);
     }
-    // Bricks that only touch along a line (rings of different counts) leave shells without volume; they are dropped.
-    const pieces = joined.decompose();
-    made.push(...pieces);
-    const solid = pieces.filter((piece) => Math.abs(piece.volume()) > 1e-6);
-    if (pieces.length > 1 && solid.length && solid.length < pieces.length) {
-      joined = runtime.Manifold.compose(solid);
-      made.push(joined);
-    }
-    return { joined, count: solid.length };
-  };
-  try {
-    const plain = unite(0);
-    if (!plain) return null;
+    const plain = collapse(plainJoined);
     // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
-    // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre they overlap and
-    // become one piece.
-    const grown = plain.count > 1 ? unite(ARCH_PART_TOUCH_OVERLAP) : null;
-    const joined = grown && grown.count < plain.count ? grown.joined : plain.joined;
+    // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre only on sides strictly
+    // inside the plain body's outer box, they overlap and become one piece without moving the part's outer dimensions.
+    let joined = plain.joined;
+    if (plain.count > 1) {
+      const outer = plain.joined.boundingBox();
+      const grownSolids: typeof solids = [];
+      for (const solid of solids) {
+        let piece = solid;
+        if (trim) {
+          piece = solid.trimByPlane([0, 1, 0], 0);
+          made.push(piece);
+          if (piece.isEmpty()) continue;
+        }
+        const b = piece.boundingBox();
+        const lo0 = b.min[0] > outer.min[0] + 1e-6 ? b.min[0] - ARCH_PART_TOUCH_OVERLAP : b.min[0];
+        const lo1 = b.min[1] > outer.min[1] + 1e-6 ? b.min[1] - ARCH_PART_TOUCH_OVERLAP : b.min[1];
+        const lo2 = b.min[2] > outer.min[2] + 1e-6 ? b.min[2] - ARCH_PART_TOUCH_OVERLAP : b.min[2];
+        const hi0 = b.max[0] < outer.max[0] - 1e-6 ? b.max[0] + ARCH_PART_TOUCH_OVERLAP : b.max[0];
+        const hi1 = b.max[1] < outer.max[1] - 1e-6 ? b.max[1] + ARCH_PART_TOUCH_OVERLAP : b.max[1];
+        const hi2 = b.max[2] < outer.max[2] - 1e-6 ? b.max[2] + ARCH_PART_TOUCH_OVERLAP : b.max[2];
+        if (lo0 === b.min[0] && lo1 === b.min[1] && lo2 === b.min[2] && hi0 === b.max[0] && hi1 === b.max[1] && hi2 === b.max[2]) {
+          grownSolids.push(piece);
+          continue;
+        }
+        const sx = b.max[0] - b.min[0] > 1e-9 ? (hi0 - lo0) / (b.max[0] - b.min[0]) : 1;
+        const sy = b.max[1] - b.min[1] > 1e-9 ? (hi1 - lo1) / (b.max[1] - b.min[1]) : 1;
+        const sz = b.max[2] - b.min[2] > 1e-9 ? (hi2 - lo2) / (b.max[2] - b.min[2]) : 1;
+        const tx = lo0 - b.min[0] * sx;
+        const ty = lo1 - b.min[1] * sy;
+        const tz = lo2 - b.min[2] * sz;
+        const moved = piece.transform([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1] as Parameters<typeof piece.transform>[0]);
+        made.push(moved);
+        grownSolids.push(moved);
+      }
+      if (grownSolids.length) {
+        const grownRaw = runtime.Manifold.union(grownSolids);
+        made.push(grownRaw);
+        const grown = collapse(grownRaw);
+        if (grown.count < plain.count) joined = grown.joined;
+      }
+    }
     const mesh = joined.getMesh();
     const out = new Float32Array(mesh.triVerts.length * 3);
     const points = new Float32Array(mesh.numVert * 3);
