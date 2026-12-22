@@ -606,6 +606,90 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
 /** A surface texture made on a body and not committed yet: the textured body, the gold of its cracks and what the status line says. */
 type SurfaceTextureMade = { textured: WorkplaneShape; gold: WorkplaneShape | null; message: string };
 type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
+type LidLooseRole = "hinge-pin" | "hinge-plugs" | "latch" | "tether" | "gasket";
+const LID_LOOSE_ROLE_RE = /-(hinge-pin|hinge-plugs|latch|tether|gasket)(?=-|$)/g;
+
+/** Which loose part of a lid an id names, from the suffixes `lidShapes` gives them; null for custom or older ids. */
+export function lidLoosePartRole(id: string): LidLooseRole | null {
+  let found: LidLooseRole | null = null;
+  for (const match of id.matchAll(LID_LOOSE_ROLE_RE)) {
+    const token = match[1] as LidLooseRole;
+    if (token === "gasket" && /^-?(groove|rim)(?=-|$)/.test(id.slice((match.index ?? 0) + match[0].length))) continue;
+    found = token;
+  }
+  return found;
+}
+
+/**
+ * Matches a remade lid's loose parts to the previous lid's loose-part ids by role first so adding or removing a
+ * pin, plugs, clips, tether or gasket beside another loose part never swaps their ids. Old ids with no known role
+ * still match unmatched parts in order as a legacy fallback.
+ */
+export function remadeLidLoosePartIds(loose: readonly WorkplaneShape[], oldPartIds: readonly string[] | undefined): Map<string, string> {
+  const previous = oldPartIds ?? [];
+  const used = new Set<number>();
+  const ids = new Map<string, string>();
+  const oldRoles = previous.map(lidLoosePartRole);
+  for (const part of loose) {
+    const role = lidLoosePartRole(part.id);
+    if (!role) continue;
+    const match = oldRoles.findIndex((candidate, index) => !used.has(index) && candidate === role);
+    if (match >= 0) {
+      used.add(match);
+      ids.set(part.id, previous[match]);
+    }
+  }
+  for (const part of loose) {
+    if (ids.has(part.id)) continue;
+    const role = lidLoosePartRole(part.id);
+    const fallback = oldRoles.findIndex((candidate, index) => !used.has(index) && (candidate === null || candidate === role));
+    if (fallback >= 0) {
+      used.add(fallback);
+      ids.set(part.id, previous[fallback]);
+    } else {
+      ids.set(part.id, part.id);
+    }
+  }
+  return ids;
+}
+
+/** Whether a lid's effective options turn the lid 180° with its hinge (matching `makeLid` and `lidPanelAsk`). */
+export function remadeLidTurns(given: Partial<Record<keyof LidOptions, unknown>>): boolean {
+  const asked = lidPanelAsk(normalizeLidOptions(given));
+  return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
+}
+
+function lidFootprintsOverlapXZ(
+  a: { minX: number; maxX: number; minZ: number; maxZ: number },
+  b: { minX: number; maxX: number; minZ: number; maxZ: number },
+) {
+  return a.minX < b.maxX - 1e-3 && a.maxX > b.minX + 1e-3 && a.minZ < b.maxZ - 1e-3 && a.maxZ > b.minZ + 1e-3;
+}
+
+/**
+ * Places a remade lid's loose parts: parts printed on the box (`onBox`) stay on the box, other parts turn around the
+ * lid's centre with any manual yaw difference, and a gasket ring stays beyond the lid (`shifted`) whenever turning it
+ * around the lid would swing it onto the box (matching `makeLid`'s exemption for `gasket.ring`).
+ */
+export function remadeLidLooseParts(
+  planned: readonly WorkplaneShape[],
+  shifted: readonly WorkplaneShape[],
+  onBox: ReadonlySet<string>,
+  place: { x: number; z: number },
+  deltaDegrees: number,
+  boxBounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null,
+): WorkplaneShape[] {
+  const turned = Math.abs(deltaDegrees % 360) > 1e-9 ? lidPartsTurned(shifted, { x: place.x, z: place.z }, deltaDegrees) : [...shifted];
+  return turned.map((part, index) => {
+    if (onBox.has(part.id)) return { ...planned[index], id: part.id };
+    if (boxBounds && lidLoosePartRole(planned[index].id) === "gasket"
+      && lidFootprintsOverlapXZ(shapeBedFootprint(part), boxBounds)
+      && !lidFootprintsOverlapXZ(shapeBedFootprint(shifted[index]), boxBounds)) {
+      return shifted[index];
+    }
+    return part;
+  });
+}
 
 type WithoutRequestId<T> = T extends unknown ? Omit<T, "requestId"> : never;
 type CadModifierWorkerPayload = WithoutRequestId<CadModifierWorkerRequest>;
@@ -12968,27 +13052,24 @@ export function LayerlingEditor({
         continue;
       }
       // Where the old lid lies, turned as it was turned; after a resize, beside the box again where the box now stands there.
-      const place = lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boundsForShapes([body]), how.clear === true);
+      const boxBounds = boundsForShapes([body]);
+      const place = lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boxBounds, how.clear === true);
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
-      // The loose parts take the old ones' ids, so what Make lid answers names them as they are in the design.
-      const ids = new Map(plan.loose.map((part, index) => [part.id, link.parts?.[index] ?? part.id]));
+      // The loose parts take the old ones' ids by role, so adding or removing a pin/clips/gasket never swaps ids.
+      const ids = remadeLidLoosePartIds(plan.loose, link.parts);
       const onBox = new Set(plan.onBox.map((id) => ids.get(id) ?? id));
       const shifted = plan.loose.map((part) => ({ ...part, id: ids.get(part.id) ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
       // Only a turn made by hand carries over (PR #2340): where the old lid was turned half round with its hinge and the
       // new one is not, or the other way round (Discussion #2308), the old one's turn is taken with that half turn undone
       // or added, as the new lid already is turned with its hinge or not.
-      const turns = (given: Partial<Record<keyof LidOptions, unknown>>) => {
-        const asked = normalizeLidOptions(given);
-        return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
-      };
-      const facing = turns(link.options) !== turns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
+      const facing = remadeLidTurns(link.options) !== remadeLidTurns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
       // The lid takes that turn: where it differs from the new one's only about the vertical, its loose parts beside it
-      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box.
+      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box, and a gasket ring stays
+      // beyond the lid when turning would land it on the box.
       const aboutVertical = Math.abs((facing.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((facing.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
-      const turned = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (facing.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
-      const loose = turned.map((part, index) => (onBox.has(part.id) ? { ...plan.loose[index], id: part.id } : part));
+      const loose = remadeLidLooseParts(plan.loose, shifted, onBox, place, aboutVertical ? (facing.rotation ?? 0) - (plan.lid.rotation ?? 0) : 0, boxBounds);
       const lid: WorkplaneShape = canonicalizeShape(carryPreservedShapeMetadata(old, {
         ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
