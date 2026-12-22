@@ -626,8 +626,32 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
   let keep: Array<{ wrapped: unknown }> = [part.shape];
   let replaced: typeof part.shape | null = null;
   try {
+    const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
+      const faces = brep.getFaces(shape);
+      for (const face of faces) face.delete();
+      return faces.length;
+    };
+    const kernel = occtKernel();
+    const id = (part.shape as { wrapped?: { id?: unknown } }).wrapped?.id;
     solids = brep.getSolids(part.shape);
-    if (solids.length === 0) return false;
+    if (solids.length === 0) {
+      // Several shells read back from a STEP file (an imported surface-model part joined by colour, #2959) come as a
+      // compound inside a compound, and the XCAF writer writes no colour for one: put them side by side in one compound.
+      if (kernel === null || typeof id !== "number" || kernel.getShapeType(id as ShapeHandle) !== "compound") return false;
+      const shells = brep.getShells(part.shape);
+      try {
+        if (shells.length < 2) return false;
+        const looseFaces = countFaces(part.shape) > shells.reduce((sum, shell) => sum + countFaces(shell), 0);
+        if (looseFaces) return false;
+        const repacked = brep.compound(shells);
+        replaced = part.shape;
+        part.shape = repacked as typeof part.shape;
+        keep = [repacked];
+        return false;
+      } finally {
+        for (const shell of shells) shell.delete();
+      }
+    }
     const isSpeck = (solid: (typeof solids)[number]) => {
       const volume = brep.measureVolume(solid);
       return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
@@ -635,19 +659,12 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     const kept = solids.filter((solid) => !isSpeck(solid));
     // A boolean cut or fuse returns a compound around its single solid; leaving that wrapper in makes OCCT's XCAF
     // writer emit a 'COMPOUND' product instead of a direct 'SOLID' product for a single-body part.
-    const kernel = occtKernel();
-    const id = (part.shape as { wrapped?: { id?: unknown } }).wrapped?.id;
     const wrappedSingleSolid = kept.length === 1 && solids.length === 1 && kernel !== null && typeof id === "number" && !kernel.isSolid(id as ShapeHandle);
     // Several solids read back from a STEP file (an imported part joined by colour, #2959) come as a compound inside a
     // compound, and the XCAF writer writes no colour for one: they are put side by side in a compound of their own.
     const severalSolids = kept.length > 1 && kernel !== null && typeof id === "number" && kernel.getShapeType(id as ShapeHandle) === "compound";
     if (kept.length === solids.length && !wrappedSingleSolid && !severalSolids) return false;
     // A part with loose shells or faces beside its solids stays whole: the repacked one would have only the solids.
-    const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
-      const faces = brep.getFaces(shape);
-      for (const face of faces) face.delete();
-      return faces.length;
-    };
     const looseFaces = countFaces(part.shape) > solids.reduce((sum, solid) => sum + countFaces(solid), 0);
     if (looseFaces) return false;
     if (kept.length === 0) return true;
