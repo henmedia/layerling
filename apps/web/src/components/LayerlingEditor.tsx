@@ -17918,14 +17918,23 @@ export function LayerlingEditor({
    * screw holes become one group in its place, selected, in one step to undo.
    */
   const choosePortPresetWithScrewHoles = useCallback((patch: Partial<WorkplaneShape>) => {
-    const port = selectedShapes.length === 1 ? selectedShape : null;
-    if (!port || bodyLocked(port) || !shapesRef.current.some((shape) => shape.id === port.id)) return;
+    // As it is now, not as last drawn: a slider being dragged sends one change after the other.
+    const port = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
+    if (!port || bodyLocked(port)) return;
     // The socket's group (D-Sub 9, Toslink) selected: its panel shows the opening's settings (#2950), and a change
     // builds it again - with the new socket's screw holes, or as the opening alone.
     if (port.kind !== "port") {
       const changed = changedPortOfScrewHoleGroup(port, patch);
       if (!changed) return;
-      commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape)), changed.id);
+      const next = shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape));
+      // While a value is dragged or typed it is one step to undo, written when it ends, as with updateShape.
+      if (projectInteractionActiveRef.current) {
+        interactionHistoryChangedRef.current = true;
+        shapesRef.current = next;
+        setShapes(next);
+        return;
+      }
+      commitShapes(next, changed.id);
       return;
     }
     const group = portWithScrewHolesGroup(canonicalizeShape({ ...port, ...patch }));

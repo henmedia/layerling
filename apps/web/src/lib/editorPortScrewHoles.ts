@@ -88,12 +88,16 @@ export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): 
 
 /**
  * The opening of a socket's group changed in its panel: as a group again with the new socket's screw
- * holes, or the opening alone when the socket has none (or its size was changed by hand).
+ * holes, or the opening alone when the socket has none (or its size was changed by hand). It stays the
+ * same object (its id), so the selection and a slider being dragged stay on it, and a group renamed by
+ * hand keeps its name as long as the socket stays.
  */
 export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape | null {
   const port = portOfScrewHoleGroup(group);
   if (!port) return null;
   const next = canonicalizeShape({ ...port, ...patch, hole: true });
   const regrouped = portWithScrewHolesGroup(next);
-  return regrouped ? canonicalizeShape({ ...regrouped, color: group.color }) : canonicalizeShape({ ...next, color: group.color });
+  if (!regrouped) return canonicalizeShape({ ...next, id: group.id, color: group.color });
+  const name = portPresetOf(next).preset === portPresetOf(port).preset ? group.name : regrouped.name;
+  return canonicalizeShape({ ...regrouped, id: group.id, name, color: group.color });
 }

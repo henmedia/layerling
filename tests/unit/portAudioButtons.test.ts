@@ -170,4 +170,15 @@ describe("a socket's group with its screw holes keeps the opening's settings", (
     expect(grown.groupedShapes).toHaveLength(2);
     expect(portOfScrewHoleGroup(grown)!.portClearance).toBe(0.3);
   });
+
+  it("stays the same object through one change after the other, and keeps a name given by hand", () => {
+    const group = { ...portWithScrewHolesGroup(port("toslink"))!, name: "Optical out" };
+    const deeper = changedPortOfScrewHoleGroup(group, { depth: 12 })!;
+    const deeperStill = changedPortOfScrewHoleGroup(deeper, { depth: 14 })!;
+    expect(deeperStill.id).toBe(group.id);
+    expect(deeperStill.name).toBe("Optical out");
+    const size = portPresetSize("button22");
+    const alone = changedPortOfScrewHoleGroup(deeperStill, { width: size.width, size: size.width, height: size.height, cornerFillet: size.corner, portProfile: size.profile })!;
+    expect(alone.id).toBe(group.id);
+  });
 });
