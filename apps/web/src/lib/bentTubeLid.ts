@@ -174,15 +174,36 @@ function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
  * mirror or a tool. Only a lid that changed, or whose channel did, is looked at.
  */
 export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], next: WorkplaneShape[]): WorkplaneShape[] {
-  const lids = next.filter((shape) => shape.bentTubeLid?.of);
-  if (!lids.length) return next;
-  const old = new Map(before.map((shape) => [shape.id, shape]));
-  const now = new Map(next.map((shape) => [shape.id, shape]));
-  const changed = (id: string) => old.has(id) && now.has(id) && tubeChanged(old.get(id)!, now.get(id)!);
+  let lids: WorkplaneShape[] | null = null;
+  for (let index = 0; index < next.length; index += 1) {
+    const shape = next[index];
+    if (shape.bentTubeLid?.of) (lids ??= []).push(shape);
+  }
+  if (!lids) return next;
+  const wanted = new Set<string>();
+  for (const lid of lids) {
+    wanted.add(lid.id);
+    wanted.add(lid.bentTubeLid!.of!);
+  }
+  const old = new Map<string, WorkplaneShape>();
+  for (let index = 0; index < before.length && old.size < wanted.size; index += 1) {
+    const shape = before[index];
+    if (wanted.has(shape.id)) old.set(shape.id, shape);
+  }
+  const now = new Map<string, WorkplaneShape>();
+  for (let index = 0; index < next.length && now.size < wanted.size; index += 1) {
+    const shape = next[index];
+    if (wanted.has(shape.id)) now.set(shape.id, shape);
+  }
+  const changed = (id: string) => {
+    const a = old.get(id);
+    const b = now.get(id);
+    return Boolean(a && b && tubeChanged(a, b));
+  };
   return lids.reduce((shapes, lid) => {
     const channelId = lid.bentTubeLid!.of!;
-    if (changed(channelId)) return withUChannelLidFollowing(shapes, channelId);
-    return changed(lid.id) ? withUChannelLidFollowing(shapes, lid.id) : shapes;
+    if (changed(channelId) || (!old.has(channelId) && now.has(channelId))) return withUChannelLidFollowing(shapes, channelId);
+    return !old.has(lid.id) || changed(lid.id) ? withUChannelLidFollowing(shapes, lid.id) : shapes;
   }, next);
 }
 
