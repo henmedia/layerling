@@ -25,12 +25,13 @@ import { archPartIndexedBody, createArchPartGeometry } from "@/lib/archPartShape
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
-import { createPipeClampGeometry } from "@/lib/pipeClamp";
+import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
+import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -1305,6 +1306,7 @@ function lettered(shape: WorkplaneShape) {
 function unplacedFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "pictureFrame") return `${loadedManifoldRuntime() ? 1 : 0}`;
+  if (shape.kind === "braille") return `${loadedManifoldRuntime() ? 1 : 0}:${shape.brailleGrade === "grade2" && typeof shape.brailleCells !== "string" ? (isLiblouisLoaded() ? 1 : 0) : 1}`;
   return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
 }
 
@@ -1326,6 +1328,10 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   if (shape.kind === "entryStairs" && !loadedManifoldRuntime()) return;
   // And a grating platform (Discussion #2637): its frame, bars, posts and rails overlap until the kernel joins them.
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
+  // And a caged ladder: its pieces stay unjoined until the kernel joins them.
+  if (shape.kind === "cagedLadder" && !loadedManifoldRuntime()) return;
+  // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.
+  if (shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) && !loadedManifoldRuntime()) return;
   // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.
   if (shape.kind === "brick" && !loadedManifoldRuntime()) return;
   // And a braille plate: before Manifold loads, dots sit on the plate box without a boolean union.
