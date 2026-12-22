@@ -1,4 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles } from "@/lib/cadSolidHandles";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
  * A closed triangle mesh as a CAD solid with flat faces: triangles that share an edge and lie in one plane become one
@@ -30,95 +32,103 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
   }
   const owner = new Map<string, number>();
   triangles.forEach(({ corners }, triangle) => corners.forEach((from, k) => owner.set(`${from}>${corners[(k + 1) % 3]}`, triangle)));
-  const parent: number[] = [];
-  const part = (vertex: number): number => {
-    parent[vertex] ??= vertex;
-    return parent[vertex] === vertex ? vertex : (parent[vertex] = part(parent[vertex]));
-  };
-  for (const { corners: [a, b, c] } of triangles) {
-    parent[part(a)] = part(b);
-    parent[part(b)] = part(c);
-  }
+  // Group by shared edges rather than shared vertices so two valid shells meeting at a single pinch vertex sew separately.
+  const parent = triangles.map((_, triangle) => triangle);
+  const part = (triangle: number): number => (parent[triangle] === triangle ? triangle : (parent[triangle] = part(parent[triangle])));
+  triangles.forEach(({ corners }, triangle) => corners.forEach((from, k) => {
+    const other = owner.get(`${corners[(k + 1) % 3]}>${from}`);
+    if (other !== undefined) parent[part(triangle)] = part(other);
+  }));
   const patch = new Array<number>(triangles.length).fill(-1);
-  const parts = new Map<number, ShapeHandle[]>();
   const point = (vertex: number) => {
     const [x, y, z] = at(vertex);
     return { x, y, z };
   };
-  const wire = (loop: number[]) => kernel.makeWire(loop.map((from, k) => kernel.makeLineEdge(point(from), point(loop[(k + 1) % loop.length]))));
-  for (let seed = 0; seed < triangles.length; seed += 1) {
-    if (patch[seed] >= 0) continue;
-    const { normal, offset } = triangles[seed];
-    const root = part(triangles[seed].corners[0]);
-    const faces = parts.get(root) ?? [];
-    parts.set(root, faces);
-    const flat = (other: number) => {
-      const next = triangles[other];
-      return next.normal[0] * normal[0] + next.normal[1] * normal[1] + next.normal[2] * normal[2] > 1 - 1e-9
-        && next.corners.every((vertex) => Math.abs(at(vertex).reduce((sum, value, axis) => sum + value * normal[axis], 0) - offset) < 5e-8);
-    };
-    const members = [seed];
-    patch[seed] = seed;
-    for (let i = 0; i < members.length; i += 1) {
-      const { corners } = triangles[members[i]];
-      corners.forEach((from, k) => {
-        const other = owner.get(`${corners[(k + 1) % 3]}>${from}`);
-        if (other !== undefined && patch[other] < 0 && flat(other)) {
-          patch[other] = seed;
-          members.push(other);
+  return withSolidHandles(kernel, (own) => {
+    const parts = new Map<number, ShapeHandle[]>();
+    const wire = (loop: number[]) => own(kernel.makeWire(loop.map((from, k) => own(kernel.makeLineEdge(point(from), point(loop[(k + 1) % loop.length]))))));
+    for (let seed = 0; seed < triangles.length; seed += 1) {
+      if (patch[seed] >= 0) continue;
+      const { normal, offset } = triangles[seed];
+      const root = part(seed);
+      const faces = parts.get(root) ?? [];
+      parts.set(root, faces);
+      const flat = (other: number) => {
+        const next = triangles[other];
+        return next.normal[0] * normal[0] + next.normal[1] * normal[1] + next.normal[2] * normal[2] > 1 - 1e-9
+          && next.corners.every((vertex) => Math.abs(at(vertex).reduce((sum, value, axis) => sum + value * normal[axis], 0) - offset) < 5e-8);
+      };
+      const members = [seed];
+      patch[seed] = seed;
+      for (let i = 0; i < members.length; i += 1) {
+        const { corners } = triangles[members[i]];
+        corners.forEach((from, k) => {
+          const other = owner.get(`${corners[(k + 1) % 3]}>${from}`);
+          if (other !== undefined && patch[other] < 0 && flat(other)) {
+            patch[other] = seed;
+            members.push(other);
+          }
+        });
+      }
+      // The patch's rim: every directed edge whose other side belongs elsewhere.
+      const next = new Map<number, number>();
+      let simple = true;
+      for (const member of members) {
+        const { corners } = triangles[member];
+        corners.forEach((from, k) => {
+          const to = corners[(k + 1) % 3];
+          const other = owner.get(`${to}>${from}`);
+          if (other !== undefined && patch[other] === seed) return;
+          // Two rims through one point cannot be told apart: such a patch keeps its triangles.
+          if (next.has(from)) simple = false;
+          next.set(from, to);
+        });
+      }
+      const loops: number[][] = [];
+      while (simple && next.size) {
+        const start = next.keys().next().value!;
+        const loop: number[] = [];
+        let vertex: number | undefined = start;
+        while (vertex !== undefined && next.has(vertex)) {
+          loop.push(vertex);
+          const to: number = next.get(vertex)!;
+          next.delete(vertex);
+          vertex = to;
         }
-      });
-    }
-    // The patch's rim: every directed edge whose other side belongs elsewhere.
-    const next = new Map<number, number>();
-    let simple = true;
-    for (const member of members) {
-      const { corners } = triangles[member];
-      corners.forEach((from, k) => {
-        const to = corners[(k + 1) % 3];
-        const other = owner.get(`${to}>${from}`);
-        if (other !== undefined && patch[other] === seed) return;
-        // Two rims through one point cannot be told apart: such a patch keeps its triangles.
-        if (next.has(from)) simple = false;
-        next.set(from, to);
-      });
-    }
-    const loops: number[][] = [];
-    while (simple && next.size) {
-      const start = next.keys().next().value!;
-      const loop: number[] = [];
-      for (let vertex: number | undefined = start; vertex !== undefined && next.has(vertex); ) {
-        loop.push(vertex);
-        const to: number = next.get(vertex)!;
-        next.delete(vertex);
-        vertex = to;
+        // An unclosed rim chain (e.g. from a skipped sliver) must not be closed with a jump edge: keep its triangles.
+        if (vertex !== start || loop.length < 3) {
+          simple = false;
+          break;
+        }
+        loops.push(loop);
       }
-      loops.push(loop);
-    }
-    // Turning round the normal the outline runs one way and its holes the other.
-    const turns = loops.map((loop) => loop.reduce((sum, from, k) => {
-      const a = at(from);
-      const b = at(loop[(k + 1) % loop.length]);
-      return sum + (a[1] * b[2] - a[2] * b[1]) * normal[0] + (a[2] * b[0] - a[0] * b[2]) * normal[1] + (a[0] * b[1] - a[1] * b[0]) * normal[2];
-    }, 0));
-    const outlines = loops.filter((_loop, k) => turns[k] > 0);
-    let merged: ShapeHandle | null = null;
-    if (simple && members.length > 1 && outlines.length === 1) {
-      try {
-        const face = kernel.makeFace(wire(outlines[0]));
-        const holes = loops.filter((loop) => loop !== outlines[0]).map(wire);
-        merged = holes.length ? kernel.addHolesInFace(face, holes) : face;
-      } catch {
-        // Not flat enough for the kernel: the patch keeps its triangles.
+      // Turning round the normal the outline runs one way and its holes the other.
+      const turns = loops.map((loop) => loop.reduce((sum, from, k) => {
+        const a = at(from);
+        const b = at(loop[(k + 1) % loop.length]);
+        return sum + (a[1] * b[2] - a[2] * b[1]) * normal[0] + (a[2] * b[0] - a[0] * b[2]) * normal[1] + (a[0] * b[1] - a[1] * b[0]) * normal[2];
+      }, 0));
+      const outlines = loops.filter((_loop, k) => turns[k] > 0);
+      let merged: ShapeHandle | null = null;
+      if (simple && members.length > 1 && outlines.length === 1) {
+        try {
+          const face = own(kernel.makeFace(wire(outlines[0])));
+          const holes = loops.filter((loop) => loop !== outlines[0]).map(wire);
+          merged = holes.length ? own(kernel.addHolesInFace(face, holes)) : face;
+        } catch (error) {
+          if (isKernelMemoryFault(error)) throw error;
+          // Not flat enough for the kernel: the patch keeps its triangles.
+        }
       }
+      if (merged !== null) faces.push(merged);
+      else for (const member of members) faces.push(own(kernel.makeFace(wire(triangles[member].corners))));
     }
-    if (merged !== null) faces.push(merged);
-    else for (const member of members) faces.push(kernel.makeFace(wire(triangles[member].corners)));
-  }
-  const solids = [...parts.values()].map((faces) => {
-    const solid = kernel.sewAndSolidify(faces, 1e-6);
-    if (kernel.getShapeType(solid) !== "solid" || !kernel.isValid(solid) || !(kernel.getVolume(solid) > 0)) throw new Error("a letter did not close into a solid");
-    return solid;
+    const solids = [...parts.values()].map((faces) => {
+      const solid = own(kernel.sewAndSolidify(faces, 1e-6));
+      if (kernel.getShapeType(solid) !== "solid" || !kernel.isValid(solid) || !(kernel.getVolume(solid) > 0)) throw new Error("a letter did not close into a solid");
+      return solid;
+    });
+    if (solids.length === 0) throw new Error("a letter did not close into a solid");
+    return solids.length === 1 ? solids[0] : own(kernel.makeCompound(solids));
   });
-  return solids.length === 1 ? solids[0] : kernel.makeCompound(solids);
 }
