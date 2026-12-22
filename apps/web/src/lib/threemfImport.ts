@@ -125,8 +125,8 @@ const MAX_COMPONENT_DEPTH = 16;
  */
 const MAX_COMPONENT_VISITS = 20_000;
 const MAX_GATHERED_TRIANGLES = 10_000_000;
-/** Total split paint pieces evaluated per 3MF import (kept or discarded) before refusing as too complex. */
-const MAX_PAINT_SPLIT_PIECES = 2_000_000;
+/** Total split paint pieces evaluated per 3MF import (kept or discarded), as many as the triangles one import may gather. */
+const MAX_PAINT_SPLIT_PIECES = MAX_GATHERED_TRIANGLES;
 /** Total discarded split paint pieces (incomplete or uniform-colour splits) allowed per 3MF import. */
 const MAX_DISCARDED_PAINT_PIECES = 500_000;
 /** Total hexadecimal paint characters parsed per 3MF import (stops long unsplit 'F'-run floods). */

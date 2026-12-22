@@ -35,12 +35,12 @@ export function paintFaceRuns(faces: Iterable<number>): number[] {
   return runs;
 }
 
-/** Maximum hexadecimal characters in one triangle's paint text (enough for ~100,000 sub-triangles on one face). */
-export const SLICER_PAINT_MAX_TEXT_LENGTH = 131_072;
-/** Maximum split depth of one painted triangle (2^-32 is far below Float32 and closeSeams precision). */
-export const SLICER_PAINT_MAX_DEPTH = 32;
+/** Maximum hexadecimal characters in one triangle's paint text (room for about a million sub-triangles on one face). */
+export const SLICER_PAINT_MAX_TEXT_LENGTH = 2_097_152;
+/** Maximum split depth of one painted triangle (slicers stop near 20 levels; 2^-64 is far below Float32 precision). */
+export const SLICER_PAINT_MAX_DEPTH = 64;
 /** Maximum sub-triangles one painted triangle may expand into by default. */
-export const SLICER_PAINT_MAX_PIECES = 100_000;
+export const SLICER_PAINT_MAX_PIECES = 1_000_000;
 
 /** Resource bounds for reading one triangle's paint string. */
 export type SlicerPaintLimits = {
