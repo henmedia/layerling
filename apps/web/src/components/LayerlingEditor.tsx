@@ -6672,7 +6672,7 @@ export function LayerlingEditor({
     const lidStart = lidFollowStartRef.current;
     lidFollowStartRef.current = null;
     if (lidStart && interactionHistoryChangedRef.current) {
-      const followed = withUChannelLidsFollowing(lidStart, shapesRef.current, rebuiltParametricShape);
+      const followed = withUChannelLidsFollowing(lidStart, shapesRef.current);
       if (followed !== shapesRef.current) {
         shapesRef.current = followed;
         setShapes(followed);
@@ -6878,7 +6878,7 @@ export function LayerlingEditor({
   const commitShapes = useCallback(
     (asked: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
       // Whatever changed a U channel, its lid follows in the same step (Discussion #2929).
-      const next = withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked, rebuiltParametricShape);
+      const next = withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked);
       const canonicalNext = checkShapeCommitAllowed(next);
       if (!canonicalNext) return false;
       lidFollowStartRef.current = null;
@@ -9546,7 +9546,7 @@ export function LayerlingEditor({
           return canonical;
         });
         // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
-        if (changed) next = withUChannelLidFollowing(next, id, rebuiltParametricShape);
+        if (changed) next = withUChannelLidFollowing(next, id);
         return { changed, next };
       };
 
@@ -22866,7 +22866,7 @@ export function LayerlingEditor({
         }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
-          : withUChannelLidsFollowing(currentShapes(), nextShapes, rebuiltParametricShape);
+          : withUChannelLidsFollowing(currentShapes(), nextShapes);
         // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
         updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);

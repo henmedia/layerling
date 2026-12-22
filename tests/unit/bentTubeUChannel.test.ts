@@ -271,23 +271,20 @@ describe("the lid follows its channel in the editor", () => {
     expect(withUChannelLidsFollowing([channel, treated], [bigger, treated])[1].bentTubeLid).toEqual({ play: 0.2 });
   });
 
-  it("is built again when it or its channel was tilted into a mesh", () => {
+  it("stays on the plate when it was tilted", () => {
     const channel = channelShape();
     const lid = newUChannelLid(channel, 0.2);
-    const tilt = (shape: WorkplaneShape) => ({ ...shape, kind: "mesh", width: 1, depth: 2, height: 3,
-      parametricSource: { kind: "bentTube", width: shape.width, depth: shape.depth, height: shape.height, size: shape.size, rotation: 0, rotationX: 180, rotationZ: 0 } }) as WorkplaneShape;
-    const rebuild = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => ({ ...shape, ...patch, name: "built" }) as WorkplaneShape;
-    const tilted = tilt(lid);
-    const moved = [{ ...channel, x: 4 }, tilted];
-    expect(withUChannelLidsFollowing([channel, tilted], moved, rebuild)).toBe(moved);
-    const wanted = newUChannelLid(channelShape({ bentTubeSize: 14 }), 0.2);
-    const built = withUChannelLidsFollowing([channel, tilted], [channelShape({ bentTubeSize: 14 }), tilted], rebuild)[1];
-    expect(built).toMatchObject({ name: "built", bentTubeSize: 14 });
-    expect(built.height).toBeCloseTo(wanted.height, 9);
-    // A tilted channel is measured as it was before the tilt.
-    const next = withUChannelLidsFollowing([tilt(channel), lid], [tilt(channelShape({ bentTubeSize: 14 })), lid])[1];
-    expect(next.width).toBeCloseTo(wanted.width, 6);
-    expect(next.height).toBeCloseTo(wanted.height, 6);
+    const wide = channelShape({ bentTubeProfileWidth: 40 });
+    for (const [rotationX, rotationZ] of [[180, 0], [90, 0], [0, 90]]) {
+      // On edge, half its depth (or width) lies below its middle.
+      const below = (shape: WorkplaneShape) => (rotationX === 90 ? shape.depth : rotationZ === 90 ? shape.width : shape.height) / 2;
+      const lowest = (shape: WorkplaneShape) => shape.elevation! + shape.height / 2 - below(shape);
+      const tilted = { ...lid, rotationX, rotationZ, elevation: below(lid) - lid.height / 2 };
+      const followed = withUChannelLidsFollowing([channel, tilted], [wide, tilted])[1];
+      expect(followed.bentTubeProfileWidth).toBe(40);
+      expect(followed.depth).toBeGreaterThan(lid.depth + 5);
+      expect(lowest(followed)).toBeCloseTo(0, 6);
+    }
   });
 
   it("takes only its looks from the channel, and loses the link in a design without it", () => {

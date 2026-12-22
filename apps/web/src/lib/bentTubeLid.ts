@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
@@ -23,13 +24,9 @@ export function uChannelLidPlay(printerPlay: number | null | undefined) {
   return Math.min(MAX_U_CHANNEL_LID_PLAY, Math.max(0, play));
 }
 
-/** The bent tube a shape is, also when its tilt was worked into its mesh; null for one with rounded edges or no tube. */
+/** The shape when it still is a bent tube; null for one whose edges were worked on. */
 function tubeOf(shape: WorkplaneShape | null | undefined): WorkplaneShape | null {
-  if (!shape || shape.edgeTreatments?.length) return null;
-  if (shape.kind === "bentTube") return shape;
-  const source = shape.parametricSource;
-  if (source?.kind !== "bentTube") return null;
-  return { ...shape, kind: "bentTube", width: source.width, depth: source.depth, height: source.height, size: source.size };
+  return shape?.kind === "bentTube" && !shape.edgeTreatments?.length ? shape : null;
 }
 
 /** Whether this is a U channel (not a lid). */
@@ -37,7 +34,7 @@ export function isUChannel(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape && !shape.bentTubeLid && shape.bentTubeProfile === "uChannel" && tubeOf(shape));
 }
 
-/** The lid of this channel among the shapes, if it has one, also one that was tilted or worked on since. */
+/** The lid of this channel among the shapes, if it has one, also one whose edges were worked on since. */
 export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly WorkplaneShape[]) {
   return shapes.find((shape) => shape.bentTubeLid?.of === channel.id) ?? null;
 }
@@ -79,7 +76,7 @@ function mirrored(shape: WorkplaneShape) {
  */
 export function newUChannelLid(channel: WorkplaneShape, play: number): WorkplaneShape {
   const fields = uChannelLidFields(channel, play);
-  const size = lidSize(tubeOf(channel) ?? channel, fields);
+  const size = lidSize(channel, fields);
   // In front of the channel as it is turned: straight along z, the lid of a turned channel would lie across it.
   const turn = ((channel.rotation ?? 0) * Math.PI) / 180;
   const away = channel.depth / 2 + 5 + size.depth / 2;
@@ -101,8 +98,13 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
   };
 }
 
-/** Builds a shape whose tilt was worked into its mesh again from changed settings, or null when it cannot. */
-type Rebuild = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => WorkplaneShape | null;
+/** How far a shape's box reaches below its middle as it is turned: a tilted lid stays on the plate by it. */
+function reachBelowMiddle(shape: WorkplaneShape, size: { width: number; depth: number; height: number }) {
+  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(
+    THREE.MathUtils.degToRad(shape.rotationX ?? 0), THREE.MathUtils.degToRad(shape.rotation ?? 0), THREE.MathUtils.degToRad(shape.rotationZ ?? 0), "XYZ",
+  )).elements;
+  return (Math.abs(turn[1]) * size.width + Math.abs(turn[5]) * size.height + Math.abs(turn[9]) * size.depth) / 2;
+}
 
 /** Whether the lid has the settings the channel asks for. */
 function lidHasFields(lid: WorkplaneShape, fields: BentTubeShapeFields) {
@@ -127,7 +129,7 @@ function lidMatches(lid: WorkplaneShape, fields: BentTubeShapeFields, size: Retu
  * The same array when nothing needed to change. A locked lid stays as it is, and one whose edges were worked on, which
  * cannot be built again, is a body of its own once the channel's settings change.
  */
-export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: string, rebuild?: Rebuild): WorkplaneShape[] {
+export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: string): WorkplaneShape[] {
   // A lid pulled or stretched on its own goes back to its channel's measure: another one would not fit.
   const changed = shapes.find((shape) => shape.id === changedId);
   const channelId = changed?.bentTubeLid?.of ?? changedId;
@@ -142,44 +144,45 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
     if (!follows(shape)) return shape;
     const fields = uChannelLidFields(channel, shape.bentTubeLid!.play);
     const size = lidSize(channel, fields);
-    const tube = tubeOf(shape);
-    if (!tube) {
+    if (!tubeOf(shape)) {
       if (channelId !== changedId || lidHasFields(shape, fields)) return shape;
       moved = true;
       return { ...shape, bentTubeLid: { play: shape.bentTubeLid!.play } };
-    }
-    if (shape.kind !== "bentTube") {
-      if (lidMatches(tube, fields, size)) return shape;
-      const built = rebuild?.(shape, { ...fields, ...size });
-      if (!built) return shape;
-      moved = true;
-      return built;
     }
     const turnedOver = mirrored(shape) !== mirrored(channel);
     if (!turnedOver && lidMatches(shape, fields, size)) return shape;
     moved = true;
     const lid = turnedOver ? { ...shape, mirrorX: shape.mirrorX ? undefined : true } : shape;
     const patch = bentTubeParameterPatch(lid, fields);
-    // It stays lying where it lay: on its floor, not lifted to keep its start's height.
-    return { ...lid, ...patch, ...fields, ...size, elevation: lid.elevation, color: lid.color } as WorkplaneShape;
+    // It stays lying where it lay: on its floor, also when tilted, not lifted to keep its start's height.
+    const elevation = lid.rotationX || lid.rotationZ
+      ? (lid.elevation ?? 0) + (lid.height - size.height) / 2 + reachBelowMiddle(lid, size) - reachBelowMiddle(lid, lid)
+      : lid.elevation;
+    return { ...lid, ...patch, ...fields, ...size, elevation, color: lid.color } as WorkplaneShape;
   });
   return moved ? next : shapes;
+}
+
+/** Whether two states of a tube differ in anything a lid takes from its channel, or a channel asks of its lid. */
+function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
+  return a !== b && (["kind", "width", "depth", "height", "bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall",
+    "bentTubeQuality", "bentTubeSegments", "mirrorX", "mirrorY", "mirrorZ", "locked", "shapeLocked", "edgeTreatments"] as const).some((key) => a[key] !== b[key]);
 }
 
 /**
  * The shapes of a step with every lid following its channel, whatever made the step: a field, a handle, a scale, a
  * mirror or a tool. Only a lid that changed, or whose channel did, is looked at.
  */
-export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], next: WorkplaneShape[], rebuild?: Rebuild): WorkplaneShape[] {
+export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], next: WorkplaneShape[]): WorkplaneShape[] {
   const lids = next.filter((shape) => shape.bentTubeLid?.of);
   if (!lids.length) return next;
   const old = new Map(before.map((shape) => [shape.id, shape]));
   const now = new Map(next.map((shape) => [shape.id, shape]));
-  const changed = (id: string) => old.has(id) && now.has(id) && old.get(id) !== now.get(id);
+  const changed = (id: string) => old.has(id) && now.has(id) && tubeChanged(old.get(id)!, now.get(id)!);
   return lids.reduce((shapes, lid) => {
     const channelId = lid.bentTubeLid!.of!;
-    if (changed(channelId)) return withUChannelLidFollowing(shapes, channelId, rebuild);
-    return changed(lid.id) ? withUChannelLidFollowing(shapes, lid.id, rebuild) : shapes;
+    if (changed(channelId)) return withUChannelLidFollowing(shapes, channelId);
+    return changed(lid.id) ? withUChannelLidFollowing(shapes, lid.id) : shapes;
   }, next);
 }
 
