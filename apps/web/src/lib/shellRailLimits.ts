@@ -46,7 +46,8 @@ export type ShellSideRail = { low: number; high: number; runnerTop: number };
  */
 export function shellSideRail(size: number, tall: number): ShellSideRail | null {
   const height = 2 * size + 2 * SHELL_RAIL_LAND;
-  if (!(tall >= height + 1)) return null;
+  // The drawer's height is measured on the finished box, a few hundredths of a millimetre off the kernel's.
+  if (!(tall >= height + 1 - 0.05)) return null;
   const foot = (tall - height) / 2;
   const low = foot + size;
   return { low, high: low + SHELL_RAIL_LAND, runnerTop: foot + height };

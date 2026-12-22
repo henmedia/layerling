@@ -147,6 +147,14 @@ describe("a drawer on rails (Discussion #2953)", () => {
     }
   });
 
+  it("makes the drawer for the largest rails at every height the window offers", () => {
+    for (let height = 7; height < 12; height += 0.3) {
+      const size = shellRailMaxSize("sides", height + SHELL_RAIL_CLEAR, WIDTH - 2 * WALL);
+      const { body } = boxWith({ kind: "sides", size, height }, ["top", "front"]);
+      expect(inTheWay(drawerFor(body, { rails: "sides", railSize: size, height }).drawer, body)).toBeLessThan(0.05);
+    }
+  });
+
   it("keeps clear of the rails with the least and the most play", () => {
     const { body } = boxWith({ kind: "sides", size: 2 }, ["front"]);
     for (const play of [0.05, 1]) {
