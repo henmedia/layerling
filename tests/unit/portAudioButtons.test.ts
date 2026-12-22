@@ -184,11 +184,14 @@ describe("a socket's group with its screw holes keeps the opening's settings", (
   });
 
   it("stays hidden with its parts shown inside, keeps the group's own formulas, and a solid one is no opening", () => {
-    const group = { ...portWithScrewHolesGroup(port("toslink"))!, hidden: true, formulas: { x: "5*2", depth: "10+2" } };
+    const group = { ...portWithScrewHolesGroup(port("toslink"))!, hidden: true, formulas: { x: "5*2", length: "10+2" } };
     const changed = changedPortOfScrewHoleGroup(group, { depth: 14 })!;
     expect(changed.hidden).toBe(true);
     expect(changed.groupedShapes!.every((part) => !part.hidden)).toBe(true);
     expect(changed.formulas).toEqual({ x: "5*2" });
     expect(portOfScrewHoleGroup({ ...group, hole: false })).toBeNull();
+    const fromHidden = portWithScrewHolesGroup({ ...port("toslink"), hidden: true })!;
+    expect(fromHidden.hidden).toBe(true);
+    expect(fromHidden.groupedShapes!.every((part) => !part.hidden)).toBe(true);
   });
 });

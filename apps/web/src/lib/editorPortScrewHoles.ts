@@ -62,8 +62,9 @@ export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | 
   const holes = portScrewHoleShapes(port);
   if (!holes.length) return null;
   const { preset } = portPresetOf(port);
-  const group = groupedShape([{ ...port, hole: true }, ...holes]);
-  return group ? canonicalizeShape({ ...group, name: (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9" }) : null;
+  // Grouped as shown: a hidden opening stays hidden as the group, not as a part of it.
+  const group = groupedShape([{ ...port, hole: true, hidden: false }, ...holes.map((hole) => ({ ...hole, hidden: false }))]);
+  return group ? canonicalizeShape({ ...group, hidden: port.hidden, name: (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9" }) : null;
 }
 
 /**
@@ -88,7 +89,7 @@ export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): 
 }
 
 /** The settings of an opening: a formula the group holds under one of these names meant the group's own measure. */
-const PORT_SETTING_FIELDS = new Set(["width", "height", "depth", "portCorner", "portClearance"]);
+const PORT_SETTING_FIELDS = new Set(["width", "height", "length", "depth", "portCorner", "portClearance"]);
 
 /**
  * The opening of a socket's group changed in its panel: as a group again with the new socket's screw
