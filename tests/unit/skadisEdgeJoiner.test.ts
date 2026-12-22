@@ -156,7 +156,7 @@ describe("Nordic Edge Joiner (Discussion #2533)", () => {
     expect(thick.depth).toBeCloseTo(DEPTH + 1, 9);
     const ids = libraryShapeAssets.map((entry) => entry.id);
     expect(ids.indexOf("skadisEdgeJoiner")).toBe(ids.indexOf("skadisJoiner") + 1);
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes.at(-1)).toBe("skadisEdgeJoiner");
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes.at(-2)).toBe("skadisEdgeJoiner");
     expect(guideSectionForShape(made)).toBe("skadis");
     expect(displayShapeName(made)).toBe(shapeAssetLabel(asset));
   });

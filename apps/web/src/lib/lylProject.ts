@@ -2,7 +2,7 @@ import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
-import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
+import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -2920,6 +2920,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (value === undefined) continue;
       if (key === "brailleText") {
         if (typeof value !== "string") throw new Error(`${label}.brailleText must be a string`);
+      } else if (key === "brailleGrade") {
+        if (value !== "grade1" && value !== "grade2") throw new Error(`${label}.brailleGrade must be "grade1" or "grade2"`);
+      } else if (key === "brailleCells") {
+        if (typeof value !== "string" || !isValidBrailleCells(value)) {
+          throw new Error(`${label}.brailleCells must be a string of 6-dot Unicode braille cells`);
+        }
       } else if (key === "braillePlate") {
         if (typeof value !== "boolean") throw new Error(`${label}.braillePlate must be a boolean`);
       } else if (key === "braillePlateWidth" || key === "braillePlateDepth") {
@@ -3062,8 +3068,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
-    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
-      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, openGridConnector, tClip, tClipSeat, joiner or edgeJoiner`);
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner", "snapPeg"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, openGridConnector, tClip, tClipSeat, joiner, edgeJoiner or snapPeg`);
     }
     for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight"] as const) {
       if (definition[key] === undefined) continue;
@@ -3084,8 +3090,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       throw new Error(`${label}.skadisBoardPattern must be solid, mesh, octagon or voronoi`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
-    // The label holder and the grip notches: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow"] as const) {
+    // The label holder, the grip notches and the snap lock: a design saved before them has none, off as it was.
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }

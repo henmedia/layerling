@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { BRAILLE_ISO_DEFAULTS } from "@/lib/braille";
+import { loadLiblouis } from "@/lib/brailleLiblouis";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -96,5 +97,37 @@ describe("Braille in the settings panel", () => {
       .map((el) => el.textContent ?? "");
     expect(visibleHints.some((text) => text.includes("150 × 12.5 × 2.5 mm"))).toBe(true);
     expect(visibleHints.some((text) => text.includes("Drag or type width and depth to size the plate independently"))).toBe(true);
+  });
+
+  it("shows the Grade selector with help hint and switches to Grade 2 (UEB) with translated cells", async () => {
+    await loadLiblouis();
+    const patches: Partial<WorkplaneShape>[] = [];
+    const { panel } = mount({ brailleText: "necessary" }, (patch) => patches.push(patch));
+
+    const select = panel.querySelector<HTMLSelectElement>(".select-property select");
+    expect(select).toBeTruthy();
+    expect(select!.value).toBe("grade1");
+    const optionTexts = [...select!.options].map((o) => o.textContent);
+    expect(optionTexts).toEqual(["Grade 1 (uncontracted)", "Grade 2 (contracted, UEB)"]);
+
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!;
+      setter.call(select, "grade2");
+      select!.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    const last = patches.at(-1);
+    expect(last?.brailleGrade).toBe("grade2");
+    expect(last?.brailleCells).toHaveLength(3);
+  });
+
+  it("accepts direct 6-dot Unicode Braille without warning and flags 8-dot patterns", () => {
+    const { panel } = mount({ brailleText: "\u2800\u2803\u283F" });
+    expect(panel.querySelector(".property-warning")).toBeNull();
+
+    act(() => root?.unmount());
+    container?.remove();
+    const { panel: panel8 } = mount({ brailleText: "a\u2840" });
+    expect(panel8.querySelector(".property-warning")?.textContent).toBe("Not in braille here: \u2840");
   });
 });

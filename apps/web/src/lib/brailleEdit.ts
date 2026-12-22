@@ -1,5 +1,14 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { BRAILLE_KEYS, brailleNaturalSize, brailleSettings, normalizeBrailleNumber, type BrailleFields } from "@/lib/braille";
+import {
+  BRAILLE_KEYS,
+  brailleNaturalSize,
+  brailleSettings,
+  normalizeBrailleGrade,
+  normalizeBrailleNumber,
+  normalizeBrailleText,
+  translateGrade2SyncIfLoaded,
+  type BrailleFields,
+} from "@/lib/braille";
 import { brailleFromSize } from "@/lib/brailleResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -17,6 +26,22 @@ function marginResetPatch(shape: BrailleFields, change: BrailleFields): BrailleF
   };
 }
 
+function grade2CellsPatch(shape: BrailleFields, change: BrailleFields): BrailleFields {
+  const nextGrade = normalizeBrailleGrade("brailleGrade" in change ? change.brailleGrade : shape.brailleGrade);
+  if (nextGrade !== "grade2") return { brailleCells: undefined };
+  if ("brailleCells" in change) return {};
+  const nextText = normalizeBrailleText("brailleText" in change ? change.brailleText : shape.brailleText);
+  if (
+    shape.brailleGrade === "grade2" &&
+    normalizeBrailleText(shape.brailleText) === nextText &&
+    shape.brailleCells !== undefined
+  ) {
+    return {};
+  }
+  const live = translateGrade2SyncIfLoaded(nextText);
+  return live ? { brailleCells: live.cells } : { brailleCells: undefined };
+}
+
 /**
  * Applies a change to a braille shape's settings and updates its box to the exact layout size,
  * keeping the centre of the underside (0, 0, 0) in place in world space even when tilted or turned.
@@ -24,7 +49,7 @@ function marginResetPatch(shape: BrailleFields, change: BrailleFields): BrailleF
  * changing the text or dot spacing keeps explicit plate sizes (growing to fit if the grid exceeds them).
  */
 export function brailleSettingsPatch(shape: WorkplaneShape, change: BrailleFields): Partial<WorkplaneShape> {
-  const settings = brailleSettings({ ...shape, ...marginResetPatch(shape, change), ...change });
+  const settings = brailleSettings({ ...shape, ...marginResetPatch(shape, change), ...change, ...grade2CellsPatch(shape, change) });
   const after = brailleNaturalSize(settings);
   const sized = {
     ...shape,
@@ -53,7 +78,8 @@ export function brailleUpdatePatch(shape: WorkplaneShape, patch: Partial<Workpla
   if (shape.kind !== "braille" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   const change = Object.fromEntries(BRAILLE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrailleFields;
   const reset = marginResetPatch(shape, change);
-  const baseFields: BrailleFields = { ...shape, ...reset, ...change };
+  const cellsPatch = grade2CellsPatch(shape, change);
+  const baseFields: BrailleFields = { ...shape, ...reset, ...change, ...cellsPatch };
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
     : null;
@@ -66,7 +92,7 @@ export function brailleUpdatePatch(shape: WorkplaneShape, patch: Partial<Workpla
   const own = brailleNaturalSize(shape);
   const fitted = brailleSettingsPatch(
     { ...shape, width: own.width, depth: own.depth, height: own.height, size: Math.max(own.width, own.depth) },
-    { ...reset, ...change, ...fromSize },
+    { ...reset, ...change, ...cellsPatch, ...fromSize },
   );
   const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
   for (const key of ["x", "z", "elevation"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
@@ -80,7 +106,9 @@ export function brailleCreatePatch(shape: WorkplaneShape, wanted: { width?: numb
     depth: shape.braillePlateDepth !== undefined ? undefined : wanted.depth,
     height: wanted.height,
   };
-  const settings = brailleSettings({ ...shape, ...brailleFromSize(shape, effectiveWanted) });
+  const cellsPatch = grade2CellsPatch({}, shape);
+  const withCells = { ...shape, ...cellsPatch };
+  const settings = brailleSettings({ ...withCells, ...brailleFromSize(withCells, effectiveWanted) });
   const box = brailleNaturalSize(settings);
   return { ...settings, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
 }

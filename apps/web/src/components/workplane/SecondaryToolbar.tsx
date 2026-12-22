@@ -1502,6 +1502,11 @@ export function SecondaryToolbar({
       ...(onWhatsNew ? [plain("whats-new", t("whatsNew.footerLink"), helpGroup, true, onWhatsNew, { icon: Sparkles })] : []),
       plain("interactive-help", t("interactiveHelp.title"), helpGroup, true, onInteractiveHelp, { icon: CircleHelp, active: interactiveHelpActive }),
     ];
+    // Preview and presentation, in the 3D view and in an open sketch (Discussions #2858, #2954).
+    const viewModeCommands = [
+      plain("view-preview", viewMode === "preview" ? t("viewMode.leavePreview") : t("viewMode.preview"), t("shortcuts.group.view"), Boolean(onViewModeChange), () => onViewModeChange?.(viewMode === "preview" ? null : "preview"), { icon: Eye, active: viewMode === "preview" }),
+      plain("view-presentation", viewMode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.presentation"), t("shortcuts.group.view"), Boolean(onViewModeChange), () => onViewModeChange?.(viewMode === "presentation" ? null : "presentation"), { icon: Presentation, active: viewMode === "presentation" }),
+    ];
     const settingsCommand = plain("settings", t("editor.workspaceSettings"), t("editor.group.help"), true, () => window.dispatchEvent(new Event("layerling:open-workspace-settings")), { icon: ToolbarSettingsIcon });
     if (toolbarMode === "sketch") {
       const modeGroup = t("palette.group.mode");
@@ -1555,6 +1560,7 @@ export function SecondaryToolbar({
         plain("sketch-stroke", t("sketch.strokeHint"), finishGroup, true, () => onSketchStroke?.(), { icon: SKETCH_PALETTE_ICONS.line, active: Boolean(sketchStrokeActive) }),
         plain("sketch-finish", sketchOperation === "revolve" ? t("sketch.finishRevolve") : sketchOperation === "sweep" ? t("sketch.finishSweep") : t("sketch.finishSketch"), finishGroup, true, onSketchFinish),
         plain("sketch-cancel", t("sketch.cancel"), finishGroup, true, onSketchCancel),
+        ...viewModeCommands,
         modeCommand,
         settingsCommand,
         ...helpCommands,
@@ -1627,8 +1633,7 @@ export function SecondaryToolbar({
       plain("attachments", t("editor.attachments"), fileGroup, true, () => onTopPanel("attachments"), { icon: ToolbarAttachmentsIcon, keywords: ["attachment", "file", "notes", "instructions", "readme", "anhang", "datei"] }),
       settingsCommand,
       plain("focus-mode", focusMode ? t("focusMode.leave") : t("focusMode.enter"), t("shortcuts.group.view"), Boolean(onFocusModeChange), () => onFocusModeChange?.(!focusMode), { icon: focusMode ? Minimize2 : Maximize2, active: focusMode }),
-      plain("view-preview", viewMode === "preview" ? t("viewMode.leavePreview") : t("viewMode.preview"), t("shortcuts.group.view"), Boolean(onViewModeChange) && toolbarMode === "geometry", () => onViewModeChange?.(viewMode === "preview" ? null : "preview"), { icon: Eye, active: viewMode === "preview" }),
-      plain("view-presentation", viewMode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.presentation"), t("shortcuts.group.view"), Boolean(onViewModeChange) && toolbarMode === "geometry", () => onViewModeChange?.(viewMode === "presentation" ? null : "presentation"), { icon: Presentation, active: viewMode === "presentation" }),
+      ...viewModeCommands,
       plain("mode-sketch", t("palette.switchSketch"), t("palette.group.mode"), true, () => selectToolbarMode("sketch")),
       ...helpCommands,
       ...objects.map((object) => plain(

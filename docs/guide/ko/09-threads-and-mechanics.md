@@ -280,6 +280,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:prop.skadisHookStyle}}은 같은 고리에 판 앞쪽 전용 홀더를 더합니다. {{ui:skadis.styleStandard}}은 지금까지와 같은 판만, {{ui:skadis.styleJ}}는 위로 휘는 팔(헤드폰이나 케이블용 {{ui:prop.skadisOpening}} 포함), {{ui:skadis.styleDouble}}는 끝이 올라간 곧은 팔 두 개, {{ui:skadis.styleFork}}는 펜치나 드라이버용 {{ui:prop.skadisForkGap}}을 둔 두 갈래, {{ui:skadis.styleShelf}}은 앞 가장자리가 올라간 작은 선반, {{ui:skadis.stylePins}}는 열쇠용 손잡이 달린 핀 한 줄입니다. {{ui:prop.skadisArm}}(깊이에 포함되며 판 두께는 그대로), {{ui:prop.skadisArmThickness}}, {{ui:prop.skadisTip}}으로 판의 너비와 높이 안에서 부피 큰 물건에 맞출 수 있습니다.
 
+{{ui:prop.skadisSnapLock}}: 걸어 둔 물건을 들어내도 고리가 보드에서 빠지지 않게 하며, 켜기 전에는 꺼져 있습니다. 판 뒷면에서 맨 윗줄 고리마다 그 위에 탄력 있는 혀가 잘려 나오고, 고리가 제자리로 내려오면 혀의 돌기가 슬롯 위쪽 끝에 딸깍 끼워집니다. 고리를 뺄 때는 몸 쪽으로 당기면서 세게 들어 올리세요. 이때 판이 슬롯 전체를 덮으므로 고리는 판에서 9 mm 더 아래에 있고, 판은 너비 11 mm, 높이 26 mm, 두께 4 mm 이상입니다. 이런 고리는 걸려 있는 모습 그대로 세워서, 서포트는 고리 아래에만 두고 출력하세요. 앞면을 바닥에 대고 눕히면 혀가 공중에 출력됩니다. 딸깍 끼워지는 낱개 걸이가 필요하면 {{ui:shape.skadisSnapPeg}}: 이 부품을 쓰세요.
+
 컵, 선반, 상자 등 걸고 싶은 물건을 판 앞면에 붙이고 두 개체를 하나로 그룹화하세요. 타공판에 걸 때는 고리를 슬롯에 곧장 밀어 넣은 뒤 아래로 내리면 고정되고, 들어 올리면 빠집니다. 출력할 때는 고리가 위를 향하도록 판 앞면을 바닥에 눕히고, 판 뒤로 내려가는 고리 걸림 턱 부분에 서포트를 설정하세요.
 
 ### 수납함, 컵, 타공판
@@ -331,6 +333,10 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 {{ui:shape.skadisTClip}}과 {{ui:shape.skadisTClipSeat}}은 고리 없이 부품을 타공판에 고정합니다. 부품은 서포트 없이 출력되고 4분의 1 바퀴 돌려 뺄 수 있습니다. Line Arc Line의 Skådis T-Clip System(CC BY 4.0)과 tchoupshop의 플러시 클립(CC BY-SA 4.0)을 공개 파일의 치수대로 따르므로, 거기서 출력한 클립과 받침도 맞습니다. 부품을 걸 위치에 원기둥을 구멍으로 써서 28.28 mm 둥근 구멍을 뚫고, 받침을 바닥에 놓으세요. 뒷면은 보드 쪽, 홈은 보드 구멍 위에 세로로 둡니다. 먼저 부품과 구멍을 그룹으로 묶고, 그다음에 받침과 묶으세요. 그렇지 않으면 구멍이 받침까지 깎아냅니다. 클립은 눕혀서 출력하고, 세워서 받침을 지나 보드 구멍에 끼운 뒤 4분의 1 돌리세요. 발은 보드 뒤에 가로로 걸리고 머리가 받침을 조입니다. {{ui:prop.skadisOpenGridType}}에서 {{ui:skadis.tClipStandard}}에는 손으로 돌리는 손잡이가 있고, {{ui:skadis.tClipFlush}}는 받침 안에서 끝나 구멍 밖으로 나오지 않습니다. {{ui:prop.skadisBoard}}가 클립 길이를 정합니다. 도장하지 않은 IKEA 보드는 5 mm, 도장한 보드는 약 5.4 mm입니다.
 
 시트 속성의 {{ui:prop.tClipSeatHole}}를 쓰면 더 쉽습니다. {{ui:prop.tClipSeatWall}}를 그 위치의 부품 두께로 맞추고, 시트 뒷면을 부품 뒷면과 맞춰 놓은 뒤 둘을 한 번 그룹화하세요. 시트가 둥근 구멍을 부품에 스스로 뚫으므로 먼저 구멍을 만들 필요가 없습니다.
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}}: 물건을 거는 낱개 걸이입니다. 슬롯에 딸깍 끼워지므로 걸어 둔 물건을 들어내도 보드에서 빠지지 않습니다. 삽입된 그대로 눕혀서 출력하세요. 서포트는 필요 없습니다. 돌기를 아래로 하여 딸깍 소리가 날 때까지 슬롯에 밀어 넣으세요. 위쪽의 얇은 스프링이 걸이를 아래로 누르고 돌기가 보드 뒤로 내려갑니다. 뺄 때는 스프링을 거슬러 세게 들어 올려 당기세요. 팔은 {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}}, {{ui:prop.skadisTip}}로 정합니다. {{ui:prop.skadisBoard}}에는 보드를 잰 값을 넣고, {{ui:prop.skadisClearance}}: 걸이가 흔들리면 작게, 밀어 넣기 어려우면 크게 하세요.
 
 ## VESA 플레이트
 

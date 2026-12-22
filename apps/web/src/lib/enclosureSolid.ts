@@ -54,7 +54,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   cagedLadder: "caged ladder",
   pictureFrame: "picture frame",
   patties: "pattern plate",
-  skadis: "wall hook, slot back or slot peg",
+  skadis: "wall hook, slot back, slot peg or snap peg",
   archPart: "building part",
   brick: "building brick",
   braille: "braille",

@@ -225,7 +225,7 @@ Die Linie bleibt an ihrer Stelle, wenn du den Text oder die Buchstabengröße ä
 
 ## Braille
 
-{{ui:shape.braille}} verwandelt Text in erhabene Kuppeln der englischen Brailleschrift (Grad 1) nach ISO 17049. Tippe eine oder mehrere Zeilen in {{ui:braille.text}}; Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie gängige Satzzeichen werden automatisch gesetzt, und Zeichen außerhalb der Tabelle werden ausgelassen und direkt unter dem Feld genannt.
+{{ui:shape.braille}} verwandelt Text in erhabene Kuppeln der englischen Brailleschrift nach ISO 17049. Wähle in {{ui:braille.grade}} zwischen {{ui:braille.grade1}} (Standard, Buchstabe für Buchstabe) und {{ui:braille.grade2}} (englische UEB-Kurzschrift, bei Bedarf geladen). Tippe eine oder mehrere Zeilen in {{ui:braille.text}}; Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie Satzzeichen werden automatisch gesetzt. Außerdem kannst du 6-Punkt-Unicode-Braillezeichen (`U+2800`–`U+283F`, `U+2800` als Leerzelle) in beiden Graden direkt einfügen, allein oder gemischt mit normalem Text. 8-Punkt-Muster (`U+2840`–`U+28FF`) und andere nicht unterstützte Zeichen werden ausgelassen und direkt unter dem Feld genannt.
 
 Die Punktmaße starten mit den ISO-17049-Standardwerten: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} und 10,0 mm {{ui:braille.lineSpacing}}. Liegt ein Wert außerhalb des ISO-17049-Bereichs, erscheint ein ruhiger Hinweis ohne Sperre, und {{ui:braille.resetIso}} setzt alle fünf Werte auf die Norm zurück.
 

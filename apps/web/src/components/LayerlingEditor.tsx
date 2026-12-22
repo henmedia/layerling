@@ -328,7 +328,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudge
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -383,8 +383,9 @@ import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
-import { BRAILLE_KEYS } from "@/lib/braille";
-import { brailleCreatePatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
+import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -445,7 +446,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4503,7 +4504,7 @@ export function LayerlingEditor({
   const footerRoom = useFooterRoom();
   const viewModeRef = useRef(viewMode.mode);
   viewModeRef.current = viewMode.mode;
-  /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
+  /** Whether a view can come now: in the 3D view or in an open sketch (Discussion #2954), not behind the start page. */
   const viewModeAllowedRef = useRef(true);
   const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
   setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
@@ -4517,7 +4518,7 @@ export function LayerlingEditor({
       // A field that takes text keeps its keys (AltGr signs among them); Esc still ends a view there.
       const typing = isTypingTarget(event.target) && !isNonTextControl(event.target);
       const asked = typing ? null : viewModeForKey(event);
-      // Taken only where a view can come or is on: in a sketch the key stays the sketch's.
+      // Taken only where a view can come or is on.
       if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
         event.preventDefault();
         event.stopPropagation();
@@ -4525,7 +4526,8 @@ export function LayerlingEditor({
         return;
       }
       // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
-      if (viewModeRef.current === "presentation" && !typing && isTurntableKey(event)) {
+      // Not in a sketch, which is flat.
+      if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !typing && isTurntableKey(event)) {
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setTurntable((on) => !on);
@@ -4534,8 +4536,13 @@ export function LayerlingEditor({
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
       // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
       if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
+        // In a sketch's preview one goes on drawing: Esc first ends the line, the tool and the selection there, and
+        // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
+        if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        event.stopPropagation();
+        // The sketch listens on the window as well: its crop, mirror or line stays for afterwards.
+        if (sketchActiveRef.current) event.stopImmediatePropagation();
+        else event.stopPropagation();
         setViewModeRef.current(null);
       }
     };
@@ -4546,15 +4553,17 @@ export function LayerlingEditor({
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
-  viewModeAllowedRef.current = editorOpen && toolbarMode === "geometry" && !sketchActive;
-  // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
-  // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
+  const viewSpace = viewModeSpace(editorOpen, toolbarMode, sketchActive);
+  viewModeAllowedRef.current = viewSpace !== null;
+  // A view belongs to where it was switched on: a sketch that starts or ends ends it, as its tools sit in the bars the
+  // view takes away. So does the way to the start page, where the editor stays behind it and its keys and button are
+  // out of reach (Antigravity, review of #2858).
   const setViewMode = viewMode.set;
   /** The presentation hides what the editor keeps for afterwards: the selection, an open tool's picks and previews. */
   const presentationOn = viewMode.mode === "presentation";
   useEffect(() => {
-    if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
-  }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
+    if (viewModeRef.current) setViewMode(null);
+  }, [viewSpace, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
   // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
@@ -4570,7 +4579,7 @@ export function LayerlingEditor({
     };
   }, [turntable]);
   useEffect(() => {
-    if (viewMode.mode !== "presentation") return;
+    if (viewMode.mode !== "presentation" || sketchActiveRef.current) return;
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
@@ -4707,6 +4716,16 @@ export function LayerlingEditor({
   useEffect(() => onCustomFontsChanged(() => setCustomFontRound((round) => round + 1)), []);
   // A text with a fill mode draws plain until the 2D kernel is there, then again properly (#215).
   useEffect(() => onManifoldReady(() => setCustomFontRound((round) => round + 1)), []);
+  // Grade 2 braille (Discussion #2947): redraw previews when liblouis finishes loading, and preload it as soon as
+  // Grade 2 is the workspace default so new Braille shapes carry their cells immediately on creation.
+  useEffect(() => onLiblouisReady(() => setCustomFontRound((round) => round + 1)), []);
+  useEffect(() => {
+    if (workspaceSettings.shapeCustomizations.braille?.brailleGrade === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Load failure is surfaced when placing, editing or exporting a Grade 2 Braille shape.
+      });
+    }
+  }, [workspaceSettings.shapeCustomizations.braille?.brailleGrade]);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
   const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
@@ -5438,8 +5457,19 @@ export function LayerlingEditor({
     setPivotPickMode(false);
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
+    if (asset.kind === "braille" && normalizeBrailleGrade(workspaceSettingsRef.current.shapeCustomizations.braille?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().then(
+        () => {
+          setCruiseAsset(asset);
+        },
+        () => {
+          setNotice(t("braille.grade2LoadError"), true);
+        },
+      );
+      return;
+    }
     setCruiseAsset(asset);
-  }, [closeSplit, invalidateCadModifierSession]);
+  }, [closeSplit, invalidateCadModifierSession, setNotice]);
   const stopCruise = useCallback(() => {
     if (!cruiseAssetRef.current && !sketchCruisePrimitiveRef.current) return;
     setCruiseAsset(null);
@@ -6554,6 +6584,66 @@ export function LayerlingEditor({
     }
     if (limitChanged) syncProjectShapes(shapesRef.current, true);
   }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
+
+  // Grade 2 braille (Discussion #2947): if a project introduces a Grade 2 braille shape without stored cells
+  // (e.g. a hand-edited .lyl), load liblouis on demand and backfill brailleCells in place without adding an undo step.
+  const brailleBackfillFailedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const missing = shapes.filter((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined);
+    if (missing.length === 0) {
+      brailleBackfillFailedKeyRef.current = null;
+      return;
+    }
+    const missingKey = missing.map((s) => `${s.id}:${s.brailleText ?? ""}`).join("\0");
+    if (brailleBackfillFailedKeyRef.current === missingKey) return;
+    let cancelled = false;
+    void loadLiblouis()
+      .then(() => Promise.all(missing.map(async (s) => ({ id: s.id, text: s.brailleText, translated: await translateBrailleGrade2(s.brailleText ?? "Braille") }))))
+      .then((results) => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = null;
+        const byId = new Map(results.map((r) => [r.id, r]));
+        const applyFill = (list: WorkplaneShape[]) => {
+          let changed = false;
+          const next = list.map((s) => {
+            const hit = byId.get(s.id);
+            if (!hit || s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined || s.brailleText !== hit.text) return s;
+            changed = true;
+            return canonicalizeShape({ ...s, ...brailleSettingsPatch(s, { brailleCells: hit.translated.cells }) });
+          });
+          return changed ? next : list;
+        };
+        const nextShapes = applyFill(shapesRef.current);
+        if (nextShapes === shapesRef.current) return;
+        shapesRef.current = nextShapes;
+        setShapes(nextShapes);
+        let historyChanged = false;
+        const nextHistory = historyRef.current.map((entry) => {
+          const patchedShapes = applyFill(entry.shapes);
+          if (patchedShapes === entry.shapes) return entry;
+          historyChanged = true;
+          const rebuilt = editorHistoryEntry(patchedShapes, entry.selectedIds, entry.notes, entry.placementWorkplane);
+          return {
+            ...rebuilt,
+            ...(entry.plateChange ? { plateChange: entry.plateChange } : {}),
+            ...(entry.at !== undefined ? { at: entry.at } : {}),
+          };
+        });
+        if (historyChanged) {
+          historyRef.current = nextHistory;
+          setHistory(nextHistory);
+        }
+        syncProjectShapes(nextShapes, false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        brailleBackfillFailedKeyRef.current = missingKey;
+        setNotice(t("braille.grade2LoadError"), true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setNotice, shapes, syncProjectShapes]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
@@ -9169,17 +9259,33 @@ export function LayerlingEditor({
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
       // The roof (#1931) takes the polygon's defaults with three sides and is set down lying on one flat side.
-      const shape = makeShapeFromAsset(asset, undefined, withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay()))));
+      const customization = withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay())));
       // Dropped on a body's face, the shape lies on that face; otherwise on the current workplane.
       const workplane = onFace ?? placementWorkplane;
-      const nextShape = prepareNewShape(asset, {
-        ...shape,
-        // Put in without a spot, it lands on the active build plate (#456).
-        ...placementPatchForNewShape(shape, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
-      });
-      commitShapes([...shapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      const placeMadeShape = (base: WorkplaneShape, currentShapes: WorkplaneShape[]) => {
+        const nextShape = prepareNewShape(asset, {
+          ...base,
+          // Put in without a spot, it lands on the active build plate (#456).
+          ...placementPatchForNewShape(base, workplane, point ?? buildPlates.newShapeOrigin(workplane), sunk && onFace !== undefined, libraryAssetTurnX(asset)),
+        });
+        commitShapes([...currentShapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+      };
+      if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+        void loadLiblouis().then(
+          () => {
+            const shape = makeShapeFromAsset(asset, undefined, customization);
+            placeMadeShape(shape, shapesRef.current);
+          },
+          () => {
+            setNotice(t("braille.grade2LoadError"), true);
+          },
+        );
+        return;
+      }
+      const shape = makeShapeFromAsset(asset, undefined, customization);
+      placeMadeShape(shape, shapes);
     },
-    [buildPlates, commitShapes, placementWorkplane, shapes],
+    [buildPlates, commitShapes, placementWorkplane, setNotice, shapes],
   );
 
   /** Sets the parts picked up with C down on the face (or the workplane) that was clicked, as one step. */
@@ -21983,6 +22089,9 @@ export function LayerlingEditor({
           if (shape.kind === "brick") shape = { ...shape, ...brickCreatePatch(shape, { width: requestedWidth, depth: requestedDepth, height: requestedHeight }) };
           // Braille keeps ISO 17049 dots untouched; an optional size adjusts plate width, depth or thickness independently.
           if (shape.kind === "braille") {
+            if (normalizeBrailleGrade(shape.brailleGrade) === "grade2") {
+              await loadLiblouis();
+            }
             shape = {
               ...shape,
               ...brailleCreatePatch(shape, {
@@ -22485,6 +22594,8 @@ export function LayerlingEditor({
           const nextDepth = skadisDepthForPlate(plate, withSettings.skadisClearance ?? 0.2, skadisArmReach({ skadisPart: undefined, skadisHookStyle: style, skadisArm: withSettings.skadisArm }));
           Object.assign(patch, typeof params.skadisHookStyle === "string" ? { skadisHookStyle: style === "standard" ? undefined : style } : {}, typeof params.depth === "number" || typeof params.size === "number" ? {} : { depth: nextDepth, size: resizedShapeSize(shapeWidth(withSettings), nextDepth) });
         }
+        // With the snap lock the hook grows to the size its tongue needs, and a turned one keeps its lowest point.
+        if (target.kind === "skadis") Object.assign(patch, mcpSkadisSnapLockPatch(target, patch));
         // A joiner's board changed without a depth: the plate keeps its thickness and the depth follows, as in the
         // inspector; otherwise the plate would shrink unseen (Wall-System joiner by @marcus040473, PR #2551; round 32).
         if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "joiner" && typeof params.skadisBoard === "number" && typeof params.depth !== "number" && typeof params.size !== "number") {
@@ -22558,6 +22669,9 @@ export function LayerlingEditor({
           // braillePlateWidth/Depth 0 resets that axis back to automatic (grid + 2 * brailleMargin); normalizeShapeCustomizations maps 0 to undefined and omits it above.
           if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
           if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;
+          if (normalizeBrailleGrade(patch.brailleGrade ?? target.brailleGrade) === "grade2") {
+            await loadLiblouis();
+          }
           // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
           Object.assign(patch, brailleUpdatePatch(target, patch));
         }
@@ -26640,10 +26754,11 @@ export function LayerlingEditor({
       if (command.action === "view_mode") {
         const asked = params.mode;
         if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
-        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view or in an open sketch, not on the start page.");
         if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
         // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
         const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
         const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
         let turning = mode === "presentation" && turntableRef.current;
@@ -27894,7 +28009,22 @@ export function LayerlingEditor({
     const selectionScoped = source.selection;
     // Ausgeblendetes bleibt draussen, wie bei vergleichbaren Programmen: ein beiseitegelegtes
     // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
+    let sourceShapes = rawSourceShapes;
+    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = sourceShapes.map((s) => {
+          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
+          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
+          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
+        });
+      } catch {
+        if (plateRun) plateRun.failed = true;
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     const exportable = sourceShapes.filter((shape) => !shape.hole && !isNonSolidShape(shape));
     if (exportable.length === 0) {
       setNotice(hiddenNote ? t("status.exportOnlyHidden") : selectionScoped ? t("status.selectSolidBeforeExport") : t("status.addSolidBeforeExport"));
@@ -28193,7 +28323,21 @@ export function LayerlingEditor({
     if (stepExporting || stepExportRunningRef.current) {
       return;
     }
-    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+    let sourceShapes = rawSourceShapes;
+    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+      try {
+        await loadLiblouis();
+        sourceShapes = sourceShapes.map((s) => {
+          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
+          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
+          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
+        });
+      } catch {
+        setNotice(t("braille.grade2LoadError"), true);
+        return;
+      }
+    }
     if (sourceShapes.length === 0 && hiddenNote) {
       setNotice(t("status.exportOnlyHidden"));
       return;
@@ -29576,6 +29720,9 @@ export function LayerlingEditor({
               setNotice("");
             } else if (sketchEscapeAction(sketchTool) === "selectTool") {
               setActiveSketchTool("select");
+            } else if (!sketchSelection && viewModeRef.current === "preview") {
+              // Nothing left to put down: the preview ends (Discussion #2954).
+              setViewModeRef.current(null);
             } else {
               setSketchActivePointId(null);
               setSketchSelection(null);
@@ -30819,6 +30966,7 @@ export function LayerlingEditor({
         {toolbarMode === "sketch" && sketchActive ? (
           <SketchWorkspace
             memoryMeter={viewMemoryMeter}
+            presentation={presentationOn}
             profile={sketchProfile}
             operation={sketchOperation}
             onOperationChange={editingTextPath ? undefined : switchSketchOperation}
@@ -31232,7 +31380,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import {
   BRAILLE_CAPITAL_SIGN,
   BRAILLE_DEFAULTS,
@@ -16,9 +16,11 @@ import {
   brailleNaturalSize,
   brailleSettings,
   encodeBraille,
+  registerBrailleGrade2Translator,
 } from "@/lib/braille";
 import { brailleSizedPatch } from "@/lib/brailleResize";
 import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch } from "@/lib/brailleEdit";
+import { loadLiblouis, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { hasFixedSize } from "@/lib/workplaneShapes";
@@ -408,5 +410,138 @@ describe("ISO 17049 defaults, layout, size handles and persistence", () => {
     await expect(importLylProject(mutate((d) => { d.brailleText = 42; }))).rejects.toThrow(/brailleText/);
     await expect(importLylProject(mutate((d) => { d.braillePlateWidth = -5; }))).rejects.toThrow(/braillePlateWidth/);
     await expect(importLylProject(mutate((d) => { d.braillePlateDepth = 99999; }))).rejects.toThrow(/braillePlateDepth/);
+    await expect(importLylProject(mutate((d) => { d.brailleGrade = "grade3"; }))).rejects.toThrow(/brailleGrade/);
+    await expect(importLylProject(mutate((d) => { d.brailleCells = "abc"; }))).rejects.toThrow(/brailleCells/);
+    await expect(importLylProject(mutate((d) => { d.brailleCells = "\u2840"; }))).rejects.toThrow(/brailleCells/);
+  });
+});
+
+describe("Unicode 6-dot Braille input (U+2800..U+283F) and 8-dot rejection", () => {
+  it("places U+2800..U+283F verbatim in Grade 1 (including U+2800 as blank cell) and skips 8-dot patterns", () => {
+    const direct = encodeBraille("\u2800\u2801\u2803\u283F");
+    expect(direct.skipped).toEqual([]);
+    expect(direct.lines).toEqual([[[], [1], [1, 2], [1, 2, 3, 4, 5, 6]]]);
+
+    const mixed = encodeBraille("A\u2803b");
+    expect(mixed.skipped).toEqual([]);
+    expect(mixed.lines).toEqual([[BRAILLE_CAPITAL_SIGN, [1], [1, 2], [1, 2]]]);
+
+    const eightDot = encodeBraille("a\u2840\u28FFb");
+    expect(eightDot.skipped).toEqual(["\u2840", "\u28FF"]);
+    expect(eightDot.lines).toEqual([[[1], [1, 2]]]);
+  });
+});
+
+describe("Grade 2 (UEB contracted) with real liblouis WebAssembly", () => {
+  it("translates UEB contractions, preserves newlines, handles Unicode Braille passthrough and skips emojis/8-dot", async () => {
+    await loadLiblouis();
+
+    const but = await translateBrailleGrade2("but");
+    expect(but.cells).toBe("\u2803");
+    expect(but.skipped).toEqual([]);
+
+    const necessary = await translateBrailleGrade2("necessary");
+    expect(necessary.cells).toHaveLength(3);
+    expect(necessary.skipped).toEqual([]);
+
+    const multiline = await translateBrailleGrade2("but\nnecessary");
+    expect(multiline.cells.split("\n")).toEqual(["\u2803", necessary.cells]);
+    expect(multiline.skipped).toEqual([]);
+
+    // Mixed Unicode 6-dot Braille + regular text: U+2800..U+283F bypasses liblouis
+    const mixed = await translateBrailleGrade2("but \u283F\u2800 necessary");
+    expect(mixed.cells).toContain("\u283F\u2800");
+    expect(mixed.skipped).toEqual([]);
+
+    // Unknown characters (emoji, CJK, 8-dot braille) are omitted and listed in skipped, never hex-escaped
+    const unknown = await translateBrailleGrade2("but 😀 漢 \u2840");
+    expect(unknown.skipped).toEqual(["😀", "漢", "\u2840"]);
+    for (const ch of unknown.cells) {
+      const code = ch.charCodeAt(0);
+      expect(code >= 0x2800 && code <= 0x283f).toBe(true);
+    }
+    expect(unknown.cells.trim().length).toBeLessThan(8);
+  });
+
+  it("keeps Grade 1 unchanged, stores Grade 2 brailleCells on patches and round-trips through .lyl", async () => {
+    await loadLiblouis();
+
+    const g1 = brailleShape({ brailleText: "Braille" });
+    expect(brailleSettings(g1).brailleGrade).toBe("grade1");
+    expect(brailleLayout(g1).cellCount).toBe(8);
+
+    const g2Patch = brailleSettingsPatch(g1, { brailleGrade: "grade2" });
+    expect(g2Patch.brailleGrade).toBe("grade2");
+    expect(g2Patch.brailleCells).toBe("\u2820\u2803\u2817\u2807");
+    const g2 = { ...g1, ...g2Patch } as WorkplaneShape;
+    expect(brailleLayout(g2).cellCount).toBe(4);
+    expect(g2.width).toBeLessThan(g1.width);
+
+    // Round-trip through .lyl keeps Grade 2 cells and exact width
+    const bytes = await exportLylProject({
+      projectId: "braille-g2-test",
+      projectName: "Braille G2",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_100_000,
+      shapes: [g2],
+      history: [editorHistoryEntry([g2], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const parsed = await importLylProject(bytes);
+    expect(parsed.shapes[0].brailleGrade).toBe("grade2");
+    expect(parsed.shapes[0].brailleCells).toBe("\u2820\u2803\u2817\u2807");
+    expect(parsed.shapes[0].width).toBe(g2.width);
+
+    // Switching back to Grade 1 clears brailleCells and restores Grade 1 width
+    const backToG1 = brailleSettingsPatch(g2, { brailleGrade: "grade1" });
+    expect(backToG1.brailleGrade).toBe("grade1");
+    expect(backToG1.brailleCells).toBeUndefined();
+    expect(backToG1.width).toBe(g1.width);
+  });
+
+  it("drops stale brailleCells when text changes while liblouis is not loaded, while preserving cells for non-text edits", async () => {
+    await loadLiblouis();
+    const g2 = brailleShape({ brailleGrade: "grade2", brailleText: "but", brailleCells: "\u2803" });
+
+    registerBrailleGrade2Translator(() => null);
+    try {
+      // Text change without liblouis must clear stale cells instead of keeping old ones.
+      const textPatch = brailleSettingsPatch(g2, { brailleText: "hello" });
+      expect(textPatch.brailleGrade).toBe("grade2");
+      expect(textPatch.brailleText).toBe("hello");
+      expect(textPatch.brailleCells).toBeUndefined();
+
+      const updatePatch = brailleUpdatePatch(g2, { brailleText: "world" });
+      expect(updatePatch.brailleGrade).toBe("grade2");
+      expect(updatePatch.brailleText).toBe("world");
+      expect(updatePatch.brailleCells).toBeUndefined();
+
+      // Non-text edits (e.g. margin) on an unchanged Grade 2 text keep the stored cells intact.
+      const marginPatch = brailleSettingsPatch(g2, { brailleMargin: 5 });
+      expect(marginPatch.brailleCells).toBe("\u2803");
+    } finally {
+      registerBrailleGrade2Translator(translateBrailleGrade2Sync);
+    }
+  });
+
+  it("populates brailleCells on creation from a Grade 2 default once liblouis is loaded and omits brailleCells from shapeCustomizations", async () => {
+    await loadLiblouis();
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "braille")!;
+    const created = makeShapeFromAsset(asset, undefined, { brailleGrade: "grade2" });
+    expect(created.brailleGrade).toBe("grade2");
+    expect(created.brailleCells).toBe("\u2820\u2803\u2817\u2807");
+    expect(created.width).toBe(28);
+
+    // Workspace shapeCustomizations must never store derived brailleCells alongside a customizable text.
+    const normalized = normalizeShapeCustomizations({
+      braille: { brailleText: "hello", brailleGrade: "grade2", brailleCells: "\u2803" } as never,
+    });
+    expect(normalized.braille?.brailleGrade).toBe("grade2");
+    expect(normalized.braille?.brailleText).toBe("hello");
+    expect("brailleCells" in (normalized.braille ?? {})).toBe(false);
   });
 });

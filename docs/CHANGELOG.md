@@ -6,9 +6,19 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Exact CAD bodies for the snap locks (#2955):** the Nordic Snap Peg and the Nordic Hook with **Snap lock** on now go into STEP files as exact bodies, not as meshes, and their edges can be rounded or chamfered.
+
+- **Antigravity review of #2955 (snap peg):** a turned Nordic Snap Peg changed over MCP keeps its lowest point, as in the inspector.
+
+- **Sketch: preview and presentation (Discussion #2954, tomzehner1):** The two views of the 3D editor now come in an open sketch as well, with the same keys. **Ctrl+Alt+P** takes away the ribbon, the title row, the footer, the view bar and the snap row, and keeps the sheet, its grid, the measures and the panel of a picture or of the stroke; drawing goes on, and Esc first ends the line, the tool and the selection, then the preview. **Ctrl+Alt+F** shows the lines and the filled areas alone in full screen, without grid, points, measures, construction lines, templates and other parts; any drag moves the sheet, the wheel, + and - zoom, F and Home show the whole drawing, and nothing can be changed. The turntable stays with the 3D editor. A sketch that starts or ends still ends the view. Both are in the sketch's command search and in `layerling_view_mode`.
+
+- **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
+
 - **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
 
 - **Sketch: Add or Remove Points stays on after adding a point (Discussion #2952, tomzehner1):** Adding a point switched back to Select, so each further point needed another click on the tool; removing one already left it on. Now both do, until another tool is picked or Esc is pressed. A double click on a line with Select works as before.
+
+- **Braille: Grade 2 (UEB) and Unicode braille input (Discussion #2947):** The `braille` shape adds a **Grade** choice: **Grade 1 (uncontracted)** as default (unchanged) or **Grade 2 (contracted, UEB)** powered by liblouis 3.40.0 (LGPL-2.1-or-later) compiled to WebAssembly and loaded only when Grade 2 is used. Translated Grade 2 cells are stored on the shape so reloads, offline use, workers, exact CAD solids and STEP/STL exports stay immediately accurate. Both grades also accept 6-dot Unicode braille characters (`U+2800`–`U+283F`, `U+2800` as a blank cell) verbatim alongside regular text; 8-dot patterns (`U+2840`–`U+28FF`) and unsupported symbols (such as emojis) are omitted and listed under the field. Added `brailleGrade` to `.lyl` validation, shape defaults and the MCP API, with UI texts and guide chapters in all 27 languages.
 
 - **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
 

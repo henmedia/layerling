@@ -225,7 +225,7 @@ A linha fica no lugar quando mudas as palavras ou o tamanho das letras. Só se v
 
 ## Braille
 
-{{ui:shape.braille}} transforma texto em cúpulas em relevo de braille inglês de grau 1 de acordo com a norma ISO 17049. Escreve uma ou mais linhas em {{ui:braille.text}}: os sinais de maiúscula, número, letra após algarismos e pontuação comum são gerados automaticamente, e os caracteres fora da tabela são omitidos e indicados abaixo do campo.
+{{ui:shape.braille}} transforma texto em pontos em relevo de braille em inglês segundo a norma ISO 17049. Escolha {{ui:braille.grade1}} (predefinição, letra a letra) ou {{ui:braille.grade2}} (contrações do inglês UEB, carregado quando necessário) em {{ui:braille.grade}}. Escreva uma ou mais linhas em {{ui:braille.text}}: sinais de maiúscula, número, letra após algarismos e pontuação são adicionados automaticamente. Também pode colar carateres braille Unicode de 6 pontos (`U+2800`–`U+283F`, sendo `U+2800` uma célula vazia) diretamente em ambos os graus, isolados ou misturados com texto normal. Padrões de 8 pontos (`U+2840`–`U+28FF`) e outros carateres não suportados são omitidos e indicados logo abaixo do campo.
 
 As medidas começam nos valores ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} e 10,0 mm de {{ui:braille.lineSpacing}}. Um valor fora do intervalo ISO 17049 mostra uma nota discreta sem bloquear, e {{ui:braille.resetIso}} repõe os cinco valores.
 

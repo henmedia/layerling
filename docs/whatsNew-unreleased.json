@@ -1,6 +1,36 @@
 [
   {
     "title": {
+      "en": "Wall-System: pegs and hooks that click in",
+      "de": "Wall-System: Stifte und Haken zum Einrasten",
+      "da": "Wall-System: stifter og kroge, der klikker fast"
+    },
+    "body": {
+      "en": "The new Nordic Snap Peg clicks into one slot and stays when you lift something off it. The Nordic Hook has a \"Snap lock\" switch: a springy tongue keeps it from being lifted off by accident. Neither has been test printed yet.",
+      "de": "Der neue Nordic Snap Peg rastet in einen Schlitz ein und bleibt, wenn du etwas davon abnimmst. Der Nordic Hook hat einen Schalter „Einrasten“: Eine federnde Zunge verhindert, dass er versehentlich ausgehängt wird. Beide sind noch nicht probegedruckt.",
+      "da": "Den nye Nordic Snap Peg klikker fast i en rille og bliver siddende, når du tager noget af den. Nordic Hook har en kontakt, \"Kliklås\": en fjedrende tunge forhindrer, at den løftes af ved et uheld. Ingen af dem er prøveprintet endnu."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
+      "en": "Braille: Grade 2 (UEB) and Unicode braille input",
+      "de": "Braille: Grad 2 (UEB-Kurzschrift) und Unicode-Braille-Eingabe",
+      "da": "Braille: grad 2 (UEB-kortskrift) og Unicode-braille"
+    },
+    "body": {
+      "en": "The Braille shape now has a Grade choice: Grade 1 (uncontracted, as before) or Grade 2 (contracted English UEB, translated on demand with liblouis). You can also paste 6-dot Unicode braille characters (U+2800–U+283F) directly into the text field in either grade, on their own or mixed with ordinary text.",
+      "de": "Die Braille-Form hat jetzt eine Wahl für den Schriftgrad: Grad 1 (Vollschrift, wie bisher) oder Grad 2 (englische UEB-Kurzschrift, bei Bedarf mit liblouis übersetzt). Außerdem lassen sich 6-Punkt-Unicode-Braillezeichen (U+2800–U+283F) in beiden Graden direkt ins Textfeld einfügen, allein oder gemischt mit normalem Text.",
+      "da": "Braille-formen har nu et valg af grad: Grad 1 (fuldskrift, som før) eller Grad 2 (engelsk UEB-kortskrift, oversættes med liblouis, når den bruges). Du kan også indsætte 6-punkts Unicode-brailletegn (U+2800–U+283F) direkte i tekstfeltet i begge grader, alene eller blandet med almindelig tekst."
+    },
+    "guide": {
+      "section": "braille"
+    }
+  },
+  {
+    "title": {
       "en": "See how full the history is",
       "de": "Sieh, wie voll der Verlauf ist",
       "da": "Se, hvor fuld historikken er"
@@ -177,6 +207,21 @@
     },
     "guide": {
       "chapter": "sketches"
+    }
+  },
+  {
+    "title": {
+      "en": "Preview and presentation in the sketch",
+      "de": "Vorschau und Präsentation in der Skizze",
+      "da": "Eksempel og præsentation i skitsen"
+    },
+    "body": {
+      "en": "Ctrl+Alt+P now clears the bars away in a sketch too, and you go on drawing on the larger sheet. Ctrl+Alt+F shows the drawing alone in full screen. Esc brings everything back.",
+      "de": "Strg+Alt+P räumt jetzt auch in der Skizze die Leisten weg, und du zeichnest auf der größeren Fläche weiter. Strg+Alt+F zeigt nur die Zeichnung im Vollbild. Esc holt alles zurück.",
+      "da": "Ctrl+Alt+P fjerner nu også bjælkerne i en skitse, og du tegner videre på det større ark. Ctrl+Alt+F viser kun tegningen i fuld skærm. Esc bringer det hele tilbage."
+    },
+    "guide": {
+      "chapter": "start"
     }
   }
 ]

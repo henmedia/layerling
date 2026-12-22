@@ -195,6 +195,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // The joiner (Discussion #2533), behind the seam of two Nordic boards.
   skadisJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "link", "verbinder", "verbinden", "stoßkante", "plattenverbinder", "lochwand"],
   // The edge joiner (Discussion #2533), a clip over the edge of two boards that takes no slot.
+  skadisSnapPeg: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "peg", "pin", "snap", "snap lock", "click", "lock", "hook", "stift", "zapfen", "einrasten", "raststift", "haken", "lochwand"],
   skadisEdgeJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "edge", "clip", "no holes", "verbinder", "verbinden", "kante", "klammer", "kantenverbinder", "ohne löcher", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],

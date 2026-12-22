@@ -12,6 +12,9 @@ describe("offline copy of layerling", () => {
       "fonts/japanese/0123456789ab/level2.typeface.json",
       "fonts/japanese/version.txt",
       "manifold.wasm",
+      "liblouis/liblouis.js",
+      "liblouis/liblouis.wasm",
+      "liblouis/tables/en-ueb-g2.ctb",
       "store.php",
       "kontakt.php",
       "robots.txt",
@@ -25,6 +28,9 @@ describe("offline copy of layerling", () => {
     expect(paths).toEqual([
       "/",
       "/_next/static/chunks/app/page-abc.js",
+      "/liblouis/liblouis.js",
+      "/liblouis/liblouis.wasm",
+      "/liblouis/tables/en-ueb-g2.ctb",
       "/manifold.wasm",
       "/occt/5.3.5-layerling.1/occt-wasm.wasm",
     ]);

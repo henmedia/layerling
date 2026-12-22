@@ -225,7 +225,7 @@ De lijn blijft op zijn plaats als je de woorden of de lettergrootte verandert. H
 
 ## Braille
 
-{{ui:shape.braille}} zet tekst om in verhoogde koepels van Engels graad 1-braille volgens ISO 17049. Typ een of meer regels in {{ui:braille.text}}: hoofdletter-, cijfer- en lettertekens na cijfers en gebruikelijke leestekens worden automatisch toegevoegd, en tekens die niet in de tabel staan worden overgeslagen en onder het veld vermeld.
+{{ui:shape.braille}} zet tekst om in verhoogde Engelse braillepunten volgens ISO 17049. Kies bij {{ui:braille.grade}} voor {{ui:braille.grade1}} (standaard, letter voor letter) of {{ui:braille.grade2}} (Engelse UEB-verkortingen, op aanvraag geladen). Typ een of meer regels in {{ui:braille.text}}; hoofdlettertekens, cijfertekens, lettertekens na cijfers en leestekens worden automatisch toegevoegd. Je kunt in beide graden ook rechtstreeks 6-punts Unicode-brailletekens (`U+2800`–`U+283F`, met `U+2800` als lege cel) plakken, los of gemengd met gewone tekst. 8-punts patronen (`U+2840`–`U+28FF`) en andere niet-ondersteunde tekens worden weggelaten en direct onder het veld vermeld.
 
 De puntmaten starten op de standaardwaarden van ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} en 10,0 mm {{ui:braille.lineSpacing}}. Buiten het ISO 17049-bereik verschijnt een rustige melding zonder te blokkeren, en {{ui:braille.resetIso}} zet alle vijf terug op de norm.
 

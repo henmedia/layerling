@@ -13,6 +13,9 @@ import type { PickOnlySelection } from "@/components/workplane/viewportPicking";
  * - The presentation takes away everything but the model: the workplane and the view cube go as well, and the
  *   browser fills the screen.
  *
+ * In an open sketch (Discussion #2954) the preview keeps the sheet, its grid, the measures and the panel of a tool, and
+ * one goes on drawing; the presentation keeps the drawing alone, which can be moved and zoomed but not changed.
+ *
  * Neither is kept: a new visit starts in the usual editor. Both end by the same key, by Esc, or by the small button
  * that stays in a corner. While one is on, the page's root carries data-view-mode="preview" or "presentation", and
  * focusMode.css takes the bars out of the editor's measures.
@@ -52,6 +55,13 @@ export function viewModeForKey(event: KeyLike): ViewMode | null {
 
 /** A letter of a script other than the Latin one, as keyPressed.ts reads it. */
 const OTHER_SCRIPT = /^(?=.*[\p{L}\p{M}])[^\p{Script=Latin}]+$/u;
+
+/** Where a view can come: the 3D view, an open sketch (Discussion #2954), or nowhere (null). */
+export function viewModeSpace(editorOpen: boolean, toolbarMode: "geometry" | "sketch", sketchActive: boolean): "3d" | "sketch" | null {
+  if (!editorOpen) return null;
+  if (toolbarMode === "geometry" && !sketchActive) return "3d";
+  return toolbarMode === "sketch" && sketchActive ? "sketch" : null;
+}
 
 /** The view after asking for `asked`: the same one again ends it, the other one takes its place. */
 export function nextViewMode(current: ViewMode | null, asked: ViewMode | null): ViewMode | null {

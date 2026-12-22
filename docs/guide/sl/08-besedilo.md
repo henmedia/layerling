@@ -225,7 +225,7 @@ Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklop
 
 ## Braillova pisava
 
-{{ui:shape.braille}} pretvori besedilo v izbočene kupole angleške Braillove pisave (1. stopnja) po standardu ISO 17049. V polje {{ui:braille.text}} vnesi eno ali več vrstic: znaki za velike črke, številke, črke za številkami in običajna ločila se dodajo samodejno, nepodprti znaki pa se izpustijo in navedejo pod poljem.
+{{ui:shape.braille}} pretvori besedilo v izbočene pike angleške Braillove pisave po standardu ISO 17049. V polju {{ui:braille.grade}} izberite {{ui:braille.grade1}} (privzeto, črko po črko) ali {{ui:braille.grade2}} (angleški kratkopis UEB, naloži se po potrebi). Vnesite eno ali več vrstic v {{ui:braille.text}}: znaki za velike črke, številke, črke za števkami in ločila se dodajo samodejno. V obeh stopnjah lahko neposredno prilepite tudi 6-točkovne znake Unicode Braille (`U+2800`–`U+283F`, pri čemer je `U+2800` prazna celica), samostojno ali pomešane z običajnim besedilom. 8-točkovni vzorci (`U+2840`–`U+28FF`) in drugi nepodprti znaki se izpustijo in navedejo tik pod poljem.
 
 Privzete mere sledijo standardu ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} in 10,0 mm {{ui:braille.lineSpacing}}. Vrednost zunaj območja ISO 17049 prikaže tih namig brez blokiranja, gumb {{ui:braille.resetIso}} pa vse pet vrednosti povrne na standard.
 

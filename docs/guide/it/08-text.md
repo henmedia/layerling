@@ -225,7 +225,7 @@ La linea resta dov'è quando cambi le parole o la dimensione delle lettere. Si v
 
 ## Braille
 
-{{ui:shape.braille}} trasforma il testo in cupole in rilievo di braille inglese di grado 1 secondo la norma ISO 17049. Digita una o più righe in {{ui:braille.text}}: i segni di maiuscola, numero, lettera dopo le cifre e la punteggiatura comune vengono aggiunti automaticamente, mentre i caratteri non presenti nella tabella vengono omessi e indicati sotto il campo.
+{{ui:shape.braille}} trasforma il testo in cupole in rilievo di braille inglese secondo la norma ISO 17049. Scegli {{ui:braille.grade1}} (predefinito, lettera per lettera) o {{ui:braille.grade2}} (contrazioni inglesi UEB, caricato su richiesta) in {{ui:braille.grade}}. Scrivi una o più righe in {{ui:braille.text}}: segni di maiuscola, numero, lettera dopo le cifre e punteggiatura vengono aggiunti automaticamente. Puoi anche incollare direttamente caratteri braille Unicode a 6 punti (`U+2800`–`U+283F`, con `U+2800` come cella vuota) in entrambi i gradi, da soli o mescolati a testo normale. I motivi a 8 punti (`U+2840`–`U+28FF`) e gli altri caratteri non supportati vengono omessi ed elencati subito sotto il campo.
 
 Le misure partono dai valori predefiniti ISO 17049: 1,5 mm per {{ui:braille.dotDiameter}}, 0,5 mm per {{ui:braille.dotHeight}}, 2,5 mm per {{ui:braille.dotSpacing}}, 6,0 mm per {{ui:braille.cellSpacing}} e 10,0 mm per {{ui:braille.lineSpacing}}. Un valore fuori dall’intervallo ISO 17049 mostra un suggerimento discreto senza bloccare e {{ui:braille.resetIso}} ripristina tutti e cinque i parametri.
 
