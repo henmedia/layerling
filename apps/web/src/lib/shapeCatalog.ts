@@ -175,7 +175,7 @@ import {
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
-import { normalizeSkadisRailSlot, normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { normalizeSkadisRailSlot, normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, skadisSnapLockBox, snapPegSize, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -2014,6 +2014,7 @@ export function makeShapeFromAsset(
   // A Skådis bin, cup or board starts in its own size; its depth is the holder and the hooks behind it, or the board and its bosses.
   const skadisPart = asset.kind === "skadis" ? skadisAssetPart(asset, customization) : undefined;
   const skadisStart = skadisPart && skadisPart !== "hook" ? SKADIS_PART_START[skadisPart] : undefined;
+  const skadisSnapPegBox = skadisPart === "snapPeg" ? snapPegSize(customization) : null;
   // A hook with a holder (a request names the style; a saved default never does) starts as deep as the holder needs.
   const skadisStyle = skadisPart === "hook" ? normalizeSkadisHookStyle(customization.skadisHookStyle) : "standard";
   const isWasherAsset = asset.kind === "tube" && asset.id === "washer";
@@ -2257,7 +2258,7 @@ export function makeShapeFromAsset(
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const naturalWidth = washerStart?.width ?? bearingFields?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
+  const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -2273,14 +2274,30 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? bearingFields?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
-  const height = washerStart?.height ?? bearingFields?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const rawDepth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? skadisSnapPegBox?.depth ?? bearingFields?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
+  const rawHeight = washerStart?.height ?? skadisSnapPegBox?.height ?? bearingFields?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
-  const width = ribOnFoot && ribFootShape === "oval" && customization.width === undefined
-    ? ribBoxWidth({ width: naturalWidth, depth, height, ribFoot: true, ribThickness, ribFootThickness: customization.ribFootThickness, ribFootShape }, naturalWidth)
+  const rawWidth = ribOnFoot && ribFootShape === "oval" && customization.width === undefined
+    ? ribBoxWidth({ width: naturalWidth, depth: rawDepth, height: rawHeight, ribFoot: true, ribThickness, ribFootThickness: customization.ribFootThickness, ribFootShape }, naturalWidth)
     : naturalWidth;
+  // A Nordic Hook created with its snap lock starts no smaller than the tongue needs (Discussion #2921).
+  const skadisLockBox = skadisPart === "hook" && customization.skadisSnapLock === true
+    ? skadisSnapLockBox({
+      width: rawWidth,
+      height: rawHeight,
+      depth: rawDepth,
+      skadisClearance: customization.skadisClearance,
+      skadisFillet: customization.skadisFillet,
+      skadisHookStyle: skadisStyle !== "standard" ? skadisStyle : undefined,
+      skadisArm: customization.skadisArm,
+      skadisSnapLock: true,
+    })
+    : null;
+  const width = skadisLockBox ? Math.max(rawWidth, skadisLockBox.width) : rawWidth;
+  const depth = skadisLockBox ? Math.max(rawDepth, skadisLockBox.depth) : rawDepth;
+  const height = skadisLockBox ? Math.max(rawHeight, skadisLockBox.height) : rawHeight;
   const size = Math.max(width, depth);
   const hirthTeeth = asset.kind === "hirth" ? normalizeHirthTeeth(customization.teeth) : undefined;
   const gearTeeth = asset.kind === "gear" ? normalizeGearTeeth(customization.teeth ?? DEFAULT_GEAR_TEETH) : pulleyFields?.teeth ?? hirthTeeth;
