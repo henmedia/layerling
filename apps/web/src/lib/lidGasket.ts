@@ -122,7 +122,9 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
   }
 
   // How thick the outer wall is all round, up to where the groove would sit in its middle anyway.
-  const solidTo = (inset: number) => !counts(keep(keep(grooveOutline.subtract(grown(grooveOutline, -inset))).intersect(given.opening)));
+  // Include through-openings so a through-hole inside a thick rim is not mistaken for solid wall.
+  const allOpen = given.through ? keep(given.opening.add(given.through)) : given.opening;
+  const solidTo = (inset: number) => !counts(keep(keep(grooveOutline.subtract(grown(grooveOutline, -inset))).intersect(allOpen)));
   let inset = LID_GASKET_WALL;
   if (solidTo(need)) {
     let low = need;
@@ -151,16 +153,21 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
   if (opening.area() < MIN_AREA) return { error: "gasketNoRoom" };
   // A body in two parts at the rim, or drawn in to a waist: one ring does not go round both.
   if (pieces.length > 1 && pieces[1].area() > SECOND_PIECE * pieces[0].area()) return { error: "gasketNoRoom" };
+  // A through-opening reaching outside `core` would be crossed by the groove or rim thickening.
+  if (given.through && counts(keep(given.through.subtract(core)))) return { error: "gasketNoRoom" };
 
   const prism = (section: CrossSection, low: number, high: number) => keep(keep(section.extrude(high - low)).translate([0, 0, low]));
   const missing = keep(given.opening.subtract(core));
+  const rimSample = Math.min(top, top - Math.min(0.3, (top - bottom) * 0.02));
+  const sampleOpen = (z: number) => given.openAt(Math.max(bottom + 0.01, Math.min(z, rimSample)));
+  const rimThin = counts(missing);
+  const uprightBot = sampleOpen(Math.max(bottom + 0.01, uprightLow + 0.01));
+  // Even where the rim itself is thick enough, an outward-leaning or undercut inner wall can widen past `core` below it.
+  const belowThin = !rimThin && (counts(keep(uprightBot.subtract(core))) || counts(keep(sampleOpen(top - measures.depth).subtract(core))));
   let rim: ManifoldSolid | null = null;
   let added = 0;
-  if (counts(missing)) {
-    if (given.through && counts(keep(given.through.subtract(core)))) return { error: "gasketNoRoom" };
+  if (rimThin || belowThin) {
     const levels: ManifoldSolid[] = [];
-    const rimSample = Math.min(top, top - Math.min(0.3, (top - bottom) * 0.02));
-    const sampleOpen = (z: number) => given.openAt(Math.max(bottom + 0.01, Math.min(z, rimSample)));
     const differs = (a: CrossSection, b: CrossSection) => counts(keep(a.subtract(b))) || counts(keep(b.subtract(a)));
     // At each height what is open there is filled up to `edge`; on a leaning wall `open` spans both ends of the step
     // so the slab stays embedded across the whole step, clipped to the body's outer contour so it never pokes outside.
@@ -184,8 +191,7 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
     };
     // Upright: one prism where the wall is vertical, cut at steps where it leans.
     const rimOpen = sampleOpen(rimSample);
-    const uprightBot = sampleOpen(Math.max(bottom + 0.01, uprightLow + 0.01));
-    if (!differs(rimOpen, uprightBot)) {
+    if (!belowThin && !differs(rimOpen, uprightBot)) {
       fill(core, uprightLow, top, rimOpen, uprightBot);
     } else {
       const steps = Math.max(1, Math.ceil((top - uprightLow) / 0.5));
@@ -207,10 +213,12 @@ export function lidGasketSolids(runtime: ManifoldToplevel, given: {
       prevOpen = nextOpen;
     }
     if (levels.length) rim = keep(runtime.Manifold.union(levels));
-    let wall = 0;
-    for (let part = need / 2; part > 0.01; part /= 2) if (solidTo(wall + part)) wall += part;
-    // `solidTo` lets a gap of up to twice HAIR pass.
-    added = need - wall + 2 * HAIR;
+    if (rimThin) {
+      let wall = 0;
+      for (let part = need / 2; part > 0.01; part /= 2) if (solidTo(wall + part)) wall += part;
+      // `solidTo` lets a gap of up to twice HAIR pass.
+      added = need - wall + 2 * HAIR;
+    }
   }
   const band = (from: number, to: number) => keep(grown(outer, -from).subtract(grown(outer, -to)));
   const groove = prism(band(0, measures.width), top - measures.depth, top + GROOVE_OVERCUT);
