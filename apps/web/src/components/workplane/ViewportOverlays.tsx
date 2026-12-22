@@ -1832,13 +1832,15 @@ export function TapeOverlay({
           {t(TAPE_CENTRE_HINTS[overlay.hover.centre])}
         </span>
       ) : null}
+      {/* Both readouts sit above the point: the mouse arrow reaches down and to the right of it and hid the number. */}
       {active && overlay.hover?.thickness && !overlay.hover.centre ? (
-        <span className="tape-tip tape-thickness-tip" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY + 16 }}>
+        <span className="tape-tip above tape-thickness-tip" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY - 12 }}>
           {t("camera.tapeThickness", { thickness: `${overlay.hover.thickness.text} ${currentLengthUnitLabel()}` })}
         </span>
       ) : null}
       {active && overlay.hover?.preview ? (
-        <span className="tape-tip" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY + 16 }}>
+        // On a centre the hint already sits there, so the length goes on top of it.
+        <span className="tape-tip above" style={{ left: overlay.hover.screenX, top: overlay.hover.screenY - (overlay.hover.centre ? 36 : 12) }}>
           {overlay.hover.preview}
         </span>
       ) : null}
