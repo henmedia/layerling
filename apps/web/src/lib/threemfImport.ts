@@ -287,7 +287,7 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
     let v1 = saved ? 0 : -1;
     let v2 = saved ? 0 : -1;
     let v3 = saved ? 0 : -1;
-    let seenV1 = false, seenV2 = false, seenV3 = false, seenPid = false, seenP1 = false;
+    let seenV1 = false, seenV2 = false, seenV3 = false, seenPid = false, seenP1 = false, seenPaint = false, seenPrusaPaint = false;
     let triPid: string | null = null;
     let triP1: string | null = null;
     let triPaint: string | null = null;
@@ -340,8 +340,12 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
         seenP1 = true;
         triP1 = xml.slice(valStart, valEnd);
       } else if (nameLen === 11 && n0 === 112 && xml.startsWith("paint_color", nameStart)) {
+        if (seenPaint) return null;
+        seenPaint = true;
         triPaint = xml.slice(valStart, valEnd);
       } else if (nameLen === 25 && n0 === 115 && xml.startsWith("slic3rpe:mmu_segmentation", nameStart)) {
+        if (seenPrusaPaint) return null;
+        seenPrusaPaint = true;
         triPrusaPaint = xml.slice(valStart, valEnd);
       }
     }
