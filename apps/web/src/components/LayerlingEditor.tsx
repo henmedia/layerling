@@ -10163,19 +10163,19 @@ export function LayerlingEditor({
   const openHistoryView = useCallback(() => {
     if (projectInteractionActiveRef.current || sketchActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
-      return;
+      return false;
     }
     // A group being built again by Done waits for it (Antigravity round 38).
     if (openGroupBusyRef.current) {
       setNotice(t("group.busy"));
-      return;
+      return false;
     }
     flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
     flushPendingNoteCommitRef.current();
     if (historyRef.current.length <= 1) {
       setNotice(t("status.historyViewEmpty"));
-      return;
+      return false;
     }
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
@@ -10240,12 +10240,14 @@ export function LayerlingEditor({
     setFaceSketchPick(false);
     setWorkplaneMode(false);
     setTopPanel(null);
+    // Clicking the memory bar or a notice on the Sketch tab (with no sketch open) would otherwise lock the editor without rendering HistoryViewOverlay.
+    setToolbarMode("geometry");
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
+    return true;
   }, [closeSplit, flushPendingInteractionHistory, invalidateCadModifierSession]);
   openHistoryStepListRef.current = () => {
-    requestHistoryStepList();
-    openHistoryView();
+    if (openHistoryView()) requestHistoryStepList();
   };
   // The memory bar's click: the same list of steps with their sizes as the large-history note's button. Already looking
   // back, the view stays at the step shown: opening it again would jump the slider back to the current state.
