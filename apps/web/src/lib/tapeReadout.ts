@@ -8,3 +8,14 @@ export function tapeReadoutPlacement(screenY: number, lines: number, lift = 0): 
   if (screenY >= 12 + lift + height) return { top: screenY - 12 - lift, above: true };
   return { top: screenY + 28 + lift, above: false };
 }
+
+/**
+ * The centre hint and the readout beyond it (`lines` 0: none) go to the same side: when the readout has to go below,
+ * the hint goes below too, so no gap is left where it would have been.
+ */
+export function tapeReadoutStack(screenY: number, centreShown: boolean, lines: number) {
+  const readout = lines ? tapeReadoutPlacement(screenY, lines, centreShown ? 24 : 0) : null;
+  if (!centreShown) return { centre: null, readout };
+  const centre = readout && !readout.above ? { top: screenY + 28, above: false } : tapeReadoutPlacement(screenY, 1);
+  return { centre, readout };
+}

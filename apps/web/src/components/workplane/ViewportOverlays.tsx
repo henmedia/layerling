@@ -28,7 +28,7 @@ import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
 import { placeTapeLabel, screenPolylineMiddle, tapeAxisSpans, tapeAxisTag, tapeDeltaAxes, tapeLabelSize } from "@/lib/tapeLabels";
 import { roundEdgeMeasure } from "@/lib/tapeCircle";
-import { tapeReadoutPlacement } from "@/lib/tapeReadout";
+import { tapeReadoutStack } from "@/lib/tapeReadout";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1674,12 +1674,11 @@ const TAPE_CENTRE_HINTS: Record<TapeCentreKind, MessageKey> = {
 
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
-  const centre = hover.centre ? tapeReadoutPlacement(hover.screenY, 1) : null;
   const readout = hover.preview ?? (hover.thickness && !hover.centre
     ? t("camera.tapeThickness", { thickness: `${hover.thickness.text} ${currentLengthUnitLabel()}` })
     : null);
   // On a centre the hint already sits there, so the length goes beyond it, on the same side.
-  const place = readout ? tapeReadoutPlacement(hover.screenY, readout.split("\n").length, centre ? 24 : 0) : null;
+  const { centre, readout: place } = tapeReadoutStack(hover.screenY, Boolean(hover.centre), readout ? readout.split("\n").length : 0);
   return (
     <>
       {hover.centre && centre ? (
