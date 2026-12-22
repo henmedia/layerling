@@ -106,7 +106,11 @@ summary: שיפוע ועיגול פינה בקצוות שנבחרו, ודפנו�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 כשהחלק העליון הוא הצד הפתוח היחיד, {{ui:shell.shelf}} מניח זיז סביב הפנים של הדופן שעליו נשען לוח, למשל מדף או רצפה כפולה בקופסה ({{ui:shell.shelfWidth}}, בהתחלה 1.5 מ״מ, בין 0.5 ל-5 מ״מ). {{ui:shell.shelfHeight}} נמדד מפנים הרצפה עד החלק העליון של הזיז (בהתחלה 20 מ״מ). הזיז עבה 2 מ״מ ועוקב אחרי צורת הפנים, כולל פינות מעוגלות וקופסאות עגולות. הוא צריך דפנות שעולות ישר וגוף גבוה בבירור מגובה הזיז; כש-{{ui:shell.stack}} פעיל, הצווארון נבנה סביבו. אם זה לא עובד, חלון הכלי אומר מדוע.
 

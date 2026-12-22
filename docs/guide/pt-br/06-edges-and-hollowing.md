@@ -106,7 +106,11 @@ As divisórias acompanham o próprio interior da caixa, também quando a caixa f
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Com apenas o topo aberto, {{ui:shell.shelf}} coloca um apoio em todo o contorno interno da parede para uma placa se assentar, por exemplo uma prateleira ou um fundo falso na caixa ({{ui:shell.shelfWidth}}, 1,5 mm no início, de 0,5 a 5 mm). {{ui:shell.shelfHeight}} é medida do interior do fundo até o topo do apoio (20 mm no início). O apoio tem 2 mm de espessura e acompanha o formato do interior, cantos arredondados e caixas redondas incluídos. Precisa de paredes que subam retas e de um corpo claramente mais alto que a altura do apoio; com {{ui:shell.stack}} ligado, o colar é construído em volta dele. Se não funcionar, a janela da ferramenta diz o motivo.
 

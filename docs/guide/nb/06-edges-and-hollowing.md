@@ -106,7 +106,11 @@ Skilleveggene følger boksens egen innside, også når boksen står dreid på ar
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Når toppen er den eneste åpne siden, legger {{ui:shell.shelf}} en kant hele veien rundt på innsiden av veggen som en plate kan hvile på, for eksempel en hylle eller en falsk bunn i boksen ({{ui:shell.shelfWidth}}, 1,5 mm til å begynne med, 0,5 til 5 mm). {{ui:shell.shelfHeight}} måles fra innsiden av gulvet til oversiden av hyllekanten (20 mm til å begynne med). Kanten er 2 mm tykk og følger formen til innsiden, inkludert avrundede hjørner og runde bokser. Den krever vegger som går rett opp og et legeme som er tydelig høyere enn høyden på hyllekanten; når {{ui:shell.stack}} er slått på, bygges kragen rundt den. Hvis det ikke går, sier verktøyvinduet hvorfor.
 

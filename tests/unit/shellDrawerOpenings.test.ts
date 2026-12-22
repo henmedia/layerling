@@ -24,4 +24,11 @@ describe("a loose tray as a drawer", () => {
     expect(shellKeptForOpenings([], tray, 0).dividers).toBeNull();
     expect(shellKeptForOpenings(["front"], { x: 2, z: 0, insert: true }, 0).dividers).toBeNull();
   });
+
+  it("keeps its rails and its front only while it is a drawer (Discussion #2953)", () => {
+    const drawer = { x: 0, z: 0, insert: true, insertRails: "sides" as const, insertRailSize: 3, insertFront: "frame" as const };
+    expect(shellKeptForOpenings(["front"], drawer, 0).dividers).toEqual(drawer);
+    expect(shellKeptForOpenings(["top", "left"], drawer, 0).dividers).toEqual(drawer);
+    expect(shellKeptForOpenings(["top"], drawer, 0).dividers).toEqual({ x: 0, z: 0, insert: true });
+  });
 });

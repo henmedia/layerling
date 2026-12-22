@@ -18,6 +18,7 @@ import { normalizeShellStackFoot, shellStackRoom } from "@/lib/shellStackLimits"
 import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
 import { shellDividersSolid, shellGridSolid } from "@/lib/cadShellGrid";
 import { DIVIDERS_NEEDS_TOP_MESSAGE, GRID_NEEDS_TOP_MESSAGE, normalizeShellDividers, normalizeShellGrid, shellGridFloor } from "@/lib/shellGridLimits";
+import { shellRailsSolid } from "@/lib/cadShellRails";
 import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid, shellSideShelvesSolid } from "@/lib/cadShellShelf";
 import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, shellShelfLevels } from "@/lib/shellShelfLimits";
 import { shellOpenSides } from "@/lib/shellLimits";
@@ -1863,6 +1864,12 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
             : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open, shelfFloor);
           if (shelved !== component) activeCad.release(component);
           component = shelved;
+        }
+        // The rails of a drawer (Discussion #2953), measured from the floor as it is by now.
+        if (request.shellRails) {
+          const railed = shellRailsSolid(activeCad, solid, component, request.shellRails, shellOpenSides(request.shellOpenings));
+          activeCad.release(component);
+          component = railed;
         }
         // With a Gridfinity floor no dividers (its bins fill the cells): a design saved with both keeps its floor.
         if (dividers && !grid) {

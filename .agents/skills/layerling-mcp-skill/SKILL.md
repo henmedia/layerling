@@ -135,7 +135,7 @@ Combining and cutting
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert, shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide, slide-over, split lids, two doors with `split: "doors"`, hinges, latches, magnets/screws, `gasket` groove with a soft ring), `list_faces` / `delete_faces`.
+- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert with rails (`insertRails`), a front (`insertFront`) and handles (`insertKnob`), shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide, slide-over, split lids, two doors with `split: "doors"`, hinges, latches, magnets/screws, `gasket` groove with a soft ring), `list_faces` / `delete_faces`.
 - `push_face` (single or multiple flat faces), `perforate_face` (grid/staggered/perimeter/random holes), `thread_insert`, `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (reliefs; `projection: "even"` with `topFree: 0` on domes/balls), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `make_mold` (moulds and dies from a master).

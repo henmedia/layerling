@@ -106,7 +106,11 @@ Pembahagi mengikut bahagian dalam kotak itu sendiri, termasuk apabila kotak dile
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Dengan bahagian atas sebagai satu-satunya sisi yang terbuka, {{ui:shell.shelf}} meletakkan bibir di sekeliling bahagian dalam dinding untuk menyokong sekeping plat, misalnya rak atau lantai palsu di dalam kotak ({{ui:shell.shelfWidth}}, bermula pada 1.5 mm, 0.5 hingga 5 mm). {{ui:shell.shelfHeight}} diukur dari bahagian dalam lantai hingga ke bahagian atas bibir (bermula pada 20 mm). Bibir itu setebal 2 mm dan mengikut bentuk bahagian dalam, termasuk bucu bulat dan kotak bulat. Ia memerlukan dinding yang menegak lurus dan badan yang jelas lebih tinggi daripada ketinggian bibir; dengan {{ui:shell.stack}} dihidupkan, kolar dibina di sekelilingnya. Jika tidak berjaya, tetingkap alat akan menyatakan sebabnya.
 

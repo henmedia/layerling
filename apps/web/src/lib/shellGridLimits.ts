@@ -1,4 +1,5 @@
-import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertKnobKind } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertFrontKind, type ShellInsertKnobKind } from "@/lib/shellInsert";
+import { SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, clampShellRailSize, type ShellRailKind } from "@/lib/shellRailLimits";
 import { shellShelfEntry } from "@/lib/shellShelfLimits";
 import type { ShellSide } from "@/types/layerling";
 import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
@@ -58,7 +59,7 @@ export const MAX_SHELL_DIVIDER_WALLS = 40;
  * turned about its height, in degrees, so that across and along stay the box's own when it is turned more than an
  * eighth of a turn; the dividers always follow the box's inside, whichever way it is turned.
  */
-export type ShellDividers = { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: ShellDividerWall[]; angle?: number; scoops?: ShellScoop[]; scoopRadius?: number; pockets?: ShellPocket[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: ShellInsertKnobKind; insertKnobSize?: number };
+export type ShellDividers = { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: ShellDividerWall[]; angle?: number; scoops?: ShellScoop[]; scoopRadius?: number; pockets?: ShellPocket[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: ShellInsertKnobKind; insertKnobSize?: number; insertRails?: ShellRailKind; insertRailSize?: number; insertFront?: ShellInsertFrontKind };
 /**
  * A shaped pocket: the box is filled solid above its floor (pocketFill mm high, to the rim when unset) and the outline
  * of a part is cut into that filling, `depth` mm deep from its top, so the part lies in a pocket of its own shape.
@@ -143,7 +144,9 @@ export function normalizeShellDividers(value: unknown): ShellDividers | null {
   // is a plain tray (Discussion #2193), `height` then being how high its wall stands.
   // A tray in a box open at one side as well is a drawer, and may carry a knob or a grip bar to pull it out by
   // (Discussion #2221): `insertKnob`, and `insertKnobSize` where it is not the usual 16 mm.
-  const { insert, insertPlay, insertKnob, insertKnobSize } = value as Record<string, unknown>;
+  // Its rails (`insertRails`, and `insertRailSize` where it is not the usual 4 mm) and its front (`insertFront`) are from
+  // Discussion #2953.
+  const { insert, insertPlay, insertKnob, insertKnobSize, insertRails, insertRailSize, insertFront } = value as Record<string, unknown>;
   if (insert === true) {
     out.insert = true;
     if (typeof insertPlay === "number" && Number.isFinite(insertPlay)) {
@@ -157,6 +160,12 @@ export function normalizeShellDividers(value: unknown): ShellDividers | null {
         if (Math.abs(size - SHELL_INSERT_KNOB_SIZE) > 1e-9) out.insertKnobSize = size;
       }
     }
+    if (SHELL_RAIL_KINDS.includes(insertRails as ShellRailKind)) {
+      out.insertRails = insertRails as ShellRailKind;
+      const size = clampShellRailSize(insertRailSize as number | undefined);
+      if (Math.abs(size - SHELL_RAIL_SIZE) > 1e-9) out.insertRailSize = size;
+    }
+    if (SHELL_INSERT_FRONT_KINDS.includes(insertFront as ShellInsertFrontKind)) out.insertFront = insertFront as ShellInsertFrontKind;
   }
   // Dividers there are, or scoops or shaped pockets alone in a box without dividers, or a loose tray without dividers.
   return shellDividerCount(out) > 0 || dips.length > 0 || cut.length > 0 || out.insert === true ? out : null;
@@ -263,20 +272,20 @@ export function shellDrawerOffered(sides: readonly ShellSide[]) {
 /**
  * What of a box's dividers and shelf ledge stays when its openings change. Dividers are only for a box with the top as
  * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side, with the top or
- * without it, where it is a drawer (Discussions #2221, #2256), and only there keeps its knob: back to the top alone the
- * knob goes, and its size with it, which the window no longer shows. A shelf ledge stays only for the openings the
+ * without it, where it is a drawer (Discussions #2221, #2256), and only there keeps its knob, rails and front: back to
+ * the top alone they go, and their sizes with them, which the window no longer shows. A shelf ledge stays only for the openings the
  * window offers one at; otherwise it would stay on out of sight.
  */
 export function shellKeptForOpenings(sides: readonly ShellSide[], dividers: ShellDividers | null | undefined, shelf: number) {
   const topOnly = sides.length === 1 && sides[0] === "top";
   let kept: ShellDividers | null | undefined = null;
   if (topOnly) {
-    if (dividers && (dividers.insertKnob || dividers.insertKnobSize !== undefined)) {
-      const { insertKnob: _knob, insertKnobSize: _size, ...rest } = dividers;
+    if (dividers && (dividers.insertKnob || dividers.insertKnobSize !== undefined || dividers.insertRails || dividers.insertRailSize !== undefined || dividers.insertFront)) {
+      const { insertKnob: _knob, insertKnobSize: _size, insertRails: _rails, insertRailSize: _railSize, insertFront: _front, ...rest } = dividers;
       kept = rest;
     } else kept = dividers;
   } else if (shellDrawerOffered(sides) && dividers?.insert === true && shellDividerCount(dividers) === 0) {
-    kept = { x: 0, z: 0, insert: true, ...(dividers.insertPlay !== undefined ? { insertPlay: dividers.insertPlay } : {}), ...(dividers.height !== undefined ? { height: dividers.height } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertKnobSize !== undefined ? { insertKnobSize: dividers.insertKnobSize } : {}) };
+    kept = { x: 0, z: 0, insert: true, ...(dividers.insertPlay !== undefined ? { insertPlay: dividers.insertPlay } : {}), ...(dividers.height !== undefined ? { height: dividers.height } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertKnobSize !== undefined ? { insertKnobSize: dividers.insertKnobSize } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails } : {}), ...(dividers.insertRailSize !== undefined ? { insertRailSize: dividers.insertRailSize } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) };
   }
   return { topOnly, dividers: kept, shelf: shellShelfEntry(sides) === null ? 0 : shelf };
 }

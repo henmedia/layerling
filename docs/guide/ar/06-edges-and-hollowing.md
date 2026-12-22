@@ -106,7 +106,11 @@ summary: الشطف والتنعيم على حواف مختارة، وجدران
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 عندما يكون الجانب العلوي هو الجانب المفتوح الوحيد، يضع {{ui:shell.shelf}} حافة على كامل الجانب الداخلي للجدار يمكن أن تستقر عليها لوحة، مثل رف أو قاع وسيط داخل الصندوق ({{ui:shell.shelfWidth}}، في البداية 1.5 مم، من 0.5 إلى 5 مم). يُقاس {{ui:shell.shelfHeight}} من الجانب الداخلي للقاعدة إلى الوجه العلوي للحافة (في البداية 20 مم). سمك الحافة 2 مم وهي تتبع شكل الداخل، بما في ذلك الزوايا المستديرة والصناديق المستديرة. تحتاج إلى جدران مستقيمة وجسم أعلى بوضوح من ارتفاع الحافة؛ وعند تشغيل {{ui:shell.stack}} يُبنى الطوق حولها. وإذا لم ينجح ذلك، توضح نافذة الأداة السبب.
 

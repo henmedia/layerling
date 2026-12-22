@@ -3,6 +3,7 @@ import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/l
 import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
 import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
+import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } from "@/lib/shellRailLimits";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 import { TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
@@ -471,6 +472,9 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(DIVIDERS_FAILED_MESSAGE)) return t("shell.errorDividersFailed");
   if (rawError.includes(SCOOPS_FAILED_MESSAGE)) return t("shell.errorScoopsFailed");
   if (rawError.includes(POCKETS_FAILED_MESSAGE)) return t("shell.errorPocketsFailed");
+  if (rawError.includes(RAILS_NEED_SIDE_MESSAGE)) return t("shell.errorRailsNeedSide");
+  if (rawError.includes(RAILS_NO_ROOM_MESSAGE)) return t("shell.errorRailsNoRoom");
+  if (rawError.includes(RAILS_FAILED_MESSAGE)) return t("shell.errorRailsFailed");
   if (rawError.includes(SHELF_NEEDS_TOP_MESSAGE)) return t("shell.errorShelfNeedsTop");
   if (rawError.includes(SHELF_HEIGHT_MESSAGE)) return t("shell.errorShelfHeight");
   if (rawError.includes(SHELF_NOT_STRAIGHT_MESSAGE)) return t("shell.errorShelfNotStraight");
