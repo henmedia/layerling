@@ -87,6 +87,18 @@ describe("Hollowing a mesh body level by level", () => {
     expect(openings(6.1)).toBe(1);
   });
 
+  it("hollows a curved adapter whose teeth get too narrow for the inside on the way", async () => {
+    // The inside reaches into the teeth at the gear and ends in them at a stroke, at 14.4 mm.
+    const wide = body("gear", { id: "wide", size: 44, width: 44, depth: 44, height: 10, teeth: 12, toothSize: 2.5, gearBacklash: 0.2, gearProfile: "involute", gearPressureAngle: 20 });
+    const post = body("cylinder", { id: "post", size: 22, width: 22, depth: 22, height: 14, elevation: 42, sides: 108 });
+    const made = await hollowed(await adapter(wide, post, { smooth: 40 }), 2, ["top", "bottom"]);
+    expect(made.solid.genus()).toBe(1);
+    for (const y of [10.1, 14.3, 14.5, 18, 26, 34, 41.9]) {
+      expect(made.openings(y)).toBe(1);
+      expect(made.missing(y, 1.8)).toBeLessThan(0.3);
+    }
+  }, 60_000);
+
   it("goes from side to side as well", async () => {
     const lying = await adapter(body("box", { id: "a", width: 20 }), body("box", { id: "b", width: 20, depth: 20, height: 12, x: 60, elevation: 4 }));
     const { solid } = await hollowed(lying, 2, ["left", "right"]);

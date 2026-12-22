@@ -18,6 +18,8 @@ import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 /** The first levels the body is cut at; more are added where the passage strays from the wall between two of them. */
 const FIRST_LEVELS = 9;
 const MAX_LEVELS = 65;
+/** Levels this close, mm, are not divided further: where the inside changes at a stroke it takes a step. */
+const SMALLEST_STEP = 0.1;
 /** So near an end the cut is still the end's own outline. */
 const END_DEPTH = 0.01;
 /** The share of an end that has to be flat. */
@@ -120,6 +122,16 @@ export async function sectionShellPositions(
       const strays = keepSection(keepSection(piece.slice(middle)).subtract(allowed)).area();
       if (strays <= 0.05 * thickness) {
         pieces.push(piece);
+        i += 1;
+        continue;
+      }
+      if (b.level - a.level <= SMALLEST_STEP) {
+        // The inside changes at a stroke here: in the teeth of a gear it ends where a tooth gets too narrow for it.
+        // Between these two levels only what lies inside on both is taken out.
+        const both = keepSection(keepSection(new runtime.CrossSection([a.loop], "NonZero")).intersect(keepSection(new runtime.CrossSection([b.loop], "NonZero"))));
+        const step = keepSection(both.intersect(allowed));
+        if (!(step.area() > 0.05)) return cannot;
+        pieces.push(keep(keep(step.extrude(b.level - a.level)).translate([0, 0, a.level])));
         i += 1;
         continue;
       }
