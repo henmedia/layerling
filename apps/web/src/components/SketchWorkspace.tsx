@@ -2231,16 +2231,24 @@ export function SketchWorkspace({
   // lets go or the point is placed, and the point it was added to (where the pointer put it).
   const wheelNudgeRef = useRef(0);
   const wheelBaseRef = useRef<{ x: number; z: number } | null>(null);
-  const wheelDragKey = pointerAction ? `${pointerAction.kind}:${pointerAction.pointerId}` : null;
-  const drawingFrom = !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
+  // The view dragged along in the middle of a line is no drag of its own: the line and its step go on after it.
+  const panning = pointerAction?.kind === "pan";
+  const wheelDragKey = pointerAction && !panning ? `${pointerAction.kind}:${pointerAction.pointerId}` : null;
+  const lineFrom = activePoint && ["line", "bezier", "smooth"].includes(tool)
     ? activePoint
-    : !pointerAction && pendingMeasurementStart && tool === "measure"
+    : pendingMeasurementStart && tool === "measure"
     ? pendingMeasurementStart
     : null;
+  const drawingFrom = pointerAction ? null : lineFrom;
   useEffect(() => {
     wheelNudgeRef.current = 0;
     wheelBaseRef.current = null;
-  }, [wheelDragKey, drawingFrom?.x, drawingFrom?.z, tool]);
+    // An undo in the middle of a line begins it elsewhere, without the step and the axis lock it had. A point just
+    // placed is where the line ends already.
+    if (lineFrom && hoverRef.current && Math.hypot(hoverRef.current.x - lineFrom.x, hoverRef.current.z - lineFrom.z) < 1e-9) return;
+    hoverAtPointer(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only another start, tool or drag; the pointer and the keys have their own handlers
+  }, [wheelDragKey, lineFrom?.x, lineFrom?.z, tool]);
   // Z held swaps what the wheel does (wheelNudgesSketch): a drag zooms with it, a line being drawn gets a fine step.
   const zHeldRef = useRef(false);
   const zCodeRef = useRef("");
@@ -2316,24 +2324,34 @@ export function SketchWorkspace({
     return true;
   };
 
-  // The view zooms or slides under a still pointer while a line is being drawn: the end of the line is worked out
-  // again, so it shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly,
-  // and the reach of the snapping changes with the zoom (#2975).
+  /** The end of the line being drawn, or the spot of the next click, worked out again from where the pointer rests. */
+  const hoverAtPointer = (lock = axisLock) => {
+    const pointer = lastPointerRef.current;
+    if (!pointer || pointerAction || keyboardCursorRef.current || !["line", "arc", "bezier", "smooth", "measure"].includes(tool)) return;
+    const point = pointFromEvent(pointer);
+    if (!point) return;
+    if (!drawingFrom) {
+      setHover(point);
+      return;
+    }
+    const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey), lock);
+    wheelBaseRef.current = base;
+    setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
+  };
+
+  // The view zooms or slides under a still pointer while something is being drawn: its end is worked out again, so it
+  // shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly, and the reach
+  // of the snapping changes with the zoom (#2975).
   const followedViewRef = useRef(view);
   const typingLine = typedLine !== null;
   useLayoutEffect(() => {
-    // While a length is typed the line keeps the direction it had; what the view did meanwhile is made up for after.
-    if (typingLine || followedViewRef.current === view) return;
+    // While a length is typed the line keeps the direction it had, and while the view is dragged the pointer holds it;
+    // what the view did meanwhile is made up for after.
+    if (typingLine || panning || followedViewRef.current === view) return;
     followedViewRef.current = view;
-    const pointer = lastPointerRef.current;
-    if (!drawingFrom || !pointer || keyboardCursorRef.current) return;
-    const point = pointFromEvent(pointer);
-    if (!point) return;
-    const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey));
-    wheelBaseRef.current = base;
-    setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
+    hoverAtPointer();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the view; the pointer and the keys have their own handlers
-  }, [view, typingLine]);
+  }, [view, typingLine, panning]);
 
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
@@ -3006,8 +3024,8 @@ export function SketchWorkspace({
     if (!hasKeyboardDrawing) keyboardCursorRef.current = false;
   }, [hasKeyboardDrawing]);
 
-  // A lock holds for one point or one drag: the next line starts free.
-  const axisLockScope = `${tool}|${activePoint ? `${activePoint.x},${activePoint.z}` : ""}|${pendingMeasurementStart ? `${pendingMeasurementStart.x},${pendingMeasurementStart.z}` : ""}|${pointerAction?.kind ?? ""}`;
+  // A lock holds for one point or one drag, also while the view is dragged in between: the next line starts free.
+  const axisLockScope = `${tool}|${activePoint ? `${activePoint.x},${activePoint.z}` : ""}|${pendingMeasurementStart ? `${pendingMeasurementStart.x},${pendingMeasurementStart.z}` : ""}|${panning ? "" : pointerAction?.kind ?? ""}`;
   useEffect(() => setAxisLock(null), [axisLockScope]);
 
   // Latest selection-snap data for mid-drag modifier toggles (Shift/Alt) without moving the pointer.
