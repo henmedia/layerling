@@ -78,7 +78,10 @@ copyFileSync(join(source, "COPYING.LESSER"), join(dest, "COPYING.LESSER"));
 writeFileSync(
   join(dest, "README.txt"),
   `liblouis ${version}, the braille translator (https://github.com/liblouis/liblouis), LGPL-2.1-or-later, see COPYING.LESSER.\n` +
-    "Built unchanged to WebAssembly by scripts/build-liblouis.mjs; the files under tables/ are liblouis' own.\n",
+    `Corresponding source release: https://github.com/liblouis/liblouis/releases/tag/v${version}\n` +
+    "Built unchanged to WebAssembly by scripts/build-liblouis.mjs (https://github.com/henmedia/layerling/blob/main/scripts/build-liblouis.mjs);\n" +
+    "the files under tables/ are liblouis' own. To rebuild with a modified liblouis, install Emscripten and run:\n" +
+    `  node scripts/build-liblouis.mjs <path to unpacked liblouis-${version} source>\n`,
 );
 rmSync(work, { recursive: true, force: true });
 console.log(`[build-liblouis] liblouis ${version} and ${tables.size} tables written to apps/web/public/liblouis`);
