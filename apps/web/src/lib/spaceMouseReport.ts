@@ -40,7 +40,14 @@ type Recording = {
   /** The 3D view's camera, once per drawn frame: time, milliseconds since the frame before, its turn and its move since then. */
   samples: Array<[number, number, number, number]>;
   last: { t: number; quaternion: [number, number, number, number]; position: [number, number, number] } | null;
+  /** Reads the set-up as it is, and what it was when the recording started. */
+  readSetup: SpaceMouseSetupReader | null;
+  setupAtStart: Promise<SpaceMouseSetup | null>;
 };
+
+/** How the mouse is read and set, as the report's file carries it. */
+export type SpaceMouseSetup = Record<string, unknown>;
+export type SpaceMouseSetupReader = () => Promise<SpaceMouseSetup>;
 
 export type SpaceMouseReportSummary = {
   seconds: number;
@@ -62,7 +69,15 @@ export type SpaceMouseReportState = {
   recording: boolean;
   secondsLeft: number;
   /** The last finished recording, until the next one starts. */
-  result: { summary: SpaceMouseReportSummary; data: SpaceMouseRecordingData } | null;
+  result: {
+    summary: SpaceMouseReportSummary;
+    data: SpaceMouseRecordingData;
+    /**
+     * The set-up as it was recorded, not as the settings stand when the file is saved: at the end of the recording, with
+     * the one at its start beside it (a game controller is only taken up once the cap moves). Null until it is read.
+     */
+    setup: SpaceMouseSetup | null;
+  } | null;
 };
 
 export type SpaceMouseRecordingData = {
@@ -91,11 +106,14 @@ export function spaceMouseReportRecording() {
   return recording !== null;
 }
 
-export function startSpaceMouseReport(seconds = SPACE_MOUSE_REPORT_SECONDS) {
+const readSafely = (read: SpaceMouseSetupReader | null): Promise<SpaceMouseSetup | null> =>
+  read ? read().catch(() => ({})) : Promise.resolve({});
+
+export function startSpaceMouseReport(seconds = SPACE_MOUSE_REPORT_SECONDS, readSetup: SpaceMouseSetupReader | null = null) {
   if (stopTimer !== null) clearTimeout(stopTimer);
   if (tickTimer !== null) clearInterval(tickTimer);
   const started = now();
-  recording = { started, until: started + seconds * 1000, calls: [], callsDropped: 0, frames: [], samples: [], last: null };
+  recording = { started, until: started + seconds * 1000, calls: [], callsDropped: 0, frames: [], samples: [], last: null, readSetup, setupAtStart: readSafely(readSetup) };
   setState({ recording: true, secondsLeft: seconds, result: null });
   tickTimer = setInterval(() => {
     if (!recording) return;
@@ -113,7 +131,13 @@ export function stopSpaceMouseReport() {
   recording = null;
   if (!done) return;
   const data: SpaceMouseRecordingData = { calls: done.calls, callsDropped: done.callsDropped, frames: done.frames, samples: done.samples };
-  setState({ recording: false, secondsLeft: 0, result: { summary: summarizeSpaceMouseRecording(data, (now() - done.started) / 1000), data } });
+  const result = { summary: summarizeSpaceMouseRecording(data, (now() - done.started) / 1000), data, setup: null };
+  setState({ recording: false, secondsLeft: 0, result });
+  void Promise.all([readSafely(done.readSetup), done.setupAtStart]).then(([atEnd, atStart]) => {
+    // A newer recording has taken its place.
+    if (state.result !== result) return;
+    setState({ ...state, result: { ...result, setup: { ...atEnd, atStart } } });
+  });
 }
 
 /** A read or a write of 3DxWare, with the value it wrote or the page answered (navlib.ts). */
@@ -186,11 +210,11 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
 }
 
 /** The file to attach: the set-up, the summary and everything recorded. */
-export function spaceMouseReportFile(setup: Record<string, unknown>, result: NonNullable<SpaceMouseReportState["result"]>) {
-  return JSON.stringify({ report: "layerling-3d-mouse", version: 1, setup, summary: result.summary, ...result.data });
+export function spaceMouseReportFile(result: NonNullable<SpaceMouseReportState["result"]>) {
+  return JSON.stringify({ report: "layerling-3d-mouse", version: 1, setup: result.setup, summary: result.summary, ...result.data });
 }
 
-/** What the browser and the screen are; the rest of the set-up comes from the settings that show the button. */
+/** What the browser and the screen are; the rest of the set-up is read by the settings that show the button. */
 export function spaceMouseReportEnvironment() {
   if (typeof window === "undefined") return {};
   const agent = navigator as Navigator & { userAgentData?: { platform?: string; brands?: Array<{ brand: string; version: string }> } };

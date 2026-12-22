@@ -296,6 +296,11 @@ export function offerSpaceMouseDriverCommands(set: NavlibActionSet) {
   sendCommands();
 }
 
+/** The connection to 3DxWare as it is now, outside React. */
+export function spaceMouseDriverStatus(): SpaceMouseDriverStatus {
+  return status;
+}
+
 export function useSpaceMouseDriverStatus(): SpaceMouseDriverStatus {
   return useSyncExternalStore(onSpaceMouseDriverChange, () => status, () => SERVER_STATUS);
 }
