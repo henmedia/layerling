@@ -441,9 +441,13 @@ function checkRings(runtime: ManifoldToplevel, rings: readonly THREE.Vector3[][]
     if (r === 0 || r === rings.length - 1 || r % every) continue;
     const { u, v } = planeAxes(normal);
     const section = new runtime.CrossSection([flatten(ring, from, u, v)], "NonZero");
-    // Crossing itself, an outline covers more than the sum its turns come to.
-    const covered = section.area();
-    section.delete?.();
+    let covered: number;
+    try {
+      // Crossing itself, an outline covers more than the sum its turns come to.
+      covered = section.area();
+    } finally {
+      section.delete?.();
+    }
     if (covered > area * 1.002 + 0.01) throw new AdapterError("folds");
   }
 }
@@ -453,11 +457,20 @@ function passageOutline(runtime: ManifoldToplevel, end: End, options: AdapterOpt
   if (options.inside === "openings" && end.opening) return end.opening;
   const { u, v } = planeAxes(end.normal);
   const loop = flatten(end.outline, end.middle, u, v);
-  const section = new runtime.CrossSection([loop], "Positive");
-  const drawnIn = section.offset(-options.wall, "Round", 2, 64);
-  const clean = drawnIn.simplify(0.002);
-  const loops = (clean.toPolygons() as Vec2[][]).filter((points) => points.length > 2 && signedArea(points) > 0.1);
-  [section, drawnIn, clean].forEach((value) => value.delete?.());
+  const free: Array<{ delete?: () => void }> = [];
+  const keep = <T extends { delete?: () => void }>(value: T) => {
+    free.push(value);
+    return value;
+  };
+  let loops: Vec2[][];
+  try {
+    const section = keep(new runtime.CrossSection([loop], "Positive"));
+    const drawnIn = keep(section.offset(-options.wall, "Round", 2, 64));
+    const clean = keep(drawnIn.simplify(0.002));
+    loops = (clean.toPolygons() as Vec2[][]).filter((points) => points.length > 2 && signedArea(points) > 0.1);
+  } finally {
+    free.forEach((value) => value.delete?.());
+  }
   if (!loops.length) throw new AdapterError("wallTooThick", name);
   const largest = loops.reduce((best, points) => (signedArea(points) > signedArea(best) ? points : best));
   return largest.map(([x, y]) => end.middle.clone().addScaledVector(u, x).addScaledVector(v, y));
