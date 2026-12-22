@@ -205,7 +205,7 @@ import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entrySta
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, brickGearPlan, brickHasNoStuds, brickIsMotionPart, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
@@ -3571,10 +3571,13 @@ function getShapePropertiesWithAppLimits(
     const settings = brickSettings(shape);
     const set = (change: BrickFields) => onUpdate(brickSettingsPatch(shape, change));
     const type = settings.brickType;
-    // A round part, a gear and a wheel are as wide as long; a gear and a wheel have no hollow, and they, a fence, a
-    // gutter and steps no studs.
+    // A round part, a gear and a wheel are as wide as long; legacy axle, pin, beam and crank are one stud wide; the
+    // parts that turn and join have no hollow, and they, a fence, a gutter and steps no studs; axle, pin and beam have
+    // no height in plates of their own.
     const motion = brickIsMotionPart(type);
     const round = type === "round" || type === "cone" || type === "gear" || type === "wheel";
+    const oneWide = brickIsOneWide(type);
+    const fixedHeight = brickHasFixedHeight(type);
     const range = (key: BrickNumberKey, label: MessageKey, max: number, step = 1, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
       id: key,
       label: t(label),
@@ -3599,16 +3602,17 @@ function getShapePropertiesWithAppLimits(
     const warnings = brickWarnings(settings).map((warning) => t(`brick.warning.${warning}` as MessageKey));
     const sizeValue = `${settings.brickLength}x${settings.brickWidth}`;
     const common = BRICK_COMMON_SIZES.filter(([length, width]) => !round || length === width || width === 1);
+    const typeOptions = BRICK_TYPES.includes(type) ? BRICK_TYPES : [...BRICK_TYPES, type];
     return [
       {
         type: "select",
         id: "brickType",
         label: t("brick.type"),
         value: settings.brickType,
-        options: BRICK_TYPES.map((value) => ({ value, label: t(`brick.type.${value}` as MessageKey) })),
+        options: typeOptions.map((value) => ({ value, label: t(`brick.type.${value}` as MessageKey) })),
         onChange: (value) => set({ brickType: normalizeBrickType(value) }),
       },
-      ...(round
+      ...(round || oneWide
         ? []
         : [{
             type: "select",
@@ -3624,10 +3628,10 @@ function getShapePropertiesWithAppLimits(
               if (length && width) set({ brickLength: length, brickWidth: width });
             },
           } as ShapePropertyConfig]),
-      range("brickLength", type === "gear" ? "brick.gearSize" : round ? "brick.diameter" : "brick.length", type === "gear" ? BRICK_GEAR_MAX_SIZE : 16),
-      ...(round ? [] : [range("brickWidth", "brick.width", 16)]),
+      range("brickLength", type === "gear" ? "brick.gearSize" : round ? "brick.diameter" : "brick.length", type === "gear" ? BRICK_GEAR_MAX_SIZE : type === "pin" ? BRICK_PIN_MAX_LENGTH : 16, 1, fixedHeight ? [summary, ...warnings].filter(Boolean).join(" ") : undefined, fixedHeight && warnings.length > 0),
+      ...(round || oneWide ? [] : [range("brickWidth", "brick.width", 16)]),
       ...(settings.brickType === "corner" ? [range("brickArm", "brick.arm", Math.max(1, Math.min(settings.brickLength, settings.brickWidth) - 1))] : []),
-      range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0),
+      ...(fixedHeight ? [] : [range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0)]),
       ...(brickHasNoStuds(type) ? [] : [{
         type: "select",
         id: "brickStuds",
