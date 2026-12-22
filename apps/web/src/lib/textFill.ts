@@ -387,9 +387,23 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
  * that layer's widening, corners and holes, without a key ring. Null when the layer has none.
  */
 function flushPocketRegion(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape): CrossSection | null {
+  const above = flushPocketShape(shape);
+  if (!above) return null;
+  const region = textRegion(runtime, keep, above);
+  if (!region || region.isEmpty()) return null;
+  const middle = textLetterOffset(shape);
+  const placed = middle.x || middle.z ? keep(region.translate([middle.x, middle.z])) : region;
+  return above.textSilhouette ? withoutHoles(runtime, keep, placed) : placed;
+}
+
+/**
+ * The layer above a name tag layer laid in flush, as a text of its own whose outline is the pocket: fitted like that
+ * layer, round the middle of its own box (textLetterOffset puts it into this layer's). Null when the layer has no pocket.
+ */
+export function flushPocketShape(shape: WorkplaneShape): WorkplaneShape | null {
   const pocket = shape.textFlush?.pocket;
   if (!pocket) return null;
-  const { textKeyring: _keyring, textKeyring2: _keyring2, textStroke: _stroke, textSilhouette: _silhouette, textPlate: _plate, ...plain } = shape;
+  const { textKeyring: _keyring, textKeyring2: _keyring2, textStroke: _stroke, textSilhouette: _silhouette, textPlate: _plate, textFlush: _flush, textBack: _back, textBackFill: _fill, textEdge: _edge, textCable: _cable, ...plain } = shape;
   const stroke = pocket.grow > 0 ? { width: pocket.grow, align: "grow" as const, join: pocket.join ?? "round", cap: "flat" as const } : undefined;
   // The letters are fitted into a text's box less its fill's reach and its ear: the layer above has a box of its own
   // round the same letters, and the letters stand where they stand in this layer (off its middle beside an ear).
@@ -407,11 +421,12 @@ function flushPocketRegion(runtime: ManifoldToplevel, keep: Keep, shape: Workpla
     // The layer above is a plate: its pocket is a rectangle too, not the letters.
     ...(pocket.plate ? { textPlate: true } : {}),
   };
-  const region = textRegion(runtime, keep, above);
-  if (!region || region.isEmpty()) return null;
-  const middle = textLetterOffset(shape);
-  const placed = middle.x || middle.z ? keep(region.translate([middle.x, middle.z])) : region;
-  return pocket.silhouette ? withoutHoles(runtime, keep, placed) : placed;
+  return above;
+}
+
+/** The back text of a tag layer as a section in the layer's own x/z plane, for the exact body (stepExport). */
+export function textBackSection(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, shape: WorkplaneShape): CrossSection | null {
+  return textBackInside(runtime, keep as Keep, shape).region;
 }
 
 /** Triangles with y up as a display body, its normals creased as a 2D kernel extrusion's. */

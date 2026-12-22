@@ -1026,7 +1026,16 @@ function widenedTextRegions(shape: WorkplaneShape, components: Array<{ outer: Po
  * curves themselves are exact. Null for bevelled or deformed text (those stay on
  * the mesh path) or when the font cannot be read.
  */
-export function textGlyphProfiles(shape: WorkplaneShape, options?: { /** The letters without a cable channel, for a caller that cuts it itself (stepExport). */ uncut?: boolean }) {
+export function textGlyphProfiles(shape: WorkplaneShape, options?: { /** The letters before a name tag's pocket, back text and cable channel, for a caller that cuts them itself (stepExport). */ uncut?: boolean }): ReturnType<typeof glyphProfilesOf> {
+  if (options?.uncut && (shape.textFlush?.pocket || shape.textBack)) {
+    // Where a pocket or back text is, the display leaves the letter edge off (textFill), so the letters are plain here too.
+    const { textFlush: _flush, textBack: _back, textBackFill: _fill, textEdge: _edge, ...plain } = shape;
+    return glyphProfilesOf(plain, options);
+  }
+  return glyphProfilesOf(shape, options);
+}
+
+function glyphProfilesOf(shape: WorkplaneShape, options?: { uncut?: boolean }) {
   // Taper, twist and lean reshape the display mesh the outlines are matched
   // to; such a text, like a baked or already treated one, keeps its mesh.
   if (shape.kind !== "text" || shape.importedMesh || shape.cadBrep || shapeHasShapeDeform(shape)) return null;

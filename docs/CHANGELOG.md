@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now.
 
+- **STEP export: name tags with a flat inlay or text on the back are complete:** Layers with the pocket for the layer above, the layer with text on its underside and the coloured fill of that text had no exact CAD body and were left out of the STEP file. They are in it now, as exact bodies.
+
 - **STEP export: a name tag's cable channel is an exact body (PR #2972):** The layer with the channel had no exact CAD body and was left out of the STEP file; now the channel is cut from the letters' exact body.
 
 - **Larger reset arrows (PR #2972, plazmabokor's suggestion):** The arrow that sets a property back to its start value is larger on every card.

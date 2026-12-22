@@ -3,6 +3,9 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
 import { textLetterOffset } from "@/lib/textGeometry";
+import { flushPocketShape, textBackSection } from "@/lib/textFill";
+import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
@@ -832,6 +835,13 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
   if (shape.kind !== "text") return null;
   const glyphs = textGlyphProfiles(shape, { uncut: true });
   if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return null;
+  // The fill of back text (tagBack.ts) is the back's letters alone, from the underside up.
+  if (shape.textBackFill) {
+    const prisms = textBackPrisms(brep, shape, glyphs[0].profile!, 0, shape.height);
+    if ("skip" in prisms) return prisms;
+    const whole = prisms.solids.length > 1 ? fuseBodies(brep, prisms.solids) : prisms.solids[0];
+    return whole ? { solid: whole } : { skip: "the text on the back could not be built" };
+  }
   const solids: BrepSolid[] = [];
   for (const { profile } of glyphs) {
     const built = buildPlacedBody(brep, profile, (kernel) => profileExtrusionSolid(kernel, profile!, { forStep: true }), "letter");
@@ -840,13 +850,92 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
   }
   const fused = solids.length === 1 ? solids[0] : fuseBodies(brep, solids);
   if (!fused) return { skip: "the letters could not be joined" };
+  // What a name tag layer has cut out of it, in the order the drawn mesh cuts it: the pocket for the layer above
+  // (#215), the text sunk into the back, the cable channel (Discussion #2887).
+  const host = glyphs[0].profile!;
+  const cuts: BrepSolid[] = [];
+  const above = flushPocketShape(shape);
+  if (above && shape.textFlush) {
+    const pocket = flushPocketCutters(brep, shape, above, host);
+    if ("skip" in pocket) return pocket;
+    cuts.push(...pocket.solids);
+  }
+  if (shape.textBack) {
+    const depth = shape.textBack.depth;
+    const back = textBackPrisms(brep, shape, host, -0.01, depth + 0.01);
+    if ("skip" in back) return back;
+    cuts.push(...back.solids);
+  }
   const cable = shape.textCurved || shape.textVertical ? null : normalizeTagCable(shape.textCable);
-  if (!cable) return { solid: fused };
-  // A name tag's cable channel (Discussion #2887), cut from the letters as it is from the drawn mesh.
-  const channel = buildPlacedBody(brep, glyphs[0].profile, (kernel) => tagCableChannelSolid(kernel, shape, cable), "cable channel");
-  if ("skip" in channel) return channel;
-  const cut = cutBodies(brep, fused, [channel.solid]);
-  return cut ? { solid: cut } : { skip: "the cable channel could not be cut" };
+  if (cable) {
+    const channel = buildPlacedBody(brep, host, (kernel) => tagCableChannelSolid(kernel, shape, cable), "cable channel");
+    if ("skip" in channel) return channel;
+    cuts.push(channel.solid);
+  }
+  if (!cuts.length) return { solid: fused };
+  const cut = cutBodies(brep, fused, cuts);
+  return cut ? { solid: cut } : { skip: "the name tag layer could not be cut" };
+}
+
+type CutterOutcome = { solids: BrepSolid[] } | { skip: string };
+
+/** The pocket of a flush layer, from the exact outlines of the layer above it, so both meet in the file. */
+function flushPocketCutters(brep: Brep, shape: WorkplaneShape, above: WorkplaneShape, host: CadModifierProfilePart): CutterOutcome {
+  const glyphs = textGlyphProfiles(above, { uncut: true });
+  if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return { skip: "the pocket for the layer above could not be built" };
+  const depth = shape.textFlush!.depth;
+  // Set in all the way, the pocket goes right through; else it opens in the top alone.
+  const through = depth >= shape.height - 1e-6;
+  const from = through ? -0.5 : shape.height - depth;
+  const height = shape.height + 0.5 - from;
+  const middle = textLetterOffset(shape);
+  const solids: BrepSolid[] = [];
+  for (const { profile } of glyphs) {
+    // A silhouette has no holes in it (flushPocketRegion).
+    const loops = above.textSilhouette ? profile!.loops.slice(0, 1) : profile!.loops;
+    const grow = above.textSilhouette && profile!.grow ? { ...profile!.grow, regions: profile!.grow.regions.map((region) => ({ ...region, holes: [] })) } : profile!.grow;
+    const own: CadModifierProfilePart = { ...profile!, loops, ...(grow ? { grow } : {}), height, transform: undefined };
+    const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, own, { forStep: true }), middle.x, from, middle.z), "pocket");
+    if ("skip" in built) return built;
+    solids.push(built.solid);
+  }
+  return { solids };
+}
+
+/**
+ * The text on a tag's back as prisms from `from`, `height` high: the outlines the drawn mesh has (tagBack.ts), which
+ * are fitted, moved or cut off there to stay inside the layer's outline.
+ */
+function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProfilePart, from: number, height: number): CutterOutcome {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return { skip: "the text on the back could not be built" };
+  const made: Array<{ delete(): void }> = [];
+  const keep = <T extends { delete(): void }>(item: T) => {
+    made.push(item);
+    return item;
+  };
+  try {
+    const region = textBackSection(runtime, keep, shape);
+    if (!region || region.isEmpty()) return { solids: [] };
+    const solids: BrepSolid[] = [];
+    for (const piece of region.decompose().map(keep)) {
+      // The piece's outline and its holes; points that fall together make no edge.
+      const loops = piece.simplify(1e-4).toPolygons()
+        .filter((ring) => ring.length > 2)
+        .map((ring) => {
+          const points = ring.map(([x, z]) => ({ x, z }));
+          return { ...points[0], segments: [...points.slice(1), points[0]].map((point) => ({ kind: "line" as const, x: point.x, z: point.z })) };
+        });
+      if (!loops.length) continue;
+      const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
+      const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, profile, { forStep: true }), 0, from, 0), "text on the back");
+      if ("skip" in built) return built;
+      solids.push(built.solid);
+    }
+    return { solids };
+  } finally {
+    new Set(made).forEach((item) => item.delete());
+  }
 }
 
 /**
