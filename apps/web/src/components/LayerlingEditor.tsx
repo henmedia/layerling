@@ -3042,8 +3042,9 @@ const importedPartCounts = new WeakMap<object, number>();
 // fonts or the kernel arrived it stands in for itself.
 const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: string }> = [];
 
-function builtPartFontState(shape: WorkplaneShape) {
-  return shape.kind === "text" ? `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}` : "";
+export function builtPartFontState(shape: WorkplaneShape) {
+  if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  return shape.kind === "pictureFrame" ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
 }
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */
