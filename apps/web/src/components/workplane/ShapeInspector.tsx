@@ -2096,14 +2096,17 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : next === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, shape.skadisBoard, clearance) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const pegBox = next === "snapPeg" ? snapPegSize({ ...shape, skadisBoard: normalizeSkadisBoard(shape.skadisBoard), skadisClearance: clearance }) : null;
+      const nextWidth = pegBox ? pegBox.width : start.width;
+      const nextHeight = pegBox ? pegBox.height : start.height;
+      const nextDepth = pegBox ? pegBox.depth : next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : next === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, shape.skadisBoard, clearance) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
-        width: start.width,
-        height: start.height,
+        width: nextWidth,
+        height: nextHeight,
         depth: nextDepth,
-        size: resizedShapeSize(start.width, nextDepth),
+        size: resizedShapeSize(nextWidth, nextDepth),
         skadisWall: holds ? normalizeSkadisWall(shape.skadisWall) : undefined,
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
@@ -2193,7 +2196,7 @@ function skadisPartProperties(
   // The snap peg's size follows from its settings, so every one of them brings the new box with it.
   const setPeg = (patch: SnapPegOptions) => {
     const box = snapPegSize({ ...shape, ...patch });
-    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) }, { resizeAxis: "depth" });
+    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) });
   };
   const clearanceRow: ShapePropertyConfig = {
     id: "skadisClearance",
@@ -5976,13 +5979,24 @@ function getShapePropertiesWithAppLimits(
         onChange: (value) => {
           const next = normalizeSkadisHookStyle(value);
           const nextReach = skadisArmReach({ skadisHookStyle: next, skadisArm: shape.skadisArm });
-          const nextDepth = skadisDepthForPlate(plate, clearance, nextReach);
+          const nextDepth = skadisDepthForPlate(plate, clearance, nextReach, snapLock);
           onUpdate({ skadisHookStyle: next === "standard" ? undefined : next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
       { id: "width", label: t("prop.width"), value: width, min: minimum.width, max: 400, hint, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: minimum.height, max: 400, onChange: setHeight },
-      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: minimum.plate, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance, reach, snapLock) }) },
+      {
+        id: "skadisPlate",
+        label: t("prop.skadisPlate"),
+        value: plate,
+        min: minimum.plate,
+        max: 50,
+        step: 0.1,
+        onChange: (value) => {
+          const nextDepth = skadisDepthForPlate(value, clearance, reach, snapLock);
+          onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
+        },
+      },
     ];
     if (style !== "standard") {
       // The arm's length (the pins') is part of the depth; the plate keeps its thickness.
@@ -5996,7 +6010,8 @@ function getShapePropertiesWithAppLimits(
           step: 1,
           onChange: (value) => {
             const next = normalizeSkadisArm(value);
-            onUpdate({ skadisArm: next, depth: skadisDepthForPlate(plate, clearance, next) }, { resizeAxis: "depth" });
+            const nextDepth = skadisDepthForPlate(plate, clearance, next, snapLock);
+            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
           },
         },
         {
@@ -6056,7 +6071,8 @@ function getShapePropertiesWithAppLimits(
         hint: t("skadis.clearanceHint"),
         onChange: (value) => {
           const next = normalizeSkadisClearance(value);
-          onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next, reach) });
+          const nextDepth = skadisDepthForPlate(plate, next, reach, snapLock);
+          onUpdate({ skadisClearance: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) });
         },
       },
       {
