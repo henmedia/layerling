@@ -68,6 +68,8 @@ Pada suatu kumpulan, katakan silinder dengan lubang, tepi yang dirawat itu milik
 
 Bahagian yang diimport sebagai STEP juga mengekalkan geometri CADnya: chamfer, fillet dan peronggaan berfungsi pada badan daripada fail itu, tidak kira sehalus mana bahagian itu dilukis pada skrin. STL, OBJ dan 3MF hanya membawa segi tiga, dan bahagian yang dilukis terlalu halus boleh menjadi terlalu padat untuk alat tepi. Jika sesuatu bahagian turut tersedia sebagai STEP, importlah fail itu. {{ui:editor.tool.makeExact}} menukarkan bahagian sedemikian menjadi badan tepat dengan satah dan silinder sebenar terlebih dahulu, lihat [Fail, penyimpanan dan perkongsian](chapter:files-and-saving), "Menjadikan jejaring yang diimport tepat".
 
+Sesetengah badan daripada segi tiga, seperti penyesuai atau selaput di sekeliling gear, terlalu berat bagi kernel CAD. {{ui:editor.tool.hollow}} kemudian mengorek badan itu aras demi aras: ini berfungsi selagi badan itu mempunyai dua hujung rata dan satu garis luar tanpa lubang di mana-mana di antaranya. Dinding tidak pernah lebih nipis daripada yang ditetapkan, dan sedikit lebih tebal di tempat sisinya condong.
+
 ## Mengosongkan badan
 
 Kotak, cawan, bekas dan penutup mempunyai satu persamaan: bahagian dalamnya kosong, dengan dinding yang sama tebalnya. Itulah yang dilakukan oleh {{ui:editor.tool.hollow}}.

@@ -135,6 +135,29 @@ export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
 /** The Nordic Board's open pattern: the narrowest and the widest rib between two openings, in mm. */
 export const MIN_SKADIS_PATTERN_RIB = 2;
 export const MAX_SKADIS_PATTERN_RIB = 8;
+/**
+ * Hooks and pegs placed by hand on the back of a Nordic Hook, Box or Cup (skadisHookMarks): at most this many rows and
+ * columns are kept, more than the largest part has (1000 mm hold 25 of each, 40 mm apart).
+ */
+export const MAX_SKADIS_HOOK_MARK_ROWS = 32;
+export const MAX_SKADIS_HOOK_MARK_COLUMNS = 32;
+/**
+ * The hand-placed hooks and pegs as they are stored: the rows from the top down, split by "/", each a letter per column
+ * from the left as seen from the front, "H" a hook with its lip, "P" a plain peg and "-" nothing. Spaces are dropped and
+ * small letters taken as capitals; anything else, or more rows or columns than are kept, is refused (null), and an
+ * empty text is no marks at all (undefined), so the part places its hooks itself. Trailing empty rows go.
+ */
+export function normalizeSkadisHookMarks(value: unknown): string | undefined | null {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") return null;
+  const text = value.replace(/\s+/g, "").toUpperCase();
+  if (!/^[HP\-/]*$/.test(text)) return null;
+  const rows = text.split("/");
+  while (rows.length > 0 && rows[rows.length - 1] === "") rows.pop();
+  if (rows.length === 0) return undefined;
+  if (rows.length > MAX_SKADIS_HOOK_MARK_ROWS || rows.some((row) => row.length > MAX_SKADIS_HOOK_MARK_COLUMNS)) return null;
+  return rows.join("/");
+}
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */

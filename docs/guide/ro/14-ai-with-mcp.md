@@ -125,6 +125,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_boolean_cut` | decupează corpuri cu găuri |
 | `layerling_intersect_objects` | păstrează doar ce au obiectele în comun (Intersection) |
 | `layerling_hull_objects` | înfășoară obiectele într-un singur corp convex, ca și cum ar fi învelite în folie (Hull) |
+| `layerling_make_adapter` | creează un adaptor între două corpuri: un corp nou de la capătul unuia la capătul celuilalt, plin sau cu trecere (Adaptor) |
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |

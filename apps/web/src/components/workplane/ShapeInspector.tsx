@@ -232,8 +232,11 @@ import {
   MAX_BENT_TUBE_SEGMENTS,
   MIN_BENT_TUBE_QUALITY,
   MIN_BENT_TUBE_SIZE,
+  bentTubeNaturalDimensions,
   bentTubeParameterPatch,
+  bentTubeProfileRadii,
   bentTubeSelfIntersects,
+  bentTubeSettings,
   bentTubeWallLimits,
   minBentTubeBendRadius,
   normalizedBentTubeFields,
@@ -365,11 +368,19 @@ import {
   skadisDepthForHolder,
   skadisDepthForPlate,
   skadisHolderDepth,
+  MAX_SKADIS_HOOK_MARK_COLUMNS,
+  MAX_SKADIS_HOOK_MARK_ROWS,
+  skadisHookCells,
+  skadisHookCounts,
+  skadisHookMarksFor,
+  skadisHookMarksWith,
   skadisHasSnapLock,
   skadisSnapLockBox,
   skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
+  type SkadisHookMark,
+  type SkadisLayout,
   skadisMaxFillet,
   skadisMaxRound,
   skadisMinimumSize,
@@ -1068,6 +1079,7 @@ const BENT_TUBE_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: MessageK
   { value: "hexagon", label: "bentTube.profileHexagon" },
   { value: "octagon", label: "bentTube.profileOctagon" },
   { value: "rectangle", label: "bentTube.profileRectangle" },
+  { value: "uChannel", label: "bentTube.profileUChannel" },
 ];
 const THREAD_ROLE_OPTIONS: Array<{ value: ThreadRole; label: MessageKey }> = [
   { value: "rod", label: "thread.rod" },
@@ -1171,6 +1183,8 @@ type TogglePropertyConfig = {
   hint?: string;
   /** The hint says something is wrong or left out, so it is shown without the i being pressed (Discussion #2509). */
   showHint?: boolean;
+  /** Something drawn right under the switch, such as the places it lets you pick; told whether the panel is locked. */
+  after?: (disabled: boolean) => ReactNode;
   onChange: (value: boolean) => void;
 };
 
@@ -1768,6 +1782,9 @@ type ShapePropertyView = {
   setLoftSection: (index: number) => void;
   /** The flare saved as the default of this kind, which the flare's switch then starts with. */
   savedFlare?: ShapeFlareFields;
+  /** The U channel's snap-on lid (Discussion #2929): whether this channel has one (on a lid: whether its channel is there), and the switch that makes or removes it. */
+  uChannelHasLid?: boolean;
+  uChannelLid?: (on: boolean) => void;
   /** Sets a socket that has screw holes (D-Sub 9) on the opening and groups it with them, where the editor can. */
   portPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   /** The bed of the printer chosen in the workspace settings, which a Gridfinity bin or tray may reach across (#1917). */
@@ -2097,7 +2114,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2137,6 +2154,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisNotchRight: holds ? shape.skadisNotchRight : undefined,
         // Hooks in every row are the bin's and the cup's too (Discussion #2533).
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
+        // Hand-placed hooks belong to the part's size and rows, which the new part starts afresh.
+        skadisHookMarks: undefined,
         // The snap lock is the bin's and the cup's as it is the hook's (Discussion #2921).
         skadisSnapLock: holds && shape.skadisSnapLock === true ? true : undefined,
         // The dividers are the bin's (Discussion #2751).
@@ -2658,9 +2677,12 @@ function skadisPartProperties(
   const layout = skadisLayout(width, shape.height, clearance, snapLock);
   const everyRow = shape.skadisHookEveryRow === true;
   const hookRows = skadisHookRows(layout, everyRow);
-  const hooksHint = everyRow
-    ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
-    : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
+  const marks = skadisHookMarksFor(shape);
+  const hooksHint = marks
+    ? skadisHookMarksHint(layout, everyRow, marks)
+    : everyRow
+      ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
+      : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minimum.width, value), clearance) }, { resizeAxis: "depth" });
   const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
   if (part === "cup") {
@@ -2734,8 +2756,10 @@ function skadisPartProperties(
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
   }
-  // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one.
-  rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
+  // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
+  // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
+  if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
+  rows.push(skadisHookMarksRow(shape, layout, everyRow, onUpdate));
   rows.push({
     type: "toggle",
     id: "skadisSnapLock",
@@ -2750,6 +2774,71 @@ function skadisPartProperties(
   });
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
+}
+
+/** The line under the width while the hooks are placed by hand: how many hooks, pegs and empty places there are. */
+function skadisHookMarksHint(layout: SkadisLayout, everyRow: boolean, marks: string) {
+  return t("skadis.layoutHintMarks", skadisHookCounts(skadisHookCells(layout, everyRow, marks)));
+}
+
+/**
+ * Hooks placed by hand on the back of a Nordic Hook, Box or Cup: a switch, and with it on a grid of the places, one
+ * button for each slot the back reaches, as seen from the front. A click turns a hook into a peg, a peg into nothing and
+ * nothing into a hook. Turning it on writes the places out as they are, so the part does not change until a place is
+ * clicked; turning it off gives the placing back to the part. Without any hook the part cannot hang, which is said.
+ */
+function skadisHookMarksRow(shape: WorkplaneShape, layout: SkadisLayout, everyRow: boolean, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
+  const marks = skadisHookMarksFor(shape);
+  return {
+    type: "toggle",
+    id: "skadisHookMarks",
+    label: t("prop.skadisHookMarks"),
+    value: Boolean(marks),
+    hint: t("skadis.hookMarksHint"),
+    onChange: (value) => onUpdate({ skadisHookMarks: value ? skadisHookMarksWith(layout, everyRow, undefined) : undefined }),
+    after: marks ? (disabled) => <SkadisHookMarkGrid layout={layout} everyRow={everyRow} marks={marks} disabled={disabled} onChange={(next) => onUpdate({ skadisHookMarks: next })} /> : undefined,
+  };
+}
+
+const SKADIS_NEXT_HOOK_MARK: Record<SkadisHookMark, SkadisHookMark> = { hook: "peg", peg: "none", none: "hook" };
+const SKADIS_HOOK_MARK_NAMES: Record<SkadisHookMark, MessageKey> = { hook: "skadis.hookMarkHook", peg: "skadis.hookMarkPeg", none: "skadis.hookMarkNone" };
+
+/** A hook seen from the side, a peg's round end, or an empty slot drawn dashed. */
+function SkadisHookMarkIcon({ mark }: { mark: SkadisHookMark }) {
+  const common = { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, "aria-hidden": true };
+  if (mark === "hook") return <svg {...common}><path d="M10 2v8a3 3 0 0 1-6 0V8" /></svg>;
+  if (mark === "peg") return <svg {...common}><circle cx="8" cy="8" r="3.5" fill="currentColor" /></svg>;
+  return <svg {...common} strokeWidth={1.2}><rect x="5" y="3" width="6" height="10" rx="1" strokeDasharray="2 2" /></svg>;
+}
+
+/** The places on the back as buttons, row by row from the top, each showing and switching what it carries. */
+function SkadisHookMarkGrid({ layout, everyRow, marks, disabled, onChange }: { layout: SkadisLayout; everyRow: boolean; marks: string; disabled: boolean; onChange: (marks: string | undefined) => void }) {
+  const cells = skadisHookCells(layout, everyRow, marks);
+  const counts = skadisHookCounts(cells);
+  return (
+    <div className="skadis-hook-marks">
+      <div className="skadis-hook-mark-grid" role="group" aria-label={t("prop.skadisHookMarks")} style={{ gridTemplateColumns: `repeat(${layout.columns.length}, 2rem)` }}>
+        {[...cells].sort((a, b) => a.row - b.row || a.column - b.column).map((cell) => {
+          const name = t(SKADIS_HOOK_MARK_NAMES[cell.mark]);
+          return (
+            <button
+              key={`${cell.row}-${cell.column}`}
+              type="button"
+              className={`skadis-hook-mark skadis-hook-mark-${cell.mark}`}
+              data-mark={cell.mark}
+              disabled={disabled || cell.row >= MAX_SKADIS_HOOK_MARK_ROWS || cell.column >= MAX_SKADIS_HOOK_MARK_COLUMNS}
+              title={name}
+              aria-label={t("skadis.hookMarkPlace", { row: cell.row + 1, column: cell.column + 1, mark: name })}
+              onClick={() => onChange(skadisHookMarksWith(layout, everyRow, marks, { row: cell.row, column: cell.column, mark: SKADIS_NEXT_HOOK_MARK[cell.mark] }))}
+            >
+              <SkadisHookMarkIcon mark={cell.mark} />
+            </button>
+          );
+        })}
+      </div>
+      {counts.hooks === 0 ? <p className="property-hint property-warning" role="status">{t("skadis.hookMarksNoHook")}</p> : null}
+    </div>
+  );
 }
 
 /**
@@ -2802,6 +2891,32 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
     { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatInspectorLength(SKADIS_INSERT_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
   );
   return rows;
+}
+
+/**
+ * A bent tube's opening, from its outer size and its wall: the U channel's width and depth inside, a rectangle's
+ * width and height, a regular profile's diameter or width across flats. Nothing for a solid tube, and for one pulled
+ * by its handles by different amounts, whose opening is not the same all along.
+ */
+function bentTubeInnerSizeText(shape: WorkplaneShape, fields: ReturnType<typeof normalizedBentTubeFields>, plainLenText: (value: number) => string) {
+  const settings = bentTubeSettings(fields);
+  if (settings.profile !== "uChannel" && settings.innerProfile === "none") return undefined;
+  const natural = bentTubeNaturalDimensions(fields);
+  const measures = shape.parametricSource ?? shape;
+  const stretch = (now: number | undefined, base: number) => (now && now > 0 && base > 0 ? now / base : 1);
+  const scale = stretch(measures.width, natural.width);
+  if ([stretch(measures.depth, natural.depth), stretch(measures.height, natural.height)].some((other) => Math.abs(other - scale) > 0.002 * scale)) return undefined;
+  const lenText = (value: number) => plainLenText(Math.abs(scale - 1) < 0.002 ? value : value * scale);
+  if (settings.profile === "uChannel") {
+    return t("prop.bentTubeInnerSize", { size: `${lenText(Math.max(0, settings.width - 2 * settings.wall))} × ${lenText(Math.max(0, settings.size - settings.wall))}` });
+  }
+  if (settings.innerProfile === "none") return undefined;
+  const inner = bentTubeProfileRadii(settings).inner;
+  if (inner === null) return undefined;
+  // A round opening by its diameter, an angular one across its flats, as the outer size is given.
+  const sides = settings.innerProfile === "square" ? 4 : settings.innerProfile === "hexagon" ? 6 : settings.innerProfile === "octagon" ? 8 : 0;
+  const across = sides ? 2 * inner * Math.cos(Math.PI / sides) : 2 * inner;
+  return t("prop.bentTubeInnerSize", { size: lenText(across) });
 }
 
 function getShapePropertiesWithAppLimits(
@@ -3991,9 +4106,26 @@ function getShapePropertiesWithAppLimits(
     ];
   }
 
+  if (shape.kind === "bentTube" && shape.bentTubeLid) {
+    // The U channel's lid (Discussion #2929) follows its channel: its settings are the channel's. Its one switch
+    // takes it away again.
+    return [{
+      type: "toggle" as const,
+      id: "uChannelLid",
+      label: t("prop.uChannelLid"),
+      value: true,
+      disabled: !view.uChannelLid,
+      hint: view.uChannelHasLid ? t("prop.uChannelLidOfHint") : undefined,
+      showHint: true,
+      onChange: (value: boolean) => { if (!value) view.uChannelLid?.(false); },
+    }];
+  }
+
   if (shape.kind === "bentTube") {
     const fields = normalizedBentTubeFields(shape);
-    const rectangle = fields.bentTubeProfile === "rectangle";
+    const uChannel = fields.bentTubeProfile === "uChannel";
+    // The U channel has a width of its own as the rectangle has, and its own opening (Discussion #2929).
+    const rectangle = fields.bentTubeProfile === "rectangle" || uChannel;
     const wallLimits = bentTubeWallLimits(fields.bentTubeProfile, fields.bentTubeInnerProfile, fields.bentTubeSize, fields.bentTubeQuality, rectangle ? fields.bentTubeProfileWidth : undefined);
     const update = (changes: Partial<WorkplaneShape>) => onUpdate(bentTubeParameterPatch(shape, changes));
     const profileOptions = BENT_TUBE_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }));
@@ -4013,7 +4145,7 @@ function getShapePropertiesWithAppLimits(
         label: t("prop.bentTubeInnerProfile"),
         value: fields.bentTubeInnerProfile,
         // An opening keeps a regular profile: a rectangle would need a width of its own.
-        options: [{ value: "none", label: t("bentTube.innerNone") }, ...profileOptions.filter((option) => option.value !== "rectangle")],
+        options: [{ value: "none", label: t("bentTube.innerNone") }, ...profileOptions.filter((option) => option.value !== "rectangle" && option.value !== "uChannel")],
         onChange: (value) => update({ bentTubeInnerProfile: value as BentTubeInnerProfile }),
       },
       // Quality sits where Sides sits on the plain tube (#1724): first, before the sizes.
@@ -4035,6 +4167,9 @@ function getShapePropertiesWithAppLimits(
         min: MIN_BENT_TUBE_SIZE,
         max: 100,
         step: 0.5,
+        // What is left inside, from the outer size and the wall, shown all the time and changing with the size, the width
+        // and the wall (Discussion #2929).
+        note: bentTubeInnerSizeText(shape, fields, lenText),
         onChange: (value) => update({ bentTubeSize: value }),
       },
       ...(rectangle ? [{
@@ -4047,6 +4182,30 @@ function getShapePropertiesWithAppLimits(
         onChange: (value: number) => update({ bentTubeProfileWidth: value }),
       }] : []),
     ];
+    // The U channel is its own opening: no inner profile to choose (it would change nothing).
+    if (uChannel) {
+      const innerIndex = properties.findIndex((property) => property.id === "bentTubeInnerProfile");
+      if (innerIndex >= 0) properties.splice(innerIndex, 1);
+      properties.push({
+        id: "bentTubeWall",
+        label: t("prop.bentTubeWall"),
+        value: fields.bentTubeWall,
+        min: wallLimits.min,
+        max: wallLimits.max,
+        step: 0.1,
+        onChange: (value) => update({ bentTubeWall: value }),
+      });
+      properties.push({
+        type: "toggle" as const,
+        id: "uChannelLid",
+        label: t("prop.uChannelLid"),
+        value: view.uChannelHasLid === true,
+        disabled: !view.uChannelLid,
+        hint: t("prop.uChannelLidHint"),
+        onChange: (value: boolean) => view.uChannelLid?.(value),
+      });
+      return properties;
+    }
     // With the same profile inside the wall is even, so the opening has one size of its own, as on
     // the plain tube: typing it sets the wall from the outer size (#1724).
     if (fields.bentTubeInnerProfile === fields.bentTubeProfile) {
@@ -6023,7 +6182,8 @@ function getShapePropertiesWithAppLimits(
     const minimum = skadisHookMinimum(snapLock);
     const plate = skadisPlateThickness(depth, clearance, reach, snapLock);
     const layout = skadisLayout(width, shape.height, clearance, snapLock);
-    const hint = t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
+    const marks = skadisHookMarksFor(shape);
+    const hint = marks ? skadisHookMarksHint(layout, false, marks) : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
     const styleLabels: Record<SkadisHookStyle, MessageKey> = {
       standard: "skadis.styleStandard",
       j: "skadis.styleJ",
@@ -6126,6 +6286,7 @@ function getShapePropertiesWithAppLimits(
       }
     }
     rows.push(
+      skadisHookMarksRow(shape, layout, false, onUpdate),
       {
         id: "skadisClearance",
         label: t("prop.skadisClearance"),
@@ -6665,7 +6826,7 @@ function getShapePropertiesWithAppLimits(
     const wall = shape.bevel ?? 4;
     const wallLimit = Math.max(0.5, Math.min(width, depth) / 2 - 0.1);
     // The flat rectangle is the bent tube's; a straight tube is stretched by its width and depth.
-    const profileOptions = BENT_TUBE_PROFILE_OPTIONS.filter((option) => option.value !== "rectangle").map((option) => ({ value: option.value, label: t(option.label) }));
+    const profileOptions = BENT_TUBE_PROFILE_OPTIONS.filter((option) => option.value !== "rectangle" && option.value !== "uChannel").map((option) => ({ value: option.value, label: t(option.label) }));
     const setOuterProfile = (nextProfile: BentTubeProfile) => {
       const currentSize = tubeProfileSize(profile, width, depth);
       const regular = tubeProfileIsRegular(profile, width, depth);
@@ -9301,6 +9462,8 @@ export function ShapeInspector({
   onTextBlock,
   onFixKeyringTab,
   onPortPresetWithScrewHoles,
+  uChannelHasLid,
+  onUChannelLid,
   textLayerStack: nameTagStack,
   iconTag,
   qrCode,
@@ -9418,6 +9581,9 @@ export function ShapeInspector({
   onFixKeyringTab?: () => void;
   /** Puts a D-Sub opening's two screw holes beside it, as holes of their own. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
+  /** The U channel's snap-on lid (Discussion #2929): whether the selected channel has one, and making or removing it. */
+  uChannelHasLid?: boolean;
+  onUChannelLid?: (on: boolean) => void;
   /** The selected name tag's words, font and layers, read from its layers as they stand (#215). */
   textLayerStack?: NameTagStack | null;
   /** The icon tag card's wiring, for a sketch body or an icon tag; null for anything else. */
@@ -9625,7 +9791,7 @@ export function ShapeInspector({
   const portInGroup = onPortPresetWithScrewHoles ? portOfScrewHoleGroup(shape) : null;
   const properties = withFitTestNotes(portInGroup
     ? getShapeProperties(portInGroup, (patch) => onPortPresetWithScrewHoles?.(patch), workspace, { loftSection, setLoftSection })
-    : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay);
+    : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, uChannelHasLid, uChannelLid: onUChannelLid, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
@@ -10940,7 +11106,7 @@ export function ShapeInspector({
           </div>
         ) : null}
       </div>
-      {shape.kind === "bentTube" ? (
+      {shape.kind === "bentTube" && !shape.bentTubeLid ? (
         <BentTubeSegmentsCard
           key={`bent-tube-segments-${shape.id}`}
           shape={shape}
@@ -14881,11 +15047,11 @@ function BentTubeSegmentsCard({
   const segments = fields.bentTubeSegments;
   const index = Math.min(selected, segments.length - 1);
   const segment = segments[index];
-  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth);
-  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeProfileWidth, fields.bentTubeQuality, segments]);
+  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth, fields.bentTubeWall);
+  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeProfileWidth, fields.bentTubeQuality, segments, fields.bentTubeWall]);
   const selfIntersects = useMemo(() => {
-    const [bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments] = JSON.parse(selfIntersectionKey);
-    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments });
+    const [bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments, bentTubeWall] = JSON.parse(selfIntersectionKey);
+    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments, bentTubeWall });
   }, [selfIntersectionKey]);
 
   useEffect(() => setSelected(0), [shape.id]);
@@ -15413,7 +15579,8 @@ function ShapePropertyRows({
     if (property.type === "toggle") {
       // A switch greyed out on its own offers no reset either.
       const onReset = !property.disabled && typeof fallback === "boolean" && fallback !== property.value ? () => property.onChange(fallback) : undefined;
-      return <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
+      const toggle = <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
+      return property.after ? <Fragment key={property.id}>{toggle}{property.after(Boolean(disabled || property.disabled))}</Fragment> : toggle;
     }
     const differs = typeof fallback === "number" && Math.abs(fallback - property.value) > Math.max(1e-6, (property.step ?? 0.01) / 10);
     const ownReset = disabled || property.disabled ? undefined : property.onReset;

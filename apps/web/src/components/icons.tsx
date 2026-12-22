@@ -148,6 +148,7 @@ export {
   ToolbarBuildPlatesIcon,
   ToolbarCenterOnWorkplaneIcon,
   ToolbarChamferIcon,
+  ToolbarAdapterIcon,
   ToolbarCookieCutterIcon,
   ToolbarCopyIcon,
   ToolbarDropToWorkplaneIcon,

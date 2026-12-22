@@ -68,6 +68,8 @@ På en gruppe, for eksempel en sylinder med et hull, tilhører den behandlede ka
 
 En del som er importert som STEP, beholder også CAD-geometrien sin: faser, avrundinger og uthuling virker direkte på legemet fra filen, uansett hvor fint delen tegnes på skjermen. STL, OBJ og 3MF har bare trekanter, og en fint tegnet del kan være for tett for kantverktøyet. Hvis en del også finnes som STEP, bør du importere den i stedet. Verktøyet {{ui:editor.tool.makeExact}} gjør først en slik del om til et eksakt legeme med ekte plan og sylindere, se [Filer, lagring og deling](chapter:files-and-saving), «Gjøre et importert nett eksakt».
 
+Noen legemer av trekanter, for eksempel en adapter eller et hylster rundt et tannhjul, er for mye for CAD-kjernen. {{ui:editor.tool.hollow}} huler dem da ut nivå for nivå: det går så lenge legemet har to flate ender og overalt imellom ett omriss uten hull. Veggene er ingen steder tynnere enn du har stilt inn, og litt tykkere der sidene heller.
+
 ## Hule ut legemer
 
 Bokser, kopper, etuier og deksler har én ting til felles: de er tomme inni, med vegger av lik tykkelse. Det er akkurat dette {{ui:editor.tool.hollow}} gjør.

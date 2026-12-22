@@ -68,6 +68,8 @@ Egy csoportnál, mondjuk egy lyukas hengernél, a megmunkált él a kész testhe
 
 Egy STEP-ként importált alkatrész is megtartja a CAD-geometriáját: az élletörés, a lekerekítés és a kiüregelés a fájlból származó testen működik, akármilyen finoman rajzolódik is az alkatrész a képernyőn. Az STL, az OBJ és a 3MF csak háromszögeket hoz, és egy finoman rajzolt alkatrész túl sűrű lehet az élműveleti eszközhöz. Ha egy alkatrész STEP-ként is elérhető, azt importáld. A(z) {{ui:editor.tool.makeExact}} az ilyen alkatrészt előbb valódi síkokból és hengerekből álló pontos testté alakítja, lásd [Fájlok, mentés és megosztás](chapter:files-and-saving), „Importált háló pontossá tétele”.
 
+Néhány háromszögekből álló test, például egy adapter vagy egy fogaskerék köré tett burok, túl sok a CAD-magnak. Ilyenkor a(z) {{ui:editor.tool.hollow}} szintről szintre üríti ki: ez addig működik, amíg a testnek két sík vége van, és közöttük mindenhol egyetlen, lyuk nélküli körvonala. A falak sehol sem vékonyabbak a beállítottnál, és kicsit vastagabbak ott, ahol az oldalak dőlnek.
+
 ## Testek kiüregelése
 
 A dobozokban, poharakban, házakban és fedelekben közös, hogy belül üresek, egyenletes vastagságú falakkal. Pontosan ezt csinálja a {{ui:editor.tool.hollow}}.

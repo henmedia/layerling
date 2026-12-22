@@ -76,6 +76,11 @@ describe("the snap peg and the snap lock as exact CAD bodies (#2955)", () => {
     for (const settings of cases) compare({ ...base, ...settings } as SkadisGeometryOptions, "skadisHookStyle" in settings && settings.skadisHookStyle === "pins" ? 20 : 8);
   }, 180_000);
 
+  it("builds the lock with hooks placed by hand as its mesh: no tongue where the top place has no hook", () => {
+    const base = { skadisPart: "hook", skadisSnapLock: true, width: 110, height: 90, depth: 20, skadisFillet: 0 } as SkadisGeometryOptions;
+    for (const skadisHookMarks of ["HH/HH", "HP/P-", "-H/HP", "PP/HH"]) compare({ ...base, skadisHookMarks }, 8);
+  }, 120_000);
+
   it("cuts the lock: it takes away and adds what the mesh does", () => {
     const hook = { skadisPart: "hook", width: 44, height: 45, depth: 20, skadisFillet: 0 } as SkadisGeometryOptions;
     const exact = (options: SkadisGeometryOptions) => {

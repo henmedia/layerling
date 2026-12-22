@@ -20,10 +20,10 @@ function head(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
   return { id: "test-head", name: "Head", kind: "head", x: 0, z: 0, elevation: 0, size: 150, width: 150, depth: 190, height: 230, rotation: 0, color: "#d9a066", headCrown: 0.45, headJaw: 0.72, headNeck: 0.62, headTop: 0, ...extra } as WorkplaneShape;
 }
 
-/** The volume of the turned section, pi times the integral of r^2 dy along its three curves, by Simpson's rule, stretched to the depth. */
+/** The volume of the turned section, pi times the integral of r^2 dy along its curves, by Simpson's rule, stretched to the depth. */
 function sectionVolume(source: WorkplaneShape) {
   const width = source.width ?? 150;
-  const section = headSection(width, source.height, source.headCrown, source.headJaw, source.headNeck, source.headTop);
+  const section = headSection(width, source.height, source.headCrown, source.headJaw, source.headNeck, source.headTop, source.headNeckStraight);
   let volume = 0;
   for (const { from, control, to } of section.curves) {
     const at = (s: number) => {
@@ -67,6 +67,10 @@ describe("the blank head as an exact body", () => {
     ["bell", { headJaw: 1, headNeck: 1 }],
     ["straight helmet", { headJaw: 0.9, headNeck: 0.85, headTop: 0.7, headCrown: 0.3 }],
     ["narrow neck", { headJaw: 0.4, headNeck: 0.25, headCrown: 0.6 }],
+    ["straight neck", { headNeckStraight: true }],
+    ["straight neck as wide as the jaw", { headNeck: 0.72, headNeckStraight: true }],
+    ["straight neck wider than the jaw", { headNeck: 0.9, headNeckStraight: true }],
+    ["straight tube", { headJaw: 1, headNeck: 1, headNeckStraight: true }],
   ];
 
   it.each(styles)("has the volume of its turned section and matches its display mesh, round and oval (%s)", (label, extra) => {

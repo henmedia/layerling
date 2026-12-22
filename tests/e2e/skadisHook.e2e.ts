@@ -120,6 +120,30 @@ describe("a Nordic Box with hooks in every row in the editor's kernel (Discussio
   });
 });
 
+describe("a Nordic Box with hooks placed by hand in the editor's kernel", () => {
+  it("keeps the hooks where they were set and leaves the empty places empty when the kernel cuts it", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const bin = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisHookMarks: "-H/H-/P-" }), id: "bin", elevation: 0, width: 70, height: 120 } as WorkplaneShape;
+    expect(bin.skadisHookMarks).toBe("-H/H-/P-");
+    const front = bin.depth! / 2;
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front - 1, elevation: 20, size: 10, width: 10, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bin, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const drawnVolume = (shape: WorkplaneShape) => {
+      const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+      let drawn = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+        drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      }
+      return drawn / 6;
+    };
+    // The kernel takes the box as it is drawn with the hand-placed hooks, not as the part would place them itself.
+    expect(volume(result.group!)).toBeCloseTo(drawnVolume(bin) - 10 * 10 * 2, 0);
+    expect(Math.abs(drawnVolume(bin) - drawnVolume({ ...bin, skadisHookMarks: undefined }))).toBeGreaterThan(1);
+  });
+});
+
 describe("a Nordic Hook with the snap lock in the editor's kernel (Discussion #2921)", () => {
   it("keeps its tongue and catch when a holder is grouped to the plate and a hole is cut", async () => {
     const drawnVolume = (shape: WorkplaneShape) => {

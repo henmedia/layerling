@@ -139,6 +139,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分别设置。起点处宽度横放，位于第一个弯的一侧。内部可以是圆形、方形、六边形、八边形或实心。
 
+{{ui:bentTube.profileUChannel}}剖面是用于LED灯带、LED软管或电缆的开口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是外部尺寸，{{ui:prop.bentTubeWall}}是槽底和侧壁的厚度，每个侧壁外侧有一条45°的凸棱。{{ui:prop.uChannelLid}}会在槽前放一个按打印方向倒扣的盖子：一块板，两侧各有向下的裙边，裙边的45°卡钩以打印机的间隙卡在凸棱下方。盖子在每个弯曲和每次修改时都会跟随槽，两者都可平放无支撑打印。所有剖面中，尺寸下方的一行都会显示内部剩余的尺寸。
+
 ## 放样
 
 {{ui:shape.loft}} 把底部的一个轮廓与顶部另一个轮廓连接起来，就像 Fusion 里的放样：从一种直径到另一种直径的软管接头、把方形风扇接到圆管上、向上逐渐变圆的支架。每一端你选择 {{ui:prop.loftBottomOutline}} 和 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、带 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或带角数的 {{ui:loft.polygon}}，再加上每一端的宽度、长度和高度。{{ui:prop.loftOffsetX}} 和 {{ui:prop.loftOffsetZ}} 把顶端向侧面移动，形成倾斜过渡；底端保持在原处。
@@ -297,6 +299,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:prop.skadisHookEveryRow}}: 背面每一排都用带唇边的挂钩代替普通插销，这样又大又轻的盒子或杯子在每一排都能挂牢，底部不会翘起。挂上时所有唇边会一起落到洞洞板后面。
 
 {{ui:prop.skadisSnapLock}}: 背壁上的弹性舌片会在顶排每个挂钩上方卡入槽孔，因此从盒子或杯子里取东西时，它仍留在洞洞板上。取下时，先朝自己方向拉，再用力向上抬。此时背壁至少厚 4 mm，内部空间会略小一些；部件至少宽 11 mm、高 26 mm，挂钩在其上低 9 mm。请立着打印，只在挂钩下方加支撑，不要加在细缝里。
+
+{{ui:prop.skadisHookMarks}} 让你自己选择背面的哪个槽放挂钩、销或什么都不放，挂钩板和盒子、杯子都可以。打开后，网格从正面显示每个位置，最上面一排在上方，按零件原来的样子填好；点击一次，挂钩变成销，销变成空，空又变回挂钩。挂钩在板后有唇，承担零件的重量；销只是放在槽里，让零件不倾斜。宽度下面的一行随后统计挂钩、销和空位的数量，如果一个挂钩都没有，面板会提醒你。把零件拉大后，新位置得到零件自己会放的东西；关闭后，零件又自己放置全部位置。
 
 {{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 对挖空的盒子所做的那样：盒底上每个方向最多 30 块隔板，均匀分布，横向的从后到前，纵向的从一侧到另一侧。它们沿着圆角的前角和标签夹的口袋走，下面一行显示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改时为 1.2 mm，{{ui:prop.skadisDividerHeight}} 不调低时到达盒沿。打开 {{ui:prop.skadisDividerInsert}} 后，隔板变成一个可单独取出的托盘，带有薄底和薄壁，四周比内部小 0.25 mm：它放在盒子里，{{ui:inspector.separateParts}} 会把它摆好以便打印。指扣缺口也会穿过托盘的壁。
 

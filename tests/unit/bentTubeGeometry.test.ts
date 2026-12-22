@@ -187,6 +187,9 @@ function worldStart(shape: WorkplaneShape, bakedRotation?: { rotation: number; r
   return new THREE.Vector3(shape.x + start.x - centre.x, (shape.elevation ?? 0) + start.y - box.min.y, shape.z + start.z - centre.z);
 }
 
+// The U channel is open and has no opening of its own: tests/unit/bentTubeUChannel.test.ts covers it.
+const CLOSED_PROFILES = BENT_TUBE_PROFILES.filter((profile) => profile !== "uChannel");
+
 describe("bent tube geometry", () => {
   let runtime: ManifoldToplevel;
 
@@ -196,7 +199,7 @@ describe("bent tube geometry", () => {
   });
 
   describe("closed, consistently oriented body for every profile pairing", () => {
-    const pairings = BENT_TUBE_PROFILES.flatMap((profile) => BENT_TUBE_INNER_PROFILES.map((inner) => [profile, inner] as const));
+    const pairings = CLOSED_PROFILES.flatMap((profile) => BENT_TUBE_INNER_PROFILES.map((inner) => [profile, inner] as const));
     it.each(pairings)("outer %s, inner %s", (profile, inner) => {
       const fields: BentTubeShapeFields = {
         bentTubeProfile: profile,
@@ -226,7 +229,7 @@ describe("bent tube geometry", () => {
   });
 
   it("stays closed at the tightest allowed bend and at both quality limits", () => {
-    for (const profile of BENT_TUBE_PROFILES) {
+    for (const profile of CLOSED_PROFILES) {
       for (const quality of [12, 96]) {
         // The rectangle is twice as wide as it is high when no width is given.
         const radius = minBentTubeBendRadius(profile, 10, quality, profile === "rectangle" ? 20 : 10);
@@ -260,7 +263,7 @@ describe("bent tube geometry", () => {
   });
 
   it("never lets the inner profile reach through the outer one", () => {
-    for (const profile of BENT_TUBE_PROFILES) {
+    for (const profile of CLOSED_PROFILES) {
       for (const inner of BENT_TUBE_INNER_PROFILES.filter((entry) => entry !== "none")) {
         const limits = bentTubeWallLimits(profile, inner, 10);
         for (const wall of [limits.min, (limits.min + limits.max) / 2, limits.max, limits.max + 5]) {

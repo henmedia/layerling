@@ -860,6 +860,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchFront: shape.skadisNotchFront,
         skadisNotchRight: shape.skadisNotchRight,
         skadisHookEveryRow: shape.skadisHookEveryRow,
+        skadisHookMarks: shape.skadisHookMarks,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -944,6 +945,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
+        bentTubeLid: shape.bentTubeLid,
       });
       break;
     case "roundedBox":

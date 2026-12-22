@@ -68,6 +68,8 @@ Bei einer Gruppe, etwa einem Zylinder mit einer Bohrung, gehört die bearbeitete
 
 Ein als STEP importiertes Teil behält seine CAD-Geometrie ebenfalls: Fasen, Rundungen und das Aushöhlen arbeiten am Körper aus der Datei, egal wie fein das Teil auf dem Bildschirm gezeichnet ist. STL, OBJ und 3MF bringen nur Dreiecke mit, und ein fein gezeichnetes Teil kann für die Kantenbearbeitung zu dicht sein. Gibt es ein Teil auch als STEP, importiere lieber das. {{ui:editor.tool.makeExact}} macht aus so einem Teil zuerst einen exakten Körper mit echten Ebenen und Zylindern, siehe [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern), „Ein importiertes Netz exakt machen“.
 
+Manche Körper aus Dreiecken, etwa ein Adapter oder eine Hülle um ein Zahnrad, sind für den CAD-Kern zu viel. {{ui:editor.tool.hollow}} höhlt sie dann Ebene für Ebene aus: Das geht, solange der Körper zwei ebene Enden hat und überall dazwischen einen Umriss ohne Löcher. Die Wände sind nirgends dünner als eingestellt und dort etwas dicker, wo die Seiten schräg stehen.
+
 ## Körper aushöhlen
 
 Dosen, Becher, Gehäuse und Abdeckungen haben eines gemeinsam: Sie sind innen leer, mit Wänden gleicher Stärke. Genau das macht {{ui:editor.tool.hollow}}.

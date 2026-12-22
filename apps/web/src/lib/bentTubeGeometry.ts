@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import type { BentTubeInnerProfile, BentTubeProfile, BentTubeSegment, WorkplaneShape } from "@/types/layerling";
+import type { BentTubeInnerProfile, BentTubeLid, BentTubeProfile, BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
 /*
  * Bent Tube: a pipe that follows a chain of segments. Every segment is a
@@ -23,9 +23,16 @@ import type { BentTubeInnerProfile, BentTubeProfile, BentTubeSegment, WorkplaneS
  * The rectangle profile (a slot for a flat ribbon, Discussion #2525) is the
  * size high (along v, up at the start) and its own width wide (along u, the
  * first bend's side at the start); the other profiles are regular.
+ *
+ * The U channel profile (Discussion #2929) is open on top (+v): its size is the outer height, its own width the outer
+ * width, and its wall the thickness of the floor and both sides. A 45-degree ridge runs along the outside of each
+ * side near the top. Its snap-on lid (bentTubeLid) is a tube of its own with the same settings: a top plate with a
+ * skirt down the outside of each side, whose 45-degree hook catches under the ridge. The lid is laid upside down for
+ * printing, which is the same as rolling the whole path by 180 degrees about its start and turning the section round,
+ * so it is built that way from the channel's own segments: both parts follow the same centre line, through any bend.
  */
 
-export const BENT_TUBE_PROFILES: readonly BentTubeProfile[] = ["round", "square", "hexagon", "octagon", "rectangle"];
+export const BENT_TUBE_PROFILES: readonly BentTubeProfile[] = ["round", "square", "hexagon", "octagon", "rectangle", "uChannel"];
 // A rectangle has a width of its own, which an opening would need as well: openings keep the regular profiles.
 export const BENT_TUBE_INNER_PROFILES: readonly BentTubeInnerProfile[] = ["none", "round", "square", "hexagon", "octagon"];
 
@@ -58,6 +65,10 @@ const MIN_BENT_TUBE_INNER_RADIUS = 0.1;
 /** A path that is shorter than this in total gets its first straight run lengthened. */
 const MIN_BENT_TUBE_PATH_LENGTH = 1;
 
+/** The U channel's lid: the gap between its hooks and the channel's ridges, when the printer gives none, and the most it may be. */
+export const DEFAULT_U_CHANNEL_LID_PLAY = 0.2;
+export const MAX_U_CHANNEL_LID_PLAY = 0.5;
+
 export const DEFAULT_BENT_TUBE_SEGMENTS: readonly BentTubeSegment[] = [
   { length: 25, bendAngle: 90, bendRadius: 15, roll: 0 },
   { length: 25, bendAngle: 0, bendRadius: 15, roll: 0 },
@@ -72,6 +83,8 @@ export type BentTubeShapeFields = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** U channel only: this tube is the channel's snap-on lid, laid upside down for printing. */
+  bentTubeLid?: BentTubeLid;
 };
 
 export type BentTubeSettings = {
@@ -83,6 +96,8 @@ export type BentTubeSettings = {
   wall: number;
   quality: number;
   segments: BentTubeSegment[];
+  /** U channel only: the lid's play, when this tube is the lid; null for the channel and every other tube. */
+  lidPlay: number | null;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -117,6 +132,7 @@ export function normalizeBentTubeQuality(value: unknown) {
 
 function profileSides(profile: BentTubeProfile, quality: number) {
   if (profile === "square" || profile === "rectangle") return 4;
+  if (profile === "uChannel") return 4;
   if (profile === "hexagon") return 6;
   if (profile === "octagon") return 8;
   return quality;
@@ -133,9 +149,65 @@ function outerInradius(profile: BentTubeProfile, size: number, quality: number, 
   return profile === "round" ? half * Math.cos(Math.PI / quality) : half;
 }
 
+/** The U channel's ridge: how far it stands out from the side, as the wall and the height allow. */
+export function uChannelRidge(width: number, size: number, wall: number) {
+  // 0.8 mm, more on a thick wall (half of it, at most 1.2 mm): the hook catches under it by at least half of it,
+  // whatever the play. A low channel has room for less: the ridge and the hook below it take three times its depth.
+  return clamp(Math.min(1.2, Math.max(0.8, wall / 2)), 0.2, Math.max(0.2, (size - wall) / 4));
+}
+
+/** The play the lid's hooks really keep: never more than half the ridge, so the hook still catches under it. */
+export function uChannelLidHookPlay(width: number, size: number, wall: number, play: number) {
+  return Math.min(Math.max(0, play), uChannelRidge(width, size, wall) / 2);
+}
+
+/**
+ * The U channel's section, counter-clockwise in (u, v) round the centre line (the middle of its box): floor and two
+ * sides `wall` thick, open on top, a 45-degree ridge `ridge` deep on the outside of each side just below the top.
+ */
+export function uChannelProfilePoints(width: number, size: number, wall: number): Profile2D {
+  const w = width / 2, top = size / 2, r = uChannelRidge(width, size, wall);
+  return [
+    [-w, -top], [w, -top],
+    [w, top - 3 * r], [w + r, top - 2 * r], [w, top - r],
+    [w, top], [w - wall, top], [w - wall, -top + wall], [-w + wall, -top + wall], [-w + wall, top], [-w, top],
+    [-w, top - r], [-w - r, top - 2 * r], [-w, top - 3 * r],
+  ];
+}
+
+/**
+ * The U channel's snap-on lid in the channel's (u, v): a plate `wall` thick lying on the sides' tops, and a skirt
+ * `wall` thick down the outside of each side, `play` clear of the ridge, with a hook under it whose top face is
+ * 45 degrees and `play` from the ridge's lower face. `printed` turns the section round (the plate at the bottom),
+ * as the lid is printed. Counter-clockwise either way.
+ */
+export function uChannelLidProfilePoints(width: number, size: number, wall: number, play: number, printed = true): Profile2D {
+  const w = width / 2, top = size / 2, r = uChannelRidge(width, size, wall);
+  play = uChannelLidHookPlay(width, size, wall, play);
+  const inner = w + r + play;
+  const outer = inner + wall;
+  const tip = w + play;
+  const hookBottom = top - 3 * r + play - play * Math.SQRT2;
+  const hookTop = top - 2 * r + play - play * Math.SQRT2;
+  const points: Profile2D = [
+    [outer, hookBottom], [outer, top + wall], [-outer, top + wall], [-outer, hookBottom],
+    [-inner, hookBottom], [-tip, hookBottom], [-inner, hookTop], [-inner, top],
+    [inner, top], [inner, hookTop], [tip, hookBottom], [inner, hookBottom],
+  ];
+  return printed ? points.map(([a, b]) => [-a, -b] as [number, number]) : points;
+}
+
+/** The farthest any point of the U channel or of its lid (at the most play) lies from the centre line. */
+function uChannelCircumradius(width: number, size: number, wall: number) {
+  const points = [...uChannelProfilePoints(width, size, wall), ...uChannelLidProfilePoints(width, size, wall, MAX_U_CHANNEL_LID_PLAY)];
+  return Math.max(...points.map(([a, b]) => Math.hypot(a, b)));
+}
+
 /** Distance from the centre line to the outermost profile corner. `width` is the rectangle's, ignored otherwise. */
-export function bentTubeOuterCircumradius(profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size) {
+export function bentTubeOuterCircumradius(profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size, wall = DEFAULT_BENT_TUBE_WALL) {
   const half = size / 2;
+  // The channel and its lid share one centre line and one set of bends: both are measured by the larger, the lid.
+  if (profile === "uChannel") return uChannelCircumradius(width, size, wall);
   if (profile === "rectangle") return Math.hypot(size, width) / 2;
   return profile === "round" ? half : half / Math.cos(Math.PI / profileSides(profile, normalizeBentTubeQuality(quality)));
 }
@@ -147,6 +219,8 @@ export function bentTubeOuterCircumradius(profile: BentTubeProfile, size: number
  * the outer profile's flats, so the inner profile can never break through.
  */
 export function bentTubeWallLimits(profile: BentTubeProfile, innerProfile: BentTubeInnerProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size) {
+  // The U channel: a floor and two sides, leaving at least a millimetre of opening each way.
+  if (profile === "uChannel") return { min: MIN_BENT_TUBE_WALL, max: Math.max(MIN_BENT_TUBE_WALL, Math.min(width / 2 - 0.5, size - 1)) };
   const q = normalizeBentTubeQuality(quality);
   const available = innerProfile === profile
     ? (profile === "round" ? size / 2 : outerInradius(profile, size, q))
@@ -161,8 +235,8 @@ export function normalizeBentTubeWall(value: unknown, profile: BentTubeProfile, 
 }
 
 /** The tightest bend the outer profile allows without folding into itself. */
-export function minBentTubeBendRadius(profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size) {
-  return bentTubeOuterCircumradius(profile, size, quality, width) + BENT_TUBE_BEND_RADIUS_CLEARANCE;
+export function minBentTubeBendRadius(profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size, wall = DEFAULT_BENT_TUBE_WALL) {
+  return bentTubeOuterCircumradius(profile, size, quality, width, wall) + BENT_TUBE_BEND_RADIUS_CLEARANCE;
 }
 
 /** Wraps an angle into [-180, 180] so a typed 270 means the same as -90. */
@@ -181,8 +255,8 @@ export function normalizeBentTubeSegment(segment: Partial<BentTubeSegment> | und
   };
 }
 
-export function normalizeBentTubeSegments(value: unknown, profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size): BentTubeSegment[] {
-  const minRadius = minBentTubeBendRadius(profile, size, quality, width);
+export function normalizeBentTubeSegments(value: unknown, profile: BentTubeProfile, size: number, quality = DEFAULT_BENT_TUBE_QUALITY, width = size, wall = DEFAULT_BENT_TUBE_WALL): BentTubeSegment[] {
+  const minRadius = minBentTubeBendRadius(profile, size, quality, width, wall);
   const source = Array.isArray(value) && value.length > 0 ? value : DEFAULT_BENT_TUBE_SEGMENTS;
   const segments = source
     .slice(0, MAX_BENT_TUBE_SEGMENTS)
@@ -196,18 +270,22 @@ export function normalizeBentTubeSegments(value: unknown, profile: BentTubeProfi
 
 export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
   const profile = normalizeBentTubeProfile(shape.bentTubeProfile);
-  const innerProfile = normalizeBentTubeInnerProfile(shape.bentTubeInnerProfile);
+  const uChannel = profile === "uChannel";
+  // The U channel is its own opening: it has no inner profile.
+  const innerProfile = uChannel ? "none" : normalizeBentTubeInnerProfile(shape.bentTubeInnerProfile);
   const size = normalizeBentTubeSize(shape.bentTubeSize);
   const quality = normalizeBentTubeQuality(shape.bentTubeQuality);
-  const width = profile === "rectangle" ? normalizeBentTubeProfileWidth(shape.bentTubeProfileWidth, size) : size;
+  const width = profile === "rectangle" || uChannel ? normalizeBentTubeProfileWidth(shape.bentTubeProfileWidth, size) : size;
+  const wall = normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width);
   return {
     profile,
     innerProfile,
     size,
     width,
     quality,
-    wall: normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width),
-    segments: normalizeBentTubeSegments(shape.bentTubeSegments, profile, size, quality, width),
+    wall,
+    segments: normalizeBentTubeSegments(shape.bentTubeSegments, profile, size, quality, width, wall),
+    lidPlay: uChannel && shape.bentTubeLid ? clamp(finite(shape.bentTubeLid.play, DEFAULT_U_CHANNEL_LID_PLAY), 0, MAX_U_CHANNEL_LID_PLAY) : null,
   };
 }
 
@@ -215,13 +293,14 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
  * The stored fields exactly as the geometry will read them. The rectangle's width only for a rectangle, so the other
  * tubes are stored as before; a width kept from a rectangle stays, should the profile become a rectangle again.
  */
-export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth"> {
+export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth"> {
   const settings = bentTubeSettings(shape);
   return {
     bentTubeProfile: settings.profile,
-    bentTubeInnerProfile: settings.innerProfile,
+    // The U channel draws no opening of its own, but keeps the one chosen before, for when the profile is changed back.
+    bentTubeInnerProfile: settings.profile === "uChannel" ? normalizeBentTubeInnerProfile(shape.bentTubeInnerProfile) : settings.innerProfile,
     bentTubeSize: settings.size,
-    ...(settings.profile === "rectangle" ? { bentTubeProfileWidth: settings.width } : shape.bentTubeProfileWidth !== undefined ? { bentTubeProfileWidth: shape.bentTubeProfileWidth } : {}),
+    ...(settings.profile === "rectangle" || settings.profile === "uChannel" ? { bentTubeProfileWidth: settings.width } : shape.bentTubeProfileWidth !== undefined ? { bentTubeProfileWidth: shape.bentTubeProfileWidth } : {}),
     bentTubeWall: settings.wall,
     bentTubeQuality: settings.quality,
     bentTubeSegments: settings.segments,
@@ -375,6 +454,16 @@ export function profilePoints(profile: BentTubeProfile, circumradius: number, qu
  * rectangle, its width along u and its size along v, counter-clockwise like profilePoints.
  */
 export function bentTubeOuterProfilePoints(settings: BentTubeSettings, margin = 0): Profile2D {
+  if (settings.profile === "uChannel") {
+    const points = settings.lidPlay === null
+      ? uChannelProfilePoints(settings.width, settings.size, settings.wall)
+      : uChannelLidProfilePoints(settings.width, settings.size, settings.wall, settings.lidPlay);
+    if (margin <= 0) return points;
+    // A hair larger all round (the segment's highlight): its box, which holds it.
+    const us = points.map(([a]) => a), vs = points.map(([, b]) => b);
+    const [a0, a1, b0, b1] = [Math.min(...us) - margin, Math.max(...us) + margin, Math.min(...vs) - margin, Math.max(...vs) + margin];
+    return [[a1, b1], [a0, b1], [a0, b0], [a1, b0]];
+  }
   if (settings.profile !== "rectangle") return profilePoints(settings.profile, bentTubeProfileRadii(settings).outer + margin, settings.quality);
   const a = settings.width / 2 + margin, b = settings.size / 2 + margin;
   return [[a, b], [-a, b], [-a, -b], [a, -b]];
@@ -397,7 +486,9 @@ export function bentTubeProfiles(settings: BentTubeSettings): BentTubeProfiles {
  */
 export function bentTubeProfileRadii(settings: BentTubeSettings): { outer: number; inner: number | null } {
   const { profile, innerProfile, size, width, wall, quality } = settings;
-  const outer = bentTubeOuterCircumradius(profile, size, quality, width);
+  const outer = profile === "uChannel"
+    ? Math.max(...bentTubeOuterProfilePoints(settings).map(([a, b]) => Math.hypot(a, b)))
+    : bentTubeOuterCircumradius(profile, size, quality, width);
   if (innerProfile === "none") return { outer, inner: null };
   let innerCircumradius: number;
   if (innerProfile === profile) {
@@ -739,7 +830,7 @@ export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, 
  */
 export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   const settings = bentTubeSettings(shape);
-  const radius = bentTubeOuterCircumradius(settings.profile, settings.size, settings.quality, settings.width);
+  const radius = bentTubeOuterCircumradius(settings.profile, settings.size, settings.quality, settings.width, settings.wall);
   const stations = bentTubeStations(settings, radius);
   // Two sections only overlap when their centres are closer than two radii, so the centres go in
   // cubes of that size and each section is held only against those in its own cube and the 26

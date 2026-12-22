@@ -68,6 +68,8 @@ Su un gruppo, per esempio un cilindro con un foro, lo spigolo trattato appartien
 
 Anche una parte importata da STEP conserva la propria geometria CAD: smussi, raccordi e svuotamento agiscono sul corpo del file, indipendentemente dal livello di dettaglio con cui viene disegnato sullo schermo. I file STL, OBJ e 3MF contengono solo triangoli e, se la mesh è molto dettagliata, lo strumento per gli spigoli potrebbe non riuscire a elaborarla. Se la parte è disponibile anche in formato STEP, importa quel file. {{ui:editor.tool.makeExact}} trasforma prima un pezzo simile in un corpo esatto con piani e cilindri veri, vedi [File, salvataggio e condivisione](chapter:files-and-saving), «Rendere esatta una mesh importata».
 
+Alcuni corpi fatti di triangoli, come un adattatore o un involucro attorno a un ingranaggio, sono troppo per il kernel CAD. {{ui:editor.tool.hollow}} allora li svuota livello per livello: funziona finché il corpo ha due estremità piane e, ovunque tra di esse, un solo contorno senza fori. Le pareti non sono da nessuna parte più sottili di quanto impostato, e un po’ più spesse dove i lati sono inclinati.
+
 ## Svuotare i corpi
 
 Scatole, tazze, involucri e coperchi hanno una caratteristica in comune: sono vuoti all’interno e hanno pareti di spessore uniforme. È proprio quello che fa {{ui:editor.tool.hollow}}.

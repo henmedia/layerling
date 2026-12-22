@@ -182,6 +182,11 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
         else delete next.lidFor.parts;
       }
     }
+    // A U channel's lid stays a lid without its channel, its section depends on it: only the link goes (Discussion #2929).
+    if (shape.bentTubeLid) {
+      const channel = shape.bentTubeLid.of ? ids.get(shape.bentTubeLid.of) : undefined;
+      next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
+    }
     if (shape.insertFor) {
       const body = ids.get(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };
@@ -1377,6 +1382,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchFront === b.skadisNotchFront &&
     a.skadisNotchRight === b.skadisNotchRight &&
     a.skadisHookEveryRow === b.skadisHookEveryRow &&
+    a.skadisHookMarks === b.skadisHookMarks &&
     a.skadisNotchWidth === b.skadisNotchWidth &&
     a.skadisNotchDepth === b.skadisNotchDepth &&
     a.skadisSlotChamfer === b.skadisSlotChamfer &&
@@ -1589,6 +1595,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bentTubeWall === b.bentTubeWall &&
     a.bentTubeQuality === b.bentTubeQuality &&
     bentTubeSegmentsEqual(a.bentTubeSegments, b.bentTubeSegments) &&
+    a.bentTubeLid?.of === b.bentTubeLid?.of &&
+    a.bentTubeLid?.play === b.bentTubeLid?.play &&
     a.text === b.text &&
     a.font === b.font &&
     a.textCurved === b.textCurved &&

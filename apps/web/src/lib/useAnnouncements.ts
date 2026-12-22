@@ -60,10 +60,11 @@ export function useAnnouncements() {
   }, []);
 
   const current = now === null ? null : activeAnnouncements(list, now)[0] ?? null;
-  const isClosed = current ? closed.includes(current.id) : false;
+  const isDismissible = current ? current.dismissible !== false : true;
+  const isClosed = current && isDismissible ? closed.includes(current.id) : false;
 
   const close = useCallback(() => {
-    if (!current) return;
+    if (!current || current.dismissible === false) return;
     setReopened(false);
     if (closed.includes(current.id)) return;
     const next = [...closed, current.id];

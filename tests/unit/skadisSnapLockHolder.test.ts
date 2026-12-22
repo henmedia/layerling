@@ -74,6 +74,9 @@ const cases: Array<["bin" | "cup", Options]> = [
   ["bin", { skadisWall: 4, skadisDividersX: 2, skadisDividersZ: 1 }],
   ["bin", { width: 80, skadisLabel: true, skadisNotchLeft: true, skadisNotchRight: true }],
   ["bin", { skadisRound: 1, skadisClearance: 0.5 }],
+  // Hooks placed by hand: a tongue only over the hook in the top row.
+  ["bin", { width: 100, height: 95, skadisHookMarks: "H-/PH" }],
+  ["cup", { width: 100, holder: 60, height: 95, skadisHookMarks: "-H/PP" }],
   ["cup", { holder: 60, height: 90 }],
   ["cup", { width: 30, holder: 30, height: 40 }],
   ["cup", { width: 12, holder: 12, height: 30, skadisWall: 1 }],
@@ -114,7 +117,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       const gap = shape.skadisClearance!;
       const { lock, bottom, body } = hung(shape);
       const columns = lock.tongues.map((tongue) => tongue.x);
-      const wall = board(columns);
+      const wall = board(skadisLayout(shape.width, shape.height, gap, true).columns);
       const label = `${kind} ${JSON.stringify(options)}`;
       for (const off of [0.001, gap, 2 * gap - HAIR]) expect(body.translate([0, 0.001, off]).intersect(wall).volume(), `${label} off ${off}`).toBeLessThan(1e-3);
       for (const lift of [1, 3, LIP_DROP]) expect(body.translate([0, lift, 2 * gap - HAIR]).intersect(wall).volume() / columns.length, `${label} lift ${lift}`).toBeGreaterThan(0.5);
