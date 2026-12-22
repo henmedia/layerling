@@ -53,15 +53,10 @@ export function copySketchSelection(profile: SketchProfile, selection: SketchCli
 }
 
 /**
- * Adds a fresh copy of the clipboard to the profile, moved by the offset.
- * Returns the new profile and the ids of what was added, to select them.
- * Copied images come unlocked: a locked copy could not be moved off the original.
- *
- * Lines that cross get split here already, as every sketch commit does, so the
- * selection covers each piece of the pasted lines: the split keeps a line's
- * pieces in its place in the list, and the pasted lines come last.
+ * The profile with a copy of the clipboard moved by the offset added as it is, no crossing lines split: cheap enough
+ * for a preview at every pointer move (#2951).
  */
-export function pasteSketchClipboard(
+export function appendSketchClipboard(
   profile: SketchProfile,
   clipboard: SketchClipboard,
   offset: { x: number; z: number },
@@ -84,12 +79,36 @@ export function pasteSketchClipboard(
     return startId && endId ? [{ ...segment, id: createId("sketch-segment"), startId, endId }] : [];
   });
   const images = clipboard.images.map((image) => ({ ...image, ...shift(image), id: createId("sketch-image"), locked: false }));
-  const next = addLineIntersectionPoints({
-    ...profile,
-    points: [...profile.points, ...points],
-    segments: [...profile.segments, ...segments],
-    images: [...(profile.images ?? []), ...images],
-  }, createId);
+  return {
+    profile: {
+      ...profile,
+      points: [...profile.points, ...points],
+      segments: [...profile.segments, ...segments],
+      images: [...(profile.images ?? []), ...images],
+    },
+    points,
+    segments,
+    images,
+  };
+}
+
+/**
+ * Adds a fresh copy of the clipboard to the profile, moved by the offset.
+ * Returns the new profile and the ids of what was added, to select them.
+ * Copied images come unlocked: a locked copy could not be moved off the original.
+ *
+ * Lines that cross get split here already, as every sketch commit does, so the
+ * selection covers each piece of the pasted lines: the split keeps a line's
+ * pieces in its place in the list, and the pasted lines come last.
+ */
+export function pasteSketchClipboard(
+  profile: SketchProfile,
+  clipboard: SketchClipboard,
+  offset: { x: number; z: number },
+  createId: IdFactory,
+) {
+  const { profile: appended, points, segments, images } = appendSketchClipboard(profile, clipboard, offset, createId);
+  const next = addLineIntersectionPoints(appended, createId);
   // Only copied points and crossing points lying on a pasted line belong to the selection
   // (existing unsplit crossings elsewhere in the profile may also be refined by addLineIntersectionPoints).
   const existingPointIds = new Set(profile.points.map((point) => point.id));

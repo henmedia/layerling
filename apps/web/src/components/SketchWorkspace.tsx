@@ -36,7 +36,7 @@ import { movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, s
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
-import { copySketchSelection, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
+import { copySketchSelection, appendSketchClipboard, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
@@ -344,7 +344,10 @@ function copyPreview(profile: SketchProfile, action: { origin: { x: number; z: n
   const offset = { x: action.current.x - action.origin.x, z: action.current.z - action.origin.z };
   if (!action.copy || (offset.x === 0 && offset.z === 0)) return profile;
   let count = 0;
-  return pasteSketchClipboard(profile, action.copy, offset, (prefix) => `copy-preview-${prefix}-${count++}`).profile;
+  // Crossing lines are only split once the copy is let go: splitting at every move stalls a large sketch. With a locked
+  // outline around, the split shows whether the drop would be turned away.
+  const add = profile.points.some((point) => point.locked) ? pasteSketchClipboard : appendSketchClipboard;
+  return add(profile, action.copy, offset, (prefix) => `copy-preview-${prefix}-${count++}`).profile;
 }
 
 function resizeTarget(action: { current: { x: number; z: number }; grab?: { x: number; z: number } }) {
@@ -1323,7 +1326,7 @@ export function SketchWorkspace({
       return images.map((image) => image.id === keyNudge.imageId ? { ...image, x: keyNudge.at.x, z: keyNudge.at.z } : image);
     }
     if (pointerAction?.kind === "move-selection" && pointerAction.copy?.images.length) {
-      return copyPreview(profile, pointerAction).images ?? images;
+      return displayProfile.images ?? images;
     }
     if (pointerAction?.kind === "move-image") {
       const deltaX = pointerAction.current.x - pointerAction.origin.x;
@@ -1340,7 +1343,7 @@ export function SketchWorkspace({
       return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...cropImage(pointerAction.start, pointerAction.handle, pointerAction.current) } : image);
     }
     return images;
-  }, [keyNudge, pointerAction, profile.images]);
+  }, [displayProfile.images, keyNudge, pointerAction, profile.images]);
   const pointById = useMemo(() => new Map(displayProfile.points.map((point) => [point.id, point])), [displayProfile.points]);
   const paths = useMemo(() => orderedPaths(displayProfile), [displayProfile]);
   // Which outlines are bodies and which their holes changes with the lines only, not with the pointer.
@@ -3537,7 +3540,7 @@ export function SketchWorkspace({
           }
         }
       }
-      else if (event.button === 0 && tool === "select" && point && !event.shiftKey && linePressRef.current?.id === segment.id
+      else if (event.button === 0 && tool === "select" && point && !event.shiftKey && !event.altKey && linePressRef.current?.id === segment.id
         && event.timeStamp - linePressRef.current.at < SKETCH_DOUBLE_CLICK_MS
         && Math.hypot(event.clientX - linePressRef.current.x, event.clientY - linePressRef.current.y) <= SKETCH_DOUBLE_CLICK_PIXELS) {
         // A double click on a line adds a point there (#593), as a click with Add or Remove Points does.
