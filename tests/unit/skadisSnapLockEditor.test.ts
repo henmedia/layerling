@@ -166,3 +166,13 @@ describe("the Nordic Hook's snap lock in the editor (Discussion #2921)", () => {
     expect(bottom(locked)).toBeCloseTo(bottom(lying), 6);
   });
 });
+
+describe("a snap peg changed over MCP", () => {
+  it("brings its new box into the patch, so a turned peg keeps its lowest point (#2955)", () => {
+    const peg = { kind: "skadis", skadisPart: "snapPeg", width: 29, depth: 52.7, height: 4.6, skadisClearance: 0.2 } as unknown as Parameters<typeof mcpSkadisSnapLockPatch>[0];
+    const patch = mcpSkadisSnapLockPatch(peg, { skadisClearance: 1 });
+    expect(patch.height).toBeCloseTo(3, 6);
+    expect(patch.width).toBeGreaterThan(0);
+    expect(mcpSkadisSnapLockPatch(peg, { color: "#ff0000" })).toStrictEqual({});
+  });
+});

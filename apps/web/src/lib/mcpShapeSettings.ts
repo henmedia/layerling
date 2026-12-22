@@ -25,7 +25,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisHasSnapLock, skadisSnapLockBox, snapPegSize } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
 /**
@@ -940,12 +940,20 @@ export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<Workp
   return out;
 }
 
+const SNAP_PEG_SIZE_KEYS = ["skadisClearance", "skadisArm", "skadisArmThickness", "skadisTip", "skadisBoard"] as const;
+
 /**
  * A Nordic Hook with its snap lock is built no smaller than the tongue needs (Discussion #2921): the sizes that have to
  * grow go into the patch, so that a turned hook keeps its lowest point where it was, as with a height typed in.
  */
 export function mcpSkadisSnapLockPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const next = { ...target, ...patch };
+  // The snap peg's size follows from its settings, so the new box goes into the patch too, as in the inspector.
+  if (next.kind === "skadis" && normalizeSkadisPart(next.skadisPart) === "snapPeg" && !next.importedMesh && !next.cadBrep && !next.groupedShapes?.length
+    && SNAP_PEG_SIZE_KEYS.some((key) => key in patch)) {
+    const box = snapPegSize(next);
+    return { ...box, size: resizedShapeSize(box.width, box.depth) };
+  }
   if (next.kind !== "skadis" || !skadisHasSnapLock(next) || next.importedMesh || next.cadBrep || next.groupedShapes?.length) return {};
   const width = shapeWidth(next);
   const depth = shapeDepth(next);
