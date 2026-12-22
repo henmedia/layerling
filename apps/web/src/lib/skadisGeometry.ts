@@ -2898,6 +2898,8 @@ export const SNAP_PEG_NOSE = 2.2;
 const SNAP_PEG_NOSE_THICKNESS = 2.5;
 /** The spring's thickness, its least length from its root to the point that touches the slot, and how hard it is bent when seated. */
 const SNAP_PEG_SPRING = 1.5;
+/** How far the spring can bend back into the block. */
+const SNAP_PEG_SPRING_ROOM = 0.6;
 const SNAP_PEG_SPRING_LENGTH = 16;
 const SNAP_PEG_PRELOAD = 0.3;
 /** The block in front of the board: how far it reaches below and above the slot's middle, and its wall before the spring's root. */
@@ -2980,11 +2982,64 @@ function snapPegPlainBoxes(shape: SnapPegOptions): SkadisBox[] {
   return boxes;
 }
 
+/** The snap peg's spring as (y, z): level inside the block, up to where it touches the slot, then down to its end. */
+function snapPegSpringRing({ springFront, springTop, springEnd, root, touch, back }: SnapPegPlan): Ring {
+  return [
+    [springFront - SNAP_PEG_SPRING, root + 1],
+    [springFront - SNAP_PEG_SPRING, 0],
+    [springTop - SNAP_PEG_SPRING, -touch],
+    [springEnd - 1, -back],
+    [springEnd, -back],
+    [springTop, -touch],
+    [springFront, 0],
+    [springFront, root + 1],
+  ];
+}
+
+/** The tab through the slot and the nose behind the board, as (y, z). */
+function snapPegTabRing({ half, board, gap, back, noseTop, tabTop, touch }: SnapPegPlan): Ring {
+  return [
+    [-half, 0.5],
+    [-half, -board - gap],
+    [-half - SNAP_PEG_NOSE, -board - gap],
+    [-half - SNAP_PEG_NOSE, -board - gap - 0.8],
+    [-half + 0.2, -back],
+    [noseTop, -back],
+    [tabTop, -touch],
+    [tabTop, 0.5],
+  ];
+}
+
+/**
+ * The snap peg's measures for its exact body (skadisSolid.ts), the same as snapPegSolid builds its mesh from: the plan,
+ * the roundings of the block and arm, the spring's and the tab's outlines and the slots beside the spring.
+ */
+export function skadisCadSnapPeg(shape: SkadisGeometryOptions) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "snapPeg") return null;
+  const plan = snapPegPlan(shape);
+  const tipThickness = snapPegTipThickness(plan);
+  const tipBack = plan.front - tipThickness;
+  return {
+    part: "snapPeg" as const,
+    ...plan,
+    tipBack,
+    above: SNAP_PEG_ABOVE,
+    armTop: plan.bottom + plan.thickness,
+    inner: Math.min(2.5, (tipBack - plan.body) * 0.45),
+    outer: Math.min(1.5, tipThickness * 0.45),
+    spring: snapPegSpringRing(plan),
+    tab: snapPegTabRing(plan),
+    slots: [[plan.tabTop, plan.springFront - SNAP_PEG_SPRING], [plan.springFront, plan.springFront + SNAP_PEG_SPRING_ROOM]] as [number, number][],
+  };
+}
+
+export type SkadisCadSnapPeg = NonNullable<ReturnType<typeof skadisCadSnapPeg>>;
+
 /** The snap peg built by Manifold: its outline, rounded where hands and loads are, pulled up to its thickness. */
 function snapPegSolid(runtime: ManifoldToplevel, shape: SnapPegOptions, keep: Keep): Solid {
   const { Manifold, CrossSection } = runtime;
   const plan = snapPegPlan(shape);
-  const { body, front, root, board, gap, back, half, touch, springFront, springTop, springEnd, tabTop, noseTop, bottom } = plan;
+  const { body, front, root, back, springFront, tabTop, bottom } = plan;
   // Rings as (y, z), drawn as (x, -z) so that the outline lies flat after the turn at the end.
   const section = (ring: Ring) => keep(new CrossSection([counterClockwise(ring.map(([y, z]) => [y, -z] as [number, number]))], "Positive"));
   const rectangle = (y0: number, y1: number, z0: number, z1: number) => section([[y0, z0], [y1, z0], [y1, z1], [y0, z1]]);
@@ -3003,31 +3058,13 @@ function snapPegSolid(runtime: ManifoldToplevel, shape: SnapPegOptions, keep: Ke
   holder = keep(holder.intersect(rectangle(bottom - 1, plan.top + 1, 0, front + 1)));
 
   // The spring: level inside the block, rising to where it touches the slot, then falling to its end.
-  const spring = section([
-    [springFront - SNAP_PEG_SPRING, root + 1],
-    [springFront - SNAP_PEG_SPRING, 0],
-    [springTop - SNAP_PEG_SPRING, -touch],
-    [springEnd - 1, -back],
-    [springEnd, -back],
-    [springTop, -touch],
-    [springFront, 0],
-    [springFront, root + 1],
-  ]);
+  const spring = section(snapPegSpringRing(plan));
   // The room round it in the block, with round ends so that the spring does not break off at a notch.
-  const room = keep(rectangle(tabTop, springFront + 0.6, -2, root).subtract(spring));
+  const room = keep(rectangle(tabTop, springFront + SNAP_PEG_SPRING_ROOM, -2, root).subtract(spring));
   holder = keep(holder.subtract(grown(grown(room, -0.25), 0.25)));
 
   // The tab through the slot and the nose behind the board, whose slope lifts the peg as it is pushed in.
-  const tab = section([
-    [-half, 0.5],
-    [-half, -board - gap],
-    [-half - SNAP_PEG_NOSE, -board - gap],
-    [-half - SNAP_PEG_NOSE, -board - gap - 0.8],
-    [-half + 0.2, -back],
-    [noseTop, -back],
-    [tabTop, -touch],
-    [tabTop, 0.5],
-  ]);
+  const tab = section(snapPegTabRing(plan));
   const outline = keep(keep(holder.add(spring)).add(tab));
   const solid = keep(Manifold.extrude(outline, plan.slab));
   return keep(keep(solid.rotate([-90, 0, 0])).translate([-(plan.top + bottom) / 2, 0, -(front - back) / 2]));
@@ -3116,18 +3153,22 @@ export function createSkadisGeometry(options: SkadisGeometryOptions): THREE.Buff
   return geometry;
 }
 
-/** Same measures as hookSolids and armSolids. The accessories, rounded outer edges and the snap lock have their own profiles. */
+/** Same measures as hookSolids, armSolids and snapLockSolid. The accessories and rounded outer edges have their own profiles. */
 export function skadisCadHook(shape: SkadisBodyOptions & { skadisRound?: number }) {
-  if (normalizeSkadisPart(shape.skadisPart) !== "hook" || normalizeSkadisRound(shape.skadisRound, shape.skadisClearance) > STOP_TOLERANCE || skadisHasSnapLock(shape)) return null;
+  if (normalizeSkadisPart(shape.skadisPart) !== "hook" || normalizeSkadisRound(shape.skadisRound, shape.skadisClearance) > STOP_TOLERANCE) return null;
   const arm = skadisArmPlan(shape);
   // arm.gap is the space between the fork's prongs, not the board clearance.
   const { width, height, plateBack } = arm;
   const gap = normalizeSkadisClearance(shape.skadisClearance);
   const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
-  const hooks = skadisHookBoxes(width, height, plateBack, gap);
+  const snapLock = skadisHasSnapLock(shape);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap, 0, false, snapLock);
   if (hooks.length > 100) return null;
-  const fillets = skadisHookFillets(width, height, plateBack, gap, radius);
-  return { arm, hooks, fillets, radius, arms: armRanges(arm) };
+  const fillets = skadisHookFillets(width, height, plateBack, gap, radius, 0, snapLock);
+  // The tongues with their catches, and the measures of the cuts round them.
+  const plan = skadisSnapLockPlan(shape);
+  const lock = plan ? { ...plan, carrier: SNAP_CARRIER, cut: SNAP_CUT, slope: SNAP_SLOPE, catchLength: SNAP_CATCH } : null;
+  return { arm, hooks, fillets, radius, arms: armRanges(arm), lock };
 }
 
 export type SkadisCadHook = NonNullable<ReturnType<typeof skadisCadHook>>;
@@ -3165,11 +3206,11 @@ export function skadisCadRailPeg(shape: SkadisGeometryOptions) {
 export type SkadisCadRailPeg = NonNullable<ReturnType<typeof skadisCadRailPeg>>;
 
 /**
- * A Wall-System part that has an exact body: the plain hook, the slot back or the slot peg. The other accessories keep
- * their mesh.
+ * A Wall-System part that has an exact body: the hook with or without its snap lock, the slot back, the slot peg or the
+ * snap peg. The other accessories keep their mesh.
  */
-export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg;
+export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg | SkadisCadSnapPeg;
 
 export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
-  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadHook(shape);
+  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadSnapPeg(shape) ?? skadisCadHook(shape);
 }

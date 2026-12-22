@@ -99,7 +99,7 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     const off = { ...hook(), skadisSnapLock: false };
     expect(Array.from(createSkadisGeometry(off).getAttribute("position").array)).toEqual(Array.from(createSkadisGeometry(plain).getAttribute("position").array));
     expect(skadisCadHook(off)).not.toBeNull();
-    expect(skadisCadHook(hook())).toBeNull();
+    expect(skadisCadHook(hook())?.lock?.tongues.length).toBeGreaterThan(0);
     expect(skadisNeedsKernel("hook", 0, 0.2, "standard", true)).toBe(true);
     expect(skadisNeedsKernel("hook", 0, 0.2, "standard")).toBe(false);
   });

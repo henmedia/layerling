@@ -1066,8 +1066,9 @@ export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): Pulley
   if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
   // A slot back is a plate hardly thicker than its slots are deep: the kernel finds no wall that clears them, after
   // seconds of trying, so the editor says so at once. The slot peg is a ring round its screw hole, under 5 mm thick
-  // at its neck, with no room for a cavity either.
-  if (!part.hole && part.enclosure?.kind === "skadis" && "part" in part.enclosure.fields) return { kind: "refuse" };
+  // at its neck, with no room for a cavity either. The snap peg is a thin spring, and a hook with its snap lock has
+  // cuts half a millimetre wide through its plate.
+  if (!part.hole && part.enclosure?.kind === "skadis" && ("part" in part.enclosure.fields || part.enclosure.fields.lock)) return { kind: "refuse" };
   const profile = part.profile;
   const pulley = profile?.pulley;
   if (!profile || !pulley || part.hole) return null;
