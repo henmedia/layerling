@@ -2196,7 +2196,8 @@ function skadisPartProperties(
   // The snap peg's size follows from its settings, so every one of them brings the new box with it.
   const setPeg = (patch: SnapPegOptions) => {
     const box = snapPegSize({ ...shape, ...patch });
-    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) });
+    // `angle`: the box follows from the settings, so "Keep proportions" must not scale it; the side that stays and Alt+Enter still count.
+    onUpdate({ ...patch, ...box, size: resizedShapeSize(box.width, box.depth) }, { resizeAxis: "depth", angle: true });
   };
   const clearanceRow: ShapePropertyConfig = {
     id: "skadisClearance",

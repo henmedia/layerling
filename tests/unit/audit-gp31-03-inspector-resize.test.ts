@@ -95,8 +95,9 @@ describe("Audit gp31-03: Wall-System hook & snapPeg inspector sizing and tilted 
     const ins = renderInspector(peg);
     typeAndCommit(fieldInput(ins.host, MESSAGES_EN["prop.skadisArm"]) as HTMLInputElement, 60);
     const call = ins.calls[0];
-    // Fixed-size snapPeg must not pass resizeAxis so Keep proportions / Shift+Enter cannot inflate height/width.
+    // Keep proportions / Shift+Enter must not inflate a fixed-size snapPeg; Alt+Enter (round the middle) still needs the axis.
     expect(keepsProportionsForUpdate(peg, call.options)).toBe(false);
+    expect(call.options?.resizeAxis).toBe("depth");
 
     // Even when patchWithUniformHeightScale runs directly on a tilted clamped snapPeg, builtDraft keeps bottom put.
     for (const rot of [{ rotationZ: 90 }, { rotationX: 45, rotationZ: 30 }]) {
