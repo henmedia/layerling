@@ -7,6 +7,7 @@ import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
+import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
@@ -4689,6 +4690,7 @@ export default function Home() {
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
   openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
+  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => void importFilesFromDashboard(files, handle));
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.
@@ -5176,6 +5178,14 @@ export default function Home() {
           onWorkspace={openLatestProject}
           latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
         />
+      ) : null}
+      {fileOverStartPage ? (
+        <div className="dashboard-confirm-overlay dashboard-drop-overlay" aria-hidden="true">
+          <div className="dashboard-confirm-dialog">
+            <ToolbarImportIcon width={48} height={48} />
+            <strong>{t("dashboard.importGeometry")}</strong>
+          </div>
+        </div>
       ) : null}
       {backupsScope !== undefined ? (
         <FileBackupsDialog

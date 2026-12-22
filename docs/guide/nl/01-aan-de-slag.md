@@ -11,7 +11,7 @@ layerling is een ontwerpprogramma voor 3D-printen dat gewoon in je browser draai
 
 Open [layerling.com](https://layerling.com/). Klik op de startpagina op {{ui:dashboard.createDesign}}. De editor opent met een leeg werkvlak, het raster waarop alles vorm krijgt.
 
-Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP- en SVG-bestanden.
+Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP- en SVG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.
 
 Al je ontwerpen verschijnen later op de startpagina met een voorbeeldafbeelding. Ze worden bewaard in de opslag van je browser en na elke wijziging automatisch opgeslagen, dus er is geen knop om op te slaan. **layerling neemt geen verantwoordelijkheid voor ontwerpen die in de browser bewaard worden.** Een browser kan haperen, of een browserupdate kan problemen geven, dus maak af en toe een back-up van je ontwerpen met {{ui:dashboard.backupAll}} op de startpagina, of sla ze op als bestanden. Een back-up komt terug met {{ui:dashboard.restoreBackup}}. Hoe je ontwerpen in een bestand verpakt en doorgeeft, lees je in [Bestanden en opslaan](chapter:bestanden-en-opslaan). Wil je een herinnering, zet dan {{ui:workspace.confirmTabClose}} aan in de instellingen (het tandwiel in de titelregel): de browser vraagt dan om bevestiging voordat een tabblad met een open ontwerp wordt gesloten of herladen. Deze instelling geldt voor elk ontwerp in deze browser.
 

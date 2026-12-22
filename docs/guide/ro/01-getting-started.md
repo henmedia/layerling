@@ -11,7 +11,7 @@ layerling este un program de proiectare pentru printare 3D care rulează direct 
 
 Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
 
-Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG.
+Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.
 
 Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previzualizare. Sunt păstrate în spațiul de stocare al browserului și se salvează automat după fiecare modificare, deci nu există un buton de salvare. **layerling nu își asumă nicio responsabilitate pentru proiectele păstrate în browser.** Un browser poate ceda sau o actualizare a browserului poate cauza probleme, așa că fă din când în când o copie de siguranță a proiectelor cu {{ui:dashboard.backupAll}} pe pagina de start sau salvează-le ca fișiere. O copie de siguranță se readuce cu {{ui:dashboard.restoreBackup}}. Cum împachetezi proiectele într-un fișier și cum le dai mai departe găsești în [Fișiere și salvare](chapter:files-and-saving). Dacă vrei un memento, activează {{ui:workspace.confirmTabClose}} în setări (roata dințată din rândul de titlu): browserul te întreabă atunci înainte de a închide sau a reîncărca o filă cu un proiect deschis. Setarea se aplică fiecărui proiect din acest browser.
 

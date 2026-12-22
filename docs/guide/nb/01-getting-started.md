@@ -11,7 +11,7 @@ layerling er et designprogram for 3D-utskrift som kjører rett i nettleseren din
 
 Åpne [layerling.com](https://layerling.com/). Klikk på {{ui:dashboard.createDesign}} på startsiden. Editoren åpner med et tomt arbeidsplan – rutenettet der alt tar form.
 
-Hvis du allerede har en fil du vil jobbe videre med, bruker du {{ui:dashboard.importGeometry}}. Det fungerer for design laget i layerling (`.lyl`) så vel som STL-, OBJ-, 3MF-, STEP- eller SVG-filer.
+Hvis du allerede har en fil du vil jobbe videre med, bruker du {{ui:dashboard.importGeometry}}. Det fungerer for design laget i layerling (`.lyl`) så vel som STL-, OBJ-, 3MF-, STEP- eller SVG-filer. Du kan også dra filen fra filbehandleren over på startsiden.
 
 Alle designene dine dukker senere opp på startsiden med et forhåndsbilde. De ligger lagret i nettleserens lager og lagres automatisk etter hver endring, så det finnes ingen lagre-knapp. **layerling tar ikke ansvar for design som oppbevares i nettleseren.** En nettleser kan svikte, eller en nettleseroppdatering kan skape problemer, så ta en sikkerhetskopi av designene dine innimellom med {{ui:dashboard.backupAll}} på startsiden, eller lagre dem som filer. En sikkerhetskopi henter du tilbake med {{ui:dashboard.restoreBackup}}. Hvordan du pakker design inn i en fil og deler dem videre, står i [Filer og lagring](chapter:files-and-saving). Hvis du vil ha en påminnelse, kan du slå på {{ui:workspace.confirmTabClose}} i innstillingene (tannhjulet i tittelraden): da spør nettleseren før en fane med et åpent design lukkes eller lastes inn på nytt. Innstillingen gjelder for alle design i denne nettleseren.
 

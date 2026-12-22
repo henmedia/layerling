@@ -11,7 +11,7 @@ layerling ialah program reka bentuk untuk percetakan 3D yang berjalan terus dala
 
 Buka [layerling.com](https://layerling.com/). Pada halaman permulaan, klik {{ui:dashboard.createDesign}}. Editor akan dibuka dengan satah kerja kosong, iaitu grid tempat segala-galanya dibentuk.
 
-Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP atau SVG.
+Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP atau SVG. Anda juga boleh menyeret fail daripada pengurus fail ke halaman mula.
 
 Semua reka bentuk anda kemudiannya akan muncul pada halaman permulaan bersama gambar pratonton. Reka bentuk tersebut disimpan dalam storan pelayar anda dan disimpan secara automatik selepas setiap perubahan, jadi tiada butang simpan. **layerling tidak bertanggungjawab ke atas reka bentuk yang disimpan dalam pelayar.** Pelayar boleh mengalami kegagalan, atau kemas kini pelayar boleh menimbulkan masalah, oleh itu sandarkan reka bentuk anda dari semasa ke semasa menggunakan {{ui:dashboard.backupAll}} pada halaman permulaan, atau simpannya sebagai fail. Sandaran boleh dipulihkan semula dengan {{ui:dashboard.restoreBackup}}. Cara membungkus reka bentuk ke dalam fail dan berkongsinya dibincangkan dalam [Fail dan penyimpanan](chapter:files-and-saving). Jika anda mahukan peringatan, hidupkan {{ui:workspace.confirmTabClose}} dalam tetapan (ikon gear dalam baris tajuk): pelayar akan bertanya sebelum tab dengan reka bentuk yang terbuka ditutup atau dimuat semula. Tetapan ini berlaku untuk setiap reka bentuk dalam pelayar ini.
 

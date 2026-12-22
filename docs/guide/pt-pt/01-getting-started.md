@@ -11,7 +11,7 @@ O layerling é um programa de modelação para impressão 3D que funciona direta
 
 Abre [layerling.com](https://layerling.com/). Na página inicial, clica em {{ui:dashboard.createDesign}}. O editor abre com um plano de trabalho vazio: a grelha onde tudo ganha forma.
 
-Se já tiveres um ficheiro para continuar a trabalhar, usa {{ui:dashboard.importGeometry}}. Esta opção permite abrir projetos do layerling (`.lyl`) e ficheiros STL, OBJ, 3MF, STEP ou SVG.
+Se já tiveres um ficheiro para continuar a trabalhar, usa {{ui:dashboard.importGeometry}}. Esta opção permite abrir projetos do layerling (`.lyl`) e ficheiros STL, OBJ, 3MF, STEP ou SVG. Também podes arrastar o ficheiro do gestor de ficheiros para a página inicial.
 
 Todos os teus projetos aparecem depois na página inicial com uma imagem de pré-visualização. Ficam guardados no armazenamento do navegador e são gravados automaticamente após cada alteração, pelo que não existe um botão para guardar. **O layerling não se responsabiliza pelos projetos guardados no navegador.** O navegador pode falhar ou uma atualização pode causar problemas. Por isso, cria cópias de segurança regularmente através de {{ui:dashboard.backupAll}} na página inicial ou guarda os projetos como ficheiros. Para recuperar uma cópia de segurança, usa {{ui:dashboard.restoreBackup}}. O capítulo [Ficheiros e gravação](chapter:files-and-saving) explica como guardar projetos num ficheiro e partilhá-los. Se quiseres um aviso, ativa {{ui:workspace.confirmTabClose}} nas definições (a roda dentada na linha do título): o navegador passa a pedir confirmação antes de fechar ou recarregar um separador com um projeto aberto. Esta definição aplica-se a todos os projetos deste navegador.
 

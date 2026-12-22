@@ -2872,6 +2872,19 @@ html[data-theme="dark"] .announcement-body li::marker {
   background: rgba(52, 38, 23, 0.34);
 }
 
+/* Files held over the start page (Discussion #2971): only a sign, the drop goes to the window. */
+.dashboard-drop-overlay {
+  pointer-events: none;
+}
+
+.dashboard-drop-overlay .dashboard-confirm-dialog {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+}
+
 .dashboard-confirm-dialog {
   width: min(420px, 100%);
   overflow: hidden;

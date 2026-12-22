@@ -11,7 +11,7 @@ layerling on suoraan selaimessa toimiva suunnitteluohjelma 3D-tulostukseen. Rake
 
 Avaa [layerling.com](https://layerling.com/). Napsauta aloitussivulla painiketta {{ui:dashboard.createDesign}}. Editori avautuu tyhjän työtason kanssa – se on ruudukko, jolla kaikki muotoutuu.
 
-Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP- ja SVG-tiedostojen kanssa.
+Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP- ja SVG-tiedostojen kanssa. Voit myös vetää tiedoston tiedostonhallinnasta aloitussivulle.
 
 Kaikki suunnitelmasi näkyvät myöhemmin aloitussivulla esikatselukuvan kera. Ne pysyvät selaimesi tallennustilassa ja tallentuvat automaattisesti jokaisen muutoksen jälkeen, joten tallennuspainiketta ei ole. **layerling ei vastaa selaimessa säilytettävistä suunnitelmista.** Selain voi kaatua tai selaimen päivitys voi aiheuttaa ongelmia, joten varmuuskopioi suunnitelmasi ajoittain aloitussivun toiminnolla {{ui:dashboard.backupAll}} tai tallenna ne tiedostoina. Varmuuskopion palautat toiminnolla {{ui:dashboard.restoreBackup}}. Suunnitelmien pakkaaminen tiedostoon ja jakaminen eteenpäin käsitellään luvussa [Tiedostot ja tallentaminen](chapter:files-and-saving). Jos kaipaat muistutusta, ota asetuksissa (otsikkorivin hammasratas) käyttöön valinta {{ui:workspace.confirmTabClose}}: selain kysyy tällöin vahvistuksen, ennen kuin avoinna olevan suunnitelman sisältävä välilehti suljetaan tai ladataan uudelleen. Asetus koskee jokaista tämän selaimen suunnitelmaa.
 

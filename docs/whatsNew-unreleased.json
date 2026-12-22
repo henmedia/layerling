@@ -1,5 +1,25 @@
 [
   {
+    "topic": {
+      "en": "Files",
+      "de": "Dateien",
+      "da": "Filer"
+    },
+    "title": {
+      "en": "Drop files onto the start page",
+      "de": "Dateien auf die Startseite ziehen",
+      "da": "Træk filer over på startsiden"
+    },
+    "body": {
+      "en": "Drag a file from your file manager onto the start page and it opens, as with the button to open or import: a design is opened, STL, STEP, 3MF, SVG and the other formats are imported into a new design.",
+      "de": "Zieh eine Datei aus dem Dateimanager auf die Startseite, und sie öffnet sich wie über den Knopf zum Öffnen oder Importieren: Ein Entwurf wird geöffnet, STL, STEP, 3MF, SVG und die anderen Formate werden in einen neuen Entwurf importiert.",
+      "da": "Træk en fil fra filhåndteringen over på startsiden, så åbnes den som med knappen til at åbne eller importere: Et design åbnes, og STL, STEP, 3MF, SVG og de andre formater importeres i et nyt design."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
     "title": {
       "en": "Port openings for audio and push buttons",
       "de": "Aussparungen für Audio und Drucktaster",
