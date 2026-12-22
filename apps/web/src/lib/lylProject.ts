@@ -58,7 +58,7 @@ import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, normalizeGridfinityLabelOutside, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
-import { FLARE_KINDS } from "@/lib/shapeSettingLimits";
+import { FLARE_KINDS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_SKADIS_HOOK_MARK_ROWS, normalizeSkadisHookMarks } from "@/lib/shapeSettingLimits";
 import type { CadDisplayEdge, GridSize, ProjectAsset, ProjectAssetSourceFormat, ProjectAttachment, SketchOperation, SketchRevolveSettings, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export const LYL_SCHEMA_ID = "com.layerling.project";
@@ -3216,6 +3216,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // The label holder, the grip notches and the snap lock: a design saved before them has none, off as it was.
     for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
+    // Hooks and pegs placed by hand on the back: a design saved before them places them itself, as it did.
+    if (definition.skadisHookMarks !== undefined && normalizeSkadisHookMarks(definition.skadisHookMarks) === null) {
+      throw new Error(`${label}.skadisHookMarks must be rows of H, P or - split by /, at most ${MAX_SKADIS_HOOK_MARK_ROWS} rows of ${MAX_SKADIS_HOOK_MARK_COLUMNS}`);
     }
   }
   if (kind === "honeycomb") {

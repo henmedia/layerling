@@ -367,10 +367,18 @@ import {
   skadisDepthForHolder,
   skadisDepthForPlate,
   skadisHolderDepth,
+  MAX_SKADIS_HOOK_MARK_COLUMNS,
+  MAX_SKADIS_HOOK_MARK_ROWS,
+  skadisHookCells,
+  skadisHookCounts,
+  skadisHookMarksFor,
+  skadisHookMarksWith,
   skadisHasSnapLock,
   skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
+  type SkadisHookMark,
+  type SkadisLayout,
   skadisMaxFillet,
   skadisMaxRound,
   skadisMinimumSize,
@@ -1173,6 +1181,8 @@ type TogglePropertyConfig = {
   hint?: string;
   /** The hint says something is wrong or left out, so it is shown without the i being pressed (Discussion #2509). */
   showHint?: boolean;
+  /** Something drawn right under the switch, such as the places it lets you pick; told whether the panel is locked. */
+  after?: (disabled: boolean) => ReactNode;
   onChange: (value: boolean) => void;
 };
 
@@ -2102,7 +2112,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2142,6 +2152,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisNotchRight: holds ? shape.skadisNotchRight : undefined,
         // Hooks in every row are the bin's and the cup's too (Discussion #2533).
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
+        // Hand-placed hooks belong to the part's size and rows, which the new part starts afresh.
+        skadisHookMarks: undefined,
         // The snap lock is the hook's (Discussion #2921).
         skadisSnapLock: undefined,
         // The dividers are the bin's (Discussion #2751).
@@ -2662,9 +2674,12 @@ function skadisPartProperties(
   const layout = skadisLayout(width, shape.height, clearance);
   const everyRow = shape.skadisHookEveryRow === true;
   const hookRows = skadisHookRows(layout, everyRow);
-  const hooksHint = everyRow
-    ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
-    : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
+  const marks = skadisHookMarksFor(shape);
+  const hooksHint = marks
+    ? skadisHookMarksHint(layout, everyRow, marks)
+    : everyRow
+      ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
+      : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minimum.width, value), clearance) }, { resizeAxis: "depth" });
   const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
   if (part === "cup") {
@@ -2738,10 +2753,77 @@ function skadisPartProperties(
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
   }
-  // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one.
-  rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
+  // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
+  // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
+  if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
+  rows.push(skadisHookMarksRow(shape, layout, everyRow, onUpdate));
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
+}
+
+/** The line under the width while the hooks are placed by hand: how many hooks, pegs and empty places there are. */
+function skadisHookMarksHint(layout: SkadisLayout, everyRow: boolean, marks: string) {
+  return t("skadis.layoutHintMarks", skadisHookCounts(skadisHookCells(layout, everyRow, marks)));
+}
+
+/**
+ * Hooks placed by hand on the back of a Nordic Hook, Box or Cup: a switch, and with it on a grid of the places, one
+ * button for each slot the back reaches, as seen from the front. A click turns a hook into a peg, a peg into nothing and
+ * nothing into a hook. Turning it on writes the places out as they are, so the part does not change until a place is
+ * clicked; turning it off gives the placing back to the part. Without any hook the part cannot hang, which is said.
+ */
+function skadisHookMarksRow(shape: WorkplaneShape, layout: SkadisLayout, everyRow: boolean, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
+  const marks = skadisHookMarksFor(shape);
+  return {
+    type: "toggle",
+    id: "skadisHookMarks",
+    label: t("prop.skadisHookMarks"),
+    value: Boolean(marks),
+    hint: t("skadis.hookMarksHint"),
+    onChange: (value) => onUpdate({ skadisHookMarks: value ? skadisHookMarksWith(layout, everyRow, undefined) : undefined }),
+    after: marks ? (disabled) => <SkadisHookMarkGrid layout={layout} everyRow={everyRow} marks={marks} disabled={disabled} onChange={(next) => onUpdate({ skadisHookMarks: next })} /> : undefined,
+  };
+}
+
+const SKADIS_NEXT_HOOK_MARK: Record<SkadisHookMark, SkadisHookMark> = { hook: "peg", peg: "none", none: "hook" };
+const SKADIS_HOOK_MARK_NAMES: Record<SkadisHookMark, MessageKey> = { hook: "skadis.hookMarkHook", peg: "skadis.hookMarkPeg", none: "skadis.hookMarkNone" };
+
+/** A hook seen from the side, a peg's round end, or an empty slot drawn dashed. */
+function SkadisHookMarkIcon({ mark }: { mark: SkadisHookMark }) {
+  const common = { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, "aria-hidden": true };
+  if (mark === "hook") return <svg {...common}><path d="M10 2v8a3 3 0 0 1-6 0V8" /></svg>;
+  if (mark === "peg") return <svg {...common}><circle cx="8" cy="8" r="3.5" fill="currentColor" /></svg>;
+  return <svg {...common} strokeWidth={1.2}><rect x="5" y="3" width="6" height="10" rx="1" strokeDasharray="2 2" /></svg>;
+}
+
+/** The places on the back as buttons, row by row from the top, each showing and switching what it carries. */
+function SkadisHookMarkGrid({ layout, everyRow, marks, disabled, onChange }: { layout: SkadisLayout; everyRow: boolean; marks: string; disabled: boolean; onChange: (marks: string | undefined) => void }) {
+  const cells = skadisHookCells(layout, everyRow, marks);
+  const counts = skadisHookCounts(cells);
+  return (
+    <div className="skadis-hook-marks">
+      <div className="skadis-hook-mark-grid" role="group" aria-label={t("prop.skadisHookMarks")} style={{ gridTemplateColumns: `repeat(${layout.columns.length}, 2rem)` }}>
+        {[...cells].sort((a, b) => a.row - b.row || a.column - b.column).map((cell) => {
+          const name = t(SKADIS_HOOK_MARK_NAMES[cell.mark]);
+          return (
+            <button
+              key={`${cell.row}-${cell.column}`}
+              type="button"
+              className={`skadis-hook-mark skadis-hook-mark-${cell.mark}`}
+              data-mark={cell.mark}
+              disabled={disabled || cell.row >= MAX_SKADIS_HOOK_MARK_ROWS || cell.column >= MAX_SKADIS_HOOK_MARK_COLUMNS}
+              title={name}
+              aria-label={t("skadis.hookMarkPlace", { row: cell.row + 1, column: cell.column + 1, mark: name })}
+              onClick={() => onChange(skadisHookMarksWith(layout, everyRow, marks, { row: cell.row, column: cell.column, mark: SKADIS_NEXT_HOOK_MARK[cell.mark] }))}
+            >
+              <SkadisHookMarkIcon mark={cell.mark} />
+            </button>
+          );
+        })}
+      </div>
+      {counts.hooks === 0 ? <p className="property-hint property-warning" role="status">{t("skadis.hookMarksNoHook")}</p> : null}
+    </div>
+  );
 }
 
 /**
@@ -6077,7 +6159,8 @@ function getShapePropertiesWithAppLimits(
     const minimum = skadisHookMinimum(snapLock);
     const plate = skadisPlateThickness(depth, clearance, reach, snapLock);
     const layout = skadisLayout(width, shape.height, clearance, snapLock);
-    const hint = t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
+    const marks = skadisHookMarksFor(shape);
+    const hint = marks ? skadisHookMarksHint(layout, false, marks) : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
     const styleLabels: Record<SkadisHookStyle, MessageKey> = {
       standard: "skadis.styleStandard",
       j: "skadis.styleJ",
@@ -6180,6 +6263,7 @@ function getShapePropertiesWithAppLimits(
       }
     }
     rows.push(
+      skadisHookMarksRow(shape, layout, false, onUpdate),
       {
         id: "skadisClearance",
         label: t("prop.skadisClearance"),
@@ -15472,7 +15556,8 @@ function ShapePropertyRows({
     if (property.type === "toggle") {
       // A switch greyed out on its own offers no reset either.
       const onReset = !property.disabled && typeof fallback === "boolean" && fallback !== property.value ? () => property.onChange(fallback) : undefined;
-      return <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
+      const toggle = <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
+      return property.after ? <Fragment key={property.id}>{toggle}{property.after(Boolean(disabled || property.disabled))}</Fragment> : toggle;
     }
     const differs = typeof fallback === "number" && Math.abs(fallback - property.value) > Math.max(1e-6, (property.step ?? 0.01) / 10);
     const ownReset = disabled || property.disabled ? undefined : property.onReset;

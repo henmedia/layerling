@@ -797,6 +797,13 @@ export type ShapeCustomization = {
    * that a big, light part holds at every row; off unless true.
    */
   skadisHookEveryRow?: boolean;
+  /**
+   * Nordic Hook, Box and Cup: the hooks and pegs on the back placed by hand (skadisGeometry.ts skadisHookCells): the rows
+   * from the top down, split by "/", each a letter per column from the left as seen from the front, "H" a hook with its
+   * lip, "P" a plain peg and "-" nothing, so a part can hang by the slots it is meant to. A place the text does not
+   * reach gets what the part would place itself. Unset, the part places them itself.
+   */
+  skadisHookMarks?: string;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2405,6 +2412,13 @@ export type WorkplaneShape = {
    * that a big, light part holds at every row; off unless true.
    */
   skadisHookEveryRow?: boolean;
+  /**
+   * Nordic Hook, Box and Cup: the hooks and pegs on the back placed by hand (skadisGeometry.ts skadisHookCells): the rows
+   * from the top down, split by "/", each a letter per column from the left as seen from the front, "H" a hook with its
+   * lip, "P" a plain peg and "-" nothing, so a part can hang by the slots it is meant to. A place the text does not
+   * reach gets what the part would place itself. Unset, the part places them itself.
+   */
+  skadisHookMarks?: string;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
