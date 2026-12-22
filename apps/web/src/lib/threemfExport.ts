@@ -80,6 +80,7 @@ function paintColor(filament: number) {
 
 /** Micrometre precision keeps the file small without moving anything a printer could see. */
 function coordinate(value: number) {
+  if (!Number.isFinite(value)) throw new Error("3MF export contains a non-finite vertex");
   const rounded = Math.round(value * 1e6) / 1e6;
   return Object.is(rounded, -0) ? "0" : String(rounded);
 }
