@@ -4506,6 +4506,8 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     ];
     const labelled = options.labelSide !== "none" && options.labels.some(Boolean) && lidLabelsFit(options);
     const outlineMiddle: Point = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
+    const seamLow = options.type === "flat" ? rim - 1 : Math.max(box.min[2], Math.min(rim - 1, top - options.depth - 1));
+    const envelope = seamLow < rim - 1 - 1e-6 ? keep(created, up.hull()) : null;
     const owners: number[][] = [];
     for (const { low, high, side } of halves) {
       const min: [number, number, number] = [box.min[0] - 1, box.min[1] - 1, box.min[2] - 1];
@@ -4515,14 +4517,16 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       const cutter = keep(created, keep(created, runtime.Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]])).translate(min));
       let half = keep(created, up.intersect(cutter));
       // Its rim is closed along the cut by a seam, as a split lid's piece is (`splitLidForStandingSolid`): over the open
-      // middle it is all the piece has there, so the door's lip runs along the middle too.
+      // middle it is all the piece has there, so it reaches past `options.depth` (kept inside the body's hull on a
+      // tapered wall), keeping the door's opening closed for `leaningWalls`, full lip depth, and click bumps.
       const at = side === "left" || side === "front" ? high : low;
       const from = side === "left" || side === "front" ? at - SPLIT_SEAM : at;
       const across = alongX ? [box.min[1] - 1, box.max[1] + 1] : [box.min[0] - 1, box.max[0] + 1];
       const strip = alongX
         ? keep(created, keep(created, runtime.CrossSection.square([SPLIT_SEAM, across[1] - across[0]])).translate([from, across[0]]))
         : keep(created, keep(created, runtime.CrossSection.square([across[1] - across[0], SPLIT_SEAM])).translate([across[0], from]));
-      const seam = keep(created, keep(created, keep(created, strip.intersect(outline)).extrude(top - rim + 1)).translate([0, 0, rim - 1]));
+      let seam = keep(created, keep(created, keep(created, strip.intersect(outline)).extrude(top - seamLow)).translate([0, 0, seamLow]));
+      if (envelope) seam = keep(created, seam.intersect(envelope));
       half = keep(created, half.add(seam));
       const piece = keep(created, half.transform(UP_TO_SCENE));
       const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
