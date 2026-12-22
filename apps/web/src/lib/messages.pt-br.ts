@@ -2675,6 +2675,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} tem {count} cores e entra como {count} sólidos, cada um no seu lugar e selecionados juntos.",
   "status.importObjectParts": "{name} contém {objects} objetos e entra como {count} sólidos, cada um no seu lugar e selecionados juntos.",
   "status.importStepParts": "{name} contém {count} sólidos; cada um entra com o próprio nome, no seu lugar, e todos ficam selecionados juntos.",
+  "status.importStepJoined": "{name} contém {total} sólidos, demais para entrar um a um: os da mesma cor dentro de uma peça foram unidos, formando {count} corpos, no seu lugar e selecionados juntos.",
   "status.importSvgSkipped": "{count} formas de {name} não viraram sólido e ficaram de fora. Junte as partes sobrepostas no programa de desenho, feche os contornos e salve o SVG de novo.",
   "status.importSvgSkippedOne": "1 forma de {name} não pôde virar um sólido e foi deixada de fora. Una as partes sobrepostas no programa de desenho, feche o contorno e salve o SVG novamente.",
   "status.importSvgAsMesh": "{name} entrou como malha, porque os contornos dele não formaram um sólido exato. Uma malha não tem ajustes de preenchimento nem Criar camadas. Feche os contornos no programa de desenho e salve o SVG de novo.",

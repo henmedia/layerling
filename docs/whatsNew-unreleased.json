@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Import",
+      "de": "Import",
+      "da": "Import"
+    },
+    "title": {
+      "en": "Circuit boards from STEP files keep their colours",
+      "da": "Printkort fra STEP-filer beholder deres farver",
+      "de": "Platinen aus STEP-Dateien behalten ihre Farben"
+    },
+    "body": {
+      "en": "A STEP file with more than 400 bodies used to come in as one body in one colour. Now the bodies of one colour within a part are joined, so a circuit board with 927 bodies comes in as 32 parts, in the file's colours and under the names of its components, still as exact CAD bodies. Parts coloured face by face take the colour that covers most of their surface.",
+      "da": "En STEP-fil med mere end 400 legemer kom før ind som ét legeme i én farve. Nu samles legemerne med samme farve inden for en del, så et printkort med 927 legemer kommer ind som 32 dele, i filens farver og under komponenternes navne, stadig som eksakte CAD-legemer. Dele, der er farvet flade for flade, får den farve, der dækker det meste af deres overflade.",
+      "de": "Eine STEP-Datei mit mehr als 400 Körpern kam bisher als ein einziger Körper in einer Farbe herein. Jetzt werden die Körper gleicher Farbe innerhalb eines Bauteils zusammengefasst: Eine Platine mit 927 Körpern kommt als 32 Teile herein, in den Farben der Datei und unter den Namen ihrer Bauteile, weiterhin als exakte CAD-Körper. Teile, bei denen nur die Flächen gefärbt sind, bekommen die Farbe, die den größten Teil ihrer Oberfläche bedeckt."
+    },
+    "guide": {
+      "section": "importing"
+    }
+  }
+]

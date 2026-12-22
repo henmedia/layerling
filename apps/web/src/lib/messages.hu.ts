@@ -2675,6 +2675,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name}: {count} színt tartalmaz, ezért {count} testként érkezik, mindegyik a helyén, együtt kijelölve.",
   "status.importObjectParts": "{name}: {objects} objektumot tartalmaz, és {count} testként érkezik, mindegyik a helyén, együtt kijelölve.",
   "status.importStepParts": "{name}: tömör testek: {count}; mindegyik saját nevével, a helyén érkezik, és együtt kijelölve.",
+  "status.importStepJoined": "{name}: a tömör testek száma ({total}) túl sok ahhoz, hogy egyenként érkezzenek: az egy alkatrészen belüli azonos színűek egyesültek. Az így kapott testek száma: {count}, a helyükön és együtt kijelölve.",
   "status.importSvgSkipped": "{name}: {count} alakzatból nem lett tömör test, ezek kimaradtak. Egyesítsd az egymásba lógó darabokat a rajzprogramban, zárd le a körvonalakat, és mentsd újra az SVG-t.",
   "status.importSvgSkippedOne": "A(z) {name} 1 alakzata nem állt össze testté, ezért kimaradt. Egyesítsd az átfedő részeket a rajzprogramban, zárd le a körvonalat, és mentsd el újra az SVG-t.",
   "status.importSvgAsMesh": "A(z) {name} hálóként került be, mert a körvonalaiból nem épült fel pontos test. A hálónak nincsenek kitöltési beállításai és Rétegek létrehozása funkciója sem. Zárd le a körvonalakat a rajzolóprogramban, és mentsd el újra az SVG-t.",

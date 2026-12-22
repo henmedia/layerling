@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **STEP files with more than 400 bodies keep their colours (Discussion #2959, @uninteressant2026):** Such a file, a circuit board with its components for example, came in as one body in one colour. Bodies of one colour within one entry of the file are now joined into one exact compound (and, where that is still too many, within one assembly, up to the whole file), so a board with 927 bodies comes in as 32 parts in the file's colours, bundled by component; bodies without a colour are grey there, and a note says that bodies were joined. In STEP files of any size, a body coloured only face by face takes the colour that covers most of its surface, and a part whose instance has only a number is named after the part (J1:1 instead of 5).
+
 ## 1.211.0
 
 ### Shapes

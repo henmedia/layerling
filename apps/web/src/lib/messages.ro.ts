@@ -2738,6 +2738,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importColoredParts": "{name} are culori ({count}) și intră ca corpuri ({count}), fiecare la locul lui și selectate împreună.",
   "status.importObjectParts": "{name} conține obiecte ({objects}) și intră ca corpuri ({count}), fiecare la locul lui și selectate împreună.",
   "status.importStepParts": "{name} conține corpuri ({count}); fiecare intră ca un corp cu propriul nume, la locul lui și selectate împreună.",
+  "status.importStepJoined": "{name} conține prea multe corpuri ({total}) pentru a intra unul câte unul: cele de aceeași culoare din cadrul unei piese au fost unite. Corpuri rezultate: {count}, la locul lor și selectate împreună.",
   "status.importSvgSkipped": "{count} de forme din {name} nu s-au construit într-un corp și au fost lăsate deoparte. Unește piesele suprapuse în programul de desen, închide conturele și salvează din nou SVG-ul.",
   "status.importSvgSkipped.few": "{count} forme din {name} nu s-au construit într-un corp și au fost lăsate deoparte. Unește piesele suprapuse în programul de desen, închide conturele și salvează din nou SVG-ul.",
   "status.importSvgSkippedOne": "1 formă din {name} nu a putut fi construită ca solid și a fost omisă. Unește bucățile suprapuse în programul de desen, închide conturul și salvează din nou SVG-ul.",

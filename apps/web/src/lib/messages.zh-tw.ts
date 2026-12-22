@@ -2637,6 +2637,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} 有 {count} 種顏色，將作為 {count} 個實體匯入，各自位於原位並一起選取。",
   "status.importObjectParts": "{name} 包含 {objects} 個物件，將作為 {count} 個實體匯入，各自位於原位並一起選取。",
   "status.importStepParts": "{name} 包含 {count} 個實體；每個都以自己的名稱匯入為一個實體，保持原位並一起選取。",
+  "status.importStepJoined": "{name} 包含 {total} 個實體，數量太多，無法逐一匯入：同一零件內顏色相同的實體已合併，共得到 {count} 個實體，保持原位並一起選取。",
   "status.importSvgSkipped": "{count} 個形狀（{name}）未能產生實體，已被略過。請在繪圖軟體中合併重疊的圖形、閉合輪廓，然後重新儲存 SVG。",
   "status.importSvgSkippedOne": "{name} 中有 1 個形狀未能產生實體，已被略過。請在繪圖軟體中合併重疊部分、閉合輪廓，然後重新儲存 SVG。",
   "status.importSvgAsMesh": "{name} 以網格形式匯入，因為它的輪廓無法建成精確實體。網格沒有填充設定，也沒有「建立分層」。請在繪圖程式中封閉輪廓，然後重新儲存 SVG。",

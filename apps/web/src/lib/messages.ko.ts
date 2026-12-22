@@ -2669,6 +2669,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} 파일에는 {count}가지 색상이 있어 {count}개의 바디로 불러왔습니다. 각 바디는 제자리에 배치되며 모두 선택된 상태입니다.",
   "status.importObjectParts": "{name} 파일에는 {objects}개 개체가 들어 있어 {count}개의 바디로 불러왔습니다. 각 바디는 제자리에 배치되며 모두 선택된 상태입니다.",
   "status.importStepParts": "{name} 파일에는 {count}개의 솔리드가 들어 있습니다. 각 솔리드는 고유한 이름의 바디로 제자리에 불러와지며 모두 선택된 상태입니다.",
+  "status.importStepJoined": "{name} 파일에는 솔리드가 {total}개 들어 있어 하나씩 불러오기에는 너무 많습니다. 한 부품 안에서 색상이 같은 것끼리 합쳐 바디 {count}개로 만들었으며, 제자리에 놓이고 모두 선택된 상태입니다.",
   "status.importSvgSkipped": "{name} 파일에서 {count}개 도형을 솔리드로 만들 수 없어 제외했습니다. 드로잉 프로그램에서 겹친 부분을 합치고 윤곽선을 닫은 뒤 SVG를 다시 저장하세요.",
   "status.importSvgSkippedOne": "{name}의 도형 1개가 솔리드로 만들어지지 않아 제외되었습니다. 그리기 프로그램에서 겹치는 부분을 합치고 윤곽선을 닫은 뒤 SVG를 다시 저장하세요.",
   "status.importSvgAsMesh": "{name} 파일의 윤곽선으로 정밀 바디를 만들 수 없어 메시로 불러왔습니다. 메시에는 채우기 설정과 Make 레이어가 적용되지 않습니다. 드로잉 프로그램에서 윤곽선을 닫은 뒤 SVG를 다시 저장하세요.",

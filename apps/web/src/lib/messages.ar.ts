@@ -2939,6 +2939,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importColoredParts": "{name} فيه ألوان عددها {count}، ويدخل كأجسام عددها {count}، كل منها في مكانه، ومحددة معًا.",
   "status.importObjectParts": "{name} يحتوي على أجسام ({objects})، ويدخل كأجسام عددها {count}، كل منها في مكانه، ومحددة معًا.",
   "status.importStepParts": "يحتوي {name} على أجسام صلبة عددها: {count}؛ يأتي كل منها كجسم باسمه، في مكانه، ومحددة معًا.",
+  "status.importStepJoined": "يحتوي {name} على أجسام صلبة عددها: {total}، وهو أكثر من أن يدخل كل منها على حدة: ضُمّت الأجسام ذات اللون الواحد داخل كل قطعة، فصار عدد الأجسام: {count}، في أماكنها ومحددة معًا.",
   "status.importSvgSkipped": "أشكال من {name} ({count}) لم تتحول إلى جسم صلب واستُبعدت. ادمج القطع المتداخلة في برنامج الرسم، وأغلق الحدود الخارجية، واحفظ ملف SVG مرة أخرى.",
   "status.importSvgSkipped.two": "شكلان ({count}) من {name} لم يتحولا إلى جسم صلب واستُبعدا. ادمج القطع المتداخلة في برنامج الرسم، وأغلق الحدود الخارجية، واحفظ ملف SVG مرة أخرى.",
   "status.importSvgSkipped.few": "{count} أشكال من {name} لم تتحول إلى جسم صلب واستُبعدت. ادمج القطع المتداخلة في برنامج الرسم، وأغلق الحدود الخارجية، واحفظ ملف SVG مرة أخرى.",

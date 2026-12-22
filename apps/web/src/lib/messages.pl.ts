@@ -2761,6 +2761,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importColoredParts": "Kolory w {name}: {count}. Plik trafia jako bryły ({count}), każda na swoim miejscu, zaznaczone razem.",
   "status.importObjectParts": "Obiekty w {name}: {objects}. Plik trafia jako bryły ({count}), każda na swoim miejscu, zaznaczone razem.",
   "status.importStepParts": "Brył w {name}: {count}. Każda trafia jako bryła pod własną nazwą, na swoim miejscu, a wszystkie są zaznaczone razem.",
+  "status.importStepJoined": "Brył w {name}: {total}, za dużo, żeby wczytać każdą osobno. Bryły tego samego koloru w obrębie jednej części zostały połączone. Liczba brył po połączeniu: {count}, na swoich miejscach i zaznaczone razem.",
   "status.importSvgSkipped": "Kształty z {name} ({count}) nie dały się zbudować w bryłę i zostały pominięte. Połącz nakładające się elementy w programie graficznym, zamknij kontury i zapisz SVG ponownie.",
   "status.importSvgSkipped.few": "{count} kształty z pliku {name} nie zamieniły się w bryły i zostały pominięte. Połącz nakładające się elementy w programie graficznym, zamknij kontury i zapisz SVG ponownie.",
   "status.importSvgSkipped.many": "{count} kształtów z pliku {name} nie zamieniło się w bryły i zostało pominiętych. Połącz nakładające się elementy w programie graficznym, zamknij kontury i zapisz SVG ponownie.",

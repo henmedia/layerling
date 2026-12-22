@@ -2669,6 +2669,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} mempunyai {count} warna dan diimport sebagai {count} badan, setiap satunya pada kedudukan asal serta dipilih bersama.",
   "status.importObjectParts": "{name} mengandungi {objects} objek dan diimport sebagai {count} badan, setiap satunya pada kedudukan asal serta dipilih bersama.",
   "status.importStepParts": "{name} mengandungi {count} pepejal; setiap satunya diimport sebagai badan dengan nama sendiri, pada kedudukan asal serta dipilih bersama.",
+  "status.importStepJoined": "{name} mengandungi {total} pepejal, terlalu banyak untuk diimport satu demi satu: yang sama warna dalam sesuatu bahagian telah digabungkan menjadi {count} badan, pada kedudukan asal serta dipilih bersama.",
   "status.importSvgSkipped": "{count} bentuk daripada {name} tidak dapat dibina menjadi pepejal dan tidak disertakan. Cantumkan bahagian yang bertindih dalam perisian lukisan, tutup garis luar dan simpan SVG sekali lagi.",
   "status.importSvgSkippedOne": "1 bentuk daripada {name} tidak dapat dibina menjadi pepejal dan ditinggalkan. Cantumkan bahagian bertindih dalam atur cara lukisan, tutup garis luar dan simpan semula SVG.",
   "status.importSvgAsMesh": "{name} diimport sebagai jaringan kerana garis luarnya tidak dapat membentuk badan tepat. Jaringan tidak mempunyai tetapan isian atau fungsi Make layers. Tutup garis luar dalam perisian lukisan dan simpan SVG sekali lagi.",

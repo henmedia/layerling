@@ -3410,6 +3410,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.importColoredParts": "{name} har {count} farver og kommer ind som {count} former, hver på sin plads og valgt sammen.",
   "status.importObjectParts": "{name} indeholder {objects} objekter og kommer ind som {count} former, hver på sin plads og valgt sammen.",
   "status.importStepParts": "{name} indeholder {count} solider; hver kommer ind som en form under sit eget navn, på sin plads og valgt sammen.",
+  "status.importStepJoined": "{name} indeholder {total} solider, for mange til at komme ind enkeltvis: dem med samme farve inden for en del er samlet, hvilket giver {count} former, på deres plads og valgt sammen.",
   "status.importSvgSkipped": "{count} former af {name} blev ikke bygget til en solid og blev udeladt. Saml overlappende stykker i tegneprogrammet, luk omridset og gem SVG'en igen.",
   "status.importSvgSkippedOne": "1 form fra {name} kunne ikke bygges til en solid og blev udeladt. Saml overlappende dele i tegneprogrammet, luk omridset og gem SVG'en igen.",
   "status.importSvgAsMesh": "{name} kom ind som et net, fordi dets omrids ikke kunne bygges til et nøjagtigt legeme. Et net har ingen fyldindstillinger og ingen „Lav lag“. Luk omridsene i tegneprogrammet, og gem SVG-filen igen.",

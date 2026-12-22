@@ -2683,6 +2683,7 @@ export const MESSAGES_EN = {
   "status.importColoredParts": "{name} has {count} colours and comes in as {count} bodies, each in its place and selected together.",
   "status.importObjectParts": "{name} holds {objects} objects and comes in as {count} bodies, each in its place and selected together.",
   "status.importStepParts": "{name} holds {count} solids; each comes in as a body under its own name, in its place and selected together.",
+  "status.importStepJoined": "{name} holds {total} solids, too many to come in one by one: those of one colour within a part were joined, which makes {count} bodies, in their places and selected together.",
   "status.importSvgSkipped": "{count} shapes of {name} did not build into a solid and were left out. Join overlapping pieces in the drawing program, close the outlines and save the SVG again.",
   "status.importSvgSkippedOne": "1 shape of {name} did not build into a solid and was left out. Join overlapping pieces in the drawing program, close the outline and save the SVG again.",
   "status.importSvgAsMesh": "{name} came in as a mesh, because its outlines did not build into an exact body. A mesh has no fill settings and no Make layers. Close the outlines in the drawing program and save the SVG again.",
