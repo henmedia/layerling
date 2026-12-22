@@ -116,7 +116,7 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
-import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShapesAndTheirLids, withUChannelLidFollowing } from "@/lib/bentTubeLid";
+import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -6666,7 +6666,18 @@ export function LayerlingEditor({
     return result.changed;
   }, [pruneOpenGroupHistory, setOpenGroupHistoryFor]);
 
+  /** The shapes as a drag found them, from its end until its step is written: the U channels' lids follow then (#2929). */
+  const lidFollowStartRef = useRef<WorkplaneShape[] | null>(null);
   const finalizeInteractionHistory = useCallback(() => {
+    const lidStart = lidFollowStartRef.current;
+    lidFollowStartRef.current = null;
+    if (lidStart && interactionHistoryChangedRef.current) {
+      const followed = withUChannelLidsFollowing(lidStart, shapesRef.current, rebuiltParametricShape);
+      if (followed !== shapesRef.current) {
+        shapesRef.current = followed;
+        setShapes(followed);
+      }
+    }
     const startFingerprint = interactionHistoryStartRef.current;
     const hadChanges = interactionHistoryChangedRef.current;
     interactionHistoryStartRef.current = "";
@@ -6748,6 +6759,7 @@ export function LayerlingEditor({
       projectInteractionActiveRef.current = false;
       // Only Esc during the interaction reads where it began: kept past its end, the scene of then held every mesh
       // since replaced (a simplified mesh, the texture before) and the history relief or a deleted step freed nothing.
+      lidFollowStartRef.current = interactionStartShapesRef.current?.some((shape) => shape.bentTubeLid) ? interactionStartShapesRef.current : null;
       interactionStartShapesRef.current = null;
       setProjectInteractionActive((current) => (current ? false : current));
       if (interactionHistoryTimerRef.current !== null) {
@@ -6865,8 +6877,10 @@ export function LayerlingEditor({
 
   const commitShapes = useCallback(
     (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
-      const canonicalNext = checkShapeCommitAllowed(next);
+      // Whatever changed a U channel, its lid follows in the same step (Discussion #2929).
+      const canonicalNext = checkShapeCommitAllowed(withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, next, rebuiltParametricShape));
       if (!canonicalNext) return false;
+      lidFollowStartRef.current = null;
       dropPendingInteractionHistory();
       flushPendingNoteCommitRef.current();
       const requestedSelection = Array.isArray(nextSelection) ? nextSelection : nextSelection ? [nextSelection] : [];
@@ -9531,7 +9545,7 @@ export function LayerlingEditor({
           return canonical;
         });
         // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
-        if (changed) next = withUChannelLidFollowing(next, id);
+        if (changed) next = withUChannelLidFollowing(next, id, rebuiltParametricShape);
         return { changed, next };
       };
 
@@ -9596,8 +9610,7 @@ export function LayerlingEditor({
           (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
           workplaneShapesEqual,
         );
-        // A U channel pulled by its handles takes its lid along (Discussion #2929); during the drag it waits for this step.
-        if (changed) commitShapes([...patchesById.keys()].reduce(withUChannelLidFollowing, next), selectedIdsRef.current);
+        if (changed) commitShapes(next, selectedIdsRef.current);
         return;
       }
       setShapes((current) => {
@@ -17951,7 +17964,7 @@ export function LayerlingEditor({
    */
   const setUChannelLid = useCallback((on: boolean) => {
     const target = selectedShapes.length === 1 ? selectedShape : null;
-    if (!target || target.kind !== "bentTube" || bodyLocked(target)) return;
+    if (!target || !(isUChannel(target) || target.bentTubeLid) || bodyLocked(target)) return;
     const shapes = shapesRef.current;
     const channel = target.bentTubeLid ? shapes.find((shape) => shape.id === target.bentTubeLid?.of) ?? null : target;
     const lid = target.bentTubeLid ? target : channel ? uChannelLidOf(channel, shapes) : null;
@@ -21746,9 +21759,13 @@ export function LayerlingEditor({
         if (deleted.length === 0) throw new Error("No matching objects to delete");
         // A locked object stays, as the editor's Delete leaves it.
         if (deleted.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before deleting them");
-        commitShapes(withoutShapesAndTheirLids(currentShapes(), ids), [], tPlural(deleted.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
+        // A U channel's lid goes with it, and is named in the answer.
+        const remaining = withoutShapesAndTheirLids(currentShapes(), ids);
+        const kept = new Set(remaining.map((shape) => shape.id));
+        const gone = currentShapes().filter((shape) => !kept.has(shape.id));
+        commitShapes(remaining, [], tPlural(gone.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
         selectedIdsRef.current = [];
-        return { deletedIds: deleted.map((shape) => shape.id), deletedCount: deleted.length };
+        return { deletedIds: gone.map((shape) => shape.id), deletedCount: gone.length };
       }
 
       if (command.action === "move_object") {
@@ -22848,7 +22865,7 @@ export function LayerlingEditor({
         }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
-          : withUChannelLidFollowing(nextShapes, target.id);
+          : withUChannelLidsFollowing(currentShapes(), nextShapes, rebuiltParametricShape);
         // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
         updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
@@ -31107,8 +31124,8 @@ export function LayerlingEditor({
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
-          uChannelHasLid={selectedShapes.length === 1 && isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape!, shapes)) : undefined}
-          onUChannelLid={selectedShapes.length === 1 && selectedShape?.kind === "bentTube" && (isUChannel(selectedShape) || selectedShape.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
+          uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
+          onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

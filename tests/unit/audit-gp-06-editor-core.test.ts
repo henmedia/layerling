@@ -47,7 +47,7 @@ describe("audit gp-06: editor core history and guards", () => {
     const batch = section("const updateShapeBatch = useCallback(", 2400);
     expect(batch).toContain("if (!projectInteractionActiveRef.current) {");
     expect(batch).toContain("shapesWithPatchesInTurn(\n          shapesRef.current,");
-    expect(batch).toContain("if (changed) commitShapes([...patchesById.keys()].reduce(withUChannelLidFollowing, next), selectedIdsRef.current);");
+    expect(batch).toContain("if (changed) commitShapes(next, selectedIdsRef.current);");
 
     const together = section("const updateShapesTogether = useCallback(", 2200);
     expect(together).toContain("applyPatches(shapesRef.current)");
