@@ -83,7 +83,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -2937,7 +2937,7 @@ export function WorkplaneViewport({
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
   /** The view as the presentation found it, given back when it ends (#2974). */
-  const presentationViewRef = useRef<{ camera: THREE.Camera; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
+  const presentationViewRef = useRef<{ halfHeight: number | null; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -4718,7 +4718,8 @@ export function WorkplaneViewport({
     if (!state) return;
     if (presentationMode) {
       presentationViewRef.current = {
-        camera: state.camera,
+        // Half the flat view's height; null for the normal view.
+        halfHeight: state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / 2 : null,
         position: state.camera.position.clone(),
         up: state.camera.up.clone(),
         target: state.controls.target.clone(),
@@ -4731,8 +4732,16 @@ export function WorkplaneViewport({
     presentationViewRef.current = null;
     // The turntable stops before the view goes back, or it would take one more step from there.
     turntableRef.current = null;
-    if (!found || found.camera !== state.camera) return;
+    if (!found) return;
     stopCameraTurn(state);
+    // A view held or a flat view switched in the presentation (O, a saved view) goes back too.
+    letGoOfHeldView();
+    if ((state.camera instanceof THREE.OrthographicCamera) !== (found.halfHeight !== null)) toggleCameraProjection(state);
+    if (state.camera instanceof THREE.OrthographicCamera && found.halfHeight !== null) {
+      const canvas = state.renderer.domElement;
+      updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), found.halfHeight);
+    }
+    setOrthographicView(found.halfHeight !== null);
     state.focusReach = found.reach;
     state.camera.position.copy(found.position);
     state.camera.up.copy(found.up);
@@ -4740,8 +4749,9 @@ export function WorkplaneViewport({
     state.camera.zoom = found.zoom;
     state.camera.updateProjectionMatrix();
     state.controls.update();
+    syncViewCube(state, viewCubeRef.current);
     state.needsRender = true;
-  }, [presentationMode]);
+  }, [letGoOfHeldView, presentationMode]);
 
   useEffect(() => {
     noteModeRef.current = noteMode;

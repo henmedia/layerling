@@ -155,7 +155,7 @@ export function ArrayPanel({
         <span>{t("array.groupCopies")}</span>
       </label>
 
-      {(settings.mode === "circle" && (settings.layers ?? 1) <= 1) || (settings.mode === "row" && settings.fit && fitBody) ? null : (
+      {(settings.mode === "circle" && layers <= 1) || (settings.mode === "row" && settings.fit && fitBody) ? null : (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.gap)} onChange={(event) => onChange({ gap: event.currentTarget.checked })} />
           <span>{t("array.gap")}</span>
@@ -254,7 +254,7 @@ export function ArrayPanel({
                     // Back to spacings, the row keeps the ones it was spread with.
                     onClick={() => onChange(option && fitBody
                       ? { fit: { axis: option, bodyId: fitBody.id } }
-                      : { fit: null, gap: false, spacingX: settings.spacingX, spacingY: settings.spacingY, spacingZ: settings.spacingZ })}
+                      : { fit: null, ...(settings.fit ? { gap: false } : {}), spacingX: settings.spacingX, spacingY: settings.spacingY, spacingZ: settings.spacingZ })}
                   >
                     {t(option ? `array.fit.${option}` : "array.fit.off")}
                   </button>
