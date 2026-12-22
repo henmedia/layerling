@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
+
 - **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
 
 - **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.
