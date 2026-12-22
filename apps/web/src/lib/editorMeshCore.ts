@@ -1303,6 +1303,7 @@ function lettered(shape: WorkplaneShape) {
  */
 function unplacedFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  if (shape.kind === "pictureFrame") return `${loadedManifoldRuntime() ? 1 : 0}`;
   return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
 }
 
