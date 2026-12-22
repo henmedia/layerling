@@ -23,8 +23,11 @@ export function visibleWorkArea(element: Element | null, width: number, height: 
 const contains = (outer: VisibleWorkArea, inner: VisibleWorkArea) =>
   outer.left <= inner.left && outer.right >= inner.right && outer.top <= inner.top && outer.bottom >= inner.bottom;
 
-/** What stays over the workplane while one works: the view cube, the bars, the object list and the properties panel. Tool windows come and go. */
-const OVER_THE_VIEW = ".view-cube, .camera-controls, .focus-mode-bar, .plate-bar, .history-memory-meter.over-view, .outliner-panel, .shape-inspector";
+/** What stays over the workplane while one works: the view cube, the bars and fields along its edges, the object list, the pinned shapes and the properties panel. Tool windows come and go. */
+const OVER_THE_VIEW = [
+  ".view-cube", ".camera-controls", ".focus-mode-bar", ".plate-bar", ".history-memory-meter.over-view", ".grid-settings", ".touch-multi-select",
+  ".view-scrollbar", ".view-mode-exit", ".outliner-panel", ".shape-menu-dropdown.shape-menu-under-inspector", ".shape-inspector",
+].join(", ");
 
 /**
  * The largest rectangles of the workplane that nothing of that lies over, each counted where it really is. What stands below a minimized panel or beside one dragged loose is in view, although

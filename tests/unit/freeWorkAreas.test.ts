@@ -39,7 +39,7 @@ describe("the free parts of the view (Discussion #2978)", () => {
     expect(free(view)).toEqual([[0, 0, 550, 600]]);
   });
 
-  it.each(["view-cube", "camera-controls collapsed", "focus-mode-bar", "plate-bar", "history-memory-meter zone-green over-view", "outliner-panel", "shape-inspector floating"])("go round %s", (className) => {
+  it.each(["view-cube", "camera-controls collapsed", "focus-mode-bar", "plate-bar", "history-memory-meter zone-green over-view", "outliner-panel", "shape-inspector floating", "grid-settings", "touch-multi-select", "view-scrollbar horizontal", "view-mode-exit", "shape-menu-dropdown shape-menu-under-inspector"])("go round %s", (className) => {
     const view = put("canvas", [100, 50, 900, 650]);
     put(className, [300, 250, 500, 350]);
     expect(free(view)).toEqual([[0, 0, 200, 600], [400, 0, 800, 600], [0, 0, 800, 200], [0, 300, 800, 600]]);
