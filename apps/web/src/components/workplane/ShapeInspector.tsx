@@ -12354,6 +12354,8 @@ function NameTagCard({
         // How thick the bottom layer becomes and how wide the opening is, as the values change.
         note: t("nameTag.cableNote", { thickness: formatLengthWithUnit(tagCableThickness(source.textCable, stack.flush?.depth ?? 0), workspace), opening: formatLengthWithUnit(tagCableOpening(source.textCable), workspace) }),
         onChange: (diameter: number) => onLayerText({ cable: { ...source.textCable!, diameter, grip: Math.min(source.textCable!.grip, maxTagCableGrip(diameter)) } }),
+        // This card has no saved defaults: the arrow and the slider's double click go back to the channel's own start values.
+        ...(source.textCable.diameter !== DEFAULT_TAG_CABLE_DIAMETER ? { onReset: () => onLayerText({ cable: { ...source.textCable!, diameter: DEFAULT_TAG_CABLE_DIAMETER, grip: Math.min(source.textCable!.grip, maxTagCableGrip(DEFAULT_TAG_CABLE_DIAMETER)) } }) } : {}),
       },
       {
         id: "nameTagCableGrip",
@@ -12364,6 +12366,7 @@ function NameTagCard({
         step: 0.1,
         hint: t("nameTag.cableGripHint"),
         onChange: (grip: number) => onLayerText({ cable: { ...source.textCable!, grip } }),
+        ...(source.textCable.grip !== Math.min(DEFAULT_TAG_CABLE_GRIP, maxTagCableGrip(source.textCable.diameter)) ? { onReset: () => onLayerText({ cable: { ...source.textCable!, grip: Math.min(DEFAULT_TAG_CABLE_GRIP, maxTagCableGrip(source.textCable!.diameter)) } }) } : {}),
       },
     ] satisfies ShapePropertyConfig[] : []),
   ];
