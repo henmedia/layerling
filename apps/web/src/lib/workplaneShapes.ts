@@ -1646,6 +1646,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.textFlush ?? null) === JSON.stringify(b.textFlush ?? null) &&
     JSON.stringify(a.textBack ?? null) === JSON.stringify(b.textBack ?? null) &&
     Boolean(a.textBackFill) === Boolean(b.textBackFill) &&
+    JSON.stringify(a.textCable ?? null) === JSON.stringify(b.textCable ?? null) &&
     JSON.stringify(a.textLogo ?? null) === JSON.stringify(b.textLogo ?? null) &&
     qrSettingsEqual(a.qrCode, b.qrCode) &&
     (a.sbcBoard?.board ?? null) === (b.sbcBoard?.board ?? null) &&

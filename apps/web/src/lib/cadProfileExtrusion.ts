@@ -1038,6 +1038,8 @@ export function textGlyphProfiles(shape: WorkplaneShape) {
   if (shape.textFlush?.pocket) return null;
   // Text on a tag's back, sunk into its underside or filling it, is the display mesh's alone too.
   if (shape.textBack) return null;
+  // A cable channel along a tag's underside (Discussion #2887) is cut into the display mesh only, too.
+  if (shape.textCable && !shape.textCurved && !shape.textVertical) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;

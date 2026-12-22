@@ -20,7 +20,7 @@ import { sketchBackInfo } from "@/lib/flushSketch";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { normalizeTagBack, tagBackDepthFor } from "@/lib/tagBack";
 import { loadGlyphsForText } from "@/lib/textFonts";
-import type { FreeKeyring, SketchProfile, TagBack, TextLogo, WorkplaneShape } from "@/types/layerling";
+import type { FreeKeyring, SketchProfile, TagBack, TagCable, TextLogo, WorkplaneShape } from "@/types/layerling";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
@@ -120,7 +120,7 @@ export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLa
  * The name tag panel (#215): the letters of a stack with other words, another font or another
  * letter size. New words or another font keep the letter size, so a tag grows with its name.
  */
-export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean; /** The name on two lines, broken at the first space (Discussion #2604). */ twoLines?: boolean; /** The layers under the letters as a rectangle (Discussion #2604). */ plate?: boolean; logo?: TextLogo | null }): WorkplaneShape {
+export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean; /** The name on two lines, broken at the first space (Discussion #2604). */ twoLines?: boolean; /** The layers under the letters as a rectangle (Discussion #2604). */ plate?: boolean; logo?: TextLogo | null; /** A cable channel on the underside (Discussion #2887), or none (null). */ cable?: TagCable | null }): WorkplaneShape {
   const next = {
     ...source,
     // A logo beside the letters (Discussion #2604), or none: the box makes room for it at the same letter size.
@@ -132,6 +132,7 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
     // Two lines (Discussion #2604) keep the letter size too: the box grows deeper and narrower.
     ...(change.twoLines !== undefined ? { textTwoLines: change.twoLines || undefined } : {}),
     ...(change.plate !== undefined ? { textPlate: change.plate || undefined } : {}),
+    ...(change.cable !== undefined ? { textCable: change.cable ?? undefined } : {}),
   };
   if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined && change.twoLines === undefined && change.plate === undefined && change.logo === undefined) return next;
   // An emptied tag keeps its letter size (textLetterSizePatch), and gets it back with the next words (Discussion #2397).

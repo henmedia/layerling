@@ -1,4 +1,6 @@
 "use client";
+import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable } from "@/lib/tagCable";
+import type { TagCable } from "@/types/layerling";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
 import { previewShapeColor } from "@/lib/colorPreviewEvents";
 import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
@@ -3726,6 +3728,20 @@ async function withOpenWall(outer: WorkplaneShape, hollowed: WorkplaneShape, ope
   if (!meshed) throw new Error(t("shell.openWallFailed"));
   // Its look, folder, links and pivot go with it, as with the offset made as a mesh (Antigravity round 33).
   return carryPreservedShapeMetadata(hollowed, canonicalizeShape(carryShapePivot(hollowed, meshed)));
+}
+
+/** A name tag's cable channel as layer_text takes it (Discussion #2887): diameter and grip in mm, with the printer's play. */
+function mcpTagCable(value: unknown, current: TagCable | undefined): TagCable {
+  if (!value || typeof value !== "object") throw new Error("cable must be { diameter, grip } in mm, or null to remove it");
+  const raw = value as { diameter?: unknown; grip?: unknown };
+  const diameter = raw.diameter ?? current?.diameter ?? DEFAULT_TAG_CABLE_DIAMETER;
+  const grip = raw.grip ?? current?.grip ?? DEFAULT_TAG_CABLE_GRIP;
+  if (typeof diameter !== "number" || !Number.isFinite(diameter) || diameter < MIN_TAG_CABLE_DIAMETER || diameter > MAX_TAG_CABLE_DIAMETER) throw new Error(`cable.diameter must be ${MIN_TAG_CABLE_DIAMETER} to ${MAX_TAG_CABLE_DIAMETER} mm`);
+  const play = current?.play ?? getPrinterPlay() ?? 0.2;
+  const least = minTagCableGrip(diameter, play);
+  // A grip left out comes up to the least this cable takes; a given one too small is refused.
+  if (typeof grip !== "number" || !Number.isFinite(grip) || (raw.grip !== undefined && grip < least) || grip > maxTagCableGrip(diameter)) throw new Error(`cable.grip must be ${least} to ${maxTagCableGrip(diameter)} mm for this diameter`);
+  return normalizeTagCable({ diameter, grip, play })!;
 }
 
 export function LayerlingEditor({
@@ -20393,7 +20409,8 @@ export function LayerlingEditor({
       return;
     }
     // The panel keeps the letter size through new words and fonts, and sets it for all layers at once.
-    const source = nameTagSource(stack.source, patch);
+    // A new cable channel (Discussion #2887) takes the printer's play round the cable, as every fit does.
+    const source = nameTagSource(stack.source, patch.cable && patch.cable.play < 0 ? { ...patch, cable: { ...patch.cable, play: getPrinterPlay() ?? 0.2 } } : patch);
     const layers = patch.layers ?? (wasText ? [...NAME_TAG_LAYERS] : stack.layers);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
@@ -20407,7 +20424,7 @@ export function LayerlingEditor({
     // Text on the back (tagBack.ts) as the card sets it, else as the stack has it; the 2D kernel says whether it fits.
     const back = patch.back !== undefined ? patch.back : stack.back;
     // Text on the back and a logo (Discussion #2604) are built by the 2D kernel.
-    if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    if ((back || source.textLogo || source.textCable) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back, keyring2);
@@ -24296,6 +24313,8 @@ export function LayerlingEditor({
           // Two lines and a rectangular plate (Discussion #2604); curved text has neither.
           ...(typeof params.twoLines === "boolean" && !stack.source.textCurved ? { twoLines: params.twoLines } : {}),
           ...(typeof params.plate === "boolean" && !stack.source.textCurved ? { plate: params.plate } : {}),
+          // A cable channel on the underside (Discussion #2887): { diameter, grip } in mm, the printer's play added; null removes it.
+          ...(params.cable === null || params.cable === false ? { cable: null } : params.cable !== undefined ? { cable: mcpTagCable(params.cable, stack.source.textCable) } : {}),
         });
         const requested = params.layers !== undefined ? normalizeTextLayers(params.layers) : null;
         if (params.layers !== undefined && !requested) throw new Error("layers must be 1 to 6 entries with grow, height, color and silhouette");
@@ -24319,9 +24338,11 @@ export function LayerlingEditor({
         if (backArgument && "error" in backArgument) throw new Error(backArgument.error);
         const back = backArgument ? backArgument.back : stack.back;
         if (backArgument?.back && source.textCurved) throw new Error("Curved text has no back text");
+        if (params.cable && (source.textCurved || source.textVertical)) throw new Error("A cable channel is for a straight line of letters, not curved or upright text");
+        if (source.textCable && back) throw new Error("A cable channel and text on the back do not go together: the channel runs where the back text is; remove one");
         // The 2D kernel says whether the back text fits.
         // Text on the back and a logo (Discussion #2604) are built by the 2D kernel, as in the card.
-        if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+        if ((back || source.textLogo || source.textCable) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
         const liveTarget = currentShapes().find((shape) => shape.id === target.id);
         if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while layering text; run the command again");

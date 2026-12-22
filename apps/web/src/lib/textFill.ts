@@ -3,6 +3,7 @@ import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { flushLayerSolid } from "@/lib/flushLayers";
+import { withTagCableChannel } from "@/lib/tagCable";
 import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack";
 import { extrudeOutline, type OutlinePoint } from "@/lib/gearGeometry";
 import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, textHasEdge } from "@/lib/textEdge";
@@ -646,6 +647,12 @@ function plainTextIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plai
  * it; the viewport draws the text again once it is there (manifoldRevision in its cache key).
  */
 export function textDisplayGeometry(shape: WorkplaneShape): THREE.BufferGeometry {
+  const geometry = textDisplayGeometryWithoutCable(shape);
+  // A name tag's cable channel (Discussion #2887) is cut along the finished layer, whichever way it was built.
+  return shape.textCable ? withTagCableChannel(loadedManifoldRuntime(), shape, geometry) : geometry;
+}
+
+function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeometry {
   if (!textHasFill(shape) && !textHasEdge(shape)) {
     const plain = createTextGeometry(shape);
     // A text whose letters the 3D kernel refuses (the "#", #916) is built from the union of its letters instead, once the kernel is there.
