@@ -96,6 +96,11 @@ export function flushDepthRanks(shapes: readonly WorkplaneShape[], selected: Rea
 
   // Sweep along the axis the bodies are spread widest over, so bodies far apart are never compared: a stack or a
   // row along one axis would otherwise pair every body with every other.
+  const bySize = [...entries].sort((a, b) => a.bulk - b.bulk || a.index - b.index);
+  const place = new Array<number>(entries.length);
+  bySize.forEach((entry, at) => {
+    place[entry.index] = at;
+  });
   const crowding = [0, 1, 2].map((axis) => {
     let from = Infinity;
     let to = -Infinity;
@@ -119,30 +124,31 @@ export function flushDepthRanks(shapes: readonly WorkplaneShape[], selected: Rea
         b.bounds.min[across] >= a.bounds.max[across] - OVERLAP_TOLERANCE || a.bounds.min[across] >= b.bounds.max[across] - OVERLAP_TOLERANCE
         || b.bounds.min[over] >= a.bounds.max[over] - OVERLAP_TOLERANCE || a.bounds.min[over] >= b.bounds.max[over] - OVERLAP_TOLERANCE
       ) continue;
-      a.touching.push(b.index);
-      b.touching.push(a.index);
+      // Only the larger one asks for the other's step.
+      if (place[a.index] < place[b.index]) b.touching.push(a.index);
+      else a.touching.push(b.index);
     }
   }
 
-  const steps = new Array<number | undefined>(entries.length);
+  const steps = new Array<number>(entries.length);
   const behindSelected = new Array<boolean>(entries.length);
   const ranks = new Map<string, number>();
-  for (const entry of [...entries].sort((a, b) => a.bulk - b.bulk || a.index - b.index)) {
-    const taken = new Set<number>();
+  for (const entry of bySize) {
+    // The steps its smaller neighbours hold, one bit each. A bundle's parts start over past the last step, as they are drawn.
+    let taken = 0;
     let next = 0;
     let yields = false;
     for (const other of entry.touching) {
       const step = steps[other];
-      if (step === undefined) continue;
       const span = entries[other].span;
-      for (let held = step; held <= step + span; held += 1) taken.add(held);
+      for (let held = step; held <= step + span; held += 1) taken |= 1 << (held % levels);
       next = Math.max(next, step + span + 1);
       if (behindSelected[other]) yields = true;
     }
     // A long chain of touching bodies starts over with a step none of its smaller neighbours holds.
     if (next >= levels) {
       next = 0;
-      while (next < levels - 1 && taken.has(next)) next += 1;
+      while (next < levels - 1 && taken & (1 << next)) next += 1;
     }
     steps[entry.index] = next;
     const isSelected = selected.has(entry.shape.id);
