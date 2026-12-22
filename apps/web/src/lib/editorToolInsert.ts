@@ -132,7 +132,12 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
   const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
   const chamfer = toolInsertChamfer(settings, plan, depth);
-  const bevelPositions = chamfer > 0 ? pocketBevelPositions(await getManifoldRuntime(), outline, plan.centre, chamfer, POCKET_OVERSHOOT) : null;
+  let bevelPositions: Float32Array | null = null;
+  if (chamfer > 0) {
+    const runtime = await getManifoldRuntime();
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    bevelPositions = pocketBevelPositions(runtime, outline, plan.centre, chamfer, POCKET_OVERSHOOT);
+  }
   const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
   const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
   // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
@@ -181,5 +186,6 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     locked: old.locked,
     hidden: old.hidden,
     ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.formulas ? { formulas: old.formulas } : {}),
   })));
 }

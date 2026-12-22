@@ -427,7 +427,12 @@ function boxOfRings(rings: readonly PocketRing[]): PocketBox | null {
     box.maxX = Math.max(box.maxX, x);
     box.maxY = Math.max(box.maxY, y);
   }));
-  return Number.isFinite(box.minX) ? box : null;
+  return Number.isFinite(box.minX) && Number.isFinite(box.minY)
+    && Number.isFinite(box.maxX) && Number.isFinite(box.maxY)
+    && Number.isFinite(box.maxX - box.minX) && Number.isFinite(box.maxY - box.minY)
+    && Number.isFinite(box.minX + box.maxX) && Number.isFinite(box.minY + box.maxY)
+    ? box
+    : null;
 }
 
 /**
@@ -604,7 +609,8 @@ export function normalizeToolInsertRecord(input: unknown): ToolInsertRecord | nu
       })),
     });
   }
-  return { settings: normalizeToolInsertSettings(settings), pockets: { rings: kept, box: boxOfRings(kept) } };
+  const box = boxOfRings(kept);
+  return box ? { settings: normalizeToolInsertSettings(settings), pockets: { rings: kept, box } } : null;
 }
 
 /** Why an insert cannot be made as it is set: no tool found, the typed size too small, or more than a bin takes. */
