@@ -31772,6 +31772,7 @@ export function LayerlingEditor({
           // A new window for another insert, so nothing of the last one is left in it.
           key={toolInsertEditing?.id ?? "new"}
           workspace={workspaceSettings}
+          projectId={projectId ?? null}
           editing={toolInsertEditing}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditing ? updateToolInsert : createToolInsert}

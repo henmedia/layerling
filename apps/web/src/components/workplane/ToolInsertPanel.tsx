@@ -54,6 +54,7 @@ import {
   toolField,
   toolInsertPlan,
   type PocketOutline,
+  type PocketRing,
   type ToolField,
   type ToolInsertBase,
   type ToolInsertRecord,
@@ -128,9 +129,21 @@ type Chosen = {
  */
 const chosenFor = new Map<string, Chosen>();
 const KEPT_CHOICES = 3;
-function rememberChosen(id: string, chosen: Chosen) {
-  chosenFor.delete(id);
-  chosenFor.set(id, chosen);
+function pocketRingsSignature(rings: readonly PocketRing[]): string {
+  return rings.map((ring) => ring.nodes.map((node) => [
+    node.x,
+    node.y,
+    node.corner ? 1 : 0,
+    node.handleIn ? `${node.handleIn.x},${node.handleIn.y}` : "",
+    node.handleOut ? `${node.handleOut.x},${node.handleOut.y}` : "",
+  ].join(":")).join(";")).join("|");
+}
+function chosenKey(projectId: string | null | undefined, id: string, rings: readonly PocketRing[]): string {
+  return `${projectId ?? ""}\0${id}\0${pocketRingsSignature(rings)}`;
+}
+function rememberChosen(key: string, chosen: Chosen) {
+  chosenFor.delete(key);
+  chosenFor.set(key, chosen);
   while (chosenFor.size > KEPT_CHOICES) chosenFor.delete(chosenFor.keys().next().value as string);
 }
 
@@ -148,15 +161,16 @@ function rememberChosen(id: string, chosen: Chosen) {
  * is open it still has the photo it was made from, so everything can be changed; from a saved project only the pockets
  * are kept, and choosing the photo again finds them anew.
  */
-export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }: {
+export function ToolInsertPanel({ workspace, projectId = null, editing = null, onClose, onCreate }: {
   workspace: WorkplaneWorkspaceSettings;
+  projectId?: string | null;
   editing?: { id: string; record: ToolInsertRecord } | null;
   onClose: () => void;
   onCreate: (outline: PocketOutline, settings: ToolInsertSettings) => Promise<string | void>;
 }) {
   useLanguage();
   // Taken once, when the window opens: the editor gives it a new key for another insert.
-  const [start] = useState(() => (editing ? { record: editing.record, chosen: chosenFor.get(editing.id) ?? null } : null));
+  const [start] = useState(() => (editing ? { record: editing.record, chosen: chosenFor.get(chosenKey(projectId, editing.id, editing.record.pockets.rings)) ?? null } : null));
   const inputRef = useRef<HTMLInputElement>(null);
   const sheetRef = useRef<SVGSVGElement>(null);
   const pocketsRef = useRef<SVGSVGElement>(null);
@@ -308,7 +322,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
     try {
       const made = await onCreate(activeKept, settings);
       // The photo or drawing stays at hand for the insert made from it, to open the window again with it.
-      if (made && source) rememberChosen(made, { fileName, source, format, paperWidth, paperHeight, corners, sheetFound, drawingWidth, dropped });
+      if (made && source) rememberChosen(chosenKey(projectId, made, activeKept.rings), { fileName, source, format, paperWidth, paperHeight, corners, sheetFound, drawingWidth, dropped: [...dropped] });
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
