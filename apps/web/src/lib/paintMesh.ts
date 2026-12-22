@@ -272,6 +272,7 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
       faceStrokes = rebasedFaceStrokes(strokes, from, to, into);
       return faceStrokes;
     }
+    if (!stroke.size.every((entry) => Number.isFinite(entry) && entry > 0)) return [];
     const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
     const point = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).applyMatrix4(into).toArray() : undefined);
     const along = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).transformDirection(into).toArray() : undefined);
@@ -801,13 +802,26 @@ function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: TH
 export function paintBandSlabs(runtime: ManifoldToplevel, shape: WorkplaneShape, made: Array<{ delete(): void }>): Array<{ color: string; solid: Manifold }> | null {
   const strokes = shape.paint;
   if (!strokes?.length || !canPaintShape(shape)) return null;
-  if (!strokes.every((stroke) => stroke.mode === "height" && stroke.point && stroke.normal && (stroke.band ?? 0) > 0)) return null;
+  if (!strokes.every((stroke) => stroke.mode === "height"
+    && stroke.point?.length === 3 && stroke.point.every(Number.isFinite)
+    && stroke.normal?.length === 3 && stroke.normal.every(Number.isFinite)
+    && Math.hypot(stroke.normal[0], stroke.normal[1], stroke.normal[2]) > 1e-9
+    && stroke.size?.length === 3 && stroke.size.every((entry) => Number.isFinite(entry) && entry > 0)
+    && Number.isFinite(stroke.band) && (stroke.band ?? 0) > 0)) return null;
   const size = size3(shape);
   const toWorld = paintBodyMatrix(shape);
+  // Start from the body's nominal room and expand by its actual mesh corners so off-origin or asymmetric meshes
+  // never fall outside the slab (matching paintMeshWithStrokes' strokeFrameBounds).
+  const bodyBox = new THREE.Box3(new THREE.Vector3(-size[0], -size[1], -size[2]), new THREE.Vector3(size[0], 2 * size[1], size[2]));
+  const base = paintBaseMesh(shape);
+  const corner = new THREE.Vector3();
+  for (let index = 0; index < base.vertices.length; index += 1) {
+    const [x, y, z] = base.vertices[index];
+    if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) bodyBox.expandByPoint(corner.set(x, y, z));
+  }
   return strokes.map((stroke) => {
     const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
-    // The body's room in the stroke's own frame, a good deal larger than the body: the slab only has to reach past it.
-    const frameBox = new THREE.Box3(new THREE.Vector3(-size[0], -size[1], -size[2]), new THREE.Vector3(size[0], 2 * size[1], size[2]));
+    const frameBox = bodyBox.clone();
     frameBox.min.divide(stretch);
     frameBox.max.divide(stretch);
     const volume = bandVolume(runtime, stroke, frameBox, made);
@@ -1301,6 +1315,10 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   for (const stroke of strokes) {
     const faceCount = mesh.faces.length / 3;
     if (faceCount === 0) break;
+    if (!stroke.size.every((entry) => Number.isFinite(entry) && entry > 0)) {
+      skipped += 1;
+      continue;
+    }
     const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
     const color = stroke.color ? stroke.color.toLowerCase() : null;
     let region: Uint8Array | null = null;
@@ -1513,6 +1531,8 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
     const kept = entry.shape.paint ?? [];
     if (entry.revision !== revision || entry.fontState !== fontState || kept.length >= strokes.length || (earlier && kept.length <= earlier.count)) continue;
     if (!kept.every((stroke, at) => stroke === strokes[at])) continue;
+    // A newly appended "faces" stroke names faces of the body's base mesh, which the cached painted mesh no longer maps.
+    if (strokes.slice(kept.length).some((stroke) => stroke.mode === "faces")) continue;
     if (!sameShapeApartFromPlacement({ ...entry.shape, paint: undefined }, unpainted)) continue;
     earlier = { painted: entry.painted, count: kept.length };
   }
