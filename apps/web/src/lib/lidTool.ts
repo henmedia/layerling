@@ -4372,6 +4372,8 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
   const options = normalizeLidOptions(given);
   if (options.split === "none") return lidForStandingSolid(runtime, body, given);
   if (!lidSplitFits(options)) return { error: { code: "splitType" } };
+  // A gasket runs round the whole box's rim and does not go with split lids or double doors (`lidGasketFits`).
+  if (options.gasket) return { error: { code: "gasketType" } };
   // Double doors swing open on their own hinges, one on each outer side, and meet in the middle, where there is no wall
   // for a latch or a finger notch on the side they open at: magnets keep them shut.
   const doors = options.split === "doors";
