@@ -14,6 +14,8 @@ import {
 } from "@/lib/bentTubeGeometry";
 import { newUChannelLid, uChannelLidFields, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -160,6 +162,17 @@ describe("the printed lid is the assembled lid turned over, along the channel's 
         expect(bentTubeSelfIntersects(fields)).toBe(false);
       }
     }
+  });
+});
+
+describe("a U channel as a default and over MCP", () => {
+  it("is kept as asked for and made at its own size", () => {
+    const entry = normalizeShapeCustomizations({ bentTube: { bentTubeProfile: "uChannel", bentTubeInnerProfile: "uChannel", bentTubeSize: 12, bentTubeProfileWidth: 20 } }).bentTube!;
+    expect(entry.bentTubeProfile).toBe("uChannel");
+    expect(entry.bentTubeInnerProfile).toBeUndefined();
+    const made = makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "bentTube")!, undefined, entry);
+    expect(made.bentTubeProfile).toBe("uChannel");
+    expect(made.height).toBeCloseTo(12, 6);
   });
 });
 
