@@ -263,6 +263,6 @@ describe("the room at the foot of the view while the bar stands there", () => {
 
   it("stands above the bar of build plates in a narrow window, where that one fills the foot", () => {
     // The plate bar is not a child of the view itself, so the rule looks for it in the whole page.
-    expect(css).toMatch(/body:has\(\.plate-bar\) \.history-memory-meter\.over-view \{\s*bottom: 56px;/);
+    expect(css).toMatch(/body:has\(\.plate-bar\) \.history-memory-meter\.over-view \{\s*bottom: 64px;/);
   });
 });

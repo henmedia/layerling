@@ -21419,6 +21419,15 @@ body:has(.plate-bar) {
   --plate-bar-room: 54px;
 }
 
+/* When the memory bar is in the footer and the view's bottom scrollbar shows, the plate bar steps up clear of it. */
+.workplane-stage:has(> .view-scrollbars):not(:has(> .history-memory-meter.over-view)) .plate-bar {
+  bottom: 23px;
+}
+
+body:has(.plate-bar):has(.view-scrollbars) {
+  --plate-bar-room: 69px;
+}
+
 /* The memory bar in the middle of the footer (Facebook, 16.12.2026; PR #2817): twenty small steps that fill from green
    through yellow and orange to red, the colours of the brand's layers, and glow once red; under them a line that says what
    they show. A click opens the history's list of steps. */
@@ -21560,7 +21569,11 @@ body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) 
   }
 
   body:has(.plate-bar) .history-memory-meter.over-view {
-    bottom: 56px;
+    bottom: 64px;
+  }
+
+  body:has(.plate-bar) .workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+    bottom: 79px;
   }
 
   body:has(.history-memory-meter.over-view),
@@ -21569,9 +21582,12 @@ body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) 
     --plate-bar-room: 75px;
   }
 
-  body:has(.history-memory-meter.over-view):has(.plate-bar),
-  body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+  body:has(.history-memory-meter.over-view):has(.plate-bar) {
     --plate-bar-room: 84px;
+  }
+
+  body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+    --plate-bar-room: 99px;
   }
 }
 
@@ -21832,6 +21848,10 @@ html[data-theme="dark"] .plate-bar-separator {
   .plate-bar {
     max-width: calc(100% - 20px);
     bottom: 8px;
+  }
+
+  .workplane-stage:has(> .view-scrollbars) .plate-bar {
+    bottom: 23px;
   }
 
   .plate-bar-text span {
