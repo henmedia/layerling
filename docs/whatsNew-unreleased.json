@@ -253,9 +253,9 @@
       "da": "Vikl flere former rundt om en cylinder på én gang"
     },
     "body": {
-      "en": "Select several shapes and wrap them around one cylinder in one step. Each keeps its colour and its place, such as the colour layers of a lithophane. Very fine meshes wrap much faster too: one test layer took over four minutes and now takes about two seconds.",
-      "de": "Wähle mehrere Formen aus und wickle sie in einem Schritt um einen Zylinder. Jede behält ihre Farbe und ihren Platz, etwa die Farbschichten einer Lithophanie. Auch sehr feine Netze sind viel schneller gewickelt: Eine Testschicht brauchte über vier Minuten, jetzt sind es etwa zwei Sekunden.",
-      "da": "Markér flere former, og vikl dem rundt om en cylinder i ét trin. Hver form beholder sin farve og sin plads, for eksempel farvelagene i en litofani. Meget fine net vikles også meget hurtigere: et testlag tog over fire minutter og tager nu cirka to sekunder."
+      "en": "Select several shapes and wrap them around one cylinder in one step. Each keeps its colour and its place, such as the colour layers of a lithophane. Very fine meshes wrap much faster too: one test layer took over four minutes and now takes about three seconds.",
+      "de": "Wähle mehrere Formen aus und wickle sie in einem Schritt um einen Zylinder. Jede behält ihre Farbe und ihren Platz, etwa die Farbschichten einer Lithophanie. Auch sehr feine Netze sind viel schneller gewickelt: Eine Testschicht brauchte über vier Minuten, jetzt sind es etwa drei Sekunden.",
+      "da": "Markér flere former, og vikl dem rundt om en cylinder i ét trin. Hver form beholder sin farve og sin plads, for eksempel farvelagene i en litofani. Meget fine net vikles også meget hurtigere: et testlag tog over fire minutter og tager nu cirka tre sekunder."
     },
     "guide": {
       "section": "wrapCylinder"

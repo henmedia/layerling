@@ -13624,12 +13624,19 @@ function CylinderWrapCard({
   }, [open, fullCircle, bodies]);
   // A diameter the body just goes once around reads as the natural start; most
   // people then type the diameter of their cup or tube.
-  const [diameter, setDiameter] = useState(() => {
-    // Several bodies go by the length of all of them together.
-    const together = bodies.length > 1 ? boundsForShapes([...bodies]) : null;
-    const length = together && Number.isFinite(together.maxX - together.minX) ? together.maxX - together.minX : shapeWidth(bodies[0]);
-    return Math.max(10, Math.round(length / Math.PI * 1.25));
-  });
+  const startDiameter = (length: number) => Math.max(10, Math.round(length / Math.PI * 1.25));
+  const [diameter, setDiameter] = useState(() => startDiameter(shapeWidth(bodies[0])));
+  // Several bodies go by the length of all of them together, measured when the card is first opened: every new selection
+  // makes a new card, and measuring many bodies each time would hold the selecting up.
+  const measured = useRef(bodies.length < 2);
+  const toggleOpen = () => {
+    if (!measured.current) {
+      measured.current = true;
+      const together = boundsForShapes([...bodies]);
+      if (Number.isFinite(together.maxX - together.minX)) setDiameter(startDiameter(together.maxX - together.minX));
+    }
+    setOpen((current) => !current);
+  };
   const [inward, setInward] = useState(false);
   // An upright body keeps its height; its depth becomes the thickness (Discussion #2580).
   const [standing, setStanding] = useState(false);
@@ -13662,7 +13669,7 @@ function CylinderWrapCard({
         type="button"
         aria-expanded={open}
         aria-controls={`cylinder-wrap-${id}`}
-        onClick={() => setOpen((current) => !current)}
+        onClick={toggleOpen}
       >
         <span>{t("inspector.wrapCylinder")}</span>
         <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />

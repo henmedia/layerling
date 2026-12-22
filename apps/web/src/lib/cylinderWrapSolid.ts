@@ -1,5 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import type { CylinderWrapBender } from "@/lib/cylinderWrap";
+import { cutAcrossArc, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
 import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 
@@ -12,13 +12,19 @@ const TOLERANCE_PER_RADIUS = 1e-5;
 const MAX_VOLUME_CHANGE = 1e-3;
 
 /**
- * The triangles of a mesh as a flat list, without its shells of no more than `least` volume; all of them when no shell
- * has more. Counted here instead of with the kernel's decompose(), which builds a body for every shell: the layer of a
+ * A shell thinner than this in mm, twice its volume over its surface, is two skins back to back. They measure up to half
+ * a millionth of a millimetre: the kernel gives its points out rounded, and the two skins are not cut into the same triangles.
+ */
+const FLAT_SHELL_THICKNESS = 1e-5;
+/** The rounding of a point far from the middle, as a share of its distance: a flat shell out there looks thicker. */
+const POINT_ROUNDING = 2 ** -23;
+
+/**
+ * The triangles of a mesh as a flat list, without its flat shells; all of them when it has no other. Counted here instead of with the kernel's decompose(), which builds a body for every shell: the layer of a
  * lithophane with a finely gridded flat back leaves so many flat shells that this took minutes (Discussion #2976).
  */
 export function positionsWithoutFlatShells(
   mesh: { vertProperties: ArrayLike<number>; triVerts: ArrayLike<number>; numProp: number; mergeFromVert?: ArrayLike<number>; mergeToVert?: ArrayLike<number> },
-  least: number,
 ): number[] {
   const { vertProperties, triVerts, numProp } = mesh;
   const parent = new Int32Array(Math.floor(vertProperties.length / numProp));
@@ -45,7 +51,7 @@ export function positionsWithoutFlatShells(
   }
 
   // Each shell measured from a point of its own, so a thin one far from the axis is not lost in rounding.
-  const volumes = new Map<number, number>();
+  const shells = new Map<number, { volume: number; area: number; reach: number }>();
   for (let index = 0; index + 2 < triVerts.length; index += 3) {
     const shell = root(triVerts[index]);
     const o = shell * numProp;
@@ -55,10 +61,17 @@ export function positionsWithoutFlatShells(
     const ax = vertProperties[a] - vertProperties[o], ay = vertProperties[a + 1] - vertProperties[o + 1], az = vertProperties[a + 2] - vertProperties[o + 2];
     const bx = vertProperties[b] - vertProperties[o], by = vertProperties[b + 1] - vertProperties[o + 1], bz = vertProperties[b + 2] - vertProperties[o + 2];
     const cx = vertProperties[c] - vertProperties[o], cy = vertProperties[c + 1] - vertProperties[o + 1], cz = vertProperties[c + 2] - vertProperties[o + 2];
-    const part = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-    volumes.set(shell, (volumes.get(shell) ?? 0) + part);
+    let entry = shells.get(shell);
+    if (!entry) shells.set(shell, entry = { volume: 0, area: 0, reach: 0 });
+    entry.volume += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    entry.area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    entry.reach = Math.max(entry.reach, Math.abs(vertProperties[a]), Math.abs(vertProperties[a + 1]), Math.abs(vertProperties[a + 2]));
   }
-  const real = new Set([...volumes].filter(([, volume]) => Math.abs(volume) > least).map(([shell]) => shell));
+  const real = new Set([...shells]
+    .filter(([, { volume, area, reach }]) => Math.abs(volume) * 2 > area * Math.max(FLAT_SHELL_THICKNESS, reach * POINT_ROUNDING))
+    .map(([shell]) => shell));
   const positions: number[] = [];
   for (let index = 0; index < triVerts.length; index += 1) {
     if (real.size && !real.has(root(triVerts[index]))) continue;
@@ -85,6 +98,19 @@ function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: rea
     pieces += 1 + 2 * Math.max(0, Math.floor(Math.max(x1, x2, x3) / step) - Math.ceil(Math.min(x1, x2, x3) / step) + 1);
   }
   return pieces <= faces.length * FINE_MESH_GROWTH;
+}
+
+/** The corners of the kernel's mesh, each once, and its triangles. */
+function weldedMesh(solid: Solid) {
+  const { vertProperties, triVerts, numProp, mergeFromVert, mergeToVert } = solid.getMesh();
+  const same = new Map<number, number>();
+  for (let index = 0; index < (mergeFromVert?.length ?? 0); index += 1) same.set(mergeFromVert[index], mergeToVert[index]);
+  const vertices: CylinderWrapVec3[] = [];
+  for (let at = 0; at + 2 < vertProperties.length; at += numProp) vertices.push([vertProperties[at], vertProperties[at + 1], vertProperties[at + 2]]);
+  const corner = (index: number) => same.get(index) ?? index;
+  const faces: [number, number, number][] = [];
+  for (let at = 0; at + 2 < triVerts.length; at += 3) faces.push([corner(triVerts[at]), corner(triVerts[at + 1]), corner(triVerts[at + 2])]);
+  return { vertices, faces };
 }
 
 /**
@@ -114,8 +140,29 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       const merged = normalized.solid;
       const rawVolume = raw.volume();
       const flat = merged && merged !== raw && merged.status() === "NoError" && !merged.isEmpty() && rawVolume - merged.volume() > Math.abs(rawVolume) * 1e-9 ? merged : raw;
-      // Once around, the ends have to be joined, and an overlap in the body has to be cut away: only the kernel does that.
-      if (!fullCircle && flat === raw && fineForTriangleCut(vertices, faces, step)) return null;
+      // A point of a cut lies on it exactly, so neighbouring strips meet in the same places.
+      const snap = Math.min(1e-5, step * 1e-3);
+      const onCut = (x: number) => {
+        const cut = Math.round(x / step) * step;
+        return Math.abs(x - cut) < snap ? cut : x;
+      };
+      const tolerance = Math.min(MAX_TOLERANCE_MM, Math.max(0.1, innerRadius) * TOLERANCE_PER_RADIUS);
+
+      // Once around, the ends have to be joined, and an overlap in the body has to be cut away: only the strips do that.
+      if (!fullCircle && flat === raw && fineForTriangleCut(vertices, faces, step)) {
+        // The kernel's mesh, not the given one: it has joined corners that lie a hair apart, which the cut would leave open.
+        const fine = weldedMesh(raw);
+        for (const vertex of fine.vertices) vertex[0] = onCut(vertex[0]);
+        const pieces = cutAcrossArc(fine.vertices, fine.faces, step, first, last);
+        const cutMesh = keep(meshDataToManifoldMesh(runtime, { name: "wrapped", vertices: fine.vertices.map(bend), faces: pieces }));
+        cutMesh.tolerance = 0;
+        const cut = keep(runtime.Manifold.ofMesh(cutMesh));
+        if (cut.status() === "NoError" && !cut.isEmpty()) {
+          const light = keep(cut.simplify(tolerance));
+          const volume = cut.volume();
+          if (volume > 0 && light.status() === "NoError" && Math.abs(light.volume() - volume) <= volume * MAX_VOLUME_CHANGE) return positionsWithoutFlatShells(light.getMesh());
+        }
+      }
 
       const strips: Solid[] = [];
       const halve = (body: Solid, from: number, to: number) => {
@@ -133,11 +180,8 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       };
       halve(flat, first, last);
 
-      // A point of a cut lies on it exactly, so neighbouring strips meet in the same places.
-      const snap = Math.min(1e-5, step * 1e-3);
       const bent = strips.map((strip) => keep(strip.warp((point) => {
-        const cut = Math.round(point[0] / step) * step;
-        const [x, y, z] = bend([Math.abs(point[0] - cut) < snap ? cut : point[0], point[1], point[2]]);
+        const [x, y, z] = bend([onCut(point[0]), point[1], point[2]]);
         point[0] = x;
         point[1] = y;
         point[2] = z;
@@ -153,13 +197,13 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
         volume -= keep(head.intersect(tail)).volume();
       }
       const joined = keep(runtime.Manifold.union(bent));
-      const body = keep(joined.simplify(Math.min(MAX_TOLERANCE_MM, Math.max(0.1, innerRadius) * TOLERANCE_PER_RADIUS)));
+      const body = keep(joined.simplify(tolerance));
       if (body.status() !== "NoError" || body.isEmpty() || !(volume > 0) || Math.abs(body.volume() - volume) > volume * MAX_VOLUME_CHANGE) return null;
 
       // Joining the strips of a body with a hollow leaves flat shells without volume on the cuts, two skins back to back
-      // between the hollow and the outside: their edges then belong to four triangles. Only the shells with a volume
+      // between the hollow and the outside: their edges then belong to four triangles. Only the shells with a thickness
       // are given out, each as it is: a hollow is a shell of its own with a negative volume and has to stay one.
-      return positionsWithoutFlatShells(body.getMesh(), volume * 1e-9);
+      return positionsWithoutFlatShells(body.getMesh());
     } catch {
       return null;
     } finally {

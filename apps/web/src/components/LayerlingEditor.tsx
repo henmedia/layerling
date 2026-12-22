@@ -2916,7 +2916,7 @@ function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiame
 }
 
 /** From this many triangles on, wrapping takes long enough to say so first. */
-const WRAP_NOTICE_TRIANGLES = 50_000;
+const WRAP_NOTICE_TRIANGLES = 20_000;
 
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
@@ -19706,6 +19706,7 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  const wrapPendingRef = useRef(false);
   const wrapSelectionAroundCylinder = useCallback(async (diameter: number, inward: boolean, fullCircle = false, standing = false) => {
     if (!selectedShapes.length) {
       setNotice(t("status.selectOneToWrap"));
@@ -19713,18 +19714,25 @@ export function LayerlingEditor({
     }
     const refused = selectedShapes.find((shape) => !canWrapAroundCylinder(shape));
     if (refused) {
-      setNotice(bodyLocked(refused) ? bodyLockRefusalMessage([refused])
-        : refused.cylinderWrap ? t("status.alreadyWrapped")
-          : selectedShapes.length > 1 ? t("status.wrapNotThisOne", { name: displayShapeName(refused) }) : t("status.selectOneToWrap"));
+      const several = selectedShapes.length > 1;
+      const reason = bodyLocked(refused) ? bodyLockRefusalMessage([refused]) : refused.cylinderWrap ? t("status.alreadyWrapped") : null;
+      // Among several, say which one is in the way.
+      setNotice(reason ? (several ? `${displayShapeName(refused)}: ${reason}` : reason)
+        : several ? t("status.wrapNotThisOne", { name: displayShapeName(refused) }) : t("status.selectOneToWrap"));
       return;
     }
+    // A second click while the notice below is drawn: the first one is on its way.
+    if (wrapPendingRef.current) return;
     // Fine meshes take seconds, with the page standing still: say so first, and let that be drawn (Discussion #2976).
-    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? 0), 0) > WRAP_NOTICE_TRIANGLES) {
+    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? meshForShape(shape).faces.length), 0) > WRAP_NOTICE_TRIANGLES) {
       setNotice(t("status.wrapping"), true);
+      wrapPendingRef.current = true;
       await new Promise((resolve) => window.setTimeout(resolve, 60));
+      wrapPendingRef.current = false;
       const now = new Set(shapesRef.current);
       if (selectedShapes.some((shape) => !now.has(shape))) {
-        dismissNotice();
+        // Only this notice: what took the shapes away may have said something of its own.
+        if (noticeRef.current === t("status.wrapping")) dismissNotice();
         return;
       }
     }
@@ -25379,9 +25387,12 @@ export function LayerlingEditor({
 
       if (command.action === "wrap_around_cylinder") {
         // Several bodies together, around one axis (Discussion #2976): named by ids, or the selected ones.
-        const wrapIds = params.ids !== undefined ? mcpObjectIds(params.ids) : params.id === undefined && selectedIdsRef.current.length > 1 ? selectedIdsRef.current : null;
+        const givenId = params.id ?? undefined;
+        const givenIds = params.ids ?? undefined;
+        if (givenId !== undefined && givenIds !== undefined) throw new Error("Give id or ids, not both");
+        const wrapIds = givenIds !== undefined ? mcpObjectIds(givenIds) : givenId === undefined && selectedIdsRef.current.length > 1 ? selectedIdsRef.current : null;
         if (wrapIds && !wrapIds.length) throw new Error("ids must name at least one object");
-        const targets = (wrapIds ? [...new Set(wrapIds)] : [params.id]).map((id) => {
+        const targets = (wrapIds ? [...new Set(wrapIds)] : [givenId]).map((id) => {
           const target = mcpTargetShape(id);
           if (!target) throw new Error("Select the object to wrap, or name it by id");
           if (bodyLocked(target)) throw new Error(`Unlock the object before wrapping it: ${target.id}`);
@@ -25406,7 +25417,7 @@ export function LayerlingEditor({
         );
         // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
         const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
-        return wrapped.length > 1
+        return wrapIds
           ? { objects: wrapped.map((shape) => committedSummary(shape)), diameter: usedDiameter }
           : { object: committedSummary(wrapped[0]), diameter: usedDiameter };
       }

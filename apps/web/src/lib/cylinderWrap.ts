@@ -203,7 +203,7 @@ function wrapStandingBody(mesh: CylinderWrapInput, options: CylinderWrapOptions,
  * after plane, in the same order, without going over every face for each of up to 180 planes. The point
  * on an edge is made once per plane, so neighbouring faces share it.
  */
-function cutAcrossArc(vertices: CylinderWrapVec3[], faces: readonly [number, number, number][], step: number, first: number, last: number) {
+export function cutAcrossArc(vertices: CylinderWrapVec3[], faces: readonly [number, number, number][], step: number, first: number, last: number) {
   const edgePoints = new Map<string, number>();
   const result: [number, number, number][] = [];
   const pieces: Array<{ face: [number, number, number]; from: number }> = [];
