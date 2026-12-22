@@ -50,6 +50,22 @@ describe("the name of a part of a STEP file", () => {
   });
 });
 
+describe("the placed parts a STEP file gives no name", () => {
+  it("are read past comments, and not from the header or a comment", () => {
+    const unnamed = stepUnnamedInstances(`ISO-10303-21;
+HEADER;
+FILE_NAME('Bob's NEXT_ASSEMBLY_USAGE_OCCURRENCE(''5'',''5'')','',(''),(''),'','','');
+ENDSEC;
+DATA;
+#1=NEXT_ASSEMBLY_USAGE_OCCURRENCE(/* id */ '5', /* name */ '','',#5,#59,$);
+/* #3=NEXT_ASSEMBLY_USAGE_OCCURRENCE('7','7','',#5,#61,$); */
+#4=NEXT_ASSEMBLY_USAGE_OCCURRENCE('7' /* id */,
+  '','',#5,#62,$);
+ENDSEC;`);
+    expect([...unnamed]).toEqual(["5", "7"]);
+  });
+});
+
 describe("the colours of a STEP body's faces", () => {
   const file = (styled: string) => `DATA;
 #1=PRODUCT('Cap','Cap','',(#2));

@@ -54,6 +54,15 @@ function withoutComments(text: string) {
   return text.replace(/'(?:[^']|'')*'|\/\*[\s\S]*?\*\//g, (match) => (match.startsWith("'") ? match : " "));
 }
 
+/**
+ * The file's data without its comments. The header goes first: programs write a name like 'Bob's part' into it with its
+ * apostrophe not doubled, which would turn strings and statements round for the whole file (including comment stripping).
+ */
+function dataWithoutComments(text: string) {
+  const data = /ENDSEC\s*;(?:\s|\/\*[\s\S]*?\*\/)*DATA\b[^;]*;/i.exec(text);
+  return withoutComments(data ? text.slice(data.index + data[0].length) : text);
+}
+
 /** The body with every quoted text emptied, so a name such as 'Bracket #12' or 'A (left)' is not read as part of it. */
 function withoutStrings(body: string) {
   return body.replace(/'(?:[^']|'')*'/g, "''");
@@ -82,7 +91,7 @@ const INSTANCE = new RegExp(`NEXT_ASSEMBLY_USAGE_OCCURRENCE\\s*\\(\\s*${STRING}\
 export function stepUnnamedInstances(text: string): Set<string> {
   const unnamed = new Set<string>();
   const names = new Set<string>();
-  for (const [, id, name] of text.matchAll(INSTANCE)) {
+  for (const [, id, name] of dataWithoutComments(text).matchAll(INSTANCE)) {
     const given = unquoted(name ?? "").trim();
     if (given) names.add(given);
     else unnamed.add(unquoted(id).trim());
@@ -110,10 +119,7 @@ export function stepColors(text: string): StepColors {
   // Uncolored STEP files have no STYLED_ITEM / OVER_RIDING_STYLED_ITEM at all: skip parsing every entity in the file.
   if (!/STYLED_ITEM\s*\(/i.test(text)) return result;
 
-  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
-  // turn strings and statements round for the whole file (including comment stripping).
-  const data = /ENDSEC\s*;(?:\s|\/\*[\s\S]*?\*\/)*DATA\b[^;]*;/i.exec(text);
-  const cleaned = withoutComments(data ? text.slice(data.index + data[0].length) : text);
+  const cleaned = dataWithoutComments(text);
   const entities = new Map<number, string>();
   const styledBodies: string[] = [];
   const overridingStyledBodies: string[] = [];
