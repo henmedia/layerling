@@ -109,6 +109,8 @@ export type LayerlingMcpShapeSummary = {
   fan?: WorkplaneShape["fan"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
+  /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
+  toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
@@ -439,9 +441,12 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
 /**
  * Validates `make_lid` parameters while preserving `normalizeLidOptions` numeric-string coercion.
  */
+const MCP_LID_SPLITS = ["none", "each", "custom", "doors"] as const;
+
 export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
   mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
-  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"], { allowNumericString: true });
+  mcpCheckEnum(params.split, MCP_LID_SPLITS, "split", { caseInsensitive: true });
+  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall", "gasketWidth", "gasketDepth", "gasketRise"], { allowNumericString: true });
   mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
   mcpCheckFiniteNumbers(
     params,

@@ -22,12 +22,22 @@ export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" 
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
 
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"];
+/** Brick types offered for creating and switching shapes in the UI and MCP. */
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps"];
 
 /**
- * The parts that turn and join, for the pin-hole bricks: a cross axle, a pin, a gear, a wheel, a beam with pin holes and
- * a crank. They have no studs and no hollow; a gear and a wheel are as wide as they are long, an axle, a pin, a beam and
- * a crank one stud.
+ * Legacy types taken out of the library and create lists (Discussion #1865), kept readable and buildable so designs
+ * saved before 1.211.0 open, render, export and resize exactly as before.
+ */
+export const BRICK_LEGACY_TYPES: readonly BrickType[] = ["axle", "pin", "beam", "crank"];
+
+/** All brick types accepted when reading saved designs (offered types plus legacy types). */
+export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"];
+
+/**
+ * The parts that turn and join, for the pin-hole bricks: a gear and a wheel (offered), plus the legacy cross axle, pin,
+ * beam with pin holes and crank kept for saved designs (Discussion #1865). They have no studs and no hollow; a gear and
+ * a wheel are as wide as they are long, an axle, a pin, a beam and a crank one stud.
  */
 export type BrickMotionType = "axle" | "pin" | "gear" | "wheel" | "beam" | "crank";
 export function brickIsMotionPart(type: BrickType): type is BrickMotionType {
@@ -127,7 +137,7 @@ export function normalizeBrickNumber(key: BrickNumberKey, value: unknown): numbe
 }
 
 export function normalizeBrickType(value: unknown): BrickType {
-  return BRICK_TYPES.includes(value as BrickType) ? (value as BrickType) : BRICK_DEFAULTS.brickType;
+  return BRICK_ALL_TYPES.includes(value as BrickType) ? (value as BrickType) : BRICK_DEFAULTS.brickType;
 }
 
 export function normalizeBrickStuds(value: unknown): BrickStuds {
@@ -696,17 +706,11 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-fence", preset: { brickType: "fence", brickLength: 4, brickWidth: 1, brickPlates: 3 }, color: "#7a5a3a" },
   { id: "brick-gutter", preset: { brickType: "gutter", brickLength: 4, brickWidth: 1, brickPlates: 2 }, color: "#7a7f85" },
   { id: "brick-steps", preset: { brickType: "steps", brickLength: 2, brickWidth: 3, brickPlates: 9 }, color: "#c9b48a" },
-  // Axles, pins, gears and wheels, for the pin-hole bricks.
-  { id: "brick-axle", preset: { brickType: "axle", brickLength: 4 }, color: "#3a3d42" },
-  { id: "brick-axleLong", preset: { brickType: "axle", brickLength: 8 }, color: "#3a3d42" },
-  { id: "brick-pin", preset: { brickType: "pin", brickLength: 2 }, color: "#3a3d42" },
+  // Gears and wheels, for an axle of one's own, and a plate with axle holes.
   { id: "brick-gear", preset: { brickType: "gear", brickLength: 2, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-gearMedium", preset: { brickType: "gear", brickLength: 3, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-gearLarge", preset: { brickType: "gear", brickLength: 5, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-wheel", preset: { brickType: "wheel", brickLength: 3, brickPlates: 3 }, color: "#3a3d42" },
-  { id: "brick-beam", preset: { brickType: "beam", brickLength: 5 }, color: "#3a3d42" },
-  { id: "brick-beamLong", preset: { brickType: "beam", brickLength: 9 }, color: "#3a3d42" },
-  { id: "brick-crank", preset: { brickType: "crank", brickLength: 3, brickPlates: 2 }, color: "#7a7f85" },
   { id: "brick-axleHole", preset: { brickType: "axleHole", brickLength: 2, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
   // Hinges: two of the same plate, one turned round, on a piece of filament.
   { id: "brick-hinge", preset: { brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 }, color: "#7a7f85" },

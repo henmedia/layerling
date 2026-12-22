@@ -51,12 +51,15 @@ export async function energyChainShape(input: EnergyChainSettings, plate: { widt
   const layout = energyChainLayout(spec, settings.links, settings.ends, pieces.hulls, plate);
   const placed = layout.placements.map((place) => placedChainPiece(spec, pieces.meshes[place.piece], place));
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let maxLen = 0;
   for (const positions of placed) {
+    if (positions.length > maxLen) maxLen = positions.length;
     for (let i = 0; i < positions.length; i += 3) {
-      minX = Math.min(minX, positions[i]);
-      maxX = Math.max(maxX, positions[i]);
-      minY = Math.min(minY, positions[i + 1]);
-      maxY = Math.max(maxY, positions[i + 1]);
+      const x = positions[i], y = positions[i + 1];
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
     }
   }
   const midX = (minX + maxX) / 2;
@@ -64,16 +67,18 @@ export async function energyChainShape(input: EnergyChainSettings, plate: { widt
   const names: Record<Exclude<ChainPieceKind, "link">, string> = { start: t("energyChain.startPiece"), end: t("energyChain.endPiece"), door: t("energyChain.door") };
   let linkNumber = 0;
   let doorNumber = 0;
+  // Reuse one scratch typed buffer across all pieces instead of allocating a boxed number[] per link.
+  const worldBuf = new Float64Array(maxLen);
   const parts = layout.placements.map((place, index) => {
     const source = placed[index];
-    const world = new Array<number>(source.length);
-    for (let i = 0; i < source.length; i += 3) {
-      world[i] = source[i] - midX;
-      world[i + 1] = source[i + 2];
-      world[i + 2] = -(source[i + 1] - midY);
+    const len = source.length;
+    for (let i = 0; i < len; i += 3) {
+      worldBuf[i] = source[i] - midX;
+      worldBuf[i + 1] = source[i + 2];
+      worldBuf[i + 2] = -(source[i + 1] - midY);
     }
     const name = place.piece === "link" ? t("energyChain.link", { number: ++linkNumber }) : place.piece === "door" ? `${names.door} ${++doorNumber}` : names[place.piece];
-    const part = clearanceMeshShape(createLocalId("chain-part"), name, place.piece === "link" ? CHAIN_COLOR : END_COLOR, world);
+    const part = clearanceMeshShape(createLocalId("chain-part"), name, place.piece === "link" ? CHAIN_COLOR : END_COLOR, worldBuf.subarray(0, len));
     if (!part) throw new Error(t("energyChain.failed"));
     const energyChainPart: EnergyChainPartRef = {
       settings,

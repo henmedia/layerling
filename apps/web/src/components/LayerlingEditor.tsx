@@ -74,7 +74,7 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -150,7 +150,7 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
-import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
@@ -606,6 +606,90 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
 /** A surface texture made on a body and not committed yet: the textured body, the gold of its cracks and what the status line says. */
 type SurfaceTextureMade = { textured: WorkplaneShape; gold: WorkplaneShape | null; message: string };
 type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
+type LidLooseRole = "hinge-pin" | "hinge-plugs" | "latch" | "tether" | "gasket";
+const LID_LOOSE_ROLE_RE = /-(hinge-pin|hinge-plugs|latch|tether|gasket)(?=-|$)/g;
+
+/** Which loose part of a lid an id names, from the suffixes `lidShapes` gives them; null for custom or older ids. */
+export function lidLoosePartRole(id: string): LidLooseRole | null {
+  let found: LidLooseRole | null = null;
+  for (const match of id.matchAll(LID_LOOSE_ROLE_RE)) {
+    const token = match[1] as LidLooseRole;
+    if (token === "gasket" && /^-?(groove|rim)(?=-|$)/.test(id.slice((match.index ?? 0) + match[0].length))) continue;
+    found = token;
+  }
+  return found;
+}
+
+/**
+ * Matches a remade lid's loose parts to the previous lid's loose-part ids by role first so adding or removing a
+ * pin, plugs, clips, tether or gasket beside another loose part never swaps their ids. Old ids with no known role
+ * still match unmatched parts in order as a legacy fallback.
+ */
+export function remadeLidLoosePartIds(loose: readonly WorkplaneShape[], oldPartIds: readonly string[] | undefined): Map<string, string> {
+  const previous = oldPartIds ?? [];
+  const used = new Set<number>();
+  const ids = new Map<string, string>();
+  const oldRoles = previous.map(lidLoosePartRole);
+  for (const part of loose) {
+    const role = lidLoosePartRole(part.id);
+    if (!role) continue;
+    const match = oldRoles.findIndex((candidate, index) => !used.has(index) && candidate === role);
+    if (match >= 0) {
+      used.add(match);
+      ids.set(part.id, previous[match]);
+    }
+  }
+  for (const part of loose) {
+    if (ids.has(part.id)) continue;
+    const role = lidLoosePartRole(part.id);
+    const fallback = oldRoles.findIndex((candidate, index) => !used.has(index) && (candidate === null || candidate === role));
+    if (fallback >= 0) {
+      used.add(fallback);
+      ids.set(part.id, previous[fallback]);
+    } else {
+      ids.set(part.id, part.id);
+    }
+  }
+  return ids;
+}
+
+/** Whether a lid's effective options turn the lid 180° with its hinge (matching `makeLid` and `lidPanelAsk`). */
+export function remadeLidTurns(given: Partial<Record<keyof LidOptions, unknown>>): boolean {
+  const asked = lidPanelAsk(normalizeLidOptions(given));
+  return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
+}
+
+function lidFootprintsOverlapXZ(
+  a: { minX: number; maxX: number; minZ: number; maxZ: number },
+  b: { minX: number; maxX: number; minZ: number; maxZ: number },
+) {
+  return a.minX < b.maxX - 1e-3 && a.maxX > b.minX + 1e-3 && a.minZ < b.maxZ - 1e-3 && a.maxZ > b.minZ + 1e-3;
+}
+
+/**
+ * Places a remade lid's loose parts: parts printed on the box (`onBox`) stay on the box, other parts turn around the
+ * lid's centre with any manual yaw difference, and a gasket ring stays beyond the lid (`shifted`) whenever turning it
+ * around the lid would swing it onto the box (matching `makeLid`'s exemption for `gasket.ring`).
+ */
+export function remadeLidLooseParts(
+  planned: readonly WorkplaneShape[],
+  shifted: readonly WorkplaneShape[],
+  onBox: ReadonlySet<string>,
+  place: { x: number; z: number },
+  deltaDegrees: number,
+  boxBounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null,
+): WorkplaneShape[] {
+  const turned = Math.abs(deltaDegrees % 360) > 1e-9 ? lidPartsTurned(shifted, { x: place.x, z: place.z }, deltaDegrees) : [...shifted];
+  return turned.map((part, index) => {
+    if (onBox.has(part.id)) return { ...planned[index], id: part.id };
+    if (boxBounds && lidLoosePartRole(planned[index].id) === "gasket"
+      && lidFootprintsOverlapXZ(shapeBedFootprint(part), boxBounds)
+      && !lidFootprintsOverlapXZ(shapeBedFootprint(shifted[index]), boxBounds)) {
+      return shifted[index];
+    }
+    return part;
+  });
+}
 
 type WithoutRequestId<T> = T extends unknown ? Omit<T, "requestId"> : never;
 type CadModifierWorkerPayload = WithoutRequestId<CadModifierWorkerRequest>;
@@ -2958,8 +3042,9 @@ const importedPartCounts = new WeakMap<object, number>();
 // fonts or the kernel arrived it stands in for itself.
 const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: string }> = [];
 
-function builtPartFontState(shape: WorkplaneShape) {
-  return shape.kind === "text" ? `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}` : "";
+export function builtPartFontState(shape: WorkplaneShape) {
+  if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  return shape.kind === "pictureFrame" ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
 }
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */
@@ -3887,6 +3972,8 @@ export function LayerlingEditor({
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
   const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
+  // The tool insert the window was opened again for from its properties panel (Discussion #2427); null makes a new one.
+  const [toolInsertEditId, setToolInsertEditId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -5311,6 +5398,7 @@ export function LayerlingEditor({
     if (asset.id === toolInsertAsset.id) {
       setIconTagPanelOpen(false);
       setQrCodePanelOpen(false);
+      setToolInsertEditId(null);
       setToolInsertPanelOpen(true);
       return;
     }
@@ -8980,6 +9068,7 @@ export function LayerlingEditor({
       if (asset.id === toolInsertAsset.id) {
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
+        setToolInsertEditId(null);
         setToolInsertPanelOpen(true);
         return;
       }
@@ -10848,7 +10937,10 @@ export function LayerlingEditor({
         const fitNote = fitted?.status === "done" && fitted.cut > 0
           ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors, workspaceSettingsRef.current)}`
           // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
-          : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+          : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}`
+          // Connectors chosen, but every piece fit the plate: nothing was cut, so there are none, and the note says why
+          // (they go only into the cuts that make a piece fit, never between two colours; Discussion #2833).
+          : fitted?.status === "done" && session.connectors.kind !== "none" ? ` ${t("status.splitColorsNoCuts")}` : "";
         commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
         return;
       }
@@ -12424,7 +12516,7 @@ export function LayerlingEditor({
     // screwed on or in, a bayonet's slots or a slide-in lid's tongues; nor a stacking top's foot and tray.
     // Nor the holes for screws in the corners, which go through the plate (Discussion #1938).
     // Nor lids split over the compartments, which the exact lid would make one.
-    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options) || options.split !== "none") return null;
+    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options) || options.split !== "none") return null;
     const pocketDepth = magnetPocketDepth(options);
     const request: CadLidRequest = {
       type: options.type,
@@ -12576,7 +12668,7 @@ export function LayerlingEditor({
     const options = normalizeLidOptions(given, lidDefaults(getPrinterPlay()));
     // The pockets, the hinge's knuckles, the click bumps' dimples, a finger notch, a screw lid's thread (outside or in the
     // opening) a bayonet's lugs and a slide-in lid's grooves go into the body, so it must be free to change and one body.
-    const changesBody = options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps || options.handle === "notch" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options);
+    const changesBody = options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "notch" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options);
     if (changesBody && targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     if (changesBody && targets.some((shape) => shape.groupOperation === "bundle")) return fail(t("lid.error.magnetsBundle"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
@@ -12599,8 +12691,8 @@ export function LayerlingEditor({
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
-    // the pockets were closed: they are no openings for its lip to go into.
-    const replacesCorners = options.magnets || options.cornerScrews;
+    // the pockets were closed: they are no openings for its lip to go into. A gasket's groove goes the same way.
+    const replacesCorners = options.magnets || options.cornerScrews || options.gasket;
     const rebuildGroup = rebuildStretchedGroupRef.current;
     const withoutCorners = rebuildGroup ? await lidTargetsWithoutCorners(targets, replacesCorners ? "all" : "pockets", rebuildGroup) : { targets };
     if ("failure" in withoutCorners) return fail(withoutCorners.failure);
@@ -12713,12 +12805,18 @@ export function LayerlingEditor({
       ...(result.grip ? [t("status.lidGrip", { count: result.grip.count, width: lidLen(result.grip.width), depth: lidLen(result.grip.depth) })] : []),
       ...(labelled ? [t(options.labelSide === "inside" && !options.stackTop ? "status.lidLabelsInside" : "status.lidLabelsOutside", { count: labelled })] : []),
       // Split over the compartments: how many lids, and with hinges that one pin goes through them all.
-      ...(result.lids && result.lids > 1 ? [t(hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
+      // Double doors (Discussion #2907): two lids, each with its own hinge and pin on its side.
+      ...(result.lids && result.lids > 1 ? [t(options.split === "doors" ? "status.lidDoors" : hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
     ];
+    const gasket = result.gasket;
+    if (gasket) {
+      extras.push(t("status.lidGasket", { width: lidLen2(gasket.width), height: lidLen2(gasket.height) }));
+      if (gasket.rim) extras.push(t("status.lidGasketRim"));
+    }
     const withExtras = (message: string) => [message, ...extras].join(" ");
     const handle = result.handle?.style ?? "none";
     // The click bumps' dimples and the finger notch are cut into the body as the magnets' pockets are.
-    const bodyCuts = [...(result.clickBumps ? [result.clickBumps.dimples] : []), ...(result.handle?.notch ? [result.handle.notch] : [])];
+    const bodyCuts = [...(result.clickBumps ? [result.clickBumps.dimples] : []), ...(result.handle?.notch ? [result.handle.notch] : []), ...(gasket ? [gasket.groove] : [])];
     const millimetres = (value: number) => lidLen(value);
     const screwAnswer = screw ? {
       pitch: screw.pitch, turns: Math.round(screw.turns * 1000) / 1000, depth: Math.round(screw.depth * 1000) / 1000, diameter: Math.round(screw.diameter * 1000) / 1000,
@@ -12799,7 +12897,7 @@ export function LayerlingEditor({
     // A lone box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464); a box taken out of an old lid group keeps its own;
     // of several bodies each keeps its own inside the group, and one lid group whose magnets are remade keeps its own. Pins shared by a selection named the old ids: they go.
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole && bodyTargets[0].id === targets[0].id;
-    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
@@ -12860,13 +12958,14 @@ export function LayerlingEditor({
         ? t(posts.length ? "status.lidMadeMagnetsPosts" : "status.lidMadeMagnets", { type, count: magnetCount })
         : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
-    let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
+    let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : []), ...(gasket ? [gasket.ring] : [])];
     // Latches' bolts, bars and levers are printed on the box, not beside the lid (PR #2340).
     const onBox = new Set(latch?.clips && lidLatchOnBox(latch.style) ? [latch.clips.id] : []);
     // A lid hinged at the back or the front turned half round with what is printed on it or beside it (Discussion #2308),
-    // so its hinge lies on the same side as the box's; a stacking top prints upright and is not turned.
+    // so its hinge lies on the same side as the box's; a stacking top prints upright and is not turned. A gasket lies
+    // beyond the lid and stays there: turned with it, it would come to lie on the box.
     if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
-      ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id)));
+      ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id) || part.id === gasket?.ring.id));
     }
     lid = linked(lid, body, loose);
     if (into) into({ body, lid, loose, onBox: [...onBox], message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
@@ -12877,7 +12976,7 @@ export function LayerlingEditor({
       let said = withClosedHolesNote(withExtras(message), grouped.closedHoles);
       // Posts for the magnets now stand in the box's corners, or the lid's lip goes deeper than an ordinary one: the box's
       // loose insert is cut again, clear of them.
-      if ((posts.length || options.depth > LID_DEFAULTS.depth) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
+      if ((posts.length || gasket?.rim || options.depth > LID_DEFAULTS.depth) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
         const again = await withInsertRemade(list, { ...targets[0], id: body.id });
         if (changed()) return fail(t("lid.error.changed"));
         if (again.insert === "remade") {
@@ -12904,6 +13003,10 @@ export function LayerlingEditor({
       ...(tether ? { tether: { partId: tether.part.id, strap: tether.strap, neckRing: Math.round(tether.neckRing * 1000) / 1000, capRing: Math.round(tether.capRing * 1000) / 1000 } } : {}),
       ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}),
       ...(gripAnswer ? { grip: gripAnswer } : {}),
+      ...(gasket ? { gasket: {
+        ringId: gasket.ring.id, ringWidth: Math.round(gasket.width * 1000) / 1000, ringHeight: Math.round(gasket.height * 1000) / 1000, ringLength: Math.round(gasket.length * 10) / 10,
+        grooveWidth: options.gasketWidth, grooveDepth: options.gasketDepth, rimThickened: Math.round(gasket.added * 100) / 100,
+      } } : {}),
       ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}) } } : {}),
     };
   }, [commitShapes, exactLid, lidGeometryTargets, selectedShapes, withInsertRemade]);
@@ -12950,27 +13053,24 @@ export function LayerlingEditor({
         continue;
       }
       // Where the old lid lies, turned as it was turned; after a resize, beside the box again where the box now stands there.
-      const place = lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boundsForShapes([body]), how.clear === true);
+      const boxBounds = boundsForShapes([body]);
+      const place = lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boxBounds, how.clear === true);
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
-      // The loose parts take the old ones' ids, so what Make lid answers names them as they are in the design.
-      const ids = new Map(plan.loose.map((part, index) => [part.id, link.parts?.[index] ?? part.id]));
+      // The loose parts take the old ones' ids by role, so adding or removing a pin/clips/gasket never swaps ids.
+      const ids = remadeLidLoosePartIds(plan.loose, link.parts);
       const onBox = new Set(plan.onBox.map((id) => ids.get(id) ?? id));
       const shifted = plan.loose.map((part) => ({ ...part, id: ids.get(part.id) ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
       // Only a turn made by hand carries over (PR #2340): where the old lid was turned half round with its hinge and the
       // new one is not, or the other way round (Discussion #2308), the old one's turn is taken with that half turn undone
       // or added, as the new lid already is turned with its hinge or not.
-      const turns = (given: Partial<Record<keyof LidOptions, unknown>>) => {
-        const asked = normalizeLidOptions(given);
-        return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
-      };
-      const facing = turns(link.options) !== turns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
+      const facing = remadeLidTurns(link.options) !== remadeLidTurns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
       // The lid takes that turn: where it differs from the new one's only about the vertical, its loose parts beside it
-      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box.
+      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box, and a gasket ring stays
+      // beyond the lid when turning would land it on the box.
       const aboutVertical = Math.abs((facing.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((facing.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
-      const turned = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (facing.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
-      const loose = turned.map((part, index) => (onBox.has(part.id) ? { ...plan.loose[index], id: part.id } : part));
+      const loose = remadeLidLooseParts(plan.loose, shifted, onBox, place, aboutVertical ? (facing.rotation ?? 0) - (plan.lid.rotation ?? 0) : 0, boxBounds);
       const lid: WorkplaneShape = canonicalizeShape(carryPreservedShapeMetadata(old, {
         ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
@@ -13059,6 +13159,7 @@ export function LayerlingEditor({
       ...(made.hinge ? { hinge: { ...made.hinge, pinId: id(made.hinge.pinId) ?? null, plugsId: id(made.hinge.plugsId) ?? null } } : {}),
       ...(made.latches?.clipsId ? { latches: { ...made.latches, clipsId: id(made.latches.clipsId)! } } : {}),
       ...(made.tether ? { tether: { ...made.tether, partId: id(made.tether.partId)! } } : {}),
+      ...(made.gasket ? { gasket: { ...made.gasket, ringId: id(made.gasket.ringId)! } } : {}),
     };
   }, [commitShapes, makeLid, withPartsRemade]);
 
@@ -13177,7 +13278,7 @@ export function LayerlingEditor({
           // box with a loose insert taken with its dividers fixed.
           const asked = normalizeLidOptions(options, lidDefaults(getPrinterPlay()));
           const rebuildGroup = rebuildStretchedGroupRef.current;
-          const without = rebuildGroup ? await lidTargetsWithoutCorners(targets, asked.magnets || asked.cornerScrews ? "all" : "pockets", rebuildGroup) : { targets };
+          const without = rebuildGroup ? await lidTargetsWithoutCorners(targets, asked.magnets || asked.cornerScrews || asked.gasket ? "all" : "pockets", rebuildGroup) : { targets };
           if (stop()) return;
           if ("failure" in without) return done(null, without.failure);
           const geometry = await lidGeometryTargets(without.targets);
@@ -13189,7 +13290,7 @@ export function LayerlingEditor({
             if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return done(parts, null);
             const clips = result.latch?.clips && lidLatchOnBox(result.latch.style) ? result.latch.clips : null;
             const beside = parts.filter((part) => part.role === "loose").map((part) => part.shape);
-            const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips);
+            const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips || shape === result.gasket?.ring);
             let next = 0;
             return done(parts.map((part) => part.role === "lid" ? { ...part, shape: turned.lid } : part.role === "loose" ? { ...part, shape: turned.loose[next++] } : part), null);
           }
@@ -20112,6 +20213,7 @@ export function LayerlingEditor({
       toolInsertCreateRunRef.current += 1;
       toolInsertAbortRef.current?.abort();
       toolInsertAbortRef.current = null;
+      setToolInsertEditId(null);
     }
   }, [toolInsertPanelOpen]);
   useEffect(() => () => {
@@ -20163,7 +20265,65 @@ export function LayerlingEditor({
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
+    return shape.id;
   }, [commitShapes, ontoActivePlate]);
+
+  /**
+   * The tool insert window's button when it was opened again for an insert (Discussion #2427): the insert made anew with
+   * the settings and pockets as they are now, where the old one stands. If the insert was changed or removed meanwhile,
+   * nothing is replaced and the window says so.
+   */
+  const updateToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
+    const current = toolInsertEditId ? shapesRef.current.find((shape) => shape.id === toolInsertEditId) : undefined;
+    if (!current || !toolInsertOf(current)) throw new Error(t("toolInsert.editGone"));
+    if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const run = ++toolInsertCreateRunRef.current;
+    toolInsertAbortRef.current?.abort();
+    const controller = new AbortController();
+    toolInsertAbortRef.current = controller;
+    let next: WorkplaneShape;
+    try {
+      next = await regeneratedToolInsertShape(current, outline, settings, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted || toolInsertCreateRunRef.current !== run) return;
+      throw error;
+    } finally {
+      if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
+    }
+    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    const target = shapesRef.current.find((shape) => shape.id === current.id);
+    if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
+    if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"))) return;
+    setToolInsertPanelOpen(false);
+    return next.id;
+  }, [commitShapes, toolInsertEditId]);
+
+  // The insert the window is open for, as it was made; null for a new one.
+  const toolInsertEditing = useMemo(() => {
+    if (!toolInsertPanelOpen || !toolInsertEditId) return null;
+    const record = toolInsertOf(shapes.find((shape) => shape.id === toolInsertEditId));
+    return record ? { id: toolInsertEditId, record } : null;
+  }, [shapes, toolInsertEditId, toolInsertPanelOpen]);
+
+  // The tool insert card in the properties panel: "Change settings" opens the window again for the selected insert.
+  const toolInsertControls = useMemo(() => {
+    const record = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? toolInsertOf(selectedShape) : null;
+    if (!record || !selectedShape) return null;
+    const id = selectedShape.id;
+    return {
+      settings: record.settings,
+      pockets: record.pockets.rings.length,
+      onEdit: () => {
+        setIconTagPanelOpen(false);
+        setQrCodePanelOpen(false);
+        setToolInsertEditId(id);
+        setToolInsertPanelOpen(true);
+      },
+    };
+  }, [selectedShape, selectedShapes.length]);
 
   /** The QR code card's "Make again": the selected code with a new text, where it stood and as wide as it is. */
   const regenerateSelectedQrCode = useCallback(async (text: string) => {
@@ -23304,7 +23464,7 @@ export function LayerlingEditor({
           strokes: strokes.length,
           colors: paintColors(painted),
           skipped,
-          ...(laid ? { cut: laid.cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), paintedFaces: laid.colors.filter(Boolean).length } : {}),
+          ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length } : {}),
         };
       }
 
@@ -23880,6 +24040,7 @@ export function LayerlingEditor({
         for (const [key, min, max] of ranges) if (params[key] !== undefined && !inRange(params[key], min, max)) throw new Error(`${key} must be ${min} to ${max}`);
         if (params.base !== undefined && params.base !== "box" && params.base !== "gridfinity") throw new Error("base must be box or gridfinity");
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
+        if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
         const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
@@ -23929,6 +24090,7 @@ export function LayerlingEditor({
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
+          ...(params.magnets === true ? { magnets: true } : {}),
         });
         const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
         const plan = toolInsertPlan(draft, outline.box);
@@ -24501,6 +24663,10 @@ export function LayerlingEditor({
             sliderPlay: params.sliderPlay,
             latchLabel: params.latchLabel,
             stackTop: params.stackTop,
+            gasket: params.gasket,
+            gasketWidth: params.gasketWidth,
+            gasketDepth: params.gasketDepth,
+            gasketRise: params.gasketRise,
             leaveOpenings: params.leaveOpenings,
             centreOnPlate: params.centreOnPlate,
             labelSide: params.labelSide,
@@ -24562,6 +24728,11 @@ export function LayerlingEditor({
           ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}),
           ...("grip" in result && result.grip ? { grip: result.grip } : {}),
           ...("slide" in result && result.slide ? { slide: result.slide } : {}),
+          ...("gasket" in result && result.gasket ? { gasket: (() => {
+            const { ringId, ...measures } = result.gasket;
+            const ring = currentShapes().find((shape) => shape.id === ringId);
+            return { part: ring ? mcpShapeSummary(ring) : { id: ringId }, ...measures };
+          })() } : {}),
           ...fitted,
         };
       }
@@ -25245,7 +25416,8 @@ export function LayerlingEditor({
           const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
           const fitNote = plate && fitted?.status === "done" && fitted.cut > 0
             ? ` ${splitFitNotice(madeParts, plate.bed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), connectors, fitted.connectors, workspaceSettingsRef.current)}`
-            : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+            : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}`
+            : fitted?.status === "done" && connectors.kind !== "none" ? ` ${t("status.splitColorsNoCuts")}` : "";
           commitShapes(replaceInFolders(currentShapes(), replacements), madeParts.map((shape) => shape.id), `${t("status.splitColorsDone", { count: made.parts.length })}${fine}${fitNote}`);
           const overBed = plate ? splitFitPiecesOverBed(madeParts, plate.bed) : [];
           return {
@@ -25262,6 +25434,8 @@ export function LayerlingEditor({
               allFit: overBed.length === 0,
               ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
               ...(fitted.cut > 0 ? connectorAnswer(fitted.connectors) : {}),
+              // Connectors asked for, but no piece needed a cut: say why there are none (Discussion #2833).
+              ...(fitted.cut === 0 && !fitted.unfit.length && connectors.kind !== "none" ? { connectorsNote: "Every piece fits the plate, so nothing was cut and no connectors were made: connectors go only into the cuts that make a piece fit the plate, never between two colours." } : {}),
             } : {}),
             objects: madeParts.map(committedSummary),
           };
@@ -30659,6 +30833,7 @@ export function LayerlingEditor({
           fan={historyViewState ? null : fanControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           energyChain={historyViewState ? null : energyChainControls}
+          toolInsert={historyViewState ? null : toolInsertControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}
@@ -31115,7 +31290,7 @@ export function LayerlingEditor({
           settings={paintTool.settings}
           colors={paintPalette}
           strokes={selectedShape.paint?.length ?? 0}
-          wholeFaces={Boolean(loadedManifoldRuntime() && selectedShape.paint?.some((stroke) => stroke.mode !== "fill") && paintedBodyMesh(selectedShape)?.cut === false)}
+          wholeFaces={Boolean(loadedManifoldRuntime() && selectedShape.paint?.some(paintStrokeCuts) && paintedBodyMesh(selectedShape)?.cut === false)}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
           onClear={clearPaint}
@@ -31680,7 +31855,15 @@ export function LayerlingEditor({
         <QrCodePanel onClose={() => setQrCodePanelOpen(false)} onCreate={createQrCode} />
       ) : null}
       {toolInsertPanelOpen && !historyViewState ? (
-        <ToolInsertPanel workspace={workspaceSettings} onClose={() => setToolInsertPanelOpen(false)} onCreate={createToolInsert} />
+        <ToolInsertPanel
+          // A new window for another insert, so nothing of the last one is left in it.
+          key={toolInsertEditId ?? "new"}
+          workspace={workspaceSettings}
+          projectId={projectId ?? null}
+          editing={toolInsertEditing}
+          onClose={() => setToolInsertPanelOpen(false)}
+          onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
+        />
       ) : null}
       {topPanel ? (
         <TopActionPanel

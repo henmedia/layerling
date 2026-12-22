@@ -264,6 +264,8 @@ Under {{ui:toolInsert.base}} velger du hva innsatsen skal brukes til:
 
 Linjen under innstillingene viser den ferdige størrelsen. Knappen {{ui:toolInsert.ok}} setter innsatsen midt på utskriftsplaten som en gruppe av innsatsen og hullene: åpne gruppen for å gjøre én enkelt lomme dypere, flytte et fingergrep eller endre innsatsen. Før du skriver ut en stor innsats, bør du sjekke ett mål i visningen mot det virkelige verktøyet.
 
+Med {{ui:toolInsert.base.gridfinity}} gir {{ui:toolInsert.magnets}} boksen de vanlige hullene for magneter på 6 × 2 mm under føttene, så den holder seg på en bunnplate med magneter. For å endre en ferdig innsats velger du den og klikker {{ui:toolInsert.edit}} i egenskapspanelet: vinduet åpnes igjen med innstillingene og lommene den ble laget med, og {{ui:toolInsert.update}} lager den på nytt der den står. Så lenge editoren er åpen, er bildet fortsatt for hånden og alt kan endres; i et prosjekt som åpnes igjen er bare lommene lagret, så {{ui:toolInsert.clearance}} og {{ui:toolInsert.smoothing}} blir som de var til du velger bildet igjen.
+
 ## Wall-System
 
 Passer til IKEA Skådis-hullplater: spor på 5 × 15 mm i et 40 mm rutenett, plater på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.

@@ -264,6 +264,8 @@ Kohdassa {{ui:toolInsert.base}} valitset, mihin sisäosa tulee:
 
 Asetusten alla oleva rivi kertoo valmiin koon. Painike {{ui:toolInsert.ok}} asettaa sisäosan tulostusalustan keskelle ryhmänä, jossa ovat kaukalo ja sen reiät: avaa ryhmä, jos haluat syventää yksittäistä taskua, siirtää sormikoloa tai muuttaa kaukaloa. Ennen kuin tulostat suuren sisäosan, tarkista yksi mitta näkymästä oikeaa työkalua vasten.
 
+Kun valittuna on {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} tekee laatikon jalkojen alle tavalliset reiät 6 × 2 mm:n magneeteille, jotta se pysyy magneetillisella pohjalevyllä. Muuttaaksesi valmista sisäosaa valitse se ja napsauta ominaisuuspaneelissa {{ui:toolInsert.edit}}: ikkuna avautuu uudelleen niillä asetuksilla ja taskuilla, joilla se tehtiin, ja {{ui:toolInsert.update}} tekee sen uudelleen paikallaan. Niin kauan kuin editori on auki, kuva on yhä käytettävissä ja kaikkea voi muuttaa; uudelleen avatussa projektissa tallessa ovat vain taskut, joten {{ui:toolInsert.clearance}} ja {{ui:toolInsert.smoothing}} pysyvät ennallaan, kunnes valitset kuvan uudelleen.
+
 ## Wall-System
 
 Sopii IKEA Skådis -reikälevyille: 5 × 15 mm:n raot 40 mm:n ruudukossa, levyn paksuus noin 5 mm. Ei yhteyttä IKEAan.

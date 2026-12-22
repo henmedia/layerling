@@ -188,26 +188,30 @@ function movedPrim(prim: ChainSolidPrim, dx: number): ChainSolidPrim {
 
 type ChainPiecePlan = { figures?: ChainPieceFigures; pins: ChainPin[]; prims: ReturnType<typeof chainPiecePrims>; dx: number };
 
-/** What each piece is made of: its outlines, pins and primitives, and how far it moves into its own frame. */
-function piecePlans(spec: EnergyChainSpec, windows: boolean): Record<ChainPieceKind, ChainPiecePlan> {
+/** What one piece is made of: its outlines, pins and primitives, and how far it moves into its own frame. */
+function piecePlan(spec: EnergyChainSpec, windows: boolean, piece: ChainPieceKind): ChainPiecePlan {
+  if (piece === "door") {
+    const door = chainPiecePrims(spec, "door");
+    const doorX0 = (door.add[0] as Extract<ChainSolidPrim, { kind: "box" }>).min[0];
+    return { pins: [], prims: door, dx: -doorX0 };
+  }
+  if (piece === "end") {
+    return { figures: chainPieceFigures(spec, "end", false), pins: [], prims: chainPiecePrims(spec, "end"), dx: 0 };
+  }
   const pins: ChainPin[] = [
     // The lower pin stands on the bed in the next link's hole, the upper one reaches the top.
     { x: spec.P, r: spec.pinD / 2, z0: 0, z1: spec.z.S2[0] + 0.01, tip: -1 },
     { x: spec.P, r: spec.pinD / 2, z0: spec.z.S4[1] - 0.01, z1: spec.W, tip: 1 },
   ];
-  const door = chainPiecePrims(spec, "door");
-  const doorX0 = (door.add[0] as Extract<ChainSolidPrim, { kind: "box" }>).min[0];
-  return {
-    link: { figures: chainPieceFigures(spec, "link", windows), pins, prims: chainPiecePrims(spec, "link"), dx: 0 },
-    start: { figures: chainPieceFigures(spec, "start", false), pins, prims: chainPiecePrims(spec, "start"), dx: -spec.P },
-    end: { figures: chainPieceFigures(spec, "end", false), pins: [], prims: chainPiecePrims(spec, "end"), dx: 0 },
-    door: { pins: [], prims: door, dx: -doorX0 },
-  };
+  if (piece === "start") {
+    return { figures: chainPieceFigures(spec, "start", false), pins, prims: chainPiecePrims(spec, "start"), dx: -spec.P };
+  }
+  return { figures: chainPieceFigures(spec, "link", windows), pins, prims: chainPiecePrims(spec, "link"), dx: 0 };
 }
 
 /** One piece for the CAD kernel. It needs no 2D kernel, so the exact body is there before Manifold has loaded. */
 export function energyChainExactPiece(spec: EnergyChainSpec, windows: boolean, piece: ChainPieceKind): ChainPieces["exact"][ChainPieceKind] {
-  const { figures, pins, prims, dx } = piecePlans(spec, windows)[piece];
+  const { figures, pins, prims, dx } = piecePlan(spec, windows, piece);
   return {
     layers: figures ? CHAIN_SLABS.map((slab) => ({ y0: spec.z[slab][0], y1: spec.z[slab][1], figure: dx ? movedFigure(figures[slab], dx) : figures[slab] })) : [],
     pins: pins.map((at) => ({ x: at.x + dx, radius: at.r, y0: at.z0, y1: at.z1, tip: at.tip, tipChamfer: spec.tipChamferR, tipChamferAlong: spec.tipChamferZ, flatDepth: spec.flatDepth, flatAngle: spec.flatAngle })),
@@ -221,12 +225,11 @@ export function energyChainExactPiece(spec: EnergyChainSpec, windows: boolean, p
 function buildPieces(runtime: ManifoldToplevel, spec: EnergyChainSpec, windows: boolean): ChainPieces {
   const scope = new Scope();
   try {
-    const plan = piecePlans(spec, windows);
     const meshes = {} as Record<ChainPieceKind, Float32Array>;
     const hulls = {} as Record<ChainPieceKind, Array<[number, number]>>;
     const exact = {} as ChainPieces["exact"];
     for (const piece of ["link", "start", "end", "door"] as const) {
-      const { figures, pins: piecePins, prims, dx } = plan[piece];
+      const { figures, pins: piecePins, prims, dx } = piecePlan(spec, windows, piece);
       const adds: Manifold[] = [];
       if (figures) adds.push(extrude(runtime, scope, spec, figures));
       for (const at of piecePins) adds.push(pinSolid(runtime, scope, spec, at));
@@ -238,7 +241,14 @@ function buildPieces(runtime: ManifoldToplevel, spec: EnergyChainSpec, windows: 
       if (dx) solid = scope.keep(solid.translate([dx, 0, 0]));
       meshes[piece] = positionsOf(solid);
       hulls[piece] = hullOf(meshes[piece]);
-      exact[piece] = energyChainExactPiece(spec, windows, piece);
+      exact[piece] = {
+        layers: figures ? CHAIN_SLABS.map((slab) => ({ y0: spec.z[slab][0], y1: spec.z[slab][1], figure: dx ? movedFigure(figures[slab], dx) : figures[slab] })) : [],
+        pins: piecePins.map((at) => ({ x: at.x + dx, radius: at.r, y0: at.z0, y1: at.z1, tip: at.tip, tipChamfer: spec.tipChamferR, tipChamferAlong: spec.tipChamferZ, flatDepth: spec.flatDepth, flatAngle: spec.flatAngle })),
+        add: prims.add.map((prim) => movedPrim(prim, dx)),
+        addCut: prims.addCut.map((prim) => movedPrim(prim, dx)),
+        cut: prims.cut.map((prim) => movedPrim(prim, dx)),
+        last: prims.last.map((prim) => movedPrim(prim, dx)),
+      };
     }
     return { meshes, hulls, exact };
   } finally {
@@ -252,23 +262,27 @@ function buildPieces(runtime: ManifoldToplevel, spec: EnergyChainSpec, windows: 
  */
 export type ChainPlacement = { piece: ChainPieceKind; x: number; y: number; angle: number; upright?: boolean };
 
-/** A piece's point (print frame) where the placement puts it. */
-function placePoint(spec: EnergyChainSpec, x: number, y: number, z: number, place: ChainPlacement, cos: number, sin: number): [number, number, number] {
-  const px = place.upright ? z : x;
-  const pz = place.upright ? spec.end.doorLength - x : z;
-  return [px * cos - y * sin + place.x, px * sin + y * cos + place.y, pz];
-}
-
 /** A piece's triangles where the placement puts them, in the print frame (z up from the plate). */
 export function placedChainPiece(spec: EnergyChainSpec, source: Float32Array, place: ChainPlacement): Float32Array {
   const angle = (place.angle * Math.PI) / 180;
   const cos = Math.cos(angle), sin = Math.sin(angle);
   const out = new Float32Array(source.length);
-  for (let i = 0; i < source.length; i += 3) {
-    const [x, y, z] = placePoint(spec, source[i], source[i + 1], source[i + 2], place, cos, sin);
-    out[i] = x;
-    out[i + 1] = y;
-    out[i + 2] = z;
+  const tx = place.x, ty = place.y;
+  if (place.upright) {
+    const doorLength = spec.end.doorLength;
+    for (let i = 0; i < source.length; i += 3) {
+      const x = source[i], y = source[i + 1], z = source[i + 2];
+      out[i] = z * cos - y * sin + tx;
+      out[i + 1] = z * sin + y * cos + ty;
+      out[i + 2] = doorLength - x;
+    }
+  } else {
+    for (let i = 0; i < source.length; i += 3) {
+      const x = source[i], y = source[i + 1];
+      out[i] = x * cos - y * sin + tx;
+      out[i + 1] = x * sin + y * cos + ty;
+      out[i + 2] = source[i + 2];
+    }
   }
   return out;
 }
@@ -276,17 +290,111 @@ export function placedChainPiece(spec: EnergyChainSpec, source: Float32Array, pl
 /** The gap left between a door and anything else on the plate. */
 const GAP = 3;
 
-/** Whether two convex polygons overlap (or come nearer than `gap`), by their separating axes. */
-function overlaps(a: Array<[number, number]>, b: Array<[number, number]>, gap: number) {
-  for (const poly of [a, b]) {
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i], q = poly[(i + 1) % poly.length];
-      const nx = q[1] - p[1], ny = p[0] - q[0];
-      const len = Math.hypot(nx, ny) || 1;
-      const project = (points: Array<[number, number]>) => points.map(([x, y]) => (x * nx + y * ny) / len);
-      const pa = project(a), pb = project(b);
-      if (Math.max(...pa) + gap <= Math.min(...pb) || Math.max(...pb) + gap <= Math.min(...pa)) return false;
+type PreparedPoly = {
+  xs: Float64Array;
+  ys: Float64Array;
+  /** Precomputed separating axes of this polygon: nx, ny, len, minProj, maxProj (5 floats per edge). */
+  axes: Float64Array;
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+};
+
+/** Precomputes a polygon's vertices and separating-axis intervals so SAT checks allocate nothing per test. */
+function preparePoly(poly: Array<[number, number]>, minX: number, minY: number, maxX: number, maxY: number): PreparedPoly {
+  const n = poly.length;
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    xs[i] = poly[i][0];
+    ys[i] = poly[i][1];
+  }
+  const axes = new Float64Array(n * 5);
+  let ao = 0;
+  for (let i = 0; i < n; i++) {
+    const next = i + 1 < n ? i + 1 : 0;
+    const nx = ys[next] - ys[i];
+    const ny = xs[i] - xs[next];
+    if (nx === 0 && ny === 0) continue;
+    const len = Math.hypot(nx, ny) || 1;
+    let bMin = Infinity, bMax = -Infinity;
+    for (let j = 0; j < n; j++) {
+      const p = (xs[j] * nx + ys[j] * ny) / len;
+      if (p < bMin) bMin = p;
+      if (p > bMax) bMax = p;
     }
+    axes[ao] = nx;
+    axes[ao + 1] = ny;
+    axes[ao + 2] = len;
+    axes[ao + 3] = bMin;
+    axes[ao + 4] = bMax;
+    ao += 5;
+  }
+  return { xs, ys, axes: ao === axes.length ? axes : axes.subarray(0, ao), minX, minY, maxX, maxY };
+}
+
+/** Whether a 4-vertex door outline (`ax`, `ay`) overlaps (or comes nearer than `gap`) a prepared convex polygon, by separating axes. */
+function overlapsQuad(ax: Float64Array, ay: Float64Array, b: PreparedPoly, gap: number): boolean {
+  const bAxes = b.axes;
+  const ax0 = ax[0], ay0 = ay[0], ax1 = ax[1], ay1 = ay[1], ax2 = ax[2], ay2 = ay[2], ax3 = ax[3], ay3 = ay[3];
+  for (let o = 0; o < bAxes.length; o += 5) {
+    const nx = bAxes[o], ny = bAxes[o + 1], len = bAxes[o + 2];
+    const p0 = (ax0 * nx + ay0 * ny) / len;
+    const p1 = (ax1 * nx + ay1 * ny) / len;
+    const p2 = (ax2 * nx + ay2 * ny) / len;
+    const p3 = (ax3 * nx + ay3 * ny) / len;
+    let aMin = p0 < p1 ? p0 : p1;
+    if (p2 < aMin) aMin = p2;
+    if (p3 < aMin) aMin = p3;
+    let aMax = p0 > p1 ? p0 : p1;
+    if (p2 > aMax) aMax = p2;
+    if (p3 > aMax) aMax = p3;
+    if (aMax + gap <= bAxes[o + 3] || bAxes[o + 4] + gap <= aMin) return false;
+  }
+  const bxs = b.xs, bys = b.ys, bn = bxs.length;
+  for (let i = 0; i < 4; i++) {
+    const next = (i + 1) & 3;
+    const nx = ay[next] - ay[i], ny = ax[i] - ax[next];
+    if (nx === 0 && ny === 0) continue;
+    const len = Math.hypot(nx, ny) || 1;
+    const p0 = (ax0 * nx + ay0 * ny) / len;
+    const p1 = (ax1 * nx + ay1 * ny) / len;
+    const p2 = (ax2 * nx + ay2 * ny) / len;
+    const p3 = (ax3 * nx + ay3 * ny) / len;
+    let aMin = p0 < p1 ? p0 : p1;
+    if (p2 < aMin) aMin = p2;
+    if (p3 < aMin) aMin = p3;
+    let aMax = p0 > p1 ? p0 : p1;
+    if (p2 > aMax) aMax = p2;
+    if (p3 > aMax) aMax = p3;
+    let bMin: number, bMax: number;
+    if (nx === 0) {
+      if (ny > 0) {
+        bMin = (b.minY * ny) / len;
+        bMax = (b.maxY * ny) / len;
+      } else {
+        bMin = (b.maxY * ny) / len;
+        bMax = (b.minY * ny) / len;
+      }
+    } else if (ny === 0) {
+      if (nx > 0) {
+        bMin = (b.minX * nx) / len;
+        bMax = (b.maxX * nx) / len;
+      } else {
+        bMin = (b.maxX * nx) / len;
+        bMax = (b.minX * nx) / len;
+      }
+    } else {
+      bMin = Infinity;
+      bMax = -Infinity;
+      for (let j = 0; j < bn; j++) {
+        const p = (bxs[j] * nx + bys[j] * ny) / len;
+        if (p < bMin) bMin = p;
+        if (p > bMax) bMax = p;
+      }
+    }
+    if (aMax + gap <= bMin || bMax + gap <= aMin) return false;
   }
   return true;
 }
@@ -313,20 +421,38 @@ export function energyChainLayout(spec: EnergyChainSpec, count: number, ends: bo
     placements.push({ piece: "start", x: pins[0][0], y: pins[0][1], angle: angles[0] - spec.end.startTurn });
     placements.push({ piece: "end", x: pins[count][0], y: pins[count][1], angle: angles[count - 1] + spec.end.endTurn });
   }
+  const foot = doorFootprint(spec);
   const outlineOf = (place: ChainPlacement) => {
     const angle = (place.angle * Math.PI) / 180;
     const cos = Math.cos(angle), sin = Math.sin(angle);
     // The door's outline from above, standing: its U across (z, y).
-    const hull = place.upright ? doorFootprint(spec) : hulls[place.piece];
+    const hull = place.upright ? foot : hulls[place.piece];
     return hull.map(([x, y]) => [x * cos - y * sin + place.x, x * sin + y * cos + place.y] as [number, number]);
   };
   const taken = placements.map(outlineOf);
+  const nTaken = taken.length;
+  const boxes = new Float64Array(nTaken * 4);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const outline of taken) for (const [x, y] of outline) {
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  for (let i = 0; i < nTaken; i++) {
+    const outline = taken[i];
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    for (let j = 0; j < outline.length; j++) {
+      const x = outline[j][0], y = outline[j][1];
+      if (x < bx0) bx0 = x;
+      if (x > bx1) bx1 = x;
+      if (y < by0) by0 = y;
+      if (y > by1) by1 = y;
+    }
+    boxes[i * 4] = bx0;
+    boxes[i * 4 + 1] = by0;
+    boxes[i * 4 + 2] = bx1;
+    boxes[i * 4 + 3] = by1;
+    if (bx0 < minX) minX = bx0;
+    if (bx1 > maxX) maxX = bx1;
+    if (by0 < minY) minY = by0;
+    if (by1 > maxY) maxY = by1;
   }
   if (ends) {
-    const foot = doorFootprint(spec);
     const fw = foot[1][0] - foot[0][0], fd = foot[2][1] - foot[1][1];
     const at = (x: number, y: number, turned: boolean): ChainPlacement =>
       // The footprint's corner (min) put at (x, y); turned a quarter, its width and depth change places.
@@ -341,30 +467,190 @@ export function energyChainLayout(spec: EnergyChainSpec, count: number, ends: bo
       // Otherwise where the plate round the spiral's middle has room: the free spots nearest its corners first.
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
       const x0 = cx - plate.width / 2 + 1, x1 = cx + plate.width / 2 - 1, y0 = cy - plate.depth / 2 + 1, y1 = cy + plate.depth / 2 - 1;
-      const boxes = taken.map((outline) => boxOf(outline));
-      const isFree = (place: ChainPlacement, others: Array<Array<[number, number]>>) => {
-        const outline = outlineOf(place);
-        const [ax0, ay0, ax1, ay1] = boxOf(outline);
-        return taken.every((other, i) => {
-          const [bx0, by0, bx1, by1] = boxes[i];
-          return ax1 + GAP <= bx0 || bx1 + GAP <= ax0 || ay1 + GAP <= by0 || by1 + GAP <= ay0 || !overlaps(outline, other, GAP);
-        }) && others.every((other) => !overlaps(outline, other, GAP));
+      const prepared: Array<PreparedPoly | undefined> = new Array(nTaken);
+      const getPrepared = (i: number) => (prepared[i] ??= preparePoly(taken[i], boxes[i * 4], boxes[i * 4 + 1], boxes[i * 4 + 2], boxes[i * 4 + 3]));
+
+      const gridMinX = minX - GAP, gridMinY = minY - GAP;
+      const gridMaxX = maxX + GAP, gridMaxY = maxY + GAP;
+      const cellSize = Math.max(fw, fd, 16);
+      const cols = Math.max(1, Math.ceil((gridMaxX - gridMinX) / cellSize) + 1);
+      const rows = Math.max(1, Math.ceil((gridMaxY - gridMinY) / cellSize) + 1);
+      let cells: number[][] | null = null;
+      let seen: Int32Array | null = null;
+      let stamp = 0;
+      const getGrid = () => {
+        if (cells) return cells;
+        cells = Array.from({ length: cols * rows }, () => []);
+        seen = new Int32Array(nTaken);
+        for (let i = 0; i < nTaken; i++) {
+          const bo = i * 4;
+          const c0 = Math.max(0, Math.floor((boxes[bo] - GAP - gridMinX) / cellSize));
+          const c1 = Math.min(cols - 1, Math.floor((boxes[bo + 2] + GAP - gridMinX) / cellSize));
+          const r0 = Math.max(0, Math.floor((boxes[bo + 1] - GAP - gridMinY) / cellSize));
+          const r1 = Math.min(rows - 1, Math.floor((boxes[bo + 3] + GAP - gridMinY) / cellSize));
+          for (let r = r0; r <= r1; r++) {
+            const rowOff = r * cols;
+            for (let c = c0; c <= c1; c++) cells[rowOff + c].push(i);
+          }
+        }
+        return cells;
       };
-      const spots: Array<{ place: ChainPlacement; reach: number }> = [];
+
       const step = 4;
-      for (const turned of [false, true]) {
+      const nx0 = x1 - fw + 1e-9 >= x0 ? Math.floor((x1 - fw + 1e-9 - x0) / step) + 2 : 0;
+      const ny0 = y1 - fd + 1e-9 >= y0 ? Math.floor((y1 - fd + 1e-9 - y0) / step) + 2 : 0;
+      const nx1 = x1 - fd + 1e-9 >= x0 ? Math.floor((x1 - fd + 1e-9 - x0) / step) + 2 : 0;
+      const ny1 = y1 - fw + 1e-9 >= y0 ? Math.floor((y1 - fw + 1e-9 - y0) / step) + 2 : 0;
+      const cap = nx0 * ny0 + nx1 * ny1;
+      const spotX = new Float64Array(cap);
+      const spotY = new Float64Array(cap);
+      const spotTurned = new Uint8Array(cap);
+      const spotReach = new Float64Array(cap);
+      let nSpots = 0;
+      let best1 = -Infinity, m1 = -1;
+      for (let t = 0; t < 2; t++) {
+        const turned = t === 1;
         const w = turned ? fd : fw, d = turned ? fw : fd;
-        for (let x = x0; x <= x1 - w + 1e-9; x += step) {
-          for (let y = y0; y <= y1 - d + 1e-9; y += step) {
+        const xEnd = x1 - w + 1e-9;
+        const yEnd = y1 - d + 1e-9;
+        for (let x = x0; x <= xEnd; x += step) {
+          for (let y = y0; y <= yEnd; y += step) {
             // Far from the middle first: the corners.
-            spots.push({ place: at(x, y, turned), reach: Math.hypot(x + w / 2 - cx, y + d / 2 - cy) });
+            const reach = Math.hypot(x + w / 2 - cx, y + d / 2 - cy);
+            spotX[nSpots] = x;
+            spotY[nSpots] = y;
+            spotTurned[nSpots] = t;
+            spotReach[nSpots] = reach;
+            if (reach > best1) {
+              best1 = reach;
+              m1 = nSpots;
+            }
+            nSpots++;
           }
         }
       }
-      spots.sort((p, q) => q.reach - p.reach);
-      const first = spots.find((spot) => isFree(spot.place, []));
-      const second = first ? spots.find((spot) => spot !== first && isFree(spot.place, [outlineOf(first.place)])) : undefined;
-      if (first && second) doors = [first.place, second.place];
+
+      const cos0 = Math.cos(0), sin0 = Math.sin(0);
+      const cos90 = Math.cos((90 * Math.PI) / 180), sin90 = Math.sin((90 * Math.PI) / 180);
+      const f0x = foot[0][0], f0y = foot[0][1];
+      const f1x = foot[1][0], f1y = foot[1][1];
+      const f2x = foot[2][0], f2y = foot[2][1];
+      const f3x = foot[3][0], f3y = foot[3][1];
+      const ax = new Float64Array(4);
+      const ay = new Float64Array(4);
+
+      const isFree = (sx: number, sy: number, turned: boolean, firstPoly: PreparedPoly | null): boolean => {
+        const px = turned ? sx + fd + f0y : sx - f0x;
+        const py = turned ? sy - f0x : sy - f0y;
+        const cos = turned ? cos90 : cos0;
+        const sin = turned ? sin90 : sin0;
+        ax[0] = f0x * cos - f0y * sin + px; ay[0] = f0x * sin + f0y * cos + py;
+        ax[1] = f1x * cos - f1y * sin + px; ay[1] = f1x * sin + f1y * cos + py;
+        ax[2] = f2x * cos - f2y * sin + px; ay[2] = f2x * sin + f2y * cos + py;
+        ax[3] = f3x * cos - f3y * sin + px; ay[3] = f3x * sin + f3y * cos + py;
+        let ax0 = ax[0], ax1 = ax[0], ay0 = ay[0], ay1 = ay[0];
+        for (let k = 1; k < 4; k++) {
+          if (ax[k] < ax0) ax0 = ax[k];
+          if (ax[k] > ax1) ax1 = ax[k];
+          if (ay[k] < ay0) ay0 = ay[k];
+          if (ay[k] > ay1) ay1 = ay[k];
+        }
+        if (firstPoly) {
+          if (!(ax1 + GAP <= firstPoly.minX || firstPoly.maxX + GAP <= ax0 || ay1 + GAP <= firstPoly.minY || firstPoly.maxY + GAP <= ay0)) {
+            if (overlapsQuad(ax, ay, firstPoly, GAP)) return false;
+          }
+        }
+        if (ax1 <= gridMinX || ax0 >= gridMaxX || ay1 <= gridMinY || ay0 >= gridMaxY) return true;
+        const grid = getGrid();
+        const c0 = Math.max(0, Math.floor((ax0 - gridMinX) / cellSize));
+        const c1 = Math.min(cols - 1, Math.floor((ax1 - gridMinX) / cellSize));
+        const r0 = Math.max(0, Math.floor((ay0 - gridMinY) / cellSize));
+        const r1 = Math.min(rows - 1, Math.floor((ay1 - gridMinY) / cellSize));
+        stamp += 1;
+        for (let r = r0; r <= r1; r++) {
+          const rowOff = r * cols;
+          for (let c = c0; c <= c1; c++) {
+            const bucket = grid[rowOff + c];
+            for (let k = 0; k < bucket.length; k++) {
+              const i = bucket[k];
+              if (seen![i] === stamp) continue;
+              seen![i] = stamp;
+              const bo = i * 4;
+              if (ax1 + GAP <= boxes[bo] || boxes[bo + 2] + GAP <= ax0 || ay1 + GAP <= boxes[bo + 1] || boxes[bo + 3] + GAP <= ay0) continue;
+              if (overlapsQuad(ax, ay, getPrepared(i), GAP)) return false;
+            }
+          }
+        }
+        return true;
+      };
+
+      const makeFirstPoly = (place: ChainPlacement) => {
+        const fo = outlineOf(place);
+        let fMinX = Infinity, fMinY = Infinity, fMaxX = -Infinity, fMaxY = -Infinity;
+        for (const [x, y] of fo) {
+          if (x < fMinX) fMinX = x; if (x > fMaxX) fMaxX = x;
+          if (y < fMinY) fMinY = y; if (y > fMaxY) fMaxY = y;
+        }
+        return preparePoly(fo, fMinX, fMinY, fMaxX, fMaxY);
+      };
+
+      if (nSpots >= 2) {
+        // Fast path: check the first two spots in descending reach order (exact stable tie-breaking) before sorting the whole grid.
+        let firstIdx = -1;
+        let firstPlace: ChainPlacement | null = null;
+        let firstPoly: PreparedPoly | null = null;
+        let secondIdx = -1;
+        let m2 = -1;
+        if (m1 >= 0 && isFree(spotX[m1], spotY[m1], spotTurned[m1] === 1, null)) {
+          firstIdx = m1;
+          firstPlace = at(spotX[m1], spotY[m1], spotTurned[m1] === 1);
+          firstPoly = makeFirstPoly(firstPlace);
+          let best2 = -Infinity;
+          for (let i = 0; i < nSpots; i++) {
+            if (i === m1) continue;
+            const r = spotReach[i];
+            if (r > best2) {
+              best2 = r;
+              m2 = i;
+            }
+          }
+          if (m2 >= 0 && isFree(spotX[m2], spotY[m2], spotTurned[m2] === 1, firstPoly)) {
+            secondIdx = m2;
+          }
+        }
+        if (secondIdx < 0) {
+          const order = new Int32Array(nSpots);
+          for (let i = 0; i < nSpots; i++) order[i] = i;
+          order.sort((a, b) => spotReach[b] - spotReach[a]);
+          let startSecond = 0;
+          if (firstIdx < 0) {
+            for (let p = 1; p < nSpots; p++) {
+              const idx = order[p];
+              if (isFree(spotX[idx], spotY[idx], spotTurned[idx] === 1, null)) {
+                firstIdx = idx;
+                firstPlace = at(spotX[idx], spotY[idx], spotTurned[idx] === 1);
+                firstPoly = makeFirstPoly(firstPlace);
+                startSecond = p + 1;
+                break;
+              }
+            }
+          } else {
+            startSecond = 2;
+          }
+          if (firstIdx >= 0 && firstPoly) {
+            for (let p = startSecond; p < nSpots; p++) {
+              const idx = order[p];
+              if (isFree(spotX[idx], spotY[idx], spotTurned[idx] === 1, firstPoly)) {
+                secondIdx = idx;
+                break;
+              }
+            }
+          }
+        }
+        if (firstPlace && secondIdx >= 0) {
+          doors = [firstPlace, at(spotX[secondIdx], spotY[secondIdx], spotTurned[secondIdx] === 1)];
+        }
+      }
       doors ??= [at(maxX + GAP, minY, false), at(maxX + GAP, minY + fd + GAP, false)];
     }
     for (const door of doors) {
@@ -375,14 +661,6 @@ export function energyChainLayout(spec: EnergyChainSpec, count: number, ends: bo
     }
   }
   return { placements, width: maxX - minX, depth: maxY - minY };
-}
-
-function boxOf(outline: Array<[number, number]>): [number, number, number, number] {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [x, y] of outline) {
-    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-  }
-  return [x0, y0, x1, y1];
 }
 
 /** The door standing on its end, seen from above: x across the chain's width, y across its height (counter-clockwise). */

@@ -128,6 +128,19 @@ describe("The picture frame in the settings panel", () => {
     expect(text(narrow)).toContain("No room for turn buttons: make the moulding wider or higher.");
   });
 
+  it("offers two pictures side by side or with a hinge, and says how the hinge goes together (Discussion #2883)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame(), (patch) => patches.push(patch));
+    const pictures = selectWith(panel, "joined")!;
+    expect([...pictures.options].map((option) => option.textContent)).toEqual(["One picture", "Two side by side", "Two with a hinge"]);
+    expect(pictures.value).toBe("single");
+    choose(pictures, "joined");
+    expect(patches.at(-1)?.pictureFrame?.pictures).toBe("joined");
+    expect(text(mount(frame({ pictures: "joined" })))).toContain("share one bar in the middle.");
+    expect(text(mount(frame({ pictures: "hinge" })))).toMatch(/push \d+ mm of 1\.75 mm filament through each hinge/);
+    expect(text(mount(frame({ pictures: "hinge", outline: "oval" })))).toContain("This shape has no straight side for a hinge");
+  });
+
   it("offers Split to fit the printer and says whether the frame fits whole or how many pieces it takes", () => {
     let opened = 0;
     const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=picture-frame-split]");

@@ -342,7 +342,7 @@ function crossHole(cad: OcctKernel, own: OwnShape, m: BrickMeasures, height: num
   return prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
 }
 
-/** An axle, a pin, a gear or a wheel, as its mesh. */
+/** An axle, a pin, a gear, a wheel, a beam or a crank, as its mesh. */
 function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const height = brickBodyHeight(settings);
   if (settings.brickType === "axle") {

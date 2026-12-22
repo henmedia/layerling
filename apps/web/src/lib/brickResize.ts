@@ -6,7 +6,7 @@ type BrickSizeKey = "brickLength" | "brickWidth" | "brickPlates";
 
 const AXES = ["width", "depth", "height"] as const;
 // Each side tries its own setting first (studs along, studs across, plates up) before falling back to a shared one
-// (a round/cone/gear/wheel part's diameter or a pin's height is its length). Checking the axis's own setting first
+// (a round/cone/gear/wheel part's diameter is its length). Checking the axis's own setting first
 // prevents width/length stud-presence transitions on slopes, ridges and axle-hole bricks from hijacking height.
 const AXIS_KEYS: Record<(typeof AXES)[number], readonly BrickSizeKey[]> = {
   width: ["brickLength"],
@@ -46,7 +46,7 @@ function sets(settings: BrickSettings, key: BrickSizeKey, axis: (typeof AXES)[nu
 /**
  * The settings of the part nearest to a box: each side asked for takes the whole studs or plates whose size comes
  * closest to it, horizontal sides first (the one that changes the most first, so width/depth stud changes settle before
- * plates are picked). A side no setting makes (an axle's thickness) stays as it is.
+ * plates are picked). A side no setting makes (a wheel's width) stays as it is.
  */
 export function brickFromSize(fields: BrickFields, wanted: Partial<BrickBox>): BrickFields {
   let settings = brickSettings(fields);

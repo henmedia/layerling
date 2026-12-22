@@ -154,23 +154,42 @@ export function sortClearanceResult(result: ClearanceResult): ClearanceResult {
  * of an overlap shown in the view, or several separate parts as one object (a flexi print imported as one STL).
  */
 export function clearanceMeshShape(id: string, name: string, color: string, positions: ArrayLike<number>): WorkplaneShape | null {
-  if (positions.length < 9) return null;
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < positions.length; i += 1) {
-    min[i % 3] = Math.min(min[i % 3], positions[i]);
-    max[i % 3] = Math.max(max[i % 3], positions[i]);
+  const len = positions.length;
+  if (len < 9) return null;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  const full = len - (len % 3);
+  for (let i = 0; i < full; i += 3) {
+    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
   }
-  const center = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
-  const local = Array.from(positions, (value, i) => value - center[i % 3]);
-  const width = Math.max(1e-3, max[0] - min[0]), height = Math.max(1e-3, max[1] - min[1]), depth = Math.max(1e-3, max[2] - min[2]);
+  for (let i = full; i < len; i += 1) {
+    const value = positions[i];
+    if (i % 3 === 0) { minX = Math.min(minX, value); maxX = Math.max(maxX, value); }
+    else if (i % 3 === 1) { minY = Math.min(minY, value); maxY = Math.max(maxY, value); }
+    else { minZ = Math.min(minZ, value); maxZ = Math.max(maxZ, value); }
+  }
+  const cx = (minX + maxX) / 2, cy = minY, cz = (minZ + maxZ) / 2;
+  const local = new Array<number>(len);
+  for (let i = 0; i < full; i += 3) {
+    local[i] = positions[i] - cx;
+    local[i + 1] = positions[i + 1] - cy;
+    local[i + 2] = positions[i + 2] - cz;
+  }
+  for (let i = full; i < len; i += 1) {
+    local[i] = positions[i] - (i % 3 === 0 ? cx : i % 3 === 1 ? cy : cz);
+  }
+  const width = Math.max(1e-3, maxX - minX), height = Math.max(1e-3, maxY - minY), depth = Math.max(1e-3, maxZ - minZ);
   return {
     id,
     name,
     kind: "mesh",
     color,
-    x: center[0],
-    z: center[2],
-    elevation: center[1],
+    x: cx,
+    z: cz,
+    elevation: cy,
     size: Math.max(width, depth),
     width,
     depth,

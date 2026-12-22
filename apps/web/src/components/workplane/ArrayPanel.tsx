@@ -128,7 +128,8 @@ export function ArrayPanel({
 
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
-        <span>{t(help)}</span>
+        {/* A grid and a circle can stack in layers along Z; said here, since it is easy to look for under Surface texture instead (Discussion #2833). */}
+        <span>{settings.mode === "row" ? t(help) : `${t(help)} ${t("array.helpLayers")}`}</span>
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.mode")}>

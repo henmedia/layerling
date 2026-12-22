@@ -1,7 +1,7 @@
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
-import { BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
@@ -32,6 +32,7 @@ import {
   attachmentsFormatVersion,
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
+import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
@@ -2209,6 +2210,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       throw new Error(`${label}.energyChainPart is not a chain piece`);
     }
   }
+  // A tool insert's settings and pockets (Discussion #2427): at least one closed pocket of finite points. Old projects have none.
+  if (definition.toolInsert !== undefined && !normalizeToolInsertRecord(definition.toolInsert)) {
+    throw new Error(`${label}.toolInsert must hold the insert's settings and its pockets`);
+  }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
   // unknown corner is refused rather than read as sharp.
   const textJoin = (definition.textStroke as { join?: unknown } | undefined)?.join;
@@ -2561,6 +2566,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < -1e6 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
+    if (definition.headNeckStraight !== undefined && definition.headNeckStraight !== null && typeof definition.headNeckStraight !== "boolean") {
+      throw new Error(`${label}.headNeckStraight must be true or false`);
+    }
   }
   if (kind === "curvedCone") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
@@ -2888,7 +2896,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "brick") {
     // A building brick (lib/brick): the numbers are brought within their limits when it is built; what is no number, a
     // play outside its limits or a count below 1, a hollow that is no boolean and a type, studs or scale it does not know are refused.
-    const choices: Record<string, readonly string[]> = { brickType: BRICK_TYPES, brickStuds: BRICK_STUDS, brickScale: BRICK_SCALES };
+    const choices: Record<string, readonly string[]> = { brickType: BRICK_ALL_TYPES, brickStuds: BRICK_STUDS, brickScale: BRICK_SCALES };
     for (const key of BRICK_KEYS) {
       const value = definition[key];
       if (value === undefined) continue;

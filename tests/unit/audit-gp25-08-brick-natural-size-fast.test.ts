@@ -19,14 +19,11 @@ import { brickFromSize } from "@/lib/brickResize";
 function referenceNaturalSize(fields: BrickFields) {
   const s = brickSettings(fields);
   const m = brickMeasures(s);
-  if (s.brickType === "axle") return { width: s.brickLength * m.pitch - 2 * m.gap, depth: m.axleSpan, height: m.axleSpan };
-  if (s.brickType === "pin") return { width: m.collar, depth: m.collar, height: brickBodyHeight(s) };
   if (s.brickType === "hinge") {
     const plan = brickHingePlan(s, m)!;
     const studs = brickStudCentres(s).length ? m.studHeight : 0;
     return { width: s.brickLength * m.pitch - 2 * m.gap, depth: s.brickWidth * m.pitch - 2 * m.gap + 2 * plan.radius, height: Math.max(brickBodyHeight(s) + studs, 2 * plan.radius) };
   }
-  if (s.brickType === "crank") return { width: s.brickLength * m.pitch - 2 * m.gap, depth: m.pitch - 2 * m.gap, height: brickBodyHeight(s) + m.handle };
   if (s.brickType === "gear") {
     const outline = brickGearOutline(s, m);
     return { width: 2 * Math.max(...outline.map(([x]) => Math.abs(x))), depth: 2 * Math.max(...outline.map(([, y]) => Math.abs(y))), height: brickBodyHeight(s) };
@@ -39,7 +36,7 @@ function referenceNaturalSize(fields: BrickFields) {
 }
 
 describe("Audit gp25-08: bit-identical brickNaturalSize and narrowed brickFromSize bounds", () => {
-  it("matches brickStudCentres-based brickNaturalSize bit-identically across all 22 types, scales, studs, plays, and sizes", () => {
+  it("matches brickStudCentres-based brickNaturalSize bit-identically across all types, scales, studs, plays, and sizes", () => {
     const sizes = [1, 2, 3, 4, 5, 6, 8, 12, 16, 48];
     const plays = [-0.3, 0, 0.25, 0.5];
     let compared = 0;
@@ -72,7 +69,7 @@ describe("Audit gp25-08: bit-identical brickNaturalSize and narrowed brickFromSi
     expect(diffs).toBe(0);
   });
 
-  it("matches full 1..48/1..36 loop brickFromSize bit-identically on gear, pin, crank, steps, and baseplate", () => {
+  it("matches full 1..48/1..36 loop brickFromSize bit-identically on gear, wheel, cone, steps, and baseplate", () => {
     const targetWidths = [1, 8, 15, 22, 31.8, 40, 52, 80, 200, 500];
     const targetHeights = [1, 4, 9.6, 15, 25, 60, 200];
     const AXIS_KEYS = {
@@ -117,7 +114,7 @@ describe("Audit gp25-08: bit-identical brickNaturalSize and narrowed brickFromSi
 
     let compared = 0;
     let diffs = 0;
-    for (const brickType of ["gear", "pin", "crank", "steps", "block", "round", "hinge", "slope", "ridge", "axleHole"] as const) {
+    for (const brickType of ["gear", "wheel", "cone", "steps", "block", "round", "hinge", "slope", "ridge", "axleHole"] as const) {
       const start = brickSettings({ brickType, brickLength: 3, brickWidth: 3, brickPlates: 2 });
       for (const width of targetWidths) {
         for (const height of targetHeights) {

@@ -20,6 +20,7 @@ import { vaseSettingsChanges } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesPattern";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
+import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -126,6 +127,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
       // Hangers asked for where the moulding has no room for them are left out; the AI hears it, as the panel says it.
       if (pictureFrameHangerLayout(shape.pictureFrame).noRoom) settings.pictureFrameHangersNoRoom = true;
+      // A hinge between two pictures gives way to a shared bar where the outline has no straight side for it.
+      if (pictureFramePair(shape.pictureFrame).noRoom) settings.pictureFrameHingeNoRoom = true;
       // So are turn buttons; a frame that has room for some of them says how many it got.
       const turn = pictureFrameTurnLayout(shape.pictureFrame);
       if (turn.noRoom) settings.pictureFrameTurnButtonsNoRoom = true;
@@ -263,6 +266,8 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.fan ? { fan: shape.fan } : {}),
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
+    // The settings only: the pockets' outlines are long and say nothing a caller needs.
+    ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
     // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
     ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

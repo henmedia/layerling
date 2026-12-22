@@ -236,7 +236,7 @@ export function shapeYawDegrees(shape: WorkplaneShape): number {
   return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) && shapeCylinderSlice(shape) === undefined ? 0 : shape.rotation;
 }
 
-type BuildOutcome = { solid: BrepSolid } | { skip: string };
+type BuildOutcome = { solid: BrepSolid; knownNonSpeckSolid?: true } | { skip: string };
 
 // Builds the shape in Layerling's Y-up world frame (Y is the vertical/height
 // axis). The caller converts the whole assembly to CAD Z-up afterwards.
@@ -460,12 +460,20 @@ const IDENTITY_CAD_TRANSFORM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
  * holds such a curve or surface goes through the general transform, with nothing changed, which makes B-splines of
  * them; every other body keeps its planes and cylinders, and the bodies the edge tool works on are not touched.
  */
-function withoutStepOffsetGeometry(kernel: OcctKernel, shape: ShapeHandle): ShapeHandle {
-  const hasOffset = kernel.getSubShapes(shape, "edge").some((edge) => kernel.curveType(edge) === "offset")
+function hasStepOffsetGeometry(kernel: OcctKernel, shape: ShapeHandle): boolean {
+  return kernel.getSubShapes(shape, "edge").some((edge) => kernel.curveType(edge) === "offset")
     || kernel.getSubShapes(shape, "face").some((face) => kernel.surfaceType(face) === "offset");
-  if (!hasOffset) return shape;
+}
+
+function withoutStepOffsetGeometry(kernel: OcctKernel, shape: ShapeHandle): ShapeHandle {
+  if (!hasStepOffsetGeometry(kernel, shape)) return shape;
   const converted = kernel.generalTransform(shape, IDENTITY_CAD_TRANSFORM);
   return kernel.isValid(converted) ? converted : shape;
+}
+
+/** Determinant of the linear 3x3 part of a row-major 3x4 CAD transform matrix. */
+function transformDeterminant3x4(t: readonly number[]): number {
+  return t[0] * (t[5] * t[10] - t[6] * t[9]) - t[1] * (t[4] * t[10] - t[6] * t[8]) + t[2] * (t[4] * t[9] - t[5] * t[8]);
 }
 
 /** A part's exact body in its own frame, placed and handed over as the CAD worker does. */
@@ -509,7 +517,13 @@ const MESH_PIECE_TOLERANCE = 1e-4;
 const FREEFORM_REASON = "mostly free-form mesh";
 const MESH_NOT_EXACT_REASON = "mesh not made exact";
 
-export type ExactExportBudget = { until: number; importedStepCache?: Map<string, BrepSolid | null> };
+type CachedEnergyChainSolid = { handle: ShapeHandle; hasOffset: boolean; volume: number };
+
+export type ExactExportBudget = {
+  until: number;
+  importedStepCache?: Map<string, BrepSolid | null>;
+  energyChainCache?: Map<string, CachedEnergyChainSolid | { skip: string }>;
+};
 
 /**
  * An imported mesh (STL, OBJ, 3MF, the mesh of a cut) made exact for the file, as Make exact does in the editor: its
@@ -602,7 +616,12 @@ const STEP_BODY_MIN_VOLUME = 0.001;
  * nor is a volume the kernel cannot tell. The volumes are read from the solids one by one: reading a compound's makes
  * kernel shapes that stay until the file is written.
  */
-function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureVolume"]>[0] }): boolean {
+function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureVolume"]>[0]; knownNonSpeckSolid?: true }): boolean {
+  if (part.knownNonSpeckSolid) {
+    const kernel = occtKernel();
+    const id = (part.shape as { wrapped?: { id?: unknown } }).wrapped?.id;
+    if (kernel !== null && typeof id === "number" && kernel.isSolid(id as ShapeHandle)) return false;
+  }
   let solids: ReturnType<Brep["getSolids"]> = [];
   let keep: Array<{ wrapped: unknown }> = [part.shape];
   try {
@@ -669,9 +688,58 @@ function buildHirthBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
 }
 
 /** A link, end piece or door of an energy chain as its exact body, built and placed as the CAD worker does. */
-function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<string, CachedEnergyChainSolid | { skip: string }>): BuildOutcome {
   const part = cadModifierEnergyChainForShape(shape);
-  return buildPlacedBody(brep, part, (kernel) => energyChainPartSolid(kernel, part!));
+  if (!cache) return buildPlacedBody(brep, part, (kernel) => energyChainPartSolid(kernel, part!));
+  const kernel = occtKernel();
+  if (!kernel || !part) return { skip: unsupportedReason() };
+  let cached = cache.get(part.key);
+  if (cached === undefined) {
+    let local: ShapeHandle | undefined;
+    try {
+      local = energyChainPartSolid(kernel, part);
+      const checkMark = kernel.checkpoint();
+      let hasOffset = false;
+      let volume = 0;
+      try {
+        hasOffset = hasStepOffsetGeometry(kernel, local);
+        // The volume only lets later steps skip a speck check: a failed reading must not drop the link (0 keeps the check).
+        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch { volume = 0; }
+      } finally {
+        if (occtKernel() === kernel) releaseKernelSince(kernel, checkMark);
+      }
+      cached = { handle: local, hasOffset, volume };
+    } catch (error) {
+      // A body built but not cached would outlive the export on the page's kernel.
+      if (local !== undefined && occtKernel() === kernel) releaseKernelHandles(kernel, [local]);
+      throwIfKernelBroken(error);
+      cached = { skip: `exact body could not be built: ${error instanceof Error ? error.message : String(error)}` };
+    }
+    cache.set(part.key, cached);
+  }
+  if ("skip" in cached) return cached;
+  const mark = kernel.checkpoint();
+  let text: string;
+  try {
+    const placed = applyCadTransform(kernel, cached.handle, part.transform);
+    const safe = cached.hasOffset ? withoutStepOffsetGeometry(kernel, placed) : placed;
+    text = kernel.toBREP(safe);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return { skip: `exact body could not be built: ${error instanceof Error ? error.message : String(error)}` };
+  } finally {
+    if (occtKernel() === kernel) releaseKernelSince(kernel, mark);
+  }
+  try {
+    const restored = brep.fromBREP(text);
+    if (!restored.ok) return { skip: `exact body failed to load: ${String(restored.error.message ?? restored.error)}` };
+    const det = part.transform ? Math.abs(transformDeterminant3x4(part.transform)) : 1;
+    const knownNonSpeckSolid = cached.volume > 0 && Number.isFinite(det) && cached.volume * det >= STEP_BODY_MIN_VOLUME * 10;
+    return { solid: restored.value as unknown as BrepSolid, ...(knownNonSpeckSolid ? { knownNonSpeckSolid: true } : {}) };
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return { skip: `exact body failed to load: ${error instanceof Error ? error.message : String(error)}` };
+  }
 }
 
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
@@ -845,9 +913,23 @@ function solidAabb(solid: BrepSolid): Aabb | null {
   return null;
 }
 
-type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean };
+function isCheapRebuildablePrimitive(shape: WorkplaneShape, source: StepSource): boolean {
+  return source === "primitive" && EXACT_KINDS.has(shape.kind) && !shapeBoxFrame(shape);
+}
+
+function rebuildPrimitive(brep: Brep, shape: WorkplaneShape, fallback: BrepSolid): BrepSolid {
+  try {
+    const rebuilt = buildExactSolid(brep, shape);
+    return "skip" in rebuilt ? fallback : rebuilt.solid;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return fallback;
+  }
+}
+
+type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean; knownNonSpeckSolid?: true; rebuildShape?: WorkplaneShape };
 /** `bundle`: the hole of a bundle, passing its own solids by (#646); `boreOwner`: a tube's bore, passing its tube by (#892); `madeFrom`: the mesh it was made exact from, as it is named when left out. */
-type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number; madeFrom?: SkippedShape };
+type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number; madeFrom?: SkippedShape; rebuildShape?: WorkplaneShape };
 type ScopeEntry = { shape: WorkplaneShape; bundle?: number; boreOwner?: number; fromBundle?: boolean };
 
 /**
@@ -962,7 +1044,7 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
     case "helicalGear": return buildHelicalGearBody(brep, shape);
     case "gridfinity": return buildGridfinityBody(brep, shape);
     case "hirth": return buildHirthBody(brep, shape);
-    case "energyChain": return buildEnergyChainBody(brep, shape);
+    case "energyChain": return buildEnergyChainBody(brep, shape, budget.energyChainCache);
     case "enclosure": return buildEnclosureBody(brep, shape);
     default: return null;
   }
@@ -1018,7 +1100,7 @@ async function buildOpenableGroupScope(
         allOk = false;
         break;
       }
-      transformed.push({ ...part, solid: placed, box: builtAabb(placed, shape) });
+      transformed.push({ ...part, solid: placed, box: builtAabb(placed, shape), knownNonSpeckSolid: undefined, rebuildShape: undefined });
     }
     if (allOk) {
       skipped.push(...localSkipped);
@@ -1068,7 +1150,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       continue;
     }
     if (sourced) {
-      holes.push({ box: builtAabb(built.solid, shape), solid: built.solid });
+      holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
       continue;
     }
     // The pieces of a mesh cut one by one, cloned, as they belong to the compound.
@@ -1129,7 +1211,18 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       skipped.push(describe(shape, built.skip));
       continue;
     }
-    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle, boreOwner, fromBundle });
+    parts.push({
+      solid: built.solid,
+      box: builtAabb(built.solid, shape),
+      name: shape.name,
+      kind: shape.kind,
+      color: shape.color,
+      bundle,
+      boreOwner,
+      fromBundle,
+      ...(built.knownNonSpeckSolid ? { knownNonSpeckSolid: true } : {}),
+      ...(isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}),
+    });
   }
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
@@ -1139,52 +1232,75 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box)),
   }));
-  // Clone each hole that reaches a body once before any plain cut runs, so OCCT's in-place tolerance widening on an
-  // earlier body cannot poison the untouched spare used by a later body's checkedCut retry (or a later body's cut).
+  // Keep untouched spares for checkedCut retries (and later bodies sharing a hole) without cloning every overlapping
+  // hole across the whole scope up front: cheap analytic primitives rebuild on demand only if plain cutBodies fails or
+  // comes out unsound, and non-primitive holes are cloned just before their first cut and released as soon as their
+  // last overlapping body finishes.
   const kernelBefore = occtKernel();
+  const remainingUses = new Map<ScopeHole, number>();
+  for (const { overlapping } of partOverlaps) {
+    for (const hole of overlapping) remainingUses.set(hole, (remainingUses.get(hole) ?? 0) + 1);
+  }
   const holeSpares = new Map<ScopeHole, BrepSolid>();
   const poisonedHoles = new Set<ScopeHole>();
+  const getHoleSpare = (hole: ScopeHole): BrepSolid => {
+    const existing = holeSpares.get(hole);
+    if (existing) return existing;
+    const spare = hole.rebuildShape ? rebuildPrimitive(brep, hole.rebuildShape, hole.solid) : cloneForCut(brep, hole.solid);
+    holeSpares.set(hole, spare);
+    return spare;
+  };
   let cutParts: ScopePart[];
   try {
-    for (const { overlapping } of partOverlaps) {
-      for (const hole of overlapping) {
-        if (!holeSpares.has(hole)) holeSpares.set(hole, cloneForCut(brep, hole.solid));
-      }
-    }
     cutParts = partOverlaps.flatMap(({ part, overlapping }) => {
       if (overlapping.length === 0) return [part];
-      const spares = overlapping.map((hole) => holeSpares.get(hole) ?? hole.solid);
       const tempCutters: BrepSolid[] = [];
       let spareBody: BrepSolid | undefined;
       let keepSpareBody = false;
       try {
-        const originals = overlapping.map((hole, index) => {
+        for (const hole of overlapping) {
+          if (!hole.rebuildShape && !holeSpares.has(hole)) holeSpares.set(hole, cloneForCut(brep, hole.solid));
+        }
+        const originals = overlapping.map((hole) => {
           if (!poisonedHoles.has(hole)) return hole.solid;
-          const fresh = cloneForCut(brep, spares[index]);
-          if (fresh !== spares[index]) tempCutters.push(fresh);
+          const spare = getHoleSpare(hole);
+          const fresh = cloneForCut(brep, spare);
+          if (fresh !== spare) tempCutters.push(fresh);
           return fresh;
         });
-        spareBody = cloneForCut(brep, part.solid);
+        if (!part.rebuildShape) spareBody = cloneForCut(brep, part.solid);
+        const getSpareBody = () => (spareBody ??= part.rebuildShape ? rebuildPrimitive(brep, part.rebuildShape, part.solid) : part.solid);
+        const getSpares = () => overlapping.map(getHoleSpare);
         const onPlainUnsound = () => {
           for (const hole of overlapping) poisonedHoles.add(hole);
         };
         const cut = overlapping.some((hole) => hole.madeFrom)
-          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, spares, skipped, spareBody, onPlainUnsound)
-          : cutExactHoles(brep, part.solid, originals, spares, spareBody, onPlainUnsound);
+          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
+          : cutExactHoles(brep, part.solid, originals, getSpares, getSpareBody, onPlainUnsound);
         if (cut) {
           // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
           if (brep.getSolids(cut).length === 0) return [];
-          if (cut === spareBody) keepSpareBody = true;
+          if (spareBody && cut === spareBody) keepSpareBody = true;
           // The box of what is left, so joining asks what is really there.
-          return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box }];
+          return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box, knownNonSpeckSolid: undefined, rebuildShape: undefined }];
         }
         skipped.push(holeCutSkipped(part));
+        const cleanBody = getSpareBody();
         keepSpareBody = true;
-        return [{ ...part, solid: spareBody }];
+        return [{ ...part, solid: cleanBody, knownNonSpeckSolid: undefined, rebuildShape: undefined }];
       } finally {
         if (kernelBefore && occtKernel() === kernelBefore) {
           if (!keepSpareBody && spareBody && spareBody !== part.solid) deleteSolid(spareBody);
           for (const temp of tempCutters) deleteSolid(temp);
+          for (const hole of overlapping) {
+            const left = (remainingUses.get(hole) ?? 1) - 1;
+            remainingUses.set(hole, left);
+            if (left <= 0) {
+              const spare = holeSpares.get(hole);
+              if (spare && spare !== hole.solid) deleteSolid(spare);
+              holeSpares.delete(hole);
+            }
+          }
         }
       }
     });
@@ -1257,25 +1373,29 @@ function cutExactHoles(
   brep: Brep,
   body: BrepSolid,
   cutters: BrepSolid[],
-  cutterSpares: readonly BrepSolid[],
-  existingBodySpare?: BrepSolid,
+  getCutterSpares: () => readonly BrepSolid[],
+  getBodySpare?: () => BrepSolid,
   onPlainUnsound?: () => void,
 ): BrepSolid | null {
   const kernelBefore = occtKernel();
-  const spareBody = existingBodySpare ?? cloneForCut(brep, body);
+  let ownedSpare: BrepSolid | undefined;
+  const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
+    if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
     const plain = cutBodies(brep, body, cutters);
-    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(spareBody))) return plain;
+    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain))) return plain;
+    const spareBody = spareBodyOf();
+    if (plain && !isSound(spareBody)) return plain;
     onPlainUnsound?.();
-    const checked = checkedCut(brep, spareBody, cutterSpares);
+    const checked = checkedCut(brep, spareBody, getCutterSpares());
     if (checked) {
       if (plain) deleteSolid(plain);
       return checked;
     }
     return plain;
   } finally {
-    if (!existingBodySpare && kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
-      deleteSolid(spareBody);
+    if (ownedSpare && kernelBefore && occtKernel() === kernelBefore && ownedSpare !== body) {
+      deleteSolid(ownedSpare);
     }
   }
 }
@@ -1291,18 +1411,23 @@ function cutWithMeshHoles(
   body: BrepSolid,
   cutters: ScopeHole[],
   cutterOriginals: BrepSolid[],
-  cutterSpares: readonly BrepSolid[],
+  getCutterSpares: () => readonly BrepSolid[],
   skipped: SkippedShape[],
-  existingBodySpare?: BrepSolid,
+  getBodySpare?: () => BrepSolid,
   onPlainUnsound?: () => void,
 ): BrepSolid | null {
   const kernelBefore = occtKernel();
-  const spareBody = existingBodySpare ?? cloneForCut(brep, body);
+  let ownedSpare: BrepSolid | undefined;
   let keepSpare = false;
+  const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
+    if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
     const plain = cutBodies(brep, body, cutterOriginals);
-    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(spareBody))) return plain;
+    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain))) return plain;
+    const spareBody = spareBodyOf();
+    if (plain && !isSound(spareBody)) return plain;
     onPlainUnsound?.();
+    const cutterSpares = getCutterSpares();
     const checked = checkedCut(brep, spareBody, cutterSpares);
     if (checked) {
       if (plain) deleteSolid(plain);
@@ -1327,15 +1452,15 @@ function cutWithMeshHoles(
         if (fresh !== spare) tempSolids.push(fresh);
         return fresh;
       });
-      return cutExactHoles(brep, retryBody, retryCutters, exactSpares, spareBody);
+      return cutExactHoles(brep, retryBody, retryCutters, () => exactSpares, () => spareBody);
     } finally {
       if (kernelBefore && occtKernel() === kernelBefore) {
         for (const temp of tempSolids) deleteSolid(temp);
       }
     }
   } finally {
-    if (!existingBodySpare && !keepSpare && kernelBefore && occtKernel() === kernelBefore && spareBody !== body) {
-      deleteSolid(spareBody);
+    if (ownedSpare && !keepSpare && kernelBefore && occtKernel() === kernelBefore && ownedSpare !== body) {
+      deleteSolid(ownedSpare);
     }
   }
 }
@@ -1412,7 +1537,8 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
       const fused = fuseBodies(brep, [other.solid, current.solid]);
       if (!fused || brep.getSolids(fused).length !== 1) continue;
       joined.splice(index, 1);
-      current = { ...other, name, solid: fused, box: solidAabb(fused) ?? {
+      // The fused body is no longer the primitive `other` was built from: a lazy rebuild would bring back only that part.
+      current = { ...other, name, solid: fused, rebuildShape: undefined, box: solidAabb(fused) ?? {
         min: [0, 1, 2].map((axis) => Math.min(other.box.min[axis], current.box.min[axis])) as Aabb["min"],
         max: [0, 1, 2].map((axis) => Math.max(other.box.max[axis], current.box.max[axis])) as Aabb["max"],
       } };
@@ -1546,8 +1672,14 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   let exportedCount: number;
   const skipped: SkippedShape[] = [];
   const importedStepCache = new Map<string, BrepSolid | null>();
+  const energyChainCache = new Map<string, CachedEnergyChainSolid | { skip: string }>();
   try {
-    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
+    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache })).map((part) => ({
+      shape: toCadZUp(brep, part.solid),
+      name: sanitizeStepPartName(part.name),
+      color: part.color,
+      ...(part.knownNonSpeckSolid ? { knownNonSpeckSolid: true as const } : {}),
+    }));
 
     // Specks of no volume stay out of the file (#2792): inside a part that holds several solids, and whole parts.
     const specks = parts.map((part) => dropSpecksFromPart(brep, part));
@@ -1583,6 +1715,14 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
         if (cached && "delete" in cached && typeof (cached as { delete?: () => void }).delete === "function") {
           (cached as { delete: () => void }).delete();
         }
+      }
+      const kernelNow = occtKernel();
+      if (kernelNow) {
+        const handles: ShapeHandle[] = [];
+        for (const cached of energyChainCache.values()) {
+          if (!("skip" in cached)) handles.push(cached.handle);
+        }
+        if (handles.length) releaseKernelHandles(kernelNow, handles);
       }
     }
   }

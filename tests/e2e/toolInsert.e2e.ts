@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { OcctKernel } from "occt-wasm";
-import { toolInsertShape } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape } from "@/lib/editorToolInsert";
+import { GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER } from "@/lib/gridfinityGeometry";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { pocketOutline, pocketSketchProfile, TOOL_INSERT_DEFAULTS, toolField, toolInsertPlan, type ToolInsertSettings, type ToolPicture } from "@/lib/toolInsert";
@@ -240,6 +241,40 @@ describe("the tool insert as a group", () => {
     const pocket = pockets.width * pockets.depth! * 12;
     expect(volume).toBeLessThan(125.5 * 41.5 * 21 - pocket);
     expect(volume).toBeGreaterThan(125.5 * 41.5 * (21 - 4.75) - pocket);
+  });
+
+  it("gives a Gridfinity block the usual magnet holes under its feet when asked, four to a cell (Discussion #2427)", async () => {
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    const plain = settings({ base: "gridfinity", clearance: 1, pocketDepth: 12, floor: 2 });
+    const without = await toolInsertShape(outline, plain, LIMIT);
+    const insert = await toolInsertShape(outline, { ...plain, magnets: true }, LIMIT);
+    const [tray] = insert.groupedShapes ?? [];
+    expect(tray).toMatchObject({ kind: "gridfinity", gridfinityType: "bin", gridfinityMagnets: true, width: 125.5, height: 21 });
+    expect(without.groupedShapes?.[0].gridfinityMagnets).not.toBe(true);
+    // Three cells, four holes each: as much less as twelve holes of 6.5 x 2.4 mm take, the rest as it was.
+    const holes = 12 * Math.PI * (GRIDFINITY_MAGNET_DIAMETER / 2) ** 2 * GRIDFINITY_MAGNET_DEPTH;
+    const taken = meshVolume(without.importedMesh!.positions) - meshVolume(insert.importedMesh!.positions);
+    expect(taken).toBeGreaterThan(holes * 0.9);
+    expect(taken).toBeLessThan(holes * 1.1);
+    const size = extent(insert);
+    expect(size.height).toBeCloseTo(21, 2);
+  });
+
+  it("keeps its settings and pockets, and is made anew from them where it stands (Discussion #2427)", async () => {
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    const first = await toolInsertShape(outline, settings({ clearance: 1, pocketDepth: 8 }), LIMIT);
+    const kept = toolInsertOf(first);
+    expect(kept?.settings).toMatchObject({ base: "box", pocketDepth: 8, clearance: 1, magnets: false });
+    expect(kept?.pockets.rings).toHaveLength(2);
+    expect(kept?.pockets.box).toEqual(outline.box);
+
+    // Moved and turned on the plate, then made anew as a Gridfinity block with magnets from the kept pockets.
+    const placed = { ...first, name: "Pliers", x: 40, z: -25, elevation: 3, rotation: 90 };
+    const next = await regeneratedToolInsertShape(placed, kept!.pockets, { ...kept!.settings, base: "gridfinity", magnets: true }, LIMIT);
+    expect(next).toMatchObject({ id: first.id, name: "Pliers", x: 40, z: -25, elevation: 3, rotation: 90, groupOperation: "group" });
+    expect(next.groupedShapes?.[0]).toMatchObject({ kind: "gridfinity", gridfinityMagnets: true });
+    expect(toolInsertOf(next)?.settings).toMatchObject({ base: "gridfinity", magnets: true, pocketDepth: 8 });
+    expect(toolInsertOf(next)?.pockets.rings).toHaveLength(2);
   });
 });
 

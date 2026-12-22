@@ -264,6 +264,8 @@ Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 
 Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vložek na sredino plošče kot skupino pladnja in njegovih lukenj: odpri skupino, da poglobiš posamezno ležišče, premakneš vdolbino za prste ali spremeniš pladenj. Preden natisneš velik vložek, preveri eno mero v pogledu ob pravem orodju.
 
+Pri {{ui:toolInsert.base.gridfinity}} da {{ui:toolInsert.magnets}} posodi običajne luknje za magnete 6 × 2 mm pod nogicami, da se drži na osnovni plošči z magneti. Če želite spremeniti končan vložek, ga izberite in na plošči lastnosti kliknite {{ui:toolInsert.edit}}: okno se znova odpre z nastavitvami in ležišči, s katerimi je bil narejen, {{ui:toolInsert.update}} pa ga naredi na novo na njegovem mestu. Dokler je urejevalnik odprt, je fotografija še pri roki in lahko spremenite vse; v znova odprtem projektu so shranjena le ležišča, zato {{ui:toolInsert.clearance}} in {{ui:toolInsert.smoothing}} ostaneta, kot sta bila, dokler fotografije ne izberete znova.
+
 ## Wall-System
 
 Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, plošče debele okoli 5 mm. Brez povezave z IKEA.

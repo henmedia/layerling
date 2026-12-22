@@ -54,7 +54,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -457,8 +457,10 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
   const created: ManifoldSolid[] = [];
   try {
     const data = meshForShape(original);
-    const plain = manifoldFromMeshData(runtime, data);
-    created.push(plain);
+    // A building part from the body the kernel joined, as the part itself is cut (archPartManifold), so both agree.
+    const joined = original.kind === "archPart" ? archPartManifold(runtime, original, created) : null;
+    const plain = joined ?? manifoldFromMeshData(runtime, data);
+    if (!joined) created.push(plain);
     if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
     const mesh = plain.getMesh();
     let wide: MeshData;
@@ -1409,6 +1411,23 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
   return trackManifold(created, primitive.transform(manifoldTransformFromMatrix(matrix)));
 }
 
+/** A building part's solid from its joined body (archPartBodyAndPlacement); null where there is none, and the mesh is taken. */
+function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
+  const body = archPartBodyAndPlacement(shape);
+  if (!body) return null;
+  // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
+  const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
+  try {
+    const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
+    if (own.status() !== "NoError" || own.numTri() < 1) return null;
+    return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
+  } catch {
+    return null;
+  } finally {
+    disposeManifold(mesh);
+  }
+}
+
 function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
   // Taper, twist and lean are not part of the analytic primitives; the mesh
   // carries them. So does a flare at the foot or top (shapeFlare.ts).
@@ -1420,6 +1439,14 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
   const height = shape.height;
   if (width <= 0.0001 || depth <= 0.0001 || height <= 0.0001) {
     return null;
+  }
+
+  // A building part is taken as the kernel joined it, its triangles still sharing their points: built again from its
+  // triangles, a dormer grouped with its roof got a stray triangle across a pane of its window (#2899). As a cutter it
+  // takes its mesh, whose walls are widened by a hair, or a copy set to hole would leave a skin of the part (GP27-03).
+  if (shape.kind === "archPart") {
+    if (wallWidenedCutters.has(shape)) return null;
+    return archPartManifold(runtime, shape, created);
   }
 
   // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
@@ -1502,7 +1529,12 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
   }
 
-  const primitive = onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
+  // A building part is not set on the 32-bit grid: its points would fold its hair-thin triangles over on the way, and
+  // the kernel would mend them across its window heads (#2899). It is a body of many faces, not a box or a cylinder
+  // whose faces meet a mesh's at a coordinate 32 bits cannot hold (#1334).
+  const primitive = shape.kind === "archPart"
+    ? primitiveManifoldForShape(runtime, shape, created)
+    : onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
   if (primitive) {
     return primitive;
   }
@@ -3070,7 +3102,8 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
   // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
   const runtime = await manifoldRuntimeIfAny();
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
+  const paintedMeshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined));
+  const meshes = solids.map((shape, index) => paintedMeshes[index] ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
@@ -3168,7 +3201,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
         let body: ManifoldSolid | null = null;
         if (runtime) {
           try {
-            body = normalizedMeshManifold(runtime, mesh, created);
+            // A building part from the body the kernel joined, as its cutter is (widenedCutter), or a skin was left (#2899).
+            body = (solids[index].kind === "archPart" && !paintedMeshes[index] ? archPartManifold(runtime, solids[index], created) : null)
+              ?? normalizedMeshManifold(runtime, mesh, created);
           } catch {
             body = null;
           }
@@ -5390,6 +5425,18 @@ function taperedPartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number):
   return patch;
 }
 
+/** A box frame's openings follow a stretched group along each resized axis so bars stretch with the body. */
+function boxFramePartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number, scaleY: number): Partial<WorkplaneShape> {
+  if (!part.boxFrame || (part.kind !== "box" && part.kind !== "roundedBox") || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return {};
+  const frame = shapeBoxFrame(part);
+  if (!frame) return {};
+  const patch: Partial<WorkplaneShape> = {};
+  if (Math.abs(scaleX - 1) > 1e-6) patch.boxFrameX = frame.x * scaleX;
+  if (Math.abs(scaleZ - 1) > 1e-6) patch.boxFrameY = frame.y * scaleZ;
+  if (Math.abs(scaleY - 1) > 1e-6) patch.boxFrameZ = frame.z * scaleY;
+  return patch;
+}
+
 /** A part's own x, y and z axes in its group's frame: where its width, height and depth lie there. */
 export function groupPartAxes(child: WorkplaneShape): [[number, number, number], [number, number, number], [number, number, number]] {
   const childQuaternion = quaternionForShape(child);
@@ -5464,6 +5511,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
+      ...(resized ? boxFramePartPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       ...(slopeSized ?? {}),
       ...curvedTextPartPatch(child, partScale.width, partScale.depth),
       rotation: childRotation.rotation,
@@ -5562,6 +5610,21 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       const pulleyTol = child.kind === "pulley" && even(partScale.width, partScale.depth) ? 0.35 : 0;
       const close = (a: number, b: number, absTol = 0) => Math.abs(a - b) <= Math.max(absTol, 1e-3 * Math.max(1, Math.abs(a), Math.abs(b)));
       if (!close(shapeWidth(restored), wantedWidth, pulleyTol) || !close(shapeDepth(restored), wantedDepth, pulleyTol) || !close(restored.height, wantedHeight)) return false;
+      const origFrame = shapeBoxFrame(child);
+      const restoredFrame = shapeBoxFrame(restored);
+      // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
+      // ("the same body with its roundings kept"), and refusing it would send ordinary shrunk groups down the mesh path.
+      if (Boolean(origFrame) !== Boolean(restoredFrame)) return false;
+      if (shapeHasTaper(child)) {
+        const beforeTaper = shapeTaperDimensions(child);
+        const afterTaper = shapeTaperDimensions(restored);
+        if (
+          !close(afterTaper.topWidth, beforeTaper.topWidth * partScale.width)
+          || !close(afterTaper.bottomWidth, beforeTaper.bottomWidth * partScale.width)
+          || !close(afterTaper.topDepth, beforeTaper.topDepth * partScale.depth)
+          || !close(afterTaper.bottomDepth, beforeTaper.bottomDepth * partScale.depth)
+        ) return false;
+      }
     }
     return true;
   });
@@ -5971,6 +6034,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.fan
       || shape.foldingHandle
       || shape.energyChain
+      || shape.toolInsert
       || shape.lidFor
       || shape.insertFor
       || shape.moldOf

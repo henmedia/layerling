@@ -264,6 +264,8 @@ W polu {{ui:toolInsert.base}} wybierasz, do czego jest wkładka:
 
 Wiersz pod ustawieniami podaje gotowy rozmiar. {{ui:toolInsert.ok}} stawia wkładkę na środku płyty jako grupę z tacki i jej otworów: otwórz grupę, aby pogłębić jedno gniazdo, przesunąć wgłębienie na palec albo zmienić tackę. Przed wydrukiem dużej wkładki sprawdź jeden wymiar w widoku z prawdziwym narzędziem.
 
+Przy {{ui:toolInsert.base.gridfinity}} opcja {{ui:toolInsert.magnets}} daje pojemnikowi zwykłe otwory na magnesy 6 × 2 mm pod nóżkami, aby trzymał się płyty bazowej z magnesami. Aby zmienić gotową wkładkę, zaznacz ją i kliknij {{ui:toolInsert.edit}} w panelu właściwości: okno otworzy się ponownie z ustawieniami i gniazdami, z którymi została zrobiona, a {{ui:toolInsert.update}} zrobi ją na nowo w jej miejscu. Dopóki edytor jest otwarty, zdjęcie jest wciąż pod ręką i można zmienić wszystko; w ponownie otwartym projekcie zapisane są tylko gniazda, więc {{ui:toolInsert.clearance}} i {{ui:toolInsert.smoothing}} zostają bez zmian, dopóki nie wybierzesz zdjęcia ponownie.
+
 ## Wall-System
 
 Pasuje do tablic perforowanych IKEA Skådis: szczeliny 5 × 15 mm w siatce 40 mm, płyty o grubości około 5 mm. Bez związku z IKEA.

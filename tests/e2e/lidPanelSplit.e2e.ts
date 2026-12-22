@@ -105,6 +105,24 @@ describe("the lid's panel splitting the lid over the compartments", () => {
     expect(find(mount({ split: "each" }, one).panel, "lid-split-status")!.textContent).toBe(t("lid.splitNoDividers"));
   });
 
+  it("offers two doors, says which way they open and what they need (Discussion #2907)", () => {
+    const { panel, changes } = mount({ hinge: true }, THREE);
+    act(() => find(panel, "lid-split-doors")!.click());
+    expect(changes).toContainEqual({ split: "doors" });
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, hingeSide: "left" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.splitDoors"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, hingeSide: "back" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.splitDoorsBack"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsHinge"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, latches: 1 }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsSides"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, type: "cap" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsCap"));
+    act(() => root?.unmount());
+    expect(find(mount({ split: "doors", hinge: true, type: "both" }, THREE).panel, "lid-split-status")!.textContent).toBe(t("lid.error.splitDoorsCap"));
+  });
+
   it("warns that a split lid needs the outside hinge", () => {
     const { panel } = mount({ split: "each", hinge: true, hingeStyle: "flush" }, THREE);
     expect(panel.textContent).toContain(t("lid.error.splitHingeStyle"));

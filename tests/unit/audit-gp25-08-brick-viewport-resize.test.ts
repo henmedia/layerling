@@ -208,7 +208,7 @@ describe("Audit gp25-08: brick viewport handle resize, orientation, Keep proport
     expect(tBaseAfter.distanceTo(tBaseBefore)).toBeLessThan(1e-3);
   });
 
-  it("handles Keep proportions on side handles, Shift+corner deadband, fixed axes, lying bricks, and Plate 2+", () => {
+  it("handles Keep proportions on side handles, Shift+corner deadband, lying bricks, and Plate 2+", () => {
     const brick = makeAsset("brick"); // 4x2x3: 31.8 x 15.8 x 11.4
     const leftBefore = worldBounds(brick).minX;
 
@@ -227,18 +227,6 @@ describe("Audit gp25-08: brick viewport handle resize, orientation, Keep proport
     expect(smallShift.brickLength).toBe(4);
     expect(smallShift.brickWidth).toBe(2);
     expect(smallShift.brickPlates).toBe(12);
-
-    // Pin has fixed width/depth (6x6 collar): Shift+corner must not grow its height.
-    const pin = makeAsset("brick-pin");
-    const pinShift = pullHandle(pin, "near-right", new THREE.Vector3(10, 0, 10), { shiftKey: true });
-    unstretched(pinShift);
-    expect(pinShift.brickLength).toBe(2);
-
-    // Axle has fixed depth (4.8 mm): dragging near handle past far edge must not flip/teleport the axle.
-    const axle = makeAsset("brick-axle");
-    const axlePulled = pullHandle(axle, "near", new THREE.Vector3(0, 0, -8));
-    unstretched(axlePulled);
-    expect(axlePulled.z).toBeCloseTo(0, 3);
 
     // Lying brick (rotationX: 90): small pull within same stud count must not slide the brick.
     const lying = canonicalizeShape({ ...brick, rotationX: 90, elevation: (shapeDepth(brick) - brick.height) / 2 });

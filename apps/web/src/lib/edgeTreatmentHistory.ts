@@ -1,10 +1,11 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
-import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, shapeHasTaper, shapeTaperDimensions, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<EdgeTreatmentHistoryEntry["appliedFrame"]> {
@@ -228,6 +229,48 @@ export function scaledSlopePatch(before: WorkplaneShape, stretch: { x: number; z
   return Object.keys(patch).length ? patch : null;
 }
 
+function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number; z: number; height: number }): Partial<WorkplaneShape> | null {
+  if (before.importedMesh || before.cadBrep || before.groupedShapes?.length) return null;
+  const scaleX = Number.isFinite(stretch.x) && stretch.x > 0 ? stretch.x : 1;
+  const scaleZ = keepsRoundFootprint(before) ? scaleX : (Number.isFinite(stretch.z) && stretch.z > 0 ? stretch.z : 1);
+  const scaleY = Number.isFinite(stretch.height) && stretch.height > 0 ? stretch.height : 1;
+  const patch: Partial<WorkplaneShape> = {};
+  if (before.kind === "cone") {
+    if (typeof before.baseRadius === "number" && Number.isFinite(before.baseRadius)) {
+      patch.baseRadius = Math.max(0, before.baseRadius * scaleX);
+    }
+    if (typeof before.topRadius === "number" && Number.isFinite(before.topRadius)) {
+      patch.topRadius = Math.max(0, before.topRadius * scaleX);
+    }
+  }
+  if (before.kind === "pyramid") {
+    if (typeof before.topWidth === "number" && Number.isFinite(before.topWidth) && before.topWidth > 0) {
+      patch.topWidth = before.topWidth * scaleX;
+    }
+    if (typeof before.topDepth === "number" && Number.isFinite(before.topDepth) && before.topDepth > 0) {
+      patch.topDepth = before.topDepth * scaleZ;
+    }
+  }
+  if (shapeHasTaper(before)) {
+    const taper = shapeTaperDimensions(before);
+    patch.taperTopWidth = Math.max(0.01, taper.topWidth * scaleX);
+    patch.taperBottomWidth = Math.max(0.01, taper.bottomWidth * scaleX);
+    patch.taperTopDepth = Math.max(0.01, taper.topDepth * scaleZ);
+    patch.taperBottomDepth = Math.max(0.01, taper.bottomDepth * scaleZ);
+  }
+  if (before.extrudeTopOffsetX) patch.extrudeTopOffsetX = before.extrudeTopOffsetX * scaleX;
+  if (before.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = before.extrudeTopOffsetZ * scaleZ;
+  if ((before.kind === "box" || before.kind === "roundedBox") && before.boxFrame) {
+    const frame = shapeBoxFrame(before);
+    if (frame) {
+      if (Math.abs(scaleX - 1) > 1e-6) patch.boxFrameX = frame.x * scaleX;
+      if (Math.abs(scaleZ - 1) > 1e-6) patch.boxFrameY = frame.y * scaleZ;
+      if (Math.abs(scaleY - 1) > 1e-6) patch.boxFrameZ = frame.z * scaleY;
+    }
+  }
+  return Object.keys(patch).length ? patch : null;
+}
+
 export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: EdgeTreatmentHistoryEntry): WorkplaneShape {
   const history = shape.edgeTreatmentHistory ?? [];
   const entryIndex = history.findIndex((candidate) => candidate.id === entry.id);
@@ -268,6 +311,9 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const slopeSized = resized && shapeSupportsSlope(before)
     ? scaledSlopePatch(before, stretch)
     : null;
+  const paramsSized = resized
+    ? scaledRestoredParamsPatch(before, stretch)
+    : null;
   const nextWidth = sized?.width ?? width;
   const nextDepth = sized?.depth ?? depth;
   const nextHeight = sized?.height ?? height;
@@ -285,6 +331,7 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     ...before,
     ...sized,
     ...slopeSized,
+    ...paramsSized,
     id: shape.id,
     name: shape.name,
     color: shape.color,

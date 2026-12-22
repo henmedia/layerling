@@ -21,7 +21,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
-import { createArchPartGeometry } from "@/lib/archPartShape";
+import { archPartIndexedBody, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
@@ -61,6 +61,7 @@ import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -76,7 +77,7 @@ import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } fro
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -293,6 +294,38 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
     vertices: sloped.vertices.map((vertex) => place(vertex)),
     faces: reversedWinding ? sloped.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : sloped.faces,
   };
+}
+
+/**
+ * A building part's body as the kernel joined it, its triangles sharing their points (archPartIndexedBody), with the
+ * placement meshForShape gives its triangles as a matrix: `points` three numbers each in its own frame as the kernel
+ * made them, `corners` three per triangle. The kernel turns it itself, without the points going through 32 bits on the
+ * way (where its hair-thin triangles fold over). Null for any other shape, a part the kernel has not joined yet, or
+ * one with a taper, twist, slope or flare.
+ */
+export function archPartBodyAndPlacement(shape: WorkplaneShape): { points: Float32Array; corners: Uint32Array; placement: THREE.Matrix4 } | null {
+  if (shape.kind !== "archPart" || shapeHasShapeDeform(shape) || shapeFlare(shape)) return null;
+  const body = archPartIndexedBody(shape);
+  if (!body) return null;
+  const [sx, sy, sz] = body.stretch;
+  // Standing on y = 0, as bufferGeometryToMeshData sets every shape's mesh down.
+  let minY = Infinity;
+  for (let i = 1; i < body.points.length; i += 3) minY = Math.min(minY, body.points[i] * sy);
+  // shapePlacementOf as a matrix: mirrored about the middle of its height, turned, then moved to its place; before
+  // that the box's stretch and the setting down, so that the points stay as the kernel made them.
+  const centerY = shape.height / 2;
+  const placement = new THREE.Matrix4()
+    .makeTranslation(shape.x, (shape.elevation ?? 0) + centerY, shape.z)
+    .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    )))
+    .multiply(new THREE.Matrix4().makeScale(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ)))
+    .multiply(new THREE.Matrix4().makeTranslation(0, -centerY - minY, 0))
+    .multiply(new THREE.Matrix4().makeScale(sx, sy, sz));
+  return { points: body.points, corners: body.corners, placement };
 }
 
 function boxMesh(shape: WorkplaneShape): MeshData {
@@ -558,7 +591,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       geometry = createRibGeometry({ ...shape, width, depth, height });
       break;
     case "head":
-      geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth));
+      geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth), shape.headNeckStraight);
       break;
     case "torus":
       geometry = createBooleanTorusGeometry(width, height, depth, shape);

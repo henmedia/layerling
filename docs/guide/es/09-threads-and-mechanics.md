@@ -264,6 +264,8 @@ En {{ui:toolInsert.base}} eliges para qué es el organizador:
 
 La línea que hay bajo los ajustes da el tamaño final. {{ui:toolInsert.ok}} pone el organizador en el centro de la placa como un grupo formado por la bandeja y sus orificios: abre el grupo para hacer más profundo un solo alojamiento, mover un hueco para los dedos o cambiar la bandeja. Antes de imprimir un organizador grande, comprueba una medida de la vista con la herramienta real.
 
+Con {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} da a la caja los agujeros habituales para imanes de 6 × 2 mm bajo las patas, para que se sujete en una base con imanes. Para cambiar un organizador terminado, selecciónalo y pulsa {{ui:toolInsert.edit}} en el panel de propiedades: la ventana se abre de nuevo con los ajustes y alojamientos con que se hizo, y {{ui:toolInsert.update}} lo rehace en su sitio. Mientras el editor siga abierto, la foto sigue a mano y todo se puede cambiar; en un proyecto abierto de nuevo solo se guardan los alojamientos, así que {{ui:toolInsert.clearance}} y {{ui:toolInsert.smoothing}} quedan como estaban hasta que vuelvas a elegir la foto.
+
 ## Wall-System
 
 Compatible con los paneles perforados IKEA Skådis: ranuras de 5 × 15 mm en una cuadrícula de 40 mm, paneles de unos 5 mm de grosor. Sin relación con IKEA.

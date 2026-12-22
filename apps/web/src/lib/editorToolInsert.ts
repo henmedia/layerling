@@ -22,10 +22,14 @@ import {
   toolInsertGripPlaces,
   toolInsertPlan,
   type PocketOutline,
+  normalizeToolInsertRecord,
   type ToolInsertPlan,
+  type ToolInsertRecord,
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { carryShapePivot } from "@/lib/rotationPivot";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -95,7 +99,9 @@ export function toolInsertProblemText(plan: ToolInsertPlan) {
  * sketch, the bevel round their rims as a body of its own, and the grip recesses as round holes (a cylinder
  * straight down, or half an ellipsoid down to the pockets' floor for a round hollow), all in one group.
  * Opened, the group shows the tray, the pockets' sketch, the bevel and the recesses, each to be changed on its
- * own. Throws with a sentence when the pockets do not fit the tray.
+ * own. A Gridfinity bin with magnets has the usual magnet holes under its feet. The group keeps the settings and the
+ * pockets (`toolInsert`), so its properties panel can open the window again and make it anew (Discussion #2427).
+ * Throws with a sentence when the pockets do not fit the tray.
  */
 export async function toolInsertShape(outline: PocketOutline, input: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const settings = normalizeToolInsertSettings(input);
@@ -108,7 +114,8 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
     const bin = makeShapeFromAsset(asset("gridfinity"), at);
     tray = canonicalizeShape({
       ...bin,
-      ...gridfinityShapePatch(bin, { type: "bin", ...plan.cells, lip: false }),
+      // With magnets the bin gets the usual holes under its feet, as a Gridfinity bin made on its own does (Discussion #2427).
+      ...gridfinityShapePatch(bin, { type: "bin", ...plan.cells, lip: false, magnets: settings.magnets }),
       // Filled to the top: the pockets are cut into a solid block.
       gridfinityFloorHeight: plan.height,
       ...at,
@@ -125,7 +132,12 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
   const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
   const chamfer = toolInsertChamfer(settings, plan, depth);
-  const bevelPositions = chamfer > 0 ? pocketBevelPositions(await getManifoldRuntime(), outline, plan.centre, chamfer, POCKET_OVERSHOOT) : null;
+  let bevelPositions: Float32Array | null = null;
+  if (chamfer > 0) {
+    const runtime = await getManifoldRuntime();
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    bevelPositions = pocketBevelPositions(runtime, outline, plan.centre, chamfer, POCKET_OVERSHOOT);
+  }
   const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
   const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
   // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
@@ -141,5 +153,39 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   const result = await buildGroupedShapeOffThread([tray, pocket, ...bevel, ...grips], triangleLimit, signal);
   if (!result.group) throw new Error(result.failureNotice || t("toolInsert.failed"));
   // Named in English as the editor names what it makes; the object list shows it translated.
-  return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert"), name: "Tool insert", color: TOOL_INSERT_COLOR, groupOperation: "group", x: 0, z: 0, elevation: 0 });
+  const kept: ToolInsertRecord = { settings, pockets: { rings: outline.rings.map((ring) => structuredClone(ring)), box: outline.box ? { ...outline.box } : null } };
+  return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert"), name: "Tool insert", color: TOOL_INSERT_COLOR, groupOperation: "group", x: 0, z: 0, elevation: 0, toolInsert: kept });
+}
+
+/** What a shape keeps of how its tool insert was made, or null for any other shape (Discussion #2427). */
+export function toolInsertOf(shape: WorkplaneShape | null | undefined): ToolInsertRecord | null {
+  return shape?.toolInsert ? normalizeToolInsertRecord(shape.toolInsert) : null;
+}
+
+/**
+ * A tool insert made again with new settings or pockets where the old one stood (Discussion #2427): same id, name,
+ * place, turn and state, its bottom where the old one's was. What was changed inside the group by hand is made anew.
+ */
+export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: PocketOutline, settings: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const built = await toolInsertShape(outline, settings, triangleLimit, signal);
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+    ...built,
+    id: old.id,
+    name: old.name,
+    color: old.color,
+    x: old.x,
+    z: old.z,
+    elevation: old.elevation ?? 0,
+    rotation: old.rotation,
+    rotationX: old.rotationX,
+    rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
+    hole: old.hole,
+    locked: old.locked,
+    hidden: old.hidden,
+    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+  })));
 }

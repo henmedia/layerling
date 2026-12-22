@@ -181,6 +181,12 @@ export type ShapeCustomization = {
   headNeck?: number;
   /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
   headTop?: number;
+  /**
+   * Head (Discussion #2833): the neck rises straight up from the opening before it widens to the jaw, so Neck width is the
+   * narrowest width of the head. Every new head has it; a head saved before keeps its earlier curve, which narrowed
+   * below the jaw past the opening.
+   */
+  headNeckStraight?: boolean;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1683,6 +1689,12 @@ export type WorkplaneShape = {
   headNeck?: number;
   /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
   headTop?: number;
+  /**
+   * Head (Discussion #2833): the neck rises straight up from the opening before it widens to the jaw, so Neck width is the
+   * narrowest width of the head. Every new head has it; a head saved before keeps its earlier curve, which narrowed
+   * below the jaw past the opening.
+   */
+  headNeckStraight?: boolean;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -2771,6 +2783,11 @@ export type WorkplaneShape = {
    * against the mesh's middle when it was made.
    */
   energyChainPart?: EnergyChainPartRef;
+  /**
+   * A tool insert (Discussion #2427): the settings and the pockets it was made with, so the properties panel can open
+   * its window again and make it anew where it stands. On the group of the tray and its holes.
+   */
+  toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use

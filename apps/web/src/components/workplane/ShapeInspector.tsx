@@ -282,7 +282,8 @@ import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
-import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -448,6 +449,7 @@ import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicke
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
+import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
@@ -1700,6 +1702,9 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, 
         { value: "fillet", label: t("flareStyle.fillet") },
         { value: "chamfer", label: t("flareStyle.chamfer") },
       ],
+      // A rounded brim at the top of a body hangs out over the air, most of it steeper than 45°; a chamfer does not.
+      // Said without the i being pressed, since it decides whether the print needs supports (Discussion #2833).
+      ...(!shape.flareChamfer && top > 0 && !shape.hole ? { hint: t("prop.flareTopRoundedHint"), showHint: true } : {}),
       onChange: (value) => onUpdate({ flareChamfer: value === "chamfer" ? true : undefined }),
     },
   ];
@@ -1972,7 +1977,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       onChange: (next: number) => set({ [key]: Math.min(max, Math.max(min, next)) }),
     };
   };
-  const select = <T extends string>(key: "outline" | "profile" | "edge" | "glass" | "hangers" | "turnButtons", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
+  const select = <T extends string>(key: "pictures" | "outline" | "profile" | "edge" | "glass" | "hangers" | "turnButtons", label: string, values: readonly T[], hint?: string): ShapePropertyConfig => ({
     type: "select",
     id: `pictureFrame.${key}`,
     label,
@@ -2004,6 +2009,16 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     : turn.noRoom
       ? t("pictureFrame.turnButtonsNoRoom")
       : tPlural(turn.buttons.length, "pictureFrame.turnButtonsHintOne", "pictureFrame.turnButtonsHint", { reach: formatInspectorLength(Math.round(turn.buttons[0].reach * 10) / 10, workspace) });
+  // Two pictures (Discussion #2883): how the hinge is printed and pinned, or that the outline has no straight side for one.
+  const pair = pictureFramePair(settings);
+  const picturesHint = pair.hinge
+    ? t("pictureFrame.hingeHint", {
+      length: formatInspectorLength(Math.floor(pair.hinge.pins[0].to - pair.hinge.pins[0].from), workspace),
+      pin: formatInspectorLength(PICTURE_FRAME_PAIR.pin, workspace),
+    })
+    : pair.noRoom
+      ? t("pictureFrame.hingeNoRoom")
+      : pair.kind === "joined" ? t("pictureFrame.joinedHint") : undefined;
   const hangerHint = settings.hangers === "none"
     ? undefined
     : hangers.noRoom
@@ -2013,6 +2028,7 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
         hangers.spacing > 0 ? t("pictureFrame.hangersSpacing", { spacing: formatInspectorLength(Math.round(hangers.spacing), workspace) }) : "",
       ].filter(Boolean).join(" ");
   return [
+    select("pictures", t("pictureFrame.pictures"), PICTURE_FRAME_PICTURES, picturesHint),
     {
       type: "select",
       id: "pictureFrame.format",
@@ -3581,8 +3597,8 @@ function getShapePropertiesWithAppLimits(
     const settings = brickSettings(shape);
     const set = (change: BrickFields) => onUpdate(brickSettingsPatch(shape, change));
     const type = settings.brickType;
-    // A round part, a gear and a wheel are as wide as long; an axle, a pin, a beam and a crank are one stud; the parts
-    // that turn and join have no hollow, and they, a fence, a gutter and steps no studs; an axle, a pin and a beam have
+    // A round part, a gear and a wheel are as wide as long; legacy axle, pin, beam and crank are one stud wide; the
+    // parts that turn and join have no hollow, and they, a fence, a gutter and steps no studs; axle, pin and beam have
     // no height in plates of their own.
     const motion = brickIsMotionPart(type);
     const round = type === "round" || type === "cone" || type === "gear" || type === "wheel";
@@ -3612,13 +3628,14 @@ function getShapePropertiesWithAppLimits(
     const warnings = brickWarnings(settings).map((warning) => t(`brick.warning.${warning}` as MessageKey));
     const sizeValue = `${settings.brickLength}x${settings.brickWidth}`;
     const common = BRICK_COMMON_SIZES.filter(([length, width]) => !round || length === width || width === 1);
+    const typeOptions = BRICK_TYPES.includes(type) ? BRICK_TYPES : [...BRICK_TYPES, type];
     return [
       {
         type: "select",
         id: "brickType",
         label: t("brick.type"),
         value: settings.brickType,
-        options: BRICK_TYPES.map((value) => ({ value, label: t(`brick.type.${value}` as MessageKey) })),
+        options: typeOptions.map((value) => ({ value, label: t(`brick.type.${value}` as MessageKey) })),
         onChange: (value) => set({ brickType: normalizeBrickType(value) }),
       },
       ...(round || oneWide
@@ -6207,7 +6224,8 @@ function getShapePropertiesWithAppLimits(
         value: width * normalizeHeadNeck(shape.headNeck),
         min: width * 0.2,
         max: width,
-        hint: t("prop.headNeckHint"),
+        // A head made before the straight neck keeps its earlier curve, and the hint that tells of it (Discussion #2833).
+        hint: t(shape.headNeckStraight ? "prop.headNeckStraightHint" : "prop.headNeckHint"),
         onChange: (value) => onUpdate({ headNeck: normalizeHeadNeck(value / Math.max(0.001, width)) }),
       },
       {
@@ -9183,6 +9201,7 @@ export function ShapeInspector({
   fan,
   foldingHandle,
   energyChain,
+  toolInsert,
   referenceImage,
   onArchPartCutout,
   onInteractionActiveChange,
@@ -9307,6 +9326,8 @@ export function ShapeInspector({
   foldingHandle?: FoldingHandleControls | null;
   /** The energy chain card's wiring, for an energy chain; null for anything else. */
   energyChain?: EnergyChainControls | null;
+  /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
+  toolInsert?: ToolInsertControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
@@ -10024,6 +10045,7 @@ export function ShapeInspector({
         </div>
       ) : null}
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -12644,6 +12666,49 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
             </p>
           ) : null}
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The tool insert card's wiring (Discussion #2427): what the insert was made with, and opening its window again. */
+export type ToolInsertControls = {
+  settings: ToolInsertSettings;
+  pockets: number;
+  onEdit: () => void;
+};
+
+/**
+ * The tool insert card, open and first: what the insert was made with, and "Change settings" to open the tool insert
+ * window again with them, to change the insert and make it anew where it stands.
+ */
+function ToolInsertCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: ToolInsertControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
+  const [open, setOpen] = useState(true);
+  const { settings } = controls;
+  const summary = t(settings.base === "gridfinity" ? (settings.magnets ? "toolInsert.cardSummaryGridfinityMagnets" : "toolInsert.cardSummaryGridfinity") : "toolInsert.cardSummaryBox", {
+    pockets: controls.pockets,
+    depth: formatInspectorLength(settings.pocketDepth, workspace, 2),
+  });
+  return (
+    <div className={`property-card name-tag-card tool-insert-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`tool-insert-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("toolInsert.title")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <p className="name-tag-hint">
+          {t("toolInsert.cardHint")}
+          <GuideHelpLink chapter="threads" section="toolInsert" className="inspector-help-link" />
+        </p>
+      ) : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`tool-insert-${shapeId}`}>
+          <p className="name-tag-hint" data-testid="tool-insert-card-summary">{summary}</p>
+          <button className="inspector-action-button" type="button" disabled={disabled} data-testid="tool-insert-card-edit" onClick={controls.onEdit}>
+            <SlidersHorizontal size={17} strokeWidth={2.5} />
+            <span>{t("toolInsert.edit")}</span>
+          </button>
         </div>
       ) : null}
     </div>

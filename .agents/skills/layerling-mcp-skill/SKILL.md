@@ -118,9 +118,9 @@ Editors, scene, selection
 Creating
 - `shape_settings` - settings, orientation and usage notes of a shape kind; call before a kind's first use.
 - `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `gratingPlatform`), `brick`, `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille`, `sketch`.
-- `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity), `reference_image`.
+- `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity, `magnets`), `reference_image`.
 - `sweep_sketch`, `loft_sketches`, `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
-- `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
+- `import_file` (STL, OBJ, 3MF with its slicer paint, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
 - `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - reusable shapes; `new_design_from_selection` - copy selection into a new design.
 
 Changing and placing
@@ -135,7 +135,7 @@ Combining and cutting
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert, shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide, slide-over, split lids, hinges, latches, magnets/screws), `list_faces` / `delete_faces`.
+- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert, shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide, slide-over, split lids, two doors with `split: "doors"`, hinges, latches, magnets/screws, `gasket` groove with a soft ring), `list_faces` / `delete_faces`.
 - `push_face` (single or multiple flat faces), `perforate_face` (grid/staggered/perimeter/random holes), `thread_insert`, `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (reliefs; `projection: "even"` with `topFree: 0` on domes/balls), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `make_mold` (moulds and dies from a master).

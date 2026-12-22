@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -228,6 +229,7 @@ export function scaleShapesByPercent(
     const patch = pulleySizedPatch(shape, {
       ...scaledHorizontalShapePatch(shape, factor, factor),
       ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
+      ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
       height,
       x: cleanNearZero(next.x, 0.0005),
       z: cleanNearZero(next.z, 0.0005),

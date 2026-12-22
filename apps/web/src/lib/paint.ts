@@ -22,6 +22,12 @@
  *   the body behind it. The magnetic lasso makes one too: its outline is laid along the body's edges
  *   and the borders of its paint as the view shows them (paintMagnet.ts), then it is a lasso like any.
  *
+ * - "faces" is not made in the view: it is the paint of a 3MF from a slicer (Bambu Studio, OrcaSlicer,
+ *   PrusaSlicer), read on import (slicerPaint.ts). The import splits the painted triangles the way the slicer did, so
+ *   the paint lies on whole faces of the body's mesh, and the stroke names those faces by their place in the mesh
+ *   (`faces`, `faceCount`). It holds only on the mesh it was read with: resized, mirrored or turned, that mesh keeps its
+ *   faces in their order; a body built anew from it takes the paint over by where the faces lie (rebasePaintStrokes).
+ *
  * A stroke without a colour is the eraser: its region goes back to the body's own colour. The
  * strokes are laid in order, a later one over an earlier one. This file holds the data and its
  * checks, with no geometry; paintMesh.ts lays the strokes onto a mesh.
@@ -29,11 +35,12 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES } from "@/lib/slicerPaint";
 import type { WorkplaneShape } from "@/types/layerling";
 
-export type PaintMode = "fill" | "circle" | "brush" | "height" | "lasso" | "gaps";
+export type PaintMode = "fill" | "circle" | "brush" | "height" | "lasso" | "gaps" | "faces";
 /** What the panel offers: the stroke kinds made in the view, and the magnetic lasso, which makes lasso strokes. */
-export type PaintToolMode = Exclude<PaintMode, "gaps"> | "magnet";
+export type PaintToolMode = Exclude<PaintMode, "gaps" | "faces"> | "magnet";
 export type PaintVec3 = [number, number, number];
 
 /**
@@ -81,6 +88,13 @@ export type PaintStroke = {
   perspective?: boolean;
   /** lasso: the shape drawn, as [right, up] pairs (see origin). */
   outline?: Array<[number, number]>;
+  /**
+   * faces: the faces it paints, as runs of faces one after another in the body's mesh: the first face of a run and
+   * how many follow it, [first, count, first, count, ...], the runs in order and apart.
+   */
+  faces?: number[];
+  /** faces: how many faces the body's mesh has; on a mesh of another number of faces the stroke finds nothing. */
+  faceCount?: number;
 };
 
 /** What the paint panel works with: the mode, the colour and the eraser, the angle of a fill and a circle's size. */
@@ -113,7 +127,7 @@ export const PAINT_DEFAULT_DIAMETER = 10;
 export const PAINT_MIN_DIAMETER = 0.2;
 export const PAINT_MAX_DIAMETER = 1000;
 /** A body carries this many strokes at most; "Clear all" makes room again. */
-export const PAINT_MAX_STROKES = 500;
+export { PAINT_MAX_STROKES };
 /** A brush line is kept with this many points at most; a longer one is thinned out evenly. */
 export const PAINT_MAX_PATH_POINTS = 400;
 export const PAINT_DEFAULT_BAND = 5;
@@ -145,7 +159,34 @@ export const DEFAULT_PAINT_TOOL: PaintToolSettings = {
 };
 
 const TOOL_MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet"];
-const STROKE_MODES: readonly PaintMode[] = ["fill", "circle", "brush", "height", "lasso", "gaps"];
+const STROKE_MODES: readonly PaintMode[] = ["fill", "circle", "brush", "height", "lasso", "gaps", "faces"];
+
+/**
+ * Whether a stroke's edge runs through the faces, so the geometry kernel cuts it into the mesh: a circle, a brush line, a
+ * band and a lasso. A fill and faces read from a file paint whole faces, and gaps paints nothing of its own.
+ */
+export function paintStrokeCuts(stroke: Pick<PaintStroke, "mode">) {
+  return stroke.mode !== "fill" && stroke.mode !== "gaps" && stroke.mode !== "faces";
+}
+
+/**
+ * The runs of a stroke of faces as they are kept: whole numbers, each run inside the mesh's `faceCount` faces and after
+ * the one before it, runs that touch joined. Null when no run is left.
+ */
+function faceRuns(value: unknown, faceCount: number): number[] | null {
+  if (!Array.isArray(value)) return null;
+  const runs: number[] = [];
+  for (let at = 0; at + 1 < value.length; at += 2) {
+    const first = value[at];
+    const count = value[at + 1];
+    if (!Number.isInteger(first) || !Number.isInteger(count) || first < 0 || count < 1 || first + count > faceCount) continue;
+    const end = runs.length ? runs[runs.length - 2] + runs[runs.length - 1] : 0;
+    if (runs.length && first < end) continue;
+    if (runs.length && first === end) runs[runs.length - 1] += count;
+    else runs.push(first, count);
+  }
+  return runs.length ? runs : null;
+}
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -214,6 +255,15 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
   const color = raw.color === undefined || raw.color === null ? undefined : normalizeHexColor(String(raw.color));
   if (raw.color !== undefined && raw.color !== null && !color) return null;
   const stroke: PaintStroke = { mode, ...(color ? { color } : {}), size: roundedSize };
+  if (mode === "faces") {
+    const faceCount = raw.faceCount;
+    if (!Number.isInteger(faceCount) || (faceCount as number) < 1 || (faceCount as number) > PAINT_MAX_FACE_COUNT) return null;
+    const faces = faceRuns(raw.faces, faceCount as number);
+    if (!faces) return null;
+    stroke.faces = faces;
+    stroke.faceCount = faceCount as number;
+    return stroke;
+  }
   if (mode === "gaps") {
     // It paints nothing itself, so it has no colour.
     delete stroke.color;

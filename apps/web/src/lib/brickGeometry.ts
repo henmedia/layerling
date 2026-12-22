@@ -156,7 +156,7 @@ function crossHole(rt: Runtime, m: BrickMeasures, height: number): Manifold {
   return rt.Manifold.extrude(new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero"), height + 2).translate([0, 0, -1]);
 }
 
-/** An axle, a pin, a gear or a wheel. */
+/** An axle, a pin, a gear, a wheel, a beam or a crank. */
 function motionBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
   const height = brickBodyHeight(settings);
   if (settings.brickType === "axle") {

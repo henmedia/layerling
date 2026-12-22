@@ -30,9 +30,19 @@ export function energyChainPartSolid(cad: OcctKernel, part: CadModifierEnergyCha
     }
   }
   const solid = withSolidHandles(cad, (own) => buildPiece(cad, own, part));
-  // A handful of sizes at most stay.
-  if (built.size > 12) built.delete(built.keys().next().value!);
-  built.set(part.key, cad.toBREP(solid));
+  try {
+    const brep = cad.toBREP(solid);
+    // A handful of sizes at most stay.
+    if (built.size > 12) built.delete(built.keys().next().value!);
+    built.set(part.key, brep);
+  } catch (error) {
+    try {
+      cad.release(solid);
+    } catch {
+      // Kernel already faulted or handle already released.
+    }
+    throw error;
+  }
   return solid;
 }
 

@@ -6,6 +6,24 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.
+
+- **Make lid: a gasket (PR #2940 by @marcus040473):** With **Gasket** on, the box's rim gets a groove all round and a ring for it lies beside the lid as a part of its own, to print in a soft filament such as TPU. Groove width, groove depth and how far the ring stands out can be set.
+
+- **Make lid: two doors (Discussion #2907; PR #2941 by @marcus040473):** A fourth way to split the lid, **Two doors**: the lid is cut in the middle and each half gets its own hinge on its outer side, so a box stood on its side becomes a small cupboard.
+
+- **Building bricks: the cross axle, pin, beam and crank are no longer in the library (Discussion #1865; PR #2942 by @marcus040473):** The four parts closest to a protected toy family are taken out of the shape library.
+
+- **Building parts: no stray triangle when a dormer is grouped with its roof (#2899; PR #2943 by @marcus040473):** A gable dormer set onto a roof and grouped with it no longer gets a triangle across the upper pane of its window.
+
+- **3MF import: painted faces keep their colours (PR #2944 by @marcus040473):** Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer come in with the colours of their filaments, as paint on the body that can be painted over, erased or exported like any other paint.
+
+- **Slide-in lid over shaped pockets (Discussion #2757; PR #2945 by @marcus040473):** On a box filled solid round shaped pockets, such as a battery holder, the slide-in lid is a plain plate square to the box again instead of following the pockets.
+
+- **Split by colour and the head (Discussion #2833; PR #2946 by @marcus040473):** Height bands alone cut a body flat along their planes; when nothing needs cutting the status bar says why there are no connectors; the head gets its real neck; pattern layers get their texts; and the top flare is rounded.
+
+- **Tool insert: magnet holes for Gridfinity, and change a finished insert (Discussion #2427; PR #2948 by @marcus040473):** A Gridfinity insert can get the usual 6 x 2 mm magnet holes under its feet, and a finished insert keeps its settings: **Change settings** in its card opens the tool insert window again to update it.
+
 - **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
 
 - **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
@@ -31,6 +49,24 @@ code still carries it - so a lower number further down is older, not newer.
 - **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
+
+- **Whole-project check, thirtieth pass, part 8 (Follow-ups):** An opened cross axle, pin, beam or crank brick shows its type and keeps its own limits in the properties, and a saved default with one of them keeps it; hollowing a hinged picture frame or one with turn buttons is refused at once instead of after a long wait; a picture frame's part count is right once the geometry kernel has loaded; the start page follows view settings reset in another tab; the head's straight neck is kept as a shape default; and a tool insert no longer offers its grips as holes or a resize that would leave its settings behind.
+
+- **Whole-project check, thirtieth pass, part 5 (Tool insert and lid remake):** Tool insert: the card shows the pocket depth in the chosen unit; the window no longer remembers a photo from another design, keeps editing the insert it opened with when that one is gone, leaves locked bodies alone, and a touch that is cancelled no longer deletes a grip; Make lid again: a lid made anew keeps its loose parts' names and leaves the gasket ring beside the box.
+
+- **Whole-project check, thirtieth pass, part 2 (Lid gasket, doors and slide lids):** Make lid: a gasket is refused with split lids and two doors instead of being dropped; a slide-in lid over shaped pockets no longer reaches into a recess of the box outline, and a slide lid that would not fit a turned hole tries the box walls; two doors keep their full lip depth and click bumps; and a gasket groove stays inside leaning walls and builds several times faster beside magnets and corner screws.
+
+- **Whole-project check, thirtieth pass, part 4 (Dormer, scaling and slip mold groove):** Scaling by percent scales slopes, side drops and narrowed ends with the body; a stretched group with a box frame, and a resized cone, pyramid, tapered or framed body restored from before an edge treatment, keep their openings and tops in step with the new size; a dormer grouped with its roof keeps its exact outer size; and a slip mold with thin walls and much play no longer cuts its V-groove through the wall.
+
+- **Whole-project check, thirtieth pass, part 3 (Frames, bricks and chain solids):** Designs with the cross axle, pin, beam or crank brick open, render, export and resize as before, though the four are no longer in the library; a hinged picture frame split to fit the printer keeps its hinge knuckles whole, and one at a certain profile height no longer fails to build; an energy chain piece that fails to build no longer holds on to kernel memory.
+
+- **Whole-project check, thirtieth pass, part 1 (3MF paint and colour split):** 3MF import: faces painted in a slicer that a hostile or broken file splits without end are refused cleanly instead of filling the memory; more than 500 paint colours no longer give a design that cannot be opened again; a tiny painted part no longer stops the whole import; closing seams is much faster on flat painted areas; and height bands split imported bodies that sit far from the origin flat.
+
+- **Whole-project check, thirtieth pass, part 6 (View habits and settings):** The view cube lock, flush faces and the view centred on the open area: a settings file now saves the values shown, a saved default no longer takes them from another place, and an open editor follows when another tab resets them to the standard.
+
+- **Whole-project check, thirtieth pass, part 7 (MCP, cards and guide):** Danish names the view cube the same way everywhere; the energy chain card names its library section as the library does, and the guide lists the energy chain among the systems in every language; Make lid through the AI bridge refuses an unknown way to split the lid and gasket sizes of zero or less instead of quietly using others.
+
+- **Whole-project check, twenty-ninth pass, part 9 (Speed of the new paths):** The energy chain lays out its pieces on the plate up to 150 times faster, builds its shape about four times faster and exports to STEP about 1.7 times faster; STEP exports with many holes keep far fewer spare copies of bodies in memory. The files come out the same as before.
 
 - **Whole-project check, twenty-ninth pass, part 3 (Slip mold base plate):** Slip mold: a base plate split into pieces no longer gets a cut through a base key socket that left a hole from the plaster to the print bed (only those plates are cut differently, all others stay as they were); a base plate taller than the printer is no longer chopped into pieces that are just as tall; and the clip count per case includes the clips of a split ring.
 
