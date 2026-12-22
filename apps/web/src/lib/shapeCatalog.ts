@@ -162,7 +162,7 @@ import {
   teardropHeightForTipAngle,
 } from "@/lib/teardropGeometry";
 import { DEFAULT_KEYHOLE_DEPTH, DEFAULT_KEYHOLE_HEAD, DEFAULT_KEYHOLE_LENGTH, DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
-import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_HEIGHT, DEFAULT_ARROW_LENGTH, DEFAULT_ARROW_SHAFT, DEFAULT_ARROW_WIDTH, normalizeArrowAngle, normalizeArrowStyle } from "@/lib/arrowShape";
+import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_DIAMETER, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_HEIGHT, DEFAULT_ARROW_LENGTH, DEFAULT_ARROW_SHAFT, DEFAULT_ARROW_WIDTH, normalizeArrowAngle, normalizeArrowStyle } from "@/lib/arrowShape";
 import { DEFAULT_PORT_DEPTH, DEFAULT_PORT_PRESET, normalizePortClearance, normalizePortCorner, normalizePortProfile, PORT_PRESETS } from "@/lib/portGeometry";
 import { DEFAULT_LOFT, loftFieldsFromMeasures, loftFrameSize, normalizeLoftMeasures } from "@/lib/loftGeometry";
 import { DEFAULT_VASE_SIZE, normalizeVaseSettings, vasePurposeChoice } from "@/lib/vaseSettings";
@@ -2014,6 +2014,11 @@ function flatPolygonDefaultDimensions(sides: number | undefined) {
   return { width: (20 * aspect.width) / longest, depth: (20 * aspect.depth) / longest, height: 20 };
 }
 
+function curvedArrowStart(customization: ShapeCustomization) {
+  const diameter = customization.width ?? customization.depth ?? DEFAULT_ARROW_DIAMETER;
+  return { width: diameter, depth: diameter, height: DEFAULT_ARROW_HEIGHT };
+}
+
 export function makeShapeFromAsset(
   asset: ShapeAsset,
   point?: { x: number; z: number; elevation?: number },
@@ -2069,6 +2074,8 @@ export function makeShapeFromAsset(
           : asset.kind === "braille" ? brailleNaturalSize(brailleInitialSettings(customization))
           // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
           : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
+          // A curved arrow is a circle: one size asked for is its diameter.
+          : asset.kind === "arrow" && customization.arrowStyle === "curved" ? curvedArrowStart(customization)
           : shapeAssetDefaultDimensions(asset.kind);
   // Ein Gewinde bekommt seinen Platzbedarf aus Durchmesser und Art. Eine
   // eingetragene Breite waere hier nicht nur ueberfluessig, sondern falsch:

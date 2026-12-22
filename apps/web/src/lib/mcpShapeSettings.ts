@@ -1,3 +1,4 @@
+import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -1073,4 +1074,18 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * A change between straight and curved arrow through update_object: the box follows as in the properties (a curved
+ * arrow starts as a circle), and what the request itself names wins.
+ */
+export function mcpArrowStyleChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.arrowStyle === undefined) return {};
+  const given = patch.width ?? patch.depth;
+  const change = arrowStylePatch(given === undefined ? target : { ...target, width: given }, patch.arrowStyle);
+  if (change.arrowStyle === undefined) return {};
+  // One size given for a curved arrow is its diameter.
+  if (patch.arrowStyle === "curved" && given !== undefined) return { ...change, width: given, depth: given, ...patch };
+  return { ...change, ...patch };
 }

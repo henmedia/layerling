@@ -278,7 +278,7 @@ import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, sha
 import { sizesFirst } from "@/lib/shapePropertyOrder";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { keyholeMeasures, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
-import { arrowMeasures, arrowStylePatch, maxArrowHeadWidth, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT, normalizeArrowStyle } from "@/lib/arrowShape";
+import { arrowMeasures, arrowStylePatch, maxArrowHead, maxArrowHeadWidth, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT, normalizeArrowStyle } from "@/lib/arrowShape";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, ARCH_PART_SCALES, archPartProportionPatch, archPartScale, archPartScalePatch, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
 import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
@@ -4422,11 +4422,11 @@ function getShapePropertiesWithAppLimits(
         if (patch.width === undefined && patch.depth === undefined) return onUpdate(patch);
         const nextWidth = patch.width ?? width;
         const nextDepth = patch.depth ?? depth;
-        onUpdate({ ...patch, ...footprintPatch(nextWidth, nextDepth) }, { resizeAxis: "width" });
+        onUpdate({ ...patch, ...footprintPatch(nextWidth, nextDepth) }, { resizeAxis: "width", angle: true });
       },
     };
     const shaft = { id: "arrowShaft", label: t("prop.arrowShaft"), value: measures.shaft, min: MIN_ARROW_SHAFT, max: Math.max(MIN_ARROW_SHAFT, measures.headWidth - 0.1), step: 0.1, onChange: (value: number) => onUpdate({ arrowShaft: value }) };
-    const head = { id: "arrowHead", label: t("prop.arrowHead"), value: measures.head, min: MIN_ARROW_HEAD, max: Math.max(MIN_ARROW_HEAD, curved ? ((width - measures.headWidth) / 2) * Math.PI / 2 : width), step: 0.1, onChange: (value: number) => onUpdate({ arrowHead: value }) };
+    const head = { id: "arrowHead", label: t("prop.arrowHead"), value: measures.head, min: MIN_ARROW_HEAD, max: Math.max(MIN_ARROW_HEAD, maxArrowHead({ ...shape, width, depth })), step: 0.1, onChange: (value: number) => onUpdate({ arrowHead: value }) };
     const double: ShapePropertyConfig = { type: "toggle", id: "arrowDouble", label: t("prop.arrowDouble"), value: measures.double, onChange: (value) => onUpdate({ arrowDouble: value }) };
     const height = { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 100, onChange: setHeight };
     if (!curved) {

@@ -73,22 +73,29 @@ export function maxArrowHeadWidth(diameter: number) {
   return Math.max(0.2, diameter / 2 - 0.1);
 }
 
+/** The longest head an arrow of this box takes: the same limit the geometry clamps to, so a slider ends where the arrow stops growing. */
+function longestHead(style: ArrowStyle, width: number, headWidth: number, angle: number, double: boolean) {
+  const share = double ? TWO_HEAD_SHARE : ONE_HEAD_SHARE;
+  if (style !== "curved") return width * share;
+  // A head of more than a quarter turn would leave no arc to run along.
+  return (width - headWidth) / 2 * Math.min((angle * Math.PI / 180) * share, Math.PI / 2);
+}
+
+export function maxArrowHead(shape: ArrowShapeFields) {
+  const m = arrowMeasures(shape);
+  return longestHead(m.style, m.width, m.headWidth, m.angle, m.double);
+}
+
 export function arrowMeasures(shape: ArrowShapeFields): ArrowMeasures {
   const style = normalizeArrowStyle(shape.arrowStyle);
   const double = Boolean(shape.arrowDouble);
-  const share = double ? TWO_HEAD_SHARE : ONE_HEAD_SHARE;
   const width = Math.max(0.5, finiteOr(shape.width, style === "curved" ? DEFAULT_ARROW_DIAMETER : DEFAULT_ARROW_LENGTH));
   const depth = Math.max(0.5, finiteOr(shape.depth, style === "curved" ? width : DEFAULT_ARROW_WIDTH));
   const headWidth = style === "curved" ? clamp(finiteOr(shape.arrowHeadWidth, DEFAULT_ARROW_HEAD_WIDTH), 0.2, maxArrowHeadWidth(width)) : depth;
   const mostShaft = Math.max(MIN_ARROW_SHAFT, headWidth - 0.1);
   const shaft = clamp(finiteOr(shape.arrowShaft, DEFAULT_ARROW_SHAFT), Math.min(MIN_ARROW_SHAFT, mostShaft), mostShaft);
   const angle = normalizeArrowAngle(shape.arrowAngle);
-  let mostHead = width * share;
-  if (style === "curved") {
-    const middle = (width - headWidth) / 2;
-    // A head of more than a quarter turn would leave no arc to run along.
-    mostHead = middle * Math.min((angle * Math.PI / 180) * share, Math.PI / 2);
-  }
+  const mostHead = longestHead(style, width, headWidth, angle, double);
   const head = clamp(finiteOr(shape.arrowHead, DEFAULT_ARROW_HEAD), Math.min(MIN_ARROW_HEAD, mostHead), mostHead);
   return { style, width, depth, shaft, head, headWidth, angle, double, reverse: style === "curved" && Boolean(shape.arrowReverse) };
 }

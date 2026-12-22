@@ -2661,6 +2661,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < -1e6 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
+    for (const key of ["arrowDouble", "arrowReverse"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "keyhole") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
