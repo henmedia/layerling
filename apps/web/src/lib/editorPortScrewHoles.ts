@@ -31,7 +31,8 @@ export function portScrewHoleShapes(port: WorkplaneShape): WorkplaneShape[] {
   const turn = quaternionForShape(port);
   const middle = new THREE.Vector3(port.x, (port.elevation ?? 0) + port.height / 2, port.z);
   const depth = shapeDepth(port);
-  const places: Array<[number, number]> = holes.above !== undefined ? [[0, holes.above]] : [[-holes.spacing / 2, 0], [holes.spacing / 2, 0]];
+  const above = holes.above !== undefined ? (port.mirrorY ? -holes.above : holes.above) : undefined;
+  const places: Array<[number, number]> = above !== undefined ? [[0, above]] : [[-holes.spacing / 2, 0], [holes.spacing / 2, 0]];
   return places.map(([across, up]) => {
     const centre = new THREE.Vector3(across, up, 0).applyQuaternion(turn).add(middle);
     const shape = makeShapeFromAsset(asset, { x: centre.x, z: centre.z, elevation: centre.y - holes.diameter / 2 }, {
