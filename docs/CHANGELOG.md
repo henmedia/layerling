@@ -66,6 +66,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, thirty-first pass, part 4 (Lid gasket and doors, STEP faults, first pictures):** A gasket groove no longer runs across a hole in the rim or breaks into a box whose walls lean outwards; two doors over a body whose one half has no floor build again; caged ladders, double pipe clamps and Braille no longer keep the rough first picture after the kernel has loaded; and a STEP export whose kernel runs out of memory names that fault instead of a follow-up error.
+
 - **Whole-project check, thirty-first pass, part 3 (Snap peg and snap lock):** Turned snap pegs and Nordic Hooks with a snap lock keep their lowest point when a setting is changed over MCP or in the properties; "Keep proportions" no longer stretches a snap peg; new snap pegs and hooks with a snap lock start in their right size also with saved defaults; and the hook's stored size follows its plate, arm and clearance.
 
 - **Whole-project check, thirty-first pass, part 6 (Shortcuts, cards and guide):** The keyboard shortcuts list names preview and presentation in the sketch group too; the guide describes the memory bar in the chapter on the history and Alt and drag as a copy in the table of sketch keys, in all 27 languages; the translated READMEs name liblouis and its licence; and two What's new cards use the names the editor shows.
