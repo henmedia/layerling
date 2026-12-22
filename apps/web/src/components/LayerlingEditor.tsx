@@ -147,8 +147,8 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
-import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
-import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
+import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -12686,7 +12686,7 @@ export function LayerlingEditor({
       gap: options.gap,
       depth: options.depth,
       wall: options.wall,
-      pockets: (magnets?.pockets ?? []).map((pocket) => ({ x: pocket.x, z: pocket.z, radius: shapeWidth(pocket) / 2, depth: pocketDepth, overcut: Math.max(0, pocket.height - pocketDepth) })),
+      pockets: (magnets?.pockets ?? []).map((pocket) => ({ x: pocket.x, z: pocket.z, radius: shapeDepth(pocket) / 2, depth: pocketDepth, overcut: Math.max(0, pocket.height - pocketDepth), ...(pocket.kind === "polygon" ? { hex: { rotation: pocket.rotation } } : {}) })),
       place: { x: meshLid.x - shapeWidth(meshLid) / 2, y: meshLid.elevation ?? 0, z: meshLid.z - shapeDepth(meshLid) / 2 },
     };
     try {
@@ -16085,10 +16085,10 @@ export function LayerlingEditor({
     // does not open again for the next spot (Antigravity round 37).
     const run = threadInsertRunRef.current;
     try {
-      const built = await buildGroupedShapeOffThread([live, ...spots.map((spot) => makeMagnetPocketHole(spot, spec, workspaceSettingsRef.current))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await buildGroupedShapeOffThread([live, ...spots.flatMap((spot) => makeMagnetPocketHoles(spot, spec, workspaceSettingsRef.current))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (threadInsertRunRef.current !== run) return;
       const builtPartner = partner && built.group
-        ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
+        ? await groupMagnetPartner(partner.live, makeMagnetPocketHoles(partner.state.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
       if (threadInsertRunRef.current !== run) return;
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
@@ -23486,7 +23486,8 @@ export function LayerlingEditor({
         }
         if (params.well !== undefined && typeof params.well !== "boolean") throw new Error("magnet_pocket well must be true or false");
         if (params.partner !== undefined && typeof params.partner !== "boolean") throw new Error("magnet_pocket partner must be true or false");
-        const spec = normalizeMagnetPocketSpec({ diameter: params.diameter, height: params.height, gap: params.gap, well: params.well });
+        mcpCheckEnum(params.shape, MAGNET_POCKET_SHAPES, "shape", { caseInsensitive: true });
+        const spec = normalizeMagnetPocketSpec({ shape: params.shape, diameter: params.diameter, height: params.height, gap: params.gap, well: params.well });
         const insert = magnetInsertSpec(spec);
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -23533,7 +23534,9 @@ export function LayerlingEditor({
         const measures = magnetPocketMeasures(spec);
         const report = {
           size: magnetSizeName(spec),
+          shape: spec.shape,
           pocketDiameter: measures.pocketDiameter,
+          ...(spec.shape === "hex" ? { pocketAcrossCorners: Number(measures.pocketWidest.toFixed(3)) } : {}),
           pocketDepth: measures.pocketDepth,
           wellDiameter: measures.wellDiameter,
           wellDepth: measures.wellDepth,
@@ -23554,9 +23557,9 @@ export function LayerlingEditor({
           ].filter(Boolean);
           throw new Error(`No magnet pocket made: ${reasons.join("; ")}`);
         }
-        const built = await buildGroupedShapeOffThread([target, makeMagnetPocketHole(face, spec, workspaceSettingsRef.current)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const built = await buildGroupedShapeOffThread([target, ...makeMagnetPocketHoles(face, spec, workspaceSettingsRef.current)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         const builtPartner = partner?.allowed && built.group
-          ? await groupMagnetPartner(partner.shape, makeMagnetPocketHole(partner.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
+          ? await groupMagnetPartner(partner.shape, makeMagnetPocketHoles(partner.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
           : null;
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while the pocket was made; run the command again");
@@ -24803,6 +24806,7 @@ export function LayerlingEditor({
             magnetDiameter: params.magnetDiameter,
             magnetHeight: params.magnetHeight,
             magnetGap: params.magnetGap,
+            magnetShape: params.magnetShape,
             cornerScrews: params.cornerScrews,
             cornerScrewSize: params.cornerScrewSize,
             cornerScrewFastener: params.cornerScrewFastener,

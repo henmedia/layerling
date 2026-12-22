@@ -86,6 +86,14 @@ describe("an exact lid for a rounded box", () => {
     expect(cad.getVolume(plain) - cad.getVolume(withPockets)).toBeCloseTo(4 * Math.PI * 3.1 * 3.1 * 2.2, 0);
   });
 
+  it("cuts six-sided pockets with their corners on the radius given (Discussion #2963)", () => {
+    const plain = cadLidSolid(cad, roundedTray(), request("plug", { thickness: 3 }))!;
+    const pockets = [[-22, -12], [22, -12], [22, 12], [-22, 12]].map(([x, z]) => ({ x, z, radius: 3.6, depth: 2.2, overcut: 1, hex: { rotation: 20 } }));
+    const withPockets = cadLidSolid(cad, roundedTray(), request("plug", { thickness: 3, pockets }))!;
+    expect(cad.isValid(withPockets)).toBe(true);
+    expect(cad.getVolume(plain) - cad.getVolume(withPockets)).toBeCloseTo(4 * 1.5 * Math.sqrt(3) * 3.6 * 3.6 * 2.2, 3);
+  });
+
   it("gives up on a body closed at the top, so the mesh lid can say why", () => {
     expect(cadLidSolid(cad, cad.makeBox(20, 20, 20), request("plug"))).toBeNull();
   });

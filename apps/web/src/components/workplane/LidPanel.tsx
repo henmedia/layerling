@@ -1,5 +1,6 @@
 "use client";
 
+import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { useEffect, useState } from "react";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -806,6 +807,16 @@ export function LidPanel({
           disabled={busy}
           onChange={(value) => onChange({ magnetGap: value })}
         />
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("magnetPocket.shape")} title={t("magnetPocket.shapeHint")}>
+          <span>{t("magnetPocket.shape")}</span>
+          <div className="shell-opening-options">
+            {MAGNET_POCKET_SHAPES.map((shape) => (
+              <button key={shape} type="button" role="radio" aria-checked={settings.magnetShape === shape} className={settings.magnetShape === shape ? "active" : ""} disabled={busy} onClick={() => onChange({ magnetShape: shape })}>
+                {t(shape === "hex" ? "holePattern.form.hexagon" : "holePattern.form.round")}
+              </button>
+            ))}
+          </div>
+        </div>
         <span className="shell-openings-summary">{t("lid.magnetsHint")}</span>
       </>) : null}
 

@@ -11,8 +11,11 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
  * file gets it round. Everything here is in the scene's frame, y up.
  */
 
-/** A pocket for a magnet in the lid's plate, where the body stands: its middle, radius and depth below the rim. */
-export type CadLidPocket = { x: number; z: number; radius: number; depth: number; overcut: number };
+/**
+ * A pocket for a magnet in the lid's plate, where the body stands: its middle, radius and depth below the rim. A
+ * six-sided one (`hex`) has its corners on that radius, the first one to the front, turned by `rotation` degrees.
+ */
+export type CadLidPocket = { x: number; z: number; radius: number; depth: number; overcut: number; hex?: { rotation: number } };
 
 export type CadLidRequest = {
   type: LidType;
@@ -149,8 +152,16 @@ export function cadLidSolid(kernel: OcctKernel, body: ShapeHandle, request: CadL
     // The lid's pockets open in the plate's underside, where it lies on the rim.
     if (request.pockets.length) {
       const pockets = request.pockets.map((pocket) => {
-        const circle = cad.makeFace(cad.makeWire([cad.makeCircleEdge({ x: pocket.x, y: top - pocket.overcut, z: pocket.z }, { x: 0, y: 1, z: 0 }, pocket.radius)]));
-        return cad.extrude(circle, 0, pocket.depth + pocket.overcut, 0);
+        const { hex, radius } = pocket;
+        const y = top - pocket.overcut;
+        const corner = (index: number) => {
+          const angle = (((hex?.rotation ?? 0) + (index % 6) * 60) * Math.PI) / 180;
+          return { x: pocket.x + radius * Math.sin(angle), y, z: pocket.z + radius * Math.cos(angle) };
+        };
+        const outline = cad.makeFace(cad.makeWire(hex
+          ? [0, 1, 2, 3, 4, 5].map((index) => cad.makeLineEdge(corner(index), corner(index + 1)))
+          : [cad.makeCircleEdge({ x: pocket.x, y, z: pocket.z }, { x: 0, y: 1, z: 0 }, radius)]));
+        return cad.extrude(outline, 0, pocket.depth + pocket.overcut, 0);
       });
       lid = cad.cutAll(lid, pockets);
     }
