@@ -14876,7 +14876,7 @@ html[data-theme="dark"] .text-property textarea {
 }
 
 .snap-units button + button {
-  border-left: 1px solid currentColor;
+  border-inline-start: 1px solid currentColor;
 }
 
 /* The chosen unit is a filled button, readable on both themes (Issue #2884); it was a faint grey wash. */
@@ -15002,7 +15002,7 @@ html[data-theme="dark"] .snap-units button[aria-pressed="true"] {
 /* The mm / in switch in the title of the snap menu at the pointer (Discussion #1933): the menu's own buttons are wide
    list rows, these stay the small switch of the snap field. */
 .snap-menu-title .snap-units {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .snap-menu .snap-menu-title .snap-units button {

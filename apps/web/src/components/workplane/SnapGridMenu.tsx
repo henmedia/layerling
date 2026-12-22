@@ -40,7 +40,7 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
         {snapGridOptions(units, customGrids).map((size, index) => (
           <Fragment key={size}>
             {index === fixedCount ? <div className="snap-menu-separator" role="separator" /> : null}
-            <button type="button" className={size === snap ? "selected" : ""} aria-pressed={size === snap} onClick={() => onPick(size)}>
+            <button type="button" data-help={t("inspector.snapGrid")} className={size === snap ? "selected" : ""} aria-pressed={size === snap} onClick={() => onPick(size)}>
               {size === "Brick" ? (
                 <span className="snap-brick-step">
                   <BrickUnitIcon size={14} />

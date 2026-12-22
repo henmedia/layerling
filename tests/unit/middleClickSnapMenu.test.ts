@@ -187,6 +187,7 @@ describe("the snap menu at the pointer (Discussion #1439)", () => {
     // The step for building bricks shows the same brick and how far it goes.
     const brickStep = [...brickContext.menu.querySelectorAll<HTMLButtonElement>(".snap-menu-steps button")].find((button) => button.querySelector("svg"))!;
     expect(brickStep.textContent).toBe("Brick (8 mm)");
+    expect(brickStep.dataset.help).toBe("Snap Grid"); // what Interactive Help looks up, not the step's own words
     act(() => brickButtons[2].click());
     expect(switched).toEqual(["Imperial", "Bricks"]);
   });
