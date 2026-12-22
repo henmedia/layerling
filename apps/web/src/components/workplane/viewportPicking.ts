@@ -208,7 +208,8 @@ export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean;
     if (!(entry.object instanceof THREE.Mesh)) return false;
     const shapeId = entry.object.userData.shapeId;
     if (typeof shapeId !== "string" || options.skip?.has(shapeId)) return false;
-    const shape = state.shapeRecords?.get(shapeId)?.shape;
+    // While an edge treatment draws the view there are no records, only the list it draws from.
+    const shape = state.shapeRecords?.get(shapeId)?.shape ?? state.officialShapes?.find((candidate) => candidate.id === shapeId);
     if (shape && ((shape.imagePlate && shape.locked) || shape.previewOnly)) return false;
     return !options.needsFace || Boolean(entry.face);
   });

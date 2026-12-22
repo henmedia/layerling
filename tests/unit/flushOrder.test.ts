@@ -152,6 +152,19 @@ describe("a press where faces lie flush", () => {
     expect(flushDepthRanks([pair("plain", { groupOperation: "group" }), box("big", 30)], none, 4).get("big")).toBe(2);
   });
 
+  it("takes no steps for hidden or hole parts of a group", () => {
+    const deep = box("deep", 10, { kind: "group", groupOperation: "bundle", hidden: true, groupedShapes: [box("h1", 10), box("h2", 10), box("h3", 10)] } as Partial<WorkplaneShape>);
+    const group = box("gwh", 10, { kind: "group", groupOperation: "bundle", groupedShapes: [box("vis", 10), deep] } as Partial<WorkplaneShape>);
+    expect(flushDepthRanks([group, box("mid", 20)], none, 4).get("mid")).toBe(1);
+  });
+
+  it("skips a locked reference image while an edge treatment draws the view", () => {
+    const shapes = [box("solid", 20), box("plate", 10, { locked: true, imagePlate: {} } as Partial<WorkplaneShape>)];
+    const state = scene(shapes);
+    state.officialShapes = shapes;
+    expect(pickShapeIdAt(state, 200, 203)).toBe("solid");
+  });
+
   it("still means the selected body", () => {
     const shapes = [box("big", 20), box("small", 10)];
     expect(pickShapeAt(scene(shapes), shapes, 200, 203, "mouse", ["big"])).toBe("big");

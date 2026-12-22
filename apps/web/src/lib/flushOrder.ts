@@ -75,7 +75,10 @@ export function partDepthRanks(shape: WorkplaneShape, levels: number) {
 function stepSpan(shape: WorkplaneShape, levels: number): number {
   if (!shape.groupedShapes?.length || shape.importedMesh) return 0;
   const ranks = partDepthRanks(shape, levels);
-  const reach = shape.groupedShapes.map((part) => (ranks.get(part.id) ?? 0) + stepSpan(part, levels));
+  // Hidden parts are not drawn and holes have a step of their own: neither takes one here.
+  const reach = shape.groupedShapes
+    .filter((part) => !part.hidden && !part.hole)
+    .map((part) => (ranks.get(part.id) ?? 0) + stepSpan(part, levels));
   return Math.min(levels - 1, Math.max(0, ...reach));
 }
 
