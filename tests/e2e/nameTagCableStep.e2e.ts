@@ -7,6 +7,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { loadTextFonts } from "@/lib/textFonts";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { DEFAULT_TEXT_LAYERS, textLayerShapes } from "@/lib/textLayers";
+import { nameTagSource } from "@/lib/editorTextTags";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 
 /*
@@ -92,6 +93,17 @@ describe("a name tag's cable channel in the STEP file", () => {
     const drawnRemoved = drawn({ ...bottom, textCable: undefined }) - expected;
     expect(removed).toBeGreaterThan(0);
     expect(Math.abs(removed - drawnRemoved) / drawnRemoved).toBeLessThan(0.02);
+  });
+
+  it("cuts through the sharp corners that reach past the box", async () => {
+    const layers = DEFAULT_TEXT_LAYERS.map((layer) => (layer.grow ? { ...layer, join: "miter" as const } : layer));
+    const source = nameTagSource(word, { text: "K K", letterSize: 10, twoLines: true });
+    const bottom = textLayerShapes({ ...source, textCable: { diameter: 4, grip: 1, play: 0.2 } }, layers).find((layer) => layer.textCable)!;
+    const whole = { ...bottom, textCable: undefined };
+    const removed = (await stepVolume(whole)) - (await stepVolume(bottom));
+    const drawnRemoved = drawn(whole) - drawn(bottom);
+    // A plug left at an end of the channel is some mm3.
+    expect(Math.abs(removed - drawnRemoved)).toBeLessThan(2);
   });
 
   it("follows a turned, mirrored and raised tag", async () => {

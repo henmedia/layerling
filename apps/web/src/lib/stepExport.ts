@@ -856,7 +856,9 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
 function tagCableChannelSolid(kernel: OcctKernel, shape: WorkplaneShape, cable: TagCable): ShapeHandle {
   const { radius, middle } = tagCableCircle(cable);
   const across = textLetterOffset(shape).z;
-  const x = -shapeWidth(shape) / 2 - 1;
+  // Sharp corners (join "miter") reach past the box: the cutter is far longer than any of them; it cuts only air there.
+  const length = 3 * shapeWidth(shape) + 200;
+  const x = -length / 2;
   const side = radius * Math.SQRT1_2;
   const right = { x, y: middle + side, z: across + side };
   const left = { x, y: middle + side, z: across - side };
@@ -866,7 +868,7 @@ function tagCableChannelSolid(kernel: OcctKernel, shape: WorkplaneShape, cable: 
     kernel.makeArcEdge(right, { x, y: middle - radius, z: across }, left),
     kernel.makeLineEdge(left, apex),
   ]);
-  return kernel.extrude(kernel.makeFace(wire), shapeWidth(shape) + 2, 0, 0);
+  return kernel.extrude(kernel.makeFace(wire), length, 0, 0);
 }
 
 export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
