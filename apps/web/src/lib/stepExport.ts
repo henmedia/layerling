@@ -1,6 +1,8 @@
 import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { TagCable, WorkplaneShape } from "@/types/layerling";
+import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
+import { textLetterOffset } from "@/lib/textGeometry";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
@@ -828,7 +830,7 @@ function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
  */
 function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
   if (shape.kind !== "text") return null;
-  const glyphs = textGlyphProfiles(shape);
+  const glyphs = textGlyphProfiles(shape, { uncut: true });
   if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return null;
   const solids: BrepSolid[] = [];
   for (const { profile } of glyphs) {
@@ -836,9 +838,35 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
     if ("skip" in built) return built;
     solids.push(built.solid);
   }
-  if (solids.length === 1) return { solid: solids[0] };
-  const fused = fuseBodies(brep, solids);
-  return fused ? { solid: fused } : { skip: "the letters could not be joined" };
+  const fused = solids.length === 1 ? solids[0] : fuseBodies(brep, solids);
+  if (!fused) return { skip: "the letters could not be joined" };
+  const cable = shape.textCurved || shape.textVertical ? null : normalizeTagCable(shape.textCable);
+  if (!cable) return { solid: fused };
+  // A name tag's cable channel (Discussion #2887), cut from the letters as it is from the drawn mesh.
+  const channel = buildPlacedBody(brep, glyphs[0].profile, (kernel) => tagCableChannelSolid(kernel, shape, cable), "cable channel");
+  if ("skip" in channel) return channel;
+  const cut = cutBodies(brep, fused, [channel.solid]);
+  return cut ? { solid: cut } : { skip: "the cable channel could not be cut" };
+}
+
+/**
+ * The cable channel as a prism in the text's own frame (underside at y = 0, along x): the circle of tagCableOutline
+ * with its two 45 degree sides to the point on top, under the letters' middle and longer than the tag.
+ */
+function tagCableChannelSolid(kernel: OcctKernel, shape: WorkplaneShape, cable: TagCable): ShapeHandle {
+  const { radius, middle } = tagCableCircle(cable);
+  const across = textLetterOffset(shape).z;
+  const x = -shapeWidth(shape) / 2 - 1;
+  const side = radius * Math.SQRT1_2;
+  const right = { x, y: middle + side, z: across + side };
+  const left = { x, y: middle + side, z: across - side };
+  const apex = { x, y: middle + radius * Math.SQRT2, z: across };
+  const wire = kernel.makeWire([
+    kernel.makeLineEdge(apex, right),
+    kernel.makeArcEdge(right, { x, y: middle - radius, z: across }, left),
+    kernel.makeLineEdge(left, apex),
+  ]);
+  return kernel.extrude(kernel.makeFace(wire), shapeWidth(shape) + 2, 0, 0);
 }
 
 export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {

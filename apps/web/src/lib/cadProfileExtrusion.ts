@@ -1026,7 +1026,7 @@ function widenedTextRegions(shape: WorkplaneShape, components: Array<{ outer: Po
  * curves themselves are exact. Null for bevelled or deformed text (those stay on
  * the mesh path) or when the font cannot be read.
  */
-export function textGlyphProfiles(shape: WorkplaneShape) {
+export function textGlyphProfiles(shape: WorkplaneShape, options?: { /** The letters without a cable channel, for a caller that cuts it itself (stepExport). */ uncut?: boolean }) {
   // Taper, twist and lean reshape the display mesh the outlines are matched
   // to; such a text, like a baked or already treated one, keeps its mesh.
   if (shape.kind !== "text" || shape.importedMesh || shape.cadBrep || shapeHasShapeDeform(shape)) return null;
@@ -1039,7 +1039,7 @@ export function textGlyphProfiles(shape: WorkplaneShape) {
   // Text on a tag's back, sunk into its underside or filling it, is the display mesh's alone too.
   if (shape.textBack) return null;
   // A cable channel along a tag's underside (Discussion #2887) is cut into the display mesh only, too.
-  if (shape.textCable && !shape.textCurved && !shape.textVertical) return null;
+  if (shape.textCable && !shape.textCurved && !shape.textVertical && !options?.uncut) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;

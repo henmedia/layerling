@@ -12783,12 +12783,13 @@ html[data-theme="dark"] .property-section-header:hover {
 
 .property-reset {
   display: inline-grid;
-  width: 18px;
-  height: 18px;
-  margin-left: 6px;
+  width: 22px;
+  height: 22px;
+  /* Negative above and below, so the larger button does not push the rows apart (#2972). */
+  margin: -3px 0 -3px 6px;
   padding: 0;
   place-items: center;
-  vertical-align: -3px;
+  vertical-align: -5px;
   color: #c46b12;
   background: transparent;
   border: 0;

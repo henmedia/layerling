@@ -15666,7 +15666,7 @@ function PropertyResetButton({ onClick }: { onClick: () => void }) {
         onClick();
       }}
     >
-      <RotateCcw size={12} strokeWidth={2.4} aria-hidden="true" />
+      <RotateCcw size={16} strokeWidth={2.4} aria-hidden="true" />
     </button>
   );
 }

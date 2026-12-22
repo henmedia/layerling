@@ -57,6 +57,12 @@ function channelSection(cable: TagCable) {
   return { radius, opening, middle, top: middle + radius * Math.SQRT2 };
 }
 
+/** The section's numbers for the exact body (stepExport): the circle and its middle's height over the underside. */
+export function tagCableCircle(cable: TagCable) {
+  const { radius, middle } = channelSection(cable);
+  return { radius, middle };
+}
+
 /** How thick the bottom layer has to be for the channel, its point and the roof over it, in mm; `pocket`: a flat inlay's pocket in its top. */
 export function tagCableThickness(cable: TagCable, pocket = 0): number {
   return round(channelSection(cable).top + TAG_CABLE_ROOF + pocket);
