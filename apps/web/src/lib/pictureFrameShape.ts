@@ -310,8 +310,8 @@ export function pictureFrameHingeBoxes(shape: FrameFields & Sized): Array<{ min:
   const sy = ratio(shape.height, natural.height);
   const sz = ratio(shape.depth ?? shape.size, natural.depth);
   return hinge.pins.map(({ from, to }) => ({
-    min: [-hinge.wall * sx, 0, -(to - centre.y) * sz],
-    max: [hinge.wall * sx, (hinge.axis + hinge.radius) * sy, -(from - centre.y) * sz],
+    min: [-hinge.reach * sx, 0, -(to - centre.y) * sz],
+    max: [hinge.reach * sx, (hinge.axis + hinge.radius) * sy, -(from - centre.y) * sz],
   }));
 }
 
