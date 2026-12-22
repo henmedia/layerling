@@ -8447,7 +8447,9 @@ export function LayerlingEditor({
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
     setSketchActivePointId(null);
-    setSketchSelection({ kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
+    // A lone picture is selected as one, so its settings show for the copy as they did for the original.
+    const loneImage = pasted.imageIds.length === 1 && !pasted.pointIds.length && !pasted.segmentIds.length ? pasted.imageIds[0] : null;
+    setSketchSelection(loneImage ? { kind: "image", id: loneImage } : { kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
   }, [commitSketchProfile, sketchProfile]);
 
   // Alt and a drag (Discussion #2951): the copy lands where it was let go.
