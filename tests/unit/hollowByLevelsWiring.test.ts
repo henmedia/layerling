@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const source = readFileSync(new URL("../../apps/web/src/components/LayerlingEditor.tsx", import.meta.url), "utf8");
+
+describe("Hollow: meshes the CAD kernel cannot hollow", () => {
+  const start = source.indexOf("const byLevels = ");
+  const body = source.slice(start, source.indexOf("const rawPreview = cadModifiedShape(", start));
+
+  it("are hollowed level by level only where nothing but walls is asked for", () => {
+    const condition = body.slice(0, body.indexOf(";"));
+    for (const other of ["!offset", "!outward", "!stack", "!grid", "!dividers", "!shelf", "!shape.cadBrep"]) expect(condition).toContain(other);
+  });
+
+  it("go that way before the kernel is asked when they are too dense for it, and after it has given up otherwise", () => {
+    const first = body.slice(0, body.indexOf("prepareCadModifierForMcp("));
+    expect(first).toContain("meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT");
+    expect(first).toContain("kernelCannotHollowRef.current.has(shape.importedMesh)");
+    const after = body.slice(first.length);
+    for (const message of ["CANNOT_HOLLOW_MESSAGE", "TOO_THICK_MESSAGE"]) expect(after).toContain(message);
+    expect(after).toContain("if (!hollow) throw error;");
+  });
+});

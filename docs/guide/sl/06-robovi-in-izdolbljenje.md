@@ -68,6 +68,8 @@ Pri skupini, na primer valju z izvrtino, obdelani rob spada k dokončanemu teles
 
 Del, uvožen kot STEP, prav tako obdrži svojo geometrijo CAD: posnetja, zaokrožitve in izdolbljenje delujejo na telesu iz datoteke, ne glede na to, kako fino je del narisan na zaslonu. STL, OBJ in 3MF prinesejo samo trikotnike, fino narisan del pa je lahko za obdelavo robov preveč gost. Če del obstaja tudi kot STEP, raje uvozi tega. {{ui:editor.tool.makeExact}} tak del najprej spremeni v natančno telo s pravimi ravninami in valji, glej [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje), »Uvoženo mrežo naredi natančno«.
 
+Nekatera telesa iz trikotnikov, na primer adapter ali ovoj okoli zobnika, so za jedro CAD preveč. {{ui:editor.tool.hollow}} jih tedaj izdolbe raven za ravnjo: to deluje, dokler ima telo dva ravna konca in povsod med njima en obris brez lukenj. Stene niso nikjer tanjše od nastavljenega in so malo debelejše tam, kjer so stranice nagnjene.
+
 ## Izdolbljenje teles
 
 Škatle, kozarci, ohišja in pokrovi imajo skupno eno stvar: znotraj so prazni, s stenami enake debeline. Natanko to naredi {{ui:editor.tool.hollow}}.

@@ -68,6 +68,8 @@ Bij een groep, bijvoorbeeld een cilinder met een gat, hoort de bewerkte rand bij
 
 Een onderdeel dat als STEP is geïmporteerd houdt ook zijn CAD-geometrie: afschuiningen, afrondingen en uithollen werken op het lichaam uit het bestand, hoe fijn het onderdeel op het scherm ook getekend is. STL, OBJ en 3MF brengen alleen driehoeken mee, en een fijn getekend onderdeel kan te dicht zijn voor het randgereedschap. Is een onderdeel ook als STEP beschikbaar, importeer dat dan. {{ui:editor.tool.makeExact}} maakt van zo'n onderdeel eerst een exact lichaam met echte vlakken en cilinders, zie [Bestanden, opslaan en delen](chapter:bestanden-en-opslaan), "Een geïmporteerde mesh exact maken".
 
+Sommige lichamen van driehoeken, zoals een adapter of een omhulsel om een tandwiel, zijn te veel voor de CAD-kern. {{ui:editor.tool.hollow}} holt ze dan laag voor laag uit: dat kan zolang het lichaam twee vlakke uiteinden heeft en overal daartussen één omtrek zonder gaten. De wanden zijn nergens dunner dan ingesteld, en iets dikker waar de zijkanten schuin staan.
+
 ## Lichamen uithollen
 
 Dozen, bekers, behuizingen en deksels hebben één ding gemeen: ze zijn vanbinnen leeg, met wanden van gelijke dikte. Precies dat doet {{ui:editor.tool.hollow}}.

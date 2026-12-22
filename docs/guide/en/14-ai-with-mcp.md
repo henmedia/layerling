@@ -125,6 +125,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_boolean_cut` | cuts solids with holes |
 | `layerling_intersect_objects` | keeps only what the objects have in common (Intersection) |
 | `layerling_hull_objects` | wraps the objects in one convex body, as if shrink-wrapped (Hull) |
+| `layerling_make_adapter` | makes an adapter between two bodies: a new body from the end of the one to the end of the other, solid or with a passage (Adapter) |
 | `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter) |
 | `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides or fold up and down (Flexi joints) |
 | `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |

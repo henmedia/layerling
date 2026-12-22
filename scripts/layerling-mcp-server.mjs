@@ -211,6 +211,8 @@ async function callTool(name, args) {
       return bridgeCommand("hull_objects", args, 30000);
     case "layerling_cookie_cutter":
       return bridgeCommand("cookie_cutter", args, 60000);
+    case "layerling_make_adapter":
+      return bridgeCommand("make_adapter", args, 60000);
     case "layerling_flexi_joints":
       return bridgeCommand("flexi_joints", args, 120000);
     case "layerling_make_lid":

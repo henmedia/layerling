@@ -68,6 +68,8 @@ En un grupo, por ejemplo un cilindro con un orificio, la arista tratada pertenec
 
 Una pieza importada en STEP también conserva su geometría CAD: los chaflanes, los redondeos y el vaciado trabajan sobre el cuerpo del archivo, por muy detallada que se dibuje la pieza en pantalla. STL, OBJ y 3MF solo traen triángulos, y una pieza dibujada con mucho detalle puede ser demasiado densa para la herramienta de aristas. Si una pieza también está disponible en STEP, importa esa. {{ui:editor.tool.makeExact}} convierte primero una pieza así en un cuerpo exacto con planos y cilindros reales, ver [Archivos: guardar y compartir](chapter:files-and-saving), «Hacer exacta una malla importada».
 
+Algunos cuerpos hechos de triángulos, como un adaptador o una envolvente alrededor de un engranaje, son demasiado para el núcleo CAD. {{ui:editor.tool.hollow}} los vacía entonces nivel por nivel: funciona mientras el cuerpo tenga dos extremos planos y, en todas partes entre ellos, un solo contorno sin agujeros. Las paredes no son en ningún sitio más finas de lo ajustado, y algo más gruesas donde los lados están inclinados.
+
 ## Vaciar cuerpos
 
 Cajas, vasos, carcasas y tapas tienen algo en común: están huecos por dentro, con paredes de grosor uniforme. Eso es justo lo que hace {{ui:editor.tool.hollow}}.

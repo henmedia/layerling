@@ -193,6 +193,7 @@ export type LayerlingMcpCommandName =
   | "intersect_objects"
   | "hull_objects"
   | "cookie_cutter"
+  | "make_adapter"
   | "flexi_joints"
   | "make_lid"
   | "make_mold"

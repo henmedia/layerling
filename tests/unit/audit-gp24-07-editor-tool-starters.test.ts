@@ -78,6 +78,12 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         mustContain: ["busyBodyPanel", 'closeConflictingTools("cookie")'],
       },
       {
+        name: "startAdapterTool",
+        start: "const startAdapterTool = useCallback(",
+        end: "const applyAdapterTool = useCallback(",
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("adapter")'],
+      },
+      {
         name: "openSplit",
         start: "const openSplit = useCallback(",
         end: "const toggleSplitMode = useCallback(",
@@ -186,6 +192,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "flexiTool?.busy",
       "cableTool?.busy",
       "cookieCutterTool?.busy",
+      "adapterTool?.busy",
       "cutOutTool?.busy",
       "punchTool?.busy",
       "deleteFaceTool?.busy",
@@ -209,6 +216,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setMoldTool(",
       "setFlexiTool(",
       "setCookieCutterTool(",
+      "setAdapterTool(",
       "setCableTool(",
       "setCutOutTool(",
       "setPunchTool(",
@@ -241,7 +249,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         name: "flexiTool",
         start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(\n      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool\n      || splitSession || edgeModifier || simplifyToolId || shellTool || lidTool || moldTool || cableTool || cookieCutterTool",
         end: "const exactLid = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "moldTool",
@@ -253,13 +261,13 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         name: "shellTool",
         start: "// A selected body locked (Ctrl+L, Ctrl+Shift+L, MCP), hidden or removed while the panel is open closes it as well",
         end: "const replaceRebuiltShape = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "cableTool",
         start: "// The panel belongs to the one body it was opened for; another selection or conflicting tool closes it.",
         end: "const cableErrorMessage =",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cookieCutterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "cookieCutterTool",
@@ -271,13 +279,13 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         name: "simplifyToolId",
         start: "// The panel belongs to one body; with another selection or conflicting tool it has nothing to show and goes.",
         end: "const applyCustomFontToSelection = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "arrayTool and scalePercentTool",
         start: "// A pattern belongs to the selection it was opened for, and so does scaling by percent.",
         end: "const toggleArrayTool = useCallback(",
-        mustCheck: ["edgeModifier", "splitSession", "simplifyToolId", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool"],
+        mustCheck: ["edgeModifier", "splitSession", "simplifyToolId", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
     ];
 
