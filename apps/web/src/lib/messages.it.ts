@@ -825,6 +825,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}” non è un corpo chiuso, quindi il suo contorno non si può leggere",
   "adapter.error.noRoom": "Tra i due corpi non c’è spazio. Allontanali o scegli altri lati.",
   "adapter.error.notFlat": "“{name}” non ha un’estremità piana su questo lato. Fai entrare di più l’adattatore nei corpi o scegli un altro lato.",
+  "adapter.error.reachTooDeep": "L’adattatore attraversa completamente «{name}». Scegli un valore minore.",
   "adapter.error.wallTooThick": "La parete è troppo spessa per l’estremità di “{name}”: non resta alcun passaggio",
   "adapter.error.folds": "Qui l’adattatore attraverserebbe sé stesso. Allontana di più i corpi o scegli altri lati.",
   "adapter.error.passage": "Il passaggio sfonderebbe la parete. Scegli “Con parete” o allinea i corpi.",

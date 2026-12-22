@@ -789,6 +789,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}”不是封闭实体，无法读取其轮廓",
   "adapter.error.noRoom": "两个实体之间没有空间。请将它们移开，或选择其他面。",
   "adapter.error.notFlat": "“{name}”在这一面没有平的端面。让转接件更深地伸入实体，或选择其他面。",
+  "adapter.error.reachTooDeep": "转接件穿透了整个“{name}”。请选择较小的值。",
   "adapter.error.wallTooThick": "壁对“{name}”的端面来说太厚：没有剩余通道",
   "adapter.error.folds": "转接件会在这里穿过自身。请将实体移得更远，或选择其他面。",
   "adapter.error.passage": "通道会穿破壁。请选择“带壁”，或将实体对齐。",

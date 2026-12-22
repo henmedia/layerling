@@ -827,6 +827,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "A(z) „{name}” nem zárt test, ezért a körvonala nem olvasható ki",
   "adapter.error.noRoom": "A két test között nincs hely. Húzd szét őket, vagy válassz más oldalakat.",
   "adapter.error.notFlat": "A(z) „{name}” testnek ezen az oldalon nincs sík vége. Hagyd az adaptert mélyebbre nyúlni a testekbe, vagy válassz másik oldalt.",
+  "adapter.error.reachTooDeep": "Az adapter teljesen áthatol a(z) „{name}” testen. Válassz kisebb értéket.",
   "adapter.error.wallTooThick": "A fal túl vastag a(z) „{name}” végéhez: nem marad átjáró",
   "adapter.error.folds": "Az adapter itt önmagán menne át. Húzd távolabb a testeket, vagy válassz más oldalakat.",
   "adapter.error.passage": "Az átjáró áttörné a falat. Válaszd a „Fallal” lehetőséget, vagy állítsd egy vonalba a testeket.",

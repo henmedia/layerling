@@ -821,6 +821,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.error.notClosed": "„{name}” nie jest zamkniętą bryłą, więc nie da się odczytać jej obrysu",
   "adapter.error.noRoom": "Między obiema bryłami nie ma miejsca. Rozsuń je albo wybierz inne strony.",
   "adapter.error.notFlat": "„{name}” nie ma po tej stronie płaskiego końca. Pozwól adapterowi wejść głębiej w bryły albo wybierz inną stronę.",
+  "adapter.error.reachTooDeep": "Adapter przechodzi na wylot przez „{name}”. Wybierz mniejszą wartość.",
   "adapter.error.wallTooThick": "Ścianka jest za gruba dla końca bryły „{name}”: nie zostaje żaden przelot",
   "adapter.error.folds": "Adapter przeniknąłby tu sam siebie. Rozsuń bryły bardziej albo wybierz inne strony.",
   "adapter.error.passage": "Przelot przebiłby ściankę. Wybierz „Ze ścianką” albo ustaw bryły w jednej linii.",

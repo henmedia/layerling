@@ -31,6 +31,8 @@ const THINNER = 0.05;
 /** What may stay filled beside the inside at a level, as a share of it. */
 const MAX_RESTS = 0.1;
 const PAST_OPENING = 1;
+/** In so many directions, up and down between level and square to the flattest side near by, the wall is measured. */
+const NEAR_DIRECTIONS = 4;
 /** An end counts as a side's while it leans no more than 60 degrees away from facing it, as with the kernel (cadShell.ts). */
 const SLANTED_END_MIN_COSINE = 0.5;
 /** So many flat faces of a slanted body, the largest ones, are looked at for its ends. */
@@ -54,8 +56,9 @@ export async function sectionShellPositions(
   given?: ManifoldToplevel,
 ): Promise<SectionShellResult> {
   const cannot = { cannot: true } as const;
-  const axis = AXES.find(({ high, low }) => open.every((side) => side === high || side === low));
-  if (!axis || !(thickness > 0)) return cannot;
+  // Closed all round, the body may stand along any axis. A floor of its own is the bottom's, so it needs the upright one.
+  const axes = AXES.filter(({ high, low }) => open.every((side) => side === high || side === low) && (floor === null || low === "bottom"));
+  if (!axes.length || !(thickness > 0)) return cannot;
   const runtime = given ?? await getManifoldRuntime();
   const solids: ManifoldSolid[] = [];
   const sections: CrossSection[] = [];
@@ -85,14 +88,21 @@ export async function sectionShellPositions(
       if (walls.flatLow < cut(low).section.area() * FLAT_SHARE || walls.flatHigh < cut(high).section.area() * FLAT_SHARE) return null;
       return { normal, u, v, turned, low, high, walls, cut };
     };
-    const upright = new THREE.Vector3(...axis.normal);
-    let stood = standing(upright);
-    if (!stood) {
-      // Turned out of the axes, or made between two bodies that are: its ends are the flat faces that look that way most.
-      for (const normal of slantedEnds(body, upright)) {
+    let axis = axes[0];
+    let stood: ReturnType<typeof standing> = null;
+    for (const candidate of axes) {
+      stood = standing(new THREE.Vector3(...candidate.normal));
+      axis = candidate;
+      if (stood) break;
+    }
+    // Turned out of the axes, or made between two bodies that are: its ends are the flat faces that look that way most.
+    for (const candidate of stood ? [] : axes) {
+      axis = candidate;
+      for (const normal of slantedEnds(body, new THREE.Vector3(...candidate.normal))) {
         stood = standing(normal);
         if (stood) break;
       }
+      if (stood) break;
     }
     if (!stood) return cannot;
     const { normal, u, v, turned, low, high, walls, cut } = stood;
@@ -100,13 +110,33 @@ export async function sectionShellPositions(
     const to = open.includes(axis.high) ? high : high - thickness;
     if (!(to - from > 0.1)) return { tooThick: true };
 
+    /**
+     * `section` without what lies nearer than `wall` to the sides at the levels round it. Where the sides curve or lean
+     * differently above and below, the outline of one level alone says too little about how thick the wall is there.
+     */
+    const clearOfSides = (section: CrossSection, level: number, wall: number) => {
+      const flattest = walls.wideningNear(level, wall);
+      // No side near by leans more than at this level: the outline drawn in for that lean is far enough from all of them.
+      if (flattest <= walls.wideningAt(level) * 1.01) return section;
+      const around = Array.from({ length: NEAR_DIRECTIONS }, (_, i) => wall * Math.sin(Math.acos(1 / flattest) * (i + 1) / NEAR_DIRECTIONS))
+        .flatMap((away) => [level - away, level + away]);
+      let clear = section;
+      for (const near of [...around, low, high]) {
+        const away = Math.abs(near - level);
+        if (near < low || near > high || away >= wall) continue;
+        // The cut of a fine mesh has a point at every triangle: far more than the offset needs.
+        clear = keepSection(clear.intersect(keepSection(keepSection(cut(near).section.simplify(0.005)).offset(-Math.sqrt(wall * wall - away * away), "Round", 2, 48))));
+      }
+      return clear;
+    };
+
     /** The outline of the inside at a level, or why there is none. */
     const inside = (level: number): Vec2[] | "tooThick" | "cannot" => {
       const { section, loops } = cut(level);
       if (loops.length !== 1) return "cannot";
       const widening = walls.wideningAt(level);
       if (!(widening <= MAX_WIDENING)) return "cannot";
-      const drawnIn = keepSection(keepSection(section.offset(-thickness * widening, edges === "sharp" ? "Miter" : "Round", 2, 48)).simplify(0.01));
+      const drawnIn = keepSection(clearOfSides(keepSection(section.offset(-thickness * widening, edges === "sharp" ? "Miter" : "Round", 2, 48)), level, thickness).simplify(0.01));
       const left = (drawnIn.toPolygons() as Vec2[][]).filter((loop) => loop.length > 2 && signedArea(loop) > 0.05);
       if (!left.length) return "tooThick";
       // Small rests, such as the middle of each tooth of a gear, stay filled; a body cut in halves needs a thinner wall.
@@ -136,7 +166,8 @@ export async function sectionShellPositions(
       const middle = (a.level + b.level) / 2;
       const { section, loops } = cut(middle);
       if (loops.length !== 1) return cannot;
-      const allowed = keepSection(section.offset(-thickness * (1 - THINNER), "Round", 2, 48));
+      const leastWall = thickness * (1 - THINNER);
+      const allowed = clearOfSides(keepSection(section.offset(-leastWall, "Round", 2, 48)), middle, leastWall);
       const strays = keepSection(keepSection(piece.slice(middle)).subtract(allowed)).area();
       if (strays <= 0.05 * thickness) {
         pieces.push(piece);
@@ -161,14 +192,17 @@ export async function sectionShellPositions(
     if (from === low) pieces.push(between({ ...levels[0], level: low - PAST_OPENING }, levels[0]));
     if (to === high) pieces.push(between(levels[levels.length - 1], { ...levels[levels.length - 1], level: high + PAST_OPENING }));
     const cavity = keep(runtime.Manifold.union(pieces));
-    const hollow = keep(turned.subtract(cavity));
-    const parts = hollow.decompose();
-    solids.push(...parts);
+    const cutOut = keep(turned.subtract(cavity));
+    const found = cutOut.decompose();
+    solids.push(...found);
+    // Where two pieces of the passage meet, rounding can leave a splinter of no volume: it is no part of the body.
+    const parts = found.filter((part) => Math.abs(part.volume()) > 1e-6);
     // A closed cavity is a surface of its own inside the one body, which decompose counts as well.
     const bodies = parts.filter((part) => part.volume() > 0).length;
-    if (hollow.status() !== "NoError" || bodies !== 1 || !(hollow.volume() < turned.volume() - 1e-3)) return cannot;
-    const back = keep(hollow.transform([u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, normal.x, normal.y, normal.z, 0, 0, 0, 0, 1]));
-    return { positions: manifoldMeshToPositions(back.getMesh()) };
+    if (cutOut.status() !== "NoError" || bodies !== 1 || !(cutOut.volume() < turned.volume() - 1e-3)) return cannot;
+    const back = (solid: ManifoldSolid) => manifoldMeshToPositions(keep(solid.transform([u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, normal.x, normal.y, normal.z, 0, 0, 0, 0, 1])).getMesh());
+    // Part by part where a splinter is left out: Manifold.compose would drop a closed cavity, which is a part turned inward.
+    return { positions: parts.length === found.length ? back(cutOut) : parts.map(back).flat() };
   } catch {
     return cannot;
   } finally {
@@ -230,5 +264,9 @@ function wallLeans(solid: ManifoldSolid, low: number, high: number) {
     const widening = length / Math.max(1e-12, Math.hypot(nx, ny));
     for (let band = bandOf(bottom); band <= bandOf(top); band += 1) widest[band] = Math.max(widest[band], widening);
   }
-  return { flatLow, flatHigh, wideningAt: (level: number) => widest[bandOf(level)] };
+  return {
+    flatLow, flatHigh,
+    wideningAt: (level: number) => widest[bandOf(level)],
+    wideningNear: (level: number, reach: number) => Math.max(...widest.subarray(bandOf(level - reach), bandOf(level + reach) + 1)),
+  };
 }

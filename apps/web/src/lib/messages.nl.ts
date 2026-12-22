@@ -832,6 +832,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "adapter.error.notClosed": "“{name}” is geen gesloten lichaam, dus de omtrek is niet af te lezen",
   "adapter.error.noRoom": "Er is geen ruimte tussen de twee lichamen. Schuif ze uit elkaar of kies andere zijden.",
   "adapter.error.notFlat": "“{name}” heeft aan deze zijde geen vlak uiteinde. Laat de adapter verder in de lichamen reiken of kies een andere zijde.",
+  "adapter.error.reachTooDeep": "De adapter gaat helemaal door “{name}” heen. Kies een kleinere waarde.",
   "adapter.error.wallTooThick": "De wand is te dik voor het uiteinde van “{name}”: er blijft geen doorgang over",
   "adapter.error.folds": "De adapter zou hier door zichzelf heen gaan. Schuif de lichamen verder uit elkaar of kies andere zijden.",
   "adapter.error.passage": "De doorgang zou door de wand breken. Kies “Met wand” of zet de lichamen op één lijn.",

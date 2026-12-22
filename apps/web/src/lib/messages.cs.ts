@@ -1083,6 +1083,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "adapter.error.notClosed": "„{name}“ není uzavřené těleso, jeho obrys nelze přečíst",
   "adapter.error.noRoom": "Mezi oběma tělesy není místo. Posuň je od sebe, nebo zvol jiné strany.",
   "adapter.error.notFlat": "„{name}“ nemá na této straně rovný konec. Nech adaptér zasahovat hlouběji do těles, nebo zvol jinou stranu.",
+  "adapter.error.reachTooDeep": "Adaptér prochází celým tělesem „{name}“. Zvol menší hodnotu.",
   "adapter.error.wallTooThick": "Stěna je pro konec tělesa „{name}“ příliš tlustá: nezbývá žádný průchod",
   "adapter.error.folds": "Adaptér by tu procházel sám sebou. Posuň tělesa dál od sebe, nebo zvol jiné strany.",
   "adapter.error.passage": "Průchod by prorazil stěnu. Zvol „Se stěnou“, nebo srovnej tělesa do jedné osy.",

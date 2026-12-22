@@ -61,6 +61,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}” er ikke et lukket legeme, så dets omrids kan ikke aflæses",
   "adapter.error.noRoom": "Der er ikke plads mellem de to legemer. Flyt dem fra hinanden, eller vælg andre sider.",
   "adapter.error.notFlat": "“{name}” har ingen flad ende på denne side. Lad adapteren gå længere ind i legemerne, eller vælg en anden side.",
+  "adapter.error.reachTooDeep": "Adapteren når helt igennem “{name}”. Vælg en mindre værdi.",
   "adapter.error.wallTooThick": "Væggen er for tyk til enden af “{name}”: Der bliver ingen gennemgang tilbage",
   "adapter.error.folds": "Adapteren ville gå gennem sig selv her. Flyt legemerne længere fra hinanden, eller vælg andre sider.",
   "adapter.error.passage": "Gennemgangen ville bryde gennem væggen. Vælg “Med væg”, eller sæt legemerne på linje.",

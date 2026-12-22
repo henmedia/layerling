@@ -838,6 +838,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.error.notClosed": "„{name}” nu este un corp închis, așa că nu i se poate citi conturul",
   "adapter.error.noRoom": "Nu este loc între cele două corpuri. Îndepărtează-le sau alege alte părți.",
   "adapter.error.notFlat": "„{name}” nu are un capăt plan pe această parte. Lasă adaptorul să intre mai mult în corpuri sau alege altă parte.",
+  "adapter.error.reachTooDeep": "Adaptorul trece complet prin „{name}”. Alege o valoare mai mică.",
   "adapter.error.wallTooThick": "Peretele este prea gros pentru capătul lui „{name}”: nu rămâne nicio trecere",
   "adapter.error.folds": "Adaptorul s-ar străpunge pe sine aici. Îndepărtează mai mult corpurile sau alege alte părți.",
   "adapter.error.passage": "Trecerea ar sparge peretele. Alege „Cu perete” sau aliniază corpurile.",

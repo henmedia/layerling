@@ -832,6 +832,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "adapter.error.notClosed": "„{name}“ ist kein geschlossener Körper, sein Umriss lässt sich nicht ablesen",
   "adapter.error.noRoom": "Zwischen den beiden Körpern ist kein Platz. Schiebe sie auseinander oder wähle andere Seiten.",
   "adapter.error.notFlat": "„{name}“ hat auf dieser Seite kein ebenes Ende. Lass den Adapter weiter in die Körper hineinreichen oder wähle eine andere Seite.",
+  "adapter.error.reachTooDeep": "Der Adapter reicht ganz durch „{name}“ hindurch. Wähle einen kleineren Wert.",
   "adapter.error.wallTooThick": "Die Wand ist zu dick für das Ende von „{name}“: Es bleibt kein Durchgang",
   "adapter.error.folds": "Der Adapter würde sich hier selbst durchdringen. Schiebe die Körper weiter auseinander oder wähle andere Seiten.",
   "adapter.error.passage": "Der Durchgang würde durch die Wand brechen. Wähle „Mit Wand“ oder bringe die Körper in eine Linie.",

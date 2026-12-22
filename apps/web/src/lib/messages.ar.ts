@@ -875,6 +875,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.error.notClosed": "«{name}» ليس جسمًا مغلقًا، لذا لا يمكن قراءة محيطه",
   "adapter.error.noRoom": "لا توجد مساحة بين الجسمين. باعد بينهما أو اختر جوانب أخرى.",
   "adapter.error.notFlat": "ليس لـ«{name}» طرف مستوٍ في هذا الجانب. اجعل الوصلة تمتد أعمق داخل الجسمين أو اختر جانبًا آخر.",
+  "adapter.error.reachTooDeep": "يمتد المحوّل عبر «{name}» بالكامل. اختر قيمة أصغر.",
   "adapter.error.wallTooThick": "الجدار سميك جدًا بالنسبة إلى طرف «{name}»: لا يبقى أي ممر",
   "adapter.error.folds": "ستخترق الوصلة نفسها هنا. باعد أكثر بين الجسمين أو اختر جوانب أخرى.",
   "adapter.error.passage": "سيخترق الممر الجدار. اختر «بجدار» أو ضع الجسمين على خط واحد.",

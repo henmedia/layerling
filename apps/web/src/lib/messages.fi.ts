@@ -821,6 +821,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "”{name}” ei ole suljettu kappale, joten sen ääriviivaa ei voi lukea",
   "adapter.error.noRoom": "Kappaleiden välissä ei ole tilaa. Siirrä ne kauemmas toisistaan tai valitse muut puolet.",
   "adapter.error.notFlat": "Kappaleella ”{name}” ei ole tasaista päätä tällä puolella. Anna sovittimen ulottua syvemmälle kappaleisiin tai valitse toinen puoli.",
+  "adapter.error.reachTooDeep": "Sovitin ulottuu kokonaan kappaleen ”{name}” läpi. Valitse pienempi arvo.",
   "adapter.error.wallTooThick": "Seinämä on liian paksu kappaleen ”{name}” päähän: läpivientiä ei jää",
   "adapter.error.folds": "Sovitin menisi tässä itsensä läpi. Siirrä kappaleet kauemmas toisistaan tai valitse muut puolet.",
   "adapter.error.passage": "Läpivienti puhkaisisi seinämän. Valitse ”Seinämällä” tai siirrä kappaleet samaan linjaan.",

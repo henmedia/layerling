@@ -149,6 +149,10 @@ describe("Adapter: a body between the ends of two bodies", () => {
     expect(await refused(pipe, { ...duct, elevation: 5, x: 5 })).toBe("noRoom");
     expect(await refused(pipe, duct, { inside: "wall", wall: 20 })).toBe("wallTooThick");
     expect(await refused(pipe, duct, { sideA: "bottom", sideB: "bottom" })).toBe("folds");
+    // A reach through the whole body is named as such, and no other side is taken in its place.
+    const flat = body("cylinder", { id: "flat", height: 20 });
+    expect(await refused(flat, { ...duct, elevation: 60 }, { reach: 25 })).toBe("reachTooDeep");
+    expect(await refused(flat, { ...duct, elevation: 60 }, { sideA: "top", sideB: "bottom", reach: 20 })).toBe("reachTooDeep");
     expect((await adapterForShapes([pipe], {})).adapter).toBeNull();
     expect((await adapterForShapes([pipe, { ...duct, hidden: true }], {})).adapter).toBeNull();
     expect((await adapterForShapes([pipe, duct, tube], {})).adapter).toBeNull();

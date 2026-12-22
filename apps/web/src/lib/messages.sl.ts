@@ -687,6 +687,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.error.notClosed": "»{name}« ni zaprto telo, zato njegovega obrisa ni mogoče prebrati",
   "adapter.error.noRoom": "Med telesoma ni prostora. Razmaknite ju ali izberite drugi strani.",
   "adapter.error.notFlat": "»{name}« na tej strani nima ravnega konca. Naj adapter seže globlje v telesi ali izberite drugo stran.",
+  "adapter.error.reachTooDeep": "Adapter sega skozi celotno telo »{name}«. Izberite manjšo vrednost.",
   "adapter.error.wallTooThick": "Stena je predebela za konec telesa »{name}«: prehoda ne ostane",
   "adapter.error.folds": "Adapter bi tu šel skozi samega sebe. Bolj razmaknite telesi ali izberite drugi strani.",
   "adapter.error.passage": "Prehod bi prebil steno. Izberite »S steno« ali postavite telesi v eno črto.",

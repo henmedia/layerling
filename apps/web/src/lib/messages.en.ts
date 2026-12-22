@@ -833,6 +833,7 @@ export const MESSAGES_EN = {
   "adapter.error.notClosed": "“{name}” is not a closed body, so its outline cannot be read",
   "adapter.error.noRoom": "There is no room between the two bodies. Move them apart, or pick other sides.",
   "adapter.error.notFlat": "“{name}” has no flat end on this side. Let the adapter reach further into the bodies, or pick another side.",
+  "adapter.error.reachTooDeep": "The adapter reaches right through “{name}”. Choose a smaller reach.",
   "adapter.error.wallTooThick": "The wall is too thick for the end of “{name}”: no passage is left",
   "adapter.error.folds": "The adapter would fold through itself here. Move the bodies further apart, or pick other sides.",
   "adapter.error.passage": "The passage would break through the wall. Choose “With a wall”, or move the bodies in line.",

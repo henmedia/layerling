@@ -849,6 +849,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.error.notClosed": "”{name}“ אינו גוף סגור, ולכן אי אפשר לקרוא את קו המתאר שלו",
   "adapter.error.noRoom": "אין מקום בין שני הגופים. יש להרחיק אותם זה מזה או לבחור צדדים אחרים.",
   "adapter.error.notFlat": "ל”{name}“ אין קצה שטוח בצד הזה. אפשר לתת למתאם להיכנס עמוק יותר לתוך הגופים או לבחור צד אחר.",
+  "adapter.error.reachTooDeep": "המתאם חודר דרך כל הגוף ”{name}“. יש לבחור ערך קטן יותר.",
   "adapter.error.wallTooThick": "הדופן עבה מדי לקצה של ”{name}“: לא נשאר מעבר",
   "adapter.error.folds": "המתאם היה חוצה כאן את עצמו. יש להרחיק את הגופים עוד או לבחור צדדים אחרים.",
   "adapter.error.passage": "המעבר היה פורץ את הדופן. יש לבחור ”עם דופן“ או ליישר את הגופים בקו אחד.",

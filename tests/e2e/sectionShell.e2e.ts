@@ -131,7 +131,42 @@ describe("Hollowing a mesh body level by level", () => {
     const lying = await adapter(body("box", { id: "a", width: 20 }), body("box", { id: "b", width: 20, depth: 20, height: 12, x: 60, elevation: 4 }));
     const { solid } = await hollowed(lying, 2, ["left", "right"]);
     expect(solid.genus()).toBe(1);
+    // Closed all round it stands along its own axis, not the upright one; a floor is only the bottom's.
+    const sealed = await hollowed(lying, 2, []);
+    expect(sealed.solid.volume()).toBeGreaterThan(solid.volume());
+    expect(await sectionShellPositions(lying, 2, [], "round", 5)).toEqual({ cannot: true });
   });
+
+  it("keeps the wall as thick as asked for where the sides swing out, measured in space", async () => {
+    const wide = body("cylinder", { id: "wide", width: 100, depth: 100, elevation: 35 });
+    for (const [gap, wall] of [[15, 3], [20, 4], [20, 2]]) {
+      const shape = await adapter(round, { ...wide, elevation: 20 + gap }, { smooth: 100 });
+      const { solid } = await hollowed(shape, wall, ["top", "bottom"]);
+      const outside = manifoldFromMeshData(await getManifoldRuntime(), meshForShape(shape));
+      // Both are round: their radius at every level is enough to measure between the two surfaces.
+      const volume = outside.volume();
+      const [whole, hollow] = [outside, solid].map((from) => from.rotate([90, 0, 0]));
+      const areaAt = (from: typeof solid, y: number) => {
+        const section = from.slice(y);
+        const area = section.area();
+        section.delete();
+        return area;
+      };
+      const profile = Array.from({ length: gap * 10 - 1 }, (_, i) => {
+        const y = 20 + (i + 1) / 10;
+        const full = areaAt(whole, y);
+        return { y, outer: Math.sqrt(full / Math.PI), inner: Math.sqrt((full - areaAt(hollow, y)) / Math.PI) };
+      });
+      [whole, hollow, outside, solid].forEach((made) => made.delete());
+      // Closed all round the cavity stays, also where a splinter of rounding was left out.
+      const sealed = await hollowed(shape, wall, []);
+      expect(sealed.solid.volume(), `sealed, gap ${gap}, wall ${wall}`).toBeLessThan(volume * 0.9);
+      expect(sealed.openings(20 + gap / 2)).toBe(1);
+      const thinnest = Math.min(...profile.map((a) => Math.min(...profile.map((b) => Math.hypot(a.y - b.y, a.inner - b.outer)))));
+      expect(thinnest, `gap ${gap}, wall ${wall}`).toBeGreaterThan(wall * 0.94);
+      expect(thinnest, `gap ${gap}, wall ${wall}`).toBeLessThan(wall * 1.1);
+    }
+  }, 60_000);
 
   it("says when the wall is too thick, and leaves bodies that are no one outline per level to the kernel", async () => {
     const shape = await adapter(round, square);

@@ -821,6 +821,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}” bukan badan tertutup, jadi garis luarnya tidak dapat dibaca",
   "adapter.error.noRoom": "Tiada ruang antara kedua-dua badan. Jauhkan badan itu atau pilih sisi lain.",
   "adapter.error.notFlat": "“{name}” tidak mempunyai hujung rata pada sisi ini. Biarkan penyesuai masuk lebih dalam ke dalam badan atau pilih sisi lain.",
+  "adapter.error.reachTooDeep": "Penyesuai menembusi seluruh “{name}”. Pilih nilai yang lebih kecil.",
   "adapter.error.wallTooThick": "Dinding terlalu tebal untuk hujung “{name}”: tiada laluan yang tinggal",
   "adapter.error.folds": "Penyesuai akan menembusi dirinya sendiri di sini. Jauhkan lagi badan itu atau pilih sisi lain.",
   "adapter.error.passage": "Laluan akan menembusi dinding. Pilih “Dengan dinding” atau sebariskan badan itu.",

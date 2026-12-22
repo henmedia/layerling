@@ -821,6 +821,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}”은(는) 닫힌 바디가 아니어서 윤곽을 읽을 수 없습니다",
   "adapter.error.noRoom": "두 바디 사이에 공간이 없습니다. 서로 떼어 놓거나 다른 면을 선택하세요.",
   "adapter.error.notFlat": "“{name}”의 이 면에는 평평한 끝이 없습니다. 어댑터가 바디 안으로 더 들어가게 하거나 다른 면을 선택하세요.",
+  "adapter.error.reachTooDeep": "어댑터가 “{name}”을(를) 완전히 관통합니다. 더 작은 값을 선택하세요.",
   "adapter.error.wallTooThick": "“{name}”의 끝에 비해 벽이 너무 두꺼워 통로가 남지 않습니다",
   "adapter.error.folds": "여기서는 어댑터가 자기 자신을 통과하게 됩니다. 바디를 더 떼어 놓거나 다른 면을 선택하세요.",
   "adapter.error.passage": "통로가 벽을 뚫게 됩니다. “벽 있음”을 선택하거나 바디를 한 줄로 맞추세요.",

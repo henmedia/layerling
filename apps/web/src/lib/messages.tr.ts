@@ -821,6 +821,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "“{name}” kapalı bir gövde değil, bu yüzden dış hattı okunamıyor",
   "adapter.error.noRoom": "İki gövde arasında yer yok. Onları birbirinden uzaklaştırın veya başka yüzler seçin.",
   "adapter.error.notFlat": "“{name}” gövdesinin bu yüzünde düz bir uç yok. Adaptörü gövdelerin daha içine uzatın veya başka bir yüz seçin.",
+  "adapter.error.reachTooDeep": "Adaptör “{name}” gövdesini boydan boya geçiyor. Daha küçük bir değer seçin.",
   "adapter.error.wallTooThick": "Duvar “{name}” ucu için çok kalın: geçiş kalmıyor",
   "adapter.error.folds": "Adaptör burada kendi içinden geçerdi. Gövdeleri birbirinden daha çok uzaklaştırın veya başka yüzler seçin.",
   "adapter.error.passage": "Geçiş duvarı delerdi. “Duvarlı” seçeneğini seçin veya gövdeleri aynı hizaya getirin.",

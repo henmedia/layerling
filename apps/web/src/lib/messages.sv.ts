@@ -827,6 +827,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "”{name}” är ingen sluten kropp, så dess kontur kan inte läsas av",
   "adapter.error.noRoom": "Det finns inget utrymme mellan de två kropparna. Flytta isär dem eller välj andra sidor.",
   "adapter.error.notFlat": "”{name}” har ingen plan ände på den här sidan. Låt adaptern nå längre in i kropparna eller välj en annan sida.",
+  "adapter.error.reachTooDeep": "Adaptern går rakt igenom ”{name}”. Välj ett mindre värde.",
   "adapter.error.wallTooThick": "Väggen är för tjock för änden av ”{name}”: ingen genomgång blir kvar",
   "adapter.error.folds": "Adaptern skulle gå genom sig själv här. Flytta kropparna längre isär eller välj andra sidor.",
   "adapter.error.passage": "Genomgången skulle bryta igenom väggen. Välj ”Med vägg” eller ställ kropparna i linje.",

@@ -829,6 +829,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "adapter.error.notClosed": "「{name}」は閉じたボディではないため、輪郭を読み取れません",
   "adapter.error.noRoom": "2 つのボディの間にすき間がありません。離すか、別の面を選んでください。",
   "adapter.error.notFlat": "「{name}」のこの面には平らな端がありません。アダプターをもっとボディの内側まで入れるか、別の面を選んでください。",
+  "adapter.error.reachTooDeep": "アダプターが「{name}」を突き抜けています。もっと小さい値を選んでください。",
   "adapter.error.wallTooThick": "「{name}」の端に対して壁が厚すぎます。通路が残りません",
   "adapter.error.folds": "ここではアダプターが自分自身と交差します。ボディをもっと離すか、別の面を選んでください。",
   "adapter.error.passage": "通路が壁を突き破ります。「壁あり」を選ぶか、ボディを一直線に並べてください。",
