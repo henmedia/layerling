@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
+      "en": "Cable channel on the name tag",
+      "de": "Kabelkanal am Namensschild",
+      "da": "Kabelkanal på navneskiltet"
+    },
+    "body": {
+      "en": "The name tag card has a new switch, Cable channel: a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a label. You set the cable's diameter and how firmly it grips; it prints without supports.",
+      "de": "Die Karte des Namensschilds hat einen neuen Schalter Kabelkanal: ein Kanal an der Unterseite, damit das Schild auf ein USB- oder Netzwerkkabel gedrückt werden kann und als Markierung daran hält. Du stellst den Kabeldurchmesser und den Halt ein; es druckt ohne Stützen.",
+      "da": "Navneskiltets kort har en ny kontakt, Kabelkanal: en kanal på undersiden, så skiltet kan trykkes på et USB- eller netværkskabel og bliver siddende som mærkat. Du indstiller kablets diameter, og hvor fast det holder; det printes uden støtte."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
       "en": "Files",
       "de": "Dateien",
       "da": "Filer"
