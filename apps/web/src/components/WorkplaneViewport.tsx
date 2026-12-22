@@ -24,7 +24,7 @@ import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useViewBars } from "@/lib/viewBars";
-import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
+import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, sectionBoundsFor, sectionDesignMiddle, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
 import { sectionMeasurement, sectionMeasureShapesChanged, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
@@ -2967,7 +2967,7 @@ export function WorkplaneViewport({
   const sectionOffsetEditedRef = useRef(false);
   useWheelField(sectionOffsetInputRef, sectionOffsetDraft !== null, ({ direction, keys }) => {
     const settings = sectionSettingsRef.current;
-    const bounds = getSectionBounds(shapesRef.current, settings.axis, workspaceRef.current.width, workspaceRef.current.depth, settings.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, settings, workspaceRef.current.width, workspaceRef.current.depth);
     const sign = settings.axis === "z" ? -1 : 1;
     const display = workspaceRef.current;
     const parsed = parseLengthInput(sectionOffsetDraftRef.current ?? "", display);
@@ -11958,7 +11958,7 @@ export function WorkplaneViewport({
       if (next) {
         setTapeToolsOpen(false);
         if (!sectionSettingsRef.current.enabled) {
-          const bounds = getSectionBounds(shapesRef.current, sectionSettingsRef.current.axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+          const bounds = sectionBoundsFor(shapesRef.current, sectionSettingsRef.current, workspaceRef.current.width, workspaceRef.current.depth);
           setSectionSettings((prev) => ({
             ...prev,
             enabled: true,
@@ -11978,7 +11978,7 @@ export function WorkplaneViewport({
     setSectionSettings((prev) => {
       const next = { ...prev, enabled };
       if (enabled && prev.offset === 0) {
-        const bounds = getSectionBounds(shapesRef.current, prev.axis, workspaceRef.current.width, workspaceRef.current.depth, prev.frame ?? null);
+        const bounds = sectionBoundsFor(shapesRef.current, prev, workspaceRef.current.width, workspaceRef.current.depth);
         next.offset = bounds.center;
       }
       return next;
@@ -11986,7 +11986,7 @@ export function WorkplaneViewport({
   }, []);
 
   const handleSelectSectionAxis = useCallback((axis: SectionPlaneAxis) => {
-    const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, { ...sectionSettingsRef.current, axis }, workspaceRef.current.width, workspaceRef.current.depth);
     setSectionSettings((prev) => ({
       ...prev,
       axis,
@@ -12009,7 +12009,7 @@ export function WorkplaneViewport({
   }, []);
 
   const handleResetSectionToCenter = useCallback(() => {
-    const bounds = getSectionBounds(shapesRef.current, sectionSettingsRef.current.axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, sectionSettingsRef.current, workspaceRef.current.width, workspaceRef.current.depth);
     setSectionSettings((prev) => ({
       ...prev,
       offset: bounds.center,
@@ -12032,7 +12032,9 @@ export function WorkplaneViewport({
     if (!state) return null;
     const forward = state.camera.getWorldDirection(new THREE.Vector3());
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(state.camera.quaternion);
-    const { x, y, z } = state.controls.target;
+    // Measured from the middle of the design, not from the point the view turns about: zooming to the pointer moves
+    // that point, and an orbit then swung the cut round it, out of the design (Adrian, 2026-12-22).
+    const { x, y, z } = sectionDesignMiddle(shapesRef.current) ?? state.controls.target;
     return sectionFrameFromView({ x, y, z }, { x: forward.x, y: forward.y, z: forward.z }, { x: right.x, y: right.y, z: right.z });
   };
   const sectionFrameForOrientationRef = useRef(sectionFrameForOrientation);
@@ -12045,7 +12047,7 @@ export function WorkplaneViewport({
     const orientation: SectionOrientation = wanted !== "world" && !frame ? "world" : wanted;
     const prev = sectionSettingsRef.current;
     const axis: SectionPlaneAxis = orientation === "world" ? (prev.orientation ?? "world") === "world" ? prev.axis : "x" : "y";
-    const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, frame);
+    const bounds = sectionBoundsFor(shapesRef.current, { orientation, frame, axis }, workspaceRef.current.width, workspaceRef.current.depth);
     const next: SectionPlaneSettings = { ...prev, enabled: true, orientation, frame, axis, offset: bounds.center };
     sectionSettingsRef.current = next;
     setSectionSettings(next);
@@ -12110,7 +12112,7 @@ export function WorkplaneViewport({
         ? current.frame ?? null
         : sectionFrameForOrientationRef.current(orientation);
       const axis = patch.axis ?? (orientation !== currentOrientation && orientation !== "world" ? "y" : current.axis);
-      const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, frame);
+      const bounds = sectionBoundsFor(shapesRef.current, { orientation, frame, axis }, workspaceRef.current.width, workspaceRef.current.depth);
       const switchingOn = patch.enabled === true && !current.enabled && current.offset === 0;
       const recenter = patch.center === true || axis !== current.axis || orientation !== currentOrientation || patch.orientation === "view" || switchingOn;
       if (patch.cutFace !== undefined) changeSectionCutFace(normalizeSectionCutFace(patch.cutFace));
@@ -12610,7 +12612,7 @@ export function WorkplaneViewport({
               </div>
 
               {(() => {
-                const bounds = getSectionBounds(shapes, sectionSettings.axis, workspace.width, workspace.depth, sectionSettings.frame ?? null);
+                const bounds = sectionBoundsFor(shapes, sectionSettings, workspace.width, workspace.depth);
                 const fine = sectionFineWindow(bounds);
                 // The Y cut counts towards the back like the position fields (#182); inside it is z.
                 const sign = sectionSettings.axis === "z" ? -1 : 1;
