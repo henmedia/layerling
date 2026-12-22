@@ -43,13 +43,17 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
   useEffect(() => {
     if (!enabled) return;
     let ownDrag = false;
+    // Whether a drop zone further in took the last dragover. The drop itself does not tell: the folder cards and the
+    // tabs prevent every drop on them, also one of files, which they never asked for.
+    let zoneTakes = false;
     let active = true;
     let leaving: ReturnType<typeof setTimeout> | undefined;
     const show = (over: boolean) => {
       clearTimeout(leaving);
       setDragging(over);
     };
-    const dialogOpen = () => Boolean(document.querySelector('[aria-modal="true"]'));
+    // A window left open in the editor (the settings leave its Home button free) stays in the page, hidden behind this one.
+    const dialogOpen = () => Array.from(document.querySelectorAll('[aria-modal="true"]')).some((dialog) => !dialog.closest(".editor-stage:not(.active)"));
     const onDragStart = () => {
       ownDrag = true;
     };
@@ -65,7 +69,8 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
     const onDragOver = (event: DragEvent) => {
       if (ownDrag || !carriesFiles(event)) return;
       // A drop zone of its own further in (the font window's) has taken the drag already.
-      if (event.defaultPrevented) {
+      zoneTakes = event.defaultPrevented;
+      if (zoneTakes) {
         show(false);
         return;
       }
@@ -88,7 +93,7 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
         ownDrag = false;
         return;
       }
-      if (event.defaultPrevented) return;
+      if (zoneTakes) return;
       event.preventDefault();
       if (dialogOpen()) return;
       const files = Array.from(event.dataTransfer?.files ?? []);
