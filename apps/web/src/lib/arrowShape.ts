@@ -196,3 +196,13 @@ export function arrowStylePatch(shape: ArrowShapeFields, style: ArrowStyle): Par
   }
   return { arrowStyle: style, depth: current.headWidth };
 }
+
+/**
+ * The settings of an arrow whose box is stretched, so that it stays the arrow it is drawn as: a straight one's shaft runs
+ * along the depth and its head along the width, and everything on a curved one follows its diameter, which is the width.
+ */
+export function arrowScaledPatch(shape: ArrowShapeFields, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
+  const m = arrowMeasures(shape);
+  if (m.style === "straight") return { arrowShaft: m.shaft * scaleZ, arrowHead: m.head * scaleX };
+  return { arrowShaft: m.shaft * scaleX, arrowHead: m.head * scaleX, arrowHeadWidth: m.headWidth * scaleX };
+}
