@@ -28,8 +28,32 @@ export function positionsWithoutFlatShells(
   mesh: { vertProperties: ArrayLike<number>; triVerts: ArrayLike<number>; numProp: number; mergeFromVert?: ArrayLike<number>; mergeToVert?: ArrayLike<number> },
 ): number[] {
   const { vertProperties, triVerts, numProp } = mesh;
-  const parent = new Int32Array(Math.floor(vertProperties.length / numProp));
-  for (let index = 0; index < parent.length; index += 1) parent[index] = index;
+  const triCount = Math.floor(triVerts.length / 3);
+  if (triCount === 0) return [];
+  const vertCount = Math.floor(vertProperties.length / numProp);
+  // With numProp > 3, mergeFromVert/mergeToVert stitches property seams along shared edges; with numProp === 3 it only
+  // links separate shells touching at a pinch vertex, which must stay separate shells.
+  let canon: Int32Array | null = null;
+  if (numProp > 3 && mesh.mergeFromVert && mesh.mergeToVert && mesh.mergeFromVert.length) {
+    canon = new Int32Array(vertCount);
+    for (let index = 0; index < vertCount; index += 1) canon[index] = index;
+    const canonRoot = (index: number) => {
+      let at = index;
+      while (canon![at] !== at) {
+        canon![at] = canon![canon![at]];
+        at = canon![at];
+      }
+      return at;
+    };
+    for (let index = 0; index < mesh.mergeFromVert.length; index += 1) {
+      const from = canonRoot(mesh.mergeFromVert[index]);
+      const to = canonRoot(mesh.mergeToVert[index]);
+      if (from !== to) canon[Math.max(from, to)] = Math.min(from, to);
+    }
+    for (let index = 0; index < vertCount; index += 1) canon[index] = canonRoot(index);
+  }
+  const parent = new Int32Array(triCount);
+  for (let index = 0; index < triCount; index += 1) parent[index] = index;
   const root = (index: number) => {
     let at = index;
     while (parent[at] !== at) {
@@ -43,41 +67,65 @@ export function positionsWithoutFlatShells(
     const to = root(b);
     if (from !== to) parent[Math.max(from, to)] = Math.min(from, to);
   };
-  if (mesh.mergeFromVert && mesh.mergeToVert) {
-    for (let index = 0; index < mesh.mergeFromVert.length; index += 1) join(mesh.mergeFromVert[index], mesh.mergeToVert[index]);
-  }
-  for (let index = 0; index + 2 < triVerts.length; index += 3) {
-    join(triVerts[index], triVerts[index + 1]);
-    join(triVerts[index], triVerts[index + 2]);
+  // Group triangles by shared edges (not shared vertices), so a flat shell touching a real shell at a pinch vertex stays separate.
+  const edgeOwner = new Map<number, number>();
+  const linkEdge = (u: number, v: number, tri: number) => {
+    const a = canon ? canon[u] : u;
+    const b = canon ? canon[v] : v;
+    const key = a < b ? a * vertCount + b : b * vertCount + a;
+    const owner = edgeOwner.get(key);
+    if (owner === undefined) edgeOwner.set(key, tri);
+    else join(owner, tri);
+  };
+  for (let tri = 0; tri < triCount; tri += 1) {
+    const base = tri * 3;
+    const v0 = triVerts[base], v1 = triVerts[base + 1], v2 = triVerts[base + 2];
+    linkEdge(v0, v1, tri);
+    linkEdge(v1, v2, tri);
+    linkEdge(v2, v0, tri);
   }
 
   // Each shell measured from a point of its own, so a thin one far from the axis is not lost in rounding.
   const shells = new Map<number, { volume: number; area: number; reach: number }>();
-  for (let index = 0; index + 2 < triVerts.length; index += 3) {
-    const shell = root(triVerts[index]);
-    const o = shell * numProp;
-    const a = triVerts[index] * numProp;
-    const b = triVerts[index + 1] * numProp;
-    const c = triVerts[index + 2] * numProp;
-    const ax = vertProperties[a] - vertProperties[o], ay = vertProperties[a + 1] - vertProperties[o + 1], az = vertProperties[a + 2] - vertProperties[o + 2];
-    const bx = vertProperties[b] - vertProperties[o], by = vertProperties[b + 1] - vertProperties[o + 1], bz = vertProperties[b + 2] - vertProperties[o + 2];
-    const cx = vertProperties[c] - vertProperties[o], cy = vertProperties[c + 1] - vertProperties[o + 1], cz = vertProperties[c + 2] - vertProperties[o + 2];
+  for (let tri = 0; tri < triCount; tri += 1) {
+    const shell = root(tri);
+    const base = tri * 3;
+    const o = triVerts[shell * 3] * numProp;
+    const a = triVerts[base] * numProp;
+    const b = triVerts[base + 1] * numProp;
+    const c = triVerts[base + 2] * numProp;
+    const ox = vertProperties[o], oy = vertProperties[o + 1], oz = vertProperties[o + 2];
+    const ax = vertProperties[a] - ox, ay = vertProperties[a + 1] - oy, az = vertProperties[a + 2] - oz;
+    const bx = vertProperties[b] - ox, by = vertProperties[b + 1] - oy, bz = vertProperties[b + 2] - oz;
+    const cx = vertProperties[c] - ox, cy = vertProperties[c + 1] - oy, cz = vertProperties[c + 2] - oz;
     let entry = shells.get(shell);
     if (!entry) shells.set(shell, entry = { volume: 0, area: 0, reach: 0 });
     entry.volume += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     entry.area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
-    entry.reach = Math.max(entry.reach, Math.abs(vertProperties[a]), Math.abs(vertProperties[a + 1]), Math.abs(vertProperties[a + 2]));
+    entry.reach = Math.max(
+      entry.reach,
+      Math.abs(vertProperties[a]), Math.abs(vertProperties[a + 1]), Math.abs(vertProperties[a + 2]),
+      Math.abs(vertProperties[b]), Math.abs(vertProperties[b + 1]), Math.abs(vertProperties[b + 2]),
+      Math.abs(vertProperties[c]), Math.abs(vertProperties[c + 1]), Math.abs(vertProperties[c + 2]),
+    );
   }
   const real = new Set([...shells]
     .filter(([, { volume, area, reach }]) => Math.abs(volume) * 2 > area * Math.max(FLAT_SHELL_THICKNESS, reach * POINT_ROUNDING))
     .map(([shell]) => shell));
   const positions: number[] = [];
-  for (let index = 0; index < triVerts.length; index += 1) {
-    if (real.size && !real.has(root(triVerts[index]))) continue;
-    const at = triVerts[index] * numProp;
-    positions.push(vertProperties[at], vertProperties[at + 1], vertProperties[at + 2]);
+  for (let tri = 0; tri < triCount; tri += 1) {
+    if (real.size && !real.has(root(tri))) continue;
+    const base = tri * 3;
+    const a = triVerts[base] * numProp;
+    const b = triVerts[base + 1] * numProp;
+    const c = triVerts[base + 2] * numProp;
+    positions.push(
+      vertProperties[a], vertProperties[a + 1], vertProperties[a + 2],
+      vertProperties[b], vertProperties[b + 1], vertProperties[b + 2],
+      vertProperties[c], vertProperties[c + 1], vertProperties[c + 2],
+    );
   }
   return positions;
 }

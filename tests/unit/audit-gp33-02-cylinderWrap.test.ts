@@ -1,7 +1,7 @@
 import Module, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
-import { solidWrapBender } from "@/lib/cylinderWrapSolid";
+import { positionsWithoutFlatShells, solidWrapBender } from "@/lib/cylinderWrapSolid";
 
 let runtime: ManifoldToplevel;
 beforeAll(async () => {
@@ -82,5 +82,52 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
     const plain = wrapMeshAroundCylinder(box, { diameter: 60 });
     expect(fallback).toEqual(plain);
     expect(deleted.length).toBe(1);
+  });
+
+  it("drops flat shells touching a real shell at a pinch vertex and measures reach on all three corners", () => {
+    const cube = runtime.Manifold.cube([10, 10, 10]).getMesh();
+    const count = cube.vertProperties.length / cube.numProp;
+    const v0 = [cube.vertProperties[0], cube.vertProperties[1], cube.vertProperties[2]];
+
+    // 1. Flat shell touching a real shell via mergeFromVert/mergeToVert (as Manifold emits for a pinch vertex).
+    const viaMerge = {
+      numProp: 3,
+      vertProperties: [...cube.vertProperties, ...v0, v0[0] + 1, v0[1], v0[2], v0[0], v0[1] + 1, v0[2]],
+      triVerts: [...cube.triVerts, count, count + 1, count + 2, count, count + 2, count + 1],
+      mergeFromVert: [count],
+      mergeToVert: [0],
+    };
+    expect(positionsWithoutFlatShells(viaMerge).length / 9).toBe(cube.triVerts.length / 3);
+
+    // 2. Flat shell touching a real shell directly on a shared vertex index.
+    const viaSharedCorner = {
+      numProp: 3,
+      vertProperties: [...cube.vertProperties, v0[0] + 1, v0[1], v0[2], v0[0], v0[1] + 1, v0[2]],
+      triVerts: [...cube.triVerts, 0, count, count + 1, 0, count + 1, count],
+    };
+    expect(positionsWithoutFlatShells(viaSharedCorner).length / 9).toBe(cube.triVerts.length / 3);
+
+    // 3. Flat shell far from the origin where only corners b/c lie at x = 1000 (reach * 2^-23 ≈ 1.19e-4 mm > FLAT_SHELL_THICKNESS = 1e-5 mm).
+    // Tetrahedron (0,0,0), (0,0,1.2e-4), (1000,0,0), (1000,1,0): volume = 0.02, area ≈ 1000, thickness ≈ 4e-5 mm < 1.19e-4 mm.
+    // Every triangle has corner `a` at a0 or a1 (coord <= 1.2e-4), so reading reach from corner `a` alone misses x = 1000.
+    const a0 = count, a1 = count + 1, b1 = count + 2, c1 = count + 3;
+    const reachMesh = {
+      numProp: 3,
+      vertProperties: [
+        ...cube.vertProperties,
+        0, 0, 0,
+        0, 0, 1.2e-4,
+        1000, 0, 0,
+        1000, 1, 0,
+      ],
+      triVerts: [
+        ...cube.triVerts,
+        a0, b1, c1,
+        a1, c1, b1,
+        a0, a1, b1,
+        a1, a0, c1,
+      ],
+    };
+    expect(positionsWithoutFlatShells(reachMesh).length / 9).toBe(cube.triVerts.length / 3);
   });
 });
