@@ -6,6 +6,7 @@ import { adapterForShapes } from "@/lib/adapterBody";
 import { ADAPTER_DEFAULTS, type AdapterOptions } from "@/lib/adapterOptions";
 import { buildGroupedShapeFromSelection, manifoldFromMeshData } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -98,6 +99,21 @@ describe("Adapter: a body between the ends of two bodies", () => {
     const lowest = Math.min(...meshForShape(tilted).vertices.map((v) => new THREE.Vector3(...v).dot(up)));
     const reached = meshForShape((await make(pipe, tilted, { smooth: 100 })).adapter).vertices.filter((v) => Math.abs(new THREE.Vector3(...v).dot(up) - lowest) < 1e-3);
     expect(reached.length).toBeGreaterThan(20);
+  });
+
+  it("is the same body when both are turned out of every axis together", async () => {
+    const straight = await make(pipe, body("box", { id: "duct", width: 60, depth: 30, height: 25, elevation: 60 }), { inside: "wall", wall: 3, smooth: 50 });
+    const [rotationX, rotation, rotationZ] = [33, 21, -47];
+    const turn = quaternionForShape({ rotationX, rotation, rotationZ });
+    // The duct's middle is 62.5 mm above the pipe's, along the turned axis.
+    const away = new THREE.Vector3(0, 62.5, 0).applyQuaternion(turn);
+    const turnedPipe = body("cylinder", { id: "pipe", elevation: 100, rotationX, rotation, rotationZ });
+    const turnedDuct = body("box", { id: "duct", width: 60, depth: 30, height: 25, x: away.x, z: away.z, elevation: 100 + 10 + away.y - 12.5, rotationX, rotation, rotationZ });
+    const turned = await make(turnedPipe, turnedDuct, { inside: "wall", wall: 3, smooth: 50, sideA: "top", sideB: "bottom" });
+    expect(turned.solid.genus()).toBe(1);
+    // The points round the outlines are counted from another start, so the walls' facets lie a little differently.
+    expect(Math.abs(turned.solid.volume() / straight.solid.volume() - 1)).toBeLessThan(0.01);
+    expect(Math.abs(turned.solid.surfaceArea() / straight.solid.surfaceArea() - 1)).toBeLessThan(0.01);
   });
 
   it("bends round a corner and back over the top", async () => {

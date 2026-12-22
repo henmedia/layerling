@@ -1,10 +1,12 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { adapterForShapes } from "@/lib/adapterBody";
 import { ADAPTER_DEFAULTS, type AdapterOptions } from "@/lib/adapterOptions";
 import { buildHullShapeFromSelection, manifoldFromMeshData } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
@@ -98,6 +100,32 @@ describe("Hollowing a mesh body level by level", () => {
       expect(made.missing(y, 1.8)).toBeLessThan(0.3);
     }
   }, 60_000);
+
+  it("hollows a body turned out of every axis just as it does the upright one", async () => {
+    const shape = await adapter(round, square);
+    const upright = await hollowed(shape, 2, ["top"]);
+    const turned = await hollowed({ ...shape, rotationX: 33, rotation: 21, rotationZ: -47 }, 2, ["top"]);
+    expect(turned.solid.status()).toBe("NoError");
+    expect(turned.solid.volume() / upright.solid.volume()).toBeCloseTo(1, 3);
+    expect(turned.solid.surfaceArea() / upright.solid.surfaceArea()).toBeCloseTo(1, 3);
+  });
+
+  it("hollows an adapter made between two tilted bodies, square to its own ends", async () => {
+    const [rotationZ, away] = [40, 60];
+    const turn = quaternionForShape({ rotation: 0, rotationZ });
+    const up = new THREE.Vector3(0, away, 0).applyQuaternion(turn);
+    const low = body("cylinder", { id: "low", elevation: 50, rotationZ });
+    const far = body("box", { id: "far", width: 60, depth: 30, x: up.x, z: up.z, elevation: 50 + up.y, rotationZ });
+    const shape = await adapter(low, far, { sideA: "top", sideB: "bottom" });
+    const whole = manifoldFromMeshData(await getManifoldRuntime(), meshForShape(shape)).volume();
+    const through = await hollowed(shape, 2, ["top", "bottom"]);
+    expect(through.solid.genus()).toBe(1);
+    const cup = await hollowed(shape, 2, ["top"]);
+    expect(cup.solid.genus()).toBe(0);
+    // The floor of the cup is square to its axis: 2 mm over the opening of the round end.
+    expect((cup.solid.volume() - through.solid.volume()) / (Math.PI * 18 * 18 * 2)).toBeCloseTo(1, 1);
+    expect(cup.solid.volume()).toBeLessThan(whole * 0.35);
+  });
 
   it("goes from side to side as well", async () => {
     const lying = await adapter(body("box", { id: "a", width: 20 }), body("box", { id: "b", width: 20, depth: 20, height: 12, x: 60, elevation: 4 }));

@@ -31,6 +31,10 @@ const THINNER = 0.05;
 /** What may stay filled beside the inside at a level, as a share of it. */
 const MAX_RESTS = 0.1;
 const PAST_OPENING = 1;
+/** An end counts as a side's while it leans no more than 60 degrees away from facing it, as with the kernel (cadShell.ts). */
+const SLANTED_END_MIN_COSINE = 0.5;
+/** So many flat faces of a slanted body, the largest ones, are looked at for its ends. */
+const MOST_ENDS_TRIED = 64;
 
 const AXES: ReadonlyArray<{ normal: readonly [number, number, number]; high: ShellSide; low: ShellSide }> = [
   { normal: [0, 1, 0], high: "top", low: "bottom" },
@@ -66,18 +70,32 @@ export async function sectionShellPositions(
   try {
     const body = keep(manifoldFromMeshData(runtime, meshForShape(shape)));
     if (body.status() !== "NoError" || body.isEmpty()) return cannot;
-    const normal = new THREE.Vector3(...axis.normal);
-    const { u, v } = planeAxes(normal);
-    // The body with the open end up: slice() cuts level.
-    const turned = keep(body.transform([u.x, v.x, normal.x, 0, u.y, v.y, normal.y, 0, u.z, v.z, normal.z, 0, 0, 0, 0, 1]));
-    const box = turned.boundingBox();
-    const [low, high] = [box.min[2], box.max[2]];
-    const walls = wallLeans(turned, low, high);
-    const cut = (level: number) => {
-      const section = keepSection(turned.slice(Math.min(high - END_DEPTH, Math.max(low + END_DEPTH, level))));
-      return { section, loops: (section.toPolygons() as Vec2[][]).filter((loop) => loop.length > 2 && Math.abs(signedArea(loop)) > 1e-3) };
+    /** The body turned so that `normal` points up, as slice() cuts level; null where it has no flat end on both sides that way. */
+    const standing = (normal: THREE.Vector3) => {
+      const { u, v } = planeAxes(normal);
+      const turned = keep(body.transform([u.x, v.x, normal.x, 0, u.y, v.y, normal.y, 0, u.z, v.z, normal.z, 0, 0, 0, 0, 1]));
+      const box = turned.boundingBox();
+      const [low, high] = [box.min[2], box.max[2]];
+      const walls = wallLeans(turned, low, high);
+      if (!(walls.flatLow > 0 && walls.flatHigh > 0)) return null;
+      const cut = (level: number) => {
+        const section = keepSection(turned.slice(Math.min(high - END_DEPTH, Math.max(low + END_DEPTH, level))));
+        return { section, loops: (section.toPolygons() as Vec2[][]).filter((loop) => loop.length > 2 && Math.abs(signedArea(loop)) > 1e-3) };
+      };
+      if (walls.flatLow < cut(low).section.area() * FLAT_SHARE || walls.flatHigh < cut(high).section.area() * FLAT_SHARE) return null;
+      return { normal, u, v, turned, low, high, walls, cut };
     };
-    if (walls.flatLow < cut(low).section.area() * FLAT_SHARE || walls.flatHigh < cut(high).section.area() * FLAT_SHARE) return cannot;
+    const upright = new THREE.Vector3(...axis.normal);
+    let stood = standing(upright);
+    if (!stood) {
+      // Turned out of the axes, or made between two bodies that are: its ends are the flat faces that look that way most.
+      for (const normal of slantedEnds(body, upright)) {
+        stood = standing(normal);
+        if (stood) break;
+      }
+    }
+    if (!stood) return cannot;
+    const { normal, u, v, turned, low, high, walls, cut } = stood;
     const from = open.includes(axis.low) ? low : low + (axis.low === "bottom" && floor !== null ? floor : thickness);
     const to = open.includes(axis.high) ? high : high - thickness;
     if (!(to - from > 0.1)) return { tooThick: true };
@@ -157,6 +175,30 @@ export async function sectionShellPositions(
     solids.forEach(disposeManifold);
     sections.forEach((section) => section.delete?.());
   }
+}
+
+/** The directions of the body's largest flat faces that look towards or away from `side`, the ones most in line with it first. */
+function slantedEnds(solid: ManifoldSolid, side: THREE.Vector3): THREE.Vector3[] {
+  const { triVerts, vertProperties, numProp } = solid.getMesh();
+  const point = (index: number) => new THREE.Vector3().fromArray(vertProperties, triVerts[index] * numProp);
+  const faces = new Map<string, THREE.Vector3>();
+  for (let i = 0; i < triVerts.length; i += 3) {
+    const a = point(i);
+    // As long as the triangle is large, so the large ones set the direction.
+    const across = point(i + 1).sub(a).cross(point(i + 2).sub(a));
+    const size = across.length();
+    if (size < 1e-9 || Math.abs(across.dot(side)) < SLANTED_END_MIN_COSINE * size) continue;
+    if (across.dot(side) < 0) across.negate();
+    const key = [across.x, across.y, across.z].map((value) => Math.round(value / size * 1000)).join();
+    const same = faces.get(key);
+    if (same) same.add(across);
+    else faces.set(key, across);
+  }
+  return [...faces.values()]
+    .sort((p, q) => q.lengthSq() - p.lengthSq())
+    .slice(0, MOST_ENDS_TRIED)
+    .map((face) => face.normalize())
+    .sort((p, q) => q.dot(side) - p.dot(side));
 }
 
 /** How far the sides lean at each level, and how much of both ends is flat. */
