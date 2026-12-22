@@ -8,6 +8,7 @@ import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, freeKeyringCenter, KEYRING_HOL
 import { normalizeTagBack, tagBackDepthFor, withBackFit } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LOGO_COLOR, textLogoOf } from "@/lib/textLogo";
 import { localIdBase } from "@/lib/localIds";
+import { normalizeTagCable, tagCableThickness } from "@/lib/tagCable";
 import type { FlushLayer, FreeKeyring, SketchStroke, SketchStrokeJoin, TagBack, TextEdge, TextKeyring, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -424,9 +425,21 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
       : keyring2;
   const keyrings = layerKeyrings(letters, layers, firstKeyring);
   const keyrings2 = layerKeyrings(letters, layers, secondKeyring);
-  const flushes = flushLayersFor(layers, flush, textTakesPlate(letters));
+  let flushes = flushLayersFor(layers, flush, textTakesPlate(letters));
   // Text on the back (tagBack.ts), in the font picked for it, else the tag's own; curved text has none.
   const backText = back && !letters.textCurved ? normalizeTagBack({ ...back, font: letters.font ?? back.font }) ?? null : null;
+  // A cable channel (Discussion #2887) is the bottom layer's, cut into its underside: that layer is made as thick as the
+  // channel, its point and the roof over it need, under a flat inlay's pocket too. Not on curved or upright letters.
+  // On curved or upright letters it is kept but not cut, so it comes back when they are straight again.
+  const cable = normalizeTagCable(letters.textCable);
+  if (cable && layers.length && !letters.textCurved && !letters.textVertical) {
+    const need = tagCableThickness(cable, flushes[layers.length - 1]?.depth ?? 0);
+    const bottomLayer = layers[layers.length - 1];
+    if (bottomLayer.height < need) {
+      layers = [...layers.slice(0, -1), { ...bottomLayer, height: need }];
+      flushes = flushLayersFor(layers, flush, textTakesPlate(letters));
+    }
+  }
   const bottomUp = [...layers].reverse();
   let below = 0;
   const shapes = bottomUp.map((layer, fromBottom) => {
@@ -460,6 +473,8 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
     };
     // A plate (Discussion #2604) is a rectangle under the letters: the letters' own layer is not one.
     if (index === 0 || !textTakesPlate(letters)) delete shape.textPlate;
+    if (index === layers.length - 1 && cable) shape.textCable = cable;
+    else delete shape.textCable;
     if (layerKeyring?.ear || layerKeyring2?.ear) {
       // The ear widens the box on its side; the box moves by half of that, so the letters stay put.
       const reach = textKeyringReaches(shape);
@@ -579,6 +594,10 @@ export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
   const read = textLayerSource(topDown[0]);
   // A plate is on the layers under the letters, not on the letters' own: the card's switch is read from them.
   if (topDown.slice(1).some((shape) => shape.textPlate)) read.textPlate = true;
+  // The cable channel (Discussion #2887) is the bottom layer's; the letters carry it so the tag is built with it again.
+  const cableRead = normalizeTagCable(topDown[topDown.length - 1].textCable);
+  if (cableRead) read.textCable = cableRead;
+  else delete read.textCable;
   const source = read.textLogo && logoPart ? { ...read, textLogo: { ...read.textLogo, color: logoPart.color } } : read;
   const bottom = topDown[topDown.length - 1];
   // The key ring hole(s) (#215, Discussion #2690) are the bottom layer's, where the ears are.

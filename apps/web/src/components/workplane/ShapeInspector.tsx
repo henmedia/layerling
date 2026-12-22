@@ -728,7 +728,8 @@ import { maxPolygonCornerRadius, normalizePolygonCornerRadius } from "@/lib/roun
 import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, POSITION_TYPED_LIMIT, RULER_MAX_LENGTH, customSnapGridLabel, positionReach, shapeDimensionLimit, snapGridStep } from "@/lib/workplaneSettings";
 import { printerPresetById } from "@/lib/printBed";
 import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeHasNarrow, shapeHasSideDrop, shapeHasSlope, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
-import type { TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
+import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_GRIP, maxTagCableGrip, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
+import type { TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
@@ -11460,7 +11461,7 @@ export function ShapeInspector({
  * sliders are the same range rows as everywhere else, so a drag shows a live
  * preview and ends in a single undo step.
  */
-export type TextLayerPatch = { text?: string; font?: string; letterSize?: number; /** Letters stacked top to bottom (#981). */ vertical?: boolean; /** The name on two lines, broken at the first space (Discussion #2604). */ twoLines?: boolean; /** The layers under the letters as a rectangle (Discussion #2604). */ plate?: boolean; layers?: TextLayer[]; keyring?: NameTagKeyring | null; /** Optional second key ring hole (Discussion #2690). */ keyring2?: NameTagKeyring | null; /** "Free" (#598): the hole comes off the tag and a key ring tab of its own is put beside it. */ keyringTab?: boolean; /** Laid in flush (#215), or stacked again (null). */ flush?: TagFlush | null; /** Text on the back (tagBack.ts), or none (null). */ back?: TagBack | null; /** A logo beside the letters (Discussion #2604), or none (null). */ logo?: TextLogo | null };
+export type TextLayerPatch = { text?: string; font?: string; letterSize?: number; /** Letters stacked top to bottom (#981). */ vertical?: boolean; /** The name on two lines, broken at the first space (Discussion #2604). */ twoLines?: boolean; /** The layers under the letters as a rectangle (Discussion #2604). */ plate?: boolean; layers?: TextLayer[]; keyring?: NameTagKeyring | null; /** Optional second key ring hole (Discussion #2690). */ keyring2?: NameTagKeyring | null; /** "Free" (#598): the hole comes off the tag and a key ring tab of its own is put beside it. */ keyringTab?: boolean; /** Laid in flush (#215), or stacked again (null). */ flush?: TagFlush | null; /** Text on the back (tagBack.ts), or none (null). */ back?: TagBack | null; /** A logo beside the letters (Discussion #2604), or none (null). */ logo?: TextLogo | null; /** A cable channel on the underside (Discussion #2887), or none (null). */ cable?: TagCable | null };
 
 /**
  * A key ring tab of its own (#598): once it is in place, one click fixes it to the nearest tag
@@ -11785,11 +11786,11 @@ function useTagSide() {
   return { side, choose };
 }
 
-function TagSideSwitch({ side, hasBack, onChange }: { side: "front" | "back"; hasBack: boolean; onChange: (side: "front" | "back") => void }) {
+function TagSideSwitch({ side, hasBack, backDisabled = false, onChange }: { side: "front" | "back"; hasBack: boolean; /** No back text now (a name tag's cable channel runs there, Discussion #2887). */ backDisabled?: boolean; onChange: (side: "front" | "back") => void }) {
   return (
     <div className="tag-side-switch" role="tablist" aria-label={t("tagBack.sides")}>
       {(["front", "back"] as const).map((entry) => (
-        <button key={entry} type="button" role="tab" aria-selected={side === entry} className={side === entry ? "active" : ""} onClick={() => onChange(entry)}>
+        <button key={entry} type="button" role="tab" aria-selected={side === entry} className={side === entry ? "active" : ""} disabled={entry === "back" && backDisabled && !hasBack} onClick={() => onChange(entry)}>
           {entry === "front" ? t("tagBack.front") : t("tagBack.back")}
           {entry === "back" && hasBack ? <span className="tag-side-dot" aria-label={t("tagBack.hasText")} /> : null}
         </button>
@@ -12336,6 +12337,35 @@ function NameTagCard({
     // A name on two lines and a rectangular plate under it (Discussion #2604): a straight line of letters only.
     ...(source.textCurved || source.textVertical ? [] : [{ type: "toggle", id: "nameTagTwoLines", label: t("nameTag.twoLines"), value: Boolean(source.textTwoLines), hint: t("nameTag.twoLinesHint"), onChange: (twoLines: boolean) => onLayerText({ twoLines }) } satisfies ShapePropertyConfig]),
     ...(source.textCurved || source.textVertical || layers.length < 2 ? [] : [{ type: "toggle", id: "nameTagPlate", label: t("nameTag.plate"), value: Boolean(source.textPlate), hint: t("nameTag.plateHint"), onChange: (plate: boolean) => onLayerText({ plate }) } satisfies ShapePropertyConfig]),
+    // A cable channel along the underside (Discussion #2887): pressed onto a USB or network cable, the tag holds on to it.
+    // Its two rows show only while it is on; a new channel takes the printer's play (play -1, filled in by the editor).
+    ...(source.textCurved || source.textVertical ? [] : [{ type: "toggle", id: "nameTagCable", label: t("nameTag.cable"), value: Boolean(source.textCable),
+      // Text on the back sits in the middle of the underside, where the channel runs: the two do not go together.
+      ...(stack.back && !source.textCable ? { disabled: true, hint: t("nameTag.cableNoBack"), showHint: true } : { hint: t("nameTag.cableHint") }), onChange: (on: boolean) => onLayerText({ cable: on ? { diameter: DEFAULT_TAG_CABLE_DIAMETER, grip: DEFAULT_TAG_CABLE_GRIP, play: -1 } : null }) } satisfies ShapePropertyConfig]),
+    ...(source.textCable && !source.textCurved && !source.textVertical ? [
+      {
+        id: "nameTagCableDiameter",
+        label: t("nameTag.cableDiameter"),
+        value: source.textCable.diameter,
+        min: MIN_TAG_CABLE_DIAMETER,
+        max: MAX_TAG_CABLE_DIAMETER,
+        step: 0.1,
+        hint: t("nameTag.cableDiameterHint"),
+        // How thick the bottom layer becomes and how wide the opening is, as the values change.
+        note: t("nameTag.cableNote", { thickness: formatLengthWithUnit(tagCableThickness(source.textCable, stack.flush?.depth ?? 0), workspace), opening: formatLengthWithUnit(tagCableOpening(source.textCable), workspace) }),
+        onChange: (diameter: number) => onLayerText({ cable: { ...source.textCable!, diameter, grip: Math.min(source.textCable!.grip, maxTagCableGrip(diameter)) } }),
+      },
+      {
+        id: "nameTagCableGrip",
+        label: t("nameTag.cableGrip"),
+        value: source.textCable.grip,
+        min: MIN_TAG_CABLE_GRIP,
+        max: maxTagCableGrip(source.textCable.diameter),
+        step: 0.1,
+        hint: t("nameTag.cableGripHint"),
+        onChange: (grip: number) => onLayerText({ cable: { ...source.textCable!, grip } }),
+      },
+    ] satisfies ShapePropertyConfig[] : []),
   ];
 
   return (
@@ -12354,7 +12384,8 @@ function NameTagCard({
       {steps.dialog}
       {open ? (
         <div key={steps.resetKey} className="property-list text-layers-body name-tag-body" id={`name-tag-${shapeId}`}>
-          {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} onChange={tagSide.choose} />}
+          {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} backDisabled={Boolean(source.textCable)} onChange={tagSide.choose} />}
+          {source.textCable && !stack.back && !source.textCurved ? <p className="property-hint">{t("nameTag.cableBackNote")}</p> : null}
           {tagSide.side === "back" && !source.textCurved ? (
             <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (

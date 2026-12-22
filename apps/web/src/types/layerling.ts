@@ -1271,6 +1271,14 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  */
 export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
 
+/**
+ * A cable channel along the underside of a name tag (Discussion #2887): the tag is pressed onto a cable (USB, UTP) and
+ * holds it. `diameter` is the cable's, `play` the printer's play added round it when it was set, `grip` how much
+ * narrower than the cable the opening in the underside is, so the cable snaps in. The channel runs along the letters,
+ * under their middle, with a 45 degree point on top so it prints without supports. Kept on the bottom layer.
+ */
+export type TagCable = { diameter: number; grip: number; play: number };
+
 export type FlushLayer = {
   depth: number;
   height: number;
@@ -2736,6 +2744,8 @@ export type WorkplaneShape = {
   /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** The bottom layer of a name tag with a cable channel on its underside (Discussion #2887): see TagCable. */
+  textCable?: TagCable;
   /** A name tag's logo beside or above its letters (Discussion #2604): see TextLogo. */
   textLogo?: TextLogo;
   /**

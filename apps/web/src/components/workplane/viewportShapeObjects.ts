@@ -953,6 +953,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textFlush: shape.textFlush,
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
+    textCable: shape.textCable,
     textLogo: shape.textLogo,
     // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
     fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,
@@ -1778,6 +1779,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textFlush: shape.textFlush,
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
+    textCable: shape.textCable,
     textLogo: shape.textLogo,
     // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
     fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,

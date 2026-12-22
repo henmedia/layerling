@@ -30,6 +30,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Head: a straight neck as wide as the jaw no longer pinches inwards (Discussion #2833; PR #2965 by @marcus040473):** With the straight neck, a neck as wide as the jaw stands straight up to the cheek, and a wider one runs in smoothly to the jaw's width, never further. Heads saved without the straight neck, and necks narrower than the jaw, keep their curves.
 
+- **Name tag: cable channel (Discussion #2887, shaunhurley):** A new switch **Cable channel** on the Name tag card cuts a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a cable label. **Cable diameter** (2 to 10 mm, the printer's play added) and **Grip** (how much narrower than the cable the opening in the underside is) show while it is on. The channel runs under the middle of the letters and ends in a 45° point on top, so the tag prints letters up without supports; the bottom layer is made as thick as the channel needs, and a line under the diameter says how thick and how wide the opening is. Straight text only; not together with text on the back. layer_text takes it as `cable`.
+
 - **Port opening: audio jack, RCA, Toslink and push buttons (Discussion #2950, thinkingbubba):** The socket list has seven more, for the audio and front panel of a computer case: **Audio jack 3.5 mm** (a 6.0 mm hole for a panel jack with an M6 thread, Same Sky SJ1-3513), **RCA (coaxial S/PDIF)** (9.93 mm, 3/8-32 thread, Switchcraft 3501FR), **Toslink (optical S/PDIF)** (10 × 8.7 mm for the 9.5 × 8.2 mm nose of a Toshiba TORX147 / TOTX147 module, with the 3.2 mm hole for its M3 self-tapping screw 10 mm above the middle, grouped with it like the D-Sub's screw holes), and **Push button 12, 16, 19 and 22 mm** (12.2, 16.2, 19.2 and 22.3 mm, the makers' panel holes: APEM, EAO, IEC 60947). Guide and MCP list them too. A socket's group with its screw holes (Toslink, and the D-Sub 9 as well) now shows the opening's settings when selected, socket list included, so it can be changed like any other opening: another socket takes the screw holes away or brings its own.
 
 - **Arrow (Discussion #2961, Ians30):** a new shape under Basic: a flat arrow to show a direction, straight (length, head width, shaft, head length) or curved round a circle (diameter, angle, clockwise or anticlockwise), with one head or two. An exact CAD body, also through MCP (kind `arrow`).
@@ -1271,7 +1273,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Danish (PR #2654, #2655 and #2665, @Henrikth12):** The release-note cards of 1.200.0 and those waiting for this release in Danish.
 - **Arabic (PR #2657, @sevagjb):** The guide, the README, the interface texts and the release-note cards of 1.194.0 to 1.200.0 in Arabic.
 
-
 ## 1.200.0
 
 ### Import
@@ -1398,7 +1399,6 @@ code still carries it - so a lower number further down is older, not newer.
 ## 1.197.0
 
 ### Shapes and tools
-
 
 - **Split: "Swap sides" button to choose which half gets the pegs or holes (Discussion #2560, suggested by @aphill52e):** The **Split** window now has a **Swap sides** button below **Pieces** (above **Connectors**) that turns the cut plane's normal by 180° in place without moving the cut: with **Plugs**, **Lip** or **Dovetail**, the two halves swap which one carries the pegs, lip or tongue and which gets the holes, recess or groove; without connectors, the arrow flips and the halves swap their `+` and `-` names. Works across axis planes, picked faces (keeping the **From face** distance consistent), tilted and custom-rotated planes, and multi-piece cuts; pressing it twice returns the original plane, and the connector pin ghosts and plane arrow follow immediately. MCP: `layerling_split_objects` accepts `swapSides: true`. Texts, guide chapter 5 and FAQ updated in all 27 languages. Tests in `modelSplit.test.ts`, `splitPanelConnectors.e2e.ts` and `splitConnectors.e2e.ts`.
 - **Offset body: keep the original as the hole and add the offset copy as a solid (Discussion #2559, suggested by @bunglesmate):** When **Keep the original and add the offset body as a hole** is ticked in the **Offset body** window, a two-option choice now appears underneath: **Added body is a hole** (the existing default) and **Added body is solid, the original becomes the hole**. In the solid mode, each original body keeps its place, name and properties while switching to a hole (using the same Solid/Hole rule; an existing hole stays one), and the grown or shrunk copy is added as a separate solid in the original's colour and selected afterwards — handy when designing the hole first (such as a calculator or tool body) and creating the outer shell around it in one step. Works for single and multiple selected bodies, grow and shrink, and records one undo step with a dedicated status message. MCP: `layerling_offset_object` accepts `copyAs: "hole" | "solid"` (returning the updated `original` alongside the new solid `object` for `"solid"`). Texts and guide chapter 6 updated in all 27 languages. Tests in `offsetCopy.test.ts` and `offsetCopySolid.e2e.ts`.
@@ -1696,7 +1696,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Arabic for 1.182.0 to 1.193.0 (PR #2456, by @sevagjb):** The release notes of 1.182.0 to 1.193.0 in Arabic with their topic names, corrections to the interface texts that follow the glossary (pin, bolt, solid, workplane, outline, grip recess; "round" no longer written as the word for rotate; new terms for open wall, grip notch and mat), the new chapter 19 in the guide, glossary terms in chapters 2, 3, 4, 5, 6, 9, 12, 14 and the FAQ, and the README's server section.
 
 ## 1.193.0
-
 
 ### Shapes
 

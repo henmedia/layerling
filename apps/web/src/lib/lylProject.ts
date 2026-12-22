@@ -1,3 +1,4 @@
+import { normalizeTagCable } from "@/lib/tagCable";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
@@ -2154,6 +2155,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // Text on a name tag's back, and the part that fills it.
   if (definition.textBack !== undefined && !normalizeTagBack(definition.textBack)) {
     throw new Error(`${label}.textBack must be { text, size, depth } with some text`);
+  }
+  if (definition.textCable !== undefined && !normalizeTagCable(definition.textCable)) {
+    throw new Error(`${label}.textCable must be { diameter, grip, play } in millimetres`);
   }
   if (definition.textBackFill !== undefined && typeof definition.textBackFill !== "boolean") {
     throw new Error(`${label}.textBackFill must be true or false`);
