@@ -27,6 +27,11 @@ export type ArraySettings = {
    */
   layers?: number;
   layerSpacing?: number;
+  /**
+   * The spacings are the free room between neighbouring pieces, not the step from one to the next (#2974):
+   * `arrayWithGap` adds the pieces' size. The spacings of a row and a grid, and a grid's or circle's layers.
+   */
+  gap?: boolean;
   /** Row: centre to centre along X, Y and Z (up) at once; negative runs the other way. */
   spacingX: number;
   spacingY: number;
@@ -252,22 +257,51 @@ export function singleAxisSpacing(direction: ArrayDirection, spacing: number) {
   };
 }
 
+/** How large the pieces are along X, Y (to the back) and Z (up): what a gap between them adds to. */
+export type ArrayPieceSize = { x: number; y: number; z: number };
+
+/** A gap turned into a step along one axis: the pieces' size further, the way the gap runs. */
+export function gapStep(gap: number, size: number) {
+  return (gap < 0 ? -1 : 1) * (Math.abs(gap) + size);
+}
+
+/** The settings with gaps between the pieces (#2974) turned into steps; without `gap`, as they are. */
+export function arrayWithGap<T extends Pick<ArraySettings, "mode" | "spacingX" | "spacingY" | "spacingZ" | "gap" | "rowSpacing" | "layerSpacing">>(settings: T, size: ArrayPieceSize): T {
+  if (!settings.gap) return settings;
+  const layerSpacing = gapStep(settings.layerSpacing ?? 0, size.z);
+  // A circle places its pieces itself; only its layers stand a distance apart.
+  if (settings.mode === "circle") return { ...settings, gap: false, layerSpacing };
+  if (settings.mode === "grid") {
+    return { ...settings, gap: false, spacingX: gapStep(settings.spacingX, size.x), rowSpacing: gapStep(settings.rowSpacing ?? 0, size.y), layerSpacing };
+  }
+  const { spacingX, spacingY, spacingZ } = settings;
+  // A row's axis at 0 stays at 0; every axis at 0 is a row along X with the pieces touching.
+  const none = !spacingX && !spacingY && !spacingZ;
+  return {
+    ...settings,
+    gap: false,
+    spacingX: spacingX || none ? gapStep(spacingX, size.x) : 0,
+    spacingY: spacingY ? gapStep(spacingY, size.y) : 0,
+    spacingZ: spacingZ ? gapStep(spacingZ, size.z) : 0,
+  };
+}
+
 /**
  * The row's spacings with a fit to a body worked out (pieces and body in scene coordinates): along the chosen axis only,
  * the step from arrayFitStep. Without a fit, or for a circle, the settings as they are.
  */
-export function arrayWithFit<T extends Pick<ArraySettings, "mode" | "count" | "spacingX" | "spacingY" | "spacingZ" | "fit">>(
+export function arrayWithFit<T extends Pick<ArraySettings, "mode" | "count" | "spacingX" | "spacingY" | "spacingZ" | "fit" | "gap">>(
   settings: T,
   pieces: { minX: number; maxX: number; minZ: number; maxZ: number },
   body: { minX: number; maxX: number; minZ: number; maxZ: number } | null,
 ): T {
   if (settings.mode !== "row" || !settings.fit || !body) return settings;
   if (settings.fit.axis === "x") {
-    return { ...settings, ...singleAxisSpacing("x", arrayFitStep(settings.count, { min: pieces.minX, max: pieces.maxX }, { min: body.minX, max: body.maxX })) };
+    return { ...settings, gap: false, ...singleAxisSpacing("x", arrayFitStep(settings.count, { min: pieces.minX, max: pieces.maxX }, { min: body.minX, max: body.maxX })) };
   }
   // Y points to the back, -z in the scene: a step towards +z is a negative Y spacing.
   const step = arrayFitStep(settings.count, { min: pieces.minZ, max: pieces.maxZ }, { min: body.minZ, max: body.maxZ });
-  return { ...settings, ...singleAxisSpacing("y", -step || 0) };
+  return { ...settings, gap: false, ...singleAxisSpacing("y", -step || 0) };
 }
 
 /** Scene offset of the copy at `index` (1 = first copy) in a row. */

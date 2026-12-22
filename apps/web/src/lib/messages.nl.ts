@@ -3048,6 +3048,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "array.layers": "Lagen langs Z (met origineel)",
   "array.layerSpacing": "Laagafstand Z (hoogte)",
   "array.groupCopies": "Kopieën groeperen",
+  "array.gap": "Afstand is de opening tussen de delen",
   "array.spacingX": "Tussenafstand X",
   "array.spacingY": "Tussenafstand Y",
   "array.spacingZ": "Tussenafstand Z (hoogte)",

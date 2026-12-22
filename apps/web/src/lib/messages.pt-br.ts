@@ -3040,6 +3040,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "array.layers": "Camadas em Z (com o original)",
   "array.layerSpacing": "Espaçamento das camadas Z (altura)",
   "array.groupCopies": "Agrupar cópias",
+  "array.gap": "O espaçamento é o vão entre as peças",
   "array.spacingX": "Espaçamento X",
   "array.spacingY": "Espaçamento Y",
   "array.spacingZ": "Espaçamento Z (altura)",

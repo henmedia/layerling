@@ -751,7 +751,7 @@ declare global {
     /** "Hide workplane" in the camera bar for MCP: sets it when given, returns whether the plate is shown. */
     layerlingWorkplaneDisplay?: (visible?: boolean) => { visible: boolean };
     /** The turntable of the presentation (Discussion #2858): the view turns slowly round the middle of the model. Returns whether it turns. */
-    layerlingTurntable?: (on?: boolean) => { on: boolean };
+    layerlingTurntable?: (on?: boolean, onlyIds?: readonly string[]) => { on: boolean };
     /** The measurements of the tape measure for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The protractor for MCP (#1228): shows an angle from three world points (the corner first) or two faces, or puts the protractor away. */
@@ -2936,6 +2936,8 @@ export function WorkplaneViewport({
   const sectionMeasureModeRef = useRef(false);
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
+  /** The view as the presentation found it, given back when it ends (#2974). */
+  const presentationViewRef = useRef<{ camera: THREE.Camera; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -4710,6 +4712,37 @@ export function WorkplaneViewport({
     }
   }, [detail.referencePoints, noteMode, notes, notesVisible, presentationMode]);
 
+  // Leaving the presentation puts the view and zoom back as they were found, whether the turntable or a hand moved it (#2974).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (!state) return;
+    if (presentationMode) {
+      presentationViewRef.current = {
+        camera: state.camera,
+        position: state.camera.position.clone(),
+        up: state.camera.up.clone(),
+        target: state.controls.target.clone(),
+        zoom: state.camera.zoom,
+        reach: state.focusReach?.clone() ?? null,
+      };
+      return;
+    }
+    const found = presentationViewRef.current;
+    presentationViewRef.current = null;
+    // The turntable stops before the view goes back, or it would take one more step from there.
+    turntableRef.current = null;
+    if (!found || found.camera !== state.camera) return;
+    stopCameraTurn(state);
+    state.focusReach = found.reach;
+    state.camera.position.copy(found.position);
+    state.camera.up.copy(found.up);
+    state.controls.target.copy(found.target);
+    state.camera.zoom = found.zoom;
+    state.camera.updateProjectionMatrix();
+    state.controls.update();
+    state.needsRender = true;
+  }, [presentationMode]);
+
   useEffect(() => {
     noteModeRef.current = noteMode;
   }, [noteMode]);
@@ -5194,13 +5227,14 @@ export function WorkplaneViewport({
     const releaseTurntable = () => { if (turntableRef.current) turntableRef.current.held = false; };
     state.controls.addEventListener("start", holdTurntable);
     state.controls.addEventListener("end", releaseTurntable);
-    window.layerlingTurntable = (on) => {
+    window.layerlingTurntable = (on, onlyIds) => {
       // The turntable turns the view, so it lets a view held to one side go where it is (viewLock.ts).
       if (on === true && !turntableRef.current) {
         letGoOfHeldView();
         turntableRef.current = { at: performance.now(), held: false };
-        // It turns round the middle of what is drawn: the view slides there first, then the turn begins.
-        const bounds = pictureBounds(state);
+        // It turns round the middle of what is drawn: the view slides there first, then the turn begins. With several
+        // build plates that is what stands on the current one (#2974); an empty plate leaves it to everything drawn.
+        const bounds = (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state);
         if (bounds) panCameraTo(state, bounds.getCenter(new THREE.Vector3()));
         state.needsRender = true;
       } else if (on === false) {

@@ -518,10 +518,10 @@ export function selectionBounds(state: Pick<ThreeState, "shapeRecords">, ids: re
 }
 
 /** The box a design's picture is framed on: every visible body, without one lying far off on its own (Discussion #2622). */
-export function pictureBounds(state: Pick<ThreeState, "shapeRecords">) {
+export function pictureBounds(state: Pick<ThreeState, "shapeRecords">, onlyIds?: ReadonlySet<string>) {
   const boxes: THREE.Box3[] = [];
-  state.shapeRecords.forEach((record) => {
-    if (!record.object.visible) return;
+  state.shapeRecords.forEach((record, id) => {
+    if (!record.object.visible || (onlyIds && !onlyIds.has(id))) return;
     const box = new THREE.Box3().expandByObject(record.object);
     if (!box.isEmpty()) boxes.push(box);
   });

@@ -2391,6 +2391,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "Plasti po Z (z izvirnikom)",
   "array.layerSpacing": "Razmik plasti Z (višina)",
   "array.groupCopies": "Združi kopije",
+  "array.gap": "Razmik je vrzel med deli",
   "array.spacingX": "Razmak X",
   "array.spacingY": "Razmak Y",
   "array.spacingZ": "Razmak Z (višina)",

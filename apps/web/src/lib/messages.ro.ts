@@ -3144,6 +3144,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "Straturi pe Z (cu originalul)",
   "array.layerSpacing": "Distanța dintre straturi Z (înălțime)",
   "array.groupCopies": "Grupează copiile",
+  "array.gap": "Spațierea este golul dintre piese",
   "array.spacingX": "Spațiere X",
   "array.spacingY": "Spațiere Y",
   "array.spacingZ": "Spațiere Z (înălțime)",

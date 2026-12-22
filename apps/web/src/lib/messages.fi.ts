@@ -3034,6 +3034,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "array.layers": "Kerrokset Z-suunnassa (alkuperäinen mukana)",
   "array.layerSpacing": "Kerrosten väli Z (korkeus)",
   "array.groupCopies": "Ryhmitä kopiot",
+  "array.gap": "Väli on kappaleiden välinen rako",
   "array.spacingX": "Väli X",
   "array.spacingY": "Väli Y",
   "array.spacingZ": "Väli Z (korkeus)",

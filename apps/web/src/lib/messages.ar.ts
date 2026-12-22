@@ -3422,6 +3422,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.layers": "الطبقات على المحور Z (مع الأصل)",
   "array.layerSpacing": "المسافة بين الطبقات Z (الارتفاع)",
   "array.groupCopies": "تجميع النسخ",
+  "array.gap": "المسافة هي الفراغ بين القطع",
   "array.spacingX": "المسافة X",
   "array.spacingY": "المسافة Y",
   "array.spacingZ": "المسافة Z (الارتفاع)",

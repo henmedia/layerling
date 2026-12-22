@@ -3034,6 +3034,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "array.layers": "ชั้นตามแกน Z (รวมต้นฉบับ)",
   "array.layerSpacing": "ระยะห่างระหว่างชั้น Z (ความสูง)",
   "array.groupCopies": "จัดสำเนาเป็นกลุ่ม",
+  "array.gap": "ระยะห่างคือช่องว่างระหว่างชิ้น",
   "array.spacingX": "ระยะห่าง X",
   "array.spacingY": "ระยะห่าง Y",
   "array.spacingZ": "ระยะห่าง Z (ความสูง)",

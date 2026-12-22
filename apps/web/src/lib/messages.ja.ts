@@ -3042,6 +3042,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "array.layers": "Z方向の層数（元を含む）",
   "array.layerSpacing": "層の間隔 Z（高さ）",
   "array.groupCopies": "コピーをグループにする",
+  "array.gap": "間隔は部品どうしのすき間",
   "array.spacingX": "間隔 X",
   "array.spacingY": "間隔 Y",
   "array.spacingZ": "間隔 Z（高さ）",

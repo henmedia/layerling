@@ -3034,6 +3034,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "array.layers": "Z boyunca katmanlar (orijinal dahil)",
   "array.layerSpacing": "Katman aralığı Z (yükseklik)",
   "array.groupCopies": "Kopyaları grupla",
+  "array.gap": "Aralık, parçalar arasındaki boşluktur",
   "array.spacingX": "Aralık X",
   "array.spacingY": "Aralık Y",
   "array.spacingZ": "Aralık Z (yükseklik)",

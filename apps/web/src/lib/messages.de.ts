@@ -3048,6 +3048,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "array.layers": "Lagen in Z (mit Original)",
   "array.layerSpacing": "Lagenabstand Z (Höhe)",
   "array.groupCopies": "Kopien gruppieren",
+  "array.gap": "Abstand ist die Lücke zwischen den Teilen",
   "array.spacingX": "Abstand X",
   "array.spacingY": "Abstand Y",
   "array.spacingZ": "Abstand Z (Höhe)",

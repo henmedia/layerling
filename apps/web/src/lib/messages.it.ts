@@ -3116,6 +3116,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "array.layers": "Livelli lungo Z (con l'originale)",
   "array.layerSpacing": "Distanza tra i livelli Z (altezza)",
   "array.groupCopies": "Raggruppa le copie",
+  "array.gap": "La spaziatura è lo spazio tra i pezzi",
   "array.spacingX": "Spaziatura X",
   "array.spacingY": "Spaziatura Y",
   "array.spacingZ": "Spaziatura Z (altezza)",
