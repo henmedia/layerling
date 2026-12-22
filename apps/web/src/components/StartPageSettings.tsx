@@ -1,6 +1,6 @@
 "use client";
 
-import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY } from "@/lib/viewHabits";
+import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { useEffect, useRef, useState } from "react";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
@@ -44,10 +44,13 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
       setStartInPerspective(readStartInPerspective());
     };
     const syncStartView = () => setHasStartView(readStartView() !== null);
+    let previousHabits = readViewHabits();
     const syncViewHabits = () => {
       const habits = readViewHabits();
-      if (Object.entries(habits).every(([name, value]) => latest.current.workspace[name as keyof typeof habits] === value)) return;
-      latest.current = { ...latest.current, workspace: { ...latest.current.workspace, ...habits } };
+      const patch = viewHabitPatch(previousHabits, habits);
+      previousHabits = habits;
+      if (Object.entries(patch).every(([name, value]) => latest.current.workspace[name as keyof typeof patch] === value)) return;
+      latest.current = { ...latest.current, workspace: { ...latest.current.workspace, ...patch } };
       setWorkspace(latest.current.workspace);
     };
     const onStorage = (event: StorageEvent) => {
