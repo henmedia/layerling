@@ -393,7 +393,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo carregado — onde 
 | [[Shift]] | ao desenhar: encaixa a linha em passos de 15°; ao arrastar: mantém o movimento num só eixo |
 | [[X]], [[Y]] | ao desenhar ou arrastar: manter a linha ou o movimento nesse eixo; a mesma tecla outra vez liberta |
 | roda do rato | ao desenhar ou arrastar: um pouco mais comprido ou mais curto; com [[Z]] premida: zoom |
-| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grelha, sem encaixe nos cantos e pontos médios; com {{ui:sketch.select}}: clicar num ponto alterna entre canto e ponto suave, arrastar um controlo separa os controlos, arrastar uma linha curva-a |
+| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grelha, sem encaixe nos cantos e pontos médios; com {{ui:sketch.select}}: clicar num ponto alterna entre canto e ponto suave, arrastar um controlo separa os controlos, arrastar uma linha curva-a, arrastar uma seleção de várias partes arrasta uma cópia |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: escreve e define o comprimento e o ângulo da linha seguinte |
 | [[1]] a [[5]] | quando não está a desenhar: escolhe {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] tornam reto/canto, curva ou suave |
 | [[6]], [[7]], [[8]] | quando não está a desenhar: ativa ou desativa {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa os controlos dos pontos suaves selecionados |

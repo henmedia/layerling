@@ -393,7 +393,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
 | [[X]], [[Y]] | tijdens tekenen of slepen: de lijn of de verplaatsing op die as houden; dezelfde toets nogmaals laat los |
 | muiswiel | tijdens tekenen of slepen: iets langer of korter; met [[Z]] ingedrukt: zoomen |
-| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los, slepen aan een lijn buigt haar tot een curve |
+| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los, slepen aan een lijn buigt haar tot een curve, slepen aan een selectie van meerdere delen sleept een kopie |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
 | [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit; [[8]] koppelt de grepen van de geselecteerde vloeiende punten los |

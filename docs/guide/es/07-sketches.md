@@ -393,7 +393,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
 | [[X]], [[Y]] | al dibujar o arrastrar: mantener la línea o el movimiento en ese eje; la misma tecla otra vez lo libera |
 | rueda del ratón | al dibujar o arrastrar: un poco más largo o más corto; con [[Z]] pulsada: zoom |
-| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva |
+| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva, arrastrar una selección de varias partes arrastra una copia |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
 | [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; [[8]] separa los tiradores de los puntos suaves seleccionados |

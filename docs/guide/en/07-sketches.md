@@ -393,7 +393,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[X]], [[Y]] | while drawing or dragging: keep the line or the move on that axis; the same key again lets go |
 | mouse wheel | while drawing or dragging: a little longer or shorter; with [[Z]] held: zoom |
-| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve |
+| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve, drag a selection of several parts to drag a copy |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
 | [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |
