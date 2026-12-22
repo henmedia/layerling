@@ -201,15 +201,24 @@ function angleOf(turn: THREE.Quaternion) {
   return (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI;
 }
 
+/** The step from a camera 3DxWare sent before (its matrix) to the one it sends now. */
+function stepBetween(before: number[], position: THREE.Vector3, rotation: THREE.Quaternion) {
+  const from = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  new THREE.Matrix4().fromArray(before).decompose(from, turn, new THREE.Vector3());
+  return { deg: angleOf(rotation.clone().multiply(turn.invert())), mm: position.distanceTo(from) };
+}
+
 export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   const hit = { from: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, -1), selectionOnly: false };
   let pendingTarget: THREE.Vector3 | null = null;
   let pivot: THREE.Vector3 | null = null;
   let inMotion = false;
   let motionEnded = -Infinity;
-  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent.
+  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent,
+  // as it came (taken apart only while a report records).
   let readSinceStep = false;
-  let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion } | null = null;
+  let lastSent: number[] | null = null;
 
   const fallbackBox = () => new THREE.Box3(new THREE.Vector3(-50, 0, -50), new THREE.Vector3(50, 50, 50));
 
@@ -291,6 +300,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   };
 
   const applyAffine = (matrix: number[]) => {
+    // Every step counts for the next one's measure in the report, also one the view does not take (a drag or a dialog
+    // holds it, a view button of 3DxWare's).
+    const readFirst = readSinceStep;
+    const sentBefore = lastSent;
+    readSinceStep = false;
+    lastSent = matrix;
     if (host.held?.()) return;
     const camera = host.camera();
     const target = host.target();
@@ -312,14 +327,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const sent = rotation.clone().multiply(before.clone().invert());
     const recorded = spaceMouseReportRecording()
       ? {
-          readFirst: readSinceStep,
+          readFirst,
           fromPage: { deg: angleOf(sent), mm: position.distanceTo(camera.position) },
-          fromItsLast: lastSent ? { deg: angleOf(rotation.clone().multiply(lastSent.rotation.clone().invert())), mm: position.distanceTo(lastSent.position) } : null,
+          fromItsLast: sentBefore ? stepBetween(sentBefore, position, rotation) : null,
           start: camera.position.clone(),
         }
       : null;
-    lastSent = { position: position.clone(), rotation: rotation.clone() };
-    readSinceStep = false;
     const about = (pivot ?? target).clone();
     const turnedOnly = camera.position.clone().sub(about).applyQuaternion(sent).add(about);
     const moved = position.clone().sub(turnedOnly);
