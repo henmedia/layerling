@@ -704,15 +704,15 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
       try {
         hasOffset = hasStepOffsetGeometry(kernel, local);
         // The volume only lets later steps skip a speck check: a failed reading must not drop the link (0 keeps the check).
-        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch { volume = 0; }
+        try { volume = kernel.isSolid(local) ? Math.abs(kernel.getVolume(local)) : 0; } catch (error) { throwIfKernelBroken(error); volume = 0; }
       } finally {
         if (occtKernel() === kernel) releaseKernelSince(kernel, checkMark);
       }
       cached = { handle: local, hasOffset, volume };
     } catch (error) {
+      throwIfKernelBroken(error);
       // A body built but not cached would outlive the export on the page's kernel.
       if (local !== undefined && occtKernel() === kernel) releaseKernelHandles(kernel, [local]);
-      throwIfKernelBroken(error);
       cached = { skip: `exact body could not be built: ${error instanceof Error ? error.message : String(error)}` };
     }
     cache.set(part.key, cached);
@@ -1700,7 +1700,11 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     try {
       step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
     } finally {
-      doc.delete();
+      try {
+        doc.delete();
+      } catch {
+        // Already released or kernel faulted; outer catch handles any unwinding error.
+      }
     }
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
@@ -1711,13 +1715,11 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     if (occt && mark !== undefined && occtKernel() === occt) {
       releaseKernelSince(occt, mark);
     } else {
-      for (const cached of importedStepCache.values()) {
-        if (cached && "delete" in cached && typeof (cached as { delete?: () => void }).delete === "function") {
-          (cached as { delete: () => void }).delete();
-        }
-      }
       const kernelNow = occtKernel();
       if (kernelNow) {
+        for (const cached of importedStepCache.values()) {
+          if (cached) deleteSolid(cached);
+        }
         const handles: ShapeHandle[] = [];
         for (const cached of energyChainCache.values()) {
           if (!("skip" in cached)) handles.push(cached.handle);
