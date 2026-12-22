@@ -345,6 +345,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     moved.applyQuaternion(rotation.clone().invert());
     moved.set(moved.x * factors.shift, moved.y * factors.lift, moved.z * factors.zoom).applyQuaternion(orientation);
     position.copy(camera.position).sub(about).applyQuaternion(turn).add(about).add(moved);
+    // A matrix of numbers may still give no camera (a side squeezed to nothing, a place past every number): the view
+    // stays, or it would show nothing until the page is loaded again.
+    if (![position.lengthSq(), orientation.x, orientation.y, orientation.z, orientation.w].every(Number.isFinite)) return;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
