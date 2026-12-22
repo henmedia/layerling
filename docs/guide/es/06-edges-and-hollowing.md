@@ -68,8 +68,6 @@ En un grupo, por ejemplo un cilindro con un orificio, la arista tratada pertenec
 
 Una pieza importada en STEP también conserva su geometría CAD: los chaflanes, los redondeos y el vaciado trabajan sobre el cuerpo del archivo, por muy detallada que se dibuje la pieza en pantalla. STL, OBJ y 3MF solo traen triángulos, y una pieza dibujada con mucho detalle puede ser demasiado densa para la herramienta de aristas. Si una pieza también está disponible en STEP, importa esa. {{ui:editor.tool.makeExact}} convierte primero una pieza así en un cuerpo exacto con planos y cilindros reales, ver [Archivos: guardar y compartir](chapter:files-and-saving), «Hacer exacta una malla importada».
 
-Algunos cuerpos hechos de triángulos, como un adaptador o una envolvente alrededor de un engranaje, son demasiado para el núcleo CAD. {{ui:editor.tool.hollow}} los vacía entonces nivel por nivel: funciona mientras el cuerpo tenga dos extremos planos y, en todas partes entre ellos, un solo contorno sin agujeros. Las paredes no son en ningún sitio más finas de lo ajustado, y algo más gruesas donde los lados están inclinados.
-
 ## Vaciar cuerpos
 
 Cajas, vasos, carcasas y tapas tienen algo en común: están huecos por dentro, con paredes de grosor uniforme. Eso es justo lo que hace {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Mientras la ventana de la herramienta está abierta, el cuerpo ya se muestra vac
 ![La ventana de vaciado con el grosor de pared, un interruptor para cada lado que queda abierto y las aristas interiores.](shot:hollow-panel)
 
 Las paredes crecen hacia dentro. El exterior se queda como está.
+
+Algunos cuerpos hechos de triángulos, como un adaptador o una envolvente alrededor de un engranaje, son demasiado para el núcleo CAD. {{ui:editor.tool.hollow}} los vacía entonces nivel por nivel: funciona mientras el cuerpo tenga dos extremos planos y, en todas partes entre ellos, un solo contorno sin agujeros. Las paredes no son en ningún sitio más finas de lo ajustado, y algo más gruesas donde los lados están inclinados. Solo estos dos extremos pueden quedar abiertos, y de esta forma solo funcionan las paredes sencillas hacia dentro.
 
 Lo que elijas en {{ui:shell.edges}} solo importa donde las paredes interiores se separan: en un escalón del cuerpo o alrededor de una abertura. Las esquinas de la cavidad de una caja sencilla son siempre vivas, con cualquiera de los dos ajustes. Para un interior redondeado, redondea primero las aristas exteriores del cuerpo (ver más arriba) y luego vacíalo: el interior sigue la forma con el radio menos el grosor de pared. Si no se puede construir el interior redondeado, algo que puede pasar con un contorno hecho de muchísimos tramos rectos cortos, como un dibujo vectorizado, layerling construye en su lugar el mismo cuerpo hueco con esquinas interiores vivas.
 

@@ -68,8 +68,6 @@ Ryhmässä – esimerkiksi sylinterissä, jossa on reikä – käsitelty särmä
 
 STEP-muodossa tuotu osa säilyttää myös CAD-geometriansa: viisteet, pyöristykset ja ontoksi koverrus toimivat tiedostosta tuodulla kappaleella riippumatta siitä, kuinka tarkasti osa piirretään näytölle. STL, OBJ ja 3MF tuovat vain kolmioita, ja tiheästi piirretty osa voi olla liian tiheä särmätyökalulle. Jos osa on saatavilla myös STEP-tiedostona, tuo se. Työkalu {{ui:editor.tool.makeExact}} muuttaa tällaisen osan ensin tarkaksi kappaleeksi oikeine tasoineen ja sylintereineen, katso [Tiedostot, tallentaminen ja jakaminen](chapter:files-and-saving), ”Tuodun verkon muuttaminen tarkaksi”.
 
-Jotkin kolmioista koostuvat kappaleet, kuten sovitin tai hammaspyörän ympärille tehty verho, ovat CAD-ytimelle liikaa. Silloin {{ui:editor.tool.hollow}} kovertaa ne taso kerrallaan: se onnistuu, kun kappaleella on kaksi tasaista päätä ja kaikkialla niiden välissä yksi ääriviiva ilman reikiä. Seinämät eivät ole missään ohuempia kuin asetit, ja ne ovat hieman paksumpia siellä, missä kyljet ovat vinot.
-
 ## Kappaleiden kovertaminen ontoksi
 
 Laatikoilla, kupeilla, koteloilla ja suojuksilla on yksi yhteinen piirre: ne ovat sisältä tyhjiä, ja niiden seinämät ovat tasapaksuiset. Juuri sen tekee työkalu {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Kun työkaluikkuna on auki, kappale näkyy jo koverrettuna valitsemillasi asetuk
 ![Ontoksi-työkalun ikkuna, jossa ovat seinämän paksuus, kytkin jokaiselle avoimeksi jäävälle sivulle sekä sisäsärmät.](shot:hollow-panel)
 
 Seinämät kasvavat sisäänpäin. Ulkopuoli pysyy ennallaan.
+
+Jotkin kolmioista koostuvat kappaleet, kuten sovitin tai hammaspyörän ympärille tehty verho, ovat CAD-ytimelle liikaa. Silloin {{ui:editor.tool.hollow}} kovertaa ne taso kerrallaan: se onnistuu, kun kappaleella on kaksi tasaista päätä ja kaikkialla niiden välissä yksi ääriviiva ilman reikiä. Seinämät eivät ole missään ohuempia kuin asetit, ja ne ovat hieman paksumpia siellä, missä kyljet ovat vinot. Vain nämä kaksi päätä voidaan jättää auki, ja näin toimivat vain tavalliset sisäänpäin kasvavat seinät.
 
 Asetuksella {{ui:shell.edges}} on merkitystä vain kohdissa, joissa sisäseinämät erkanevat toisistaan – kappaleen portaassa tai aukon ympärillä. Tavallisen laatikon ontelon kulmat ovat aina teräviä molemmilla asetuksilla. Jos haluat pyöristetyn sisäpuolen, pyöristä ensin kappaleen ulkosärmät (katso yllä) ja koverra se vasta sitten: sisäpuoli seuraa säteellä, josta on vähennetty seinämän paksuus. Jos pyöristettyä sisäpuolta ei voida rakentaa – mikä voi tapahtua hyvin monesta lyhyestä suorasta palasta koostuvalla ääriviivalla, kuten jäljitetyssä piirroksessa – layerling rakentaa saman onton kappaleen sen sijaan terävillä sisäkulmilla.
 

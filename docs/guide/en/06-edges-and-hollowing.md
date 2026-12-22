@@ -68,8 +68,6 @@ On a group, say a cylinder with a hole, the treated edge belongs to the finished
 
 A part imported as STEP keeps its CAD geometry too: chamfers, fillets and hollowing work on the body from the file, however finely the part is drawn on screen. STL, OBJ and 3MF bring only triangles, and a finely drawn part can be too dense for the edge tool. If a part is also available as STEP, import that. {{ui:editor.tool.makeExact}} turns such a part into an exact body with real planes and cylinders first, see [Files, saving and sharing](chapter:files-and-saving), "Making an imported mesh exact".
 
-Some bodies made of triangles, such as an adapter or a hull round a gear, are too much for the CAD kernel. {{ui:editor.tool.hollow}} then hollows them level by level: this works as long as the body has two flat ends and one outline without holes everywhere between them. The walls are nowhere thinner than you set, and a little thicker where the sides lean.
-
 ## Hollowing bodies
 
 Boxes, cups, cases and covers have one thing in common: they are empty inside, with walls of equal thickness. That is exactly what {{ui:editor.tool.hollow}} does.
@@ -85,6 +83,8 @@ While the tool window is open, the body is already shown hollowed with what you 
 ![The hollowing tool window with wall thickness, a switch for each side that stays open, and the inner edges.](shot:hollow-panel)
 
 The walls grow inward. The outside stays as it is.
+
+Some bodies made of triangles, such as an adapter or a hull round a gear, are too much for the CAD kernel. {{ui:editor.tool.hollow}} then hollows them level by level: this works as long as the body has two flat ends and one outline without holes everywhere between them. The walls are nowhere thinner than you set, and a little thicker where the sides lean. Only these two ends can be left open, and only plain walls growing inward work this way.
 
 The {{ui:shell.edges}} only matter where the inner walls move apart - at a step in the body or around an opening. The corners of the cavity of a plain box are always sharp, with both settings. For a rounded inside, round the outside edges of the body first (see above), then hollow it: the inside follows with the radius minus the wall thickness. If the rounded inside cannot be built, which can happen with an outline made of very many short straight pieces such as a traced drawing, layerling builds the same hollow body with sharp inner corners instead.
 

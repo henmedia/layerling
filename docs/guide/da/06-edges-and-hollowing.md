@@ -68,8 +68,6 @@ På en gruppe, for eksempel en cylinder med et hul, hører den behandlede kant t
 
 En del importeret som STEP beholder også sin CAD-geometri: fas, rund og udhuling virker på formen fra filen, uanset hvor fint delen er tegnet på skærmen. STL, OBJ og 3MF bringer kun trekanter, og en fint tegnet del kan være for tæt for kantværktøjet. Hvis en del også er tilgængelig som STEP, importér den. {{ui:editor.tool.makeExact}} gør først sådan en del til en eksakt form med rigtige planer og cylindre, se [Filer, lagring og deling](chapter:files-and-saving), "Gør et importeret mesh eksakt".
 
-Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandhjul, er for meget for CAD-kernen. {{ui:editor.tool.hollow}} udhuler dem så niveau for niveau: det virker, så længe legemet har to flade ender og overalt imellem dem ét omrids uden huller. Væggene er ingen steder tyndere, end du har indstillet, og lidt tykkere, hvor siderne hælder.
-
 ## Udhuling af former
 
 Kasser, krus, kabinetter og låg har én ting til fælles: de er tomme indeni, med vægge af jævn tykkelse. Det er præcis det {{ui:editor.tool.hollow}} gør.
@@ -85,6 +83,8 @@ Så længe værktøjsvinduet er åbent, vises formen allerede udhulet med det, d
 ![Udhulingsvinduet med vægtykkelse, en kontakt for hver side der forbliver åben, og de indvendige kanter.](shot:hollow-panel)
 
 Væggene vokser indad. Ydersiden forbliver som den er.
+
+Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandhjul, er for meget for CAD-kernen. {{ui:editor.tool.hollow}} udhuler dem så niveau for niveau: det virker, så længe legemet har to flade ender og overalt imellem dem ét omrids uden huller. Væggene er ingen steder tyndere, end du har indstillet, og lidt tykkere, hvor siderne hælder. Kun disse to ender kan være åbne, og kun almindelige vægge indad virker på den måde.
 
 {{ui:shell.edges}} betyder kun noget hvor de indvendige vægge går fra hinanden - ved et trin i formen eller omkring en åbning. Hjørnerne på hulrummet i en almindelig kasse er altid skarpe, med begge indstillinger. For en rundet inderside, rund formens ydre kanter først (se ovenfor), så hul den ud: indersiden følger med radius minus vægtykkelsen. Hvis den rundede inderside ikke kan bygges, hvilket kan ske med et omrids lavet af meget mange korte lige stykker såsom en tegnet skitse, bygger layerling den samme udhulede form med skarpe indvendige hjørner i stedet.
 

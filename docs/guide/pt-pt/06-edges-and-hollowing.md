@@ -68,8 +68,6 @@ Num grupo, por exemplo um cilindro com um furo, a aresta tratada pertence ao cor
 
 Uma peça importada como STEP também mantém a sua geometria CAD: chanfros, arredondamentos e esvaziamento funcionam no corpo vindo do ficheiro, por muito finamente que a peça seja desenhada no ecrã. STL, OBJ e 3MF trazem apenas triângulos, e uma peça desenhada de forma muito fina pode ser demasiado densa para a ferramenta de arestas. Se uma peça também estiver disponível em STEP, importa esse ficheiro. {{ui:editor.tool.makeExact}} transforma primeiro uma peça dessas num corpo exato com planos e cilindros reais; consulta [Ficheiros, guardar e partilhar](chapter:files-and-saving), "Tornar exata uma malha importada".
 
-Alguns corpos feitos de triângulos, como um adaptador ou um invólucro à volta de uma engrenagem, são demais para o núcleo CAD. {{ui:editor.tool.hollow}} esvazia-os então nível a nível: funciona enquanto o corpo tiver duas extremidades planas e, em todo o lado entre elas, um só contorno sem furos. As paredes não ficam em lado nenhum mais finas do que o definido, e um pouco mais grossas onde os lados são inclinados.
-
 ## Esvaziar corpos
 
 Caixas, copos, estojos e tampas têm uma coisa em comum: são ocos por dentro, com paredes de igual espessura. É exatamente isso que {{ui:editor.tool.hollow}} faz.
@@ -85,6 +83,8 @@ Enquanto a janela da ferramenta estiver aberta, o corpo já é mostrado esvaziad
 ![A janela da ferramenta de esvaziamento com a espessura da parede, um seletor para cada lado que fica aberto e as arestas interiores.](shot:hollow-panel)
 
 As paredes crescem para dentro. O exterior mantém-se como está.
+
+Alguns corpos feitos de triângulos, como um adaptador ou um invólucro à volta de uma engrenagem, são demais para o núcleo CAD. {{ui:editor.tool.hollow}} esvazia-os então nível a nível: funciona enquanto o corpo tiver duas extremidades planas e, em todo o lado entre elas, um só contorno sem furos. As paredes não ficam em lado nenhum mais finas do que o definido, e um pouco mais grossas onde os lados são inclinados. Só estas duas extremidades podem ficar abertas, e desta forma só funcionam paredes simples para dentro.
 
 A opção {{ui:shell.edges}} só tem efeito onde as paredes interiores se afastam - num degrau do corpo ou à volta de uma abertura. Os cantos da cavidade de uma caixa simples são sempre vivos, com ambas as definições. Para um interior arredondado, arredonda primeiro as arestas exteriores do corpo (ver acima) e depois esvazia-o: o interior acompanha com o raio menos a espessura da parede. Se não for possível construir o interior arredondado, o que pode acontecer com um contorno composto por muitos segmentos retos curtos, como um desenho traçado, o layerling constrói o mesmo corpo oco com cantos interiores vivos.
 

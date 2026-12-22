@@ -68,8 +68,6 @@ Na sloučeném celku, například válci s otvorem, patří upravovaná hrana v�
 
 Přesnou geometrii si zachová i import STEP. Úpravy hran a dutiny pracují s tělesem ze souboru bez ohledu na jemnost zobrazení. STL, OBJ a 3MF obsahují pouze trojúhelníky a příliš hustá síť může překročit možnosti nástroje. Je-li díl dostupný i jako STEP, použijte jej. {{ui:editor.tool.makeExact}} z takového dílu nejdřív udělá přesné těleso se skutečnými rovinami a válci, viz [Soubory, ukládání a sdílení](chapter:files-and-saving), „Převod importované sítě na přesné těleso“.
 
-Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé.
-
 ## Vytváření dutin
 
 Krabičky, nádoby a kryty mají uvnitř prázdný prostor a rovnoměrně silné stěny. Právě k tomu slouží {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Dokud je okno nástroje otevřené, těleso se už zobrazuje vydutě podle toho,
 ![Okno pro vytvoření dutiny: tloušťka stěny, otevřené strany a nastavení vnitřních hran.](shot:hollow-panel)
 
 Stěny vznikají směrem dovnitř. Vnější povrch zůstává zachovaný.
+
+Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé. Otevřené mohou zůstat jen tyto dva konce a tímto způsobem jdou jen obyčejné stěny směrem dovnitř.
 
 Volba {{ui:shell.edges}} se projeví pouze tam, kde se vnitřní stěny rozestupují, například u stupně nebo kolem otvoru. Rohy dutiny jednoduchého kvádru zůstávají v obou režimech ostré. Pro zaoblený vnitřek nejprve zaoblete vnější hrany a poté vytvořte dutinu. Vnitřní poloměr odpovídá vnějšímu poloměru zmenšenému o tloušťku stěny. Pokud takový vnitřek nelze sestavit, například u obrysu z mnoha krátkých úseček, vytvoří Layerling stejnou dutinu s ostrými rohy.
 

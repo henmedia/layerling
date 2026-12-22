@@ -68,8 +68,6 @@ Bei einer Gruppe, etwa einem Zylinder mit einer Bohrung, gehört die bearbeitete
 
 Ein als STEP importiertes Teil behält seine CAD-Geometrie ebenfalls: Fasen, Rundungen und das Aushöhlen arbeiten am Körper aus der Datei, egal wie fein das Teil auf dem Bildschirm gezeichnet ist. STL, OBJ und 3MF bringen nur Dreiecke mit, und ein fein gezeichnetes Teil kann für die Kantenbearbeitung zu dicht sein. Gibt es ein Teil auch als STEP, importiere lieber das. {{ui:editor.tool.makeExact}} macht aus so einem Teil zuerst einen exakten Körper mit echten Ebenen und Zylindern, siehe [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern), „Ein importiertes Netz exakt machen“.
 
-Manche Körper aus Dreiecken, etwa ein Adapter oder eine Hülle um ein Zahnrad, sind für den CAD-Kern zu viel. {{ui:editor.tool.hollow}} höhlt sie dann Ebene für Ebene aus: Das geht, solange der Körper zwei ebene Enden hat und überall dazwischen einen Umriss ohne Löcher. Die Wände sind nirgends dünner als eingestellt und dort etwas dicker, wo die Seiten schräg stehen.
-
 ## Körper aushöhlen
 
 Dosen, Becher, Gehäuse und Abdeckungen haben eines gemeinsam: Sie sind innen leer, mit Wänden gleicher Stärke. Genau das macht {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Solange das Werkzeugfenster offen ist, zeigt die Ansicht den Körper schon ausge
 ![Das Aushöhlen-Fenster mit Wandstärke, einem Schalter für jede Seite, die offen bleibt, und den inneren Kanten.](shot:hollow-panel)
 
 Die Wände wachsen nach innen. Außen bleibt alles, wie es ist.
+
+Manche Körper aus Dreiecken, etwa ein Adapter oder eine Hülle um ein Zahnrad, sind für den CAD-Kern zu viel. {{ui:editor.tool.hollow}} höhlt sie dann Ebene für Ebene aus: Das geht, solange der Körper zwei ebene Enden hat und überall dazwischen einen Umriss ohne Löcher. Die Wände sind nirgends dünner als eingestellt und dort etwas dicker, wo die Seiten schräg stehen. Offen lassen lassen sich dabei nur diese beiden Enden, und es gehen nur einfache Wände nach innen.
 
 Die {{ui:shell.edges}} wirken nur dort, wo die Innenwände auseinanderlaufen - an einer Stufe im Körper oder rund um eine Öffnung. Die Ecken des Hohlraums eines einfachen Quaders sind mit beiden Einstellungen immer scharf. Für ein rundes Innere rundest du zuerst die Außenkanten des Körpers (siehe oben) und höhlst ihn dann aus: Das Innere folgt mit dem Radius minus der Wandstärke. Lässt sich das runde Innere nicht bauen, was bei einem Umriss aus sehr vielen kurzen geraden Stücken wie einer nachgezeichneten Zeichnung vorkommen kann, baut layerling denselben Hohlkörper stattdessen mit scharfen Innenecken.
 

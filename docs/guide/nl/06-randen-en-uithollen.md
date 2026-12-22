@@ -68,8 +68,6 @@ Bij een groep, bijvoorbeeld een cilinder met een gat, hoort de bewerkte rand bij
 
 Een onderdeel dat als STEP is geïmporteerd houdt ook zijn CAD-geometrie: afschuiningen, afrondingen en uithollen werken op het lichaam uit het bestand, hoe fijn het onderdeel op het scherm ook getekend is. STL, OBJ en 3MF brengen alleen driehoeken mee, en een fijn getekend onderdeel kan te dicht zijn voor het randgereedschap. Is een onderdeel ook als STEP beschikbaar, importeer dat dan. {{ui:editor.tool.makeExact}} maakt van zo'n onderdeel eerst een exact lichaam met echte vlakken en cilinders, zie [Bestanden, opslaan en delen](chapter:bestanden-en-opslaan), "Een geïmporteerde mesh exact maken".
 
-Sommige lichamen van driehoeken, zoals een adapter of een omhulsel om een tandwiel, zijn te veel voor de CAD-kern. {{ui:editor.tool.hollow}} holt ze dan laag voor laag uit: dat kan zolang het lichaam twee vlakke uiteinden heeft en overal daartussen één omtrek zonder gaten. De wanden zijn nergens dunner dan ingesteld, en iets dikker waar de zijkanten schuin staan.
-
 ## Lichamen uithollen
 
 Dozen, bekers, behuizingen en deksels hebben één ding gemeen: ze zijn vanbinnen leeg, met wanden van gelijke dikte. Precies dat doet {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Zolang het gereedschapsvenster open is, wordt het lichaam al uitgehold getoond m
 ![Het uithollingsvenster met wanddikte, een schakelaar voor elke zijde die open blijft, en de binnenranden.](shot:hollow-panel)
 
 De wanden groeien naar binnen. De buitenkant blijft zoals hij is.
+
+Sommige lichamen van driehoeken, zoals een adapter of een omhulsel om een tandwiel, zijn te veel voor de CAD-kern. {{ui:editor.tool.hollow}} holt ze dan laag voor laag uit: dat kan zolang het lichaam twee vlakke uiteinden heeft en overal daartussen één omtrek zonder gaten. De wanden zijn nergens dunner dan ingesteld, en iets dikker waar de zijkanten schuin staan. Alleen deze twee uiteinden kunnen open blijven, en op deze manier werken alleen gewone wanden naar binnen.
 
 De {{ui:shell.edges}} doen er alleen toe waar de binnenwanden uit elkaar gaan: bij een trede in het lichaam of rond een opening. De hoeken van de holte in een gewoon blok zijn altijd scherp, bij beide instellingen. Wil je een afgeronde binnenkant, rond dan eerst de buitenranden van het lichaam af (zie hierboven) en hol het daarna uit: de binnenkant volgt met de straal min de wanddikte. Kan de afgeronde binnenkant niet worden gebouwd, wat kan gebeuren bij een omtrek uit heel veel korte rechte stukjes zoals een overgetrokken tekening, dan bouwt layerling hetzelfde holle lichaam met scherpe binnenhoeken.
 

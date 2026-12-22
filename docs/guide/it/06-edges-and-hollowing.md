@@ -68,8 +68,6 @@ Su un gruppo, per esempio un cilindro con un foro, lo spigolo trattato appartien
 
 Anche una parte importata da STEP conserva la propria geometria CAD: smussi, raccordi e svuotamento agiscono sul corpo del file, indipendentemente dal livello di dettaglio con cui viene disegnato sullo schermo. I file STL, OBJ e 3MF contengono solo triangoli e, se la mesh è molto dettagliata, lo strumento per gli spigoli potrebbe non riuscire a elaborarla. Se la parte è disponibile anche in formato STEP, importa quel file. {{ui:editor.tool.makeExact}} trasforma prima un pezzo simile in un corpo esatto con piani e cilindri veri, vedi [File, salvataggio e condivisione](chapter:files-and-saving), «Rendere esatta una mesh importata».
 
-Alcuni corpi fatti di triangoli, come un adattatore o un involucro attorno a un ingranaggio, sono troppo per il kernel CAD. {{ui:editor.tool.hollow}} allora li svuota livello per livello: funziona finché il corpo ha due estremità piane e, ovunque tra di esse, un solo contorno senza fori. Le pareti non sono da nessuna parte più sottili di quanto impostato, e un po’ più spesse dove i lati sono inclinati.
-
 ## Svuotare i corpi
 
 Scatole, tazze, involucri e coperchi hanno una caratteristica in comune: sono vuoti all’interno e hanno pareti di spessore uniforme. È proprio quello che fa {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Finché la finestra dello strumento è aperta, il corpo viene già mostrato svuo
 ![La finestra Svuota, con lo spessore della parete, un interruttore per ogni lato da lasciare aperto e le opzioni per gli spigoli interni.](shot:hollow-panel)
 
 Le pareti si sviluppano verso l’interno. L’esterno resta invariato.
+
+Alcuni corpi fatti di triangoli, come un adattatore o un involucro attorno a un ingranaggio, sono troppo per il kernel CAD. {{ui:editor.tool.hollow}} allora li svuota livello per livello: funziona finché il corpo ha due estremità piane e, ovunque tra di esse, un solo contorno senza fori. Le pareti non sono da nessuna parte più sottili di quanto impostato, e un po’ più spesse dove i lati sono inclinati. Solo queste due estremità possono restare aperte, e in questo modo funzionano solo le pareti semplici verso l'interno.
 
 {{ui:shell.edges}} conta solo nei punti in cui le pareti interne si allontanano, cioè in corrispondenza di un gradino del corpo o attorno a un’apertura. Gli angoli interni di una scatola semplice restano sempre vivi con entrambe le impostazioni. Per ottenere un interno arrotondato, arrotonda prima gli spigoli esterni del corpo (vedi sopra) e poi svuotalo: all’interno il raggio sarà quello esterno meno lo spessore della parete. Se non è possibile creare il raccordo interno — può capitare con un contorno composto da moltissimi brevi segmenti, per esempio un disegno ricalcato — layerling crea lo stesso corpo cavo con angoli interni vivi.
 

@@ -68,8 +68,6 @@ Egy csoportnál, mondjuk egy lyukas hengernél, a megmunkált él a kész testhe
 
 Egy STEP-ként importált alkatrész is megtartja a CAD-geometriáját: az élletörés, a lekerekítés és a kiüregelés a fájlból származó testen működik, akármilyen finoman rajzolódik is az alkatrész a képernyőn. Az STL, az OBJ és a 3MF csak háromszögeket hoz, és egy finoman rajzolt alkatrész túl sűrű lehet az élműveleti eszközhöz. Ha egy alkatrész STEP-ként is elérhető, azt importáld. A(z) {{ui:editor.tool.makeExact}} az ilyen alkatrészt előbb valódi síkokból és hengerekből álló pontos testté alakítja, lásd [Fájlok, mentés és megosztás](chapter:files-and-saving), „Importált háló pontossá tétele”.
 
-Néhány háromszögekből álló test, például egy adapter vagy egy fogaskerék köré tett burok, túl sok a CAD-magnak. Ilyenkor a(z) {{ui:editor.tool.hollow}} szintről szintre üríti ki: ez addig működik, amíg a testnek két sík vége van, és közöttük mindenhol egyetlen, lyuk nélküli körvonala. A falak sehol sem vékonyabbak a beállítottnál, és kicsit vastagabbak ott, ahol az oldalak dőlnek.
-
 ## Testek kiüregelése
 
 A dobozokban, poharakban, házakban és fedelekben közös, hogy belül üresek, egyenletes vastagságú falakkal. Pontosan ezt csinálja a {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Amíg az eszközablak nyitva van, a test már kiüregelve látszik a beállítá
 ![A kiüregelés ablak a falvastagsággal, minden nyitva maradó oldalhoz egy kapcsolóval és a belső élekkel.](shot:hollow-panel)
 
 A falak befelé nőnek. A külső oldal változatlan marad.
+
+Néhány háromszögekből álló test, például egy adapter vagy egy fogaskerék köré tett burok, túl sok a CAD-magnak. Ilyenkor a(z) {{ui:editor.tool.hollow}} szintről szintre üríti ki: ez addig működik, amíg a testnek két sík vége van, és közöttük mindenhol egyetlen, lyuk nélküli körvonala. A falak sehol sem vékonyabbak a beállítottnál, és kicsit vastagabbak ott, ahol az oldalak dőlnek. Nyitva csak ez a két vég maradhat, és így csak egyszerű, befelé növő falak készíthetők.
 
 A {{ui:shell.edges}} csak ott számítanak, ahol a belső falak eltávolodnak egymástól – a test egy lépcsőjénél vagy egy nyílás körül. Egy egyszerű doboz üregének sarkai mindkét beállításnál élesek. Lekerekített belsőhöz előbb kerekítsd le a test külső éleit (lásd fent), aztán üregeld ki: a belső a sugár mínusz a falvastagság értékével követi. Ha a lekerekített belső nem építhető fel – ez nagyon sok rövid egyenes darabból álló körvonalnál, például egy körvonallá alakított rajznál előfordulhat –, a layerling ugyanazt az üreges testet éles belső sarkokkal építi meg.
 

@@ -68,8 +68,6 @@ Na grupie, na przykład walcu z otworem, obrobiona krawędź należy do gotowej 
 
 Część zaimportowana jako STEP też zachowuje geometrię CAD: fazowanie, zaokrąglanie i drążenie działają na bryle z pliku, niezależnie od tego, jak dokładnie część jest rysowana na ekranie. STL, OBJ i 3MF niosą tylko trójkąty, a dokładnie narysowana część może być dla narzędzia krawędzi zbyt gęsta. Jeśli część jest dostępna także jako STEP, zaimportuj STEP. {{ui:editor.tool.makeExact}} najpierw zamienia taką część w dokładną bryłę z prawdziwymi płaszczyznami i walcami, zobacz [Pliki, zapis i udostępnianie](chapter:files-and-saving), „Zamiana zaimportowanej siatki na dokładną bryłę”.
 
-Niektóre bryły z trójkątów, na przykład adapter albo otoczka wokół koła zębatego, to dla jądra CAD za dużo. {{ui:editor.tool.hollow}} drąży je wtedy poziom po poziomie: działa to, dopóki bryła ma dwa płaskie końce, a wszędzie między nimi jeden obrys bez otworów. Ścianki nigdzie nie są cieńsze, niż ustawisz, a trochę grubsze tam, gdzie boki są pochylone.
-
 ## Drążenie brył
 
 Pudełka, kubki, obudowy i pokrywki mają jedną cechę wspólną: w środku są puste, ze ściankami o równej grubości. Dokładnie to robi {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Dopóki okno narzędzia jest otwarte, bryła jest już pokazywana jako wydrążo
 ![Okno drążenia z grubością ścianki, przełącznikiem dla każdej strony, która zostaje otwarta, i krawędziami wewnętrznymi.](shot:hollow-panel)
 
 Ścianki rosną do środka. Zewnętrzna strona zostaje bez zmian.
+
+Niektóre bryły z trójkątów, na przykład adapter albo otoczka wokół koła zębatego, to dla jądra CAD za dużo. {{ui:editor.tool.hollow}} drąży je wtedy poziom po poziomie: działa to, dopóki bryła ma dwa płaskie końce, a wszędzie między nimi jeden obrys bez otworów. Ścianki nigdzie nie są cieńsze, niż ustawisz, a trochę grubsze tam, gdzie boki są pochylone. Otwarte mogą pozostać tylko te dwa końce, a w ten sposób powstają tylko zwykłe ścianki do wewnątrz.
 
 {{ui:shell.edges}} mają znaczenie tylko tam, gdzie wewnętrzne ścianki się rozchodzą, czyli na stopniu bryły albo wokół otworu. Narożniki wnęki zwykłego prostopadłościanu są zawsze ostre, przy obu ustawieniach. Aby uzyskać zaokrąglone wnętrze, najpierw zaokrąglij zewnętrzne krawędzie bryły (zobacz wyżej), a potem ją wydrąż: wnętrze podąży za nimi z promieniem pomniejszonym o grubość ścianki. Jeśli zaokrąglonego wnętrza nie da się zbudować, co może się zdarzyć przy konturze z bardzo wielu krótkich prostych odcinków, na przykład obrysowanym rysunku, layerling buduje zamiast tego tę samą wydrążoną bryłę z ostrymi narożnikami wewnątrz.
 

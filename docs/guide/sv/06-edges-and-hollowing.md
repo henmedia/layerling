@@ -68,8 +68,6 @@ På en grupp, säg en cylinder med hål, tillhör den bearbetade kanten den fär
 
 En del som importerats som STEP behåller sin CAD-geometri också: avrundning, fasning och urgröpning fungerar direkt på filens kropp oavsett hur fint delen ritas på skärmen. STL, OBJ och 3MF bär bara trianglar, och en tätt indelad del kan bli för tät för kantverktyget. Finns delen även som STEP bör du importera den i stället. {{ui:editor.tool.makeExact}} omvandlar en sådan del till en exakt kropp med riktiga plan och cylindrar först, se [Filer, lagring och delning](chapter:files-and-saving), ”Göra ett importerat nät exakt”.
 
-Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett kugghjul, är för mycket för CAD-kärnan. {{ui:editor.tool.hollow}} urholkar dem då nivå för nivå: det fungerar så länge kroppen har två plana ändar och överallt däremellan en kontur utan hål. Väggarna är ingenstans tunnare än du ställt in, och lite tjockare där sidorna lutar.
-
 ## Gröpa ur kroppar
 
 Lådor, koppar, höljen och kåpor har en sak gemensam: de är tomma inuti med jämntjocka väggar. Det är precis vad {{ui:editor.tool.hollow}} gör.
@@ -85,6 +83,8 @@ Så länge verktygsfönstret är öppet visas kroppen redan urgröpt med det du 
 ![Verktygsfönstret för urgröpning med väggtjocklek, knappar för sidor som lämnas öppna samt inre kanter.](shot:hollow-panel)
 
 Väggarna växer inåt. Utsidan förblir densamma.
+
+Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett kugghjul, är för mycket för CAD-kärnan. {{ui:editor.tool.hollow}} urholkar dem då nivå för nivå: det fungerar så länge kroppen har två plana ändar och överallt däremellan en kontur utan hål. Väggarna är ingenstans tunnare än du ställt in, och lite tjockare där sidorna lutar. Bara dessa två ändar kan lämnas öppna, och bara vanliga väggar inåt fungerar på det här sättet.
 
 {{ui:shell.edges}} spelar bara roll där innerväggarna går isär – vid ett trappsteg i kroppen eller runt en öppning. Hörnen inuti hålrummet på en enkel låda blir alltid skarpa med båda valen. För rundad insida avrundar du först kroppens ytterkanter (se ovan) och gröper sedan ur den: insidan följer då med radien minus väggtjockleken. Om den rundade insidan inte kan byggas, vilket kan hända med en kontur av väldigt många korta raka bitar som en spårad teckning, bygger layerling samma ihåliga kropp med skarpa innerhörn i stället.
 

@@ -68,8 +68,6 @@ På en gruppe, for eksempel en sylinder med et hull, tilhører den behandlede ka
 
 En del som er importert som STEP, beholder også CAD-geometrien sin: faser, avrundinger og uthuling virker direkte på legemet fra filen, uansett hvor fint delen tegnes på skjermen. STL, OBJ og 3MF har bare trekanter, og en fint tegnet del kan være for tett for kantverktøyet. Hvis en del også finnes som STEP, bør du importere den i stedet. Verktøyet {{ui:editor.tool.makeExact}} gjør først en slik del om til et eksakt legeme med ekte plan og sylindere, se [Filer, lagring og deling](chapter:files-and-saving), «Gjøre et importert nett eksakt».
 
-Noen legemer av trekanter, for eksempel en adapter eller et hylster rundt et tannhjul, er for mye for CAD-kjernen. {{ui:editor.tool.hollow}} huler dem da ut nivå for nivå: det går så lenge legemet har to flate ender og overalt imellom ett omriss uten hull. Veggene er ingen steder tynnere enn du har stilt inn, og litt tykkere der sidene heller.
-
 ## Hule ut legemer
 
 Bokser, kopper, etuier og deksler har én ting til felles: de er tomme inni, med vegger av lik tykkelse. Det er akkurat dette {{ui:editor.tool.hollow}} gjør.
@@ -85,6 +83,8 @@ Mens verktøyvinduet er åpent, vises legemet allerede uthulet med det du har st
 ![Verktøyvinduet for uthuling med veggtykkelse, en bryter for hver side som skal være åpen, og innvendige kanter.](shot:hollow-panel)
 
 Veggene vokser innover. Utsiden forblir som den er.
+
+Noen legemer av trekanter, for eksempel en adapter eller et hylster rundt et tannhjul, er for mye for CAD-kjernen. {{ui:editor.tool.hollow}} huler dem da ut nivå for nivå: det går så lenge legemet har to flate ender og overalt imellom ett omriss uten hull. Veggene er ingen steder tynnere enn du har stilt inn, og litt tykkere der sidene heller. Bare disse to endene kan stå åpne, og bare vanlige vegger innover virker på denne måten.
 
 Innstillingen {{ui:shell.edges}} har bare betydning der de innvendige veggene går fra hverandre – ved et trinn i legemet eller rundt en åpning. Hjørnene i hulrommet i en vanlig boks er alltid skarpe, med begge innstillingene. For en avrundet innside runder du av de utvendige kantene på legemet først (se ovenfor) og huler det ut etterpå: innsiden følger med radiusen minus veggtykkelsen. Hvis den avrundede innsiden ikke kan bygges, noe som kan skje med et omriss som består av veldig mange korte rette stykker som en sporet tegning, bygger layerling det samme uthulede legemet med skarpe innvendige hjørner i stedet.
 

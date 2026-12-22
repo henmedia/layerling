@@ -68,8 +68,6 @@ Sur un groupe, par exemple un cylindre percé d'un trou, le bord traité apparti
 
 Une pièce importée en STEP conserve également sa géométrie CAO : chanfreins, congés et travaux d'évidement sur le corps à partir du fichier, quelle que soit la finesse avec laquelle la pièce est dessinée à l'écran. STL, OBJ et 3MF n'apportent que des triangles, et une pièce finement dessinée peut être trop dense pour l'outil de bord. Si une pièce est également disponible en STEP, importez-la. {{ui:editor.tool.makeExact}} transforme d'abord une telle pièce en corps exact avec de vrais plans et cylindres, voir [Fichiers, sauvegarde et partage](chapter:files-and-saving), "Rendre exact un maillage importé".
 
-Certains corps faits de triangles, comme un adaptateur ou une enveloppe autour d’un engrenage, dépassent le noyau CAO. {{ui:editor.tool.hollow}} les évide alors niveau par niveau : cela fonctionne tant que le corps a deux extrémités planes et, partout entre elles, un seul contour sans trous. Les parois ne sont nulle part plus fines que votre réglage, et un peu plus épaisses là où les côtés sont inclinés.
-
 ## Corps creux
 
 Boîtes, tasses, étuis et couvercles ont un point commun : ils sont vides à l'intérieur, avec des parois d'égale épaisseur. C'est exactement ce que fait {{ui:editor.tool.hollow}}.
@@ -85,6 +83,8 @@ Tant que la fenêtre de l'outil est ouverte, le corps est déjà affiché évid�
 ![La fenêtre Creuser avec l'épaisseur de la paroi, un interrupteur pour chaque côté qui reste ouvert et les bords intérieurs.](shot:hollow-panel)
 
 Les murs grandissent vers l’intérieur. L’extérieur reste tel quel.
+
+Certains corps faits de triangles, comme un adaptateur ou une enveloppe autour d’un engrenage, dépassent le noyau CAO. {{ui:editor.tool.hollow}} les évide alors niveau par niveau : cela fonctionne tant que le corps a deux extrémités planes et, partout entre elles, un seul contour sans trous. Les parois ne sont nulle part plus fines que votre réglage, et un peu plus épaisses là où les côtés sont inclinés. Seules ces deux extrémités peuvent rester ouvertes, et seules des parois simples vers l'intérieur fonctionnent ainsi.
 
 Le {{ui:shell.edges}} n'a d'importance que là où les parois intérieures s'écartent - à un niveau du corps ou autour d'une ouverture. Les coins de la cavité d'une boîte ordinaire sont toujours pointus, avec les deux réglages. Pour un intérieur arrondi, arrondissez d'abord les bords extérieurs du corps (voir ci-dessus), puis creusez-le : l'intérieur suit avec le rayon moins l'épaisseur de paroi. Si l'intérieur arrondi ne peut pas être construit, ce qui peut arriver avec un contour composé de très nombreuses pièces droites courtes telles qu'un dessin tracé, layerling construit à la place le même corps creux avec des coins intérieurs pointus.
 
