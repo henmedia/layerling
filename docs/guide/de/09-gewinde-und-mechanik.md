@@ -433,6 +433,8 @@ Für Modellakkus und -motoren hat die Liste {{ui:port.xt30}}, {{ui:port.xt60}}, 
 
 Für Anderson Powerpole (PP15, PP30 und PP45) hat die Liste {{ui:port.powerpole1}} bis {{ui:port.powerpole4}}: die Gehäuse nebeneinander gesteckt, 7,9 mm je Pol, mit Platz für ihre Schwalbenschwanz-Federn und rundum etwa 0,25 mm Luft - die Maße aus der Zeichnung von Anderson.
 
+Für Audio und die Front eines Gehäuses hat die Liste {{ui:port.audioJack35}} und {{ui:port.rca}}: runde Löcher von 6,0 und 9,93 mm für Einbaubuchsen zum Verschrauben (Gewinde M6 und 3/8-32, nach den Zeichnungen von Same Sky und Switchcraft). {{ui:port.toslink}} ist 10 × 8,7 mm für die Nase eines Toslink-Moduls auf der Platine hinter der Wand (Toshiba TORX147), mit dem 3,2-mm-Loch für seine M3-Blechschraube 10 mm über der Mitte, mit ihm gruppiert wie die Löcher der D-Sub. {{ui:port.button12}} bis {{ui:port.button22}} sind die runden Löcher, die die Hersteller für Einbau-Drucktaster angeben: 12,2, 16,2, 19,2 und 22,3 mm.
+
 Sie kommt als Aussparung und zeigt nach vorn. Stelle die {{ui:prop.portDepth}} etwas größer ein als die Wand dick ist, schiebe sie dorthin, wo die Buchse auf der Platine sitzt, und gruppiere sie mit dem Gehäuse. Für eine Seitenwand drehst du sie um 90° um die senkrechte Achse.
 
 ### SBC-Platinen

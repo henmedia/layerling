@@ -434,6 +434,8 @@ Dla akumulatorów i silników modelarskich lista ma {{ui:port.xt30}}, {{ui:port.
 
 Dla złączy Anderson Powerpole (PP15, PP30 i PP45) lista ma od {{ui:port.powerpole1}} do {{ui:port.powerpole4}}: obudowy złożone obok siebie, 7,9 mm na biegun, z miejscem na ich wypusty na jaskółczy ogon i luzem około 0,25 mm dookoła - wymiary z rysunku Andersona.
 
+Do dźwięku i panelu przedniego obudowy lista ma {{ui:port.audioJack35}} i {{ui:port.rca}}: okrągłe otwory 6,0 i 9,93 mm na gniazda panelowe przykręcane nakrętką (gwint M6 i 3/8-32, według rysunków Same Sky i Switchcraft). {{ui:port.toslink}} ma 10 × 8,7 mm na nos modułu Toslink na płytce za ścianką (Toshiba TORX147), z otworem 3,2 mm na jego wkręt samogwintujący M3 10 mm nad środkiem, zgrupowanym z nim jak otwory D-Sub. {{ui:port.button12}} do {{ui:port.button22}} to okrągłe otwory, które producenci podają dla przycisków panelowych: 12,2, 16,2, 19,2 i 22,3 mm.
+
 Otwór pojawia się jako wycięcie skierowane do przodu. Ustaw {{ui:prop.portDepth}} nieco większą niż grubość ścianki, przesuń go tam, gdzie złącze siedzi na płytce, i zgrupuj z obudową. Dla ścianki bocznej obróć go o 90° wokół osi pionowej.
 
 ### Płytki SBC

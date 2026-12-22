@@ -64,10 +64,13 @@ export const PORT_PROFILE_POLYGONS: Record<PolygonProfile, (width: number, heigh
   },
 };
 
-export type PortPreset = "usbC" | "usbCPlug" | "microUsb" | "usbA" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "rj45" | "xt30" | "xt60" | "mt60" | "mpx" | "dsub9" | "powerpole1" | "powerpole2" | "powerpole3" | "powerpole4";
+export type PortPreset = "usbC" | "usbCPlug" | "microUsb" | "usbA" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "rj45" | "audioJack35" | "rca" | "toslink" | "button12" | "button16" | "button19" | "button22" | "xt30" | "xt60" | "mt60" | "mpx" | "dsub9" | "powerpole1" | "powerpole2" | "powerpole3" | "powerpole4";
 
-/** Screw holes beside an opening: two, this far apart centre to centre, at the opening's middle height. */
-export type PortScrewHoles = { spacing: number; diameter: number };
+/**
+ * Screw holes beside an opening: two, this far apart centre to centre, at the opening's middle height;
+ * or, with `above`, one in the middle of the width, its centre this far above the opening's middle.
+ */
+export type PortScrewHoles = { spacing: number; diameter: number; above?: number };
 
 export const PORT_PRESETS: Record<PortPreset, { width: number; height: number; corner: number; profile: PortProfile; screwHoles?: PortScrewHoles }> = {
   // Receptacle shell 8.94 x 3.26 mm (USB Type-C specification) plus 0.25 mm: the ends fully round.
@@ -90,6 +93,21 @@ export const PORT_PRESETS: Record<PortPreset, { width: number; height: number; c
   miniDisplayPort: { width: 8.8, height: 5.9, corner: 0.4, profile: "miniDisplayPort" },
   // Covers both an unshielded jack's recommended cut-out (ERNI, 16.66 x 14.07) and a shielded one's (16.38 x 14.38 minimum, R 1.25 at most).
   rj45: { width: 16.7, height: 14.4, corner: 1, profile: "rounded" },
+  // Audio and front-panel parts of a computer case (Discussion #2950), round ones as panel holes for parts that screw in.
+  // 3.5 mm audio jack, panel type with an M6 thread: a 6.0 mm hole (Same Sky SJ1-3513 5.99 mm, Canford 6.0 mm).
+  audioJack35: { width: 6, height: 6, corner: 3, profile: "rounded" },
+  // RCA (phono) jack, the coaxial S/PDIF socket, with the usual 3/8-32 thread: a 0.391 inch (9.93 mm) hole (Switchcraft 3501FR).
+  rca: { width: 9.93, height: 9.93, corner: 4.965, profile: "rounded" },
+  // Toslink (optical S/PDIF, JIS F05) receiver or transmitter on the board behind the wall: its nose, 9.5 x 8.2 mm
+  // (Toshiba TORX147 / TOTX147), with about 0.25 mm of room all round, so it reaches into the wall. Above it, 10 mm
+  // over the light's axis, the module's hole for an M3 self-tapping screw: a 3.2 mm hole through the wall (ISO 273, fine).
+  toslink: { width: 10, height: 8.7, corner: 0.5, profile: "rounded", screwHoles: { spacing: 0, diameter: 3.2, above: 10 } },
+  // Panel push buttons by their nominal size, the hole the makers give: 12 mm Ø 12.2 (APEM 1200), 16 and 19 mm
+  // Ø 16.2 and 19.2 (EAO series 82: +0.1 to +0.3), 22 mm Ø 22.3 (IEC 60947, Omron A22, RAFI RAFIX 22).
+  button12: { width: 12.2, height: 12.2, corner: 6.1, profile: "rounded" },
+  button16: { width: 16.2, height: 16.2, corner: 8.1, profile: "rounded" },
+  button19: { width: 19.2, height: 19.2, corner: 9.6, profile: "rounded" },
+  button22: { width: 22.3, height: 22.3, corner: 11.15, profile: "rounded" },
   // The plugs of model batteries and motors, with about 0.25 mm of room on every side, so the plug goes through.
   // Amass XT30U: 10.20 x 5.20 mm, corners about R 0.3.
   xt30: { width: 10.7, height: 5.7, corner: 0.55, profile: "xt30" },
@@ -112,7 +130,7 @@ export const PORT_PRESETS: Record<PortPreset, { width: number; height: number; c
   powerpole4: { width: 32.6, height: 8.9, corner: 0.5, profile: "rounded" },
 };
 
-export const PORT_PRESET_ORDER: PortPreset[] = ["usbC", "usbCPlug", "microUsb", "usbA", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "rj45", "xt30", "xt60", "mt60", "mpx", "dsub9", "powerpole1", "powerpole2", "powerpole3", "powerpole4"];
+export const PORT_PRESET_ORDER: PortPreset[] = ["usbC", "usbCPlug", "microUsb", "usbA", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "rj45", "audioJack35", "rca", "toslink", "button12", "button16", "button19", "button22", "xt30", "xt60", "mt60", "mpx", "dsub9", "powerpole1", "powerpole2", "powerpole3", "powerpole4"];
 export const DEFAULT_PORT_PRESET: PortPreset = "usbC";
 /** How far a new opening reaches through: more than most walls, so it cuts through when placed on one. */
 export const DEFAULT_PORT_DEPTH = 10;
@@ -194,10 +212,13 @@ export function portPresetSize(preset: PortPreset, clearance?: unknown) {
   return { width, height, corner: normalizePortCorner(chosen.corner + extra, width, height, chosen.profile), profile: chosen.profile };
 }
 
+/** What a socket with screw holes is called as a group with them. */
+export const PORT_SCREW_HOLE_GROUP_NAMES: Partial<Record<PortPreset, string>> = { dsub9: "D-Sub 9", toslink: "Toslink" };
+
 /** A preset's screw holes with extra room: wider by twice the clearance, as the opening grows; none for most presets. */
 export function portScrewHoles(preset: PortPreset | null, clearance?: unknown): PortScrewHoles | null {
   const holes = preset ? PORT_PRESETS[preset].screwHoles : undefined;
-  return holes ? { spacing: holes.spacing, diameter: holes.diameter + 2 * normalizePortClearance(clearance) } : null;
+  return holes ? { ...holes, diameter: holes.diameter + 2 * normalizePortClearance(clearance) } : null;
 }
 
 /** The preset this opening matches with its extra room, or null when its size was changed by hand. */

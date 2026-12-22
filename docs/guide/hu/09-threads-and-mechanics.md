@@ -436,6 +436,8 @@ Modellakkukhoz és motorokhoz a listában van {{ui:port.xt30}}, {{ui:port.xt60}}
 
 Az Anderson Powerpole csatlakozókhoz (PP15, PP30 és PP45) a listában {{ui:port.powerpole1}}–{{ui:port.powerpole4}} van: a házak egymás mellé tolva, pólusonként 7,9 mm, helyet hagyva a fecskefarkas nyelveknek, körben kb. 0,25 mm hézaggal - a méretek az Anderson rajzáról.
 
+Hanghoz és a gépház előlapjához a listában van {{ui:port.audioJack35}} és {{ui:port.rca}}: 6,0 és 9,93 mm-es kerek lyuk a panelbe csavarozható aljzatokhoz (M6 és 3/8-32 menet, a Same Sky és a Switchcraft rajzai alapján). A {{ui:port.toslink}} 10 × 8,7 mm, a fal mögötti nyákon ülő Toslink modul orrának (Toshiba TORX147), a közepe fölött 10 mm-rel egy 3,2 mm-es lyukkal az M3-as önmetsző csavarjának; ez a D-Sub lyukaihoz hasonlóan egy csoport vele. A {{ui:port.button12}}–{{ui:port.button22}} a panelre szerelhető nyomógombokhoz a gyártók által megadott kerek lyuk: 12,2, 16,2, 19,2 és 22,3 mm.
+
 Kivágásként érkezik, előre nézve. A {{ui:prop.portDepth}} legyen kicsit nagyobb a fal vastagságánál, told oda, ahol az aljzat a panelen ül, és csoportosítsd a dobozzal. Oldalfalhoz forgasd el 90°-kal a függőleges tengely körül.
 
 ### SBC lapok

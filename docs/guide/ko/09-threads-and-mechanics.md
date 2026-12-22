@@ -434,6 +434,8 @@ PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집�
 
 Anderson Powerpole(PP15, PP30, PP45) 커넥터를 위해 목록에는 극 수에 따른 {{ui:port.powerpole1}}부터 {{ui:port.powerpole4}}까지 제공됩니다. 하우징을 나란히 쌓은 규격으로 극당 7.9 mm에 도브테일 혀 여유분과 사방 약 0.25 mm를 더한 치수입니다(Anderson 도면 기준).
 
+오디오와 케이스 앞판용으로 목록에는 {{ui:port.audioJack35}}와 {{ui:port.rca}}가 있습니다. 나사로 고정하는 패널 잭을 위한 6.0 mm와 9.93 mm 원형 구멍입니다(M6 및 3/8-32 나사, Same Sky와 Switchcraft 도면 기준). {{ui:port.toslink}}는 벽 뒤 기판에 있는 Toslink 모듈의 앞부분을 위한 10 × 8.7 mm(Toshiba TORX147)이며, 가운데에서 10 mm 위에 M3 태핑 나사용 3.2 mm 구멍이 있고 D-Sub의 구멍처럼 함께 그룹이 됩니다. {{ui:port.button12}}부터 {{ui:port.button22}}까지는 제조사가 패널 푸시 버튼에 제시하는 원형 구멍으로 12.2, 16.2, 19.2, 22.3 mm입니다.
+
 포트 개구부는 앞을 바라보는 구멍으로 생성됩니다. {{ui:prop.portDepth}} 값을 케이스 벽 두께보다 조금 길게 설정하고, 보드 위의 단자 위치에 맞춘 뒤 상자와 그룹화하세요. 옆면 벽을 뚫으려면 수직축 기준으로 90° 회전하면 됩니다.
 
 ### SBC 보드
