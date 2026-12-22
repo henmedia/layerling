@@ -12,8 +12,8 @@ function message(source: string, id: string): string {
 }
 
 describe("locked sketch outline hint", () => {
-  it("covers all 27 languages", () => {
-    expect(files).toHaveLength(27);
+  it("covers all 28 languages", () => {
+    expect(files).toHaveLength(28);
   });
 
   for (const file of files) {

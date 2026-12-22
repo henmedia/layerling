@@ -282,7 +282,7 @@ const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters
   ["cm|\\u0441\\u043c|\\u0633\\u0645|\\u339d", 10],
   ["m|\\u043c|\\u0645", 1000],
 ];
-const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0621-\\u064a])`;
+const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0454\\u0456\\u0457\\u0491\\u0621-\\u064a])`;
 // 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d (1 200/4 is twelve hundred, divided)
 const TYPED_NUMBER = "(?:\\d{1,3}(?:\\s\\d{3})+(?!\\d)(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
 const TYPED_VULGAR = "(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]";

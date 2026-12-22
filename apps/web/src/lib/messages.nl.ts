@@ -295,7 +295,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.groupFilesTitle": "Bestanden erin, bestanden eruit",
   "welcome.groupFilesBody": "importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF. Maak van alle ontwerpen een back-up in één bestand.",
   "welcome.groupWayTitle": "Werk op jouw manier",
-  "welcome.groupWayBody": "27 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.",
+  "welcome.groupWayBody": "28 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.",
   "welcome.groupAiTitle": "Bouwen met AI",
   "welcome.groupAiBody": "een AI-assistent zoals Claude, Codex of Antigravity ziet je geopende editor via de MCP-koppeling en bouwt erin terwijl jij meekijkt. Daarvoor heb je een kopie nodig die je zelf draait (npm run dev of het Docker-image); op layerling.com staat de AI-koppeling uit.",
   "welcome.allFeatures": "Alles wat layerling kan",

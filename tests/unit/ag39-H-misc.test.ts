@@ -92,7 +92,7 @@ describe("28.2: the FAQ in every language", () => {
     const english = headings("en");
     // The circle pattern question is the last but one of "Groups, holes and sizes", as in English.
     const languages = readdirSync(guide, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== "en" && readdirSync(join(guide, entry.name)).some((name) => name.startsWith("18-"))).map((entry) => entry.name);
-    expect(languages.length).toBe(26);
+    expect(languages.length).toBe(27);
     for (const language of languages) expect(headings(language), language).toEqual(english);
   });
 });

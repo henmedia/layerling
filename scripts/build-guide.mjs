@@ -123,7 +123,7 @@ const CYRILLIC_TRANSLITERATION = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i",
   й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t",
   у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y",
-  ь: "", э: "e", ю: "yu", я: "ya",
+  ь: "", э: "e", ю: "yu", я: "ya", є: "ye", і: "i", ї: "yi", ґ: "g",
 };
 
 export function slugify(text) {
@@ -133,7 +133,7 @@ export function slugify(text) {
     // Cyrillic is spelled out first - the accent stripping below would take the
     // breve off "й" and leave "и", which would spell "Настройки" as "nastroiki"
     // and move the id a Russian heading already had.
-    .replace(/[а-яё]/g, (letter) => CYRILLIC_TRANSLITERATION[letter] ?? letter)
+    .replace(/[а-яёєіїґ]/g, (letter) => CYRILLIC_TRANSLITERATION[letter] ?? letter)
     // Other accents lose their mark, so Dutch "geïmporteerde" reads "geimporteerde", not "ge-mporteerde".
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/<[^>]*>/g, "")

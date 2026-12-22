@@ -223,7 +223,7 @@ describe("gp2-bau-c fixes", () => {
     }
   });
 
-  it("5. backup ZIP unpackers enforce the expanded size cap with translated messages in all 27 locales", () => {
+  it("5. backup ZIP unpackers enforce the expanded size cap with translated messages in all 28 locales", () => {
     expect(BACKUP_MAX_EXPANDED_BYTES).toBe(2 * 1024 * 1024 * 1024);
     const payload = new Uint8Array(1024);
     const zip = packBackup([
@@ -237,10 +237,10 @@ describe("gp2-bau-c fixes", () => {
     expect(() => unpackCustomShapes(zip, 512)).toThrow(BackupTooLargeError);
     expect(() => unpackBackupSettingsText(zip, 4)).toThrow(BackupTooLargeError);
 
-    // Every one of the 27 message files has notice.backupTooLarge
+    // Every one of the 28 message files has notice.backupTooLarge
     const libDir = path.join(root, "apps/web/src/lib");
     const msgFiles = readdirSync(libDir).filter((file) => /^messages\.[a-z-]+\.ts$/.test(file));
-    expect(msgFiles).toHaveLength(27);
+    expect(msgFiles).toHaveLength(28);
     for (const file of msgFiles) {
       const content = readFileSync(path.join(libDir, file), "utf8");
       expect(content, file).toMatch(/"notice\.backupTooLarge":\s*"[^"]+"/);

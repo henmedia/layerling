@@ -288,7 +288,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Tiedostot sisään, tiedostot ulos",
   "welcome.groupFilesBody": "tuo STL, OBJ, 3MF, STEP, SVG ja DXF ja muuta ladattu verkko tarkaksi kappaleeksi. Vie STL, 3MF ja OBJ väreineen, STEP, SVG, DXF sekä 1:1-piirustus PDF-tiedostona. Varmuuskopioi kaikki suunnitelmat yhteen tiedostoon.",
   "welcome.groupWayTitle": "Oma tapasi työskennellä",
-  "welcome.groupWayBody": "27 kieltä, millimetrit tai tuumat, hiiren painikkeet kuten viipalointiohjelmassasi, 3D-hiiri, tabletti ja kynä, komentohaku (Ctrl+K), omat näppäimet ja oma valintanauha sekä yksinkertainen tila luokille.",
+  "welcome.groupWayBody": "28 kieltä, millimetrit tai tuumat, hiiren painikkeet kuten viipalointiohjelmassasi, 3D-hiiri, tabletti ja kynä, komentohaku (Ctrl+K), omat näppäimet ja oma valintanauha sekä yksinkertainen tila luokille.",
   "welcome.groupAiTitle": "Rakenna tekoälyn kanssa",
   "welcome.groupAiBody": "tekoälyavustaja, kuten Claude, Codex tai Antigravity, näkee avoimen editorisi MCP-rajapinnan kautta ja rakentaa siinä sinun katsellessasi. Tähän tarvitaan itse ajettava kopio (npm run dev tai Docker-image); layerling.com-sivustolla tekoälyyhteys on pois päältä.",
   "welcome.allFeatures": "Kaikki mitä layerling osaa",

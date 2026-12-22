@@ -547,7 +547,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "welcome.groupFilesTitle": "Soubory dovnitř, soubory ven",
   "welcome.groupFilesBody": "importujte STL, OBJ, 3MF, STEP, SVG a DXF a stažené síťové těleso převeďte na přesné těleso. Exportujte STL, 3MF a OBJ s barvami, STEP, SVG, DXF a výkres 1:1 jako PDF. Všechny návrhy zálohujte do jednoho souboru.",
   "welcome.groupWayTitle": "Váš způsob práce",
-  "welcome.groupWayBody": "27 jazyků, milimetry nebo palce, tlačítka myši jako ve vašem slicéru, 3D myš, tablet a pero, vyhledávání příkazů (Ctrl+K), vlastní klávesy a vlastní pás karet a jednoduchý režim pro školní třídy.",
+  "welcome.groupWayBody": "28 jazyků, milimetry nebo palce, tlačítka myši jako ve vašem slicéru, 3D myš, tablet a pero, vyhledávání příkazů (Ctrl+K), vlastní klávesy a vlastní pás karet a jednoduchý režim pro školní třídy.",
   "welcome.groupAiTitle": "Stavějte s AI",
   "welcome.groupAiBody": "asistent AI, například Claude, Codex nebo Antigravity, vidí přes rozhraní MCP váš otevřený editor a staví v něm, zatímco se díváte. K tomu je potřeba vlastní spuštěná kopie (npm run dev nebo obraz Docker); na layerling.com je připojení AI vypnuté.",
   "welcome.allFeatures": "Vše, co layerling umí",

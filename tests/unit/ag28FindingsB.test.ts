@@ -57,9 +57,9 @@ const pdfText = (drawing: ReturnType<typeof generateDrawing>, lang?: string) => 
 const pageTexts = (drawing: ReturnType<typeof generateDrawing>) => drawing.pages.flatMap((page) => page.primitives.flatMap((p) => (p.kind === "text" ? [p.text] : [])));
 
 describe("drawing PDF in languages its fonts cannot write (round 28, finding 6)", () => {
-  it("keeps the sheet's words in every language the PDF can write and falls back to English only for ru, ar, he, th", () => {
+  it("keeps the sheet's words in every language the PDF can write and falls back to English only for ru, uk, ar, he, th", () => {
     const fallback = Object.keys(FILES).filter((path) => drawingLabelsForPdf(labelsOf(path)) === DRAWING_LABELS_EN && language(path) !== "en").map(language).sort();
-    expect(fallback).toEqual(["ar", "he", "ru", "th"]);
+    expect(fallback).toEqual(["ar", "he", "ru", "th", "uk"]);
   });
 
   it("writes Turkish dotless i as i rather than a question mark", () => {

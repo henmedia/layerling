@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "he", "ar", "th", "ko", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "uk", "he", "ar", "th", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -270,6 +270,20 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Выходные данные", privacy: "Политика конфиденциальности" },
     keyNames: { Space: "Пробел", Ctrl: "Ctrl", Shift: "Shift", Delete: "Del", Backspace: "Backspace", Home: "Home", Click: "Щёлчок", RightClick: "Правый клик", MiddleClick: "Средний клик", Drag: "Перетаскивание" },
+    asciiUmlauts: false,
+    complete: true,
+  },
+  uk: {
+    name: "Українська",
+    htmlLang: "uk",
+    numberLocale: "uk-UA",
+    quotes: ["«", "»"],
+    guideDir: "posibnyk",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Вихідні дані", privacy: "Політика конфіденційності" },
+    keyNames: { Space: "Пробіл", Ctrl: "Ctrl", Shift: "Shift", Delete: "Del", Backspace: "Backspace", Home: "Home", Click: "Клік", RightClick: "Правий клік", MiddleClick: "Середній клік", Drag: "Перетягування" },
     asciiUmlauts: false,
     complete: true,
   },

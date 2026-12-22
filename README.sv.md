@@ -47,7 +47,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 - **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
 - **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF.
-- **Ditt sätt att arbeta** – 27 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
+- **Ditt sätt att arbeta** – 28 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
 
 **[Allt layerling kan göra](https://layerling.com/handbok/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
 

@@ -122,6 +122,7 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   "pt-pt": () => import("@/lib/messages.pt-pt").then((module) => module.MESSAGES_PT_PT),
   // Russian is a separate chunk as well: the fork adds it, the author has no Russian.
   ru: () => import("@/lib/messages.ru").then((module) => module.MESSAGES_RU),
+  uk: () => import("@/lib/messages.uk").then((module) => module.MESSAGES_UK),
   ro: () => import("@/lib/messages.ro").then((module) => module.MESSAGES_RO),
   sl: () => import("@/lib/messages.sl").then((module) => module.MESSAGES_SL),
   sv: () => import("@/lib/messages.sv").then((module) => module.MESSAGES_SV),

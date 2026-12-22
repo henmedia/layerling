@@ -296,7 +296,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "导入与导出",
   "welcome.groupFilesBody": "导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。把所有设计备份到一个文件。",
   "welcome.groupWayTitle": "按你的方式工作",
-  "welcome.groupWayBody": "27 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。",
+  "welcome.groupWayBody": "28 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。",
   "welcome.groupAiTitle": "用 AI 建模",
   "welcome.groupAiBody": "Claude、Codex 或 Antigravity 之类的 AI 助手通过 MCP 接口看到你打开的编辑器，并在你的注视下在其中建模。这需要你自己运行的副本（npm run dev 或 Docker 镜像）；在 layerling.com 上，AI 连接是关闭的。",
   "welcome.allFeatures": "layerling 的全部功能",

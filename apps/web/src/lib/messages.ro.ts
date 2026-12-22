@@ -293,7 +293,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "Fișiere care intră și ies",
   "welcome.groupFilesBody": "importă STL, OBJ, 3MF, STEP, SVG și DXF și transformă o plasă descărcată într-un corp exact. Exportă STL, 3MF și OBJ cu culori, STEP, SVG, DXF și un desen la scara 1:1 ca PDF. Fă o copie de siguranță a tuturor proiectelor într-un singur fișier.",
   "welcome.groupWayTitle": "Felul tău de a lucra",
-  "welcome.groupWayBody": "27 de limbi, milimetri sau inci, butoanele mouse-ului ca în slicerul tău, mouse 3D, tabletă și creion, căutare de comenzi (Ctrl+K), taste și panglică proprii, și un mod simplu pentru clasă.",
+  "welcome.groupWayBody": "28 de limbi, milimetri sau inci, butoanele mouse-ului ca în slicerul tău, mouse 3D, tabletă și creion, căutare de comenzi (Ctrl+K), taste și panglică proprii, și un mod simplu pentru clasă.",
   "welcome.groupAiTitle": "Construiește cu IA",
   "welcome.groupAiBody": "un asistent IA precum Claude, Codex sau Antigravity vede editorul tău deschis prin interfața MCP și construiește în el cât timp te uiți. Pentru asta e nevoie de o copie pe care o rulezi tu însuți (npm run dev sau imaginea Docker); pe layerling.com conexiunea cu IA este oprită.",
   "welcome.allFeatures": "Tot ce poate face layerling",

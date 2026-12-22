@@ -64,7 +64,7 @@ function mount(shape: WorkplaneShape) {
   return container;
 }
 
-describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural forms across 27 languages", () => {
+describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural forms across 28 languages", () => {
   it("renders singular wording for a 1-button frame and CLDR few/two wording for 2-4 button frames in ShapeInspector", async () => {
     const oneButtonSettings: PictureFrameSettings = { outline: "arch", artWidth: 85, artHeight: 30, overlap: 10, profileWidth: 35, hangers: "center", turnButtons: "one" };
     expect(pictureFrameTurnLayout(oneButtonSettings).buttons).toHaveLength(1);
@@ -91,8 +91,8 @@ describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural f
     expect(mount(frame(fourButtons)).textContent ?? "").toContain("4 vrtljivi zapahi");
   });
 
-  it("defines pictureFrame.turnButtonsHintOne in all 27 languages with valid placeholders and CLDR variants", () => {
-    expect(LANGUAGES).toHaveLength(27);
+  it("defines pictureFrame.turnButtonsHintOne in all 28 languages with valid placeholders and CLDR variants", () => {
+    expect(LANGUAGES).toHaveLength(28);
     const values = { reach: "7.5 mm" };
     for (const language of LANGUAGES) {
       const catalogue = catalogueOf(language)!;

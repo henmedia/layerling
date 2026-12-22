@@ -47,7 +47,7 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 - **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
 - **Bestanden erin, bestanden eruit** – importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF.
-- **Werk op jouw manier** – 27 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.
+- **Werk op jouw manier** – 28 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.
 
 **[Alles wat layerling kan](https://layerling.com/handleiding/alles-in-een-oogopslag.html)** – de volledige lijst, met elke optie, in de handleiding.
 

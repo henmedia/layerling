@@ -41,7 +41,7 @@ function mount(element: ReturnType<typeof createElement>) {
   return container;
 }
 
-describe("Audit gp25-04: BackupLostDialog singular and plural wording across all 27 languages", () => {
+describe("Audit gp25-04: BackupLostDialog singular and plural wording across all 28 languages", () => {
   it("renders the singular sentence for 1 design and keeps the plural sentence for 2+ designs", async () => {
     await setLanguage("en", false);
     const single = mount(createElement(BackupLostDialog, { names: ["Bracket"], onAnswer: () => {} }));
@@ -61,8 +61,8 @@ describe("Audit gp25-04: BackupLostDialog singular and plural wording across all
     expect(multiDe.textContent).toContain("2 zeigen auf ihrer Karte Formen, aber dieser Browser hat ihren Inhalt nicht mehr. Die Sicherung enthielte sie als leere Entwürfe:");
   });
 
-  it("defines backupLost.bodyOne with valid placeholders in all 27 languages and selects distinct singular vs plural text", () => {
-    expect(LANGUAGES).toHaveLength(27);
+  it("defines backupLost.bodyOne with valid placeholders in all 28 languages and selects distinct singular vs plural text", () => {
+    expect(LANGUAGES).toHaveLength(28);
     for (const language of LANGUAGES) {
       const catalogue = catalogueOf(language)!;
       expect(catalogue, language).toBeDefined();

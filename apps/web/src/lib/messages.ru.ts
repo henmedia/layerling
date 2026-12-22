@@ -311,7 +311,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "Файлы внутрь, файлы наружу",
   "welcome.groupFilesBody": "импортируйте STL, OBJ, 3MF, STEP, SVG и DXF, а скачанную сетку превращайте в точное тело. Экспортируйте STL, 3MF и OBJ с цветами, STEP, SVG, DXF и чертёж 1:1 в виде PDF. Все проекты сохраняйте в один файл.",
   "welcome.groupWayTitle": "Ваш способ работы",
-  "welcome.groupWayBody": "27 языков, миллиметры или дюймы, кнопки мыши как в вашем слайсере, 3D-мышь, планшет и стилус, поиск команд (Ctrl+K), свои клавиши и своя лента, а также простой режим для школьных классов.",
+  "welcome.groupWayBody": "28 языков, миллиметры или дюймы, кнопки мыши как в вашем слайсере, 3D-мышь, планшет и стилус, поиск команд (Ctrl+K), свои клавиши и своя лента, а также простой режим для школьных классов.",
   "welcome.groupAiTitle": "Стройте с ИИ",
   "welcome.groupAiBody": "ИИ-ассистент, например Claude, Codex или Antigravity, видит через интерфейс MCP ваш открытый редактор и строит в нём, пока вы наблюдаете. Для этого нужна копия, которую вы запускаете сами (npm run dev или образ Docker); на layerling.com подключение ИИ отключено.",
   "welcome.allFeatures": "Всё, что умеет layerling",

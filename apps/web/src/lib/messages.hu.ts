@@ -294,7 +294,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Fájlok be, fájlok ki",
   "welcome.groupFilesBody": "importálj STL, OBJ, 3MF, STEP, SVG és DXF fájlokat, a letöltött hálót pedig alakítsd pontos testté. Exportálj STL, 3MF és OBJ fájlokat színekkel, STEP-et, SVG-t, DXF-et és 1:1 rajzot PDF-ként. Az összes tervet mentsd el egyetlen fájlba.",
   "welcome.groupWayTitle": "A te munkamódod",
-  "welcome.groupWayBody": "27 nyelv, milliméter vagy hüvelyk, egérgombok, mint a szeletelődben, 3D egér, táblagép és toll, parancskereső (Ctrl+K), saját billentyűk és saját szalag, valamint egyszerű mód osztályok számára.",
+  "welcome.groupWayBody": "28 nyelv, milliméter vagy hüvelyk, egérgombok, mint a szeletelődben, 3D egér, táblagép és toll, parancskereső (Ctrl+K), saját billentyűk és saját szalag, valamint egyszerű mód osztályok számára.",
   "welcome.groupAiTitle": "Építs MI-vel",
   "welcome.groupAiBody": "egy MI-asszisztens, például a Claude, a Codex vagy az Antigravity az MCP-felületen át látja a megnyitott szerkesztődet, és épít benne, miközben te nézed. Ehhez egy általad futtatott példány kell (npm run dev vagy a Docker-kép); a layerling.com-on az MI-kapcsolat ki van kapcsolva.",
   "welcome.allFeatures": "Minden, amire a layerling képes",

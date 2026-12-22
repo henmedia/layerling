@@ -18,12 +18,12 @@ describe("audit gp3-05: third-pass guide, FAQ, and What's-new regressions", () =
     expect(deSectorLine).toContain("{{ui:prop.sides}}");
   });
 
-  it("matches the split dovetail auto-swap rule in FAQ chapter 18 across all 27 languages", () => {
+  it("matches the split dovetail auto-swap rule in FAQ chapter 18 across all 28 languages", () => {
     const langDirs = readdirSync(GUIDE, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== "images" && entry.name !== "scenes")
       .map((entry) => entry.name)
       .sort();
-    expect(langDirs.length).toBe(27);
+    expect(langDirs.length).toBe(28);
 
     for (const lang of langDirs) {
       const ch05Name = readdirSync(join(GUIDE, lang)).find((f) => f.startsWith("05-") && f.endsWith(".md"));

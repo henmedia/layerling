@@ -288,7 +288,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "가져오기와 내보내기",
   "welcome.groupFilesBody": "STL, OBJ, 3MF, STEP, SVG, DXF를 가져오고, 내려받은 메시를 정밀한 바디로 바꿉니다. STL, 3MF, OBJ는 색상과 함께, 그 밖에 STEP, SVG, DXF와 1:1 도면(PDF)을 내보낼 수 있습니다. 모든 디자인을 하나의 파일로 백업합니다.",
   "welcome.groupWayTitle": "나에게 맞는 작업 방식",
-  "welcome.groupWayBody": "27개 언어, 밀리미터 또는 인치, 슬라이서와 같은 마우스 버튼, 3D 마우스, 태블릿과 펜, 명령 검색(Ctrl+K), 직접 정하는 단축키와 리본, 수업용 간편 모드.",
+  "welcome.groupWayBody": "28개 언어, 밀리미터 또는 인치, 슬라이서와 같은 마우스 버튼, 3D 마우스, 태블릿과 펜, 명령 검색(Ctrl+K), 직접 정하는 단축키와 리본, 수업용 간편 모드.",
   "welcome.groupAiTitle": "AI와 함께 설계하기",
   "welcome.groupAiBody": "Claude, Codex, Antigravity 같은 AI 어시스턴트가 MCP 인터페이스를 통해 열려 있는 편집기를 보고, 사용자가 지켜보는 동안 그 안에서 작업합니다. 직접 실행하는 사본(npm run dev 또는 Docker 이미지)이 필요하며, layerling.com에서는 AI 연결이 꺼져 있습니다.",
   "welcome.allFeatures": "layerling이 할 수 있는 모든 것",

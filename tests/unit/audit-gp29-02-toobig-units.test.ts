@@ -100,10 +100,10 @@ describe("Audit gp29-02: energyChain.tooBig unit formatting", () => {
     expect(imperialAlert?.textContent).not.toContain(" mm");
   });
 
-  it("uses {unit} placeholder instead of hardcoded mm in all 27 message files", () => {
+  it("uses {unit} placeholder instead of hardcoded mm in all 28 message files", () => {
     const dir = join(process.cwd(), "apps/web/src/lib");
     const files = readdirSync(dir).filter((name) => /^messages\.[a-z-]+\.ts$/.test(name));
-    expect(files.length).toBe(27);
+    expect(files.length).toBe(28);
     for (const file of files) {
       const content = readFileSync(join(dir, file), "utf8");
       const match = content.match(/"energyChain\.tooBig"\s*:\s*"((?:[^"\\]|\\.)*)"/);

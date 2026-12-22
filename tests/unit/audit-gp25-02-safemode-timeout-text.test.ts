@@ -285,10 +285,10 @@ describe("Audit gp25-02 (c): SafeModeScreen shows unanswered-storage notice on o
     expect(host.textContent).not.toContain(MESSAGES_EN["crash.backupMissing"]);
   });
 
-  it("defines crash.backupUnanswered in all 27 languages without placeholders, stray bidi marks, or untranslated English", () => {
+  it("defines crash.backupUnanswered in all 28 languages without placeholders, stray bidi marks, or untranslated English", () => {
     const enText = (MESSAGES_EN as Record<string, string>)[unansweredKey];
     expect(enText).toBeTruthy();
-    expect(LANGUAGES).toHaveLength(27);
+    expect(LANGUAGES).toHaveLength(28);
 
     for (const lang of LANGUAGES) {
       const cat = catalogueOf(lang);

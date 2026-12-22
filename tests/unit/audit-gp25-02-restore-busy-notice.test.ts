@@ -49,11 +49,11 @@ describe("Audit gp25-02 (b): notice when a second backup restore starts while on
     expect(guardSlice).toContain("return;");
   });
 
-  it("defines notice.restoreBackupRunning in all 27 languages without placeholders, stray bidi marks, or untranslated English", () => {
+  it("defines notice.restoreBackupRunning in all 28 languages without placeholders, stray bidi marks, or untranslated English", () => {
     const key = "notice.restoreBackupRunning";
     const enText = (MESSAGES_EN as Record<string, string>)[key];
     expect(enText).toBeTruthy();
-    expect(LANGUAGES).toHaveLength(27);
+    expect(LANGUAGES).toHaveLength(28);
 
     for (const lang of LANGUAGES) {
       const cat = catalogueOf(lang);

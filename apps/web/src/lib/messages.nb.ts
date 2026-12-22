@@ -288,7 +288,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Filer inn, filer ut",
   "welcome.groupFilesBody": "importer STL, OBJ, 3MF, STEP, SVG og DXF, og gjør et nedlastet nett om til et eksakt legeme. Eksporter STL, 3MF og OBJ med farger, STEP, SVG, DXF og en tegning i 1:1 som PDF. Sikkerhetskopier alle design i én fil.",
   "welcome.groupWayTitle": "Din måte å jobbe på",
-  "welcome.groupWayBody": "27 språk, millimeter eller tommer, museknapper som i slicereren din, 3D-mus, nettbrett og penn, kommandosøk (Ctrl+K), egne taster og eget verktøybånd og en enkel modus for undervisning.",
+  "welcome.groupWayBody": "28 språk, millimeter eller tommer, museknapper som i slicereren din, 3D-mus, nettbrett og penn, kommandosøk (Ctrl+K), egne taster og eget verktøybånd og en enkel modus for undervisning.",
   "welcome.groupAiTitle": "Bygg med KI",
   "welcome.groupAiBody": "en KI-assistent som Claude, Codex eller Antigravity ser den åpne editoren din gjennom MCP-grensesnittet og bygger i den mens du ser på. Det krever en kopi du kjører selv (npm run dev eller Docker-imaget); på layerling.com er KI-tilkoblingen slått av.",
   "welcome.allFeatures": "Alt layerling kan gjøre",

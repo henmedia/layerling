@@ -19,10 +19,10 @@ function readMessageValue(language: string, key: string): string {
   return match[1];
 }
 
-describe("audit gp24-15: notice.storageBroken localizes Export -> LYL across all 27 languages", () => {
+describe("audit gp24-15: notice.storageBroken localizes Export -> LYL across all 28 languages", () => {
   it("never leaves untranslated English 'Export → LYL' where editor.export is localized, and keeps required cues", () => {
     const languages = allMessageLanguages();
-    expect(languages).toHaveLength(27);
+    expect(languages).toHaveLength(28);
 
     const failures: string[] = [];
     for (const language of languages) {

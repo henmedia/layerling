@@ -288,7 +288,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Fail masuk, fail keluar",
   "welcome.groupFilesBody": "import STL, OBJ, 3MF, STEP, SVG dan DXF, dan tukarkan jejaring yang dimuat turun menjadi badan tepat. Eksport STL, 3MF dan OBJ dengan warna, STEP, SVG, DXF, dan lukisan 1:1 sebagai PDF. Sandarkan semua reka bentuk ke dalam satu fail.",
   "welcome.groupWayTitle": "Cara anda bekerja",
-  "welcome.groupWayBody": "27 bahasa, milimeter atau inci, butang tetikus seperti penghiris anda, tetikus 3D, tablet dan pen, carian arahan (Ctrl+K), kekunci dan reben anda sendiri, serta mod ringkas untuk kelas.",
+  "welcome.groupWayBody": "28 bahasa, milimeter atau inci, butang tetikus seperti penghiris anda, tetikus 3D, tablet dan pen, carian arahan (Ctrl+K), kekunci dan reben anda sendiri, serta mod ringkas untuk kelas.",
   "welcome.groupAiTitle": "Bina dengan AI",
   "welcome.groupAiBody": "pembantu AI seperti Claude, Codex atau Antigravity melihat editor anda yang terbuka melalui antara muka MCP dan membina di dalamnya semasa anda menonton. Ini memerlukan salinan yang anda jalankan sendiri (npm run dev atau imej Docker); pada layerling.com, sambungan AI dimatikan.",
   "welcome.allFeatures": "Segala yang boleh dilakukan layerling",

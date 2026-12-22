@@ -2,12 +2,12 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-describe("Audit gp30-07: chapter 03 lists energyChain in Systems across all 27 languages", () => {
+describe("Audit gp30-07: chapter 03 lists energyChain in Systems across all 28 languages", () => {
   it("mentions {{ui:shape.energyChain}} on the {{ui:library.section.systems}} overview line in every guide language", () => {
     const locales = readdirSync("docs/guide")
       .filter((entry) => entry !== "images" && statSync(path.join("docs/guide", entry)).isDirectory())
       .sort();
-    expect(locales).toHaveLength(27);
+    expect(locales).toHaveLength(28);
 
     const missing: string[] = [];
     for (const locale of locales) {

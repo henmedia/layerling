@@ -288,7 +288,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "นำไฟล์เข้า ส่งไฟล์ออก",
   "welcome.groupFilesBody": "นำเข้า STL, OBJ, 3MF, STEP, SVG และ DXF และแปลงเมชที่ดาวน์โหลดมาเป็นชิ้นงานที่แม่นยำ ส่งออก STL, 3MF และ OBJ พร้อมสี รวมถึง STEP, SVG, DXF และแบบ 1:1 เป็น PDF สำรองข้อมูลดีไซน์ทั้งหมดไว้ในไฟล์เดียว",
   "welcome.groupWayTitle": "วิธีทำงานของคุณ",
-  "welcome.groupWayBody": "27 ภาษา มิลลิเมตรหรือนิ้ว ปุ่มเมาส์แบบเดียวกับโปรแกรมสไลซ์ของคุณ เมาส์ 3D แท็บเล็ตและปากกา การค้นหาคำสั่ง (Ctrl+K) ปุ่มลัดและริบบอนของคุณเอง และโหมดง่ายสำหรับห้องเรียน",
+  "welcome.groupWayBody": "28 ภาษา มิลลิเมตรหรือนิ้ว ปุ่มเมาส์แบบเดียวกับโปรแกรมสไลซ์ของคุณ เมาส์ 3D แท็บเล็ตและปากกา การค้นหาคำสั่ง (Ctrl+K) ปุ่มลัดและริบบอนของคุณเอง และโหมดง่ายสำหรับห้องเรียน",
   "welcome.groupAiTitle": "สร้างด้วย AI",
   "welcome.groupAiBody": "ผู้ช่วย AI อย่าง Claude, Codex หรือ Antigravity มองเห็นตัวแก้ไขที่คุณเปิดอยู่ผ่านอินเทอร์เฟซ MCP และสร้างงานในนั้นขณะที่คุณดู ต้องใช้ layerling ที่คุณรันเอง (npm run dev หรืออิมเมจ Docker) ส่วนบน layerling.com การเชื่อมต่อ AI ปิดอยู่",
   "welcome.allFeatures": "ทุกอย่างที่ layerling ทำได้",

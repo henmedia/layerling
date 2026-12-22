@@ -287,7 +287,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "Datoteke noter, datoteke ven",
   "welcome.groupFilesBody": "uvozi STL, OBJ, 3MF, STEP, SVG in DXF, preneseno mrežo pa spremeni v natančno telo. Izvozi STL, 3MF in OBJ z barvami, STEP, SVG, DXF ter risbo 1:1 kot PDF. Vse načrte shrani v eno datoteko.",
   "welcome.groupWayTitle": "Tvoj način dela",
-  "welcome.groupWayBody": "27 jezikov, milimetri ali palci, tipke miške kot v tvojem slicerju, 3D miška, tablica in pisalo, iskanje ukazov (Ctrl+K), lastne tipke in lasten trak ter preprost način za šolske razrede.",
+  "welcome.groupWayBody": "28 jezikov, milimetri ali palci, tipke miške kot v tvojem slicerju, 3D miška, tablica in pisalo, iskanje ukazov (Ctrl+K), lastne tipke in lasten trak ter preprost način za šolske razrede.",
   "welcome.groupAiTitle": "Gradi z umetno inteligenco",
   "welcome.groupAiBody": "pomočnik z umetno inteligenco, na primer Claude, Codex ali Antigravity, prek vmesnika MCP vidi tvoj odprti urejevalnik in v njem gradi, medtem ko ti gledaš. Za to je potrebna kopija, ki jo poganjaš sam (npm run dev ali slika Docker); na layerling.com je povezava z umetno inteligenco izklopljena.",
   "welcome.allFeatures": "Vse, kar layerling zna",

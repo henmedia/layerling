@@ -314,7 +314,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "ملفات تدخل وملفات تخرج",
   "welcome.groupFilesBody": "استورد STL وOBJ و3MF وSTEP وSVG وDXF، وحوّل شبكة نزّلتها إلى جسم دقيق. صدّر STL و3MF وOBJ بالألوان، وSTEP وSVG وDXF، ورسمًا بمقياس 1:1 بصيغة PDF. انسخ احتياطيًا كل التصاميم في ملف واحد.",
   "welcome.groupWayTitle": "طريقتك في العمل",
-  "welcome.groupWayBody": "27 لغة، وملّيمترات أو بوصات، وأزرار فأرة مثل برنامج التقطيع لديك، وفأرة ثلاثية الأبعاد، وجهاز لوحي وقلم، وبحث عن الأوامر (Ctrl+K)، ومفاتيح وشريط أدوات من اختيارك، ووضع مبسّط للصفوف الدراسية.",
+  "welcome.groupWayBody": "28 لغة، وملّيمترات أو بوصات، وأزرار فأرة مثل برنامج التقطيع لديك، وفأرة ثلاثية الأبعاد، وجهاز لوحي وقلم، وبحث عن الأوامر (Ctrl+K)، ومفاتيح وشريط أدوات من اختيارك، ووضع مبسّط للصفوف الدراسية.",
   "welcome.groupAiTitle": "ابنِ بالذكاء الاصطناعي",
   "welcome.groupAiBody": "يرى مساعد ذكاء اصطناعي مثل Claude أو Codex أو Antigravity المحرر المفتوح لديك عبر واجهة MCP ويبني فيه وأنت تشاهد. يتطلب ذلك نسخة تشغّلها بنفسك (npm run dev أو صورة Docker)؛ وعلى layerling.com يكون اتصال الذكاء الاصطناعي متوقفًا.",
   "welcome.allFeatures": "كل ما يستطيع layerling فعله",

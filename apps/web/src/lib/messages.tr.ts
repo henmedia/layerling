@@ -288,7 +288,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Dosya al, dosya ver",
   "welcome.groupFilesBody": "STL, OBJ, 3MF, STEP, SVG ve DXF içe aktar, indirdiğin bir ağı kesin bir gövdeye çevir. STL, 3MF ve OBJ'yi renklerle, STEP, SVG, DXF ve 1:1 çizimi PDF olarak dışa aktar. Tüm tasarımlarını tek dosyada yedekle.",
   "welcome.groupWayTitle": "Senin çalışma tarzın",
-  "welcome.groupWayBody": "27 dil, milimetre veya inç, dilimleyicin gibi fare düğmeleri, 3D fare, tablet ve kalem, komut arama (Ctrl+K), kendi tuşların ve şeridin, bir de sınıflar için basit mod.",
+  "welcome.groupWayBody": "28 dil, milimetre veya inç, dilimleyicin gibi fare düğmeleri, 3D fare, tablet ve kalem, komut arama (Ctrl+K), kendi tuşların ve şeridin, bir de sınıflar için basit mod.",
   "welcome.groupAiTitle": "Yapay zekâyla tasarla",
   "welcome.groupAiBody": "Claude, Codex veya Antigravity gibi bir yapay zekâ asistanı açık editörünü MCP arayüzü üzerinden görür ve sen izlerken onda tasarlar. Bunun için kendi çalıştırdığın bir kopya gerekir (npm run dev veya Docker imajı); layerling.com'da yapay zekâ bağlantısı kapalıdır.",
   "welcome.allFeatures": "layerling'in yapabildiği her şey",

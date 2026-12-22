@@ -1918,7 +1918,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Filer ind, filer ud",
   "welcome.groupFilesBody": "importér STL, OBJ, 3MF, STEP, SVG og DXF, og gør et downloadet mesh til et præcist legeme. Eksportér STL, 3MF og OBJ med farver, STEP, SVG, DXF og en tegning i 1:1 som PDF. Sikkerhedskopiér alle designs i én fil.",
   "welcome.groupWayTitle": "Din måde at arbejde på",
-  "welcome.groupWayBody": "27 sprog, millimeter eller tommer, musknapper som i din slicer, 3D-mus, tablet og pen, kommandosøgning (Ctrl+K), egne taster og dit eget bånd samt en enkel tilstand til undervisning.",
+  "welcome.groupWayBody": "28 sprog, millimeter eller tommer, musknapper som i din slicer, 3D-mus, tablet og pen, kommandosøgning (Ctrl+K), egne taster og dit eget bånd samt en enkel tilstand til undervisning.",
   "welcome.groupAiTitle": "Byg med AI",
   "welcome.groupAiBody": "en AI-assistent som Claude, Codex eller Antigravity ser din åbne editor gennem MCP-grænsefladen og bygger i den, mens du kigger med. Det kræver en kopi, du selv kører (npm run dev eller Docker-imaget); på layerling.com er AI-forbindelsen slået fra.",
   "welcome.allFeatures": "Alt hvad layerling kan",

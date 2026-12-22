@@ -309,7 +309,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "Pliki do środka, pliki na zewnątrz",
   "welcome.groupFilesBody": "importuj STL, OBJ, 3MF, STEP, SVG i DXF, a pobraną siatkę zamień w dokładną bryłę. Eksportuj STL, 3MF i OBJ z kolorami, STEP, SVG, DXF oraz rysunek 1:1 jako PDF. Wszystkie projekty zapisuj w jednym pliku kopii zapasowej.",
   "welcome.groupWayTitle": "Twój sposób pracy",
-  "welcome.groupWayBody": "27 języków, milimetry lub cale, przyciski myszy jak w Twoim slicerze, mysz 3D, tablet i rysik, wyszukiwanie poleceń (Ctrl+K), własne klawisze i własna wstążka oraz prosty tryb dla klas szkolnych.",
+  "welcome.groupWayBody": "28 języków, milimetry lub cale, przyciski myszy jak w Twoim slicerze, mysz 3D, tablet i rysik, wyszukiwanie poleceń (Ctrl+K), własne klawisze i własna wstążka oraz prosty tryb dla klas szkolnych.",
   "welcome.groupAiTitle": "Buduj z AI",
   "welcome.groupAiBody": "asystent AI, taki jak Claude, Codex czy Antigravity, widzi przez interfejs MCP Twój otwarty edytor i buduje w nim, a Ty patrzysz. Potrzebna do tego własnoręcznie uruchomiona kopia (npm run dev albo obraz Docker); na layerling.com połączenie z AI jest wyłączone.",
   "welcome.allFeatures": "Wszystko, co potrafi layerling",

@@ -1,6 +1,6 @@
 # Translating layerling
 
-layerling speaks all twenty-seven of its languages in full: Arabic, Brazilian and European Portuguese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Romanian, Russian, Simplified and Traditional Chinese, Slovenian, Spanish, Swedish, Thai and Turkish (`npm run i18n:status` shows the status of each). Further languages are welcome (see the
+layerling speaks all twenty-eight of its languages in full: Arabic, Brazilian and European Portuguese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Romanian, Russian, Simplified and Traditional Chinese, Slovenian, Spanish, Swedish, Thai, Turkish and Ukrainian (`npm run i18n:status` shows the status of each). Further languages are welcome (see the
 [discussion](https://github.com/henmedia/layerling/discussions/141)); this page is how to add one. You do not have to
 finish it in one go: a language may start with a few hundred sentences and one chapter of the guide, and everything
 it does not have yet shows in English.

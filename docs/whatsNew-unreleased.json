@@ -320,5 +320,25 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "topic": {
+      "en": "Languages",
+      "de": "Sprachen",
+      "da": "Sprog"
+    },
+    "title": {
+      "en": "layerling speaks Ukrainian",
+      "de": "layerling spricht Ukrainisch",
+      "da": "layerling taler ukrainsk"
+    },
+    "body": {
+      "en": "Українська is in the language menu: the whole interface, the user guide and the support page. No native speaker has read it yet, so tell us if a word sounds wrong.",
+      "de": "Українська steht im Sprachmenü: die ganze Oberfläche, die Anleitung und die Spendenseite. Noch hat niemand mit Ukrainisch als Muttersprache sie gelesen; sag uns, wenn ein Wort schief klingt.",
+      "da": "Українська står i sprogmenuen: hele brugerfladen, vejledningen og støttesiden. Ingen med ukrainsk som modersmål har læst den endnu, så sig til, hvis et ord lyder forkert."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]

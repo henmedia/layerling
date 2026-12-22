@@ -288,7 +288,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "Ficheiros que entram e saem",
   "welcome.groupFilesBody": "importa STL, OBJ, 3MF, STEP, SVG e DXF, e transforma uma malha descarregada num sólido exato. Exporta STL, 3MF e OBJ com cores, STEP, SVG, DXF e um desenho à escala 1:1 em PDF. Faz uma cópia de segurança de todos os projetos num único ficheiro.",
   "welcome.groupWayTitle": "O teu modo de trabalhar",
-  "welcome.groupWayBody": "27 idiomas, milímetros ou polegadas, botões do rato como no teu slicer, rato 3D, tablet e caneta, pesquisa de comandos (Ctrl+K), teclas e friso próprios, e um modo simples para aulas.",
+  "welcome.groupWayBody": "28 idiomas, milímetros ou polegadas, botões do rato como no teu slicer, rato 3D, tablet e caneta, pesquisa de comandos (Ctrl+K), teclas e friso próprios, e um modo simples para aulas.",
   "welcome.groupAiTitle": "Construir com IA",
   "welcome.groupAiBody": "um assistente de IA como o Claude, o Codex ou o Antigravity vê o teu editor aberto através da interface MCP e constrói nele enquanto acompanhas. Para isso é preciso uma cópia que executes tu próprio (npm run dev ou a imagem Docker); em layerling.com a ligação à IA está desativada.",
   "welcome.allFeatures": "Tudo o que o layerling pode fazer",

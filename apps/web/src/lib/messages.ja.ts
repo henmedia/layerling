@@ -296,7 +296,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "welcome.groupFilesTitle": "読みこみと書き出し",
   "welcome.groupFilesBody": "STL、OBJ、3MF、STEP、SVG、DXFを読みこみ、ダウンロードしたメッシュを正確なボディに変えます。STL、3MF、OBJは色付きで、さらにSTEP、SVG、DXF、そして原寸（1:1）の図面をPDFでエクスポートできます。すべてのデザインを1つのファイルにバックアップできます。",
   "welcome.groupWayTitle": "あなたのやり方で",
-  "welcome.groupWayBody": "27の言語、ミリメートルまたはインチ、スライサーと同じマウスボタン、3Dマウス、タブレットとペン、コマンド検索（Ctrl+K）、自分のキーとリボン、授業向けのかんたんモード。",
+  "welcome.groupWayBody": "28の言語、ミリメートルまたはインチ、スライサーと同じマウスボタン、3Dマウス、タブレットとペン、コマンド検索（Ctrl+K）、自分のキーとリボン、授業向けのかんたんモード。",
   "welcome.groupAiTitle": "AIと一緒に作る",
   "welcome.groupAiBody": "Claude、Codex、AntigravityなどのAIアシスタントが、MCPインターフェースを通じて開いているエディターを見て、あなたが見ている前でその中で作ります。自分で動かすコピー（npm runD、またはDockerイメージ）が必要で、layerling.comではAI接続はオフです。",
   "welcome.allFeatures": "layerlingでできることのすべて",

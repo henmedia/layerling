@@ -296,7 +296,7 @@ export const MESSAGES_EN = {
   "welcome.groupFilesTitle": "Files in, files out",
   "welcome.groupFilesBody": "import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF. Back up all designs into one file.",
   "welcome.groupWayTitle": "Your way of working",
-  "welcome.groupWayBody": "27 languages, millimetres or inches, mouse buttons like your slicer, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.",
+  "welcome.groupWayBody": "28 languages, millimetres or inches, mouse buttons like your slicer, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.",
   "welcome.groupAiTitle": "Build with AI",
   "welcome.groupAiBody": "an AI assistant such as Claude, Codex or Antigravity sees your open editor through the MCP interface and builds in it while you watch. That needs a copy you run yourself (npm run dev, or the Docker image); on layerling.com the AI connection is off.",
   "welcome.allFeatures": "Everything layerling can do",

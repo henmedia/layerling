@@ -308,7 +308,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.groupFilesTitle": "קבצים פנימה, קבצים החוצה",
   "welcome.groupFilesBody": "מייבאים STL, OBJ, 3MF, STEP, SVG ו-DXF, והופכים רשת שהורדתם לגוף מדויק. מייצאים STL, 3MF ו-OBJ עם צבעים, STEP, SVG, DXF ושרטוט בקנה מידה 1:1 כ-PDF. מגבים את כל העיצובים בקובץ אחד.",
   "welcome.groupWayTitle": "דרך העבודה שלכם",
-  "welcome.groupWayBody": "27 שפות, מילימטרים או אינצ'ים, לחצני עכבר כמו בתוכנת החיתוך שלכם, עכבר תלת-ממדי, טאבלט ועט, חיפוש פקודות (Ctrl+K), מקשים ורצועת כלים משלכם, ומצב פשוט לכיתות.",
+  "welcome.groupWayBody": "28 שפות, מילימטרים או אינצ'ים, לחצני עכבר כמו בתוכנת החיתוך שלכם, עכבר תלת-ממדי, טאבלט ועט, חיפוש פקודות (Ctrl+K), מקשים ורצועת כלים משלכם, ומצב פשוט לכיתות.",
   "welcome.groupAiTitle": "בונים עם בינה מלאכותית",
   "welcome.groupAiBody": "עוזר בינה מלאכותית כמו Claude, Codex או Antigravity רואה את העורך הפתוח שלכם דרך ממשק MCP ובונה בו בזמן שאתם צופים. לשם כך צריך עותק שמריצים בעצמכם (npm run dev או תמונת Docker); ב-layerling.com החיבור לבינה מלאכותית כבוי.",
   "welcome.allFeatures": "כל מה ש-layerling יודע לעשות",

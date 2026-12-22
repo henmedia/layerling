@@ -295,7 +295,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "welcome.groupFilesTitle": "Dateien rein, Dateien raus",
   "welcome.groupFilesBody": "STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren. Alle Entwürfe in einer Datei sichern.",
   "welcome.groupWayTitle": "Deine Arbeitsweise",
-  "welcome.groupWayBody": "27 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.",
+  "welcome.groupWayBody": "28 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.",
   "welcome.groupAiTitle": "Mit KI bauen",
   "welcome.groupAiBody": "ein KI-Assistent wie Claude, Codex oder Antigravity sieht über die MCP-Schnittstelle deinen offenen Editor und baut darin, während du zuschaust. Dafür braucht es eine Kopie, die du selbst betreibst (npm run dev oder das Docker-Image); auf layerling.com ist die KI-Anbindung aus.",
   "welcome.allFeatures": "Alles, was layerling kann",
