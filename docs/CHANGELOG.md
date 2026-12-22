@@ -66,6 +66,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
 
+- **Whole-project check, thirty-first pass, part 3 (Snap peg and snap lock):** Turned snap pegs and Nordic Hooks with a snap lock keep their lowest point when a setting is changed over MCP or in the properties; "Keep proportions" no longer stretches a snap peg; new snap pegs and hooks with a snap lock start in their right size also with saved defaults; and the hook's stored size follows its plate, arm and clearance.
+
 - **Whole-project check, thirty-first pass, part 6 (Shortcuts, cards and guide):** The keyboard shortcuts list names preview and presentation in the sketch group too; the guide describes the memory bar in the chapter on the history and Alt and drag as a copy in the table of sketch keys, in all 27 languages; the translated READMEs name liblouis and its licence; and two What's new cards use the names the editor shows.
 
 - **Whole-project check, thirtieth pass, part 9 (Lid and frame leftovers):** Make a lid: the window says at once when the gasket settings give a ring too thin to print, and two doors leave an opening right through the box open when it lies on the line where the doors meet; a picture frame for two pictures, with hangers or with turn buttons no longer keeps an early shape from before the geometry kernel had loaded.
