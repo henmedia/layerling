@@ -840,7 +840,7 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
     const prisms = textBackPrisms(brep, shape, glyphs[0].profile!, 0, shape.height);
     if ("skip" in prisms) return prisms;
     const whole = prisms.solids.length > 1 ? fuseBodies(brep, prisms.solids) : prisms.solids[0];
-    return whole ? { solid: whole } : { skip: "the text on the back could not be built" };
+    return whole ? cutTagLayer(brep, shape, glyphs[0].profile!, whole, []) : { skip: "the text on the back could not be built" };
   }
   const solids: BrepSolid[] = [];
   for (const { profile } of glyphs) {
@@ -860,21 +860,29 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
     if ("skip" in pocket) return pocket;
     cuts.push(...pocket.solids);
   }
-  if (shape.textBack) {
+  // A layer too thin for any depth has no text sunk into it (tagBack.ts).
+  if (shape.textBack && shape.textBack.depth > 0) {
     const depth = shape.textBack.depth;
     const back = textBackPrisms(brep, shape, host, -0.01, depth + 0.01);
     if ("skip" in back) return back;
     cuts.push(...back.solids);
   }
+  return cutTagLayer(brep, shape, host, fused, cuts);
+}
+
+/** `body` less `cuts` and the tag's cable channel, which also runs through the fill of the back text. */
+function cutTagLayer(brep: Brep, shape: WorkplaneShape, host: CadModifierProfilePart, body: BrepSolid, cuts: BrepSolid[]): BuildOutcome {
   const cable = shape.textCurved || shape.textVertical ? null : normalizeTagCable(shape.textCable);
   if (cable) {
     const channel = buildPlacedBody(brep, host, (kernel) => tagCableChannelSolid(kernel, shape, cable), "cable channel");
     if ("skip" in channel) return channel;
     cuts.push(channel.solid);
   }
-  if (!cuts.length) return { solid: fused };
-  const cut = cutBodies(brep, fused, cuts);
-  return cut ? { solid: cut } : { skip: "the name tag layer could not be cut" };
+  if (!cuts.length) return { solid: body };
+  const cut = cutBodies(brep, body, cuts);
+  if (!cut) return { skip: "the name tag layer could not be cut" };
+  // A pocket as wide and as deep as the layer leaves nothing of it: no empty body goes into the file.
+  return brep.getSolids(cut).length ? { solid: cut } : { skip: "nothing is left of this name tag layer" };
 }
 
 type CutterOutcome = { solids: BrepSolid[] } | { skip: string };

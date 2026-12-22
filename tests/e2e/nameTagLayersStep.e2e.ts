@@ -136,6 +136,25 @@ describe("name tag layers in a STEP file", () => {
     expect(Math.abs(whole - fused)).toBeLessThan(2);
   });
 
+  it("cuts the cable channel through the back text's fill, and takes no depth for none", async () => {
+    await expectAllLayers(tag({ back: { ...back, fill: "#ff0000" }, more: { textCable: { diameter: 4, grip: 1, play: 0.2 } } }));
+    const [thin] = tag({ back }).slice(-1);
+    const flat = { ...thin, textBack: { ...thin.textBack!, depth: 0 } };
+    const faces = async (shape: WorkplaneShape) => {
+      const imported = await brepApi.importSTEP((await exportShapesToStep([shape])).blob);
+      if (!imported.ok) throw new Error(String(imported.error.message));
+      return brepApi.getFaces(imported.value).length;
+    };
+    expect(await faces(flat)).toBe(await faces({ ...flat, textBack: undefined }));
+  });
+
+  it("writes no empty body for a layer the pocket takes away whole", async () => {
+    const same = [DEFAULT_TEXT_LAYERS[0], { ...DEFAULT_TEXT_LAYERS[0], color: "#ff0000" }, DEFAULT_TEXT_LAYERS[2]];
+    const layers = tag({ layers: same, flush: { depth: 0.8 } });
+    const result = await exportShapesToStep(layers);
+    expect(result.skipped.map((entry) => entry.reason)).toEqual(["nothing is left of this name tag layer"]);
+  });
+
   it("keeps the pocket in place on a turned and mirrored tag", async () => {
     const layers = tag({ flush: { depth: 0.8 } }).map((layer) => ({ ...layer, x: 20, z: -7, rotation: 35, rotationX: 90, mirrorX: true }));
     await expectAllLayers(layers);
