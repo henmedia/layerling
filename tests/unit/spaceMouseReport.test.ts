@@ -136,7 +136,7 @@ describe("the 3D mouse report (#2257)", () => {
 
   it("measures turns as angles", () => {
     expect(turnBetween([0, 0, 0, 1], [0, Math.sin(Math.PI / 8), 0, Math.cos(Math.PI / 8)])).toBeCloseTo(45, 6);
-    expect(summarizeSpaceMouseRecording({ calls: [], callsDropped: 0, frames: [], samples: [] }, 0).turnDegPerSecond).toBe(0);
+    expect(summarizeSpaceMouseRecording({ calls: [], callsDropped: 0, frames: [], framesDropped: 0, samples: [] }, 0).turnDegPerSecond).toBe(0);
   });
 });
 

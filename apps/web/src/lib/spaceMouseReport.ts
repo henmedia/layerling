@@ -13,6 +13,11 @@ import { useSyncExternalStore } from "react";
 export const SPACE_MOUSE_REPORT_SECONDS = 10;
 /** Calls 3DxWare made, kept at most: about 15 a frame for ten seconds. */
 const CALL_LIMIT = 12_000;
+/** Steps 3DxWare sent, kept at most: far above one a frame for ten seconds. */
+const FRAME_LIMIT = 12_000;
+/** The longest text and the longest list kept of a call's value: a matrix has 16 numbers, a command's id is short. */
+const TEXT_LIMIT = 200;
+const LIST_LIMIT = 64;
 
 /** A turn in degrees and a move in millimetres. */
 export type SpaceMouseStep = { deg: number; mm: number };
@@ -37,6 +42,7 @@ type Recording = {
   calls: Array<[number, SpaceMouseCallKind, string, unknown]>;
   callsDropped: number;
   frames: SpaceMouseDriverFrame[];
+  framesDropped: number;
   /** The 3D view's camera, once per drawn frame: time, milliseconds since the frame before, its turn and its move since then. */
   samples: Array<[number, number, number, number]>;
   last: { t: number; quaternion: [number, number, number, number]; position: [number, number, number] } | null;
@@ -87,6 +93,7 @@ export type SpaceMouseRecordingData = {
   calls: Recording["calls"];
   callsDropped: number;
   frames: SpaceMouseDriverFrame[];
+  framesDropped: number;
   samples: Recording["samples"];
 };
 
@@ -116,7 +123,7 @@ export function startSpaceMouseReport(seconds = SPACE_MOUSE_REPORT_SECONDS, read
   if (stopTimer !== null) clearTimeout(stopTimer);
   if (tickTimer !== null) clearInterval(tickTimer);
   const started = now();
-  recording = { started, until: started + seconds * 1000, calls: [], callsDropped: 0, frames: [], samples: [], last: null, readSetup, setupAtStart: readSafely(readSetup) };
+  recording = { started, until: started + seconds * 1000, calls: [], callsDropped: 0, frames: [], framesDropped: 0, samples: [], last: null, readSetup, setupAtStart: readSafely(readSetup) };
   setState({ recording: true, secondsLeft: seconds, result: null });
   tickTimer = setInterval(() => {
     if (!recording) return;
@@ -133,7 +140,7 @@ export function stopSpaceMouseReport() {
   const done = recording;
   recording = null;
   if (!done) return;
-  const data: SpaceMouseRecordingData = { calls: done.calls, callsDropped: done.callsDropped, frames: done.frames, samples: done.samples };
+  const data: SpaceMouseRecordingData = { calls: done.calls, callsDropped: done.callsDropped, frames: done.frames, framesDropped: done.framesDropped, samples: done.samples };
   const result = { summary: summarizeSpaceMouseRecording(data, (now() - done.started) / 1000), data, setup: null };
   setState({ recording: false, secondsLeft: 0, result });
   void Promise.all([readSafely(done.readSetup), done.setupAtStart]).then(([atEnd, atStart]) => {
@@ -150,12 +157,16 @@ export function noteSpaceMouseDriverCall(kind: SpaceMouseCallKind, property: str
     recording.callsDropped += 1;
     return;
   }
-  recording.calls.push([round(now() - recording.started, 1), kind, property, shortValue(value)]);
+  recording.calls.push([round(now() - recording.started, 1), kind, shortText(property), shortValue(value)]);
 }
 
 /** One step 3DxWare asked of the 3D view (navlibCamera.ts), its time filled in here. */
 export function noteSpaceMouseDriverFrame(frame: Omit<SpaceMouseDriverFrame, "t">) {
   if (!recording) return;
+  if (recording.frames.length >= FRAME_LIMIT) {
+    recording.framesDropped += 1;
+    return;
+  }
   recording.frames.push({
     t: round(now() - recording.started, 1),
     readFirst: frame.readFirst,
@@ -207,7 +218,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
     moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,
     fastestTurnDegPerSecond: round(fastestTurn, 2),
     fastestMoveMmPerSecond: round(fastestMove, 2),
-    driverFrames: data.frames.length,
+    driverFrames: data.frames.length + data.framesDropped,
     driverFramesReadFirst: data.frames.filter((frame) => frame.readFirst).length,
   };
 }
@@ -251,9 +262,23 @@ function roundStep(step: SpaceMouseStep): SpaceMouseStep {
   return { deg: round(step.deg, 4), mm: round(step.mm, 4) };
 }
 
-/** Numbers to a thousandth, so the file stays short enough to attach. */
+const shortText = (text: string) => (text.length > TEXT_LIMIT ? `${text.slice(0, TEXT_LIMIT)}…` : text);
+
+/**
+ * Numbers to a thousandth, so the file stays short enough to attach. 3DxWare's values are numbers, texts, switches and
+ * plain lists of them; anything longer or nested is cut, so nothing it sends can swell the file or stop its answer.
+ */
 function shortValue(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return shortEntry(value);
+  if (Array.isArray(value)) {
+    const entries = value.slice(0, LIST_LIMIT).map(shortEntry);
+    return value.length > LIST_LIMIT ? [...entries, "…"] : entries;
+  }
+  return Object.fromEntries(Object.entries(value).slice(0, LIST_LIMIT).map(([key, entry]) => [shortText(key), shortEntry(entry)]));
+}
+
+function shortEntry(value: unknown): unknown {
   if (typeof value === "number") return round(value);
-  if (Array.isArray(value)) return value.map(shortValue);
-  return value;
+  if (typeof value === "string") return shortText(value);
+  return value !== null && typeof value === "object" ? "…" : value;
 }
