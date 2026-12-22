@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Section view: the View cut stays put while orbiting, Move with the camera, and keys for the cut (PR #2973, quadcom):** With **Axes from: View** the cut drifted while the view was orbited, with the mouse and with a 3D mouse: the Position knob moved by itself and after a while the cut left the design. It now turns about the middle of the design, and the slider keeps the same range from every side. **Move with the camera**, a new switch that is off to begin with, keeps the cut at its distance in front of the camera, as Blender does, so zooming in cuts deeper. While a cut is on, **[** and **]** move it 1 mm back or deeper (Shift: 10 mm), and so does Alt with the mouse wheel. MCP: `moveWithCamera` on `layerling_set_section_view`. Guide chapter 2.
+
 - **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now, and below the arrow where the view has no room above; while a point is dragged only its coordinates show.
 
 - **STEP export: name tags with a flat inlay or text on the back are complete:** Layers with the pocket for the layer above, the layer with text on its underside and the coloured fill of that text had no exact CAD body and were left out of the STEP file. They are in it now, as exact bodies.

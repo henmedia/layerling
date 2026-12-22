@@ -118,6 +118,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 - 平面が横切る軸を選びます：位置の入力欄と同じく X（幅）、Y（奥行き）、または Z（高さ）です。平面はデザインのまん中から始まります。
 - {{ui:camera.sectionOrientation}}は、これらの軸が何にしたがうかを決めます。{{ui:camera.sectionOrientationWorld}}はデザインの軸を使います。{{ui:camera.sectionOrientationWorkplane}}は作業平面の軸を使います：Z は作業平面に平行に切り、X と Y はそれに直角になり、位置は作業平面の原点から数えます。かたむいた面の上に作業平面があるときは、その面に平行に切ることができ、作業平面を動かすといっしょに切断面も動きます。{{ui:camera.sectionOrientationView}}は平面を画面のほうへ向けます：手前にあるものをかくし、スライダーで視線の奥へと平面を押しこむので、たとえば奥にうもれたパーツに届いてクリックしたいときに使えます。ビューを回すと切り口もいっしょに回り、ズームやビューの移動ではそのままの位置に残ります。{{ui:camera.sectionFollowView}}をオフにすると、切り口を動かさずに止めたまま、切り口を横から見られます。
+- {{ui:camera.sectionFollowView}}の下にある{{ui:camera.sectionMoveWithCamera}}（はじめはオフ）は、Blender のように断面を動かします。カメラの前の距離を保つので、ズームインすると深く切れ、位置はその距離です。断面がオンの間は、`[` / `]` キーで 1 mm 手前または奥に動かせます（[[Shift]] で 10 mm）。[[Alt]] を押しながらマウスホイールを回しても同じで、パネルが開いていても閉じていても使えます。ペイントブラシを使っている間は、キーはブラシに使われます。
 - {{ui:camera.sectionCoarse}}はデザイン全体にわたって平面を動かし、{{ui:camera.sectionFine}}はいまある位置の前後を 0.1 mm 単位で少しずつ動かします。位置の数値は直接入力することもできます。
 - 位置の横にある{{ui:camera.sectionTop}}と{{ui:camera.sectionBottom}}は、選択しているもの（何も選択していないときはデザイン全体）の上はし、または下はしのすぐ内側に平面を置きます。たとえば、ふちのちょうどその場所で測りたいときに便利です。X と Y、そして視点の軸を使っているときは、{{ui:camera.sectionMax}}と{{ui:camera.sectionMin}}と表示されます。
 - 軸の横にあるボタンは切り口の反対側を見せます。{{ui:camera.sectionReset}}は平面をまん中にもどし、{{ui:camera.sectionShowPlane}}は青い平面をかくします。
