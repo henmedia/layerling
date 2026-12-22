@@ -92,7 +92,7 @@
     },
     "body": {
       "en": "With the cut facing the screen, turning the view no longer makes the cut drift away or the slider knob move by itself.\n\nNew: Move with the camera keeps the cut in front of the camera, so zooming in cuts deeper. The keys [ and ] move any cut by 1 mm (Shift: 10 mm), and so does Alt with the mouse wheel.",
-      "de": "Steht der Schnitt zum Bildschirm, wandert er beim Drehen der Ansicht nicht mehr weg, und der Reglerknopf bewegt sich nicht mehr von selbst.\n\nNeu: Mit der Kamera bewegen hält den Schnitt vor der Kamera, Heranzoomen schneidet also tiefer. Die Tasten [ und ] verschieben jeden Schnitt um 1 mm (mit Umschalt 10 mm), ebenso Alt mit dem Mausrad.",
+      "de": "Steht der Schnitt zum Bildschirm, wandert er beim Drehen der Ansicht nicht mehr weg, und der Reglerknopf bewegt sich nicht mehr von selbst.\n\nNeu: Mit der Kamera bewegen hält den Schnitt vor der Kamera, Heranzoomen schneidet also tiefer. Die Tasten [ und ] verschieben jeden Schnitt um 1 mm (mit Umschalt oder { und } 10 mm), ebenso Alt mit dem Mausrad.",
       "da": "Når snittet vender mod skærmen, glider det ikke længere væk, mens du drejer visningen, og skyderens knop flytter sig ikke af sig selv.\n\nNyt: Flyt med kameraet bliver snittet foran kameraet, så når du zoomer ind, skærer det dybere. Tasterne [ og ] flytter ethvert snit 1 mm (med Shift 10 mm), og det samme gør Alt med musehjulet."
     },
     "guide": {

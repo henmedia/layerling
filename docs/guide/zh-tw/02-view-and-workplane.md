@@ -118,7 +118,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 - 選擇平面橫跨的軸：X（寬度）、Y（深度）或 Z（高度），與位置欄位中的相同。平面會從設計中央開始。
 - {{ui:camera.sectionOrientation}} 設定這些軸要跟隨什麼。{{ui:camera.sectionOrientationWorld}} 採用設計的座標軸。{{ui:camera.sectionOrientationWorkplane}} 採用工作平面的座標軸：此時 Z 平行於它切割，X 與 Y 則與它垂直，位置從其原點起算。工作平面位於斜面時，你就平行於該面切割，移動工作平面時切口也會跟著移動。{{ui:camera.sectionOrientationView}} 會將平面轉向螢幕：它會移除前方遮擋的部分，滑桿則沿你的視線將平面往設計深處推，例如為了搆到埋在裡面的零件並點擊它。轉動檢視時，切口會跟著轉動；縮放和平移檢視不會移動它。關閉 {{ui:camera.sectionFollowView}} 可讓切口保持不動，從側面查看剖切面。
-- 位於{{ui:camera.sectionFollowView}}下方的{{ui:camera.sectionMoveWithCamera}}（起初關閉）像 Blender 那樣移動剖切：剖切與相機保持距離，所以拉近時切得更深，位置就是這個距離。剖切開啟時，按 `[` / `]` 鍵可將它後退或深入 1 公釐（[[Shift]]：10 公釐），按住 [[Alt]] 滾動滑鼠滾輪效果相同，面板開啟或關閉都可以；使用油漆刷時，這些按鍵歸刷子使用。
+- 位於{{ui:camera.sectionFollowView}}下方的{{ui:camera.sectionMoveWithCamera}}（起初關閉）像 Blender 那樣移動剖切：剖切與相機保持距離，所以拉近時切得更深，位置就是這個距離。剖切開啟時，按 `[` / `]` 鍵可將它後退或深入 1 公釐（[[Shift]] / `{` `}`：10 公釐），按住 [[Alt]] 滾動滑鼠滾輪效果相同，面板開啟或關閉都可以；使用油漆刷時，這些按鍵歸刷子使用。
 - {{ui:camera.sectionCoarse}} 讓平面橫跨整個設計移動，{{ui:camera.sectionFine}} 則讓它在目前位置兩側小幅移動，以十分之一公釐為單位。也可以直接輸入位置。
 - 位置旁的 {{ui:camera.sectionTop}} 和 {{ui:camera.sectionBottom}} 會把剖切面放在所選物件頂部或底部的稍內側（未選取時為整個設計），例如用來正好在邊緣處測量。在 X 和 Y 上以及使用視圖的軸時，它們顯示為 {{ui:camera.sectionMax}} 和 {{ui:camera.sectionMin}}。
 - 座標軸旁的按鈕會切換到切口的另一側，{{ui:camera.sectionReset}} 將平面放回中央，{{ui:camera.sectionShowPlane}} 則隱藏藍色平面。

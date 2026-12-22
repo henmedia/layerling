@@ -9094,6 +9094,12 @@ html[data-theme="dark"] .panel-grip:hover {
   gap: 4px;
 }
 
+.section-popover-axis-row.section-view-options {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .section-cut-face-row .section-axis-buttons {
   flex: none;
 }
