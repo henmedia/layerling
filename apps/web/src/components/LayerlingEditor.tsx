@@ -20131,6 +20131,7 @@ export function LayerlingEditor({
       toolInsertCreateRunRef.current += 1;
       toolInsertAbortRef.current?.abort();
       toolInsertAbortRef.current = null;
+      setToolInsertEditId(null);
     }
   }, [toolInsertPanelOpen]);
   useEffect(() => () => {
@@ -20193,6 +20194,7 @@ export function LayerlingEditor({
   const updateToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
     const current = toolInsertEditId ? shapesRef.current.find((shape) => shape.id === toolInsertEditId) : undefined;
     if (!current || !toolInsertOf(current)) throw new Error(t("toolInsert.editGone"));
+    if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++toolInsertCreateRunRef.current;
@@ -20211,17 +20213,18 @@ export function LayerlingEditor({
     if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
-    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"));
+    if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"))) return;
     setToolInsertPanelOpen(false);
     return next.id;
   }, [commitShapes, toolInsertEditId]);
 
   // The insert the window is open for, as it was made; null for a new one.
   const toolInsertEditing = useMemo(() => {
-    if (!toolInsertEditId) return null;
+    if (!toolInsertPanelOpen || !toolInsertEditId) return null;
     const record = toolInsertOf(shapes.find((shape) => shape.id === toolInsertEditId));
     return record ? { id: toolInsertEditId, record } : null;
-  }, [shapes, toolInsertEditId]);
+  }, [shapes, toolInsertEditId, toolInsertPanelOpen]);
 
   // The tool insert card in the properties panel: "Change settings" opens the window again for the selected insert.
   const toolInsertControls = useMemo(() => {
@@ -31770,12 +31773,12 @@ export function LayerlingEditor({
       {toolInsertPanelOpen && !historyViewState ? (
         <ToolInsertPanel
           // A new window for another insert, so nothing of the last one is left in it.
-          key={toolInsertEditing?.id ?? "new"}
+          key={toolInsertEditId ?? "new"}
           workspace={workspaceSettings}
           projectId={projectId ?? null}
           editing={toolInsertEditing}
           onClose={() => setToolInsertPanelOpen(false)}
-          onCreate={toolInsertEditing ? updateToolInsert : createToolInsert}
+          onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
         />
       ) : null}
       {topPanel ? (

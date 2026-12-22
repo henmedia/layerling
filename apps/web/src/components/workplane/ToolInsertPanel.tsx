@@ -683,7 +683,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {sizeNote ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-size">{sizeNote}</small> : null}
         {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
         <button className="icon-tag-ok" type="button" disabled={!ready} data-testid="tool-insert-ok" onClick={() => void create()}>
-          {busy && (source || keptPockets) ? t("toolInsert.building") : editing ? t("toolInsert.update") : t("toolInsert.ok")}
+          {busy && (source || keptPockets) ? t("toolInsert.building") : start ? t("toolInsert.update") : t("toolInsert.ok")}
         </button>
       </div>
       </>)}
