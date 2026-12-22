@@ -180,5 +180,15 @@ describe("a socket's group with its screw holes keeps the opening's settings", (
     const size = portPresetSize("button22");
     const alone = changedPortOfScrewHoleGroup(deeperStill, { width: size.width, size: size.width, height: size.height, cornerFillet: size.corner, portProfile: size.profile })!;
     expect(alone.id).toBe(group.id);
+    expect(alone.name).toBe("Optical out");
+  });
+
+  it("stays hidden with its parts shown inside, keeps the group's own formulas, and a solid one is no opening", () => {
+    const group = { ...portWithScrewHolesGroup(port("toslink"))!, hidden: true, formulas: { x: "5*2", depth: "10+2" } };
+    const changed = changedPortOfScrewHoleGroup(group, { depth: 14 })!;
+    expect(changed.hidden).toBe(true);
+    expect(changed.groupedShapes!.every((part) => !part.hidden)).toBe(true);
+    expect(changed.formulas).toEqual({ x: "5*2" });
+    expect(portOfScrewHoleGroup({ ...group, hole: false })).toBeNull();
   });
 });

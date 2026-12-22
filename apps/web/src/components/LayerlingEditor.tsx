@@ -17922,24 +17922,22 @@ export function LayerlingEditor({
     const port = selectedShapes.length === 1 ? shapesRef.current.find((shape) => shape.id === selectedShape?.id) : undefined;
     if (!port || bodyLocked(port)) return;
     // The socket's group (D-Sub 9, Toslink) selected: its panel shows the opening's settings (#2950), and a change
-    // builds it again - with the new socket's screw holes, or as the opening alone.
-    if (port.kind !== "port") {
-      const changed = changedPortOfScrewHoleGroup(port, patch);
-      if (!changed) return;
-      const next = shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape));
-      // While a value is dragged or typed it is one step to undo, written when it ends, as with updateShape.
-      if (projectInteractionActiveRef.current) {
-        interactionHistoryChangedRef.current = true;
-        shapesRef.current = next;
-        setShapes(next);
-        return;
-      }
-      commitShapes(next, changed.id);
+    // builds it again - with the new socket's screw holes, or as the opening alone. An opening that just left its
+    // group during a drag, its panel not yet redrawn, takes the next value here too. Either way it keeps its id,
+    // so the selection, a note on it and a slider being dragged stay on it.
+    const opening = port.kind === "port" ? canonicalizeShape({ ...port, ...patch }) : null;
+    const group = opening ? portWithScrewHolesGroup(opening) : null;
+    const changed = !opening ? changedPortOfScrewHoleGroup(port, patch) : group ? canonicalizeShape({ ...group, id: port.id }) : opening;
+    if (!changed) return;
+    const next = shapesRef.current.map((shape) => (shape.id === port.id ? changed : shape));
+    // While a value is dragged or typed it is one step to undo, written when it ends, as with updateShape.
+    if (projectInteractionActiveRef.current) {
+      interactionHistoryChangedRef.current = true;
+      shapesRef.current = next;
+      setShapes(next);
       return;
     }
-    const group = portWithScrewHolesGroup(canonicalizeShape({ ...port, ...patch }));
-    if (!group) return;
-    commitShapes(shapesRef.current.map((shape) => (shape.id === port.id ? group : shape)), group.id, t("status.portScrewHolesAdded"));
+    commitShapes(next, changed.id, group ? t("status.portScrewHolesAdded") : undefined);
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
@@ -22278,6 +22276,9 @@ export function LayerlingEditor({
         // Merkmalsfeld: Seitenzahl, Kegelradien, Zahnrad, Gewinde, Feder,
         // Beschriftung. Was die Art gar nicht kennt, faellt dabei weg.
         const shapeParams = target.kind === "thread" ? mcpThreadSizeParams(params, threadSettings(target).profile, threadSettings(target).taper, threadStandardSize(threadSettings(target))) : params;
+        if ((params.portClearance !== undefined || params.portProfile !== undefined) && portOfScrewHoleGroup(target)) {
+          throw new Error("This port opening is grouped with its screw holes: ungroup it first (ungroup_objects), then change portClearance or portProfile on the opening.");
+        }
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];

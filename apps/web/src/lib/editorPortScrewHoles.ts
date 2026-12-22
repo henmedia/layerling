@@ -70,13 +70,14 @@ export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | 
  * The opening inside a socket's group with its screw holes (a D-Sub 9 or a Toslink as the socket list
  * makes it), where it stands: its panel shows the opening's settings, so the socket can be changed as
  * on any other opening. Null for anything else - a group changed so that its parts no longer are the
- * socket's opening and its holes, a locked one, or a bundle.
+ * socket's opening and its holes, a locked one, one made solid, or a bundle.
  */
 export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): WorkplaneShape | null {
   // An opening and its one or two screw holes: two or three parts, nothing else.
   const count = group?.groupedShapes?.length ?? 0;
-  if (!group || count < 2 || count > 3 || group.locked || (group.groupOperation ?? "group") !== "group") return null;
-  const parts = restoreGroupedChildren(group);
+  if (!group || count < 2 || count > 3 || group.locked || !group.hole || (group.groupOperation ?? "group") !== "group") return null;
+  // Opened as if shown: a hidden group hands its flag to every part, and the new group would keep the opening hidden.
+  const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
   const [port, ...rest] = parts;
   if (!port || port.kind !== "port" || !port.hole || rest.some((part) => part.kind !== "port" || !part.hole)) return null;
   const holes = portScrewHoleShapes(port);
@@ -86,18 +87,29 @@ export function portOfScrewHoleGroup(group: WorkplaneShape | null | undefined): 
   return matches ? port : null;
 }
 
+/** The settings of an opening: a formula the group holds under one of these names meant the group's own measure. */
+const PORT_SETTING_FIELDS = new Set(["width", "height", "depth", "portCorner", "portClearance"]);
+
 /**
  * The opening of a socket's group changed in its panel: as a group again with the new socket's screw
  * holes, or the opening alone when the socket has none (or its size was changed by hand). It stays the
- * same object (its id), so the selection and a slider being dragged stay on it, and a group renamed by
- * hand keeps its name as long as the socket stays.
+ * same object (its id), so the selection and a slider being dragged stay on it; its colour, its being
+ * hidden, its other formulas and a name given by hand stay too.
  */
 export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape | null {
   const port = portOfScrewHoleGroup(group);
   if (!port) return null;
   const next = canonicalizeShape({ ...port, ...patch, hole: true });
   const regrouped = portWithScrewHolesGroup(next);
-  if (!regrouped) return canonicalizeShape({ ...next, id: group.id, color: group.color });
-  const name = portPresetOf(next).preset === portPresetOf(port).preset ? group.name : regrouped.name;
-  return canonicalizeShape({ ...regrouped, id: group.id, name, color: group.color });
+  const oldPreset = portPresetOf(port).preset;
+  const named = group.name !== (oldPreset ? PORT_SCREW_HOLE_GROUP_NAMES[oldPreset] : undefined);
+  const formulas = Object.entries(group.formulas ?? {}).filter(([field]) => !PORT_SETTING_FIELDS.has(field));
+  return canonicalizeShape({
+    ...(regrouped ?? next),
+    id: group.id,
+    color: group.color,
+    hidden: group.hidden,
+    name: named ? group.name : (regrouped ?? next).name,
+    formulas: formulas.length ? Object.fromEntries(formulas) : undefined,
+  });
 }
