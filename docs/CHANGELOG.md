@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, thirty-second pass, part 1 (adapter and hollowing):** Hollow for bodies the CAD kernel gives up on keeps the wall you set where a leaning side bends inward between two levels (it could be a quarter thinner there), and an adapter that cannot be made no longer leaves memory behind.
+
 - **Whole-project check, thirty-second pass, part 2 (U channel and port openings):** A Toslink opening mirrored top to bottom has its screw hole on the right side again; an opening with a name or formulas of its own keeps them when it gets a D-Sub 9 or Toslink socket; the lid of a U channel fits its channel again after a group round it was stretched or mirrored and then ungrouped, and it stays linked to its channel when the channel or both were grouped, also in a copy.
 
 - **Whole-project check, thirty-second pass, part 4 (arrow):** An arrow in a group that was resized is the same arrow in the STEP file and after ungrouping (its shaft and head kept their old size), scaling by a percentage scales its shaft and head too, and a curved arrow stretched into an oval comes back as that oval from Save as default.
