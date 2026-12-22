@@ -12035,7 +12035,7 @@ export function WorkplaneViewport({
     const forward = state.camera.getWorldDirection(new THREE.Vector3());
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(state.camera.quaternion);
     // Measured from the middle of the design, not from the point the view turns about: zooming to the pointer moves
-    // that point, and an orbit then swung the cut round it, out of the design (Adrian, 2026-12-22). Moving with the
+    // that point, and an orbit then swung the cut round it, out of the design. Moving with the
     // camera, from the camera itself: the offset is then the cut's distance in front of it, as in Blender.
     const { x, y, z } = withCamera ? state.camera.position : sectionDesignMiddle(shapesRef.current) ?? state.controls.target;
     return sectionFrameFromView({ x, y, z }, { x: forward.x, y: forward.y, z: forward.z }, { x: right.x, y: right.y, z: right.z });
@@ -12113,7 +12113,7 @@ export function WorkplaneViewport({
     };
   }, [sectionFollowsView]);
 
-  // Moving with the camera or staying in the design (Adrian, 2026-12-22): the cut stays where it is at the switch, only
+  // Moving with the camera or staying in the design: the cut stays where it is at the switch, only
   // what its position counts from changes.
   const handleSectionMoveWithCamera = useCallback((moveWithCamera: boolean) => {
     const prev = sectionSettingsRef.current;
@@ -12126,7 +12126,7 @@ export function WorkplaneViewport({
   }, []);
 
   // [ and ] move the cut a step deeper or back while it is on, Shift ten steps; Alt and the wheel over the view do the
-  // same, the wheel up deeper as zooming in is (Adrian, 2026-12-22). The panel need not be open. The paint brush keeps
+  // same, the wheel up deeper as zooming in is. The panel need not be open. The paint brush keeps
   // [ and ] while it is out.
   useEffect(() => {
     const active = () => {

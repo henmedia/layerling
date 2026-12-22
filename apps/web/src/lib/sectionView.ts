@@ -56,7 +56,7 @@ export type SectionPlaneSettings = {
   followView?: boolean;
   /**
    * On the view, turning with it: the cut keeps its distance from the camera and moves with it, as Blender's clipping
-   * does, so zooming in cuts deeper (Adrian, 2026-12-22). The offset is then that distance. Absent or false: the cut
+   * does, so zooming in cuts deeper. The offset is then that distance. Absent or false: the cut
    * stays in the design, turning about its middle.
    */
   moveWithCamera?: boolean;
@@ -240,7 +240,7 @@ export function getSectionExtent(shapes: WorkplaneShape[], axis: SectionPlaneAxi
 
 /**
  * The middle of the shown design, a world point: the box around every shown shape as it is turned. A cut facing the
- * screen turns about it, not about the point the view turns about (Adrian, 2026-12-22): zooming to the pointer moves
+ * screen turns about it, not about the point the view turns about: zooming to the pointer moves
  * that point, and the cut then swung round a spot far from the design as the view was orbited, until it left the
  * design altogether. Null without shown shapes.
  */
@@ -256,7 +256,7 @@ export function sectionDesignMiddle(shapes: WorkplaneShape[]): Vec | null {
 /**
  * The slider's range for a cut facing the screen: the ball round the design's middle that holds every shown shape,
  * so it stays the same whichever way the view looks. The range along the view direction changed with every step of
- * an orbit, and the slider's knob slid along under the same position (Adrian, 2026-12-22).
+ * an orbit, and the slider's knob slid along under the same position.
  */
 export function sectionViewBounds(shapes: WorkplaneShape[], axis: SectionPlaneAxis, frame: SectionFrame): SectionBounds {
   const shown = shapes.filter((shape) => !shape.hidden);
@@ -298,7 +298,7 @@ export const SECTION_DEPTH_STEP_MM = 1;
 
 /**
  * The offset one step deeper (`direction` 1: more of the design is cut away) or shallower (-1), from the keys [ and ]
- * or Alt and the wheel (Adrian, 2026-12-22). The kept side is where the axis points, or the other way when flipped.
+ * or Alt and the wheel. The kept side is where the axis points, or the other way when flipped.
  */
 export function sectionOffsetStepped(settings: Pick<SectionPlaneSettings, "offset" | "flipped">, direction: 1 | -1, millimetres = SECTION_DEPTH_STEP_MM): number {
   const next = settings.offset + direction * (settings.flipped ? -1 : 1) * millimetres;

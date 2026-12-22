@@ -12,7 +12,7 @@ import {
 } from "@/lib/sectionView";
 import type { WorkplaneShape } from "@/types/layerling";
 
-// A cut facing the screen (the section view's View) stays put while the view is orbited (Adrian, 2026-12-22): it
+// A cut facing the screen (the section view's View) stays put while the view is orbited: it
 // turns about the middle of the design, not the point the view turns about, and the slider's range does not change
 // with the direction, so neither the position nor the knob moves.
 
@@ -77,7 +77,7 @@ describe("the section view facing the screen", () => {
     expect(sectionBoundsFor(SHAPES, settings, 200, 200)).toEqual(getSectionBounds(SHAPES, "x", 200, 200, null));
   });
 
-  // Moving with the camera (Adrian, 2026-12-22): Blender's way, the cut keeps its distance in front of the camera.
+  // Moving with the camera: Blender's way, the cut keeps its distance in front of the camera.
   it("moving with the camera, keeps the cut's distance in front of it, so zooming in cuts deeper", () => {
     const camera = { x: 0, y: 40, z: 200 };
     const frame = viewFrame(camera, 0);
