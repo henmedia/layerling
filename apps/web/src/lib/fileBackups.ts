@@ -244,22 +244,23 @@ async function storedHandles(): Promise<Array<{ key: string; handle: ComparableH
   }
 }
 
-/** The group of a file's backups; a new one is made, and its handle kept, the first time. */
-async function groupKeyForFile(handle: ComparableHandle | null, fileName: string | null): Promise<string> {
-  if (!handle) return `name:${fileName ?? ""}`;
+/**
+ * The group a file's backups belong to, found by its handle. `compared` are the handles looked at: the comparing cannot
+ * be done inside a transaction (it waits for the browser), so keepInBrowser asks again when another tab or another save
+ * has added one since. A new group's handle is kept together with its first backup, never before it: until then nothing
+ * stands for it, and clearing away the files no backup stands for would take it (pruneOrphanedFileHandles).
+ */
+type FileGroup = { key: string; handle: ComparableHandle | null; compared: ReadonlySet<string> };
+
+async function groupForFile(handle: ComparableHandle | null, fileName: string | null): Promise<FileGroup> {
+  const compared = new Set<string>();
+  if (!handle) return { key: `name:${fileName ?? ""}`, handle: null, compared };
   for (const entry of await storedHandles()) {
-    if (await sameEntry(entry.handle, handle)) return entry.key;
+    compared.add(entry.key);
+    if (await sameEntry(entry.handle, handle)) return { key: entry.key, handle, compared };
   }
   // crypto.randomUUID and crypto.subtle are missing on a plain-http address in the LAN (Antigravity round 25).
-  const key = `file:${createLocalId("group")}`;
-  try {
-    await transact([HANDLES], "readwrite", (transaction) => {
-      transaction.objectStore(HANDLES).put(handle, key);
-    });
-  } catch {
-    // A handle that cannot be kept only means the next opening of the file starts a group of its own.
-  }
-  return key;
+  return { key: `file:${createLocalId("group")}`, handle, compared };
 }
 
 /** The group key of a file, without making one: null when this file has no backups yet. */
@@ -353,9 +354,10 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
   if (input.bytes.byteLength === 0) return { backup: null, folder: "none" };
   const at = input.at ?? new Date();
   const fileName = input.fileName ?? null;
-  const groupKey = input.kind === "overwrite"
-    ? await groupKeyForFile((input.fileHandle as ComparableHandle | null | undefined) ?? null, fileName)
-    : snapshotGroupKey(input.projectId ?? "");
+  const group: FileGroup = input.kind === "overwrite"
+    ? await groupForFile((input.fileHandle as ComparableHandle | null | undefined) ?? null, fileName)
+    : { key: snapshotGroupKey(input.projectId ?? ""), handle: null, compared: new Set() };
+  const groupKey = group.key;
   // The design, not the bytes: a save writes a new picture and time even when nothing else changed.
   const hash = await sha256Hex(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? await designContentOffThread(input.bytes) : input.bytes);
   const all = await listFileBackups();
@@ -379,17 +381,9 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
   if (input.bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) {
     return { backup: null, folder: await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep) };
   }
-  const drop = backupsToDrop([...all, meta], meta);
+  let kept: FileBackupMeta | null;
   try {
-    await transact(drop.length > 0 ? [META, BYTES, HANDLES] : [META, BYTES], "readwrite", (transaction) => {
-      transaction.objectStore(META).put(meta);
-      transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
-      drop.forEach((id) => {
-        transaction.objectStore(META).delete(id);
-        transaction.objectStore(BYTES).delete(id);
-      });
-      if (drop.length > 0) pruneOrphanedFileHandles(transaction);
-    });
+    kept = await keepInBrowser(meta, input.bytes, group);
   } catch (error) {
     // The browser would not keep it - its storage full, most often: the backup folder still gets its copy, so a full
     // disk does not take that one too. Older backups are not cleared to make room: with the disk full, the browser may
@@ -398,9 +392,86 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     if (folder === "written") return { backup: null, folder };
     throw error;
   }
+  // Another tab or save kept the very same state meanwhile.
+  if (!kept) return { backup: null, folder: "none" };
   changed();
   const folder = await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep);
-  return { backup: meta, folder };
+  return { backup: kept, folder };
+}
+
+/** How often the file of a backup is compared again because another save added a file meanwhile. */
+const GROUP_TRIES = 5;
+
+/**
+ * Puts a backup into the database, or gives null when the newest one of its group is the same. What the group holds, what
+ * goes and which files are known is read in the very transaction that writes: read before it, two saves at once - in two
+ * tabs, or while a large design was still being read - each saw the database without the other, and left two backups where
+ * one is kept, two groups for one file, or a group whose file was forgotten, so its backup was never replaced again.
+ */
+async function keepInBrowser(meta: FileBackupMeta, bytes: Uint8Array, firstGroup: FileGroup): Promise<FileBackupMeta | null> {
+  let group = firstGroup;
+  for (let attempt = 1; ; attempt += 1) {
+    const record: FileBackupMeta = { ...meta, groupKey: group.key };
+    let outcome: "kept" | "same" | "compareAgain" = "kept";
+    await transact([META, BYTES, HANDLES], "readwrite", (transaction) => {
+      const write = (all: FileBackupMeta[]) => {
+        const newest = newestInGroup(all, record.groupKey, record.kind);
+        if (newest && newest.hash === record.hash) {
+          outcome = "same";
+          return;
+        }
+        const drop = backupsToDrop([...all, record], record);
+        transaction.objectStore(META).put(record);
+        transaction.objectStore(BYTES).put(new Blob([bytes as unknown as ArrayBuffer]), record.id);
+        drop.forEach((id) => {
+          transaction.objectStore(META).delete(id);
+          transaction.objectStore(BYTES).delete(id);
+        });
+        if (drop.length > 0) pruneOrphanedFileHandles(transaction);
+      };
+      const readAndWrite = () => {
+        const metaRequest = transaction.objectStore(META).getAll() as IDBRequest<FileBackupMeta[]>;
+        metaRequest.onsuccess = () => write((metaRequest.result ?? []).filter((entry) => typeof entry?.id === "string"));
+      };
+      if (!group.handle) {
+        readAndWrite();
+        return;
+      }
+      let known = false;
+      let unseen = false;
+      const cursorRequest = transaction.objectStore(HANDLES).openCursor();
+      cursorRequest.onsuccess = () => {
+        const cursor = cursorRequest.result;
+        if (cursor) {
+          if (cursor.key === group.key) known = true;
+          else if (typeof cursor.key === "string" && cursor.key.startsWith("file:") && !group.compared.has(cursor.key)) unseen = true;
+          cursor.continue();
+          return;
+        }
+        if (!known && unseen && attempt < GROUP_TRIES) {
+          outcome = "compareAgain";
+          return;
+        }
+        if (!known) keepHandle(transaction, group);
+        readAndWrite();
+      };
+    });
+    if (outcome !== ("compareAgain" as typeof outcome)) return outcome === "kept" ? record : null;
+    group = await groupForFile(group.handle, record.fileName);
+  }
+}
+
+/** A handle that cannot be kept only means the next opening of the file starts a group of its own: the backup stays. */
+function keepHandle(transaction: IDBTransaction, group: FileGroup) {
+  try {
+    const request = transaction.objectStore(HANDLES).put(group.handle, group.key);
+    request.onerror = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+  } catch {
+    // A handle the browser cannot copy.
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
