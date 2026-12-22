@@ -3201,7 +3201,11 @@ export function slidePlate(hull: readonly Point[], outline: readonly (readonly P
   });
   if (plate.length < 3) return [...hull];
   const squared = convexHull([...plate, ...hull]);
-  return signedArea(squared) > signedArea(hull as [number, number][]) * (1 + SLIDE_SQUARE_SHARE) ? squared : [...hull];
+  if (signedArea(squared) <= Math.abs(signedArea(hull as [number, number][])) * (1 + SLIDE_SQUARE_SHARE)) return [...hull];
+  // `around` is the outline's convex hull, which bridges over concave recesses in the walls: keep `hull` where the
+  // squared plate would cut closer to the real outline (or step outside it) than `hull` and `wall`.
+  if (slideWall(outline, squared, front) < Math.min(wall, slideWall(outline, hull, front)) - 1e-3) return [...hull];
+  return squared;
 }
 
 /** A compartment of a box seen from above: its outline, a point well inside it, and how wide and deep it is through that point. */
