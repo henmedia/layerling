@@ -1,5 +1,5 @@
 "use client";
-import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY } from "@/lib/viewHabits";
+import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
 import { shapeFlare } from "@/lib/shapeFlare";
@@ -4249,10 +4249,13 @@ export function WorkplaneViewport({
   }, []);
   // This tab (StartPageSettings, backup restore, server default) or another tab changed how flush faces are drawn or whether the view cube locks (#2902).
   useEffect(() => {
+    let previousHabits = readViewHabits();
     const syncViewHabits = () => {
       const habits = readViewHabits();
+      const patch = viewHabitPatch(previousHabits, habits);
+      previousHabits = habits;
       changeWorkspace((current) => (
-        Object.entries(habits).every(([name, value]) => current[name as keyof typeof habits] === value) ? current : { ...current, ...habits }
+        Object.entries(patch).every(([name, value]) => current[name as keyof typeof patch] === value) ? current : { ...current, ...patch }
       ));
     };
     const handleStorage = (event: StorageEvent) => {

@@ -13,6 +13,26 @@ const SAVED_DEFAULT_KEY = "layerling.workspaceDefault.global";
 
 export type ViewHabits = { flushFaces?: FlushFacesMode; viewCubeSideLock?: boolean; viewCentredOnOpenArea?: boolean };
 
+const DEFAULT_VIEW_HABITS: Required<ViewHabits> = {
+  flushFaces: "hatch",
+  viewCubeSideLock: false,
+  viewCentredOnOpenArea: true,
+};
+
+/**
+ * The view-habit keys to apply to an open workspace when stored view habits change from `previous` to `next`:
+ * every key in `next` takes its new value, and any key that `previous` had set but `next` no longer sets
+ * (storage cleared, key removed, or saved default reset to app defaults) returns to its app default. Keys in
+ * neither stay untouched so a design's own values survive until the browser chooses them.
+ */
+export function viewHabitPatch(previous: ViewHabits, next: ViewHabits): ViewHabits {
+  const patch: ViewHabits = { ...next };
+  if (patch.flushFaces === undefined && previous.flushFaces !== undefined) patch.flushFaces = DEFAULT_VIEW_HABITS.flushFaces;
+  if (patch.viewCubeSideLock === undefined && previous.viewCubeSideLock !== undefined) patch.viewCubeSideLock = DEFAULT_VIEW_HABITS.viewCubeSideLock;
+  if (patch.viewCentredOnOpenArea === undefined && previous.viewCentredOnOpenArea !== undefined) patch.viewCentredOnOpenArea = DEFAULT_VIEW_HABITS.viewCentredOnOpenArea;
+  return patch;
+}
+
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 function browserStorage(): Store | null {
@@ -64,9 +84,9 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
     // A saved default holds these values whether or not anyone chose them, so only one that differs from how the
     // app starts counts as chosen.
     const before = viewHabitsIn((parsed(saved) as { workspace?: unknown } | null)?.workspace);
-    if (before.flushFaces === "hatch") delete before.flushFaces;
-    if (before.viewCubeSideLock === false) delete before.viewCubeSideLock;
-    if (before.viewCentredOnOpenArea === true) delete before.viewCentredOnOpenArea;
+    if (before.flushFaces === DEFAULT_VIEW_HABITS.flushFaces) delete before.flushFaces;
+    if (before.viewCubeSideLock === DEFAULT_VIEW_HABITS.viewCubeSideLock) delete before.viewCubeSideLock;
+    if (before.viewCentredOnOpenArea === DEFAULT_VIEW_HABITS.viewCentredOnOpenArea) delete before.viewCentredOnOpenArea;
     const habits = { ...before, ...viewHabitsIn(parsed(own)) };
     memo = { own, saved, habits };
     return { ...habits, ...unsaved };
