@@ -286,9 +286,12 @@ function roundStep(step: SpaceMouseStep): SpaceMouseStep {
 
 const shortText = (text: string) => (text.length > TEXT_LIMIT ? `${text.slice(0, TEXT_LIMIT)}…` : text);
 
+/** To a thousandth, so the file stays short enough to attach; small ones finer, as close up the frustum is a few thousandths. */
+const shortNumber = (value: number) => round(value, Math.abs(value) < 0.1 ? 6 : 3);
+
 /**
- * Numbers to a thousandth, so the file stays short enough to attach. 3DxWare's values are numbers, texts, switches and
- * plain lists of them; anything longer or nested is cut, so nothing it sends can swell the file or stop its answer.
+ * 3DxWare's values are numbers, texts, switches and plain lists of them; anything longer or nested is cut, so nothing it
+ * sends can swell the file or stop its answer.
  */
 function shortValue(value: unknown): unknown {
   if (value === null || typeof value !== "object") return shortEntry(value);
@@ -300,7 +303,7 @@ function shortValue(value: unknown): unknown {
 }
 
 function shortEntry(value: unknown): unknown {
-  if (typeof value === "number") return round(value);
+  if (typeof value === "number") return shortNumber(value);
   if (typeof value === "string") return shortText(value);
   return value !== null && typeof value === "object" ? "…" : value;
 }
