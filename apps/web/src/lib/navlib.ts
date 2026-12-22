@@ -89,6 +89,9 @@ export type NavlibSessionEvents = {
   failed(reason: string): void;
 };
 
+/** A part of a message as text; a list or an object in its place, which 3DxWare never sends there, counts as empty. */
+const asText = (value: unknown) => (value !== null && typeof value === "object" ? "" : String(value));
+
 type Pending = { resolve: (value: unknown) => void; reject: (reason: string) => void };
 
 /**
@@ -98,6 +101,7 @@ type Pending = { resolve: (value: unknown) => void; reject: (reason: string) => 
 export class NavlibSession {
   private readonly pending = new Map<string, Pending>();
   private counter = 0;
+  private welcomed = false;
   private controller: string | null = null;
 
   constructor(
@@ -120,11 +124,14 @@ export class NavlibSession {
     if (!Array.isArray(message)) return;
     const [type] = message;
     if (type === WELCOME) {
+      // Once for a connection: a second controller would move the view a second time.
+      if (this.welcomed) return;
+      this.welcomed = true;
       void this.start();
     } else if (type === CALL_RESULT) {
-      this.settle(String(message[1]), (pending) => pending.resolve(message[2]));
+      this.settle(asText(message[1]), (pending) => pending.resolve(message[2]));
     } else if (type === CALL_ERROR) {
-      this.settle(String(message[1]), (pending) => pending.reject(`${String(message[2])} ${String(message[3] ?? "")}`.trim()));
+      this.settle(asText(message[1]), (pending) => pending.reject(`${asText(message[2])} ${asText(message[3] ?? "")}`.trim()));
     } else if (type === EVENT && Array.isArray(message[2]) && message[2][0] === CALL) {
       this.answer(message[2] as unknown[]);
     }
@@ -188,8 +195,10 @@ export class NavlibSession {
   /** A read or write from 3DxWare: `[2, id, "self:read" | "self:update", _, property, value]`. */
   private answer(call: unknown[]) {
     const id = call[1];
-    const method = String(call[2]);
-    const property = String(call[4]);
+    // Without an id of its own there is nothing to answer to.
+    if (id !== null && typeof id === "object") return;
+    const method = asText(call[2]);
+    const property = asText(call[4]);
     const refuse = (why: string) => this.events.send([CALL_ERROR, id, `${method}#generic`, `${property} ${why}`]);
     if (method.endsWith(":update")) {
       const value = call[5];
