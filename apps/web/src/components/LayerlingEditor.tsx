@@ -383,8 +383,8 @@ import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
-import { brailleCreatePatch, brailleSettingsPatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
-import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
+import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
@@ -5401,7 +5401,10 @@ export function LayerlingEditor({
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
   // click: the one taken up last wins and puts the other one down.
+  const brailleCruiseReqRef = useRef(0);
   const startCruise = useCallback((asset: ShapeAsset) => {
+    brailleCruiseReqRef.current += 1;
+    const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
     if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
@@ -5456,9 +5459,11 @@ export function LayerlingEditor({
     if (asset.kind === "braille" && normalizeBrailleGrade(workspaceSettingsRef.current.shapeCustomizations.braille?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
       void loadLiblouis().then(
         () => {
+          if (geometryAbortRef.current?.signal.aborted || brailleCruiseReqRef.current !== brailleCruiseReq) return;
           setCruiseAsset(asset);
         },
         () => {
+          if (geometryAbortRef.current?.signal.aborted || brailleCruiseReqRef.current !== brailleCruiseReq) return;
           setNotice(t("braille.grade2LoadError"), true);
         },
       );
@@ -5467,6 +5472,7 @@ export function LayerlingEditor({
     setCruiseAsset(asset);
   }, [closeSplit, invalidateCadModifierSession, setNotice]);
   const stopCruise = useCallback(() => {
+    brailleCruiseReqRef.current += 1;
     if (!cruiseAssetRef.current && !sketchCruisePrimitiveRef.current) return;
     setCruiseAsset(null);
     setSketchCruisePrimitive(null);
@@ -9142,6 +9148,7 @@ export function LayerlingEditor({
 
   const addShape = useCallback(
     (asset: ShapeAsset, point?: PlacementPoint, onFace?: PlacementWorkplane, sunk?: boolean) => {
+      brailleCruiseReqRef.current += 1;
       setCruiseAsset(null);
       // Put in from the library, by a click, a drag or set down where it was carried: "Recently used" (#1170).
       storeRecentShape(asset.id);
@@ -9258,10 +9265,12 @@ export function LayerlingEditor({
       if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
         void loadLiblouis().then(
           () => {
+            if (geometryAbortRef.current?.signal.aborted) return;
             const shape = makeShapeFromAsset(asset, undefined, customization);
             placeMadeShape(shape, shapesRef.current);
           },
           () => {
+            if (geometryAbortRef.current?.signal.aborted) return;
             setNotice(t("braille.grade2LoadError"), true);
           },
         );
@@ -21891,7 +21900,11 @@ export function LayerlingEditor({
           // Braille keeps ISO 17049 dots untouched; an optional size adjusts plate width, depth or thickness independently.
           if (shape.kind === "braille") {
             if (normalizeBrailleGrade(shape.brailleGrade) === "grade2") {
+              const brailleProjectId = projectInfoRef.current.projectId;
               await loadLiblouis();
+              if (projectInfoRef.current.projectId !== brailleProjectId) {
+                throw new Error("The project changed while creating the shape");
+              }
             }
             shape = {
               ...shape,
@@ -22471,7 +22484,15 @@ export function LayerlingEditor({
           if (params.braillePlateWidth === 0) patch.braillePlateWidth = undefined;
           if (params.braillePlateDepth === 0) patch.braillePlateDepth = undefined;
           if (normalizeBrailleGrade(patch.brailleGrade ?? target.brailleGrade) === "grade2") {
+            const brailleProjectId = projectInfoRef.current.projectId;
             await loadLiblouis();
+            if (projectInfoRef.current.projectId !== brailleProjectId) {
+              throw new Error("The project changed while updating the object");
+            }
+            const liveBraille = findShape(target.id);
+            if (!liveBraille || (liveBraille.locked && params.locked !== false)) {
+              throw new Error("The object changed while updating");
+            }
           }
           // Braille: normalizes settings and updates its box; optional size changes plate width, depth or thickness independently.
           Object.assign(patch, brailleUpdatePatch(target, patch));
@@ -27080,7 +27101,16 @@ export function LayerlingEditor({
         // ids are a selection, written as the export window writes one: only the loose holes that reach it, and the lot
         // moved onto the first plate when it all stands on a later one (Antigravity round 35).
         const scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
-        const { visible, hiddenNote } = visibleExportShapes(scoped);
+        const { visible: rawVisible, hiddenNote } = visibleExportShapes(scoped);
+        let visible = rawVisible;
+        if (hasMissingGrade2BrailleCells(visible)) {
+          try {
+            await loadLiblouis();
+            visible = fillMissingGrade2BrailleCells(visible);
+          } catch {
+            throw new Error(t("braille.grade2LoadError"));
+          }
+        }
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
         if (format === "step") {
@@ -27799,14 +27829,10 @@ export function LayerlingEditor({
     // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
     const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
     let sourceShapes = rawSourceShapes;
-    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+    if (hasMissingGrade2BrailleCells(sourceShapes)) {
       try {
         await loadLiblouis();
-        sourceShapes = sourceShapes.map((s) => {
-          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
-          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
-          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
-        });
+        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
       } catch {
         if (plateRun) plateRun.failed = true;
         setNotice(t("braille.grade2LoadError"), true);
@@ -28053,7 +28079,16 @@ export function LayerlingEditor({
     const scopedShapes = source.selection
       ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
       : source.shapes;
-    const { visible, hiddenNote } = visibleExportShapes(scopedShapes);
+    const { visible: rawVisible, hiddenNote } = visibleExportShapes(scopedShapes);
+    let visible = rawVisible;
+    if (hasMissingGrade2BrailleCells(visible)) {
+      try {
+        await loadLiblouis();
+        visible = fillMissingGrade2BrailleCells(visible);
+      } catch {
+        throw new Error(t("braille.grade2LoadError"));
+      }
+    }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await import("@/lib/drawingExport");
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
@@ -28113,14 +28148,10 @@ export function LayerlingEditor({
     }
     const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
     let sourceShapes = rawSourceShapes;
-    if (sourceShapes.some((s) => s.kind === "braille" && s.brailleGrade === "grade2" && s.brailleCells === undefined)) {
+    if (hasMissingGrade2BrailleCells(sourceShapes)) {
       try {
         await loadLiblouis();
-        sourceShapes = sourceShapes.map((s) => {
-          if (s.kind !== "braille" || s.brailleGrade !== "grade2" || s.brailleCells !== undefined) return s;
-          const translated = translateBrailleGrade2Sync(s.brailleText ?? "Braille");
-          return translated ? { ...s, ...brailleSettingsPatch(s, { brailleCells: translated.cells }) } : s;
-        });
+        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
       } catch {
         setNotice(t("braille.grade2LoadError"), true);
         return;
