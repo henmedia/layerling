@@ -207,21 +207,40 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const entry = visits;
       const bodyColor = (index: number) =>
         colors?.length === pieces.length ? colors[index] : colors && new Set(colors).size === 1 ? colors[0] : undefined;
+      const faceColors = faces ? faceColorsOf(pieces, faces) : [];
       pieces.forEach((shape, index) =>
         leaves.push({
           name: pieces.length > 1 && name ? `${name} ${index + 1}` : name, entryName: name, entry, path, shape, matrix,
-          color: color ?? bodyColor(index) ?? (faces?.length === pieces.length && faces[index] ? mainFaceColor(shape, faces[index]) : undefined),
+          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]),
         }));
     };
     // The colour that covers most of a body coloured face by face (#2959); undefined when that is the faces without one.
-    const mainFaceColor = (shape: Leaf["shape"], colors: ReadonlyArray<string | undefined>) => {
+    const mainFaceColor = (shape: Leaf["shape"], colors: ReadonlyArray<string | undefined> | undefined) => {
+      if (!colors?.length) return undefined;
       if (new Set(colors).size === 1) return colors[0];
       const own = kernel.getSubShapes(shape, "face");
-      for (const face of own) handles.push(face);
-      if (own.length !== colors.length) return undefined;
-      const areas = new Map<string | undefined, number>();
-      own.forEach((face, index) => areas.set(colors[index], (areas.get(colors[index]) ?? 0) + Math.abs(kernel.getSurfaceArea(face))));
-      return [...areas].reduce((most, next) => (next[1] > most[1] ? next : most))[0];
+      try {
+        if (own.length !== colors.length) return undefined;
+        const areas = new Map<string | undefined, number>();
+        own.forEach((face, index) => areas.set(colors[index], (areas.get(colors[index]) ?? 0) + Math.abs(kernel.getSurfaceArea(face))));
+        return [...areas].reduce((most, next) => (next[1] > most[1] ? next : most))[0];
+      } finally {
+        // Thousands of faces in a big file: they go at once, not with the document. A kernel that broke says so itself.
+        for (const face of own) {
+          try { kernel.release(face); } catch { /* the error that stopped the read is the one to report */ }
+        }
+      }
+    };
+    // The face colours of each piece: one list per body of the file, or the one list of a surface model of several
+    // shells, each of which became a piece, cut at the shells.
+    const faceColorsOf = (pieces: ReadonlyArray<Leaf["shape"]>, faces: ReadonlyArray<ReadonlyArray<string | undefined> | undefined>) => {
+      if (faces.length === pieces.length) return faces;
+      const [all] = faces;
+      if (faces.length !== 1 || !all) return [];
+      const counts = pieces.map((piece) => kernel.subShapeCount(piece, "face"));
+      if (counts.reduce((sum, count) => sum + count, 0) !== all.length) return [];
+      let from = 0;
+      return counts.map((count) => all.slice(from, (from += count)));
     };
     // A mirrored instance (a left part placed as the mirror of the right one) put on as a location keeps its faces as
     // they were and reads inside out: negative volume, triangles wound inward (Antigravity round 38). It is rebuilt

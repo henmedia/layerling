@@ -338,8 +338,14 @@ export function stepColors(text: string): StepColors {
     }
     for (const key of [id, name]) {
       if (!key) continue;
-      if (colors.some(Boolean)) result.bodies.set(key, colors);
-      if (faces.some(Boolean)) result.faces.set(key, faces);
+      const onBodies = colors.some(Boolean);
+      const onFaces = faces.some(Boolean);
+      if (!onBodies && !onFaces) continue;
+      // Of several products of one name the last one counts, for the bodies and the faces alike.
+      if (onBodies) result.bodies.set(key, colors);
+      else result.bodies.delete(key);
+      if (onFaces) result.faces.set(key, faces);
+      else result.faces.delete(key);
     }
   }
   return result;

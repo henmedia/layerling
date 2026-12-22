@@ -78,6 +78,25 @@ ENDSEC;`;
     expect(colors.bodies.size).toBe(0);
   });
 
+  it("and those of the bodies come from the same one of two products of one name, the last", () => {
+    const second = `#101=PRODUCT('Cap','Cap','',(#2));
+#103=PRODUCT_DEFINITION_FORMATION('','',#101);
+#104=PRODUCT_DEFINITION('design','',#103,#5);
+#106=PRODUCT_DEFINITION_SHAPE('','',#104);
+#107=SHAPE_DEFINITION_REPRESENTATION(#106,#108);
+#108=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#110),#11);
+#110=MANIFOLD_SOLID_BREP('',#115);
+#115=CLOSED_SHELL('',(#123));
+#123=ADVANCED_FACE('',(#90),#91,.T.);
+`;
+    const bodyThenFace = stepColors(file(`${second}#30=STYLED_ITEM('',(#40),#9);\n#31=STYLED_ITEM('',(#40),#123);`));
+    expect(bodyThenFace.bodies.size).toBe(0);
+    expect(bodyThenFace.faces.get("Cap")).toEqual([["#ff0000"]]);
+    const faceThenBody = stepColors(file(`${second}#30=STYLED_ITEM('',(#40),#21);\n#31=STYLED_ITEM('',(#40),#110);`));
+    expect(faceThenBody.bodies.get("Cap")).toEqual(["#ff0000"]);
+    expect(faceThenBody.faces.size).toBe(0);
+  });
+
   it("give way to the body's own colour", () => {
     const colors = stepColors(file("#30=STYLED_ITEM('',(#40),#21);\n#31=STYLED_ITEM('',(#40),#9);"));
     expect(colors.bodies.get("Cap")).toEqual(["#ff0000", undefined]);

@@ -170,6 +170,12 @@ ENDSEC;`);
     expect(red.width).toBeCloseTo(2.5, 3);
     expect(red.x - grey.x).toBeCloseTo((count - 3) % 90 + 1.25 - 44.75, 3);
     expect(red.elevation).toBeCloseTo(grey.elevation!, 3);
+
+    // Written out and read back, the joined parts keep their colours and all their bodies.
+    const { blob } = await exportShapesToStep([{ ...grey, name: "Pins" }, { ...red, name: "Red pins" }]);
+    const back = await importedStepFileWithXcaf("back.step", await blob.arrayBuffer());
+    const colours = back!.shapes.reduce<Record<string, number>>((all, part) => ({ ...all, [part.color]: (all[part.color] ?? 0) + solids(part) }), {});
+    expect(colours).toEqual({ [STEP_UNCOLORED]: count - 3, "#ff0000": 3 });
   }, 60000);
 
   it("gives a body coloured face by face the colour of most of its surface (#2959)", async () => {
@@ -198,6 +204,25 @@ ENDSEC;`);
     expect(both.shapes[0].color).toBe("#0000ff");
     // Only the narrow faces red: most of the body has no colour, and it keeps the one of the import window.
     expect((await read(false)).colored).toBe(false);
+  }, 60000);
+
+  it("gives each shell of a surface model the colour of its own faces (#2959)", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const { importedStepFileWithXcaf } = await import("@/lib/stepAssemblyImport");
+    const kernel = occtKernel()!;
+    const shells = [0, 30].map((x) => kernel.getSubShapes(kernel.translate(kernel.makeBox(10, 10, 5), x, 0, 0), "shell")[0]);
+    let text = kernel.exportStep(kernel.makeCompound(shells));
+    // One surface model of two shells, as some programs write a part, instead of one model each.
+    const models = [...text.matchAll(/#(\d+)\s*=\s*SHELL_BASED_SURFACE_MODEL\s*\(\s*'[^']*'\s*,\s*\(\s*(#\d+)\s*\)\s*\)\s*;/g)];
+    expect(models).toHaveLength(2);
+    text = text.replace(models[0][0], `#${models[0][1]}=SHELL_BASED_SURFACE_MODEL('',(${models[0][2]},${models[1][2]}));`).replace(models[1][0], "");
+    text = text.replace(new RegExp(`,\\s*#${models[1][1]}(?!\\d)`), "").replace(new RegExp(`#${models[1][1]}(?!\\d)\\s*,`), "");
+    const faces = [...text.matchAll(/#(\d+)\s*=\s*ADVANCED_FACE/g)].map((match) => match[1]);
+    expect(faces).toHaveLength(12);
+    const styles = faces.map((face, index) => `#${900100 + index}=STYLED_ITEM('',(#${index < 6 ? 900001 : 900002}),#${face});`).join("\n");
+    text = text.replace(/ENDSEC;(?=\s*END-ISO)/, `${styles}\n#900001=COLOUR_RGB('',1.,0.,0.);\n#900002=COLOUR_RGB('',0.,0.,1.);\nENDSEC;`);
+    const result = await importedStepFileWithXcaf("shells.step", new TextEncoder().encode(text).buffer);
+    expect(result!.shapes.map((part) => part.color)).toEqual(["#ff0000", "#0000ff"]);
   }, 60000);
 
   it("keeps a name that is a number, whether the body or only its instance has it (#2959)", async () => {
