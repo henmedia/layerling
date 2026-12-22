@@ -752,13 +752,13 @@ function keepEdgeHeight(geometry: THREE.BufferGeometry, edge: TextEdge) {
  * strokes are wide would otherwise make every one of them. Asked shallow to deep, the first empty
  * one ends the work.
  */
-function insetSections(region: CrossSection, keep: Keep) {
+function insetSections(region: CrossSection, keep: Keep, arcs = 48) {
   const sections = new Map<number, CrossSection | null>([[0, region]]);
   let emptyFrom = Infinity;
   return (inset: number): CrossSection | null => {
     if (inset >= emptyFrom) return null;
     if (!sections.has(inset)) {
-      const section = keep(region.offset(-inset, "Round", 2, 48));
+      const section = keep(region.offset(-inset, "Round", 2, arcs));
       if (section.area() <= 1e-9) {
         emptyFrom = inset;
         sections.set(inset, null);
@@ -772,6 +772,52 @@ function insetSections(region: CrossSection, keep: Keep) {
 
 /** The insets of a profile from shallow to deep, each once: the order insetSections works best in. */
 const insetsShallowFirst = (profile: { inset: number }[]) => [...new Set(profile.map((point) => point.inset))].sort((a, b) => a - b);
+
+/** How far the outlines of an edged text are simplified for the STEP file, in mm: a fraction of a print line. */
+const EDGE_EXPORT_TOLERANCE = 0.02;
+
+/**
+ * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
+ * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
+ * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when a piece fails.
+ */
+export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape): { positions: number[]; indices: number[] }[] | null {
+  const edge = normalizeTextEdge(shape.textEdge);
+  if (!edge || shape.height <= 0) return null;
+  const made: { delete: () => void }[] = [];
+  const keep = <T extends { delete: () => void }>(item: T): T => {
+    made.push(item);
+    return item;
+  };
+  try {
+    const region = textBodyRegion(runtime, keep as Keep, shape);
+    if (!region) return null;
+    const size = builtEdgeSize(edge, shape.height);
+    const steps = edge.kind === "chamfer" ? 1 : Math.min(5, Math.max(2, Math.ceil(size / 0.18)));
+    const pieces: { positions: number[]; indices: number[] }[] = [];
+    for (const piece of region.decompose().map(keep)) {
+      const outline = keep(piece.simplify(Math.min(EDGE_EXPORT_TOLERANCE, size / 10)));
+      const sectionAt = insetSections(outline, keep as Keep, 12);
+      const profile = textEdgeProfile(edge, size, shape.height, steps);
+      const rings = profile.map((point) => sectionAt(point.inset)?.toPolygons().map((polygon) => polygon.map(([x, z]) => ({ x, z }))));
+      const skin = rings.every((ring) => ring) ? loftedTextEdge(rings.map((ring) => ring!), profile.map((point) => point.height)) : null;
+      let mesh = skin;
+      if (mesh) {
+        const indexed = new THREE.BufferGeometry();
+        indexed.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
+        indexed.setIndex(mesh.indices);
+        if (!geometryIsSolid(runtime, indexed)) mesh = null;
+        indexed.dispose();
+      }
+      mesh ??= textEdgeSlabMesh(runtime, keep, edge, size, shape.height, sectionAt);
+      if (!mesh) return null;
+      pieces.push(mesh);
+    }
+    return pieces.length ? pieces : null;
+  } finally {
+    new Set(made).forEach((item) => item.delete());
+  }
+}
 
 /**
  * The text with the edge of its letters rounded or chamfered (#225), on the top, the bottom or
@@ -873,14 +919,14 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
  * the skin already made (`sectionAt`) and leaves what it makes to `keep`, which deletes them.
  * Null when the letters leave nothing to stand on.
  */
-function textEdgeSlabGeometry(
+function textEdgeSlabMesh(
   runtime: ManifoldToplevel,
   keep: <T extends { delete: () => void }>(item: T) => T,
   edge: TextEdge,
   size: number,
   height: number,
   sectionAt: (inset: number) => CrossSection | null,
-): THREE.BufferGeometry | null {
+): { positions: number[]; indices: number[] } | null {
   const steps = edge.kind === "chamfer"
     ? Math.min(MAX_CHAMFER_SLAB_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / CHAMFER_SLAB_STEP)))
     : Math.min(MAX_EDGE_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / EDGE_STEP)));
@@ -906,9 +952,15 @@ function textEdgeSlabGeometry(
   for (let offset = 0; offset + 2 < mesh.vertProperties.length; offset += mesh.numProp) {
     positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
   }
+  return { positions, indices: Array.from(mesh.triVerts) };
+}
+
+function textEdgeSlabGeometry(...args: Parameters<typeof textEdgeSlabMesh>): THREE.BufferGeometry | null {
+  const mesh = textEdgeSlabMesh(...args);
+  if (!mesh) return null;
   const indexed = new THREE.BufferGeometry();
-  indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  indexed.setIndex(Array.from(mesh.triVerts));
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
+  indexed.setIndex(mesh.indices);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
   indexed.dispose();
   geometry.computeBoundingBox();

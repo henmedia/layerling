@@ -9,6 +9,7 @@ import { textDisplayGeometry } from "@/lib/textFill";
 import { DEFAULT_TEXT_LAYERS, textLayerShapes, type TagFlush } from "@/lib/textLayers";
 import { nameTagSource } from "@/lib/editorTextTags";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
+import { textHasEdge } from "@/lib/textEdge";
 
 /*
  * Name tag layers that are more than raised letters - the pocket of a flat inlay (#215), text sunk into the back and
@@ -153,6 +154,52 @@ describe("name tag layers in a STEP file", () => {
     const layers = tag({ layers: same, flush: { depth: 0.8 } });
     const result = await exportShapesToStep(layers);
     expect(result.skipped.map((entry) => entry.reason)).toEqual(["nothing is left of this name tag layer"]);
+  });
+
+  /** The edged body in the file is the drawn one to about one percent (its outlines are simplified by 0.02 mm), and less than the plain letters. */
+  async function expectEdge(shape: WorkplaneShape) {
+    expect(textHasEdge(shape)).toBe(true);
+    const plain = { ...shape, textEdge: undefined };
+    const mesh = drawn(shape);
+    const removed = drawn(plain) - mesh;
+    expect(removed).toBeGreaterThan(1);
+    const edged = await stepVolume(shape);
+    expect(Math.abs(edged - mesh)).toBeLessThan(mesh * 0.01 + 0.5);
+    expect((await stepVolume(plain)) - edged).toBeGreaterThan(removed * 0.5);
+  }
+  const text = (more: Partial<WorkplaneShape>) => ({ ...word, width: 60, size: 60, height: 3, ...more }) as WorkplaneShape;
+
+  it("builds the rounded and chamfered edge of a text", { timeout: 120000 }, async () => {
+    for (const kind of ["round", "chamfer"] as const) {
+      for (const size of [0.3, 1]) await expectEdge(text({ textEdge: { kind, size } }));
+    }
+    await expectEdge(text({ font: "Script", textEdge: { kind: "round", size: 0.6, side: "both" } }));
+    await expectEdge(text({ font: "Serif", textEdge: { kind: "chamfer", size: 0.6, side: "bottom" } }));
+  });
+
+  it("keeps the edge of a name tag layer, with a key ring and the cable channel", { timeout: 120000 }, async () => {
+    const edged = DEFAULT_TEXT_LAYERS.map((layer) => ({ ...layer, edge: { kind: "round" as const, size: 0.5 } }));
+    for (const layer of tag({ layers: edged, keyring: true })) await expectEdge(layer);
+    const [bottom] = tag({ layers: [edged[2]], more: { textCable: { diameter: 4, grip: 1, play: 0.2 } } });
+    expect(bottom.textCable).toBeTruthy();
+    await expectEdge(bottom);
+  });
+
+  it("stands where the drawn letters stand, turned and mirrored, and works as a hole", { timeout: 120000 }, async () => {
+    const turned = text({ x: 20, z: -7, rotation: 35, rotationX: 90, mirrorX: true, textEdge: { kind: "chamfer", size: 0.6 } });
+    await expectEdge(turned);
+    const bounds = async (shape: WorkplaneShape) => {
+      const imported = await brepApi.importSTEP((await exportShapesToStep([shape])).blob);
+      if (!imported.ok) throw new Error(String(imported.error.message));
+      const box = brepApi.getBounds(imported.value);
+      return [box.xMax - box.xMin, box.yMax - box.yMin, box.zMax - box.zMin, box.xMin + box.xMax, box.yMin + box.yMax, box.zMin + box.zMax];
+    };
+    const plain = await bounds({ ...turned, textEdge: undefined });
+    (await bounds(turned)).forEach((value, axis) => expect(Math.abs(value - plain[axis])).toBeLessThan(0.3));
+    const box = { id: "b", name: "Box", kind: "box", color: "#cccccc", x: 0, z: 0, width: 80, depth: 30, size: 80, height: 10, rotation: 0 } as WorkplaneShape;
+    const hole = text({ elevation: 8, hole: true, textEdge: { kind: "round", size: 0.5 } });
+    const result = await exportShapesToStep([box, hole]);
+    expect(result.skipped).toEqual([]);
   });
 
   it("keeps the pocket in place on a turned and mirrored tag", async () => {
