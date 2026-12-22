@@ -161,7 +161,7 @@ export function pictureFrameKnuckleOutline(hinge: PictureFrameHinge, steps = 24)
   }
   const [x, z] = points[steps];
   const drop = z - (reach - x);
-  if (drop >= 0) points.push([reach, drop]);
+  if (drop >= -1e-6) points.push([reach, Math.max(0, drop)]);
   else points.push([x + z, 0], [reach, 0]);
   points.push([reach, axis + r]);
   return { points, arc: [0, steps] };
