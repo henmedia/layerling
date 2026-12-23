@@ -9123,6 +9123,8 @@ export function LayerlingEditor({
    */
   const mergeServerParts = () => {
     if (!serverParts?.waiting()) return null;
+    // A drag let go a moment ago is a step of its own, before the one with the newer notes.
+    interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
     const wasStopped = serverSaveStoppedRef.current || serverParts.full;
     const owed = serverSavePendingRef.current || serverSaveRunningRef.current
@@ -9138,7 +9140,6 @@ export function LayerlingEditor({
    * editor by now, not the one from the server.
    */
   const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, serverBodies: string, superseded: boolean) => {
-    serverHeldStartRef.current = null;
     // The page's state is taken care of with this; it does not come in once more before the page has the new one.
     if (superseded || merged.limit) lastProjectShapesEchoRef.current = projectShapesFingerprint(canonicalShapeList(initialShapes));
     if (merged.limit) {
@@ -9169,8 +9170,7 @@ export function LayerlingEditor({
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
   };
-  /** The bodies as they were before the drag a state from the server file came into: with the same ones there, the drag stays. */
-  const serverHeldStartRef = useRef<string | null>(null);
+  const [serverTakeRound, setServerTakeRound] = useState(0);
   // A state that comes while something is dragged or typed is taken once that ends.
   const serverStateHeld = projectInteractionActive && Boolean(serverParts?.waiting());
 
@@ -9182,16 +9182,19 @@ export function LayerlingEditor({
       return;
     }
     // From the server file, not from the browser's storage: another computer may have changed the files and notes.
-    const arrived = serverParts?.waiting() ?? null;
+    const waiting = serverParts?.waiting() ?? null;
     if (projectInteractionActiveRef.current) {
-      if (arrived && interactionStartShapesRef.current) serverHeldStartRef.current ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));
+      if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));
       return;
     }
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;
-    const merged = arrived && !projectChanged ? mergeServerParts() : null;
     // A drag held for long has handed its own state to the page meanwhile; the one from the server is still the one to take.
-    const superseded = arrived !== null && arrived.history !== initialHistory;
+    const superseded = waiting !== null && waiting.history !== initialHistory;
+    // An editor opened anew on that later state holds it first, and takes the one from the server in a second round.
+    const arrived = projectChanged && superseded ? null : waiting;
+    if (projectChanged && superseded) setServerTakeRound((round) => round + 1);
+    const merged = arrived && !projectChanged ? mergeServerParts() : null;
     if (merged?.limit) {
       takeMergedParts(merged, "", superseded);
       return;
@@ -9218,7 +9221,7 @@ export function LayerlingEditor({
     const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
-    const asBeforeDrag = merged !== null && incomingSerialized === serverHeldStartRef.current;
+    const asBeforeDrag = merged !== null && incomingSerialized === serverParts?.heldStart;
     if (!projectChanged && (asBeforeDrag || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
@@ -9301,7 +9304,7 @@ export function LayerlingEditor({
       // Said a moment later (below): a language that settles after a reload clears every standing message.
       if (incoming.some((shape) => shape.hidden)) hiddenNoticePendingRef.current = true;
     }
-  }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision, serverStateHeld]);
+  }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision, serverStateHeld, serverTakeRound]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the
   // language and the shapes have settled, or the message would be wiped as out of date.

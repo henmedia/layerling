@@ -284,6 +284,8 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
     // What the page keeps of the design: the state that came, or what an editor handed it since.
     let onPage = start;
     let arrived: Held | null = null;
+    // The bodies before the drag a state came into, kept beside the design: the editor may be taken down before it is let go.
+    let heldStart: string | null = null;
     type Job = { packed: PackedDesignParts; held: Held; common: Held; by: Editor };
     type Editor = ReturnType<typeof editor>;
     let queue: Job[] = [];
@@ -291,11 +293,11 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
       const opening = holder.start();
       const me = {
         mine: onPage, opening: opening as ServerOpening, echo: onPage.body, pending: false, stopped: false, says: false, running: false, gone: false,
-        dragFrom: null as string | null, heldStart: null as string | null, bodyIsOwn: false, undo: [] as WorkplaneNote[][],
+        dragFrom: null as string | null, bodyIsOwn: onPage.body !== common.body, undo: [] as WorkplaneNote[][],
         /** The big effect of the editor: never during a drag, and the only place a waiting state is taken. */
         effect(first = false) {
           if (me.dragFrom !== null) {
-            if (arrived) me.heldStart ??= me.dragFrom;
+            if (arrived) heldStart ??= me.dragFrom;
             return;
           }
           if (!arrived) return;
@@ -306,13 +308,13 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
           if (!merged) { found.push("nothing waited in the module"); return; }
           did.merges += 1;
           me.opening = merged.opening;
-          const keeps = !first && (theirs.body === me.heldStart || theirs.body === me.echo);
-          if (theirs.body === me.heldStart && before.body !== theirs.body) did.dragsKept += 1;
+          const keeps = !first && (theirs.body === heldStart || theirs.body === me.echo);
+          if (theirs.body === heldStart && before.body !== theirs.body) did.dragsKept += 1;
           me.mine = { attachments: merged.attachments, notes: merged.notes, body: keeps ? before.body : theirs.body };
-          if (!first) found.push(...wrongs(common, before, theirs, me.mine, onlyLosses));
+          found.push(...wrongs(common, before, theirs, me.mine, onlyLosses));
           if (merged.notes !== before.notes) me.undo.push(before.notes);
           me.bodyIsOwn = me.mine.body !== theirs.body;
-          me.heldStart = null;
+          heldStart = null;
           me.stopped = false;
           if (wasStopped) me.says = false;
           me.pending = (merged.filesDiffer || merged.notesDiffer || me.bodyIsOwn) && (merged.known || me.pending || me.running);
@@ -436,6 +438,15 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
         gone.push(open);
         open = null;
       },
+      /** Opened again from the browser's copy, without the server file ("last edited design"); a state may still wait. */
+      openLatest() {
+        if (open) return;
+        // An editor taken down earlier that still tries, beside the new one, is left out here: that is as it always was.
+        gone.length = 0;
+        queue = [];
+        open = editor();
+        if (arrived) open.effect(arrived === onPage);
+      },
       reload() {
         if (fetched || queue.length || !open) return;
         if (arrived) common = arrived;
@@ -474,7 +485,7 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
     else if (what < 88) own.grab();
     else if (what < 94) own.drop();
     else if (what < 96) own.hand();
-    else if (what < 98) own.leave();
+    else if (what < 98) (random(3) ? own.leave : own.openLatest)();
     else if (!options.reloads) own.open?.effect();
     else if (random(2)) own.reload();
     else own.forget();
@@ -566,27 +577,28 @@ describe("two tabs of one browser stay as they were", () => {
   });
 
   it("the editor takes an equal state for an echo, as before, unless it came from the server file", () => {
-    const effect = after(editor, "const arrived = serverParts?.waiting() ?? null;", 9000);
+    const effect = after(editor, "const waiting = serverParts?.waiting() ?? null;", 9500);
     const lines = effect.slice(0, effect.indexOf("serverStateHeld]);")).split("\n").filter((line) => /takeMergedParts|serverParts|asBeforeDrag =|const from =/.test(line)).map((line) => line.trim());
     expect(lines).toEqual([
-      "const arrived = serverParts?.waiting() ?? null;",
+      "const waiting = serverParts?.waiting() ?? null;",
+      "if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));",
       "if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;",
       "takeMergedParts(merged, \"\", superseded);",
       expect.stringContaining("const from = arrived ?? { shapes: initialShapes,"),
-      "const asBeforeDrag = merged !== null && incomingSerialized === serverHeldStartRef.current;",
+      "const asBeforeDrag = merged !== null && incomingSerialized === serverParts?.heldStart;",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });",
     ]);
-    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
+    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
   });
 });
 
 describe("where the page and the editor use it", () => {
   it("reads the server file in the queue of its saves, after a change the editor still owes it", () => {
     inOrder(after(page, "const settledSharedCard = async (", 1200), "if (alsoOwed) await serverPartsOf(working.id).settled();", "sharedSavesRef.current[working.id]");
-    inOrder(after(page, "const readSharedInTurn = async (", 1200), "await settledSharedCard(sharedProject, true)", "await queueSharedStep(workingId, async () => {", "await read(");
+    inOrder(after(page, "const readSharedInTurn = async (", 1200), "await settledSharedCard(sharedProject, true)", "queueSharedStep(workingId, async () => {", "await read(");
     // Written to the list at once: the save queued behind it reads the revision before the next render.
     inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "serverPartsOf(project.id).came(", "setProjectShapesById(", "updateProjectsNow(");
   });

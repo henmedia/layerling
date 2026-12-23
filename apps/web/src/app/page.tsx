@@ -1719,8 +1719,8 @@ export default function Home() {
       return parts;
     };
   });
-  /** Designs whose server file is being read in such a step: that is nothing the browser has to ask about before it closes. */
-  const readingSharedRef = useRef(new Set<string>());
+  /** Such steps that read a server file: nothing the browser has to ask about before it closes, unlike a save queued behind one. */
+  const readingSharedRef = useRef(new Set<unknown>());
   /**
    * Reads a design's server file and takes it over as one step, so that no save of this browser gets into the file
    * between the two: the older state would then count as what the file holds. A change the editor still owes the file
@@ -1729,16 +1729,19 @@ export default function Home() {
   const readSharedInTurn = async (sharedProject: SharedProject, read: (live: SharedProject, workingId: string | null) => Promise<void>) => {
     const { live, workingId } = await settledSharedCard(sharedProject, true);
     if (!workingId) return read(live, null);
-    await queueSharedStep(workingId, async () => {
-      readingSharedRef.current.add(workingId);
+    const reading: { step?: unknown } = {};
+    const turn = queueSharedStep(workingId, async () => {
+      readingSharedRef.current.add(reading.step);
       try {
         const binding = projectsRef.current.find((project) => project.id === workingId)?.sharedProject;
         await read(binding ? { ...live, fileName: binding.fileName, path: binding.path ?? "", revision: binding.revision } : live, workingId);
       } finally {
-        readingSharedRef.current.delete(workingId);
+        readingSharedRef.current.delete(reading.step);
       }
       return undefined;
     });
+    reading.step = sharedSavesRef.current[workingId];
+    await turn;
   };
   /** The limit the files and notes of the open editor and of its server file go past together, before anything is taken over. */
   const serverPartsLimit = (projectId: string | undefined, theirs: Parameters<typeof designPartsOf>[0]) => {
@@ -2211,7 +2214,7 @@ export default function Home() {
   useEffect(() => {
     const hasPendingSave = () => (
       Object.keys(projectShapeSaveQueuesRef.current).length > 0
-      || Object.keys(sharedSavesRef.current).some((projectId) => !readingSharedRef.current.has(projectId))
+      || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment

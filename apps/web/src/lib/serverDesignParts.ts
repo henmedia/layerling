@@ -149,6 +149,8 @@ export function serverDesignParts() {
   const own = {
     /** Stopped at a limit: both sides together hold too much, and the message says that nothing is saved. */
     full: false,
+    /** The bodies as they were before the drag a waiting state came into (their fingerprint): with the same ones there, the drag stays. */
+    heldStart: null as string | null,
     /** Set by the open editor: sends what it owes the server file now if that can go now, and ends with that save. */
     sendOwed: null as (() => Promise<void> | undefined) | null,
     /** A save is packed and sent from now on, also of an editor taken down meanwhile; the answer ends it. */
@@ -199,6 +201,7 @@ export function serverDesignParts() {
       const merged = mergeParts(base, mine, theirs);
       const known = base !== null;
       arrived = null;
+      own.heldStart = null;
       own.full = merged.limit !== null;
       if (!merged.limit && (known || !(merged.filesDiffer || merged.notesDiffer))) base = contentsOf(theirs);
       return { ...merged, known, opening: latest };
