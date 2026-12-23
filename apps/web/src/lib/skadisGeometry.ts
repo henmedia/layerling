@@ -352,7 +352,7 @@ function skadisHookPlan(shape: SkadisBodyOptions) {
 type SkadisHookPlan = ReturnType<typeof skadisHookPlan>;
 
 /** The box a hook, bin or cup with the snap lock is built in: its own size, but never too small for the tongue. */
-export function skadisSnapLockBox(shape: SkadisBodyOptions & Partial<Pick<WorkplaneShape, "skadisWall">>) {
+export function skadisSnapLockBox(shape: SkadisBodyOptions & Partial<Pick<WorkplaneShape, "skadisWall" | "skadisCornerRadius" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness">>) {
   if (normalizeSkadisPart(shape.skadisPart) !== "hook") return skadisBoxSize(shape as SkadisGeometryOptions);
   const { width, height, depth } = skadisHookPlan(shape);
   return { width, height, depth };
