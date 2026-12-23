@@ -11,7 +11,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { releaseNonTextControl } from "@/lib/blurActiveTextField";
+import { keepFocusFromPress, releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -2157,6 +2157,7 @@ export function SketchWorkspace({
       event.preventDefault();
       event.stopPropagation();
       setEditingNoteId(onAddNote!(notePoint));
+      keepFocusFromPress();
       return;
     }
     // With Cruise on, a left-click anywhere places the carried shape there (Discussion #2526).

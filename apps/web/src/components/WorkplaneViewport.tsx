@@ -14,7 +14,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { applyOnPressOutside, blurActiveTextField, releaseControlForView } from "@/lib/blurActiveTextField";
+import { applyOnPressOutside, blurActiveTextField, keepFocusFromPress, releaseControlForView } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
 import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
@@ -10177,7 +10177,12 @@ export function WorkplaneViewport({
       if (noteModeRef.current) {
         event.preventDefault();
         const anchor = resolveNoteAnchor(event.clientX, event.clientY);
-        if (anchor) onNoteAdd?.(anchor);
+        const placed = anchor ? onNoteAdd?.(anchor) : null;
+        if (placed) {
+          // The new note takes the cursor, as in the sketch: one can type at once.
+          setEditingNoteId(placed);
+          keepFocusFromPress();
+        }
         onNoteModeChange?.(false);
         return;
       }
